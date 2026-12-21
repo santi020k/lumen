@@ -17,15 +17,17 @@ use the project's public types and matching documentation. Flag missing evidence
 1. Identify components by task. Use the [component guide](../lumen-ui/skills/lumen-ui/references/component-selection.md)
    for unfamiliar screens and the [chart guide](../lumen-ui/skills/lumen-ui/references/data-visualization.md) for data.
    Preserve missing values, real zeros, stable identities and accessible exact values.
-2. Check `lumen_get_setup` for the target's theme, style and runtime requirements. For Astro,
-   React, Elements and Dioxus, group up to 30 names in `lumen_get_components` for one framework.
+2. For Astro, React, Elements and Dioxus, group up to 30 names in `lumen_get_components` for
+   one framework. On Lumen 7, request `includeSetup: true` on the first Astro, React or Elements
+   batch. Use `lumen_get_setup` for Dioxus and for separate theme, style or runtime questions.
    Check imports, props, children, behavior and styles. Retrieve deferred entries as needed.
    Use `lumen_get_recipe` for Astro, React or Elements compositions only.
 3. For native controls use `lumen_get_native_components` for one platform. Check
    `supportedPlatforms` and the actual product. WidgetKit uses SwiftUI lookup and Wear OS uses
    Compose lookup, each with separate setup. HarmonyOS selects the ArkUI pilot. The React Native
-   preview on HarmonyOS uses React Native contracts. GPUI uses its own theme setup and Rust types.
-4. Check icons together with `lumen_search_icons`. Apply the
+   preview on HarmonyOS uses React Native contracts. For GPUI, use `lumen_get_setup` with
+   `target: "gpui"` and check the crate's Rust types and icons.
+4. For targets other than GPUI, check icons together with `lumen_search_icons`. Apply the
    [layout and color guidance](../lumen-ui/skills/lumen-ui/references/design-system.md).
    Match the root theme, preset, palette, density and control sizes on the closest existing page.
 

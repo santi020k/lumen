@@ -36,7 +36,7 @@ internal fun lumenBundledFontFamily(family: String, weights: List<Int>, sdkInt: 
 
 /**
  * The open-licensed variable fonts Lumen themes are designed with: Inter, Manrope, Bricolage
- * Grotesque, Montserrat and Geist. The foundation draws the system font; add this artifact and opt
+ * Grotesque, Montserrat, Geist and JetBrains Mono. The foundation draws the system font. Add this artifact and opt
  * in to draw these instead.
  */
 object LumenFonts {

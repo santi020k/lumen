@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, matchesGlob, resolve } from 'node:path'
 import test from 'node:test'
+
+import { readClaudeReleaseSnapshot } from './check-claude-plugin-release.mjs'
 
 // cspell:words predev vnext
 
@@ -675,6 +677,85 @@ test('MCP deployment skips unpublished and stale-tag revisions before production
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
+  }
+})
+
+test('Claude directory sync checks the stable release and hosted catalog before using the mirror key', async () => {
+  const workflow = await readRepositoryFile('.github/workflows/sync-claude-plugin.yml')
+  const [selection, sync] = workflow.split('  sync:\n')
+
+  assert.match(selection, /workflows: \[Deploy MCP\]\n +branches: \[main\]/u)
+  assert.match(selection, /github\.event\.workflow_run\.conclusion == 'success'/u)
+  assert.match(selection, /github\.event\.workflow_run\.head_repository\.full_name == github\.repository/u)
+  assert.match(selection, /github\.event_name == 'workflow_dispatch'/u)
+  assert.match(selection, /DEPLOY_REVISION: \$\{\{ github\.event\.workflow_run\.head_sha \}\}/u)
+  assert.ok(selection.includes('git merge-base --is-ancestor "$revision" HEAD'))
+  assert.ok(selection.includes('[[ -n "$DEPLOY_REVISION" && "$revision" != "$DEPLOY_REVISION" ]]'))
+  assert.ok(selection.includes('gh run list --workflow release.yml --branch main --commit "$revision"'))
+  assert.match(selection, /--status success/u)
+  assert.ok(selection.includes('node scripts/check-claude-plugin-release.mjs "$RELEASE_TAG"'))
+  assert.doesNotMatch(selection, /id-token: write|CLAUDE_PLUGIN_DEPLOY_KEY/u)
+  assert.match(sync, /needs: release\n +if: needs\.release\.outputs\.tag != ''/u)
+  assert.ok(sync.includes(`test "$(git rev-parse "refs/tags/\${RELEASE_TAG}^{commit}")" = "$RELEASE_REVISION"`))
+  assert.ok(sync.includes('if [[ "$latest" != "$RELEASE_TAG" ]]'))
+
+  const mirror = await readRepositoryFile('.github/scripts/sync-claude-plugin.sh')
+  const rollback = mirror.indexOf('skipping older $tag')
+
+  assert.ok(rollback > 0 && rollback < mirror.indexOf('git push'))
+})
+
+test('Claude sync reads only the approved snapshot published at the pinned ancestral MCP tag', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'lumen-claude-release-'))
+  const git = (...args) =>
+    execFileSync('git', ['-c', 'user.name=Release test', '-c', 'user.email=release@example.com', ...args], {
+      cwd,
+      encoding: 'utf8'
+    })
+  const pin = '@santi020k/lumen-mcp@7.0.0'
+  const config = spec => JSON.stringify({ mcpServers: { lumen: { command: 'npx', args: ['-y', spec] } } })
+  const snapshot = {
+    meta: { serverVersion: '7.0.0', catalogHash: 'published' },
+    migrationV7: { status: 'approved' }
+  }
+  const writeSnapshot = data => writeFile(join(cwd, 'packages/mcp/data/lumen-data.json'), JSON.stringify(data))
+  const releaseTag = tag => {
+    git('add', '.')
+    git('commit', '-m', tag)
+    git('tag', '-a', tag, '-m', tag)
+  }
+
+  try {
+    git('init', '--initial-branch=main')
+    await mkdir(join(cwd, 'packages/mcp/data'), { recursive: true })
+    await mkdir(join(cwd, 'plugins/lumen-ui'), { recursive: true })
+    await writeFile(join(cwd, 'packages/mcp/package.json'), '{"version":"7.0.0"}')
+    await writeFile(join(cwd, 'plugins/lumen-ui/mcp.json'), config(pin))
+    await writeFile(join(cwd, 'plugins/lumen-ui/.mcp.json'), config(pin))
+    await writeSnapshot({ ...snapshot, migrationV7: { status: 'draft' } })
+    releaseTag('v7.0.0')
+    git('tag', pin)
+
+    assert.throws(() => readClaudeReleaseSnapshot('v7.0.0', cwd), /must be approved/u)
+
+    await writeSnapshot(snapshot)
+    releaseTag('v7.0.1')
+    git('tag', '-f', pin)
+
+    assert.throws(() => readClaudeReleaseSnapshot('v7.0.0', cwd), /merge-base/u)
+    assert.deepEqual(readClaudeReleaseSnapshot('v7.0.1', cwd), snapshot)
+
+    // A later Lumen release can change the embedded manifest without deploying a new MCP.
+    await writeSnapshot({ ...snapshot, meta: { ...snapshot.meta, catalogHash: 'workspace' } })
+    releaseTag('v7.1.0')
+    assert.deepEqual(readClaudeReleaseSnapshot('v7.1.0', cwd), snapshot)
+
+    await writeFile(join(cwd, 'plugins/lumen-ui/.mcp.json'), config('@santi020k/lumen-mcp@latest'))
+    releaseTag('v7.1.1')
+    assert.throws(() => readClaudeReleaseSnapshot('v7.1.1', cwd), /must pin/u)
+    assert.throws(() => readClaudeReleaseSnapshot('main', cwd), /stable Lumen tag/u)
+  } finally {
+    await rm(cwd, { recursive: true, force: true })
   }
 })
 

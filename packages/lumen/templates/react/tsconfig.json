@@ -6,8 +6,10 @@
     "moduleResolution": "Bundler",
     "rootDir": "../../../../",
     "rootDirs": [
+      "auth-onboarding/src/lumen",
       "notification-bell/src/lumen",
       "changelog/src/lumen",
+      "../shared/auth-onboarding/src/lumen",
       "../shared/notification-bell/src/lumen",
       "../shared/changelog/src/lumen"
     ],

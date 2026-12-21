@@ -317,14 +317,41 @@ test('regional guide fits its highlights on load, can reset and fit again', asyn
   await map.screenshot({ path: '/tmp/lumen-world-map-regional.png' })
 })
 
-test('package directory exposes all public npm packages with grouped usage links', async ({ page }) => {
+test('package directory links every platform to its registry and setup guide', async ({ page }) => {
   await page.goto('/docs/packages')
   for (const name of ['Framework adapters', 'Shared foundations', 'Optional integrations'])
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: / on npm \(opens in a new tab\)$/u })).toHaveCount(10)
-  await expect(page.getByRole('link', { name: /^Setup guide for /u })).toHaveCount(10)
+  await expect(page.getByRole('link', { name: / on crates\.io \(opens in a new tab\)$/u })).toHaveCount(4)
+  await expect(page.getByRole('link', { name: / on Maven Central \(opens in a new tab\)$/u })).toHaveCount(6)
+  await expect(page.getByRole('link', { name: / on Swift Package Manager /u })).toHaveCount(1)
+  await expect(page.getByRole('link', { name: / on OHPM /u })).toHaveCount(1)
+  await expect(page.getByRole('link', { name: /^Setup guide for /u })).toHaveCount(22)
   await page.getByRole('link', { name: 'Setup guide for Lumen Astro', exact: true }).click()
   await expect(page).toHaveURL(/\/docs\/frameworks\/astro$/u)
+})
+
+test('package manager changes keep the displayed command and copy payload in sync', async ({ page }) => {
+  await page.goto('/docs/packages')
+  const rn = page.locator('#lumen-react-native')
+  const swift = page.locator('#lumen-swift')
+  const cargo = page.locator('#lumen-gpui-ce')
+  const command = 'npm install @santi020k/lumen-react-native react-native-svg'
+
+  await rn.getByRole('button', { name: 'npm', exact: true }).click()
+  await expect(rn.locator('code')).toHaveText(command)
+  await expect(rn.getByRole('button', { name: /Copy Lumen React Native/u })).toHaveAttribute('data-copy-value', command)
+  await expect(page.locator('#lumen-astro code')).toHaveText('npm install @santi020k/lumen-astro')
+  await expect(cargo.locator('[data-ui-copy-button]')).toHaveAttribute('data-copy-value', 'cargo add lumen-gpui-ce')
+  await expect(swift.locator('[data-ui-copy-button]').last()).toHaveAttribute(
+    'data-copy-value',
+    'https://github.com/santi020k/lumen-swift'
+  )
+  await page.setViewportSize({ width: 375, height: 800 })
+  await expect(page.locator('body')).toHaveJSProperty(
+    'scrollWidth',
+    await page.locator('body').evaluate(element => element.clientWidth)
+  )
 })
 
 // The package directory dropped its WorldMap usage cards in Lumen 6; the WorldMap guide now lists them.

@@ -48,6 +48,21 @@ platform's own authoring conventions. Astro is the reference implementation.
 
 _Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)_
 
+## Lumen 7 preview
+
+**7.0.0 is in development.** The install commands below use the published release line.
+Keep existing apps on their current versions while you [plan the upgrade from v6](docs/migrating-v6-to-v7.md).
+
+- **Web** — Load phone data and icons on demand, link translated routes in the site header,
+  and submit searchable choices through a native select.
+- **Native** — Choose which icons, fonts and phone resources to include in React Native,
+  SwiftUI and Compose apps.
+- **Rust and tooling** — Review Dioxus font loading, GPUI controls, the CLI's TypeScript peer
+  dependency and the MCP server's text responses.
+
+See the [v7 release notes](docs/releases/v7.0.0.md) for examples and the
+[draft release contract](registry/lumen-7-contract.json) for the list of breaking changes.
+
 ## Start building
 
 **Starting a new Astro site?** The [free Astro starter](https://lumen.santi020k.com/starters/astro)
@@ -69,30 +84,27 @@ The wizard copies the starter from GitHub and installs its dependencies.
 [Read the starter README](examples/astro-starter/README.md) ·
 [View on Astro Themes](https://astro.build/themes/details/lumen-astro-starter/)
 
-**Adding Lumen to an existing app?** Choose your framework for installation, supported toolchains,
-and a first example.
+**Adding Lumen to an existing app?** [Copy the install command for your platform](https://lumen.santi020k.com/docs/packages).
+The directory links to npm, crates.io, Maven Central, Swift Package Manager and OHPM.
+Each framework guide covers supported toolchains and a first example.
 
-| Framework guide                                                        | Package README                                                                                                       |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| [Astro](https://lumen.santi020k.com/docs/frameworks/astro)             | [Astro](packages/astro/README.md)                                                                                    |
-| [React](https://lumen.santi020k.com/docs/frameworks/react)             | [React](packages/react/README.md)                                                                                    |
-| [Web Components](https://lumen.santi020k.com/docs/frameworks/elements) | [Elements](packages/elements/README.md)                                                                              |
-| [React Native](https://lumen.santi020k.com/docs/react-native)          | [React Native](packages/react-native/README.md)                                                                      |
-| [SwiftUI](https://lumen.santi020k.com/docs/apple)                      | [SwiftUI](packages/swift/README.md)                                                                                  |
-| [Jetpack Compose](https://lumen.santi020k.com/docs/android)            | [Compose](packages/compose/README.md)                                                                                |
-| [Dioxus](https://lumen.santi020k.com/docs/frameworks/dioxus)           | [Dioxus](packages/dioxus/README.md)                                                                                  |
-| [GPUI](https://lumen.santi020k.com/docs/frameworks/gpui)               | [Theme](packages/gpui-theme/README.md) · [gpui-kit](packages/gpui/README.md) · [GPUI CE](packages/gpui-ce/README.md) |
-| [HarmonyOS (pilot)](docs/harmonyos.md)                                 | [ArkUI](packages/arkui/README.md)                                                                                    |
+| Framework guide                                                            | Package README                                                                                                       |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| [Astro](https://lumen.santi020k.com/docs/frameworks/astro)                 | [Astro](packages/astro/README.md)                                                                                    |
+| [React](https://lumen.santi020k.com/docs/frameworks/react)                 | [React](packages/react/README.md)                                                                                    |
+| [Web Components](https://lumen.santi020k.com/docs/frameworks/elements)     | [Elements](packages/elements/README.md)                                                                              |
+| [React Native](https://lumen.santi020k.com/docs/react-native/installation) | [React Native](packages/react-native/README.md)                                                                      |
+| [SwiftUI](https://lumen.santi020k.com/docs/apple/installation)             | [SwiftUI](packages/swift/README.md#install) · [WidgetKit](packages/swift-widget/README.md#install)                   |
+| [Jetpack Compose](https://lumen.santi020k.com/docs/android/installation)   | [Compose](packages/compose/README.md#install) · [Wear OS](packages/compose/wear/README.md#install)                   |
+| [Dioxus](https://lumen.santi020k.com/docs/frameworks/dioxus)               | [Dioxus](packages/dioxus/README.md)                                                                                  |
+| [GPUI](https://lumen.santi020k.com/docs/frameworks/gpui)                   | [Theme](packages/gpui-theme/README.md) · [gpui-kit](packages/gpui/README.md) · [GPUI CE](packages/gpui-ce/README.md) |
+| [HarmonyOS (pilot)](docs/harmonyos.md)                                     | [ArkUI](packages/arkui/README.md)                                                                                    |
 
 For a Tauri desktop app, follow the [Tauri v2 guide](https://lumen.santi020k.com/docs/frameworks/tauri)
 and the [AI workbench example](examples/tauri-ai-workbench/README.md).
-Browse the [package directory](https://lumen.santi020k.com/docs/packages) for tokens, icons, and integrations.
 
-> **Explore Lumen 6:** [New components, design, and workflows](https://lumen.santi020k.com/docs/whats-new).
-> Upgrading? Follow the [migration guide](https://lumen.santi020k.com/docs/migrations/v5-to-v6)
-> and [selective installation guide](docs/selective-installation.md). Every published package
-> shares the Lumen 6 major, while store builds follow their own release schedules; check
-> availability before upgrading.
+For the v6 release line, see [what changed in Lumen 6](https://lumen.santi020k.com/docs/whats-new#lumen-6),
+[upgrading from v5](docs/migrating-v5-to-v6.md) and [selective installation](docs/selective-installation.md).
 
 ## Explore the system
 

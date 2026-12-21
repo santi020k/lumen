@@ -15,9 +15,9 @@ Shared renderer notes:
   returns whether it succeeded.
 - `dioxus::prelude` also exports a `Code` type (keyboard codes). When both preludes are glob
   imported, write the component as `lumen_dioxus::Code`.
-- `FormattedNumber`, `FormattedDate`, and the percentages in `ImageComparison` and `MediaViewport`
-  format with English (`en`) data compiled into the crate, because Dioxus Native has no `Intl`.
-  The output matches Node's `Intl` for `en`; other locales currently format as `en`.
+- `FormattedNumber` and percentages in `ImageComparison` and `MediaViewport` use the default
+  `locale-data` feature for localized readings on every renderer. Without it, numbers use English.
+  `FormattedDate` always uses English and UTC.
 - Dioxus Native delivers mouse, keyboard, and input events, but not `onmounted`, pointer, resize,
   or image load events. Drags use mouse events there and fall back to a fixed `drag_extent`, and
   focus moves only on the web and desktop.
@@ -174,7 +174,7 @@ rsx! {
         storage_key: "package-manager",
         items: vec![
             CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-            CodeTabsItem::new("toml", "lumen-dioxus = \"6.2\"").language("toml"),
+            CodeTabsItem::new("toml", "lumen-dioxus = \"7.0\"").language("toml"),
         ],
     }
 }
@@ -319,7 +319,8 @@ rsx! {
 Compact numbers, units, and ambiguous currency symbols add a screen-reader reading, such as
 "1.2 thousand US dollars" for "$1.2K". The reading is localized too, and currency ambiguity is
 determined from the symbol shown in that locale. Omitted, malformed, oversized, and unsupported
-language tags use English. ICU4X and generated CLDR unit patterns provide locale behavior on every
+language tags use English. Disabling the default `locale-data` feature keeps English for all
+locales. With it, ICU4X and generated CLDR unit patterns provide locale behavior on every
 renderer without requiring JavaScript. See the crate README's number-localization notes for
 the pinned dependency and generator policy.
 

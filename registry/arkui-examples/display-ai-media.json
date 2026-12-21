@@ -82,7 +82,7 @@
       "@State count:number=4",
       "@Builder addProject() { LumenButton({label:'Add project',onPress:()=>{this.count++}}) }"
     ],
-    "body": "LumenSectionHeader({title:'Projects',subtitle:'Work your team is shaping',count:String(this.count),actions:this.addProject})"
+    "body": "LumenSectionHeader({title:'Projects',subtitle:'Work your team is shaping',count:String(this.count),helpLabel:'Which projects?',helpMessage:'Includes projects shared with your team.',inlineHelp:true,actions:this.addProject})"
   },
   {
     "id": "status-bar",

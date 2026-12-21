@@ -19,9 +19,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,7 +73,7 @@ fun LumenButtonGroup(
 ) {
     // Inside a toolbar a group is a tight run of compact controls, 2 dp apart.
     val gap = if (lumenInToolbar()) LumenToolbarMetrics.Gap else LumenSpacing.Sm
-    if (orientation == Orientation.Horizontal && LocalDensity.current.fontScale < 2f) {
+    if (orientation == Orientation.Horizontal && !lumenUsesLargeText()) {
         FlowRow(
             modifier = modifier,
             horizontalArrangement = Arrangement.spacedBy(gap),
@@ -130,7 +138,11 @@ fun LumenTextarea(
     description: String? = null,
     errorMessage: String? = null,
     enabled: Boolean = true,
-    minLines: Int = 4
+    minLines: Int = 4,
+    maxLines: Int = Int.MAX_VALUE,
+    placeholder: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
     LumenStackedTextField(
         value = value,
@@ -146,7 +158,45 @@ fun LumenTextarea(
         message = lumenFieldSupportingText(description, errorMessage),
         messageIsError = errorMessage != null,
         singleLine = false,
-        minLines = minLines.coerceAtLeast(2)
+        minLines = minLines.coerceAtLeast(2),
+        maxLines = maxLines,
+        placeholder = placeholder,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions
+    )
+}
+
+/** State-based multiline input. Like the string overload, it fills its parent and starts at four lines. */
+@Composable
+fun LumenTextarea(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    errorMessage: String? = null,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    placeholder: String? = null,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
+    lineLimits: TextFieldLineLimits.MultiLine = TextFieldLineLimits.MultiLine(minHeightInLines = 4),
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null
+) {
+    LumenTextField(
+        state = state,
+        label = label,
+        modifier = modifier.fillMaxWidth(),
+        description = description,
+        errorMessage = errorMessage,
+        enabled = enabled,
+        readOnly = readOnly,
+        placeholder = placeholder,
+        inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
+        lineLimits = lineLimits,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction
     )
 }
 
@@ -397,12 +447,12 @@ fun LumenSlider(
                 )
             }
         }
+        val slider = remember(stepCount, valueRange) { SliderState(value, stepCount, valueRange) }
+        slider.value = value.coerceIn(valueRange.start, valueRange.endInclusive)
         Slider(
-            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+            state = slider,
             onValueChange = onValueChange,
             enabled = enabled,
-            valueRange = valueRange,
-            steps = stepCount,
             interactionSource = interaction,
             modifier = Modifier.semantics {
                 contentDescription = label
@@ -410,7 +460,7 @@ fun LumenSlider(
             },
             thumb = { LumenSliderThumb(enabled, tone = tone) },
             track = { state ->
-                LumenSliderTrack(0f, lumenSliderFraction(state.value, state.valueRange), stepCount, enabled, tone)
+                LumenSliderTrack(0f, lumenSliderFraction(state.value, state.trackRange), stepCount, enabled, tone)
             }
         )
     }

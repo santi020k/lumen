@@ -17,7 +17,6 @@ import androidx.compose.material3.adaptive.layout.calculateThreePaneScaffoldValu
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -47,7 +46,7 @@ fun LumenAdaptiveListDetailScaffold(
     detailPane: @Composable (String, Boolean) -> Unit
 ) {
     val windowDirective = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
-    val directive = if (LocalDensity.current.fontScale >= 2f) {
+    val directive = if (lumenUsesLargeText()) {
         windowDirective.copy(maxHorizontalPartitions = 1, maxVerticalPartitions = 1)
     } else windowDirective
     val role = if (selectedKey == null) ListDetailPaneScaffoldRole.List else ListDetailPaneScaffoldRole.Detail

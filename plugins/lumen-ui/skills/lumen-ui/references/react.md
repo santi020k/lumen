@@ -1,6 +1,6 @@
 # React Setup
 
-This example targets Lumen 5 and 6. Install the runtime adapter, then load the shared foundation once
+This example covers Lumen 5 through 7. Install the runtime adapter, then load the shared foundation once
 and the styles for each rendered component. V4 consumers retain their existing full stylesheet.
 
 ```bash
@@ -75,4 +75,6 @@ imports, and setup notes to apply. `pnpm exec lumen list recipes --target react`
 
 Import icons known at build time from the static entrypoint:
 `import { Icon, Search } from '@santi020k/lumen-react/icons'`, then `<Icon icon={Search} />`.
-`<Icon name="search" />` from the root loads the runtime registry, which bundles every icon.
+In Lumen 7 the root `<Icon name="search" />` loads the named icon on demand and shows its
+children while it loads. For server-rendered HTML, stream the page or preload named icons
+with `loadLumenIcon` from `@santi020k/lumen-core/icon-loader`.

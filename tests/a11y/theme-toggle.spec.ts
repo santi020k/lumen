@@ -3,6 +3,27 @@ import { expect, type Page, test } from '@playwright/test'
 const themeTrigger = (page: Page) => page.locator('header [data-theme-picker-trigger]')
 const themeGallery = (page: Page) => page.locator('header [data-theme-picker]')
 
+test('the documentation header groups the theme picker and mode switch under one accessible name', async ({ page }) => {
+  await page.goto('/docs/migrations', { waitUntil: 'domcontentloaded' })
+  const controls = page.getByRole('group', { name: 'Theme controls', exact: true })
+  await expect(controls).toBeVisible()
+  await expect(controls.locator('[data-theme-picker-trigger]')).toHaveAccessibleName(/Choose theme/)
+  await expect(controls.locator('[data-theme-toggle]')).toHaveAccessibleName(/Switch/)
+})
+
+test.describe('documentation header without scripting', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('offers the theme guide without an inactive mode switch', async ({ page }) => {
+    await page.goto('/docs/migrations', { waitUntil: 'domcontentloaded' })
+    const controls = page.getByRole('group', { name: 'Theme controls', exact: true })
+    const guide = controls.getByRole('link', { name: 'Themes', exact: true })
+    await expect(guide).toBeVisible()
+    await expect(guide).toHaveAttribute('href', '/docs/web#themes')
+    await expect(controls.getByRole('button')).toHaveCount(0)
+  })
+})
+
 const expectCurrentTheme = async (page: Page, label: string) => {
   await expect(themeTrigger(page)).toHaveAccessibleName(`Choose theme, current: ${label}`)
 }

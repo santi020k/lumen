@@ -1,9 +1,9 @@
 [
   {
     "id": "theme",
-    "imports": ["LumenTheme", "LumenText", "LumenFontFamily", "LumenColorSchemePreference"],
+    "imports": ["LumenTheme", "LumenText", "LumenNamedThemes", "LumenFontFamily", "LumenColorSchemePreference"],
     "state": [],
-    "body": "LumenTheme({fontFamily:LumenFontFamily.Inter,colorScheme:LumenColorSchemePreference.System}) { LumenText({text:'Theme follows system appearance.'}) }"
+    "body": "LumenTheme({namedTheme:LumenNamedThemes.Aura,headingFamily:LumenFontFamily.Manrope,colorScheme:LumenColorSchemePreference.System}) { LumenText({text:'Theme follows system appearance.'}) }"
   },
   {
     "id": "text",

@@ -10,7 +10,8 @@ import {
   documentationTargets,
   mirrorRepository,
   readSwiftPackageRoots,
-  stageSwiftPackage
+  stageSwiftPackage,
+  swiftPackageSummary
 } from './stage-swift-package.mjs'
 
 const execute = promisify(execFile)
@@ -80,6 +81,10 @@ test('the stage holds the manifest, its package folders and mirror metadata', as
 
   assert.match(readme, new RegExp(`https://github.com/${mirrorRepository}", from: "7\\.0\\.0"`, 'u'))
   assert.match(readme, /Lumen v7\.0\.0/u)
+  assert.ok(readme.includes('File → Add Package Dependencies'))
+  assert.ok(readme.includes('Exact Version** `7.0.0`'))
+  assert.ok(readme.includes('.product(name: "LumenUI", package: "lumen-swift")'))
+  assert.ok(readme.includes('packages/swift-widget/README.md'))
 
   // The Swift Package Index documents targets that Package.swift declares.
   const spi = await readFile(join(destination, '.spi.yml'), 'utf8')
@@ -105,18 +110,36 @@ test('the sync publishes a commit and a tag once per release', async t => {
   await git(workspace, 'init', '--quiet', '--bare', '--initial-branch=main', origin)
   await mkdir(join(stage, 'packages/swift'), { recursive: true })
   await writeFile(join(stage, 'Package.swift'), '// swift-tools-version: 6.0\n')
+  await writeFile(join(stage, '.spi.yml'), 'version: 1\n')
   await writeFile(join(stage, 'packages/swift/A.swift'), 'struct A {}\n')
 
-  const publish = async (mirror, tag) => {
-    await git(workspace, 'clone', '--quiet', origin, mirror)
-    await sync(stage, mirror, tag)
+  const publish = async (destination, tag) => {
+    await git(workspace, 'clone', '--quiet', origin, destination)
+    await sync(stage, destination, tag)
   }
 
-  await publish(join(workspace, 'first'), 'v7.0.0')
+  const mirror = join(workspace, 'first')
+  await publish(mirror, 'v7.0.0')
   assert.match((await git(origin, 'log', '--format=%s', 'main')).stdout, /^Publish Lumen v7\.0\.0$/mu)
 
+  const summary = await swiftPackageSummary(stage, mirror, 'v7.0.0', origin)
+  const request =
+    'https://github.com/SwiftPackageIndex/PackageList/issues/new?template=add_package.yml' +
+    '&title=Add+Lumen&list=https%3A%2F%2Fgithub.com%2Fsanti020k%2Flumen-swift.git'
+
+  assert.ok(summary.includes('.package(url: "https://github.com/santi020k/lumen-swift", exact: "7.0.0")'))
+  assert.ok(summary.includes(request))
+  assert.ok((await readFile(join(root, 'docs/native-release-runbook.md'), 'utf8')).includes(request))
+  await assert.rejects(swiftPackageSummary(stage, mirror, 'v7.0.0-rc.1', origin), /stable release tag/u)
+
   // An unchanged package still gets the next tag, on the same revision.
-  await publish(join(workspace, 'second'), 'v7.0.1')
+  const nextMirror = join(workspace, 'second')
+  await publish(nextMirror, 'v7.0.1')
+  const nextSummary = await swiftPackageSummary(stage, nextMirror, 'v7.0.1', origin)
+
+  assert.ok(nextSummary.includes('exact: "7.0.1"'))
+  assert.ok(!nextSummary.includes('issues/new'))
+
   const [first, second] = await Promise.all(
     ['v7.0.0', 'v7.0.1'].map(async tag => (await git(origin, 'rev-parse', `${tag}^{commit}`)).stdout)
   )
@@ -133,6 +156,14 @@ test('the sync publishes a commit and a tag once per release', async t => {
   await publish(join(workspace, 'fourth'), 'v7.1.0')
   const files = (await git(origin, 'ls-tree', '-r', '--name-only', 'v7.1.0')).stdout.trim().split('\n')
 
-  assert.deepEqual(files, ['Package.swift', 'packages/swift/B.swift'])
+  assert.deepEqual(files, ['.spi.yml', 'Package.swift', 'packages/swift/B.swift'])
   await assert.rejects(sync(stage, join(workspace, 'fourth'), 'main'))
+
+  // A local tag alone or a mismatch on a rerun must never produce a publication summary.
+  await git(mirror, 'tag', 'v7.0.2')
+  await assert.rejects(swiftPackageSummary(stage, mirror, 'v7.0.2', origin))
+  await git(mirror, 'tag', 'v7.1.0')
+  await assert.rejects(swiftPackageSummary(stage, mirror, 'v7.1.0', origin), /Unexpected public mirror tag/u)
+  await writeFile(join(stage, '.spi.yml'), 'version: 2\n')
+  await assert.rejects(swiftPackageSummary(stage, mirror, 'v7.0.0', origin), /\.spi\.yml at v7\.0\.0/u)
 })

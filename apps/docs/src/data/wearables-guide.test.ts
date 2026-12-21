@@ -64,6 +64,9 @@ describe('watch and wearables guide', () => {
     const swift = wearableSetupExamples.find(example => example.value === 'swift')?.code
     const wear = wearableSetupExamples.find(example => example.value === 'kotlin')?.code
 
+    expect(swift).toContain('url: "https://github.com/santi020k/lumen-swift"')
+    expect(swift).toContain('.product(name: "LumenUI", package: "lumen-swift")')
+    expect(swift).toContain('.product(name: "LumenIcons", package: "lumen-swift")')
     expect(swift).toContain(`exact: "${releaseManifest.release.swift.tag.slice(1)}"`)
     expect(wear).toContain(`com.santi020k:lumen-compose-wear:${releaseManifest.release.compose.version}`)
     expect(wear).not.toContain('implementation("com.santi020k:lumen-compose:')

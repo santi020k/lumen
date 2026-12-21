@@ -1,7 +1,7 @@
 import { getLumenDirectionalKey, type LumenTabsChangeDetail, scrollLumenTabIntoView } from '@santi020k/lumen-core'
 
 import { refreshScrollCues } from '../controllers/scroll-cue.js'
-import { queryScope } from '../scope.js'
+import { queryScope, scrollCueScope } from '../scope.js'
 
 import { getLoopedIndex } from './shared.js'
 
@@ -21,7 +21,7 @@ const synchronizedTabs = new WeakMap<HTMLElement, (value: string) => void>()
 const isEnabledTab = (tab: HTMLElement): boolean => !tab.matches(':disabled, [aria-disabled="true"]')
 
 const settleTabLayout = (root: HTMLElement): void => {
-  if (!root.querySelector('[data-ui-scroll-cue]')) return
+  if (!root.querySelector(scrollCueScope.selector)) return
 
   const viewport = root.ownerDocument.documentElement
 

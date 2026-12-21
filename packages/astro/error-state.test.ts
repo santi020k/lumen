@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { lumenErrorStateHomeLabel, lumenErrorStateNotFoundDefaults } from '@santi020k/lumen-core'
+// Load Icon.astro's full catalog with the other imports, before compiling the fixtures.
+import '@santi020k/lumen-core/icons'
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
 import { afterAll, beforeAll, describe, expect, test as it } from 'vitest'
 

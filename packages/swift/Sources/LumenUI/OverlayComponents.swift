@@ -415,6 +415,7 @@ public struct LumenMenuItem {
 public struct LumenMenu<MenuLabel: View>: View {
     private let items: [LumenMenuItem]
     private let label: MenuLabel
+    private let accessibleName: LumenTextContent?
 
     public init(
         items: [LumenMenuItem],
@@ -422,10 +423,22 @@ public struct LumenMenu<MenuLabel: View>: View {
     ) {
         self.items = items
         self.label = label()
+        self.accessibleName = nil
+    }
+
+    /// Names the native menu trigger when its visual label is decorative.
+    public init(
+        items: [LumenMenuItem],
+        accessibilityLabel: LumenTextContent,
+        @ViewBuilder label: () -> MenuLabel
+    ) {
+        self.items = items
+        self.label = label()
+        self.accessibleName = accessibilityLabel
     }
 
     public var body: some View {
-        Menu {
+        let menu = Menu {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 Button(role: item.role, action: item.action) {
                     switch item.icon {
@@ -442,6 +455,11 @@ public struct LumenMenu<MenuLabel: View>: View {
         } label: {
             label
         }
+        if let accessibleName {
+            menu.accessibilityLabel(accessibleName.text)
+        } else {
+            menu
+        }
     }
 }
 #endif
@@ -449,26 +467,38 @@ public struct LumenMenu<MenuLabel: View>: View {
 /// A Lumen-styled button backed by SwiftUI's native ShareLink presentation.
 #if !os(tvOS)
 public struct LumenShareButton: View {
-    private let shareLink: AnyView
+    private let shareLink: (Alignment?) -> AnyView
+    private var alignment: Alignment?
+
+    /// Expands the label inside the styled ShareLink, including its background and hit target.
+    public func fullWidth(alignment: Alignment = .center) -> Self {
+        var copy = self
+        copy.alignment = alignment
+        return copy
+    }
 
     public init<Label: View>(
         item: String,
         @ViewBuilder label: () -> Label
     ) {
-        shareLink = AnyView(
-            ShareLink(item: item, label: label)
-                .buttonStyle(LumenButtonStyle(intent: .secondary))
-        )
+        let content = label()
+        shareLink = { alignment in
+            AnyView(ShareLink(item: item) {
+                content.frame(maxWidth: alignment == nil ? nil : .infinity, alignment: alignment ?? .center)
+            })
+        }
     }
 
     public init<Label: View>(
         item: URL,
         @ViewBuilder label: () -> Label
     ) {
-        shareLink = AnyView(
-            ShareLink(item: item, label: label)
-                .buttonStyle(LumenButtonStyle(intent: .secondary))
-        )
+        let content = label()
+        shareLink = { alignment in
+            AnyView(ShareLink(item: item) {
+                content.frame(maxWidth: alignment == nil ? nil : .infinity, alignment: alignment ?? .center)
+            })
+        }
     }
 
     @available(tvOS, unavailable)
@@ -482,10 +512,12 @@ public struct LumenShareButton: View {
         preview: SharePreview<PreviewImage, PreviewIcon>,
         @ViewBuilder label: () -> Label
     ) {
-        shareLink = AnyView(
-            ShareLink(item: item, preview: preview, label: label)
-                .buttonStyle(LumenButtonStyle(intent: .secondary))
-        )
+        let content = label()
+        shareLink = { alignment in
+            AnyView(ShareLink(item: item, preview: preview) {
+                content.frame(maxWidth: alignment == nil ? nil : .infinity, alignment: alignment ?? .center)
+            })
+        }
     }
 
     public init(_ label: LocalizedStringKey = "Share", item: String) {
@@ -500,8 +532,17 @@ public struct LumenShareButton: View {
         }
     }
 
+    public init(_ label: LumenTextContent, item: URL) {
+        self.init(item: item) { label.text }
+    }
+
+    public init(_ label: LumenTextContent, item: String) {
+        self.init(item: item) { label.text }
+    }
+
     public var body: some View {
-        shareLink
+        shareLink(alignment)
+            .buttonStyle(LumenButtonStyle(intent: .secondary))
     }
 }
 #endif

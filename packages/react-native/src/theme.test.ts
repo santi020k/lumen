@@ -14,6 +14,7 @@ import { createLumenTheme } from './theme.js'
 import { auraTheme } from './themes/aura.js'
 import { classicTheme } from './themes/classic.js'
 import { luminousTheme } from './themes/luminous.js'
+import { monoTheme } from './themes/mono.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
 import { signalTheme } from './themes/signal.js'
@@ -66,6 +67,28 @@ describe('native appearance presets', () => {
     expect(
       resolveLumenTextStyle(createLumenTheme(scheme, { fonts: 'bundled', preset: 'glass' }), 'body', 'ios').fontFamily
     ).toBe('Inter')
+  })
+
+  it('pairs independent heading and body faces including Android and web fallbacks', () => {
+    const theme = createLumenTheme('light', {
+      definition: {
+        dark: {},
+        light: {},
+        typography: {
+          androidFamily: 'body_static',
+          androidHeadingFamily: 'display_static',
+          family: 'Body',
+          headingFamily: 'Display'
+        }
+      }
+    })
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('Body')
+    expect(resolveLumenTextStyle(theme, 'caption', 'android').fontFamily).toBe('body_static')
+    for (const variant of ['headline', 'title', 'titleSm', 'display'] as const) {
+      expect(resolveLumenTextStyle(theme, variant, 'ios').fontFamily).toBe('Display')
+      expect(resolveLumenTextStyle(theme, variant, 'android').fontFamily).toBe('display_static')
+      expect(resolveLumenTextStyle(theme, variant, 'web').fontFamily).toContain('"Display", "Body"')
+    }
   })
 
   it('customizes precise numeric scales and typography after selecting a preset', () => {
@@ -166,6 +189,7 @@ describe('product theme appearance', () => {
     { name: 'voltage', definition: voltageTheme },
     { name: 'signal', definition: signalTheme },
     { name: 'studio', definition: studioTheme },
+    { name: 'mono', definition: monoTheme },
     { name: 'aura', definition: auraTheme }
   ] as const
 
@@ -634,5 +658,12 @@ describe('Lumen Aura', () => {
     expect(lumenThemeFonts.geist).toMatchObject({ family: 'Geist', file: 'Geist.ttf', weights: [100, 900] })
     expect(lumenThemeFontSources(auraTheme)).toEqual({ Geist: lumenThemeFonts.geist.source })
     expect(Object.keys(lumenThemeFontSources(auraTheme, studioTheme)).sort()).toEqual(['Geist', 'Inter'])
+  })
+})
+
+describe('Mono', () => {
+  it('uses a bundled monospace face, square cards and compact spacing', () => {
+    expect(lumenThemeFontSources(monoTheme)).toEqual({ 'JetBrains Mono': lumenThemeFonts['jetbrains-mono'].source })
+    expect(monoTheme).toMatchObject({ density: 'compact', flatCards: true, radii: { sm: 0, md: 0, lg: 0 } })
   })
 })

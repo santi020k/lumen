@@ -7,8 +7,10 @@ on:
     paths:
       - .github/workflows/gpui-theme.yml
       - .github/workflows/publish-gpui-ce.yml
+      - .github/workflows/publish-gpui-fonts.yml
       - .github/workflows/publish-gpui-theme.yml
       - .github/workflows/publish-gpui.yml
+      - packages/gpui-fonts/**
       - packages/gpui-theme/**
       - packages/gpui/**
       - packages/gpui-ce/**
@@ -28,8 +30,10 @@ on:
     paths:
       - .github/workflows/gpui-theme.yml
       - .github/workflows/publish-gpui-ce.yml
+      - .github/workflows/publish-gpui-fonts.yml
       - .github/workflows/publish-gpui-theme.yml
       - .github/workflows/publish-gpui.yml
+      - packages/gpui-fonts/**
       - packages/gpui-theme/**
       - packages/gpui/**
       - packages/gpui-ce/**
@@ -109,8 +113,30 @@ jobs:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --no-deps --locked --all-features
 
-      - name: Verify the packaged crate
-        run: cargo package --locked
+      - name: Verify the optional font crate
+        working-directory: packages/gpui-fonts
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+          cargo package --locked
+
+      - name: Package both crates before the dependency reaches crates.io
+        working-directory: .
+        run: |
+          # Cargo stages the workspace members together and verifies the unpacked archives
+          # against each other. Keep the repository's two independent lockfiles.
+          workspace="$(mktemp -d)"
+          git archive HEAD packages/gpui-fonts packages/gpui-theme | tar -x -C "$workspace"
+          cd "$workspace"
+          printf '%s\n' '[workspace]' 'resolver = "3"' 'members = ["packages/gpui-fonts", "packages/gpui-theme"]' > Cargo.toml
+          cp packages/gpui-theme/Cargo.lock Cargo.lock
+          cargo package --locked --workspace --all-features
+          tar -tzf target/package/lumen-gpui-theme-*.crate > theme-files.txt
+          if grep -E '\.(ttf|woff2)$' theme-files.txt; then
+            echo "The theme archive must leave font files in lumen-gpui-fonts." >&2
+            exit 1
+          fi
 
   msrv:
     name: MSRV compatibility
@@ -133,12 +159,18 @@ jobs:
       - name: Check the minimum supported Rust version
         run: cargo "+${LUMEN_GPUI_MSRV}" check --locked --lib --all-features
 
+      - name: Test the proposed Rust 1.85 minimum before changing the declared version
+        run: |
+          rustup toolchain install 1.85.0 --profile minimal
+          cargo +1.85.0 test --locked --all-features --ignore-rust-version
+          cargo +1.85.0 test --locked --manifest-path ../gpui-fonts/Cargo.toml --ignore-rust-version
+
   examples:
     name: GPUI example (${{ matrix.example }})
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
     if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
     # Both examples compile real GPUI backends: the showcase checks every ThemeSet JSON against
-    # gpui-component (gpui-kit on gpui-pre), and the gpui-ce example runs a headless gpui-ce app.
+    # gpui-component (gpui-kit on gpui 0.3), and the gpui-ce example runs a headless gpui-ce app.
     runs-on: xcode-27
     timeout-minutes: 45
     env:
@@ -190,7 +222,7 @@ jobs:
     name: lumen-gpui crate
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
     if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
-    # lumen-gpui builds on gpui-kit (gpui-component on gpui-pre), which compiles a real GPUI backend.
+    # lumen-gpui builds on gpui-kit (gpui-component on gpui 0.3), which compiles a real GPUI backend.
     runs-on: xcode-27
     timeout-minutes: 45
     env:
@@ -279,6 +311,15 @@ jobs:
           key: lumen-gpui-ce-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/gpui-ce/Cargo.lock') }}
           restore-keys: |
             lumen-gpui-ce-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
+
+      - name: Check GPUI CE on its minimum supported Rust version
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/lumen-gpui-ce-msrv
+        run: |
+          msrv="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
+          test -n "$msrv"
+          rustup toolchain install "$msrv" --profile minimal
+          cargo "+$msrv" check --locked --lib --all-features
 
       # The AI widget state is framework-independent and shared with lumen-gpui word for word.
       - name: Check the shared widget state matches lumen-gpui

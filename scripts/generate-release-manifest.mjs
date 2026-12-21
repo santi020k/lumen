@@ -88,6 +88,11 @@ const gpuiCeVersion = readGpuiCrateVersion(
   'packages/gpui-ce/Cargo.toml'
 )
 
+const gpuiFontsVersion = readGpuiCrateVersion(
+  await readFile(join(repositoryRoot, 'packages', 'gpui-fonts', 'Cargo.toml'), 'utf8'),
+  'packages/gpui-fonts/Cargo.toml'
+)
+
 const gpuiThemeVersion = readGpuiCrateVersion(
   await readFile(join(repositoryRoot, 'packages', 'gpui-theme', 'Cargo.toml'), 'utf8'),
   'packages/gpui-theme/Cargo.toml'
@@ -118,6 +123,10 @@ const manifest = {
     gpuiCe: {
       crate: 'lumen-gpui-ce',
       version: gpuiCeVersion
+    },
+    gpuiFonts: {
+      crate: 'lumen-gpui-fonts',
+      version: gpuiFontsVersion
     },
     gpuiTheme: {
       crate: 'lumen-gpui-theme',

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act, useState } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client'
+import { renderToString } from 'react-dom/server'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -143,6 +144,77 @@ test('a DataTable inside the view leaves empty results to the view status and st
     status.textContent?.includes('No matching records')
   )
   expect(emptyStatuses).toHaveLength(1)
+})
+
+test('keeps the same empty-results live region across page changes', async () => {
+  await render({ rows: [] })
+  const status = container.querySelector('p[role="status"]')
+  expect(status?.textContent).toContain('No matching records')
+  await render({})
+  expect(container.querySelector('p[role="status"]')).toBe(status)
+  expect(status?.textContent).toBe('')
+  await render({ rows: [] })
+  expect(status?.textContent).toContain('No matching records')
+})
+
+test('refreshes the same empty message for a different search or filter only', async () => {
+  await render()
+  await changeSearch('missing')
+  const status = get('p[role="status"]')
+  const first = status.firstChild
+  expect(first?.textContent).toBe('No matching records')
+
+  await changeSearch('other')
+  const second = status.firstChild
+  expect(get('p[role="status"]')).toBe(status)
+  expect(second?.textContent).toBe('No matching records')
+  expect(second).not.toBe(first)
+
+  await render({ label: 'Updated loans' })
+  expect(status.firstChild).toBe(second)
+  await changeSelect('status', 'due')
+  expect(get('p[role="status"]')).toBe(status)
+  expect(status.textContent).toBe('No matching records')
+  expect(status.firstChild).not.toBe(second)
+})
+
+test('hydrates server-rendered loading and empty statuses without replacing the live regions', async () => {
+  await run(() => {
+    root.unmount()
+  })
+  const view = (loading: boolean) => (
+    <>
+      <DataTable columns={[{ key: 'name' }]} loading={loading} rows={[]} />
+      <DataTableView rows={loading ? [] : rows} columns={columns} getRowId={row => row.id} label="Loans">
+        {() => null}
+      </DataTableView>
+    </>
+  )
+  container.innerHTML = renderToString(view(true))
+  const busy = get('.ui-data-table > [role="status"]')
+  const empty = get('p[role="status"]')
+  expect(busy.textContent).toBe('Loading rows')
+  expect(empty.textContent).toBe('No matching records')
+
+  const recover = vi.fn()
+  await run(() => {
+    root = hydrateRoot(container, view(true), { onRecoverableError: recover })
+  })
+  expect(recover).not.toHaveBeenCalled()
+  expect(get('.ui-data-table > [role="status"]')).toBe(busy)
+  expect(get('p[role="status"]')).toBe(empty)
+  expect(busy.textContent).toBe('Loading rows')
+  expect(empty.textContent).toBe('No matching records')
+  await run(() => {
+    root.render(view(false))
+  })
+  expect(busy.textContent).toBe('')
+  expect(empty.textContent).toBe('')
+  await run(() => {
+    root.render(view(true))
+  })
+  expect(busy.textContent).toBe('Loading rows')
+  expect(empty.textContent).toBe('No matching records')
 })
 
 test('searches underlying values and presents a usable empty result', async () => {

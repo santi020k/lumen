@@ -8,18 +8,21 @@ const snapshot = {
     catalogHash: 'released-catalog',
     componentCount: 182,
     nativeComponentCount: 100,
-    serverVersion: '4.0.0'
-  }
+    serverVersion: '7.0.0'
+  },
+  migrationV6: { changes: [{ id: 'removed-icon-aliases' }], status: 'draft', targetVersion: '6.0.0' },
+  migrationV7: { changes: [{ id: 'core-phone-subpath' }], status: 'approved', targetVersion: '7.0.0' }
 }
 
 const mockHosted = (overrides = {}) => {
   const seen = []
-  const coverage = { components: [], native: [], prompts: [], setups: [] }
+  const coverage = { components: [], migrations: [], native: [], prompts: [], setups: [] }
   const adapters = {
     astro: '@santi020k/lumen-astro',
     compose: 'com.santi020k:lumen-compose',
     dioxus: 'lumen-dioxus',
     elements: '@santi020k/lumen-elements',
+    gpui: 'lumen-gpui-theme',
     harmonyos: '@santi020k/lumen-arkui',
     react: '@santi020k/lumen-react',
     'react-native': '@santi020k/lumen-react-native',
@@ -45,13 +48,14 @@ const mockHosted = (overrides = {}) => {
     if (!options?.body) return Response.json({ status: overrides.health ?? 'ok' })
 
     const { method, params } = JSON.parse(options.body)
-    const target = overrides.ignoresTarget ? null : new URL(url).searchParams.get('target')
+    const { searchParams } = new URL(url)
+    const target = overrides.ignoresTarget ? null : searchParams.get('target')
 
     if (target === 'unknown-target' && !overrides.acceptsUnknownTarget)
       return Response.json({ error: 'Unknown Lumen MCP target "unknown-target".' }, { status: 400 })
 
     if (method === 'initialize')
-      return Response.json({ result: { serverInfo: { version: overrides.version ?? '4.0.0' } } })
+      return Response.json({ result: { serverInfo: { version: overrides.version ?? snapshot.meta.serverVersion } } })
 
     if (method === 'tools/list' && target === 'react')
       return Response.json({
@@ -114,6 +118,8 @@ const mockHosted = (overrides = {}) => {
       })
 
     if (method === 'prompts/get') {
+      if (params.name === 'lumen-migrate') assert.equal(params.arguments.targetVersion, '7.0.0')
+
       coverage.prompts.push({ name: params.name, target: params.arguments.target })
 
       if (params.arguments.target === overrides.unsupportedPromptTarget)
@@ -136,11 +142,35 @@ const mockHosted = (overrides = {}) => {
 
     assert.equal(method, 'tools/call')
 
+    if (!searchParams.has('structured')) {
+      assert.equal(params.name, 'lumen_get_meta')
+
+      return Response.json({
+        result: {
+          content: [{ text: overrides.metadataText ?? `Catalog hash: ${snapshot.meta.catalogHash}`, type: 'text' }],
+          ...(overrides.structuredByDefault ? { structuredContent: { meta: snapshot.meta } } : {})
+        }
+      })
+    }
+
+    assert.equal(searchParams.get('structured'), '1')
+
     if (params.name === 'lumen_get_meta')
       return Response.json({ result: { structuredContent: { meta: { ...snapshot.meta, ...overrides.meta } } } })
 
     if (params.name === 'lumen_diagnose')
       return Response.json({ result: { structuredContent: { status: overrides.diagnosis ?? 'healthy' } } })
+
+    if (params.name === 'lumen_get_migration') {
+      coverage.migrations.push(params.arguments)
+
+      const contract =
+        params.arguments.targetVersion === '6.0.0'
+          ? { ...snapshot.migrationV6, ...overrides.previousMigration }
+          : { ...snapshot.migrationV7, ...overrides.defaultMigration }
+
+      return Response.json({ result: { structuredContent: contract } })
+    }
 
     if (params.name === 'lumen_get_setup') {
       const { target } = params.arguments
@@ -214,12 +244,27 @@ const mockHosted = (overrides = {}) => {
 }
 
 test('verifies the exact released catalog and retrieves old and new usage contracts', async () => {
-  const { request, seen } = mockHosted()
+  const { coverage, request, seen } = mockHosted()
 
   await verifyHostedMcp(snapshot, request)
 
+  assert.deepEqual(coverage.migrations, [{}, { targetVersion: '6.0.0' }])
+
   for (const name of ['Button', 'DataTable', 'WaterfallChart', 'CalendarHeatmap', 'FunnelChart', 'BoxPlot']) {
     assert.ok(seen.includes(name))
+  }
+})
+
+test('requires text by default and the released v7 and v6 migration contracts in structured mode', async () => {
+  for (const [overrides, diagnostic] of [
+    [{ metadataText: '' }, /metadata omitted the released catalog hash/u],
+    [{ structuredByDefault: true }, /returned structured data by default/u],
+    [{ defaultMigration: snapshot.migrationV6 }, /default target returned the wrong version/u],
+    [{ defaultMigration: { status: 'draft' } }, /default target returned a stale contract status/u],
+    [{ previousMigration: snapshot.migrationV7 }, /6\.0\.0 returned the wrong version/u],
+    [{ previousMigration: { changes: [] } }, /6\.0\.0 does not match the released changes/u]
+  ]) {
+    await assert.rejects(verifyHostedMcp(snapshot, mockHosted(overrides).request), diagnostic)
   }
 })
 
@@ -265,6 +310,7 @@ test('retrieves every adapter and the focused widget and wearable packages', asy
     'compose',
     'dioxus',
     'elements',
+    'gpui',
     'harmonyos',
     'react',
     'react-native',
@@ -298,6 +344,7 @@ test('rejects missing platform contracts and incorrect native package or OS meta
 
 test('requires setup and all workflow prompts for every platform target', async () => {
   for (const [overrides, diagnostic] of [
+    [{ missingSetup: 'gpui' }, /missing setup for gpui/u],
     [{ missingSetup: 'harmonyos' }, /missing setup for harmonyos/u],
     [{ missingSetup: 'widgetkit' }, /missing setup for widgetkit/u],
     [{ missingSetup: 'wearos' }, /missing setup for wearos/u],

@@ -9,6 +9,9 @@ use super::super::frame::{ChartPresentation, plot_label, render_frame};
 use super::super::model::{
     ChartDatum, ChartDomain, ChartLabels, ChartSeries, ChartTone, format_with, summarize,
 };
+use super::super::native_paints::{
+    NativeChartPaints, paint_attributes, plot_style, use_native_chart_paints,
+};
 use super::super::scale::{
     CategoryTick, CategoryTickOptions, TickFormatter, axis_domain, axis_padding, category_ticks,
     chart_ticks, estimate_chart_label_width, format_ticks, scale_value,
@@ -557,7 +560,7 @@ struct IntervalOptions<'a> {
 #[derive(Clone, PartialEq)]
 struct MarkView {
     key: String,
-    tone: &'static str,
+    tone: ChartTone,
     x: String,
     y: String,
     width: String,
@@ -572,6 +575,7 @@ struct MarkView {
 
 /// `IntervalPlot`: the summary text and the plot body.
 fn interval_plot(options: IntervalOptions<'_>) -> (Option<String>, Element) {
+    let native_paints = use_native_chart_paints(ChartTone::Series1);
     let IntervalOptions {
         model,
         value_label,
@@ -622,7 +626,7 @@ fn interval_plot(options: IntervalOptions<'_>) -> (Option<String>, Element) {
         .enumerate()
         .map(|(index, mark)| MarkView {
             key: mark.key.clone(),
-            tone: mark.tone.class_name(),
+            tone: mark.tone,
             x: js_number(mark.x),
             y: js_number(mark.y),
             width: js_number(mark.width),
@@ -640,7 +644,7 @@ fn interval_plot(options: IntervalOptions<'_>) -> (Option<String>, Element) {
         })
         .collect();
     let plot = plot_label(attributes, heading, &labels.chart_data);
-    let svg = interval_svg(&model, &marks);
+    let svg = interval_svg(&model, &marks, native_paints);
     let table = show_table.then(|| interval_table(&labels, &value_label, counts.is_some(), &marks));
     let body = rsx! {
         p { class: "ui-chart__axis-title", "{value_label}" }
@@ -654,10 +658,16 @@ fn interval_plot(options: IntervalOptions<'_>) -> (Option<String>, Element) {
 }
 
 /// The interval plot's SVG: value grid, category labels, waterfall connectors, and bars.
-fn interval_svg(model: &IntervalModel, marks: &[MarkView]) -> Element {
+fn interval_svg(
+    model: &IntervalModel,
+    marks: &[MarkView],
+    native_paints: Option<NativeChartPaints>,
+) -> Element {
     let frame = &model.frame;
     let view_box = format!("0 0 {} {}", js_number(frame.width), js_number(frame.height));
     let viewbox_width = js_number(frame.width);
+    let viewbox_height = js_number(frame.height);
+    let svg_style = plot_style(native_paints, &viewbox_width, &viewbox_height);
     let left = js_number(frame.left);
     let right = js_number(frame.right);
     let text_x = js_number(frame.left - 8.0);
@@ -693,14 +703,27 @@ fn interval_svg(model: &IntervalModel, marks: &[MarkView]) -> Element {
         .collect();
 
     rsx! {
-        svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: {viewbox_width}", "viewBox": "{view_box}",
+        svg {
+            "aria-hidden": "true",
+            "style": "{svg_style}",
+            "viewBox": "{view_box}",
+            width: native_paints.map(|_| viewbox_width.clone()),
+            height: native_paints.map(|_| viewbox_height.clone()),
             g { class: "ui-chart__grid",
                 for (key, y, text) in grid {
-                    line { key: "{key}", "x1": "{left}", "x2": "{right}", "y1": "{y}", "y2": "{y}" }
-                    text { "x": "{text_x}", "y": "{y}", "{text}" }
+                    line {
+                        key: "{key}", "x1": "{left}", "x2": "{right}", "y1": "{y}", "y2": "{y}",
+                        ..paint_attributes(native_paints, "grid-line", None),
+                    }
+                    text {
+                        "x": "{text_x}", "y": "{y}",
+                        ..paint_attributes(native_paints, "grid-label", None),
+                        "{text}"
+                    }
                 }
             }
             g { class: "ui-chart__axis-labels",
+                ..paint_attributes(native_paints, "axis-label", None),
                 for (index, anchor, x, label) in axis {
                     text { key: "{index}", "text-anchor": anchor, "x": "{x}", "y": "{axis_y}", "{label}" }
                 }
@@ -713,17 +736,19 @@ fn interval_svg(model: &IntervalModel, marks: &[MarkView]) -> Element {
                     "x2": "{x2}",
                     "y1": "{y}",
                     "y2": "{y}",
+                    ..paint_attributes(native_paints, "connector", None),
                 }
             }
             g { class: "ui-bar-chart__marks",
                 for mark in marks.iter() {
                     rect {
                         key: "{mark.key}",
-                        class: mark.tone,
+                        class: mark.tone.class_name(),
                         "x": "{mark.x}",
                         "y": "{mark.y}",
                         "width": "{mark.width}",
                         "height": "{mark.height}",
+                        ..paint_attributes(native_paints, "bar", Some(mark.tone)),
                         title { "{mark.title}" }
                     }
                 }

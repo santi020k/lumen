@@ -10,7 +10,7 @@ plugins {
     id("com.android.library")
     id("maven-publish")
     id("org.jetbrains.kotlinx.binary-compatibility-validator") version "0.18.2"
-    id("org.jetbrains.dokka-javadoc") version "2.3.0"
+    id("org.jetbrains.dokka-javadoc") version "2.3.1"
     id("org.jetbrains.kotlin.plugin.compose")
     id("signing")
 }
@@ -91,7 +91,7 @@ apiValidation {
 
 fun Project.configureBinaryApiValidation() {
     pluginManager.withPlugin("com.android.library") {
-        dependencies.add("bcv-rt-jvm-cp", "org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21")
+        dependencies.add("bcv-rt-jvm-cp", "org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
 
         val generatedApi = layout.buildDirectory.file("api/${project.name}.api")
         val referenceApi = layout.projectDirectory.file("api/${project.name}.api")
@@ -228,7 +228,9 @@ tasks.named("apiDump") {
 
 android {
     namespace = "com.santi020k.lumen"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 23
@@ -260,7 +262,7 @@ dependencies {
             because("Android Gradle Plugin 9.5 requires compatible Lifecycle lint checks")
         }
     }
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
 
     implementation(composeBom)
     implementation("androidx.compose.animation:animation")

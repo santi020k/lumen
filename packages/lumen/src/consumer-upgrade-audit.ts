@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { extname, relative, resolve } from 'node:path'
+import { basename, extname, relative, resolve, sep } from 'node:path'
 
 import { major, satisfies, valid } from 'semver'
 
@@ -8,6 +8,7 @@ import { bundledReleaseTarget, consumerPackageVersion, consumerReleaseVersions }
 import { type ConsumerInventory, inspectLumenConsumer } from './consumer-rollout.js'
 import type { LumenDiagnosticFinding } from './integration-diagnostics.js'
 import { discoverSourceFiles } from './source-parsing.js'
+import { terminalLine } from './terminal-output.js'
 import { findLumen6BehaviorReviews } from './v6-consumer-review.js'
 
 interface LumenConsumerUpgradeFinding extends LumenDiagnosticFinding {
@@ -29,6 +30,24 @@ const review = (
   classification: LumenConsumerUpgradeFinding['classification'] = 'compatibility-review'
 ): LumenConsumerUpgradeFinding => ({ file, rule, message, remediation, severity: 'advisory', classification })
 
+const resolutionFile = (inventory: ConsumerInventory): string =>
+  inventory.references.find(item => item.source === 'lockfile')?.file ?? 'pnpm-lock.yaml'
+
+const resolutionAdvice = (npm: boolean, umbrella: boolean, version: string): string => {
+  const verify = npm ? 'npm ci' : 'pnpm install --frozen-lockfile'
+
+  if (!umbrella) return `Update the affected dependency and verify the resulting lockfile with ${verify}.`
+
+  const inspect = npm ? 'npm explain @santi020k/lumen' : 'pnpm why @santi020k/lumen'
+  const update = npm ? 'npm update @santi020k/lumen --package-lock-only' : 'pnpm update --recursive @santi020k/lumen'
+
+  return [
+    'Refresh the transitive umbrella even if the adapters already match.',
+    `Inspect the parent ranges with ${inspect}. If compatible, try ${update}.`,
+    `Preserve peer and release-age policies, confirm only ${version} resolves and run ${verify}.`
+  ].join(' ')
+}
+
 const resolutionFindings = (
   inventory: ConsumerInventory,
   targetVersion: string,
@@ -39,18 +58,22 @@ const resolutionFindings = (
     inventory.references.filter(item => item.source !== 'lockfile').map(item => item.packageName)
   )
 
+  const file = resolutionFile(inventory)
+
   for (const [name, versions] of Object.entries(inventory.resolvedVersions)) {
     const expectedVersion = consumerPackageVersion(name, targetVersion, packageVersions)
 
     if (versions.some(version => version !== expectedVersion)) {
       findings.push(
         review(
-          'pnpm-lock.yaml',
+          file,
           'consumer-resolved-version',
           `${name} resolves ${versions.join(', ')}; target is ${expectedVersion}.`,
-          name === '@santi020k/lumen' && !declared.has(name)
-            ? 'Refresh the transitive umbrella, verify compatible overrides and run a frozen install.'
-            : 'Update through the repository package manager and verify the resulting lockfile with a frozen install.',
+          resolutionAdvice(
+            file === 'package-lock.json',
+            name === '@santi020k/lumen' && !declared.has(name),
+            expectedVersion
+          ),
           'compatibility-failure'
         )
       )
@@ -100,12 +123,14 @@ const versionFindings = (
   findings.push(...resolutionFindings(inventory, targetVersion, packageVersions))
 
   for (const warning of inventory.warnings.filter(item => item.includes('has no verified resolution'))) {
+    const npm = warning.includes('package-lock.json')
+
     findings.push(
       review(
-        'pnpm-lock.yaml',
+        npm ? 'package-lock.json' : 'pnpm-lock.yaml',
         'consumer-resolution-unverified',
         warning,
-        'Generate the lockfile with pnpm and rerun the audit.',
+        `Generate the lockfile with ${npm ? 'npm' : 'pnpm'} and rerun the audit.`,
         'compatibility-review'
       )
     )
@@ -117,10 +142,10 @@ const versionFindings = (
     findings.push({ ...finding, classification: 'compatibility-review' })
   }
 
-  // lumen doctor reports Lumen 6 removals as removed-* rules and Lumen 7 moves as moved-* rules.
+  // The v5 migration API still exists in Lumen 6. Only report its retirement for v7 and later.
   const upgradeRules = [
     ...(major(targetVersion) >= 6 ? ['removed-'] : []),
-    ...(major(targetVersion) >= 7 ? ['moved-'] : [])
+    ...(major(targetVersion) >= 7 ? ['moved-', 'retired-'] : [])
   ]
 
   if (upgradeRules.length) {
@@ -137,16 +162,70 @@ const versionFindings = (
   return findings
 }
 
-const sourceFindings = (file: string, source: string): LumenConsumerUpgradeFinding[] => {
+const stylesheetExtensions = new Set(['.css', '.less', '.scss'])
+const markupAndScripts = [
+  '.astro',
+  '.cjs',
+  '.cts',
+  '.htm',
+  '.html',
+  '.js',
+  '.jsx',
+  '.mdx',
+  '.mjs',
+  '.mts',
+  '.svelte',
+  '.ts',
+  '.tsx',
+  '.vue'
+]
+
+// Keep hand-authored public styles in scope. Only skip recognizable generated assets and Lumen copies.
+const isBundledSource = (file: string, source: string): boolean => {
+  const ext = extname(file)
+  const name = basename(file)
+  const parts = file.split(sep)
+
+  if (
+    ext === '.css' &&
+    (source.startsWith('/* Generated by scripts/generate-component-css.mjs') ||
+      source.startsWith('/* Generated by scripts/generate-critical-web-css.mjs') ||
+      source.startsWith('/* Lumen UI\n * Standalone component CSS') ||
+      source.startsWith('/*\n * Compatibility stylesheet entry for existing Astro consumers.'))
+  )
+    return true
+
+  if (!['.css', '.js', '.cjs', '.mjs'].includes(ext)) return false
+  if (parts.includes('_astro') || parts.includes('.open-next')) return true
+  if (!parts.includes('public')) return false
+
+  return (
+    name.endsWith(`.min${ext}`) ||
+    name.endsWith(`.bundle${ext}`) ||
+    (['lumen.js', 'lumen.mjs', 'lumen.css'].includes(name) &&
+      (source.includes('@layer lumen.components') ||
+        (source.includes('data-ui-') && source.includes('ui:theme-change'))))
+  )
+}
+
+const sourceFindings = (file: string, source: string, targetVersion: string): LumenConsumerUpgradeFinding[] => {
   const findings: LumenConsumerUpgradeFinding[] = []
 
   if (file.endsWith('.patch') && (file.includes('lumen') || source.includes('@santi020k/lumen'))) {
+    // The old React package lacked this CSS export. Never remove a patch automatically:
+    // it may also contain other changes the application still needs.
+    const workspacePanel =
+      major(targetVersion) >= 7 &&
+      source.split('\n').some(line => line.startsWith('+') && line.includes('"./styles/workspace-panel.css"'))
+
     findings.push(
       review(
         file,
         'consumer-package-patch',
         'A local Lumen package patch needs migration review.',
-        'Compare each patch with the target implementation. Chart padding/axis fixes may already be upstream; remove only after equivalent behavior and mobile/desktop visuals pass.'
+        workspacePanel
+          ? 'Lumen React 7 exports styles/workspace-panel.css. Review the remaining hunks and try the unpatched package at narrow and wide rail widths.'
+          : 'Compare each patch with the target implementation. Chart padding/axis fixes may already be upstream; remove only after equivalent behavior and mobile/desktop visuals pass.'
       )
     )
   }
@@ -166,7 +245,7 @@ const sourceFindings = (file: string, source: string): LumenConsumerUpgradeFindi
     )
   }
 
-  if (file.endsWith('.css') && source.includes('.ui-')) {
+  if (stylesheetExtensions.has(extname(file)) && source.includes('.ui-')) {
     findings.push(
       review(
         file,
@@ -183,15 +262,17 @@ const sourceFindings = (file: string, source: string): LumenConsumerUpgradeFindi
 const webAdapters = new Set(['@santi020k/lumen-astro', '@santi020k/lumen-react', '@santi020k/lumen-elements'])
 
 /** The lowest installed web adapter major, or Infinity when the lockfile names none. */
-const installedWebMajor = (inventory: ConsumerInventory): number =>
-  Math.min(
-    ...inventory.references
-      .filter(
-        reference =>
-          reference.source === 'lockfile' && webAdapters.has(reference.packageName) && valid(reference.version)
-      )
-      .map(reference => major(reference.version))
-  )
+const installedWebMajor = (inventory: ConsumerInventory): number => {
+  let minimum = Number.POSITIVE_INFINITY
+
+  for (const reference of inventory.references) {
+    if (reference.source === 'lockfile' && webAdapters.has(reference.packageName) && valid(reference.version)) {
+      minimum = Math.min(minimum, major(reference.version))
+    }
+  }
+
+  return minimum
+}
 
 const migrationHistoryFindings = (
   inventory: ConsumerInventory,
@@ -206,7 +287,7 @@ const migrationHistoryFindings = (
 
     reviews.push(
       review(
-        'pnpm-lock.yaml',
+        resolutionFile(inventory),
         'migration-history-review',
         `Review the v${nextMajor - 1} to v${nextMajor} contract when upgrading this consumer.`,
         `https://github.com/santi020k/lumen/blob/main/docs/migrating-v${nextMajor - 1}-to-v${nextMajor}.md`,
@@ -218,25 +299,25 @@ const migrationHistoryFindings = (
   return reviews
 }
 
-const inspectConsumerSource = async (root: string, reviewV6: boolean): Promise<LumenConsumerUpgradeFinding[]> => {
+const inspectConsumerSource = async (
+  root: string,
+  reviewV6: boolean,
+  targetVersion: string
+): Promise<LumenConsumerUpgradeFinding[]> => {
   const findings: LumenConsumerUpgradeFinding[] = []
 
   const files = await discoverSourceFiles(
     root,
-    new Set([
-      '.css',
-      '.patch',
-      '.yaml',
-      '.json',
-      ...(reviewV6 ? ['.astro', '.htm', '.html', '.js', '.jsx', '.mjs', '.ts', '.tsx'] : [])
-    ])
+    new Set([...stylesheetExtensions, '.patch', '.yaml', '.json', ...(reviewV6 ? markupAndScripts : [])])
   )
 
   for (const path of files) {
     const file = relative(root, path)
     const source = await readFile(path, 'utf8')
 
-    findings.push(...sourceFindings(file, source))
+    if (isBundledSource(file, source)) continue
+
+    findings.push(...sourceFindings(file, source, targetVersion))
 
     if (reviewV6 && !['.patch', '.yaml', '.json'].includes(extname(file))) {
       findings.push(
@@ -271,7 +352,7 @@ export const inspectLumenConsumerUpgrade = async (
 
   findings.push(...migrationHistoryFindings(inventory, targetVersion))
 
-  findings.push(...(await inspectConsumerSource(root, reviewV6)))
+  findings.push(...(await inspectConsumerSource(root, reviewV6, targetVersion)))
 
   return {
     findings,
@@ -293,12 +374,13 @@ const auditSummary = (report: LumenConsumerUpgradeAudit): string => {
 
 export const formatLumenConsumerUpgradeAudit = (report: LumenConsumerUpgradeAudit): string =>
   [
-    `Consumer upgrade review for ${report.targetVersion}: ${report.repository}`,
+    `Consumer upgrade review for ${report.targetVersion}: ${terminalLine(report.repository)}`,
     ...(report.nativeTargets
       ? [`Native targets: Swift ${report.nativeTargets.swiftTag}, Compose ${report.nativeTargets.composeVersion}`]
       : []),
     ...report.findings.map(
-      item => `${item.file} [${item.classification}: ${item.rule}] ${item.message}\n  ${item.remediation}`
+      item =>
+        `${terminalLine(item.file)} [${item.classification}: ${item.rule}] ${terminalLine(item.message)}\n  ${terminalLine(item.remediation)}`
     ),
     auditSummary(report)
   ].join('\n')

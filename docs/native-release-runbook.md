@@ -30,8 +30,10 @@ earlier stay on the monorepo URL.
 
 The source stays in this repository. After the Release workflow succeeds on `main`,
 [`sync-swift-package.yml`](../.github/workflows/sync-swift-package.yml) takes the latest stable tag
-and copies `Package.swift`, `LICENSE` and the `packages/` folders the manifest names into the
-mirror. It commits only when the package changed, and tags every release with the same `vX.Y.Z`
+and copies `Package.swift`, `LICENSE`, `THIRD_PARTY_NOTICES.md` and the `packages/` folders the
+manifest names into the mirror. It generates a README with the Xcode and SwiftPM instructions
+for that tag and a `.spi.yml` requesting iOS documentation for all products. It commits only
+when the package changed, and tags every release with the same `vX.Y.Z`
 name, because SwiftPM resolves versions from tags. A rerun for a tag the mirror already has changes
 nothing. Every target path in `Package.swift` must stay inside a `packages/<name>/` folder.
 
@@ -45,16 +47,28 @@ credential. The shared `github-actions-secrets` OIDC identity has the Viewer rol
 The `INFISICAL_SWIFT_PACKAGE_IDENTITY_ID` and `INFISICAL_SWIFT_PACKAGE_PROJECT_SLUG` variables
 on `santi020k/lumen` select that identity and project.
 
-For the first stable v7 release, confirm the sync workflow retrieved the key and published the
-matching tag on the mirror. A local SSH connection only verifies the deploy key itself.
+After the deploy key is removed, the workflow checks the mirror tag over public HTTPS and
+compares the tagged `Package.swift` and `.spi.yml` with the staged files. Only then does the
+[workflow summary](https://github.com/santi020k/lumen/actions/workflows/sync-swift-package.yml)
+show the exact SwiftPM dependency. A rerun repeats these checks without rewriting the tag.
+Wait for this summary before starting [published native verification](../.github/workflows/verify-native-release.yml)
+for a stable v7 release. Its Apple consumer resolves the mirror URL. Pull requests still use a
+disposable local package.
 
-After the first sync publishes `v7.0.0`, list the mirror on the
-[Swift Package Index](https://swiftpackageindex.com), the search site for Swift packages. Open the
-[prefilled request](https://github.com/SwiftPackageIndex/PackageList/issues/new?template=add_package.yml&title=Add+Lumen&list=https%3A%2F%2Fgithub.com%2Fsanti020k%2Flumen-swift.git)
-in a browser and submit it there: the index ignores requests opened through the GitHub API. The
-staged `.spi.yml` asks it to build documentation for every product on iOS. Once the package is
-listed, add the index's platform and Swift version badges to `packages/swift/README.md`. CocoaPods
-trunk stopped accepting new pods on 2 December 2026, so Lumen publishes no pod.
+### Swift Package Index
+
+1. For `v7.0.0`, confirm the verified tag appears in the sync summary. Check the
+   [package list](https://github.com/SwiftPackageIndex/PackageList/blob/main/packages.json) and
+   [open requests](https://github.com/SwiftPackageIndex/PackageList/issues?q=is%3Aopen+lumen-swift)
+   for `santi020k/lumen-swift` to avoid duplicates.
+2. Submit the [prefilled request](https://github.com/SwiftPackageIndex/PackageList/issues/new?template=add_package.yml&title=Add+Lumen&list=https%3A%2F%2Fgithub.com%2Fsanti020k%2Flumen-swift.git)
+   from the summary or this page in a browser. The [index's submission instructions](https://github.com/SwiftPackageIndex/PackageList#submitting-packages-using-an-ai-agent-or-script)
+   explain why only the browser form applies the required labels.
+3. Once the package is listed, use the maintainer link on its index page to copy the platform
+   and Swift version badges into `packages/swift/README.md` and the mirror README template in
+   `scripts/stage-swift-package.mjs`. The next stable sync publishes those badges.
+
+Lumen uses SwiftPM for Apple apps and widgets. [CocoaPods trunk is read-only](https://blog.cocoapods.org/Future-of-Xcodeproj/).
 
 `node --test scripts/stage-swift-package.test.mjs` checks the staging and the sync against a local
 repository.

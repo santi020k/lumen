@@ -46,6 +46,8 @@ import Testing
 
 @MainActor @Test func catalogIconInitializersSitBesideSymbolInitializers() {
     _ = LumenIcon(name: .search, size: .sm).body
+    _ = LumenIcon(name: .circleCheck, size: .sm, tone: .success).body
+    _ = LumenStatusBar(.verbatim("Listo"), tone: .success, icon: .circleCheck).body
     _ = LumenIconButton(name: .link, label: "Connect", action: {}).body
     _ = LumenIconButton(name: .copy, label: .verbatim("Copy"), loading: true, action: {}).body
     _ = LumenEmptyState("No results", icon: .searchX).body
@@ -92,5 +94,6 @@ import Testing
 #if os(watchOS)
 @MainActor @Test func watchStatusAcceptsCatalogIcons() {
     _ = LumenWatchStatus("Phone unavailable", icon: .unplug, tone: .warning).body
+    _ = LumenSettingsRow("Reminders", icon: .settings) { LumenToggle("Reminders", isOn: .constant(true)) }.body
 }
 #endif

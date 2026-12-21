@@ -530,6 +530,19 @@ without downloading the extended subset for Latin-only pages. Keep `OFL.txt` alo
 
 ## Publishing
 
+The docs read the v7 candidate state from the contract. Approval alone leaves the candidate
+out of the latest release slot. After the package-family audit and publication of the stable
+GitHub release, add its exact tag to `verifiedTags` in
+[`release-state.ts`](apps/docs/src/data/release-state.ts) and review the package directory,
+changelog and migration pages together. Check each native registry independently.
+The draft also contains the 6.2.0 changelog. Record `v6.2.0` in the same set only after that
+release is verified. If it ships first, update `swiftApiBaseline` in the v7 contract to its
+Swift tag and review the resulting API differences before freezing v7.
+
+For a local trial of the four web packages, follow the
+[consumer staging instructions](docs/migrating-v6-to-v7.md#published-consumer-checks).
+Keep local archive results separate from published package evidence.
+
 Prepare every non-initial release in `release/v<semver>` and open its pull request into `main`.
 
 [Quality](https://quality.santi020k.com/releases/) versions, tags and publishes the npm packages.
@@ -606,6 +619,39 @@ a broad cache restore from reusing outputs after a runtime patch changes, even
 when the declared Node selector remains unchanged. Local runs without that
 variable use a separate task identity.
 
+### Plugin distributions
+
+Prepare the Codex, Claude and Figma candidates together after building workspace dependencies
+and refreshing the MCP snapshot and generated plugin files. Run `pnpm run package:plugin-release`
+from the repository root. It checks release metadata, rebuilds the Figma exporter and writes a
+fresh directory under `dist/plugins/`. It makes no submissions. From the printed directory run
+`shasum -a 256 -c SHA256SUMS`. Keep the directory with its `candidate.json`, which records the
+source revision, working tree status, package versions, contract status and local catalog hash.
+Use dirty or draft builds only for review. Recreate the candidates from the approved merged
+revision before distribution.
+
+1. Before requesting approval, verify the three new library keys following the
+   [Figma source instructions](apps/figma-plugin/library-v7/README.md). Only the library owner
+   should run the one-time installer under `maintainers/`. Keep it out of every submission.
+   Record the observed keys, update the exporter mappings and rerun the Figma candidate workflow.
+2. Follow the [major release gates](#publishing). After **Release** publishes the pinned npm
+   artifacts, verify **Deploy MCP** completed and the live catalog matches the published MCP
+   snapshot. For an independent patch the published snapshot can predate the umbrella release.
+3. For [Codex](docs/openai-plugin-submission.md), run the opt-in agent checks with authorization.
+   Submit only `lumen-ui-<version>-codex.zip` after hosted verification. For
+   [Claude Code](docs/claude-code-plugin.md), use `lumen-ui-<version>-claude.zip` for fresh
+   install and upgrade checks. Validate `claude-directory/` separately with
+   `claude plugin validate claude-directory --strict --profile directory`. Confirm
+   **Sync Claude plugin** delivered the released tag before checking directory review.
+4. Confirm exact npm, Maven Central and Swift mirror availability for the Figma targets. Compare
+   `figma/release.json` with the approved **Figma plugin candidate** artifact, including its
+   revision, registered ID and runtime hashes. Use that Actions artifact for the
+   [Desktop walkthrough and Community submission](apps/figma-plugin/README.md#figma-community-publication)
+   with the copy and images in `figma-community/`.
+5. Record the source revision, checksums, workflow URLs, Desktop results and each directory's
+   approval and public install evidence in the release PR. Keep the previous working packages
+   available while a correction is reviewed. Never move a published tag.
+
 ### Shared major versions
 
 Every published Lumen package and every Lumen app listed below shares the major version of the
@@ -621,6 +667,8 @@ The shared major applies to the following members.
 - the Compose and Wear Maven artifacts, versioned by `lumenComposeVersion` in
   `packages/compose/gradle.properties`;
 - the `lumen-dioxus` crate, versioned in the `[package]` table of `packages/dioxus/Cargo.toml`;
+- the `lumen-gpui-fonts` crate, versioned in the `[package]` table of
+  `packages/gpui-fonts/Cargo.toml`;
 - the `lumen-gpui-theme` crate, versioned in the `[package]` table of
   `packages/gpui-theme/Cargo.toml`;
 - the `lumen-gpui` crate, versioned in the `[package]` table of `packages/gpui/Cargo.toml`;
@@ -652,7 +700,7 @@ For a major release:
 1. Add a `major` change file entry for every npm member. A package with no breaking change still takes the
    major; its changelog entry says it is version-aligned with no API changes.
 2. In the same change as `pnpm run version-packages`, bump `lumenComposeVersion` and the `version` of the
-   Dioxus, GPUI theme, `lumen-gpui`, and `lumen-gpui-ce` crates to `X.0.0` by hand. Bump them first, because
+   Dioxus and all four GPUI crates to `X.0.0` by hand. Bump them first, because
    `version-packages` regenerates the release manifest from those files. Then run
    `pnpm run sync:compose-version`, `node scripts/sync-dioxus-version.mjs`, and
    `node scripts/sync-gpui-version.mjs`.
@@ -665,7 +713,7 @@ For a major release:
    `apps/playground-apple/project.yml` (then run `xcodegen generate` in `apps/playground-apple`;
    `node scripts/check-playground-apple-release.mjs` checks them). Merging an Apple `release.json` change
    into `main` starts App Store delivery for iOS, which requires a current approved contract.
-   The Claude plugin mirror publishes the new version from the release tag.
+   The [plugin distributions](#plugin-distributions) follow the approved release and hosted catalog checks.
 
 ### Growing theme types in minor releases
 

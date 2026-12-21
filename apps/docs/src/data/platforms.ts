@@ -1,6 +1,7 @@
 import releaseManifest from '../../../../registry/release-manifest.json' with { type: 'json' }
 
 import { getNativeComponentsForPlatform } from './native-components.ts'
+import { swiftPackageIdentity, swiftPackageUrl, swiftPackageVersion } from './swift-package.ts'
 
 export type DocsPlatformId = 'android' | 'apple' | 'foundations' | 'react-native' | 'web'
 
@@ -80,7 +81,6 @@ export interface PlatformGuide {
 
 const lumenComposeCoordinate = `com.santi020k:lumen-compose:${releaseManifest.release.compose.version}`
 const lumenComposeWearCoordinate = `com.santi020k:lumen-compose-wear:${releaseManifest.release.compose.version}`
-const lumenSwiftVersion = releaseManifest.release.swift.tag.slice(1)
 const wearThemeExample = `import androidx.compose.runtime.Composable
 import com.santi020k.lumen.LumenNamedThemes
 import com.santi020k.lumen.LumenWearMetric
@@ -147,7 +147,7 @@ export const platformGuides: PlatformGuide[] = [
       { href: '/docs/frameworks/react', label: 'React guide' },
       { href: '/docs/frameworks/elements', label: 'Elements guide' },
       { href: '/docs/frameworks/dioxus', label: 'Dioxus guide' },
-      { href: '/docs/whats-new', label: 'What is new in Lumen 6' },
+      { href: '/docs/whats-new/v7', label: 'Lumen 7 highlights' },
       { href: '/docs/components', label: 'Web components' }
     ],
     shortLabel: 'Web',
@@ -172,7 +172,7 @@ export const platformGuides: PlatformGuide[] = [
       },
       {
         code: `# Only when importing @santi020k/lumen-react-native/datetime
-pnpm add @react-native-community/datetimepicker`,
+pnpm add @react-native-community/datetimepicker@^9.1.0`,
         label: 'Date & time',
         language: 'bash',
         value: 'datetime'
@@ -216,7 +216,7 @@ npx react-native start`,
     eyebrow: 'React Native',
     href: '/docs/react-native',
     id: 'react-native',
-    installNote: `The Lumen 6 release plan targets React Native adapter ${lumenReactNativeVersion}, which shares the Lumen major with every other package. Check npm availability before upgrading. Install its required react-native-svg peer, mount one LumenProvider near the root, and add the optional date picker only when using /datetime.`,
+    installNote: `The release manifest lists React Native adapter ${lumenReactNativeVersion}. Check npm availability before upgrading. Install its required react-native-svg peer, mount one LumenProvider near the root, and add the optional date picker only when using /datetime.`,
     label: 'React Native',
     metaDescription:
       "Build React Native apps with Lumen's native components, shared tokens, and accessible behavior, without depending on CSS, the DOM, or the web runtime.",
@@ -271,14 +271,14 @@ pnpm playground:react-native`,
       },
       {
         description:
-          'The v6 foundation aligns surfaces, status colors, field focus, navigation rows, and tables with the web design while keeping native touch targets and screen-reader behavior.',
-        title: 'Lumen 6 visual language'
+          'The shared foundation aligns surfaces, status colors, field focus, navigation rows, and tables with the web design while keeping native touch targets and screen-reader behavior.',
+        title: 'Lumen visual language'
       }
     ],
     relatedLinks: [
       { href: '/docs/react-native/hooks', label: 'React Native hooks' },
       { href: '/docs/foundations', label: 'Shared foundations' },
-      { href: '/docs/migrations/v5-to-v6', label: 'Lumen 6 migration' },
+      { href: '/docs/migrations/v6-to-v7', label: 'Lumen 7 migration' },
       { href: '/docs/parity', label: 'Platform coverage and limits' },
       { href: '/docs/icons#icon-catalog', label: 'Interface icon names' },
       { href: '/docs/brand-icons#brand-icon-catalog', label: 'Brand icon names' },
@@ -356,7 +356,7 @@ return (
           value: 'preference'
         }
       ],
-      note: 'The v6 default uses cool neutrals, graphite actions, violet emphasis and Inter. Register the bundled font through the /fonts entry before rendering on iOS; Android keeps its system fallback unless you register static weights. For the earlier palette and typography, import classicTheme from /themes/classic and pass it as definition. Components continue to consume semantic roles such as canvas, surface, ink, brand, success, warning, and danger.',
+      note: 'The default theme uses cool neutrals, graphite actions, violet emphasis and Inter. Register the bundled font through the /fonts entry before rendering on iOS; Android keeps its system fallback unless you register static weights. For the earlier palette and typography, import classicTheme from /themes/classic and pass it as definition. Components continue to consume semantic roles such as canvas, surface, ink, brand, success, warning, and danger.',
       verification: [
         'Switch the device between light and dark while the app is open.',
         'Check text and icon contrast in default, disabled, error, and loading states.',
@@ -368,14 +368,7 @@ return (
   {
     codeExamples: [
       {
-        code: `# Xcode → File → Add Package Dependencies…
-https://github.com/santi020k/lumen
-
-# Dependency Rule
-Exact Version: ${lumenSwiftVersion}
-
-# Add this product to your application target
-LumenUI`,
+        code: swiftPackageUrl,
         label: 'Xcode',
         language: 'bash',
         value: 'xcode'
@@ -384,15 +377,15 @@ LumenUI`,
         code: `// Package.swift
 dependencies: [
     .package(
-        url: "https://github.com/santi020k/lumen",
-        exact: "${lumenSwiftVersion}"
+        url: "${swiftPackageUrl}",
+        exact: "${swiftPackageVersion}"
     )
 ],
 targets: [
     .target(
         name: "YourApp",
         dependencies: [
-            .product(name: "LumenUI", package: "lumen")
+            .product(name: "LumenUI", package: "${swiftPackageIdentity}")
         ]
     )
 ]`,
@@ -401,15 +394,34 @@ targets: [
         value: 'manifest'
       },
       {
+        code: `// Add only the products your app uses to the target’s dependencies.
+.product(name: "LumenIcons", package: "${swiftPackageIdentity}"),
+.product(name: "LumenPhone", package: "${swiftPackageIdentity}"),
+.product(name: "LumenFonts", package: "${swiftPackageIdentity}"),`,
+        label: 'Optional products',
+        language: 'swift',
+        value: 'products'
+      },
+      {
+        code: `// Add to the widget extension target’s dependencies.
+.product(name: "LumenWidgetUI", package: "${swiftPackageIdentity}")`,
+        label: 'WidgetKit',
+        language: 'swift',
+        value: 'widget'
+      },
+      {
         code: `import LumenUI
+import SwiftUI
 
 @main
 struct ExampleApp: App {
     var body: some Scene {
         WindowGroup {
             LumenSurface {
-                LumenText("Welcome", variant: .title)
-                LumenButton("Continue", action: continueFlow)
+                VStack {
+                    LumenText("Welcome", variant: .title)
+                    LumenButton("Continue") { print("Continue") }
+                }
             }
             .lumenTheme(.light)
         }
@@ -426,7 +438,7 @@ struct ExampleApp: App {
     eyebrow: 'Apple platforms',
     href: '/docs/apple',
     id: 'apple',
-    installNote: `LumenUI installs through Swift Package Manager. The release plan targets ${lumenSwiftVersion}; confirm the matching tag is published before pinning it. Add the repository URL, choose an exact version for reproducible builds, and attach the LumenUI product to your application target.`,
+    installNote: `LumenUI installs through Swift Package Manager. Lumen 7 uses the lumen-swift repository. Keep the original lumen repository for v6. Confirm the ${swiftPackageVersion} tag is published before pinning it. Add the repository URL, choose an exact version for reproducible builds, and attach the LumenUI product to your application target.`,
     label: 'Apple / SwiftUI',
     metaDescription:
       "Lumen's SwiftUI components share one design language across iPhone, iPad, Mac, Apple TV, and Apple Watch while keeping behavior and accessibility native.",
@@ -480,13 +492,13 @@ swift run --package-path apps/playground-apple LumenApplePlayground`,
       },
       {
         description:
-          'The v6 foundation aligns cards, alerts, fields, tabs, tables, and selection rows with the web design. Cascader opens from a select-style trigger instead of showing its full panel inline.',
-        title: 'Lumen 6 surfaces and navigation'
+          'The shared foundation aligns cards, alerts, fields, tabs, tables, and selection rows with the web design. Cascader opens from a select-style trigger instead of showing its full panel inline.',
+        title: 'Surfaces and navigation'
       }
     ],
     relatedLinks: [
       { href: '/docs/foundations', label: 'Shared foundations' },
-      { href: '/docs/migrations/v5-to-v6', label: 'Lumen 6 migration' },
+      { href: '/docs/migrations/v6-to-v7', label: 'Lumen 7 migration' },
       { href: '/docs/parity', label: 'Platform coverage and limits' },
       { href: '/docs/wearables#apple-watch', label: 'Apple Watch setup and complete example' },
       { href: '/docs/icons#icon-catalog', label: 'Interface icon names' },
@@ -499,7 +511,7 @@ swift run --package-path apps/playground-apple LumenApplePlayground`,
     ],
     setupSteps: [
       {
-        description: `In Xcode, choose File → Add Package Dependencies, paste the repository URL, and pin exact version ${lumenSwiftVersion} once its tag is published. Use a compatible-version rule only when the application accepts compatible updates.`,
+        description: `In Xcode, choose File → Add Package Dependencies and paste the URL for your release. Select Exact Version and enter the version next to the URL. The examples below target Lumen ${swiftPackageVersion}.`,
         title: 'Add the Swift package'
       },
       {
@@ -582,10 +594,6 @@ var body: some Scene {
     codeExamples: [
       {
         code: `// app/build.gradle.kts
-repositories {
-    mavenCentral()
-}
-
 dependencies {
     implementation("${lumenComposeCoordinate}")
 }`,
@@ -595,10 +603,6 @@ dependencies {
       },
       {
         code: `// wear/build.gradle.kts
-repositories {
-    mavenCentral()
-}
-
 dependencies {
     implementation("${lumenComposeWearCoordinate}")
 }`,
@@ -613,13 +617,22 @@ dependencies {
         value: 'wear-theme'
       },
       {
-        code: `import com.santi020k.lumen.LumenTheme
+        code: `import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import com.santi020k.lumen.LumenButton
+import com.santi020k.lumen.LumenSurface
+import com.santi020k.lumen.LumenText
+import com.santi020k.lumen.LumenTextVariant
+import com.santi020k.lumen.LumenTheme
 
-LumenTheme {
-    LumenSurface {
-        LumenText("Welcome", variant = LumenTextVariant.Title)
-        LumenButton(onClick = ::continueFlow) {
-            Text("Continue")
+@Composable
+fun WelcomeScreen(onContinue: () -> Unit) {
+    LumenTheme {
+        LumenSurface {
+            Column {
+                LumenText("Welcome", variant = LumenTextVariant.Title)
+                LumenButton(onClick = onContinue) { LumenText("Continue") }
+            }
         }
     }
 }`,
@@ -634,7 +647,7 @@ LumenTheme {
     eyebrow: 'Android platform',
     href: '/docs/android',
     id: 'android',
-    installNote: `The Lumen 6 release plan targets ${lumenComposeCoordinate}; confirm Maven Central availability before upgrading. Add ${lumenComposeWearCoordinate} only to a Wear OS module, then wrap content in the appropriate Lumen theme.`,
+    installNote: `The release manifest lists ${lumenComposeCoordinate}. Confirm Maven Central availability before upgrading. Add ${lumenComposeWearCoordinate} only to a Wear OS module, then wrap content in the appropriate Lumen theme.`,
     label: 'Android / Compose',
     metaDescription:
       "Build Android apps with Lumen's Jetpack Compose components on Material 3, sharing Lumen foundations while keeping Android interaction and accessibility.",
@@ -670,7 +683,7 @@ adb -s WEAR_DEVICE_ID install -r apps/playground-android/wear/build/outputs/apk/
     playgroundSource: 'https://github.com/santi020k/lumen/tree/main/apps/playground-android',
     prerequisites: [
       'Android Studio with JDK 21 or newer',
-      'Android SDK 37 and an emulator or USB-debuggable device',
+      'Android SDK 37.1 and an emulator or USB-debuggable device',
       'For Wear OS, use a separate watch application module with minSdk 30 and a Wear emulator or watch',
       'Maven Central enabled in the application repositories'
     ],
@@ -690,13 +703,13 @@ adb -s WEAR_DEVICE_ID install -r apps/playground-android/wear/build/outputs/apk/
       },
       {
         description:
-          'The v6 foundation aligns surfaces, status fills, tabs, tables, and selection rows with the web design. Fields show their label above the field like the web, and Cascader opens from a select-style trigger.',
-        title: 'Lumen 6 surfaces and navigation'
+          'The shared foundation aligns surfaces, status fills, tabs, tables, and selection rows with the web design. Fields show their label above the field like the web, and Cascader opens from a select-style trigger.',
+        title: 'Surfaces and navigation'
       }
     ],
     relatedLinks: [
       { href: '/docs/foundations', label: 'Shared foundations' },
-      { href: '/docs/migrations/v5-to-v6', label: 'Lumen 6 migration' },
+      { href: '/docs/migrations/v6-to-v7', label: 'Lumen 7 migration' },
       { href: '/docs/parity', label: 'Platform coverage and limits' },
       { href: '/docs/wearables#wear-os', label: 'Wear OS setup and complete example' },
       { href: '/docs/icons#icon-catalog', label: 'Interface icon names' },
@@ -709,7 +722,7 @@ adb -s WEAR_DEVICE_ID install -r apps/playground-android/wear/build/outputs/apk/
     ],
     setupSteps: [
       {
-        description: `Add implementation("${lumenComposeCoordinate}") to the application module.`,
+        description: `Enable mavenCentral() in dependencyResolutionManagement.repositories in settings.gradle.kts. For v7, add implementation("${lumenComposeCoordinate}") to the application module’s dependencies after publication.`,
         title: 'Install from Maven Central'
       },
       {
@@ -787,7 +800,7 @@ LumenTheme(darkTheme = useDarkTheme) {
           value: 'preference'
         }
       ],
-      note: 'The v6 default uses cool neutrals, graphite actions and violet emphasis. Since Lumen 7, themes draw the system font; add lumen-compose-fonts and call withBundledFont() to draw Inter or the family a named theme sets, on Android 8.0 or later. Explicit typography keeps its font families. Use LumenNamedThemes.Classic for the earlier palette and Montserrat. LumenTheme and LumenWearTheme apply LocalLumenTheme and androidx.compose.material3.MaterialTheme through the shared scope. Wear defaults to dark; explicit values take precedence over its named palette.',
+      note: 'The default theme uses cool neutrals, graphite actions and violet emphasis. Since Lumen 7, themes draw the system font; add lumen-compose-fonts and call withBundledFont() to draw Inter or the family a named theme sets, on Android 8.0 or later. Explicit typography keeps its font families. Use LumenNamedThemes.Classic for the earlier palette and Montserrat. LumenTheme and LumenWearTheme apply LocalLumenTheme and androidx.compose.material3.MaterialTheme through the shared scope. Wear defaults to dark; explicit values take precedence over its named palette.',
       verification: [
         'Change the emulator or device appearance while the app is running.',
         'Check system bars, dialogs, fields, and disabled or error states in both schemes.',
@@ -846,7 +859,7 @@ LumenTheme(darkTheme = useDarkTheme) {
       },
       {
         description:
-          'The v6 default combines cool neutrals, graphite primary actions, violet emphasis, Inter and 6/10/12px corners. Classic keeps the previous warm palette and Montserrat as an explicit named theme.',
+          'The default theme combines cool neutrals, graphite primary actions, violet emphasis, Inter and 6/10/12px corners. Classic keeps the previous warm palette and Montserrat as an explicit named theme.',
         title: 'A new default, with Classic available'
       },
       {
@@ -861,7 +874,7 @@ LumenTheme(darkTheme = useDarkTheme) {
       { href: '/docs/apple', label: 'Apple documentation' },
       { href: '/docs/android', label: 'Android documentation' },
       { href: '/docs/web/themes', label: 'Default and Classic themes' },
-      { href: '/docs/migrations/v5-to-v6', label: 'Lumen 6 migration' },
+      { href: '/docs/migrations/v6-to-v7', label: 'Lumen 7 migration' },
       { href: '/docs/parity', label: 'Platform coverage and limits' }
     ],
     shortLabel: 'Foundations',

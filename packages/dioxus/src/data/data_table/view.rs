@@ -185,6 +185,8 @@ pub fn DataTableView(props: DataTableViewProps) -> Element {
     let mut sizes = vec![10, 25, 50, 100, state.pagination.page_size];
     sizes.sort_unstable();
     sizes.dedup();
+    let mut mounting = super::use_table_status_mount();
+    let empty = page.matching == 0;
     let page_text = fill_template(
         &labels.page,
         &[
@@ -285,8 +287,17 @@ pub fn DataTableView(props: DataTableViewProps) -> Element {
                 }
             }
             {props.render.call(result)}
-            if page.matching == 0 {
-                p { role: "status", "{labels.empty}" }
+            p {
+                class: (!empty).then_some("ui-sr-only"),
+                role: "status",
+                onmounted: move |_| {
+                    if empty {
+                        mounting.set(true);
+                    }
+                },
+                if empty && !mounting() {
+                    "{labels.empty}"
+                }
             }
             div { class: "ui-data-table-view__pagination",
                 Field { control_id: "{id}-size",

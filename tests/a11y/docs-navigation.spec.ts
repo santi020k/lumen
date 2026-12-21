@@ -15,6 +15,16 @@ const expectNoOverflow = async (page: Page): Promise<void> => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
 }
 
+test('the GitHub link keeps a visible icon when its text label is hidden', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 820 })
+  await page.goto('/docs/whats-new/v7', { waitUntil: 'domcontentloaded' })
+  const link = page.locator('[data-site-header]').getByRole('link', { name: 'Lumen on GitHub', exact: true })
+  await expect(link.locator('.docs-header-github__label')).toBeHidden()
+  await expect(link.locator('[aria-hidden="true"] svg')).toBeVisible()
+  await link.focus()
+  await expect(link).toBeFocused()
+})
+
 // 1200px is the widest layout with the collapsed page bar; wider screens use the contents rail.
 for (const width of [390, 1024, 1200]) {
   for (const theme of ['lumen-light', 'lumen-dark']) {
@@ -120,6 +130,19 @@ for (const width of [390, 1024, 1200]) {
         .toBe(true)
       await expectNoOverflow(page)
     }
+  })
+}
+
+for (const width of [320, 360]) {
+  test(`migration instructions stay inside the upgrade card at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto('/docs/migrations')
+    const card = page.getByRole('region', { name: 'Lumen 6 → Lumen 7' })
+    await expect(card.getByRole('link', { name: 'Read the v6 → v7 guide' })).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    // The page clips horizontal overflow. Only the command block may scroll inside the card.
+    expect(await card.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
+    await expectNoOverflow(page)
   })
 }
 

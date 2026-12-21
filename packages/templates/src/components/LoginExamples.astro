@@ -9,6 +9,7 @@ import {
   Grid,
   Icon,
   Input,
+  InputOTP,
   Label,
   Link,
   Separator
@@ -96,7 +97,7 @@ export async function signInWithPasskey() {
       <div aria-disabled="true" aria-labelledby="login-inbox-title" class="lumen-login-examples__controls" role="group">
         <Field>
           <Label for="login-code">Email code</Label>
-          <Input aria-describedby="login-code-hint" autocomplete="one-time-code" id="login-code" inputmode="numeric" name="login-code" placeholder="Enter your code" readonly />
+          <InputOTP aria-describedby="login-code-hint" id="login-code" length={6} name="login-code" readonly />
           <p class="lumen-login-examples__hint" id="login-code-hint">Paste the complete code from your email.</p>
         </Field>
         <Button type="button">Verify and continue</Button>

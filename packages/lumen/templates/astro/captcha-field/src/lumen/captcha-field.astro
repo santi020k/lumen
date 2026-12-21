@@ -1,0 +1,42 @@
+---
+import { Button, Field, FieldError, Label, Spinner } from '@santi020k/lumen-astro'
+
+interface Props {
+  error?: string
+  id: string
+  label: string
+  labels: { expired: string; failed: string; loading: string; retry: string; verified: string }
+  minBlockSize?: string
+  name?: string
+}
+
+const { error = '', id, label, labels, minBlockSize = '65px', name = 'captcha-token' } = Astro.props
+const describedBy = error ? `${id}-status ${id}-error` : `${id}-status`
+---
+
+<Field id={id} data-invalid={error ? 'true' : undefined}>
+  <Label id={`${id}-label`}>{label}</Label>
+  <fieldset
+    aria-labelledby={`${id}-label`}
+    aria-describedby={describedBy}
+    data-captcha-status="loading"
+    style="border: 0; margin: 0; min-inline-size: 0; padding: 0"
+  >
+    <div data-captcha-slot aria-busy="true" tabindex="-1" style={{ 'min-block-size': minBlockSize }}></div>
+    <p id={`${id}-status`} role="status">
+      <span data-captcha-spinner><Spinner aria-hidden="true" /></span>
+      <span
+        data-captcha-message
+        data-expired={labels.expired}
+        data-failed={labels.failed}
+        data-loading={labels.loading}
+        data-verified={labels.verified}
+      >{labels.loading}</span>
+    </p>
+    <div data-captcha-retry hidden>
+      <Button type="button" size="sm" variant="outline">{labels.retry}</Button>
+    </div>
+  </fieldset>
+  <input data-captcha-token type="hidden" name={name} value="" />
+  <FieldError id={`${id}-error`} message={error} />
+</Field>

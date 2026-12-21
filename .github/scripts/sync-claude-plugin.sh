@@ -13,6 +13,15 @@ git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
 source_version="$(jq -er .version "$package/$manifest")"
 if [[ -f "$manifest" ]]; then
+  # If a GitHub release was withdrawn, the latest available tag can predate the mirror.
+  subject="$(git log -1 --format=%s)"
+  if [[ "$subject" =~ from\ Lumen\ (v[0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+    previous_tag="${BASH_REMATCH[1]}"
+    if [[ "$(printf '%s\n' "$tag" "$previous_tag" | sort -V | tail -n1)" != "$tag" ]]; then
+      echo "The Claude mirror already tracks $previous_tag; skipping older $tag."
+      exit 0
+    fi
+  fi
   previous="$(jq -er .version "$manifest")"
   [[ "$previous" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
   if [[ "$(printf '%s\n' "$source_version" "$previous" | sort -V | tail -n1)" == "$previous" ]]; then

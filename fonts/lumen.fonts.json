@@ -94,6 +94,24 @@
         "geist-latin.woff2": "19f9c92546aa300c312235e3125af1b81394d8db9a4bc4a425cd5b641d2d54e1",
         "geist-latin-ext.woff2": "824f485b5d26e2f2da3c2b236132ece1bc8e4e43373452950bb0e40548b4313f"
       }
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "weights": [100, 800],
+      "license": "OFL-1.1",
+      "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+      "source": "https://github.com/google/fonts/tree/main/ofl/jetbrainsmono",
+      "webSource": "@fontsource-variable/jetbrains-mono@5.3.1",
+      "variable": "JetBrainsMono.ttf",
+      "web": {
+        "latin": "jetbrains-mono-latin.woff2",
+        "latin-ext": "jetbrains-mono-latin-ext.woff2"
+      },
+      "sha256": {
+        "JetBrainsMono.ttf": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+        "jetbrains-mono-latin.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+        "jetbrains-mono-latin-ext.woff2": "79bfdab9ba467e26eea4122e6f2567e188dd8a09a8c730d501fc487c4ab99c6e"
+      }
     }
   }
 }

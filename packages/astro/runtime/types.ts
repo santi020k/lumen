@@ -14,6 +14,8 @@ export interface LumenRuntimeController {
 export interface LumenRuntimeFeature {
   name: string
   selector: string
+  /** Revisit loaded controllers when another adapter takes over the last matching control. */
+  refreshSelector?: string
   interactionRoot?: string
   load: () => Promise<LumenRuntimeController>
 }

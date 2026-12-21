@@ -4,6 +4,23 @@ import { checkCompatibility } from './compatibility.js'
 import { loadLumenData } from './data.js'
 
 describe('installed version compatibility', () => {
+  it('covers every release companion and Swift product without claiming a match for the ArkUI pilot', () => {
+    const { meta, releaseManifest } = loadLumenData()
+    const { release } = releaseManifest
+    const products = ['LumenUI', 'LumenIcons', 'LumenPhone', 'LumenFonts', 'LumenWidgetUI']
+    const crates = [release.dioxus, release.gpuiFonts, release.gpuiTheme, release.gpui, release.gpuiCe]
+    const packageVersions: Record<string, string> = {}
+
+    for (const [name, entry] of Object.entries(release.npm.packages)) packageVersions[name] = entry.version
+    for (const product of products) packageVersions[product] = release.swift.tag.slice(1)
+    for (const artifact of release.compose.artifacts) packageVersions[artifact] = release.compose.version
+    for (const entry of crates) packageVersions[entry.crate] = entry.version
+
+    expect(meta.packages).toEqual(expect.arrayContaining(Object.keys(packageVersions)))
+    expect(checkCompatibility({ packageVersions }).data.compatible).toBe(true)
+    expect(meta.packageVersions['@santi020k/lumen-arkui']).toBeUndefined()
+  })
+
   it('accepts only resolved exact matches including native packages', () => {
     const versions = loadLumenData().meta.packageVersions
     expect(

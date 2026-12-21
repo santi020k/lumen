@@ -30,6 +30,9 @@ const isAstroComponent = (value: unknown): value is AstroComponent =>
 const astroRequire = createRequire(createRequire(import.meta.url).resolve('astro/package.json'))
 const jsdom: unknown = createRequire(import.meta.url)('jsdom')
 
+// Load Icon.astro's catalog up front using the same built entry as the relocated fixtures.
+await import(import.meta.resolve('@santi020k/lumen-core/icons'))
+
 if (!isJsdomModule(jsdom)) throw new Error('Expected jsdom to export its JSDOM constructor.')
 
 const components = new Map<string, AstroComponent>()
@@ -493,7 +496,8 @@ describe('DataTable loading and empty states', () => {
     const status = element(root, '.ui-sr-only[role="status"]')
     const placeholders = [...host.querySelectorAll('tbody tr')]
 
-    expect(root.getAttribute('aria-busy')).toBe('true')
+    expect(status.closest('[aria-busy="true"]')).toBeNull()
+    expect(element(root, 'table').getAttribute('aria-busy')).toBe('true')
     expect(status.textContent).toBe('Loading rows')
     expect([...root.children]).toEqual([status, element(root, 'table')])
     expect(placeholders).toHaveLength(3)
@@ -539,7 +543,7 @@ describe('DataTable loading and empty states', () => {
   it('keeps loaded rows and only marks the table busy while refreshing', async () => {
     const host = await render('DataTable', { columns: people, loading: true, rows: [ada] })
 
-    expect(element(host, '[data-ui-datatable]').getAttribute('aria-busy')).toBe('true')
+    expect(element(host, '[data-ui-datatable] > table').getAttribute('aria-busy')).toBe('true')
     expect(host.querySelector('[role="status"]')).not.toBeNull()
     expect(host.querySelectorAll('.ui-table__skeleton-row')).toHaveLength(0)
     expect(host.querySelectorAll('tbody [data-ui-datatable-row]')).toHaveLength(1)
@@ -555,7 +559,7 @@ describe('DataTable loading and empty states', () => {
     expect(cell.getAttribute('role')).toBe('cell')
     expect(cell.getAttribute('colspan')).toBe(String(people.length))
     expect(cell.textContent.trim()).toBe('No records')
-    expect(element(host, '[data-ui-datatable]').hasAttribute('aria-busy')).toBe(false)
+    expect(element(host, '[data-ui-datatable] > table').hasAttribute('aria-busy')).toBe(false)
     // The status stays mounted and empty while idle, so a later loading state is announced.
     expect(element(host, '.ui-sr-only[role="status"]').textContent).toBe('')
   })

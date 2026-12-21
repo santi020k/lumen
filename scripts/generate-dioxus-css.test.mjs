@@ -36,7 +36,6 @@ test('aliases reach rules nested in at-rules and nested selectors', () => {
   const css = addAriaStateAliases('@layer a { @media (x) { .ui-field { .ui-checkbox:indeterminate { y: 1; } } } }')
 
   assert.match(css, /\.ui-checkbox\[aria-checked="mixed"\]/u)
-
   assert.match(css, /^@layer a \{/u)
 })
 
@@ -227,16 +226,29 @@ test('the bundled stylesheet is self-contained and carries the button resets', a
   assert.match(css, /button\.ui-checkbox,\nbutton\.ui-switch \{\n {2}padding: 0;/u)
 
   assert.match(css, /\.ui-checkbox\[aria-checked="mixed"\]/u)
+  assert.ok(css.includes('.ui-switch[aria-checked="true"] > .ui-dioxus-switch-thumb'))
+  assert.ok(css.includes('button[data-ui-dioxus-native]:focus'))
+  assert.ok(css.includes('.ui-tabs [role="tablist"][data-ui-dioxus-native]'))
 })
 
 test('Native SVG presentation attributes preserve canonical paints without selectors', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url))
   const source = await buildDioxusChartPaints(root)
   const records = await readDioxusChartPaints(root)
-  assert.doesNotMatch(source, /var\(|hsl\(|@container|@media|css:|ui-chart__/u)
+  assert.doesNotMatch(source, /var\(|hsl\(|color-mix\(|@container|@media|css:|ui-chart__/u)
   assert.match(source, /preset: "classic", scheme: "dark"/u)
   assert.match(source, /preset: "default", scheme: "light"/u)
   for (const record of records) {
+    const iconColors = Object.fromEntries(record.iconColors)
+    assert.notDeepEqual(iconColors.ink, iconColors['on-brand'])
+    assert.notDeepEqual(iconColors.danger, iconColors['on-danger'])
+    assert.deepEqual(record.colorRoles, records[0].colorRoles)
+    assert.deepEqual(
+      record.colorRoles.filter(([part, key]) => part === 'crosshair' && key === 'stroke'),
+      [['crosshair', 'stroke', 'chart-selection', '']]
+    )
+    assert.ok(record.colorRoles.some(([part, key, role]) => part === 'pie' && key === 'stroke' && role === 'surface'))
+    assert.ok(record.colorRoles.some(([, , role, alpha]) => role === 'chart-grid' && alpha === '0.5'))
     const part = name => Object.fromEntries(record.parts.find(([key]) => key === name)?.[1] ?? [])
     assert.deepEqual(part('sparkline-line'), {
       'vector-effect': 'non-scaling-stroke',
@@ -255,5 +267,24 @@ test('Native SVG presentation attributes preserve canonical paints without selec
     assert.match(part('grid-label').fill, /^rgb\(/u)
     assert.equal(part('grid-label')['text-anchor'], 'end')
     assert.equal(part('compact-labels').display, 'none')
+    assert.equal(part('line').stroke, 'currentColor')
+    assert.equal(part('line-point').stroke, 'currentColor')
+    assert.equal(part('series-2')['stroke-dasharray'], '8 5')
+    assert.equal(part('series-5-8')['stroke-dasharray'], '2 5')
+    assert.equal(part('solid')['stroke-dasharray'], 'none')
+    assert.equal(part('dashed')['stroke-dasharray'], '6 4')
+    assert.equal(part('dotted')['stroke-dasharray'], '1 4')
+    assert.equal(part('range-area')['fill-opacity'], '0.18')
+    assert.equal(part('range-interval')['stroke-opacity'], '0.45')
+    assert.equal(part('scatter-point')['fill-opacity'], '0.72')
+    assert.match(part('scatter-region').fill, /^rgb\(/u)
+    assert.match(part('connector').stroke, /^rgb\(/u)
+    assert.equal(part('heatmap-cell').fill, undefined)
+    assert.notEqual(part('calendar-cell').fill, part('calendar-empty').fill)
+    assert.equal(record.heatmap.length, 6)
+    for (const [, channels] of record.heatmap) {
+      assert.equal(channels.length, 3)
+      assert.ok(channels.every(channel => Number.isInteger(channel) && channel >= 0 && channel <= 255))
+    }
   }
 })

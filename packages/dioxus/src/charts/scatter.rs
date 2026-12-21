@@ -12,7 +12,10 @@ use super::geometry::{
     COMPACT_AXIS_LABEL_SIZE, Margin, ScatterChartReference, ScatterChartScale, scatter_geometry,
     scatter_references,
 };
-use super::model::{ChartBounds, ChartLabels, ChartSeries, ChartX, format_with, summarize};
+use super::model::{
+    ChartBounds, ChartLabels, ChartSeries, ChartTone, ChartX, format_with, summarize,
+};
+use super::native_paints::{paint_attributes, plot_style, use_native_chart_paints};
 use crate::class::{Glass, compose};
 use crate::hooks::use_unique_id;
 
@@ -80,7 +83,7 @@ pub struct ScatterChartProps {
 
 struct PointView {
     key: String,
-    class: &'static str,
+    tone: ChartTone,
     cx: String,
     cy: String,
     r: String,
@@ -105,6 +108,7 @@ struct ReferenceView {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn ScatterChart(props: ScatterChartProps) -> Element {
+    let native_paints = use_native_chart_paints(ChartTone::Series1);
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
     let format_y = props.format_y.as_ref().or(format_value);
@@ -228,7 +232,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
                         .clone()
                         .unwrap_or_else(|| format!("{}:{index}", point.datum.x.key()))
                 ),
-                class: point.tone.class_name(),
+                tone: point.tone,
                 cx: js_number(point.x),
                 cy: js_number(point.y),
                 r: js_number(point.radius),
@@ -256,6 +260,8 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
     );
     let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
     let viewbox_width = js_number(width);
+    let viewbox_height = js_number(height);
+    let svg_style = plot_style(native_paints, &viewbox_width, &viewbox_height);
     let clip_rect = [
         js_number(plot.left),
         js_number(plot.top),
@@ -276,7 +282,12 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
             role: "region",
             tabindex: "0",
             hidden: !has_data,
-            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: {viewbox_width}", "viewBox": "{view_box}",
+            svg {
+                "aria-hidden": "true",
+                "style": "{svg_style}",
+                "viewBox": "{view_box}",
+                width: native_paints.map(|_| viewbox_width.clone()),
+                height: native_paints.map(|_| viewbox_height.clone()),
                 defs {
                     clipPath { id: "{clip_id}",
                         rect { x: "{clip_rect[0]}", y: "{clip_rect[1]}", width: "{clip_rect[2]}", height: "{clip_rect[3]}" }
@@ -292,6 +303,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
                                     y: "{reference.values[1]}",
                                     width: "{reference.values[2]}",
                                     height: "{reference.values[3]}",
+                                    ..paint_attributes(native_paints, "scatter-region", None),
                                     title { "{reference.label}" }
                                 }
                             } else {
@@ -301,6 +313,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
                                     x2: "{reference.values[1]}",
                                     y1: "{reference.values[2]}",
                                     y2: "{reference.values[3]}",
+                                    ..paint_attributes(native_paints, "scatter-line", None),
                                     title { "{reference.label}" }
                                 }
                             }
@@ -311,11 +324,12 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
                             circle {
                                 key: "{point.key}",
                                 "data-ui-chart-datum": serialized(point.action.as_ref()),
-                                class: point.class,
+                                class: point.tone.class_name(),
                                 cx: "{point.cx}",
                                 cy: "{point.cy}",
                                 r: "{point.r}",
                                 onclick: activate_on_click(point.action.as_ref(), on_activate),
+                                ..paint_attributes(native_paints, "scatter-point", Some(point.tone)),
                                 title { "{point.x_text} · {point.series_label}: {point.y_text}" }
                             }
                         }
@@ -331,6 +345,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
                             r: "{point.hit_r}",
                             "data-ui-chart-datum": serialized(point.action.as_ref()),
                             onclick: activate_on_click(point.action.as_ref(), on_activate),
+                            ..paint_attributes(native_paints, "datum-hit", None),
                         }
                     }
                 }

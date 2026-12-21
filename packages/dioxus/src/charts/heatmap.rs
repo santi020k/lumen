@@ -8,8 +8,9 @@ use super::frame::{
     ChartFrame, ChartPresentation, activate_on_click, datum_actions, plot_label, render_frame,
     serialized,
 };
-use super::geometry::{HeatmapColorScale, HeatmapDatum, heatmap_color, heatmap_model};
-use super::model::{ChartBounds, ChartLabels, format_with};
+use super::geometry::{HeatmapColorScale, HeatmapDatum, heatmap_color, heatmap_mix, heatmap_model};
+use super::model::{ChartBounds, ChartLabels, ChartTone, format_with};
+use super::native_paints::{paint_attributes, plot_style, use_native_chart_paints};
 use super::scale::CategoryTick;
 use crate::class::{Glass, compose};
 
@@ -74,7 +75,8 @@ struct CellView {
     height: String,
     x: String,
     y: String,
-    style: String,
+    style: Option<String>,
+    fill: Option<String>,
     title: String,
     missing: Option<(String, String)>,
     column: String,
@@ -88,6 +90,7 @@ struct CellView {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn Heatmap(props: HeatmapProps) -> Element {
+    let native_paints = use_native_chart_paints(ChartTone::Series1);
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
     let model = heatmap_model(&props.data, props.color_scale, props.midpoint, props.domain);
@@ -133,10 +136,19 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
                 height: js_number((cell.height - 2.0).max(0.0)),
                 x: js_number(cell.x + 1.0),
                 y: js_number(cell.y + 1.0),
-                style: format!(
-                    "fill:{}",
-                    heatmap_color(datum.value, model.domain, props.color_scale, model.midpoint)
-                ),
+                style: native_paints.is_none().then(|| {
+                    let color =
+                        heatmap_color(datum.value, model.domain, props.color_scale, model.midpoint);
+                    format!("fill:{color}")
+                }),
+                fill: native_paints.map(|paints| {
+                    paints.heatmap_fill(heatmap_mix(
+                        datum.value,
+                        model.domain,
+                        props.color_scale,
+                        model.midpoint,
+                    ))
+                }),
                 title: format!(
                     "{column} · {row}: {}",
                     if missing {
@@ -217,6 +229,7 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
         attributes: props.attributes.clone(),
         on_mounted: None,
     };
+    let svg_style = plot_style(native_paints, "640", "320");
     let body = rsx! {
         if available == 0 {
             p { class: "ui-chart__empty", role: "status", "{labels.empty}" }
@@ -227,8 +240,14 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
             role: "region",
             tabindex: "0",
             hidden: !has_cells,
-            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: 640", "viewBox": "0 0 640 320",
+            svg {
+                "aria-hidden": "true",
+                "style": "{svg_style}",
+                "viewBox": "0 0 640 320",
+                width: native_paints.map(|_| "640"),
+                height: native_paints.map(|_| "320"),
                 g { class: "ui-chart__axis-labels",
+                    ..paint_attributes(native_paints, "axis-label", None),
                     for (key, anchor, x, label) in x_ticks {
                         text { key: "{key}", "text-anchor": anchor, x: "{x}", y: "298", "{label}" }
                     }
@@ -253,8 +272,10 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
                                 width: "{cell.width}",
                                 x: "{cell.x}",
                                 y: "{cell.y}",
-                                style: "{cell.style}",
+                                style: cell.style.clone(),
+                                fill: cell.fill.clone(),
                                 onclick: activate_on_click(cell.action.as_ref(), on_activate),
+                                ..paint_attributes(native_paints, "heatmap-cell", None),
                                 title { "{cell.title}" }
                             }
                             if let Some((x, y)) = cell.missing.clone() {
@@ -264,6 +285,7 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
                                     "dominant-baseline": "middle",
                                     x: "{x}",
                                     y: "{y}",
+                                    ..paint_attributes(native_paints, "heatmap-missing", None),
                                     "×"
                                 }
                             }

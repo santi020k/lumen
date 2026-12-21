@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,9 +14,69 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+
+private val workspacePadding = LumenSurfacePadding.Sm
+
+internal fun Density.lumenWorkspaceHasRailSpace(constraints: Constraints, spacingScale: Float): Boolean {
+    if (!constraints.hasBoundedWidth || fontScale >= 1.5f) return false
+    // LumenCard rounds each inset to pixels before passing the remaining width to the layout.
+    val inset = (workspacePadding.value * spacingScale).roundToPx()
+    return constraints.maxWidth + 2L * inset >= 896.dp.roundToPx()
+}
+
+/** A static group with independent heading actions. A requested rail stacks in a narrow container. */
+@Composable
+fun LumenWorkspacePanel(
+    title: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    rail: Boolean = false,
+    padded: Boolean = true,
+    actions: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
+    val shape = lumenScopedShape(LumenSurfaceRadius.Md)
+    LumenCard(modifier.fillMaxWidth(), variant = LumenCardVariant.Muted, padding = workspacePadding) {
+        // Keep the same subtrees mounted when a split view resizes or font scale changes.
+        Layout(content = {
+            Column(Modifier.fillMaxWidth().background(colors.surface, shape).padding(LumenSpacing.Lg),
+                verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                LumenSectionHeader(title, subtitle = description)
+                actions?.invoke()
+            }
+            Column(Modifier.fillMaxWidth().background(colors.canvas, shape)
+                .padding(if (padded) LumenSpacing.Lg else 0.dp),
+                verticalArrangement = Arrangement.spacedBy(LumenSpacing.Lg), content = content)
+        }) { children, constraints ->
+            val gap = LumenSpacing.Sm.roundToPx()
+            val wide = rail && lumenWorkspaceHasRailSpace(constraints, theme.appearance.spacingScale)
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val header = children[0].measure(if (wide) loose.copy(maxWidth = 248.dp.roundToPx()) else loose)
+            val x = if (wide) header.width + gap else 0
+            val y = if (wide) 0 else header.height + gap
+            val body = children[1].measure(loose.copy(
+                maxWidth = (loose.maxWidth - x).coerceAtLeast(0),
+                maxHeight = if (loose.hasBoundedHeight) (loose.maxHeight - y).coerceAtLeast(0) else loose.maxHeight
+            ))
+            val width = constraints.constrainWidth(maxOf(header.width, x + body.width))
+            val height = constraints.constrainHeight(maxOf(header.height, y + body.height))
+            layout(width, height) {
+                header.placeRelative(0, 0)
+                body.placeRelative(x, y)
+            }
+        }
+    }
+}
 
 /** A scrollable screen with a centered reading column. The host owns scaffold insets and navigation. */
 @Composable

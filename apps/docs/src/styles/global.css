@@ -351,22 +351,15 @@ body {
   container-type: inline-size;
   width: min(calc(100% - 2rem), 44rem);
   max-width: 44rem;
-  overflow: auto;
   padding: 1.1rem;
 }
 
-.docs-global-search-dialog[open] {
-  display: flex;
-  flex-direction: column;
+.docs-global-search-dialog .ui-dialog-header,
+.docs-global-search-dialog .ui-search-dialog__body {
+  padding: 0;
 }
 
-.docs-global-search-dialog__header {
-  flex: none;
-}
-
-.docs-global-search-dialog__header h2 {
-  margin: 0;
-  padding-right: 3rem;
+.docs-global-search-dialog .ui-dialog-title {
   color: hsl(var(--ink));
   font-family: var(--app-font-display);
   font-size: 1.05rem;
@@ -374,29 +367,23 @@ body {
   letter-spacing: -0.01em;
 }
 
-.docs-global-search-dialog__header p {
+.docs-global-search-dialog :where(.ui-dialog-header) p {
   margin: 0.2rem 0 0;
   color: hsl(var(--ink-muted));
   font-size: 0.78rem;
   line-height: 1.5;
 }
 
-.docs-global-search-dialog__close {
-  position: absolute;
-  top: 0.8rem;
-  right: 0.8rem;
-  margin: 0;
+.docs-global-search-dialog .ui-dialog-close {
   color: hsl(var(--ink-muted));
 }
 
-.docs-global-search-dialog__search .ui-search-field {
+.docs-global-search-dialog .ui-search-field {
   min-height: 3rem;
 }
 
-.docs-global-search-dialog__search {
-  display: flex;
-  min-height: 0;
-  flex-direction: column;
+.docs-global-search-dialog .ui-search-dialog__body {
+  padding-block-start: 0.75rem;
 }
 
 .docs-header-github {
@@ -854,178 +841,91 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-weight: 500;
 }
 
-.docs-search__results > [role="option"] {
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
-}
-
 .docs-platform-select .ui-select__list [role="option"] {
   min-height: 2.75rem;
   padding-inline: 0.75rem;
   border-radius: 0.45rem;
 }
 
-.docs-search__control {
+.docs-search .ui-search-dialog__body > label,
+.docs-search[data-status="results"] .ui-search-dialog__feedback,
+.docs-search[data-status="idle"] .ui-search-dialog__feedback:has([role="status"]:empty) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.docs-search .ui-search-dialog__control {
   position: relative;
-  display: flex;
-  align-items: center;
+  flex: none;
 }
 
-.docs-search__control .ui-search-field {
-  padding-right: 2.8rem;
-  padding-left: 2.35rem;
-}
-
-.docs-search__control .ui-search-field.has-query {
-  padding-right: 3rem;
-}
-
-.docs-search__control .ui-search-field::-webkit-search-cancel-button {
-  display: none;
-  -webkit-appearance: none;
+.docs-search .ui-search-field {
+  padding-inline: 2.35rem 3rem;
 }
 
 .docs-search__icon {
   position: absolute;
   z-index: 1;
-  left: 0.8rem;
+  inset-inline-start: 0.8rem;
   color: hsl(var(--ink-muted));
   pointer-events: none;
 }
 
-.docs-search__clear {
+.docs-search [data-slot="search-dialog-clear"] {
   position: absolute;
-  right: 0.45rem;
-  display: grid;
+  inset-inline-end: 0.45rem;
   width: 1.9rem;
-  height: 1.9rem;
   min-height: 1.9rem;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 0.55rem;
-  background: transparent;
   color: hsl(var(--ink-muted));
-  cursor: pointer;
 }
 
-.docs-search__clear:hover {
-  background: hsl(var(--surface-strong));
-  color: hsl(var(--ink));
-}
-
-.docs-search__clear:focus-visible {
-  outline: 2px solid hsl(var(--brand));
-  outline-offset: 1px;
-}
-
-.docs-search__clear[hidden] {
-  display: none;
-}
-
-.docs-search__shortcut {
-  position: absolute;
-  right: 0.65rem;
-  display: grid;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
-  place-items: center;
-  border: 1px solid hsl(var(--line) / 0.85);
-  border-radius: 0.4rem;
-  background: hsl(var(--surface-muted) / 0.8);
-  color: hsl(var(--ink-muted));
-  font-family: inherit;
-  font-size: 0.68rem;
-  font-weight: 800;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.docs-search__control:focus-within .docs-search__shortcut,
-.docs-search__control .ui-search-field.has-query + .docs-search__clear + .docs-search__shortcut {
-  display: none;
-}
-
-.docs-search__results {
-  position: absolute;
-  z-index: 50;
-  width: 100%;
-  max-height: min(24rem, calc(100vh - 10rem));
-  margin-top: 0.5rem;
-  overflow-y: auto;
+.docs-search .ui-search-dialog__results {
   padding: 0.5rem;
   border: 1px solid hsl(var(--line));
   border-radius: 0.8rem;
   background: hsl(var(--surface));
-  box-shadow: 0 1.25rem 3rem hsl(var(--docs-shadow-color) / 0.15);
 }
 
-.docs-search__empty {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  color: hsl(var(--ink-soft));
+.docs-search .ui-search-dialog__result-title {
+  color: hsl(var(--ink));
   font-size: 0.875rem;
-  line-height: 1.5;
+  font-weight: 700;
 }
 
-.docs-search__empty > p {
-  margin: 0;
+.docs-search .ui-search-dialog__result-description {
+  display: -webkit-box;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.docs-search__empty-lu {
-  flex: none;
-  width: 2.5rem;
-  height: auto;
+.docs-search .ui-search-dialog__result-meta {
+  font-size: 0.75rem;
 }
 
-.docs-global-search-dialog__search .docs-search__control {
-  flex: none;
-}
-
-.docs-global-search-dialog__search .docs-search__results {
-  position: static;
-  flex: 0 1 auto;
-  min-height: 3rem;
-  max-height: 25rem;
-  box-shadow: none;
-}
-
-@container (max-width: 20rem) {
-  .docs-global-search-dialog__search .docs-search__icon {
-    display: none;
-  }
-
-  .docs-global-search-dialog__search .docs-search__control .ui-search-field {
-    padding-left: 0.8rem;
-  }
-}
-
-.docs-search__results > [role="option"][data-active="true"] {
-  background: hsl(var(--brand-soft));
-  outline: 1px solid hsl(var(--brand) / 0.18);
-}
-
-.docs-search__group-label {
-  margin: 0;
-  padding: 0.35rem 0.75rem 0.45rem;
-  color: hsl(var(--ink-muted));
+.docs-search .ui-search-dialog__commands {
+  padding: 0.35rem 0.75rem 0;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.docs-search__command-heading {
-  display: flex;
+.docs-search .ui-search-dialog__results[aria-labelledby] .ui-search-dialog__result {
+  grid-template-columns: minmax(5.6rem, max-content) 1fr;
   align-items: center;
-  gap: 0.6rem;
+  column-gap: 0.6rem;
 }
 
-.docs-search__command {
-  min-width: 5.6rem;
+.docs-search .ui-search-dialog__results[aria-labelledby] .ui-search-dialog__result-meta {
   padding: 0.15rem 0.4rem;
   border: 1px solid hsl(var(--line) / 0.85);
   border-radius: 0.35rem;
@@ -1034,6 +934,21 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-family: var(--docs-font-mono);
   font-size: 0.68rem;
   font-weight: 800;
+}
+
+.docs-search__empty-lu {
+  width: 2.5rem;
+  height: auto;
+}
+
+@container (max-width: 20rem) {
+  .docs-global-search-dialog .docs-search__icon {
+    display: none;
+  }
+
+  .docs-global-search-dialog .ui-search-field {
+    padding-inline-start: 0.8rem;
+  }
 }
 
 .docs-sidebar__nav {
@@ -1421,6 +1336,23 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 
 .framework-page > .docs-page-hero {
   margin-bottom: 0.5rem;
+}
+
+/* Site gives Markdown tables a named, keyboard-focusable scroll region. */
+.table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+/* Keep horizontal scrolling on the focused region, including inside Prose. */
+.table-scroll > table {
+  display: table;
+  overflow: visible;
 }
 
 /* Reference-table chrome is for the docs' own tables. Live previews are excluded so each
@@ -2641,6 +2573,13 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 
 .docs-theme-toggle.ui-theme-toggle::before {
   display: none;
+}
+
+@media (scripting: none) {
+  /* The picker provides a Themes link. The mode switch requires a click handler. */
+  .docs-theme-controls > .docs-theme-toggle {
+    display: none;
+  }
 }
 
 .docs-theme-toggle.ui-theme-toggle :where(.ui-theme-toggle__sun, .ui-theme-toggle__moon) {

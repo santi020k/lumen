@@ -1,21 +1,25 @@
 # Migrating from Lumen 6 to 7
 
-> Draft for the unreleased Lumen 7.0.0. The [versioned contract](../registry/lumen-7-contract.json)
-> lists every change; this guide grows with it until release.
+> **Upgrading to 7.0.0** — Review your app before changing dependency ranges. Check the
+> registries for matching packages. Read the [release notes](releases/v7.0.0.md) and
+> [versioned contract](../registry/lumen-7-contract.json) for the planned changes.
 
-Lumen 7 slims down what an app loads. The core root entry no longer pulls in the phone number
-engine or the icon catalog. Phone flags and named icons load one at a time, instead of all of them
-on every page that shows one, browser phone inputs load the phone engine when they render, and Elements loads chart and phone
-elements only when a page registers one. Web component APIs don't change. The React Native root
-entry drops the icon catalog and the phone field, and its themes render the system font unless the
-app opts in to bundled fonts. SwiftUI apps link the resource products they use, and Jetpack
-Compose splits into separate artifacts and renames a few parameters; see
-[Jetpack Compose](#jetpack-compose). Start by updating packages together, then run `lumen doctor`
-and fix the imports it reports.
+Lumen 7 moves large catalogs, phone utilities and native resources out of the default install
+or initial load. Start with the parts your app uses.
 
-The [release notes](releases/v7.0.0.md) and package changelogs describe the upgrade. Lumen 7 has no
-`lumen migrate v7` source rewrite. `lumen doctor` reports every moved import it recognizes, with
-the replacement.
+- **Astro, React and Elements** — Check [moved imports](#3-replace-moved-surfaces),
+  [asynchronous rendering](#4-review-changed-behavior) and [page spacing](#type-roles-and-page-rhythm).
+- **Mobile and wearables** — Review [React Native icons](#react-native-icons), [phone fields](#react-native-phone-field),
+  [fonts](#react-native-fonts) and [Kanban moves](#react-native-kanban-moves).
+  Choose the [Compose artifacts](#jetpack-compose) or [SwiftUI products](#5-update-swiftui-apps) you need.
+- **Rust** — Check [Dioxus fonts](#dioxus-fonts), [translated routes](#dioxus-language-routes),
+  [GPUI Kit 1.0](#gpui-kit-10), [GPUI palette types](#gpui-palette-types) and [GPUI CE assets](#gpui-ce-icon-assets).
+- **CLI and agents** — Review the [TypeScript peer](#typescript-peer-dependency),
+  [retired v5 migration](#retired-v5-migration) and [MCP response format](#mcp-text-results).
+
+There is no `lumen migrate v7` rewrite. Use the v7 doctor to find moved imports, then update
+the source and [verify the result](#6-verify-the-upgrade). If you are on v5, complete the
+[v5 to v6 upgrade](migrating-v5-to-v6.md) first.
 
 ## At a glance
 
@@ -29,7 +33,11 @@ the replacement.
 | Lucide icons              | Lucide 1.94 renames 11 icons and redraws others, such as `mountain` and `send`               | None: the former names draw the renamed icons; see [Lucide icons](#lucide-icons)               |
 | Web phone engine          | React `PhoneInput` and the Elements phone elements load libphonenumber-js after render       | Await `loadLumenPhoneEngine` in tests; see [phone engine](#phone-engine-loading)               |
 | Elements chart and phone  | Their constructors leave the root entry; `defineLumenElements` loads them on demand          | Import from `/charts` or `/phone`; see [Elements families](#elements-chart-and-phone-elements) |
+| DataTable loading         | A generated table carries `aria-busy` so screen readers can hear the adjacent status         | Update [loading selectors](#datatable-loading) in custom styles and tests                      |
+| React Hook Form           | The v7 form adapter requires Lumen React 7                                                   | [Update both packages together](#react-hook-form)                                              |
 | Dioxus fonts              | `LUMEN_CSS` drops the theme fonts, and text falls back to the system font                    | Enable the `fonts` feature; see [Dioxus fonts](#dioxus-fonts)                                  |
+| GPUI Kit                  | `open_window` now opens a window asynchronously                                              | [Upgrade GPUI Kit](#gpui-kit-10) and await or detach the task                                  |
+| GPUI and GPUI CE          | Palette types and icon setup change                                                          | Check [palette construction](#gpui-palette-types) and [CE icon assets](#gpui-ce-icon-assets)   |
 | `typescript`              | An optional peer dependency of `@santi020k/lumen` instead of a dependency                    | Install it as a development dependency; see [TypeScript](#typescript-peer-dependency)          |
 | `lumen migrate v5`        | Removed, with its programmatic API, `--dependencies` and the MCP `5.0.0` contract            | Run it with `npx @santi020k/lumen@6`; see [retired v5 migration](#retired-v5-migration)        |
 | MCP results               | Tools return text only; `structuredContent` and output schemas need `--structured`           | Add `--structured` for a client that parses JSON; see [MCP results](#mcp-text-results)         |
@@ -44,15 +52,22 @@ the replacement.
 
 ## 1. Update packages together
 
-Every published package shares the Lumen major, so every npm package, the Compose and Wear
-artifacts, the Swift package and the Rust crates move to 7.0.0 together.
+**Before upgrading**, save your working dependency files and lockfiles, record versions for each
+target and run the app's usual checks on v6. Capture a few representative screens for comparison,
+including forms, navigation and any custom theme.
+
+**After 7.0.0 is published**, update the packages your app already uses in the same change.
+For example, an Astro app using the CLI can run the following commands.
 
 ```bash
-pnpm add @santi020k/lumen-astro@7 @santi020k/lumen-react@7 @santi020k/lumen-elements@7
-pnpm add -D @santi020k/lumen@7
+pnpm add @santi020k/lumen-astro@7.0.0
+pnpm add -D @santi020k/lumen@7.0.0 typescript@^6.0.0
 ```
 
-Move `@santi020k/lumen-core` to 7 as well if you import it directly.
+For React or Elements, substitute `@santi020k/lumen-react` or `@santi020k/lumen-elements`.
+Update direct dependencies on `@santi020k/lumen-core` and any other Lumen packages to the
+same major. If you use a workspace catalog, update its entries before reinstalling. An
+existing [compatible TypeScript installation](#typescript-peer-dependency) is sufficient.
 
 ## 2. Run the doctor
 
@@ -65,8 +80,13 @@ The audit adds the doctor findings to its review of package versions, patches an
 overrides. For a consumer still below Lumen 6, it also includes the
 [v6 behavior reviews](migrating-v5-to-v6.md#2-run-the-doctor).
 
+If the CLI reports omitted findings, run it from a narrower app directory. JSON output includes
+`omittedFindings` for a partial report. Recheck any custom patch that added
+`@santi020k/lumen-react/styles/workspace-panel.css`. Version 7 exports the stylesheet directly.
+
 | Doctor id                   | Severity | Finds                                                                             | Fix                                                                                    |
 | --------------------------- | -------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `retired-migration-export`  | Error    | A retired migration function or type from `@santi020k/lumen`                      | [Retired v5 migration](#retired-v5-migration)                                          |
 | `moved-phone-export`        | Error    | A phone helper or type imported from `@santi020k/lumen-core`                      | [Core phone helpers](#core-phone-helpers)                                              |
 | `moved-phone-flag-source`   | Error    | `getLumenPhoneFlagSource` imported from `@santi020k/lumen-core` or `/phone`       | [Phone flags](#phone-flags)                                                            |
 | `moved-icon-catalog-export` | Error    | An icon catalog helper imported from `@santi020k/lumen-core`                      | [Icon catalog](#icon-catalog)                                                          |
@@ -198,7 +218,7 @@ defineLumenChartElements(['FunnelChart'])
 ### Dioxus fonts
 
 `lumen-dioxus` no longer embeds the theme fonts in `LUMEN_CSS`, so `LumenStyles` renders text in
-the system font. The stylesheet every app embeds falls from 1.70 MB to 0.68 MB. To keep the Lumen 6
+the system font. The stylesheet every app embeds is about 706 kB. To keep the Lumen 6
 look, turn on the `fonts` feature:
 
 ```toml
@@ -207,8 +227,27 @@ lumen-dioxus = { version = "7.0", features = ["fonts"] }
 
 `LumenStyles` then adds the faces in a second `<style>` element. An app that loads `LUMEN_CSS`
 itself also loads `LUMEN_FONTS_CSS`. Dioxus Native has no font loader, so it draws Inter, Manrope,
-Bricolage Grotesque, Montserrat and Geist only with `fonts`. Web, desktop and mobile apps can load
+Bricolage Grotesque, Montserrat, Geist and JetBrains Mono only with `fonts`. Web, desktop and mobile apps can load
 the fonts another way instead.
+
+### Dioxus locale data and Rust presets
+
+If you disable default features, add `locale-data` to retain locale-aware number output and
+accessible slider and zoom readings. Without it, `FormattedNumber`, `ImageComparison` and
+`MediaViewport` use English display formatting. Editable numeric inputs use separate data.
+Enable `icon-names` independently when icons are resolved by name.
+
+```toml
+lumen-dioxus = { version = "7.0", default-features = false, features = ["locale-data"] }
+```
+
+Handle `LumenPreset::Mono` in custom Dioxus and GPUI pickers. Keep the fallback for future variants. The existing GPUI
+`fonts` feature now pulls in `lumen-gpui-fonts`. Include the new crate in offline mirrors or
+vendor directories. The public font registration calls stay the same.
+
+For a full `LumenThemeProps` struct literal, add `native_svg_palette: None`. To customize the
+colors in isolated Native SVGs, pass `Some(tokens)` using the same `ThemeBuilderTokens` as the
+subtree's CSS. Existing RSX calls can omit the property.
 
 ### Dioxus language routes
 
@@ -216,6 +255,33 @@ For a `LanguageToggleLocale` struct literal, add `href: None` or use
 `LanguageToggleLocale::new("English", "en")`. The constructor keeps the existing change handler.
 To navigate to translated pages, call `.href("/en/")` on each locale and pass the current
 language as `value`. Use `segmented: true` to show all available translations.
+
+### GPUI Kit 1.0
+
+Upgrade `lumen-gpui` and `gpui-kit` together. Kit 1.0 uses Zed's `gpui` 0.3. Its Linux backend
+requires Rust 1.95 or newer. Import types such as `App`, `Entity` and `Window` from `gpui_kit`
+and remove direct `gpui-pre` imports. Apps using only `lumen-gpui-theme` or `lumen-gpui-ce`
+can skip this step.
+
+```toml
+[dependencies]
+lumen-gpui = "7.0"
+gpui-kit = "1.0"
+```
+
+`gpui_kit::open_window` now returns a task. Dropping it before completion cancels the request.
+If you need the window handle, await the task and handle the result. Otherwise, replace the
+old `.expect(...)` call with `.detach_and_log_err(cx)`. Move any owned values the builder needs
+into its closure so the builder can run after the caller returns.
+
+```rust
+use gpui_kit::{AppContext as _, TaskExt as _};
+
+gpui_kit::open_window(options, cx, move |_, cx| cx.new(|_| home))
+    .detach_and_log_err(cx);
+```
+
+See the [workbench example](../packages/gpui/examples/workbench.rs) for a complete launch sequence.
 
 ### GPUI palette types
 
@@ -233,7 +299,7 @@ adapters accept `LumenAssets::with_fallback(app_assets)` for application images.
 
 ### GPUI desktop controls
 
-`lumen_gpui::prelude::*` now includes [16 core controls](../packages/gpui/README.md#core-controls-in-lumen-7).
+`lumen_gpui::prelude::*` now includes [21 core controls](../packages/gpui/README.md#core-controls-in-lumen-7).
 If another glob import also exports `Button`, `Input` or a similar name, choose the type explicitly.
 These imports let you keep existing kit buttons while adopting Lumen one control at a time.
 
@@ -244,7 +310,25 @@ use lumen_gpui::Button as LumenButton;
 
 For a toolbar that switches between a row of options and a menu, pass the layout decision to
 `Segmented::compact`. Both layouts take the same `SelectOption` values and `on_value_change`
-callback. These controls require `gpui-kit` 0.12 and only ship in `lumen-gpui`.
+callback. These controls require `gpui-kit` 1.0 and only ship in `lumen-gpui`.
+
+For [image comparisons](../packages/gpui/README.md#reviewing-images), pass a percentage of the
+after layer from 0 to 100. If your existing slider stores the opacity of the before layer as a
+fraction, use `(1.0 - before_opacity) * 100.0` for the after opacity. For a reveal with the
+original on the left in a left-to-right layout, swap the two layers, pass `before_fraction * 100.0`
+and provide a matching `value_label`.
+
+If your window binds arrow keys for navigation, use the [GPUI key contexts](../packages/gpui/README.md#keyboard-shortcuts)
+to let focused controls handle their own keys. Use `LumenImageComparison` for the slider,
+`LumenFilmstrip` for frames, `LumenChangeMinimap` for markers and `LumenCodeDiff` for patch scrolling.
+
+If your app uses a local copy of the crate, move any embedded browser and its platform
+dependencies into the app before removing the Cargo patch. The published controls accept
+rendered captures. The host owns live web views, navigation and capture.
+
+Use [`apply_brand`](../packages/gpui/README.md#brand-colors-and-code-fonts) after installing
+a preset to replace manual edits to the light and dark theme configurations. On macOS, code
+views can use `cx.theme().mono_font_family` without enumerating installed fonts.
 
 ### React Native icons
 
@@ -295,7 +379,7 @@ screens that need it. TypeScript reports each `name` or string `icon` left at th
 
 `@santi020k/lumen-react-native` stopped exporting `LumenPhoneInput`, `LumenPhoneInputProps`,
 `LumenCountryFlag`, `LumenPhoneNumberView`, `createEmptyLumenPhoneNumber`,
-`getLumenPhoneCountries`, `getLumenPhoneCountry`, `resolveLumenPhoneNumber` and the
+`getLumenPhoneCountries`, `getLumenPhoneCountry` and the
 `LumenPhoneCountry`, `LumenPhoneCountryOptions` and `LumenPhoneNumber` types. Import them from
 `@santi020k/lumen-react-native/phone`, which also exports `loadLumenPhoneEngine`:
 
@@ -311,6 +395,40 @@ import { getLumenPhoneCountry, LumenPhoneInput } from '@santi020k/lumen-react-na
 `resolveLumenPhoneNumber`. Native-only code imports it from `@santi020k/lumen-core/phone`. Code
 that also runs on the web awaits `loadLumenPhoneEngine()` and calls the engine's
 `resolveLumenPhoneNumber`.
+
+### React Native fonts
+
+React Native themes now render the platform font unless the app opts in. Lumen 6 rendered bundled
+Inter for the default and Glass presets and `santi020kTheme`, and each named theme's family, so an
+app that never registered the font showed system text on iOS and could see an Expo warning.
+
+`createLumenTheme` takes `fonts: 'system' | 'bundled'`, and `LumenProvider` a `fonts` prop. Both
+default to `system`. With `system`, typography that names a bundled font is ignored with its heading
+weight and tracking. Typography without a bundled `font`, your own family, still applies.
+`LumenThemeScope` follows its provider. Apps that register the fonts opt back in:
+
+```tsx
+import { useFonts } from 'expo-font'
+import { LumenProvider } from '@santi020k/lumen-react-native'
+import { lumenThemeFontSources } from '@santi020k/lumen-react-native/fonts'
+import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
+
+const fonts = lumenThemeFontSources(luminousTheme)
+
+export function App() {
+  const [loaded, error] = useFonts(fonts)
+
+  if (!loaded && !error) return null
+
+  return (
+    <LumenProvider definition={luminousTheme} fonts="bundled">
+      <Root />
+    </LumenProvider>
+  )
+}
+```
+
+An app that set `typography: null` or never registered the fonts needs no change.
 
 ### React Native Kanban moves
 
@@ -330,6 +448,12 @@ is `pointer` for a drag and `keyboard` for the move buttons. Read the card from 
 columns by `itemId`. `LumenKanbanModel.movingWithDetail` takes the input as a fourth argument, and
 the root entry exports the `LumenKanbanMoveInput` type.
 
+### React Hook Form
+
+Update `@santi020k/lumen-react-hook-form` and `@santi020k/lumen-react` together. Version 7 of
+the adapter requires Lumen React `^7.0.0`. Keep the adapter on major 6 in apps that use Lumen
+React 4, 5 or 6. The separate `react-hook-form` peer stays at `>=7.76.0 <8`.
+
 ### TypeScript peer dependency
 
 `@santi020k/lumen` no longer installs TypeScript. `lumen doctor`, `add`, `audit-consumer`,
@@ -338,10 +462,13 @@ the root entry exports the `LumenKanbanMoveInput` type.
 projects already have TypeScript; otherwise add it:
 
 ```bash
-pnpm add -D typescript
+pnpm add -D typescript@6
 ```
 
-Without it, those commands stop and print that install hint.
+Projects that run `tsc` 7 can use separate development dependencies. Map `typescript` to
+`npm:@typescript/typescript6@~6.0.2` for the compiler API and `typescript-7` to
+`npm:typescript@^7.0.0` for the compiler. Without a compatible API the commands stop at the
+first source parse and print an install hint.
 
 ### Retired v5 migration
 
@@ -353,11 +480,14 @@ Lumen 4 runs the v5 step with the Lumen 6 CLI before upgrading:
 npx @santi020k/lumen@6 migrate v5 --dry-run
 ```
 
-Also removed:
+For each `retired-migration-export` error, remove the import or re-export from `@santi020k/lumen`.
+Replace scripts that still perform a v5 migration with the Lumen 6 CLI. Lumen 7 removes
+`migrateLumenVersion`, `formatLumenVersionMigration` and the `LumenMigrationVersion`,
+`LumenVersionMigrationFinding`, `LumenVersionMigrationOptions`, `LumenVersionMigrationReport` and
+`LumenVersionSourceMigration` types.
 
-- `migrateLumenVersion`, `formatLumenVersionMigration` and the `LumenMigrationVersion`,
-  `LumenVersionMigrationFinding`, `LumenVersionMigrationOptions`, `LumenVersionMigrationReport` and
-  `LumenVersionSourceMigration` types from `@santi020k/lumen`.
+Lumen 7 also removes the following migration features.
+
 - The `--dependencies` option, the bundled `v5-migration.json` and `registry/lumen-5-contract.json`.
   The [versioned v5 contract](https://github.com/santi020k/lumen/blob/v6.1.0/registry/lumen-5-contract.json)
   stays at the `v6.1.0` tag.
@@ -381,6 +511,18 @@ gave the model that JSON instead of the text. A client that parses the JSON turn
 change.
 
 ### Jetpack Compose
+
+Compose BOM 2026.12.00 requires compile SDK 37.1 or newer. If your app uses 37.0, install
+`platforms;android-37.1` with SDK Manager and update each phone and watch module's
+`build.gradle.kts`. Keep your existing `minSdk` and `targetSdk`.
+
+```kotlin
+android {
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
+}
+```
 
 `com.santi020k:lumen-compose` keeps the theme, tokens and components. Four add-on artifacts share
 its version and expose it, so an app adds only what it uses:
@@ -434,7 +576,9 @@ Themes draw the system font. To draw a theme's bundled family, add `lumen-compos
 LumenThemeScope(LumenNamedThemes.Classic.withBundledFont()) { App() }
 ```
 
-`LumenThemeTypography` takes an optional `fontFamily` instead of `fontResource`.
+`LumenThemeTypography` takes an optional `fontFamily` instead of `fontResource`. The new
+optional `headingFamily` follows the body family by default. Set it explicitly to pair two
+faces. Recompile any library that calls the previous JVM constructor.
 `lumenBundledTypography()` builds a Material 3 `Typography` in a bundled family.
 
 #### Slider and appearance settings
@@ -448,6 +592,12 @@ An app with a System, Light and Dark picker can pass `darkTheme = preference.isD
 `LumenTheme` with a `LumenColorScheme` preference. Existing Boolean arguments still work.
 
 #### Parameters
+
+Recompile modules using `LumenText`, `LumenTextField`, `LumenTextarea`, `LumenRadioGroup` or
+`LumenSegmentedControl`. New parameters have defaults for named calls. Use named arguments for
+callbacks if a positional call becomes ambiguous. At a font scale of 2 or higher, segmented
+options stack vertically. Pass `adaptive = false` to keep the track. Use the new `TextFieldState`
+overloads to configure input transformations and line limits.
 
 - `disabled: Boolean = false` becomes `enabled: Boolean = true` on `LumenPromptComposer`,
   `LumenMessageActions`, `LumenPromptSuggestions`, `LumenApprovalCard`, `LumenCarousel`,
@@ -464,6 +614,31 @@ An app with a System, Light and Dark picker can pass `darkTheme = preference.isD
   `toIndex` are removed; read the new order from `onColumnsChange`.
 
 ## 4. Review changed behavior
+
+### Optional React parts and native workflows
+
+React keeps `TabsPanel`, native table markup and `Button size="icon"`. The additional
+`TabsContent`, `TableHeader`, `TableBody`, `TableRow`, `DialogDescription` and `IconButton`
+exports are React-specific. Supply a nonempty `aria-label` for `IconButton`. For an initial
+server-rendered description relationship pass an explicit ID and the same `aria-describedby` to
+the parent dialog.
+
+Static web pages using React Native `LumenEntrance` now stay visible during hydration.
+Client-only mounts retain entrance motion. Use the [native workflows](../packages/react-native/README.md#search-and-editing)
+when the app needs provider cancellation, pending dismissal guards or draft editing. On SwiftUI,
+copy the [string catalog](../packages/swift/Localization/Localizable.xcstrings) into the host
+target or merge its keys with your own catalog. Pass localized strings explicitly to verbatim
+`String` parameters.
+
+### DataTable loading
+
+Keep passing `loading` as before. In Astro, React, Elements and Dioxus, a `DataTable` that
+renders rows from columns now puts `aria-busy` on the generated table. This lets the adjacent
+`role="status"` announce loading while the rows are still busy.
+
+If your tests or styles use `.ui-data-table[aria-busy="true"]`, switch to
+`.ui-data-table > table[aria-busy="true"]` for generated tables. Wrappers around your own
+table markup still carry the attribute. Lumen's styles handle both cases.
 
 ### Flag loading
 
@@ -619,7 +794,7 @@ so an app that copies `lumen_LumenUI.bundle` by hand now copies `lumen-swift_Lum
 | `LumenUI`       | Themes, tokens and components, with SF Symbols and the system font | Uses Lumen                               |
 | `LumenIcons`    | `LumenIconName`, its images and the `name:` and `icon:` arguments  | Shows icons from the shared catalog      |
 | `LumenPhone`    | `LumenPhoneInput`, the phone types, flags and metadata             | Has a phone field or shows phone numbers |
-| `LumenFonts`    | Inter, Geist, Manrope, Montserrat and Bricolage Grotesque          | Wants the theme fonts                    |
+| `LumenFonts`    | Six bundled font families, including JetBrains Mono                | Wants the theme fonts                    |
 | `LumenWidgetUI` | WidgetKit presentation                                             | Has a widget extension                   |
 
 ```swift
@@ -675,8 +850,9 @@ The token types, such as `LumenColors`, `LumenMotion` and `LumenColorPalette`, n
 
 ### SwiftUI fonts
 
-Themes draw text in the system font until their family is registered. To keep the Lumen 6 type,
-link `LumenFonts` and register the faces once at launch, before the first theme is built:
+Themes draw text in the system font until their family is enabled. To keep the Lumen 6 fonts
+and enable JetBrains Mono for the Mono theme, link `LumenFonts` and register the faces once
+at launch, before the first theme is built.
 
 ```swift
 import LumenFonts
@@ -726,36 +902,57 @@ fixed. Supply both palettes with `LumenNamedTheme(light:dark:)` to switch colors
 `.keyboard` for the move buttons. Where `onMove` shows the card's label, look the card up by
 `itemId`.
 
-### React Native fonts
+## 6. Verify the upgrade
 
-React Native themes now render the platform font unless the app opts in. Lumen 6 rendered bundled
-Inter for the default and Glass presets and `santi020kTheme`, and each named theme's family, so an
-app that never registered the font showed system text on iOS and could see an Expo warning.
+Run the doctor and consumer audit again, then run your app's type checks, tests and production
+build. Check the installed artifacts in a clean checkout using the new lockfile. Review the
+following paths on the platforms you ship.
 
-`createLumenTheme` takes `fonts: 'system' | 'bundled'`, and `LumenProvider` a `fonts` prop. Both
-default to `system`. With `system`, typography that names a bundled font is ignored with its heading
-weight and tracking. Typography without a bundled `font`, your own family, still applies.
-`LumenThemeScope` follows its provider. Apps that register the fonts opt back in:
+| Surface              | What to verify                                                                                                                                                  |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web                  | Open a page with a cold cache. Confirm named icons, country flags and the phone field become usable. Check that unrelated pages avoid loading the phone engine. |
+| Forms and navigation | Submit, clear and reset searchable selects. Test keyboard focus, back navigation and translated links with the mobile menu open.                                |
+| Native               | Launch without registered fonts, then with your chosen fonts. Exercise phone input, icons, safe areas and theme changes on a device or simulator.               |
+| Rust                 | Build with your selected features. Check font fallbacks, icon assets, palette switching and localized links.                                                    |
+| MCP                  | Inspect `lumen_get_meta` on the connected server and confirm a representative tool call returns the format the client reads.                                    |
 
-```tsx
-import { useFonts } from 'expo-font'
-import { LumenProvider } from '@santi020k/lumen-react-native'
-import { lumenThemeFontSources } from '@santi020k/lumen-react-native/fonts'
-import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
+## Roll back
 
-const fonts = lumenThemeFontSources(luminousTheme)
+Restore the saved v6 manifests, workspace catalog, patches and lockfiles together with the v6
+imports and configuration. Reinstall from those lockfiles. For SwiftPM, restore the original
+package URL and product identities too. Rebuild the app and repeat the same checks against
+the v6 baseline before retrying the upgrade.
 
-export function App() {
-  const [loaded, error] = useFonts(fonts)
+## Published consumer checks
 
-  if (!loaded && !error) return null
+These checks are for maintainers testing the sibling projects. Keep the current dependency
+ranges until an exact Lumen 7 candidate is available from npm.
 
-  return (
-    <LumenProvider definition={luminousTheme} fonts="bundled">
-      <Root />
-    </LumenProvider>
-  )
-}
-```
+When all four packages are available and the sibling checkouts are next to Lumen, run
+`node scripts/stage-v7-consumers.mjs 7.0.0` from Lumen. It verifies the registry metadata,
+exports each committed consumer revision into a temporary directory, pins the Lumen versions
+and removes the obsolete Fenix patch in that copy. In Fenix, the script also moves the known
+phone-only imports to `@santi020k/lumen-core/phone` if the committed revision still uses the root
+entry. It lists those edits under `migratedPhoneImports` alongside revisions and directories. Installation, browser exercises and recording results are separate steps.
 
-An app that set `typography: null` or never registered the fonts needs no change.
+For a local rehearsal, use `node scripts/stage-v7-consumers.mjs --packed <directory>`
+with the four 7.0.0 tarballs for Astro, Core, Elements and React. The script reads their
+manifests and adds local overrides to the copied workspaces. Record this separately from
+public registry results.
+
+Run each consumer from a disposable checkout with its own pnpm version. Pin all direct Lumen
+dependencies, peer ranges and catalog entries in that copy to the same candidate. Inspect the
+installed package versions before running each project's build, type checks and tests.
+Record the package version, consumer revision, results and browser coverage before widening peers.
+
+- **auth**. Exercise the Astro and Elements integrations, including code paste, retry after a
+  failed resend and focus after an invalid code. Check the sign-in page with the website header.
+- **fenix**. Keep the phone imports on `@santi020k/lumen-core/phone`. Remove the React 6.1.0
+  workspace panel stylesheet patch in the trial copy. Check the shared UI, Cartera, Cuentas
+  and the website. Test accent-insensitive search, disabled options, clear, reset, required
+  validation and form refs. Check keyboard date entry, currency values, row menus in a scrolling
+  table and the panel rail at narrow widths.
+- **site**. Exercise the Astro peer with a document using translated routes, a submenu, collapsed
+  navigation and a grouped footer. Check long archive notices at narrow widths and after zooming.
+
+A workspace source mapping cannot confirm the published export map, CSS files or peer resolution.

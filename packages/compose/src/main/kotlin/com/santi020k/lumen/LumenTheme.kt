@@ -100,7 +100,9 @@ data class LumenThemeTypography(
     val family: String,
     val headingWeight: Int,
     val headingTracking: Float,
-    val fontFamily: FontFamily? = null
+    val fontFamily: FontFamily? = null,
+    /** Display, headline and large title face. Defaults to the body font. */
+    val headingFamily: FontFamily? = null
 ) {
     init {
         require(family.isNotBlank())
@@ -218,12 +220,16 @@ internal fun LumenSurfaceRadius.scoped(scale: Float = 1f): Dp =
     inTheme(LocalLumenNamedTheme.current?.radii, scale)
 
 /** Applies the heading treatment, and [family] when it is not null, to every Material style. */
-internal fun Typography.withLumenTypography(theme: LumenThemeTypography, family: FontFamily?): Typography {
+internal fun Typography.withLumenTypography(
+    theme: LumenThemeTypography,
+    family: FontFamily?,
+    headingFamily: FontFamily? = theme.headingFamily
+): Typography {
     val headingWeight = FontWeight(theme.headingWeight)
     val headingTracking = theme.headingTracking.em
     fun TextStyle.body() = copy(fontFamily = family ?: fontFamily)
     fun TextStyle.heading() =
-        copy(fontFamily = family ?: fontFamily, fontWeight = headingWeight, letterSpacing = headingTracking)
+        copy(fontFamily = headingFamily ?: family ?: fontFamily, fontWeight = headingWeight, letterSpacing = headingTracking)
 
     return copy(
         displayLarge = displayLarge.heading(),
@@ -582,7 +588,9 @@ fun LumenThemeScope(
     val themeTypography = lumenScopeTypography(theme)
     val resolvedTypography = remember(baseTypography, themeTypography, inheritsTypography) {
         themeTypography?.let {
-            baseTypography.withLumenTypography(it, lumenScopedFontFamily(it, inheritsTypography))
+            baseTypography.withLumenTypography(
+                it, lumenScopedFontFamily(it, inheritsTypography), it.headingFamily.takeIf { inheritsTypography }
+            )
         } ?: baseTypography
     }
     val scopedTypography = remember(baseTypography, resolvedTypography) {

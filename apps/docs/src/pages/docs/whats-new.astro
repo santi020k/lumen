@@ -4,6 +4,7 @@ import type { LumenComponentName } from '@santi020k/lumen-core'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import { lumen7, lumen62Published } from '../../data/release-state'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 import { toSlug } from '../../lib/routes'
 
@@ -69,33 +70,62 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
 ---
 
 <DocsLayout
-  description="Explore Lumen 6: new components, the updated default and Classic themes, responsive dialogs, product workflows, Dioxus, native improvements, and upgrade steps."
-  title="What's New in Lumen 6 - Lumen UI"
+  description="Explore changes in Lumen 7 and revisit the Lumen 6 releases, including new components, the Classic theme and native support."
+  title="What's New in Lumen - Lumen UI"
 >
   <Stack gap="section">
     <DocsPageHero
       compact
-      description="A refreshed foundation, more complete product building blocks, and connected workflows across web and native. Start here, then follow the API guide for your framework."
-      eyebrow="Lumen 6"
-      title="What's new in Lumen 6"
+      description="Explore Lumen 7 or find the changes that apply to your installed version."
+      eyebrow="Release guide"
+      title="What's new in Lumen"
     >
       <Fragment slot="actions">
-        <DocsActionLink href="/docs/migrations/v5-to-v6">Upgrade from v5</DocsActionLink>
-        <DocsActionLink href="#new-components" variant="outline">Explore new components</DocsActionLink>
+        <DocsActionLink href="/docs/whats-new/v7">{lumen7.title}</DocsActionLink>
+        <DocsActionLink href="#lumen-6" variant="outline">Explore Lumen 6</DocsActionLink>
       </Fragment>
     </DocsPageHero>
 
     <Prose appearance="editorial">
+      <h2 id="lumen-7">{lumen7.title}</h2>
+      <p>
+        {lumen7.notice} Phone metadata, flags and named icons load when a page needs them.
+        Native apps can choose which resources to ship. Start with the{' '}
+        <Link href="/docs/migrations/v6-to-v7">v6 to v7 migration guide</Link> to find the imports
+        and defaults that affect your project.
+      </p>
+      <ul>
+        <li>
+          Pair a sticky <Link href="/docs/components/banner">Banner</Link> with{' '}
+          <Link href="/docs/components/site-header">SiteHeader</Link> for announcements that wrap
+          without covering the navigation.
+        </li>
+        <li>
+          Use the React <Link href="/docs/components/combobox">Combobox</Link> with a native select
+          for validation and form refs. Add keyboard date entry, currency prefixes and number steppers
+          where the form needs them.
+        </li>
+        <li>
+          Explore <Link href="/docs/whats-new/v7#forms-publishing-and-native-layouts">Markdown publishing,
+          sign-in controls and native layouts</Link>, or review the{' '}
+          <Link href="/docs/whats-new/v7#gpui-desktop-controls">GPUI changes</Link>.
+        </li>
+      </ul>
+      <h2 id="lumen-6">Lumen 6</h2>
+      <p>
+        <Link href="/docs/migrations/v5-to-v6">Upgrade from v5</Link> or{' '}
+        <Link href="#new-components">browse the components added in v6</Link>.
+      </p>
       <p>
         This guide covers Lumen 6.0, including work consolidated from the unreleased 5.5 and 5.6
-        drafts, and the 6.1 and 6.2 minor releases that followed. Package registries and app stores
-        publish independently; consult the <Link href="/docs/packages">package directory</Link> and
+        drafts, and the changes in 6.1 and 6.2. Package registries and app stores
+        publish independently. Consult the <Link href="/docs/packages">package directory</Link> and
         the relevant installation guide before choosing a version. The{' '}
         <Link href="/changelog">changelog</Link> carries package history.
       </p>
 
       <h2 id="since-6-0">Since 6.0</h2>
-      <h3 id="lumen-6-2">Lumen 6.2</h3>
+      <h3 id="lumen-6-2">Lumen 6.2{!lumen62Published && ' · Preview'}</h3>
       <ul>
         <li>
           <Link href="/docs/components/hero">Hero</Link>,{' '}

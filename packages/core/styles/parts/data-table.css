@@ -255,6 +255,12 @@
 }
 
 @layer lumen.components {
+  .ui-data-table > table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
+    opacity: 0.6;
+  }
+}
+
+@layer lumen.components {
   .ui-data-table
     :where(tbody tr:has(.ui-table__row-link))
     :where(a, button, input, label, select, textarea, [tabindex]):where(:not(.ui-table__row-link, .ui-sr-only)) {

@@ -68,6 +68,7 @@ const portableMcp = JSON.parse(await readFile(join(pluginRoot, 'mcp.json'), 'utf
 const mcpVersion = JSON.parse(await readFile(join(repositoryRoot, 'packages/mcp/package.json'), 'utf8')).version
 
 validatePluginContracts({
+  buildSkill: await readFile(join(sourceSkillRoot, 'lumen-ui/SKILL.md'), 'utf8'),
   portable: portableManifest,
   portableMcp,
   openai: openAIManifest,

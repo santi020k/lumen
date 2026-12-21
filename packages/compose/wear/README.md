@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/santi020k/lumen/tree/main/packages/compose/wear"><img src="https://img.shields.io/badge/platform-Wear%20OS-0369a0?style=flat-square" alt="Wear OS package"></a>
+  <a href="https://central.sonatype.com/artifact/com.santi020k/lumen-compose-wear"><img src="https://img.shields.io/maven-central/v/com.santi020k/lumen-compose-wear?style=flat-square&amp;color=0369a0" alt="lumen-compose-wear version on Maven Central"></a>
   <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -34,26 +35,30 @@
 
 ## Install
 
-Wear OS targets require Android API 30 or newer. Enable Maven Central, then install the dedicated
-artifact alongside the Wear Compose version selected by the application. The Lumen 6 release plan
-targets the coordinate below; confirm Maven Central availability before upgrading.
+Wear OS requires Android API 30 or newer. Lumen 7 requires
+[compile SDK 37.1 or newer](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md#jetpack-compose).
+Enable `google()` and `mavenCentral()` in
+`settings.gradle.kts`. Add the dependency to your watch module's `build.gradle.kts` alongside
+your existing Wear Compose libraries.
+
+The example targets Lumen 7. Until it appears on [Maven Central](https://central.sonatype.com/artifact/com.santi020k/lumen-compose-wear),
+use version `6.1.0` for the Wear dependency and skip the separate icon artifact.
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose-wear:6.1.0")
+    implementation("com.santi020k:lumen-compose-wear:7.0.0")
 }
 ```
 
-`lumen-compose-wear` depends on Lumen's Compose foundations and provides wearable-specific
-composition without forcing an application to migrate between Wear Compose Material 2.5 and Wear
-Material 3. Since Lumen 7 it depends on the foundation only. Add `lumen-compose-icons` for catalog
-icons and `lumen-compose-fonts` for the bundled theme fonts:
+Wear includes the Compose foundation. Sync Gradle and try the [first screen](#usage).
+In Lumen 7, add the following line inside `dependencies` only if you use the icon catalog.
 
 ```kotlin
-dependencies {
-    implementation("com.santi020k:lumen-compose-icons:6.1.0")
-}
+implementation("com.santi020k:lumen-compose-icons:7.0.0")
 ```
+
+Add `lumen-compose-fonts` only for bundled theme fonts. Wear supports apps using either Wear
+Compose Material 2.5 or Wear Material 3.
 
 See the [watch and wearables guide](https://lumen.santi020k.com/docs/wearables) for complete screens,
 component references, platform requirements, and the boundary between Lumen presentation and watch
@@ -84,30 +89,33 @@ content lambda positionally should use `content = ...` or a trailing lambda.
 ## Usage
 
 ```kotlin
-import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIcons
+import androidx.compose.runtime.Composable
+import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenWearActionButton
 import com.santi020k.lumen.LumenWearProgressRing
 import com.santi020k.lumen.LumenWearTheme
 import com.santi020k.lumen.LumenWearTone
 
-LumenWearTheme {
-    LumenWearProgressRing(value = elapsed, maximum = threshold, tone = LumenWearTone.Accent) {
-        LumenWearActionButton(
-            accessibilityLabel = "Start session",
-            loading = saving,
-            loadingLabel = "Saving session",
-            onClick = ::startSession
-        ) {
-            LumenIcon(LumenIcons.Play, contentDescription = null)
+@Composable
+fun SessionScreen(elapsed: Float, threshold: Float, saving: Boolean, startSession: () -> Unit) {
+    LumenWearTheme {
+        LumenWearProgressRing(value = elapsed, maximum = threshold, tone = LumenWearTone.Accent) {
+            LumenWearActionButton(
+                accessibilityLabel = "Start session",
+                loading = saving,
+                loadingLabel = "Saving session",
+                onClick = startSession
+            ) {
+                LumenText("Start")
+            }
         }
     }
 }
 ```
 
-The example assumes application-owned `elapsed` and `threshold` values of type `Float`, a Boolean
-`saving` state, and a `startSession` callback. Localize both action labels in the application. The
-guide includes a self-contained example.
+Use the same time unit for `elapsed` and `threshold` and localize the labels in your app.
+With the optional icon artifact you can replace `LumenText("Start")` with
+`LumenIcon(LumenIcons.Play, contentDescription = null)` from `com.santi020k.lumen`.
 
 `LumenWearTheme` defaults to `darkTheme = true`; it does not follow system appearance automatically.
 Pass `darkTheme = false` for light appearance, `theme = LumenNamedThemes.Studio` for a named theme,

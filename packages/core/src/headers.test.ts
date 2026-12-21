@@ -1,10 +1,11 @@
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import {
   getLumenWorkspacePanelBodyClasses,
   resolveLumenHeadingLevel,
   resolveLumenHeroLayout,
   resolveLumenSectionHeaderSize,
+  resolveLumenSectionHelp,
   resolveLumenWorkspacePanelLayout
 } from './headers.js'
 
@@ -75,5 +76,16 @@ describe('WorkspacePanel helpers', () => {
       'ui-workspace-panel__body',
       'ui-workspace-panel__body--padded'
     ])
+  })
+})
+
+test('omits blank help and normalizes uncontrolled attributes', () => {
+  expect(resolveLumenSectionHelp(' '.repeat(100_000), 'More', 'inline')).toBeUndefined()
+  expect(resolveLumenSectionHelp({}, 'More', 'inline')).toBeUndefined()
+  expect(resolveLumenSectionHelp(' Terms ', null, 'dialog')).toEqual({ inline: false, label: 'Help', text: 'Terms' })
+  expect(resolveLumenSectionHelp('Terms', ' Details ', 'inline')).toEqual({
+    inline: true,
+    label: 'Details',
+    text: 'Terms'
   })
 })

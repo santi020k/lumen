@@ -52,6 +52,12 @@ describe('Tailwind complement', () => {
         'sm:block',
         'w-1/2',
         'bg-brand/10',
+        'bg-primary',
+        'text-primary-foreground',
+        'text-muted-foreground',
+        'border-input',
+        'bg-sidebar-accent',
+        'fill-chart-5',
         'border-line',
         'ring-brand',
         ...colors.map(color => `text-${color}`)
@@ -61,6 +67,11 @@ describe('Tailwind complement', () => {
         '@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;'
       )
       expect(css).toContain('.ui-button')
+      expect(css).toContain('background-color: hsl(var(--brand-solid))')
+      expect(css).toContain('color: hsl(var(--on-brand))')
+      expect(css).toContain('color: hsl(var(--ink-soft))')
+      expect(css).toContain('background-color: hsl(var(--brand-soft))')
+      expect(css).toContain('fill: hsl(var(--chart-series-5))')
       expect(css).toContain('.hidden')
       expect(css).toContain('display: none')
       expect(css).toContain('width: calc(1 / 2 * 100%)')

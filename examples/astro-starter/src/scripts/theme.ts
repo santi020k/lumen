@@ -1,4 +1,18 @@
-import { defaultStarterTheme, findStarterTheme, type StarterTheme } from './themes'
+import {
+  applyLumenRootTheme,
+  commitLumenTheme,
+  isLumenDarkTheme,
+  lumenThemeChangeEventName
+} from '@santi020k/lumen-core'
+
+import {
+  defaultStarterTheme,
+  findStarterTheme,
+  type StarterTheme,
+  starterFamilyKey,
+  starterModeKey,
+  starterThemes
+} from './themes'
 
 type Mode = 'dark' | 'light'
 
@@ -16,7 +30,7 @@ const modeToggle = document.querySelector<HTMLButtonElement>('[data-starter-mode
 
 const root = document.documentElement
 
-const currentMode = (): Mode => (root.dataset.lumenScheme === 'dark' ? 'dark' : 'light')
+const currentMode = (): Mode => (isLumenDarkTheme(root.dataset.theme) ? 'dark' : 'light')
 
 const currentTheme = (): StarterTheme => findStarterTheme(root.dataset.starterFamily) ?? defaultStarterTheme
 
@@ -44,32 +58,28 @@ const syncThemeSelect = (theme: StarterTheme): void => {
   themeSelect.dispatchEvent(new Event('change'))
 }
 
-const applyTheme = (theme: StarterTheme, mode: Mode) => {
-  root.dataset.starterFamily = theme.value
+// Use the active canvas, including any custom brand, for the browser's address bar.
+const syncThemeColor = () => {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  const canvas = getComputedStyle(root).getPropertyValue('--canvas').trim()
 
+  if (meta && canvas) meta.content = `hsl(${canvas})`
+}
+
+const syncAppearance = (theme: StarterTheme, mode: Mode) => {
   root.dataset.lumenScheme = mode
+  applyLumenRootTheme(root, `${theme.root}-${mode}`)
 
-  root.dataset.theme = `${theme.root}-${mode}`
-
-  for (const preview of document.querySelectorAll<HTMLElement>('.starter-theme-preview[data-theme]')) {
+  for (const preview of document.querySelectorAll<HTMLElement>('[data-starter-theme-root]')) {
     preview.dataset.theme = `${preview.dataset.starterThemeRoot}-${mode}`
   }
 
   if (theme.preset) root.dataset.lumenPreset = theme.preset
   else delete root.dataset.lumenPreset
 
-  root.classList.toggle('dark', mode === 'dark')
-
+  syncThemeColor()
   syncModeToggle()
-  syncThemeSelect(theme)
-
-  try {
-    localStorage.setItem('lumen-starter-family', theme.value)
-
-    localStorage.setItem('lumen-starter-mode', mode)
-  } catch {
-    /* Applying a theme does not require persistent storage. */
-  }
+  if (theme.value === requestedTheme.value) syncThemeSelect(theme)
 
   document.dispatchEvent(
     new CustomEvent<StarterThemeChangeDetail>(starterThemeChangeEvent, { detail: { family: theme.value, mode } })
@@ -88,7 +98,24 @@ const changeTheme = (theme: StarterTheme, mode: Mode): void => {
 
   const revision = ++themeRevision
   const update = (): void => {
-    if (revision === themeRevision) applyTheme(theme, mode)
+    if (revision !== themeRevision) return
+
+    if (theme.value !== currentTheme().value) {
+      root.dataset.starterFamily = theme.value
+
+      try {
+        localStorage.setItem(starterFamilyKey, theme.value)
+      } catch {
+        /* The family still applies on this page. */
+      }
+    }
+
+    // Only a mode choice should override the OS. Its synchronous event also restores the family prefix.
+    if (requestedMode === currentMode()) {
+      syncAppearance(theme, requestedMode)
+    } else {
+      commitLumenTheme(root, requestedMode, { storageKey: starterModeKey, system: true })
+    }
   }
 
   themeTransition?.skipTransition()
@@ -122,7 +149,7 @@ export const toggleStarterMode = () => {
 }
 
 /**
- * Saved brand palette: JSON `{ "css": string, "brand": string, "accent"?: string }`. The layout's
+ * Saved brand palette: JSON `{ css, brand, accent?, gradient? }`. The layout's
  * before-paint script applies it; keep the key and style id there in step with these.
  */
 export const starterPaletteStorageKey = 'lumen-starter-palette'
@@ -160,14 +187,25 @@ export const chooseStarterTheme = (value: string) => {
   if (theme.value !== requestedTheme.value) changeTheme(theme, requestedMode)
 }
 
-if (themeSelect) {
-  themeSelect.value = currentTheme().value
+/** Cycle from the requested family, even if the previous transition hasn't painted yet. */
+export const stepStarterTheme = (direction: -1 | 1) => {
+  const index = starterThemes.findIndex(theme => theme.value === requestedTheme.value)
+  const next = starterThemes.at((index + direction) % starterThemes.length)
 
-  // The enhanced picker reads the native value when it hears `change`.
-  themeSelect.dispatchEvent(new Event('change'))
+  if (next) chooseStarterTheme(next.value)
 }
 
-syncModeToggle()
+document.addEventListener(lumenThemeChangeEventName, event => {
+  const detail: unknown = event instanceof CustomEvent ? event.detail : null
+
+  if (!detail || typeof detail !== 'object' || !('storageKey' in detail) || detail.storageKey !== starterModeKey) return
+
+  requestedMode = currentMode()
+  syncAppearance(currentTheme(), requestedMode)
+})
+
+document.addEventListener(starterPaletteChangeEvent, syncThemeColor)
+syncAppearance(currentTheme(), requestedMode)
 
 themeSelect?.addEventListener('change', () => {
   const theme = findStarterTheme(themeSelect.value)
@@ -193,9 +231,11 @@ const decorateThemeOptions = (): void => {
     preview.className = 'starter-theme-preview'
     preview.setAttribute('aria-hidden', 'true')
     preview.dataset.lumenPalette = 'none'
-    if (theme.root === 'lumen') preview.dataset.lumenPreset = theme.preset ?? 'default'
-    else preview.dataset.theme = `${theme.root}-${currentMode()}`
-    preview.dataset.starterThemeRoot = theme.root
+    preview.dataset.lumenPreset = theme.preset ?? 'default'
+    if (theme.root !== 'lumen') {
+      preview.dataset.theme = `${theme.root}-${currentMode()}`
+      preview.dataset.starterThemeRoot = theme.root
+    }
     option.append(preview)
   }
 }

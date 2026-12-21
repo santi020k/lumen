@@ -1,7 +1,7 @@
 /* These private values follow the nearest scheme. Only Harbor consumes them. */
 :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
   --example-harbor-scheme: light;
-  --example-harbor-canvas: 186 30% 97%;
+  --example-harbor-canvas: 48 33% 98%;
   --example-harbor-surface: 0 0% 100%;
   --example-harbor-surface-muted: 183 25% 92%;
   --example-harbor-surface-strong: 182 21% 85%;
@@ -40,7 +40,8 @@
   --example-harbor-on-danger: 348 38% 13%;
 }
 
-[data-lumen-preset="example-harbor"] {
+/* Let a saved palette win even when its style is restored before this file loads. */
+:where([data-lumen-preset="example-harbor"]) {
   color-scheme: var(--example-harbor-scheme);
   --canvas: var(--example-harbor-canvas);
   --surface: var(--example-harbor-surface);
@@ -60,11 +61,35 @@
   --danger: var(--example-harbor-danger);
   --on-danger: var(--example-harbor-on-danger);
   --ui-on-danger: var(--on-danger);
-  --ui-font: system-ui, sans-serif;
+  --ui-font: "Lumen Inter", system-ui, sans-serif;
+  --ui-font-heading: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --ui-heading-weight: 600;
+  --ui-heading-tracking: -0.04em;
+  --chart-series-1: var(--brand);
+  --chart-series-2: var(--accent);
+  --chart-grid: var(--line);
+  --chart-selection: var(--brand);
+  --ui-brand-fill: initial;
   --ui-radius-sm: 0.375rem;
-  --ui-radius: 0.75rem;
-  --ui-radius-lg: 1rem;
+  --ui-radius: 0.625rem;
+  --ui-radius-lg: 1.25rem;
   background-color: hsl(var(--canvas));
   color: hsl(var(--ink));
   font-family: var(--ui-font);
+}
+
+/* Keep the Harbor heading face out of nested family previews. */
+@layer lumen.tokens.foundation {
+  :where([data-lumen-preset="example-harbor"] [data-lumen-preset]:not([data-lumen-preset="example-harbor"])) {
+    --ui-font-heading: initial;
+    --ui-heading-weight: initial;
+    --ui-heading-tracking: initial;
+  }
+}
+
+@media (prefers-contrast: more) {
+  [data-lumen-preset="example-harbor"] {
+    --line: var(--ink-soft);
+    --ink-muted: var(--ink);
+  }
 }

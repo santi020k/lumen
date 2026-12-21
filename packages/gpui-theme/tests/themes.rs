@@ -103,7 +103,7 @@ fn color_packing_matches_gpui_rgb_and_rgba_conventions() {
 fn preset_list_is_a_slice_with_each_preset_once() {
     // A slice rather than a fixed-length array, so a minor release can add a preset.
     let presets: &'static [LumenPreset] = LumenPreset::ALL;
-    assert_eq!(presets.len(), 8);
+    assert_eq!(presets.len(), 9);
 
     for (index, preset) in presets.iter().enumerate() {
         assert!(
@@ -126,6 +126,19 @@ fn studio_preset_preserves_dense_desktop_defaults() {
         CONTROL.disabled_opacity.to_bits()
     );
     assert_eq!(studio_dark.spacing().md.to_bits(), SPACING.md.to_bits());
+}
+
+#[test]
+fn mono_preserves_square_controls_and_monospaced_type() {
+    for scheme in LumenScheme::ALL {
+        let spec = LumenPreset::Mono.spec(scheme);
+        assert_eq!(spec.typography.sans_family, "JetBrains Mono");
+        assert_eq!(spec.typography.mono_family, "JetBrains Mono");
+        assert_eq!(spec.appearance.density, LumenDensity::Compact);
+        assert!(spec.appearance.flat_cards);
+        assert!(!spec.appearance.shadows_enabled);
+        assert_eq!(spec.radii.md.to_bits(), 0.0_f32.to_bits());
+    }
 }
 
 #[test]
@@ -223,8 +236,12 @@ fn fonts_feature_embeds_valid_truetype_binaries() {
 
     // A slice rather than a fixed-length array, so a minor release can add a font.
     let faces: &'static [fonts::LumenFontFace] = fonts::ALL;
-    assert_eq!(faces.len(), 5);
-    assert_eq!(fonts::all_font_bytes().len(), 5);
+    assert_eq!(faces.len(), 6);
+    assert_eq!(fonts::all_font_bytes().len(), 6);
+    assert_eq!(
+        fonts::font_for_preset(LumenPreset::Mono).family,
+        "JetBrains Mono"
+    );
     assert_eq!(
         fonts::font_for_preset(LumenPreset::Luminous).family,
         "Manrope"

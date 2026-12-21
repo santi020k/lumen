@@ -220,6 +220,20 @@ fn visible_rows(
     rows
 }
 
+fn tab_entry(rows: &[Row], selected: Option<&SharedString>, window: &Window) -> Option<usize> {
+    rows.iter()
+        .position(|row| {
+            row.focus
+                .as_ref()
+                .is_some_and(|focus| focus.is_focused(window))
+        })
+        .or_else(|| {
+            rows.iter()
+                .position(|row| row.focus.is_some() && selected == Some(&row.node.id))
+        })
+        .or_else(|| rows.iter().position(|row| row.focus.is_some()))
+}
+
 struct Target {
     index: usize,
     id: SharedString,
@@ -277,14 +291,7 @@ impl RenderOnce for Tree {
         let rows = window.with_id(self.id.clone(), |window| {
             visible_rows(self.nodes, &self.actions.expanded, window, cx)
         });
-        let entry = rows
-            .iter()
-            .position(|r| r.focus.as_ref().is_some_and(|f| f.is_focused(window)))
-            .or_else(|| {
-                rows.iter()
-                    .position(|r| r.focus.is_some() && self.selected.as_ref() == Some(&r.node.id))
-            })
-            .or_else(|| rows.iter().position(|r| r.focus.is_some()));
+        let entry = tab_entry(&rows, self.selected.as_ref(), window);
         let nav = Rc::new(Navigation {
             levels: rows.iter().map(|r| r.level).collect(),
             focus: rows.iter().map(|r| r.focus.clone()).collect(),
@@ -294,6 +301,7 @@ impl RenderOnce for Tree {
         let (accent, ring) = (theme.sidebar_accent, theme.ring);
         let mut tree = v_flex()
             .id(self.id)
+            .key_context("LumenTree")
             .test_support()
             .role(Role::Tree)
             .aria_label(self.label)
@@ -350,7 +358,9 @@ impl RenderOnce for Tree {
                         .focus_visible(move |s| s.border_color(ring))
                         .hover(move |s| s.bg(accent.opacity(0.7)))
                         .on_key_down(move |event, window, cx| {
-                            keyboard.key(&event.keystroke.key, &target, window, cx);
+                            if !event.keystroke.modifiers.modified() {
+                                keyboard.key(&event.keystroke.key, &target, window, cx);
+                            }
                         })
                         .on_click(move |_, window, cx| {
                             focus.focus(window, cx);

@@ -41,6 +41,7 @@ test('AmountField keeps controlled drafts host-owned and submits canonical strin
 
     if (!input || !form) throw new Error('Missing amount form')
 
+    expect(input.closest('[data-ui-amount-field]')?.getAttribute('data-ui-owner')).toBe('react')
     expect(input.value).toBe('1.234,50')
     expect(new FormData(form).get('amount')).toBe('1234.50')
 

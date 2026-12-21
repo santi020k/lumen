@@ -1,3 +1,5 @@
+import { dioxusCargoToml } from './dioxus'
+
 export interface TauriStackOption {
   adapter: string
   bestFor: string
@@ -13,7 +15,7 @@ export interface RustDesktopComparisonRow {
 }
 
 export const tauriSummary =
-  'Pair a compiled Rust backend with Lumen React, Web Components, or Dioxus in Tauri v2, or adopt Lumen tokens and presets in native GPUI desktop tools via the lumen-gpui-theme pilot.'
+  'Pair a compiled Rust backend with Lumen React, Web Components, or Dioxus in Tauri v2, or adopt Lumen tokens and presets in native GPUI desktop tools with lumen-gpui-theme.'
 
 export const tauriRecipeInstallCommand = `pnpm add @santi020k/lumen-react @tauri-apps/api
 pnpm add -D @santi020k/lumen
@@ -65,9 +67,7 @@ document.querySelector('#run-check')?.addEventListener('click', () => {
 })`
 
 export const tauriDioxusSetup = `# Cargo.toml (frontend compiled to WASM inside Tauri v2)
-[dependencies]
-dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "6.0"`
+${dioxusCargoToml}`
 
 export const tauriStackOptions: readonly TauriStackOption[] = [
   {
@@ -104,11 +104,9 @@ export const rustDesktopComparison: readonly RustDesktopComparisonRow[] = [
     tradeoffs: 'Blitz Native 0.2 still has documented SVG, focus, and pointer limitations.'
   },
   {
-    approach: 'GPUI + lumen-gpui-theme (pilot)',
+    approach: 'GPUI + lumen-gpui or lumen-gpui-ce',
     renderer: 'Direct GPU (Metal, Vulkan, DirectX)',
-    strengths:
-      'Zed-grade 120fps desktop performance, crisp text rendering, dense Studio preset and gpui-component ThemeSets.',
-    tradeoffs:
-      'Desktop-first, pre-1.0 upstream API churn; Lumen provides themes/tokens/icons rather than full GPUI widget parity.'
+    strengths: 'Native desktop rendering, Studio and Mono presets, theme switching, and AI workbench widgets.',
+    tradeoffs: 'The desktop controls vary by runtime. Image comparison and code review controls require gpui-kit.'
   }
 ]

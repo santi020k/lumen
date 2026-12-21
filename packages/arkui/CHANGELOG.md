@@ -1,5 +1,17 @@
 # @santi020k/lumen-arkui
 
+## 7.0.0
+
+### Major Changes
+
+- Align the ArkUI source module and private workspace package with Lumen 7. The adapter remains a
+  pilot pending verification on a phone and delivery through the protected ohpm workflow.
+
+### Minor Changes
+
+- Add named light and dark palettes with bundled font selection, including the new Mono family.
+  Generate common English and Spanish string resources for host controls.
+
 ## 6.0.0
 
 ### Major Changes

@@ -1,6 +1,16 @@
 import { composeClassName, type LumenTableRecordSlot, resolveLumenTableCellClasses } from '@santi020k/lumen-core'
 import type { ComponentPropsWithRef } from 'react'
 
+/** Keep the native table structure and forward standard attributes and refs. */
+export type TableHeaderProps = ComponentPropsWithRef<'thead'>
+export const TableHeader = (props: TableHeaderProps) => <thead {...props} />
+
+export type TableBodyProps = ComponentPropsWithRef<'tbody'>
+export const TableBody = (props: TableBodyProps) => <tbody {...props} />
+
+export type TableRowProps = ComponentPropsWithRef<'tr'>
+export const TableRow = (props: TableRowProps) => <tr {...props} />
+
 export interface TableCellProps extends ComponentPropsWithRef<'th'> {
   /** Renders a `th` header cell. `scope` defaults to `col`. */
   header?: boolean | undefined

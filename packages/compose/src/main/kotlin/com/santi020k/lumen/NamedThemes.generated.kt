@@ -297,6 +297,57 @@ object LumenNamedThemes {
         flatCards = true
     )
 
+    val Mono = LumenNamedTheme(
+        light = LumenColorPalette(
+            canvas = Color(0xFFFAFAFA),
+            surface = Color(0xFFFFFFFF),
+            surfaceMuted = Color(0xFFF5F5F5),
+            surfaceStrong = Color(0xFFE8E8E8),
+            line = Color(0xFFCCCCCC),
+            ink = Color(0xFF171717),
+            inkSoft = Color(0xFF4D4D4D),
+            inkMuted = Color(0xFF666666),
+            brand = Color(0xFF097264),
+            brandSolid = Color(0xFF171717),
+            brandSoft = Color(0xFFE7F9F5),
+            onBrand = Color(0xFFFFFFFF),
+            accent = Color(0xFF452DBE),
+            success = Color(0xFF137236),
+            warning = Color(0xFF9F5204),
+            danger = Color(0xFFC11F1F),
+            onDanger = Color(0xFFFFFFFF)
+        ),
+        dark = LumenColorPalette(
+            canvas = Color(0xFF0A0A0A),
+            surface = Color(0xFF121212),
+            surfaceMuted = Color(0xFF1A1A1A),
+            surfaceStrong = Color(0xFF262626),
+            line = Color(0xFF424242),
+            ink = Color(0xFFF2F2F2),
+            inkSoft = Color(0xFFC2C2C2),
+            inkMuted = Color(0xFFA3A3A3),
+            brand = Color(0xFF65E2C2),
+            brandSolid = Color(0xFFF2F2F2),
+            brandSoft = Color(0xFF0D352D),
+            onBrand = Color(0xFF171717),
+            accent = Color(0xFFB29CFC),
+            success = Color(0xFF3BCE71),
+            warning = Color(0xFFF6AE31),
+            danger = Color(0xFFF47171),
+            onDanger = Color(0xFF171717)
+        ),
+        radii = LumenThemeRadii(sm = 0f, md = 0f, lg = 0f), serifHeadings = false, inkActions = false,
+        lightChartBrand = Color(0xFF097264), darkChartBrand = Color(0xFF65E2C2),
+        lightOnSuccess = null, darkOnSuccess = null,
+        lightStatusText = null, darkStatusText = null,
+        typography = LumenThemeTypography(family = "JetBrains Mono", headingWeight = 700, headingTracking = 0f),
+        controlShape = LumenControlShape.Rounded,
+        elevation = LumenThemeElevation.Ring,
+        borderWidth = 1f,
+        density = LumenThemeDensity.Compact,
+        flatCards = true
+    )
+
     val Aura = LumenNamedTheme(
         light = LumenColorPalette(
             canvas = Color(0xFFF9F8FC),
@@ -396,6 +447,7 @@ object LumenNamedThemes {
 
     internal fun motionIntensity(theme: LumenNamedTheme): LumenMotionIntensity = when {
         theme.hasStyleOf(Aura) -> LumenMotionIntensity.Expressive
+        theme.hasStyleOf(Mono) -> LumenMotionIntensity.Calm
         theme.hasStyleOf(Signal) -> LumenMotionIntensity.Expressive
         theme.hasStyleOf(Studio) -> LumenMotionIntensity.Calm
         else -> LumenMotionIntensity.Standard

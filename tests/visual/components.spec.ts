@@ -280,13 +280,14 @@ const interactiveScenarios: VisualScenario[] = [
     prepare: async page => {
       await page.getByRole('button', { name: 'Search Lumen' }).click()
 
-      const input = page.locator('[data-docs-search-input]:visible').first()
+      const dialog = page.getByRole('dialog', { name: 'Search Lumen', exact: true })
+      const input = dialog.getByRole('combobox')
 
       await input.click()
       await page.keyboard.type('select')
 
       await expect(input).toHaveAttribute('aria-expanded', 'true')
-      const results = page.locator('[data-docs-search-results]:visible').first()
+      const results = dialog.getByRole('listbox')
       await expect(results.locator('[role="option"]').first()).toBeVisible()
     }
   }

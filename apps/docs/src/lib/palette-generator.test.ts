@@ -50,7 +50,17 @@ describe('palette generator page model', () => {
   })
 
   it('offers the style presets and native targets', () => {
-    expect(paletteStyles).toEqual(['default', 'paper', 'luminous', 'voltage', 'studio', 'aura', 'signal', 'classic'])
+    expect(paletteStyles).toEqual([
+      'default',
+      'paper',
+      'luminous',
+      'voltage',
+      'studio',
+      'mono',
+      'aura',
+      'signal',
+      'classic'
+    ])
     expect(paletteStyles.every(isPaletteStyle)).toBe(true)
     // Studio returns as a product theme; the color-only Lumen 5 themes stay retired.
     expect(isPaletteStyle('studio')).toBe(true)

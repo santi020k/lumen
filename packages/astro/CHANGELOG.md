@@ -1,5 +1,155 @@
 # @santi020k/lumen-astro
 
+## 7.0.0
+
+### Major Changes
+
+- Mark the generated DataTable busy while the adjacent status announces loading. CSS that targets
+  the busy wrapper should target the generated table instead. Keep wrapper behavior for authored
+  tables.
+
+- Load phone flags on demand. React `CountryFlag`, `PhoneNumber` and `PhoneInput`, and the Elements
+  `lumen-country-flag`, `lumen-phone-number` and `lumen-phone-input`, render an empty 24 × 18 image
+  slot and fill it when the flag arrives, about a kilobyte per flag, instead of bundling every flag. A
+  flag that already loaded shows at once, and a flag that can't load leaves the slot empty rather than
+  keeping another country's flag. React server rendering includes only flags loaded before rendering.
+  Astro still renders the first flag on the server and loads later ones in the browser. Tests that read
+  a flag `src` right after render must wait for it.
+
+### Minor Changes
+
+- Support inline and modal SearchDialog results with keyboard navigation, quick commands, query hints and result metadata.
+
+- Add the Mono preset with JetBrains Mono, square corners, flat cards and compact controls.
+
+- Add optional inline and popover help to `SectionHeader` without requiring the browser runtime.
+
+- Add a static JSON search provider and a legal page recipe for Astro, React and Elements. Bring the captcha field recipe to Astro and Elements. Improve critical CSS coverage reports and consumer audits for pnpm and npm.
+
+- Add sticky announcement banners, Markdown rendering for Astro, native form integration for React Combobox, typed date and amount controls, row actions, sign-in recipe hooks, shadcn color aliases and React Native layout primitives.
+
+- Add translated route links to LanguageToggle, submenu items and alternate mobile links to SiteHeader, and shared package manager choices to InstallCommand.
+
+- `Combobox` gets the clear button and no-match message React has. Astro takes `clearLabel`, which
+  adds an in-field clear button while an editable field has text, and `emptyMessage`, which replaces
+  the list with a polite status while a typed query matches no option. The core controller behind
+  Astro and Elements reads an authored `[data-ui-combobox-clear]` button and a
+  `[data-ui-combobox-empty]` status that carries the message in `data-message`; the button empties
+  the text, or the choice in select mode, and returns focus to the input.
+
+- `Combobox` has a select mode for searchable choices that submit an option's value. With
+  `mode="select"` (or, in Elements and the core controller, a hidden `input[data-ui-combobox-value]`),
+  the field shows the chosen option's label, a hidden input submits its value under `name`, typed text
+  reverts when the list closes, and emptying the text clears the choice. React adds `onValueChange`,
+  and core exports `resolveLumenComboboxMode`, `lumenComboboxModes` and `lumenComboboxValueSelector`.
+
+- `ErrorState` takes `kind="not-found"` for a missing page. In Astro and React it supplies the title
+  ("Page not found"), the description and an icon on a tinted badge, and `homeHref` with `homeLabel`
+  adds a link home; pass `title` or `description` to change the copy. The Elements
+  `lumen-error-state` styles the kind and leaves the copy to you. Core exports
+  `resolveLumenErrorStateCopy` and the not-found defaults.
+
+- More motion, still off under reduced motion:
+
+  - `data-ui-motion="calm|standard|expressive"` sets how much components move. It retunes durations,
+    the move and press springs, the press scale and the card hover lift together. Aura and Signal
+    default to expressive and Studio to calm. Core exports `lumenMotionIntensityModels`,
+    `readLumenMotionIntensity` and `resolveLumenMotionDuration` from `/motion-intensity`. In React
+    Native, `createLumenTheme({ motionIntensity })` and `LumenProvider`'s `motionIntensity` prop scale
+    the theme durations and pick the toast spring.
+  - Toggles, toggle groups, segmented controls, selection cards and tab triggers press in. Dialogs,
+    alert dialogs and toasts move on the move spring.
+  - `transitionName` on Astro and React `Card`, `CardTitle`, `Image`, `MediaThumbnail` and `Avatar`
+    makes them shared elements in view transitions. The opt-in
+    `@santi020k/lumen/styles/page-transitions.css` turns on cross-document transitions. Core exports
+    `normalizeLumenTransitionName` and `mergeLumenTransitionStyle` from `/shared-transition`.
+  - The toast stack in all three web adapters, Astro `TagGroup` removal and Astro and Elements
+    `DataTable` sorting glide into place with the `MotionGroup` controller.
+  - `hideOnScroll` on a sticky `SiteHeader` (`hide-on-scroll` in Elements) slides it away while the
+    page scrolls down. Core exports `resolveLumenSiteHeaderScrollHide`.
+  - The copy check in `Code`, `SecretValue`, `MessageActions` and `ShareLinks`, the `PasswordField`
+    eye and the `SiteHeader` menu toggle settle in instead of swapping.
+  - `Skeleton` takes `loaded` (an attribute in Elements) to wrap the real content and crossfade to it.
+    Core exports `resolveLumenSkeletonState` and `resolveLumenSkeletonSemantics`.
+  - `TextRoll` rolls its children or default slot as one line when `text` is unset.
+
+- Follow the softer santi020k 5 palette. The `santi020k-light` and `santi020k-dark` themes, and the
+  santi020k named themes for React Native, SwiftUI and Compose, take their colors from
+  `@santi020k/theme` 5.0.1: charcoal and soft-white backgrounds, lighter ink and muted violet. Light
+  backgrounds move from `#FFFFFF` to `#FAFAFA` and dark ones from `#0A0A0A` to `#141414`. The site
+  green and amber are darker in light mode, so light success and warning text now meets 4.5:1 on
+  the canvas and surfaces. Filled success buttons in light mode now use
+  a white label, at 6.5:1, instead of black, which falls to 3.2:1 on the new green. Dark mode keeps
+  the canvas label. `santi020k-mono-light` and `santi020k-mono-dark` keep their ink actions and take
+  the new violet for `--ui-website-brand` and their sequential chart colors.
+
+- `SiteFooterGroup` (`lumen-site-footer-group`) renders one titled column of footer links from a
+  `title` and `links`, or from authored list items, and `SiteFooter` takes a `colophon` for the
+  copyright line that opens its bottom row. Consumer sites no longer hand-write footer columns.
+
+- Write `Table` cells with `TableCell` instead of `ui-table__cell--*` classes. It renders a `td`, or a
+  `th` with `header`, and its `record` (`title`, `trailing`, `actions`, `meta` or `wide`),
+  `secondary`, `numeric` and `label` props write the records and condensed layout classes, the
+  `data-numeric` marker and the records label. Column headers keep only `title` and `secondary`, and
+  header cells get `scope="col"` unless you pass one. Core adds `resolveLumenTableCellClasses` for
+  adapters that write native cells.
+
+- Set the theme before first paint with `ThemeScript`, instead of copying a pre-paint script. Astro
+  imports it from `@santi020k/lumen-astro/theme-script`, React renders it from `@santi020k/lumen-react`
+  or `/server`, and Elements pages inline `createLumenThemeScript` from `@santi020k/lumen-core`. It
+  applies the saved theme or the system preference, follows the system until the visitor chooses, maps
+  legacy saved values with `aliases`, keeps `theme-color` in step, and themes pages during Astro view
+  transitions. `ThemeToggle`, `useThemeToggle` and `lumen-theme-toggle` take a `system` option that
+  forgets the saved choice when the visitor picks the system theme, and `ui:theme-change` reports those
+  changes with `followsSystem: true`.
+
+- Add type roles and page rhythm. The canonical tokens gain eleven roles under
+  `typography.text-style`, from `display` to `micro`, exposed on the web as `--ui-text-<role>` and
+  `--ui-text-<role>-leading`. Components share these roles, including headings that previously used
+  local sizes. `Typography` takes a `variant` to apply one role. Heading slots read `--ui-font-heading`,
+  falling back to the face they inherit, and Paper sets its serif through it, so WorkspacePanel,
+  ErrorState and Empty titles now share Paper's serif. Spacing gains `4xl`, `5xl` and a fluid `page`
+  role: Stack and Grid accept them as `gap`, and Hero's block padding uses `page`, which grows from
+  48px on phones to 96px. Theme presets, theme packs and the theme builder carry `ui-space-4xl` and
+  `ui-space-5xl` and scale them with density; packs without them still import. Core exports
+  `lumenTextRoles`, `lumenTextStyles` and `normalizeLumenTextRole`, and React Native gains the text
+  size, line height and spacing constants.
+
+- Add `WorkspacePanel`, a titled panel that groups a heading, optional controls and the content they
+  describe. Its title names the section; `description`, `actions`, `padded`, `headingLevel` and
+  `layout="rail"` cover the rest. Astro and React render it, `lumen-workspace-panel` generates the
+  header text from `heading`, `description` and `heading-level` or takes authored `data-slot` parts,
+  and core adds `resolveLumenWorkspacePanelLayout` and `getLumenWorkspacePanelBodyClasses`. The rules
+  now ship as the `workspace-panel` component stylesheet in every web adapter, and the 6.2 React
+  path `@santi020k/lumen-react/styles/workspace-panel.css` imports it.
+
+### Patch Changes
+
+- Preserve combobox state when a different adapter takes over, and clear a completed share when its button returns to Astro.
+
+- Restore focus after closing a SiteHeader menu and keep WebKit from dismissing the sheet before a
+  link receives its click. Keep focus on native sharing controls after cancellation. Expose table
+  loading and empty results through live regions and support enabling scroll cues after hydration.
+
+- Prevent Astro from attaching a second controller to comboboxes, amount fields, native sharing
+  buttons and table scroll cues owned by other adapters.
+
+- Remove browser margins from direct Alert children while preserving the gap between the title and message and the alignment of leading icons.
+
+- Keep select-mode Combobox labels and submitted values in sync when a field is disabled or its options change. Preserve the initial selection across Elements updates and let Escape dismiss the list from the clear button.
+
+- Use the shared text roles for web headings, editorial copy, controls and labels. Preserve minimum input sizes and scale calendar arrows and rating stars with body text.
+
+- Keep script-driven transitions in sync with CSS motion intensity and respect reduced motion across nested presets and shadow hosts.
+
+- Load the tab indicator, motion group, spotlight and AI surface behaviors in separate runtime chunks.
+  A page with an animated `Tabs` indicator no longer downloads the prompt composer, approval card,
+  reasoning and message action code, and a chat page no longer downloads the motion and spotlight code.
+
+- Keep the theme chosen by ThemeScript when a toggle mounts. Ignore retired saved values and preserve choices across page swaps when storage is read-only.
+
+- Updated dependency: @santi020k/lumen-core@7.0.0
+
 ## 6.2.0
 
 ### Minor Changes

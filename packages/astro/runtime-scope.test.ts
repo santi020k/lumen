@@ -35,6 +35,25 @@ test('initializes the supplied control without binding siblings', async () => {
   expect(second.getAttribute('aria-pressed')).toBe('true')
 })
 
+test('releases the last Astro amount field when another adapter takes ownership', async () => {
+  document.body.innerHTML =
+    '<span data-ui-amount-field><input data-ui-amount-input><input data-ui-amount-value type="hidden"></span>'
+  const host = document.querySelector('span')
+  const input = host?.querySelector('input')
+  if (!host || !input) throw new Error('Missing amount field')
+  const { initUiPrimitives } = await import('./runtime/loader.js')
+  await initUiPrimitives(host)
+  input.value = '1234'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  expect(input.value).toBe('1,234')
+
+  host.dataset.uiOwner = 'react'
+  await initUiPrimitives(host)
+  input.value = '5678'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  expect(input.value).toBe('5678')
+})
+
 test.each(['element', 'fragment', 'shadow'] as const)(
   'initializes detached %s content before it is attached',
   async kind => {

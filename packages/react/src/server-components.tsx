@@ -27,6 +27,7 @@ import {
   resolveLumenPageNavLabels,
   resolveLumenPageNavLink,
   resolveLumenSectionHeaderSize,
+  resolveLumenSectionHelp,
   resolveLumenSettingsRowIds,
   resolveLumenSidebarItemBadge,
   resolveLumenSidebarItemLink,
@@ -570,6 +571,7 @@ const headerLayoutClassNames = {
 } as const
 
 interface HeaderLayoutPartsProps extends HeaderLayoutProps {
+  help?: ReactNode
   count?: ReactNode
   level: LumenHeadingLevel
   part: keyof typeof headerLayoutClassNames
@@ -581,6 +583,7 @@ const HeaderLayoutParts = ({
   count,
   description,
   eyebrow,
+  help,
   leading,
   level,
   part,
@@ -607,6 +610,7 @@ const HeaderLayoutParts = ({
             {description}
           </p>
         )}
+        {help}
       </div>
       {hasHeaderContent(actions) && (
         <div className={classNames.actions} data-slot={`${part}-actions`}>
@@ -654,10 +658,38 @@ export const PageHeader = ({
 )
 
 export interface SectionHeaderProps extends PageHeaderProps {
+  /** Contextual help with a localized trigger. Blank help omits the disclosure. */
+  help?: string
+  helpLabel?: string
+  helpMode?: 'inline' | 'popover'
   /** Visual hierarchy independent of headingLevel. Defaults to md. */
   size?: LumenSectionHeaderSize
   /** Neutral count after the title, read as "Title (count)" by assistive technology. */
   count?: number | string
+}
+
+const SectionHelp = ({ inline, label, text }: NonNullable<ReturnType<typeof resolveLumenSectionHelp>>) => {
+  const id = useId()
+
+  return (
+    <div className="ui-section-header__help" data-slot="section-header-help">
+      {inline ? (
+        <details>
+          <summary>{label}</summary>
+          <p>{text}</p>
+        </details>
+      ) : (
+        <>
+          <button type="button" popoverTarget={id}>
+            {label}
+          </button>
+          <div id={id} popover="auto">
+            {text}
+          </div>
+        </>
+      )}
+    </div>
+  )
 }
 
 /** Heading row for a section inside a page, with an optional neutral count. */
@@ -669,11 +701,15 @@ export const SectionHeader = ({
   description,
   eyebrow,
   headingLevel,
+  help,
+  helpLabel,
+  helpMode,
   leading,
   size,
   title,
   ...props
 }: SectionHeaderProps) => {
+  const hint = resolveLumenSectionHelp(help, helpLabel, helpMode)
   const countText = count === undefined ? '' : String(count).trim()
 
   return (
@@ -699,6 +735,7 @@ export const SectionHeader = ({
         }
         description={description}
         eyebrow={eyebrow}
+        help={hint && <SectionHelp {...hint} />}
         leading={leading}
         level={resolveLumenHeadingLevel(headingLevel, 2)}
         part="section-header"

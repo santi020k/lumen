@@ -13,8 +13,8 @@ import org.junit.Test
 class LumenFontsTest {
     @Test
     fun everyNamedThemeFamilyHasABundledFace() {
-        assertEquals(setOf("Inter", "Manrope", "Bricolage Grotesque", "Montserrat", "Geist"), LumenFonts.families)
-        val themes = with(LumenNamedThemes) { listOf(Paper, Luminous, Voltage, Signal, Classic, Studio, Aura, Santi020k) }
+        assertEquals(setOf("Inter", "Manrope", "Bricolage Grotesque", "Montserrat", "Geist", "JetBrains Mono"), LumenFonts.families)
+        val themes = with(LumenNamedThemes) { listOf(Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Santi020k) }
         themes.mapNotNull { it.typography?.family }.forEach { family ->
             assertTrue("$family has no bundled face", family in LumenFonts.families)
         }
@@ -22,6 +22,7 @@ class LumenFontsTest {
         assertEquals(R.font.lumen_manrope, lumenBundledFontFaces.getValue("Manrope").resource)
         assertEquals(R.font.lumen_montserrat, lumenBundledFontFaces.getValue("Montserrat").resource)
         assertEquals(R.font.lumen_geist, lumenBundledFontFaces.getValue("Geist").resource)
+        assertEquals(R.font.lumen_jetbrains_mono, lumenBundledFontFaces.getValue("JetBrains Mono").resource)
     }
 
     @Test

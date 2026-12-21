@@ -14,6 +14,20 @@ const nativeRoutes = (['android', 'apple', 'react-native'] as const).flatMap(pla
   ...getNativeComponentsForPlatform(platform).map(component => `${platform}/components/${component.slug}`)
 ])
 
+for (const [platform, example] of [
+  ['android', 'Compose'],
+  ['apple', 'SwiftUI'],
+  ['react-native', 'App.tsx']
+] as const) {
+  test(`${platform} installation opens with the app example after the copyable install`, async ({ page }) => {
+    await page.goto(`/docs/${platform}/installation`)
+    const section = page.locator('#installation')
+
+    await expect(section.locator('[data-slot="install-command"] [data-ui-copy-button]').first()).toBeVisible()
+    await expect(section.getByRole('tab', { name: example, exact: true })).toHaveAttribute('aria-selected', 'true')
+  })
+}
+
 for (const width of [390, 1440]) {
   test.describe(`platform docs at ${width}px`, () => {
     it.use({ viewport: { height: 900, width } })

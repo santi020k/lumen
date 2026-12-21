@@ -7,6 +7,7 @@ import { validatePluginContracts, validateReviewer, validateSkill } from './lib/
 const readJson = async path => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8'))
 
 const fixture = {
+  buildSkill: await readFile(new URL('../skills/lumen-ui/SKILL.md', import.meta.url), 'utf8'),
   claude: await readJson('plugins/lumen-ui/.claude-plugin/plugin.json'),
   legacyMcp: await readJson('plugins/lumen-ui/.mcp.json'),
   mcpVersion: (await readJson('packages/mcp/package.json')).version,
@@ -19,7 +20,36 @@ test('portable manifests validate against the official offline schemas and clien
   validatePluginContracts(fixture)
 })
 
+test('guidance may use any YAML string style for the plugin major', () => {
+  for (const quote of ['"', "'", '']) {
+    const buildSkill = fixture.buildSkill.replaceAll(
+      /^ {2}guidance-version: .+$/gmu,
+      `  guidance-version: ${quote}${fixture.portable.version}${quote}`
+    )
+
+    validatePluginContracts({ ...fixture, buildSkill })
+  }
+})
+
+test('rejects stale guidance and migration starters even when both client manifests agree', () => {
+  const stale = structuredClone(fixture)
+
+  stale.buildSkill = stale.buildSkill.replaceAll(/^ {2}guidance-version: .+$/gmu, '  guidance-version: "1.0.0"')
+
+  assert.throws(() => validatePluginContracts(stale), /skill must target the plugin major/u)
+
+  const prompts = structuredClone(fixture)
+  const previous = ['Plan and verify my migration to Lumen 1.']
+
+  prompts.portable.extensions['com.openai'].interface.defaultPrompt = previous
+  prompts.openai.interface.defaultPrompt = previous
+
+  assert.throws(() => validatePluginContracts(prompts), /migration starter must target the plugin major/u)
+})
+
 test('rejects divergent client versions and unpinned MCP configuration', () => {
+  assert.throws(() => validatePluginContracts({ ...fixture, mcpVersion: '1.0.0' }), /Plugin and MCP majors differ/u)
+
   for (const client of ['openai', 'claude']) {
     const changed = structuredClone(fixture)
 

@@ -69,6 +69,8 @@ describe('docs search ranking', () => {
     ['migration v3 v4', '/docs/migrations/v3-to-v4'],
     ['migration v4 v5', '/docs/migrations/v4-to-v5'],
     ['migration v5 v6', '/docs/migrations/v5-to-v6'],
+    ['migration v6 v7', '/docs/migrations/v6-to-v7'],
+    ['whats new v7', '/docs/whats-new/v7'],
     ['lumen classic', '/docs/classic'],
     ['whats new v6', '/docs/whats-new'],
     ['fonts typography', '/docs/fonts']

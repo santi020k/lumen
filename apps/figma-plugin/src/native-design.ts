@@ -20,7 +20,7 @@ import {
   percentValue
 } from './native-controls.js'
 import type { createReview } from './review.js'
-import { isV6Target, type NativeTarget } from './targets.js'
+import { type NativeTarget, targetSupportsV6Features } from './targets.js'
 
 // Only these observed library identities have native translations.
 type NativeComponent =
@@ -217,7 +217,7 @@ export const nativeDesign = (selection: DesignNode, target: NativeTarget, { issu
     let tone: 'danger' | 'success' | undefined
 
     if (requestedTone && !['default', 'auto', 'none'].includes(requestedTone)) {
-      if (!isV6Target(target))
+      if (!targetSupportsV6Features(target))
         issue(
           node,
           'Independent Button tone requires the Lumen 6 native contract. The older target retains its intent.'

@@ -18,6 +18,7 @@ on:
       - scripts/generate-dioxus-css.test.mjs
       - scripts/dioxus-catalog.test.mjs
       - scripts/lib/dioxus-catalog.mjs
+      - scripts/lib/dioxus-chart-paints.mjs
       - scripts/sync-dioxus-version.mjs
       - scripts/sync-dioxus-version.test.mjs
       - scripts/lib/css-source.mjs
@@ -42,6 +43,7 @@ on:
       - scripts/generate-dioxus-css.test.mjs
       - scripts/dioxus-catalog.test.mjs
       - scripts/lib/dioxus-catalog.mjs
+      - scripts/lib/dioxus-chart-paints.mjs
       - scripts/sync-dioxus-version.mjs
       - scripts/sync-dioxus-version.test.mjs
       - scripts/lib/css-source.mjs
@@ -111,7 +113,7 @@ jobs:
           node scripts/generate-dioxus-docs.mjs --check
           node scripts/generate-dioxus-motion-illustrations.mjs --check
           node scripts/generate-dioxus-data-world-map.mjs --check
-          node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs scripts/dioxus-catalog.test.mjs
+          node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs scripts/dioxus-catalog.test.mjs packages/dioxus/tests/table_scroll_cue.test.mjs
           node scripts/check-dioxus-coverage.mjs
           node scripts/sync-dioxus-version.mjs --check
 
@@ -128,6 +130,7 @@ jobs:
         run: |
           cargo test --locked --features brand-icons
           cargo test --locked --features fonts --test styles
+          cargo test --locked --no-default-features --lib
 
       - name: Build the API documentation
         env:
@@ -138,9 +141,9 @@ jobs:
         run: cargo package --locked
 
   compatibility:
-    name: MSRV and WebAssembly
+    name: MSRV, WebAssembly and binary sizes
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: packages/dioxus
@@ -180,7 +183,23 @@ jobs:
       - name: Check the web target and the web gallery
         run: |
           cargo check --locked --lib --target wasm32-unknown-unknown
+          cargo check --locked --lib --target wasm32-unknown-unknown --no-default-features
           cargo check --locked --example web --features web-example --target wasm32-unknown-unknown
+
+      - name: Measure the stripped Linux SSR example with each feature set
+        env:
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+        run: |
+          echo '| lumen-dioxus features | Binary bytes |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| --- | ---: |' >> "$GITHUB_STEP_SUMMARY"
+          for features in none icon-names locale-data default; do
+            flags=(--no-default-features)
+            if [[ "$features" != none ]]; then flags+=(--features "$features"); fi
+            cargo build --locked --release --example feature_size "${flags[@]}"
+            binary=target/release/examples/feature_size
+            "$binary"
+            echo "| $features | $(stat -c %s "$binary") |" >> "$GITHUB_STEP_SUMMARY"
+          done
 
   renderers:
     name: Native and desktop gallery

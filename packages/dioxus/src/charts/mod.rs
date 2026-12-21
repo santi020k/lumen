@@ -20,7 +20,7 @@ mod line;
 mod model;
 mod native_paints;
 #[rustfmt::skip]
-mod native_paints_data;
+pub(crate) mod native_paints_data;
 mod pie;
 mod range;
 mod scale;

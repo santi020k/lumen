@@ -589,6 +589,7 @@
     .ui-back-to-top,
     .ui-backdrop,
     .ui-badge,
+    .ui-banner,
     .ui-bar-chart,
     .ui-box-plot,
     .ui-breadcrumb,
@@ -1904,6 +1905,12 @@
     opacity: 0.55;
   }
 
+  .ui-combobox__list[popover],
+  .ui-combobox__empty[popover] {
+    width: var(--ui-floating-trigger-width, 100%);
+    color: hsl(var(--ink));
+  }
+
   .ui-combobox > .ui-input {
     width: 100%;
   }
@@ -2012,6 +2019,7 @@
     display: none;
   }
 
+  .ui-combobox__native,
   .ui-date-picker__native[data-ui-enhanced="true"],
   .ui-select__native[data-ui-enhanced="true"] {
     position: absolute;
@@ -3494,7 +3502,8 @@
   }
 
   .ui-table-wrap[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row),
-  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
+  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row),
+  .ui-data-table > table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
     opacity: 0.6;
   }
 
@@ -5487,7 +5496,11 @@
     --ui-spring-press-duration: var(--ui-spring-fast-duration);
   }
 
-  :is([data-ui-motion="calm"], [data-lumen-preset="studio"]:not([data-ui-motion])) {
+  :is(
+    [data-ui-motion="calm"],
+    [data-lumen-preset="studio"]:not([data-ui-motion]),
+    [data-lumen-preset="mono"]:not([data-ui-motion])
+  ) {
     --_ui-motion-scale: 0.75;
     --ui-press-scale: 0.985;
     --ui-hover-lift: 0px;

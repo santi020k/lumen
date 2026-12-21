@@ -1,42 +1,57 @@
 //! Lumen's core controls and surfaces for `gpui-kit`.
 //!
-//! Each component follows the contract of Lumen's web and Dioxus component of the same name:
-//! the same variants, tones and sizes, mapped onto `gpui-kit`'s theme colors.
+//! Shared controls follow Lumen's web and Dioxus variants, tones and sizes.
+//! Desktop controls use the same `gpui-kit` theme colors and focus behavior.
 
 mod alert;
 mod badge;
 mod button;
 mod card;
+mod change_minimap;
+mod code_diff;
 mod dropdown_menu;
 mod empty;
+mod filmstrip;
+mod image_comparison;
 mod input;
 mod progress;
 mod segmented;
 mod sidebar_item;
 mod spinner;
 mod status_dot;
+mod step_navigation;
 mod switch;
 mod text;
 mod tree;
 
 use gpui_kit::component::{Size, Theme};
-use gpui_kit::{Hsla, Rgba};
+use gpui_kit::{Hsla, Rgba, SharedString};
 
 pub use alert::{Alert, AlertVariant};
 pub use badge::{Badge, BadgeVariant};
 pub use button::{Button, ButtonSize, ButtonTone, ButtonVariant};
 pub use card::{Card, CardDensity, CardVariant};
+pub use change_minimap::{ChangeMarker, ChangeMinimap};
+pub use code_diff::{CodeDiff, CodeDiffRow, CodeDiffState};
 pub use dropdown_menu::{DropdownMenu, DropdownMenuItem};
 pub use empty::{Empty, EmptyVariant};
+pub use filmstrip::{Filmstrip, FilmstripItem};
+pub use image_comparison::{ImageComparison, ImageComparisonMode};
 pub use input::{Input, InputEvent, InputState};
 pub use progress::Progress;
 pub use segmented::{Segmented, SelectOption};
 pub use sidebar_item::SidebarItem;
 pub use spinner::Spinner;
 pub use status_dot::{StatusDot, StatusDotTone};
+pub use step_navigation::StepNavigation;
 pub use switch::Switch;
 pub use text::{Eyebrow, Kbd};
 pub use tree::{Tree, TreeNode};
+
+fn non_blank(text: impl Into<SharedString>) -> Option<SharedString> {
+    let text = text.into();
+    (!text.trim().is_empty()).then_some(text)
+}
 
 /// Height of a form control, like Lumen's `ControlSize`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

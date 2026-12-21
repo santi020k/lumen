@@ -24,9 +24,9 @@ import {
   defaultTarget,
   type ExportTarget,
   isNativeTarget,
-  isV6Version,
   platforms,
   startingModeFor,
+  supportsV6Features,
   type WebTarget
 } from './targets.js'
 import { elementTabs, webMarkup } from './web-markup.js'
@@ -114,7 +114,7 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
     let tone = ''
 
     if (requestedTone && !['default', 'auto', 'none'].includes(requestedTone)) {
-      if (!isV6Version(target.version))
+      if (!supportsV6Features(target.version))
         issue(node, 'Independent Button tone requires the Lumen 6 contract. The older target retains its variant.')
       else if (requestedTone === 'danger' || requestedTone === 'success') tone = ` tone="${requestedTone}"`
       else issue(node, 'Unsupported Button tone. The starter retains its variant without a tone override.')
@@ -235,7 +235,7 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
       : ''
     const parts = `\n  ${header}${body}\n  ${renderDialogFooter(node)}\n`
     const labels = ` aria-labelledby=${ref(`${id}-title`)}${content ? ` aria-describedby=${ref(`${id}-description`)}` : ''}`
-    const responsive = isV6Version(target.version)
+    const responsive = supportsV6Features(target.version)
 
     if (!responsive && isResponsiveDialog(node))
       issue(node, `Lumen ${target.version} has no responsive Dialog layout. The starter keeps the centered dialog.`)
@@ -280,7 +280,7 @@ export const analyzeSelection = (selection: DesignNode, target: ExportTarget = d
     issue(node, catalogReviewMessage(name, target.version, `Replace the ${name} placeholder.`))
 
     return comment(
-      isV6Version(target.version)
+      supportsV6Features(target.version)
         ? `${name} placeholder: implement it with the public ${name} contract. See the AI handoff.`
         : `${name} placeholder: check that Lumen ${target.version} provides ${name}. See the AI handoff.`
     )

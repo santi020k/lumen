@@ -10,6 +10,7 @@ export {
 export * from './ai-surfaces.js'
 export * from './amount-field.js'
 export * from './attachments.js'
+export * from './banner.js'
 export * from './bullet-chart.js'
 export { ChangeSummary, type ChangeSummaryProps } from './change-summary.js'
 export { CharacterCount, type CharacterCountProps } from './character-count.js'
@@ -26,6 +27,7 @@ export * from './date-range-calendar.js'
 export * from './date-range-input.js'
 export { DeviceFrame, type DeviceFrameProps } from './device-frame.js'
 export * from './editable-records.js'
+export { IconButton, type IconButtonProps } from './editorial-controls.js'
 export * from './error-boundary.js'
 export * from './expanded-charts.js'
 export * from './form-workflow.js'
@@ -49,8 +51,18 @@ export * from './share-links.js'
 export { SiteHeader, type SiteHeaderProps } from './site-header.js'
 export { SplitText, type SplitTextElement, type SplitTextProps } from './split-text.js'
 export { SwipeCard, type SwipeCardProps } from './swipe-card.js'
-export { TableCell, type TableCellProps } from './table-cell.js'
+export {
+  TableBody,
+  type TableBodyProps,
+  TableCell,
+  type TableCellProps,
+  TableHeader,
+  type TableHeaderProps,
+  TableRow,
+  type TableRowProps
+} from './table-cell.js'
 export * from './table-layout.js'
+export { TabsContent, type TabsContentProps } from './tabs-content.js'
 export * from './terminal.js'
 export * from './testimonial.js'
 export * from './text-roll.js'

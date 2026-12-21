@@ -4,6 +4,7 @@ import { composeClassName, type LumenComboboxMode, resolveLumenComboboxMode } fr
 import { X } from '@santi020k/lumen-core/component-icons'
 import {
   type ComponentPropsWithoutRef,
+  type ComponentPropsWithRef,
   type KeyboardEvent,
   type ReactNode,
   useEffect,
@@ -13,6 +14,7 @@ import {
 } from 'react'
 
 import { Button } from './editorial-controls.js'
+import { useFloatingPanel } from './floating-panel.js'
 import { renderIconSvg } from './icon-svg.js'
 
 /** A Combobox choice. The list shows `label`; choosing it writes `value` into the input. */
@@ -62,8 +64,23 @@ const resolveComboboxOptions = (options: unknown): readonly ResolvedComboboxOpti
   return resolved.every(isResolvedOption) ? resolved : emptyResolvedOptions
 }
 
+// A single select resolves a value to its first option, even if that option is disabled.
+const uniqueNativeOptions = (options: readonly ResolvedComboboxOption[]): readonly ResolvedComboboxOption[] => {
+  const byValue = new Map<string, ResolvedComboboxOption>()
+
+  for (const option of options) {
+    const previous = byValue.get(option.value)
+    if (!previous || (previous.disabled && !option.disabled)) byValue.set(option.value, option)
+  }
+
+  return [...byValue.values()]
+}
+
+const isNativeChoice = (options: readonly ResolvedComboboxOption[], value: string): boolean =>
+  value === '' || options.some(option => !option.disabled && option.value === value)
+
 // Matches the Astro runtime: the query filters by label or value, ignoring case.
-const matchesComboboxQuery = (option: ResolvedComboboxOption, query: string): boolean =>
+const matchesComboboxQuery = (option: ComboboxOption, query: string): boolean =>
   !query || option.label.trim().toLowerCase().includes(query) || option.value.toLowerCase().includes(query)
 
 // Select mode shows the chosen option's label, or the value itself when no option carries it.
@@ -102,9 +119,20 @@ export interface ComboboxProps extends ComponentPropsWithoutRef<'input'> {
    */
   mode?: LumenComboboxMode
   /** Called with the new value: the text in text mode, the chosen option's value in select mode. */
-  onValueChange?: (value: string) => void
+  onValueChange?: ((value: string) => void) | undefined
   /** Strings, or `{ value, label, disabled }` objects. Choosing an option writes its value. */
   options?: readonly (ComboboxOption | string)[]
+  /** In select mode, delegate form submission and constraint validation to a native select. */
+  nativeSelect?: Omit<
+    ComponentPropsWithRef<'select'>,
+    'children' | 'defaultValue' | 'value' | 'multiple' | 'size' | 'name' | 'required' | 'disabled' | 'form'
+  >
+  /** An empty catalog can have different copy from a search with no matches. */
+  noOptionsMessage?: ReactNode
+  /** Optional application filtering, for example to ignore accents. */
+  filterOption?: (option: ComboboxOption, query: string) => boolean
+  /** Commit a unique exact label on Enter or focus leaving the control. */
+  commitExact?: boolean | ((options: readonly ComboboxOption[], query: string) => ComboboxOption | undefined)
   wrapperClassName?: string
 }
 
@@ -112,9 +140,13 @@ export const Combobox = ({
   autoComplete,
   className,
   clearLabel,
+  commitExact = false,
   defaultValue,
   disabled,
   emptyMessage,
+  filterOption,
+  nativeSelect,
+  noOptionsMessage,
   readOnly,
   form,
   id,
@@ -133,7 +165,9 @@ export const Combobox = ({
   wrapperClassName,
   ...props
 }: ComboboxProps) => {
-  const options = useMemo(() => resolveComboboxOptions(rawOptions), [rawOptions])
+  const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const emptyRef = useRef<HTMLDivElement>(null)
   const inputId = id ?? `${list}-input`
   const rootRef = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
@@ -144,25 +178,66 @@ export const Combobox = ({
   const [value, setValue] = useState(() => String(defaultValue ?? ''))
   // Select mode: the text typed since the list last closed, or undefined while the field shows the choice.
   const [draft, setDraft] = useState<string>()
-  const chosen = String(valueProp ?? value)
+  const native = selecting ? nativeSelect : undefined
+  const usesNativeSelect = Boolean(native)
+  const options = useMemo(() => {
+    const resolved = resolveComboboxOptions(rawOptions)
+    return usesNativeSelect ? uniqueNativeOptions(resolved) : resolved
+  }, [rawOptions, usesNativeSelect])
+  const selection = String(valueProp ?? value)
+  const chosen = native && !isNativeChoice(options, selection) ? '' : selection
   const renderedValue = selecting ? (draft ?? comboboxLabelFor(options, chosen)) : (valueProp ?? value)
   const query = String(selecting ? (draft ?? '') : renderedValue)
     .trim()
     .toLowerCase()
 
-  const visibleOptions = useMemo(() => options.filter(option => matchesComboboxQuery(option, query)), [options, query])
+  const visibleOptions = useMemo(
+    () => options.filter(option => !query || (filterOption ?? matchesComboboxQuery)(option, query)),
+    [options, filterOption, query]
+  )
 
   const activeIndex = findActiveIndex(visibleOptions, activeValue)
   const expanded = comboboxIsExpanded(open, disabled, readOnly)
   const activeId = comboboxActiveId(list, expanded, activeIndex)
-  const hasEmptyMessage = hasVisibleContent(emptyMessage)
+  const message = options.length ? emptyMessage : (noOptionsMessage ?? emptyMessage)
+  const hasEmptyMessage = hasVisibleContent(message)
   // With a message, a query that matches nothing replaces the empty listbox with a status popup.
-  const showEmpty = hasEmptyMessage && expanded && query !== '' && visibleOptions.length === 0
+  const showEmpty =
+    hasEmptyMessage && expanded && (query !== '' || hasVisibleContent(noOptionsMessage)) && visibleOptions.length === 0
   const listOpen = expanded && !showEmpty
 
   const canClear = hasAccessibleName(clearLabel) && String(renderedValue) !== '' && !disabled && !readOnly
 
-  const close = (): void => {
+  const exactMatch = () => {
+    if (!commitExact || !selecting || !query) return
+
+    if (typeof commitExact === 'function') {
+      const option = commitExact(visibleOptions, query)
+      return visibleOptions.find(candidate => !candidate.disabled && candidate.value === option?.value)
+    }
+
+    const matches = visibleOptions.filter(option => !option.disabled && option.label.trim().toLowerCase() === query)
+
+    return matches.length === 1 ? matches[0] : undefined
+  }
+
+  const changeSelection = (next: string): void => {
+    if (chosen === next || disabled || readOnly) return
+
+    if (usesNativeSelect) {
+      const select = rootRef.current?.querySelector<HTMLSelectElement>('select[data-ui-combobox-value]')
+      if (select) {
+        select.value = next
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+        return
+      }
+    }
+
+    if (valueProp === undefined) setValue(next)
+    onValueChange?.(next)
+  }
+
+  const close = (commit = false): void => {
     setOpen(false)
 
     setActiveValue(undefined)
@@ -172,27 +247,26 @@ export const Combobox = ({
     // Select mode: emptied text clears the choice; any other typed text reverts to the chosen label.
     setDraft(undefined)
 
-    if (draft.trim() === '' && chosen !== '') {
-      if (valueProp === undefined) setValue('')
+    const exact = commit ? exactMatch() : undefined
 
-      onValueChange?.('')
-    }
+    if (exact) changeSelection(exact.value)
+    else if (draft.trim() === '') changeSelection('')
   }
+
+  useFloatingPanel(usesNativeSelect && listOpen, inputRef, listRef, close, {})
+  useFloatingPanel(usesNativeSelect && showEmpty, inputRef, emptyRef, close, {})
 
   const choose = (next: string): void => {
     if (disabled || readOnly) return
 
     rootRef.current?.querySelector('input')?.focus({ preventScroll: true })
 
-    if (valueProp === undefined) setValue(next)
-
+    changeSelection(next)
     setDraft(undefined)
 
     setOpen(false)
 
     setActiveValue(undefined)
-
-    if (next !== chosen) onValueChange?.(next)
   }
 
   const commitValue = (next: string): void => {
@@ -236,7 +310,7 @@ export const Combobox = ({
   }
 
   const commitActive = (event: KeyboardEvent<HTMLInputElement>): void => {
-    const option = visibleOptions[activeIndex]
+    const option = visibleOptions[activeIndex] ?? exactMatch()
 
     if (!expanded) return
 
@@ -307,7 +381,14 @@ export const Combobox = ({
       resetTimer = globalThis.setTimeout(() => {
         if (!active || event.defaultPrevented || !input?.isConnected) return
 
-        if (valueProp === undefined) setValue(String(defaultValue ?? ''))
+        const next = String(valueProp ?? defaultValue ?? '')
+        if (valueProp === undefined) setValue(next)
+        const select = rootRef.current?.querySelector<HTMLSelectElement>('select[data-ui-combobox-value]')
+        if (select) {
+          select.value = Array.from(select.options).some(option => !option.disabled && option.value === next)
+            ? next
+            : ''
+        }
 
         setDraft(undefined)
 
@@ -334,11 +415,12 @@ export const Combobox = ({
       className={composeClassName('ui-combobox', wrapperClassName)}
       data-mode={selecting ? 'select' : undefined}
       data-ui-combobox
+      data-ui-owner="react"
       onBlur={event => {
         const nextTarget = event.relatedTarget
 
         if (!nextTarget || !event.currentTarget.contains(nextTarget)) {
-          close()
+          close(true)
         }
       }}
       ref={rootRef}
@@ -350,6 +432,9 @@ export const Combobox = ({
       )}
       <input
         {...props}
+        ref={inputRef}
+        required={native ? undefined : props.required}
+        aria-required={native && props.required ? true : props['aria-required']}
         aria-autocomplete="list"
         aria-controls={list}
         aria-expanded={listOpen}
@@ -365,6 +450,10 @@ export const Combobox = ({
         type={type}
         value={renderedValue}
         onBlur={onBlur}
+        onClick={event => {
+          props.onClick?.(event)
+          if (native && !event.defaultPrevented && !disabled && !readOnly) setOpen(true)
+        }}
         onChange={event => {
           const next = event.currentTarget.value
 
@@ -426,10 +515,62 @@ export const Combobox = ({
           {renderIconSvg(X, 'ui-combobox__clear-icon')}
         </Button>
       )}
-      {selecting && (
+      {native && (
+        <select
+          {...native}
+          className={composeClassName('ui-combobox__native', native.className)}
+          data-ui-combobox-value
+          tabIndex={-1}
+          aria-hidden="true"
+          aria-label={native['aria-label'] ?? props['aria-label']}
+          aria-labelledby={
+            native['aria-labelledby'] ?? props['aria-labelledby'] ?? (label ? `${inputId}-label` : undefined)
+          }
+          form={form}
+          name={name}
+          disabled={disabled}
+          required={props.required && !readOnly}
+          value={chosen}
+          onFocus={event => {
+            native.onFocus?.(event)
+            inputRef.current?.focus()
+          }}
+          onInvalid={event => {
+            native.onInvalid?.(event)
+            if (event.defaultPrevented) return
+            event.preventDefault()
+            inputRef.current?.focus()
+          }}
+          onChange={event => {
+            const next = event.currentTarget.value
+            if (disabled || readOnly || !isNativeChoice(options, next)) {
+              event.currentTarget.value = chosen
+              return
+            }
+            if (valueProp === undefined) setValue(next)
+            setDraft(undefined)
+            if (next !== chosen) onValueChange?.(next)
+            native.onChange?.(event)
+          }}
+        >
+          {/* A required single select treats only its first option as the empty placeholder. */}
+          <option hidden value="">
+            {options.find(option => option.value === '')?.label ?? props.placeholder}
+          </option>
+          {options.map(option =>
+            option.value === '' ? null : (
+              <option key={option.value} disabled={option.disabled} value={option.value}>
+                {option.label}
+              </option>
+            )
+          )}
+        </select>
+      )}
+      {selecting && !native && (
         <input data-ui-combobox-value disabled={disabled} form={form} name={name} type="hidden" value={chosen} />
       )}
       <div
+        ref={listRef}
         className="ui-combobox__list"
         hidden={!listOpen}
         id={list}
@@ -460,8 +601,8 @@ export const Combobox = ({
         ))}
       </div>
       {hasEmptyMessage && (
-        <div className="ui-combobox__empty" data-state={showEmpty ? 'open' : 'closed'} role="status">
-          {showEmpty ? emptyMessage : null}
+        <div ref={emptyRef} className="ui-combobox__empty" data-state={showEmpty ? 'open' : 'closed'} role="status">
+          {showEmpty ? message : null}
         </div>
       )}
     </div>

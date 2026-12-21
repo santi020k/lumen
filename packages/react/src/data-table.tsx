@@ -28,6 +28,7 @@ import { DataTableViewTableContext } from './data-table-view-context.js'
 import { IconView } from './icon-view.js'
 import { ListMotion } from './list-motion.js'
 import { stickyTableRegionProps } from './table-region.js'
+import { TableStatusText } from './use-table-status.js'
 
 export type DataTableCell =
   | boolean
@@ -478,9 +479,9 @@ const attrs = (
   sortMode: 'client' | 'manual',
   selectable: boolean,
   glass: LumenGlassProp,
-  loading: boolean
+  busyWrapper: boolean
 ) => ({
-  'aria-busy': loading ? true : undefined,
+  'aria-busy': busyWrapper ? true : undefined,
   'data-ui-datatable': true,
   'data-ui-datatable-name': name,
   'data-ui-datatable-sort-mode': sortMode,
@@ -799,19 +800,19 @@ export const DataTable = ({
   return (
     <div
       className={classes(glass, layout, stickyHeader, className)}
-      {...attrs(name, sortMode, selectable, glass, loading)}
+      {...attrs(name, sortMode, selectable, glass, loading && columns.length === 0)}
       {...props}
       {...(stickyHeader ? stickyTableRegionProps(props) : undefined)}
     >
       {/* Mounted even when idle: assistive technology may skip a live region inserted with its text. */}
       <span className="ui-sr-only" role="status">
-        {loading ? loadingLabel : null}
+        {loading && <TableStatusText text={loadingLabel} />}
       </span>
       {/* The view's defaults are this table's; a table nested in a cell or details row starts fresh. */}
       <DataTableViewTableContext value={undefined}>
         {columns.length > 0 ? (
           // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
-          <table role="table">
+          <table role="table" aria-busy={loading || undefined}>
             {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
             <thead role="rowgroup">
               {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}

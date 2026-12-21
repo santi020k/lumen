@@ -122,6 +122,32 @@ describe('SearchDialog', () => {
     expect(html).toContain('data-ui-dialog-close')
   })
 
+  it('renders inline search as a labelled combobox without a modal shortcut or autofocus', async () => {
+    const html = await container.renderToString(SearchDialog, {
+      props: {
+        clearable: true,
+        commands: true,
+        id: 'guides',
+        inline: true,
+        labels: { clear: 'Borrar', commands: 'Comandos', minimum: 'Escribe {min} letras' },
+        minQueryLength: 2,
+        shortcut: 'toggle'
+      }
+    })
+
+    expect(html).not.toContain('<dialog')
+    expect(html).not.toContain('data-shortcut')
+    expect(html).not.toContain('autofocus')
+    expect(html).toContain('role="search"')
+    expect(html).toContain('role="listbox"')
+    expect(html).toContain('data-minimum-label="Escribe {min} letras"')
+    expect(html).toContain('Borrar')
+    expect(html).toContain('Comandos')
+    expect(startTag(html, 'input')).toContain('role="combobox"')
+    expect(startTag(html, 'input')).toContain('aria-controls="guides-results"')
+    expect(startTag(html, 'input')).toContain('aria-expanded="false"')
+  })
+
   it('applies custom labels and turns the shortcut off', async () => {
     const html = await container.renderToString(SearchDialog, {
       props: {
@@ -157,6 +183,17 @@ describe('SearchDialogTrigger', () => {
     expect(html).toContain('<span>Search</span>')
     expect(startTag(html, 'kbd')).toContain('aria-hidden="true"')
     expect(startTag(html, 'kbd')).toContain('data-slot="search-dialog-shortcut"')
+  })
+
+  it('names an icon-only link and hides the shortcut hint', async () => {
+    const html = await container.renderToString(SearchDialogTrigger, {
+      props: { fallbackHref: '/find/', iconOnly: true, label: 'Find', target: 'site-search' },
+      slots: { default: '⌕' }
+    })
+
+    expect(startTag(html, 'a')).toContain('aria-label="Find"')
+    expect(startTag(html, 'a')).toContain('ui-button--icon')
+    expect(html).not.toContain('<kbd')
   })
 
   it('uses a custom label', async () => {

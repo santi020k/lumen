@@ -27,6 +27,15 @@ public extension LumenIcon {
     ) {
         self.init(name.source, size: size, color: color, label: label)
     }
+
+    init(
+        name: LumenIconName,
+        size: LumenIconSize = .md,
+        tone: LumenMetricTone,
+        label: LocalizedStringKey? = nil
+    ) {
+        self.init(name.source, size: size, tone: tone, label: label)
+    }
 }
 
 public extension LumenIconButton {

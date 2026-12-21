@@ -18,6 +18,14 @@ export enum LumenBannerVariant {
   Warning,
   Destructive
 }
+
+/** A rail needs a bounded panel. Unknown dimensions and accessibility text keep content stacked. */
+export const lumenWorkspaceRail = (requested: boolean, width: number, fontScale: number): boolean =>
+  requested && Number.isFinite(width) && width >= 896 && fontScale > 0 && fontScale < 1.5
+
+export const lumenSectionHasHelp = (label: string, message: string): boolean =>
+  label.trim().length > 0 && message.trim().length > 0
+
 export enum LumenButtonGroupOrientation {
   Horizontal,
   Vertical

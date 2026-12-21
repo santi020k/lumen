@@ -1,3 +1,4 @@
+import { amountFieldScope, comboboxScope, scrollCueScope, shareButtonScope } from './scope.js'
 import type { LumenRuntimeFeature } from './types.js'
 
 export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
@@ -201,6 +202,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'banner',
+    selector: '[data-ui-banner]',
+    load: () => import('./features/banner.js').then(m => ({ init: m.initBanners, cleanup: m.cleanupBanners }))
+  },
+  {
     name: 'site-header',
     selector: '[data-ui-site-header]',
     load: () =>
@@ -265,14 +271,14 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   },
   {
     name: 'combobox',
-    selector: '[data-ui-combobox]',
+    ...comboboxScope,
     load: () =>
       import('./controllers/combobox.js').then(m => ({
         init: scope => {
           m.initComboboxes(scope)
         },
         cleanup: m.clearComboboxes,
-        outside: { selector: '[data-ui-combobox]', close: m.closeCombobox }
+        outside: { selector: comboboxScope.selector, close: m.closeCombobox }
       }))
   },
   {
@@ -355,7 +361,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   },
   {
     name: 'amount-field',
-    selector: '[data-ui-amount-field]',
+    ...amountFieldScope,
     load: () =>
       import('./controllers/amount-field.js').then(m => ({
         init: scope => {
@@ -390,7 +396,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   },
   {
     name: 'scroll-cue',
-    selector: '[data-ui-scroll-cue]',
+    ...scrollCueScope,
     load: () =>
       import('./controllers/scroll-cue.js').then(m => ({
         init: scope => {
@@ -729,7 +735,7 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   },
   {
     name: 'share-links',
-    selector: '[data-ui-share-native]',
+    ...shareButtonScope,
     load: () =>
       import('./controllers/share-links.js').then(m => ({
         init: scope => {

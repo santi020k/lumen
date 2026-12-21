@@ -1,5 +1,132 @@
 # @santi020k/lumen-mcp
 
+## 7.0.0
+
+### Major Changes
+
+- Tools return only readable text by default, written for the model. Clients such as Claude Code gave
+  the model the structured JSON instead of the text, and the JSON was larger and harder to read. Pass
+  `--structured`, set `LUMEN_MCP_STRUCTURED=1`, or add `structured=1` to an HTTP URL to keep declaring
+  output schemas and returning `structuredContent` for programmatic clients.
+
+  `lumen_get_components` text is compact: one line per prop and part, keys only for keyboard support,
+  and full detail only for hooks its examples call. Web batches are measured by that text, so about
+  twice as many components fit before some are deferred.
+
+- Retire the Lumen 5 migration. `lumen migrate` runs no migration in Lumen 7 and names the CLI that
+  still ships the one requested: `npx @santi020k/lumen@6 migrate v5`, or `npx @santi020k/lumen@5` for
+  v2 to v4. `migrateLumenVersion`, `formatLumenVersionMigration` and their types, the `--dependencies`
+  option and the bundled v5 contract are removed, and 5.x `rollout` and `audit-consumer` targets point
+  to the Lumen 6 CLI. `lumen audit-consumer --version 7.0.0` reports the moved phone imports, plus the
+  Lumen 6 behavior reviews for consumers still below Lumen 6. The MCP `lumen_get_migration` tool serves
+  the `6.0.0` and `7.0.0` contracts and defaults to `7.0.0`.
+
+### Minor Changes
+
+- Expose and recognize IconButton, DialogDescription, TabsContent, TableHeader, TableBody and TableRow in React.
+
+- Recognize the Mono stylesheet in integration diagnostics and expose its platform setup through theme discovery.
+
+- Combine setup and web component contracts with `includeSetup`. Limit project context and repeated examples while retaining complete local validation.
+
+- Add a static JSON search provider and a legal page recipe for Astro, React and Elements. Bring the captcha field recipe to Astro and Elements. Improve critical CSS coverage reports and consumer audits for pnpm and npm.
+
+- Add sticky announcement banners, Markdown rendering for Astro, native form integration for React Combobox, typed date and amount controls, row actions, sign-in recipe hooks, shadcn color aliases and React Native layout primitives.
+
+- Add translated route links to LanguageToggle, submenu items and alternate mobile links to SiteHeader, and shared package manager choices to InstallCommand.
+
+- Update Lucide from 1.84 to 1.94. It adds 50 icons, such as `duck`, `volcano` and `person-walking`,
+  and redraws others, such as `mountain`, `mountain-snow`, `send`, `navigation`, `mouse-pointer` and
+  `star`. Lucide renamed 11 icons. Their former names keep working everywhere Lumen takes an icon name
+  or exports an icon, and draw the icon under its new name: `getLumenIcon`, `loadLumenIcon`, `Icon`,
+  `lumen-icon`, the `@santi020k/lumen-core/icon-data` and `@santi020k/lumen-react/icons` exports (such
+  as `Unlink`, now `LinkBroken`), the React Native `@santi020k/lumen-react-native/icons` catalog
+  (`LumenIcon` names, `lumenIcons` and `getLumenIconGraphic`) and its `/icons/*` graphics, and the
+  SwiftUI, Compose, ArkUI, Dioxus and GPUI catalogs. The MCP icon snapshot lists the new icons and
+  resolves the former names.
+
+  | Former name               | Draws                        |
+  | ------------------------- | ---------------------------- |
+  | `accessibility`           | `person-wheelchair-mobility` |
+  | `bike`                    | `person-cycling`             |
+  | `link-2`                  | `link-horizontal`            |
+  | `link-2-off`              | `link-horizontal-off`        |
+  | `navigation-2`            | `navigation-vertical`        |
+  | `navigation-2-off`        | `navigation-vertical-off`    |
+  | `person-standing`         | `person-arms-spread`         |
+  | `square-split-horizontal` | `square-axis-vertical`       |
+  | `square-split-vertical`   | `square-axis-horizontal`     |
+  | `unlink`                  | `link-broken`                |
+  | `unlink-2`                | `link-horizontal-broken`     |
+
+- `lumen_validate` names the Lumen form of names and props from shadcn/ui and Radix, such as
+  `DialogContent`, `TableRow`, `useTheme`, `onCheckedChange` or `tone`, with an example
+  (`unknown-component` and the new `unknown-prop` rule). `lumen_get_setup` for React lists the same
+  mapping. On the local server, `lumen_get_setup` and `lumen_get_components` start with the existing
+  app's `<html>` appearance, runtime-only values and variants in use.
+
+  A text `lumen_get_components` result now holds about 60,000 characters, so a screen's worth of
+  contracts (about 30) comes in one call. A deferred list asks for the same detail, since a summary
+  leaves the props out. Structured results keep the 40,000-character JSON budget.
+
+- Include web example icons and optional trigger suggestions in lumen_get_components. React examples use static Lucide imports for known icons.
+
+- `lumen_validate` now warns about design composition, following the brand guidelines: a contained
+  Card inside another (`nested-card`), a second primary action in one group
+  (`multiple-primary-actions`), glass on a form or behind three or more fields (`glass-dense-form`),
+  literal font sizes and spacing outside the `--ui-text-*` and `--ui-space-*` scales
+  (`raw-font-size`, `raw-spacing`), a heading that skips a level on the way down
+  (`heading-level-skip`) and more than three motion components in one source (`excess-motion`). Each
+  is a warning, so `valid` still turns false only on errors. `lumen_get_tokens` lists the eleven type
+  roles with their sizes, line heights and fluid ranges, and the `page` spacing role.
+
+- Preview static React Native icon conversions with `lumen codemod react-native-icons` and write them with `--apply`. The command reports dynamic, ambiguous and conflicting props for manual review. CLI and MCP migration guidance cover the new workflow. Rollout and the codemod reject conflicting write and preview flags.
+
+- Follow the softer santi020k 5 palette. The `santi020k-light` and `santi020k-dark` themes, and the
+  santi020k named themes for React Native, SwiftUI and Compose, take their colors from
+  `@santi020k/theme` 5.0.1: charcoal and soft-white backgrounds, lighter ink and muted violet. Light
+  backgrounds move from `#FFFFFF` to `#FAFAFA` and dark ones from `#0A0A0A` to `#141414`. The site
+  green and amber are darker in light mode, so light success and warning text now meets 4.5:1 on
+  the canvas and surfaces. Filled success buttons in light mode now use
+  a white label, at 6.5:1, instead of black, which falls to 3.2:1 on the new green. Dark mode keeps
+  the canvas label. `santi020k-mono-light` and `santi020k-mono-dark` keep their ink actions and take
+  the new violet for `--ui-website-brand` and their sequential chart colors.
+
+### Patch Changes
+
+- Check versions for every release package and Swift product. Include optional native icon
+  dependencies, framework-specific component APIs and installation guidance for GPUI desktop
+  controls.
+
+- Include React Native SVG in component installs, add the native picker for date and time fields,
+  link LumenPhone for SwiftUI phone inputs, and distinguish the published ArkUI pilot from the v7
+  source checkout.
+
+- Keep registry instructions on one terminal line, cap printed diagnostics, identify old workspace
+  panel patches and count repeated component lookups once per batch.
+
+- Report the Android compile SDK requirement for Compose and Wear OS and explain how to migrate GPUI
+  apps to asynchronous window creation in gpui-kit 1.0.
+
+- Stop publishing declaration maps. Every `.d.ts.map` pointed at a `src` folder that no package
+  publishes, so editors could not follow them. The packages drop 3,529 files and about 1.85 MB, 2,887
+  files and 1.3 MB of them from `@santi020k/lumen-react-native`, which also stops shipping
+  `dist/static-icon-exports.generated.*`, about 485 KB that its `exports` map never exposed. Inside
+  the repository the maps still link workspace packages to their sources.
+
+- `lumen_validate` accepts Astro compound parts, such as `StepsItem`, `TabsTrigger` and `TableCell`,
+  instead of reporting them as unknown components.
+
+- Include the Compose phone and QR artifacts in component installation instructions, Gradle snippets and version guidance. The base Compose example now uses only the foundation.
+
+- `lumen_search_icons` gives Compose and Wear OS snippets that use `LumenIcons` from
+  `com.santi020k:lumen-compose-icons`, which replaces `LumenIconName` in Lumen 7.
+
+- Use the system appearance for SwiftUI preset examples. Explain how to migrate exhaustive scheme switches and Compose sliders, and how to adopt GPUI desktop controls in Lumen 7.
+
+- SwiftUI phone components report `import LumenPhone` and the `LumenPhone` product, which holds the
+  phone field in the Lumen 7 Swift package.
+
 ## 6.1.1
 
 ### Patch Changes

@@ -10,6 +10,20 @@ private func measuredSize<Content: View>(of content: Content) -> CGSize {
 }
 
 @MainActor
+@Test func navigationRailStacksTheSameDestinationsWithTheirTouchTargets() {
+    let items = [
+        LumenNavigationItem("Inbox", value: 0),
+        LumenNavigationItem("Archive", value: 1, badge: .count(8)),
+        LumenNavigationItem("Settings", value: 2, disabled: true)
+    ]
+    let bar = measuredSize(of: LumenNavigationBar(selection: .constant(1), items: items))
+    let rail = measuredSize(of: LumenNavigationBar(selection: .constant(1), items: items, orientation: .vertical))
+    #expect(rail.height >= 48 * CGFloat(items.count))
+    #expect(rail.height > bar.height)
+    #expect(rail.width < bar.width)
+}
+
+@MainActor
 @Test func accessibilityRowsStackIndependentActionsWithinTheirAvailableWidth() {
     let row = LumenListRow {
         LumenAvatar(fallback: "LM")
@@ -43,6 +57,86 @@ private func measuredSize<Content: View>(of content: Content) -> CGSize {
     let cancel = measuredSize(of: LumenButton("Cancel changes", action: {}).environment(\.dynamicTypeSize, .accessibility3))
     let save = measuredSize(of: LumenButton("Save workspace", action: {}).environment(\.dynamicTypeSize, .accessibility3))
     #expect(accessible.height >= cancel.height + save.height)
+}
+
+@MainActor
+@Test func twoCompactStatsFitAMenuBarWindowAndLongValuesCanWrap() {
+    let cellWidth = (360 - LumenStatGroupColumns.gap) / 2
+    for scheme in [LumenColorScheme.light, .dark] {
+        for spanish in [true, false] {
+            let locale = Locale(identifier: spanish ? "es_ES" : "en_US")
+            let duration: LocalizedStringKey = spanish ? "Duración" : "Duration"
+            let count: LocalizedStringKey = spanish ? "Sesiones" : "Sessions"
+            let first = LumenStat(duration, value: "2:15", density: .compact, systemName: "clock")
+            let second = LumenStat(count, value: "12", density: .compact)
+            let firstSize = measuredSize(of: first.lumenThemeScope(.paper, scheme: scheme).environment(\.locale, locale))
+            let secondSize = measuredSize(of: second.lumenThemeScope(.paper, scheme: scheme).environment(\.locale, locale))
+            #expect(max(firstSize.width, secondSize.width) <= cellWidth)
+
+            let pair = LumenStatGroup("Activity") {
+                first
+                second
+            }
+            .frame(width: 360)
+            .lumenThemeScope(.paper, scheme: scheme)
+            .environment(\.locale, locale)
+            let compact = measuredSize(of: pair)
+            #expect(compact.width == 360)
+            #expect(compact.height <= max(firstSize.height, secondSize.height) + 1)
+
+            for density in [LumenStatDensity.compact, .default] {
+                let value = 1234567890.12.formatted(.currency(code: "EUR").locale(locale))
+                let expanded = LumenStat(duration, value: value, density: density)
+                    .frame(width: cellWidth)
+                    .lumenThemeScope(.paper, scheme: scheme)
+                    .environment(\.locale, locale)
+                    .environment(\.dynamicTypeSize, .accessibility3)
+                let longValue = measuredSize(of: expanded)
+                #expect(longValue.height > secondSize.height)
+            }
+        }
+    }
+}
+
+@MainActor
+@Test func groupedCardsKeepRowTargetsAndDividerThicknessAtNarrowWidths() {
+    let options = [LumenSelectionOption("Monthly", value: 1), LumenSelectionOption("Yearly", value: 12)]
+    let group = LumenCard(padding: .none) {
+        VStack(spacing: 0) {
+            ForEach(options) { option in
+                if option.id != options.first?.id { LumenDivider() }
+                LumenListRow(isSelected: option.id == 1, action: {}) {
+                    LumenIcon(systemName: "calendar")
+                } content: {
+                    LumenText(.verbatim(option.title)).frame(minHeight: 44)
+                }
+            }
+        }
+    }
+    for size in [DynamicTypeSize.large, .accessibility3] {
+        let card = measuredSize(of: group.environment(\.dynamicTypeSize, size).frame(width: 280))
+        #expect(card.width == 280)
+        #expect(card.height >= 2 * 44 + 1)
+    }
+    let horizontal = measuredSize(of: LumenDivider().frame(width: 280))
+    let vertical = measuredSize(of: LumenDivider(orientation: .vertical).frame(height: 44))
+    #expect(horizontal == CGSize(width: 280, height: 1))
+    #expect(vertical == CGSize(width: 1, height: 44))
+}
+
+@MainActor
+@Test func aToastReflowsWithoutDroppingItsActionsOrDismissControl() {
+    let toast = LumenToast(.verbatim("Informe sin enviar"), onDismiss: {}, dismissLabel: .verbatim("Cerrar")) {
+        LumenButtonGroup {
+            LumenButton(.verbatim("Reintentar"), action: {})
+            LumenButton(.verbatim("Guardar borrador"), intent: .quiet, action: {})
+        }
+    }
+    let wide = measuredSize(of: toast.frame(width: 700))
+    let narrow = measuredSize(of: toast.frame(width: 240))
+    let largeText = measuredSize(of: toast.environment(\.dynamicTypeSize, .accessibility3).frame(width: 700))
+    #expect(narrow.height > wide.height)
+    #expect(largeText.height > wide.height)
 }
 
 @MainActor

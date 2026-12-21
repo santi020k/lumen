@@ -27,16 +27,19 @@ so they also work where there is no JavaScript.
 
 ## Install
 
+In a Dioxus 0.7 project, install the published crate from crates.io.
+
 ```sh
 cargo add lumen-dioxus
 ```
 
-or in `Cargo.toml`:
+The `Cargo.toml` example below targets Lumen 7. If Cargo resolves v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/dioxus#install).
 
 ```toml
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "6.2"
+lumen-dioxus = "7.0"
 ```
 
 Pick the renderer in your app's own `dioxus` dependency: `web`, `desktop`, `mobile`, or `native`.
@@ -46,8 +49,9 @@ works with any of them. Optional features:
 | Feature       | Default | What it adds                                                                        |
 | ------------- | ------- | ----------------------------------------------------------------------------------- |
 | `icon-names`  | Yes     | Runtime icon names (`Icon { name: "trash" }`); links the full Lucide catalog        |
+| `locale-data` | Yes     | ICU4X and CLDR for locale-aware numbers, slider readings and zoom percentages       |
 | `brand-icons` | No      | Font Awesome Free brand icons, as `icons::brand` constants and `brand:<name>` names |
-| `fonts`       | No      | The theme fonts, about 680 KB; see [Fonts](#fonts)                                  |
+| `fonts`       | No      | The theme fonts, about 754 KB; see [Fonts](#fonts)                                  |
 
 ## Quick start
 
@@ -109,14 +113,14 @@ snake case: `default_value`, `on_value_change`, and so on.
 Text uses the system font by default. Every theme font stack ends in a system family, so an app
 draws text without embedding any font bytes.
 
-To draw the theme fonts (Inter, Manrope, Bricolage Grotesque, Montserrat and Geist), turn on the
+To draw the theme fonts (Inter, Manrope, Bricolage Grotesque, Montserrat, Geist, and JetBrains Mono), enable the
 `fonts` feature:
 
 ```toml
-lumen-dioxus = { version = "6.2", features = ["fonts"] }
+lumen-dioxus = { version = "7.0", features = ["fonts"] }
 ```
 
-`LumenStyles` then adds a second `<style>` element with the faces as WOFF2 data URLs, about 680 KB.
+`LumenStyles` then adds a second `<style>` element with the faces as WOFF2 data URLs, about 754 KB.
 `lumen_dioxus::LUMEN_FONTS_CSS` holds the same CSS if you load styles yourself. Dioxus Native has
 no font loader, so it needs `fonts` to draw the theme faces. Web, desktop and mobile apps can load
 the fonts another way instead.
@@ -166,7 +170,8 @@ rsx! {
 ```
 
 Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`, `Signal`,
-`Studio` (dense and quiet, for pro tools), and `Aura` (a violet-to-blue gradient on filled brand
+`Studio` (dense and quiet, for pro tools), `Mono` (JetBrains Mono and square corners), and
+`Aura` (a violet-to-blue gradient on filled brand
 surfaces, brand-tinted glow elevation, and Geist type, for AI products and developer tools). Glass
 surfaces are opt-in per component with `glass`.
 
@@ -201,8 +206,8 @@ after `LumenStyles`. Dioxus Native ignores these browser declarations.
 ## Icons
 
 The complete [Lucide](https://lucide.dev) catalog is available as constants in
-`lumen_dioxus::icons::lucide`. Pass a constant so only the icons you use reach the binary, or
-resolve a name at runtime:
+`lumen_dioxus::icons::lucide`. Use constants with `icon-names` off to link just the icons you use.
+The default configuration also resolves names at runtime.
 
 ```rust
 rsx! {
@@ -214,17 +219,26 @@ rsx! {
 Unnamed icons are decorative and hidden from assistive technology. With the `brand-icons` feature,
 `Icon { name: "brand:github" }` resolves Font Awesome Free brand icons.
 
-Runtime names come from the default `icon-names` feature, which links the whole catalog (about
-360 KB) into any binary that renders an `Icon`. Apps that only pass constants, for example to keep
-a web bundle small, can drop it:
+Runtime names stay enabled by default so an upgrade keeps existing `Icon { name: ... }` calls
+working. To drop the lookup table and keep localized display numbers, use this dependency.
 
 ```toml
-lumen-dioxus = { version = "6.2", default-features = false }
+lumen-dioxus = { version = "7.0", default-features = false, features = ["locale-data"] }
 ```
 
 ## Number localization
 
-`FormattedNumber`, `ImageComparison` value text, and `MediaViewport` zoom text honor BCP 47
+Version 7 groups the ICU4X formatter and generated unit tables under the default `locale-data`
+feature. **If you already use `default-features = false`, enable `locale-data` to retain
+localized display numbers.** Without it, `FormattedNumber`, `ImageComparison` and `MediaViewport`
+use English for all locales, including their accessible readings. Numeric input editing uses
+separate tables. Set `features = ["icon-names"]` with defaults off to retain just runtime icon lookup.
+
+The Dioxus workflow reports stripped Linux binary sizes for the same `feature_size` SSR example
+with neither, either and both default features. Compare them for the relative cost of each
+feature. A deployed app's size also depends on its renderer, target and other dependencies.
+
+With `locale-data`, `FormattedNumber`, `ImageComparison` value text, and `MediaViewport` zoom text honor BCP 47
 `locale` values on every renderer, including Native. Examples include `es-CO` for Colombian
 currency and `ar-EG-u-nu-latn` for an Arabic locale with Latin digits. Numbers retain their
 machine-readable value while grouping, digits, currency placement, units, compact text, and
@@ -266,8 +280,7 @@ frames scale responsively; pass `width: 480.0` to retain the earlier bar-chart p
 Value gutters account for compact 22px labels and custom formatter callbacks. Line and combo
 series support `.with_dash(ChartSeriesDash::Dashed)` (`Solid` and `Dotted` are also available);
 leave `dash` unset to retain automatic series patterns. Direct `ChartSeries` literals need the
-new `dash: None` field. Dash patterns require a CSS-capable renderer; Native Line/Combo styling
-retains the SVG limitations documented below.
+new `dash: None` field. Dioxus Native embeds both automatic and explicit patterns in the SVG.
 
 <!-- BEGIN:generated-components -->
 
@@ -285,7 +298,7 @@ retains the SVG limitations documented below.
 
 **[Motion components](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md)** (16): [`Particles`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#particles), [`ScrollReveal`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#scrollreveal), [`RevealGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#revealgroup), [`VisualEffect`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#visualeffect), [`Marquee`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#marquee), [`Parallax`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#parallax), [`ViewProgress`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#viewprogress), [`MotionGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#motiongroup), [`TextRoll`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#textroll), [`SplitText`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#splittext), [`AnimatedNumber`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatednumber), [`Backdrop`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#backdrop), [`Graphic`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#graphic), [`AnimatedLogo`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatedlogo), [`AnimatedPortrait`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#animatedportrait), [`Illustration`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#illustration)
 
-**[Navigation](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md)** (32): [`AppHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#appheader), [`BackToTop`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#backtotop), [`Breadcrumb`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#breadcrumb), [`ButtonGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#buttongroup), [`ButtonLink`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#buttonlink), [`Command`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#command), [`ContextNavigation`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#contextnavigation), [`CopyButton`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#copybutton), [`HeadingAnchor`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#headinganchor), [`LanguageToggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#languagetoggle), [`Link`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#link), [`LoadMore`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#loadmore), [`Menubar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#menubar), [`NavigationMenu`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#navigationmenu), [`PageNav`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#pagenav), [`Pagination`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#pagination), [`SelectionBar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#selectionbar), [`ShareLinks`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sharelinks), [`Sidebar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sidebar), [`SidebarItem`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sidebaritem), [`SidebarTrigger`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sidebartrigger), [`SiteFooter`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sitefooter), [`SiteFooterGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sitefootergroup), [`SiteHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#siteheader), [`SkipLink`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#skiplink), [`SpeedDial`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#speeddial), [`Stepper`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#stepper), [`Anchor`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#anchor), [`SwipeCard`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#swipecard), [`ThemeToggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#themetoggle), [`Toggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#toggle), [`ToggleGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#togglegroup)
+**[Navigation](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md)** (33): [`AppHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#appheader), [`BackToTop`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#backtotop), [`Breadcrumb`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#breadcrumb), [`ButtonGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#buttongroup), [`ButtonLink`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#buttonlink), [`Command`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#command), [`ContextNavigation`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#contextnavigation), [`CopyButton`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#copybutton), [`HeadingAnchor`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#headinganchor), [`LanguageToggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#languagetoggle), [`Link`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#link), [`LoadMore`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#loadmore), [`Menubar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#menubar), [`NavigationMenu`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#navigationmenu), [`PageNav`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#pagenav), [`Pagination`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#pagination), [`SelectionBar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#selectionbar), [`ShareLinks`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sharelinks), [`Sidebar`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sidebar), [`SidebarItem`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sidebaritem), [`SidebarTrigger`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sidebartrigger), [`SiteFooter`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sitefooter), [`SiteFooterGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#sitefootergroup), [`Banner`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#banner), [`SiteHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#siteheader), [`SkipLink`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#skiplink), [`SpeedDial`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#speeddial), [`Stepper`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#stepper), [`Anchor`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#anchor), [`SwipeCard`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#swipecard), [`ThemeToggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#themetoggle), [`Toggle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#toggle), [`ToggleGroup`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/navigation.md#togglegroup)
 
 **[Overlay components](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md)** (28): [`Callout`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#callout), [`Empty`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#empty), [`ErrorState`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#errorstate), [`StatusDot`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#statusdot), [`Skeleton`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#skeleton), [`RouteProgress`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#routeprogress), [`ScrollProgress`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#scrollprogress), [`Toast`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#toast), [`ToastViewport`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#toastviewport), [`Dialog`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#dialog), [`DialogHeader`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#dialogheader), [`DialogTitle`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#dialogtitle), [`DialogBody`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#dialogbody), [`DialogFooter`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#dialogfooter), [`DialogClose`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#dialogclose), [`DialogForm`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#dialogform), [`AlertDialog`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#alertdialog), [`Sheet`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#sheet), [`Drawer`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#drawer), [`SearchDialog`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#searchdialog), [`SearchDialogTrigger`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#searchdialogtrigger), [`DropdownMenu`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#dropdownmenu), [`ContextMenu`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#contextmenu), [`Popover`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#popover), [`HoverCard`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#hovercard), [`Tooltip`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#tooltip), [`Popconfirm`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#popconfirm), [`Tour`](https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/overlays.md#tour)
 
@@ -303,13 +316,18 @@ retains the SVG limitations documented below.
   run in Rust on every renderer.
 - **Focus.** On web, desktop, and mobile, roving focus moves DOM focus and dialogs and menus move
   focus in and back to their trigger. Dioxus Native does not report mounted elements yet, so there
-  the roving tab stop updates but DOM focus stays where the user put it.
+  the roving tab stop updates but DOM focus stays where the user put it. Repeated arrow presses in
+  `Tabs` continue from the selected tab even when the original trigger still receives the keys.
 - **Ids.** Components that link labels, descriptions, and panels generate stable ids with
   `hooks::use_unique_id`; pass your own `id` to control them. Generated ids come from a process-wide
   counter, so server rendering supports static HTML but not hydrating that HTML in the browser
   (Dioxus fullstack); pass explicit ids where a page must hydrate.
 - **Forms.** Custom controls render hidden inputs for their `name` and `value`, so native form
   submission keeps working.
+- **Wide tables.** Set `scroll_cue: true` on `Table` to show a hint while the content overflows.
+  Browsers and webviews update the hint when child components change rows, columns or cell text.
+  Other renderers measure at mount, resize and render when supported. Server-rendered HTML starts
+  with the hint hidden.
 - **Floating panels.** Popovers, menus, selects, and tooltips render in the component tree with
   Lumen's absolute-positioning fallback. While a panel is open, a transparent `DismissLayer` closes
   it on an outside click.
@@ -331,19 +349,21 @@ with Dioxus Native 0.7, has these limits:
   mouse events with approximate sizes, because elements cannot be measured; scroll-linked
   components (ScrollProgress, BackToTop, Anchor, Parallax, ViewProgress, MessageScroller, and
   VirtualList windowing) take controlled values or settle in a static state.
-- **SVG.** Blitz draws inline SVG as an image, so Lumen's CSS does not reach it. `BarChart`,
-  `PieChart`, and `Sparkline` emit generated literal SVG paint attributes when the existing
-  capability probe detects Native, with explicit SVG dimensions and fallback sizing for Bar.
-  Pie keeps its canonical responsive CSS sizing.
-  Their colors follow the nearest `LumenTheme`, including scheme/preset changes and nested
-  themes; without a provider they use Default/light. The generated paints do not read custom CSS
-  palettes, responsive rules, or animation effects. Other SVG charts and generic icons still lack
-  inherited paint colors, and SVG marks cannot be clicked. Chart legends, data tables, and the
-  HTML-based charts (FunnelChart, BoxPlot, BulletChart, LollipopChart, DumbbellChart) work fully.
+- **SVG.** Blitz draws inline SVG as an isolated image. Every built-in SVG chart embeds dimensions
+  and literal paint attributes on Native, including line patterns, annotations, and heatmap colors.
+  Colors follow the nearest `LumenTheme` through scheme and preset changes, defaulting to light
+  with the Default preset. Within `LumenTheme`, icons use the theme ink or the enclosing
+  `Button` or `ButtonLink` foreground. For custom colors, pass the same `ThemeBuilderTokens`
+  to `native_svg_palette` and `theme_builder_style`. Literal HSL triples such as
+  `tokens.set("chart-series-1", "215 82% 45%")` override the corresponding preset colors.
+  Blitz cannot infer arbitrary CSS overrides, responsive SVG rules or animations.
+  SVG marks cannot receive clicks.
+  Use the chart's action menu, legend, or data table to explore individual values.
 - **Check controls.** Checkbox, Switch, and the controls built on them render as
   `<button role="checkbox">` and `<button role="switch">` with `aria-checked` on every renderer,
   because Blitz ignores `appearance: none` on native inputs. A named, checked control renders a
-  hidden input so forms still submit its value.
+  hidden input so forms still submit its value. On Native, dedicated child elements draw check
+  marks and switch thumbs. Space and Enter toggle standalone checkboxes and switches.
 - **Web platform APIs.** The clipboard, scroll observers, `contenteditable`, filling another
   element (the PromptSuggestions `target`), JavaScript regular expressions (the InlineEdit
   `pattern`), document keyboard shortcuts (the SearchDialog Ctrl+K and Command+K), and Rive
@@ -360,8 +380,8 @@ with Dioxus Native 0.7, has these limits:
   close controls and documented keyboard paths; focus trapping, focus restoration, document-wide
   listeners, and top-layer positioning still depend on upstream renderer support.
 - **Rendering.** Placeholders do not show, text truncation clips without an ellipsis, glass
-  (`glass`) needs `backdrop-filter`, which Blitz draws only with its Skia renderer, and tab list
-  borders, checkbox marks, and switch thumbs need the newer Blitz on the Dioxus 0.8 line.
+  (`glass`) needs `backdrop-filter`, which Blitz draws only with its Skia renderer. Tab lists
+  use a solid border and automatic width on Native.
 - **Fonts.** Blitz has no font loader, so it draws the theme fonts only from the data URLs that the
   `fonts` feature embeds. Without the feature, text uses the system font.
 - **Brand gradients.** Aura's gradient is a plain three-stop `linear-gradient`, and its glow
@@ -374,8 +394,8 @@ Each component's reference lists its renderer notes.
 
 `lumen-dioxus` shares the Lumen major with every published Lumen package and follows semantic
 versioning within it ([shared major versions](https://github.com/santi020k/lumen/blob/main/CONTRIBUTING.md#shared-major-versions)).
-6.x targets Dioxus 0.7 and Lumen 6 styles; a move to a new Dioxus line waits for the next Lumen
-major. The minimum supported Rust version is 1.88. See the [changelog](https://github.com/santi020k/lumen/blob/main/packages/dioxus/CHANGELOG.md).
+7.x targets Dioxus 0.7 and Lumen 7 styles. The minimum supported Rust version is 1.88.
+See the [changelog](https://github.com/santi020k/lumen/blob/main/packages/dioxus/CHANGELOG.md).
 
 ## Development
 
@@ -406,6 +426,38 @@ canonical sources instead. The parity tests in `tests/parity_*.rs` render each c
 Dioxus SSR and compare it with the lumen-react fixture, so both adapters keep producing the markup
 Lumen's CSS expects. Releases follow the
 [release runbook](https://github.com/santi020k/lumen/blob/main/docs/dioxus-release.md).
+
+### Compare the gallery in Chromium and Blitz
+
+The manual **Dioxus gallery comparison** workflow runs an unpublished tool in
+[`packages/dioxus/visual`](https://github.com/santi020k/lumen/tree/main/packages/dioxus/visual).
+It captures the first instance of each selector in `targets.json` from the shared gallery.
+The initial set covers 15 controls, surfaces and charts. To run it locally from the repository
+root, install the workspace dependencies and use a Vulkan or Metal device supported by Vello.
+
+```sh
+pnpm exec playwright install chromium
+work="$(mktemp -d)"
+export CARGO_TARGET_DIR="$work/target"
+cargo run --locked --manifest-path packages/dioxus/visual/Cargo.toml -- "$work/gallery"
+```
+
+The tool uses Dioxus SSR in Chromium and a headless Dioxus Native document painted by Blitz
+and Vello. Both use a light 1280 × 1024 viewport at scale 1, a local Inter face, disabled
+animations and no external resources. The workflow uses software Vulkan. These captures cover
+initial appearance only. Review interactions, glass and the macOS GPU separately.
+
+Each component gets a Chromium PNG, a Blitz PNG and a diff PNG. The tool aligns their top-left
+corners and compares exact RGBA values without resizing. Pixels only present on one side count
+as changed. The ratio in `report.json` divides changed pixels by the union of both rectangles.
+Missing, blank or invalid captures fail the run. By default, differences are reported without a
+pass or fail decision.
+
+To enforce limits, review repeated reports from the same environment. Set the workflow's
+`limits` input or the local `LUMEN_GALLERY_LIMITS` environment variable to a JSON object mapping
+every target name to its reviewed maximum ratio in `[0, 1)`. A missing or unknown name is an
+error. Exceeding any limit fails after writing the full report. The workflow retains the PNGs
+and report for 14 days.
 
 ## License
 

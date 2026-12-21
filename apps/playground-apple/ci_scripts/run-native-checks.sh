@@ -22,7 +22,7 @@ if [[ "${LUMEN_NATIVE_SETUP_READY:-}" != "1" ]]; then
     if [[ -z "$corepack_command" ]]; then
         corepack_root="${TMPDIR:-/tmp}/lumen-corepack-${CI_BUILD_NUMBER:-local}"
         mkdir -p "$corepack_root"
-        npm install --prefix "$corepack_root" corepack@0.34.6
+        npm install --prefix "$corepack_root" corepack@0.37.0
         corepack_command="$corepack_root/node_modules/.bin/corepack"
     fi
     corepack_bin="${TMPDIR:-/tmp}/lumen-corepack-bin-${CI_BUILD_NUMBER:-local}"
@@ -108,8 +108,13 @@ case "$mode" in
         pnpm run check:react-native-native-release:ios -- \
             --version "$react_native_version" \
             --revision "$expected_revision"
+        # Only stable releases from v7 onward have a SwiftPM mirror tag.
+        swift_url=https://github.com/santi020k/lumen
+        if [[ "$swift_version" != [0-6].* && "$swift_version" != *-* ]]; then
+            swift_url=https://github.com/santi020k/lumen-swift
+        fi
         node scripts/smoke-swift-package-candidate.mjs \
-            --url https://github.com/santi020k/lumen \
+            --url "$swift_url" \
             --version "$swift_version"
         ;;
     *)

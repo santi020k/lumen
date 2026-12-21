@@ -166,7 +166,10 @@ export const prompts = [
     'lumen-review',
     'Review a Lumen interface for contracts, setup, tokens, accessibility, and Lumen 6 removals without editing files.'
   ],
-  ['lumen-migrate', 'Plan and verify an explicitly requested upgrade with the Lumen 5 or Lumen 6 migration contract.']
+  [
+    'lumen-migrate',
+    'Plan and verify an explicitly requested upgrade using the migration contract for the requested major, including Lumen 7.'
+  ]
 ] as const
 
 export const resources = [

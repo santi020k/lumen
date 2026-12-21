@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 
 import { build } from 'esbuild'
 
+import { lumenCss } from './lumen-css.mjs'
+
 const root = fileURLToPath(new URL('../', import.meta.url))
 
 await mkdir(`${root}dist`, { recursive: true })
@@ -27,6 +29,7 @@ const ui = await build({
   loader: { '.png': 'dataurl', '.svg': 'dataurl', '.woff2': 'dataurl' }, // cspell:word dataurl
   minify: true,
   outfile: 'ui.js',
+  plugins: [lumenCss],
   target: 'es2020',
   write: false
 })

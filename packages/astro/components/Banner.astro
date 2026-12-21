@@ -1,0 +1,26 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/banner.css'
+
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'aside'> {
+  class?: string | null
+  className?: string
+  /** Pin above sticky site navigation. Include UIPrimitives for automatic measurement. */
+  sticky?: boolean
+}
+const { class: classProp = '', className = '', sticky = false, ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-banner', sticky && 'ui-banner--sticky'],
+  classProp,
+  className
+)
+---
+
+<aside class:list={classList} data-slot="banner" data-ui-banner={sticky ? '' : undefined} {...passthrough}>
+  <slot />
+</aside>

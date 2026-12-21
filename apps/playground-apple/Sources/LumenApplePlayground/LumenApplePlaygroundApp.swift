@@ -552,6 +552,7 @@ struct ComponentsCatalogView: View {
                             iconButtonSample("Loading", intent: .primary, loading: true)
                             iconButtonSample("Disabled", intent: .primary, disabled: true)
                         }
+                        SearchButtonExample()
                     }
                 }
             }
@@ -1472,6 +1473,22 @@ private enum CatalogSection {
     ]
     static let navigation = ["Navigation bar", "Tab bar minimization", "Tab accessory"]
     static let presentation = ["Alert dialog", "Sheet", "Menu", "Share button"]
+}
+
+private struct SearchButtonExample: View {
+    @State private var searching = false
+
+    var body: some View {
+        LumenButtonGroup {
+            LumenIconButton(systemName: "magnifyingglass", label: "Search library", size: .sm,
+                            loading: searching, loadingAccessibilityValue: .localizedKey("Searching")) {
+                searching = true
+            }
+            LumenButton("Cancel search", intent: .quiet, role: .cancel, disabled: !searching) {
+                searching = false
+            }
+        }
+    }
 }
 
 /// An open section header above one contained preview surface. Settings rows use

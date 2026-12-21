@@ -2,8 +2,27 @@ import { lumenPackages } from '@santi020k/lumen-core'
 
 import releaseManifest from '../../../../registry/release-manifest.json' with { type: 'json' }
 
+import { lumen7 } from './release-state'
+import { swiftPackageUrl, swiftPackageVersion } from './swift-package'
+
 export const packageGroups = [
   { id: 'frameworks', title: 'Framework adapters', description: 'Install the adapter that matches your application.' },
+  {
+    id: 'native',
+    title: 'SwiftUI and HarmonyOS',
+    description: 'Choose the Swift package in Xcode or install the ArkUI pilot in your HarmonyOS module.'
+  },
+  {
+    id: 'android',
+    title: 'Android and Wear OS',
+    description:
+      'Enable mavenCentral() in settings.gradle.kts. Paste each line inside dependencies in the target module’s build.gradle.kts. Each add-on includes the foundation.'
+  },
+  {
+    id: 'rust',
+    title: 'Rust',
+    description: 'Run Cargo in your existing Dioxus or GPUI app. Choose the adapter that matches your renderer.'
+  },
   {
     id: 'foundations',
     title: 'Shared foundations',
@@ -17,6 +36,7 @@ export const packageGroups = [
 ] as const
 
 interface PackageGuidance {
+  peers?: string
   directory: string
   description: string
   group: (typeof packageGroups)[number]['id']
@@ -26,7 +46,7 @@ interface PackageGuidance {
 const packageGuidance: Record<string, PackageGuidance> = {
   '@santi020k/lumen': {
     directory: 'lumen',
-    description: 'Umbrella entry with the shared stylesheet, themes, and the lumen CLI for create and doctor.',
+    description: 'Shared styles, themes and the Lumen CLI. Source edits with the v7 CLI require TypeScript 5.9 or 6.',
     group: 'foundations',
     href: '/docs'
   },
@@ -68,13 +88,16 @@ const packageGuidance: Record<string, PackageGuidance> = {
   },
   '@santi020k/lumen-react-native': {
     directory: 'react-native',
-    description: 'Native primitives and theme provider for React Native and Expo.',
+    description: 'For Expo or React Native 0.86.2+ with React 19.2+. Only date and time fields need the native picker.',
+    peers: 'react-native-svg',
     group: 'frameworks',
     href: '/docs/react-native/installation'
   },
   '@santi020k/lumen-react-hook-form': {
     directory: 'react-hook-form',
-    description: 'Field adapters that connect React Hook Form to Lumen composite controls.',
+    description:
+      'Connect composite controls to React Hook Form in React 19+. Keep both Lumen packages on the same major.',
+    peers: '@santi020k/lumen-react react-hook-form@^7.76.0',
     group: 'integrations',
     href: '/docs/forms/react-hook-form'
   },
@@ -86,64 +109,213 @@ const packageGuidance: Record<string, PackageGuidance> = {
   }
 }
 
-const npmVersions: Readonly<Record<string, { version: string }>> = releaseManifest.release.npm.packages
+interface PackageGuide extends PackageGuidance {
+  command: string
+  manager: 'npm' | 'Swift Package Manager' | 'Maven Central' | 'crates.io' | 'OHPM'
+  name: string
+  packageName: string
+  registry: string
+  slug: string
+  version: string
+  stable?: { command: string; version: string }
+}
 
-export const packageGuides = [
+const { release } = releaseManifest
+const npmVersions: Readonly<Record<string, { version: string }>> = release.npm.packages
+
+export const packageGuides: PackageGuide[] = [
   ...lumenPackages
     .filter(pkg => pkg.packageName.startsWith('@'))
     .map(pkg => ({ name: pkg.name, packageName: pkg.packageName })),
   { name: 'Lumen MCP', packageName: '@santi020k/lumen-mcp' }
-].map(pkg => {
+].map((pkg): PackageGuide => {
   const guide = packageGuidance[pkg.packageName]
 
-  if (!guide) throw new Error(`Missing package guidance for ${pkg.packageName}`)
+  const version = npmVersions[pkg.packageName]?.version
+
+  if (!guide || !version) throw new Error(`Missing package guidance or version for ${pkg.packageName}`)
 
   return {
     ...pkg,
     ...guide,
+    command: guide.peers ? `${pkg.packageName} ${guide.peers}` : pkg.packageName,
+    manager: 'npm',
+    registry: `https://www.npmjs.com/package/${pkg.packageName}`,
     slug: pkg.packageName.replaceAll('@santi020k/', ''),
-    version: npmVersions[pkg.packageName]?.version
+    version
   }
 })
 
-/** SwiftUI and Compose install through their own package managers rather than npm. */
-export const nativePackages = [
+// The Swift mirror and the four optional Android artifacts start with v7.
+// Keep the working v6 pins alongside preview examples until publication is verified.
+const composeGuides: Record<string, { name: string; description: string }> = {
+  'lumen-compose': {
+    name: 'Lumen Compose',
+    description: 'Themes, tokens and components for Android phones and tablets with minSdk 23 or later.'
+  },
+  'lumen-compose-wear': {
+    name: 'Lumen Wear OS',
+    description: 'Watch components for a separate Wear OS module with minSdk 30 or later.'
+  },
+  'lumen-compose-icons': {
+    name: 'Compose icons',
+    description: 'Use LumenIcons for the shared catalog or LumenIconCatalog for name lookup.'
+  },
+  'lumen-compose-phone': {
+    name: 'Compose phone fields',
+    description: 'Add phone input, country flags, formatting and validation.'
+  },
+  'lumen-compose-qr': {
+    name: 'Compose QR codes',
+    description: 'Render LumenQRCode or encode a QR code with the ZXing encoder.'
+  },
+  'lumen-compose-fonts': {
+    name: 'Compose fonts',
+    description: 'Bundle the theme fonts and enable them with withBundledFont().'
+  }
+}
+
+const composeV6 = '6.1.0'
+
+const composePackage = (packageName: string, published: boolean): PackageGuide => {
+  const [group, slug] = packageName.split(':')
+  const guide = slug && composeGuides[slug]
+
+  if (!group || !slug || !guide) throw new Error(`Missing Compose guidance for ${packageName}`)
+
+  const wear = slug === 'lumen-compose-wear'
+  const hasStable = wear || slug === 'lumen-compose'
+  const dependency = (version: string) => `implementation("${packageName}:${version}")`
+
+  return {
+    ...guide,
+    command: dependency(release.compose.version),
+    directory: wear ? 'compose/wear' : 'compose',
+    group: 'android',
+    href: wear ? '/docs/wearables#wear-os' : '/docs/android/installation',
+    manager: 'Maven Central',
+    packageName,
+    registry:
+      hasStable || published
+        ? `https://central.sonatype.com/artifact/${group}/${slug}`
+        : 'https://repo.maven.apache.org/maven2/com/santi020k/',
+    slug,
+    version: release.compose.version,
+    ...(!published && hasStable ? { stable: { command: dependency(composeV6), version: composeV6 } } : {})
+  }
+}
+
+const rustPackage = (
+  { crate, version }: { crate: string; version: string },
+  name: string,
+  description: string,
+  href: string
+): PackageGuide => ({
+  command: `cargo add ${crate}`,
+  description,
+  directory: crate.slice('lumen-'.length),
+  group: 'rust',
+  href,
+  manager: 'crates.io',
+  name,
+  packageName: crate,
+  registry: `https://crates.io/crates/${crate}`,
+  slug: crate,
+  version
+})
+
+// The pilot publishes independently of the coordinated release. Pin only a verified OHPM version.
+const arkuiVersion = '6.0.0'
+const arkuiName = '@santi020k/lumen-arkui'
+const swiftV6 = { command: 'https://github.com/santi020k/lumen', version: '6.1.0' }
+
+export const getNativePackageGuides = (published: boolean): PackageGuide[] => [
   {
-    description: 'SwiftUI components and themes for iPhone, iPad, Mac, Apple TV, and Apple Watch.',
+    command: swiftPackageUrl,
+    description:
+      'In Xcode, choose File → Add Package Dependencies, paste the URL and select the matching exact version. Link LumenUI to the app or LumenWidgetUI to the widget extension.',
+    directory: 'swift',
+    group: 'native',
     href: '/docs/apple/installation',
     manager: 'Swift Package Manager',
-    name: 'Lumen SwiftUI',
-    directory: 'swift',
+    name: 'Lumen SwiftUI and WidgetKit',
     packageName: 'LumenUI',
-    version: releaseManifest.release.swift.tag.replace(/^v/u, '')
+    registry: published ? swiftPackageUrl : swiftV6.command,
+    slug: 'lumen-swift',
+    version: swiftPackageVersion,
+    ...(published ? {} : { stable: swiftV6 })
   },
   {
-    description: 'Jetpack Compose components and themes for Android, with a separate Wear OS artifact.',
-    href: '/docs/android/installation',
-    manager: 'Maven',
-    name: 'Lumen Compose',
-    directory: 'compose',
-    packageName: 'com.santi020k:lumen-compose',
-    version: releaseManifest.release.compose.version
+    command: `ohpm install ${arkuiName}@${arkuiVersion}`,
+    description:
+      'HarmonyOS NEXT 5.0+ pilot. The registry release is independent of Lumen 7. See the guide for a pinned source checkout.',
+    directory: 'arkui',
+    group: 'native',
+    href: 'https://github.com/santi020k/lumen/blob/main/docs/harmonyos.md#native-arkui-adapter-pilot',
+    manager: 'OHPM',
+    name: 'Lumen ArkUI',
+    packageName: arkuiName,
+    registry: `https://ohpm.openharmony.cn/ohpm/${arkuiName}`,
+    slug: 'lumen-arkui',
+    version: arkuiVersion
   },
+  ...release.compose.artifacts.map(name => composePackage(name, published)),
+  rustPackage(
+    release.dioxus,
+    'Lumen Dioxus',
+    'Components for Dioxus 0.7 on web, desktop, mobile and Dioxus Native.',
+    '/docs/frameworks/dioxus#install-title'
+  ),
+  rustPackage(
+    release.gpuiTheme,
+    'Lumen GPUI Theme',
+    'Standalone tokens and presets with optional fonts and icons for GPUI.',
+    '/docs/frameworks/gpui#install-title'
+  ),
   {
-    description: 'Rust components for Dioxus on the web, desktop, mobile, and Dioxus Native.',
-    href: '/docs/frameworks/dioxus',
-    manager: 'Cargo (crates.io)',
-    name: 'Lumen Dioxus',
-    directory: 'dioxus',
-    packageName: 'lumen-dioxus',
-    version: releaseManifest.release.dioxus.version
-  }
-] as const
+    ...rustPackage(
+      release.gpuiFonts,
+      'Lumen GPUI Fonts',
+      'Six variable TrueType fonts for GPUI. Theme users can enable the fonts feature instead.',
+      '/docs/frameworks/gpui#install-title'
+    ),
+    ...(!published && { registry: 'https://github.com/santi020k/lumen/tree/release/v7.0.0/packages/gpui-fonts' })
+  },
+  rustPackage(
+    release.gpui,
+    'Lumen GPUI',
+    'Controls, themes and AI widgets for apps using gpui-kit 1.0.',
+    '/docs/frameworks/gpui#lumen-gpui-title'
+  ),
+  rustPackage(
+    release.gpuiCe,
+    'Lumen GPUI CE',
+    'Controls, themes and AI widgets for GPUI Community Edition 0.3.',
+    '/docs/frameworks/gpui#lumen-gpui-ce-title'
+  )
+]
+
+export const nativePackages = getNativePackageGuides(lumen7.published)
+export const allPackageGuides = [...packageGuides, ...nativePackages]
+
+export const getPackageGuide = (packageName: string): PackageGuide => {
+  const guide = allPackageGuides.find(pkg => pkg.packageName === packageName)
+
+  if (!guide) throw new Error(`Missing install instructions for ${packageName}`)
+
+  return guide
+}
 
 export const packageChoices = [
   { href: '#lumen-astro', label: 'An Astro site', packageName: '@santi020k/lumen-astro' },
   { href: '#lumen-react', label: 'A React or Next.js app', packageName: '@santi020k/lumen-react' },
   { href: '#lumen-elements', label: 'Any framework or plain HTML', packageName: '@santi020k/lumen-elements' },
   { href: '#lumen-react-native', label: 'A React Native or Expo app', packageName: '@santi020k/lumen-react-native' },
-  { href: '#native-packages', label: 'SwiftUI or Jetpack Compose', packageName: 'LumenUI · lumen-compose' },
-  { href: '#native-packages', label: 'A Rust app with Dioxus', packageName: 'lumen-dioxus' },
+  { href: '#lumen-swift', label: 'SwiftUI or WidgetKit', packageName: 'LumenUI · LumenWidgetUI' },
+  { href: '#lumen-compose', label: 'Android or Wear OS', packageName: 'lumen-compose' },
+  { href: '#lumen-arkui', label: 'HarmonyOS NEXT', packageName: '@santi020k/lumen-arkui' },
+  { href: '#lumen-dioxus', label: 'A Rust app with Dioxus', packageName: 'lumen-dioxus' },
+  { href: '#lumen-gpui-theme', label: 'GPUI or GPUI CE', packageName: 'lumen-gpui-theme' },
   { href: '#lumen-mcp', label: 'A coding agent', packageName: '@santi020k/lumen-mcp' }
 ] as const
 

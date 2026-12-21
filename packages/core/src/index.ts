@@ -28,6 +28,7 @@ export {
   lumenAttachmentPreviewLabels,
   resolveLumenAttachmentPreviewState
 } from './attachments.js'
+export { connectLumenBanner } from './banner.js'
 export {
   type LumenBreadcrumbItem,
   type LumenResolvedBreadcrumbItem,
@@ -341,6 +342,7 @@ export {
   type LumenFigmaVariableMode,
   type LumenStructureDesignToken
 } from './figma.js'
+export type { LumenFigmaThemeStyles } from './figma-theme-styles.js'
 export {
   connectLumenFloatingPanel,
   type LumenFloatingPanelOptions,
@@ -378,6 +380,7 @@ export {
   resolveLumenHeadingLevel,
   resolveLumenHeroLayout,
   resolveLumenSectionHeaderSize,
+  resolveLumenSectionHelp,
   resolveLumenWorkspacePanelLayout
 } from './headers.js'
 export {
@@ -606,7 +609,6 @@ export {
   resolveLumenPageNavLink
 } from './page-nav.js'
 export * from './pagination.js'
-
 export {
   type LumenAstroPropsResult,
   type LumenClassValue,
@@ -849,6 +851,7 @@ export {
   splitLumenText
 } from './split-text.js'
 export { getLumenStatToneClassName, type LumenStatTone, lumenStatTones } from './stat.js'
+export { createLumenStaticSearchProvider, type LumenStaticSearchOptions } from './static-search.js'
 export {
   formatLumenNumber,
   type LumenCurrencyDisplay,
@@ -1028,9 +1031,11 @@ export {
   themeBuilderHexToHsl
 } from './theme-builder.js'
 export {
+  createLumenReadingThemePack,
   createLumenThemePack,
   exportLumenThemePackCss,
   exportLumenThemePackFigma,
+  type LumenReadingTheme,
   type LumenThemePack,
   type LumenThemePackFigmaCollection,
   type LumenThemePackFigmaVariable,

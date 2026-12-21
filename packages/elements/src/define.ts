@@ -122,6 +122,7 @@ import {
   lumenToolActivityElementConfig
 } from './components/ai-surfaces.js'
 import { LumenBadgeElement as GranularLumenBadgeElement, lumenBadgeElementConfig } from './components/badge.js'
+import { LumenBannerElement as GranularLumenBannerElement, lumenBannerElementConfig } from './components/banner.js'
 import { LumenButtonElement as GranularLumenButtonElement, lumenButtonElementConfig } from './components/button.js'
 import {
   LumenButtonLinkElement as GranularLumenButtonLinkElement,
@@ -616,6 +617,7 @@ const elementConfigs = {
     tagName: 'lumen-back-to-top'
   },
   Badge: lumenBadgeElementConfig,
+  Banner: lumenBannerElementConfig,
   Breadcrumb: {
     baseClassName: 'ui-breadcrumb',
     defaults: { 'aria-label': 'Breadcrumb' },
@@ -6595,6 +6597,7 @@ class LumenTableBehaviorElement extends LumenElement {
   #bound = false
   #cue: HTMLElement | undefined
   #cueLabel: HTMLSpanElement | undefined
+  #restoreAuthoredViewport: (() => void) | undefined
   #frame = 0
   readonly #moved = new Map<TableViewportAttribute, string>()
   readonly #stickyRegion = new Map<StickyRegionAttribute, string>()
@@ -6716,9 +6719,31 @@ class LumenTableBehaviorElement extends LumenElement {
 
   #wrap(): void {
     const ownerDocument = this.ownerDocument
-    const cue = ownerDocument.createElement('div')
+    // A framework can reserve both slots in its SSR markup. Keep its table and
+    // viewport in place, including during updates and when the cue is disabled.
+    const message = this.querySelector<HTMLElement>(':scope > div[data-scroll-cue-message]')
+    const frame = this.querySelector<HTMLElement>(':scope > div[data-scroll-cue-viewport]')
+    const authored = message && frame && message !== frame && !message.hasChildNodes() ? { message, frame } : undefined
+    const cue = authored?.message ?? ownerDocument.createElement('div')
     const cueLabel = ownerDocument.createElement('span')
-    const viewport = ownerDocument.createElement('div')
+    const viewport = authored?.frame ?? ownerDocument.createElement('div')
+    if (authored) {
+      const original = [cue, viewport].map(node => ({
+        node,
+        attributes: ['class', 'id', 'data-slot', 'hidden', ...tableViewportAttributes].map(
+          name => [name, node.getAttribute(name)] as const
+        )
+      }))
+      this.#restoreAuthoredViewport = () => {
+        cue.replaceChildren()
+        for (const { node, attributes } of original) {
+          for (const [name, value] of attributes) {
+            if (value === null) node.removeAttribute(name)
+            else node.setAttribute(name, value)
+          }
+        }
+      }
+    }
 
     cue.className = 'ui-scroll-cue'
     cue.dataset.scrollCueMessage = ''
@@ -6730,9 +6755,10 @@ class LumenTableBehaviorElement extends LumenElement {
 
     viewport.dataset.scrollCueViewport = ''
     viewport.dataset.slot = 'table'
-    viewport.append(...this.childNodes)
-
-    this.replaceChildren(cue, viewport)
+    if (!authored) {
+      viewport.append(...this.childNodes)
+      this.replaceChildren(cue, viewport)
+    }
     this.classList.add('ui-table-scroll')
     this.dataset.uiScrollCue = ''
 
@@ -6751,11 +6777,15 @@ class LumenTableBehaviorElement extends LumenElement {
 
     this.#unbind()
 
-    const nodes = [...viewport.childNodes]
-
-    this.#cue?.remove()
-    viewport.remove()
-    this.append(...nodes)
+    if (this.#restoreAuthoredViewport) {
+      this.#restoreAuthoredViewport()
+      this.#restoreAuthoredViewport = undefined
+    } else {
+      const nodes = [...viewport.childNodes]
+      this.#cue?.remove()
+      viewport.remove()
+      this.append(...nodes)
+    }
     this.classList.remove('ui-table-scroll')
     delete this.dataset.uiScrollCue
 
@@ -6840,7 +6870,11 @@ class LumenTableBehaviorElement extends LumenElement {
       this.#adoptChildren()
     })
 
-    this.#mutations.observe(this, { childList: true })
+    if (this.#restoreAuthoredViewport && this.#viewport) {
+      this.#mutations.observe(this.#viewport, { childList: true, subtree: true, characterData: true })
+    } else {
+      this.#mutations.observe(this, { childList: true })
+    }
 
     this.#measure()
   }
@@ -6891,6 +6925,12 @@ class LumenTableBehaviorElement extends LumenElement {
     const viewport = this.#viewport
 
     if (!viewport) return
+
+    if (this.#restoreAuthoredViewport) {
+      this.#observeContent()
+      this.#schedule()
+      return
+    }
 
     const nodes = [...this.childNodes].filter(node => node !== this.#cue && node !== viewport)
 
@@ -6992,10 +7032,11 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
   private abortController: AbortController | undefined
   private sortingController: LumenDataTableSortingController | undefined
-  #busy = false
+  #busyTarget: HTMLElement | null = null
   #columns: readonly LumenDataTableColumn[] | undefined
   #rows: readonly LumenDataTableRow[] | undefined
   #status: HTMLSpanElement | undefined
+  #statusPending = false
   readonly #stickyRegion = new Map<StickyRegionAttribute, string>()
   #syncingRegion = false
 
@@ -7162,29 +7203,50 @@ class LumenDataTableBehaviorElement extends LumenElement {
   }
 
   /**
-   * `loading` sets `aria-busy` and fills the visually hidden status before the table. The status
+   * `loading` sets `aria-busy` and fills the visually hidden status. The status
    * stays mounted while idle, because assistive technology may skip a live region inserted with
    * its text.
    */
-  #syncLoading(): void {
+  #syncLoading(connecting = false): void {
     const loading = isAttributeEnabled(this, 'loading')
 
-    if (loading) this.setAttribute('aria-busy', 'true')
-    else if (this.#busy) this.removeAttribute('aria-busy')
-
-    this.#busy = loading
+    // A busy ancestor can delay the status announcement until after its text is cleared.
+    // For authored children we retain the wrapper contract and leave their markup alone.
+    const table = this.#isDataDriven ? this.querySelector<HTMLTableElement>(':scope > table') : this
+    const target = loading ? table : null
+    if (this.#busyTarget && this.#busyTarget !== target) this.#busyTarget.removeAttribute('aria-busy')
+    if (target) setAttributeIfChanged(target, 'aria-busy', 'true')
+    this.#busyTarget = target
 
     const status = this.#status ?? this.ownerDocument.createElement('span')
-    const label = loading ? (readLumenTextAttribute(this, 'loading-label') ?? lumenDataTableDefaults.loadingLabel) : ''
+    const inserted = status.parentNode !== this
+    if (inserted) {
+      this.#status = status
+      status.className = 'ui-sr-only'
+      status.setAttribute('role', 'status')
+      // Keep authored child indices stable during hydration.
+      if (this.#isDataDriven) this.prepend(status)
+      else this.append(status)
+    }
 
-    status.className = 'ui-sr-only'
-    status.setAttribute('role', 'status')
+    // Coalesce row, label and loading changes made while the host is connecting.
+    // The first text mutation should describe only the load that is still active.
+    if (this.#statusPending) return
+    if (inserted || connecting) {
+      if (status.textContent) status.textContent = ''
+      this.#statusPending = true
+      queueMicrotask(() => {
+        this.#statusPending = false
+        if (this.isConnected && status.parentNode === this) this.#writeStatus(status)
+      })
+    } else this.#writeStatus(status)
+  }
 
+  #writeStatus(status: HTMLSpanElement): void {
+    const label = this.#busyTarget
+      ? (readLumenTextAttribute(this, 'loading-label') ?? lumenDataTableDefaults.loadingLabel)
+      : ''
     if (status.textContent !== label) status.textContent = label
-
-    this.#status = status
-
-    if (this.firstChild !== status) this.prepend(status)
   }
 
   get sorting(): LumenDataTableSort[] {
@@ -7208,7 +7270,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     if (name === 'loading' || name === 'loading-label' || name === 'loading-rows' || name === 'empty-label') {
       // Only an empty data-driven table renders placeholder rows; otherwise the status is enough.
       if (this.#isDataDriven && this.rows.length === 0) this.#refreshData()
-      else if (this.isConnected) this.#syncLoading()
+      else if (this.isConnected && this.abortController) this.#syncLoading()
 
       return
     }
@@ -7234,7 +7296,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     this.abortController?.abort()
     this.#renderData()
-    this.#syncLoading()
+    this.#syncLoading(true)
     this.#syncStickyRegion()
 
     this.abortController = new AbortController()
@@ -12589,6 +12651,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   ChangeSummary: GranularLumenChangeSummaryElement,
   FilterBar: GranularLumenFilterBarElement,
   Badge: GranularLumenBadgeElement,
+  Banner: GranularLumenBannerElement,
   Button: GranularLumenButtonElement,
   Card: GranularLumenCardElement,
   CheckboxCard: LumenCheckboxCardElement,
@@ -12909,6 +12972,7 @@ export const LumenAttachmentElement = elementClasses.Attachment
 export const LumenAutocompleteElement = elementClasses.Autocomplete
 export const LumenAvatarElement = elementClasses.Avatar
 export const LumenBadgeElement = elementClasses.Badge
+export const LumenBannerElement = elementClasses.Banner
 export const LumenBreadcrumbElement = elementClasses.Breadcrumb
 export const LumenBubbleElement = elementClasses.Bubble
 export const LumenButtonElement = elementClasses.Button

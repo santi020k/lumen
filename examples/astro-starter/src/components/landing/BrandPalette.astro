@@ -1,23 +1,21 @@
 ---
 import '../../styles/landing-palette.css'
 
-import {
-  Badge,
-  Button,
-  Card,
-  Code,
-  ColorPicker,
-  CopyButton,
-  Field,
-  Icon,
-  Input,
-  Label,
-  Link,
-  ScrollReveal,
-  SectionHeader,
-  Switch,
-  Toggle
-} from '@santi020k/lumen-astro'
+import Badge from '@santi020k/lumen-astro/components/Badge'
+import Button from '@santi020k/lumen-astro/components/Button'
+import Card from '@santi020k/lumen-astro/components/Card'
+import Code from '@santi020k/lumen-astro/components/Code'
+import ColorPicker from '@santi020k/lumen-astro/components/ColorPicker'
+import CopyButton from '@santi020k/lumen-astro/components/CopyButton'
+import Field from '@santi020k/lumen-astro/components/Field'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Input from '@santi020k/lumen-astro/components/Input'
+import Label from '@santi020k/lumen-astro/components/Label'
+import Link from '@santi020k/lumen-astro/components/Link'
+import ScrollReveal from '@santi020k/lumen-astro/components/ScrollReveal'
+import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
+import Switch from '@santi020k/lumen-astro/components/Switch'
+import Toggle from '@santi020k/lumen-astro/components/Toggle'
 import { hslTokenToHexColor, lumenPaletteStarters } from '@santi020k/lumen-core'
 
 /**
@@ -54,7 +52,7 @@ const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', '
     class="starter-section-header"
     eyebrow="Your brand"
     title="Bring your brand color."
-    description="Pick one color. Lumen builds matching light and dark palettes with readable text, on top of the theme family you chose."
+    description="Pick a brand color, add an optional gradient, and preview both modes. Your theme keeps its type and shape."
   />
 </ScrollReveal>
 
@@ -141,6 +139,20 @@ const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', '
         <p class="starter-fine" id="starter-palette-accent-note">Turn it off to derive the accent from your brand.</p>
       </Field>
 
+      <Field>
+        <div class="starter-palette-switch">
+          <Switch
+            aria-describedby="starter-palette-gradient-note"
+            data-starter-palette-gradient-toggle
+            id="starter-palette-gradient-toggle"
+          />
+          <Label for="starter-palette-gradient-toggle">Gradient buttons</Label>
+        </div>
+        <p class="starter-fine" id="starter-palette-gradient-note">
+          Set a custom accent to blend it with your brand on buttons and other filled controls.
+        </p>
+      </Field>
+
       <div class="starter-palette-actions">
         <Button data-starter-palette-apply>Apply to the starter</Button>
         <Button aria-disabled="true" data-starter-palette-reset variant="ghost">
@@ -150,29 +162,17 @@ const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', '
       </div>
 
       <p class="starter-palette-status" data-starter-palette-status role="status"></p>
-
-      <div class="starter-palette-copy">
-        <CopyButton
-          copiedLabel="Palette CSS copied"
-          data-starter-palette-copy
-          label="Copy CSS for your palette"
-          size="sm"
-          value=""
-          variant="outline"
-        >
-          Copy CSS
-        </CopyButton>
-        <p class="starter-fine">
-          Load it after the Lumen styles and add <Code>data-lumen-palette="brand"</Code> to the{' '}
-          <Code>html</Code> element.
-        </p>
-      </div>
     </Card>
 
     <figure class="starter-palette-preview">
       <div class="starter-palette-panes" inert>
         {modes.map(mode => (
-          <div class="starter-palette-pane" data-lumen-scheme={mode.value} data-starter-palette-pane={mode.value}>
+          <div
+            class="starter-palette-pane"
+            data-lumen-palette="none"
+            data-lumen-scheme={mode.value}
+            data-starter-palette-pane={mode.value}
+          >
             <div class="starter-palette-pane-bar">
               <span class="starter-palette-pane-mark"></span>
               <span class="starter-palette-pane-name">form studio</span>
@@ -217,6 +217,32 @@ const swatchTokens = ['brand-solid', 'brand-soft', 'accent', 'surface-strong', '
           <span data-starter-palette-audit-text>Every text pair meets WCAG AA in light and dark.</span>
         </span>
         <span class="starter-fine" data-starter-palette-family>Shown with the active family's type and shape.</span>
+        <div class="starter-palette-copy">
+          <div class="starter-palette-actions">
+            <CopyButton
+              copiedLabel="Palette CSS copied"
+              data-starter-palette-copy
+              label="Copy CSS for your palette"
+              size="sm"
+              value=""
+            >
+              Copy CSS
+            </CopyButton>
+            <CopyButton
+              copiedLabel="Theme pack copied"
+              data-starter-palette-copy-pack
+              label="Copy theme pack as JSON"
+              size="sm"
+              value=""
+            >
+              Copy theme pack
+            </CopyButton>
+          </div>
+          <p class="starter-fine">
+            Load the CSS after Lumen and add <Code>data-lumen-palette="brand"</Code> to the{' '}
+            <Code>html</Code> element. Use the JSON theme pack for Figma and native apps.
+          </p>
+        </div>
       </figcaption>
     </figure>
   </div>

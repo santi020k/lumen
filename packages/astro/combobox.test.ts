@@ -38,6 +38,46 @@ const settle = async (): Promise<void> => {
   await new Promise<void>(resolve => setTimeout(resolve, 0))
 }
 
+test('only Astro comboboxes consume ArrowDown and Enter on a page with React and Elements controls', () => {
+  const { input: astro } = fixture()
+  const parts = '<input role="combobox"><div role="listbox" hidden><button role="option">Beta</button></div>'
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<div data-ui-owner="react" data-ui-combobox>${parts}<select data-ui-combobox-value></select></div>
+     <lumen-combobox data-ui-combobox>${parts}</lumen-combobox>`
+  )
+  initComboboxes(document)
+
+  for (const input of document.querySelectorAll('input')) {
+    input.focus()
+    for (const key of ['ArrowDown', 'Enter']) {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+      input.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(input === astro)
+    }
+    expect(input.value).toBe(input === astro ? 'Alpha' : '')
+  }
+})
+
+test('reinitializing a mixed page releases a combobox now owned by another adapter', () => {
+  const { input, list, root } = fixture()
+  root.insertAdjacentHTML('beforeend', '<input type="hidden" data-ui-combobox-value value="Alpha">')
+  fixture()
+  initComboboxes(document)
+  root.dataset.uiOwner = 'react'
+  input.value = 'New draft'
+  input.setAttribute('aria-expanded', 'true')
+  list.hidden = false
+  initComboboxes(document)
+  expect(input.value).toBe('New draft')
+  expect(input.getAttribute('aria-expanded')).toBe('true')
+  expect(list.hidden).toBe(false)
+  input.focus()
+  const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+  input.dispatchEvent(event)
+  expect(event.defaultPrevented).toBe(false)
+})
+
 test('adopted combobox initialization moves reset and disabled observers to its current document', async () => {
   const { form, input, list, fieldset } = fixture()
   const frame = document.createElement('iframe')

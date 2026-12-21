@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react-native",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Native React foundations and primitives for Lumen UI.",
   "keywords": [
     "accessible-ui",
@@ -92,6 +92,10 @@
       "types": "./dist/themes/studio.d.ts",
       "import": "./dist/themes/studio.js"
     },
+    "./themes/mono": {
+      "types": "./dist/themes/mono.d.ts",
+      "import": "./dist/themes/mono.js"
+    },
     "./themes/aura": {
       "types": "./dist/themes/aura.d.ts",
       "import": "./dist/themes/aura.js"
@@ -129,7 +133,7 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "react": "catalog:",
+    "react": "catalog:expo",
     "react-native": "catalog:",
     "react-native-svg": "catalog:expo",
     "test-renderer": "catalog:",

@@ -14,11 +14,13 @@ import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.
 import { LumenIllustration } from './content-components.js'
 import { LumenControlContentContext } from './control-content-context.js'
 import { LumenCountPill } from './count-pill.js'
+import { LumenButton, LumenText } from './foundation-primitives.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { resolveLumenFocusRingStyle } from './overlay-recipes.js'
+import { LumenPopover } from './popover-components.js'
 import { adaptLumenViewKeyDown, useLumenPressableInteraction } from './pressable-interaction.js'
 import { LumenIcon } from './primitives.js'
 import {
@@ -718,14 +720,46 @@ export const LumenStat = ({
 export interface LumenSectionHeaderProps extends ViewProps {
   actions?: ReactNode
   count?: string
+  /** A localized help action. By default it opens a dismissible popover. */
+  help?: { label: string; message: string; mode?: 'inline' | 'popover' }
   ref?: LumenViewRef
   subtitle?: string
   title: string
 }
 
+function SectionHelp({ label, message, mode }: NonNullable<LumenSectionHeaderProps['help']>) {
+  const [open, setOpen] = useState(false)
+  if (mode !== 'inline') {
+    return (
+      <LumenPopover label={label} onOpenChange={setOpen} open={open} trigger={label}>
+        <LumenText tone="soft">{message}</LumenText>
+      </LumenPopover>
+    )
+  }
+  return (
+    <>
+      <LumenButton
+        accessibilityLabel={label}
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        intent="quiet"
+        onPress={() => {
+          setOpen(previous => !previous)
+        }}
+        size="sm"
+        style={{ alignSelf: 'flex-start' }}
+      >
+        {label}
+      </LumenButton>
+      {open && <LumenText tone="soft">{message}</LumenText>}
+    </>
+  )
+}
+
 export const LumenSectionHeader = ({
   actions,
   count,
+  help,
   ref,
   style,
   subtitle,
@@ -776,6 +810,7 @@ export const LumenSectionHeader = ({
             {subtitle}
           </Text>
         ) : null}
+        {help?.label.trim() && help.message.trim() ? <SectionHelp key={help.label} {...help} /> : null}
       </View>
       {actions ? <View style={{ flexShrink: 1, maxWidth: '45%' }}>{actions}</View> : null}
     </View>

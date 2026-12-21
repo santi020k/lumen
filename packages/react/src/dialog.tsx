@@ -13,10 +13,13 @@ import {
   type ComponentPropsWithoutRef,
   type ComponentPropsWithRef,
   createContext,
+  type Dispatch,
   type ReactNode,
+  type SetStateAction,
   type SubmitEvent,
   use,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState
@@ -38,6 +41,7 @@ export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> &
   }
 
 const DialogCloseContext = createContext<(() => void) | null>(null)
+const DialogDescriptions = createContext<Dispatch<SetStateAction<string[]>> | null>(null)
 
 // Whether the enclosing DialogForm is waiting on its request; DialogClose disables itself meanwhile.
 const DialogFormPendingContext = createContext(false)
@@ -53,6 +57,23 @@ export type DialogTitleProps = ComponentPropsWithRef<'h2'> & { as?: 'h2' | 'h3' 
 export const DialogTitle = ({ as: Tag = 'h2', className, ...props }: DialogTitleProps) => (
   <Tag {...props} className={composeClassName('ui-dialog-title', className)} data-slot="dialog-title" />
 )
+
+export type DialogDescriptionProps = ComponentPropsWithRef<'p'>
+
+/** Register with the closest dialog, preserving descriptions supplied by its caller. */
+export const DialogDescription = ({ id, ...props }: DialogDescriptionProps) => {
+  const generatedId = useId()
+  const descriptionId = id || generatedId
+  const register = use(DialogDescriptions)
+  useLayoutEffect(() => {
+    if (!register) return
+    register(ids => [...ids, descriptionId])
+    return () => {
+      register(ids => ids.filter(value => value !== descriptionId))
+    }
+  }, [descriptionId, register])
+  return <p {...props} id={descriptionId} data-slot="dialog-description" />
+}
 
 export type DialogBodyProps = ComponentPropsWithRef<'div'>
 
@@ -321,11 +342,17 @@ export const Dialog = ({
   ...props
 }: DialogProps) => {
   const dialog = useDialog({ alert, defaultOpen, dismissOnEscape, dismissOnOutsidePress, onOpenChange, open })
+  const [descriptions, setDescriptions] = useState<string[]>([])
+  const supplied = props['aria-describedby']
+  const describedBy = descriptions.length
+    ? [...new Set([...(supplied?.split(/\s+/u) ?? []), ...descriptions].filter(Boolean))].join(' ')
+    : supplied
 
   return (
     <dialog
       {...dialog.dialogProps}
       {...props}
+      aria-describedby={describedBy}
       className={composeClassName(
         'ui-dialog',
         alert && 'ui-alert-dialog',
@@ -342,7 +369,9 @@ export const Dialog = ({
       onClose={composeHandlers(onClose, dialog.dialogProps.onClose)}
       onKeyDown={composeHandlers(onKeyDown, dialog.dialogProps.onKeyDown)}
     >
-      <DialogCloseContext value={dialog.close}>{children}</DialogCloseContext>
+      <DialogCloseContext value={dialog.close}>
+        <DialogDescriptions value={setDescriptions}>{children}</DialogDescriptions>
+      </DialogCloseContext>
     </dialog>
   )
 }

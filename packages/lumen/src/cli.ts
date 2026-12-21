@@ -23,6 +23,7 @@ import {
   lumenRegistry
 } from './registry.js'
 import { describeRetiredLumenMigration } from './retired-migrations.js'
+import { printableReport, terminalLine } from './terminal-output.js'
 import { auditLumenTokenCss, type LumenTokenAuditFinding } from './token-audit.js'
 
 const args = process.argv.slice(2)
@@ -48,7 +49,7 @@ const getFramework = (value: string | undefined): LumenAddTarget => {
 
 const formatList = (registry: LumenRegistry = lumenRegistry) =>
   getLumenRegistryEntries(registry)
-    .map(item => `${item.name} (${item.type})`)
+    .map(item => terminalLine(`${item.name} (${item.type})`))
     .join('\n')
 
 const getRegistryFilePath = (file: NonNullable<LumenRegistryEntry['files']>[number]): string =>
@@ -112,7 +113,7 @@ const formatItem = (itemName: string, registry: LumenRegistry = lumenRegistry) =
   if (!item) {
     process.exitCode = 1
 
-    return `Unknown Lumen registry item: ${itemName}`
+    return `Unknown Lumen registry item: ${terminalLine(itemName)}`
   }
 
   const lines = [
@@ -130,7 +131,10 @@ const formatItem = (itemName: string, registry: LumenRegistry = lumenRegistry) =
     lines.push(`files: ${files}`)
   }
 
-  return lines.filter((line): line is string => Boolean(line)).join('\n')
+  return lines
+    .filter((line): line is string => Boolean(line))
+    .map(terminalLine)
+    .join('\n')
 }
 
 const formatAddResult = async (registry: LumenRegistry, options: ParsedCliOptions) => {
@@ -218,7 +222,8 @@ const help = [
   '  lumen audit-theme <json>  Check named semantic palettes and text contrast',
   '  lumen audit-rendered <url>  Audit a local route with the project Playwright tool: overflow, errors,',
   '                         mid-word breaks, text contrast and consistency in light and dark themes',
-  '  lumen audit-consumer   Review versions, v6 upgrade behavior, patches and CSS overrides',
+  '  lumen audit-consumer   Review versions, patches, CSS coverage and moved imports',
+  '                         Includes v6 behavior reviews when upgrading from earlier adapters',
   '  lumen context [path]   Summarize an app before adding a page or sibling app (needs @santi020k/lumen-mcp)',
   '  lumen doctor           Inspect styles, adapters, runtime mounts, and selector usage',
   '  lumen doctor-native    Inspect native versions, package pins, and theme placement',
@@ -300,7 +305,7 @@ const run = async () => {
       const repository = cwd ?? name ?? process.cwd()
       const report = await inspectLumenConsumerUpgrade(repository, versionValue, manifestPath)
 
-      output = json ? JSON.stringify(report, undefined, 2) : formatLumenConsumerUpgradeAudit(report)
+      output = printableReport(report, json, formatLumenConsumerUpgradeAudit)
 
       break
     }
@@ -370,7 +375,7 @@ const run = async () => {
     case 'doctor': {
       const report = await inspectLumenIntegration(cwd ?? process.cwd())
 
-      output = json ? JSON.stringify(report, undefined, 2) : formatLumenDiagnostics(report)
+      output = printableReport(report, json, formatLumenDiagnostics)
 
       if (!report.healthy) process.exitCode = 1
 
@@ -476,5 +481,5 @@ const run = async () => {
 run().catch((error: unknown) => {
   process.exitCode = 1
 
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+  process.stderr.write(`${terminalLine(error instanceof Error ? error.message : String(error))}\n`)
 })

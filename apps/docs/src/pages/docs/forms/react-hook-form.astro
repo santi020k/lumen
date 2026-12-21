@@ -4,9 +4,8 @@ import { Breadcrumb, Card, CodeTabs, Link, Table } from '@santi020k/lumen-astro'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import FormStateExample from '../../../components/FormStateExample.astro'
+import InstallCommandList from '../../../components/InstallCommandList.astro'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
-
-const install = 'pnpm add @santi020k/lumen-react @santi020k/lumen-react-hook-form react-hook-form'
 
 const schemaInstallItems = [
   {
@@ -214,10 +213,10 @@ const adapters = [
 
     <section class="docs-section space-y-4" aria-labelledby="install-title">
       <h2 class="text-2xl font-bold text-ink" id="install-title">Install</h2>
-      <CodeBlock code={install} lang="bash" />
+      <InstallCommandList packageName="@santi020k/lumen-react-hook-form" />
       <p class="max-w-3xl text-sm/7 text-ink-soft">
-        React Hook Form remains a peer dependency of the adapter package and is not pulled into
-        applications that use Lumen’s native form mode.
+        Use React 19 or later. Keep both Lumen packages on the same major version. You can skip
+        this integration when using Lumen’s built-in forms.
       </p>
     </section>
 

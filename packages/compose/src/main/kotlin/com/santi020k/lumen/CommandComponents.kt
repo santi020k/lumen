@@ -267,7 +267,7 @@ private fun LumenCommandSearch(
  * the highlighted command or pressed, as the web palette highlights its active option.
  */
 @Composable
-private fun LumenCommandRow(
+internal fun LumenCommandRow(
     item: LumenCommandItem,
     name: String,
     active: Boolean,

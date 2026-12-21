@@ -30,7 +30,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +48,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -229,8 +228,9 @@ fun LumenSheet(
     var mounted by remember { mutableStateOf(visible) }
     val currentVisible = rememberUpdatedState(visible)
     val currentDismissible = rememberUpdatedState(dismissible)
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         confirmValueChange = {
             target -> !currentVisible.value || currentDismissible.value || target != SheetValue.Hidden
         }
@@ -271,7 +271,7 @@ fun LumenSheet(
             scrimColor = lumenScrimColor(theme.isDark)
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth().imePadding()) {
-                val scrollAll = scrollable && (LocalDensity.current.fontScale >= 2f || maxHeight < 480.dp)
+                val scrollAll = scrollable && (lumenUsesLargeText() || maxHeight < 480.dp)
                 val contentScrollState = rememberScrollState()
                 Column(
                     modifier = Modifier

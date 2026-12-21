@@ -53,9 +53,18 @@ sessions, serially. It can consume account usage. It runs synthetic local fixtur
 transcripts and evidence outside the repository, and never publishes or commits generated fixtures.
 Build `core`, `react`, `elements`, `lumen`, and `mcp` before running it.
 
+The screen fixtures copy the workspace adapters' public types and agent guides. Before starting
+an agent, the harness checks the React, Elements and MCP versions against the bundled catalog.
+Connected cases use `--target all` so both clients can call `lumen_get_meta` and
+`lumen_check_compatibility` even when the fixture has current dependencies. The disconnected
+Elements case has no MCP server. The host bundles the selected adapter's full stylesheet and
+resolves component imports through its public exports.
+
 The older-version fixture requires the extracted official `@santi020k/lumen-react@3.0.1` artifact.
 Download that exact npm tarball and verify its registry integrity before supplying its `package`
-directory. Do not relabel the current adapter as an older version.
+directory. The harness checks the package name and version before either agent runs. The review
+compares React 3.0.1 with the catalog's React version, which can differ from the MCP server version.
+Other cases can run individually without that artifact.
 
 ```bash
 pnpm run eval:agents --provider codex --older-package /absolute/path/to/react-3.0.1/package
@@ -63,7 +72,10 @@ pnpm run eval:agents --provider claude --older-package /absolute/path/to/react-3
 ```
 
 Use `--case <id>` to run one case and `--output <directory>` to select the evidence directory.
-`--verify-only` rechecks saved output without invoking an agent; it is not a new generation result.
+`results.json` records each fixture's dependency versions and, for connected cases, the server
+version and catalog hash. Use `--verify-only --output <directory>` with the same cases, providers
+and adapter versions to recheck saved output without invoking an agent. It writes
+`verification.json` separately from the original generation report.
 
 | Case                           | Contract being tested                                                                                                               |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |

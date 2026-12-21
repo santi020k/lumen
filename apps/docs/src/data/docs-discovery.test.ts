@@ -136,6 +136,16 @@ describe('documentation discovery', () => {
     expect(getCurrentDocsContextLink(getDocsContextLinks('web'), href)?.label).toBe('Dioxus')
   })
 
+  it('finds the GPUI guide, runtimes and optional fonts from search', () => {
+    const href = '/docs/frameworks/gpui'
+
+    expect(routes.has(href)).toBe(true)
+    expect(searchDestinations('GPUI')).toEqual(expect.arrayContaining([href, `${href}#install-title`]))
+    expect(searchDestinations('lumen-gpui-ce')).toContain(href)
+    expect(searchDestinations('lumen-gpui-fonts')).toContain(`${href}#install-title`)
+    expect(getCurrentDocsContextLink(getDocsContextLinks('web'), href)?.label).toBe('GPUI')
+  })
+
   it('makes all nine native guides searchable and selects their dedicated context link', () => {
     expect(nativeGuideTopics).toHaveLength(9)
 

@@ -47,8 +47,10 @@ updates:
   - package-ecosystem: cargo
     directories:
       - /packages/dioxus
+      - /packages/dioxus/visual
       - /packages/gpui
       - /packages/gpui-ce
+      - /packages/gpui-fonts
       - /packages/gpui-theme
       - /packages/gpui-theme/examples/gpui-ce
       - /packages/gpui-theme/examples/showcase

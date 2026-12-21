@@ -642,14 +642,17 @@ export const isLumenSource = (source: string): boolean =>
  * `import { Button as Action }`, or for `<Lumen.Button>` after `import * as Lumen`. Null for
  * application components, default imports and native elements.
  */
-export const lumenImportName = (imports: ImportScan, tagName: string): string | null => {
+export const lumenImportBinding = (imports: ImportScan, tagName: string): ImportBinding | null => {
   const dot = tagName.indexOf('.')
   const binding = dot === -1 ? imports.bindings.get(tagName) : undefined
   const source = binding?.source ?? (dot === -1 ? undefined : imports.namespaces.get(tagName.slice(0, dot)))
   const imported = binding?.imported ?? tagName.slice(dot + 1)
 
-  return source && isLumenSource(source) && imported !== 'default' ? imported : null
+  return source && isLumenSource(source) && imported !== 'default' ? { source, imported } : null
 }
+
+export const lumenImportName = (imports: ImportScan, tagName: string): string | null =>
+  lumenImportBinding(imports, tagName)?.imported ?? null
 
 const astroComponentPrefix = '@santi020k/lumen-astro/components/'
 

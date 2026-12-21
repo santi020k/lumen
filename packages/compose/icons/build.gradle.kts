@@ -1,6 +1,6 @@
 plugins {
     id("com.android.library")
-    id("org.jetbrains.dokka-javadoc") version "2.3.0"
+    id("org.jetbrains.dokka-javadoc") version "2.3.1"
     id("maven-publish")
     id("signing")
 }
@@ -11,7 +11,9 @@ version = providers.gradleProperty("lumenComposeVersion").get()
 
 android {
     namespace = "com.santi020k.lumen.icons"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 23

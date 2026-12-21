@@ -289,16 +289,18 @@ struct LumenScaledFont: ViewModifier {
     private let weight: Font.Weight
     private let tracking: CGFloat
     private let monospacedDigits: Bool
+    private let style: Font.TextStyle
 
     init(size: CGFloat, weight: Font.Weight, relativeTo style: Font.TextStyle, tracking: CGFloat, monospacedDigits: Bool) {
         _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        self.style = style
         self.weight = weight
         self.tracking = tracking
         self.monospacedDigits = monospacedDigits
     }
 
     func body(content: Content) -> some View {
-        let font = theme.font(size: size, weight: weight)
+        let font = theme.font(size: size, weight: weight, relativeTo: style)
         content
             .font(monospacedDigits ? font.monospacedDigit() : font)
             .tracking(tracking * size)

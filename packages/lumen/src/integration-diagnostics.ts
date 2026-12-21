@@ -14,11 +14,13 @@ import { componentCssName } from '@santi020k/lumen-core/component-delivery'
 import type { ImportDeclaration, ImportSpecifier, JsxAttribute, Node, SourceFile, Statement } from 'typescript'
 
 import { readComponentImports } from './component-imports.js'
+import { readCssImports } from './css-imports.js'
 import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
 import { findMarkupTagEnd, getMarkupStart } from './source-parsing.js'
 import { hasComponentCss } from './style-coverage.js'
+import { terminalLine } from './terminal-output.js'
 import { ts } from './typescript-runtime.js'
-import { findLumen6Removals, type Lumen6Removal } from './v6-removals.js'
+import { findLumen6Removals, type Lumen6Removal, readModuleBindings } from './v6-removals.js'
 import { findLumen6ThemeRemovals, lumen6ThemeRemediation } from './v6-theme-removals.js'
 import { findLumen7Removals, type Lumen7ReactNativeMove, type Lumen7Removal } from './v7-removals.js'
 
@@ -42,7 +44,20 @@ export interface LumenDiagnosticReport {
   runtimeComponents: string[]
 }
 
-const sourceExtensions = new Set(['.astro', '.html', '.htm', '.css', '.js', '.jsx', '.mjs', '.ts', '.tsx'])
+const sourceExtensions = new Set([
+  '.astro',
+  '.html',
+  '.htm',
+  '.css',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+  '.ts',
+  '.tsx',
+  '.mts',
+  '.cts'
+])
 
 const ignoredDirectories = new Set([
   '.astro',
@@ -146,8 +161,7 @@ interface PackageManifest {
 const packageNamePattern = String.raw`@santi020k\/lumen(?:-(?:astro|elements|react|core))?(?:\/[^'"]*)?`
 
 const packageReferencePattern = new RegExp(
-  String.raw`(?:^|\n)\s*(?:export|import)\s+(?:type\s+)?(?:[^'"\n]*?\s+from\s+)?['"]` +
-    String.raw`(${packageNamePattern})['"]`,
+  String.raw`(?:^|\n)\s*(?:export|import)\s+(?:type\s+)?(?:[^'"\n]*?\s+from\s+)?['"](${packageNamePattern})['"]`,
   'g'
 )
 
@@ -485,6 +499,15 @@ const reactNativeExportFinding = (
 }
 
 const lumen7RemovalFinding = (file: string, removal: Lumen7Removal): LumenDiagnosticFinding => {
+  if (removal.kind === 'migration-export') {
+    return finding(
+      file,
+      'retired-migration-export',
+      `${removal.removed} is no longer exported from @santi020k/lumen because Lumen 7 retired the v5 migration API.`,
+      'Remove this import or re-export. To migrate a Lumen 4 project to v5, preview the changes with npx @santi020k/lumen@6 migrate v5 --dry-run. For a v6 to v7 upgrade, use lumen doctor and lumen audit-consumer . --version 7.0.0.'
+    )
+  }
+
   if (removal.kind === 'phone-flag-source') {
     return finding(
       file,
@@ -533,10 +556,11 @@ const lumen7RemovalFinding = (file: string, removal: Lumen7Removal): LumenDiagno
 const collectCompatibilityFindings = (root: string, sources: SourceEntry[]): LumenDiagnosticFinding[] =>
   sources.flatMap(item => {
     const file = relative(root, item.file)
+    const bindings = item.file.endsWith('.css') ? [] : readModuleBindings(item.source, item.file)
 
     return [
-      ...findLumen7Removals(item.source, item.file).map(removal => lumen7RemovalFinding(file, removal)),
-      ...findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal)),
+      ...findLumen7Removals(bindings).map(removal => lumen7RemovalFinding(file, removal)),
+      ...findLumen6Removals(item.source, item.file, bindings).map(removal => lumen6RemovalFinding(file, removal)),
       ...findLumen6ThemeRemovals(item.source, item.file).map(removal =>
         finding(
           file,
@@ -1137,21 +1161,33 @@ const criticalStyleComponents = new Set<string>([
   'Tooltip'
 ])
 
-const localStylesheetImport = /(?:^|[;\n])\s*(?:import\s+|@import\s+(?:url\(\s*)?)['"](\.{1,2}\/[^'"\r\n]+\.css)['"]/gu
+const localStylesheetImport = /(?:^|[;\n])[ \t]*import\s+['"](\.{1,2}\/[^'"\r\n]+\.css)['"]/gu
 
+// Only follow files already discovered in this application. A cycle cannot enqueue a file twice.
 const connectedStyleSources = (sources: SourceEntry[]): SourceEntry[] => {
   const byPath = new Map(sources.map(item => [item.file, item]))
   const visited = new Set(sources.filter(item => !item.file.endsWith('.css')))
   const queue = [...visited]
 
   for (const item of queue) {
-    for (const match of item.source.matchAll(localStylesheetImport)) {
-      const stylesheet = byPath.get(resolve(dirname(item.file), match[1] ?? ''))
+    const stylesheet = item.file.endsWith('.css')
+    const source = stylesheet ? item.source : withoutComments(item.source)
+    const paths = readCssImports(source)
+
+    if (!stylesheet) {
+      for (const match of source.matchAll(localStylesheetImport)) {
+        if (match[1]) paths.push(match[1])
+      }
+    }
+
+    for (const path of paths) {
+      if (!path.endsWith('.css') || path.startsWith('@')) continue
+
+      const stylesheet = byPath.get(resolve(dirname(item.file), path))
 
       if (!stylesheet || visited.has(stylesheet)) continue
 
       visited.add(stylesheet)
-
       queue.push(stylesheet)
     }
   }
@@ -1159,17 +1195,20 @@ const connectedStyleSources = (sources: SourceEntry[]): SourceEntry[] => {
   return queue
 }
 
+const styleReferences = (entry: SourceEntry): string[] =>
+  entry.file.endsWith('.css') ? readCssImports(entry.source) : getPackageReferences(entry.source)
+
 const missingCriticalComponents = (sources: SourceEntry[], framework: LumenFramework): string[] => {
   const names =
     framework === 'elements'
       ? sources.flatMap(item =>
-          [...item.source.matchAll(/<lumen-([a-z][a-z0-9-]*)[\s/>]/gu)].map(match =>
+          [...withoutComments(item.source).matchAll(/<lumen-([a-z][a-z0-9-]*)[\s/>]/gu)].map(match =>
             componentByClassName.get(match[1] ?? '')
           )
         )
-      : sources.flatMap(item => item.imports[framework].components)
+      : []
 
-  return [...new Set(names)]
+  return [...new Set([...names, ...sources.flatMap(item => item.imports[framework].components)])]
     .filter((name): name is string =>
       Boolean(name && Object.hasOwn(lumenComponentBehavior, name) && !criticalStyleComponents.has(name))
     )
@@ -1182,26 +1221,36 @@ const collectCriticalStyleFindings = (
   effectiveSources: SourceEntry[],
   framework: LumenFramework
 ): LumenDiagnosticFinding[] | undefined => {
-  const styleImport = criticalStyleImport(framework)
+  const paths = [criticalStyleImport(framework), '@santi020k/lumen/styles/critical.css']
 
-  const entry = connectedStyleSources(boundary.sources).find(item =>
-    getPackageReferences(item.source).includes(styleImport)
-  )
+  if (!effectiveSources.some(item => item.source.includes('/styles/critical.css'))) return undefined
+
+  const sources = connectedStyleSources(effectiveSources)
+  const entry = sources.find(item => styleReferences(item).some(path => paths.includes(path)))
 
   if (!entry) return undefined
 
-  const missing = missingCriticalComponents(effectiveSources, framework)
+  const references = new Set(sources.flatMap(styleReferences))
+  const missing = missingCriticalComponents(effectiveSources, framework).filter(
+    name => !hasComponentCss(name, references, framework)
+  )
 
-  return missing.length
-    ? [
-        finding(
-          relative(repositoryRoot, entry.file),
-          'framework-critical-style-coverage',
-          `The ${framework} critical stylesheet does not cover these detected components: ${missing.join(', ')}.`,
-          `Replace ${styleImport} with ${styleImportByFramework[framework]} in the application stylesheet.`
-        )
-      ]
-    : []
+  if (!missing.length) return []
+
+  const additional = missing.map(
+    name => `@santi020k/lumen-${framework}/styles/components/${componentCssName(name)}.css`
+  )
+
+  return [
+    finding(
+      relative(repositoryRoot, entry.file),
+      'framework-critical-style-coverage',
+      `The ${framework} critical stylesheet does not cover these detected components: ${missing.join(', ')}.`,
+      boundary.deliveryVersions[framework] === 'selective'
+        ? `Import ${additional.join(', ')} or use ${styleImportByFramework[framework]}.`
+        : `Use ${styleImportByFramework[framework]} in the application stylesheet.`
+    )
+  ]
 }
 
 const countOccurrences = (source: string, value: string): number => source.split(value).length - 1
@@ -1322,7 +1371,7 @@ const collectCssFindings = (root: string, boundaries: ApplicationBoundary[]): Lu
 const namedAppearance = (name: string, value: string): string | undefined => {
   if (
     name === 'data-lumen-preset' &&
-    ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'aura', 'glass'].includes(value)
+    ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura', 'glass'].includes(value)
   )
     return value
 
@@ -1405,11 +1454,12 @@ const appearanceSignals = (entry: SourceEntry): string[] => {
 const collectSelectiveStyleFindings = (
   root: string,
   boundary: ApplicationBoundary,
-  framework: LumenFramework
+  framework: LumenFramework,
+  critical = false
 ): LumenDiagnosticFinding[] => {
   const adapter = `@santi020k/lumen-${framework}`
   const components = [...new Set(boundary.sources.flatMap(item => item.imports[framework].components))]
-  const references = new Set(boundary.sources.flatMap(item => getPackageReferences(item.source)))
+  const references = new Set(boundary.sources.flatMap(styleReferences))
 
   const foundation = [adapter, '@santi020k/lumen', '@santi020k/lumen-core'].some(packageName =>
     references.has(`${packageName}/styles/foundation.css`)
@@ -1424,7 +1474,7 @@ const collectSelectiveStyleFindings = (
     )
     .map(path => `${adapter}/${path}`)
 
-  const automatic = framework === 'astro' && components.length > 0
+  const automatic = critical || (framework === 'astro' && components.length > 0)
 
   const required = [
     ...appearancePaths,
@@ -1454,14 +1504,23 @@ const collectFrameworkStyleFindings = (
 ): LumenDiagnosticFinding[] =>
   frameworks.flatMap(framework => {
     const styleImport = styleImportByFramework[framework]
-    const references = boundary.sources.filter(item => getPackageReferences(item.source).includes(styleImport))
-
-    if (references.length === 0 && boundary.deliveryVersions[framework] === 'selective') {
-      return collectSelectiveStyleFindings(repositoryRoot, { ...boundary, sources: selectiveSources }, framework)
-    }
+    const references = boundary.sources.filter(item => styleReferences(item).includes(styleImport))
 
     if (references.length === 0) {
+      const selective = boundary.deliveryVersions[framework] === 'selective'
       const critical = collectCriticalStyleFindings(repositoryRoot, boundary, selectiveSources, framework)
+
+      if (selective) {
+        // Astro imports the styles of its own components. Still check explicit theme and effect imports.
+        const findings = collectSelectiveStyleFindings(
+          repositoryRoot,
+          { ...boundary, sources: selectiveSources },
+          framework,
+          critical !== undefined
+        )
+
+        return framework === 'astro' ? findings : [...findings, ...(critical ?? [])]
+      }
 
       if (critical) return critical
 
@@ -1697,7 +1756,9 @@ export const formatLumenDiagnostics = (report: LumenDiagnosticReport): string =>
 
   return [
     heading,
-    ...report.findings.map(item => `[${item.severity}] ${item.file} ${item.rule}: ${item.message} ${item.remediation}`)
+    ...report.findings.map(item =>
+      terminalLine(`[${item.severity}] ${item.file} ${item.rule}: ${item.message} ${item.remediation}`)
+    )
   ].join('\n')
 }
 

@@ -123,7 +123,11 @@ class V4AdditionsAccessibilityTest {
         } }
         rule.onNodeWithContentDescription("Capacidad · Mínimo").performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(30f)) }
         rule.onNodeWithContentDescription("Capacidad · Máximo").performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(70f)) }
-        rule.runOnIdle { assertEquals(30f..70f, value.value); enabled.value = false }
+        rule.runOnIdle { assertEquals(30f..70f, value.value); value.value = 90f..100f }
+        rule.onNodeWithContentDescription("Capacidad · Máximo").performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(95f)) }
+        rule.runOnIdle { assertEquals(90f..95f, value.value); value.value = 0f..10f }
+        rule.onNodeWithContentDescription("Capacidad · Mínimo").performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(5f)) }
+        rule.runOnIdle { assertEquals(5f..10f, value.value); enabled.value = false }
         rule.onNodeWithContentDescription("Capacidad · Mínimo").assertIsNotEnabled()
         rule.onNodeWithContentDescription("Capacidad · Máximo").assertIsNotEnabled()
     }

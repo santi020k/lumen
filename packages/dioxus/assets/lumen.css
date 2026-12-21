@@ -1338,6 +1338,242 @@
 @layer lumen.tokens {
   /* Scheme values inherit from the nearest light or dark boundary. */
   :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
+    --_mono-scheme: light;
+    /* BEGIN:generated-light */
+    --_mono-canvas: 0 0% 98%;
+    --_mono-surface: 0 0% 100%;
+    --_mono-surface-muted: 0 0% 96%;
+    --_mono-surface-strong: 0 0% 91%;
+    --_mono-line: 0 0% 80%;
+    --_mono-ink: 0 0% 9%;
+    --_mono-ink-soft: 0 0% 30%;
+    --_mono-ink-muted: 0 0% 40%;
+    --_mono-brand: 172 86% 24%;
+    --_mono-brand-solid: 0 0% 9%;
+    --_mono-brand-soft: 166 60% 94%;
+    --_mono-on-brand: 0 0% 100%;
+    --_mono-accent: 250 62% 46%;
+    --_mono-danger: 0 72% 44%;
+    --_mono-on-danger: 0 0% 100%;
+    --_mono-success: 142 72% 26%;
+    --_mono-warning: 30 95% 32%;
+    --_mono-base-shadow-sm: 0 1px 2px hsl(240 16% 12% / 0.05), 0 1px 3px -1px hsl(240 16% 12% / 0.06);
+    --_mono-base-shadow-md:
+      0 1px 2px hsl(240 16% 12% / 0.04), 0 4px 8px -2px hsl(240 16% 12% / 0.06), 0 12px 24px -6px hsl(240 16% 12% / 0.1);
+    --_mono-base-shadow-lg:
+      0 2px 4px hsl(240 16% 12% / 0.04), 0 12px 24px -6px hsl(240 16% 12% / 0.08),
+      0 32px 64px -16px hsl(240 16% 12% / 0.2);
+    /* END:generated-light */
+  }
+
+  :where(:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]), [data-lumen-scheme="dark"]) {
+    --_mono-scheme: dark;
+    /* BEGIN:generated-dark */
+    --_mono-canvas: 0 0% 4%;
+    --_mono-surface: 0 0% 7%;
+    --_mono-surface-muted: 0 0% 10%;
+    --_mono-surface-strong: 0 0% 15%;
+    --_mono-line: 0 0% 26%;
+    --_mono-ink: 0 0% 95%;
+    --_mono-ink-soft: 0 0% 76%;
+    --_mono-ink-muted: 0 0% 64%;
+    --_mono-brand: 165 68% 64%;
+    --_mono-brand-solid: 0 0% 95%;
+    --_mono-brand-soft: 168 60% 13%;
+    --_mono-on-brand: 0 0% 9%;
+    --_mono-accent: 254 94% 80%;
+    --_mono-danger: 0 85% 70%;
+    --_mono-on-danger: 0 0% 9%;
+    --_mono-success: 142 60% 52%;
+    --_mono-warning: 38 92% 58%;
+    --_mono-base-shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.32), inset 0 1px 0 hsl(0 0% 100% / 0.04);
+    --_mono-base-shadow-md:
+      0 2px 4px hsl(0 0% 0% / 0.2), 0 8px 20px -4px hsl(0 0% 0% / 0.4), inset 0 1px 0 hsl(0 0% 100% / 0.05);
+    --_mono-base-shadow-lg:
+      0 4px 8px hsl(0 0% 0% / 0.24), 0 24px 56px -12px hsl(0 0% 0% / 0.56), inset 0 1px 0 hsl(0 0% 100% / 0.06);
+    /* END:generated-dark */
+  }
+
+  /* Full CSS can set a base scheme on the same element as the preset. */
+  [data-lumen-preset="mono"],
+  :root[data-lumen-preset="mono"],
+  [data-theme][data-lumen-preset="mono"],
+  :root[data-theme][data-lumen-preset="mono"] {
+    color-scheme: var(--_mono-scheme);
+    --canvas: var(--_mono-canvas);
+    --surface: var(--_mono-surface);
+    --surface-muted: var(--_mono-surface-muted);
+    --surface-strong: var(--_mono-surface-strong);
+    --line: var(--_mono-line);
+    --ink: var(--_mono-ink);
+    --ink-soft: var(--_mono-ink-soft);
+    --ink-muted: var(--_mono-ink-muted);
+    --brand-solid: var(--_mono-brand-solid);
+    --brand-soft: var(--_mono-brand-soft);
+    --on-brand: var(--_mono-on-brand);
+    --accent: var(--_mono-accent);
+    --danger: var(--_mono-danger);
+    --on-danger: var(--_mono-on-danger);
+    --success: var(--_mono-success);
+    --warning: var(--_mono-warning);
+    --brand: var(--_mono-brand);
+    /* Charts follow the native named-theme mapping: teal leads, the violet accent is second, and
+       sequential ramps run from the soft teal through teal to ink. */
+    --chart-diverging-mid: var(--_mono-surface-strong);
+    --chart-diverging-positive: var(--_mono-brand);
+    --chart-selection: var(--brand);
+    --chart-sequential-high: var(--_mono-brand-solid);
+    --chart-sequential-low: var(--_mono-brand-soft);
+    --chart-sequential-mid: var(--_mono-brand);
+    --chart-series-1: var(--_mono-brand);
+    --chart-series-2: var(--_mono-accent);
+    --ui-on-danger: var(--on-danger);
+    /* BEGIN:generated-radii */
+    --ui-radius-sm: 0rem;
+    --ui-radius: 0rem;
+    --ui-radius-lg: 0rem;
+    /* END:generated-radii */
+    /* BEGIN:generated-appearance */
+    --ui-font: "Lumen JetBrains Mono", "JetBrains Mono", ui-monospace, monospace;
+    --ui-heading-weight: 700;
+    --ui-heading-tracking: 0em;
+    --ui-border-width: 1px;
+    --ui-shadow-sm: 0 0 0 1px hsl(var(--ink) / 0.06);
+    --ui-shadow-md: 0 0 0 1px hsl(var(--ink) / 0.07), 0 6px 16px -6px hsl(0 0% 0% / 0.2);
+    --ui-shadow-lg: 0 0 0 1px hsl(var(--ink) / 0.08), 0 20px 48px -16px hsl(0 0% 0% / 0.36);
+    /* END:generated-appearance */
+  }
+}
+
+@layer lumen.tokens.foundation {
+  /* Compact controls on fine pointers; coarse pointers keep 44px targets below.
+     Zero specificity lets data-ui-density on the same element or a descendant win. */
+  :where([data-lumen-preset="mono"]) {
+    --ui-density-control-height: 2rem;
+    --ui-density-control-padding: 0.5rem;
+    --ui-density-button-padding: 0.25rem 0.625rem;
+    --ui-density-field-gap: 0.25rem;
+    --ui-density-card-padding: var(--ui-space-md);
+    --ui-density-card-gap: var(--ui-space-sm);
+    --ui-density-table-padding: 0.375rem 0.625rem;
+    --ui-density-menu-padding: 0.3125rem 0.5rem;
+    --ui-density-input-font-size: 0.8125rem;
+  }
+
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    :where([data-lumen-preset="mono"]) {
+      --ui-density-target-min: 2.75rem;
+      --ui-density-input-font-size: 1rem;
+    }
+  }
+}
+
+@layer lumen.tokens.foundation {
+  /* BEGIN:generated-nested */
+  :where([data-lumen-preset="mono"] [data-lumen-preset]:not([data-lumen-preset="mono"])) {
+    --ui-font: "Lumen Inter", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --ui-heading-weight: initial;
+    --ui-heading-tracking: initial;
+    --ui-border-width: 1px;
+    --ui-shadow-sm: var(--_mono-base-shadow-sm);
+    --ui-shadow-md: var(--_mono-base-shadow-md);
+    --ui-shadow-lg: var(--_mono-base-shadow-lg);
+    --ui-density-control-height: initial;
+    --ui-density-control-padding: initial;
+    --ui-density-button-padding: initial;
+    --ui-density-field-gap: initial;
+    --ui-density-card-padding: initial;
+    --ui-density-card-gap: initial;
+    --ui-density-table-padding: initial;
+    --ui-density-menu-padding: initial;
+    --ui-density-target-min: initial;
+    --ui-density-input-font-size: initial;
+  }
+  /* END:generated-nested */
+}
+
+@layer lumen.components {
+  @scope ([data-lumen-preset="mono"]) to ([data-lumen-preset]) {
+    /* Flat surfaces: full-strength hairlines define structure instead of shadows. */
+    :scope {
+      --_ui-surface-border-mix: 100%;
+    }
+
+    .ui-card {
+      --_ui-card-shadow: none;
+    }
+
+    /* Phones: 16px field text avoids iOS focus zoom, touch targets stay 44px, and cards give
+       content more width. */
+    @media (any-pointer: coarse), (max-width: 40rem) {
+      :scope {
+        --ui-density-target-min: 2.75rem;
+        --ui-density-input-font-size: 1rem;
+      }
+    }
+
+    @media (max-width: 40rem) {
+      :scope {
+        --ui-space-inset: var(--ui-space-lg);
+      }
+    }
+
+    :where(.ui-prose, .ui-typography) :is(h1, h2, h3, h4),
+    .ui-card__title,
+    .ui-dialog-title {
+      font-weight: var(--ui-heading-weight);
+      letter-spacing: var(--ui-heading-tracking);
+    }
+
+    .ui-stat-value {
+      font-weight: var(--ui-heading-weight);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+    }
+
+    :where(.ui-table-wrap, .ui-data-table) :is(td, th) {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pro-tool controls use 13px text on fine pointers; phones keep the foundation sizes. */
+    @media (any-pointer: fine) and (min-width: 40.0625rem) {
+      .ui-button,
+      .ui-menu,
+      .ui-tabs [role="tab"],
+      :where(.ui-table-wrap, .ui-data-table) :is(td, th) {
+        font-size: 0.8125rem;
+      }
+    }
+
+    .ui-button {
+      --ui-button-font-weight: 500;
+    }
+
+    .ui-tabs [role="tablist"] {
+      gap: var(--ui-space-xs);
+      padding: 0.125rem;
+    }
+
+    .ui-tabs [role="tab"] {
+      font-weight: 500;
+    }
+
+    .ui-tabs [role="tab"][aria-selected="true"] {
+      box-shadow: inset 0 0 0 1px hsl(var(--line));
+    }
+  }
+
+  /* The surface mix inherits, so a different preset nested inside Mono starts from the default. */
+  :where([data-lumen-preset="mono"] [data-lumen-preset]:not([data-lumen-preset="mono"])) {
+    --_ui-surface-border-mix: initial;
+  }
+}
+
+@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
+
+@layer lumen.tokens {
+  /* Scheme values inherit from the nearest light or dark boundary. */
+  :where(:root, [data-theme="light"], [data-theme$="-light"], [data-lumen-scheme="light"]) {
     --_aura-scheme: light;
     /* BEGIN:generated-light */
     --_aura-canvas: 248 33% 98%;
@@ -2092,6 +2328,7 @@
     .ui-back-to-top,
     .ui-backdrop,
     .ui-badge,
+    .ui-banner,
     .ui-bar-chart,
     .ui-box-plot,
     .ui-breadcrumb,
@@ -3385,6 +3622,70 @@ lumen-button-link {
 .ui-section-header {
     container: ui-section-header / inline-size;
     gap: 0.75rem 1rem;
+  }
+
+.ui-section-header__help {
+    margin-block-start: 0.25rem;
+    font-size: var(--ui-text-body-sm);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+.ui-section-header__help > button,
+  .ui-section-header__help > :where(details) > summary {
+    width: fit-content;
+    max-width: 100%;
+    min-height: 2rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: transparent;
+    color: hsl(var(--brand));
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+.ui-section-header__help :is(button, summary):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+.ui-section-header__help > p,
+  .ui-section-header__help > :where(details) > p {
+    max-width: 65ch;
+    margin: 0.25rem 0 0;
+  }
+
+.ui-section-header__help [popover] {
+    box-sizing: border-box;
+    max-width: min(26rem, 100% - 2rem);
+    max-height: 70vh;
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--radius-md, 0.5rem);
+    background: hsl(var(--surface));
+    color: hsl(var(--ink));
+    overflow-wrap: anywhere;
+  }
+
+@supports (position-area: bottom) {
+    .ui-section-header__help [popover] {
+      position-area: bottom;
+      position-try-fallbacks: flip-block;
+      inset: auto;
+      margin: 0.5rem;
+      max-width: min(26rem, 100vw - 2rem);
+    }
+  }
+
+@supports not selector(:popover-open) {
+    .ui-section-header__help button[popovertarget] {
+      display: none;
+    }
   }
 
 .ui-page-header__leading,
@@ -6192,6 +6493,12 @@ lumen-button-link {
     opacity: 0.55;
   }
 
+.ui-combobox__list[popover],
+  .ui-combobox__empty[popover] {
+    width: var(--ui-floating-trigger-width, 100%);
+    color: hsl(var(--ink));
+  }
+
 .ui-combobox > .ui-input {
     width: 100%;
   }
@@ -6285,6 +6592,37 @@ lumen-button-link {
     width: min(100%, 34rem);
   }
 
+.ui-autocomplete,
+  .ui-number-field,
+  .ui-search-field,
+  .ui-time-field {
+    min-width: 0;
+  }
+
+.ui-number-field__stepper,
+  .ui-date-picker-field--editable {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+.ui-amount-field__group > .ui-amount-field,
+  .ui-number-field__stepper > .ui-number-field,
+  .ui-date-picker-field--editable > .ui-date-picker__native {
+    flex: 1;
+    min-width: 0;
+  }
+
+.ui-amount-field__prefix {
+    color: hsl(var(--ink-soft));
+    font-variant-numeric: tabular-nums;
+  }
+
+.ui-date-picker-field--editable .ui-date-picker__native::-webkit-calendar-picker-indicator,
+  .ui-number-field__stepper .ui-number-field::-webkit-inner-spin-button {
+    display: none;
+  }
+
 lumen-date-picker.ui-date-picker-field {
     display: block;
   }
@@ -6300,7 +6638,8 @@ lumen-date-picker.ui-date-picker-field {
     display: none;
   }
 
-.ui-date-picker__native[data-ui-enhanced="true"],
+.ui-combobox__native,
+  .ui-date-picker__native[data-ui-enhanced="true"],
   .ui-select__native[data-ui-enhanced="true"] {
     position: absolute;
     width: 1px;
@@ -6327,6 +6666,11 @@ lumen-date-picker.ui-date-picker-field {
     );
     gap: 0.75rem;
     padding-inline: 0.9rem 0.75rem;
+  }
+
+.ui-date-picker-field--editable .ui-date-picker__control,
+  .ui-date-picker-field--editable .ui-date-picker__trigger {
+    width: auto;
   }
 
 .ui-date-picker-field[data-placeholder="true"] .ui-date-picker__trigger {
@@ -7899,7 +8243,7 @@ lumen-dialog-form:has(> form) {
     margin-inline: 0.75rem -0.5rem;
   }
 
-.ui-search-dialog[data-ui-search-dialog] {
+.ui-search-dialog[data-ui-search-dialog]:not([data-inline]) {
     top: min(12dvh, 6rem);
     width: min(100% - 2rem, 40rem);
     max-width: 40rem;
@@ -7912,6 +8256,31 @@ lumen-dialog-form:has(> form) {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+.ui-search-dialog[data-inline] > .ui-search-dialog__body {
+    padding: 0;
+    overflow: visible;
+  }
+
+.ui-search-dialog__control,
+  .ui-search-dialog__feedback {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+.ui-search-dialog__control > .ui-search-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+.ui-search-dialog__commands,
+  .ui-search-dialog__result-meta {
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: var(--ui-text-body-sm);
+    font-weight: 600;
   }
 
 .ui-search-dialog__status {
@@ -7937,6 +8306,12 @@ lumen-dialog-form:has(> form) {
     display: none;
   }
 
+.ui-search-dialog__results[role="listbox"] {
+    max-height: min(25rem, 50dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
 .ui-search-dialog__result {
     display: grid;
     align-content: center;
@@ -7951,6 +8326,12 @@ lumen-dialog-form:has(> form) {
 
 .ui-search-dialog__result:hover {
     background: hsl(var(--surface-muted));
+  }
+
+.ui-search-dialog__result[aria-selected="true"] {
+    background: hsl(var(--brand-soft));
+    outline: 1px solid hsl(var(--brand));
+    outline-offset: -1px;
   }
 
 .ui-search-dialog__result:focus-visible {
@@ -9745,7 +10126,8 @@ lumen-table:is(.ui-table-wrap, .ui-table-scroll),
   }
 
 .ui-table-wrap[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row),
-  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
+  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row),
+  .ui-data-table > table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
     opacity: 0.6;
   }
 
@@ -10369,6 +10751,26 @@ lumen-sidebar-trigger {
     }
   }
 
+.ui-banner {
+    display: block;
+    padding: 0.625rem clamp(1rem, 4vw, 2rem);
+    background: hsl(var(--brand-soft));
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    color: hsl(var(--ink));
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+.ui-banner[hidden] {
+    display: none;
+  }
+
+.ui-banner--sticky {
+    position: sticky;
+    inset-block-start: var(--ui-banner-offset, 0px);
+    z-index: 41;
+  }
+
 .ui-site-header {
     --ui-site-header-height: 4rem;
     --ui-site-header-scrolled-height: 3.5rem;
@@ -10388,7 +10790,7 @@ lumen-sidebar-trigger {
 
 .ui-site-header--sticky {
     position: sticky;
-    inset-block-start: 0;
+    inset-block-start: var(--ui-banner-height, 0px);
   }
 
 .ui-site-header[data-scrolled] {
@@ -10644,7 +11046,7 @@ lumen-sidebar-trigger {
     }
 
     .ui-site-header[data-collapsible] .ui-site-header__panel {
-      max-height: calc(100dvh - var(--ui-site-header-height));
+      max-height: calc(100dvh - var(--ui-site-header-height) - var(--ui-banner-height, 0px));
       flex-direction: column;
       align-items: stretch;
       overflow-y: auto;
@@ -15412,13 +15814,6 @@ lumen-sidebar-trigger {
     border-radius: calc(var(--ui-radius-sm) - 0.1875rem);
   }
 
-.ui-autocomplete,
-  .ui-number-field,
-  .ui-search-field,
-  .ui-time-field {
-    min-width: 0;
-  }
-
 .ui-tag-group {
     /* Removed tags fade out in place, positioned against the group. */
     position: relative;
@@ -16404,7 +16799,7 @@ lumen-sidebar-trigger {
     }
   }
 
-  .ui-search-dialog[data-ui-search-dialog]:not([open]) {
+  .ui-search-dialog[data-ui-search-dialog]:not([data-inline], [open]) {
     transform: translate(-50%, 0.5rem) scale(0.98);
   }
 
@@ -20460,7 +20855,11 @@ lumen-sidebar-trigger {
     --ui-spring-press-duration: var(--ui-spring-fast-duration);
   }
 
-  :is([data-ui-motion="calm"], [data-lumen-preset="studio"]:not([data-ui-motion])) {
+  :is(
+    [data-ui-motion="calm"],
+    [data-lumen-preset="studio"]:not([data-ui-motion]),
+    [data-lumen-preset="mono"]:not([data-ui-motion])
+  ) {
     --_ui-motion-scale: 0.75;
     --ui-press-scale: 0.985;
     --ui-hover-lift: 0px;
@@ -24204,5 +24603,49 @@ button.ui-dioxus-radio {
 .ui-dioxus-slider[data-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+/* Blitz 0.2 cannot draw the pseudo-elements used by the check controls. */
+button[data-ui-dioxus-native]::before {
+  display: none;
+}
+
+.ui-dioxus-check-mark {
+  display: block;
+  color: hsl(var(--on-brand));
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ui-dioxus-switch-thumb {
+  position: absolute;
+  top: 0.16rem;
+  inset-inline-start: 0.16rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: hsl(var(--surface));
+  pointer-events: none;
+}
+
+.ui-switch[aria-checked="true"] > .ui-dioxus-switch-thumb {
+  inset-inline-start: 1.26rem;
+  background: hsl(var(--on-brand));
+}
+
+/* Give the Native tab list a solid edge and avoid its fit-content calculation. */
+.ui-tabs [role="tablist"][data-ui-dioxus-native] {
+  display: flex;
+  width: auto;
+  border-color: hsl(var(--line));
+}
+
+button[data-ui-dioxus-native]:focus,
+.ui-tabs [data-ui-dioxus-native] [role="tab"]:focus {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
 }
 }

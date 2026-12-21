@@ -52,7 +52,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
 ---
 
 <DocsLayout
-  description="Generate a semantic Lumen theme from brand and accent hues, preview it on real components, compare the Lumen 6 themes, and export CSS, Figma variables, or JSON."
+  description="Generate a semantic Lumen theme from brand and accent hues, preview it on real components, compare the Lumen themes, and export CSS, Figma variables, or JSON."
   title="Theme playground - Lumen UI"
 >
   <div class="theme-page">
@@ -61,14 +61,14 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
       eyebrow="Theme studio"
       stats={[
         { label: 'Semantic tokens', value: lumenTokenNames.length },
-        { label: 'Lumen 6 themes', value: playgroundAppearances.length },
+        { label: 'Lumen themes', value: playgroundAppearances.length },
         { label: 'Export formats', value: 3 }
       ]}
       title="Shape a theme. See it live."
     >
       <Fragment slot="actions">
         <DocsActionLink href="#theme-workbench">Start building</DocsActionLink>
-        <DocsActionLink href="#theme-appearances" variant="outline">Compare Lumen 6 themes</DocsActionLink>
+        <DocsActionLink href="#theme-appearances" variant="outline">Compare Lumen themes</DocsActionLink>
         <DocsActionLink href="/docs/web/themes" variant="outline">Use and share your theme</DocsActionLink>
       </Fragment>
 

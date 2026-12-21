@@ -16,8 +16,32 @@ const openGlobalSearch = async (page: Page) => {
 
   await expect(dialog).toBeVisible()
 
-  return { dialog, input: page.locator('#global-docs-search-input') }
+  return { dialog, input: dialog.getByRole('combobox', { name: 'Search docs' }) }
 }
+
+test('slash commands, hints and keyboard navigation work without loading the index', async ({ page }) => {
+  const requests: string[] = []
+  page.on('request', request => {
+    if (request.url().endsWith('/docs-search.json')) requests.push(request.url())
+  })
+  await page.goto('/docs')
+  await expect(page.getByRole('button', { name: 'Search Lumen', exact: true })).toBeVisible()
+  await page.keyboard.press('/')
+  const dialog = page.getByRole('dialog', { name: 'Search Lumen' })
+  const input = dialog.getByRole('combobox')
+  await expect(input).toBeFocused()
+  await expect(dialog.getByRole('listbox', { name: 'Quick commands' })).toBeVisible()
+  await input.press('ArrowDown')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveAttribute('aria-activedescendant', 'global-docs-search-option-1')
+  await input.fill('/palette')
+  await expect(dialog.getByRole('option')).toHaveCount(1)
+  await expect(dialog.getByRole('option')).toContainText('Palette generator')
+  await input.fill('b')
+  await expect(dialog.getByRole('status')).toHaveText('Type one more character to search.')
+  await expect(input).toHaveAttribute('aria-expanded', 'false')
+  expect(requests).toEqual([])
+})
 
 for (const failure of ['http', 'json', 'shape'] as const) {
   test(`search retries after a ${failure} failure`, async ({ page }) => {
@@ -35,19 +59,19 @@ for (const failure of ['http', 'json', 'shape'] as const) {
     })
     await page.goto('/docs')
 
-    const { input } = await openGlobalSearch(page)
+    const { dialog, input } = await openGlobalSearch(page)
     const results = page.locator('#global-docs-search-results')
 
     await input.fill('button')
-    await expect(results.getByRole('alert')).toBeVisible()
-    await expect(results).not.toContainText('No results')
+    await expect(dialog.getByRole('status')).toContainText('Search for “button” is temporarily unavailable.')
+    await expect(dialog.getByRole('status')).not.toContainText('No results')
     await expect(results.getByRole('option')).toHaveCount(0)
 
     shouldFail = false
 
-    await input.fill('card')
+    await dialog.getByRole('button', { name: 'Retry search' }).click()
     await expect(results.getByRole('option').first()).toBeVisible()
-    await expect(results.getByRole('alert')).toHaveCount(0)
+    await expect(dialog.getByRole('button', { name: 'Retry search' })).toHaveCount(0)
   })
 }
 
@@ -86,16 +110,16 @@ test('keyboard handling prevents the native key action before a pending index re
 test('an empty search pairs its message with a decorative Lu', async ({ page }) => {
   await page.goto('/docs')
 
-  const { input } = await openGlobalSearch(page)
+  const { dialog, input } = await openGlobalSearch(page)
   const results = page.locator('#global-docs-search-results')
-  const empty = results.locator('.docs-search__empty')
+  const empty = dialog.locator('[data-slot="search-dialog-empty"]')
 
   await input.fill('kumquat')
-  await expect(empty).toContainText('No results for “kumquat”. Try a component, prop, or task.')
+  await expect(dialog.getByRole('status')).toHaveText('No results for “kumquat”. Try a component, prop, or task.')
   await expect(empty.locator('img')).toHaveAttribute('alt', '')
   await expect(empty.locator('img')).toBeVisible()
   await expect(results.getByRole('option')).toHaveCount(0)
-  await expect(page.locator('#global-docs-search-input-status')).toHaveText('No search results found.')
+  await expect(input).toHaveAttribute('aria-expanded', 'false')
 })
 
 test('Enter cannot activate stale quick commands while a search is loading', async ({ page }) => {
@@ -151,10 +175,7 @@ test('the global search hotkey toggles once after each completed client navigati
 
       releaseController.release()
 
-      await expect(page.getByRole('button', { name: 'Search Lumen', exact: true })).toHaveAttribute(
-        'data-ui-bound',
-        'true'
-      )
+      await expect(page.getByRole('button', { name: 'Search Lumen', exact: true })).toHaveAttribute('data-ready', '')
       await page.keyboard.press('Control+k')
       await expect(page.getByRole('dialog', { name: 'Search Lumen', exact: true })).toBeVisible()
       await page.keyboard.press('Control+k')

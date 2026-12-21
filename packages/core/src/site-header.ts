@@ -239,6 +239,10 @@ const bindPanel = (parts: SiteHeaderParts): SiteHeaderBehavior => {
   toggleButton.addEventListener(
     'click',
     () => {
+      // Safari can activate a button without focusing it. Keep Escape inside this header.
+      if (!expanded && toggleButton.ownerDocument.activeElement !== toggleButton) {
+        toggleButton.focus({ preventScroll: true })
+      }
       behavior.toggle()
     },
     { signal }
@@ -332,6 +336,16 @@ const bindSheet = (parts: SiteHeaderParts): SiteHeaderBehavior => {
 
   toggleButton.setAttribute('aria-controls', panel.id)
 
+  // WebKit may leave focus on a focusable ancestor on a pointer click. Set the
+  // invoker before the native popover saves its focus return target for Escape.
+  toggleButton.addEventListener(
+    'click',
+    event => {
+      if (!event.defaultPrevented && !isOpen()) toggleButton.focus({ preventScroll: true })
+    },
+    { signal }
+  )
+
   const render = (): void => {
     const open = isOpen()
 
@@ -341,6 +355,22 @@ const bindSheet = (parts: SiteHeaderParts): SiteHeaderBehavior => {
   }
 
   render()
+
+  // WebKit can move focus to an ancestor on mouse down, closing the sheet
+  // before a link or the native close button receives its click.
+  panel.addEventListener(
+    'mousedown',
+    event => {
+      if (event.button !== 0 || event.defaultPrevented || !isOpen() || !(event.target instanceof Element)) return
+
+      const control = event.target.closest<HTMLElement>('a[href], button:enabled, summary')
+
+      if (!control || !panel.contains(control)) return
+      event.preventDefault()
+      control.focus({ preventScroll: true })
+    },
+    { signal }
+  )
 
   panel.addEventListener(
     'toggle',

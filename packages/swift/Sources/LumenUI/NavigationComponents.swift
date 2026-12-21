@@ -265,6 +265,7 @@ public struct LumenNavigationBar<Selection: Hashable>: View {
     private let items: [LumenNavigationItem<Selection>]
     private let label: LocalizedStringKey
     private let onReselect: ((Selection) -> Void)?
+    private let orientation: Axis
 
     public init(
         _ label: LocalizedStringKey = "Primary navigation",
@@ -272,14 +273,33 @@ public struct LumenNavigationBar<Selection: Hashable>: View {
         items: [LumenNavigationItem<Selection>],
         onReselect: ((Selection) -> Void)? = nil
     ) {
+        self.init(label, selection: selection, items: items, orientation: .horizontal, onReselect: onReselect)
+    }
+
+    /// Use a vertical rail in an app-owned sidebar and a horizontal bar below compact content.
+    public init(
+        _ label: LocalizedStringKey = "Primary navigation",
+        selection: Binding<Selection>,
+        items: [LumenNavigationItem<Selection>],
+        orientation: Axis,
+        onReselect: ((Selection) -> Void)? = nil
+    ) {
         self.label = label
+        self.orientation = orientation
         _selection = selection
         self.items = items
         self.onReselect = onReselect
     }
 
     public var body: some View {
-        HStack(spacing: LumenSpacing.xs) {
+        let rail = orientation == .vertical
+        let layout = rail
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: LumenSpacing.xs))
+        let destination = rail
+            ? AnyLayout(HStackLayout(spacing: LumenSpacing.sm))
+            : AnyLayout(VStackLayout(spacing: LumenNavigationItemStyle.contentSpacing))
+        layout {
             ForEach(items) { item in
                 let selected = selection == item.value
 
@@ -293,7 +313,7 @@ public struct LumenNavigationBar<Selection: Hashable>: View {
                 } label: {
                     let style = LumenNavigationItemStyle.resolve(theme: theme, selected: selected)
 
-                    VStack(spacing: LumenNavigationItemStyle.contentSpacing) {
+                    destination {
                         if let icon = item.iconSource(selected: selected) {
                             ZStack(alignment: .topTrailing) {
                                 LumenIcon(icon, size: .md, color: style.icon)
@@ -308,12 +328,13 @@ public struct LumenNavigationBar<Selection: Hashable>: View {
                         Text(item.label)
                             .lumenFont(size: LumenNavigationItemStyle.labelSize, weight: .medium, relativeTo: .caption)
                             .foregroundStyle(style.label)
-                            .lineLimit(1)
+                            .lineLimit(rail ? nil : 1)
                     }
                     .padding(.horizontal, LumenNavigationItemStyle.pillHorizontalPadding)
                     .padding(.vertical, LumenNavigationItemStyle.pillVerticalPadding)
+                    .frame(maxWidth: rail ? .infinity : nil, alignment: .leading)
                     .background(Capsule().fill(style.pill))
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: rail ? .leading : .center)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -326,10 +347,10 @@ public struct LumenNavigationBar<Selection: Hashable>: View {
         .padding(.horizontal, LumenSpacing.sm)
         .padding(.vertical, LumenSpacing.sm)
         .background(theme.colors.surface)
-        .overlay(alignment: .top) {
+        .overlay(alignment: rail ? .trailing : .top) {
             Rectangle()
                 .fill(theme.colors.line)
-                .frame(height: 1)
+                .frame(width: rail ? 1 : nil, height: rail ? nil : 1)
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .contain)

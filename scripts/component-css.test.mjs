@@ -162,6 +162,7 @@ test('all web packages resolve the public appearance styles', async () => {
       'themes/signal',
       'themes/classic',
       'themes/studio',
+      'themes/mono',
       'themes/aura'
     ]) {
       const path = resolve(`${name}/styles/${entry}.css`)
@@ -177,6 +178,7 @@ test('all web packages resolve the public appearance styles', async () => {
             'themes/signal',
             'themes/classic',
             'themes/studio',
+            'themes/mono',
             'themes/aura'
           ].includes(entry))
       )
@@ -873,7 +875,7 @@ test('starter templates and docs read only custom properties that Lumen or the p
 
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
-    for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio', 'aura']) {
+    for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura']) {
       const path = new URL(`../packages/${pkg}/styles/themes/${theme}.css`, import.meta.url)
       const css = await readFile(path, 'utf8')
       const urls = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(match => match[1])

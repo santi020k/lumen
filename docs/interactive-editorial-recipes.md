@@ -1,6 +1,6 @@
 # Interactive editorial recipes
 
-The existing Astro recipes also support React and Elements, as they have since Lumen 5. Install the CLI
+These recipes support Astro, React and Elements. Install the CLI
 separately with `pnpm add -D @santi020k/lumen`, then install the selected runtime adapter.
 Use `--target react` or `--target elements` with each recipe command below.
 
@@ -41,11 +41,11 @@ Install the recipes you need in an Astro app:
 pnpm add -D @santi020k/lumen
 pnpm add @santi020k/lumen-astro
 pnpm exec lumen add article-reading --target astro
+pnpm exec lumen add legal-page --target astro
 pnpm exec lumen add site-search-dialog --target astro
 pnpm exec lumen add image-viewer --target astro
 ```
 
-The Astro recipes were introduced in Lumen 4.4.0; the portable adapters arrive in Lumen 5.
 To try a prepared release, use the built local CLI with `node packages/lumen/bin/lumen.mjs add <recipe> --target astro --cwd /path/to/your/project`.
 
 The installer copies editable source into `src/lumen/`. Astro components import their required
@@ -84,6 +84,33 @@ while the article is in view. Set `--article-reading-sticky-offset` to clear a s
 `--article-reading-heading-offset` if your headings need more room beyond the document's
 `scroll-padding-block-start`.
 
+## Legal page
+
+Use `legal-page` for a privacy policy, terms or a similar document. It supplies the page's
+`main` landmark. Keep the document title, metadata, translations and actual policy in your app.
+The badge and update line are optional. Start the article with an `h2`.
+
+```astro
+---
+import LegalPage from '../lumen/legal-page.astro'
+import '../lumen/legal-page.css'
+---
+
+<LegalPage
+  description="How we handle your information."
+  eyebrow="Legal"
+  title="Privacy policy"
+  updated="Last updated November 6, 2026"
+>
+  <h2>Scope</h2>
+  <p>Describe the services this policy covers.</p>
+</LegalPage>
+```
+
+React's named `LegalPage` export accepts the same props and `children`. It can render on the
+server. For Elements, edit the headings and article in `legal-page.html`, then import
+`legal-page.ts`. Both entries import the recipe stylesheet.
+
 ## Site search dialog
 
 The recipe composes the public `SearchDialogTrigger` and `SearchDialog` components, so the
@@ -106,18 +133,11 @@ import SiteSearchDialog from '../lumen/site-search-dialog.astro'
 <SiteSearchDialog id="site-search" fallbackHref="/search/" />
 
 <script>
+  import { createLumenStaticSearchProvider } from '@santi020k/lumen-astro/search-dialog'
   import { setSiteSearchProvider } from '../lumen/site-search-provider'
 
-  const entries = [{ href: '/guide/', title: 'Integration guide' }]
-
-  const register = () => {
-    setSiteSearchProvider('site-search', query =>
-      entries.filter(entry => entry.title.toLowerCase().includes(query.toLowerCase()))
-    )
-  }
-
-  register()
-  document.addEventListener('astro:page-load', register)
+  const search = createLumenStaticSearchProvider('/search.json')
+  setSiteSearchProvider('site-search', search)
 </script>
 ```
 
@@ -125,8 +145,12 @@ Calling `setSiteSearchProvider` again for the same `id` replaces the previous pr
 `astro:page-load` listener can register it again after each client-side navigation. It returns
 whether the dialog is on the page now; the provider also answers a dialog rendered later.
 
-Forward the abort signal to network requests. Keep indexing, ranking, data validation, and route
-state in your app. The dialog renders HTTP and HTTPS destinations as native links, including
+Publish an array in `/search.json` with one record per destination, for example
+`[{ "href": "/guide/", "title": "Integration guide", "keywords": ["setup"] }]`.
+The [static provider](../packages/core/README.md#static-site-search) loads the index on demand and
+keeps up to eight matches by default. React and Elements export the same helper from their
+`/components/search-dialog` entries. For custom ranking or a remote API, supply your own provider
+and forward its abort signal to network requests. The dialog renders HTTP and HTTPS destinations as native links, including
 relative paths resolved against the page, and drops duplicate links. ArrowDown and ArrowUp move from
 the field to the results and between them, Enter in the field opens the first result, and Escape
 closes the dialog and returns focus to the trigger. Set `shortcut={false}` for additional instances

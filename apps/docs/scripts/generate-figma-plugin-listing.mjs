@@ -7,6 +7,9 @@ import { createSharpRenderer } from '@santi020k/og/sharp'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const asset = path => readFile(new URL(path, `file://${root}`))
+const pluginManifest = 'apps/figma-plugin/package.json'
+const { version } = JSON.parse((await asset(pluginManifest)).toString('utf8'))
+const major = version.split('.')[0]
 const sourcePath = 'apps/figma-plugin/community/assets/source/'
 const [regular, semibold, bold, icon, logo, artwork, themeSource, figmaSource] = await Promise.all([
   asset(`${sourcePath}fonts/Inter-Regular.ttf`),
@@ -66,7 +69,7 @@ const thumbnail = createSatoriRenderer({
     renderTemplate(`
     <div style="box-sizing:border-box;display:flex;position:relative;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
       <img src="listing-artwork" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;" />
-      ${header('Lumen for Figma · Lumen 6')}
+      ${header(`Lumen for Figma · Lumen ${major}`)}
       <div style="box-sizing:border-box;display:flex;position:relative;flex-direction:column;justify-content:center;flex:1;width:1000px;padding-bottom:28px;">
         <span style="font-size:22px;letter-spacing:3px;color:${palette.brand};font-weight:600;">DESIGN TO DEVELOPMENT</span>
         <div style="display:flex;flex-direction:column;font-size:104px;line-height:1.04;letter-spacing:-5px;font-weight:700;margin-top:28px;">
@@ -113,7 +116,7 @@ const themeRenderer = createSatoriRenderer({
           )
           .join('')}
       </div>
-      ${footer('Selected v6 theme palettes · Values from Lumen’s canonical tokens')}
+      ${footer(`Selected v${major} theme palettes · Values from Lumen’s canonical tokens`)}
     </div>`)
 })
 
@@ -128,7 +131,7 @@ const workflowRenderer = createSatoriRenderer({
     return renderTemplate(
       `
       <div style="box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;padding:64px 88px;background:${palette.canvas};color:${palette.ink};font-family:Inter;">
-        ${header('Lumen for Figma · Lumen 6')}
+        ${header(`Lumen for Figma · Lumen ${major}`)}
         <div style="display:flex;flex:1;align-items:center;justify-content:space-between;gap:70px;">
           <div style="display:flex;flex-direction:column;width:680px;">
             <div style="display:flex;flex-direction:column;font-size:80px;line-height:1.06;letter-spacing:-3.6px;font-weight:700;"><span>See the match.</span><span>Keep the context.</span></div>
@@ -165,6 +168,7 @@ export default defineConfig({
     manifest: '.cache/figma-listing.json',
     sources: [
       'apps/docs/scripts/generate-figma-plugin-listing.mjs',
+      pluginManifest,
       'apps/docs/public/icon.svg',
       'apps/docs/public/logo.svg',
       `${sourcePath}fonts/Inter-Regular.ttf`,

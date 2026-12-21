@@ -758,7 +758,7 @@ const targetNotes: Record<LumenIconFramework, { brand: string | null; usage: str
     brand:
       'Brand icons have no static export: call registerLumenBrandIcons() from @santi020k/lumen-icons-brand once, then render <Icon name> from @santi020k/lumen-react.',
     usage:
-      'React: static exports from @santi020k/lumen-react/icons keep only the imported icons in the bundle. Use <Icon name> from @santi020k/lumen-react only for names chosen at runtime; it loads the registry with the whole catalog. Pass label for meaningful icons; unlabeled icons are decorative.'
+      'React: static exports from @santi020k/lumen-react/icons keep only the imported icons in the bundle. For runtime names, <Icon name> from @santi020k/lumen-react loads the selected icon on demand. The first request also loads the module map. Pass label for meaningful icons.'
   },
   'react-native': {
     brand: bundledBrandNote,
@@ -766,8 +766,9 @@ const targetNotes: Record<LumenIconFramework, { brand: string | null; usage: str
       'React Native: import Lumen<Name>IconGraphic from @santi020k/lumen-react-native/icons/<name> and pass it as icon to LumenIcon, LumenIconButton or any component icon prop from @santi020k/lumen-react-native. Only names chosen at runtime need LumenIcon name from @santi020k/lumen-react-native/icons, which bundles the whole catalog.'
   },
   swiftui: {
-    brand: bundledBrandNote,
-    usage: 'SwiftUI: LumenIcon and LumenIconName come from LumenUI; LumenIcon(systemName:) still takes SF Symbols.'
+    brand: 'Brand icons are included in LumenIcons.',
+    usage:
+      'SwiftUI: link and import LumenUI and LumenIcons for LumenIcon(name:) and LumenIconName. For SF Symbols, LumenIcon(systemName:) needs only LumenUI.'
   },
   wearos: { brand: null, usage: wearOsNote },
   widgetkit: { brand: null, usage: widgetKitNote }

@@ -5,7 +5,7 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
     await expect(page.getByText('Local preview · Synthetic settings screen. No Figma file is connected.')).toBeVisible()
-    await expect(page.getByRole('combobox', { name: 'Target version' })).toHaveText('Lumen Astro 6.2.0')
+    await expect(page.getByRole('combobox', { name: 'Target version' })).toHaveText('Lumen Astro 7.0.0')
     await page.getByRole('button', { name: 'Inspect selection' }).click()
     await expect(page.getByRole('heading', { name: 'Design review' })).toBeFocused()
     await expect(page.getByText('6 verified')).toBeVisible()
@@ -51,6 +51,8 @@ for (const width of [390, 1440]) {
   })
 
   for (const [version, port] of [
+    ['7.0.0', 4766],
+    ['6.2.0', 4765],
     ['6.0.0', 4764],
     ['5.0.0', 4762],
     ['4.4.0', 4763]
@@ -65,7 +67,8 @@ for (const width of [390, 1440]) {
       await expect(page.getByRole('tab', { name: 'Team' })).toHaveAttribute('aria-selected', 'true')
       await expect(page.getByRole('tabpanel').filter({ hasText: 'details content' })).toContainText('details content')
       await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', version === '4.4.0' ? 'studio' : 'paper')
-      if (version === '6.0.0') {
+      if (version === '7.0.0' || version.startsWith('6.')) {
+        await expect(page.locator('html')).toHaveAttribute('data-lumen-palette', 'brand-0f766e')
         await expect(page.getByRole('button', { name: 'Remove item' })).toHaveClass(/ui-button--tone-danger/u)
         await expect(page.getByRole('button', { name: 'Confirm changes' })).toHaveClass(/ui-button--tone-success/u)
       }
@@ -108,7 +111,7 @@ for (const width of [390, 1440]) {
     })
 }
 
-test('keeps the v6 starting mode across appearances and clears it for older and native contracts', async ({ page }) => {
+test('keeps the starting mode across appearances and clears it for older and native contracts', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 })
   await page.goto('/')
   const appearance = page.getByRole('combobox', { name: 'Project appearance' })
@@ -121,7 +124,7 @@ test('keeps the v6 starting mode across appearances and clears it for older and 
   await page.getByRole('option', { name: 'Lumen', exact: true }).click()
   await expect(dark).toBeChecked()
   await page.getByRole('button', { name: 'Inspect selection' }).click()
-  await expect(page.getByText('Astro · 6.2.0 · Lumen · Dark')).toBeVisible()
+  await expect(page.getByText('Astro · 7.0.0 · Lumen · Dark')).toBeVisible()
   await page.getByRole('button', { name: 'Open handoff' }).click()
   await page.getByRole('tab', { name: 'Layout', exact: true }).click()
   await expect(page.getByRole('tabpanel')).toContainText('data-lumen-preset="default" data-theme="dark"')
@@ -178,7 +181,7 @@ test('exports either starting mode from one santi020k appearance', async ({ page
   }
   await appearance.click()
   await page.getByRole('option', { name: 'Glass', exact: true }).click()
-  // Lumen 6 keeps the brand's mode for named appearances and offers Project again.
+  // Switching to a named appearance keeps the brand's mode and offers Project again.
   await expect(page.getByRole('group', { name: 'Starting mode' })).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Dark', exact: true })).toBeChecked()
   await expect(page.getByRole('radio', { name: 'Project', exact: true })).not.toBeChecked()

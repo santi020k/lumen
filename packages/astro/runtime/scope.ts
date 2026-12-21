@@ -2,6 +2,17 @@ const isElement = (node: Node): node is Element => node.nodeType === 1
 const isHtmlElement = (node: Node): node is HTMLElement =>
   isElement(node) && node.namespaceURI === 'http://www.w3.org/1999/xhtml'
 
+// Use the same ownership boundary for lazy loading, scoped initialization and outside dismissal.
+const astroControl = (hook: string, host: string) => ({
+  selector: `${hook}:not([data-ui-owner], [data-ui-owner] *, ${host}, ${host} *)`,
+  refreshSelector: hook
+})
+
+export const amountFieldScope = astroControl('[data-ui-amount-field]', 'lumen-amount-field')
+export const comboboxScope = astroControl('[data-ui-combobox]', 'lumen-combobox')
+export const scrollCueScope = astroControl('[data-ui-scroll-cue]', 'lumen-table')
+export const shareButtonScope = astroControl('[data-ui-share-native]', 'lumen-share-links')
+
 export const matchesScope = (scope: ParentNode, selector: string): boolean =>
   (isElement(scope) && scope.matches(selector)) || scope.querySelector(selector) !== null
 

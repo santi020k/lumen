@@ -144,6 +144,19 @@ describe('createLumenSiteHeaderController', () => {
     expect(root.dataset.state).toBe('closed')
   })
 
+  it('keeps Escape in the panel after a click that does not focus the toggle', () => {
+    const { toggle } = mount()
+    const outside = document.createElement('button')
+    document.body.append(outside)
+    outside.focus()
+    toggle.click()
+    expect(document.activeElement).toBe(toggle)
+    document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }))
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(toggle)
+    outside.remove()
+  })
+
   it('closes on Escape and returns focus to the toggle', () => {
     const { root, toggle } = mount()
     const action = root.querySelector<HTMLButtonElement>('[data-slot="site-header-actions"] button')
@@ -442,11 +455,13 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
     expect(root.dataset.state).toBe('closed')
   })
 
-  it('leaves the toggle click to the native popover target', () => {
+  it('focuses the invoker before the native popover saves its return target', () => {
     const { root, toggle } = mountSheet()
 
+    element('#outside').focus()
     toggle.click()
 
+    expect(document.activeElement).toBe(toggle)
     expect(root.dataset.state).toBe('closed')
   })
 
@@ -478,6 +493,23 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
     panel.showPopover()
 
     expect(document.activeElement).toBe(close)
+  })
+
+  it('keeps focus in the open sheet through a press without intercepting inline navigation', () => {
+    const { close, panel } = mountSheet()
+    const docs = element('#docs')
+    const press = (target: HTMLElement, button = 0) =>
+      target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button, cancelable: true }))
+
+    panel.showPopover()
+    expect(press(docs, 2)).toBe(true)
+    expect(document.activeElement).toBe(close)
+    expect(press(docs)).toBe(false)
+    expect(document.activeElement).toBe(docs)
+    expect(press(close)).toBe(false)
+    expect(document.activeElement).toBe(close)
+    panel.hidePopover()
+    expect(press(docs)).toBe(true)
   })
 
   it('keeps focus inside when the sheet opens with focus already in it', () => {
@@ -644,6 +676,13 @@ describe('createLumenSiteHeaderController with collapse="sheet"', () => {
     expect(root.hasAttribute('data-scrolled')).toBe(false)
 
     panel.showPopover()
+    docs.addEventListener(
+      'click',
+      event => {
+        event.preventDefault()
+      },
+      { once: true }
+    )
     docs.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
 
     expect(panel.matches(':popover-open')).toBe(true)

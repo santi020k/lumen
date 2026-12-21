@@ -4,9 +4,19 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
-## Unreleased
+## 7.0.0
 
 ### Added
+
+- Add Mono, contextual Native icon colors and custom SVG palette colors. Keep ICU4X display
+  formatting in the default `locale-data` feature. Apps that disable defaults can select
+  `locale-data` independently of `icon-names`.
+
+- `SectionHeader` supports a localized help action in a popover or inline.
+
+- All built-in SVG charts now embed theme colors on Dioxus Native, including heatmaps, annotations
+  and line dash patterns. Native checkboxes and switches draw their own indicators and respond to
+  keyboard activation. Repeated arrow presses in tabs advance from the selection on Blitz.
 
 - Added `LanguageToggleLocale::href`, segmented language links, header navigation groups and
   `InstallCommand` manager selection. Add `href: None` to existing locale struct literals.
@@ -47,6 +57,9 @@ published Lumen package.
 
 ### Changed
 
+- Include `native_svg_palette: None` in full `LumenThemeProps` struct literals unless supplying
+  a custom palette. RSX calls can omit the new field.
+
 - The theme fonts are opt-in. `LUMEN_CSS` no longer embeds their `@font-face` rules, and text
   falls back to the system font. The new `fonts` feature adds them as `LUMEN_FONTS_CSS`, which
   `LumenStyles` renders in a second `<style>` element. Dioxus Native needs it to draw Inter,
@@ -55,6 +68,14 @@ published Lumen package.
   6.2 repeated the base Inter faces for Studio and Voltage.
 - The published crate leaves out `tests/` and `examples/`, about 1.9 MB uncompressed. Run the
   gallery examples from a checkout of the repository.
+- A `DataTable` rendered from columns now sets `aria-busy` on its table, leaving the loading
+  announcement outside the busy region. Update selectors that inspected the wrapper.
+
+### Fixed
+
+- In browsers and webviews, `Table` remeasures its scroll cue when a child updates rows or
+  replaces the table. Disabling the cue stops observation.
+- Astro pages leave Dioxus comboboxes, amount fields and table scroll cues under Dioxus control.
 
 ## 6.2.0
 

@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react",
-  "version": "6.2.0",
+  "version": "7.0.0",
   "description": "React primitive components for Lumen UI.",
   "keywords": [
     "accessible-ui",
@@ -134,6 +134,7 @@
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/mono.css": "./styles/themes/mono.css",
     "./styles/themes/aura.css": "./styles/themes/aura.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",

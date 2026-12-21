@@ -381,6 +381,30 @@ fn borrow_token_pair(entry: &(String, String)) -> (&str, &str) {
 }
 
 impl ThemeBuilderTokens {
+    /// Resolve literal, opaque HSL triples only. Native SVG cannot read the CSS cascade,
+    /// and unknown values must leave the matching generated preset color intact.
+    pub(crate) fn svg_colors(&self) -> std::collections::BTreeMap<String, [f64; 3]> {
+        self.iter()
+            .filter_map(|(role, value)| {
+                if value.len() > 64 || role.len() > 64 {
+                    return None;
+                }
+                let mut components = value.split_ascii_whitespace();
+                let hue = components.next()?.parse::<f64>().ok()?;
+                let saturation = components.next()?.strip_suffix('%')?.parse::<f64>().ok()?;
+                let lightness = components.next()?.strip_suffix('%')?.parse::<f64>().ok()?;
+                if !hue.is_finite()
+                    || !(0.0..=100.0).contains(&saturation)
+                    || !(0.0..=100.0).contains(&lightness)
+                    || components.next().is_some()
+                {
+                    return None;
+                }
+                Some((role.to_owned(), hsl_to_rgb(value)))
+            })
+            .collect()
+    }
+
     /// Creates an empty token set.
     pub const fn new() -> Self {
         Self {

@@ -81,34 +81,55 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 
 ## Install
 
-Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
-and run `lumen doctor`. Coming from v4, start with the
-[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
-for optional component CSS, imports and editable recipes.
+Use Node.js 22.12 or newer and a bundler that supports CSS imports. This command installs the
+published npm version. If it resolves v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/elements#install)
+until Lumen 7 is available.
 
 ```bash
 pnpm add @santi020k/lumen-elements
 ```
 
-The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
-editable recipes, and diagnostics:
+Import the shared foundation once and component CSS where the component is used. Include styles for
+conditional and runtime-inserted content as well as the initial render.
+
+```ts
+import '@santi020k/lumen-elements/styles/foundation.css'
+import '@santi020k/lumen-elements/styles/components/button.css'
+import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+defineLumenElements(['Button'])
+```
+
+After registering the element in your browser entry point, add it to your HTML.
+
+```html
+<lumen-button>Continue</lumen-button>
+```
+
+### Optional CLI and upgrades
+
+For component discovery, editable recipes and diagnostics, install the CLI separately.
 
 ```bash
 pnpm add -D @santi020k/lumen
 pnpm exec lumen show Tabs
-pnpm exec lumen doctor
 ```
 
-Import the shared foundation once and component CSS where the component is used. Include styles for
-conditional and runtime-inserted content as well as the initial render.
+For `pnpm exec lumen doctor` and other source checks, Lumen 7 also needs the
+[TypeScript compiler API](https://github.com/santi020k/lumen/tree/main/packages/lumen#install)
+from TypeScript 5.9 or 6.
 
-```tsx
-import '@santi020k/lumen-elements/styles/foundation.css'
-import '@santi020k/lumen-elements/styles/components/button.css'
-import '@santi020k/lumen-elements/styles/components/dialog.css'
-```
+When upgrading, follow the guide for your current release
+([v6](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md),
+[v5](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md) or
+[v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)).
+See [selective installation](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+for component imports, CSS and editable recipes.
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+### Styles
+
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -577,6 +598,11 @@ author the legal part as a container, such as a `div`, when you add both.
 
 ## Site search dialog
 
+For a [static JSON index](../core/README.md#static-site-search), import
+`createLumenStaticSearchProvider` from `@santi020k/lumen-elements/components/search-dialog` and use
+`createLumenStaticSearchProvider('/search.json')` as the provider below. Create it once so the
+loaded index can serve later queries.
+
 `lumen-search-dialog` is a modal site search. Author it empty with an `id`; it renders its own
 native `<dialog>`, title, search field, live status, Retry search button, and result list, and
 gives the inner dialog the host id plus `-dialog`. `lumen-search-dialog-trigger` opens it by
@@ -803,7 +829,8 @@ links, badges, and expandable detail rows.
 
 `layout` accepts `scroll` (default), `records` or `condensed`, and `sticky-header` keeps the header
 row visible while the table scrolls within `--ui-table-max-height` (default 32rem). `loading` sets
-`aria-busy="true"` and fills a visually hidden `role="status"` with `loading-label` (default
+`aria-busy="true"` on the generated table or on the wrapper for authored children.
+It fills a visually hidden `role="status"` with `loading-label` (default
 `Loading rows`). The status stays mounted, empty, while idle, so screen readers announce loading
 that starts after the table renders. With no rows, a loading table renders `loading-rows` skeleton
 rows (default 3, at most 100); otherwise it renders one row with `empty-label` (default
@@ -1779,6 +1806,54 @@ The docs compose public `Code` and `Collapsible` primitives to preview the first
 examples longer than 24 lines. Folding is application policy; clipboard content always remains
 the complete source. Pass the original `code` when supplying highlighted or preview content.
 
+## Hydrating tables with a scroll cue
+
+When a framework owns the table DOM, **enable `scroll-cue` after hydration**. If an earlier
+island has already registered `lumen-table`, a cue enabled on the server can fill the message
+before React hydrates it. React then replaces the table and can lose the visitor's focus.
+
+Reserve both direct children in the server markup. Keep the message placeholder empty and put
+the table in the viewport. Render the host's default class and slot so both the unregistered
+and already registered element match the first client render.
+
+```html
+<lumen-table class="ui-table-wrap" data-slot="table" aria-label="Invoices">
+  <div data-scroll-cue-message hidden></div>
+  <div data-scroll-cue-viewport>
+    <table><tbody><tr><td>Invoice 17</td></tr></tbody></table>
+  </div>
+</lumen-table>
+```
+
+For example, in React, set `ref={tableRef}` on the host and enable the cue in an effect.
+
+```tsx
+import { defineLumenElements } from '@santi020k/lumen-elements'
+import { useEffect, useRef } from 'react'
+
+function useTableCue() {
+  const tableRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    defineLumenElements(['Table'])
+    const host = tableRef.current
+    host?.setAttribute('scroll-cue', '')
+    return () => {
+      host?.removeAttribute('scroll-cue')
+    }
+  }, [])
+
+  return tableRef
+}
+```
+
+Call `const tableRef = useTableCue()` in the component. The controller moves the accessible
+name to the focusable viewport while the cue is active. It adds the scroll instructions to
+`aria-describedby` only when the table overflows. Keep row updates inside the same viewport.
+
+For standalone HTML, set `scroll-cue` directly on `lumen-table`. The element can create both
+wrappers around a direct table child.
+
 ## Anchored table row labels
 
 Set `stickyFirstColumn` on `Table` in Astro/React or `sticky-first-column="true"` on
@@ -1956,7 +2031,7 @@ Use `size="sm"` on `lumen-section-header` for card-level headings, or `size="md"
 section scale. `heading-level` still controls the document outline independently of visual size.
 
 ```html
-<lumen-section-header heading="Revenue" heading-level="3" size="sm"></lumen-section-header>
+<lumen-section-header heading="Revenue" heading-level="3" size="sm" help="Net of refunds." help-label="About revenue" help-mode="inline"></lumen-section-header>
 <lumen-table>
   <table>
     <thead><tr><th scope="col" data-numeric="true">Amount</th></tr></thead>
@@ -2014,3 +2089,9 @@ with accessible text from `sort-priority-label` (default `Sort priority {priorit
 The `{priority}` and `{direction}` placeholders use one-based priority and the localized
 `sort-ascending-label`/`sort-descending-label`, which default to `ascending`/`descending`.
 All copy remains text. Selection and expanded detail rows remain attached to their records.
+
+## Page notices
+
+Place `<lumen-banner sticky aria-label="Archive">Archived version</lumen-banner>` before
+`<lumen-site-header sticky>`. With the catalog registered, sticky notices reserve their
+combined height in `--ui-banner-height`. Removing `sticky` returns a notice to normal flow.

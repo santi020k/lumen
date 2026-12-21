@@ -12,7 +12,10 @@
 
 use dioxus::prelude::*;
 
+use crate::charts::native_paints_data::ICON_COLORS;
 use crate::class::compose;
+use crate::theme::ThemeContext;
+use crate::{ButtonTone, ButtonVariant};
 
 #[cfg(feature = "brand-icons")]
 #[rustfmt::skip]
@@ -179,17 +182,84 @@ fn render_node(node: &'static IconNode) -> Element {
 /// Never fails on its own; the `Result` is Dioxus's [`Element`], so it can be returned from a
 /// component or embedded in `rsx!`.
 pub fn icon_svg(icon: &'static IconData, class: &str) -> Element {
+    // Evaluate the color where the artwork is mounted, including when an app builds it
+    // before passing it as a Button child.
+    rsx! { IconArtwork { icon, class: class.to_owned() } }
+}
+
+#[derive(Clone, Copy)]
+struct ButtonForeground(Signal<(ButtonVariant, Option<ButtonTone>, bool)>);
+
+pub(crate) fn use_button_foreground(
+    variant: ButtonVariant,
+    tone: Option<ButtonTone>,
+    disabled: bool,
+) {
+    let next = (variant, tone, disabled);
+    let mut current = use_signal(|| next);
+    use_context_provider(|| ButtonForeground(current));
+    if *current.peek() != next {
+        current.set(next);
+    }
+}
+
+fn native_foreground() -> Option<String> {
+    let context = try_consume_context::<ThemeContext>()?;
+    let theme = context.0.read();
+    if !theme.native {
+        return None;
+    }
+    let defaults = ICON_COLORS.iter().find(|record| {
+        record.scheme == theme.scheme.as_str() && record.preset == theme.preset.as_str()
+    })?;
+    let color = |role: &str| {
+        theme.colors.get(role).copied().or_else(|| {
+            defaults
+                .colors
+                .iter()
+                .find(|(key, _)| *key == role)
+                .map(|(_, channels)| channels.map(f64::from))
+        })
+    };
+    let (variant, tone, disabled) = try_consume_context::<ButtonForeground>()
+        .map_or((ButtonVariant::Secondary, None, false), |ctx| *ctx.0.read());
+    let [r, g, b] = match (variant, tone) {
+        _ if disabled => color("ink-muted")?,
+        (ButtonVariant::Default | ButtonVariant::Destructive, Some(ButtonTone::Success)) => {
+            color("ui-button-success-foreground").or_else(|| color("on-danger"))?
+        }
+        (ButtonVariant::Default, None) => color("on-brand")?,
+        (ButtonVariant::Destructive | ButtonVariant::Default, _) => color("on-danger")?,
+        (_, Some(tone)) => {
+            let foreground = color(match tone {
+                ButtonTone::Danger => "danger",
+                ButtonTone::Success => "success",
+            })?;
+            let ink = color("ink")?;
+            std::array::from_fn(|i| (foreground[i] * 0.55 + ink[i] * 0.45).round())
+        }
+        (ButtonVariant::Ghost, _) => color("ink-soft")?,
+        (ButtonVariant::Link, _) => color("brand")?,
+        _ => color("ink")?,
+    };
+    Some(format!("rgb({r},{g},{b})"))
+}
+
+#[component]
+fn IconArtwork(icon: &'static IconData, class: String) -> Element {
     let filled = icon.style == IconStyle::Fill;
     let view_box = format!("0 0 {} {}", icon.width, icon.height);
+    let foreground = native_foreground();
+    let color = foreground.as_deref().unwrap_or("currentColor");
 
     rsx! {
         svg {
             "aria-hidden": "true",
             class,
-            fill: if filled { "currentColor" } else { "none" },
+            fill: if filled { color } else { "none" },
             "focusable": "false",
             height: "1em",
-            stroke: if filled { "none" } else { "currentColor" },
+            stroke: if filled { "none" } else { color },
             stroke_linecap: "round",
             stroke_linejoin: "round",
             stroke_width: if filled { "0" } else { "2" },
@@ -313,6 +383,45 @@ pub fn Icon(props: IconProps) -> Element {
                 {icon_svg(artwork, &icon_svg_class(artwork))}
             } else {
                 {props.children}
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod native_tests {
+    use super::*;
+    use crate::inputs::number_field_host::set_scripting_for_tests;
+    use crate::{Button, ButtonLink, LumenTheme, ThemeBuilderTokens};
+
+    #[test]
+    fn native_icons_use_the_nearest_theme_and_button_foreground() {
+        let mut colors = ThemeBuilderTokens::new();
+        colors.set("ink", "240 100% 50%");
+        colors.set("on-brand", "120 100% 50%");
+        colors.set("on-danger", "60 100% 50%");
+        colors.set("ink-muted", "180 100% 50%");
+        for scripting in [None, Some(true), Some(false)] {
+            set_scripting_for_tests(scripting);
+            let html = dioxus_ssr::render_element(rsx! {
+                LumenTheme { native_svg_palette: colors.clone(),
+                    Icon { icon: &lucide::SEARCH }
+                    Button { Icon { icon: &lucide::SEARCH } }
+                    ButtonLink { href: "/", Icon { icon: &lucide::SEARCH } }
+                    Button { tone: ButtonTone::Danger, Icon { icon: &lucide::SEARCH } }
+                    Button { disabled: true, Icon { icon: &lucide::SEARCH } }
+                    LumenTheme { Icon { icon: &lucide::SEARCH } }
+                }
+            });
+            set_scripting_for_tests(None);
+            if scripting == Some(false) {
+                assert_eq!(html.matches(r#"stroke="rgb(0,0,255)""#).count(), 1);
+                assert_eq!(html.matches(r#"stroke="rgb(0,255,0)""#).count(), 2);
+                assert_eq!(html.matches(r#"stroke="rgb(255,255,0)""#).count(), 1);
+                assert_eq!(html.matches(r#"stroke="rgb(0,255,255)""#).count(), 1);
+                assert!(!html.contains("currentColor"), "{html}");
+            } else {
+                assert_eq!(html.matches(r#"stroke="currentColor""#).count(), 6);
             }
         }
     }

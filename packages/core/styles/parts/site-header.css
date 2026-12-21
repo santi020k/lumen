@@ -22,7 +22,7 @@
 @layer lumen.components {
   .ui-site-header--sticky {
     position: sticky;
-    inset-block-start: 0;
+    inset-block-start: var(--ui-banner-height, 0px);
   }
 }
 
@@ -471,7 +471,7 @@
 @layer lumen.components {
   @container ui-site-header (width < 40rem) {
     .ui-site-header[data-collapsible] .ui-site-header__panel {
-      max-height: calc(100dvh - var(--ui-site-header-height));
+      max-height: calc(100dvh - var(--ui-site-header-height) - var(--ui-banner-height, 0px));
       flex-direction: column;
       align-items: stretch;
       overflow-y: auto;

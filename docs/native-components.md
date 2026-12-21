@@ -7,9 +7,9 @@ each platform's rendering, image, focus, and accessibility systems. This referen
 the supported component surface, platform mappings, and the checks required for a component to be
 considered supported.
 
-> **Lumen 4:** Read the [migration guide](migrating-to-lumen.md) before upgrading.
-> Use the exact version for each adapter in the release manifest; package and store versions are
-> released independently.
+> **Lumen 7 preview** — Check the [release manifest](../registry/release-manifest.json) and the
+> package registry for each target. The [v6 to v7 guide](migrating-v6-to-v7.md) covers changes to
+> icons, phone fields, fonts and native resource dependencies.
 
 ## Install and consume
 
@@ -29,25 +29,31 @@ export function App() {
 }
 ```
 
-Import date components from their dedicated entrypoint and add the optional picker peer only when
-the application uses that entrypoint:
+Add the optional picker peer only when importing date or time fields from the `/datetime` entry.
 
 ```bash
-pnpm add @react-native-community/datetimepicker
+pnpm add @react-native-community/datetimepicker@^9.1.0
 ```
 
 ```tsx
-import { LumenDateField, LumenDateRangeField } from '@santi020k/lumen-react-native/datetime'
+import { LumenDateField, LumenDateRangeField, LumenTimeField } from '@santi020k/lumen-react-native/datetime'
 ```
 
-Shared icons use `name="search"`; applications can instead pass graphic components with `color`,
-`size`, and `strokeWidth` props when a product-specific icon is not in the catalog.
+Import `LumenSearchIconGraphic` from `@santi020k/lumen-react-native/icons/search` and use
+`<LumenIcon icon={LumenSearchIconGraphic} />`. For names chosen at runtime, use the
+[`/icons` catalog](migrating-v6-to-v7.md#react-native-icons). Phone fields live in
+`@santi020k/lumen-react-native/phone`. The provider uses system fonts until the app registers
+the font files and opts in with `fonts="bundled"`.
 
 ### SwiftUI
 
+These examples target the Lumen 7 preview. Check the tag before installing. For v6, keep the
+original `santi020k/lumen` repository. See the [SwiftUI migration](migrating-v6-to-v7.md#5-update-swiftui-apps)
+for the new repository, product names and font registration.
+
 In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen-swift`, and choose **Exact Version** `6.2.0` for a reproducible
-production build. Use **Up to Next Major Version** from `6.2.0` only when the application accepts
+`https://github.com/santi020k/lumen-swift`, and choose **Exact Version** `7.0.0` for a reproducible
+production build. Use **Up to Next Major Version** from `7.0.0` only when the application accepts
 compatible updates. Add the `LumenUI` product to the application target. The package is a mirror
 that each release updates with only the Swift sources, so no CocoaPod or npm package is involved.
 
@@ -57,12 +63,12 @@ Projects with their own Swift package manifest can declare the dependency direct
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen-swift",
-        exact: "6.2.0"
+        exact: "7.0.0"
     )
 ]
 ```
 
-Use `from: "6.2.0"` instead of `exact: "6.2.0"` for a compatible-version policy. Commit
+Use `from: "7.0.0"` instead of `exact: "7.0.0"` for a compatible-version policy. Commit
 `Package.resolved` for application and CI builds and verify that its version and revision match the
 intended release tag. XcodeGen and other deterministic project generators should keep the package
 requirement in their checked-in configuration and regenerate project files from that source.
@@ -128,8 +134,10 @@ window, settings, menu-bar, widget, and preview scene that renders Lumen content
 
 ### Jetpack Compose
 
-The Android module is available from Maven Central. Add `mavenCentral()` to the application's
-repositories and use the published coordinate:
+Add `mavenCentral()` to the application's repositories and check the target version before
+installing. The base module covers common controls. Add the
+[optional artifacts](migrating-v6-to-v7.md#jetpack-compose) for shared icons, phone fields,
+QR codes and bundled fonts as needed.
 
 ```kotlin
 // app/build.gradle.kts
@@ -138,7 +146,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.santi020k:lumen-compose:6.1.0")
+    implementation("com.santi020k:lumen-compose:7.0.0")
 }
 ```
 
@@ -213,7 +221,7 @@ contracts. Its application module requires Android API 30 or newer:
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose-wear:6.1.0")
+    implementation("com.santi020k:lumen-compose-wear:7.0.0")
 }
 ```
 
@@ -237,8 +245,8 @@ The in-app input tier adds `LumenWearActionRow`, `LumenWearToggle`, and `LumenWe
 
 ### ArkUI (pilot)
 
-The HarmonyOS adapter in [`packages/arkui`](../packages/arkui/README.md) is a pilot
-installed from a pinned checkout with an ohpm file dependency. It has source implementations for all 120
+Install the HarmonyOS pilot with `ohpm install @santi020k/lumen-arkui@6.0.0`. For the Lumen 7
+preview, [pin the source module](../packages/arkui/README.md#install). It has source implementations for all 120
 incoming phone/tablet components, including the complete shared icon catalog and bundled Inter,
 Manrope, Bricolage Grotesque, Montserrat, and Geist fonts. This includes
 `LumenAccordion`, `LumenPopover`, `LumenToggleButton`, `LumenToggleGroup`, `LumenCheckboxGroup`,
@@ -247,9 +255,7 @@ and `LumenTimer`. Wearable components remain outside its scope.
 
 The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and all 120 consumer
 examples with SDK 24 and API 12 compatibility. Native compilation does not establish phone rendering
-or accessibility: Huawei's emulator installer is region-blocked on this machine. The release record reports a manual
-6.0.0 submission. The public registry returned HTTP 404 on December 10, 2026. Use the pinned
-source checkout until a clean public install succeeds. See the
+or accessibility. Huawei's emulator installer is region-blocked on this machine. See the
 [ArkUI contracts](../packages/arkui/docs/contracts.md) for platform-specific APIs and interaction
 limits.
 The tables below describe the React Native, SwiftUI, and Compose adapters;

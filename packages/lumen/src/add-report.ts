@@ -6,6 +6,7 @@ import { componentCssName } from '@santi020k/lumen-core/component-delivery'
 import type { ExportDeclaration, ImportDeclaration, ScriptKind, Statement, SyntaxKind } from 'typescript'
 
 import { readComponentImports } from './component-imports.js'
+import { readCssImports } from './css-imports.js'
 import {
   installLumenRegistryItems,
   type LumenAddOptions,
@@ -16,6 +17,7 @@ import {
 import { getLumenRegistryItem } from './registry.js'
 import type { LumenRegistryEntry } from './registry-types.js'
 import { getComponentStylesheet } from './style-coverage.js'
+import { terminalLine } from './terminal-output.js'
 import { ts } from './typescript-runtime.js'
 
 /** One registry item installed by `lumen add`, with what happened to each of its files. */
@@ -251,37 +253,6 @@ const parseScript = (source: string, path: string, kind: ScriptKind): ParsedModu
   }
 
   return parsed
-}
-
-const cssWhitespace = new Set([' ', '\t', '\n', '\r', '\f'])
-
-const skipCssWhitespace = (source: string, start: number): number => {
-  let index = start
-
-  while (index < source.length && cssWhitespace.has(source.charAt(index))) index += 1
-
-  return index
-}
-
-// Reads quoted @import targets in one forward pass; each step moves past the previous match.
-const readCssImports = (source: string): string[] => {
-  const specifiers: string[] = []
-  let cursor = source.indexOf('@import')
-
-  while (cursor >= 0) {
-    let start = skipCssWhitespace(source, cursor + 7)
-
-    if (source.startsWith('url(', start)) start = skipCssWhitespace(source, start + 4)
-
-    const quote = source.charAt(start)
-    const end = quote === '"' || quote === "'" ? source.indexOf(quote, start + 1) : -1
-
-    if (end > start) specifiers.push(source.slice(start + 1, end))
-
-    cursor = source.indexOf('@import', Math.max(end, start) + 1)
-  }
-
-  return specifiers
 }
 
 const parseModule = (file: LumenRecipeFile): ParsedModule | undefined => {
@@ -691,11 +662,13 @@ export const addLumenRegistryItems = async (
 }
 
 const formatItem = (item: LumenAddItemReport, heading: string): string[] => [
-  `${item.conflicts.length ? 'Review conflicts for' : heading} ${item.name}`,
-  ...item.added.map(file => `- ${file}`),
-  ...item.merged.map(file => `- merged existing ${file}`),
-  ...item.skipped.map(file => `- skipped existing ${file}`),
-  ...item.conflicts.map(({ path, diff }) => `- preserved edited ${path}\n${diff}`)
+  `${item.conflicts.length ? 'Review conflicts for' : heading} ${terminalLine(item.name)}`,
+  ...item.added.map(file => `- ${terminalLine(file)}`),
+  ...item.merged.map(file => `- merged existing ${terminalLine(file)}`),
+  ...item.skipped.map(file => `- skipped existing ${terminalLine(file)}`),
+  ...item.conflicts.map(
+    ({ path, diff }) => `- preserved edited ${terminalLine(path)}\n${diff.split('\n').map(terminalLine).join('\n')}`
+  )
 ]
 
 const formatModuleImport = (entry: LumenAddModuleImport): string => {
@@ -708,11 +681,11 @@ const formatModuleImport = (entry: LumenAddModuleImport): string => {
 const importLocation = (base: string): string => (base === '.' ? 'the project root' : `${base}/`)
 
 const formatStep = (heading: string, lines: readonly string[]): string[] =>
-  lines.length ? [heading, ...lines.map(line => `   ${line}`)] : []
+  lines.length ? [heading, ...lines.map(line => `   ${terminalLine(line)}`)] : []
 
 /** Formats a report as the text `lumen add` prints. */
 export const formatLumenAddReport = (report: LumenAddReport): string => {
-  const location = importLocation(report.importBase)
+  const location = terminalLine(importLocation(report.importBase))
 
   const steps = [
     formatStep('Install packages:', [report.installCommand]),

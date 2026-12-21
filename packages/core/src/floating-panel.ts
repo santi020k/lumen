@@ -38,6 +38,7 @@ const clamp = (value: number, minimum: number, maximum: number): number => {
 }
 
 const styleKeys = [
+  '--ui-floating-trigger-width',
   'box-sizing',
   'position',
   'inset',
@@ -74,6 +75,7 @@ const positionPanel = (context: FloatingContext): void => {
   const viewport = viewportBounds(context)
   const anchor = trigger.getBoundingClientRect()
 
+  panel.style.setProperty('--ui-floating-trigger-width', `${anchor.width}px`)
   panel.style.boxSizing = 'border-box'
 
   panel.style.position = 'fixed'

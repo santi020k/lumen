@@ -4,6 +4,8 @@ import { join } from 'node:path'
 
 import { describe, expect, test as it, test } from 'vitest'
 
+import lumen7Contract from '../../../registry/lumen-7-contract.json' with { type: 'json' }
+
 import { createLumenSetup, inspectLumenIntegration, type LumenDiagnosticFinding } from './integration-diagnostics.js'
 
 describe('Lumen integration diagnostics', () => {
@@ -30,6 +32,45 @@ describe('Lumen integration diagnostics', () => {
       )
 
       expect((await inspectLumenIntegration(root)).findings).toEqual([])
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
+  it('follows cyclic CSS imports and reports only extra styles missing from a selective consumer', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-critical-selective-'))
+
+    try {
+      await writeFile(
+        join(root, 'package.json'),
+        JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^7.0.0' } })
+      )
+      await writeFile(
+        join(root, 'view.tsx'),
+        "import { Card, Pill, Stack } from '@santi020k/lumen-react'\nimport './base.css'\n"
+      )
+      await writeFile(
+        join(root, 'base.css'),
+        "@import url(theme.css);@import '@santi020k/lumen-react/styles/components/stack.css';"
+      )
+      await writeFile(join(root, 'unused.css'), "@import '@santi020k/lumen-react/styles/components/pill.css';")
+      const theme = "@import './base.css';@import url(@santi020k/lumen-react/styles/critical.css);"
+
+      await writeFile(join(root, 'theme.css'), theme)
+      const report = await inspectLumenIntegration(root)
+
+      expect(report.findings).toHaveLength(1)
+      expect(report.findings[0]).toMatchObject({ file: 'theme.css', rule: 'framework-critical-style-coverage' })
+      expect(report.findings[0]?.message).toContain('components: Pill.')
+      expect(report.findings[0]?.remediation).toContain('/styles/components/pill.css')
+
+      await writeFile(join(root, 'theme.css'), `${theme}@import '@santi020k/lumen-react/styles/components/pill.css';`)
+      expect((await inspectLumenIntegration(root)).healthy).toBe(true)
+
+      await writeFile(join(root, 'base.css'), "/* @import 'theme.css'; */")
+      expect((await inspectLumenIntegration(root)).findings.some(item => item.rule === 'framework-style-missing')).toBe(
+        true
+      )
     } finally {
       await rm(root, { recursive: true, force: true })
     }
@@ -844,6 +885,16 @@ test.each([
     true
   ],
   [
+    'mono-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"mono\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'mono-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/mono.css'\nconst View = () => <section data-lumen-preset=\"mono\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
     'signal-missing',
     "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"signal\"><Card>Preview</Card></section>",
     false
@@ -1235,7 +1286,7 @@ describe('Lumen 6 removed surfaces', () => {
   })
 })
 
-describe('Lumen 7 moved phone imports', () => {
+describe('Lumen 7 retired and moved exports', () => {
   const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-'))
 
@@ -1248,6 +1299,51 @@ describe('Lumen 7 moved phone imports', () => {
       await rm(root, { force: true, recursive: true })
     }
   }
+
+  it.each(['import', 'export'])('reports every v7 contract removal in aliased %s declarations', async keyword => {
+    const entries = lumen7Contract.removedExports.map(entry => {
+      const separator = entry.indexOf('#')
+
+      return { moduleName: entry.slice(0, separator), name: entry.slice(separator + 1) }
+    })
+    const source = entries
+      .map(({ moduleName, name }, index) => `${keyword} { ${name} as legacy${index} } from '${moduleName}'`)
+      .join('\n')
+    const findings = (await inspectFile('legacy.ts', source)).filter(
+      item => item.rule.startsWith('moved-') || item.rule === 'retired-migration-export'
+    )
+
+    expect(findings).toHaveLength(entries.length)
+    for (const [index, { moduleName, name }] of entries.entries()) {
+      expect(findings[index]?.severity).toBe('error')
+      expect(findings[index]?.message).toContain(`${name} `)
+      expect(findings[index]?.message).toContain(`${moduleName} `)
+    }
+  })
+
+  it('directs retired migration APIs to the Lumen 6 CLI and ignores unrelated bindings', async () => {
+    const source = [
+      "import type { LumenVersionMigrationReport as Report } from '@santi020k/lumen'",
+      'export { type LumenMigrationVersion, migrateLumenVersion as migrate } from "@santi020k/lumen"',
+      "export type { LumenVersionMigrationOptions as Options } from '@santi020k/lumen'",
+      "import { inspectLumenIntegration as migrateLumenVersion } from '@santi020k/lumen'",
+      "export { formatLumenVersionMigration } from './local'",
+      "export { LumenVersionMigrationFinding } from '@santi020k/lumen/registry'",
+      "// import { LumenVersionSourceMigration } from '@santi020k/lumen'"
+    ].join('\n')
+    const findings = (await inspectFile('legacy.mts', source)).filter(item => item.rule === 'retired-migration-export')
+
+    expect(findings.map(item => item.message.split(' ')[0])).toEqual([
+      'LumenVersionMigrationReport',
+      'LumenMigrationVersion',
+      'migrateLumenVersion',
+      'LumenVersionMigrationOptions'
+    ])
+    for (const item of findings) {
+      expect(item.remediation).toContain('npx @santi020k/lumen@6 migrate v5 --dry-run')
+      expect(item.remediation).toContain('lumen audit-consumer . --version 7.0.0')
+    }
+  })
 
   it('points each root phone import at the phone subpath and keeps type and alias bindings', async () => {
     const source =

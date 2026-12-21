@@ -107,6 +107,7 @@ describe('Lumen MCP protocol server', () => {
       expect(instructions).toContain('lumen://diagnostics')
       expect(instructions).toContain('Read lumen://rules only when no Lumen skill is loaded')
       expect(instructions).toContain('lumen_search_icons with framework')
+      expect(instructions).toContain('lumen_get_components call with includeSetup: true')
       expect(instructions).not.toContain('before generating')
     })
   })
@@ -193,12 +194,12 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
-  it('reports Lumen 6 removals and unknown icons through the validation contract', async () => {
+  it('reports Lumen 6 and 7 removals and unknown icons through the validation contract', async () => {
     await withClient(async client => {
       const result = await client.callTool({
         arguments: {
           code: [
-            "import { lumenColors } from '@santi020k/lumen-core'",
+            "import { lumenColors, getLumenIcon } from '@santi020k/lumen-core'",
             "import { Icon } from '@santi020k/lumen-react'",
             '<Icon name="serach" />',
             '<Icon name="trash-2" />'
@@ -209,14 +210,17 @@ describe('Lumen MCP protocol server', () => {
       })
 
       expect(result.isError).toBe(false)
-      expect(resultStructuredContent(result)).toMatchObject({
+      const report = resultStructuredContent(result)
+      expect(report).toMatchObject({
         issues: [
           { column: 10, line: 1, ruleId: 'removed-api' },
+          { column: 23, line: 1, ruleId: 'removed-api' },
           { column: 7, line: 3, ruleId: 'unknown-icon' },
           { column: 7, line: 4, ruleId: 'removed-api' }
         ],
         valid: false
       })
+      expect(report).toHaveProperty('issues.1.suggestion', expect.stringContaining('loadLumenIcon'))
     })
   })
 
@@ -310,6 +314,44 @@ describe('Lumen MCP protocol server', () => {
       expect(structured.hooks).toHaveProperty('useDialog')
       expect(JSON.stringify(structured).length).toBeLessThan(20_000)
     })
+  })
+
+  const requestWebSetup = async (client: Client) => {
+    const result = await client.callTool({
+      arguments: { includeSetup: true, names: ['Dialog', 'ThemeToggle'] },
+      name: 'lumen_get_components'
+    })
+    const text = resultText(result)
+
+    expect(result.isError).toBe(false)
+    expect(text).toContain('## Setup')
+    expect(text).toContain('body {')
+    expect(text).toContain('useThemeToggle()')
+    expect(text).toContain('DialogTitle')
+    return result
+  }
+
+  it('returns web setup as text when structured output is off', async () => {
+    await withClient(
+      async client => {
+        const result = await requestWebSetup(client)
+
+        expect(result.structuredContent).toBeUndefined()
+      },
+      { scope: parseScopeTargets('react', false), structured: false }
+    )
+  })
+
+  it('includes web setup in structured output when requested', async () => {
+    await withClient(
+      async client => {
+        const batch = resultStructuredContent(await requestWebSetup(client))
+
+        expect(batch).toMatchObject({ deferred: [], framework: 'react' })
+        expect(batch.setup).toContain('data-theme="dark"')
+      },
+      { scope: parseScopeTargets('react', false), structured: true }
+    )
   })
 
   it('executes every catalog discovery tool over MCP', async () => {
@@ -1133,7 +1175,13 @@ describe('a local server that reads the project', () => {
     await mkdir(join(root, 'src'), { recursive: true })
     await writeFile(
       join(root, 'package.json'),
-      JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^6.0.0', react: '^19.0.0' }, name: 'fixture-app' })
+      JSON.stringify({
+        dependencies: {
+          '@santi020k/lumen-react': `^${loadLumenData().meta.packageVersions['@santi020k/lumen-react']}`,
+          react: '^19.0.0'
+        },
+        name: 'fixture-app'
+      })
     )
     await writeFile(
       join(root, 'src', 'App.tsx'),
@@ -1205,6 +1253,8 @@ describe('a local server that reads the project', () => {
 
         expect(names).not.toContain('lumen_get_project')
         expect(names).not.toContain('lumen_validate')
+        expect(client.getInstructions()).toContain('lumen_get_native_components')
+        expect(client.getInstructions()).not.toContain('includeSetup')
       },
       { project: { cwd: root }, scope: { migration: true, source: 'detected', targets: ['swiftui'] } }
     )

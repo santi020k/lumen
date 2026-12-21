@@ -33,6 +33,18 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       ]
     }
   ],
+  SectionHeader: [
+    {
+      example: 'SectionHeaderInline',
+      id: 'section-header-inline',
+      title: 'Inline help',
+      description: [
+        'Set ',
+        { code: 'helpMode="inline"' },
+        ' for instructions readers may want to keep open. Localize both the toggle label and the explanation.'
+      ]
+    }
+  ],
   Table: [
     {
       example: 'TableCondensed',

@@ -15,7 +15,7 @@ const tokensPath = join(repoRoot, 'tokens/lumen.tokens.json')
 const gpuiThemeSchemaUrl = 'https://github.com/longbridge/gpui-kit/raw/refs/heads/main/.theme-schema.json'
 const gpuiDocsUrl = 'https://lumen.santi020k.com/docs/frameworks/gpui'
 
-const presetOrder = ['default', 'studio', 'paper', 'luminous', 'voltage', 'signal', 'classic', 'aura']
+const presetOrder = ['default', 'studio', 'mono', 'paper', 'luminous', 'voltage', 'signal', 'classic', 'aura']
 const schemes = ['light', 'dark']
 
 const presetDisplayNames = {
@@ -23,6 +23,7 @@ const presetDisplayNames = {
   classic: 'Classic',
   default: 'Default',
   luminous: 'Luminous',
+  mono: 'Mono',
   paper: 'Paper',
   signal: 'Signal',
   studio: 'Studio',
@@ -34,6 +35,7 @@ const presetEnumVariants = {
   classic: 'Classic',
   default: 'Default',
   luminous: 'Luminous',
+  mono: 'Mono',
   paper: 'Paper',
   signal: 'Signal',
   studio: 'Studio',

@@ -8,16 +8,16 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
 ## Dispositions
 
 - **Counterpart:** a shared native contract exists in React Native, SwiftUI and Compose.
-- **Composition:** existing native primitives cover the role, but there is no matching standalone
-  export or guaranteed drop-in recipe. Product state, slots and interaction still need implementation.
+- **Composition:** existing native primitives cover the role without a shared catalog contract.
+  Product state, slots and interaction still need implementation.
 - **Platform / host:** use native layout, accessibility, navigation or OS integration; the application
   owns permissions, requests, persistence and routing. These boundaries are not parity promises.
 - **Gap:** a library contract or documented reusable recipe is absent. React Native rich-text
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-Reviewed 239 web entries: 136 counterparts, 53 compositions,
-48 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
+The 242 reviewed web entries include 137 counterparts, 54 compositions,
+49 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
 counterparts, ten everyday counterparts, eleven workflow counterparts and eight utility counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
 behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
@@ -55,6 +55,7 @@ or store update is implied by this audit.
 | `Backdrop`            | Counterpart     | `backdrop`                                                                                                                                                            |
 | `BackToTop`           | Platform / host | OS navigation, URL opening and named native scroll targets. SwiftUI also exports LumenLink.                                                                           |
 | `Badge`               | Counterpart     | `badge`                                                                                                                                                               |
+| `Banner`              | Counterpart     | `banner` supports optional actions and dismissal.                                                                                                                     |
 | `BarChart`            | Counterpart     | `bar-chart`                                                                                                                                                           |
 | `Breadcrumb`          | Counterpart     | `breadcrumb`; Stable ancestor IDs and current-page semantics; host owns routing.                                                                                      |
 | `Bubble`              | Composition     | `message` draws the chat frame; no standalone Bubble export.                                                                                                          |
@@ -281,4 +282,4 @@ or store update is implied by this audit.
 | `Reasoning`           | Counterpart     | `reasoning`; host owns reasoning text and stream status.                                                                                                              |
 | `MessageActions`      | Counterpart     | `message-actions`; host owns retry, rating persistence and, on React Native, the clipboard.                                                                           |
 | `PromptSuggestions`   | Counterpart     | `prompt-suggestions`; host fills and submits its own composer.                                                                                                        |
-| `WorkspacePanel`      | Composition     | `card` plus host title, actions and body; no matching standalone export.                                                                                              |
+| `WorkspacePanel`      | Composition     | `card` groups a title, actions and body in `LumenWorkspacePanel`. A separate catalog contract awaits device captures.                                                 |

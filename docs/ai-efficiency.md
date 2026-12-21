@@ -205,6 +205,32 @@ times vanilla's tokens (965k against 243k), 64.3k characters of MCP results, and
 polish of 7. Against Lumen 6.1.0 it cost 25% less and used 34% fewer tokens. Most of the gap to
 vanilla is requests: 16 at about 80k of context against 7 at about 48k.
 
+### What to measure next
+
+In the [same round](../examples/ai-benchmark/v7-round/results/2026-12-18/results.md), the
+`lumen7-next` server fit all requested contracts into one response. Median requests stayed at
+16, MCP output reached 62,000 characters and total tokens reached 992,000. That arm received
+no blind review. Fewer deferred names alone did little to close the gap.
+
+The next candidate combines web setup and selected component contracts in one
+[`lumen_get_components` call](../packages/mcp/README.md#recommended-agent-workflow) with
+`includeSetup: true`. It keeps the examples, signatures, defaults and keyboard guidance, leaving
+out repeated descriptions. The local server limits inline project context to 2,000 characters
+and shows up to five example values per variant finding. The validator still compares every
+variant it scanned.
+The dashboard regression in [tools.test.ts](../packages/mcp/src/tools.test.ts) asks for setup
+and 27 contracts without deferrals. The 50,000-character acceptance target counts **all** MCP
+results for the build, including discovery, compatibility checks, icons and validation.
+
+Use the same model, effort, fixture and blind review for the next three-run comparison. Record
+the first write, model requests, peak context, MCP results by tool, deferred names and searches
+for icons. Inspect the details flagged in the [first](../examples/ai-benchmark/v7-round/results/2026-12-18/judge-r1/unblinded.json),
+[second](../examples/ai-benchmark/v7-round/results/2026-12-18/judge-r2/unblinded.json) and
+[third](../examples/ai-benchmark/v7-round/results/2026-12-18/judge-r3/unblinded.json) reviews.
+Check the active navigation state, warning contrast, alignment of numeric columns, space
+between labels and meters, chronological ordering and wrapping at phone width. The earlier
+scores describe the earlier server. The combined setup path still needs a measured round.
+
 ## Guess the API
 
 Models don't know Lumen from training, so whatever they guess costs a lookup or a failed build. In

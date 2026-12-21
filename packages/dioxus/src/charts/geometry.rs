@@ -1603,9 +1603,24 @@ pub(crate) fn heatmap_color(
     color_scale: HeatmapColorScale,
     midpoint: f64,
 ) -> String {
-    let Some(value) = value.filter(|value| value.is_finite()) else {
+    let Some((overlay, base, amount)) = heatmap_mix(value, domain, color_scale, midpoint) else {
         return "hsl(var(--surface-muted))".to_string();
     };
+
+    format!(
+        "color-mix(in srgb, hsl(var(--chart-{overlay})) {}%, hsl(var(--chart-{base})))",
+        js_number(amount * 100.0)
+    )
+}
+
+/// The same token names and blend weights drive CSS and isolated SVG images.
+pub(super) fn heatmap_mix(
+    value: Option<f64>,
+    domain: ChartDomain,
+    color_scale: HeatmapColorScale,
+    midpoint: f64,
+) -> Option<(&'static str, &'static str, f64)> {
+    let value = value.filter(|value| value.is_finite())?;
     let ratio = |start: f64, end: f64| {
         if js_equals(end, start) {
             0.5
@@ -1613,7 +1628,7 @@ pub(crate) fn heatmap_color(
             value_ratio(value, ChartDomain::new(start, end))
         }
     };
-    let (overlay, base, amount) = if color_scale == HeatmapColorScale::Diverging {
+    Some(if color_scale == HeatmapColorScale::Diverging {
         if value < midpoint {
             (
                 "diverging-negative",
@@ -1633,12 +1648,7 @@ pub(crate) fn heatmap_color(
             "sequential-low",
             ratio(domain.min, domain.max),
         )
-    };
-
-    format!(
-        "color-mix(in srgb, hsl(var(--chart-{overlay})) {}%, hsl(var(--chart-{base})))",
-        js_number(amount * 100.0)
-    )
+    })
 }
 
 /// One interval of a [`RangeChart`](crate::RangeChart).

@@ -29,20 +29,20 @@ pnpm run check:harmony-bundle
 
 The bundle is written to `apps/playground-harmony/.harmony-check/`.
 
-The workspace overrides Harmony CLI 0.86.1's archive dependency to `tar` 8.0.4 and its
+The workspace overrides Harmony CLI 0.86.2's archive dependency to `tar` 8.1.10 and its
 older codemod runner to `micromatch` 4.0.8. A pnpm patch replaces the CLI's default `tar` import
 with a namespace import and uses the promise-based file extraction API. `pnpm run check:security` verifies archive
 extraction and codemod ignore patterns alongside the dependency audit. Keep these overrides and
 the patch until the upstream CLI adopts patched dependencies and compatible imports.
 
-The installed CLI with `tar` 8.0.4 also passed extraction of a real SDK 24-built ArkUI HAR and
+The earlier CLI with `tar` 8.0.4 passed extraction of a real SDK 24-built ArkUI HAR and
 rejected missing and corrupt archives on December 3, 2026. Native compilation evidence and its
 limits are recorded in the [SDK 24 compatibility probe](../../docs/harmonyos.md#sdk-24-compatibility-probe).
 
 ## Run on an emulator or device
 
 Prerequisites: DevEco Studio 26 or Command Line Tools 26 with the matching HarmonyOS SDK 26.0.0.
-This RNOH 0.86.1 playground targets SDK 26; DevEco Studio 6.1.1's API 24 SDK cannot build that target.
+This RNOH 0.86.2 playground targets SDK 26; DevEco Studio 6.1.1's API 24 SDK cannot build that target.
 Run native CLI builds with a Node version supported by the root `package.json` engines.
 The isolated SDK 24 probe used a precompiled RNOH HAR and different project settings; it does not
 change this checkout's SDK 26 target or qualify the precompiled package for runtime use.

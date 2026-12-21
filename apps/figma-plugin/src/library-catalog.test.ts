@@ -8,7 +8,7 @@ import { componentNode, control, designNode } from './fixtures.js'
 import { type CatalogName, catalogFormerKeys, catalogPresentationKeys, libraryCatalog } from './library-catalog.js'
 import type { DesignNode } from './model.js'
 import { presentationKeys } from './presentations.js'
-import { defaultFor, nativeVersionsFor, readTarget } from './targets.js'
+import { defaultFor, nativeVersionsFor, readTarget, supportsV6Features } from './targets.js'
 
 const webTargets = ['astro', 'react', 'elements'] as const
 const nativeTargets = ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const
@@ -140,12 +140,10 @@ describe.each(nativeTargets)('%s catalog identity', platform => {
   })
 
   test('names an older native target that may predate the recognized component', () => {
-    const version = nativeVersionsFor(platform).find(option => !option.startsWith('6.'))
-    if (!version) throw new Error('Missing prior-major export target.')
-    const result = analyzeSelection(
-      instance('Avatar'),
-      readTarget(platform, version, 'project') ?? defaultFor(platform)
-    )
+    const version = nativeVersionsFor(platform).find(option => !supportsV6Features(option))
+    const olderTarget = readTarget(platform, version, 'project')
+    if (!olderTarget) throw new Error('Missing pre-v6 export target.')
+    const result = analyzeSelection(instance('Avatar'), olderTarget)
 
     expect(
       result.findings.some(
@@ -256,7 +254,7 @@ describe('library catalog data', () => {
   it('names only registry component families', () => {
     const families = new Set(registry.components.map(component => component.name))
     // Families still waiting for a Lumen UI Library asset; docs/feature-roadmap.md tracks them.
-    const awaitingLibraryAsset = ['SiteFooterGroup', 'WorkspacePanel']
+    const awaitingLibraryAsset = ['Banner', 'SiteFooterGroup', 'WorkspacePanel']
 
     expect(Object.keys(libraryCatalog).filter(name => !families.has(name))).toEqual([])
     expect([...families].filter(name => !Object.hasOwn(libraryCatalog, name)).sort()).toEqual(awaitingLibraryAsset)

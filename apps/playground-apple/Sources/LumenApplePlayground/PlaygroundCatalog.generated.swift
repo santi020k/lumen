@@ -33,7 +33,7 @@ enum PlaygroundComponentCategory: String, CaseIterable, Identifiable {
 }
 
 enum PlaygroundCatalog {
-    static let lumenVersion = "6.2.0"
+    static let lumenVersion = "7.0.0"
 
     static let categories: [(category: PlaygroundComponentCategory, names: [String])] = [
         (

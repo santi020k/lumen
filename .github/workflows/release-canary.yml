@@ -9,6 +9,7 @@ on:
       - ".github/workflows/publish-compose.yml"
       - ".github/workflows/publish-dioxus.yml"
       - ".github/workflows/publish-gpui-ce.yml"
+      - ".github/workflows/publish-gpui-fonts.yml"
       - ".github/workflows/publish-gpui-theme.yml"
       - ".github/workflows/publish-gpui.yml"
       - ".github/workflows/verify-native-release.yml"
@@ -86,6 +87,8 @@ on:
       - "scripts/check-web-api-baseline.test.mjs"
       - "scripts/check-web-consumer-evidence.mjs"
       - "scripts/check-web-consumer-evidence.test.mjs"
+      - "scripts/stage-v7-consumers.mjs"
+      - "scripts/stage-v7-consumers.test.mjs"
       - "scripts/check-playground-eas-version.mjs"
       - "scripts/check-playground-eas-version.test.mjs"
       - "scripts/check-react-native-peer-docs.mjs"
@@ -284,7 +287,7 @@ jobs:
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           "$android_sdk_root/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-37.0" \
+            "platforms;android-37.1" \
             "build-tools;36.0.0"
       - run: pnpm install --frozen-lockfile
       - run: ./gradlew test lint apiCheck verifyMavenPublication

@@ -16,6 +16,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.signal, LumenThemeTypography(family: "Bricolage Grotesque", headingWeight: 800, headingTracking: -0.035)),
     (.classic, LumenThemeTypography(family: "Montserrat", headingWeight: 700, headingTracking: 0)),
     (.studio, LumenThemeTypography(family: "Inter", headingWeight: 600, headingTracking: -0.02)),
+    (.mono, LumenThemeTypography(family: "JetBrains Mono", headingWeight: 700, headingTracking: 0)),
     (.aura, LumenThemeTypography(family: "Geist", headingWeight: 600, headingTracking: -0.03))
 ]
 
@@ -63,6 +64,13 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(LumenNamedTheme.classic.lightOnSuccess != nil)
     #expect(LumenNamedTheme.classic.darkOnSuccess != nil)
     #expect(LumenNamedTheme.studio.radii?.sm == 4)
+    #expect(LumenNamedTheme.mono.radii?.sm == 0)
+    #expect(LumenNamedTheme.mono.radii?.md == 0)
+    #expect(LumenNamedTheme.mono.radii?.lg == 0)
+    #expect(LumenNamedTheme.mono.flatCards)
+    #expect(LumenNamedTheme.mono.elevation == .ring)
+    #expect(LumenNamedTheme.mono.density == .compact)
+    #expect(LumenNamedTheme.mono.motionIntensity == .calm)
     #expect(LumenNamedTheme.studio.radii?.md == 6)
     #expect(LumenNamedTheme.studio.radii?.lg == 8)
     #expect(LumenNamedTheme.studio.controlShape == .rounded)
@@ -167,6 +175,20 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     #expect(theme.headingTracking == -0.02)
 }
 
+@Test func headingsResolveSeparatelyAndRetainTheirFamilyWhenContrastChanges() {
+    let pair = LumenThemeTypography(family: "Body", headingFamily: "Display")
+    let definition = LumenNamedTheme(light: LumenColors.light, dark: LumenColors.dark, typography: pair)
+    let theme = LumenTheme(definition, scheme: .light, fontEnabled: { _ in true })
+    #expect(theme.family(for: .body) == "Body")
+    #expect(theme.family(for: .headline) == "Display")
+    #expect(theme.increasingContrast().family(for: .title3) == "Display")
+    let body = LumenTheme(definition, scheme: .light, fontEnabled: { $0 == "Body" })
+    #expect(body.family(for: .title2) == "Body")
+    let heading = LumenTheme(definition, scheme: .light, fontEnabled: { $0 == "Display" })
+    #expect(heading.family(for: .body) == nil)
+    #expect(heading.family(for: .title2) == "Display")
+}
+
 @Test func paletteDerivationRetainsTreatments() {
     let derived = LumenNamedTheme.signal.overridingColors { colors, _ in colors.overriding(accent: .teal) }
     #expect(derived.typography == LumenNamedTheme.signal.typography)
@@ -192,7 +214,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
 }
 
 @MainActor @Test func treatedComponentsRenderInEveryNewTheme() {
-    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio, .aura] {
+    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio, .mono, .aura] {
         for scheme in [LumenColorScheme.light, .dark] {
             let content = VStack {
                 LumenText("Heading", variant: .title)

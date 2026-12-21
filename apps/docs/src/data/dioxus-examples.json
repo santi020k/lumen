@@ -96,7 +96,7 @@
     "group": "content"
   },
   "CodeTabs": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CodeTabs {\n            storage_key: \"package-manager\",\n            items: vec![\n                CodeTabsItem::new(\"cargo\", \"cargo add lumen-dioxus\").language(\"bash\"),\n                CodeTabsItem::new(\"toml\", \"lumen-dioxus = \\\"6.2\\\"\").language(\"toml\"),\n            ],\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CodeTabs {\n            storage_key: \"package-manager\",\n            items: vec![\n                CodeTabsItem::new(\"cargo\", \"cargo add lumen-dioxus\").language(\"bash\"),\n                CodeTabsItem::new(\"toml\", \"lumen-dioxus = \\\"7.0\\\"\").language(\"toml\"),\n            ],\n        }\n    }\n}",
     "group": "content"
   },
   "CoverImage": {
@@ -773,6 +773,10 @@
   },
   "SiteFooterGroup": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        SiteFooterGroup { title: \"Company\", heading_level: 3,\n            li { a { href: \"/about\", \"About\" } }\n            li { a { href: \"/careers\", \"Careers\" } }\n        }\n    }\n}",
+    "group": "navigation"
+  },
+  "Banner": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Banner { sticky: true, \"aria-label\": \"Archive\",\n            \"You are reading an archived version. \"\n            a { href: \"/\", \"View current docs\" }\n        }\n    }\n}",
     "group": "navigation"
   },
   "SiteHeader": {

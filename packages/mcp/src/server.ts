@@ -511,6 +511,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
   const recipeFrameworks: LumenComponentFramework[] = scope ? webFrameworks : frameworks
   const hasDioxus = frameworks.includes('dioxus')
   const hasArkUI = platforms.includes('harmonyos')
+  const hasWeb = frameworks.length > 0
+  const hasWebFramework = webFrameworks.length > 0
+  const hasNative = platforms.length > 0
   // A scoped server answers in its project's terms: one framework or platform becomes the default argument.
   const scopedFramework = scope ? single(frameworks) : undefined
   const scopedPlatform = scope && frameworks.length === 0 ? single(platforms) : undefined
@@ -554,23 +557,22 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         'Compare resolved installed versions with lumen_check_compatibility; on a mismatch use the installed public types or a matching catalog. ' +
         'lumen://meta gives the snapshot versions and lumen://diagnostics checks a new connection. ' +
         'Read lumen://rules only when no Lumen skill is loaded or you need the full docs index. ' +
-        'To build a web screen, get every planned component in one lumen_get_components call, write the code, then run lumen_validate: ' +
-        'it names the Lumen form of names other libraries use, such as DialogContent or TableRow, so fix what it reports instead of reading type files. ' +
-        'Use lumen_get_component only for a component the batch left out or the validator keeps rejecting. ' +
-        'Use lumen_get_setup for install, style and theme steps, lumen_get_tokens for token names and theme summaries (pass theme only to apply one), ' +
-        'and lumen_search_icons with framework for icons missing from the component examples. ' +
-        'Check generated web code with lumen_validate and fix reported errors. The lumen-build, lumen-review, and lumen-migrate prompts run these workflows.' +
+        (hasWebFramework
+          ? 'For Astro, React or Elements, batch known names in one lumen_get_components call with includeSetup: true and the target framework. ' +
+            'Write the screen, then fix lumen_validate findings. It translates names such as DialogContent and TableRow. '
+          : '') +
+        (hasNative ? 'Use lumen_get_native_components for native contracts. ' : '') +
+        (hasWeb ? 'Use lumen_get_component for unresolved details. ' : '') +
+        'Use lumen_get_setup for themes or package manager commands and lumen_get_tokens for custom styling.' +
+        (iconTargets.length > 0 ? ' Use lumen_search_icons with framework for missing icons.' : '') +
         (localProject
-          ? ' Before adding a page or a sibling app, read the existing app with lumen_get_project, copy its <html> attributes and runtime setters, ' +
-            'and pass projectPath to lumen_validate so variants the app never uses are flagged.'
+          ? ' Reuse the project defaults shown in the batch. For more context, read the existing app with lumen_get_project. ' +
+            'Pass projectPath to lumen_validate to check variants.'
           : '') +
         (scope ? ` ${scopeInstructions(scope)}` : '')
     }
   )
 
-  const hasWeb = frameworks.length > 0
-  const hasWebFramework = webFrameworks.length > 0
-  const hasNative = platforms.length > 0
   // Catalog caching and integrity tools serve clients that track releases, not a project build.
   const hasCatalogTools = !scope
   const hasMigration = !scope || scope.migration
@@ -708,26 +710,22 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
       {
         annotations: { ...readOnlyAnnotations, title: 'Read several Lumen component contracts' },
         description:
-          'Read every component a screen needs in one call: each contract scoped to the framework, with props, ' +
-          'parts, keyboard support and an example, plus web icon snippets and merged imports with stylesheets in load ' +
-          `order, each shared hook once, and recipes that already compose the set. Names past ${maxBatchComponents} or ` +
-          'the size limit come back in deferred; request them later. Prefer it to repeated lumen_get_component calls.',
+          'Read a screen’s props, parts, keyboard support, examples, icons and merged imports with ordered styles. ' +
+          `Names past ${maxBatchComponents} or the size limit return in deferred. Request those when needed.`,
         inputSchema: z.strictObject({
           detail: z
             .enum(['summary', 'usage'])
             .default('usage')
             .meta({ description: 'summary is compact; usage adds props, parts, examples and behavior.' }),
           framework: z.enum(frameworks).default(componentDefault).meta({ description: frameworkContractNote }),
-          names: z
-            .array(z.string().trim().min(1).max(maxCatalogNameLength))
-            .min(1)
-            .max(maxRequestedComponents)
-            .meta({
-              description:
-                'Component names, for example ["Dialog", "Select", "Toast"]. Parts come with their component. ' +
-                'Names from other libraries, such as "Modal" or "Snackbar", resolve to the Lumen component and are ' +
-                'listed in resolved; unknown names come back in missing with the closest components.'
-            })
+          includeSetup: z.boolean().optional().meta({
+            description:
+              'For Astro, React or Elements, include versions, runtime and appearance in the same compact batch.'
+          }),
+          names: z.array(z.string().trim().min(1).max(maxCatalogNameLength)).min(1).max(maxRequestedComponents).meta({
+            description:
+              'Names like ["Dialog", "Select", "Toast"]. Includes parts, resolves aliases and suggests close matches.'
+          })
         }),
         ...outputSchemaFor(componentsOutputSchema)
       },
@@ -846,8 +844,8 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
       description:
         'Get install commands with exact package versions, optional lumen CLI commands, global style imports, ' +
         'the one-time runtime setup, theme application and a verification checklist for one web, Rust or native target. ' +
-        'Optionally resolves components to their imports and CSS, a recipe to its lumen add command, and a theme id. ' +
-        'lumen_get_components already merges component imports and styles; pass components here only without it.',
+        'Optionally resolves components to their imports and CSS, a recipe to its lumen add command, and a theme id.' +
+        (hasWebFramework ? ' For known web components use lumen_get_components with includeSetup: true.' : ''),
       inputSchema: z.strictObject({
         components: z
           .array(z.string().trim().min(1).max(maxSetupNameLength))
@@ -1145,7 +1143,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
   const validationRules =
     'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
     'aria-labels that drop the visible text, raw colors, wrong-framework imports, missing runtime setup, ' +
-    'Lumen 6 removed APIs and unknown icon names. It also warns about composition: nested cards, competing ' +
+    'APIs removed in Lumen 6 or 7 and unknown icon names. It also warns about composition: nested cards, competing ' +
     'primary actions, glass on dense forms, literal font sizes and spacing, skipped heading levels and excess ' +
     'motion. Run it on generated code before handing it off. '
   const validationCode = z

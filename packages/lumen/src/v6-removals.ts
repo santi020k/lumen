@@ -487,10 +487,13 @@ const bindingRemovals = (binding: ModuleBinding): Lumen6Removal[] => {
 }
 
 /** Finds Lumen 6 removed public surfaces used by one consumer source file. */
-export const findLumen6Removals = (source: string, file: string): Lumen6Removal[] => {
+export const findLumen6Removals = (
+  source: string,
+  file: string,
+  bindings: readonly ModuleBinding[]
+): Lumen6Removal[] => {
   if (file.endsWith('.css')) return []
 
-  const bindings = readModuleBindings(source, file)
   const exports = bindings.flatMap(bindingRemovals)
 
   const targets = {

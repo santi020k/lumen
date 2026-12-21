@@ -6,7 +6,8 @@ use dioxus::prelude::*;
 
 use super::super::format::js_number;
 use super::super::frame::{ChartPresentation, plot_label, render_frame};
-use super::super::model::{ChartDomain, ChartLabels, format_with};
+use super::super::model::{ChartDomain, ChartLabels, ChartTone, format_with};
+use super::super::native_paints::{paint_attributes, use_native_chart_paints};
 use super::super::scale::scale_value;
 use super::{empty_status, is_measurement, summary_table};
 use crate::class::Glass;
@@ -444,6 +445,7 @@ struct DayView {
 /// Days without a measurement show a cross and read "Not available".
 #[component]
 pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
+    let native_paints = use_native_chart_paints(ChartTone::Series1);
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value;
     let format_date = props.format_date;
@@ -575,6 +577,7 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
                         "x": "0",
                         "y": "{y}",
                         class: "ui-calendar-heatmap__weekday",
+                        ..paint_attributes(native_paints, "calendar-weekday", None),
                         "{label}"
                     }
                 }
@@ -588,7 +591,9 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
                             "width": "14",
                             "height": "14",
                             "rx": "3",
-                            style: "fill-opacity:{day.opacity}",
+                            style: native_paints.is_none().then(|| format!("fill-opacity:{}", day.opacity)),
+                            "fill-opacity": native_paints.map(|_| day.opacity.clone()),
+                            ..paint_attributes(native_paints, if day.missing { "calendar-empty" } else { "calendar-cell" }, None),
                             title { "{day.date_label}: {day.value_label}" }
                         }
                         if day.missing {
@@ -597,6 +602,7 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
                                 "x": "{day.missing_x}",
                                 "y": "{day.missing_y}",
                                 "text-anchor": "middle",
+                                ..paint_attributes(native_paints, "calendar-missing", None),
                                 "×"
                             }
                         }
@@ -608,6 +614,7 @@ pub fn CalendarHeatmap(props: CalendarHeatmapProps) -> Element {
                         class: "ui-calendar-heatmap__month",
                         "x": "{x}",
                         "y": "142",
+                        ..paint_attributes(native_paints, "calendar-month", None),
                         "{label}"
                     }
                 }

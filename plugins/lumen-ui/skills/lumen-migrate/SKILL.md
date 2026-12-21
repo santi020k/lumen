@@ -9,7 +9,8 @@ Resolve the installed versions from package metadata and lock files, the request
 framework/platform, and the application's integration boundaries. Preserve existing user changes.
 Do not infer an upgrade request from ordinary UI work or pick a newer major than the user requested.
 
-Compare target contracts with MCP metadata using `lumen_check_compatibility`. A latest catalog is
+Send only resolved public Lumen package versions to `lumen_check_compatibility`. Keep private
+source, paths and credentials out of hosted requests. The latest catalog is
 not the installed API. For another version, use a matching published MCP package or installed public
 types and release documentation. Verify target publication independently of workspace package metadata.
 
@@ -19,9 +20,10 @@ same automation. Read [references/v4.md](references/v4.md) for Lumen 4,
 [references/v5.md](references/v5.md) for Lumen 5, [references/v6.md](references/v6.md) for
 Lumen 6, or [references/v7.md](references/v7.md) for Lumen 7. When MCP
 is connected, read the migration contract without a package filter before narrowing to affected
-packages so cross-package changes are not missed. A project-scoped server registers
-`lumen_get_migration` only while a Lumen dependency is on an older major; if the tool is missing,
-start the server with `--target all`. For Lumen 6, use `lumen_validate` on changed Astro,
+packages so cross-package changes are not missed. Lumen 7 MCP accepts `targetVersion: "6.0.0"`
+or `"7.0.0"` and defaults to `"7.0.0"`. A project-scoped local server can omit
+`lumen_get_migration` when it detects no older Lumen dependency. Use `--target all` to expose it.
+For Lumen 6 or 7, use a matching local `lumen_validate` on changed Astro,
 React, and Elements files to find removed props, exports, and icon aliases, and resolve icon
 replacements with `lumen_search_icons`. If shell execution is unavailable, inspect a
 supplied target-CLI preview and report remaining commands as unverified.

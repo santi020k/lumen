@@ -86,6 +86,7 @@ jobs:
           secret-name: SWIFT_PACKAGE_DEPLOY_KEY
           include-imports: false
       - name: Update the public Swift package repository
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.release.outputs.tag }}
@@ -107,3 +108,12 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known_hosts"
           git clone git@github.com:santi020k/lumen-swift.git "$RUNNER_TEMP/swift-mirror"
           bash .github/scripts/sync-swift-package.sh "$RUNNER_TEMP/swift-package" "$RUNNER_TEMP/swift-mirror" "$RELEASE_TAG"
+          echo "synced=true" >> "$GITHUB_OUTPUT"
+      - name: Verify public SwiftPM tag and show installation details
+        if: steps.publish.outputs.synced == 'true'
+        env:
+          GIT_TERMINAL_PROMPT: "0"
+          RELEASE_TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          node scripts/stage-swift-package.mjs --summary \
+            "$RUNNER_TEMP/swift-package" "$RUNNER_TEMP/swift-mirror" "$RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"

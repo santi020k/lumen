@@ -19,7 +19,7 @@
     "@react-native-ohos/react-native-safe-area-context": "catalog:harmony",
     "@react-native-ohos/react-native-svg": "catalog:harmony",
     "@santi020k/lumen-playground-react-native": "workspace:*",
-    "react": "catalog:",
+    "react": "catalog:expo",
     "react-native": "catalog:harmony",
     "react-native-safe-area-context": "catalog:harmony",
     "react-native-svg": "catalog:harmony"

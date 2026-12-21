@@ -7,7 +7,9 @@ import {
   type LumenPalette,
   type LumenPaletteSeeds,
   lumenPaletteStarters,
-  lumenSemanticColorTokenNames
+  lumenPaletteToThemePack,
+  lumenSemanticColorTokenNames,
+  serializeLumenThemePack
 } from '@santi020k/lumen-core'
 
 import {
@@ -30,12 +32,7 @@ import { findStarterTheme } from './themes'
 /** `data-lumen-palette` value on `<html>`, and the palette name in the applied CSS. */
 const starterPaletteName = 'starter'
 
-/** Detail of `starterPaletteChangeEvent` after an apply. A reset sends `null`. */
-interface StarterPaletteChangeDetail {
-  brand: string
-}
-
-/** The saved palette, as JSON under `starterPaletteStorageKey`. */
+/** The saved palette and detail of `starterPaletteChangeEvent`. A reset sends `null`. */
 export interface StoredStarterPalette {
   /** Unlayered output of `exportLumenPaletteCss('starter', palette)`. */
   css: string
@@ -43,6 +40,8 @@ export interface StoredStarterPalette {
   brand: string
   /** Accent seed as lowercase `#rrggbb`. Absent when the accent derives from the brand. */
   accent?: string
+  /** Blend the brand into the custom accent. Older saved palettes use a solid fill. */
+  gradient?: boolean
 }
 
 /** Palette name in the copied CSS, for use in your own project. */
@@ -61,13 +60,15 @@ const isHex = (value: unknown): value is string => typeof value === 'string' && 
 const parseStoredStarterPalette = (value: unknown): StoredStarterPalette | null => {
   if (!isRecord(value)) return null
 
-  const { css, brand, accent } = value
+  const { css, brand, accent, gradient = false } = value
 
   if (typeof css !== 'string' || css.trim() === '' || css.length > maxCssLength || !isHex(brand)) return null
 
-  if (accent === undefined) return { css, brand }
+  if (typeof gradient !== 'boolean') return null
 
-  return isHex(accent) ? { css, brand, accent } : null
+  if (accent === undefined) return gradient ? null : { css, brand }
+
+  return isHex(accent) ? { css, brand, accent, gradient } : null
 }
 
 const readStoredStarterPalette = (): StoredStarterPalette | null => {
@@ -111,9 +112,7 @@ const applyStarterPalette = (palette: StoredStarterPalette) => {
     /* The palette still applies to this page when storage is unavailable. */
   }
 
-  document.dispatchEvent(
-    new CustomEvent<StarterPaletteChangeDetail>(starterPaletteChangeEvent, { detail: { brand: palette.brand } })
-  )
+  document.dispatchEvent(new CustomEvent<StoredStarterPalette>(starterPaletteChangeEvent, { detail: palette }))
 }
 
 type ColorRole = 'accent' | 'brand'
@@ -124,6 +123,7 @@ interface Draft {
   brand: string
   /** `null` derives the accent from the brand. */
   accent: string | null
+  gradient: boolean
   /** Starting point whose full seeds (neutrals, action style) apply until a color is edited. */
   starter: string | null
 }
@@ -134,18 +134,19 @@ const toHex = (channels: string) => hslTokenToHexColor(channels).toLowerCase()
 
 const findStarter = (name: string | null | undefined) => starterEntries.find(([key]) => key === name)?.[1]
 
-const starterDraft = (name: string | undefined): Draft | null => {
+const starterDraft = (name: string | undefined, gradient = false): Draft | null => {
   const starter = findStarter(name)
 
   if (!starter || name === undefined) return null
 
   const { seeds } = starter
+  const accent = 'accent' in seeds ? toHex(seeds.accent) : null
 
-  return { brand: toHex(seeds.brand), accent: 'accent' in seeds ? toHex(seeds.accent) : null, starter: name }
+  return { brand: toHex(seeds.brand), accent, gradient: gradient && accent !== null, starter: name }
 }
 
 /** A saved palette made from a starting point reopens as that starting point. */
-const storedDraft = ({ brand, accent: storedAccent }: StoredStarterPalette): Draft => {
+const storedDraft = ({ brand, accent: storedAccent, gradient = false }: StoredStarterPalette): Draft => {
   const accent = storedAccent ?? null
 
   const match = starterEntries.find(([name]) => {
@@ -154,15 +155,13 @@ const storedDraft = ({ brand, accent: storedAccent }: StoredStarterPalette): Dra
     return draft?.brand === brand && draft.accent === accent
   })
 
-  return { brand, accent, starter: match?.[0] ?? null }
+  return { brand, accent, gradient, starter: match?.[0] ?? null }
 }
 
-const draftSeeds = (draft: Draft): LumenPaletteSeeds => {
-  const starter = findStarter(draft.starter)
+const draftSeeds = ({ brand, accent, gradient, starter }: Draft): LumenPaletteSeeds => {
+  const seeds = findStarter(starter)?.seeds ?? (accent ? { brand, accent } : { brand })
 
-  if (starter) return starter.seeds
-
-  return draft.accent ? { brand: draft.brand, accent: draft.accent } : { brand: draft.brand }
+  return gradient && accent ? { ...seeds, brandGradient: { to: accent } } : seeds
 }
 
 const createPalette = (draft: Draft): LumenPalette | null => {
@@ -173,8 +172,8 @@ const createPalette = (draft: Draft): LumenPalette | null => {
   }
 }
 
-const storedPalette = (draft: Draft, css: string): StoredStarterPalette =>
-  draft.accent ? { css, brand: draft.brand, accent: draft.accent } : { css, brand: draft.brand }
+const storedPalette = ({ brand, accent, gradient }: Draft, css: string): StoredStarterPalette =>
+  accent ? { css, brand, accent, gradient } : { css, brand }
 
 /** Accepts `#rgb`, `#rrggbb`, or either without `#`, and returns lowercase `#rrggbb`. */
 const normalizeHex = (value: string): string | null => {
@@ -205,8 +204,10 @@ export const initBrandPalette = (root: HTMLElement) => {
   const starterButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-starter-palette-starter]'))
   const starterNote = root.querySelector<HTMLElement>('[data-starter-palette-starter-note]')
   const accentToggle = root.querySelector<HTMLInputElement>('[data-starter-palette-accent-toggle]')
+  const gradientToggle = root.querySelector<HTMLInputElement>('[data-starter-palette-gradient-toggle]')
   const resetButton = root.querySelector<HTMLButtonElement>('[data-starter-palette-reset]')
   const copyButton = root.querySelector<HTMLButtonElement>('[data-starter-palette-copy]')
+  const copyPackButton = root.querySelector<HTMLButtonElement>('[data-starter-palette-copy-pack]')
   const status = root.querySelector<HTMLElement>('[data-starter-palette-status]')
   const audit = root.querySelector<HTMLElement>('[data-starter-palette-audit]')
   const auditText = root.querySelector<HTMLElement>('[data-starter-palette-audit-text]')
@@ -224,6 +225,7 @@ export const initBrandPalette = (root: HTMLElement) => {
   let draft: Draft = (stored ? storedDraft(stored) : starterDraft(root.dataset.starterPaletteDefault)) ?? {
     brand: normalizeHex(colorInput('brand')?.value ?? '') ?? '#9c4a1a',
     accent: null,
+    gradient: false,
     starter: null
   }
 
@@ -270,18 +272,26 @@ export const initBrandPalette = (root: HTMLElement) => {
 
     if (accentToggle) accentToggle.checked = draft.accent !== null
 
-    for (const control of [colorInput('accent'), hexInput('accent')]) {
+    if (gradientToggle) gradientToggle.checked = draft.gradient
+
+    for (const control of [colorInput('accent'), hexInput('accent'), gradientToggle]) {
       if (control) control.disabled = draft.accent === null
     }
   }
 
   const paintPreview = (colors: LumenPalette) => {
     for (const pane of panes) {
-      const scheme = pane.dataset.starterPalettePane === 'dark' ? colors.dark : colors.light
+      const mode = pane.dataset.starterPalettePane === 'dark' ? 'dark' : 'light'
+      const scheme = colors[mode]
+      const gradient = colors.gradient?.[mode]
+      const fill = gradient
+        ? `linear-gradient(${gradient.angle}deg, ${gradient.stops.map(stop => `hsl(${stop})`).join(', ')})`
+        : 'initial'
 
       for (const token of lumenSemanticColorTokenNames) pane.style.setProperty(`--${token}`, scheme[token])
 
       pane.style.setProperty('--ui-on-danger', scheme['on-danger'])
+      pane.style.setProperty('--ui-brand-fill', fill)
     }
   }
 
@@ -290,15 +300,16 @@ export const initBrandPalette = (root: HTMLElement) => {
     const findings = result.light.findings.length + result.dark.findings.length
     const light = formatRatio(getContrastRatio(colors.light['on-brand'], colors.light['brand-solid']))
     const dark = formatRatio(getContrastRatio(colors.dark['on-brand'], colors.dark['brand-solid']))
-    const pairs = findings === 1 ? 'pair falls' : 'pairs fall'
+    const checks = findings === 1 ? 'check falls' : 'checks fall'
+    const pass = colors.gradient
+      ? 'Text and button labels meet WCAG AA in both modes, including across the sampled gradient.'
+      : `Text meets WCAG AA in both modes. Button contrast is ${light} in light mode and ${dark} in dark mode.`
 
     if (audit) audit.dataset.starterPaletteAudit = findings === 0 ? 'pass' : 'findings'
 
     setText(
       auditText,
-      findings === 0
-        ? `Every text pair meets WCAG AA in light and dark. Button labels: ${light} light, ${dark} dark.`
-        : `${findings} text ${pairs} below WCAG AA. Try a deeper brand color.`
+      findings === 0 ? pass : `${findings} contrast ${checks} below WCAG AA. Try a deeper brand color.`
     )
   }
 
@@ -334,6 +345,10 @@ export const initBrandPalette = (root: HTMLElement) => {
     syncStatus()
 
     if (copyButton) copyButton.dataset.copyValue = exportLumenPaletteCss(copyPaletteName, palette)
+
+    if (copyPackButton) {
+      copyPackButton.dataset.copyValue = serializeLumenThemePack(lumenPaletteToThemePack(copyPaletteName, palette))
+    }
   }
 
   /** Editing a color leaves the starting point and keeps only the brand and accent seeds. */
@@ -354,7 +369,7 @@ export const initBrandPalette = (root: HTMLElement) => {
     const starterButton = target?.closest<HTMLButtonElement>('[data-starter-palette-starter]')
 
     if (starterButton) {
-      draft = starterDraft(starterButton.dataset.starterPaletteStarter) ?? draft
+      draft = starterDraft(starterButton.dataset.starterPaletteStarter, draft.gradient) ?? draft
 
       render()
     } else if (target?.closest('[data-starter-palette-apply]')) {
@@ -382,7 +397,11 @@ export const initBrandPalette = (root: HTMLElement) => {
     if (!(target instanceof HTMLInputElement)) return
 
     if (target === accentToggle) {
-      draft = { ...draft, accent: target.checked ? colorValue('accent') : null, starter: null }
+      draft = { ...draft, accent: target.checked ? colorValue('accent') : null, gradient: false, starter: null }
+
+      render()
+    } else if (target === gradientToggle && draft.accent !== null) {
+      draft = { ...draft, gradient: target.checked }
 
       render()
     }
@@ -398,13 +417,12 @@ export const initBrandPalette = (root: HTMLElement) => {
   // The command menu can reset the palette from any page, and an apply elsewhere carries new colors.
   document.addEventListener(starterPaletteChangeEvent, event => {
     const detail: unknown = event instanceof CustomEvent ? event.detail : null
-    const current = isRecord(detail) ? readStoredStarterPalette() : null
+    const current = parseStoredStarterPalette(detail)
 
-    if (current && (current.brand !== draft.brand || (current.accent ?? null) !== draft.accent)) {
+    if (current && current.css !== draftCss) {
       draft = storedDraft(current)
-    }
-
-    render()
+      render()
+    } else syncStatus()
   })
 
   document.addEventListener(starterThemeChangeEvent, syncFamily)

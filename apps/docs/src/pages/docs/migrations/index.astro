@@ -16,30 +16,38 @@ import {
 } from '@santi020k/lumen-astro'
 
 import DocsPageHero from '../../../components/DocsPageHero.astro'
+import { lumen7 } from '../../../data/release-state'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 
 const upgradeSteps = [
   {
-    detail: 'Move the umbrella and web adapters to 6; take companion versions from the release manifest.',
-    title: 'Update packages together'
+    detail: 'Record the installed versions and keep the lockfiles. Check each registry before changing a dependency.',
+    title: 'Start from a working v6 build'
   },
   {
     detail:
-      'The doctor flags removed icon and core imports, Card glass variants, PhoneInput countries props, and retired theme imports and presets; audit-consumer --version 6.0.0 adds behavior reviews.',
-    title: 'Run lumen doctor and audit-consumer'
+      'The v7 doctor reports moved phone helpers, icons and Elements constructors. Review each replacement in context.',
+    title: 'Check imports and patches'
   },
   {
     detail:
-      'Replace removed APIs and review React Select, DataTable, Popconfirm and theme toggle behavior. Theme toggles save under a new key; other application data stays the same.',
-    title: 'Replace removed surfaces'
+      'Choose the icons, fonts, phone and QR resources your app uses. Review Swift package URLs and Compose artifacts.',
+    title: 'Select native resources'
   },
   {
-    detail: 'Adopt the new default design, or keep the Lumen 5 appearance with Lumen Classic.',
-    title: 'Choose your look'
+    detail:
+      'Check first paint, form submission, loading states and keyboard navigation. Compare the result with your v6 build.',
+    title: 'Verify the upgrade'
   }
 ] as const
 
 const previousGuides = [
+  {
+    description:
+      'Update packages, replace removed aliases and check form behavior. Lumen Classic keeps the Lumen 5 appearance.',
+    href: '/docs/migrations/v5-to-v6',
+    title: 'Lumen 5 → Lumen 6'
+  },
   {
     description:
       'Install the CLI separately, await Astro enhancement, and adopt component CSS and editable recipes at your own pace.',
@@ -78,25 +86,23 @@ const previousGuides = [
       title="Upgrade Lumen with a clear path."
     />
 
-    <section class="docs-upgrade-feature" aria-labelledby="upgrade-v6-title">
+    <section class="docs-upgrade-feature" aria-labelledby="upgrade-v7-title">
       <div class="docs-upgrade-feature__copy">
         <div class="docs-upgrade-feature__badges">
-          <Badge variant="secondary">Latest</Badge>
-          <Marker variant="success">Lumen 6</Marker>
+          <Badge variant="secondary">Lumen 7</Badge>
+          <Marker variant={lumen7.published ? 'success' : 'warning'}>{lumen7.label}</Marker>
         </div>
-        <h2 id="upgrade-v6-title">Lumen 5 → Lumen 6</h2>
+        <h2 id="upgrade-v7-title">Lumen 6 → Lumen 7</h2>
         <p>
-          A new default design, quieter surfaces, and semantic button tone, with the compatibility
-          aliases from earlier majors removed. Review form submission, table selection and chart tones,
-          and keep the Lumen 5 look if needed with Lumen Classic.
+          {lumen7.notice} Use these commands with the v7 CLI in a trial checkout.
         </p>
         <div class="docs-upgrade-feature__actions">
-          <ButtonLink href="/docs/migrations/v5-to-v6" showArrow>Read the v5 → v6 guide</ButtonLink>
-          <ButtonLink href="/docs/classic" variant="secondary">Explore Lumen Classic</ButtonLink>
+          <ButtonLink href="/docs/migrations/v6-to-v7" showArrow>Read the v6 → v7 guide</ButtonLink>
+          <ButtonLink href="/docs/whats-new/v7" variant="secondary">Read release notes</ButtonLink>
         </div>
         <Code
           class="docs-upgrade-feature__command"
-          code={'pnpm exec lumen doctor\npnpm exec lumen audit-consumer . --version 6.0.0'}
+          code={'pnpm exec lumen doctor --json\npnpm exec lumen audit-consumer . --version 7.0.0 --json'}
           copy
           language="bash"
           variant="block"
@@ -116,8 +122,8 @@ const previousGuides = [
     </section>
 
     <section aria-labelledby="previous-guides-title">
-      <h2 class="docs-migrations__heading" id="previous-guides-title">Earlier versions</h2>
-      <p class="docs-migrations__lede">Skipping majors? Complete and verify each step in order, oldest first. Every guide includes consumer checks and a rollback path.</p>
+      <h2 class="docs-migrations__heading" id="previous-guides-title">Published upgrades</h2>
+      <p class="docs-migrations__lede">For a production upgrade from v5, follow the v6 guide. If you are several majors behind, complete each upgrade in order.</p>
       <Timeline>
         {previousGuides.map(guide => (
           <TimelineItem>
@@ -140,6 +146,7 @@ const previousGuides = [
 <style>
   .docs-upgrade-feature {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.5rem, 4vw, 3rem);
     padding: clamp(1.25rem, 4vw, 2.5rem);
     border: 1px solid hsl(var(--line));

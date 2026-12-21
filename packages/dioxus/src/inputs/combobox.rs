@@ -398,6 +398,7 @@ pub fn Combobox(props: ComboboxProps) -> Element {
             class: wrapper_class,
             "data-mode": props.mode.data_mode(),
             "data-ui-combobox": "true",
+            "data-ui-owner": "dioxus",
             if expanded {
                 DismissLayer { on_dismiss: move |()| state.close() }
             }

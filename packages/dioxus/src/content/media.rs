@@ -281,7 +281,7 @@ pub struct MediaViewportProps {
     /// the stage (Dioxus Native). The web and desktop measure it. Defaults to 640.
     #[props(default = 640.0)]
     pub drag_extent: f64,
-    /// BCP 47 locale of the zoom status; defaults to English.
+    /// BCP 47 locale of the zoom status. Without `locale-data`, this uses English.
     #[props(into)]
     pub locale: Option<String>,
     /// Extra classes appended after the Lumen class.
@@ -735,5 +735,7 @@ mod tests {
     fn zoom_reads_as_a_percentage() {
         assert_eq!(format_zoom(1.0, None), "100%");
         assert_eq!(format_zoom(2.25, Some("en")), "225%");
+        #[cfg(not(feature = "locale-data"))]
+        assert_eq!(format_zoom(2.25, Some("fr")), "225%");
     }
 }

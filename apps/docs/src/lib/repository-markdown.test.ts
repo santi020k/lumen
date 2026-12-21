@@ -1,7 +1,30 @@
 import { satteri } from '@astrojs/markdown-satteri'
 import { describe, expect, test as it } from 'vitest'
 
-import { heroDocumentTitles, repositoryMarkdownLinks, resolveRepositoryLink } from './repository-markdown'
+import {
+  heroDocumentTitles,
+  repositoryMarkdown,
+  repositoryMarkdownLinks,
+  resolveRepositoryLink
+} from './repository-markdown'
+
+describe('Markdown table navigation', () => {
+  it('labels keyboard scroll regions per document and preserves migration links', async () => {
+    const renderer = await repositoryMarkdown.createRenderer({ syntaxHighlight: false })
+    const table = '| Guide |\n| --- |\n| [Upgrade](../migrating-v6-to-v7.md) |'
+    const source = `## Packages\n\n${table}\n\n${table}`
+    const options = { fileURL: new URL('file:///repo/docs/releases/v7.0.0.md') }
+    const { code } = await renderer.render(source, options)
+
+    expect(code).toContain('class="table-scroll"')
+    expect(code).toContain('tabindex="0"')
+    expect(code).toContain('role="region"')
+    expect(code).toContain('aria-label="Packages (table)"')
+    expect(code).toContain('aria-label="Packages (table 2)"')
+    expect(code).toContain('href="/docs/migrations/v6-to-v7"')
+    expect((await renderer.render(source, options)).code).toEqual(code)
+  })
+})
 
 describe('repository document links', () => {
   it.each([
@@ -27,6 +50,25 @@ describe('repository document links', () => {
     ['https://example.com', 'https://example.com']
   ])('resolves %s to %s', (href, expected) => {
     expect(resolveRepositoryLink(href)).toBe(expected)
+  })
+
+  it('resolves links relative to the v7 release notes and migration guide', async () => {
+    const renderer = await satteri({ mdastPlugins: [repositoryMarkdownLinks] }).createRenderer({
+      syntaxHighlight: false
+    })
+    const release = await renderer.render(
+      '[Guide](../migrating-v6-to-v7.md#react-native-icons) and [contract][v7].\n\n[v7]: ../../registry/lumen-7-contract.json',
+      { fileURL: new URL('file:///repo/docs/releases/v7.0.0.md') }
+    )
+    expect(release.code).toContain('href="/docs/migrations/v6-to-v7#react-native-icons"')
+    expect(release.code).toContain('href="/registry/lumen-7-contract.json"')
+    const guide = await renderer.render('[Notes](releases/v7.0.0.md?view=all#translated-routes-and-navigation)', {
+      fileURL: new URL('file:///repo/docs/migrating-v6-to-v7.md')
+    })
+    expect(guide.code).toContain('href="/docs/whats-new/v7?view=all#translated-routes-and-navigation"')
+    expect(
+      resolveRepositoryLink('../form-recipes.md#sign-in-codes-and-provider-slots', '/docs/releases/v7.0.0.md')
+    ).toBe('https://github.com/santi020k/lumen/blob/main/docs/form-recipes.md#sign-in-codes-and-provider-slots')
   })
 
   it('rewrites inline and reference links only in the imported repository documents', async () => {

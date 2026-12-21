@@ -341,6 +341,7 @@ rsx! {
 
 Renderer notes: renders `<button role="checkbox">` with `aria-checked` on every renderer, because
 Dioxus Native ignores `appearance: none` on native inputs. lumen-react renders a native checkbox.
+On Native a decorative span draws the check or mixed mark. Space and Enter toggle the control.
 
 ## Switch
 
@@ -359,11 +360,14 @@ rsx! {
 ```
 
 Renderer notes: renders `<button role="switch">`, for the same reason as `Checkbox`.
+On Native a decorative span draws the thumb.
 
 ## Tabs
 
 Tabs with roving focus. Arrow keys, Home, and End move the selection; disabled tabs are skipped.
 Compose it with `TabsList`, `TabsTrigger`, and `TabsPanel`.
+On Dioxus Native, arrow keys continue from the selected tab while keyboard focus stays on the
+original trigger.
 
 | Prop              | Type                   | Default      | Description               |
 | ----------------- | ---------------------- | ------------ | ------------------------- |
@@ -387,9 +391,10 @@ rsx! {
 
 ## Icon
 
-An inline icon that follows the text color. Pass a constant from `icons::lucide` so only the icons
-you use reach the binary, or resolve a name at runtime with `name`. Brand icons (`brand:github`)
-need the `brand-icons` feature.
+An inline icon that follows the text color. Disable `icon-names` and pass constants from
+`icons::lucide` to link just the icons you use. Runtime names need `icon-names` and brand
+names such as `brand:github` also need `brand-icons`. On Native, wrap the app in `LumenTheme`
+so icons can use the theme ink and the foreground of a surrounding `Button` or `ButtonLink`.
 
 | Prop    | Type                        | Default   | Description                                   |
 | ------- | --------------------------- | --------- | --------------------------------------------- |
@@ -413,10 +418,11 @@ and font. Lumen's stylesheet reads the same `data-theme`, `data-lumen-scheme`, a
 or nest it to theme one section. This component is specific to lumen-dioxus; on the web, other
 adapters set the same attributes on `<html>`.
 
-| Prop     | Type          | Default   | Description                                                                         |
-| -------- | ------------- | --------- | ----------------------------------------------------------------------------------- |
-| `scheme` | `LumenScheme` | `Light`   | `Light` or `Dark`                                                                   |
-| `preset` | `LumenPreset` | `Default` | `Default`, `Classic`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Studio`, or `Aura` |
+| Prop                 | Type                         | Default   | Description                                                                                 |
+| -------------------- | ---------------------------- | --------- | ------------------------------------------------------------------------------------------- |
+| `scheme`             | `LumenScheme`                | `Light`   | `Light` or `Dark`                                                                           |
+| `preset`             | `LumenPreset`                | `Default` | `Default`, `Classic`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Studio`, `Mono`, or `Aura` |
+| `native_svg_palette` | `Option<ThemeBuilderTokens>` | `None`    | Literal HSL token overrides for Native icons and charts.                                    |
 
 ```rust
 let mut scheme = use_signal(|| LumenScheme::Light);
@@ -431,6 +437,23 @@ rsx! {
 
 `Aura` paints primary buttons, checked switches, progress bars, and other large brand fills with a
 violet-to-blue gradient, layered over the solid brand color.
+
+For a custom palette, provide both CSS for the page and matching colors for the isolated SVGs.
+Nested themes start with their own preset. Unsupported values fall back to the preset.
+
+```rust
+let mut tokens = ThemeBuilderTokens::new();
+tokens.set("chart-series-1", "215 82% 45%");
+tokens.set("brand-solid", "215 82% 35%");
+tokens.set("on-brand", "0 0% 100%");
+let style = theme_builder_style(&tokens, ThemeBuilderScheme::Light);
+rsx! {
+    LumenTheme { style, native_svg_palette: tokens,
+        Button { Icon { icon: &icons::lucide::SEARCH } "Search" }
+        Sparkline { label: "Orders", values: vec![1.0, 3.0, 2.0] }
+    }
+}
+```
 
 Renderer notes: the Aura gradient is a plain three-stop `linear-gradient` layered over the solid
 brand color. Dioxus Native and webviews draw it; a renderer that can't shows the solid brand color.

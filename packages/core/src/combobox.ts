@@ -1,6 +1,7 @@
 export interface LumenComboboxController {
   close: () => void
-  destroy: () => void
+  /** Keep the current markup when another controller has already taken over the field. */
+  destroy: (options?: { preserveDOM?: boolean }) => void
 }
 
 export const lumenComboboxModes = ['text', 'select'] as const
@@ -545,7 +546,7 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
 
   return {
     close,
-    destroy: () => {
+    destroy: options => {
       destroyed = true
 
       edited = false
@@ -554,11 +555,16 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
 
       abort.abort()
 
-      flushVisibility()
+      if (!options?.preserveDOM) flushVisibility()
 
       observer.disconnect()
 
       disabledObserver.disconnect()
+
+      if (options?.preserveDOM) {
+        filterHidden.clear()
+        return
+      }
 
       for (const option of filterHidden) option.hidden = false
 

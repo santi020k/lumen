@@ -23,13 +23,14 @@ const featuredIcons = [
   'settings'
 ]
 
-const reactUsage = `import { Icon } from '@santi020k/lumen-react'
+const reactUsage = `import { CircleCheck, Icon, Search, WandSparkles } from '@santi020k/lumen-react/icons'
+import '@santi020k/lumen-react/styles/components/icon.css'
 
 export const Toolbar = () => (
   <>
-    <Icon name="search" label="Search" />
-    <Icon name="wand-sparkles" decorative />
-    <Icon name="circle-check" label="Synced" size="lg" />
+    <Icon icon={Search} label="Search" />
+    <Icon icon={WandSparkles} decorative />
+    <Icon icon={CircleCheck} label="Synced" size="lg" />
   </>
 )`
 
@@ -51,6 +52,7 @@ import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/sear
   },
   {
     code: `import LumenUI
+import LumenIcons
 
 LumenIcon(name: .search, label: "Search")
 // LumenIconName.allCases contains every supported name.`,
@@ -60,13 +62,13 @@ LumenIcon(name: .search, label: "Search")
   },
   {
     code: `import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 
 LumenIcon(
-    name = LumenIconName.Search,
+    name = LumenIcons.Search,
     contentDescription = "Search"
 )
-// LumenIconName.entries contains every supported name.`,
+// For runtime lookup, LumenIconCatalog.names requires @OptIn(LumenIconCatalogApi::class).`,
     label: 'Compose',
     language: 'kotlin' as const,
     value: 'compose'
@@ -123,8 +125,9 @@ const pageDescription =
           <h2 id="usage-title">Use it everywhere</h2>
         </div>
         <p>
-          Names, sizes, and accessibility props stay aligned across Astro, React, and custom
-          elements. Decorative icons stay hidden; meaningful icons require a label.
+          Give meaningful icons a label and mark purely visual icons as decorative. In React,
+          import known artwork from <code>/icons</code>. For names chosen at runtime, the root{' '}
+          <code>Icon</code> component loads the requested artwork on demand.
         </p>
       </div>
 
@@ -146,9 +149,9 @@ const pageDescription =
           <h2 id="native-usage-title">Use the same catalog natively</h2>
         </div>
         <p>
-          Copy a kebab-case name from the catalog below. React Native uses it directly; SwiftUI
-          and Compose expose generated, typed equivalents and collections for programmatic
-          discovery.
+          In React Native, use the icon name in the per-icon import path. In Lumen 7, link{' '}
+          <code>LumenIcons</code> for SwiftUI or add <code>com.santi020k:lumen-compose-icons</code>{' '}
+          for Compose. System symbols and app artwork work without the catalog.
         </p>
       </div>
 

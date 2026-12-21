@@ -13,7 +13,7 @@ test('the shared server component inventory agrees with the React server exports
   expect([...reactServerComponents].sort()).toEqual(exported)
 })
 
-test.each(['5.0.0', '6.0.0'] as const)(
+test.each(['5.0.0', '6.0.0', '6.2.0', '7.0.0'] as const)(
   'a static %s Card needs no Astro runtime and uses React server exports',
   version => {
     const selection = componentNode('Card', { Title: 'Static card', Body: 'Static content' })

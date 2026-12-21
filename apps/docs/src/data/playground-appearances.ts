@@ -1,7 +1,7 @@
 import { siteThemeFamilies } from './site-themes'
 
 /**
- * Lumen 6 appearances that a web container can apply with `data-lumen-preset`.
+ * Lumen appearances that a web container can apply with `data-lumen-preset`.
  * The santi020k families only exist as root themes and Harbor is a community example,
  * so the playgrounds leave them out.
  */
@@ -13,6 +13,7 @@ const scopedFamilyIds = new Set([
   'luminous',
   'voltage',
   'studio',
+  'mono',
   'aura',
   'signal'
 ])

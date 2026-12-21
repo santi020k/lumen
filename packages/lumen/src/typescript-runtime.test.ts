@@ -2,11 +2,16 @@ import { readdir, readFile } from 'node:fs/promises'
 
 import { describe, expect, test as it, vi } from 'vitest'
 
-import { createTypeScriptLoader, missingTypeScriptMessage, ts } from './typescript-runtime.js'
+import {
+  createTypeScriptLoader,
+  incompatibleTypeScriptMessage,
+  missingTypeScriptMessage,
+  ts
+} from './typescript-runtime.js'
 
 describe('lazy TypeScript loading', () => {
-  it('loads TypeScript once and reuses it', () => {
-    const runtime = { createSourceFile: () => undefined }
+  it.each(['5.9.3', '6.0.3'])('loads the TypeScript %s compiler API once and reuses it', version => {
+    const runtime = { createSourceFile: () => undefined, version }
     const load = vi.fn(() => runtime)
     const loader = createTypeScriptLoader(load)
 
@@ -23,11 +28,29 @@ describe('lazy TypeScript loading', () => {
     })
 
     expect(loader).toThrow(missingTypeScriptMessage)
+    expect(missingTypeScriptMessage).toContain('typescript@6')
     expect(() => loader()).toThrow(expect.objectContaining({ cause: missing }))
   })
 
-  it('rejects a module that is not the TypeScript compiler API', () => {
-    expect(createTypeScriptLoader(() => ({}))).toThrow(missingTypeScriptMessage)
+  it('explains how to retain the TypeScript 7 compiler alongside the supported API', () => {
+    const loader = createTypeScriptLoader(() => ({ version: '7.0.0' }))
+
+    expect(loader).toThrow(incompatibleTypeScriptMessage)
+    expect(incompatibleTypeScriptMessage).toContain('createSourceFile')
+    expect(incompatibleTypeScriptMessage).toContain('typescript@6')
+    expect(incompatibleTypeScriptMessage).toContain('separate alias')
+    expect(incompatibleTypeScriptMessage).toContain('typescript@npm:@typescript/typescript6')
+    expect(incompatibleTypeScriptMessage).toContain('typescript-7@npm:typescript@7')
+  })
+
+  it('retries after a module without a callable parser is replaced', () => {
+    const runtime = { createSourceFile: () => undefined }
+    const load = vi.fn().mockReturnValueOnce({ createSourceFile: false }).mockReturnValue(runtime)
+    const loader = createTypeScriptLoader(load)
+
+    expect(loader).toThrow(incompatibleTypeScriptMessage)
+    expect(loader()).toBe(runtime)
+    expect(load).toHaveBeenCalledTimes(2)
   })
 
   it('resolves the installed compiler', () => {

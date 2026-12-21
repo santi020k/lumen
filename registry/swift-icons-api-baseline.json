@@ -16768,6 +16768,12 @@
       "precise": "s:7LumenUI0A14NavigationItemV0A5IconsE_5value4icon12selectedIcon5badge8disabledACyxG05SwiftB018LocalizedStringKeyV_xAD0aI4NameOAOSgAA0aC5BadgeOSgSbtcfc"
     },
     {
+      "declaration": "@MainActor init(name: LumenIconName, size: LumenIconSize = .md, tone: LumenMetricTone, label: LocalizedStringKey? = nil)",
+      "kind": "swift.init",
+      "path": ["LumenIcon", "init(name:size:tone:label:)"],
+      "precise": "s:7LumenUI0A4IconV0A5IconsE4name4size4tone5labelAcD0aC4NameO_AA0aC4SizeOAA0A10MetricToneO05SwiftB018LocalizedStringKeyVSgtcfc"
+    },
+    {
       "declaration": "@MainActor init(name: LumenIconName, size: LumenIconSize = .md, color: Color? = nil, label: LocalizedStringKey? = nil)",
       "kind": "swift.init",
       "path": ["LumenIcon", "init(name:size:color:label:)"],
@@ -16804,6 +16810,12 @@
       "precise": "s:7LumenUI0A8MenuItemV0A5IconsE_4icon4role8disabled6actionAC05SwiftB018LocalizedStringKeyV_AD0A8IconNameOAI10ButtonRoleVSgSbyyctcfc"
     },
     {
+      "declaration": "@MainActor init(_ message: LumenTextContent, tone: LumenMetricTone = .neutral, icon: LumenIconName)",
+      "kind": "swift.init",
+      "path": ["LumenStatusBar", "init(_:tone:icon:)"],
+      "precise": "s:7LumenUI0A9StatusBarV0A5Icons05SwiftB09EmptyViewVRszrlE_4tone4iconACyAGGAA0A11TextContentO_AA0A10MetricToneOAD0A8IconNameOtcfc"
+    },
+    {
       "declaration": "@MainActor init(_ message: LocalizedStringKey, tone: LumenMetricTone = .neutral, icon: LumenIconName)",
       "kind": "swift.init",
       "path": ["LumenStatusBar", "init(_:tone:icon:)"],
@@ -16814,6 +16826,12 @@
       "kind": "swift.init",
       "path": ["LumenStatusBar", "init(_:tone:icon:trailing:)"],
       "precise": "s:7LumenUI0A9StatusBarV0A5IconsE_4tone4icon8trailingACyxG05SwiftB018LocalizedStringKeyV_AA0A10MetricToneOAD0A8IconNameOxyXEtcfc"
+    },
+    {
+      "declaration": "@MainActor init(_ message: LumenTextContent, tone: LumenMetricTone = .neutral, icon: LumenIconName, @ViewBuilder trailing: () -> Trailing)",
+      "kind": "swift.init",
+      "path": ["LumenStatusBar", "init(_:tone:icon:trailing:)"],
+      "precise": "s:7LumenUI0A9StatusBarV0A5IconsE_4tone4icon8trailingACyxGAA0A11TextContentO_AA0A10MetricToneOAD0A8IconNameOxyXEtcfc"
     },
     {
       "declaration": "init(lumenIcon name: LumenIconName)",
@@ -17127,6 +17145,18 @@
     "watchOS": {
       "minimumVersion": "9",
       "supported": [
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, action: @escaping () -> Void)",
+          "kind": "swift.init",
+          "path": ["LumenSettingsRow", "init(_:description:icon:action:)"],
+          "precise": "s:7LumenUI0A11SettingsRowV0A5Icons05SwiftB09EmptyViewVRszrlE_11description4icon6actionACyAGGAE18LocalizedStringKeyV_AMSgAD0A8IconNameOyyctcfc"
+        },
+        {
+          "declaration": "@MainActor init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, icon: LumenIconName, action: (() -> Void)? = nil, @ViewBuilder control: () -> Control)",
+          "kind": "swift.init",
+          "path": ["LumenSettingsRow", "init(_:description:icon:action:control:)"],
+          "precise": "s:7LumenUI0A11SettingsRowV0A5IconsE_11description4icon6action7controlACyxG05SwiftB018LocalizedStringKeyV_ALSgAD0A8IconNameOyycSgxyXEtcfc"
+        },
         {
           "declaration": "@MainActor init(_ title: LocalizedStringKey, icon: LumenIconName, tone: LumenWatchTone = .neutral)",
           "kind": "swift.init",

@@ -11,7 +11,6 @@ import {
   isBrandMode,
   isNativeTarget,
   isPlatform,
-  isV6Version,
   isVersion,
   isWebPlatform,
   nativeBaseline,
@@ -21,6 +20,7 @@ import {
   startingModeFor,
   supportsAppearance,
   supportsPalette,
+  supportsV6Features,
   versions,
   type WebPlatform,
   type WebTarget
@@ -147,7 +147,7 @@ const WebSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
             if (!isVersion(version)) return
 
             const appearance = supportsAppearance(version, target.appearance) ? target.appearance : 'project'
-            const current = isV6Version(version)
+            const current = supportsV6Features(version)
             const next = readTarget(
               platform,
               version,
@@ -178,7 +178,7 @@ const WebSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
               ? brandMode(appearance, mode === 'dark' ? 'dark' : 'light')
               : appearance
             const branded = isBrandMode(selected)
-            const scheme = isV6Version(target.version) && !branded && mode !== 'project' ? mode : undefined
+            const scheme = supportsV6Features(target.version) && !branded && mode !== 'project' ? mode : undefined
             const next = readTarget(platform, target.version, selected, scheme, branded ? undefined : target.palette)
 
             if (next) changeTarget(next)
@@ -187,7 +187,7 @@ const WebSettings = ({ busy, target, changeTarget }: WebSettingsProps) => {
           value={family ?? target.appearance}
         />
       </Field>
-      {(isV6Version(target.version) || family) && (
+      {(supportsV6Features(target.version) || family) && (
         <RadioGroup className="starting-mode" disabled={busy}>
           <legend>Starting mode</legend>
           {startingModes

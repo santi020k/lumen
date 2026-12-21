@@ -1,7 +1,7 @@
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.dokka-javadoc") version "2.3.0"
+    id("org.jetbrains.dokka-javadoc") version "2.3.1"
     id("maven-publish")
     id("signing")
 }
@@ -12,7 +12,9 @@ version = providers.gradleProperty("lumenComposeVersion").get()
 
 android {
     namespace = "com.santi020k.lumen.phone"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 23
@@ -39,7 +41,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
 
     api(project(":"))
     implementation(composeBom)
@@ -47,7 +49,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.runtime:runtime")
     implementation("androidx.compose.ui:ui")
-    implementation("com.googlecode.libphonenumber:libphonenumber:9.0.44")
+    implementation("com.googlecode.libphonenumber:libphonenumber:9.0.46")
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4-accessibility")

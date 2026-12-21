@@ -4,7 +4,7 @@ name: Publish lumen-gpui to crates.io
 # the tag on the approved release commit and dispatches this workflow right after it dispatches the
 # lumen-gpui-theme publication; the first crates.io publication of a new crate name is the
 # documented manual bootstrap in docs/gpui-release.md, because crates.io Trusted Publishing only
-# works for crates that already exist. lumen-gpui builds on gpui-kit (Zed's gpui-pre), so the jobs
+# works for crates that already exist. lumen-gpui builds on gpui-kit (Zed's gpui 0.3), so the jobs
 # that compile it run on macOS.
 on:
   push:
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   verify:
     name: Verify lumen-gpui
-    # gpui-pre builds on macOS without extra system libraries.
+    # gpui builds on macOS without extra system libraries.
     runs-on: xcode-27
     # Generous: the job may wait for lumen-gpui-theme to reach crates.io before it compiles.
     timeout-minutes: 90
@@ -272,7 +272,7 @@ jobs:
             sleep 10
           done
           # The consumer names gpui-kit itself for the AssetSource trait, like an application does.
-          cargo add gpui-kit@0.12
+          cargo add gpui-kit@1.0
 
           cargo run --quiet
           echo "A fresh consumer resolved and ran lumen-gpui ${LUMEN_GPUI_VERSION} with its default features." >> "$GITHUB_STEP_SUMMARY"

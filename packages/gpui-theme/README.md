@@ -1,6 +1,6 @@
 <h1 align="center">Lumen UI · GPUI Theme</h1>
 
-<p align="center">Zero-dependency Rust tokens · Complete gpui-component ThemeSets + syntax highlighting · Runtime custom palettes · Optional OFL fonts &amp; Lucide SVGs</p>
+<p align="center">Rust tokens with no required dependencies · Complete gpui-component ThemeSets + syntax highlighting · Runtime custom palettes · Optional OFL fonts &amp; Lucide SVGs</p>
 
 <p align="center">
   <a href="https://crates.io/crates/lumen-gpui-theme"><img src="https://img.shields.io/crates/v/lumen-gpui-theme?style=flat-square" alt="crates.io version"></a>
@@ -10,7 +10,7 @@
 
 [Lumen GPUI theme guide](https://lumen.santi020k.com/docs/frameworks/gpui)
 
-**Crate:** `lumen-gpui-theme` · **Rust:** 1.88 or later · **Dependencies:** none (zero runtime crates)
+**Crate:** `lumen-gpui-theme` · **Rust:** 1.88 or later · **Required dependencies:** none
 
 `lumen-gpui-theme` brings [Lumen UI](https://lumen.santi020k.com)'s design system to native
 [GPUI](https://www.gpui.rs/), [`gpui-ce`](https://gpui-ce.github.io), and
@@ -19,28 +19,35 @@ app to a specific pre-1.0 GPUI revision.
 
 ## Install
 
+In your Rust project, install the published crate from crates.io.
+
 ```sh
 cargo add lumen-gpui-theme
 ```
 
-or in `Cargo.toml`:
+The `Cargo.toml` example below targets Lumen 7. If Cargo resolves v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/gpui-theme#install).
 
 ```toml
 [dependencies]
-lumen-gpui-theme = "6.0"
+lumen-gpui-theme = "7.0"
 ```
 
 Optional Cargo features:
 
-| Feature | Default | What it adds                                                                                                                                              |
-| ------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fonts` | No      | Bundles Lumen's five OFL variable TrueType fonts (`Inter`, `Manrope`, `Bricolage Grotesque`, `Montserrat`, `Geist`) for `cx.text_system().add_fonts(...)` |
-| `icons` | No      | Bundles the canonical Lucide interface SVG catalog (`icons::lucide::*`) and `icons::load_asset_path` for GPUI's `AssetSource`                             |
+| Feature | Default | What it adds                                                                                                                  |
+| ------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `fonts` | No      | Loads six OFL variable TrueType fonts from `lumen-gpui-fonts` for `cx.text_system().add_fonts(...)`                           |
+| `icons` | No      | Bundles the canonical Lucide interface SVG catalog (`icons::lucide::*`) and `icons::load_asset_path` for GPUI's `AssetSource` |
 
 ```toml
 [dependencies]
-lumen-gpui-theme = { version = "6.0", features = ["fonts", "icons"] }
+lumen-gpui-theme = { version = "7.0", features = ["fonts", "icons"] }
 ```
+
+The optional `lumen-gpui-fonts` crate holds Inter, Manrope, Bricolage Grotesque, Montserrat,
+Geist, and JetBrains Mono. Enabling `fonts` keeps the `lumen_gpui_theme::fonts` API available.
+With the feature off, the theme download contains no TrueType files.
 
 ## Presets
 
@@ -51,7 +58,8 @@ sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight` 
 | Preset                  | ThemeSet file                | Primary typeface    | Desktop character                                                    |
 | ----------------------- | ---------------------------- | ------------------- | -------------------------------------------------------------------- |
 | `LumenPreset::Studio`   | `themes/lumen-studio.json`   | Inter               | Dense, quiet pro-tool look (`compact`, flat cards, hairline borders) |
-| `LumenPreset::Default`  | `themes/lumen-default.json`  | Inter               | Lumen 6 balanced foundation                                          |
+| `LumenPreset::Mono`     | `themes/lumen-mono.json`     | JetBrains Mono      | Compact monospaced controls and square corners                       |
+| `LumenPreset::Default`  | `themes/lumen-default.json`  | Inter               | Balanced foundation                                                  |
 | `LumenPreset::Paper`    | `themes/lumen-paper.json`    | Inter               | Warm editorial surfaces with serif heading preference                |
 | `LumenPreset::Luminous` | `themes/lumen-luminous.json` | Manrope             | High-clarity surfaces with pill controls                             |
 | `LumenPreset::Voltage`  | `themes/lumen-voltage.json`  | Inter               | High-contrast compact technical preset                               |
@@ -143,11 +151,11 @@ fn panel() -> impl IntoElement {
 [`gpui-ce`](https://gpui-ce.github.io) is a community-maintained fork of Zed's GPUI. Because this
 crate has no GPUI dependency, its tokens, fonts, and icons work there unchanged:
 
-| GPUI flavor                                     | Tokens (`rgb`/`rgba`/`hsla`) | Fonts and icons | `ThemeSet` JSON                      | Lumen widgets           |
-| ----------------------------------------------- | ---------------------------- | --------------- | ------------------------------------ | ----------------------- |
-| `gpui-kit` / `gpui-component` 0.12 (`gpui-pre`) | Yes                          | Yes             | Yes                                  | `lumen-gpui`            |
-| Zed `gpui`                                      | Yes                          | Yes             | Only through `gpui-component`        | Only through `gpui-kit` |
-| `gpui-ce` 0.3                                   | Yes                          | Yes             | No: `gpui-component` pins `gpui-pre` | `lumen-gpui-ce`         |
+| GPUI flavor                                    | Tokens (`rgb`/`rgba`/`hsla`) | Fonts and icons | `ThemeSet` JSON               | Lumen widgets           |
+| ---------------------------------------------- | ---------------------------- | --------------- | ----------------------------- | ----------------------- |
+| `gpui-kit` / `gpui-component` 1.0 (`gpui` 0.3) | Yes                          | Yes             | Yes                           | `lumen-gpui`            |
+| Zed `gpui`                                     | Yes                          | Yes             | Only through `gpui-component` | Only through `gpui-kit` |
+| `gpui-ce` 0.3                                  | Yes                          | Yes             | No, requires Zed’s `gpui`     | `lumen-gpui-ce`         |
 
 For widgets on `gpui-ce`, use
 [`lumen-gpui-ce`](https://github.com/santi020k/lumen/blob/main/packages/gpui-ce/README.md). It
@@ -160,7 +168,7 @@ To style plain `gpui-ce` elements yourself, use the typed tokens:
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-theme = { version = "6.0", features = ["fonts", "icons"] }
+lumen-gpui-theme = { version = "7.0", features = ["fonts", "icons"] }
 ```
 
 ```rust
@@ -223,7 +231,7 @@ CARGO_TARGET_DIR=/tmp/lumen-gpui-theme-target cargo test --all-features
 CARGO_TARGET_DIR=/tmp/lumen-gpui-theme-target cargo clippy --all-targets --all-features -- -D warnings
 ```
 
-Run the standalone native desktop showcase (with `gpui-kit 0.12`):
+Run the standalone native desktop showcase (with `gpui-kit 1.0`):
 
 ```sh
 CARGO_TARGET_DIR=/tmp/lumen-gpui-showcase-target cargo run --manifest-path packages/gpui-theme/examples/showcase/Cargo.toml
@@ -239,5 +247,5 @@ CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo test --manifest-path packages/g
 ## License
 
 [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE). Bundled fonts use the SIL Open Font
-License 1.1 ([FONT_NOTICES.md](FONT_NOTICES.md)) and Lucide icons use the ISC license
+License 1.1 ([font notices](https://github.com/santi020k/lumen/blob/main/packages/gpui-fonts/FONT_NOTICES.md)) and Lucide icons use the ISC license
 ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).

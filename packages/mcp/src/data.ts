@@ -70,6 +70,7 @@ export interface LumenMigrationContract {
     replacement: string
   }[]
   publication?: string
+  removedExports: string[]
   status: string
   targetVersion: string
 }
@@ -133,6 +134,11 @@ export interface LumenTypeRoleSnapshot {
   use: string
 }
 
+interface ReleasedCrate {
+  crate: string
+  version: string
+}
+
 interface LumenReleaseManifest {
   migration: {
     codemod: null | string
@@ -142,6 +148,11 @@ interface LumenReleaseManifest {
   }
   release: {
     compose: { artifacts: string[]; version: string }
+    dioxus: ReleasedCrate
+    gpui: ReleasedCrate
+    gpuiCe: ReleasedCrate
+    gpuiFonts: ReleasedCrate
+    gpuiTheme: ReleasedCrate
     npm: {
       packages: Record<
         string,
@@ -200,7 +211,7 @@ export interface LumenNativeImplementationSnapshot {
   symbol: string
 }
 
-/** Native platform keys in reporting order. `harmonyos` is the ArkUI pilot installed from source. */
+/** Native platform keys in reporting order. `harmonyos` is the ArkUI pilot on ohpm. */
 export const lumenNativePlatforms = ['react-native', 'swiftui', 'compose', 'harmonyos'] as const
 
 export type LumenNativePlatform = (typeof lumenNativePlatforms)[number]
@@ -513,10 +524,13 @@ interface LumenSetupSnapshot {
     createThemes: string[]
     initFrameworks: string[]
     packageName: string
+    typescriptPeer?: string
     version: string
   }
   /** Package-relative component stylesheet, such as `styles/components/button.css`, by component name. */
   componentStylesheets: Record<string, string>
+  /** GPUI component requests use the desktop crate. Older snapshots provide theme setup only. */
+  gpuiDesktop?: LumenSetupTargetSnapshot & { controls: { name: string; usage: string }[] }
   targets: Record<LumenSetupTarget, LumenSetupTargetSnapshot>
 }
 

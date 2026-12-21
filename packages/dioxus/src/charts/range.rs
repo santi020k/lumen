@@ -12,6 +12,7 @@ use super::geometry::{
     COMPACT_AXIS_LABEL_SIZE, Margin, RangeChartDatum, chart_size, range_geometry,
 };
 use super::model::{ChartLabels, ChartTone, format_with};
+use super::native_paints::{paint_attributes, plot_style, use_native_chart_paints};
 use super::scale::{CategoryTick, CategoryTickOptions, category_ticks, format_ticks, scale_value};
 use crate::class::{Glass, compose};
 
@@ -83,6 +84,7 @@ struct IntervalView {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn RangeChart(props: RangeChartProps) -> Element {
+    let native_paints = use_native_chart_paints(props.tone);
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
     let width = chart_size(props.width, 640.0);
@@ -232,6 +234,8 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
     let label_x = js_number(plot.left - 8.0);
     let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
     let viewbox_width = js_number(width);
+    let viewbox_height = js_number(height);
+    let svg_style = plot_style(native_paints, &viewbox_width, &viewbox_height);
 
     let axis_y = js_number(height - 12.0);
     let body = rsx! {
@@ -244,21 +248,37 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
             role: "region",
             tabindex: "0",
             hidden: empty,
-            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: {viewbox_width}", "viewBox": "{view_box}",
+            svg {
+                "aria-hidden": "true",
+                "style": "{svg_style}",
+                "viewBox": "{view_box}",
+                width: native_paints.map(|_| viewbox_width.clone()),
+                height: native_paints.map(|_| viewbox_height.clone()),
                 g { class: "ui-chart__grid",
                     for (key, y, text) in grid {
                         g { key: "{key}",
-                            line { x1: "{left}", x2: "{right}", y1: "{y}", y2: "{y}" }
-                            text { x: "{label_x}", y: "{y}", "{text}" }
+                            line {
+                                x1: "{left}", x2: "{right}", y1: "{y}", y2: "{y}",
+                                ..paint_attributes(native_paints, "grid-line", None),
+                            }
+                            text {
+                                x: "{label_x}", y: "{y}",
+                                ..paint_attributes(native_paints, "grid-label", None),
+                                "{text}"
+                            }
                         }
                     }
                 }
                 g { class: "ui-chart__axis-labels",
+                    ..paint_attributes(native_paints, "axis-label", None),
                     for (key, anchor, x, label) in category_ticks {
                         text { key: "{key}", x: "{x}", y: "{axis_y}", "text-anchor": anchor, "{label}" }
                     }
                 }
-                path { class: "ui-range-chart__area", d: "{geometry.area_path}" }
+                path {
+                    class: "ui-range-chart__area", d: "{geometry.area_path}",
+                    ..paint_attributes(native_paints, "range-area", None),
+                }
                 for interval in intervals.iter() {
                     line {
                         key: "{interval.key}",
@@ -269,6 +289,7 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
                         y1: "{interval.high}",
                         y2: "{interval.low}",
                         onclick: activate_on_click(interval.action.as_ref(), on_activate),
+                        ..paint_attributes(native_paints, "range-interval", None),
                         title { "{interval.title}" }
                     }
                 }
@@ -283,6 +304,7 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
                             height: "{interval.hit[2]}",
                             "data-ui-chart-datum": serialized(interval.action.as_ref()),
                             onclick: activate_on_click(interval.action.as_ref(), on_activate),
+                            ..paint_attributes(native_paints, "datum-hit", None),
                         }
                     }
                 }

@@ -1,7 +1,7 @@
 import { createLumenAmountFieldController, type LumenAmountFieldController } from '@santi020k/lumen-core'
 
 import { reportLumenRuntimeError } from '../report-error.js'
-import { queryScope } from '../scope.js'
+import { amountFieldScope, queryScope } from '../scope.js'
 
 const enhanced = new Map<HTMLElement, LumenAmountFieldController>()
 
@@ -18,14 +18,14 @@ export const cleanupAmountFields = (): void => {
  */
 export const initAmountFields = (scope: ParentNode): void => {
   for (const [root, controller] of enhanced) {
-    if (!root.isConnected) {
+    if (!root.isConnected || !root.matches(amountFieldScope.selector)) {
       controller.destroy()
 
       enhanced.delete(root)
     }
   }
 
-  for (const root of queryScope(scope, '[data-ui-amount-field]')) {
+  for (const root of queryScope(scope, amountFieldScope.selector)) {
     try {
       const controller = enhanced.get(root)
 

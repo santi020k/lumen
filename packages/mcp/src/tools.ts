@@ -25,8 +25,11 @@ import {
   lumenNativePlatforms
 } from './data.js'
 import { mergeImportStatements, resolveImportStatements } from './imports.js'
+import { nativeIconSetup } from './native-icons.js'
 import { normalize } from './normalize.js'
 import { type LumenThemeSummary, resolveTheme, themeSummary } from './themes.js'
+import { scanMarkup } from './validation-scan.js'
+import { webBatchSetup } from './web-setup.js'
 
 export interface CatalogChanges {
   added: string[]
@@ -1538,10 +1541,11 @@ export interface BatchRecipeSuggestion {
 export const maxBatchCharacters = 40_000
 
 /**
- * Text results of web batches count the compact text instead, which carries about twice as many
+ * Ordinary web batches count the text instead, which carries about twice as many
  * contracts per character as JSON. A deferred name costs the agent another request that sends its
  * whole context again, so a screen's worth of contracts (about 30) fits in one result, still well under
- * the 25,000-token cap. Structured results keep `maxBatchCharacters` of JSON.
+ * the 25,000-token cap. Structured results keep `maxBatchCharacters` of JSON. Combined setup and
+ * usage requests use that smaller budget for concise text.
  */
 export const maxWebBatchCharacters = 60_000
 
@@ -1991,15 +1995,22 @@ const isNamedType = (type: string): boolean => {
   return type.length > 0
 }
 
-const formatBatchProp = (prop: BatchProp): string =>
+const formatBatchProp = (prop: BatchProp, concise: boolean): string =>
   [
     `- ${prop.name}${prop.optional ? '?' : ''}: ${prop.values ?? prop.type}`,
     prop.values && isNamedType(prop.type) ? ` (${prop.type})` : '',
     prop.defaultValue ? ` = ${prop.defaultValue}` : '',
-    prop.description ? ` — ${briefText(prop.description)}` : ''
+    prop.description && !concise ? ` — ${briefText(prop.description)}` : ''
   ].join('')
 
-const formatBatchProps = (entry: BatchWebComponent): string => {
+const formatBatchAttribute = (row: ApiReferenceRow, concise: boolean): string => {
+  const description = concise ? '' : briefText(row.description)
+  const fallback = concise && row.defaultValue !== '-' ? ` = ${row.defaultValue}` : ''
+
+  return `- \`${row.attribute}\` ${row.values}${fallback}${description ? ` — ${description}` : ''}`
+}
+
+const formatBatchProps = (entry: BatchWebComponent, concise: boolean): string => {
   if (entry.attributes) return formatProps({ attributes: entry.attributes, props: [], propsExtends: null })
 
   const props = entry.props ?? []
@@ -2010,17 +2021,19 @@ const formatBatchProps = (entry: BatchWebComponent): string => {
 
   const header = entry.propsExtends ? `Props (also ${entry.propsExtends}):` : 'Props:'
 
-  return [header, ...props.map(formatBatchProp)].join('\n')
+  return [header, ...props.map(prop => formatBatchProp(prop, concise))].join('\n')
 }
 
 /** One line per part: its props inline, its stylesheet already in the merged imports. */
-const formatBatchParts = (parts: readonly WebPart[]): string[] =>
+const formatBatchParts = (parts: readonly WebPart[], concise: boolean): string[] =>
   parts.map(part => {
     const props = part.props.map(prop => `${prop.name}${prop.optional ? '?' : ''}: ${prop.type}`)
     const extended = part.propsExtends ? [`…${part.propsExtends}`] : []
     const signature = [...props, ...extended].join('; ')
 
-    return `- ${part.name}${part.description ? ` — ${briefText(part.description)}` : ''}${signature ? ` { ${signature} }` : ''}`
+    const description = part.description && !concise ? ` — ${briefText(part.description)}` : ''
+
+    return `- ${part.name}${description}${signature ? ` { ${signature} }` : ''}`
   })
 
 /** The keys of a row such as "Enter, Space on the trigger": the text before " on ", split at commas. */
@@ -2042,18 +2055,20 @@ const keyboardLine = (rows: readonly { key: string }[] | undefined): string =>
 /** Whether an example drives the component through its hook, so the hook's options matter. */
 const exampleUsesHook = (example: string | undefined, hook: string): boolean => example?.includes(`${hook}(`) ?? false
 
-const formatBatchWebComponent = (entry: BatchWebComponent, language: string): string => {
+// In a combined setup and usage call the agent has chosen these components. Omit selection
+// guidance and repeated descriptions, keeping examples, signatures, defaults and interaction details.
+const formatBatchWebComponent = (entry: BatchWebComponent, language: string, concise: boolean): string => {
   const sections = [
     `# ${entry.name}`,
-    entry.description,
+    concise ? '' : entry.description,
     entry.tagName ? `Custom element: <${entry.tagName}>` : '',
-    entry.relatedComponents ? `Parts and companions: ${entry.relatedComponents.join(', ')}` : ''
+    entry.relatedComponents && !concise ? `Parts and companions: ${entry.relatedComponents.join(', ')}` : ''
   ].filter(Boolean)
 
   if (entry.example !== undefined) {
-    sections.push(formatBatchProps(entry))
+    sections.push(formatBatchProps(entry, concise))
 
-    if (entry.parts) sections.push('Parts:', ...formatBatchParts(entry.parts))
+    if (entry.parts) sections.push('Parts:', ...formatBatchParts(entry.parts, concise))
 
     sections.push(`\`\`\`${language}`, entry.example, '```')
   }
@@ -2071,7 +2086,7 @@ const formatBatchWebComponent = (entry: BatchWebComponent, language: string): st
     )
   }
 
-  if (entry.guidance) sections.push(`Use: ${entry.guidance.when}`)
+  if (entry.guidance && !concise) sections.push(`Use: ${entry.guidance.when}`)
 
   const keyboard = keyboardLine(entry.keyboardInteractions)
 
@@ -2080,11 +2095,7 @@ const formatBatchWebComponent = (entry: BatchWebComponent, language: string): st
   if (entry.apiReference) {
     sections.push(
       language === 'tsx' ? 'More props:' : 'Attributes:',
-      ...entry.apiReference.map(row => {
-        const description = briefText(row.description)
-
-        return `- \`${row.attribute}\` ${row.values}${description ? ` — ${description}` : ''}`
-      })
+      ...entry.apiReference.map(row => formatBatchAttribute(row, concise))
     )
   }
 
@@ -2137,6 +2148,7 @@ const formatBatchDioxusComponent = (entry: BatchDioxusComponent): string => {
 
 /** What the shared sections need to know about the listed web components. */
 interface BatchTextContext {
+  concise: boolean
   /** Behavior setup sentences, each once, such as "Mount UIPrimitives once in the layout". */
   behaviorSetups: string[]
   /** Hooks an example calls; other hooks are named in one line, since the components need no hook. */
@@ -2194,15 +2206,7 @@ const formatBatchShared = (summary: BatchSummary, context: BatchTextContext): st
   ...(context.behaviorSetups.length > 0 ? ['', '## Behavior', ...context.behaviorSetups] : []),
   ...formatBatchHooks(summary.hooks ?? {}, context.usedHooks),
   ...(summary.sharedApiReference
-    ? [
-        '',
-        '## Shared attributes',
-        ...summary.sharedApiReference.map(row => {
-          const description = briefText(row.description)
-
-          return `- \`${row.attribute}\` ${row.values}${description ? ` — ${description}` : ''}`
-        })
-      ]
+    ? ['', '## Shared attributes', ...summary.sharedApiReference.map(row => formatBatchAttribute(row, context.concise))]
     : []),
   ...(summary.groups ?? []).flatMap((group, index) => [
     ...(index === 0 ? ['', '## Group notes'] : []),
@@ -2213,8 +2217,23 @@ const formatBatchShared = (summary: BatchSummary, context: BatchTextContext): st
   ])
 ]
 
-const batchTextContext = (entries: readonly BatchWebComponent[], hooks: Readonly<Record<string, BatchHook>>) => ({
-  behaviorSetups: [...new Set(entries.flatMap(entry => (entry.behavior?.setup ? [entry.behavior.setup] : [])))],
+const batchTextContext = (
+  entries: readonly BatchWebComponent[],
+  hooks: Readonly<Record<string, BatchHook>>,
+  sharedSetup: string | undefined
+) => ({
+  behaviorSetups: [
+    ...new Set(
+      entries
+        .map(entry => {
+          const setup = entry.behavior?.setup ?? ''
+
+          return sharedSetup && setup.startsWith(sharedSetup) ? setup.slice(sharedSetup.length).trim() : setup
+        })
+        .filter(Boolean)
+    )
+  ],
+  concise: sharedSetup !== undefined,
   usedHooks: new Set(Object.keys(hooks).filter(name => entries.some(entry => exampleUsesHook(entry.example, name))))
 })
 
@@ -2254,7 +2273,7 @@ const formatBatchText = (
       : []),
     ...formatBatchShared(summary, context),
     ...texts.flatMap(text => ['', text]),
-    ...(summary.parts ? ['', '## Related parts', ...formatBatchParts(summary.parts)] : []),
+    ...(summary.parts ? ['', '## Related parts', ...formatBatchParts(summary.parts, context.concise)] : []),
     ...formatTypes(summary.types)
   ].join('\n')
 
@@ -2271,6 +2290,7 @@ export const getComponents = (
   args: {
     detail?: BatchDetailLevel | undefined
     framework?: ComponentFrameworkFilter | undefined
+    includeSetup?: boolean | undefined
     names: readonly string[]
   },
   data: LumenData = loadLumenData(),
@@ -2278,6 +2298,8 @@ export const getComponents = (
 ): LumenToolResult<BatchSummary & { components: BatchComponent[]; framework: ComponentFrameworkFilter }> => {
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? 'usage'
+  const combined = framework !== 'dioxus' && args.includeSetup === true
+  const concise = combined && detail === 'usage'
   const missing: { message: string; name: string; suggestions?: string[] }[] = []
   const deferred: string[] = []
   const resolved = new Set<string>()
@@ -2296,18 +2318,23 @@ export const getComponents = (
   const packages = new Set<string>()
   const parts = new Map<string, WebPart>()
   const types = new Map<string, string>()
-  const names = args.names.slice(0, maxBatchComponents)
-  const overflow = args.names.slice(maxBatchComponents, maxRequestedComponents)
-  const budget = framework !== 'dioxus' && !options.structured ? maxWebBatchCharacters : maxBatchCharacters
+  // Repeated names and aliases share a contract. Resolve each spelling once before
+  // allocating slots so duplicates cannot push a requested component into another call.
+  const distinct = new Map<string, { name: string; found: FoundComponent | undefined }>()
+  for (const name of new Set(args.names.slice(0, maxRequestedComponents))) {
+    const found = findComponent(name, data)
+    const key = found?.component.name ?? name
+    if (!distinct.has(key)) distinct.set(key, { name, found })
+  }
+  const batch = [...distinct.values()].slice(0, maxBatchComponents)
+  const overflow = [...distinct.keys()].slice(maxBatchComponents)
+  const budget = framework !== 'dioxus' && !options.structured && !concise ? maxWebBatchCharacters : maxBatchCharacters
   // Requested components keep their own entries, so they are never listed again as related parts.
-  const requested = new Set(names.flatMap(name => findComponent(name, data)?.component.name ?? []))
+  const requested = new Set(batch.flatMap(({ found }) => found?.component.name ?? []))
   let used = 0
 
-  for (const name of names) {
-    const found = findComponent(name, data)
+  for (const { name, found } of batch) {
     const component = found?.component
-
-    if (component && resolved.has(component.name)) continue
 
     if (!component || !hasComponentFramework(component, framework)) {
       const { message, suggestions } = getComponent({ detail: 'summary', framework, name }, data).data
@@ -2352,9 +2379,11 @@ export const getComponents = (
     // Text results are measured as the text the model reads; structured results and Dioxus entries by their JSON.
     const size =
       web && !options.structured
-        ? formatBatchWebComponent(web.entry, batchLanguages[framework]).length +
-          (hook ? behaviorDetailLines(hook.value).join('\n').length : 0) +
-          formatBatchParts(additions.parts).join('\n').length +
+        ? formatBatchWebComponent(web.entry, batchLanguages[framework], concise).length +
+          (hook && (!concise || exampleUsesHook(web.entry.example, hook.name))
+            ? behaviorDetailLines(hook.value).join('\n').length
+            : 0) +
+          formatBatchParts(additions.parts, concise).join('\n').length +
           additions.types.reduce((total, [, text]) => total + text.length + 1, 0)
         : jsonLength(entry) +
           (hook ? jsonLength(hook.value) : 0) +
@@ -2409,15 +2438,7 @@ export const getComponents = (
     if ('packageName' in contract) packages.add(contract.packageName)
   }
 
-  // Names past the per-call limit wait for the next call, unless an earlier name already covered them.
-  for (const name of overflow) {
-    const known = findComponent(name, data)?.component.name
-    const deferredName = known ?? name
-
-    if (resolved.has(deferredName) || deferred.includes(deferredName)) continue
-
-    deferred.push(deferredName)
-  }
+  deferred.push(...overflow)
 
   const staticIcon =
     framework === 'react' && rendersIcon && !namedIcon ? webEntries.find(entry => entry.name === 'Icon') : undefined
@@ -2431,12 +2452,11 @@ export const getComponents = (
   }
 
   const shared = hoistSharedAttributes(webEntries)
-  const setup = staticIcon
+  const existingSetup = staticIcon
     ? 'The static Icon takes the icon prop. For a name chosen at runtime, import Icon from @santi020k/lumen-react.'
     : dioxusEntries[0]?.setup
-
   const dioxusComponents = dioxusEntries.map(entry => {
-    if (entry.setup !== setup) return entry
+    if (entry.setup !== existingSetup) return entry
 
     const { setup: _setup, ...rest } = entry
 
@@ -2446,6 +2466,21 @@ export const getComponents = (
   const components: BatchComponent[] = framework === 'dioxus' ? dioxusComponents : shared.components
 
   const importNames = new Set([...included, ...parts.keys()])
+  // Elements examples render additional tags, such as DialogTitle. Selective registration and
+  // styles must cover those children as well as the component the user asked for.
+  if (concise && framework === 'elements') {
+    const tags = new Set(webEntries.flatMap(entry => scanMarkup(entry.example ?? '').tags.map(tag => tag.name)))
+
+    for (const component of data.components) {
+      const { available, tagName } = component.frameworkDetails.elements
+      if (!available || !tagName || !tags.has(tagName) || importNames.has(component.name)) continue
+
+      importNames.add(component.name)
+      const style = webFrameworkDetail(component, framework, data).styleImport
+      if (style) styleImports.push(style)
+    }
+  }
+
   const iconSummary =
     framework !== 'dioxus' && detail === 'usage'
       ? batchIconSummary(framework, included, exampleIcons, rendersIcon, namedIcon, data)
@@ -2473,6 +2508,12 @@ export const getComponents = (
   }
 
   const merged = mergeImportStatements(importLines, batchNameFilter(importNames, importHooks, packages))
+  const setup =
+    combined && included.size > 0
+      ? [webBatchSetup(framework, framework === 'elements' ? importNames : included, data), existingSetup]
+          .filter(Boolean)
+          .join('\n')
+      : existingSetup
 
   const summary: BatchSummary = {
     deferred,
@@ -2494,12 +2535,18 @@ export const getComponents = (
   const texts =
     framework === 'dioxus'
       ? dioxusComponents.map(formatBatchDioxusComponent)
-      : shared.components.map(entry => formatBatchWebComponent(entry, batchLanguages[framework]))
+      : shared.components.map(entry => formatBatchWebComponent(entry, batchLanguages[framework], concise))
+
+  const context = batchTextContext(
+    shared.components,
+    summary.hooks ?? {},
+    concise ? data.setup.targets[framework].runtime.summary : undefined
+  )
 
   return {
     data: { components, framework, ...summary },
     ...(components.length === 0 ? { isError: true } : {}),
-    text: formatBatchText(framework, summary, texts, batchTextContext(shared.components, summary.hooks ?? {}))
+    text: formatBatchText(framework, summary, texts, context)
   }
 }
 
@@ -2608,7 +2655,7 @@ const nativeComponentDetail = (
   const common = {
     ...nativeComponentSummary(component),
     contract: component.contract,
-    guidance: component.guidance,
+    guidance: [component.guidance, ...nativeIconSetup(implementation)].join(' '),
     platform
   }
 
@@ -2699,7 +2746,8 @@ const formatNativeComponent = (
     component.contract,
     '',
     '## Guidance',
-    component.guidance
+    component.guidance,
+    ...nativeIconSetup(implementation)
   ]
 
   if (detail === 'summary') return sections.join('\n')
@@ -2811,7 +2859,7 @@ const nativeBatchComponent = (
     accessibility: component.accessibility,
     contract: component.contract,
     ...(implementation.exportName === implementation.symbol ? {} : { exportName: implementation.exportName }),
-    guidance: component.guidance,
+    guidance: [component.guidance, ...nativeIconSetup(implementation)].join(' '),
     name: component.name,
     packageName: implementation.packageName,
     summary: component.summary,

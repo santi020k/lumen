@@ -2,9 +2,9 @@
 
 import type { LumenHeadingLevel, LumenHeroLayout, LumenWorkspacePanelLayout } from '@santi020k/lumen-core'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
-import { InstallCommand } from './index.js'
+import { Banner, InstallCommand } from './index.js'
 import { Hero, PageHeader, SectionHeader, WorkspacePanel } from './server.js'
 
 /** Simulates untyped JavaScript or MDX callers that bypass the TypeScript contract. */
@@ -262,4 +262,37 @@ describe('WorkspacePanel', () => {
       'data-layout="stack"'
     )
   })
+})
+
+test('renders sticky notices with their accessible name before hydration', () => {
+  const html = renderToStaticMarkup(
+    <Banner sticky aria-label="Archive">
+      Read only
+    </Banner>
+  )
+  expect(html).toContain('ui-banner--sticky')
+  expect(html).toContain('aria-label="Archive"')
+  expect(html).toContain('Read only')
+  expect(renderToStaticMarkup(<Banner>News</Banner>)).not.toContain('ui-banner--sticky')
+})
+
+test('keeps section help out of the heading and binds each trigger to its own panel', () => {
+  const container = document.createElement('div')
+  container.innerHTML = renderToStaticMarkup(
+    <>
+      <SectionHeader help="One" helpLabel="Learn more" title="First" />
+      <SectionHeader help="Two" title="Second" />
+      <SectionHeader help="<b>Text</b>" helpMode="inline" title="Third" />
+      <SectionHeader help=" " title="Fourth" />
+    </>
+  )
+  const triggers = [...container.querySelectorAll('button')]
+  const ids = triggers.map(button => button.getAttribute('popovertarget'))
+  expect(ids).toHaveLength(2)
+  expect(new Set(ids).size).toBe(2)
+  expect(ids).toEqual([...container.querySelectorAll('[popover]')].map(panel => panel.id))
+  expect(triggers[0]?.textContent).toBe('Learn more')
+  expect(container.querySelector('h2')?.textContent).toBe('First')
+  expect(container.querySelector('details p')?.textContent).toBe('<b>Text</b>')
+  expect(container.querySelector('b')).toBeNull()
 })

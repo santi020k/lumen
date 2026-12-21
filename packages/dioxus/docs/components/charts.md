@@ -16,8 +16,7 @@ Shared types:
   line and combo strokes. The default `dash: None` keeps automatic series patterns; explicit
   `Solid` requests a continuous stroke. Areas, points, tables, and other chart families are
   unchanged. Direct `ChartSeries` struct literals must include `dash: None` unless overridden.
-  These patterns require a CSS-capable renderer; Native Line/Combo SVG styling remains limited
-  as described below.
+  Dioxus Native embeds the selected pattern in the SVG stroke.
 - `ChartTone`: `Series1` to `Series8`, `Brand`, `Accent`, `Success`, `Warning`, `Danger`, and
   `Neutral`. Series default to the series tone for their position.
 - `ChartDomain` (both bounds) and `ChartBounds` (optional bounds, such as `ChartBounds::max(20.0)`).
@@ -53,13 +52,12 @@ pass `width: 480.0` to preserve the earlier bar-chart proportions.
 Renderer notes that apply to every SVG chart:
 
 - Dioxus Native (Blitz) draws an inline `<svg>` as an image built from the element's own markup.
-  `BarChart`, `PieChart`, and `Sparkline` emit literal paint attributes generated from canonical
-  chart CSS and tokens, following the nearest `LumenTheme` scheme and preset (Default/light without a provider).
-  Nested themes and theme changes update those paints. These charts include intrinsic SVG
-  dimensions; Bar also uses a Native sizing fallback, while Pie keeps its canonical responsive
-  CSS sizing. Other SVG charts still use SVG defaults.
-  Custom CSS palettes, responsive SVG rules, and SVG animation effects remain unsupported by this
-  fallback; use the public `ChartTone` values for supported Native colors. SVG marks
+  Every built-in SVG chart includes intrinsic dimensions and literal paints generated from
+  chart CSS and tokens. Colors follow the nearest `LumenTheme` scheme and preset, including
+  nested themes and theme changes. The default is light with the Default preset. Heatmap cells
+  blend the same sRGB colors as the stylesheet. Use `LumenTheme`'s `native_svg_palette`
+  for custom colors such as `chart-series-1`, `chart-axis` or `chart-sequential-high`.
+  Blitz cannot infer arbitrary CSS overrides, responsive SVG rules or SVG animations. SVG marks
   cannot receive clicks. Legends, summaries, tables, and the datum action buttons
   still work. The span-based charts (`FunnelChart`, `BoxPlot`, `BulletChart`, `LollipopChart`,
   `DumbbellChart`) render fully on Native.
@@ -116,8 +114,7 @@ rsx! {
 }
 ```
 
-Renderer notes: on Dioxus Native the line uses SVG default colors (see the shared notes); the
-endpoint dot is HTML and keeps its tone.
+On Dioxus Native the SVG line and area use the selected tone. The endpoint dot is HTML.
 
 ## BarChart
 
@@ -382,9 +379,8 @@ rsx! {
 }
 ```
 
-Renderer notes: the markup matches lumen-react, including the cell class string. Dioxus Native (Blitz) draws inline SVG as an image built from the element's own markup, so
-Lumen's stylesheet does not reach the SVG marks there; the legend, summary, and table still carry
-the data. Invalid input
+Native embeds each day's fill and opacity in the SVG. A missing day retains its cross and border.
+Invalid input
 (an unparsable or out-of-range date, a duplicate date, a non-finite value, or a domain that does
 not enclose the values) renders the invalid-data status instead of a partial chart. Dates are
 calendar days in UTC, independent of the device time zone.
@@ -565,9 +561,7 @@ rsx! {
 ```
 
 Renderer notes: unequal widths with `Count`, overlapping or empty bins, negative counts, and
-non-finite numbers render the invalid-data status. Dioxus Native (Blitz) draws inline SVG as an image built from the element's own markup, so
-Lumen's stylesheet does not reach the SVG marks there; the legend, summary, and table still carry
-the data.
+non-finite numbers render the invalid-data status. Native embeds the selected tone on each bar.
 
 ## WaterfallChart
 
@@ -596,9 +590,8 @@ rsx! {
 
 Renderer notes: default tones are series-1 for totals, series-2 for increases, and series-5 for
 decreases. A duplicate id, a non-finite value, or an overflowing balance marks the chart invalid,
-because dropping one step would misstate every later balance. Dioxus Native (Blitz) draws inline SVG as an image built from the element's own markup, so
-Lumen's stylesheet does not reach the SVG marks there; the legend, summary, and table still carry
-the data.
+because dropping one step would misstate every later balance. Native embeds the bar colors and
+dashed connectors in the SVG.
 
 ## ChartMotion
 

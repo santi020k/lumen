@@ -857,6 +857,93 @@ words = [
 
 [[overrides]]
 files = [
+    "tokens/lumen.strings.json",
+    "packages/tokens/lumen.strings.json",
+    "packages/arkui/src/main/resources/es/element/string.json",
+    "packages/compose/src/main/res/values-es/lumen_strings.xml",
+    "packages/react-native/src/native-labels.generated.ts",
+    "packages/swift/Localization/Localizable.xcstrings",
+]
+words = ["Compartir", "Copiar", "Descartar", "Guardando"]
+
+[[overrides]]
+files = ["packages/astro/search-dialog*.test.ts"]
+words = ["Comandos", "Faltan", "letras"]
+
+[[overrides]]
+files = ["packages/dioxus/visual/Cargo.toml", "packages/dioxus/visual/src/main.rs"]
+words = ["anyrender", "imageops"]
+
+[[overrides]]
+files = ["packages/swift/README.md", "scripts/generate-native-strings.mjs", "scripts/native-strings.test.mjs"]
+words = ["xcstrings"]
+
+[[overrides]]
+files = ["packages/swift/Recipes.md"]
+words = ["shippingbox"]
+
+[[overrides]]
+files = ["packages/swift/Tests/LumenUITests/*.swift"]
+words = [
+    "Carpeta",
+    "Correo",
+    "Duración",
+    "Guardando",
+    "Obsoleto",
+    "Sesiones",
+    "Terminé",
+    "actualizado",
+    "borrador",
+    "cuatro",
+    "enviar",
+]
+
+[[overrides]]
+files = ["docs/ai-usage.md"]
+words = ["precios"]
+
+[[overrides]]
+files = ["apps/docs/scripts/capture-astro-starter.mjs"]
+words = ["Subsampling"]
+
+[[overrides]]
+files = ["apps/docs/src/lib/snippets-elements.test.ts"]
+words = ["ahora", "enviar"]
+
+[[overrides]]
+files = ["docs/marketing/ASTRO_STARTER.md"]
+words = ["homeware"]
+
+[[overrides]]
+files = ["packages/dioxus/src/data/table.rs"]
+words = ["unobserve"]
+
+[[overrides]]
+files = ["packages/gpui/src/components/image_comparison.rs"]
+words = ["prepaint"]
+
+[[overrides]]
+files = ["packages/gpui/src/theme.rs"]
+words = ["Menlo"]
+
+[[overrides]]
+files = ["packages/gpui/tests/code_diff.rs"]
+words = ["blanco"]
+
+[[overrides]]
+files = ["packages/gpui/tests/filmstrip.rs"]
+words = ["reselects"]
+
+[[overrides]]
+files = ["packages/mcp/evaluations/agent-cases.json"]
+words = ["guía", "instalado", "pertinentes", "secciones"]
+
+[[overrides]]
+files = ["scripts/evaluate-ai-agents.mjs"]
+words = ["dataurl"]
+
+[[overrides]]
+files = [
     "packages/swift/Sources/**/*.swift",
     "packages/swift/Tests/**/*.swift",
 ]

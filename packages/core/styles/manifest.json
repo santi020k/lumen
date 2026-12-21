@@ -26,8 +26,8 @@
   },
   "AmountField": {
     "stylesheet": "styles/components/amount-field.css",
-    "parts": ["input"],
-    "dependencies": []
+    "parts": ["input", "amount-field", "input-group"],
+    "dependencies": ["InputGroup"]
   },
   "Anchor": {
     "stylesheet": "styles/components/anchor.css",
@@ -103,6 +103,11 @@
     "stylesheet": "styles/components/badge.css",
     "parts": ["badge", "status-dot"],
     "dependencies": ["StatusDot"]
+  },
+  "Banner": {
+    "stylesheet": "styles/components/banner.css",
+    "parts": ["banner"],
+    "dependencies": []
   },
   "BarChart": {
     "stylesheet": "styles/components/bar-chart.css",
@@ -266,7 +271,7 @@
   },
   "Combobox": {
     "stylesheet": "styles/components/combobox.css",
-    "parts": ["button", "spinner", "input", "label", "combobox"],
+    "parts": ["button", "spinner", "input", "combobox", "label"],
     "dependencies": ["Button"]
   },
   "Command": {
@@ -391,7 +396,7 @@
   },
   "DropdownMenu": {
     "stylesheet": "styles/components/dropdown-menu.css",
-    "parts": ["menu"],
+    "parts": ["button", "menu"],
     "dependencies": []
   },
   "DropdownMenuContent": {
@@ -711,8 +716,8 @@
   },
   "NumberField": {
     "stylesheet": "styles/components/number-field.css",
-    "parts": ["input", "number-field"],
-    "dependencies": []
+    "parts": ["button", "spinner", "input", "number-field"],
+    "dependencies": ["Button"]
   },
   "PageHeader": {
     "stylesheet": "styles/components/page-header.css",
@@ -891,13 +896,13 @@
       "spinner",
       "input",
       "label",
+      "search-field",
       "dialog",
       "dialog-header",
       "dialog-title",
       "dialog-body",
       "dialog-close",
-      "search-dialog",
-      "search-field"
+      "search-dialog"
     ],
     "dependencies": [
       "Button",

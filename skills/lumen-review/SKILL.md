@@ -29,8 +29,8 @@ Lumen covers the interaction. Check required children, fallback behavior, and pl
 Don't flag a control whose native behavior the product requires, such as `NativeSelect` for a
 required native picker.
 Look for duplicate primitive implementations, incorrect compound children, raw palettes,
-application CSS that breaks public slots, and unsupported adapter APIs. When MCP is connected and
-the catalog matches the installed versions, use `lumen_validate` only for Astro, React, and Elements
+application CSS that breaks public slots, and unsupported adapter APIs. When the local MCP catalog
+matches the installed versions, use `lumen_validate` only for Astro, React, and Elements
 files as a first pass, then confirm each reported issue in context before listing it as a finding.
 Its composition warnings (nested cards, competing primary actions, glass on dense forms, literal
 font sizes and spacing, skipped heading levels, excess motion) are design findings, not defects.
@@ -63,9 +63,10 @@ aesthetic alone is no defect.
 
 When the surface is a new page or a sibling app, compare it with the existing pages: root
 appearance attributes (`data-theme`, `data-lumen-preset`, `data-lumen-palette`, `data-ui-density`),
-control heights, variants and tones used for the same meaning, and spacing. `lumen_get_project` (or
-`lumen context`) lists the existing app's attributes, runtime setters and variants, and
-`lumen_validate` with `projectPath` flags values it never uses as `new-variant`. Report defaults that
+control heights, variants and tones used for the same meaning, and spacing. On the local stdio
+server, `lumen_get_project` lists attributes, runtime setters and variants, and `lumen_validate`
+with `projectPath` flags values the app never uses as `new-variant`. With a hosted catalog,
+inspect the files locally or use `lumen context` when available. Report defaults that
 exist only in runtime code, and `aria-label` values that don't start with the element's visible text.
 
 For visualization, check that the encoding answers the product question, the selected chart exists
@@ -74,8 +75,8 @@ zeros. Verify localized context, readable exact data, and supported keyboard ins
 own aggregation, conversion rates, binning, and statistical policy; charts must not invent them.
 
 Use `lumen doctor --json` or `lumen doctor-native --json` for existing diagnostics when installed.
-Explain applicability instead of treating every advisory as a defect. Do not upload private
-source, credentials, or user data to the public catalog service.
+Explain applicability instead of treating every advisory as a defect. Keep private source,
+project paths, credentials and user data out of the public catalog service.
 
 Report only evidence-backed issues in priority order. Say when no actionable findings remain,
 list the checks performed, and identify any unverified behavior. Do not claim WCAG certification

@@ -19,6 +19,23 @@ export interface ChangelogRelease {
   version: string
 }
 
+// The changelog is generated before the stable tag and package-family audit.
+export const getChangelogHighlights = (
+  releases: readonly ChangelogRelease[],
+  candidate: { label: string; published: boolean; version: string },
+  lumen62Published: boolean
+) => {
+  const pending = new Map<string, string>()
+  if (!lumen62Published) pending.set('6.2.0', 'Preview')
+  if (!candidate.published) pending.set(candidate.version, candidate.label)
+  const latestRelease = releases.find(release => !pending.has(release.version))
+  const latestReleaseHref = latestRelease ? `#v${latestRelease.version}` : '#release-highlights'
+  const releaseLabel = (version: string) =>
+    pending.get(version) ?? (version === latestRelease?.version ? 'Latest release' : 'Release')
+
+  return { latestRelease, latestReleaseHref, releaseLabel }
+}
+
 const escapeHtml = (value: string): string =>
   value
     .replaceAll('&', '&amp;')

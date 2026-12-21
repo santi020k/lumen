@@ -116,9 +116,9 @@
       <lumen-card aria-labelledby="login-welcome-title" class="lumen-login-examples__card" role="article">
         <h3 id="login-welcome-title">Welcome back</h3>
         <p>Use a saved passkey or receive a code by email.</p>
-        <!-- Sample controls stay inert: the fieldset is aria-disabled, not disabled, and no handler is attached. -->
-        <fieldset aria-disabled="true" aria-labelledby="login-welcome-title" class="lumen-login-examples__controls">
-          <lumen-button type="button"><lumen-icon decorative name="key-round" size="sm"></lumen-icon> Sign in with a passkey</lumen-button>
+        <fieldset aria-labelledby="login-welcome-title" class="lumen-login-examples__controls">
+          <lumen-button type="button" disabled><lumen-icon decorative name="key-round" size="sm"></lumen-icon> Sign in with a passkey</lumen-button>
+          <div data-slot="oauth"><lumen-button type="button" variant="outline" disabled>Continue with OAuth</lumen-button></div>
           <lumen-separator></lumen-separator>
           <lumen-field>
             <lumen-label id="login-email-label">Email address</lumen-label>
@@ -132,30 +132,38 @@
               value="member@example.com"
             ></lumen-input>
           </lumen-field>
-          <lumen-button type="button" variant="secondary">Send sign-in code</lumen-button>
+          <div data-slot="captcha"></div>
+          <lumen-button type="button" variant="secondary" disabled>Send sign-in code</lumen-button>
         </fieldset>
         <p>No password to remember.</p>
       </lumen-card>
       <lumen-card aria-labelledby="login-inbox-title" class="lumen-login-examples__card" role="article">
         <h3 id="login-inbox-title">Check your inbox</h3>
         <p>If this address can sign in, a code will arrive shortly.</p>
-        <fieldset aria-disabled="true" aria-labelledby="login-inbox-title" class="lumen-login-examples__controls">
+        <fieldset aria-labelledby="login-inbox-title" class="lumen-login-examples__controls">
           <lumen-field>
             <lumen-label id="login-code-label">Email code</lumen-label>
-            <lumen-input
-              aria-describedby="login-code-hint"
-              aria-labelledby="login-code-label"
-              autocomplete="one-time-code"
-              id="login-code"
-              inputmode="numeric"
-              name="login-code"
-              placeholder="Enter your code"
-              readonly
-            ></lumen-input>
+            <lumen-input-otp>
+              <input
+                data-ui-input-otp-native
+                aria-describedby="login-code-hint"
+                aria-labelledby="login-code-label"
+                autocomplete="one-time-code"
+                id="login-code"
+                inputmode="numeric"
+                maxlength="6"
+                name="login-code"
+                pattern="[0-9]{6}"
+                required
+              />
+            </lumen-input-otp>
             <p id="login-code-hint">Paste the complete code from your email.</p>
           </lumen-field>
-          <lumen-button type="button">Verify and continue</lumen-button>
-          <lumen-button type="button" variant="ghost">Resend code</lumen-button>
+          <lumen-button type="button" disabled>Verify and continue</lumen-button>
+          <div data-auth-resend>
+            <lumen-button type="button" variant="ghost" data-resend disabled><span data-resend-label>Resend code</span></lumen-button>
+            <p data-resend-status role="status"></p>
+          </div>
         </fieldset>
         <p>Entered the wrong address? Return to email sign-in.</p>
       </lumen-card>

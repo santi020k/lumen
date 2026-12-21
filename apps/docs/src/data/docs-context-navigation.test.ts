@@ -57,7 +57,8 @@ describe('documentation context navigation', () => {
       '/docs/migrations/v2-to-v3',
       '/docs/migrations/v3-to-v4',
       '/docs/migrations/v4-to-v5',
-      '/docs/migrations/v5-to-v6'
+      '/docs/migrations/v5-to-v6',
+      '/docs/migrations/v6-to-v7'
     ]
 
     for (const route of routes) {
@@ -65,8 +66,8 @@ describe('documentation context navigation', () => {
     }
   })
 
-  it('makes the v6 overview discoverable from shared documentation', () => {
-    expect(getCurrentDocsContextLink(getDocsContextLinks(undefined), '/docs/whats-new')?.label).toBe('New in Lumen 6')
+  it.each(['/docs/whats-new', '/docs/whats-new/v7'])('keeps release highlights active on %s', route => {
+    expect(getCurrentDocsContextLink(getDocsContextLinks(undefined), route)?.label).toBe('Release highlights')
     expect(sharedDocumentationLinks.some(link => link.href === '/docs/whats-new')).toBe(true)
   })
 

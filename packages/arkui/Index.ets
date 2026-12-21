@@ -81,6 +81,7 @@ export {
   lumenTextColor,
   lumenTextStyle
 } from './src/main/ets/components/Styles'
+export { LumenNamedTheme, LumenNamedThemes } from './src/main/ets/theme/NamedThemes.generated'
 export { LumenTheme } from './src/main/ets/theme/LumenTheme'
 export {
   LumenMotionIntensity,
@@ -145,6 +146,7 @@ export { LumenListRow } from './src/main/ets/components/LumenListRow'
 export { LumenBanner } from './src/main/ets/components/LumenBanner'
 export { LumenStat } from './src/main/ets/components/LumenStat'
 export { LumenSectionHeader } from './src/main/ets/components/LumenSectionHeader'
+export { LumenWorkspacePanel } from './src/main/ets/components/LumenWorkspacePanel'
 export { LumenStatusBar } from './src/main/ets/components/LumenStatusBar'
 export { LumenPicker } from './src/main/ets/components/LumenPicker'
 export { LumenSlider } from './src/main/ets/components/LumenSlider'

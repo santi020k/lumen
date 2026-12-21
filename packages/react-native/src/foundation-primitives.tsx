@@ -32,7 +32,6 @@ import {
   resolveLumenControlRadius,
   resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
-  resolveLumenHeadingFontFamilyStyle,
   resolveLumenPressableStyle,
   resolveLumenSurfaceColor,
   resolveLumenTextColor,
@@ -48,7 +47,7 @@ import {
 } from './toolbar-context.js'
 
 export type LumenTextTone = 'danger' | 'default' | 'muted' | 'soft' | 'success' | 'warning'
-export type LumenTextVariant = 'body' | 'caption' | 'label' | 'title'
+export type LumenTextVariant = 'body' | 'caption' | 'label' | 'title' | 'display' | 'headline' | 'titleSm'
 
 export interface LumenTextProps extends TextProps {
   ref?: LumenTextRef
@@ -65,6 +64,7 @@ export const LumenText = ({
 }: LumenTextProps): ReactElement => {
   const theme = useLumenTheme()
   const contentColor = useLumenControlContentColor()
+  const heading = variant === 'display' || variant === 'headline' || variant === 'titleSm'
 
   const color =
     tone === 'default'
@@ -73,14 +73,10 @@ export const LumenText = ({
 
   return (
     <Text
+      accessibilityRole={heading ? 'header' : undefined}
       ref={ref}
       {...props}
-      style={[
-        { color },
-        resolveLumenTextStyle(theme, variant, Platform.OS),
-        variant === 'title' && resolveLumenHeadingFontFamilyStyle(theme, Platform.OS),
-        style
-      ]}
+      style={[{ color }, resolveLumenTextStyle(theme, variant, Platform.OS), style]}
     />
   )
 }

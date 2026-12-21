@@ -28,6 +28,7 @@ const [
     [
       'ai-surfaces',
       'badge',
+      'banner',
       'button',
       'button-link',
       'card',
@@ -88,6 +89,7 @@ const [
       'device-frame',
       'amount-field',
       'attachments',
+      'banner',
       'bullet-chart',
       'comparison-chart',
       'combobox',

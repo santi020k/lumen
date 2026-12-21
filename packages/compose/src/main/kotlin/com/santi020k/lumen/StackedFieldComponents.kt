@@ -7,9 +7,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
@@ -168,8 +175,8 @@ private fun lumenFieldDecorationColors(colors: LumenColorPalette): TextFieldColo
  */
 @Composable
 internal fun LumenStackedTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    value: String = "",
+    onValueChange: (String) -> Unit = {},
     modifier: Modifier,
     label: String?,
     enabled: Boolean = true,
@@ -181,14 +188,22 @@ internal fun LumenStackedTextField(
     accessibleName: String? = null,
     singleLine: Boolean = true,
     minLines: Int = 1,
+    maxLines: Int = Int.MAX_VALUE,
     minHeight: Dp = LumenFieldMinHeight,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
-    interactionSource: MutableInteractionSource? = null
+    interactionSource: MutableInteractionSource? = null,
+    state: TextFieldState? = null,
+    obfuscation: TextObfuscationMode? = null,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
+    onKeyboardAction: KeyboardActionHandler? = null
 ) {
+    val oneLine = if (state == null) singleLine else lineLimits == TextFieldLineLimits.SingleLine
     val colors = LocalLumenTheme.current.colors
     val source = interactionSource ?: remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -197,54 +212,91 @@ internal fun LumenStackedTextField(
     val textStyle = lumenTextStyle(16.sp, lineHeight = 24.sp).copy(color = chrome.text)
     val decorationColors = lumenFieldDecorationColors(colors)
     val placeholderSlot: (@Composable () -> Unit)? = placeholder?.let { text ->
-        { Text(text = text, style = textStyle.copy(color = colors.inkMuted), maxLines = if (singleLine) 1 else Int.MAX_VALUE) }
+        { Text(text = text, style = textStyle.copy(color = colors.inkMuted), maxLines = if (oneLine) 1 else Int.MAX_VALUE) }
     }
 
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier.defaultMinSize(minWidth = LumenFieldMinWidth),
-        enabled = enabled,
-        readOnly = readOnly,
-        textStyle = textStyle,
-        keyboardOptions = keyboardOptions,
-        keyboardActions = keyboardActions,
-        singleLine = singleLine,
-        maxLines = if (singleLine) 1 else Int.MAX_VALUE,
-        minLines = if (singleLine) 1 else minLines.coerceAtLeast(1),
-        visualTransformation = visualTransformation,
-        interactionSource = source,
-        cursorBrush = SolidColor(if (invalid) colors.danger else colors.brand),
-        decorationBox = { innerTextField ->
-            LumenFieldStack(
-                label = {
-                    when {
-                        label != null -> LumenFieldLabel(label)
-                        accessibleName != null && (placeholder == null || value.isNotEmpty()) ->
-                            LumenSemanticFieldLabel(accessibleName)
-                    }
-                },
-                field = {
-                    Box(Modifier.heightIn(min = maxOf(minHeight, LumenFieldMinHeight)), propagateMinConstraints = true) {
-                        OutlinedTextFieldDefaults.DecorationBox(
-                            value = value,
-                            innerTextField = innerTextField,
-                            enabled = enabled,
-                            singleLine = singleLine,
-                            visualTransformation = visualTransformation,
-                            interactionSource = source,
-                            isError = invalid,
-                            placeholder = placeholderSlot,
-                            leadingIcon = leadingIcon,
-                            trailingIcon = trailingIcon,
-                            colors = decorationColors,
-                            contentPadding = lumenFieldContentPadding(singleLine),
-                            container = { Box(Modifier.lumenFieldChrome(chrome, frame)) }
-                        )
-                    }
-                },
-                message = { if (message != null) LumenFieldMessage(message, messageIsError) }
-            )
-        }
-    )
+    val fieldModifier = modifier.defaultMinSize(minWidth = LumenFieldMinWidth)
+    val cursor = SolidColor(if (invalid) colors.danger else colors.brand)
+    val decoration: @Composable (@Composable () -> Unit) -> Unit = { innerTextField ->
+        val content = state?.text?.toString() ?: value
+        LumenFieldStack(
+            label = {
+                when {
+                    label != null -> LumenFieldLabel(label)
+                    accessibleName != null && (placeholder == null || content.isNotEmpty()) ->
+                        LumenSemanticFieldLabel(accessibleName)
+                }
+            },
+            field = {
+                Box(Modifier.heightIn(min = maxOf(minHeight, LumenFieldMinHeight)), propagateMinConstraints = true) {
+                    OutlinedTextFieldDefaults.DecorationBox(
+                        value = content,
+                        innerTextField = innerTextField,
+                        enabled = enabled,
+                        singleLine = oneLine,
+                        visualTransformation = visualTransformation,
+                        interactionSource = source,
+                        isError = invalid,
+                        placeholder = placeholderSlot,
+                        leadingIcon = leadingIcon,
+                        trailingIcon = trailingIcon,
+                        colors = decorationColors,
+                        contentPadding = lumenFieldContentPadding(oneLine),
+                        container = { Box(Modifier.lumenFieldChrome(chrome, frame)) }
+                    )
+                }
+            },
+            message = { if (message != null) LumenFieldMessage(message, messageIsError) }
+        )
+    }
+
+    if (state != null && obfuscation != null) {
+        BasicSecureTextField(
+            state = state,
+            modifier = fieldModifier,
+            enabled = enabled,
+            readOnly = readOnly,
+            textStyle = textStyle,
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = onKeyboardAction,
+            textObfuscationMode = obfuscation,
+            interactionSource = source,
+            cursorBrush = cursor,
+            decorator = { innerTextField -> decoration(innerTextField) }
+        )
+    } else if (state != null) {
+        BasicTextField(
+            state = state,
+            modifier = fieldModifier,
+            enabled = enabled,
+            readOnly = readOnly,
+            textStyle = textStyle,
+            keyboardOptions = keyboardOptions,
+            onKeyboardAction = onKeyboardAction,
+            inputTransformation = inputTransformation,
+            outputTransformation = outputTransformation,
+            lineLimits = lineLimits,
+            interactionSource = source,
+            cursorBrush = cursor,
+            decorator = { innerTextField -> decoration(innerTextField) }
+        )
+    } else {
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = fieldModifier,
+            enabled = enabled,
+            readOnly = readOnly,
+            textStyle = textStyle,
+            keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
+            singleLine = singleLine,
+            maxLines = if (singleLine) 1 else maxLines.coerceAtLeast(minLines.coerceAtLeast(1)),
+            minLines = if (singleLine) 1 else minLines.coerceAtLeast(1),
+            visualTransformation = visualTransformation,
+            interactionSource = source,
+            cursorBrush = cursor,
+            decorationBox = decoration
+        )
+    }
 }

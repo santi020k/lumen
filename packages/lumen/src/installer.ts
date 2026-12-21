@@ -94,6 +94,7 @@ const loadRecipeTemplateFiles = async (
     ...(target !== 'react' && visualProductBlocks.has(itemName)
       ? [join(templatesRoot, 'shared', 'visual-blocks')]
       : []),
+    ...(target === 'react' ? [] : [join(templatesRoot, 'shared', 'dom', itemName)]),
     join(templatesRoot, 'shared', itemName),
     join(templatesRoot, target, itemName)
   ]

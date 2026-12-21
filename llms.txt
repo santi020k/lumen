@@ -4,6 +4,13 @@
 
 Read the smallest source that answers the question. Package READMEs run from 50,000 to 110,000 characters; don't read one whole.
 
+## Lumen 7 preview
+
+- Confirm the installed major and the server's `lumen_get_meta` before using the preview. The repository manifest lists target versions. Check publication separately.
+- For a requested upgrade, read the [v7 release notes](https://lumen.santi020k.com/docs/whats-new/v7) and [v6 to v7 guide](https://lumen.santi020k.com/docs/migrations/v6-to-v7). Request `lumen_get_migration` with `targetVersion: "7.0.0"` on a compatible server. There is no `lumen migrate v7` command.
+- Import core phone helpers from `@santi020k/lumen-core/phone`, browser loaders from `/phone-loader` and `/phone-flags`, and the icon catalog from `/icons`. Elements chart and phone constructors use the adapter's `/charts` and `/phone` entries.
+- On React Native, use per-icon graphics, import phone fields from `@santi020k/lumen-react-native/phone` and opt in to bundled fonts. Link only the SwiftUI products and Compose artifacts the app uses.
+
 ## Start here
 
 - [Lumen MCP server](https://lumen.santi020k.com/docs/mcp): run `npx -y @santi020k/lumen-mcp` in the project; it registers only the tools for the frameworks it detects. The hosted endpoint is `https://mcp.lumen.santi020k.com/mcp`; add `?target=<framework>` to register one target's tools. It returns setup steps, usage contracts, tokens, icons and web validation.
@@ -22,7 +29,7 @@ Read the smallest source that answers the question. Package READMEs run from 50,
 - Astro components load their own CSS. Mount `UIPrimitives` from `@santi020k/lumen-astro/runtime` once in the layout for interactive components, and await `window.LumenInitUiPrimitives(container)` after inserting markup.
 - React and Elements import `styles/foundation.css` once plus `styles/components/<kebab-name>.css` for each component, including conditional and runtime-inserted content, and paint `body` with `hsl(var(--canvas))`, `hsl(var(--ink))` and `var(--ui-font)`.
 - Elements call `defineLumenElements()` from `@santi020k/lumen-elements/define` once. React behavior comes from the components and hooks such as `useDialog`; don't mount the Astro runtime there. React Native mounts one `LumenProvider` and needs no stylesheet.
-- For native setup, call `lumen_get_setup` with `swiftui`, `widgetkit`, `compose`, `wearos`, `harmonyos`, `dioxus` or `gpui`. ArkUI is a pilot installed from a pinned checkout with an ohpm file dependency without a stability guarantee or device verification; check operating-system support before adoption.
+- For native setup, call `lumen_get_setup` with `swiftui`, `widgetkit`, `compose`, `wearos`, `harmonyos`, `dioxus` or `gpui`. Install the ArkUI pilot with `ohpm install @santi020k/lumen-arkui@6.0.0`. For the Lumen 7 preview use a pinned `file:` dependency. Check operating-system support and device behavior before adoption.
 - Style presets (paper, luminous, voltage, signal, classic, studio, aura) load from `styles/themes/<name>.css` with `data-lumen-preset`. For brand colors, generate a palette with `createLumenPalette` from `@santi020k/lumen-core` and apply it with `data-lumen-palette` instead of adding a theme.
 - Use only public tokens: canvas, surface, surface-muted, surface-strong, line, ink, ink-soft, ink-muted, brand, brand-solid, brand-soft, on-brand, accent, success, warning, danger, on-danger.
 - Tailwind is optional; Lumen components need no Tailwind configuration.
@@ -39,7 +46,7 @@ Read the smallest source that answers the question. Package READMEs run from 50,
 - [Astro](https://lumen.santi020k.com/docs/frameworks/astro), [React](https://lumen.santi020k.com/docs/frameworks/react), [Web Components](https://lumen.santi020k.com/docs/frameworks/elements) and [React Native](https://lumen.santi020k.com/docs/react-native): setup for each adapter.
 - [Components](https://lumen.santi020k.com/docs/components): one page per web component with Astro, React and Elements examples.
 - [Build UI with AI](https://lumen.santi020k.com/guides/build-ui-with-ai): a tested Astro and React adoption example with a reusable prompt.
-- [Migrations](https://lumen.santi020k.com/docs/migrations): a guide for each major version, including v5 to v6.
+- [Migrations](https://lumen.santi020k.com/docs/migrations): a guide for each major version, including the v7 preview.
 
 ## Optional
 

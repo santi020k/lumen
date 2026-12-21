@@ -1,5 +1,7 @@
 import releaseManifest from '../../../../registry/release-manifest.json' with { type: 'json' }
 
+import { swiftPackageIdentity, swiftPackageUrl, swiftPackageVersion } from './swift-package'
+
 interface WearableCodeExample {
   code: string
   label: string
@@ -8,7 +10,7 @@ interface WearableCodeExample {
 }
 
 export const wearableReleaseNote =
-  'These examples follow the Lumen 6 release plan. Confirm the matching Swift tag and Maven Central artifacts are published before pinning them. The source playgrounds can run from this checkout without a published package.'
+  'These examples use Lumen 7, including the separate icon products. Confirm the matching Swift tag and Maven Central artifacts are published before pinning them. The source playgrounds can run from this checkout without a published package.'
 
 export const wearableComponentLinks = [
   { name: 'Action', slug: 'wearable-action', summary: 'One essential action with a concise accessible name.' },
@@ -41,13 +43,13 @@ export const wearableSetupExamples: WearableCodeExample[] = [
   {
     code: `// Package.swift: dependency and product for your existing watch target.
 .package(
-    url: "https://github.com/santi020k/lumen",
-    exact: "${releaseManifest.release.swift.tag.slice(1)}"
+    url: "${swiftPackageUrl}",
+    exact: "${swiftPackageVersion}"
 )
 
 // In that target's dependencies. Add LumenIcons for the catalog icons the screen below uses.
-.product(name: "LumenUI", package: "lumen"),
-.product(name: "LumenIcons", package: "lumen")`,
+.product(name: "LumenUI", package: "${swiftPackageIdentity}"),
+.product(name: "LumenIcons", package: "${swiftPackageIdentity}")`,
     label: 'Swift Package Manager',
     language: 'swift',
     value: 'swift'

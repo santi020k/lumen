@@ -18,6 +18,9 @@ use super::model::{
     ChartBounds, ChartDatum, ChartLabels, ChartSeries, ChartSeriesDash, ChartTone, ChartX,
     format_with, summarize,
 };
+use super::native_paints::{
+    line_attributes, paint_attributes, plot_style, use_native_chart_paints,
+};
 use super::scale::{
     CategoryTick, CategoryTickOptions, LabelContext, align_series, axis_domain, category_label,
     category_ticks, chart_categories, chart_ticks, format_ticks, has_chart_data, scale_value,
@@ -123,7 +126,7 @@ pub struct ComboChartProps {
 
 struct BarView {
     key: String,
-    class: &'static str,
+    tone: ChartTone,
     x: String,
     y: String,
     width: String,
@@ -141,6 +144,7 @@ struct PointView {
 }
 
 struct LineView {
+    tone: ChartTone,
     dash: Option<ChartSeriesDash>,
     key: String,
     class: String,
@@ -154,6 +158,7 @@ struct LineView {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn ComboChart(props: ComboChartProps) -> Element {
+    let native_paints = use_native_chart_paints(ChartTone::Series1);
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
     let width = chart_size(props.width, 640.0);
@@ -275,7 +280,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
 
             BarView {
                 key: format!("{}:{}", mark.series_id, mark.category.key()),
-                class: mark.tone.class_name(),
+                tone: mark.tone,
                 x: js_number(mark.x),
                 y: js_number(mark.y),
                 width: js_number(mark.width),
@@ -347,6 +352,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                 } else {
                     Vec::new()
                 },
+                tone,
                 dash: item.dash,
                 path: geometry.path.clone(),
                 points,
@@ -432,6 +438,8 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
     let label_x = js_number(plot_left - 8.0);
     let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
     let viewbox_width = js_number(width);
+    let viewbox_height = js_number(height);
+    let svg_style = plot_style(native_paints, &viewbox_width, &viewbox_height);
 
     let axis_y = js_number(height - 12.0);
     let body = rsx! {
@@ -447,16 +455,29 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
             role: "region",
             tabindex: "0",
             hidden: !has_data,
-            svg { "aria-hidden": "true", "style": "--ui-chart-viewbox-width: {viewbox_width}", "viewBox": "{view_box}",
+            svg {
+                "aria-hidden": "true",
+                "style": "{svg_style}",
+                "viewBox": "{view_box}",
+                width: native_paints.map(|_| viewbox_width.clone()),
+                height: native_paints.map(|_| viewbox_height.clone()),
                 g { class: "ui-chart__grid",
                     for (key, y, text) in grid {
                         g { key: "{key}",
-                            line { x1: "{left}", x2: "{right}", y1: "{y}", y2: "{y}" }
-                            text { x: "{label_x}", y: "{y}", "{text}" }
+                            line {
+                                x1: "{left}", x2: "{right}", y1: "{y}", y2: "{y}",
+                                ..paint_attributes(native_paints, "grid-line", None),
+                            }
+                            text {
+                                x: "{label_x}", y: "{y}",
+                                ..paint_attributes(native_paints, "grid-label", None),
+                                "{text}"
+                            }
                         }
                     }
                 }
                 g { class: "ui-chart__axis-labels",
+                    ..paint_attributes(native_paints, "axis-label", None),
                     for (key, anchor, x, label) in axis_ticks {
                         text { key: "{key}", x: "{x}", y: "{axis_y}", "text-anchor": anchor, "{label}" }
                     }
@@ -466,13 +487,14 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                         rect {
                             key: "{bar.key}",
                             "data-ui-chart-datum": serialized(bar.action.as_ref()),
-                            class: bar.class,
+                            class: bar.tone.class_name(),
                             height: "{bar.height}",
-                            rx: "4",
+                            rx: native_paints.is_none().then_some("4"),
                             width: "{bar.width}",
                             x: "{bar.x}",
                             y: "{bar.y}",
                             onclick: activate_on_click(bar.action.as_ref(), on_activate),
+                            ..paint_attributes(native_paints, "bar", Some(bar.tone)),
                             title { "{bar.title}" }
                         }
                     }
@@ -487,6 +509,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                                 y: "{bar.hit[3]}",
                                 "data-ui-chart-datum": serialized(bar.action.as_ref()),
                                 onclick: activate_on_click(bar.action.as_ref(), on_activate),
+                                ..paint_attributes(native_paints, "datum-hit", None),
                             }
                         }
                     }
@@ -494,12 +517,16 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                 for line in line_views.iter() {
                     g { key: "{line.key}", class: "{line.class}",
                         for area in line.areas.iter() {
-                            path { key: "{area}", class: "ui-line-chart__area", d: "{area}" }
+                            path {
+                                key: "{area}", class: "ui-line-chart__area", d: "{area}",
+                                ..paint_attributes(native_paints, "line-area", Some(line.tone)),
+                            }
                         }
                         path {
                             class: "ui-line-chart__line",
                             "data-ui-chart-dash": line.dash.map(ChartSeriesDash::as_str),
                             d: "{line.path}",
+                            ..line_attributes(native_paints, line.tone, line.dash),
                         }
                         for point in line.points.iter() {
                             circle {
@@ -508,6 +535,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                                 cx: "{point.cx}",
                                 cy: "{point.cy}",
                                 r: "3.5",
+                                ..paint_attributes(native_paints, "line-point", Some(line.tone)),
                             }
                         }
                         if on_activate.is_some() {
@@ -520,6 +548,7 @@ pub fn ComboChart(props: ComboChartProps) -> Element {
                                     r: "10",
                                     "data-ui-chart-datum": serialized(point.action.as_ref()),
                                     onclick: activate_on_click(point.action.as_ref(), on_activate),
+                                    ..paint_attributes(native_paints, "datum-hit", None),
                                 }
                             }
                         }

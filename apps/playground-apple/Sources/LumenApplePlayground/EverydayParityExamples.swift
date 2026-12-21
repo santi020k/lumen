@@ -11,6 +11,8 @@ struct EverydayParityExamples: View {
     @State private var channels: Set<String> = ["email"]
     @State private var selectedCard = true
     @State private var plan = "team"
+    @State private var billingCode = ""
+    @State private var reviewingPlan = false
     @State private var invalid = false
     @State private var presented = true
     @State private var tags: [LumenTagItem] = [
@@ -98,6 +100,15 @@ struct EverydayParityExamples: View {
                     .init(id: "team", label: "Team", description: "Shared work and review for your team.", icon: .users),
                     .init(id: "enterprise", label: "Enterprise", description: "Contact the workspace owner.", isDisabled: true)
                 ])
+                LumenButton("Review plan", intent: .secondary) { reviewingPlan = true }
+                    .sheet(isPresented: $reviewingPlan) {
+                        PlanReview(plan: plan)
+                            .presentationDetents([.medium, .large])
+                    }
+                LumenInlineEdit(.localizedKey("Billing code"), value: $billingCode,
+                                editLabel: .localizedKey("Edit billing code")) { code in
+                    code.count < 3 ? .localizedKey("Enter at least three characters") : nil
+                }
             }
         }
         if matches("Tag group") {
@@ -130,6 +141,90 @@ struct EverydayParityExamples: View {
                     LumenStatusDot(label: "Inherited foreground").foregroundStyle(theme.colors.accent)
                 }.padding(.vertical, LumenSpacing.md)
             }
+        }
+    }
+}
+
+/// A local draft. Each row, disclosure, and accessory keeps its own activation and focus.
+private struct PlanReview: View {
+    @Environment(\.dismiss) private var dismiss
+    let plan: String
+    @State private var interval = "month"
+    @State private var seats = 0
+    @State private var remind = false
+    @State private var previewing = false
+
+    private let intervals = [
+        LumenSelectionOption("Monthly", value: "month"),
+        LumenSelectionOption("Yearly", value: "year")
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: LumenSpacing.lg) {
+                LumenSectionHeader(plan == "team" ? "Team plan" : "Personal plan")
+                LumenCard(padding: .none) {
+                    VStack(spacing: 0) {
+                        ForEach(intervals) { option in
+                            if option.id != intervals.first?.id { LumenDivider() }
+                            LumenListRow(isSelected: interval == option.id, action: { interval = option.id }) {
+                                LumenIcon(systemName: interval == option.id ? "checkmark.circle.fill" : "circle")
+                            } content: {
+                                LumenText(.verbatim(option.title)).frame(minHeight: 44)
+                            }
+                        }
+                    }
+                }
+                seatControls
+                LumenDisclosure("Schedule") {
+                    LumenCheckbox("Remind before renewal", isChecked: $remind)
+                }
+            }
+            .padding(LumenSpacing.lg)
+            .disabled(previewing)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            LumenSurface(padding: .md, radius: .none) {
+                if previewing {
+                    LumenToast("Plan preview", description: preview, onDismiss: { previewing = false }) {
+                        LumenButtonGroup {
+                            LumenButton("Edit", intent: .secondary) { previewing = false }
+                                .keyboardShortcut(.cancelAction)
+                            LumenButton("Done") { dismiss() }
+                                .keyboardShortcut(.defaultAction)
+                        }
+                    }
+                } else {
+                    LumenButtonGroup {
+                        LumenButton("Cancel", intent: .quiet, role: .cancel) { dismiss() }
+                            .keyboardShortcut(.cancelAction)
+                        LumenButton("Preview") { previewing = true }
+                            .keyboardShortcut(.defaultAction)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+    }
+
+    private var preview: LocalizedStringKey {
+        interval == "month" ? "Monthly · Extra seats \(seats)" : "Yearly · Extra seats \(seats)"
+    }
+
+    private var seatControls: some View {
+        ZStack(alignment: .trailing) {
+            LumenCard(padding: .md, action: { seats += 1 }) {
+                LumenText("Add a seat (\(seats)/2)")
+                    .padding(.trailing, 44 + LumenSpacing.md)
+                    .frame(minHeight: 44)
+            }
+            .accessibilityLabel(Text("Add a seat"))
+            .accessibilityValue(Text("\(seats) of 2"))
+            .disabled(seats >= 2)
+            LumenIconButton(systemName: "minus", label: "Remove a seat", disabled: seats == 0) {
+                seats -= 1
+            }
+            .padding(.trailing, LumenSpacing.md)
         }
     }
 }

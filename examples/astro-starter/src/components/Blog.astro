@@ -1,16 +1,14 @@
 ---
 import '../styles/blog.css'
 
-import {
-  ButtonLink,
-  Container,
-  Empty,
-  Icon,
-  PageHeader,
-  RevealGroup,
-  SectionHeader,
-  Segmented
-} from '@santi020k/lumen-astro'
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Container from '@santi020k/lumen-astro/components/Container'
+import Empty from '@santi020k/lumen-astro/components/Empty'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import PageHeader from '@santi020k/lumen-astro/components/PageHeader'
+import RevealGroup from '@santi020k/lumen-astro/components/RevealGroup'
+import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
+import Segmented from '@santi020k/lumen-astro/components/Segmented'
 
 import { collectTags, getPublishedPosts, pickFeaturedPost } from '../lib/posts'
 import { findStarterPage, starterHref } from '../site'

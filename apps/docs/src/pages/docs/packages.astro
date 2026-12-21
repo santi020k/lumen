@@ -1,18 +1,20 @@
 ---
-import { Badge, Card, Icon, InstallCommand, Link, VisuallyHidden } from '@santi020k/lumen-astro'
+import { Card, Icon, Link, VisuallyHidden } from '@santi020k/lumen-astro'
 
 import DocsGuideContent from '../../components/DocsGuideContent.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
-import { nativePackages, packageChoices, packageGroups, packageGuides } from '../../data/package-guides'
+import InstallCommandList from '../../components/InstallCommandList.astro'
+import { allPackageGuides, packageChoices, packageGroups } from '../../data/package-guides'
+import { lumen7 } from '../../data/release-state'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 ---
-<DocsLayout title="Package Directory: Install Commands and Versions - Lumen UI" description="Find the Lumen package for Astro, React, Web Components, React Native, SwiftUI, Compose, or Dioxus, with release versions, install commands, and setup guides.">
+<DocsLayout title="Package Directory: Install Commands and Versions - Lumen UI" description="Copy Lumen install commands for web, React Native, SwiftUI, Compose, Wear OS, Dioxus, GPUI and ArkUI. Find registry links, optional packages and setup guides.">
   <DocsGuideContent>
     <DocsPageHero
       compact
       eyebrow="Package directory"
       title="Choose what your project needs."
-      description="Install one framework adapter, then add shared foundations or integrations only when you need them. Versions match the Lumen 6 release manifest."
+      description={`Install one framework adapter, then add integrations as needed. ${lumen7.notice}`}
     />
 
     <section aria-labelledby="package-choices">
@@ -31,53 +33,24 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
     </section>
 
     {packageGroups.map(group => (
-      <section aria-labelledby={`packages-${group.id}`}>
+      <section id={group.id === 'native' ? 'native-packages' : undefined} aria-labelledby={`packages-${group.id}`}>
         <h2 id={`packages-${group.id}`}>{group.title}</h2>
         <p>{group.description}</p>
         <div class="docs-package-list">
-          {packageGuides.filter(pkg => pkg.group === group.id).map(pkg => (
+          {allPackageGuides.filter(pkg => pkg.group === group.id).map(pkg => (
             <Card as="article" class="docs-package-card" id={pkg.slug} variant="muted" aria-labelledby={`${pkg.slug}-title`}>
-              <div class="docs-package-card__head">
-                <h3 id={`${pkg.slug}-title`}>{pkg.name}</h3>
-                {pkg.version && <Badge variant="outline">v{pkg.version}</Badge>}
-              </div>
+              <h3 id={`${pkg.slug}-title`}>{pkg.name}</h3>
               <p>{pkg.description}</p>
-              <div class="docs-package-card__actions">
-                <InstallCommand command={`pnpm add ${pkg.packageName}`} copyLabel={`Copy the ${pkg.name} install command`} prompt="" />
-                <div class="docs-package-card__links">
-                  <Link href={pkg.href}>Setup guide<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden> <Icon decorative name="arrow-right" size="sm" /></Link>
-                  <Link href={`https://github.com/santi020k/lumen/blob/main/packages/${pkg.directory}/README.md`}>README<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden></Link>
-                  <Link href={`https://www.npmjs.com/package/${pkg.packageName}`} rel="noopener noreferrer" target="_blank">
-                    <VisuallyHidden>{`${pkg.name} on `}</VisuallyHidden>npm<VisuallyHidden>{' (opens in a new tab)'}</VisuallyHidden> <Icon decorative name="arrow-up-right" size="sm" />
-                  </Link>
-                </div>
+              <InstallCommandList packageName={pkg.packageName} />
+              <div class="docs-package-card__links">
+                <Link href={pkg.href}>Setup guide<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden> <Icon decorative name="arrow-right" size="sm" /></Link>
+                <Link href={`https://github.com/santi020k/lumen/blob/main/packages/${pkg.directory}/README.md`}>README<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden></Link>
               </div>
             </Card>
           ))}
         </div>
       </section>
     ))}
-
-    <section id="native-packages" aria-labelledby="packages-native">
-      <h2 id="packages-native">Native packages</h2>
-      <p>SwiftUI, Compose, and Dioxus install through their platform package managers. Each guide covers the dependency, theme setup, and pinning.</p>
-      <div class="docs-resource-grid">
-        {nativePackages.map(pkg => (
-          <Card as="article" class="docs-package-card" variant="muted">
-            <div class="docs-package-card__head">
-              <h3>{pkg.name}</h3>
-              <Badge variant="outline">v{pkg.version}</Badge>
-            </div>
-            <p>{pkg.description}</p>
-            <p class="docs-package-card__meta"><code>{pkg.packageName}</code> · {pkg.manager}</p>
-            <div class="docs-package-card__links">
-              <Link href={pkg.href}>Installation guide<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden> <Icon decorative name="arrow-right" size="sm" /></Link>
-              <Link href={`https://github.com/santi020k/lumen/blob/main/packages/${pkg.directory}/README.md`}>README<VisuallyHidden>{` for ${pkg.name}`}</VisuallyHidden></Link>
-            </div>
-          </Card>
-        ))}
-      </div>
-    </section>
   </DocsGuideContent>
 </DocsLayout>
 
@@ -130,56 +103,24 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
 
   .docs-package-list {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: 0.75rem;
   }
 
-  .docs-package-list :global(.docs-package-card),
-  :global(.docs-package-card) {
+  .docs-package-list :global(.docs-package-card) {
+    scroll-margin-top: 6rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 0.75rem;
     min-width: 0;
   }
 
-  .docs-package-card__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1.5rem;
-  }
-
-  .docs-package-card__actions :global(.ui-install-command) {
-    flex: 1 1 22rem;
-    min-width: 0;
-  }
-
-  .docs-package-card__actions :global([data-slot='install-command-scroll']) {
-    padding-inline-end: 0;
-    mask-image: none;
-  }
-
-  .docs-package-card__actions :global(.ui-install-command__code) {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .docs-package-card__head h3 {
+  .docs-package-list h3 {
     color: hsl(var(--ink));
     font-size: 1.125rem;
     font-weight: 800;
     line-height: 1.4;
-  }
-
-  .docs-package-card__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-  }
-
-  .docs-package-card__meta code {
-    overflow-wrap: anywhere;
   }
 
   .docs-package-card__links {

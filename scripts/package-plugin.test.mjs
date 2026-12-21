@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import test from 'node:test'
 import { promisify } from 'node:util'
 
+import { assemblePluginRelease } from './package-plugin-release.mjs'
 import { assertDirectoryText, keepMarkdownLinks, markdownLinkTargets } from './stage-claude-plugin.mjs'
 
 const execute = promisify(execFile)
@@ -205,7 +207,7 @@ test('builds a hosted Codex upload and a version-pinned Claude package with the 
 
 test('never replaces an existing distribution archive', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'lumen-plugin-preserve-'))
-  const archive = join(directory, `lumen-ui-${manifest.version}-codex.zip`)
+  const archive = join(directory, `lumen-ui-${manifest.version}-claude.zip`)
 
   try {
     await mkdir(directory, { recursive: true })
@@ -218,7 +220,68 @@ test('never replaces an existing distribution archive', async () => {
     )
 
     assert.equal(await readFile(archive, 'utf8'), 'existing release evidence')
+
+    assert.deepEqual(await readdir(directory), [`lumen-ui-${manifest.version}-claude.zip`])
   } finally {
     await rm(directory, { recursive: true, force: true })
   }
+})
+
+test('release candidates keep tools separate, preserve the Git identity and reproduce the checksums', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'lumen-plugin-candidate-'))
+
+  t.after(() => rm(directory, { recursive: true, force: true }))
+
+  const app = join(root, 'apps/figma-plugin')
+  const figma = join(directory, 'app')
+  const sourceRevision = { revision: 'a'.repeat(40), dirty: true }
+
+  await mkdir(join(figma, 'dist'), { recursive: true })
+
+  for (const name of ['package.json', 'manifest.json']) await copyFile(join(app, name), join(figma, name))
+  for (const name of ['community', 'library-v7']) await cp(join(app, name), join(figma, name), { recursive: true })
+
+  await copyFile(join(app, 'manifest.json'), join(figma, 'dist/manifest.json'))
+  await writeFile(join(figma, 'dist/code.js'), 'figma.showUI(__html__)')
+  await writeFile(join(figma, 'dist/ui.html'), '<!doctype html><title>Preview</title>')
+
+  const first = join(directory, 'first')
+  const second = join(directory, 'second')
+
+  await assemblePluginRelease(first, figma, sourceRevision)
+  await assemblePluginRelease(second, figma, sourceRevision)
+
+  const sums = await readFile(join(first, 'SHA256SUMS'), 'utf8')
+  const candidate = JSON.parse(await readFile(join(first, 'candidate.json'), 'utf8'))
+
+  assert.equal(candidate.dirty, true)
+  assert.equal(candidate.revision, sourceRevision.revision)
+  assert.equal(candidate.agentPluginVersion, manifest.version)
+  assert.equal(sums, await readFile(join(second, 'SHA256SUMS'), 'utf8'))
+  assert.match(sums, /claude-directory\/\.mcp\.json/u)
+  assert.match(sums, /figma-community\/assets\/thumbnail\.png/u)
+  assert.doesNotMatch(sums, /assets\/source\//u)
+
+  for (const line of sums.trimEnd().split('\n')) {
+    const [hash, file] = line.split('  ')
+
+    assert.equal(
+      createHash('sha256')
+        .update(await readFile(join(first, file)))
+        .digest('hex'),
+      hash
+    )
+  }
+
+  const installer = join(first, 'maintainers/lumen-figma-library-v7.zip')
+  const { stdout } = await execute('unzip', ['-Z1', installer])
+
+  assert.deepEqual(stdout.trim().split('\n'), ['README.md', 'code.js', 'manifest.json'])
+
+  const archive = (await readdir(join(first, 'figma'))).find(name => name.endsWith('.zip'))
+  const release = await readArchive(join(first, 'figma', archive), 'release.json')
+
+  assert.equal(release.revision, sourceRevision.revision)
+  assert.equal(release.dirty, true)
+  assert.equal(release.pluginId, candidate.figmaPluginId)
 })

@@ -1,5 +1,7 @@
 import { hslTokenToFigmaColor, type LumenFigmaVariable } from './figma.js'
 import { createFigmaColorCollection } from './figma-color-variables.js'
+import { figmaThemeStyles, type LumenFigmaThemeStyles } from './figma-theme-styles.js'
+import { readingThemePacks } from './reading-theme-packs.generated.js'
 import {
   exportThemeCss,
   type LumenThemeTokens,
@@ -8,6 +10,7 @@ import {
   lumenTokenNames
 } from './theme.js'
 import { type BrandGradient, gradientCss, parseBrandGradient } from './theme-gradient.js'
+import { lumenSpacing } from './tokens.js'
 
 export interface LumenThemePack {
   schemaVersion: 1
@@ -46,7 +49,7 @@ export type LumenThemePackFigmaVariable =
 export interface LumenThemePackFigmaCollection {
   collectionName: string
   rootFontSize: number
-  modes: { name: 'Light' | 'Dark'; variables: LumenThemePackFigmaVariable[] }[]
+  modes: (LumenFigmaThemeStyles & { name: 'Light' | 'Dark'; variables: LumenThemePackFigmaVariable[] })[]
 }
 
 const knownTokens = new Set<string>(lumenTokenNames)
@@ -198,6 +201,24 @@ export const createLumenThemePack = (input: LumenThemePackInput): LumenThemePack
     rootFontSize: input.rootFontSize ?? 16
   })
 
+export type LumenReadingTheme = keyof typeof readingThemePacks
+
+/** An editable copy of the named palette, type family, radii and optional gradient. */
+export const createLumenReadingThemePack = (name: LumenReadingTheme): LumenThemePack => {
+  if (!Object.hasOwn(readingThemePacks, name)) throw new TypeError('Unknown Lumen reading theme.')
+  const source = readingThemePacks[name]
+  const spacing = Object.fromEntries(
+    Object.entries(lumenSpacing).map(([step, value]) => [`ui-space-${step}`, `${value / 16}rem`])
+  )
+  return createLumenThemePack({
+    ...source,
+    modes: {
+      light: { ...spacing, ...source.modes.light },
+      dark: { ...spacing, ...source.modes.dark }
+    }
+  })
+}
+
 /** The JSON pack is the lossless interchange format; import using JSON.parse followed by validation. */
 export const serializeLumenThemePack = (pack: LumenThemePack): string =>
   `${JSON.stringify(parseLumenThemePack(pack), null, 2)}\n`
@@ -279,7 +300,11 @@ export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePack
         )
       }
 
-      return { name: scheme === 'light' ? 'Light' : 'Dark', variables }
+      return {
+        name: scheme === 'light' ? 'Light' : 'Dark',
+        variables,
+        ...figmaThemeStyles(tokens, pack.rootFontSize, scheme === 'dark', gradient, gradientStopVariables)
+      }
     })
   }
 }

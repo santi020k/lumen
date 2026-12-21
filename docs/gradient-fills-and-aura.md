@@ -138,7 +138,7 @@ reduced opacity, on the web and every native adapter.
 | React Native | `brandGradient` on the theme definition                                    | `brandSolid`                |
 | GPUI         | None: `gpui-component` `ThemeSet` JSON holds only flat colors              | `brandSolid`                |
 | Figma        | [Theme pack variables](figma.md#theme-tokens) for three stops and an angle | `brandSolid` variable       |
-| ArkUI        | None: no named themes yet                                                  | Solid custom palette colors |
+| ArkUI        | Named colors and type family in the v7 pilot                               | Solid custom palette colors |
 
 ## The `glow` elevation mode
 

@@ -241,6 +241,9 @@ Renderer notes: identical on every renderer.
 A heading row for a section, with an optional neutral count read as "Title (count)".
 Use `size: SectionHeaderSize::Sm` for a compact card title, or `Md` (the default) for a section.
 The `heading_level` remains independent and still controls document semantics.
+Set `help` for a contextual popover and `help_label` for localized trigger text. Use
+`inline_help: true` for an in-page disclosure. Whitespace-only help adds no action.
+On Dioxus Native, both modes use an inline button with Enter and Space activation.
 
 | Prop                                           | Type              | Default  | Description                                     |
 | ---------------------------------------------- | ----------------- | -------- | ----------------------------------------------- |
@@ -259,7 +262,7 @@ rsx! {
 }
 ```
 
-Renderer notes: identical on every renderer.
+Renderer notes: browser popovers use the top layer. Blitz shows help in the document flow.
 
 ## Stack
 

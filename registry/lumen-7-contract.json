@@ -5,7 +5,7 @@
   "publication": "unverified",
   "swiftApiBaseline": "v6.1.0",
   "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
-  "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package, the lumen-dioxus crate and the lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, releases at 7.0.0 and shares the Lumen major. The npm packages use the Quality release plan from their change files; packages without a breaking change are version-aligned with no API changes. If Lumen 6.2.0 publishes first, move swiftApiBaseline to its Swift tag.",
+  "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package, the lumen-dioxus crate and the lumen-gpui-fonts, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, releases at 7.0.0 and shares the Lumen major. The npm packages use the Quality release plan from their change files; packages without a breaking change are version-aligned with no API changes. If Lumen 6.2.0 publishes first, move swiftApiBaseline to its Swift tag.",
   "changes": [
     {
       "id": "swift-package-url",
@@ -177,7 +177,7 @@
       "kind": "breaking",
       "area": "Swift theme fonts",
       "currentContract": "Lumen 6 LumenUI registers its bundled Inter, Geist, Manrope, Montserrat and Bricolage Grotesque files on first use, so the default, Glass, santi020k, Luminous, Voltage, Signal, Classic, Studio and Aura themes draw text in those faces. LumenThemeTypography takes the bundled file name in resource:.",
-      "replacement": "Lumen 7 themes draw text in the system font until their family is enabled. LumenFonts.register() registers the five faces from the LumenFonts product and enables them; LumenFontRegistry.enable(family:) enables a face the app registers itself. LumenThemeTypography drops resource and takes init(family:headingWeight:headingTracking:). LumenTheme.light and .dark resolve their fonts when read.",
+      "replacement": "Lumen 7 themes draw text in the system font until their family is enabled. LumenFonts.register() registers and enables all six bundled families, including JetBrains Mono. LumenFontRegistry.enable(family:) enables a face the app registers itself. LumenThemeTypography drops resource and takes init(family:headingWeight:headingTracking:). LumenTheme.light and .dark resolve their fonts when read.",
       "migration": "Link LumenFonts and call LumenFonts.register() once at launch, before the first theme is built, to keep the Lumen 6 type. Remove resource: from LumenThemeTypography; for an app-owned face, register it with Core Text and call LumenFontRegistry.enable(family:).",
       "packages": ["LumenUI"],
       "evidence": [
@@ -264,7 +264,7 @@
       "kind": "breaking",
       "area": "phone flags",
       "currentContract": "Lumen 6 getLumenPhoneFlagSource, exported from @santi020k/lumen-core and @santi020k/lumen-core/phone, returns flags synchronously from one generated map of every flag, about 200 KB gzip, so any browser bundle that shows a flag ships all of them.",
-      "replacement": "Lumen 7 generates one module per flag. @santi020k/lumen-core/phone-flags exports loadLumenPhoneFlagSource, which loads one flag on demand, getLoadedLumenPhoneFlagSource, which returns a loaded flag synchronously, and hasLumenPhoneFlag. @santi020k/lumen-core/phone-flag-sources exports the synchronous getLumenPhoneFlagSource for servers and native apps. React, Elements and the Astro browser runtime load flags on demand and leave the image empty, never showing another country's flag, until the flag arrives. React server rendering includes only flags loaded before rendering; Astro server rendering and React Native keep the eager map.",
+      "replacement": "Lumen 7 generates one module per flag. @santi020k/lumen-core/phone-flags exports loadLumenPhoneFlagSource, which loads one flag on demand, getLoadedLumenPhoneFlagSource, which returns a loaded flag synchronously, and hasLumenPhoneFlag. @santi020k/lumen-core/phone-flag-sources exports the synchronous getLumenPhoneFlagSource for servers and native apps. React, Elements and the Astro browser runtime load flags on demand and leave the image empty, never showing another country's flag, until the flag arrives. React server rendering includes only flags loaded before rendering; Astro server rendering keeps the eager map. React Native loads each flag on demand, even when Metro includes all flag modules in the native bundle.",
       "migration": "In browser code, await loadLumenPhoneFlagSource from @santi020k/lumen-core/phone-flags. On a server or in a native app, import getLumenPhoneFlagSource from @santi020k/lumen-core/phone-flag-sources. Tests that read a React or Elements flag src right after render must wait for it. lumen doctor reports moved-phone-flag-source.",
       "packages": [
         "@santi020k/lumen",
@@ -380,6 +380,28 @@
       ]
     },
     {
+      "id": "data-table-loading",
+      "kind": "breaking",
+      "area": "DataTable loading state",
+      "currentContract": "Lumen 6 sets aria-busy on the DataTable wrapper while rows load, including when the component renders the table from columns.",
+      "replacement": "For generated rows, Lumen 7 marks the table itself busy so the adjacent status can announce the loading label immediately. Wrappers around authored children keep their original behavior.",
+      "migration": "Keep using loading. If tests or custom CSS inspect the wrapper, target .ui-data-table > table[aria-busy=true] for generated tables. Check the status text separately.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
+      ],
+      "evidence": [
+        "packages/astro/table-markup.test.ts",
+        "packages/elements/src/table-polish.test.ts",
+        "packages/react/src/data-table-states.test.tsx",
+        "packages/dioxus/tests/data_table_states.rs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md"]
+    },
+    {
       "id": "table-cell-part",
       "kind": "adoption",
       "area": "Table cells",
@@ -430,7 +452,8 @@
         "@santi020k/lumen-astro",
         "@santi020k/lumen-core",
         "@santi020k/lumen-elements",
-        "@santi020k/lumen-react"
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
       ],
       "evidence": [
         "packages/core/src/combobox.ts",
@@ -458,7 +481,13 @@
       "currentContract": "Lumen 6 Combobox offers no clear action or no-match message, so Astro, Elements and Dioxus applications build them by hand.",
       "replacement": "Lumen 7 Astro Combobox takes clearLabel and emptyMessage, and lumen-dioxus takes clear_label and empty_message, as React does. The core controller behind Astro and Elements reads an authored [data-ui-combobox-clear] button and a [data-ui-combobox-empty] status that carries data-message. The button shows while an editable field has text and empties the text, or the choice in select mode; the status replaces the list while a typed query matches no option.",
       "migration": "No change is needed. Replace a hand-built clear button or no-match message with clearLabel and emptyMessage, or in Elements with the documented markup.",
-      "packages": ["@santi020k/lumen", "@santi020k/lumen-astro", "@santi020k/lumen-core", "@santi020k/lumen-elements"],
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "lumen-dioxus"
+      ],
       "evidence": [
         "packages/core/src/combobox.ts",
         "packages/core/src/combobox.test.ts",
@@ -481,15 +510,20 @@
       "id": "workspace-panel-component",
       "kind": "adoption",
       "area": "Workspace panels",
-      "currentContract": "Lumen 6.2 ships @santi020k/lumen-react/styles/workspace-panel.css without a component, and the React README asks consumers to write ui-workspace-panel section, header, title, description and body markup with their own useId label.",
-      "replacement": "Lumen 7 adds WorkspacePanel to @santi020k/lumen-astro, @santi020k/lumen-react and lumen-dioxus, lumen-workspace-panel to @santi020k/lumen-elements, and resolveLumenWorkspacePanelLayout with getLumenWorkspacePanelBodyClasses to @santi020k/lumen-core. The panel is a section named by its title, with description, actions, padded, headingLevel and layout=\"rail\" props. The rules ship as the workspace-panel component stylesheet in every web adapter, and they match data-slot parts as well as classes.",
-      "migration": "Replace hand-written ui-workspace-panel markup with WorkspacePanel: move the heading text to title, the supporting sentence to description, header controls to actions, data-layout=\"rail\" to layout=\"rail\", and the padded body modifier to padded. Import styles/components/workspace-panel.css; the 6.2 React path still loads the same rules, so the change can land one panel at a time.",
+      "currentContract": "In Lumen 6, consumers pair CSS with hand-written workspace markup. The 6.2 React source includes styles/workspace-panel.css and documents an application-owned heading ID.",
+      "replacement": "Lumen 7 adds WorkspacePanel to @santi020k/lumen-astro, @santi020k/lumen-react and lumen-dioxus, lumen-workspace-panel to @santi020k/lumen-elements, and resolveLumenWorkspacePanelLayout with getLumenWorkspacePanelBodyClasses to @santi020k/lumen-core. The panel is a section named by its title, with description, actions, padded, headingLevel and layout=\"rail\" props. The rules ship as the workspace-panel component stylesheet in every web adapter, and they match data-slot parts as well as classes. SwiftUI, Compose, React Native and the ArkUI pilot expose LumenWorkspacePanel with a responsive side heading. Native navigation can also use a vertical rail.",
+      "migration": "Move heading text to title, supporting copy to description and controls to actions. Web consumers import styles/components/workspace-panel.css. The legacy React stylesheet path remains available. Use layout=\"rail\" in React Native or the rail option in SwiftUI, Compose and ArkUI. Keep the same selected destination across bar and rail layouts.",
       "packages": [
         "@santi020k/lumen",
         "@santi020k/lumen-astro",
         "@santi020k/lumen-core",
         "@santi020k/lumen-elements",
-        "@santi020k/lumen-react"
+        "@santi020k/lumen-react",
+        "lumen-dioxus",
+        "@santi020k/lumen-react-native",
+        "LumenUI",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-arkui"
       ],
       "evidence": [
         "packages/core/src/headers.ts",
@@ -502,14 +536,94 @@
         "packages/elements/src/components/workspace-panel.ts",
         "packages/elements/src/components/workspace-panel.test.ts",
         "packages/dioxus/src/layout/headers.rs",
-        "packages/dioxus/tests/parity_layout.rs"
+        "packages/dioxus/tests/parity_layout.rs",
+        "packages/react-native/src/workspace-panel.tsx",
+        "packages/swift/Sources/LumenUI/WorkspacePanel.swift",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/Settings.kt",
+        "packages/arkui/src/main/ets/components/LumenWorkspacePanel.ets"
       ],
       "docs": [
         "docs/ai-usage.md",
         "docs/releases/v7.0.0.md",
         "packages/astro/README.md",
         "packages/elements/README.md",
-        "packages/react/README.md"
+        "packages/react/README.md",
+        "packages/react-native/README.md",
+        "packages/swift/README.md",
+        "packages/compose/README.md",
+        "packages/arkui/README.md"
+      ]
+    },
+    {
+      "id": "section-header-help",
+      "kind": "adoption",
+      "area": "Section headers",
+      "currentContract": "Applications supply their own help controls alongside a section heading.",
+      "replacement": "SectionHeader offers a localized help trigger and either a popover or an inline disclosure. Dioxus Native uses an inline disclosure.",
+      "migration": "Supply help and helpLabel in Astro and React, help and help-label in Elements, or help and help_label in Dioxus. Use .sectionHelp in SwiftUI, LumenHelpTopic in Compose, a help object in React Native and helpLabel with helpMessage in ArkUI.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus",
+        "@santi020k/lumen-react-native",
+        "LumenUI",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-arkui"
+      ],
+      "evidence": [
+        "packages/core/src/headers.ts",
+        "packages/astro/components/SectionHeader.astro",
+        "packages/react/src/server-components.tsx",
+        "packages/elements/src/components/headers.ts",
+        "packages/dioxus/src/layout/headers.rs",
+        "packages/swift/Sources/LumenUI/StructuredComponents.swift",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/StructuredComponents.kt",
+        "packages/react-native/src/structured-components.tsx",
+        "packages/arkui/src/main/ets/components/LumenSectionHeader.ets",
+        "tests/a11y/component-interactions.spec.ts"
+      ],
+      "docs": [
+        "docs/releases/v7.0.0.md",
+        "packages/react-native/README.md",
+        "packages/swift/README.md",
+        "packages/compose/README.md",
+        "packages/arkui/README.md"
+      ]
+    },
+    {
+      "id": "support-feedback-recipe",
+      "kind": "adoption",
+      "area": "Feedback forms",
+      "currentContract": "Consumers build a feedback form from individual fields and buttons.",
+      "replacement": "The CLI installs editable Astro, React and Elements forms. The native adapter guides show how to retain a failed draft and display an error.",
+      "migration": "Run lumen add support-feedback with --target astro, react or elements. Supply the application endpoint, validate message on the server and retain the draft on failure. In native applications keep request and retry state in the screen.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-react-native",
+        "LumenUI",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-arkui"
+      ],
+      "evidence": [
+        "packages/lumen/templates/astro/support-feedback/src/lumen/support-feedback.astro",
+        "packages/lumen/templates/react/support-feedback/src/lumen/support-feedback.tsx",
+        "packages/lumen/templates/elements/support-feedback/src/lumen/support-feedback.html",
+        "packages/lumen/templates/elements/support-feedback/src/lumen/support-feedback.ts",
+        "apps/docs/src/lib/snippets-elements.test.ts",
+        "packages/lumen/src/portable-editorial.test.ts"
+      ],
+      "docs": [
+        "docs/form-recipes.md",
+        "packages/react-native/README.md",
+        "packages/swift/README.md",
+        "packages/compose/README.md",
+        "packages/arkui/README.md"
       ]
     },
     {
@@ -524,7 +638,8 @@
         "@santi020k/lumen-astro",
         "@santi020k/lumen-core",
         "@santi020k/lumen-elements",
-        "@santi020k/lumen-react"
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
       ],
       "evidence": [
         "packages/core/src/error-state.ts",
@@ -558,7 +673,8 @@
         "@santi020k/lumen-astro",
         "@santi020k/lumen-core",
         "@santi020k/lumen-elements",
-        "@santi020k/lumen-react"
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
       ],
       "evidence": [
         "packages/core/src/site-footer.ts",
@@ -585,7 +701,7 @@
       "kind": "adoption",
       "area": "Typography and spacing",
       "currentContract": "Lumen 6 has no type roles: component CSS sets about 250 literal font sizes, Typography has no variants, headings change face only through Paper's own rules, and spacing stops at 3xl with no role for the space between page bands.",
-      "replacement": "Lumen 7 adds typography.text-style to the canonical tokens, with eleven roles that the web exposes as --ui-text-<role> and --ui-text-<role>-leading and that every component reads. Typography takes a variant in Astro, React, Elements and Dioxus. Heading slots use --ui-font-heading, which Paper sets to its serif. Spacing gains 4xl, 5xl and a fluid page role, Stack and Grid take those gaps, and Hero's block padding uses page. Core exports lumenTextRoles, lumenTextStyles and normalizeLumenTextRole, and the native adapters gain text size, line height and spacing constants.",
+      "replacement": "Lumen 7 adds typography.text-style to the canonical tokens, with eleven roles that the web exposes as --ui-text-<role> and --ui-text-<role>-leading and that every component reads. Typography takes a variant in Astro, React, Elements and Dioxus. Heading slots use --ui-font-heading, which Paper sets to its serif. Spacing gains 4xl, 5xl and a fluid page role, Stack and Grid take those gaps, and Hero's block padding uses page. Core exports lumenTextRoles, lumenTextStyles and normalizeLumenTextRole, and the native adapters gain text size, line height and spacing constants. SwiftUI, Compose, React Native and ArkUI can set headingFamily independently. It follows the body family by default.",
       "migration": "No code change is required. Replace literal font sizes in application CSS with the role variables or Typography variant, and update screenshot baselines for Paper pages and phone-width heroes.",
       "packages": [
         "@santi020k/lumen",
@@ -594,7 +710,11 @@
         "@santi020k/lumen-elements",
         "@santi020k/lumen-react",
         "@santi020k/lumen-react-native",
-        "@santi020k/lumen-tokens"
+        "@santi020k/lumen-tokens",
+        "lumen-dioxus",
+        "LumenUI",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-arkui"
       ],
       "evidence": [
         "tokens/lumen.tokens.json",
@@ -606,14 +726,22 @@
         "packages/elements/src/content-flow.test.ts",
         "packages/dioxus/src/content/text.rs"
       ],
-      "docs": ["docs/styling-contract.md", "docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md"]
+      "docs": [
+        "docs/styling-contract.md",
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/react-native/README.md",
+        "packages/swift/README.md",
+        "packages/compose/README.md",
+        "packages/arkui/README.md"
+      ]
     },
     {
       "id": "dioxus-fonts-opt-in",
       "kind": "breaking",
       "area": "Dioxus fonts",
       "currentContract": "Lumen 6 lumen-dioxus embeds the theme fonts, Inter, Manrope, Bricolage Grotesque, Montserrat and Geist, in LUMEN_CSS as WOFF2 data URLs, so every app that renders LumenStyles compiles in a 1.70 MB stylesheet, whatever fonts its theme uses.",
-      "replacement": "Lumen 7 LUMEN_CSS has no @font-face rules and is 0.68 MB; every theme font stack falls back to the system font. The off-by-default fonts feature adds LUMEN_FONTS_CSS, 0.68 MB with each face declared once, and LumenStyles renders it in a second style element when the feature is on. The gallery examples turn it on.",
+      "replacement": "Lumen 7 leaves font faces out of LUMEN_CSS. The optional fonts feature provides six families in LUMEN_FONTS_CSS, with each face declared once. LumenStyles renders the second stylesheet when the feature is enabled.",
       "migration": "To keep the Lumen 6 look, enable the fonts feature: lumen-dioxus = { version = \"7.0\", features = [\"fonts\"] }. An app that loads LUMEN_CSS itself also loads LUMEN_FONTS_CSS. Dioxus Native has no font loader, so it draws the theme faces only with the feature; web, desktop and mobile apps can load the fonts another way.",
       "packages": ["lumen-dioxus"],
       "evidence": [
@@ -672,11 +800,26 @@
       "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/dioxus/docs/components/navigation.md"]
     },
     {
+      "id": "gpui-kit-1",
+      "kind": "breaking",
+      "area": "GPUI application setup",
+      "currentContract": "Lumen 6 uses gpui-kit 0.12 and gpui-pre. Opening a window returns a result immediately.",
+      "replacement": "Lumen 7 pairs lumen-gpui with gpui-kit 1.0, which uses gpui 0.3. The Linux backend requires Rust 1.95 or newer. The window builder must be 'static and open_window returns a task.",
+      "migration": "Upgrade gpui-kit and lumen-gpui together. Import GPUI types from gpui_kit and move owned values into the window builder. Await the task to use the handle, or import gpui_kit::TaskExt and call .detach_and_log_err(cx) to let the window open in the background.",
+      "packages": ["lumen-gpui"],
+      "evidence": [
+        "packages/gpui/Cargo.toml",
+        "packages/gpui/examples/workbench.rs",
+        "packages/gpui/tests/components.rs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/gpui/README.md"]
+    },
+    {
       "id": "gpui-desktop-controls",
       "kind": "adoption",
       "area": "GPUI desktop controls",
       "currentContract": "Lumen 6 provides themes, a picker and AI widgets for gpui-kit. Desktop apps build their own form controls and toolbar menus or import them from gpui-component.",
-      "replacement": "Lumen 7 exports 16 core controls from lumen_gpui and its prelude, including Tree, Button, Input, Segmented and DropdownMenu. The controls use the active gpui-kit theme.",
+      "replacement": "Lumen 7 exports 21 core controls from lumen_gpui and its prelude, including Tree, Button, Input, Segmented and DropdownMenu. The controls use the active gpui-kit theme.",
       "migration": "Use explicit imports or aliases when both preludes name a control. Pass compact(true) to Segmented for a narrow toolbar and keep the same SelectOption values and on_value_change handler. Existing gpui-kit controls can stay in place.",
       "packages": ["lumen-gpui"],
       "evidence": [
@@ -689,12 +832,27 @@
       "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/gpui/README.md"]
     },
     {
+      "id": "react-hook-form-peer",
+      "kind": "breaking",
+      "area": "React Hook Form",
+      "currentContract": "The Lumen 6 React Hook Form adapter accepts Lumen React 4, 5 and 6.",
+      "replacement": "The Lumen 7 adapter requires @santi020k/lumen-react ^7.0.0.",
+      "migration": "Upgrade @santi020k/lumen-react-hook-form and @santi020k/lumen-react together. Keep the adapter on major 6 while the application uses Lumen React 4, 5 or 6.",
+      "packages": ["@santi020k/lumen-react-hook-form", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/react-hook-form/package.json",
+        "scripts/react-hook-form-consumer.mjs",
+        "scripts/smoke-consumer-packages.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/react-hook-form/README.md"]
+    },
+    {
       "id": "cli-typescript-peer",
       "kind": "breaking",
       "area": "cli dependencies",
       "currentContract": "Lumen 6 @santi020k/lumen depends on typescript and imports it when the root entry or CLI loads, so every install of the umbrella package pulls in TypeScript.",
       "replacement": "Lumen 7 lists typescript ^5.9.0 || ^6.0.0 as an optional peer dependency of @santi020k/lumen and loads it on the first source parse. Importing the package or running a command that parses no source doesn't load it.",
-      "migration": "Install typescript as a development dependency if the project doesn't already have it. lumen doctor, add, audit-consumer and rollout, and the diagnostics APIs behind them, stop with an install hint when it is missing.",
+      "migration": "Install typescript@6 or keep a supported TypeScript 5.9 compiler API. Projects using tsc 7 need a compatible compiler API under the typescript package name. lumen doctor, add, audit-consumer and rollout, and the diagnostics APIs behind them, stop with an install hint when it is missing.",
       "packages": ["@santi020k/lumen"],
       "evidence": [
         "packages/lumen/package.json",
@@ -794,6 +952,28 @@
       "docs": ["docs/migrating-v6-to-v7.md", "packages/react-native/README.md"]
     },
     {
+      "id": "compose-compile-sdk",
+      "kind": "breaking",
+      "area": "compose build requirements",
+      "currentContract": "Lumen 6 Compose and Wear OS apps can compile with Android SDK 37.0.",
+      "replacement": "Lumen 7 uses Compose BOM 2026.12.00 and requires compile SDK 37.1 or newer. The minimum device versions remain API 23 for Android and API 30 for Wear OS.",
+      "migration": "Install platforms;android-37.1 and use compileSdk { version = release(37) { minorApiLevel = 1 } } in each module using Lumen, or keep a newer compile SDK. Keep the existing minSdk and targetSdk.",
+      "packages": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-fonts",
+        "com.santi020k:lumen-compose-icons",
+        "com.santi020k:lumen-compose-phone",
+        "com.santi020k:lumen-compose-qr",
+        "com.santi020k:lumen-compose-wear"
+      ],
+      "evidence": [
+        "packages/compose/build.gradle.kts",
+        "packages/compose/wear/build.gradle.kts",
+        "registry/native-components.json"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/native-compatibility.md", "docs/releases/v7.0.0.md"]
+    },
+    {
       "id": "compose-artifact-split",
       "kind": "breaking",
       "area": "compose artifacts",
@@ -854,7 +1034,7 @@
       "kind": "breaking",
       "area": "compose typography",
       "currentContract": "lumen-compose bundles Inter, Manrope, Bricolage Grotesque, Montserrat and Geist. LumenThemeTypography carries a fontResource, and every named theme draws its bundled family on Android 8.0 and later.",
-      "replacement": "Themes draw the system font by default. LumenThemeTypography replaces fontResource with an optional fontFamily. lumen-compose-fonts bundles the five families and adds LumenFonts.fontFamily, LumenThemeTypography.withBundledFont(), LumenNamedTheme.withBundledFont() and lumenBundledTypography().",
+      "replacement": "Themes draw the system font by default. LumenThemeTypography replaces fontResource with optional fontFamily and headingFamily values. Headings follow the body family by default. lumen-compose-fonts bundles six families, including JetBrains Mono, and adds LumenFonts.fontFamily, LumenThemeTypography.withBundledFont(), LumenNamedTheme.withBundledFont() and lumenBundledTypography().",
       "migration": "Keep the system font, or add com.santi020k:lumen-compose-fonts and pass theme.withBundledFont() to LumenTheme. Replace LumenThemeTypography(family, weight, tracking, fontResource) with LumenThemeTypography(family, weight, tracking, fontFamily).",
       "packages": [
         "com.santi020k:lumen-compose",
@@ -960,6 +1140,147 @@
         "packages/mcp/src/scope.test.ts"
       ],
       "docs": ["docs/migrating-v6-to-v7.md", "packages/mcp/README.md"]
+    },
+    {
+      "id": "react-compound-parts",
+      "kind": "adoption",
+      "area": "React composition",
+      "currentContract": "Lumen 6 uses TabsPanel, an icon-size Button, explicit dialog description IDs and native table sections.",
+      "replacement": "Lumen 7 also exports TabsContent, IconButton, DialogDescription, TableHeader, TableBody and TableRow. MCP recognizes these React parts.",
+      "migration": "Keep existing markup or import the parts from the React root. Keep the native table, label IconButton and use explicit description IDs for server rendering.",
+      "packages": ["@santi020k/lumen-react", "@santi020k/lumen-mcp"],
+      "evidence": [
+        "packages/react/src/compound-parts.test.ts",
+        "packages/react/src/dialog.test.ts",
+        "packages/mcp/src/translations.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/react/README.md"]
+    },
+    {
+      "id": "search-dialog-modes",
+      "kind": "adoption",
+      "area": "Web search",
+      "currentContract": "Applications compose custom search fields for inline results and command shortcuts.",
+      "replacement": "Astro SearchDialog supports listbox, inline, commands, minimum query length, metadata, a clear action and a toggle shortcut.",
+      "migration": "Keep the existing modal or use inline for a search landmark. Set listbox for active descendant navigation and commands for quick actions.",
+      "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-core"],
+      "evidence": ["packages/astro/components/SearchDialog.astro", "packages/core/src/search-dialog.ts"],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/astro/README.md"]
+    },
+    {
+      "id": "native-search-and-edit",
+      "kind": "adoption",
+      "area": "Native search and editing",
+      "currentContract": "Host applications compose remote search, guarded form submission and inline draft editing from lower-level controls.",
+      "replacement": "SwiftUI, React Native and Compose add LumenSearchDialog, LumenDialogForm and LumenInlineEdit. React Native web entrances render visible content during hydration.",
+      "migration": "Use the native components with a cancellable provider. Supply local labels or use the shared catalog. Leave the host responsible for application state and persistence.",
+      "packages": [
+        "LumenUI",
+        "@santi020k/lumen-react-native",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-tokens"
+      ],
+      "evidence": [
+        "packages/swift/Sources/LumenUI/SearchDialog.swift",
+        "packages/swift/Sources/LumenUI/DialogForm.swift",
+        "packages/swift/Sources/LumenUI/InlineEdit.swift",
+        "packages/react-native/src/form-workflows.tsx",
+        "packages/react-native/src/entrance-components.tsx",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/EditingComponents.kt",
+        "tokens/lumen.strings.json"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/swift/Recipes.md",
+        "packages/react-native/README.md",
+        "packages/compose/README.md"
+      ]
+    },
+    {
+      "id": "compose-text-and-fields",
+      "kind": "breaking",
+      "area": "Compose text and fields",
+      "currentContract": "Compiled consumers call the former text, field and selection signatures.",
+      "replacement": "LumenText supports sizing, overflow and alignment. Field overloads accept TextFieldState, transformations and line limits. Large text can stack segmented options.",
+      "migration": "Recompile consumers of LumenText, LumenTextField, LumenTextarea, LumenRadioGroup and LumenSegmentedControl. Use named parameters for ambiguous calls and set adaptive = false to retain a track.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/api/lumen-compose.api",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/Primitives.kt"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "mono-reading-theme",
+      "kind": "adoption",
+      "area": "Named themes and design export",
+      "currentContract": "Lumen 6 offers the santi020k Mono color themes and exports paired Figma variables.",
+      "replacement": "Mono adds square corners, JetBrains Mono, compact controls and flat cards. Named palette packs export text styles, gradient paints and glow effect descriptors alongside variables.",
+      "migration": "Import styles/themes/mono.css and apply data-lumen-preset=\"mono\" for the new web style. Keep the existing santi020k-mono color themes when only colors should change. Use createLumenReadingThemePack to prepare named Figma modes.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react-native",
+        "@santi020k/lumen-arkui",
+        "@santi020k/lumen-tokens",
+        "LumenUI",
+        "com.santi020k:lumen-compose"
+      ],
+      "evidence": [
+        "fonts/lumen.fonts.json",
+        "packages/lumen/styles/themes/mono.css",
+        "packages/core/src/figma-theme-styles.ts",
+        "packages/core/src/theme-pack.test.ts",
+        "packages/arkui/src/main/ets/theme/NamedThemes.generated.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "docs/appearance-presets.md", "docs/figma.md"]
+    },
+    {
+      "id": "dioxus-locale-data",
+      "kind": "breaking",
+      "area": "Dioxus display formatting",
+      "currentContract": "Lumen 6 links localized display formatting even with default features disabled.",
+      "replacement": "Lumen 7 enables locale-data and icon-names by default. Without locale-data, FormattedNumber, ImageComparison and MediaViewport use English display formatting.",
+      "migration": "When using default-features = false, add locale-data to retain localized display numbers. Keep icon-names for runtime icon lookup.",
+      "packages": ["lumen-dioxus"],
+      "evidence": ["packages/dioxus/Cargo.toml", "packages/dioxus/src/content/number_format.rs"],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/dioxus/README.md"]
+    },
+    {
+      "id": "rust-mono-preset",
+      "kind": "adoption",
+      "area": "Rust theme presets",
+      "currentContract": "Lumen 6 preset enums are non-exhaustive and lack a Mono variant. GPUI distributes its font files inside the theme crate.",
+      "replacement": "LumenPreset adds Mono. The GPUI fonts feature installs a separate optional lumen-gpui-fonts crate. Dioxus Native can use custom SVG palette colors.",
+      "migration": "Handle Mono explicitly where you customize preset behavior and retain the fallback arm. Retain the fonts feature for GPUI font registration and include lumen-gpui-fonts when vendoring.",
+      "packages": ["lumen-dioxus", "lumen-gpui-theme", "lumen-gpui-fonts", "lumen-gpui", "lumen-gpui-ce"],
+      "evidence": [
+        "packages/dioxus/src/theme.rs",
+        "packages/dioxus/src/charts/native_paints.rs",
+        "packages/gpui-theme/src/theme.rs",
+        "packages/gpui-fonts/Cargo.toml"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/dioxus/README.md",
+        "docs/gpui-release.md"
+      ]
+    },
+    {
+      "id": "dioxus-native-svg-palette",
+      "kind": "breaking",
+      "area": "Dioxus theme properties",
+      "currentContract": "In Lumen 6 a complete LumenThemeProps struct literal has no custom SVG palette field.",
+      "replacement": "Lumen 7 adds native_svg_palette for isolated SVG paints on Native. The field is optional in RSX.",
+      "migration": "In a full LumenThemeProps literal add native_svg_palette: None, or pass Some(tokens) with the ThemeBuilderTokens used for the subtree. Existing RSX calls may omit the prop.",
+      "packages": ["lumen-dioxus"],
+      "evidence": ["packages/dioxus/src/theme.rs", "packages/dioxus/src/charts/native_paints.rs"],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/dioxus/README.md"]
     }
   ],
   "removedExports": [

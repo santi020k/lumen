@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/santi020k/lumen/tree/main/packages/arkui"><img src="https://img.shields.io/badge/platform-ArkUI-0369a0?style=flat-square" alt="ArkUI package"></a>
+  <a href="https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui"><img src="https://img.shields.io/badge/ohpm-pilot-0369a0?style=flat-square" alt="ArkUI pilot on ohpm"></a>
   <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -56,7 +57,8 @@ The TypeScript palette resolver covers this contract; `.ets` rendering still req
 
 ## Status
 
-**Pilot.** Install the source module from a pinned Lumen checkout. Its API can change in any release.
+**Pilot.** Install the published package with ohpm or use a pinned checkout for the Lumen 7
+preview. The API can change in any release.
 
 The full non-wearable native registry now has source implementations, including Tour, Mentions,
 complex forms, charts, data views, media, and AI surfaces. Inter, Manrope, Bricolage Grotesque,
@@ -68,16 +70,33 @@ application with SDK 24 and API 12 compatibility. Its 120 canonical examples als
 HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
 artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
 refused it because that capability is available only in the Chinese mainland. No phone runtime
-or accessibility pass is claimed. The 6.0.0 release record describes a manual ohpm publication. On December 10, 2026,
-the public registry returned HTTP 404 for the package. Use a pinned source checkout.
+or accessibility pass is claimed. On December 20, 2026, the
+[public ohpm registry](https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui) listed 6.0.0 as
+its only release. The downloaded HAR matched its published SHA-512 digest. Use a pinned source
+checkout for Lumen 7. The [release workflow](../../apps/playground-arkui/README.md#release-a-pilot-har)
+requires a licensed runner, an approved revision and physical phone evidence before publication.
 
 See [component contracts](docs/contracts.md) and the
 [graduation requirements](../../docs/harmonyos.md#native-arkui-adapter-pilot).
 
 ## Install
 
-The minimum is HarmonyOS NEXT 5.0 (API 12). Pin a checkout of this repository and add the source module to the consuming
-module's `oh-package.json5`:
+The minimum is HarmonyOS NEXT 5.0 (API 12). In DevEco Studio, open a terminal in the consuming
+module (usually `entry/`) and install the published pilot with ohpm.
+
+```bash
+ohpm install @santi020k/lumen-arkui@6.0.0
+```
+
+Use the [6.0.0 examples](https://github.com/santi020k/lumen/tree/v6.0.0/packages/arkui#usage)
+with that release. Check the [registry](https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui)
+before changing the version to `7.0.0`.
+
+### Lumen 7 preview from source
+
+Until 7.0.0 is available on ohpm, pin a checkout of this repository to the preview revision you
+want. Set the dependency in the consuming module's `oh-package.json5` to the path of that
+checkout's `packages/arkui` directory, relative to the manifest.
 
 ```json5
 {
@@ -174,16 +193,49 @@ LumenTheme({ fontFamily: LumenFontFamily.Inter }) {
 }
 ```
 
+Use `LumenTheme({ namedTheme: LumenNamedThemes.Mono })` for the paired colors and JetBrains Mono.
+The named theme takes precedence over `lightColors`, `darkColors` and `fontFamily`. The available
+families include Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura and Santi020k.
+ArkUI applies the palette and type family only. Aura uses a solid brand fill.
+
 Inter is the default. Use `LumenFontFamily.Manrope`, `.BricolageGrotesque`, `.Montserrat`,
-`.Geist`, or `.System` to select another foundation. ArkUI has no named themes yet, so Aura's
-gradient and glow elevation aren't available; Geist is the only part of Aura it ships. The theme registers bundled variable TTF resources before
+`.Geist`, `.JetbrainsMono` or `.System` to select another foundation. The theme registers bundled variable TTF resources before
 publishing the family; changing `fontFamily` updates descendant Lumen text. A registration failure
 uses the system font and calls `onFontRegistrationError` with the family name. A custom family
 string must already be registered by the host. Native system dialogs and the platform Hyperlink
 retain platform typography.
 
+Set `headingFamily` on `LumenTheme` for an independent title and section heading face.
+It defaults to the body family, including when the heading font fails to register.
+
 Fonts and licenses come from `fonts/lumen.fonts.json` through `generate:platform-fonts`; do not
 copy font files by hand. See [FONT_NOTICES.md](FONT_NOTICES.md).
+
+## Workspace panels and support feedback
+
+`LumenWorkspacePanel` groups a title, optional description, independent actions and body.
+Pass `rail: true` and the host's `fontScale` to use a side heading when there is room.
+Use `padded: false` for a body with its own insets. `LumenNavigationBar` also accepts
+`rail: true` to arrange the same destinations vertically.
+
+This support feedback recipe uses a host-owned draft and request state. In `submit`, validate
+the message, ignore duplicate sends, report retry timing after rate limits and keep the draft
+until submission succeeds. Omit `inlineHelp` for anchored help with an inline fallback.
+
+```ts
+@Builder feedbackBody() {
+  LumenSectionHeader({ title: 'Feedback', helpLabel: 'What should I include?',
+    helpMessage: 'Describe what happened. Omit passwords.', inlineHelp: true })
+  LumenTextarea({ label: 'Message', value: this.draft, errorMessage: this.error,
+    isDisabled: this.pending, onValueChange: (draft: string) => { this.draft = draft } })
+  LumenButton({ label: 'Send feedback', loading: this.pending, isDisabled: !this.draft.trim().length,
+    onPress: () => { this.submit(this.draft.trim()) } })
+}
+
+build() {
+  LumenWorkspacePanel({ title: 'Support', content: this.feedbackBody })
+}
+```
 
 ## Components
 

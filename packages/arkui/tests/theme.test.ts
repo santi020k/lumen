@@ -1,7 +1,15 @@
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
+import { LumenNamedThemes } from '../src/main/ets/theme/NamedThemes.generated'
 import { LumenColorSchemePreference, lumenThemeValues, resolveLumenIsDark } from '../src/main/ets/theme/ThemeValues'
 import { LumenColors } from '../src/main/ets/tokens/Tokens.generated'
+
+test('uses the named scheme and registered font without changing the system fallback', () => {
+  const { light, dark, fontFamily } = LumenNamedThemes.Mono
+  expect(lumenThemeValues(true, light, dark, fontFamily).colors).toBe(dark)
+  expect(lumenThemeValues(false, light, dark, fontFamily).headingFamily).toBe('Lumen JetBrains Mono')
+  expect(lumenThemeValues(false).colors).toBe(LumenColors.light)
+})
 
 describe('resolveLumenIsDark', () => {
   it('follows the system only for the system preference', () => {
@@ -27,6 +35,11 @@ describe('lumenThemeValues', () => {
   })
 
   it('keeps resolved typography independent of light and dark palette selection', () => {
+    expect(lumenThemeValues(false, LumenColors.light, LumenColors.dark, 'Body').headingFamily).toBe('Body')
+    expect(lumenThemeValues(true, LumenColors.light, LumenColors.dark, 'Body', 'Display')).toMatchObject({
+      fontFamily: 'Body',
+      headingFamily: 'Display'
+    })
     expect(lumenThemeValues(false).fontFamily).toBe('')
     expect(lumenThemeValues(false, LumenColors.light, LumenColors.dark, 'Lumen Inter').fontFamily).toBe('Lumen Inter')
     expect(lumenThemeValues(true, LumenColors.light, LumenColors.dark, 'Company Sans').fontFamily).toBe('Company Sans')

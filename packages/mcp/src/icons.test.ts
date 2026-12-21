@@ -411,6 +411,16 @@ describe('searchIcons with a framework', () => {
     )
   })
 
+  it('explains the v7 icon delivery paths in framework-specific searches', () => {
+    const react = searchFor('react', ellipsis).notes.join(' ')
+    const swift = searchFor('swiftui', ellipsis).notes.join(' ')
+
+    expect(react).toContain('loads the selected icon on demand')
+    expect(react).not.toContain('whole catalog')
+    expect(swift).toContain('link and import LumenUI and LumenIcons')
+    expect(swift).toContain('LumenIcon(systemName:) needs only LumenUI')
+  })
+
   it('aliases React icon exports that share a component name', () => {
     expect(searchFor('react', { limit: 1, query: 'calendar' }).matches[0]?.code).toBe(
       "import { Icon, Calendar as CalendarIcon } from '@santi020k/lumen-react/icons'\n\n<Icon icon={CalendarIcon} />"

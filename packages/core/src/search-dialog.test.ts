@@ -169,6 +169,13 @@ describe('SearchDialog helpers', () => {
     expect(resolveLumenSearchDialogAttributes('find', labels, false)).not.toHaveProperty('data-shortcut')
   })
 
+  it('treats query and meta as literal text, even when they contain replacement tokens', () => {
+    const labels = resolveLumenSearchDialogLabels({ empty: 'No {query}', failure: '{query} / {query}' })
+    expect(resolveLumenSearchDialogStatusText('empty', 0, labels, '$&{query}')).toBe('No $&{query}')
+    expect(resolveLumenSearchDialogStatusText('error', 0, labels, '<b>')).toBe('<b> / <b>')
+    expect(normalizeLumenSearchResults([{ href: '/a', meta: '  <em> ', title: 'A' }], base)[0]?.meta).toBe('<em>')
+  })
+
   it('keeps only http and https result links', () => {
     expect(resolveLumenSearchResultHref('/guide/', base)).toBe('https://example.com/guide/')
     expect(resolveLumenSearchResultHref(' https://lumen.dev/a ', base)).toBe('https://lumen.dev/a')

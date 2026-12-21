@@ -4,8 +4,12 @@ import type * as TypeScriptApi from 'typescript'
 
 export type TypeScriptRuntime = typeof TypeScriptApi
 
-export const missingTypeScriptMessage =
-  'Lumen reads project sources with the typescript package, which is not installed. Add it as a development dependency, for example `npm install --save-dev typescript`, and run the command again.'
+const installHint =
+  'Lumen needs the TypeScript 5.9 or 6 compiler API. If missing, run `npm install --save-dev typescript@6`. ' +
+  'For tsc 7, keep the compiler under a separate alias with `npm install --save-dev typescript@npm:@typescript/typescript6@~6.0.2 typescript-7@npm:typescript@7`.'
+
+export const missingTypeScriptMessage = `Lumen could not load the typescript package. ${installHint}`
+export const incompatibleTypeScriptMessage = `The installed typescript package lacks createSourceFile. ${installHint}`
 
 const isTypeScriptRuntime = (value: unknown): value is TypeScriptRuntime =>
   typeof value === 'object' &&
@@ -31,7 +35,7 @@ export const createTypeScriptLoader = (load: () => unknown): (() => TypeScriptRu
       throw new Error(missingTypeScriptMessage, { cause: error })
     }
 
-    if (!isTypeScriptRuntime(loaded)) throw new Error(missingTypeScriptMessage)
+    if (!isTypeScriptRuntime(loaded)) throw new Error(incompatibleTypeScriptMessage)
 
     runtime = loaded
 

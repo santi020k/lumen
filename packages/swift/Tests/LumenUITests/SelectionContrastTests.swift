@@ -20,7 +20,7 @@ private func selectionContrast(_ foreground: Color, _ background: Color) throws 
 }
 
 @Test func completedStepChecksRemainReadableInEveryTheme() throws {
-    let named: [LumenNamedTheme] = [.paper, .luminous, .voltage, .signal, .classic, .studio, .aura, .santi020k]
+    let named: [LumenNamedTheme] = [.paper, .luminous, .voltage, .signal, .classic, .studio, .mono, .aura, .santi020k]
     for scheme in [LumenColorScheme.light, .dark] {
         let themes = [scheme == .light ? LumenTheme.light : .dark]
             + named.map { LumenTheme($0, scheme: scheme) }
@@ -33,8 +33,20 @@ private func selectionContrast(_ foreground: Color, _ background: Color) throws 
     }
 }
 
+@Test func mediaToolbarDividersContrastWithTheLocalOpaqueSurface() throws {
+    let named: [LumenNamedTheme] = [.paper, .luminous, .voltage, .signal, .classic, .studio, .mono, .aura, .santi020k]
+    for definition in named {
+        let toolbar = definition.overridingColors { colors, _ in colors.overriding(line: colors.inkSoft) }
+        for scheme in [LumenColorScheme.light, .dark] {
+            let theme = LumenTheme(toolbar, scheme: scheme)
+            #expect(try selectionContrast(theme.colors.line, theme.colors.surface) >= 3)
+            #expect(theme.colors.surface == LumenTheme(definition, scheme: scheme).colors.surface)
+        }
+    }
+}
+
 @Test func selectedMediaChecksRemainReadableInEveryTheme() throws {
-    let named: [LumenNamedTheme] = [.paper, .luminous, .voltage, .signal, .classic, .studio, .aura, .santi020k]
+    let named: [LumenNamedTheme] = [.paper, .luminous, .voltage, .signal, .classic, .studio, .mono, .aura, .santi020k]
     for scheme in [LumenColorScheme.light, .dark] {
         let themes = [scheme == .light ? LumenTheme.light : .dark]
             + named.map { LumenTheme($0, scheme: scheme) }

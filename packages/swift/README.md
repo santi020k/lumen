@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/santi020k/lumen/tree/main/packages/swift"><img src="https://img.shields.io/badge/platform-SwiftUI-0369a0?style=flat-square" alt="SwiftUI package"></a>
+  <a href="https://github.com/santi020k/lumen/blob/main/Package.swift"><img src="https://img.shields.io/badge/SwiftPM-Package.swift-e34c26?style=flat-square" alt="Swift Package Manager manifest"></a>
   <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -48,10 +49,6 @@
 - [Resources](#resources)
 
 </details>
-
-> **Lumen 4:** Read the
-> [migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) before upgrading.
-> Swift Package Manager follows the repository release tag; playground store delivery has separate gates.
 
 `LumenUI` is Lumen's native SwiftUI package. Its foundations are generated from the same canonical
 design tokens as the web, React Native, and Compose adapters.
@@ -116,23 +113,37 @@ indicators use the resolved foreground, and disabled/loading semantics and targe
 
 ## Install
 
-In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen-swift`, and use **Exact Version** `6.2.0` for a reproducible
-production build. Choose **Up to Next Major Version** from `6.2.0` when the application intentionally
-accepts compatible Lumen updates. Add the `LumenUI` product to your application target. No npm
+Use Swift Package Manager with Swift 6. For the [published v6 release](https://github.com/santi020k/lumen/releases/tag/v6.1.0),
+add `https://github.com/santi020k/lumen` at **Exact Version** `6.1.0` in Xcode and select
+`LumenUI`. The [v6 guide](https://github.com/santi020k/lumen/blob/v6.1.0/packages/swift/README.md#install)
+has the matching manifest and product names.
+
+### Lumen 7 in Xcode
+
+During the v7 preview, check the [Swift mirror tags](https://github.com/santi020k/lumen-swift/tags)
+before using these steps. Each stable release from v7 onward copies only the Swift package into
+this smaller repository. When upgrading, [replace the old dependency](https://lumen.santi020k.com/docs/migrations/v6-to-v7#5-update-swiftui-apps)
+so the app and its extensions use the same package.
+
+```text
+https://github.com/santi020k/lumen-swift
+```
+
+In Xcode, choose **File → Add Package Dependencies** and paste
+`https://github.com/santi020k/lumen-swift`. Once the tag is available, choose **Exact Version**
+`7.0.0` for reproducible builds or **Up to Next Major Version** from `7.0.0` to accept compatible
+updates. Add `LumenUI` to your application target and use `import LumenUI` in your view. No npm
 package, CocoaPod, or copied source is required.
 
-`santi020k/lumen-swift` is a mirror that each stable release from Lumen 7 on updates with only the
-Swift package, so SwiftPM clones a few megabytes instead of the whole Lumen repository. Lumen 6 and
-earlier releases stay at `https://github.com/santi020k/lumen`.
+### Lumen 7 in Package.swift
 
-For a project managed with `Package.swift`, add the package and product explicitly:
+Merge these entries into your existing package and target dependencies.
 
 ```swift
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen-swift",
-        exact: "6.2.0"
+        exact: "7.0.0"
     )
 ],
 targets: [
@@ -145,24 +156,25 @@ targets: [
 ]
 ```
 
-Add only the products the app uses. `LumenUI` carries no resources; the others bundle files:
+Add only the products the app uses. `LumenUI` and `LumenWidgetUI` carry no resources.
+Link `LumenIcons`, `LumenPhone` or `LumenFonts` to include their files.
 
 | Product         | Contents                                                                                                                   | Import                 |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
 | `LumenUI`       | Theme, tokens and components. Icons are SF Symbols and text uses the system font.                                          | `import LumenUI`       |
 | `LumenIcons`    | The shared icon catalog: `LumenIconName` and the `name:` and `icon:` initializers.                                         | `import LumenIcons`    |
 | `LumenPhone`    | `LumenPhoneInput`, `LumenPhoneNumberView`, flags and phone metadata.                                                       | `import LumenPhone`    |
-| `LumenFonts`    | Inter, Geist, Manrope, Montserrat and Bricolage Grotesque, and `LumenFonts.register()`.                                    | `import LumenFonts`    |
+| `LumenFonts`    | Inter, Geist, JetBrains Mono, Manrope, Montserrat and Bricolage Grotesque, plus `LumenFonts.register()`.                   | `import LumenFonts`    |
 | `LumenWidgetUI` | WidgetKit presentation. See [`packages/swift-widget`](https://github.com/santi020k/lumen/tree/main/packages/swift-widget). | `import LumenWidgetUI` |
 
 `LumenIcons`, `LumenPhone` and `LumenFonts` depend on `LumenUI`. `LumenUI` and `LumenWidgetUI` share
 one token module, so `LumenColors`, `LumenSpacing` and `LumenRadius` are the same types in both.
 
-Use `.package(url: "https://github.com/santi020k/lumen-swift", from: "6.2.0")` instead when the
-application's update policy accepts later compatible releases. Commit `Package.resolved` for
-applications, generated Xcode projects, and CI builds, then verify its `version` is `6.2.0` and its
-`revision` matches the `v6.2.0` tag before shipping. XcodeGen projects use the same policy in
-`project.yml` with `version: 6.2.0` for compatible updates or `exactVersion: 6.2.0` for an exact
+To accept compatible updates, use `.package(url: "https://github.com/santi020k/lumen-swift", from: "7.0.0")`.
+Commit `Package.resolved` for applications, generated Xcode projects and CI builds. With an exact
+pin, verify its `version` is `7.0.0` and its `revision` matches the mirror's `v7.0.0` tag before
+shipping. XcodeGen projects use the same policy in
+`project.yml` with `version: 7.0.0` for compatible updates or `exactVersion: 7.0.0` for an exact
 pin. Deterministic project generators should declare the requirement in their checked-in source
 and regenerate the project instead of patching the generated `.xcodeproj`.
 
@@ -174,6 +186,56 @@ and `LumenAboutHeader` for the app mark, story and localized version and build t
 Inside a `NavigationStack`, `LumenSettingsNavigationLink` pushes an app-owned view.
 `LumenTextContent.text` preserves SwiftUI localization. Use `.lumenButtonHorizontalInset(0)`
 for a flush action without shrinking its touch height.
+
+The [SwiftUI recipes](Recipes.md) show how to compose selected dates, grouped cards, native
+navigation, pinned actions, localized feedback and undoable edits. Each example keeps a single
+owner for every activation and its accessibility label.
+
+## Search and edit on iOS, macOS and visionOS
+
+Use [`LumenSearchDialog`](Recipes.md#search-a-remote-collection) for provider-backed search
+inside a native sheet. It accepts a query binding and a cancellable async provider returning
+`[LumenCommandItem]`. Blank input waits for a query. Failure offers a retry.
+
+Use [`LumenDialogForm`](Recipes.md#edit-a-field-or-submit-a-dialog) in a sheet when a save must
+finish before dismissal. The content builder receives a focus binding and `LumenFormErrors`.
+Use the same field names for both. For a single read or edit value, `LumenInlineEdit` keeps
+the draft local until validation succeeds and the user saves.
+
+## Workspace panels and support feedback
+
+`LumenWorkspacePanel` keeps actions and body controls independent. Use `rail: true` for a
+side heading on wide layouts. The heading stacks above the content in compact widths and
+accessibility text sizes. Use `padded: false` when content owns its insets. For a navigation
+rail use `LumenNavigationBar(selection:items:orientation:)` with `.vertical`. Its default is
+the horizontal bottom bar.
+
+`LumenThemeTypography(family: "Inter", headingFamily: "Manrope")` gives headings an independent
+face. Enable both fonts before building the theme. An unavailable heading face uses the body face.
+
+This iOS, macOS and visionOS support feedback recipe leaves the draft, validation, submission,
+rate limits and retry timing with the host. Keep the draft on failure and clear it only on success.
+Remove `inline: true` for a popover. Section help stays inline on watchOS and tvOS.
+
+```swift
+struct SupportFeedback: View {
+    @Binding var draft: String
+    let pending: Bool
+    let error: LumenTextContent?
+    let submit: (String) -> Void
+
+    var body: some View {
+        let message = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        LumenWorkspacePanel("Support", rail: true, content: {
+            LumenSectionHeader("Feedback")
+                .sectionHelp(.localizedKey("What should I include?"),
+                             message: .localizedKey("Describe what happened. Omit passwords."), inline: true)
+            LumenTextarea(.localizedKey("Message"), text: $draft, errorMessage: error, readOnly: pending)
+            LumenButton("Send feedback", loading: pending, disabled: message.isEmpty) { submit(message) }
+        })
+    }
+}
+```
 
 ## Usage
 
@@ -233,11 +295,22 @@ LumenButton(
 
 `LumenText`, `LumenBadge`, `LumenSpinner`, text buttons, `LumenTextField`, `LumenTextarea`,
 `LumenFieldGroup`, `LumenDateField`, `LumenEmptyState`, `LumenErrorState`, `LumenSectionHeader`,
-`LumenToast`, and `LumenIconButton` accept this contract. Date-field descriptions/errors, state
+`LumenToast`, `LumenIconButton`, `LumenProgress`, `LumenStatusBar`, `LumenShareButton` and
+`LumenToggle` accept this contract. Date-field descriptions/errors, state
 descriptions/reference labels, section subtitles, and icon-button accessibility labels preserve
 the same localized-versus-verbatim distinction. Existing localized-key initializers remain available.
 Locale selection, translation dictionaries, and persistence remain application-owned; changing the SwiftUI locale
 environment or application copy state updates mounted views normally.
+
+`LumenProgress` formats its accessible value as a percentage using the current SwiftUI locale.
+The old `String` label remains verbatim. For custom wording, the formatter receives the clamped
+fraction from zero through one and the current locale.
+
+```swift
+LumenProgress(value: completed, max: total, label: .verbatim(copy.upload)) { fraction, locale in
+    fraction.formatted(.percent.precision(.fractionLength(1)).locale(locale))
+}
+```
 
 `LumenDateField(selection:accessibilityLabel:...) { label }` accepts custom native label content while
 preserving its bounds and validation hints. Its required `accessibilityLabel: LumenTextContent` names
@@ -307,9 +380,10 @@ catalog.
 
 `LumenPicker("Theme", selection: ...)` displays the selected option using the native picker label.
 Use `currentValueLabel` only when supplying a custom selected-value presentation. On iOS and
-visionOS, automatic and menu pickers sit in field chrome and keep the system menu; the title stays
-the accessible name, so pair the picker with `LumenFieldGroup` for a visible label. macOS keeps its
-native pop-up button.
+visionOS, automatic and menu pickers keep the system menu inside a Lumen field. A title-only
+picker uses the title as its accessible name. Pair it with `LumenFieldGroup` for a visible
+heading. A custom label stays available to the native picker, including any icon or swatch.
+macOS keeps its native pop-up button.
 
 Rich native form composition remains controlled by the application:
 
@@ -329,8 +403,8 @@ LumenTextarea(.localizedKey("Caption"), text: $caption, lineLimit: 2...6) {
 
 Use `LumenSlider(..., onEditingChanged:)` to begin and end an application-owned undo group.
 `valueLabel` supplies the adjustable control's accessible value as well as its visible value.
-Sliders support keyboard focus and arrow adjustment. iOS 16 retains the native slider; iOS 17
-and later, macOS, and visionOS use the Lumen-drawn track.
+Use `Float`, `CGFloat` or `Double` for the binding, bounds and step. iOS 16 and watchOS use the
+native slider. iOS 17 and later, macOS and visionOS use the Lumen track with keyboard adjustment.
 Use `tone` to color the thumb and active track with a `LumenMetricTone` from the current palette.
 The default is `.brand`. Disabled sliders use muted ink. Include the meaning in `valueLabel` so
 it remains available without color. Set `showsLabel: false` when a setting has its own heading.
@@ -461,7 +535,16 @@ delegating URL opening, focus, disabled state, and accessibility behavior to Swi
 application-provided SwiftUI image content, so the application retains control of asset catalogs,
 `AsyncImage`, caching, and retry behavior.
 
-watchOS targets use a focused wearable tier instead of the full phone catalog:
+watchOS 9 and later support the shared screen, settings, form and selection controls.
+Use `LumenScreen`, `LumenSettingsSection`, `LumenSettingsGroup`, `LumenSettingsRow`,
+`LumenSettingsLink` and `LumenSettingsNavigationLink` inside the app's navigation stack.
+`LumenToggle`, `LumenPicker`, `LumenSlider`, `LumenSearchField`, `LumenCheckbox`,
+`LumenRadioGroup`, `LumenSegmentedControl` and `LumenTabs` use the same bindings as iOS.
+`LumenPicker` maps all three styles to the system watch picker, including its Digital Crown
+interaction. For a visible group of buttons use `LumenSegmentedControl`. It stacks choices
+when their full labels cannot fit horizontally or the user selects accessibility text sizes.
+
+The following controls add watch-specific presentations to the shared controls.
 `LumenWatchActionButton`, `LumenWatchProgressRing`, `LumenWatchStatus`, `LumenWatchMetric`,
 `LumenWatchListRow`, `LumenWatchActionRow`, `LumenWatchToggle`, and `LumenWatchValueStepper`.
 Apply `.lumenTheme(...)` at the watch app root. Keep Digital Crown behavior,
@@ -587,11 +670,17 @@ progress indicator, as the web Button does. The button keeps its height and wide
 and its gap; reserve that width when nearby layout must not move. Changing the label text is an
 application-owned layout change. Supply localized `loadingAccessibilityValue` when needed.
 
+When a blocking overlay already shows progress, use `.loadingPresentation(showsSpinner: false)`
+to keep the original button geometry and loading announcement. Set `disablesInteraction: false`
+only when the action can still be performed while busy. Explicit and inherited disabled states
+always take precedence. A custom `LumenSpinner` inherits the action foreground unless you set
+`tint`. Hide the spinner from accessibility when the button already announces progress.
+
 Use `.lumenControlDensity(.regular)` or `.lumenControlDensity(.compact)` on a view hierarchy only
 when a project intentionally needs to override the platform default.
 
 `LumenToggle` respects `.labelsHidden()` where SwiftUI exposes `labelsVisibility` (iOS 18, macOS 15,
-visionOS 2). Inside a `LumenSettingsRow` the row title is the visible label, so the switch draws only
+visionOS 2 and watchOS 11). Inside a `LumenSettingsRow` the row title is the visible label, so the switch draws only
 its track on every supported system; its own label still names it for VoiceOver. Apply
 `.labelsVisibility(.visible)` to keep that label beside the track. Pass `action:` to make a settings
 row one navigation button with a trailing catalog chevron; its control slot then shows a passive
@@ -601,7 +690,8 @@ value, such as the current choice.
 `action` makes the leading and content area a button with pressed, hover and focus feedback across
 the row. A tap elsewhere on the row runs the same action, while controls in `trailing` keep their
 own taps and VoiceOver elements. `LumenSectionHeader` exposes its title and count as one heading for
-the VoiceOver headings rotor; the description and actions follow as separate elements.
+the VoiceOver headings rotor. The description and actions follow as separate elements.
+Section headers and status bars stack actions below the text when the row is too narrow.
 
 ```swift
 LumenSettingsRow(
@@ -695,7 +785,7 @@ Lumen palette. Pass
 inside the scope takes its appearance from that scope. Apply the scope outside the presentation
 modifier. Apply the same scope explicitly inside a separately constructed window or presentation.
 
-Aura and Signal use expressive motion, Studio uses calm motion, and other themes use standard
+Aura and Signal use expressive motion, Studio and Mono use calm motion, and other themes use standard
 motion. Apply `.lumenMotionIntensity(.standard)` to keep the same intensity across nested scopes.
 Recoloring a theme preserves its motion.
 
@@ -724,7 +814,7 @@ struct ReadingNotes: View {
 Paper uses a scalable serif title and tighter corners. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
 
-Luminous, Voltage, Signal, Studio, and Aura also bundle a font family and component treatments. Luminous
+Luminous, Voltage, Signal, Studio, Aura and Mono also bundle a font family and component treatments. Luminous
 uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
 1.5 pt outlines, and solid offset shadows on cards and outlined actions. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
@@ -733,7 +823,8 @@ theme for pro tools such as editors, consoles and admin workspaces. It uses Inte
 primary actions, and one blue for links, selection, focus and the first chart series. A violet
 accent leads the second chart series. Its corners are 4, 6 and 8 pt, its controls use the compact
 chrome that keeps the full hit target, and its cards are flat, with full line borders and no
-shadow. Aura is a bright theme for AI products, developer tools and launch pages. It uses Geist,
+shadow. Mono pairs JetBrains Mono with square corners, compact controls, flat cards and calm
+motion. Aura is a bright theme for AI products, developer tools and launch pages. It uses Geist,
 corners of 8, 12 and 20 pt, rounded controls, and a violet-to-blue brand gradient on primary
 actions. Its glow elevation lights raised layers with the brand color. Dark Aura uses light
 gradient stops under a dark label.
@@ -757,7 +848,8 @@ struct ExampleApp: App {
 }
 ```
 
-The default and Glass presets and the santi020k theme then use Inter, as on the web. An app that
+The default and Glass presets and the santi020k theme then use Inter, as on the web.
+`LumenTheme(.mono, scheme: .system)` uses JetBrains Mono. An app that
 bundles a face itself can call `LumenFontRegistry.enable(family:)` after registering it. Text keeps
 Dynamic Type scaling either way. The fonts are licensed under the SIL Open Font License; see
 [FONT_NOTICES.md](Sources/LumenFonts/Resources/FONT_NOTICES.md). See the
@@ -1666,3 +1758,14 @@ moved card now sits before, or is `nil` at the end of the column. `input` is `.p
 and `.keyboard` for the move buttons. No-op, disabled, read-only or capacity-blocked moves emit
 nothing.
 The host owns persistence and confirmation; this callback reports a request, not a successful save.
+
+## Host string catalog
+
+Add [Localizable.xcstrings](Localization/Localizable.xcstrings) to your application target or
+merge entries into the target's existing catalog. This keeps LumenUI resource-free. Localized
+keys resolve in the host bundle. Pass an already localized value to verbatim `String` parameters.
+For example, a SwiftUI view can read `@Environment(\.locale)` and pass
+`String(localized: "Retry", locale: locale)` when the app changes language in place.
+
+The catalog includes English defaults and Spanish translations for the shared control labels.
+Maintain additional translations in the host copy. The repository generator replaces its output.

@@ -54,7 +54,7 @@ const behaviorFinding = (file: string, review: BehaviorReview): LumenDiagnosticF
 })
 
 interface TextSignalReview extends BehaviorReview {
-  scriptsOnly?: boolean
+  markupOrScriptOnly?: boolean
   signals: readonly string[]
 }
 
@@ -77,7 +77,7 @@ const themeToggleReview: BehaviorReview = {
 const themeToggleTextReview: TextSignalReview = {
   ...themeToggleReview,
   message: `If this code renders lumen-theme-toggle or listens to a Lumen theme toggle: ${themeToggleReview.message}`,
-  scriptsOnly: true,
+  markupOrScriptOnly: true,
   signals: ["'theme-change'", '"theme-change"', '`theme-change`', '<lumen-theme-toggle']
 }
 
@@ -211,7 +211,7 @@ const textReviews: readonly TextSignalReview[] = [
   themeToggleTextReview,
   {
     ...treeReview,
-    scriptsOnly: true,
+    markupOrScriptOnly: true,
     // Element boundaries keep lumen-tree-grid and lumen-tree-select out.
     signals: ['<lumen-tree>', '<lumen-tree ', '<lumen-tree\n', '<lumen-tree\r', '<lumen-tree\t', '<lumen-tree/']
   }
@@ -288,12 +288,12 @@ const importReviews = (source: string, file: string): LumenDiagnosticFinding[] =
  * Stylesheets, markup and scripts are also checked for removed class, attribute and event names.
  */
 export const findLumen6BehaviorReviews = (source: string, file: string): LumenDiagnosticFinding[] => {
-  const stylesheet = file.endsWith('.css')
+  const stylesheet = /\.(?:css|scss|less)$/u.test(file)
   const findings = stylesheet ? [] : importReviews(source, file)
   const rules = new Set(findings.map(finding => finding.rule))
 
   for (const review of textReviews) {
-    if ((stylesheet && review.scriptsOnly) || rules.has(review.rule)) continue
+    if ((stylesheet && review.markupOrScriptOnly) || rules.has(review.rule)) continue
 
     if (review.signals.some(signal => source.includes(signal))) {
       findings.push(textFinding(file, review))

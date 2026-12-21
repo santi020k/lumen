@@ -9,5 +9,6 @@ internal val lumenBundledFontFaces: Map<String, LumenBundledFontFace> = mapOf(
     "Inter" to LumenBundledFontFace(R.font.lumen_inter, 100, 900),
     "Bricolage Grotesque" to LumenBundledFontFace(R.font.lumen_bricolage_grotesque, 200, 800),
     "Montserrat" to LumenBundledFontFace(R.font.lumen_montserrat, 100, 900),
-    "Geist" to LumenBundledFontFace(R.font.lumen_geist, 100, 900)
+    "Geist" to LumenBundledFontFace(R.font.lumen_geist, 100, 900),
+    "JetBrains Mono" to LumenBundledFontFace(R.font.lumen_jetbrains_mono, 100, 800)
 )

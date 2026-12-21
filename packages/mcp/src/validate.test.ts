@@ -574,6 +574,73 @@ describe('validateCode', () => {
   })
 })
 
+describe('Lumen 7 removed imports', () => {
+  it('checks every removed export in the current release against the Lumen 7 contract', () => {
+    const data = loadLumenData()
+
+    expect(data.migrationV7.removedExports).toEqual(data.releaseManifest.migration.removedExports)
+    for (const key of data.migrationV7.removedExports) {
+      const [source, name] = key.split('#')
+      if (!source || !name) throw new Error(`Invalid removal key ${key}`)
+
+      const framework = source === '@santi020k/lumen-elements' ? 'elements' : 'react'
+      const report = validate(`import { ${name} as OldName } from '${source}'`, framework)
+
+      expect(report.issues).toMatchObject([
+        {
+          message: `${name} was removed from ${source} in Lumen 7.`,
+          ruleId: 'removed-api',
+          severity: 'error'
+        }
+      ])
+      expect(report.issues[0]?.suggestion).toContain('@santi020k/lumen')
+    }
+  })
+
+  it('includes the doctor advice for type-only and /define imports and distinguishes runtime loaders', () => {
+    const report = validate(
+      [
+        "import { type LumenPhoneCountry, getLumenIcon } from '@santi020k/lumen-core'",
+        "import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone'",
+        "import { LumenPhoneInputElement, LumenBarChartElement } from '@santi020k/lumen-elements/define'",
+        "import type { LumenIconName, LumenPhoneInputProps } from '@santi020k/lumen-react-native'",
+        "import { resolveLumenPhoneNumber } from '@santi020k/lumen-react-native'",
+        "import { migrateLumenVersion } from '@santi020k/lumen'"
+      ].join('\n'),
+      'elements'
+    )
+
+    expect(report.issues.map(issue => issue.suggestion)).toEqual([
+      expect.stringContaining('moved-phone-export'),
+      expect.stringContaining('@santi020k/lumen-core/icon-loader'),
+      expect.stringContaining('loadLumenPhoneFlagSource'),
+      expect.stringMatching(/lumen-elements\/phone.*defineLumenPhoneElements/u),
+      expect.stringMatching(/lumen-elements\/charts.*defineLumenChartElements/u),
+      expect.stringContaining('lumen codemod react-native-icons --dry-run'),
+      expect.stringContaining('@santi020k/lumen-react-native/phone'),
+      expect.stringContaining('@santi020k/lumen-core/phone'),
+      expect.stringContaining('npx @santi020k/lumen@6 migrate v5')
+    ])
+  })
+
+  it('accepts the new subpaths and unrelated exports with the same names', () => {
+    const code = [
+      "import { getLumenIcon } from '@santi020k/lumen-core/icons'",
+      "import { loadLumenIcon } from '@santi020k/lumen-core/icon-loader'",
+      "import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'",
+      "import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'",
+      "import { type LumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'",
+      "import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'",
+      "import { LumenBarChartElement } from '@santi020k/lumen-elements/charts'",
+      "import type { LumenIconName } from '@santi020k/lumen-react-native/icons'",
+      "import type { LumenPhoneInputProps } from '@santi020k/lumen-react-native/phone'",
+      "import { migrateLumenVersion } from './local-migration'"
+    ].join('\n')
+
+    expect(ruleIds(code, 'elements')).toEqual([])
+  })
+})
+
 describe('Lumen 6 removals and icon names', () => {
   const reactIcon = "import { Icon } from '@santi020k/lumen-react'\n"
   const astroIcon = "---\nimport { Icon } from '@santi020k/lumen-astro'\n---\n"
@@ -764,7 +831,7 @@ describe('Lumen 6 removals and icon names', () => {
     const data = loadLumenData()
     const removed = data.removalsV6.exports
 
-    expect(removed.map(entry => `${entry.module}#${entry.name}`)).toEqual(data.releaseManifest.migration.removedExports)
+    expect(removed.map(entry => `${entry.module}#${entry.name}`)).toEqual(data.migrationV6.removedExports)
 
     for (const { module, name } of removed) {
       expect(ruleIds(`import { ${name} } from '${module}'`)).toEqual(['removed-api'])
@@ -1185,6 +1252,17 @@ describe('new-variant', () => {
         suggestion: 'Leave density unset to match the project, unless "compact" marks a new meaning.'
       }
     ])
+  })
+
+  it('compares every recorded variant while keeping long lists out of the finding', () => {
+    const counts = Object.fromEntries(Array.from({ length: 1000 }, (_, index) => [`value-${index}`, 1]))
+    const usage = project({ Button: { count: 1001, files: ['App.tsx'], props: { variant: { ...counts, ghost: 1 } } } })
+    const [issue] = variantIssues(`${imports}<Button variant="outline">Save</Button>`, usage)
+
+    expect(issue?.message).toContain('plus 996 other values')
+    expect(issue?.message).not.toContain('unset')
+    expect(issue?.suggestion).not.toContain('value-999')
+    expect(variantIssues(`${imports}<Button variant="ghost">Save</Button>`, usage)).toEqual([])
   })
 
   it('accepts used values and leaves dynamic props and unused components alone', () => {

@@ -23,14 +23,11 @@ public struct LumenButtonGroup<Content: View>: View {
                 } else {
                     HStack(spacing: LumenToolbarMetrics.gap) { content }
                 }
-            } else if orientation == .horizontal && !dynamicTypeSize.isAccessibilitySize {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: LumenSpacing.sm) { content }
-                        .fixedSize(horizontal: true, vertical: false)
-                    VStack(alignment: .leading, spacing: LumenSpacing.sm) { content }
-                }
             } else {
-                VStack(alignment: .leading, spacing: LumenSpacing.sm) { content }
+                LumenInlineActionsLayout(forceStack: orientation == .vertical || dynamicTypeSize.isAccessibilitySize,
+                                         spacing: LumenSpacing.sm, alignment: .center) {
+                    content
+                }
             }
         }
         .accessibilityElement(children: .contain)
@@ -317,6 +314,7 @@ public struct LumenChip: View {
 }
 
 public struct LumenToast<Actions: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.lumenTheme) private var theme
 
     private let actions: Actions
@@ -359,7 +357,8 @@ public struct LumenToast<Actions: View>: View {
         // A toast floats over content, so every tone keeps the large shadow on an opaque surface.
         let surface = LumenStatusSurface.resolve(theme: theme, role: variant.toneRole, depth: .lg, tonedDepth: true)
 
-        HStack(spacing: LumenSpacing.md) {
+        LumenInlineActionsLayout(forceStack: dynamicTypeSize.isAccessibilitySize,
+                                 spacing: LumenSpacing.md, alignment: .center) {
             // Inside a toast viewport the focus tracking lets the viewport pause the timer while a
             // part holds focus; a standalone toast tracks nothing.
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {

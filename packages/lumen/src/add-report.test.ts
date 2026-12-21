@@ -8,7 +8,13 @@ import { promisify } from 'node:util'
 
 import { afterEach, beforeEach, describe, expect, test as it, test } from 'vitest'
 
-import { addLumenRegistryItems, isNpmDependencySpec, type LumenAddReport, reactCompanionStyles } from './add-report.js'
+import {
+  addLumenRegistryItems,
+  formatLumenAddReport,
+  isNpmDependencySpec,
+  type LumenAddReport,
+  reactCompanionStyles
+} from './add-report.js'
 import type { LumenRegistry, LumenRegistryFile } from './registry-types.js'
 
 const execFileAsync = promisify(execFile)
@@ -203,6 +209,48 @@ describe('all-or-nothing validation', () => {
 })
 
 describe('next steps', () => {
+  it('keeps each registry instruction on one line and preserves the conflict preview and setup steps', async () => {
+    const path = 'src/lumen/widget.ts'
+    const red = '\u001b[31m'
+    const green = '\u001b[32m'
+    const reset = '\u001b[0m'
+    const source = `// ${red}incoming${reset}\nexport const widget = 1`
+    const instructions = [`Render ${green}once${reset}.\nNext\u2028line.`, 'Check\rthe\u2029layout.']
+    const registry: LumenRegistry = {
+      ...inlineRegistry([]),
+      items: [{ files: [{ path, source }], name: 'widget', setup: { react: { instructions } }, type: 'recipe' }]
+    }
+    await mkdir(join(cwd, 'src/lumen'), { recursive: true })
+    await writeFile(join(cwd, path), '// local\redit\n')
+
+    const report = await addLumenRegistryItems(['widget'], { conflict: 'merge', cwd, registry, target: 'react' })
+
+    expect(formatLumenAddReport(report).split('\n')).toEqual([
+      'Review conflicts for widget',
+      '- preserved edited src/lumen/widget.ts',
+      '--- local/src/lumen/widget.ts',
+      '+++ incoming/src/lumen/widget.ts',
+      '@@ -1,1 +1,2 @@',
+      '-// local edit',
+      '+// incoming',
+      '+export const widget = 1',
+      '\\ No newline at end of file',
+      '',
+      'Next',
+      '1. Install packages:',
+      '   npm install @santi020k/lumen-react',
+      '2. Import these stylesheets once, in this order, from your app entry (paths from src/):',
+      "   import '@santi020k/lumen-react/styles/foundation.css'",
+      '3. Import the installed modules (paths from src/):',
+      "   import { widget } from './lumen/widget.js'",
+      '4. Setup notes:',
+      '   - widget: Render once. Next line.',
+      '   - widget: Check the layout.'
+    ])
+    expect(report.instructions.map(note => note.text)).toEqual(instructions)
+    expect(report.items[0]?.conflicts[0]?.diff).toContain(`+// ${red}incoming${reset}`)
+  })
+
   it('deduplicates packages, stylesheets and module imports across recipes', async () => {
     const report = await addLumenRegistryItems([...appRecipes], { cwd, dryRun: true, target: 'react' })
 
@@ -551,6 +599,28 @@ test('declares the controls each React companion renders', async () => {
 })
 
 describe.skipIf(!existsSync(distCliPath))('lumen CLI', () => {
+  test('keeps registry metadata on its own lines in list, list recipes and show', async () => {
+    const manifest = join(cwd, 'registry.json')
+    const item = {
+      components: ['Button\rGroup'],
+      description: '\u001b[31mFirst\u001b[0m\u2028second',
+      files: [{ path: 'src/lumen/widget.ts', source: '' }],
+      name: 'widget\nkit',
+      type: 'recipe'
+    }
+    await writeFile(manifest, JSON.stringify({ ...inlineRegistry([]), items: [item] }))
+    const run = (...args: string[]) => execFileAsync(process.execPath, [binPath, ...args, '--registry', manifest])
+
+    expect((await run('list')).stdout).toBe('widget kit (recipe)\n')
+    expect((await run('list', 'recipes', '--target', 'react')).stdout).toContain(
+      '\n\nwidget kit: First second\n  components: Button Group\n'
+    )
+    expect((await run('show', 'widget-kit')).stdout).toBe(
+      'widget kit (recipe)\nFirst second\ncomponents: Button Group\nfiles: src/lumen/widget.ts\n'
+    )
+    expect(JSON.parse((await run('show', 'widget-kit', '--json')).stdout)).toEqual(item)
+  }, 30_000)
+
   test('adds several recipes and prints the next steps as text and JSON', async () => {
     const { stdout } = await execFileAsync(process.execPath, [
       binPath,

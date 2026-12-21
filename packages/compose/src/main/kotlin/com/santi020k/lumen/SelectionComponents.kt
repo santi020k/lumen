@@ -142,7 +142,8 @@ fun LumenRadioGroup(
     options: List<LumenSelectionOption>,
     value: String,
     onValueChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showLabel: Boolean = true
 ) {
     val colors = LocalLumenTheme.current.colors
 
@@ -153,11 +154,13 @@ fun LumenRadioGroup(
             .semantics { contentDescription = label },
         verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
     ) {
-        Text(
-            text = label,
-            color = colors.ink,
-            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-        )
+        if (showLabel) {
+            Text(
+                text = label,
+                color = colors.ink,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+            )
+        }
         options.forEach { option ->
             val selected = value == option.value
 
@@ -244,7 +247,8 @@ internal fun lumenSegmentedWidths(natural: List<Int>, available: Int, spacing: I
  * A labeled choice of mutually exclusive options on a track. The track hugs its segments, as the
  * web's inline segmented control; give it `Modifier.fillMaxWidth()` or another fixed width and the
  * segments share that width equally. Segments that would overflow the available width narrow and
- * truncate their labels.
+ * truncate their labels. At 2x font scale, [adaptive] presents the same choices as wrapping radio
+ * rows, preserving the controlled selection, disabled options and group name.
  */
 @Composable
 fun LumenSegmentedControl(
@@ -253,8 +257,13 @@ fun LumenSegmentedControl(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    showLabel: Boolean = true
+    showLabel: Boolean = true,
+    adaptive: Boolean = true
 ) {
+    if (adaptive && lumenUsesLargeText()) {
+        LumenRadioGroup(label, options, value, onValueChange, modifier, showLabel)
+        return
+    }
     val theme = LocalLumenTheme.current
     val colors = theme.colors
     val radiusScale = theme.appearance.radiusScale

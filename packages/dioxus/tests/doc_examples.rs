@@ -635,7 +635,7 @@ mod examples {
                     storage_key: "package-manager",
                     items: vec![
                         CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-                        CodeTabsItem::new("toml", "lumen-dioxus = \"6.2\"").language("toml"),
+                        CodeTabsItem::new("toml", "lumen-dioxus = \"7.0\"").language("toml"),
                     ],
                 }
             }
@@ -4684,6 +4684,28 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the SiteFooterGroup example rendered nothing");
+        }
+    }
+
+    mod navigation_banner {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Banner { sticky: true, "aria-label": "Archive",
+                    "You are reading an archived version. "
+                    a { href: "/", "View current docs" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Banner example rendered nothing");
         }
     }
 

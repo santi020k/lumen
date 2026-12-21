@@ -173,6 +173,15 @@ public extension LumenGauge {
 }
 
 public extension LumenStatusBar {
+    init(
+        _ message: LumenTextContent,
+        tone: LumenMetricTone = .neutral,
+        icon: LumenIconName,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.init(message, tone: tone, source: icon.source, trailing: trailing)
+    }
+
     /// A status bar led by an icon from the shared Lumen catalog instead of its tone's default icon.
     init(
         _ message: LocalizedStringKey,
@@ -185,6 +194,10 @@ public extension LumenStatusBar {
 }
 
 public extension LumenStatusBar where Trailing == EmptyView {
+    init(_ message: LumenTextContent, tone: LumenMetricTone = .neutral, icon: LumenIconName) {
+        self.init(message, tone: tone, icon: icon) { EmptyView() }
+    }
+
     init(
         _ message: LocalizedStringKey,
         tone: LumenMetricTone = .neutral,
@@ -196,7 +209,7 @@ public extension LumenStatusBar where Trailing == EmptyView {
     }
 }
 
-#if os(iOS) || os(macOS) || os(visionOS)
+#if os(iOS) || os(macOS) || os(visionOS) || os(watchOS)
 public extension LumenSettingsRow {
     /// A settings row led by a decorative icon from the shared Lumen catalog.
     init(
@@ -220,7 +233,7 @@ public extension LumenExternalLinkRow {
 }
 #endif
 
-#if os(iOS) || os(macOS) || os(visionOS)
+#if os(iOS) || os(macOS) || os(visionOS) || os(watchOS)
 public extension LumenSettingsRow where Control == EmptyView {
     /// A navigation row led by a decorative icon from the shared Lumen catalog.
     init(

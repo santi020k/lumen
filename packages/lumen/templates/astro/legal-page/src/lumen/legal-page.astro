@@ -1,0 +1,25 @@
+---
+import { Badge, Card } from '@santi020k/lumen-astro'
+
+interface Props {
+  description: string
+  eyebrow?: string
+  title: string
+  /** Fully localized update line, including the date. */
+  updated?: string
+}
+
+const { description, eyebrow, title, updated } = Astro.props
+---
+
+<main class="lumen-legal-page">
+  <header class="lumen-legal-page__header">
+    {eyebrow && <Badge variant="outline">{eyebrow}</Badge>}
+    <h1>{title}</h1>
+    <p>{description}</p>
+    {updated && <small>{updated}</small>}
+  </header>
+  <Card as="article" aria-label={title} class="lumen-legal-page__content" variant="muted">
+    <slot />
+  </Card>
+</main>

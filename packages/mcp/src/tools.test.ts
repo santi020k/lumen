@@ -89,11 +89,15 @@ describe('lumen-mcp data snapshot', () => {
       registration: 'defineLumenElements()',
       tagName: 'lumen-date-range-picker'
     })
-    expect(
-      data.components.every(component =>
-        Object.values(component.frameworkDetails).every(framework => framework.available)
-      )
-    ).toBe(true)
+    const missing = data.components.flatMap(component =>
+      Object.entries(component.frameworkDetails)
+        .filter(([, framework]) => !framework.available)
+        .map(([framework]) => `${framework}: ${component.name}`)
+    )
+    expect(missing).toEqual([])
+    const banner = resolveComponent('Banner', data)?.frameworkDetails
+    expect(banner?.react.props.map(prop => prop.name)).toContain('sticky')
+    expect(banner?.elements.attributes).toContain('sticky')
   })
 
   it('discovers Elements ButtonLink and preserves its native anchor child contract', () => {
@@ -574,6 +578,32 @@ describe('native component tools', () => {
     expect(compose.text).toContain('import com.santi020k.lumen.LumenSettingsRow')
   })
 
+  it('includes SVG for React Native and adds the picker only for datetime components', () => {
+    const install = 'pnpm add @santi020k/lumen-react-native react-native-svg'
+
+    for (const name of ['Button', 'Phone input']) {
+      expect(resolveNativeComponent(name)?.implementations['react-native']?.install).toBe(install)
+    }
+    for (const name of ['Date field', 'Date range field', 'Time field']) {
+      const component = resolveNativeComponent(name)?.implementations['react-native']
+
+      expect(component?.importStatement).toContain('@santi020k/lumen-react-native/datetime')
+      expect(component?.install).toBe(`${install} @react-native-community/datetimepicker@^9.1.0`)
+    }
+  })
+
+  it.each([
+    ['swiftui', 'import LumenIcons'],
+    ['compose', 'com.santi020k:lumen-compose-icons']
+  ] as const)('explains catalog dependencies in %s usage and batches', (platform, dependency) => {
+    const single = getNativeComponent({ name: 'Icon', platform })
+    const batch = getNativeComponents({ names: ['Button', 'Icon'], platform })
+
+    expect(single.text).toContain(dependency)
+    expect(single.data.component?.guidance).toContain(dependency)
+    expect(batch.data.components.find(entry => entry.name === 'Icon')?.guidance).toContain(dependency)
+  })
+
   it('installs Compose components from Maven Central at the catalog version', () => {
     const version = loadLumenData().meta.packageVersions['com.santi020k:lumen-compose']
     const install = resolveNativeComponent('Settings row')?.implementations.compose?.install
@@ -725,7 +755,7 @@ describe('native component tools', () => {
     expect(component && 'source' in component ? component.source : '').toContain(`export struct ${symbol}`)
     expect(result.text).toContain('Platform: harmonyos')
     expect(result.text).toContain('Maturity: Pilot')
-    expect(result.text).toContain('file:../path/to/lumen/packages/arkui')
+    expect(result.text).toContain('ohpm install @santi020k/lumen-arkui@6.0.0')
     expect(result.text).toContain('file:../path/to/lumen/packages/arkui')
     expect(result.text).toContain('```arkts')
     expect(result.text).toContain('LumenTheme')
@@ -1174,7 +1204,9 @@ describe('getComponent', () => {
 
     expect(partNames('Toast')).toContain('ToastProvider')
     expect(partNames('Tabs')).toEqual(expect.arrayContaining(['TabsList', 'TabsPanel', 'TabsTrigger']))
-    expect(partNames('Button')).toEqual([])
+    expect(partNames('Button')).toEqual(['IconButton'])
+    expect(partNames('Tabs')).toContain('TabsContent')
+    expect(partNames('Table')).toEqual(expect.arrayContaining(['TableHeader', 'TableBody', 'TableRow']))
   })
 
   it('states the modal keyboard and focus contract for the dialog family', () => {
@@ -1294,6 +1326,7 @@ describe('getComponent', () => {
     const parts = component.framework.parts ?? []
 
     expect(parts.map(part => part.name)).toEqual([
+      'DialogDescription',
       'DialogHeader',
       'DialogTitle',
       'DialogBody',
@@ -1413,14 +1446,17 @@ describe('getRecipe', () => {
     ).toContain('editorial')
   })
 
-  it.each(['article-reading', 'site-search-dialog', 'image-viewer'])('advertises %s for each web adapter', name => {
-    for (const framework of ['astro', 'react', 'elements'] as const) {
-      const result = getRecipe({ name, framework })
-      expect(result.data.found).toBe(true)
-      expect(new Set(result.data.recipe?.frameworks)).toEqual(new Set(['astro', 'react', 'elements']))
-      expect(result.text).toContain(`lumen add ${name} --target ${framework}`)
+  it.each(['article-reading', 'captcha-field', 'legal-page', 'site-search-dialog', 'image-viewer'])(
+    'advertises %s for each web adapter',
+    name => {
+      for (const framework of ['astro', 'react', 'elements'] as const) {
+        const result = getRecipe({ name, framework })
+        expect(result.data.found).toBe(true)
+        expect(new Set(result.data.recipe?.frameworks)).toEqual(new Set(['astro', 'react', 'elements']))
+        expect(result.text).toContain(`lumen add ${name} --target ${framework}`)
+      }
     }
-  })
+  )
 
   // share reads the ShareLinks result events with helpers from @santi020k/lumen-core.
   it.each([
@@ -2173,7 +2209,12 @@ describe('getComponents', () => {
 
     expect(summary.data.icons).toBeUndefined()
     expect(getComponents({ framework: 'dioxus', names: ['Icon', 'Drawer'] }).data.icons).toBeUndefined()
-    const names = [...Array.from({ length: maxBatchComponents }, () => 'Button'), 'Graphic', 'Drawer']
+    const names = [
+      'Button',
+      ...Array.from({ length: maxBatchComponents - 1 }, (_, i) => `Missing${i}`),
+      'Graphic',
+      'Drawer'
+    ]
     const result = getComponents({ framework: 'react', names })
 
     expect(result.data.deferred).toEqual(['Graphic', 'Drawer'])
@@ -2320,6 +2361,21 @@ describe('getComponents', () => {
     expect(JSON.stringify(structured.data.components).length).toBeLessThanOrEqual(maxBatchCharacters + 2_000)
   })
 
+  it('deduplicates spellings and missing names before spending contract slots', () => {
+    const names = [
+      ...Array.from({ length: maxBatchComponents }, () => 'Button'),
+      'SiteHeader',
+      'site-header',
+      'MissingOne',
+      'MissingOne',
+      'LanguageToggle'
+    ]
+    const result = getComponents({ framework: 'astro', names, includeSetup: true })
+    expect(result.data.components.map(entry => entry.name)).toEqual(['Button', 'SiteHeader', 'LanguageToggle'])
+    expect(result.data.missing.map(entry => entry.name)).toEqual(['MissingOne'])
+    expect(result.data.deferred).toEqual([])
+  })
+
   it(`defers names past ${maxBatchComponents} instead of dropping them`, () => {
     const names = loadLumenData()
       .components.filter(component => component.frameworkDetails.react.available)
@@ -2341,6 +2397,59 @@ describe('getComponents', () => {
     expect(result.data.deferred).toEqual([])
     // Claude Code caps a tool result at 25,000 tokens, about 100,000 characters.
     expect(result.text.length).toBeLessThan(80_000)
+
+    const combined = getComponents({ framework: 'react', includeSetup: true, names: screen })
+    const parsed = componentsOutputSchema.parse(combined.data)
+
+    expect(parsed.deferred).toEqual([])
+    expect(parsed.missing).toEqual([])
+    expect(parsed.components).toEqual(result.data.components)
+    expect(parsed.hooks).toEqual(result.data.hooks)
+    expect(parsed.types).toEqual(result.data.types)
+    expect(parsed.styles).toEqual(result.data.styles)
+    const reactVersion = loadLumenData().meta.packageVersions['@santi020k/lumen-react']
+    expect(parsed.setup).toContain(`@santi020k/lumen-react@${reactVersion}`)
+    expect(combined.text).toContain('## Types')
+    expect(combined.text).toContain('## Related parts')
+    expect(combined.text).toContain('onClick={toggleTheme}')
+    expect(combined.text).toContain('Keyboard (built in)')
+    expect(combined.text.length).toBeLessThan(result.text.length)
+    // This is one tool response. Only the authenticated benchmark measures all calls in a build.
+    expect(combined.text.length).toBeLessThan(50_000)
+  })
+
+  it('adds the runtime for the accepted components and preserves existing batch setup', () => {
+    const setup = (framework: 'astro' | 'elements' | 'react', names: string[]) =>
+      getComponents({ framework, includeSetup: true, names }).data.setup
+
+    expect(setup('astro', ['Button'])).toContain('Static components need no runtime')
+    expect(setup('astro', ['Dialog'])).toContain('<UIPrimitives />')
+    expect(setup('elements', ['Button', 'Button', 'UnknownName', 'Badge'])).toContain(
+      'defineLumenElements(["Button", "Badge"])'
+    )
+    expect(setup('react', ['Icon'])).toContain('The static Icon takes the icon prop')
+    expect(setup('react', ['UnknownName'])).toBeUndefined()
+    expect(getComponents({ framework: 'react', names: ['Button'] }).data.setup).toBeUndefined()
+  })
+
+  it('registers and styles compound Elements examples without a second global registration', () => {
+    const result = getComponents({ framework: 'elements', includeSetup: true, names: ['Dialog', 'Graphic', 'Badge'] })
+
+    expect(result.data.setup).toContain('"DialogTitle"')
+    expect(result.data.setup).toContain('"Icon"')
+    expect(result.data.styles).toContain("import '@santi020k/lumen-elements/styles/components/dialog-title.css'")
+    expect(result.text).not.toContain('Call defineLumenElements()')
+    expect(result.text).toContain('`dot` boolean = false')
+  })
+
+  it('preserves summary descriptions and leaves Dioxus setup alone', () => {
+    const data = loadLumenData()
+    const summary = getComponents({ detail: 'summary', framework: 'astro', includeSetup: true, names: ['Button'] })
+    const button = resolveComponent('Button', data)
+    if (!button) throw new Error('Missing Button contract')
+    expect(summary.text).toContain(button.description)
+    const dioxus = { framework: 'dioxus', names: ['Button'] } as const
+    expect(getComponents({ ...dioxus, includeSetup: true })).toEqual(getComponents(dioxus))
   })
 
   it('lists related parts nobody requested and every type the batch names once', () => {

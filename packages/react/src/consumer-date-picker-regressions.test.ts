@@ -4,7 +4,8 @@ import { createRoot, type Root } from 'react-dom/client'
 
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { DatePicker } from './components.js'
+import { AmountField } from './amount-field.js'
+import { DatePicker, DropdownMenuItem, DropdownMenuRowActions, NumberField } from './components.js'
 
 let container: HTMLDivElement
 let root: Root
@@ -317,4 +318,75 @@ test('DatePicker restores trigger focus on normal selection, preserves consumer 
   } finally {
     nextInput.remove()
   }
+})
+
+test('editable dates submit one ISO value and notify on typed changes', async () => {
+  const onValueChange = vi.fn()
+  await run(() => {
+    root.render(
+      createElement('form', null, createElement(DatePicker, { id: 'due', name: 'due', editable: true, onValueChange }))
+    )
+  })
+  const input = nativeInput()
+  expect(input.id).toBe('due')
+  expect(input.tabIndex).toBe(0)
+  expect(trigger().getAttribute('aria-label')).toBeTruthy()
+  await run(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, '2026-04-25')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  expect(onValueChange).toHaveBeenCalledExactlyOnceWith('2026-04-25')
+  expect(new FormData(input.form ?? undefined).getAll('due')).toEqual(['2026-04-25'])
+})
+
+test('currency prefixes never affect the submitted decimal and steps obey bounds', async () => {
+  await run(() => {
+    root.render(
+      createElement(
+        'form',
+        null,
+        createElement(AmountField, { currencyPrefix: 'COP', name: 'total', defaultValue: '125.25' }),
+        createElement(NumberField, {
+          name: 'quantity',
+          defaultValue: 1,
+          min: 1,
+          step: 2,
+          max: 3,
+          stepper: { increment: 'More', decrement: 'Less' }
+        })
+      )
+    )
+  })
+  expect(container.querySelector('.ui-input-group .ui-amount-field__prefix')?.textContent).toBe('COP')
+  const more = container.querySelector<HTMLButtonElement>('[aria-label="More"]')
+  await run(() => {
+    more?.click()
+    more?.click()
+  })
+  const data = new FormData(container.querySelector('form') ?? undefined)
+  expect(data.get('quantity')).toBe('3')
+  expect(data.get('total')).toBe('125.25')
+})
+
+test('row actions use the anchored menu inside scroll containers', async () => {
+  await run(() => {
+    root.render(
+      createElement(
+        'div',
+        { style: { overflow: 'hidden' } },
+        createElement(
+          DropdownMenuRowActions,
+          { label: 'Actions for Mia' },
+          createElement(DropdownMenuItem, null, 'Edit')
+        )
+      )
+    )
+  })
+  const button = container.querySelector<HTMLButtonElement>('button[aria-label="Actions for Mia"]')
+  await run(() => {
+    button?.click()
+  })
+  const menu = container.querySelector('[role="menu"]')
+  expect(menu?.getAttribute('data-placement')).toMatch(/^(top|bottom)-end$/u)
+  expect(menu?.getAttribute('aria-label')).toBe('Actions for Mia')
 })

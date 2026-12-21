@@ -72,7 +72,7 @@ const presetVariants = (): string[] => {
 describe('Dioxus guide data', () => {
   it('installs the published crate with a semver-compatible requirement', () => {
     expect(dioxusInstallCommand).toBe('cargo add lumen-dioxus')
-    expect(dioxusCargoToml.split('\n')).toContain('lumen-dioxus = "6.2"')
+    expect(dioxusCargoToml.split('\n')).toContain('lumen-dioxus = "7.0"')
     expect(dioxusBrandIconsToml).toContain('features = ["brand-icons"]')
     expect(crateVersion.split('.').slice(0, 2).join('.')).toBe(dioxusCrate.requirement)
   })
@@ -83,6 +83,8 @@ describe('Dioxus guide data', () => {
     expect(dioxusCrate.dioxusMinimum.startsWith(`${dioxusCrate.dioxusVersion}.`)).toBe(true)
     expect(dioxusCargoToml).toContain(`dioxus = { version = "${dioxusCrate.dioxusVersion}"`)
     expect(featureNames).toContain('brand-icons')
+    expect(featureNames).toContain('locale-data')
+    expect(featureNames).toContain('icon-names')
   })
 
   it('documents every LumenTheme preset in crate order', () => {

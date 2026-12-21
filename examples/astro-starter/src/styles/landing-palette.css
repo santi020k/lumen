@@ -113,6 +113,7 @@
   display: grid;
   justify-items: start;
   gap: 0.5rem;
+  margin-block-start: 0.75rem;
   padding-block-start: 1rem;
   border-block-start: 1px solid color-mix(in oklab, hsl(var(--line)) 55%, transparent);
 }

@@ -231,6 +231,14 @@ export {
   type LumenToggleProps
 } from './form-components.js'
 export {
+  LumenDialogForm,
+  type LumenDialogFormProps,
+  LumenInlineEdit,
+  type LumenInlineEditProps,
+  LumenSearchDialog,
+  type LumenSearchDialogProps
+} from './form-workflows.js'
+export {
   type LumenDisclosureController,
   type LumenDisclosureOptions,
   type LumenLanguageToggleController,
@@ -264,6 +272,7 @@ export {
   type LumenKanbanMoveDetail,
   type LumenKanbanMoveInput
 } from './kanban-recipes.js'
+export { LumenPageHeader, type LumenPageHeaderProps, LumenStack, type LumenStackProps } from './layout-primitives.js'
 export { LumenLink, type LumenLinkProps } from './link-components.js'
 export {
   LumenImage,
@@ -377,6 +386,7 @@ export {
 export { LumenRating, type LumenRatingProps } from './rating-components.js'
 export { resolveLumenRating } from './rating-recipes.js'
 export { mixLumenColors } from './recipes.js'
+export { useLumenSafeAreaInsets } from './safe-area.js'
 export { LumenSchedule, type LumenScheduleProps } from './schedule-components.js'
 export { type LumenScheduleDay, type LumenSchedulePlacement, lumenScheduleLayout } from './schedule-recipes.js'
 export { LumenScreen, type LumenScreenProps } from './screen-components.js'
@@ -629,3 +639,4 @@ export {
   type LumenInputGroupProps
 } from './workflow-form-components.js'
 export type { LumenFilterBarFilter, LumenSpeedDialDirection } from './workflow-recipes.js'
+export { LumenWorkspacePanel, type LumenWorkspacePanelProps } from './workspace-panel.js'

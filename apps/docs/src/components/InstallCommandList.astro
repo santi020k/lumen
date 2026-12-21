@@ -1,18 +1,92 @@
 ---
-import { InstallCommand } from '@santi020k/lumen-astro'
+import { Badge, Icon, InstallCommand, Link, VisuallyHidden } from '@santi020k/lumen-astro'
+
+import { getPackageGuide } from '../data/package-guides'
+import { lumen7 } from '../data/release-state'
 
 interface Props {
   packageName: string
-  subject: string
+  subject?: string
 }
 
 const { packageName, subject } = Astro.props
+const pkg = getPackageGuide(packageName)
+const name = subject ?? pkg.name
+const preview = !lumen7.published && pkg.manager !== 'OHPM'
+const latest = pkg.manager === 'npm' || pkg.manager === 'crates.io'
+const actionLabels: Partial<Record<typeof pkg.manager, string>> = {
+  'Swift Package Manager': 'Xcode package URL',
+  'Maven Central': 'Gradle dependency'
+}
+const action = actionLabels[pkg.manager] ?? 'install command'
 ---
 
-<InstallCommand
-  command={packageName}
-  managers
-  copyLabel={`Copy the ${subject} command`}
-  label={`${subject} installation command`}
-  prompt=""
-/>
+<div class="docs-package-install">
+  <div class="docs-package-install__source">
+    <Link href={pkg.registry} newTab variant="inherit">
+      <Badge variant="outline">
+        <VisuallyHidden>{`${name} on `}</VisuallyHidden>{pkg.manager}<VisuallyHidden>{' (opens in a new tab)'}</VisuallyHidden>
+        <Icon decorative name="arrow-up-right" size="sm" />
+      </Badge>
+    </Link>
+    {pkg.stable && <span>v{pkg.stable.version}</span>}
+    {!preview && <span>v{pkg.version}</span>}
+    {preview && latest && <span>Installs the latest release. v{pkg.version} is {lumen7.label === 'Preview' ? 'in preview' : 'pending'}.</span>}
+  </div>
+  {pkg.stable && (
+    <InstallCommand
+      command={pkg.stable.command}
+      label={`${name} v${pkg.stable.version} ${action}`}
+      prompt=""
+    />
+  )}
+  {preview && !latest && (
+    <span class="docs-package-install__preview">
+      <Badge variant="warning">{lumen7.label} · v{pkg.version}</Badge> Use after publication
+    </span>
+  )}
+  <InstallCommand
+    command={pkg.command}
+    managers={pkg.manager === 'npm'}
+    label={`${name} ${preview && !latest ? `v${pkg.version} ` : ''}${action}`}
+    prompt=""
+  />
+</div>
+
+<style>
+  .docs-package-install {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .docs-package-install__source,
+  .docs-package-install__preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+  }
+
+  .docs-package-install__preview {
+    margin-top: 0.25rem;
+  }
+
+  .docs-package-install :global(.ui-install-command) {
+    inline-size: 100%;
+  }
+
+  .docs-package-install :global([data-slot='install-command-scroll']) {
+    padding-inline-end: 0;
+    mask-image: none;
+    animation: none;
+  }
+
+  .docs-package-install :global(.ui-install-command__code) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+</style>

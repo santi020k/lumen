@@ -6,19 +6,29 @@ import test from 'node:test'
 import { webConsumerAdapters } from './verify-web-consumers.mjs'
 
 for (const platform of ['react', 'elements']) {
-  test(`${platform} verifies the v6 contract against its exact workspace adapter`, async () => {
-    const adapters = await webConsumerAdapters(platform, '6.2.0')
+  test(`${platform} verifies the v7 contract against its exact workspace adapter`, async () => {
+    const adapters = await webConsumerAdapters(platform, '7.0.0')
 
     assert.deepEqual(
       adapters.map(({ scope, version }) => ({ scope, version })),
-      [{ scope: 'workspace', version: '6.2.0' }]
+      [{ scope: 'workspace', version: '7.0.0' }]
     )
 
     const installed = JSON.parse(await readFile(join(adapters[0].adapter, 'package.json'), 'utf8'))
 
     assert.equal(installed.name, `@santi020k/lumen-${platform}`)
 
-    assert.equal(installed.version, '6.2.0')
+    assert.equal(installed.version, '7.0.0')
+  })
+
+  test(`${platform} compiles each retained v6 selection against its published baseline`, async () => {
+    for (const version of ['6.0.0', '6.2.0']) {
+      const adapters = await webConsumerAdapters(platform, version)
+      assert.deepEqual(
+        adapters.map(item => [item.scope, item.version]),
+        [['baseline', '6.0.0']]
+      )
+    }
   })
 
   test(`${platform} verifies the advertised v5 baseline separately from the workspace adapter`, async () => {

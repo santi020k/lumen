@@ -1,6 +1,6 @@
 # Web Components Setup
 
-This bundled-app example targets Lumen 5 and 6. Load the foundation once, select component CSS and
+This bundled-app example covers Lumen 5 through 7. Load the foundation once, select component CSS and
 register each required constructor once before using `lumen-*` elements. V4 consumers retain their
 existing stylesheet setup.
 
@@ -31,8 +31,8 @@ Lumen styles components, not the document. Paint the page once:
 Import CSS from a bundler entry, not a literal package path in an unbundled browser script. Full
 styles.css and `defineLumenElements` remain available. Components without a public granular export
 use a catalog fallback, which still traverses the catalog even when registering selected names.
-Chart elements and `PhoneInput` load as separate modules the first time `defineLumenElements`
-registers one, so their tags upgrade a moment later. Import their constructors, with
+In Lumen 7, `defineLumenElements` loads chart and phone modules on demand. Await
+`customElements.whenDefined(tagName)` before reading those elements. Import their constructors, with
 `defineLumenChartElements` or `defineLumenPhoneElements`, from `@santi020k/lumen-elements/charts` or
 `/phone` when a script needs the tag defined at once.
 Compound children need their own CSS and registration. Registered elements own their behavior;

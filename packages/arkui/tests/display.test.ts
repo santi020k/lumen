@@ -18,11 +18,25 @@ import {
   lumenFeedbackPalette,
   lumenImageAspectRatio,
   lumenImageRadius,
-  lumenMetricColor
+  lumenMetricColor,
+  lumenSectionHasHelp,
+  lumenWorkspaceRail
 } from '../src/main/ets/components/Display'
 import { LumenColors, LumenRadius } from '../src/main/ets/tokens/Tokens.generated'
 
 describe('native display and feedback contracts', () => {
+  it('stacks narrow, unmeasured and large-text panels and keeps help labels meaningful', () => {
+    expect(lumenWorkspaceRail(true, 896, 1)).toBe(true)
+    expect(lumenWorkspaceRail(false, 1024, 1)).toBe(false)
+    expect(lumenWorkspaceRail(true, 1024, 1.5)).toBe(false)
+    for (const width of [0, 895, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(lumenWorkspaceRail(true, width, 1)).toBe(false)
+    }
+    expect(lumenSectionHasHelp('Why?', 'Explanation')).toBe(true)
+    expect(lumenSectionHasHelp('  ', 'Explanation')).toBe(false)
+    expect(lumenSectionHasHelp('Why?', '')).toBe(false)
+  })
+
   it('keeps warning feedback readable on an opaque surface in both appearances', () => {
     for (const colors of [LumenColors.light, LumenColors.dark]) {
       const palette = lumenFeedbackPalette(colors, LumenBannerVariant.Warning)

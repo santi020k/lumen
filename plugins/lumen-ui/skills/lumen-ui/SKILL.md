@@ -1,7 +1,7 @@
 ---
 name: lumen-ui
 metadata:
-  guidance-version: "6.0.1"
+  guidance-version: "7.0.0"
 description: Build or restyle product interfaces with Lumen UI on web, Rust (Dioxus, GPUI), React Native, Apple, Android, and HarmonyOS targets, including widgets and wearables. Use for implementation requests that use Lumen packages, components, or tokens, including a web design brief for a Lumen project, derived from an existing site or supplied references. Use lumen-review for audits and lumen-migrate for version upgrades.
 ---
 
@@ -14,6 +14,8 @@ file holds the rules every project needs; read only the reference for the projec
 
 Inspect the app first: framework, package manager, style entry, resolved Lumen versions, theme
 overrides, and conventions. Keep its stack; pick Astro only for a new app with no requested framework.
+Check that the selected versions are published before adding dependencies. This skill covers
+Lumen 7, while the installed app and connected catalog may still use an earlier major.
 
 | Project kind | Read |
 | --- | --- |
@@ -49,20 +51,22 @@ were single lookups made before any code was written.
    For a brief alone, deliver the brief and stop. For implementation, list components, recipes
    and icons before lookup.
 2. Send independent lookups together in one message, not one per turn.
-3. Get contracts in two or three MCP calls: `lumen_get_setup` with the target and no component
-   names for install, page base, and theme; then one `lumen_get_components` call with every
-   component for the target `framework`. It merges imports and styles and lists shared hooks once.
-   Request `deferred` names when you build the screen that needs them. Native targets get every
-   contract in one `lumen_get_native_components` call with up to 30 names;
+3. For Astro, React or Elements, call `lumen_get_components` once with the target `framework`,
+   the component names and `includeSetup: true` when you need setup. Omit setup on subsequent
+   calls. Use `lumen_get_setup` alone when you only need the install, page base and theme.
+   For Dioxus, fetch setup separately from the component batch. For GPUI, use `lumen_get_setup`
+   with `target: "gpui"` and the installed Rust types. For native targets, batch up to 30 names
+   per platform with `lumen_get_native_components`. Follow up on `deferred` names in each batch.
    `lumen_list_native_components` lists names by category unless you pass a query or
    `detail: "descriptions"`. A missing `supportedPlatforms` list means unspecified, not every OS.
 4. Start from recipes: `pnpm exec lumen list recipes --target <framework>` lists headers, footers,
    settings, dashboards, error pages and other screens. When a recipe covers a screen, run
    `pnpm exec lumen add <recipe> [<recipe>...] --target <framework>`, apply the imports and setup it
    prints, and edit the starter. Recipes are web-only.
-5. Collect icon names into one `lumen_search_icons` call with the `framework`.
+5. Collect icon names into one `lumen_search_icons` call with the `framework`. For GPUI, read
+   the crate's icon exports.
 6. Write several files per turn when they don't depend on each other.
-7. Then check, don't read: run `lumen_validate` on each new file, or the project's type check. The
+7. Check Astro, React and Elements with a matching local `lumen_validate` or the project's type check. The
    validator names the Lumen form of names from other libraries, such as `DialogContent`,
    `TableRow` or `onCheckedChange`. Fetch a single contract only for a name it keeps rejecting.
 
@@ -111,8 +115,8 @@ The local MCP server registers only the tools and default framework for the proj
 - On web, an app's "Comfortable", "Default", or "Normal" density option means no `data-ui-density`
   attribute (40px controls on desktop). `data-ui-density="comfortable"` is a step larger (44px);
   use it only when the app asks for larger controls.
-- Before adding a page or a sibling app, call `lumen_get_project` on the existing app (or run
-  `lumen context`), then read the root document, the global stylesheet, and the closest existing
+- Before adding a page or a sibling app, use the local stdio server's `lumen_get_project` or
+  `lumen context` when available. Read the root document, the global stylesheet, and the closest existing
   page. Copy its root attributes, including values it sets only at runtime, palette, page base, and
   layout spacing variables.
 - Give the same meaning the same component, variant, tone, and size the app already uses. Don't
@@ -120,9 +124,10 @@ The local MCP server registers only the tools and default framework for the proj
 
 ## Before Handoff
 
-For Astro, React, and Elements, pass each generated file to `lumen_validate` with its framework, and
-`projectPath` when it joins an existing app; fix errors, and review warnings and `new-variant`
-infos. It is static and checks no other target. Follow the app's validation
+For Astro, React, and Elements, pass each generated file to the matching local `lumen_validate`
+with its framework. Include `projectPath` on stdio when it joins an existing app. Fix errors and
+review warnings and `new-variant` findings. Keep private source, paths and credentials out of the
+hosted catalog. Use the app's own checks when local validation is unavailable. Follow its validation
 policy. Confirm imports match the target, providers or themes occur once, and the main interaction
 works with keyboard, focus, touch, and assistive technology. When the app runs, look at each changed
 page at phone and desktop widths in both themes and fix what the

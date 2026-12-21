@@ -81,31 +81,59 @@ including options inside a disabled `optgroup`, for pointer selection and keyboa
 
 ## Install
 
-Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
-and run `lumen doctor`. Coming from v4, start with the
-[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
-for optional component CSS, imports and editable recipes.
-
-Requires Astro 5 or newer in the consuming application.
+Use Node.js 22.12 or newer and Astro 5 or newer. This command installs the
+published npm version. If it resolves v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/astro#install)
+until Lumen 7 is available.
 
 ```bash
 pnpm add @santi020k/lumen-astro
 ```
 
-The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
-editable recipes, and diagnostics:
+Astro components import their own styles and shared foundations automatically. Try a button
+in an `.astro` page.
+
+```astro
+---
+import { Button } from '@santi020k/lumen-astro'
+---
+
+<Button>Continue</Button>
+```
+
+For interactive components such as dialogs, menus, tabs or toasts, mount `UIPrimitives` once
+in your main layout. It enhances every matching component on the page.
+
+```astro
+---
+import UIPrimitives from '@santi020k/lumen-astro/runtime'
+---
+
+<UIPrimitives />
+<slot />
+```
+
+### Optional CLI and upgrades
+
+For component discovery, editable recipes and diagnostics, install the CLI separately.
 
 ```bash
 pnpm add -D @santi020k/lumen
 pnpm exec lumen show Tabs
-pnpm exec lumen doctor
 ```
 
-Astro components import their own styles and shared foundations automatically. Mount
-`UIPrimitives` once in the app shell if you
-use interactive components such as dialogs, menus, popovers, tabs, carousels, toggles, command
-lists, or toasts. Do not add `UIPrimitives` beside each component instance; one root include
-enhances all matching Lumen markup on the page.
+For `pnpm exec lumen doctor` and other source checks, Lumen 7 also needs the
+[TypeScript compiler API](https://github.com/santi020k/lumen/tree/main/packages/lumen#install)
+from TypeScript 5.9 or 6.
+
+When upgrading, follow the guide for your current release
+([v6](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md),
+[v5](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md) or
+[v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)).
+See [selective installation](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+for component imports, CSS and editable recipes.
+
+### Runtime and styles
 
 The runtime loads controllers only for features present in the page. Static components do not need
 it. The loader shares in-flight module requests, initializes controllers in dependency order, and
@@ -131,7 +159,7 @@ error. Keep native fallbacks and provide a reload path for unavailable deploymen
 controller; `create` returns a stable ID immediately, and rendering follows asynchronously. Mount a
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -165,15 +193,6 @@ With Tailwind CSS v4, keep the Lumen imports in the same shared CSS entry. The o
 @import "tailwindcss";
 @import "@santi020k/lumen-astro/styles/foundation.css";
 @import "@santi020k/lumen-astro/tailwind.css";
-```
-
-```astro
----
-import UIPrimitives from '@santi020k/lumen-astro/runtime'
----
-
-<UIPrimitives />
-<slot />
 ```
 
 ```astro
@@ -1083,6 +1102,8 @@ sibling `[data-scroll-cue-message][data-slot="scroll-cue"]` with `hidden`. The r
 also finds Code's `pre` automatically, assigns a unique message ID if omitted, and
 adds only its own description token while the message is visible. Keep the viewport
 named and focusable in server HTML, and provide a decorative icon and localized text.
+Astro skips cues inside `lumen-table` and on or inside `[data-ui-owner]` so Elements,
+React and Dioxus can manage their own visibility and descriptions.
 
 `NavigationMenu` contains ordinary site links, so every enabled link remains in
 native Tab order. Use `Menubar` or `Toolbar` for their documented composite-widget
@@ -1468,6 +1489,11 @@ const productLinks = [
 
 ## Site search dialog
 
+For a [static JSON index](../core/README.md#static-site-search), import
+`createLumenStaticSearchProvider` from `@santi020k/lumen-astro/search-dialog` and use
+`createLumenStaticSearchProvider('/search.json')` as the provider below. Create it once so the
+loaded index can serve later queries.
+
 `SearchDialog` is a modal site search, and `SearchDialogTrigger` is the header control that opens
 it. The trigger renders a link to `fallbackHref`, so your search page still works without
 JavaScript and with a modified click such as Ctrl+click. Once `UIPrimitives` enhances the dialog,
@@ -1476,7 +1502,7 @@ outside text fields. Set `shortcut={false}` when the page already uses that shor
 
 Supply results from a page script with `bindLumenSearchDialog` from
 `@santi020k/lumen-astro/search-dialog`. The provider receives the trimmed query and an
-`AbortSignal`, and returns `{ href, title, description? }` results, directly or as a promise. A
+`AbortSignal`, and returns `{ href, title, description?, meta? }` results, directly or as a promise. A
 newer query, closing the dialog, or removing it aborts the signal, and late responses are ignored.
 Pass the signal to `fetch` and validate the response before returning it. Only http and https links
 render, and duplicate links are dropped. A thrown error or rejected promise shows a Retry search
@@ -1510,6 +1536,54 @@ for the same id. In the dialog, ArrowDown and ArrowUp move from the field to the
 them, Enter in the field follows the first result, following a result closes the dialog, and Escape
 returns focus to the trigger. `labels` localizes the title, field, close, status, and retry text;
 keep `{count}` in `labels.results`. The `site-search-dialog` recipe wraps both components.
+
+### Inline search and quick commands
+
+Use `inline` to render a search landmark without a trigger or modal shortcut. It includes listbox
+navigation. Set `listbox` on a modal for the same behavior. Focus stays in the field while the arrow
+keys change its `aria-activedescendant`. Enter follows the active result and Escape dismisses the
+list or dialog. Set `shortcut="toggle"` to close a modal with the same shortcut that opened it.
+For an icon-only header link, use `<SearchDialogTrigger iconOnly label="Search guides" ...>` with
+a decorative Icon in its default slot.
+
+`commands` sends the provider an empty query on focus and any query beginning with `/`, even below
+`minQueryLength`. Return these links locally to avoid fetching an index until a regular search starts.
+The `meta` line can show a slash command or a category.
+
+```astro
+<SearchDialog
+  clearable
+  commands
+  id="inline-guides"
+  inline
+  labels={{
+    empty: 'No guide matches “{query}”.',
+    failure: 'Could not search for “{query}”.',
+    field: 'Search guides',
+    minimum: 'Type at least {min} characters.'
+  }}
+  minQueryLength={2}
+  placeholder="Find a guide or type /"
+/>
+
+<script>
+  import { bindLumenSearchDialog, createLumenStaticSearchProvider } from '@santi020k/lumen-astro/search-dialog'
+
+  const search = createLumenStaticSearchProvider('/search.json')
+  const commands = [{ href: '/guides/install/', title: 'Install Lumen', meta: '/install' }]
+  bindLumenSearchDialog('inline-guides', (query, signal) =>
+    !query || query.startsWith('/')
+      ? commands.filter(item => item.meta.startsWith(query.toLowerCase()))
+      : search(query, signal)
+  )
+</script>
+```
+
+Translate `labels.clear`, `listbox`, `commands`, `commandResults` and `emptyCommands` as needed.
+`minimum` accepts `{min}` and `{remaining}`, `commandResults` accepts `{count}`, and `empty`,
+`emptyCommands` and `failure` accept `{query}`. The `prefix`, `close` and `clear` slots accept
+decorative icons. Use `description` for supporting text and `empty` for artwork beside the empty
+message.
 
 ## Chart datum actions
 
@@ -1743,7 +1817,7 @@ nothing repeats secondary values, so secondary columns stay visible.
 />
 ```
 
-`loading` sets `aria-busy` and a visually hidden status (`loadingLabel`, default
+`loading` sets `aria-busy` on the generated table and updates an adjacent, visually hidden status (`loadingLabel`, default
 “Loading rows”). With no rows it also renders `loadingRows` placeholder rows (default 3). An
 empty, settled table shows one full-width row with `emptyLabel` (default “No records”); use the
 `empty` slot for richer content. Placeholder and empty rows never get selection checkboxes.
@@ -1834,7 +1908,7 @@ marker to each numeric cell. Alignment follows the writing direction, including 
 records layout retains its start-aligned labels and values.
 
 ```astro
-<SectionHeader title="Revenue" headingLevel={3} size="sm" />
+<SectionHeader title="Revenue" headingLevel={3} size="sm" help="Net of refunds." helpLabel="About revenue" helpMode="inline" />
 <DataTable
   columns={[{ key: 'amount', header: 'Amount', numeric: true }]}
   rows={[{ id: 'invoice-1', amount: 'COP 24,000' }]}
@@ -1886,3 +1960,31 @@ the original client order. Attribute changes apply on the next mutation delivery
 never reorders rows. Unknown keys, nonsortable columns, malformed entries and duplicate keys are
 ignored; invalid JSON clears criteria. Stable ties retain original record order, including any
 expanded detail rows, and selection stays attached to each record.
+
+## Publishing notices and Markdown
+
+Use `<Banner sticky aria-label="Archive">Archived version</Banner>` before a sticky `SiteHeader`.
+Include `UIPrimitives` once for automatic height measurement. Omit `sticky` for a notice that
+scrolls away. For a self-contained preview, wrap the banner and header in a container with
+`data-ui-banner-scope`. In forms, `<AmountField currencyPrefix="COP" aria-label="Amount in COP" />` shows
+a currency code alongside the decimal input.
+
+For a Markdown pipeline that runs rehype plugins on HAST, import `rehypeLumen` from `@santi020k/lumen-astro/markdown`. Register it after
+the syntax highlighter. In the page layout load `@santi020k/lumen-astro/styles.css` and include
+`UIPrimitives` for interactive tabs and copy buttons.
+
+```js
+import { defineConfig } from 'astro/config'
+import { rehypeLumen } from '@santi020k/lumen-astro/markdown'
+
+export default defineConfig({
+  markdown: { rehypePlugins: [[rehypeLumen, { packageManagers: true }]] }
+})
+```
+
+The plugin retains highlighted nodes, captions and native table semantics. A blockquote beginning
+with `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]` becomes a Callout.
+Give adjacent fences distinct `tab="Label"` metadata or set `dataTab` on their code nodes for
+CodeTabs. The optional `packageManagers` setting also groups adjacent npm, pnpm, yarn and bun
+commands. Use `copy: false` to omit copy controls. Localize `codeLabel`, `tabsLabel`, `tableLabel`,
+`copyLabel`, `copiedLabel` and `errorLabel` as needed.

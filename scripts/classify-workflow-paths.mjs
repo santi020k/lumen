@@ -113,7 +113,8 @@ export const isCiPullRequest = ({ eventName, baseRef }) => eventName === 'pull_r
 
 export const changedPaths = (base, head, cwd = process.cwd()) => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
-  const git = args => execFileSync('git', args, { cwd, env, encoding: 'utf8' })
+  // Generated assets and both sides of renames put major releases over Node's default 1 MiB.
+  const git = args => execFileSync('git', args, { cwd, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   const revision = ref => git(['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`]).trim()
   const comparison = `${revision(base)}...${revision(head)}`
 
@@ -128,7 +129,7 @@ export const classifyChangedNpmPackages = paths => {
     /^package\.json$/u,
     /^pnpm-workspace\.yaml$/u,
     /^turbo\.json$/u,
-    /^scripts\/(check-bundle-size(?:\.test)?|smoke-consumer-packages|react-hook-form-legacy-consumer)\.mjs$/u,
+    /^scripts\/(check-bundle-size(?:\.test)?|smoke-consumer-packages|react-hook-form-consumer)\.mjs$/u,
     /^scripts\/lib\/bundle-size\.mjs$/u,
     /^scripts\/(check-publish-dry-run|sync-registry|validate-registry)\.mjs$/u,
     /^\.github\/workflows\/ci\.yml$/u
@@ -152,7 +153,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^packages\/(astro|core|elements|icons-brand|lumen|mcp|react|react-hook-form|templates|tokens)\//u,
     /^registry\//u,
     /^scripts\/lib\/bundle-size\.mjs$/u,
-    /^scripts\/(check-bundle-size(?:\.test)?|check-framework-contracts|check-publish-dry-run|smoke-consumer-packages|react-hook-form-legacy-consumer|sync-registry|validate-registry)\.mjs$/u,
+    /^scripts\/(check-bundle-size(?:\.test)?|check-framework-contracts|check-publish-dry-run|smoke-consumer-packages|react-hook-form-consumer|sync-registry|validate-registry)\.mjs$/u,
     /^(?:eslint\.config\.js|pawl\.config\.ts|biome\.json)$/u,
     /^tsconfig[^/]*\.json$/u,
     /^vitest\.config\.ts$/u,
@@ -161,13 +162,13 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   ])
 
   const mcp = matchesAny(paths, [
-    /^\.github\/workflows\/deploy-mcp\.yml$/u,
-    /^scripts\/check-hosted-mcp(?:\.test)?\.mjs$/u,
-    /^\.github\/scripts\/stage-claude-plugin\.sh$/u,
-    /^scripts\/(?:stage-claude-plugin|package-plugin\.test)\.mjs$/u,
+    /^\.github\/workflows\/(?:deploy-mcp|sync-claude-plugin)\.yml$/u,
+    /^scripts\/check-(?:hosted-mcp(?:\.test)?|claude-plugin-release)\.mjs$/u,
+    /^\.github\/scripts\/(?:stage|sync)-claude-plugin\.sh$/u,
+    /^scripts\/(?:stage-claude-plugin|package-plugin(?:-release)?|sync-plugin-mcp-version)(?:\.test)?\.mjs$/u,
     /^(skills|plugins|\.claude-plugin)\//u,
-    /^scripts\/(?:generate-plugin-package|check-plugin-package|plugin-contract\.test|evaluate-ai-agents)\.mjs$/u,
-    /^scripts\/(?:lib\/plugin-contract\.mjs|schemas\/agent-[^/]+\.json)$/u,
+    /^scripts\/(?:generate-plugin-package|check-plugin-package|plugin-contract\.test|evaluate-ai-agents(?:\.test)?)\.mjs$/u,
+    /^scripts\/(?:lib\/plugin-(?:archive|contract)\.mjs|schemas\/agent-[^/]+\.json)$/u,
     /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin)\.md$/u,
     /^registry\/lumen-[67]-contract\.json$/u,
     /^packages\/(astro|core|elements|lumen|mcp|react|tokens)\//u,
@@ -312,7 +313,9 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     }
   }
 
+  const consumerStaging = /^scripts\/stage-v7-consumers(?:\.test)?\.mjs$/u
   const web = matchesAny(paths, [
+    consumerStaging,
     astroStarter,
     /^\.github\/actions\/setup-playwright\//u,
     /^packages\/(astro|core|elements|icons-brand|lumen|mcp|react|react-hook-form|react-native|templates|tokens)\//u,
@@ -322,7 +325,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     /^registry\/(compose-api-classification|lumen-[67]-contract|native-api-baseline|release-manifest|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
     /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-release-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-package-majors(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package)\.mjs$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
-    /^\.github\/workflows\/(publish-compose|publish-dioxus|publish-gpui|publish-gpui-ce|publish-gpui-theme|release|release-canary|verify-native-release)\.yml$/u,
+    /^\.github\/workflows\/(publish-compose|publish-dioxus|publish-gpui|publish-gpui-ce|publish-gpui-fonts|publish-gpui-theme|release|release-canary|verify-native-release)\.yml$/u,
     sharedConfiguration
   ])
 
@@ -372,6 +375,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
   ])
 
   const webContracts = matchesAny(paths, [
+    consumerStaging,
     /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form)\//u,
     /^registry\/(web-api-baseline|web-consumer-evidence)\.json$/u,
     /^scripts\/check-web-(api-baseline|consumer-evidence)(?:\.test)?\.mjs$/u,

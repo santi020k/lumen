@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 
+import { archiveStagedPlugin } from './lib/plugin-archive.mjs'
+
 const execute = promisify(execFile)
 const root = resolve(import.meta.dirname, '..')
 const source = join(root, 'plugins/lumen-ui')
@@ -28,11 +30,17 @@ const staging = await mkdtemp(join(tmpdir(), 'lumen-plugin-package-'))
 await mkdir(output, { recursive: true })
 
 try {
-  for (const target of ['codex', 'claude']) {
-    const directory = join(staging, target)
-    const archive = join(output, `lumen-ui-${manifest.version}-${target}.zip`)
+  const targets = ['codex', 'claude'].map(target => ({
+    target,
+    archive: join(output, `lumen-ui-${manifest.version}-${target}.zip`)
+  }))
 
+  for (const { archive } of targets) {
     await assert.rejects(lstat(archive), { code: 'ENOENT' }, `Archive already exists: ${archive}`)
+  }
+
+  for (const { target, archive } of targets) {
+    const directory = join(staging, target)
 
     await mkdir(directory)
 
@@ -66,7 +74,7 @@ try {
       }
     }
 
-    await execute('zip', ['-X', '-q', '-r', archive, '.'], { cwd: directory })
+    await archiveStagedPlugin(directory, archive)
 
     process.stdout.write(`${target}: ${archive}\n`)
   }

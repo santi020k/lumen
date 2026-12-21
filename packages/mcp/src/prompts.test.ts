@@ -88,6 +88,9 @@ describe('Lumen workflow prompts', () => {
     expect(build).toContain('optional art directions')
     expect(build).toContain('Never use these labels as preset names')
     expect(build).toContain('start a short Markdown brief if none exists')
+    expect(build).toContain('Skip discovery for known names')
+    expect(build).toContain('one lumen_get_components call with includeSetup: true')
+    expect(review).toContain('align numeric headings with their values')
     expect(review).toContain('phone and desktop widths')
     expect(review).toContain('primary content or action')
     expect(review).toContain('how each issue affects the task')
@@ -122,10 +125,14 @@ describe('Lumen workflow prompts', () => {
     }
   })
 
-  it('lets GPUI controls come from gpui-kit and gpui-component widgets', () => {
+  it('distinguishes the desktop controls from GPUI Community Edition and theme setup', () => {
     const gpui = buildPromptText({ request: 'A toolbar', target: 'gpui' })
 
-    expect(gpui).toContain('a gpui-kit / gpui-component widget themed through lumen-gpui-theme')
+    expect(gpui).toContain('lumen-gpui with gpui-kit 1.0')
+    expect(gpui).toContain('lumen-gpui-ce')
+    expect(gpui).toContain('lumen_gpui_ce::{Badge, Button, Spinner}')
+    expect(gpui).toContain('Pass components such as Button or Tree')
+    expect(gpui).toContain('.detach_and_log_err(cx)')
     expect(gpui).not.toContain('the target adapter’s public primitive')
     expect(buildPromptText({ request: 'A toolbar', target: 'react' })).toContain(
       'the target adapter’s public primitive'
@@ -205,6 +212,8 @@ describe('Lumen workflow prompts', () => {
       expect(latest).toContain('lumen doctor --json')
       expect(latest).toContain('lumen audit-consumer . --version 7.0.0 --json')
       expect(latest).toContain('@santi020k/lumen-core subpaths')
+      expect(latest).toContain('moved Elements constructors and React Native exports')
+      expect(latest).toContain('retired-migration-export')
       expect(latest).toContain('targetVersion "6.0.0"')
       expect(latest).not.toMatch(/migrate v\d/u)
     })

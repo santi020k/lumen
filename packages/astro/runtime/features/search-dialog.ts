@@ -6,7 +6,7 @@ import {
 
 import { queryScope } from '../scope.js'
 
-const controllers = new Map<HTMLDialogElement, LumenSearchDialogController>()
+const controllers = new Map<HTMLElement, LumenSearchDialogController>()
 
 /**
  * Enhance rendered SearchDialog markup and the trigger links that point to it. Results come from
@@ -21,7 +21,7 @@ export const initSearchDialogs = (scope: ParentNode): void => {
     controllers.delete(dialog)
   }
 
-  for (const dialog of queryScope(scope, '[data-ui-search-dialog]', 'dialog')) {
+  for (const dialog of queryScope(scope, 'dialog[data-ui-search-dialog], [data-ui-search-dialog][data-inline]')) {
     if (controllers.has(dialog) || dialog.closest('[data-ui-owner], lumen-search-dialog')) continue
 
     controllers.set(dialog, createLumenSearchDialogController(dialog))

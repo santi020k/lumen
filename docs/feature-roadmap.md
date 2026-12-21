@@ -146,18 +146,18 @@ composition when needed. Toast can disable its own announcement for a host-owned
 ### ArkUI graduation
 
 The ArkUI pilot has source coverage for all 120 incoming phone/tablet components, the shared icon
-catalog, five bundled font families, and generated examples shared by documentation and the
-[native consumer harness](../apps/playground-arkui/README.md). Its initial 6.0.0 release was
-published to ohpm by hand. Keep pilot maturity until the
+catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
+[native consumer harness](../apps/playground-arkui/README.md). The
+[6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the
 [HarmonyOS graduation requirements](harmonyos.md#native-arkui-adapter-pilot) are met:
 
 - **P1: Verify the final integrated revision natively and on a phone.** Retain HAR/HAP build evidence,
   then record rendering, interaction, screen-reader, font-scale and light/dark results. The official
   phone-image installer is region-blocked on the current machine; no runtime pass is claimed.
-- **P1: Automate ohpm releases.** Verify public resolution of the manually submitted 6.0.0 HAR. The public registry returned HTTP 404 on December 10. Later
-  releases need a GitHub release workflow on a licensed HarmonyOS SDK runner, which isn't set up and
-  whose licensing is unverified, with exact-revision evidence and immutable artifact verification
-  before each publication.
+- **P1: Provision ArkUI delivery.** On December 20, the public 6.0.0 HAR matched the registry
+  digest. Configure the licensed SDK and publisher runners and protected environments for the
+  [manual workflow](../apps/playground-arkui/README.md#release-a-pilot-har), then verify the first
+  approved release and its clean install.
 
 ### Docs site content
 
@@ -170,7 +170,7 @@ published to ohpm by hand. Keep pilot maturity until the
 
 ### Rust and Dioxus
 
-`lumen-dioxus` 6 covers the complete component catalog and publishes to crates.io through the
+`lumen-dioxus` covers the complete component catalog and publishes to crates.io through the
 [release runbook](dioxus-release.md). The remaining Dioxus Native gaps are listed in the
 [crate README](../packages/dioxus/README.md#dioxus-native-support).
 
@@ -179,99 +179,57 @@ Renderer-independent number localization is included in the
 
 - **P1: Verify Dioxus Native's default renderer.** Run the gallery example on macOS with Vello GPU
   and decide whether glass surfaces need the Skia renderer by default.
-- **P1: Move to Dioxus 0.8 when it is stable.** Its Blitz draws tab lists, checkbox marks, and
-  switch thumbs that Dioxus Native 0.7 misses. This is a breaking crate change, so it ships with the
-  next Lumen major.
+- **P1: Move to Dioxus 0.8 when it is stable.** Reassess the Native 0.7 tab list, checkbox mark
+  and switch thumb fallbacks on the new Blitz renderer. The Dioxus upgrade is a breaking crate
+  change, so it ships with the next Lumen major.
 - **P2: Native checkbox and switch.** Return `Checkbox` and `Switch` to `<input>` elements and drop
   the generated `[aria-checked]` aliases once Blitz supports `appearance: none`.
-- **P1: Complete SVG color support on Dioxus Native.** BarChart, PieChart, and Sparkline now
-  embed generated theme paints in isolated SVG images. Extend this to the remaining SVG charts
-  and resolve contextual icon colors without losing button contrast or custom palettes, or adopt
-  a Blitz release that styles inline SVG. SVG marks still lack pointer targets.
+- **P1: Verify contextual colors on Dioxus Native.** The v7 sources resolve button foregrounds
+  and custom SVG palettes. Compare the gallery's chart colors, disabled icons and contrasting
+  buttons in both schemes. Isolated SVG marks still lack pointer targets.
 - **P2: Native focus and pointer events.** Move DOM focus, hover, scroll, and drag sizing to the
   real events once Blitz reports mounted, pointer, and scroll events.
-- **P2: Blitz visual regression check.** Turn the Chrome and Blitz screenshot comparison of the
-  gallery into a CI check with a per-component threshold.
-- **P2: More GPUI widgets.** Port `MessageActions`, `PromptSuggestions`, and `SourceCitation` from
-  the Dioxus AI set to both `lumen-gpui` and `lumen-gpui-ce`, keeping their shared
-  `src/ai/state.rs` identical.
-
-### Consumer adoption tooling
-
-Carried from the [Lumen 4.2 consumer upgrade findings](archive/lumen-4.2-consumer-upgrade-findings.md).
-Re-check each one against the current CLI before starting work.
-
-- **P2: Verify the transitive umbrella.** `lumen audit-consumer` should compare the resolved graph
-  with the release manifest and suggest the smallest package-manager-specific update.
-- **P2: Recognize critical CSS imports.** Consumer audits should follow CSS import chains and
-  accept `styles/critical.css`, reporting only components that fall outside its coverage.
+- **P2: Calibrate Blitz visual comparisons.** Run the [Chromium and Blitz gallery comparison](../packages/dioxus/README.md#compare-the-gallery-in-chromium-and-blitz)
+  repeatedly on the same CI image. Review the per-component sizes, diffs and changed-pixel ratios
+  before choosing limits. The reporting workflow is opt-in until the limits have evidence.
 
 ### Native components
 
 Carried from the [native consumer backlog](archive/native-consumer-backlog-v4.md). Items marked
 Recipe need examples and interaction tests, not a new primitive.
 
-#### Open: API work
+#### Final native acceptance for 7.0.0
 
-- [SwiftUI semantic icon tones in status labels](archive/native-consumer-backlog-v4.md#swiftui-semantic-icon-tones-in-status-labels): Icon accepts explicit Color and inherits button content color, but has no public semantic-tone initializer. Tone resolution and combined noninteractive status examples remain.
-- [SwiftUI share-button width and resolved-label contract](archive/native-consumer-backlog-v4.md#swiftui-share-button-width-and-resolved-label-contract): ShareButton has custom-label initializers and localized-key convenience labels, but no explicit full-width/alignment or LumenTextContent convenience contract. System sharing stays host-owned.
-- [SwiftUI divider orientation and contrast contract](archive/native-consumer-backlog-v4.md#swiftui-divider-orientation-and-contrast-contract): Horizontal and vertical orientation are implemented. Semantic media-contrast examples remain; retain native system-menu dividers.
-- [SwiftUI transient status actions and resolved localization](archive/native-consumer-backlog-v4.md#swiftui-transient-status-actions-and-resolved-localization): Toast accepts resolved content and a resolved dismiss label. Multi-action ownership recipes and mounted announcement acceptance remain.
-- [SwiftUI compact selected date tiles](archive/native-consumer-backlog-v4.md#swiftui-compact-selected-date-tiles): No dedicated compact selection-tile contract was identified. First validate a composition with current primitives, selected traits, directional padding, and a 44-point target before adding a new primitive.
-- [SwiftUI section-header leading content and verbatim titles](archive/native-consumer-backlog-v4.md#swiftui-section-header-leading-content-and-verbatim-titles): Resolved title/subtitle and decorative leading slots are implemented. Intrinsic-fit action layout and grouped heading accessibility acceptance remain.
-- [SwiftUI grouped list-card composition and selectable row semantics](archive/native-consumer-backlog-v4.md#swiftui-grouped-list-card-composition-and-selectable-row-semantics): ListRow and Card exist separately; no dedicated grouped list-card/header/footer/selected-row contract was identified. Evaluate a public composition first, preserving native activation and context menus.
+The [SwiftUI recipes](../packages/swift/Recipes.md) and source tests cover semantic icon tones,
+sharing, resolved labels, selected dates, adaptive choices, section headers, grouped actions,
+status announcements and accented themes. Form controls now include watchOS. The native
+[acceptance record](archive/native-consumer-backlog-v4.md) defines the remaining mounted checks.
 
-DateField, EmptyState, ErrorState, IconButton, Toast and SectionHeader accept runtime-resolved
-`LumenTextContent` while retaining localized-key conveniences. TextField and Textarea expose optional
-validation-only grapheme limits and host-formatted counters; they never truncate binding or marked
-text. Divider supports both orientations. Source regression coverage is written; native baseline
-generation and mounted acceptance belong to the combined release revision.
+- Exercise voice control, VoiceOver, adjacent hit targets and focus after loading, dismissal and
+  retry. Include the compact slider, badge accessories, menu names and large accessibility sizes.
+- Compare dividers and skeletons over media, in nested surfaces and in system containers. Verify
+  the theme and locale inherited by phone fields and Compose sheet content.
+- Verify native provider cancellation and retry, pending form dismissal, and draft preservation
+  across orientation changes and keyboard presentation. Compare the Compose segmented control
+  at ordinary and doubled font sizes.
 
-#### Partial: remaining acceptance work
+#### Native recipe acceptance
 
-- [SwiftUI compact button hit targets](archive/native-consumer-backlog-v4.md#swiftui-compact-button-hit-targets): Expanded semantic-frame, adjacent-target, selected-action, and adaptive composition acceptance remain.
-- [SwiftUI slider gesture and composition contract](archive/native-consumer-backlog-v4.md#swiftui-slider-gesture-and-composition-contract): The binding and bounds are still Double; generic floating-point support and the complete gesture/undo example remain.
-- [SwiftUI button loading accessibility content](archive/native-consumer-backlog-v4.md#swiftui-button-loading-accessibility-content): Loading still couples disabling and the built-in spinner; independently configurable busy presentation and rendered locale assertions remain.
-- [SwiftUI accent-derived theme bridge](archive/native-consumer-backlog-v4.md#swiftui-accent-derived-theme-bridge): A coherent derived-accent recipe with contrast verification remains.
-- [SwiftUI selection-control rich option content](archive/native-consumer-backlog-v4.md#swiftui-selection-control-rich-option-content): Rich option labels/values and adaptive layouts need an intentional contract; the many nested-card recipes need separate acceptance.
-- [SwiftUI badge accessory and verbatim content](archive/native-consumer-backlog-v4.md#swiftui-badge-accessory-and-verbatim-content): Accessory/chip APIs and parent-owned count semantics examples remain.
-- [Native spinner color in nested actions](archive/native-consumer-backlog-v4.md#native-spinner-color-in-nested-actions): Standalone defaults remain brand. Size, parent-owned announcement, nested-theme, and rendered cross-adapter acceptance remain.
-- [SwiftUI icon-only menu labels on macOS](archive/native-consumer-backlog-v4.md#swiftui-icon-only-menu-labels-on-macos): A direct accessible-name parameter and rendered macOS locale/disabled tests remain.
-- [SwiftUI system-container boundary guidance](archive/native-consumer-backlog-v4.md#swiftui-system-container-boundary-guidance): Complete per-container rendered and semantic regression coverage remains.
-- [SwiftUI phone-input in-app localization](archive/native-consumer-backlog-v4.md#swiftui-phone-input-in-app-localization): Document the in-app locale bridge and verify mounted updates and opposite-locale behavior.
-- [Native status-bar message reflow](archive/native-consumer-backlog-v4.md#native-status-bar-message-reflow): Keep task lifecycle host-owned.
-- [SwiftUI skeleton theme inheritance and media composition](archive/native-consumer-backlog-v4.md#swiftui-skeleton-theme-inheritance-and-media-composition): Add branded placeholder grids, one parent announcement, circle geometry regression coverage, and media-boundary examples.
-- [Compose sheet locale and form presentation](archive/native-consumer-backlog-v4.md#compose-sheet-locale-and-form-presentation): Caller locale propagation and opposite-locale rendered fixtures remain to verify.
+The [SwiftUI examples](../packages/swift/Recipes.md) show selected-date tiles, directional
+padding, grouped rows, nested disclosure, independent accessories, pinned actions, status
+messages and native menu ownership. Run the Apple playground UI tests on the release revision.
+Keep the scenario-specific requirements in the [native consumer record](archive/native-consumer-backlog-v4.md)
+open until the following evidence is available.
 
-#### Core present: verification remains
-
-- [SwiftUI semantic button roles](archive/native-consumer-backlog-v4.md#swiftui-semantic-button-roles): Remaining acceptance work is role-specific interaction coverage and the complete native-treatment recipe.
-- [SwiftUI picker rich label and current-value content](archive/native-consumer-backlog-v4.md#swiftui-picker-rich-label-and-current-value-content): PickerLabelTests covers selected-label layout; the full opposite-locale and interaction matrix is not established by that test.
-- [SwiftUI icon-button loading state](archive/native-consumer-backlog-v4.md#swiftui-icon-button-loading-state): The README documents the transition; the requested compact native interaction and semantic-frame fixtures remain.
-- [Compose disabled quiet-button background](archive/native-consumer-backlog-v4.md#compose-disabled-quiet-button-background): Representative long-label rendered and consumer acceptance remain unverified here.
-- [SwiftUI compact stat density](archive/native-consumer-backlog-v4.md#swiftui-compact-stat-density): Complete the requested two-stat 360-point and localized-value rendering matrix.
-
-#### Recipe: examples and interaction tests
-
-- [SwiftUI pinned browser surfaces with independent controls](archive/native-consumer-backlog-v4.md#swiftui-pinned-browser-surfaces-with-independent-controls): Add the pinned opaque-bar recipe with directional insets, independent control semantics, scrolling geometry, and material-boundary guidance.
-- [SwiftUI disclosure and nested-action ownership](archive/native-consumer-backlog-v4.md#swiftui-disclosure-and-nested-action-ownership): Add deterministic nested-action examples, collapsed/expanded focus assertions, and single-owner activation guidance.
-- [SwiftUI informational card migration boundaries](archive/native-consumer-backlog-v4.md#swiftui-informational-card-migration-boundaries): Add before/after informational-card examples and ensure descriptions, summaries, and nearby actions stay consumer-owned.
-- [SwiftUI sheet cards and scroll-to-action reachability](archive/native-consumer-backlog-v4.md#swiftui-sheet-cards-and-scroll-to-action-reachability): Add nested-card reachability fixtures above safe-area actions, asserting visible/hittable controls rather than presence alone.
-- [SwiftUI membership information cards and selection boundaries](archive/native-consumer-backlog-v4.md#swiftui-membership-information-cards-and-selection-boundaries): Add the requested membership example and selection/large-text interaction acceptance.
-- [SwiftUI control-rich scheduling cards and nested action targets](archive/native-consumer-backlog-v4.md#swiftui-control-rich-scheduling-cards-and-nested-action-targets): Add the non-action scheduling card with independent target, focus-order, and narrow-width assertions.
-- [SwiftUI result cards with independent score and picker controls](archive/native-consumer-backlog-v4.md#swiftui-result-cards-with-independent-score-and-picker-controls): Add the result/sorting example with separate score and picker actions, static headings, resolved text, and viewport coverage.
-- [SwiftUI action cards with independent overlaid accessories](archive/native-consumer-backlog-v4.md#swiftui-action-cards-with-independent-overlaid-accessories): Add sibling-overlay examples and assertions that accessory activation never triggers the primary action.
-- [SwiftUI zero-padding cards as grouped selection rows](archive/native-consumer-backlog-v4.md#swiftui-zero-padding-cards-as-grouped-selection-rows): Add grouped native-button rows with selected traits, separators, target sizes, and no parent action.
-- [SwiftUI list-row inset ownership inside native lists](archive/native-consumer-backlog-v4.md#swiftui-list-row-inset-ownership-inside-native-lists): Add native List recipes that deliberately remove native row insets and preserve outer-button and secondary-control semantics.
-- [SwiftUI responsive informational cards with a concise accessibility summary](archive/native-consumer-backlog-v4.md#swiftui-responsive-informational-cards-with-a-concise-accessibility-summary): Add horizontal/vertical non-action card examples with a caller-owned concise summary, one static focus stop, and independently reachable external actions.
-- [SwiftUI non-action cards with nested controls in a partial sheet](archive/native-consumer-backlog-v4.md#swiftui-non-action-cards-with-nested-controls-in-a-partial-sheet): Verify that card-level modifiers do not mask child actions.
-- [SwiftUI grouped cards above a persistent action bar](archive/native-consumer-backlog-v4.md#swiftui-grouped-cards-above-a-persistent-action-bar): Add grouped-card examples with score and copy/add actions above a safe-area bar, using exact token inspection and scroll-to-action assertions.
-- [SwiftUI cards inside native navigation links](archive/native-consumer-backlog-v4.md#swiftui-cards-inside-native-navigation-links): Add navigation/context-menu fixtures, one semantic action, and accessible-size media-summary reflow.
-- [SwiftUI grouped cards containing independent controls](archive/native-consumer-backlog-v4.md#swiftui-grouped-cards-containing-independent-controls): Add shared static-card helpers with independent choice and crop controls, preserving stable leaf identities, safe-area reachability, and token-density comparisons.
-- [SwiftUI single-action selection cards inside a static group](archive/native-consumer-backlog-v4.md#swiftui-single-action-selection-cards-inside-a-static-group): Add a static parent with independently actionable child cards, explicit selected traits, cached/ready/disabled states, and deterministic generating fixtures.
-- [SwiftUI action cards with sibling overlay controls](archive/native-consumer-backlog-v4.md#swiftui-action-cards-with-sibling-overlay-controls): Add enabled/capacity/over-capacity fixtures proving primary-action disabling does not disable useful sibling controls; assert separate identities and targets.
-- [SwiftUI selection cards with directional consumer padding](archive/native-consumer-backlog-v4.md#swiftui-selection-cards-with-directional-consumer-padding): Document directional host insets and stable domain identities; evaluate a directional-inset API only if composition cannot satisfy the example.
-- [SwiftUI non-action surfaces inside existing menu buttons](archive/native-consumer-backlog-v4.md#swiftui-non-action-surfaces-inside-existing-menu-buttons): Add resolved-name/value fixtures, one activation owner, and before/after density checks.
+- Verify button roles, loading and cancellation announcements, picker content in a second locale,
+  and the two-stat layout at 360 points. Compare disabled quiet buttons with long labels on Compose.
+- Exercise the browser, partial-sheet and grouped-card flows with the software keyboard visible.
+  Scroll the final independent control above the pinned bar and restore focus after dismissal.
+- Exercise membership, scheduling, crop and result controls with empty, selected, cached, busy
+  and over-capacity values. Check that an independently disabled card leaves sibling actions usable.
+- Inspect informational cards, native lists and navigation or menu buttons at large type sizes.
+  Check directional insets, one summary per static group, stable row identity, and one action
+  per interactive target.
 
 ### Components that consumer projects build themselves
 
@@ -283,10 +241,9 @@ component.
 
 - **P2: React Native swipe card registration.** `LumenSwipeCard` is exported but not yet listed
   in `registry/native-components.json`, because its registration needs a device capture.
-- **P2: Native bottom tab bar and navigation rail.** 4 projects. `LumenScreen`,
-  `LumenAdaptiveModal`, and `LumenEntrance` now cover the scaffold, the adaptive modal, and entrance
-  motion. Check what remains against the React Native collapsible navigation bar and the Compose
-  adaptive navigation scaffold before adding anything.
+- **P2: Verify native navigation.** Exercise horizontal and rail layouts with the same selection
+  at narrow widths, large text sizes and on devices with bottom insets. Include keyboard and
+  screen-reader navigation on each platform.
 - **P3: Follow-ups from the smaller web gaps.** `CharacterCount`, `PageNav`, `HeadingAnchor`,
   `RouteProgress`, `LoadMore`, `FormattedNumber`, `StatGroup`, segmented `Meter`, DataTable
   expandable records, and the form, captcha, changelog, and notification recipes now cover the
@@ -299,17 +256,9 @@ component.
   decision before reaching the three-consumer bar in the
   [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component). Move those consumers to the
   components and recount before the next minor release.
-- **P3: Native mappings for the promoted components.** `SearchDialog`, `DialogForm` and `InlineEdit`
-  ship on the web adapters and Dioxus only. DialogForm maps to SwiftUI
-  `.interactiveDismissDisabled(pending)` with `@FocusState`, Compose
-  `DialogProperties(dismissOnBackPress = !pending, dismissOnClickOutside = !pending)`, and a React
-  Native modal that ignores `onRequestClose` while pending. SearchDialog would add provider-backed
-  results with cancellation and retry beside `LumenCommand`, through `.searchable` and the Material 3
-  `SearchBar`. InlineEdit is a text field with a read and edit state. `SiteHeader` stays web-only.
-- **P3: Move the docs site search to SearchDialog.** `GlobalDocsSearch` and `DocsSearch` still
-  build their own ⌘K search. SearchDialog first needs a listbox mode with `aria-activedescendant`,
-  an inline mode, grouped `/` quick commands, a minimum query length hint, a per-result meta line, a
-  clear button, an icon-only trigger, `{query}` in the empty and failure copy, and ⌘K to close.
+  The 7.0.0 draft maps SearchDialog, DialogForm and InlineEdit to SwiftUI, Compose and React Native.
+  The docs site's inline and global search now share the Astro SearchDialog controller. Include
+  the listbox, slash commands, clearing, query hints and keyboard toggle in web acceptance.
 
 Web multi-sort parity, localized Kanban feedback, and installable changelog and notification
 recipes are covered by the [v6 web interaction additions](releases/v6.0.0.md#web-sorting-feedback-and-recipe-starters).
@@ -320,53 +269,41 @@ Carried from the 6.0 release review; check each against the current branch befor
 
 - Confirm that docs.rs builds `lumen-gpui` and `lumen-gpui-ce` after the first publish, and add
   `[package.metadata.docs.rs]` settings if it doesn't.
-- Add an MSRV check for `lumen-gpui-ce` in CI, as `dioxus.yml` does for `lumen-dioxus`.
-  `lumen-gpui` stays without `rust-version` until `gpui-kit` settles its toolchain floor.
-- Strip ANSI escapes and newlines from user-controlled values that the CLI prints in its
-  instructions.
-- Bound the output size of the MCP project and integration-diagnostics scanners.
-- Narrow the `lumen audit-consumer` text signals: skip copies of Lumen's own CSS and bundles (such as
-  in `public/`), scan `.scss`, `.less`, `.mdx`, `.vue`, `.svelte`, `.cjs`, `.mts` and `.cts`, rename
-  the markup-and-script `scriptsOnly` option, and give the v6 help line its own entry instead of
-  the `--dependencies` text.
-- Let `<lumen-table scroll-cue>` keep framework-rendered children in place instead of moving them
-  into the generated viewport. `<lumen-data-table>` also prepends its status `<span>` to authored
-  children, which a hydrating framework may remove.
-- Announce a DataTable that is already loading on its first render, and a `DataTableView` empty
-  result: mount the `role="status"` region empty and fill its text afterwards (React, Elements and
-  Dioxus).
-- Re-measure the Dioxus table scroll cue when rows owned by a child component change without `Table`
-  re-rendering, as the React cue does with its `MutationObserver`.
-- Check in macOS Safari, where clicking a button doesn't focus it, that Escape closes the SiteHeader
-  "Browse pages" panel and that cancelling a native share keeps focus on the share button. The
-  WebKit product-workflow tests assume Chromium's click focus and fail locally on macOS. `ci.yml`
-  runs that suite on Chromium only; the release canary also runs it on Linux WebKit.
-- Confirm that the `phone-input` runtime chunk of `@santi020k/lumen-astro` (517 kB in 6.x) falls
-  below Vite's 500 kB warning now that Lumen 7 loads flags on demand, and that the Astro starter
-  build no longer warns.
+- Verify the GPUI CE CI run on the minimum compiler declared in `Cargo.toml`.
+  Keep the stable toolchain job for lint, tests and documentation.
+- Evaluate `StepNavigation` for other adapters when they need compact previous and next controls.
+  The first implementation targets `gpui-kit`. GPUI CE also lacks `ImageComparison`, `Filmstrip`,
+  `ChangeMinimap` and `CodeDiff`.
+- At release validation, review the CLI registry output cases for `list`, `show`, installation
+  instructions and conflict previews. Check that JSON preserves the original values.
+- Verify large MCP project and integration diagnostic reports against the output limits.
+  Confirm that partial reports identify omissions and validation compares every scanned component.
+- Fix the initial loading announcement in the data-driven Elements `DataTable`. In macOS Safari,
+  VoiceOver skipped “Loading orders” when the table connected with `loading` set, then read
+  “Refreshing orders” when the label changed on the mounted table. Verify one announcement for
+  an active load and silence for a load cancelled during connection.
+- Fix the Astro `Combobox` empty-result announcement. In the Country example, filter to `ja`,
+  then `zz`, then `ja`, then `zzz`. Safari exposed both “No countries match” messages, but
+  VoiceOver announced the list state and skipped the messages. Recheck both components with
+  VoiceOver, NVDA and TalkBack.
+- Confirm the Dioxus `Table` scroll cue in a browser and desktop webview. The new observer
+  tracks child row changes and table replacements. Verify that the hint appears and clears
+  without a parent render, and that disabling the cue stops observation.
+- Recheck the first Escape after opening the SiteHeader sheet with VoiceOver in macOS Safari.
+  The sheet stayed open once and closed on a repeat run. The panel, Close button, link
+  destination and focus after cancelling the native share sheet worked in the device check.
+- Confirm the final Astro starter build has no 500 kB warning for `phone-input`. The
+  [Figma exporter's Astro consumer](releases/v7.0.0.md#smaller-phone-inputs) went from
+  517,307 raw bytes in 6.0.0 to 233,246 in the 7.0.0 draft.
 - Check the [Claude directory review](claude-code-plugin.md#directory-publication) after the next
   stable release updates the Lumen UI mirror. Confirm that the hosted workflows clear the automated
   checks before announcing the plugin listing.
 
-### Lumen 7 cleanup candidates
+### React part discovery
 
-Breaking removals considered for 7.0.0 on `release/v7.0.0`. Each one needs a contract entry in
-`registry/lumen-7-contract.json`, a migration section and, where it applies, a `lumen doctor` rule.
-
-- Narrow the `@santi020k/lumen-react-hook-form` peer range from `^4.0.0 || ^5.0.0 || ^6.0.0` to
-  `^7.0.0` when versions are prepared.
-
-### Names agents guess
-
-The [guess-the-API run](ai-efficiency.md#guess-the-api) found that models write shadcn/ui and Radix
-names for Lumen React. `lumen_validate` now names the Lumen form of each. Decide which also
-deserve a public alias or part, measured by whether the next benchmark round fetches fewer contracts:
-
-- `TabsContent` as an alias of `TabsPanel`, guessed in 4 of 6 runs.
-- `DialogDescription` as a part that sets the dialog's `aria-describedby`, guessed in 5 of 6.
-- `TableHeader`, `TableBody` and `TableRow` as thin parts over the native elements, guessed in every
-  run, if the native `<table>` contract keeps costing lookups.
-- `IconButton` as a named `Button size="icon"` that requires `aria-label`, guessed in every run.
+Lumen 7 includes `TabsContent`, `DialogDescription`, `TableHeader`, `TableBody`, `TableRow` and
+`IconButton`. Repeat the [guess-the-API run](ai-efficiency.md#guess-the-api) after release approval
+to compare contract lookups and accessible-name errors against the previous run.
 
 ### Found by the Orbit benchmark round
 
@@ -379,7 +316,7 @@ for static icons. A root `Icon name` import can still make Vite emit the whole c
 - Lumen agents made 16 model requests at about 80k of context against vanilla's 7 at 48k.
   `lumen_get_components` now includes icons from web examples and suggests menu and ellipsis
   triggers where relevant. Measure the effect on icon searches and context use in the next
-  authenticated round, then assess whether setup and contracts should share a call.
+  authenticated round, including the new combined setup and component call.
 
 ### Lumen 7 consumer survey
 
@@ -391,53 +328,39 @@ The 7.0 draft includes [translated routes, header submenus, package-manager choi
 native settings screens](releases/v7.0.0.md#translated-routes-and-navigation). The Astro starter
 uses structured header links and footer groups. The docs use the shared footer and manager picker.
 
+The draft also includes [forms, publishing and native layouts](releases/v7.0.0.md#forms-publishing-and-native-layouts).
+The next step for Fenix is to adopt the native-backed Combobox and compare its behavior with
+SearchableSelect in the [published consumer checks](migrating-v6-to-v7.md#published-consumer-checks).
+
 Remaining adoption work:
 
 - **P1: Consumer compatibility.** The auth integration declares `^6.1.0`, the fenix UI package
   pins `6.1.0` and site declares `>=6.0.0 <7`. Exercise their published package installs before
-  updating the dependency ranges. In fenix, move both apps’ `shared/phone.ts` imports and
-  `cartera/src/components/PhoneField.tsx` to [the phone entry](migrating-v6-to-v7.md#core-phone-helpers).
-  This works on 6.1.0 and 7. When upgrading, remove the 6.1.0 React patch for
+  updating the dependency ranges. Fenix uses [the phone entry](migrating-v6-to-v7.md#core-phone-helpers)
+  shared by 6.1.0 and 7. When upgrading, remove the 6.1.0 React patch for
   `styles/workspace-panel.css`. Lumen 7 exports that stylesheet. Review the rail layout at
   narrow widths because Lumen sizes it against its container.
 - **P1: SiteHeader and SiteFooter adoption.** Migrate the sibling sites as they adopt Lumen 7.
-  The survey counted 24 custom headers and 25 custom footers. Add a `SiteFooterGroup` asset
-  to the Lumen UI Library for the Figma plugin.
-- **P2: `WorkspacePanel` beyond the web.** 7.0.0 ships it for Astro, React, Elements and Dioxus.
-  Map it to SwiftUI, Compose, React Native and ArkUI panel conventions or record why a platform
-  keeps its own grouping, and add a Lumen UI Library asset so the Figma plugin recognizes it.
-  Then move fenix's 59 hand-written panels to the component.
+  The survey counted 24 custom headers and 25 custom footers. Add `Banner` and
+  `SiteFooterGroup` assets to the Lumen UI Library for the Figma plugin.
+- **P2: Workspace panels.** Capture the SwiftUI, Compose, React Native and ArkUI versions on devices
+  before native catalog registration. Verify the [three new library assets](../apps/figma-plugin/library-v7/README.md)
+  in Figma and record their observed keys. Trial the component in Fenix before migrating its 59 panels.
 - **P2: Page recipes.**
-  - `ErrorState kind="not-found"` shipped in Astro, React, Elements and Dioxus in 7.0.0, with
-    default copy, an icon and a `homeHref` link. Move the 14 hand-built 404 pages to it. Add the
+  - The 7.0.0 draft adds `ErrorState kind="not-found"` in Astro, React and Dioxus, with
+    default copy, an icon and a `homeHref` link. Elements adds styling for the same kind.
+    Move the 14 hand-built 404 pages to it. Add the
     kind to SwiftUI, Compose, React Native and ArkUI when an app needs it, and decide whether
     `lumen-error-state` should generate the default copy as well as the styling.
-  - Promote the docs site's internal `LegalPage` to a `legal-page` recipe (11 projects).
-- **P2: Web `Banner`.** A top banner that publishes its height for sticky headers, matching the
-  native `banner`. 8 projects build one, four of them the same archive notice.
-- **P2: Feedback and captcha.**
-  - Port `captcha-field` to Astro and Elements (5 projects wire Turnstile by hand).
-  - Add a `support-feedback` recipe for web and native that keeps submission in the application.
-- **P2: Section help.** A help action on `SectionHeader` with popover and inline modes, on web and
-  native, and topics for Compose `LumenTooltip`. 4 projects build it.
-- **P2: SearchDialog static JSON provider.** 4 projects write the same fetch-and-rank provider.
-  This joins the docs search item above.
-- **P2: React Native foundations.** `LumenStack`, safe-area insets from `LumenProvider`, heading
-  text variants, and a native page header with a back action (kinjar, roadscore, komori).
-- **P2: Recipe and bridge updates.**
-  - The `auth-onboarding` recipe gets InputOTP, resend, OAuth and captcha slots (3 projects,
-    6 sign-in flows).
-  - The Tailwind bridge gets shadcn token names, so memudo and aaronmgz can drop their shadcn
-    copies.
-- **P2: Markdown adapter for `lumen-astro`.** Rehype output for Code, CodeTabs, Table and Callout,
-  so Markdown sites stop writing private classes (website).
+- **P2: Verify help and feedback.** Try the [feedback recipe](form-recipes.md#support-feedback)
+  against an application endpoint. Reject the first POST, edit the preserved draft and retry.
+  Check localized SectionHeader help in popover and inline modes
+  with keyboard and screen readers on web and native.
 - **P3: Smaller survey items.**
   - Terminal segments and an agent replay recipe (pawl and quality fork 1,350 lines).
-  - `TextRoll` slot content.
   - Editorial display headers.
   - Blog parts for `article-reading`.
   - Skeleton presets.
-  - The fenix input gaps.
   - A diagnostics panel, haptics, and a macOS sidebar.
   - Widget templates.
   - A store download recipe.
@@ -449,8 +372,8 @@ looked for size, speed and API friction. The [survey record](archive/lumen-7-nat
 holds the evidence. The declaration maps, the duplicate Dioxus font faces, the Rust CI caches,
 Dependabot for Cargo and the GPUI palette starters are already fixed on `release/v7.0.0`.
 
-The changes below are on `release/v7.0.0`. The Swift and widget API baselines, `swiftApiBreakages`
-and the Compose API dump are regenerated. Before release, verify the final API diffs, run the
+The changes below are on `release/v7.0.0`. The release review covers the Swift and widget API baselines,
+`swiftApiBreakages` and the Compose API dump. Before release, verify the final API diffs, run the
 Swift and Compose tests, the `lumen-dioxus` tests with the `fonts` feature, the `lumen-gpui`
 headless tests and the Vitest suites.
 
@@ -478,35 +401,33 @@ headless tests and the Vitest suites.
   slider tones. Both playgrounds use the shared preference. See the
   [native changes](releases/v7.0.0.md#native-appearance-settings-and-sliders). SwiftUI
   `enforceColorScheme` defaults to `false`.
-- **GPUI desktop controls.** [16 controls for gpui-kit](releases/v7.0.0.md#gpui-desktop-controls)
+- **GPUI desktop controls.** [21 controls for gpui-kit](releases/v7.0.0.md#gpui-desktop-controls)
   cover common desktop forms, status indicators and navigation. A compact `Segmented` reuses the
   same selection and change handler in a dropdown menu.
-  `Tree` handles controlled file navigation. Embedded browsers stay in the host application.
+  `Tree` handles controlled file navigation. `ImageComparison`, `StepNavigation` and `Filmstrip`
+  support capture review. `ChangeMinimap` jumps to marked regions and `CodeDiff` displays patches.
+  Embedded browsers stay in the host application.
   Presets and runtime palettes share the same types. Both adapters support application
   asset fallbacks and an optional full icon catalog.
 - **SwiftUI controls.** Small buttons have a 44-point minimum touch height on touch platforms,
   horizontal padding accepts zero and `LumenTextContent.text` preserves localization.
 
-After 7.0.0:
+#### Integrated for 7.0.0
 
-- **P1: Swift Package Index.** Confirm the first sync published `v7.0.0` to
-  `santi020k/lumen-swift`, then [submit the mirror](native-release-runbook.md#swift-package-mirror)
-  and add the index badges once it is listed.
-- **P2: Native string catalogs.** A SwiftUI string catalog for the about 275 English defaults, then
-  shared default labels generated for every adapter. `LumenProgress` takes `LumenTextContent` and
-  a percent formatter instead of building `"\(n) percent"`.
-- **P2: watchOS form controls.** 13 types, including `LumenToggle`, `LumenPicker`, `LumenSlider` and
-  `LumenSettingsRow`, compile only for iOS, macOS and visionOS.
-- **P2: Compose text and fields.** `maxLines`, `overflow`, `textAlign` and `autoSize` on
-  `LumenText`; `TextFieldState`, input transformations and line limits on fields; keyboard options
-  and a placeholder on `LumenTextarea`; and a shared large-text signal with an adaptive segmented
-  control.
-- **P2: `lumen-dioxus` features.** Measure, then gate the 1.78 MB unit-locale data and the ICU4X
-  stack behind a feature, and decide whether `icon-names` stays on by default.
-- **P3: `lumen-gpui-theme` package.** Move the 2.36 MB of fonts into an optional crate, lower the
-  MSRV to 1.85 once its tests pass there, and add cargo-audit or cargo-deny to the Rust workflows.
-- **P3: React Native `LumenEntrance` on the web.** Render the final state in statically exported
-  pages, which roadscore needs visible before hydration.
+The [release notes](releases/v7.0.0.md#search-and-editing) cover the native workflow components,
+watchOS controls, locale-aware progress, string catalogs, Compose text and fields, adaptive
+segmented controls, and static web entrances. The Swift catalog includes literal English defaults
+and the shared control translations. Host applications own translations for additional languages.
+The Rust changes include optional ICU4X formatting, default icon names, a separate GPUI font
+crate and dependency auditing.
+
+#### Verification and publication dependencies
+
+- Confirm the Rust feature-size reports and the GPUI theme's Rust 1.85 job. Retain its declared
+  minimum compiler until the lower version passes. Bootstrap the new font crate and configure its
+  trusted publisher before releasing the theme.
+- After the first approved mirror sync publishes `v7.0.0` to `santi020k/lumen-swift`,
+  [submit the mirror](native-release-runbook.md#swift-package-index) and add badges once listed.
 
 ### Web delivery
 
@@ -530,11 +451,9 @@ Dioxus Native applies list updates immediately.
 Brand gradient fills, the `glow` elevation and the Aura theme shipped in 6.0.0; the
 [design record](gradient-fills-and-aura.md) keeps the decisions.
 
-- **P3: Gradient follow-ups.** Theme packs now preserve both schemes in CSS, Figma variables and
-  native exports. Add Figma gradient paint and glow effect styles, an Aura library mode and ArkUI
-  named themes.
-- **P3: Mono theme.** A monospace, square, flat and compact theme for developer and AI tools. It
-  needs a mono font in the catalog and its own plan.
+The 7.0.0 draft includes the [Mono preset](appearance-presets.md), JetBrains Mono, ArkUI named
+palettes and [Figma text, paint and effect exports](figma.md). Review the Aura library bindings
+and generated Mono swatches in the target design file before publishing any library changes.
 
 ### Type roles and rhythm
 
@@ -542,11 +461,8 @@ Lumen 7 adds `typography.text-style` roles, `--ui-font-heading` and the `4xl`, `
 spacing steps. The [styling contract](styling-contract.md#type-and-rhythm) documents theme overrides
 and the sizing constraints for controls, glyphs and headings.
 
-- **P2: Heading and body pairing on native.** Signal pairs Bricolage Grotesque headings with an
-  interface face on the web only if it sets `--ui-font-heading`. SwiftUI, Compose and React Native
-  need a heading family in their theme typography before themes can split the two.
-- **P3: Figma text styles.** Export the type roles as Figma text styles beside the color and
-  spacing variables, so design files and code share role names.
+- **P2: Verify heading and body pairing on native.** Capture headings with a custom family, missing
+  font fallback and large text in SwiftUI, Compose, React Native and ArkUI.
 
 ## Component appearance improvements
 

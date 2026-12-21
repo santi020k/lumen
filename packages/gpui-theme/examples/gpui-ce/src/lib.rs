@@ -1,11 +1,11 @@
 //! Lumen UI on plain [GPUI Community Edition](https://gpui-ce.github.io) (`gpui-ce`).
 //!
-//! `gpui-component` pins Zed's `gpui-pre` snapshot, so its `ThemeSet` JSON cannot be applied to a
+//! `gpui-component` uses Zed's `gpui` 0.3, so its `ThemeSet` JSON cannot be applied to a
 //! `gpui-ce` app. `lumen-gpui-theme` has no GPUI dependency, so its typed tokens, bundled fonts, and
 //! Lucide SVGs work with any GPUI flavor. This example shows the three integration points:
 //!
 //! 1. [`LumenAssets`] serves the Lucide catalog through `gpui::AssetSource`.
-//! 2. [`register_fonts`] adds the five bundled variable fonts to the text system.
+//! 2. [`register_fonts`] adds the six bundled variable fonts to the text system.
 //! 3. [`color`] converts a [`LumenColor`] token to a `gpui::Rgba`.
 
 use std::borrow::Cow;
@@ -38,7 +38,7 @@ impl AssetSource for LumenAssets {
     }
 }
 
-/// Registers Inter, Manrope, Bricolage Grotesque, Montserrat, and Geist with the app's text system.
+/// Registers Inter, Manrope, Bricolage Grotesque, Montserrat, Geist, and JetBrains Mono.
 ///
 /// # Errors
 ///

@@ -16,6 +16,8 @@ import { reportLumenError } from './report-error.js'
 export interface AmountFieldProps
   extends Omit<ComponentPropsWithRef<'input'>, 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'step'>,
     LumenAmountOptions {
+  /** Visual currency code or symbol. Include the currency in the field label. */
+  currencyPrefix?: string
   value?: string
   defaultValue?: string
   /**
@@ -36,6 +38,7 @@ export interface AmountFieldProps
 /** Formatting owns no currency conversion, rounding or domain validation. */
 export const AmountField = ({
   value,
+  currencyPrefix,
   defaultValue = '',
   locale = 'en-US',
   fractionDigits = 2,
@@ -105,7 +108,9 @@ export const AmountField = ({
   return (
     <span
       ref={rootRef}
+      className={currencyPrefix ? 'ui-input-group ui-amount-field__group' : undefined}
       data-ui-amount-field
+      data-ui-owner="react"
       {...{
         locale,
         'fraction-digits': String(fractionDigits),
@@ -119,6 +124,11 @@ export const AmountField = ({
         'range-overflow-message': rangeOverflowMessage
       }}
     >
+      {currencyPrefix && (
+        <span aria-hidden="true" className="ui-amount-field__prefix">
+          {currencyPrefix}
+        </span>
+      )}
       <input
         {...props}
         className={composeClassName('ui-input ui-amount-field', className)}

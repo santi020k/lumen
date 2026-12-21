@@ -60,12 +60,15 @@ for (const version of versions) {
     '4.4.0': import.meta.resolve('lumen-astro-v4/package.json'),
     '5.0.0': import.meta.resolve('lumen-astro-v5/package.json'),
     '6.0.0': import.meta.resolve('lumen-astro-v6/package.json'),
-    '6.2.0': new URL('../../../packages/astro/package.json', import.meta.url)
+    '6.2.0': import.meta.resolve('lumen-astro-v6/package.json'),
+    '7.0.0': new URL('../../../packages/astro/package.json', import.meta.url)
   }[version]
   const adapter = dirname(fileURLToPath(manifest))
   const installed = JSON.parse(await readFile(join(adapter, 'package.json'), 'utf8'))
 
-  if (installed.version !== version) throw new Error(`Expected Astro adapter ${version}, found ${installed.version}.`)
+  const expected = version === '6.2.0' ? '6.0.0' : version
+
+  if (installed.version !== expected) throw new Error(`Expected Astro adapter ${expected}, found ${installed.version}.`)
 
   for (const name of ['astro', 'typescript', '@astrojs/check']) {
     await linkDependency(modules, name, join(docsModules, name))
@@ -76,16 +79,17 @@ for (const version of versions) {
   await mkdir(join(fixture, 'src/pages'), { recursive: true })
 
   const target = { version, appearance: legacy ? 'studio' : 'paper' }
-  const toneButtons = version.startsWith('6.')
-    ? [
-        componentNode('Button', { Label: 'Remove item', Variant: 'Ghost', Size: 'Sm', Tone: 'Danger' }),
-        componentNode('Button', { Label: 'Confirm changes', Variant: 'Secondary', Size: 'Default', Tone: 'Success' })
-      ]
-    : []
-  // The v6 layout also compiles an inline generated palette over the chosen preset.
+  const toneButtons =
+    version.startsWith('6.') || version === '7.0.0'
+      ? [
+          componentNode('Button', { Label: 'Remove item', Variant: 'Ghost', Size: 'Sm', Tone: 'Danger' }),
+          componentNode('Button', { Label: 'Confirm changes', Variant: 'Secondary', Size: 'Default', Tone: 'Success' })
+        ]
+      : []
+  // The v6 and v7 layout also compiles an inline generated palette over the chosen preset.
   const settings = analyzeSelection(
     { ...settingsFixture, children: [...settingsFixture.children, ...toneButtons] },
-    version.startsWith('6.') ? { ...target, palette: '#0f766e' } : target
+    version.startsWith('6.') || version === '7.0.0' ? { ...target, palette: '#0f766e' } : target
   )
   const editorial = analyzeSelection(editorialFixture, target)
 

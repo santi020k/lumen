@@ -34,6 +34,7 @@ const v7Contract: LumenMigrationContract = {
     }
   ],
   publication: 'unverified',
+  removedExports: ['@santi020k/lumen-core#getLumenPhoneCountries'],
   status: 'draft',
   targetVersion: '7.0.0'
 }
@@ -74,7 +75,7 @@ describe('migration inventory', () => {
     expect(result.data.status).toBe(data.migrationV7.status)
     expect(result.data.changes).toHaveLength(data.migrationV7.changes.length)
 
-    for (const id of ['core-phone-subpath', 'phone-flags-on-demand']) {
+    for (const id of ['core-phone-subpath', 'phone-flags-on-demand', 'data-table-loading']) {
       expect(result.data.changes).toContainEqual(
         expect.objectContaining({ id, classification: 'compatibility-review' })
       )
@@ -90,13 +91,44 @@ describe('migration inventory', () => {
     expect(swift.text).not.toContain('compose-slider')
   })
 
-  it('offers desktop controls only to the gpui-kit adapter', () => {
-    const gpui = getMigration({ packageName: 'lumen-gpui' })
+  it('finds the native panel and help contracts without recommending the web form to Dioxus', () => {
+    for (const packageName of [
+      'LumenUI',
+      'com.santi020k:lumen-compose',
+      '@santi020k/lumen-react-native',
+      '@santi020k/lumen-arkui'
+    ]) {
+      const changes = getMigration({ packageName }).data.changes
 
+      for (const id of [
+        'workspace-panel-component',
+        'section-header-help',
+        'support-feedback-recipe',
+        'type-roles-page-rhythm'
+      ]) {
+        expect(changes).toContainEqual(expect.objectContaining({ classification: 'adoption-opportunity', id }))
+      }
+    }
+
+    const dioxus = getMigration({ packageName: 'lumen-dioxus' }).data.changes.map(change => change.id)
+
+    expect(dioxus).toContain('section-header-help')
+    expect(dioxus).not.toContain('support-feedback-recipe')
+  })
+
+  it('scopes the window migration and desktop controls to the gpui-kit adapter', () => {
+    const gpui = getMigration({ packageName: 'lumen-gpui' })
+    const ce = getMigration({ packageName: 'lumen-gpui-ce' })
+
+    expect(gpui.data.changes).toContainEqual(
+      expect.objectContaining({ classification: 'compatibility-review', id: 'gpui-kit-1' })
+    )
+    expect(gpui.text).toContain('.detach_and_log_err(cx)')
     expect(gpui.data.changes).toContainEqual(
       expect.objectContaining({ classification: 'adoption-opportunity', id: 'gpui-desktop-controls' })
     )
-    expect(getMigration({ packageName: 'lumen-gpui-ce' }).text).not.toContain('gpui-desktop-controls')
+    expect(ce.text).not.toContain('gpui-kit-1')
+    expect(ce.text).not.toContain('gpui-desktop-controls')
   })
 
   it('keeps targeted icon guidance in the React Native upgrade', () => {
@@ -180,6 +212,7 @@ describe('migration inventory', () => {
   it('drops the publication caveat once the contract no longer records one', () => {
     const published: LumenMigrationContract = {
       changes: v7Contract.changes,
+      removedExports: v7Contract.removedExports,
       status: 'approved',
       targetVersion: '7.0.0'
     }

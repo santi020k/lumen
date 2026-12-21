@@ -200,6 +200,7 @@ impl RenderOnce for Segmented {
         let handler = self.on_value_change;
         let total = self.options.len();
         RadioGroup::new(self.id)
+            .key_context("LumenSegmented")
             .axis(Axis::Horizontal)
             .when_some(self.aria_label, StatefulInteractiveElement::aria_label)
             .flex_row_dir(cx)

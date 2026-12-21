@@ -1,3 +1,3 @@
 'use client'
 
-export { Button, type ButtonProps } from '../editorial-controls.js'
+export { Button, type ButtonProps, IconButton, type IconButtonProps } from '../editorial-controls.js'

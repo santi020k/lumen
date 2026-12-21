@@ -4,9 +4,12 @@ import {
   createEmptyLumenPhoneNumber,
   getLumenPhoneCountries,
   getLumenPhoneCountry,
+  getLumenPhoneFlag,
   resolveLumenPhoneNumber,
   sanitizeLumenPhoneInput
 } from './phone.js'
+import { getLumenPhoneFlagSource } from './phone-flag-sources.js'
+import { hasLumenPhoneFlag, loadLumenPhoneFlagSource } from './phone-flags.js'
 
 const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
 
@@ -61,19 +64,18 @@ describe('phone contracts', () => {
   })
 })
 
-test('bundles artwork for every supported phone country with a safe fallback', async () => {
-  const { getLumenPhoneFlag } = await import('./phone.js')
-  const { getLumenPhoneFlagSource } = await import('./phone-flag-sources.js')
-  const { hasLumenPhoneFlag, loadLumenPhoneFlagSource } = await import('./phone-flags.js')
-
-  for (const country of getLumenPhoneCountries()) {
-    const eager = getLumenPhoneFlagSource(country.regionCode)
+test.each(getLumenPhoneCountries())(
+  'bundles matching lazy and eager flag artwork for $regionCode',
+  async ({ regionCode }) => {
+    const eager = getLumenPhoneFlagSource(regionCode)
 
     expect(eager).toMatch(/^data:image\/png;base64,/)
-    expect(hasLumenPhoneFlag(country.regionCode)).toBe(true)
-    expect(await loadLumenPhoneFlagSource(country.regionCode)).toBe(eager)
+    expect(hasLumenPhoneFlag(regionCode)).toBe(true)
+    expect(await loadLumenPhoneFlagSource(regionCode)).toBe(eager)
   }
+)
 
+test('normalizes phone flag region codes and falls back safely', async () => {
   expect(getLumenPhoneFlagSource('co')).toBe(getLumenPhoneFlagSource('CO'))
   expect(await loadLumenPhoneFlagSource('co')).toBe(getLumenPhoneFlagSource('CO'))
 
@@ -87,8 +89,6 @@ test('bundles artwork for every supported phone country with a safe fallback', a
 })
 
 test('reuses one pending flag request per region', async () => {
-  const { loadLumenPhoneFlagSource } = await import('./phone-flags.js')
-
   expect(loadLumenPhoneFlagSource('br')).toBe(loadLumenPhoneFlagSource('BR'))
   expect(await loadLumenPhoneFlagSource('BR')).toMatch(/^data:image\/png;base64,/)
 })
@@ -96,11 +96,11 @@ test('reuses one pending flag request per region', async () => {
 test('reads a flag synchronously only once it has loaded', async () => {
   vi.resetModules()
 
-  const { getLoadedLumenPhoneFlagSource, loadLumenPhoneFlagSource } = await import('./phone-flags.js')
+  const { getLoadedLumenPhoneFlagSource, loadLumenPhoneFlagSource: loadFreshFlag } = await import('./phone-flags.js')
 
   expect(getLoadedLumenPhoneFlagSource('pe')).toBeNull()
 
-  const source = await loadLumenPhoneFlagSource('pe')
+  const source = await loadFreshFlag('pe')
 
   expect(source).toMatch(/^data:image\/png;base64,/)
   expect(getLoadedLumenPhoneFlagSource('PE')).toBe(source)

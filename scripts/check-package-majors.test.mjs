@@ -14,6 +14,7 @@ import {
   findMajorMismatches,
   formatMismatch,
   gpuiCeMemberName,
+  gpuiFontsMemberName,
   gpuiMemberName,
   gpuiThemeMemberName,
   isChangesetFileName,
@@ -48,6 +49,7 @@ const sources = (overrides = {}) => ({
   dioxusVersion: '6.0.1',
   figmaPluginVersion: '6.0.0',
   gpuiCeVersion: '6.0.3',
+  gpuiFontsVersion: '6.0.0',
   gpuiThemeVersion: '6.0.0',
   gpuiVersion: '6.0.2',
   packageManifests: [
@@ -92,7 +94,7 @@ test('accepts a family that shares the umbrella major with different minors and 
 
   assert.equal(
     result.summary,
-    'All 13 Lumen release members share major 6; no pending Changeset makes a major release.'
+    'All 14 Lumen release members share major 6; no pending Changeset makes a major release.'
   )
 })
 
@@ -122,6 +124,12 @@ test('reports Dioxus crate drift', () => {
   const result = checkPackageMajors(sources({ dioxusVersion: '1.0.0' }))
 
   assert.ok(result.errors[0]?.split('\n').includes(`${dioxusMemberName} 1.0.0 (expected major 6)`))
+})
+
+test('reports GPUI font crate drift', () => {
+  const result = checkPackageMajors(sources({ gpuiFontsVersion: '0.1.0' }))
+
+  assert.ok(result.errors[0]?.split('\n').includes(`${gpuiFontsMemberName} 0.1.0 (expected major 6)`))
 })
 
 test('reports GPUI theme crate drift', () => {
@@ -222,6 +230,7 @@ test('ignores private packages and packages outside the Lumen family', () => {
       'dioxus',
       'gpui',
       'gpui-ce',
+      'gpui-fonts',
       'gpui-theme',
       'swift',
       'figma-plugin',

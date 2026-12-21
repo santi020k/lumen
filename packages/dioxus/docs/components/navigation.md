@@ -614,6 +614,20 @@ rsx! {
 
 Renderer notes: identical markup to lumen-react on every renderer.
 
+## Banner
+
+Show a notice above the site navigation. On web and desktop, sticky notices update
+`--ui-banner-height` when they wrap, keeping the sticky header below the whole stack.
+
+```rust
+rsx! {
+    Banner { sticky: true, "aria-label": "Archive",
+        "You are reading an archived version. "
+        a { href: "/", "View current docs" }
+    }
+}
+```
+
 ## SiteHeader
 
 A public website header whose navigation collapses behind a menu toggle on narrow widths, inline

@@ -1,7 +1,7 @@
 // Checks that every published Lumen package shares the major version of @santi020k/lumen.
 //
 // The family is every public `@santi020k/lumen*` package under packages/, the Compose and Wear Maven
-// artifacts, the lumen-dioxus, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, the Swift package tag,
+// artifacts, the lumen-dioxus, lumen-gpui-fonts, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, the Swift package tag,
 // and the publicly distributed apps: the Lumen for Figma plugin, the Lumen UI Claude plugin and the store
 // playground apps.
 // Minor and patch versions may differ, but a major release publishes every member at `X.0.0`. A second check
@@ -16,7 +16,7 @@ import { readCrateVersion } from './sync-dioxus-version.mjs'
 import { readCrateVersion as readGpuiCrateVersion } from './sync-gpui-version.mjs'
 
 /**
- * @typedef {'npm' | 'compose' | 'dioxus' | 'gpui' | 'gpui-ce' | 'gpui-theme' | 'swift' | 'figma-plugin' | 'claude-plugin' | 'playground-apple' | 'playground-android'} FamilyMemberKind
+ * @typedef {'npm' | 'compose' | 'dioxus' | 'gpui' | 'gpui-ce' | 'gpui-fonts' | 'gpui-theme' | 'swift' | 'figma-plugin' | 'claude-plugin' | 'playground-apple' | 'playground-android'} FamilyMemberKind
  * @typedef {{ kind: FamilyMemberKind, name: string, version: string }} FamilyMember
  * @typedef {'major' | 'minor' | 'patch' | 'none'} BumpType
  * @typedef {{ name: string, type: BumpType }} ChangesetRelease
@@ -28,6 +28,7 @@ export const composeMemberName = 'com.santi020k:lumen-compose artifacts'
 export const dioxusMemberName = 'lumen-dioxus'
 export const gpuiMemberName = 'lumen-gpui'
 export const gpuiCeMemberName = 'lumen-gpui-ce'
+export const gpuiFontsMemberName = 'lumen-gpui-fonts'
 export const gpuiThemeMemberName = 'lumen-gpui-theme'
 export const swiftMemberName = 'Swift package tag'
 export const figmaPluginMemberName = 'Lumen for Figma plugin (apps/figma-plugin/package.json)'
@@ -177,6 +178,7 @@ export const readManifestVersion = (manifest, path) => {
  *   dioxusVersion: string,
  *   figmaPluginVersion: string,
  *   gpuiCeVersion: string,
+ *   gpuiFontsVersion: string,
  *   gpuiThemeVersion: string,
  *   gpuiVersion: string,
  *   packageManifests: readonly unknown[],
@@ -192,6 +194,7 @@ export const collectFamilyMembers = ({
   dioxusVersion,
   figmaPluginVersion,
   gpuiCeVersion,
+  gpuiFontsVersion,
   gpuiThemeVersion,
   gpuiVersion,
   packageManifests,
@@ -216,6 +219,7 @@ export const collectFamilyMembers = ({
     { kind: 'dioxus', name: dioxusMemberName, version: dioxusVersion },
     { kind: 'gpui', name: gpuiMemberName, version: gpuiVersion },
     { kind: 'gpui-ce', name: gpuiCeMemberName, version: gpuiCeVersion },
+    { kind: 'gpui-fonts', name: gpuiFontsMemberName, version: gpuiFontsVersion },
     { kind: 'gpui-theme', name: gpuiThemeMemberName, version: gpuiThemeVersion },
     { kind: 'swift', name: swiftMemberName, version: swiftTag },
     { kind: 'figma-plugin', name: figmaPluginMemberName, version: figmaPluginVersion },
@@ -399,6 +403,7 @@ export const analyzePendingChangesets = ({ changesets, npmFamilyNames }) => {
  *   dioxusVersion: string,
  *   figmaPluginVersion: string,
  *   gpuiCeVersion: string,
+ *   gpuiFontsVersion: string,
  *   gpuiThemeVersion: string,
  *   gpuiVersion: string,
  *   packageManifests: readonly unknown[],
@@ -414,7 +419,7 @@ export const checkPackageMajors = ({ changesets, ...versionSources }) => {
   const nextMajor = `${expectedMajor + 1}.0.0`
   const nativeReminder =
     `Changesets don't version the native artifacts: bump ${composeVersionKey} in packages/compose/gradle.properties ` +
-    'and the [package] version in packages/dioxus/Cargo.toml, packages/gpui-theme/Cargo.toml, ' +
+    'and the [package] version in packages/dioxus/Cargo.toml, packages/gpui-theme/Cargo.toml, packages/gpui-fonts/Cargo.toml, ' +
     `packages/gpui/Cargo.toml, and packages/gpui-ce/Cargo.toml to ${nextMajor} by hand, then run ` +
     '`pnpm run sync:compose-version`, `node scripts/sync-dioxus-version.mjs`, and `node scripts/sync-gpui-version.mjs`. ' +
     `Move packages/swift/release.json, the Figma and AI plugins and the store playground apps to ${nextMajor} as well.`
@@ -499,6 +504,7 @@ const main = async () => {
     dioxusManifest,
     gpuiManifest,
     gpuiCeManifest,
+    gpuiFontsManifest,
     gpuiThemeManifest,
     releaseManifest,
     figmaPluginManifest,
@@ -512,6 +518,7 @@ const main = async () => {
     readFile(join(repositoryRoot, 'packages', 'dioxus', 'Cargo.toml'), 'utf8'),
     readFile(join(repositoryRoot, 'packages', 'gpui', 'Cargo.toml'), 'utf8'),
     readFile(join(repositoryRoot, 'packages', 'gpui-ce', 'Cargo.toml'), 'utf8'),
+    readFile(join(repositoryRoot, 'packages', 'gpui-fonts', 'Cargo.toml'), 'utf8'),
     readFile(join(repositoryRoot, 'packages', 'gpui-theme', 'Cargo.toml'), 'utf8'),
     readFile(join(repositoryRoot, 'registry', 'release-manifest.json'), 'utf8'),
     readFile(join(repositoryRoot, 'apps', 'figma-plugin', 'package.json'), 'utf8'),
@@ -536,6 +543,7 @@ const main = async () => {
     dioxusVersion: readCrateVersion(dioxusManifest),
     figmaPluginVersion: readManifestVersion(JSON.parse(figmaPluginManifest), 'apps/figma-plugin/package.json'),
     gpuiCeVersion: readGpuiCrateVersion(gpuiCeManifest, 'packages/gpui-ce/Cargo.toml'),
+    gpuiFontsVersion: readGpuiCrateVersion(gpuiFontsManifest, 'packages/gpui-fonts/Cargo.toml'),
     gpuiThemeVersion: readGpuiCrateVersion(gpuiThemeManifest, 'packages/gpui-theme/Cargo.toml'),
     gpuiVersion: readGpuiCrateVersion(gpuiManifest, 'packages/gpui/Cargo.toml'),
     packageManifests,

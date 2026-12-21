@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import { mapSanti020kSiteColors, readSanti020kSiteColors } from './santi020k-site-colors.mjs'
 
-const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'aura']
+const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura']
 const controlShapes = ['rounded', 'pill']
 const elevations = ['soft', 'ring', 'offset', 'glow']
 const densities = ['comfortable', 'compact']
@@ -424,7 +424,7 @@ const appearanceCss = (name, style) => {
     const { family, headingWeight, headingTracking } = style.typography
 
     values.push(
-      `    --ui-font: ${cssString(webFamily(family))}, ${cssString(family)}, system-ui, sans-serif;`,
+      `    --ui-font: ${cssString(webFamily(family))}, ${cssString(family)}, ${name === 'mono' ? 'ui-monospace, monospace' : 'system-ui, sans-serif'};`,
       `    --ui-heading-weight: ${headingWeight};`,
       `    --ui-heading-tracking: ${headingTracking}em;`
     )
@@ -676,8 +676,72 @@ export const namedThemeOutputs = async (source, root) => {
     })
   )
 
+  const packSources = Object.fromEntries(
+    readingNames.map(name => {
+      const recipe = readings[name]
+      const modes = Object.fromEntries(
+        schemes.map(scheme => [
+          scheme,
+          {
+            brand: recipe[scheme]['brand-solid'],
+            ...recipe[scheme],
+            'ui-font': resolved[name].typography?.family ?? 'Inter',
+            'ui-radius-sm': `${recipe.radii.sm}px`,
+            'ui-radius': `${recipe.radii.md}px`,
+            'ui-radius-lg': `${recipe.radii.lg}px`
+          }
+        ])
+      )
+      const gradient = recipe.brandGradient
+      const brandGradient = gradient
+        ? {
+            light: { angle: gradient.angle, stops: gradient.light },
+            dark: { angle: gradient.angle, stops: gradient.dark }
+          }
+        : undefined
+      return [name, { name: pascal(name), modes, brandGradient }]
+    })
+  )
+
+  const arkThemes = themes.map(([name, theme]) => {
+    const family = theme.typography?.family ?? 'Inter'
+    return `  static readonly ${pascal(name)}: LumenNamedTheme = new LumenNamedTheme(
+    ${JSON.stringify(theme.light, null, 2)},
+    ${JSON.stringify(theme.dark, null, 2)},
+    'Lumen ${family}'
+  )`
+  })
+
   return [
     ...css,
+    [
+      'packages/core/src/reading-theme-packs.generated.ts',
+      `${generated}
+export const readingThemePacks = ${JSON.stringify(packSources, null, 2)} as const
+`
+    ],
+    [
+      'packages/arkui/src/main/ets/theme/NamedThemes.generated.ts',
+      `${generated}
+import type { LumenColorPalette } from '../tokens/Tokens.generated'
+
+export class LumenNamedTheme {
+  readonly light: LumenColorPalette
+  readonly dark: LumenColorPalette
+  readonly fontFamily: string
+
+  constructor(light: LumenColorPalette, dark: LumenColorPalette, fontFamily: string) {
+    this.light = light
+    this.dark = dark
+    this.fontFamily = fontFamily
+  }
+}
+
+export class LumenNamedThemes {
+${arkThemes.join('\n')}
+}
+`
+    ],
     [
       'packages/core/src/motion-presets.generated.ts',
       `${generated}\nexport const lumenPresetMotionIntensities = ${JSON.stringify(Object.fromEntries(motion), null, 2)} as const\n`

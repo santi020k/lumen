@@ -15,6 +15,8 @@ export function lumenFontResource(family: LumenFontFamily): Resource | undefined
       return $rawfile('lumen-fonts/Montserrat.ttf')
     case LumenFontFamily.Geist:
       return $rawfile('lumen-fonts/Geist.ttf')
+    case LumenFontFamily.JetbrainsMono:
+      return $rawfile('lumen-fonts/JetBrainsMono.ttf')
     default: return undefined
   }
 }

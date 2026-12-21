@@ -43,8 +43,8 @@ Object.defineProperty(fonts, 'ready', {
 })
 Object.defineProperty(document, 'fonts', { configurable: true, value: fonts })
 
-const fixture = (type: 'code' | 'table' = 'table') => {
-  const root = document.createElement('div')
+const fixture = (type: 'code' | 'table' = 'table', tag = 'div') => {
+  const root = document.createElement(tag)
 
   root.setAttribute('data-ui-scroll-cue', '')
   root.innerHTML =
@@ -101,6 +101,43 @@ test.each(['code', 'table'] as const)('describes overflowing %s and follows view
   observers[0]?.update()
   flushFrame()
   expect(message.hidden).toBe(false)
+})
+
+test.each(['react', 'dioxus', 'elements'])('leaves %s cues and descriptions to their owner', owner => {
+  const { message, root, viewport } = fixture('table', owner === 'elements' ? 'lumen-table' : 'div')
+  if (owner !== 'elements') root.dataset.uiOwner = owner
+  const code = fixture('code')
+
+  initScrollCues(root)
+  initScrollCues(document)
+  expect(observers).toHaveLength(1)
+  expect(code.message.hidden).toBe(false)
+  expect(message.id).toBe('')
+  expect(message.hidden).toBe(true)
+
+  message.id = 'adapter-cue'
+  message.hidden = false
+  viewport.setAttribute('aria-describedby', 'author-note adapter-cue')
+  refreshScrollCues(document)
+  clearScrollCues()
+  expect(message.hidden).toBe(false)
+  expect(viewport.getAttribute('aria-describedby')).toBe('author-note adapter-cue')
+})
+
+test('stops pending measurements and cleanup from changing a cue after ownership moves', () => {
+  const { message, root, size, viewport } = fixture()
+  initScrollCues(document)
+  expect(message.hidden).toBe(false)
+  size.content = 100
+  observers[0]?.update()
+  root.dataset.uiOwner = 'react'
+  flushFrame()
+  expect(message.hidden).toBe(false)
+
+  initScrollCues(document)
+  expect(observers[0]?.disconnect).toHaveBeenCalledOnce()
+  expect(message.hidden).toBe(false)
+  expect(viewport.getAttribute('aria-describedby')).toBe(`author-note ${message.id}`)
 })
 
 test('uses distinct IDs, preserves caller IDs and initializes each instance once', () => {

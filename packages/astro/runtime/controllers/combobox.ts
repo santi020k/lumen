@@ -1,6 +1,6 @@
 import { createLumenComboboxController, type LumenComboboxController } from '@santi020k/lumen-core'
 
-import { queryScope } from '../scope.js'
+import { comboboxScope, queryScope } from '../scope.js'
 
 interface BoundCombobox {
   controller: LumenComboboxController
@@ -15,21 +15,29 @@ export const closeCombobox = (root: HTMLElement): void => {
 }
 
 export const clearComboboxes = (): void => {
-  for (const { controller } of controllers.values()) controller.destroy()
+  for (const [root, { controller }] of controllers) {
+    controller.destroy({ preserveDOM: !root.matches(comboboxScope.selector) })
+  }
 
   controllers.clear()
 }
 
 export const initComboboxes = (scope: ParentNode): void => {
   for (const [root, binding] of controllers) {
-    if (!root.isConnected || root.ownerDocument !== binding.document || root.getRootNode() !== binding.eventRoot) {
-      binding.controller.destroy()
+    const owned = root.matches(comboboxScope.selector)
+    if (
+      !root.isConnected ||
+      !owned ||
+      root.ownerDocument !== binding.document ||
+      root.getRootNode() !== binding.eventRoot
+    ) {
+      binding.controller.destroy({ preserveDOM: !owned })
 
       controllers.delete(root)
     }
   }
 
-  for (const root of queryScope(scope, '[data-ui-combobox]')) {
+  for (const root of queryScope(scope, comboboxScope.selector)) {
     if (!controllers.has(root)) {
       controllers.set(root, {
         controller: createLumenComboboxController(root),

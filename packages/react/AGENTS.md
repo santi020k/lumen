@@ -72,11 +72,12 @@ run the type check or `lumen_validate`, and look up only what fails.
 <Stack gap="related|group|section">  <Grid>  <PageHeader title description actions eyebrow />
 <Field invalid describedBy="hint"><Label htmlFor="id"/><Input id="id"/><p id="hint"/><FieldError/></Field>
 <Select id options={[{ value, label }]} value onValueChange placeholder />
-<Combobox id list="options-id" options emptyMessage onValueChange />
+<Combobox label list="options-id" options emptyMessage onChange />
+<Combobox label list="choices-id" mode="select" options value onValueChange />
 <Switch checked onChange={e => set(e.currentTarget.checked)} aria-label />   // Checkbox the same
 <RadioGroup aria-label><label><input type="radio" name value/> Text</label></RadioGroup>
-<Table><table><thead><tr><th scope="col"/></tr></thead><tbody><tr><td/></tr></tbody></table></Table>
-<Tabs defaultValue><TabsList><TabsTrigger value/></TabsList><TabsPanel value/></Tabs>
+<Table><table><TableHeader><TableRow><th scope="col"/></TableRow></TableHeader><TableBody><TableRow><TableCell/></TableRow></TableBody></table></Table>
+<Tabs defaultValue><TabsList><TabsTrigger value/></TabsList><TabsPanel value/></Tabs> // TabsContent aliases TabsPanel
 <Dialog open onOpenChange aria-labelledby><DialogHeader><DialogTitle id/></DialogHeader><DialogBody/><DialogFooter><DialogClose/></DialogFooter></Dialog>
 <Accordion><details><summary/>…</details></Accordion>
 <Alert variant="default|success|warning|destructive"><strong/><p/></Alert>
@@ -88,7 +89,7 @@ run the type check or `lumen_validate`, and look up only what fails.
 ```
 
 Names from shadcn/ui or Radix that Lumen doesn't have: `DialogContent`, `DialogTrigger`,
-`TableRow`, `TableHeader`, `TabsContent` (use `TabsPanel`), `SelectItem`, `AccordionItem`,
+`SelectItem`, `AccordionItem`,
 `AvatarImage`, `AlertTitle`, `EmptyState` (use `Empty`), `FormField`, `Toaster` (use
 `ToastProvider`), `ThemeProvider`, `useTheme`, `Text` and `Heading` (use native elements). Props
 they don't have: `onCheckedChange` (use `onChange`), `label` on `Switch` or `Select` (use `Label`

@@ -1,6 +1,17 @@
-import { readModuleBindings } from './v6-removals.js'
+import type { ModuleBinding } from './v6-removals.js'
 
 const phoneModule = '@santi020k/lumen-core/phone'
+
+/** The retired v5 migration API has no replacement module in Lumen 7. */
+const lumen7MigrationExports: ReadonlySet<string> = new Set([
+  'LumenMigrationVersion',
+  'LumenVersionMigrationFinding',
+  'LumenVersionMigrationOptions',
+  'LumenVersionMigrationReport',
+  'LumenVersionSourceMigration',
+  'formatLumenVersionMigration',
+  'migrateLumenVersion'
+])
 
 /** Phone helpers and types the core root entry stopped re-exporting in Lumen 7. */
 const lumen7PhoneExports: ReadonlySet<string> = new Set([
@@ -89,6 +100,11 @@ const lumen7ReactNativeExports: ReadonlyMap<string, ReactNativeTarget> = new Map
 /** Modules that exported `getLumenPhoneFlagSource` before Lumen 7 split the flag artwork out. */
 const lumen7FlagSourceModules: ReadonlySet<string> = new Set(['@santi020k/lumen-core', phoneModule])
 
+interface Lumen7MigrationRemoval {
+  kind: 'migration-export'
+  removed: string
+}
+
 interface Lumen7PhoneMove {
   kind: 'phone-export'
   local: string
@@ -129,23 +145,17 @@ export type Lumen7Removal =
   | Lumen7ElementsFamilyMove
   | Lumen7FlagSourceMove
   | Lumen7IconCatalogMove
+  | Lumen7MigrationRemoval
   | Lumen7PhoneMove
   | Lumen7ReactNativeMove
 
-/** Finds Lumen 7 moved core, Elements and React Native imports used by one consumer source file. */
-export const findLumen7Removals = (source: string, file: string): Lumen7Removal[] => {
-  if (
-    file.endsWith('.css') ||
-    !(
-      source.includes('@santi020k/lumen-core') ||
-      source.includes('@santi020k/lumen-elements') ||
-      source.includes(reactNativeModule)
-    )
-  ) {
-    return []
-  }
+/** Finds imports and re-exports that moved or were retired in Lumen 7. */
+export const findLumen7Removals = (bindings: readonly ModuleBinding[]): Lumen7Removal[] =>
+  bindings.flatMap((binding): Lumen7Removal[] => {
+    if (binding.module === '@santi020k/lumen' && lumen7MigrationExports.has(binding.imported)) {
+      return [{ kind: 'migration-export', removed: binding.imported }]
+    }
 
-  return readModuleBindings(source, file).flatMap((binding): Lumen7Removal[] => {
     const reactNativeTarget =
       binding.module === reactNativeModule ? lumen7ReactNativeExports.get(binding.imported) : undefined
 
@@ -191,4 +201,3 @@ export const findLumen7Removals = (source: string, file: string): Lumen7Removal[
 
     return []
   })
-}

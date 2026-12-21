@@ -99,7 +99,7 @@ background work.
 ## Run locally
 
 Open this directory, not the repository root, in Android Studio. Wait for Gradle sync, select an
-emulator or connected device, and run the `app` configuration. Android SDK 37 and JDK 21
+emulator or connected device, and run the `app` configuration. Android SDK 37.1 and JDK 21
 are required.
 
 Alternatively, build an installable debug APK from the repository root:

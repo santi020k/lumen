@@ -1,5 +1,6 @@
 ---
-import { RadioCard, RadioGroup } from '@santi020k/lumen-astro'
+import RadioCard from '@santi020k/lumen-astro/components/RadioCard'
+import RadioGroup from '@santi020k/lumen-astro/components/RadioGroup'
 
 import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
 ---
@@ -25,7 +26,8 @@ import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
         class="starter-landing-swatch"
         data-lumen-palette="none"
         data-lumen-preset={theme.preset ?? 'default'}
-        data-starter-swatch-root={theme.root === 'lumen' ? undefined : theme.root}
+        data-theme={theme.root === 'lumen' ? undefined : `${theme.root}-light`}
+        data-starter-theme-root={theme.root === 'lumen' ? undefined : theme.root}
       >
         <span class="starter-landing-swatch-nav">
           <span class="starter-landing-swatch-logo"></span>
@@ -50,7 +52,3 @@ import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
     </RadioCard>
   ))}
 </RadioGroup>
-
-<script>
-  import '../../scripts/landing'
-</script>

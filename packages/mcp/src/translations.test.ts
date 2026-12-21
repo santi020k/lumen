@@ -51,23 +51,45 @@ describe('translations', () => {
   })
 
   it('joins the sentence and the example', () => {
-    const translation = translationFor('TabsContent')
+    const translation = translationFor('Tab')
 
     expect(translation).toBeDefined()
     expect(translationText(translation ?? { use: '' })).toBe(
-      'Use TabsPanel value="…" for each tab’s content. For example: <TabsPanel value="profile">…</TabsPanel>'
+      'Use TabsTrigger inside TabsList. For example: <TabsTrigger value="profile">Profile</TabsTrigger>'
     )
   })
 
   it('groups names that share a translation in the React guide', () => {
     const guide = reactTranslationGuide()
 
-    expect(guide.some(line => line.startsWith('- TableBody, TableCaption, TableFooter, TableHead'))).toBe(true)
+    expect(guide.some(line => line.startsWith('- TableCaption, TableFooter, TableHead'))).toBe(true)
     expect(guide.join('\n').length).toBeLessThan(6000)
   })
 })
 
 describe('lumen_validate with translations', () => {
+  it('recognizes React parts and requires a label on IconButton even through an alias', () => {
+    const parts = ['TabsContent', 'TableBody', 'TableHeader', 'TableRow', 'DialogDescription', 'IconButton']
+    for (const part of parts) expect(reactParts.has(part)).toBe(true)
+
+    const report = validate(
+      "import { IconButton as Action } from '@santi020k/lumen-react'\n" +
+        'export const View = () => <><Action /><Action aria-label="Save" /></>'
+    )
+    expect(report.issues.filter(issue => issue.ruleId === 'unknown-component')).toHaveLength(0)
+    expect(report.issues.filter(issue => issue.ruleId === 'missing-accessible-name')).toHaveLength(1)
+  })
+
+  it('checks compound part availability against the imported adapter in an Astro island', () => {
+    const check = (source: string) =>
+      validateCode({
+        framework: 'astro',
+        code: `---\nimport { IconButton as Action } from '${source}'\n---\n<Action aria-label="Save" />`
+      }).data.issues.filter(issue => issue.ruleId === 'unknown-component')
+    expect(check('@santi020k/lumen-react')).toHaveLength(0)
+    expect(check('@santi020k/lumen-astro')).toHaveLength(1)
+  })
+
   it('reports a foreign export once, at the import, with the Lumen form', () => {
     const report = validate(
       [
@@ -89,6 +111,7 @@ describe('lumen_validate with translations', () => {
     ])
     expect(issues[0]?.suggestion).toContain('DialogHeader, DialogTitle, DialogBody and DialogFooter')
     expect(issues[1]?.suggestion).toContain('useThemeToggle')
+    expect(issues[1]?.suggestion).toContain('onClick={toggleTheme}')
   })
 
   it('suggests the Lumen form for a foreign tag that was not imported by name', () => {
@@ -96,7 +119,7 @@ describe('lumen_validate with translations', () => {
       [
         "import * as Lumen from '@santi020k/lumen-react'",
         '',
-        'export const Rows = () => <Lumen.Table><Lumen.TableBody /></Lumen.Table>'
+        'export const Rows = () => <Lumen.Table><Lumen.TableFooter /></Lumen.Table>'
       ].join('\n')
     )
 

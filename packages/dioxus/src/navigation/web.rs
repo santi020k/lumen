@@ -632,3 +632,58 @@ parent.style.setProperty(property, original);
         }
     });
 }
+
+/// Track stacked sticky notices for the lifetime of their mounted views.
+pub(crate) fn use_banner_layout(key: Option<&str>) {
+    let key = key.map(str::to_string);
+    let mut watcher = use_hook(|| CopyValue::new(None::<Watcher>));
+    use_effect(use_reactive((&key,), move |(key,)| {
+        if let Some(old) = watcher.write().take() {
+            old.stop();
+        }
+        let Some(key) = key else { return };
+        let eval = document::eval(
+            r"
+const key = await dioxus.recv();
+const selector = '[data-lumen-banner]';
+const node = [...document.querySelectorAll(selector)].find(el => el.dataset.lumenBanner === key);
+if (!node) return;
+const scope = node.closest('[data-ui-banner-scope]') ?? document.documentElement;
+const style = scope.style;
+const name = '--ui-banner-height';
+const stack = scope[Symbol.for('lumen.banners')] ??= { members: new Set(), previous: style.getPropertyValue(name) };
+stack.members.add(node);
+function update() {
+  let height = 0;
+  for (const el of document.querySelectorAll(selector)) {
+    if (!stack.members.has(el)) continue;
+    el.style.setProperty('--ui-banner-offset', height + 'px');
+    height += el.getBoundingClientRect().height;
+  }
+  style.setProperty(name, height + 'px');
+}
+const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+observer?.observe(node);
+window.addEventListener('resize', update);
+update();
+await dioxus.recv();
+observer?.disconnect();
+window.removeEventListener('resize', update);
+node.style.removeProperty('--ui-banner-offset');
+stack.members.delete(node);
+if (stack.members.size) update();
+else {
+  style.setProperty(name, stack.previous);
+  delete scope[Symbol.for('lumen.banners')];
+}
+",
+        );
+        let _ = eval.send(key);
+        watcher.set(Some(Watcher { eval }));
+    }));
+    use_drop(move || {
+        if let Some(old) = watcher.write().take() {
+            old.stop();
+        }
+    });
+}

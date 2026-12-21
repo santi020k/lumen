@@ -25,6 +25,9 @@ use super::model::{
     ChartBounds, ChartLabels, ChartSeries, ChartSeriesDash, ChartTone, ChartX, format_with,
     summarize,
 };
+use super::native_paints::{
+    line_attributes, paint_attributes, plot_style, use_native_chart_paints,
+};
 use super::scale::{CategoryTick, has_chart_data};
 use crate::class::{Glass, compose};
 use crate::overlay::focus_element;
@@ -161,6 +164,7 @@ struct Marker {
 }
 
 struct SeriesLayer {
+    tone: ChartTone,
     dash: Option<ChartSeriesDash>,
     id: String,
     class: String,
@@ -173,6 +177,7 @@ struct SeriesLayer {
 }
 
 struct AnnotationText {
+    tone: ChartTone,
     id: String,
     class: String,
     vertical: bool,
@@ -219,6 +224,7 @@ struct Measurements {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn LineChart(props: LineChartProps) -> Element {
+    let native_paints = use_native_chart_paints(ChartTone::Series1);
     let labels = props.labels.clone().unwrap_or_default();
     let format_value = props.format_value.as_ref();
     let format_category = props.format_category.as_ref();
@@ -570,6 +576,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                 area: (props.area && !geometry.area_paths.is_empty())
                     .then(|| geometry.area_paths.join(" ")),
                 area_key: format!("[\"area\",{}]", json_string(&item.id)),
+                tone,
                 dash: item.dash,
                 path: geometry.path.clone(),
                 path_key: format!("[\"path\",{}]", json_string(&item.id)),
@@ -614,10 +621,8 @@ pub fn LineChart(props: LineChartProps) -> Element {
         .iter()
         .map(|mark| {
             let annotation = &mark.annotation;
-            let class = compose([
-                Some("ui-chart__annotation"),
-                Some(ChartTone::resolve(annotation.tone, 0).class_name()),
-            ]);
+            let tone = ChartTone::resolve(annotation.tone, 0);
+            let class = compose([Some("ui-chart__annotation"), Some(tone.class_name())]);
             let value = match annotation.axis {
                 LineChartAnnotationAxis::X => {
                     detail_label(&model.series, &annotation.value, format_category)
@@ -629,6 +634,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
             };
 
             AnnotationText {
+                tone,
                 id: annotation.id.clone(),
                 class,
                 vertical: annotation.axis == LineChartAnnotationAxis::X,
@@ -696,6 +702,8 @@ pub fn LineChart(props: LineChartProps) -> Element {
     };
     let view_box = format!("0 0 {} {}", js_number(width), js_number(height));
     let viewbox_width = js_number(width);
+    let viewbox_height = js_number(height);
+    let svg_style = plot_style(native_paints, &viewbox_width, &viewbox_height);
     let inner = (
         js_number(clip.x),
         js_number(clip.y),
@@ -860,7 +868,9 @@ pub fn LineChart(props: LineChartProps) -> Element {
                 svg {
                     "aria-hidden": "true",
                     "preserveAspectRatio": "xMidYMid meet",
-                    "style": "--ui-chart-viewbox-width: {viewbox_width}",
+                    "style": "{svg_style}",
+                    width: native_paints.map(|_| viewbox_width.clone()),
+                    height: native_paints.map(|_| viewbox_height.clone()),
                     "viewBox": "{view_box}",
                     onmounted: move |event| {
                         let mut svg = measurements.svg;
@@ -868,11 +878,19 @@ pub fn LineChart(props: LineChartProps) -> Element {
                     },
                     g { class: "ui-chart__grid",
                         for (key, y, text) in grid {
-                            line { key: "{key}-line", x1: "{left}", x2: "{right}", y1: "{y}", y2: "{y}" }
-                            text { x: "{label_x}", y: "{y}", "{text}" }
+                            line {
+                                key: "{key}-line", x1: "{left}", x2: "{right}", y1: "{y}", y2: "{y}",
+                                ..paint_attributes(native_paints, "grid-line", None),
+                            }
+                            text {
+                                x: "{label_x}", y: "{y}",
+                                ..paint_attributes(native_paints, "grid-label", None),
+                                "{text}"
+                            }
                         }
                     }
                     g { class: "ui-chart__axis-labels",
+                        ..paint_attributes(native_paints, "axis-label", None),
                         for (key, anchor, x, label) in category_ticks {
                             text { key: "{key}", "text-anchor": anchor, x: "{x}", y: "{axis_y}", "{label}" }
                         }
@@ -886,7 +904,10 @@ pub fn LineChart(props: LineChartProps) -> Element {
                         "viewBox": "{inner_view_box}",
                         overflow: "hidden",
                         if let Some(y) = reference_y {
-                            line { class: "ui-chart__reference", x1: "{left}", x2: "{right}", y1: "{y}", y2: "{y}" }
+                            line {
+                                class: "ui-chart__reference", x1: "{left}", x2: "{right}", y1: "{y}", y2: "{y}",
+                                ..paint_attributes(native_paints, "reference", None),
+                            }
                         }
                         for layer in layers.iter() {
                             g {
@@ -899,6 +920,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                                         "data-ui-chart-motion-key": "{layer.area_key}",
                                         class: "ui-line-chart__area",
                                         d: "{area}",
+                                        ..paint_attributes(native_paints, "line-area", Some(layer.tone)),
                                     }
                                 }
                                 path {
@@ -906,6 +928,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                                     class: "ui-line-chart__line",
                                     "data-ui-chart-dash": layer.dash.map(ChartSeriesDash::as_str),
                                     d: "{layer.path}",
+                                    ..line_attributes(native_paints, layer.tone, layer.dash),
                                 }
                                 for marker in layer.markers.iter().filter(|marker| marker.visible) {
                                     circle {
@@ -917,6 +940,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                                         cy: "{marker.cy}",
                                         r: "3",
                                         onclick: activate_on_click(marker.action.as_ref(), on_activate),
+                                        ..paint_attributes(native_paints, "line-point", Some(layer.tone)),
                                         title { "{marker.title}" }
                                     }
                                 }
@@ -930,6 +954,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                                             r: "10",
                                             "data-ui-chart-datum": marker.datum.clone(),
                                             onclick: activate_on_click(marker.action.as_ref(), on_activate),
+                                            ..paint_attributes(native_paints, "datum-hit", None),
                                         }
                                     }
                                 }
@@ -939,11 +964,25 @@ pub fn LineChart(props: LineChartProps) -> Element {
                     for mark in annotations.iter() {
                         g { key: "{mark.id}", class: "{mark.class}",
                             if mark.vertical {
-                                line { x1: "{mark.coordinate}", x2: "{mark.coordinate}", y1: "{top}", y2: "{bottom}" }
-                                text { x: "{mark.label_x}", y: "{annotation_top}", "{mark.label}" }
+                                line {
+                                    x1: "{mark.coordinate}", x2: "{mark.coordinate}", y1: "{top}", y2: "{bottom}",
+                                    ..paint_attributes(native_paints, "annotation-line", Some(mark.tone)),
+                                }
+                                text {
+                                    x: "{mark.label_x}", y: "{annotation_top}",
+                                    ..paint_attributes(native_paints, "annotation-text", Some(mark.tone)),
+                                    "{mark.label}"
+                                }
                             } else {
-                                line { x1: "{left}", x2: "{right}", y1: "{mark.coordinate}", y2: "{mark.coordinate}" }
-                                text { "text-anchor": "end", x: "{right}", y: "{mark.label_y}", "{mark.label}" }
+                                line {
+                                    x1: "{left}", x2: "{right}", y1: "{mark.coordinate}", y2: "{mark.coordinate}",
+                                    ..paint_attributes(native_paints, "annotation-line", Some(mark.tone)),
+                                }
+                                text {
+                                    "text-anchor": "end", x: "{right}", y: "{mark.label_y}",
+                                    ..paint_attributes(native_paints, "annotation-text", Some(mark.tone)),
+                                    "{mark.label}"
+                                }
                             }
                         }
                     }
@@ -956,6 +995,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                             x2: crosshair.clone(),
                             y1: "{top}",
                             y2: "{bottom}",
+                            ..paint_attributes(native_paints, "crosshair", None),
                         }
                     }
                 }

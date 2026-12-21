@@ -1,0 +1,17 @@
+{
+  "Alert": ".ui-alert",
+  "Avatar": ".ui-avatar",
+  "Badge": ".ui-badge",
+  "BarChart": ".ui-bar-chart",
+  "Button": ".ui-button",
+  "Card": ".ui-card",
+  "Checkbox": ".ui-checkbox",
+  "Input": "#email",
+  "LineChart": ".ui-line-chart",
+  "Progress": ".ui-progress",
+  "Sparkline": ".ui-sparkline",
+  "Stat": ".ui-stat",
+  "Switch": ".ui-switch",
+  "Tabs": ".ui-tabs",
+  "Textarea": "#bio"
+}

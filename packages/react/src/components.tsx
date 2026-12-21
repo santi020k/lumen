@@ -259,6 +259,8 @@ export {
   type DialogBodyProps,
   DialogClose,
   type DialogCloseProps,
+  DialogDescription,
+  type DialogDescriptionProps,
   DialogFooter,
   type DialogFooterProps,
   DialogForm,
@@ -3064,6 +3066,8 @@ export const ColorPicker = ({ className, type = 'color', ...props }: ColorPicker
 export type DatePickerProps = Omit<ComponentPropsWithoutRef<'input'>, 'defaultValue' | 'type' | 'value'> &
   SurfaceProps & {
     defaultValue?: string
+    /** Keep the browser date segments editable next to the calendar button. */
+    editable?: boolean
     formatDate?: (value: string) => string
     inputRef?: Ref<HTMLInputElement>
     labels?: { chooseDate?: string; previousMonth?: string; nextMonth?: string }
@@ -3115,6 +3119,7 @@ const useDatePickerDisclosure = (unavailable: boolean) => {
 
 export const DatePicker = ({
   className,
+  editable = false,
   defaultValue,
   disabled,
   formatDate,
@@ -3137,7 +3142,8 @@ export const DatePicker = ({
 }: DatePickerProps) => {
   const generatedId = useId()
   const datePickerId = id ?? generatedId
-  const nativeInputId = `${datePickerId}-native`
+  const nativeInputId = editable ? datePickerId : `${datePickerId}-native`
+  const pickingDate = useRef(false)
   const popoverId = `${datePickerId}-popover`
   const rootRef = useRef<HTMLDivElement | null>(null)
   const nativeInputRef = useRef<HTMLInputElement | null>(null)
@@ -3316,9 +3322,13 @@ export const DatePicker = ({
 
       descriptor?.set?.call(nativeInputRef.current, nextValue)
 
-      nativeInputRef.current.dispatchEvent(new Event('input', { bubbles: true }))
-
-      nativeInputRef.current.dispatchEvent(new Event('change', { bubbles: true }))
+      pickingDate.current = true
+      try {
+        nativeInputRef.current.dispatchEvent(new Event('input', { bubbles: true }))
+        nativeInputRef.current.dispatchEvent(new Event('change', { bubbles: true }))
+      } finally {
+        pickingDate.current = false
+      }
     }
 
     setOpen(false)
@@ -3350,6 +3360,7 @@ export const DatePicker = ({
     <div
       className={composeClassName(
         'ui-date-picker-field',
+        editable && 'ui-date-picker-field--editable',
         glass && 'ui-date-picker-field--glass',
         glass === 'subtle' && 'ui-glass-subtle',
         glass === 'strong' && 'ui-glass-strong',
@@ -3373,10 +3384,10 @@ export const DatePicker = ({
       }}
     >
       <input
-        aria-hidden="true"
-        className="ui-date-picker ui-date-picker__native"
+        aria-hidden={editable ? undefined : true}
+        className={composeClassName('ui-date-picker ui-date-picker__native', editable && 'ui-input')}
         data-ui-date-picker-native
-        data-ui-enhanced="true"
+        data-ui-enhanced={editable ? undefined : 'true'}
         disabled={disabled}
         id={nativeInputId}
         max={max}
@@ -3384,6 +3395,7 @@ export const DatePicker = ({
         name={name}
         onChange={event => {
           if (value === undefined) setInternalValue(event.currentTarget.value)
+          if (editable && !pickingDate.current) onValueChange?.(event.currentTarget.value)
 
           syncValidity()
 
@@ -3396,7 +3408,8 @@ export const DatePicker = ({
 
           syncValidity()
 
-          triggerRef.current?.focus()
+          if (editable) event.currentTarget.focus()
+          else triggerRef.current?.focus()
 
           onInvalid?.(event)
         }}
@@ -3407,7 +3420,7 @@ export const DatePicker = ({
         }}
         required={required}
         readOnly={readOnly}
-        tabIndex={-1}
+        tabIndex={editable ? undefined : -1}
         type="date"
         value={selectedValue}
         {...props}
@@ -3418,8 +3431,8 @@ export const DatePicker = ({
           aria-controls={popoverId}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
-          aria-label={accessibleLabel}
-          aria-labelledby={props['aria-labelledby']}
+          aria-label={editable ? dateLabels.chooseDate : accessibleLabel}
+          aria-labelledby={editable ? undefined : props['aria-labelledby']}
           aria-describedby={props['aria-describedby']}
           aria-errormessage={props['aria-errormessage']}
           aria-invalid={consumerInvalid}
@@ -3428,7 +3441,7 @@ export const DatePicker = ({
           className="ui-input ui-date-picker ui-date-picker__trigger"
           data-ui-date-picker-trigger
           disabled={disabled}
-          id={datePickerId}
+          id={editable ? `${datePickerId}-trigger` : datePickerId}
           onClick={() => {
             if (disabled || readOnly) return
 
@@ -3444,9 +3457,11 @@ export const DatePicker = ({
           ref={triggerRef}
           type="button"
         >
-          <span data-ui-date-picker-value>
-            {formatDatePickerDisplayValue(selectedValue, placeholderText, locale, formatDate)}
-          </span>
+          {!editable && (
+            <span data-ui-date-picker-value>
+              {formatDatePickerDisplayValue(selectedValue, placeholderText, locale, formatDate)}
+            </span>
+          )}
           {renderIconSvg(CalendarIcon, 'ui-icon__svg lucide-calendar ui-date-picker__icon')}
         </button>
         <div
@@ -3584,6 +3599,22 @@ export const DropdownMenu = ({
     </DropdownMenuContext>
   )
 }
+
+export interface DropdownMenuRowActionsProps extends Omit<DropdownMenuProps, 'placement' | 'positioning'> {
+  /** A row-specific accessible name, for example “Actions for invoice 124”. */
+  label: string
+  trigger?: ReactNode
+}
+
+/** Keep actions visible in scrolling tables. The anchored panel uses the native popover layer when available. */
+export const DropdownMenuRowActions = ({ children, label, trigger = '…', ...props }: DropdownMenuRowActionsProps) => (
+  <DropdownMenu {...props} placement="bottom-end" positioning="anchored">
+    <DropdownMenuTrigger aria-label={label} className="ui-button ui-button--ghost ui-button--icon">
+      {trigger}
+    </DropdownMenuTrigger>
+    <DropdownMenuContent aria-label={label}>{children}</DropdownMenuContent>
+  </DropdownMenu>
+)
 
 export type DropdownMenuTriggerProps = ComponentPropsWithoutRef<'button'>
 export const DropdownMenuTrigger = ({ onClick, onKeyDown, ...props }: DropdownMenuTriggerProps) => {
@@ -4409,10 +4440,45 @@ export const InputOTP = ({
   )
 }
 
-export type NumberFieldProps = ComponentPropsWithRef<'input'>
-export const NumberField = ({ className, ref, type = 'number', ...props }: NumberFieldProps) => (
-  <input className={composeClassName('ui-input ui-number-field', className)} ref={ref} type={type} {...props} />
-)
+export type NumberFieldProps = ComponentPropsWithRef<'input'> & {
+  /** Show buttons for native number steps. Supply localized accessible names. */
+  stepper?: { decrement: string; increment: string }
+}
+export const NumberField = ({ className, ref, type = 'number', stepper, ...props }: NumberFieldProps) => {
+  const input = (
+    <input className={composeClassName('ui-input ui-number-field', className)} ref={ref} type={type} {...props} />
+  )
+  if (!stepper || type !== 'number' || String(props.step).toLowerCase() === 'any') return input
+
+  const stepButton = (direction: 'decrement' | 'increment') => (
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      aria-label={stepper[direction]}
+      disabled={props.disabled === true || props.readOnly === true}
+      onClick={event => {
+        const field = event.currentTarget.parentElement?.querySelector('input')
+        if (!field || field.readOnly || field.matches(':disabled')) return
+        const previous = field.value
+        if (direction === 'increment') field.stepUp()
+        else field.stepDown()
+        if (field.value === previous) return
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+        field.dispatchEvent(new Event('change', { bubbles: true }))
+      }}
+    >
+      {direction === 'increment' ? '+' : '−'}
+    </Button>
+  )
+  return (
+    <span className="ui-number-field__stepper">
+      {stepButton('decrement')}
+      {input}
+      {stepButton('increment')}
+    </span>
+  )
+}
 
 export interface ItemProps extends HTMLAttributes<HTMLElement> {
   as?: 'article' | 'div' | 'li' | 'section'
@@ -6576,7 +6642,7 @@ const TableScrollFrame = ({
   const { viewportRef, visible } = useScrollCueVisibility()
 
   return (
-    <div className="ui-table-scroll" data-ui-scroll-cue="">
+    <div className="ui-table-scroll" data-ui-scroll-cue="" data-ui-owner="react">
       <div className="ui-scroll-cue" data-scroll-cue-message="" data-slot="scroll-cue" hidden={!visible} id={messageId}>
         {renderCatalogIconSvg(MoveHorizontal)}
         <span>{cueLabel}</span>

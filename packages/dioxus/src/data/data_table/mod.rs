@@ -5,6 +5,18 @@ mod model;
 mod saved;
 mod view;
 
+// Server rendering keeps the full text. A renderer that reports mounting first
+// clears the live region, then restores the current label after that render.
+fn use_table_status_mount() -> Signal<bool> {
+    let mut pending = use_signal(|| false);
+    use_effect(move || {
+        if pending() {
+            pending.set(false);
+        }
+    });
+    pending
+}
+
 pub use layout::*;
 pub use model::*;
 pub use saved::*;
@@ -325,7 +337,8 @@ pub fn DataTable(props: DataTableProps) -> Element {
     let loading = props.loading;
     // Screen readers can miss a live region inserted with its text, so the status region is
     // always mounted and only its text changes.
-    let status = if loading {
+    let mut mounting = use_table_status_mount();
+    let status = if loading && !mounting() {
         props
             .loading_label
             .clone()
@@ -338,7 +351,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
     let root = |body: Element| {
         rsx! {
             div {
-                aria_busy: loading.then_some("true"),
+                aria_busy: (loading && columns.is_empty()).then_some("true"),
                 aria_label: region.aria_label,
                 class: class.clone(),
                 "data-ui-datatable": "true",
@@ -350,7 +363,16 @@ pub fn DataTable(props: DataTableProps) -> Element {
                 role: region.role,
                 tabindex: region.tabindex,
                 ..props.attributes.clone(),
-                span { class: "ui-sr-only", role: "status", "{status}" }
+                span {
+                    class: "ui-sr-only",
+                    role: "status",
+                    onmounted: move |_| {
+                        if loading {
+                            mounting.set(true);
+                        }
+                    },
+                    "{status}"
+                }
                 WithoutViewTableDefaults { {body} }
             }
         }
@@ -431,7 +453,7 @@ pub fn DataTable(props: DataTableProps) -> Element {
     };
 
     let body = rsx! {
-        table { role: "table",
+        table { role: "table", aria_busy: loading.then_some("true"),
             thead { role: "rowgroup",
                 tr { role: "row",
                     if selectable {

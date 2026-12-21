@@ -7,6 +7,7 @@
 mod approval_card;
 mod prompt_composer;
 mod reasoning;
+mod response;
 mod state;
 mod stream_message;
 mod tool_activity;
@@ -18,10 +19,12 @@ use gpui_kit::{IntoElement, ParentElement as _, SharedString};
 pub use approval_card::ApprovalCard;
 pub use prompt_composer::{PromptComposer, PromptComposerEvent};
 pub use reasoning::Reasoning;
+pub use response::{MessageActions, PromptSuggestions, SourceCitation};
 pub use state::{
-    ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus,
-    PROMPT_COMPOSER_DEFAULT_LIMIT, PromptComposerSubmitDetail, ReasoningDisclosure,
-    ReasoningOpenOptions, StreamMessageStatus, ToolActivityStatus, can_submit_prompt_composer,
+    ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus, MessageAction,
+    MessageFeedback, PROMPT_COMPOSER_DEFAULT_LIMIT, PromptComposerSubmitDetail, PromptSuggestion,
+    PromptSuggestionDetail, ReasoningDisclosure, ReasoningOpenOptions, SourceCitationDetail,
+    StreamMessageStatus, ToolActivityStatus, can_submit_prompt_composer,
     normalize_prompt_composer_limit, resolve_reasoning_open,
 };
 pub use stream_message::StreamMessage;

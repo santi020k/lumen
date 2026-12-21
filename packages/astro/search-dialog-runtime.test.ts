@@ -109,4 +109,58 @@ describe('Astro SearchDialog runtime', () => {
 
     expect(dialog.hasAttribute('data-ready')).toBe(false)
   })
+
+  it('groups commands, skips short queries and navigates inline results without moving focus', async () => {
+    const root = byId('header')
+    root.innerHTML = `<div id="guides" data-inline data-ui-search-dialog data-commands
+      data-min-query-length="2" data-minimum-label="Faltan {remaining} de {min}">
+      <input data-slot="search-dialog-field" role="combobox" aria-controls="guides-results">
+      <button data-slot="search-dialog-clear" hidden>Clear</button>
+      <p role="status" data-slot="search-dialog-status"></p>
+      <p data-slot="search-dialog-commands" id="quick" hidden>Comandos</p>
+      <ol role="listbox" id="guides-results" data-slot="search-dialog-results"></ol>
+    </div>`
+    const field = root.querySelector('input')
+    if (!field) throw new Error('Missing search field')
+    const requests: string[] = []
+    const unbind = bindLumenSearchDialog('guides', query => {
+      requests.push(query)
+      return [
+        { href: '/one', meta: '/uno', title: 'Uno' },
+        { href: '/two', meta: '/dos', title: 'Dos' }
+      ]
+    })
+
+    initSearchDialogs(root)
+    field.focus()
+    await flush()
+    expect(byId('guides-results').getAttribute('aria-labelledby')).toBe('quick')
+    expect(byId('guides-option-0').textContent).toContain('/uno')
+    expect(field.getAttribute('aria-activedescendant')).toBe('guides-option-0')
+    field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowUp' }))
+    expect(document.activeElement).toBe(field)
+    expect(field.getAttribute('aria-activedescendant')).toBe('guides-option-1')
+    expect(byId('guides-option-1').getAttribute('aria-selected')).toBe('true')
+
+    field.value = 'x'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    await flush()
+    expect(requests).toEqual([''])
+    expect(root.querySelector('[role="status"]')?.textContent).toBe('Faltan 1 de 2')
+    expect(field.getAttribute('aria-expanded')).toBe('false')
+    expect(field.hasAttribute('aria-activedescendant')).toBe(false)
+
+    field.value = '/'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    await flush()
+    root.querySelector('button')?.click()
+    await flush()
+    expect(requests).toEqual(['', '/', ''])
+    expect(field.value).toBe('')
+    expect(field.getAttribute('aria-expanded')).toBe('true')
+    field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }))
+    expect(field.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(field)
+    unbind()
+  })
 })

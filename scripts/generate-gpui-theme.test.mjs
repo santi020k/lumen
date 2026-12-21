@@ -27,12 +27,12 @@ const buildOutputs = async () => {
   return buildGpuiThemeOutputs(JSON.parse(sourceText), siteColors, fonts)
 }
 
-test('buildGpuiThemeOutputs emits all 8 presets with full 100+ color keys and syntax highlighting', async () => {
+test('buildGpuiThemeOutputs emits all 9 presets with full 100+ color keys and syntax highlighting', async () => {
   const { outputs, specsByPreset } = await buildOutputs()
 
   const jsonOutputs = outputs.filter(([path]) => path.endsWith('.json'))
 
-  assert.equal(jsonOutputs.length, 8)
+  assert.equal(jsonOutputs.length, 9)
 
   for (const [path, content] of jsonOutputs) {
     const parsed = JSON.parse(content)
@@ -73,6 +73,11 @@ test('buildGpuiThemeOutputs emits all 8 presets with full 100+ color keys and sy
   assert.equal(specsByPreset.studio.dark.appearance.density, 'compact')
   assert.equal(specsByPreset.studio.dark.appearance.flatCards, true)
   assert.equal(specsByPreset.studio.dark.appearance.shadowsEnabled, false)
+  for (const spec of Object.values(specsByPreset.mono)) {
+    assert.equal(spec.typography.sansFamily, 'JetBrains Mono')
+    assert.equal(spec.appearance.density, 'compact')
+    assert.equal(spec.radii.md, 0)
+  }
   assert.equal(specsByPreset.luminous.light.appearance.controlShape, 'pill')
 })
 

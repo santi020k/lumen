@@ -132,6 +132,236 @@ afterEach(() => {
 })
 
 describe('Combobox', () => {
+  it('uses a single native select for validation, change events and reset when requested', async () => {
+    const changed = vi.fn()
+    const native: { current: HTMLSelectElement | null } = { current: null }
+    const { form, input } = renderComboboxForm(
+      {},
+      {
+        commitExact: true,
+        mode: 'select',
+        name: 'region',
+        required: true,
+        nativeSelect: {
+          id: 'region',
+          ref: native,
+          onChange: event => {
+            changed(event.currentTarget.value)
+          }
+        },
+        options: [
+          { label: 'Bogotá', value: 'bog' },
+          { disabled: true, label: 'Lima', value: 'lim' }
+        ]
+      }
+    )
+
+    expect(native.current).toBe(form.elements.namedItem('region'))
+    expect(native.current?.validity.valueMissing).toBe(true)
+    act(() => {
+      form.reportValidity()
+    })
+    expect(document.activeElement).toBe(input)
+    act(() => {
+      setInputValue(input, 'Bogotá')
+    })
+    await press(input, 'Enter')
+    expect(changed).toHaveBeenCalledExactlyOnceWith('bog')
+    expect(new FormData(form).getAll('region')).toEqual(['bog'])
+    expect(form.checkValidity()).toBe(true)
+    await flushReset(form)
+    expect(native.current?.value).toBe('')
+    expect(input.value).toBe('')
+  })
+
+  it('reserves one native placeholder even when an empty option follows a regular choice', async () => {
+    const changed = vi.fn()
+    const { form, input } = renderComboboxForm(
+      {},
+      {
+        name: 'region',
+        mode: 'select',
+        nativeSelect: {},
+        required: true,
+        options: [
+          { label: 'Bogotá', value: 'bog' },
+          { label: 'None', value: '' }
+        ],
+        clearLabel: 'Clear',
+        onValueChange: changed
+      }
+    )
+    const select = form.querySelector('select')
+    if (!select) throw new Error('Missing native select')
+
+    expect(input.closest('[data-ui-combobox]')?.getAttribute('data-ui-owner')).toBe('react')
+    expect(Array.from(select.options, option => option.value)).toEqual(['', 'bog'])
+    expect(select.validity.valueMissing).toBe(true)
+
+    act(() => {
+      input.focus()
+    })
+    await press(input, 'ArrowDown')
+    await press(input, 'Enter')
+    expect(changed).toHaveBeenCalledExactlyOnceWith('bog')
+    expect(input.value).toBe('Bogotá')
+    expect(select.validity.valid).toBe(true)
+    expect(new FormData(form).getAll('region')).toEqual(['bog'])
+
+    const clear = form.querySelector<HTMLButtonElement>('[data-ui-combobox-clear]')
+    if (!clear) throw new Error('Missing clear button')
+    act(() => {
+      clear.click()
+    })
+    expect(input.value).toBe('')
+    expect(select.validity.valueMissing).toBe(true)
+    expect(new FormData(form).getAll('region')).toEqual([''])
+    await flushReset(form)
+    expect(select.validity.valueMissing).toBe(true)
+  })
+
+  it('uses the first enabled duplicate for the listbox, native selection and form reset', async () => {
+    const { form, input, listbox } = renderComboboxForm(
+      {},
+      {
+        name: 'city',
+        mode: 'select',
+        nativeSelect: {},
+        required: true,
+        defaultValue: 'bog',
+        options: [
+          { label: 'Unavailable', value: 'bog', disabled: true },
+          'London',
+          { label: 'Bogotá', value: 'bog' },
+          { label: 'Another Bogotá', value: 'bog' }
+        ]
+      }
+    )
+    const select = form.querySelector('select')
+    if (!select) throw new Error('Missing native select')
+
+    expect(Array.from(listbox.children, option => option.textContent)).toEqual(['Bogotá', 'London'])
+    expect(Array.from(select.options, option => option.value)).toEqual(['', 'bog', 'London'])
+    expect(input.value).toBe('Bogotá')
+    expect(new FormData(form).getAll('city')).toEqual(['bog'])
+
+    act(() => {
+      input.focus()
+    })
+    await press(input, 'ArrowUp')
+    await press(input, 'Enter')
+    expect(new FormData(form).getAll('city')).toEqual(['London'])
+    await flushReset(form)
+    expect(input.value).toBe('Bogotá')
+    expect(select.selectedOptions[0]?.disabled).toBe(false)
+    expect(select.validity.valid).toBe(true)
+    expect(new FormData(form).getAll('city')).toEqual(['bog'])
+  })
+
+  it('rejects a native change to a disabled value without reporting a selection', () => {
+    const changed = vi.fn()
+    const nativeChanged = vi.fn()
+    const { form, input } = renderComboboxForm(
+      {},
+      {
+        name: 'city',
+        mode: 'select',
+        nativeSelect: { onChange: nativeChanged },
+        onValueChange: changed,
+        defaultValue: 'London',
+        options: [
+          'London',
+          { label: 'Lima', value: 'lim', disabled: true },
+          { label: 'Another Lima', value: 'lim', disabled: true }
+        ]
+      }
+    )
+    const select = form.querySelector('select')
+    if (!select) throw new Error('Missing native select')
+
+    expect(Array.from(select.options, option => option.label)).toEqual(['', 'London', 'Lima'])
+    act(() => {
+      select.value = 'lim'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    expect(select.value).toBe('London')
+    expect(input.value).toBe('London')
+    expect(new FormData(form).getAll('city')).toEqual(['London'])
+    expect(changed).not.toHaveBeenCalled()
+    expect(nativeChanged).not.toHaveBeenCalled()
+  })
+
+  it.each(['disabled', 'removed'])('keeps a %s choice out of the submitted value even after reset', async state => {
+    const props: ComboboxProps = {
+      list: 'cities',
+      name: 'city',
+      label: 'City',
+      mode: 'select',
+      nativeSelect: {},
+      required: true,
+      defaultValue: 'lima',
+      options: [{ label: 'Lima', value: 'lima' }, 'London']
+    }
+    const { form, input, root } = renderComboboxForm({}, props)
+    const select = form.querySelector('select')
+    if (!select) throw new Error('Missing native select')
+
+    expect(input.value).toBe('Lima')
+    expect(new FormData(form).get('city')).toBe('lima')
+    const options = state === 'removed' ? ['London'] : [{ label: 'Lima', value: 'lima', disabled: true }, 'London']
+    act(() => {
+      root.render(createElement('form', {}, createElement(Combobox, { ...props, options })))
+    })
+    expect(input.value).toBe('')
+    expect(select.validity.valueMissing).toBe(true)
+    expect(new FormData(form).getAll('city')).toEqual([''])
+
+    act(() => {
+      input.focus()
+    })
+    await press(input, 'ArrowDown')
+    await press(input, 'Enter')
+    expect(new FormData(form).get('city')).toBe('London')
+    await flushReset(form)
+    expect(input.value).toBe('')
+    expect(select.validity.valueMissing).toBe(true)
+    expect(new FormData(form).getAll('city')).toEqual([''])
+  })
+
+  it('commits an enabled exact match on blur without accepting ambiguous or disabled labels', async () => {
+    const changed = vi.fn()
+    const { form, input } = renderComboboxForm(
+      {},
+      {
+        name: 'city',
+        mode: 'select',
+        nativeSelect: {},
+        commitExact: true,
+        onValueChange: changed,
+        options: [
+          { label: 'London', value: 'lon' },
+          { label: 'Lima', value: 'lim', disabled: true },
+          { label: 'York', value: 'uk' },
+          { label: 'York', value: 'us' }
+        ]
+      }
+    )
+    for (const query of ['Lima', 'York', '  LONDON  ']) {
+      act(() => {
+        input.focus()
+      })
+      act(() => {
+        setInputValue(input, query)
+      })
+      act(() => {
+        input.blur()
+      })
+    }
+    expect(changed).toHaveBeenCalledExactlyOnceWith('lon')
+    expect(new FormData(form).getAll('city')).toEqual(['lon'])
+    await flushReset(form)
+  })
+
   it('traverses and commits options with the shared keyboard contract', async () => {
     const { input, listbox, options } = renderCombobox()
 

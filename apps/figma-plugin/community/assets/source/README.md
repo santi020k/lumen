@@ -1,6 +1,7 @@
 # Figma listing artwork sources
 
-These are source assets for the prepared Lumen for Figma 6.2.0 (Lumen 6) listing. They do not establish publication.
+These assets support the draft Lumen for Figma 7.0.0 listing. The renderer reads the major
+version from the plugin's package manifest. The screenshots show the local preview.
 
 ## Shared foundations
 
@@ -25,13 +26,13 @@ Generation prompt:
 
 ## Plugin captures
 
-`plugin-inspector-light.png` and `plugin-inspector-dark.png` were captured on December 5, 2026
+`plugin-inspector-light.png` and `plugin-inspector-dark.png` were captured on December 20, 2026
 from the plugin's local Vite preview at `http://127.0.0.1:4349/` with Playwright and Chrome.
 The viewport and PNG output were 480 × 800 pixels at a device scale factor of 1. Reduced motion
-was enabled and the light or dark color scheme was emulated. The preview used the Lumen 6 release
-workspace; both states were checked for horizontal overflow.
+was enabled and the light or dark color scheme was emulated. Both states used the Lumen 7.0.0
+Astro target and fit the viewport width without horizontal scrolling.
 
-The light capture shows Setup with the v6 Project/Light/Dark starting-mode selector and
+The light capture shows Setup with the Project/Light/Dark starting-mode selector and
 **Brand palette → Custom color** set to `#0f766e`, with no field focused.
 The dark capture shows Design review after **Inspect selection** with the default settings.
 Both use the unmodified `settingsFixture` in `apps/figma-plugin/src/fixtures.ts`, named

@@ -3,8 +3,8 @@ import Foundation
 import LumenUI
 import os
 
-/// The OFL theme faces Lumen presets name: Inter, Geist, Manrope, Montserrat and Bricolage
-/// Grotesque. LumenUI draws text in the system font until these are registered.
+/// The OFL theme faces bundled by LumenFonts. LumenUI draws text in the system font
+/// until the corresponding family is registered.
 public enum LumenFonts {
     private static let registered = OSAllocatedUnfairLock<Set<String>?>(initialState: nil)
 

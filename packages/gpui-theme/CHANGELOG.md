@@ -4,7 +4,10 @@ All notable changes to `lumen-gpui-theme` are documented in this file.
 
 `lumen-gpui-theme` shares the Lumen major version and follows semantic versioning within it.
 
-## Unreleased
+## 7.0.0
+
+- Add Mono to the preset list. The existing `fonts` feature now pulls in `lumen-gpui-fonts`
+  so installations without fonts can skip the bundled font files.
 
 - Merged preset and runtime palette types. Drop the hex argument to `rgb` and `rgba`, and use
   `to_hex_string()` in place of the `hex` field.

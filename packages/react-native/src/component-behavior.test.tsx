@@ -47,6 +47,7 @@ import {
   LumenIcon as NamedIcon,
   LumenIconButton as NamedIconButton
 } from './icons.js'
+import { LumenPageHeader, LumenStack } from './layout-primitives.js'
 import { LumenMediaThumbnail, LumenMediaViewport } from './media-workspace-components.js'
 import { LumenMultiSelect } from './multi-select-components.js'
 import { LumenAlertDialog, LumenMenu, LumenShareButton, LumenSheet } from './overlay-components.js'
@@ -65,6 +66,7 @@ import { LumenProvider, LumenThemeScope } from './provider.js'
 import { LumenRating } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
 import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
+import { useLumenSafeAreaInsets } from './safe-area.js'
 import { LumenCheckbox, LumenRadioGroup, LumenSegmentedControl, LumenTabs } from './selection-components.js'
 import { LumenProgress } from './shared-components.js'
 import { LumenBrandGithubIconGraphic } from './static-icons/brand-github.generated.js'
@@ -75,7 +77,7 @@ import { LumenSquareSplitHorizontalIconGraphic } from './static-icons/square-spl
 import { LumenUnlinkIconGraphic } from './static-icons/unlink.generated.js'
 import { LumenStepper } from './stepper-components.js'
 import { resolveLumenStepState } from './stepper-recipes.js'
-import { LumenBanner, LumenErrorState, LumenStatusBar } from './structured-components.js'
+import { LumenBanner, LumenErrorState, LumenSectionHeader, LumenStatusBar } from './structured-components.js'
 import { LumenDataTable } from './table-components.js'
 import type { LumenTableRow } from './table-recipes.js'
 import { createLumenTheme } from './theme.js'
@@ -88,6 +90,7 @@ import { LumenTimeField, type LumenTimeFieldProps } from './time-components.js'
 import { LumenTimeline, LumenTimelineItem } from './timeline-components.js'
 import { lumenColorMix } from './tokens.generated.js'
 import { LumenPicker, LumenRangeSlider, LumenSlider } from './value-components.js'
+import { LumenWorkspacePanel } from './workspace-panel.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
@@ -4445,4 +4448,72 @@ describe('v6 selection visuals', () => {
     expect(readProp(svg, 'stroke')).toBe(theme.colors.onBrand)
     expect(root.container.queryAll(instance => readProp(instance, 'children') === '✓')).toHaveLength(0)
   })
+})
+
+test('keeps inline help open across panel resizes without activating another action', async () => {
+  const action = vi.fn()
+  const measure = vi.fn()
+  const root = await renderNative(
+    <LumenWorkspacePanel
+      actions={<LumenButton onPress={action}>History</LumenButton>}
+      layout="rail"
+      onLayout={measure}
+      testID="panel"
+      title="Support"
+    >
+      <LumenSectionHeader help={{ label: 'Why?', message: 'Details', mode: 'inline' }} title="Feedback" />
+    </LumenWorkspacePanel>
+  )
+  const help = () => findByAccessibilityLabel(root, 'Why?')
+  expect(readProp(help(), 'aria-expanded')).toBe(false)
+  await runNativeAction(() => {
+    callAction(readProp(help(), 'onPress'), 'Expected the help button')
+  })
+  const panel = root.container.queryAll(instance => readProp(instance, 'testID') === 'panel')[0]
+  if (!panel) throw new Error('Expected the workspace panel')
+  const resize = readProp(panel, 'onLayout')
+  if (typeof resize !== 'function') throw new Error('Expected a panel layout handler')
+  for (const width of [900, 320]) {
+    await runNativeAction(() => {
+      Reflect.apply(resize, undefined, [{ nativeEvent: { layout: { width } } }])
+    })
+    const card = panel.queryAll(instance => instance.type === 'View' && readProp(instance, 'testID') !== 'panel')[0]
+    if (!card) throw new Error('Expected a static card inside the panel')
+    expect(readProp(card, 'style')).toContainEqual(
+      expect.objectContaining({ flexDirection: width === 900 ? 'row' : 'column' })
+    )
+    expect(readProp(help(), 'aria-expanded')).toBe(true)
+    expect(root.container.queryAll(instance => readProp(instance, 'children') === 'Details')).toHaveLength(1)
+  }
+  expect(measure).toHaveBeenCalledTimes(2)
+  expect(action).not.toHaveBeenCalled()
+})
+
+type SafeAreaSnapshot = ReturnType<typeof useLumenSafeAreaInsets>
+
+function SafeAreaProbe({ ref }: { ref: Ref<SafeAreaSnapshot> }) {
+  const insets = useLumenSafeAreaInsets({ right: -5 })
+  useImperativeHandle(ref, () => insets, [insets])
+  return (
+    <LumenStack wrap direction="row" gap="sm">
+      <LumenPageHeader title="Accounts" />
+    </LumenStack>
+  )
+}
+
+test('inherits safe areas per edge and renders a wrapping page heading', async () => {
+  const insets = createRef<SafeAreaSnapshot>()
+  const root = await renderNative(
+    <LumenProvider safeAreaInsets={{ top: 25, left: 12, right: 10 }}>
+      <LumenProvider safeAreaInsets={{ top: 0, bottom: 15 }}>
+        <SafeAreaProbe ref={insets} />
+      </LumenProvider>
+    </LumenProvider>
+  )
+  expect(insets.current).toEqual({ top: 0, bottom: 15, left: 12, right: 0 })
+  expect(
+    root.container.queryAll(
+      instance => instance.type === 'Text' && readProp(instance, 'accessibilityRole') === 'header'
+    )
+  ).toHaveLength(1)
 })

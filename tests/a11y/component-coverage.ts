@@ -16,6 +16,7 @@ export const runtimeBehaviorComponentNames = [
   'AnimatedNumber',
   'AttachmentPreview',
   'BackToTop',
+  'Banner',
   'ShareLinks',
   'BarChart',
   'ComboChart',

@@ -14,25 +14,24 @@ import '../styles/starter.css'
 import '../styles/route-motion.css'
 import '../styles/theme-picker.css'
 
-import {
-  Button,
-  ButtonLink,
-  Icon,
-  Kbd,
-  Label,
-  Select,
-  SiteFooter,
-  SiteFooterGroup,
-  SiteHeader,
-  SkipLink,
-  ThemeToggle,
-  VisuallyHidden
-} from '@santi020k/lumen-astro'
+import Button from '@santi020k/lumen-astro/components/Button'
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Kbd from '@santi020k/lumen-astro/components/Kbd'
+import Label from '@santi020k/lumen-astro/components/Label'
+import Select from '@santi020k/lumen-astro/components/Select'
+import SiteFooter from '@santi020k/lumen-astro/components/SiteFooter'
+import SiteFooterGroup from '@santi020k/lumen-astro/components/SiteFooterGroup'
+import SiteHeader from '@santi020k/lumen-astro/components/SiteHeader'
+import SkipLink from '@santi020k/lumen-astro/components/SkipLink'
+import ThemeToggle from '@santi020k/lumen-astro/components/ThemeToggle'
+import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
+import ThemeScript from '@santi020k/lumen-astro/theme-script'
 
 import lumenIcon from '../assets/lumen-icon.svg?url'
 import CommandMenu from '../components/CommandMenu.astro'
-import { defaultStarterTheme, starterThemes } from '../scripts/themes'
+import { defaultStarterTheme, starterFamilyKey, starterModeKey, starterThemes } from '../scripts/themes'
 import { type StarterPageId, site, starterHref, starterPages } from '../site'
 
 interface Article {
@@ -80,6 +79,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
 const feedHref = starterHref(basePath, 'rss.xml')
 const imageAlt = `${title} social preview`
 const themeOptions = starterThemes.map(({ label, value }) => ({ label, value }))
+const families = starterThemes.map(({ value, root, preset }) => ({ value, root, preset }))
 const currentNav = page === 'post' ? 'blog' : page
 const destinations = starterPages.map(item => ({ href: starterHref(basePath, item.path), label: item.label }))
 const activePath = destinations[starterPages.findIndex(item => item.id === currentNav)]?.href ?? ''
@@ -111,11 +111,17 @@ const structuredData = JSON.stringify(
 ---
 
 <!doctype html>
-<html lang={site.locale} data-theme="lumen-light" data-starter-family={defaultStarterTheme.value}>
+<html
+  lang={site.locale}
+  data-theme={`${defaultStarterTheme.root}-light`}
+  data-lumen-preset={defaultStarterTheme.preset}
+  data-starter-family={defaultStarterTheme.value}
+>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f9f9fb" />
+    <meta name="theme-color" content="#fcfbf8" />
+    <ThemeScript storageKey={starterModeKey} />
     {showStarterLinks && <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />}
     <link rel="icon" href={lumenIcon} type="image/svg+xml" />
     <meta name="generator" content={Astro.generator} />
@@ -146,41 +152,41 @@ const structuredData = JSON.stringify(
       </>
     )}
     {canonical && !noindex && <script is:inline type="application/ld+json" set:html={structuredData} />}
-    <!-- Applies the saved theme before the page paints. `src/scripts/themes.ts` lists the families. -->
-    <script is:inline define:vars={{ themes: starterThemes }}>
+    <!-- ThemeScript owns the mode. Layer the saved family and brand over it before paint. -->
+    <script is:inline define:vars={{ families, starterFamilyKey }}>
       const root = document.documentElement
-      let theme = themes[0]
-      let mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      const mode = root.classList.contains('dark') ? 'dark' : 'light'
+      let savedFamily
 
       try {
-        const savedFamily = localStorage.getItem('lumen-starter-family')
-        const savedMode = localStorage.getItem('lumen-starter-mode')
-
-        theme = themes.find(item => item.value === savedFamily) ?? theme
-
-        if (savedMode === 'light' || savedMode === 'dark') mode = savedMode
+        savedFamily = localStorage.getItem(starterFamilyKey)
       } catch {
         /* The starter also works when browser storage is unavailable. */
       }
 
+      const theme = families.find(item => item.value === savedFamily)
+        ?? families.find(item => item.value === root.dataset.starterFamily)
       root.dataset.theme = `${theme.root}-${mode}`
       root.dataset.starterFamily = theme.value
       root.dataset.lumenScheme = mode
 
       if (theme.preset) root.dataset.lumenPreset = theme.preset
+      else delete root.dataset.lumenPreset
 
-      root.classList.toggle('dark', mode === 'dark')
-
-      // A saved brand palette, as `src/scripts/theme.ts` describes it: { css, brand, accent? }.
+      // Keep in step with the palette editor's stored seeds and optional gradient.
       try {
         const palette = JSON.parse(localStorage.getItem('lumen-starter-palette') ?? 'null')
+        const isHex = value => typeof value === 'string' && /^#[\da-f]{6}$/u.test(value)
         const isPalette =
           typeof palette === 'object' &&
           palette !== null &&
           typeof palette.css === 'string' &&
+          palette.css.length <= 16_384 &&
           palette.css.trim() !== '' &&
-          typeof palette.brand === 'string' &&
-          (palette.accent === undefined || typeof palette.accent === 'string')
+          isHex(palette.brand) &&
+          (palette.accent === undefined || isHex(palette.accent)) &&
+          (palette.gradient === undefined || palette.gradient === false ||
+            (palette.gradient === true && palette.accent !== undefined))
 
         if (isPalette) {
           const style = document.createElement('style')
@@ -265,7 +271,7 @@ const structuredData = JSON.stringify(
             visualSize="sm"
           />
         </div>
-        <ThemeToggle controlled data-starter-mode aria-label="Switch to dark mode" />
+        <ThemeToggle controlled system storageKey={starterModeKey} data-starter-mode aria-label="Switch to dark mode" />
       </div>
     </SiteHeader>
     <CommandMenu basePath={basePath} />

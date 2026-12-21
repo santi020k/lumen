@@ -189,11 +189,11 @@ public struct LumenCheckboxGroup: View {
             if let description { Text(verbatim: description).font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.colors.inkSoft) }
             LumenEverydayOptionLayout(orientation: orientation) {
                 ForEach(lumenEverydayValidIDs(options.map(\.id)) ? options : []) { option in
-                    LumenCheckbox(option.title, isChecked: Binding(
+                    LumenCheckbox(option, isChecked: Binding(
                         get: { selection.contains(option.id) },
                         set: { selection = lumenEverydaySelection(selection, id: option.id, selected: $0,
                                                                   enabled: isEnabled && !disabled && !option.isDisabled) }
-                    ), description: option.description).disabled(option.isDisabled || disabled)
+                    )).disabled(option.isDisabled || disabled)
                 }
             }
             if let errorMessage {

@@ -1082,6 +1082,25 @@ export const Example = () => (
   </>
 )
 `,
+  SectionHeader: `import { Button, SectionHeader } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <SectionHeader
+    actions={<Button size="sm" variant="secondary">Invite</Button>}
+    count={12}
+    description="People who can view and edit this workspace."
+    headingLevel={3}
+    help="Guests can open shared files but cannot invite new members."
+    helpLabel="How access works"
+    title="Members"
+  />
+)
+`,
+  Banner: `import { Banner } from '@santi020k/lumen-react'
+
+export function Example() {
+  return <Banner sticky aria-label="Archive">You are reading an archived version.</Banner>
+}`,
   SiteHeader: `import { ButtonLink, SiteHeader, Stack, ThemeToggle, Typography } from '@santi020k/lumen-react'
 
 // Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet.
@@ -2051,6 +2070,34 @@ const elementsOverrides: Record<string, string> = {
     guides.filter(guide => guide.title.toLowerCase().includes(query.toLowerCase()))
 </script>
 `,
+  SectionHeader: `${elementsHeader}
+
+<lumen-section-header
+  count="12"
+  description="People who can view and edit this workspace."
+  heading="Members"
+  heading-level="3"
+  help="Guests can open shared files but cannot invite new members."
+  help-label="How access works"
+>
+  <div data-slot="section-header-actions">
+    <lumen-button size="sm" variant="secondary">Invite</lumen-button>
+  </div>
+</lumen-section-header>
+`,
+  SectionHeaderInline: `${elementsHeader}
+
+<lumen-section-header
+  heading="Permissions"
+  heading-level="3"
+  help="Only project owners can change who has access."
+  help-label="Who can change access?"
+  help-mode="inline"
+></lumen-section-header>
+`,
+  Banner: `${elementsHeader}
+
+<lumen-banner sticky aria-label="Archive">You are reading an archived version.</lumen-banner>`,
   SiteHeader: `${elementsHeader}
 
 <!-- Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet. -->

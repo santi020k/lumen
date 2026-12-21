@@ -35,6 +35,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
@@ -42,7 +43,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -94,7 +94,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -408,28 +407,27 @@ fun LumenPromptComposer(
     val chrome = lumenFieldChrome(colors, enabled = !disabled, readOnly = false, invalid = false, focused = focused,
         restBorderWidth = frame.restBorderWidth)
     val submit = { if (controls.sendEnabled) onSubmit(trimLumenPrompt(value)) }
-    // The field keeps its own selection and composition; the host owns only the text.
-    var fieldState by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
-    val fieldValue = if (fieldState.text == value) fieldState else fieldState.copy(text = value)
-    SideEffect { if (fieldState != fieldValue) fieldState = fieldValue }
+    val fieldState = rememberLumenControlledField(value) { next, _ -> onValueChange(next) }
+    val limitInput = remember(limit) {
+        InputTransformation {
+            when (val edit = limitLumenPromptText(originalText.toString(), asCharSequence().toString(), limit)) {
+                LumenPromptEdit.Accepted -> Unit
+                LumenPromptEdit.Rejected -> revertAllChanges()
+                is LumenPromptEdit.Cut -> {
+                    replace(0, length, edit.text)
+                    selection = TextRange(edit.caret)
+                }
+            }
+        }
+    }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenFieldGap)) {
         // The field takes the label as its accessible name, so the visible copy stays out of the tree.
         LumenFieldLabel(label, Modifier.clearAndSetSemantics {})
         Box(Modifier.fillMaxWidth()) {
             BasicTextField(
-                value = fieldValue,
-                onValueChange = { next ->
-                    val current = fieldState
-                    val accepted = when (val edit = limitLumenPromptText(current.text, next.text, limit)) {
-                        LumenPromptEdit.Accepted -> next
-                        LumenPromptEdit.Rejected -> current
-                        // A cut insertion ends any composition and leaves the caret after the kept text.
-                        is LumenPromptEdit.Cut -> TextFieldValue(edit.text, TextRange(edit.caret))
-                    }
-                    fieldState = accepted
-                    if (accepted.text != current.text) onValueChange(accepted.text)
-                },
+                state = fieldState,
+                inputTransformation = limitInput,
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics { contentDescription = label }
@@ -447,7 +445,7 @@ fun LumenPromptComposer(
                 textStyle = lumenTextStyle(LumenTypography.MdSize, lineHeight = 24.sp).copy(color = chrome.text),
                 cursorBrush = SolidColor(colors.brand),
                 interactionSource = interaction,
-                decorationBox = { innerTextField ->
+                decorator = { innerTextField ->
                     Box(
                         Modifier
                             .fillMaxWidth()

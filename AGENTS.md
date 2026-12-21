@@ -28,11 +28,16 @@ the other packages adapt or expose shared pieces.
   core data, and `pnpm run generate:dioxus-docs` after editing
   `packages/dioxus/docs/components/*.md`. New registry components need a Dioxus port
   (`pnpm run check:dioxus-coverage`). Releases follow [docs/dioxus-release.md](docs/dioxus-release.md).
+  The optional [gallery comparison](packages/dioxus/README.md#compare-the-gallery-in-chromium-and-blitz)
+  has its own lockfile under `packages/dioxus/visual`. Keep it aligned when changing the crate version.
   Build the crate with `CARGO_TARGET_DIR` outside the repository, or run `cargo clean` before
   committing: a large `packages/dioxus/target` exceeds `pawl check`'s directory scan limit.
-- `packages/gpui-theme` holds the stable, zero-dependency `lumen-gpui-theme` Rust crate for Zed's
+- `packages/gpui-fonts` holds the optional `lumen-gpui-fonts` crate with variable TrueType fonts
+  and OFL notices. Run `pnpm run sync:gpui-version` after changing its `Cargo.toml`. Publish it
+  before the theme crate as described in [docs/gpui-release.md](docs/gpui-release.md).
+- `packages/gpui-theme` holds the `lumen-gpui-theme` Rust crate for Zed's
   GPUI and `gpui-component`: typed tokens, complete `gpui-component` `ThemeSet` JSONs (100+ color
-  keys + Zed-compatible syntax highlighting) for all eight presets, pure-Rust runtime custom
+  keys + Zed-compatible syntax highlighting) for all nine presets, pure-Rust runtime custom
   palettes (`create_palette`), optional bundled OFL variable fonts (`fonts` feature), and optional
   Lucide SVG icon assets (`icons` feature). Run `pnpm run generate:platform-fonts` after changing
   fonts, `pnpm run generate:gpui-theme` after changing `tokens/lumen.tokens.json` or
@@ -40,8 +45,8 @@ the other packages adapt or expose shared pieces.
   and `pnpm run sync:gpui-version` after changing `packages/gpui-theme/Cargo.toml`. Releases follow
   [docs/gpui-release.md](docs/gpui-release.md). Build or test it with `CARGO_TARGET_DIR` outside
   the repository.
-- `packages/gpui` holds the `lumen-gpui` Rust crate on `gpui-kit` 0.12: `init`, live preset and
-  palette switching, `LumenAssets`, `LumenThemePicker`, and the AI workbench widgets. Run
+- `packages/gpui` holds the `lumen-gpui` Rust crate on `gpui-kit` 1.0: `init`, live preset and
+  palette switching, `LumenAssets`, `LumenThemePicker`, desktop controls and AI widgets. Run
   `pnpm run sync:gpui-version` after changing `packages/gpui/Cargo.toml`; releases follow
   [docs/gpui-release.md](docs/gpui-release.md). Its tests run in `gpui-kit`'s headless test
   windows; build and test it with `CARGO_TARGET_DIR` outside the repository.
@@ -69,7 +74,7 @@ and visual guidance.
   details belong in the matching framework package.
 - Treat `tokens/lumen.tokens.json` as the canonical native foundation source. Run
   `pnpm run generate:platform-tokens` after changing it and commit the generated adapter sources.
-- Paper, Luminous, Voltage, Signal, Classic, Studio and Aura share colors and radii in the canonical token
+- Paper, Luminous, Voltage, Signal, Classic, Studio, Mono and Aura share colors and radii in the canonical token
   document’s `readingThemes` extension.
   Regenerate platform tokens before component CSS when changing these themes.
 - Add a style preset only when it changes typography, shape, elevation or density. Color-only looks are
@@ -83,6 +88,8 @@ and visual guidance.
 - Treat `icons/lumen.icons.json` as the canonical shared native icon catalog and
   `icons/THIRD_PARTY_NOTICES.md` as its license source. Run `pnpm run generate:platform-icons` after
   changing either file and commit the generated native sources, resources, and package notices.
+- Maintain shared labels in `tokens/lumen.strings.json`. Run `pnpm run generate:native-strings`
+  after changing shared labels or Swift default strings. The Swift catalog belongs to the host app.
 - Treat `fonts/lumen.fonts.json` and the `fonts/<id>/` binaries as the canonical theme font catalog. Run
   `pnpm run generate:platform-fonts` after changing them, then `generate:platform-tokens` and
   `generate:component-css`, and commit the generated fonts and `FONT_NOTICES.md` files.
@@ -186,7 +193,7 @@ any broader instruction to validate during development, at handoff, or after loc
 - Standalone component CSS lives in `packages/astro/styles/lumen.css`. The docs app can layer its
   own theme tokens in `apps/docs/src/styles/global.css`.
 - Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Luminous, Voltage, Signal,
-  Classic, Studio and Aura stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
+  Classic, Studio, Mono and Aura stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
   component style dependencies, including dynamically inserted markup. Run
   `pnpm run generate:component-css` after changing either source. Do not edit generated core or
   adapter component styles. Astro imports them automatically; React and Elements import the shared
@@ -278,11 +285,13 @@ level-one heading that violates this repository's Markdown rules. Maintain this 
   `pnpm run generate:plugin-package`, then `pnpm run check:plugin-package` after changing them.
 - The [Claude directory bundle](docs/claude-code-plugin.md#preview-the-directory-bundle) combines
   `plugins/claude-directory/` with selected skill sections. Keep local setup instructions out of it.
-- `registry/lumen-6-contract.json` is the current major's release contract that release CI validates.
-  `registry/lumen-7-contract.json` is the draft contract for Lumen 7, prepared on `release/v7.0.0`;
-  release CI validates it once the umbrella package moves to 7. The MCP migration tool serves both,
-  so regenerate the MCP snapshot after changing either. Record each breaking change there with a section in
-  [docs/migrating-v6-to-v7.md](docs/migrating-v6-to-v7.md).
+- Prepare the [plugin distributions](CONTRIBUTING.md#plugin-distributions) with
+  `pnpm run package:plugin-release`. Keep the library maintenance installer out of submissions.
+- Release CI selects the contract for the umbrella package's major. On `release/v7.0.0`,
+  `registry/lumen-7-contract.json` describes the draft release. A version bump alone does not
+  establish publication. The MCP migration tool also serves `registry/lumen-6-contract.json`.
+  Regenerate the MCP snapshot after changing either contract. Document each v7 breaking change
+  in the v7 contract and [the migration guide](docs/migrating-v6-to-v7.md).
 - Actual authenticated agent benchmarks are opt-in; see `docs/agent-benchmarks.md`. They are separate
   from deterministic CI and public publication evidence.
 

@@ -1,14 +1,27 @@
 # Lumen Astro Starter
 
-Five free, editable Astro templates built from public [Lumen UI 6](https://lumen.santi020k.com)
-components: a landing page, a storefront, a dashboard, a portfolio, and a blog. Every page works
-in twelve theme families, light and dark. Use it for personal or commercial projects under the
-included MIT license.
+Five editable Astro templates use [Lumen UI 7](https://lumen.santi020k.com) components. The landing
+page, storefront, dashboard, portfolio, and blog share twelve theme families. Harbor opens with serif
+headings and a coastal illustration that changes with the palette and light or dark mode.
+The MIT license covers personal and commercial projects.
 
 [Live demo](https://lumen.santi020k.com/starters/astro) ·
 [Astro Themes](https://astro.build/themes/details/lumen-astro-starter/) ·
 [Walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·
 [Lumen Astro docs](https://lumen.santi020k.com/docs/frameworks/astro)
+
+## Preview this revision
+
+The v7 source needs both `@santi020k/lumen-astro` and `@santi020k/lumen-core` at 7.0.0 or later
+in the same major. If this copy includes a `vendor/` directory, the local preview archives are
+already wired into the manifest. Run `pnpm install` and `pnpm dev` in the extracted folder.
+
+In a Lumen checkout with workspace dependencies installed, run
+`pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open
+`/starters/astro` on the printed address. This uses the checkout's Lumen packages.
+
+The repository's standalone lockfile still records the previous public release until the v7
+packages ship. The preview with `vendor/` has a separate lockfile for its local packages.
 
 ## Create a project
 
@@ -32,10 +45,8 @@ pnpm dev
 when prompted. If dependency installation is skipped, run `npm install` (or `pnpm install`)
 inside the generated project before starting the dev server.
 
-The generator fetches this starter subdirectory from the remote repository's `main` branch,
-not your local checkout. Changes made here become available through these commands after merging
-to `main`. Installation requires `@santi020k/lumen-astro` and the directly used
-`@santi020k/lumen-core` 6.0.0 or compatible versions to be available on npm.
+The generator fetches the starter from the remote repository's `main` branch. The commands above
+pick up this revision once it reaches `main` and both Lumen 7 packages are available on npm.
 
 The starter pins pnpm 12.30.1 in `packageManager`, but uses plain dependency version ranges:
 npm works without installing pnpm. Use the npm instructions if the native pnpm 12 executable
@@ -62,9 +73,7 @@ npm install
 npm run dev
 ```
 
-For either manual option, pnpm users can run `pnpm install` and `pnpm dev` instead. The standalone
-`pnpm-lock.yaml` was refreshed with a lockfile-only install; a frozen dependency install has not
-been validated.
+For either manual option, pnpm users can run `pnpm install` and `pnpm dev` instead.
 
 Check and preview the static build with:
 
@@ -87,8 +96,9 @@ pnpm 12 executable; use npm in a local Node.js environment instead.
 | `/portfolio` | `src/components/Portfolio.astro`              | Editorial portfolio with project filters, services, experience, testimonials, latest posts, and a demo contact form                         |
 | `/blog`      | `src/components/Blog.astro`, `BlogPost.astro` | Content-collection blog with a featured post, tag filter, reading time, contents, reading progress, and RSS                                 |
 
-Each route file in `src/pages/` wraps one template in `src/Starter.astro`, so a page bundles only
-its own styles and scripts. Sample data sits at the top of each template, or in
+Each route file in `src/pages/` wraps one template in `src/Starter.astro`. Direct imports such as
+`@santi020k/lumen-astro/components/Hero` keep component CSS tied to the pages that use it.
+Sample data sits at the top of each template, or in
 `src/components/dashboard/data.ts` for the dashboard.
 
 Remove a template by deleting its entry in `starterPages` in `src/site.ts`, its route file in
@@ -141,19 +151,22 @@ draft: false
 ---
 ```
 
-Drafts stay out of the blog, its pages, and the feed. The feed lives at `/rss.xml`.
+Drafts stay out of the blog, its pages, and the feed. The feed lives at `/rss.xml`. Article footers
+include copy, email and device sharing in development. Set Astro's `site` before building to enable
+those controls with your canonical URLs in production.
 
 ## Themes
 
-Choose Lumen, Lumen Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura,
-Signal, Glass, or Harbor from the header or the landing page's theme gallery. The adjacent control switches
-between light and dark. A first visit follows the system color scheme, and choices persist across
-pages when browser storage is available. The header picker includes miniature theme previews and
+Use the arrows under the lighthouse, the header picker, or the gallery to choose Lumen, Lumen
+Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura, Signal, Glass, or Harbor.
+Lumen 7's `ThemeScript` applies the saved mode before paint. The page follows your device's light
+or dark preference even when you change families. Use the header toggle to override it. Switching
+back to your device's mode resumes automatic changes. The header picker includes miniature previews and
 short descriptions, with keyboard typeahead and a native select fallback. Family and mode changes
 use a brief whole-page View Transition dissolve when supported; reduced-motion preferences apply
 changes immediately.
 
-Lumen is the Lumen 6 default. Lumen Classic keeps the Lumen 5 look. Classic, Luminous, Voltage,
+Harbor is the starter default. Lumen Classic keeps the Lumen 5 look. Classic, Luminous, Voltage,
 Studio, Aura, and Signal load their open-licensed fonts only when selected, or when the landing
 page's theme gallery scrolls into view. Studio is the dense, quiet theme for pro tools, with 32px
 controls on desktop and 44px touch targets on phones. Aura pairs Geist with glowing cards and
@@ -161,10 +174,10 @@ menus and a violet-to-blue gradient on primary buttons, badges, switches and pro
 visitor asks for more contrast, those fills fall back to the solid brand color. Harbor is an MIT-licensed community example in
 `src/styles/harbor.css`; copy it to build your own family.
 
-`src/scripts/themes.ts` is the single list of families. `src/layouts/StarterLayout.astro` renders
-the picker from it and applies the saved choice before the page paints; `src/scripts/theme.ts`
-handles later changes. To add or remove a family, edit that list and the matching stylesheet import
-in `src/layouts/StarterLayout.astro`.
+Set `defaultStarterTheme` in `src/scripts/themes.ts` to change what new visitors see, including
+visitors without JavaScript. This file also lists the families. To add or remove one, edit that list
+and the matching stylesheet import in `src/layouts/StarterLayout.astro`. The picker, illustration,
+gallery and command menu share the selection through `src/scripts/theme.ts`.
 
 ## Search, brand colors, and motion
 
@@ -173,11 +186,12 @@ palette. It jumps to templates and posts, switches theme families, toggles light
 brand colors. `src/components/CommandMenu.astro` builds its groups from `starterPages`, the blog, and
 `starterThemes`, so new pages and families appear there automatically.
 
-The landing page's brand section turns one brand color, and an optional accent, into light and dark
-palettes with `createLumenPalette` from `@santi020k/lumen-core`, checks their contrast, and applies them on
-top of any theme family. Applied colors persist across pages in this browser. **Copy CSS** exports the
-palette for your own stylesheet: load it after the Lumen styles and set `data-lumen-palette` on the
-`html` element.
+The landing page's brand section uses `createLumenPalette` from `@santi020k/lumen-core`. Choose
+a brand color and an optional custom accent. Turn on **Gradient buttons** to blend the two colors.
+The preview checks text contrast in both modes, including samples along the gradient. Applying a
+palette saves it across pages in this browser. **Copy CSS** exports a stylesheet to load after
+Lumen with `data-lumen-palette="brand"` on `html`. **Copy theme pack** exports JSON with both
+color modes and any gradient stops for Figma and native apps.
 
 Pages use native cross-document View Transitions without a client-side router: the header and canvas
 stay in place while the main content makes a short, directional slide. A blog card's cover and title

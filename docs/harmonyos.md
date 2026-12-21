@@ -5,8 +5,7 @@
 Lumen's React Native adapter targets HarmonyOS NEXT through
 [React Native for OpenHarmony](https://gitcode.com/OpenHarmony-RN/ohos_react_native) (RNOH).
 Support is a **preview**: `@santi020k/lumen-react-native` needs React Native 0.86.2 or newer, and
-RNOH's 0.86 line is still a release candidate. The latest stable RNOH line, 0.82, is below the
-adapter's minimum peer. A native ArkTS and ArkUI adapter has started as a
+the playground tracks the RNOH 0.86 release candidate. For ArkTS without React Native, see the
 [native ArkUI pilot](#native-arkui-adapter-pilot).
 
 ## Status
@@ -64,9 +63,9 @@ rerun the checks above.
 
 | Package                                                                                | Version                  | Note                                                      |
 | -------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------- |
-| `react-native`                                                                         | 0.86.3                   | Peer of RNOH 0.86.1                                       |
-| `@react-native-oh/react-native-harmony`                                                | 0.86.1                   | Release candidate (`0.86-rc` tag)                         |
-| `@react-native-oh/react-native-harmony-cli`                                            | 0.86.1                   | Provides `init-harmony` and `bundle-harmony`              |
+| `react-native`                                                                         | 0.86.3                   | Peer of RNOH 0.86.2                                       |
+| `@react-native-oh/react-native-harmony`                                                | 0.86.2                   | Release candidate (`0.86-rc` tag)                         |
+| `@react-native-oh/react-native-harmony-cli`                                            | 0.86.2                   | Provides `init-harmony` and `bundle-harmony`              |
 | `react-native-svg` / `@react-native-ohos/react-native-svg`                             | 15.15.5 / 15.14.0-beta.4 | Port is tagged for RNOH 0.84                              |
 | `react-native-safe-area-context` / `@react-native-ohos/react-native-safe-area-context` | 5.8.0 / 5.6.5            | Port is tagged for RNOH 0.84; only the playground uses it |
 | `@react-native-community/datetimepicker` / `@react-native-ohos/datetimepicker`         | 9.1.0 / 9.0.0-beta.1     | Optional; port is tagged for RNOH 0.84                    |
@@ -79,8 +78,8 @@ build fails.
 Start from a React Native 0.86.3 application, then add RNOH and Lumen:
 
 ```bash
-pnpm add react-native@0.86.3 @react-native-oh/react-native-harmony@0.86.1
-pnpm add -D @react-native-oh/react-native-harmony-cli@0.86.1
+pnpm add react-native@0.86.3 @react-native-oh/react-native-harmony@0.86.2
+pnpm add -D @react-native-oh/react-native-harmony-cli@0.86.2
 pnpm add @santi020k/lumen-react-native react-native-svg@15.15.5 @react-native-ohos/react-native-svg@15.14.0-beta.4
 ```
 
@@ -127,17 +126,23 @@ pnpm run playground:harmony         # Metro server for debug builds
 
 ## Native ArkUI adapter (pilot)
 
-[`packages/arkui`](../packages/arkui/README.md) is a HarmonyOS library module written in ArkTS.
-It doesn't use React Native. Source coverage now includes all 120 incoming phone/tablet native
-registry components, the complete shared icon catalog, and bundled Inter, Manrope, Bricolage
-Grotesque, Montserrat and Geist registration. This includes Tour, Mentions and the additional everyday
-components being integrated into Lumen 6. Wearables are outside its declared scope.
+For a native ArkTS app targeting HarmonyOS NEXT 5.0 (API 12) or later, run the following in the
+consuming module (usually `entry/`) with DevEco Studio's ohpm.
+
+```bash
+ohpm install @santi020k/lumen-arkui@6.0.0
+```
+
+This installs the [published ArkUI pilot](https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui).
+For Lumen 7 preview APIs, follow the [pinned source instructions](../packages/arkui/README.md#lumen-7-preview-from-source)
+until ohpm lists 7.0.0. The ArkUI package has no React Native dependency. It covers the 120
+phone and tablet components, shared icons, and bundled Inter, Manrope, Bricolage Grotesque,
+Montserrat and Geist fonts. Wearables are outside its declared scope.
 
 The [native playground](../apps/playground-arkui/README.md) builds a HAR and a consuming app with
 SDK 24 and API 12 compatibility. Its canonical examples also feed the HarmonyOS documentation and
 MCP catalog. Read [component contracts](../packages/arkui/docs/contracts.md) for controlled state,
-localization, native naming, motion and platform limitations. Install the local source module from a pinned checkout as described in the
-[package README](../packages/arkui/README.md#install).
+localization, native naming, motion and platform limitations.
 
 | Layer                   | State                             | Verification                                                                                                       |
 | ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -146,7 +151,7 @@ localization, native naming, motion and platform limitations. Install the local 
 | Public catalog          | Full phone/tablet source coverage | Native registry, exported structs and shared consumer examples identify the implemented API.                       |
 | Native package          | SDK 24 harness                    | Build the final revision and retain source/artifact hashes and compiler diagnostics.                               |
 | Phone runtime           | Blocked locally                   | No connected device; Huawei refuses the API 24 phone image outside the Chinese mainland.                           |
-| Publication             | Registry lookup returned 404      | The release record reports a manual upload. Public resolution failed on December 10, 2026.                         |
+| Publication             | 6.0.0 on ohpm                     | The public HAR matched the registry's SHA-512 digest on December 20, 2026.                                         |
 
 The package remains marked `"maturity": "pilot"`. Graduation requires:
 
@@ -155,10 +160,8 @@ The package remains marked `"maturity": "pilot"`. Graduation requires:
 2. Record phone rendering, touch/keyboard, screen-reader, font-scale, light/dark and reduced-motion
    results for that revision and device/OS. Exercise enabled, disabled, loading, error and selection
    states. Compilation is not runtime evidence.
-3. Automate ohpm delivery. The ohpm publisher is configured, and 6.0.0 was published by hand as the
-   initial release. Later releases need a GitHub release workflow on a licensed HarmonyOS SDK runner,
-   which isn't set up and whose licensing is unverified. Each release publishes the verified
-   immutable HAR and confirms a clean consumer install. Npm publication does not distribute ArkUI.
+3. Provision licensed runners for the [protected ohpm workflow](../apps/playground-arkui/README.md#release-a-pilot-har).
+   Publish the verified HAR and confirm a clean consumer install from the public registry.
 4. Run the repository's final canonical validation and independent release review at the authorized
    push/PR boundary, including the combined native catalog after parallel release integration.
 

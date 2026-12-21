@@ -97,9 +97,9 @@ const iconPlatformGuidance: Record<
     nameCollection: 'LumenIconName.allCases'
   },
   'react-native': {
-    brandName: 'brand:github',
+    brandName: 'LumenBrandGithubIconGraphic',
     customSource: 'icon={ProductMark}',
-    interfaceName: 'search',
+    interfaceName: 'LumenSearchIconGraphic',
     nameCollection: 'lumenIconNames'
   }
 }
@@ -247,9 +247,18 @@ const metadata = getNativeComponentMetadata(component, guide.id)
         <p>{guide.shortLabel} icon catalog</p>
         <h2 id="icon-names-title">Choose an icon name</h2>
         <p>
-          Search the visual catalogs, copy the displayed Lumen name, then use the{' '}
-          {guide.shortLabel} spelling below. The package includes both catalogs without another
-          native dependency.
+          {guide.id === 'apple' && (
+            <>Link and import <code>LumenIcons</code> alongside <code>LumenUI</code> for catalog names.
+              For SF Symbols, <code>LumenUI</code> alone is enough.</>
+          )}
+          {guide.id === 'android' && (
+            <>Add <code>com.santi020k:lumen-compose-icons</code> for catalog references.
+              Only runtime lookup needs <code>@OptIn(LumenIconCatalogApi::class)</code>.</>
+          )}
+          {guide.id === 'react-native' && (
+            <>Import each graphic from <code>@santi020k/lumen-react-native/icons/&lt;name&gt;</code>.
+              Use <code>@santi020k/lumen-react-native/icons</code> for names chosen at runtime.</>
+          )}
         </p>
       </div>
       <div class="native-detail-icon-resources">

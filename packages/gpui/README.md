@@ -2,34 +2,51 @@
 
 <p align="center">One-line setup · Live preset and palette switching · Core controls · Lucide assets · Theme picker · AI workbench widgets for gpui-kit</p>
 
+<p align="center">
+  <a href="https://crates.io/crates/lumen-gpui"><img src="https://img.shields.io/crates/v/lumen-gpui?style=flat-square" alt="crates.io version"></a>
+  <a href="https://docs.rs/lumen-gpui"><img src="https://img.shields.io/docsrs/lumen-gpui?style=flat-square" alt="docs.rs"></a>
+  <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
+</p>
+
 [Lumen gpui-kit setup and widgets](https://lumen.santi020k.com/docs/frameworks/gpui#lumen-gpui-title)
 
-**Crate:** `lumen-gpui` · **Builds on:** `gpui-kit` 0.12 and [`lumen-gpui-theme`](../gpui-theme/README.md)
+**Crate:** `lumen-gpui` · **Builds on:** `gpui-kit` 1.0 and [`lumen-gpui-theme`](https://crates.io/crates/lumen-gpui-theme)
 
 `lumen-gpui` brings [Lumen UI](https://lumen.santi020k.com) to desktop apps built on
-[`gpui-kit` / `gpui-component`](https://gpui-kit.com). `lumen-gpui-theme` stays the zero-dependency
-token crate; this crate adds the runtime pieces that need `gpui-kit`:
+[`gpui-kit` / `gpui-component`](https://gpui-kit.com). `lumen-gpui-theme` supplies tokens without
+requiring GPUI. This crate adds the runtime pieces that need `gpui-kit`.
 
 - `init` sets up `gpui-kit`, registers Lumen's bundled fonts, and installs a preset.
 - `apply_preset`, `apply_palette`, `set_scheme`, and `toggle_scheme` switch themes live. They
   replace `gpui-component`'s light and dark themes, so its own mode switches and
   system-appearance sync keep Lumen's colors.
 - `LumenAssets` serves the Lucide catalog next to `gpui-kit`'s icons, and `LumenIcon` names one.
-- `LumenThemePicker` switches the eight presets and light or dark mode.
+- `LumenThemePicker` switches the nine presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, and native components.
-- Lumen 7 adds buttons, fields, menu choices, status indicators and surfaces for desktop apps.
+- Lumen 7 adds desktop controls for forms, navigation, [image comparison](#reviewing-images)
+  and [code review](#reviewing-code).
 
-`gpui-kit` pins Zed's `gpui-pre`, so this crate does not run on GPUI Community Edition
-(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](../gpui-ce/README.md) for the theme picker
+`gpui-kit` uses Zed's `gpui` 0.3, so this crate does not run on GPUI Community Edition
+(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](https://crates.io/crates/lumen-gpui-ce) for the theme picker
 and AI workbench widgets.
 
 ## Install
 
+Use stable Rust for `gpui-kit` 1.0. The Linux backend depends on `oo7`, which requires Rust 1.95
+or newer. Install the published crate from crates.io.
+
+```sh
+cargo add lumen-gpui
+```
+
+The `Cargo.toml` example below targets Lumen 7. If Cargo resolves v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/gpui#install).
+
 ```toml
 [dependencies]
-gpui-kit = "0.12"
-lumen-gpui = "6.0"
+gpui-kit = "1.0"
+lumen-gpui = "7.0"
 ```
 
 The `fonts` and `icons` features are on by default. Turn them off with
@@ -40,8 +57,8 @@ fall back to the system font.
 
 ```rust
 use gpui_kit::{
-    AppContext as _, Bounds, Context, IntoElement, ParentElement as _, Render, Window,
-    WindowBounds, WindowOptions, div, px, size,
+    AppContext as _, Bounds, Context, IntoElement, ParentElement as _, Render, TaskExt as _,
+    Window, WindowBounds, WindowOptions, div, px, size,
 };
 use lumen_gpui::prelude::*;
 
@@ -69,10 +86,14 @@ fn main() {
                 cx,
                 |_, cx| cx.new(|_| Home),
             )
-            .expect("the window opens");
+            .detach_and_log_err(cx);
         });
 }
 ```
+
+`gpui_kit::open_window` returns a task in Kit 1.0. Import `gpui_kit::TaskExt` to detach it
+and log failures, or await the task to get the window handle and view. Move any captured data
+into the window builder so it can run on a later turn of the event loop.
 
 `LumenGpuiOptions::new(preset)` follows the system's light or dark appearance; add
 `.scheme(LumenScheme::Dark)` to choose one.
@@ -93,6 +114,39 @@ fn brand(cx: &mut gpui_kit::App) -> Result<(), lumen_gpui::LumenThemeError> {
 
 `current_theme(cx)` returns the preset, scheme, and custom palette name, for example to save the
 choice. Read colors from `cx.theme()`, which follows custom palettes too.
+
+### Brand colors and code fonts
+
+Use `apply_brand` after initialization when the application needs its own buttons, focus rings,
+caret and selections on the preset's existing surfaces. The two color sets survive changes
+between light and dark mode. Installing another preset or palette replaces them.
+
+```rust
+use lumen_gpui::prelude::*;
+
+fn brand_actions(cx: &mut gpui_kit::App) {
+    let light = LumenBrandColors {
+        brand: LumenColor::rgb(63, 71, 193),
+        brand_soft: LumenColor::rgb(231, 233, 255),
+        on_brand: LumenColor::rgb(255, 255, 255),
+        hover: LumenColor::rgb(49, 58, 171),
+        active: LumenColor::rgb(39, 46, 146),
+    };
+    let dark = LumenBrandColors {
+        brand: LumenColor::rgb(174, 184, 255),
+        brand_soft: LumenColor::rgb(39, 43, 81),
+        on_brand: LumenColor::rgb(17, 22, 64),
+        hover: LumenColor::rgb(194, 201, 255),
+        active: LumenColor::rgb(150, 163, 255),
+    };
+    apply_brand(light, dark, cx);
+}
+```
+
+On macOS, register your own code fonts before `init` or `init_with`. Lumen reads the list of
+families once at the first theme installation. If the requested family is missing it tries
+SF Mono, Menlo, Monaco and Courier New in order. Code views can read
+`cx.theme().mono_font_family` directly.
 
 ## AI workbench widgets
 
@@ -120,8 +174,8 @@ Status text defaults to English. Pass localized text with `status_label`, `appro
 
 ## Core controls in Lumen 7
 
-These controls are in the 7.0 development checkout for `gpui-kit`. The published 6.x crate and
-`lumen-gpui-ce` do not include them.
+These controls ship in `lumen-gpui` 7 for `gpui-kit` 1.0. The 6.x crate and `lumen-gpui-ce`
+do not include them.
 
 For file navigation, use `TreeNode::new(id, label).with_children(children)` for each branch.
 Up and Down skip disabled rows, Left and Right close or enter branches, and Home and End move to
@@ -151,24 +205,146 @@ let mode = Segmented::new("view")
     .on_value_change(|value, _, _| println!("Selected {value}"));
 ```
 
-| Component      | Usage                                                                                                       |
-| -------------- | ----------------------------------------------------------------------------------------------------------- |
-| `Button`       | Choose a variant, tone and size. Give icon-only actions an `aria_label`.                                    |
-| `DropdownMenu` | Supply a `Button` and `DropdownMenuItem` actions with optional status, checked and disabled states.         |
-| `Segmented`    | Use the same `SelectOption` values in the full and compact layouts.                                         |
-| `Switch`       | Supply `checked` and handle the next state in `on_change`.                                                  |
-| `Input`        | Keep an `InputState` in the view and set `visual_size` with `ControlSize`.                                  |
-| `Card`         | Set the density and variant. Use `on_click` and `aria_label` for a whole-card action.                       |
-| `Tree`         | Supply stable node IDs, expanded branches and a selected leaf. Handle `on_expanded_change` and `on_select`. |
-| `SidebarItem`  | Mark a destination as current and add a description, icon or badge.                                         |
-| `Badge`        | Pair a short label with a variant and an optional dot.                                                      |
-| `Spinner`      | Give it a label to announce progress or leave it decorative beside visible text.                            |
-| `Progress`     | Pass a value, maximum and optional value label.                                                             |
-| `StatusDot`    | Set a tone and provide a label if nearby text doesn't name the state.                                       |
-| `Empty`        | Provide a title, description and an optional action.                                                        |
-| `Alert`        | Present a status or error with a title, description and optional icon.                                      |
-| `Eyebrow`      | Add a short label above a heading or group.                                                                 |
-| `Kbd`          | Show a key or shortcut.                                                                                     |
+| Component         | Usage                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| `Button`          | Choose a variant, tone and size. Give icon-only actions an `aria_label`.                                    |
+| `DropdownMenu`    | Supply a `Button` and `DropdownMenuItem` actions with optional status, checked and disabled states.         |
+| `Segmented`       | Use the same `SelectOption` values in the full and compact layouts.                                         |
+| `Switch`          | Supply `checked` and handle the next state in `on_change`.                                                  |
+| `Input`           | Keep an `InputState` in the view and set `visual_size` with `ControlSize`.                                  |
+| `Card`            | Set the density and variant. Use `on_click` and `aria_label` for a whole-card action.                       |
+| `Tree`            | Supply stable node IDs, expanded branches and a selected leaf. Handle `on_expanded_change` and `on_select`. |
+| `SidebarItem`     | Mark a destination as current and add a description, icon or badge.                                         |
+| `Badge`           | Pair a short label with a variant and an optional dot.                                                      |
+| `Spinner`         | Give it a label to announce progress or leave it decorative beside visible text.                            |
+| `Progress`        | Pass a value, maximum and optional value label.                                                             |
+| `StatusDot`       | Set a tone and provide a label if nearby text doesn't name the state.                                       |
+| `Empty`           | Provide a title, description and an optional action.                                                        |
+| `Alert`           | Present a status or error with a title, description and optional icon.                                      |
+| `Eyebrow`         | Add a short label above a heading or group.                                                                 |
+| `Kbd`             | Show a key or shortcut.                                                                                     |
+| `ImageComparison` | Show a pair of images in reveal, overlay, side-by-side or single-image mode.                                |
+| `StepNavigation`  | Step through an ordered collection and announce the current position.                                       |
+| `Filmstrip`       | Pick a frame from a horizontal row of labeled thumbnails.                                                   |
+| `ChangeMinimap`   | Show the visible region of a document and jump to a change.                                                 |
+| `CodeDiff`        | Display a read-only unified diff with line numbers and inline highlights.                                   |
+
+### Reviewing images
+
+`ImageComparison` fills its parent. Give the parent a width and height, and supply two
+noninteractive layers. For a single capture use `img(path).size_full()`. For a tall page pass
+a column of tiles at the display width and size the frame to the taller column. Keep the
+scroll container outside the comparison so both layers scroll together.
+
+| Mode              | What the user sees                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| `Reveal`          | The after layer from the start edge to the divider. Moving the divider clips the layer at full size. |
+| `Overlay`         | The after layer at the selected opacity over the original.                                           |
+| `SideBySide`      | The original and result in equal columns in reading order.                                           |
+| `Before`, `After` | One layer filling the frame.                                                                         |
+
+Store one percentage for reveal and overlay. A click or drag changes the percentage and a
+double-click resets it to 50. Tab focuses the slider. Arrow keys move one point, Page Up and
+Page Down move ten, and Home and End select the limits. Static modes preserve the host value.
+Use `aria_label` to name the capture and `value_label` to localize the spoken value.
+
+`StepNavigation::new(id, current, total)` takes a zero-based index or `None`. Without a
+selection, Next chooses the first item and Previous chooses the last. Once selected, navigation
+stops at either end. Use `labels` for the button names, `tooltips` for app shortcuts and
+`value_label` for the announced position. A `center` element can replace the count with a
+`DropdownMenu` that jumps straight to an item.
+
+The [comparison example](examples/comparison.rs) combines these controls with a toolbar that
+collapses to a menu on narrow windows. Run it with sample content, or append
+`-- before.png after.png next.png` to compare successive local images.
+
+```sh
+CARGO_TARGET_DIR=/tmp/lumen-gpui-target cargo run --example comparison --manifest-path packages/gpui/Cargo.toml
+```
+
+Capture, image tiling, diff calculation and live browser views stay in the application.
+
+### Selecting frames and changes
+
+Keep one zero-based frame index for `StepNavigation` and `Filmstrip`. Give each strip a stable
+ID and each thumbnail a descriptive name. A selection from another control scrolls the frame
+into view without moving keyboard focus.
+
+```rust
+use std::path::PathBuf;
+
+use gpui_kit::{Styled as _, img};
+use lumen_gpui::{Filmstrip, FilmstripItem};
+
+let frames = Filmstrip::new("frames")
+    .aria_label("Loading animation")
+    .items([
+        FilmstripItem::new("Start", img(PathBuf::from("start.png")).size_full()),
+        FilmstripItem::new("100 ms", img(PathBuf::from("100.png")).size_full()),
+    ])
+    .selected(0)
+    .on_change(|index, _, _| println!("Show frame {index}"));
+```
+
+Place `ChangeMinimap` beside a scrolling view. Divide each marker's top and bottom positions
+by the full content height. Use the same scale for the viewport and update it on scroll.
+
+```rust
+use lumen_gpui::{ChangeMarker, ChangeMinimap};
+
+let markers = [
+    ChangeMarker::new(0.08..0.12, "Header"),
+    ChangeMarker::new(0.82..0.90, "Footer"),
+];
+let rail = ChangeMinimap::new("changes", markers)
+    .viewport(0.0..0.25)
+    .selected(0)
+    .on_select(|index, _, _| println!("Scroll to change {index}"));
+```
+
+Both callbacks receive a zero-based index. Store it in the view and pass it back to `selected`
+on the next render. A marker can request another jump even when already selected.
+
+### Reviewing code
+
+Build a `CodeDiffState` from the parsed patch once per revision. Keep it in the view to
+preserve the scroll position. Give the parent a definite width and height so the list can
+limit rendering to rows near the viewport.
+
+```rust
+use lumen_gpui::{CodeDiff, CodeDiffRow, CodeDiffState};
+
+let patch = CodeDiffState::new([
+    CodeDiffRow::hunk("@@ -1 +1 @@"),
+    CodeDiffRow::removed(1).text("limit = ").changed("3"),
+    CodeDiffRow::added(1).text("limit = ").changed("5"),
+]);
+let diff = CodeDiff::new("patch", &patch).aria_label("Changes in config.toml");
+```
+
+Line numbers start at one. Keep the original text in the app. Displayed lines expand tabs to
+four spaces and show up to 2,000 UTF-8 bytes followed by an ellipsis for longer lines.
+
+### Keyboard shortcuts
+
+GPUI dispatches window shortcuts before a control's key handler. If your window binds Down,
+register this binding after it to let the focused minimap or diff handle Down.
+
+```rust
+use gpui_kit::{KeyBinding, NoAction};
+
+let controls = "LumenChangeMinimap || LumenCodeDiff";
+let binding = KeyBinding::new("down", NoAction {}, Some(controls));
+```
+
+| Key context            | Navigation                                                                         |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `LumenTree`            | Up and Down move between rows. Left and Right close or enter branches.             |
+| `LumenSegmented`       | Arrow keys change the selection in the full layout, skipping disabled options.     |
+| `LumenImageComparison` | Arrows and Page Up or Page Down adjust the slider. Home and End select its limits. |
+| `LumenFilmstrip`       | Left and Right skip disabled frames. Home and End select the first and last.       |
+| `LumenChangeMinimap`   | Up, Down, Home and End jump to changes. Enter or Space repeats the jump.           |
+| `LumenCodeDiff`        | Up and Down scroll by line, Page Up and Page Down by page. Home and End jump.      |
 
 ## Example
 
@@ -186,7 +362,7 @@ Actions; see the [GPUI release runbook](../../docs/gpui-release.md).
 
 ## Development
 
-`gpui-kit` 0.12's dependencies need Rust 1.91 or later; CI builds on the latest stable. From
+CI builds on the latest stable Rust release. From
 `packages/gpui` (keep `CARGO_TARGET_DIR` outside the repository):
 
 ```sh
@@ -200,3 +376,15 @@ keys to check the events and accessibility state they report.
 ## License
 
 MIT. Fonts and icons come from `lumen-gpui-theme`; see its notices.
+
+## Response controls
+
+`MessageActions::new("reply-actions").feedback(rating).on_action(handler)` emits
+`MessageAction::Copy`, `Regenerate` or `Feedback`. Store the returned rating in the host view.
+Pressing the same rating twice clears it. Localize the four button labels with `.labels(...)`.
+
+Use `PromptSuggestions::new("starters", [PromptSuggestion::new("Summarize")]).on_select(handler)`
+to receive the original index, label and prompt. Blank labels are skipped.
+`SourceCitation::new("manual", "Manual", "doc:123").on_open(handler)` passes the title and
+source to the app. Resolve destinations in the host before opening them. Without handlers,
+the widgets render disabled buttons.

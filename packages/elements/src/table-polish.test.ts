@@ -48,7 +48,7 @@ const required = <Value>(value: Value | null | undefined): Value => {
 }
 
 beforeAll(() => {
-  defineLumenElements()
+  defineLumenElements(['Avatar', 'Badge', 'DataTable', 'Progress', 'Table'])
 })
 
 afterEach(() => {
@@ -152,6 +152,32 @@ describe('lumen-table layout attributes', () => {
     expect(element.hasAttribute('role')).toBe(false)
     expect(element.hasAttribute('aria-label')).toBe(false)
     expect(element.getAttribute('data-slot')).toBe('table')
+  })
+
+  it('preserves both hydration slots and their table when the scroll cue changes', async () => {
+    const host = document.createElement('lumen-table')
+    host.setAttribute('scroll-cue', '')
+    host.setAttribute('aria-label', 'Invoices')
+    host.innerHTML = '<div hidden data-scroll-cue-message></div><div data-scroll-cue-viewport><table></table></div>'
+    const message = required(host.firstElementChild)
+    const viewport = required(host.lastElementChild)
+    const table = required(viewport.firstElementChild)
+    document.body.append(host)
+    expect(host.firstElementChild).toBe(message)
+    expect(viewport.getAttribute('aria-label')).toBe('Invoices')
+    expect(table.parentElement).toBe(viewport)
+    const next = document.createElement('table')
+    viewport.replaceChildren(next)
+    await Promise.resolve()
+    host.removeAttribute('scroll-cue')
+    expect(host.children).toHaveLength(2)
+    expect(host.firstElementChild).toBe(message)
+    expect(message.childNodes).toHaveLength(0)
+    expect(viewport.hasAttribute('role')).toBe(false)
+    expect(next.parentElement).toBe(viewport)
+    expect(host.getAttribute('aria-label')).toBe('Invoices')
+    host.setAttribute('scroll-cue', '')
+    expect(host.lastElementChild).toBe(viewport)
   })
 
   it('leaves the authored table in place without scroll-cue', () => {
@@ -501,7 +527,7 @@ describe('lumen-data-table records', () => {
 })
 
 describe('lumen-data-table loading and empty states', () => {
-  it('renders skeleton rows that are never selectable, sortable or counted', () => {
+  it('renders skeleton rows that are never selectable, sortable or counted', async () => {
     const element = new LumenDataTableElement()
     const changes: unknown[] = []
 
@@ -524,8 +550,11 @@ describe('lumen-data-table loading and empty states', () => {
     const status = required(element.querySelector('[role="status"]'))
     const skeletons = [...element.querySelectorAll<HTMLTableRowElement>('tbody tr')]
 
-    expect(element.getAttribute('aria-busy')).toBe('true')
+    expect(status.closest('[aria-busy="true"]')).toBeNull()
+    expect(element.querySelector('table')?.getAttribute('aria-busy')).toBe('true')
     expect(status.className).toBe('ui-sr-only')
+    expect(status.textContent).toBe('')
+    await Promise.resolve()
     expect(status.textContent).toBe('Loading rows')
     expect(status.nextElementSibling?.tagName).toBe('TABLE')
     expect(skeletons).toHaveLength(3)
@@ -561,7 +590,47 @@ describe('lumen-data-table loading and empty states', () => {
     expect(required(element.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')).disabled).toBe(false)
   })
 
-  it('bounds loading-rows and updates the status label', () => {
+  it('does not announce a load cancelled during connection', async () => {
+    const element = new LumenDataTableElement()
+    element.setAttribute('loading', '')
+    element.columns = [{ key: 'name' }]
+    document.body.append(element)
+    const status = required(element.querySelector('[role="status"]'))
+    element.setAttribute('loading-label', 'Fetching clients')
+    element.rows = [{ id: 'a', name: 'Ada' }]
+    expect(status.textContent).toBe('')
+    element.removeAttribute('loading')
+    await Promise.resolve()
+    expect(element.querySelector('table')?.hasAttribute('aria-busy')).toBe(false)
+    expect(status.textContent).toBe('')
+    expect(element.querySelector('tbody')?.textContent).toBe('Ada')
+
+    element.setAttribute('loading', '')
+    expect(element.querySelector('[role="status"]')).toBe(status)
+    expect(status.textContent).toBe('Fetching clients')
+  })
+
+  it('drops a pending announcement on disconnect and reads the latest label on reconnect', async () => {
+    const element = new LumenDataTableElement()
+    element.innerHTML = tableMarkup
+    document.body.append(element)
+    const status = required(element.querySelector('[role="status"]'))
+    const table = required(element.querySelector('table'))
+    element.setAttribute('loading', '')
+    element.remove()
+    await Promise.resolve()
+    expect(status.textContent).toBe('')
+
+    element.setAttribute('loading-label', 'Updating plans')
+    document.body.append(element)
+    expect(status.textContent).toBe('')
+    await Promise.resolve()
+    expect(element.querySelector('[role="status"]')).toBe(status)
+    expect(element.firstElementChild).toBe(table)
+    expect(status.textContent).toBe('Updating plans')
+  })
+
+  it('bounds loading-rows and updates the status label', async () => {
     const element = new LumenDataTableElement()
 
     element.setAttribute('loading', '')
@@ -586,10 +655,15 @@ describe('lumen-data-table loading and empty states', () => {
     element.setAttribute('loading-label', 'Fetching teammates')
 
     expect(element.querySelectorAll('[role="status"]')).toHaveLength(1)
-    expect(element.querySelector('[role="status"]')?.textContent).toBe('Fetching teammates')
+    const status = required(element.querySelector('[role="status"]'))
+    expect(status.textContent).toBe('')
+    await Promise.resolve()
+    expect(status.textContent).toBe('Fetching teammates')
+    element.setAttribute('loading-label', 'Still fetching')
+    expect(status.textContent).toBe('Still fetching')
   })
 
-  it('renders the empty row once loading ends and keeps rows when loading again', () => {
+  it('renders the empty row once loading ends and keeps rows when loading again', async () => {
     const element = new LumenDataTableElement()
 
     element.setAttribute('selectable', '')
@@ -597,6 +671,7 @@ describe('lumen-data-table loading and empty states', () => {
     element.columns = [{ key: 'name' }, { key: 'team' }]
     document.body.append(element)
     element.removeAttribute('loading')
+    await Promise.resolve()
 
     const empty = required(element.querySelector<HTMLTableCellElement>('tbody td.ui-table__empty'))
     const status = required(element.querySelector('[role="status"]'))
@@ -617,7 +692,8 @@ describe('lumen-data-table loading and empty states', () => {
     element.rows = [{ id: 'a', name: 'Ada', team: 'Core' }]
     element.setAttribute('loading', 'true')
 
-    expect(element.getAttribute('aria-busy')).toBe('true')
+    expect(element.querySelector('table')?.getAttribute('aria-busy')).toBe('true')
+    expect(status.closest('[aria-busy="true"]')).toBeNull()
     // Re-rendering rows keeps the same live region in place.
     expect(element.querySelector('[role="status"]')).toBe(status)
     expect(element.firstElementChild).toBe(status)
@@ -637,7 +713,8 @@ describe('lumen-data-table loading and empty states', () => {
 
     element.setAttribute('loading', '')
 
-    expect(element.firstElementChild?.getAttribute('role')).toBe('status')
+    expect(element.firstElementChild?.tagName).toBe('TABLE')
+    expect(element.lastElementChild?.getAttribute('role')).toBe('status')
 
     element.removeAttribute('loading')
 

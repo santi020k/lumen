@@ -4,10 +4,10 @@
 @import "../parts/spinner.css";
 @import "../parts/input.css";
 @import "../parts/label.css";
+@import "../parts/search-field.css";
 @import "../parts/dialog.css";
 @import "../parts/dialog-header.css";
 @import "../parts/dialog-title.css";
 @import "../parts/dialog-body.css";
 @import "../parts/dialog-close.css";
 @import "../parts/search-dialog.css";
-@import "../parts/search-field.css";

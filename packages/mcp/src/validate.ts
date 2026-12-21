@@ -8,6 +8,7 @@ import type {
 } from './data.js'
 import { loadLumenData } from './data.js'
 import { iconNameStatus, nearestIconNames } from './icons.js'
+import { reactNativeIconMigration } from './migration.js'
 import type { LumenProjectUsage } from './project.js'
 import type { LumenToolResult } from './tools.js'
 import { propTranslationFor, translationFor, translationText } from './translations.js'
@@ -19,6 +20,7 @@ import {
   isWhitespace,
   lineStarts,
   lumenComponentKey,
+  lumenImportBinding,
   lumenImportName,
   type MarkupScan,
   normalizedName,
@@ -102,6 +104,7 @@ export const maxValidationCodeLength = 200_000
 
 const maxIssues = 200
 const maxChildrenWindow = 2_000
+const maxVariantExamples = 5
 
 const frameworkPackages: Record<LumenFramework, string> = {
   astro: '@santi020k/lumen-astro',
@@ -602,9 +605,27 @@ const checkImports = (context: ValidationContext): void => {
   }
 }
 
+const reactOnlyParts = new Set([
+  'DialogDescription',
+  'IconButton',
+  'TableBody',
+  'TableHeader',
+  'TableRow',
+  'TabsContent'
+])
+
+const isAvailablePart = (context: ValidationContext, name: string, source: string): boolean => {
+  const framework = sourceFramework(source) ?? context.framework
+  return (
+    context.index.reactParts.has(name) &&
+    (framework === 'react' || (framework === 'astro' && !reactOnlyParts.has(name)))
+  )
+}
+
 const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 'part' | 'unknown' | null => {
   const elements = context.framework === 'elements'
-  const name = elements ? tag.name : lumenImportName(context.imports, tag.name)
+  const binding = elements ? null : lumenImportBinding(context.imports, tag.name)
+  const name = elements ? tag.name : (binding?.imported ?? null)
 
   if (name === null || (elements && !name.startsWith('lumen-'))) return null
 
@@ -614,7 +635,7 @@ const resolveTag = (context: ValidationContext, tag: ScannedTag): ResolvedTag | 
 
   // Compound parts carry their own props; the catalog checks apply to the component, not its parts.
   // Astro ships its parts, such as StepsItem and TableCell, under the React part names.
-  return context.framework !== 'elements' && context.index.reactParts.has(name) ? 'part' : 'unknown'
+  return binding && isAvailablePart(context, name, binding.source) ? 'part' : 'unknown'
 }
 
 const voidElements = new Set([
@@ -1070,9 +1091,8 @@ const labelTargets = (context: ValidationContext, tags: readonly ScannedTag[]): 
   return targets
 }
 
-// --- Lumen 6 removals and icon names --------------------------------------------------------------
-// Data comes from the snapshot: icons (icons/lumen.icons.json plus the lumen doctor removal tables)
-// and removalsV6 (registry/lumen-6-contract.json removedExports with v6-removals.ts replacements).
+// --- Removed APIs and icon names ------------------------------------------------------------------
+// The snapshot pairs the Lumen 6 doctor replacement tables with both versioned migration contracts.
 
 const maxIconSuggestionLookups = 20
 const maxQuotedValueLength = 80
@@ -1169,20 +1189,6 @@ const checkRemovedMarkup = (context: ValidationContext, tag: ScannedTag, compone
   }
 }
 
-const removedExportCache = new WeakMap<LumenData, Map<string, LumenRemovedExportSnapshot>>()
-
-const removedExportIndex = (data: LumenData): Map<string, LumenRemovedExportSnapshot> => {
-  const cached = removedExportCache.get(data)
-
-  if (cached) return cached
-
-  const index = new Map(data.removalsV6.exports.map(entry => [`${entry.module}#${entry.name}`, entry]))
-
-  removedExportCache.set(data, index)
-
-  return index
-}
-
 const removedExportSuggestion = (removed: LumenRemovedExportSnapshot): string => {
   const { importName, note, replacement, replacementModule } = removed
 
@@ -1196,13 +1202,90 @@ const removedExportSuggestion = (removed: LumenRemovedExportSnapshot): string =>
   return `Import ${binding} from ${replacementModule}${use} instead.${note ? ` ${note}` : ''}`
 }
 
+interface RemovedImport {
+  version: 6 | 7
+  suggestion: string
+}
+
+const removedExportCache = new WeakMap<LumenData, Map<string, RemovedImport>>()
+
+// Beyond the release contract, doctor checks additional type-only imports and the
+// Elements /define entry, which used to expose the same constructors as the root.
+const movedPhoneTypes = ['LumenPhoneCountry', 'LumenPhoneCountryOptions', 'LumenPhoneNumber']
+const movedTypesV7 = [
+  ...movedPhoneTypes.map(name => `@santi020k/lumen-core#${name}`),
+  ...[...movedPhoneTypes, 'LumenIconName', 'LumenPhoneInputProps'].map(name => `@santi020k/lumen-react-native#${name}`)
+]
+
+const v7ImportSuggestion = (source: string, name: string, guidance: ReadonlyMap<string, string>): string => {
+  const migration = (id: string): string => guidance.get(id) ?? 'Check lumen_get_migration for the Lumen 7 replacement.'
+
+  if (source === '@santi020k/lumen') return migration('retired-v5-migration')
+
+  if (source === '@santi020k/lumen-elements') {
+    const phone = name.includes('Phone') || name === 'LumenCountryFlagElement'
+    const register = phone ? 'defineLumenPhoneElements' : 'defineLumenChartElements'
+
+    return `Import ${name} from ${source}/${phone ? 'phone' : 'charts'}. Use ${register} from the same subpath for synchronous registration.`
+  }
+
+  if (source === '@santi020k/lumen-react-native') {
+    if (name.includes('Icon')) return reactNativeIconMigration
+    if (name === 'resolveLumenPhoneNumber')
+      return 'For native code, import resolveLumenPhoneNumber from @santi020k/lumen-core/phone. For shared web code, await loadLumenPhoneEngine from @santi020k/lumen-react-native/phone and call its resolveLumenPhoneNumber.'
+
+    return migration('react-native-phone-subpath')
+  }
+
+  if (name === 'getLumenPhoneFlagSource') return migration('phone-flags-on-demand')
+
+  return migration(name.includes('Icon') ? 'icons-on-demand' : 'core-phone-subpath')
+}
+
+const removedExportIndex = (data: LumenData): Map<string, RemovedImport> => {
+  const cached = removedExportCache.get(data)
+
+  if (cached) return cached
+
+  const index = new Map<string, RemovedImport>()
+  for (const entry of data.removalsV6.exports)
+    index.set(`${entry.module}#${entry.name}`, { suggestion: removedExportSuggestion(entry), version: 6 })
+
+  const guidance = new Map(data.migrationV7.changes.map(change => [change.id, change.migration]))
+  for (const key of [...data.migrationV7.removedExports, ...movedTypesV7]) {
+    const [source, name] = key.split('#')
+    if (!source || !name) continue
+
+    const removal: RemovedImport = { suggestion: v7ImportSuggestion(source, name, guidance), version: 7 }
+
+    index.set(key, removal)
+    if (source === '@santi020k/lumen-elements') index.set(`${source}/define#${name}`, removal)
+  }
+
+  removedExportCache.set(data, index)
+
+  return index
+}
+
 /**
  * Names other libraries export that Lumen doesn't, such as DialogContent or useTheme, imported from a
  * Lumen package. The suggestion gives the Lumen form, so the next attempt is right without a lookup.
  */
 const checkTranslatedImports = (context: ValidationContext): void => {
   for (const { imported, source, start } of context.imports.specifiers) {
-    if (!isLumenSource(source) || context.index.byName.has(imported) || context.index.reactParts.has(imported)) continue
+    if (!isLumenSource(source) || context.index.byName.has(imported) || isAvailablePart(context, imported, source))
+      continue
+
+    if (reactOnlyParts.has(imported)) {
+      context.reportedImports.add(imported)
+      context.report(start, {
+        message: `${source} has no ${imported} export.`,
+        ruleId: 'unknown-component',
+        severity: 'error',
+        suggestion: 'This part is available in Lumen React. Use the documented composition for this adapter.'
+      })
+      continue
+    }
 
     const translation = translationFor(imported)
 
@@ -1229,10 +1312,10 @@ const checkRemovedImports = (context: ValidationContext): void => {
 
     if (removed) {
       context.report(start, {
-        message: `${imported} was removed from ${source} in Lumen 6.`,
+        message: `${imported} was removed from ${source} in Lumen ${removed.version}.`,
         ruleId: 'removed-api',
         severity: 'error',
-        suggestion: removedExportSuggestion(removed)
+        suggestion: removed.suggestion
       })
     } else if (renamed !== undefined) {
       context.report(start, {
@@ -1625,13 +1708,18 @@ const checkNewVariants = (context: ValidationContext, tag: ScannedTag, project: 
     if (value === null || isDynamicValue(value)) continue
 
     const counts = usage.props?.[entry.name] ?? {}
+    if (Object.hasOwn(counts, value)) continue
+
     const values = Object.keys(counts)
 
     // A value the project sets from an expression may be any value, so only literal-only props compare.
-    if (values.includes(value) || values.some(isDynamicValue)) continue
+    if (values.some(isDynamicValue)) continue
 
     const written = `${key} ${entry.name}="${quoted(value)}"`
-    const counted = values.map(used => `"${used}" (${counts[used] ?? 0})`).join(', ')
+    const examples = values.slice(0, maxVariantExamples)
+    const extra = values.length - examples.length
+    const counted = examples.map(used => `"${used}" (${counts[used] ?? 0})`).join(', ')
+    const more = extra > 0 ? `, plus ${extra} other ${extra === 1 ? 'value' : 'values'}` : ''
     const elements = `${usage.count} ${key} ${usage.count === 1 ? 'tag' : 'tags'}`
     const unset = values.reduce((remaining, used) => remaining - (counts[used] ?? 0), usage.count)
     const unsetNote = unset > 0 ? ` and leave it unset on ${unset}` : ''
@@ -1641,13 +1729,13 @@ const checkNewVariants = (context: ValidationContext, tag: ScannedTag, project: 
       component: key,
       message:
         values.length > 0
-          ? `${written} isn't used anywhere in the project; its ${elements} ${usage.count === 1 ? 'uses' : 'use'} ${entry.name} ${counted}${unsetNote}.${partial}`
+          ? `${written} isn't used anywhere in the project; its ${elements} ${usage.count === 1 ? 'uses' : 'use'} ${entry.name} ${counted}${more}${unsetNote}.${partial}`
           : `${written} is new: the project's ${elements} never set ${entry.name}.${partial}`,
       ruleId: 'new-variant',
       severity: 'info',
       suggestion:
         values.length > 0
-          ? `Use ${usedValueList(entry.name, values)}${orUnset} where the meaning matches an existing page; keep "${quoted(value)}" only for a new meaning.`
+          ? `Use ${usedValueList(entry.name, examples)}${orUnset} where the meaning matches an existing page; keep "${quoted(value)}" only for a new meaning.`
           : `Leave ${entry.name} unset to match the project, unless "${quoted(value)}" marks a new meaning.`
     })
   }
@@ -1657,6 +1745,20 @@ const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
   noteMarkedElement(context, tag)
 
   const resolved = resolveTag(context, tag)
+
+  if (
+    resolved === 'part' &&
+    lumenImportName(context.imports, tag.name) === 'IconButton' &&
+    !tag.spread &&
+    !mayName(tag.attributes.find(entry => entry.name === 'aria-label'))
+  ) {
+    context.report(tag.start, {
+      message: 'IconButton requires a non-empty aria-label.',
+      ruleId: 'missing-accessible-name',
+      severity: 'error',
+      suggestion: 'Name the action, for example aria-label="Save".'
+    })
+  }
 
   checkNameFromContent(context, tag, resolved)
 

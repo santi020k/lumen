@@ -8,6 +8,7 @@ use dioxus::prelude::*;
 
 use crate::class::{Glass, Orientation, compose};
 use crate::hooks::use_unique_id;
+use crate::inputs::number_field_host::use_scripting;
 
 #[derive(Clone)]
 struct TabsContext {
@@ -138,9 +139,16 @@ pub struct TabsListProps {
 pub fn TabsList(props: TabsListProps) -> Element {
     let tabs = use_tabs("TabsList");
     let orientation = tabs.orientation.as_str();
+    let native = use_scripting() == Some(false);
 
     rsx! {
-        div { aria_orientation: orientation, role: "tablist", ..props.attributes, {props.children} }
+        div {
+            aria_orientation: orientation,
+            role: "tablist",
+            "data-ui-dioxus-native": native.then_some("true"),
+            ..props.attributes,
+            {props.children}
+        }
     }
 }
 
@@ -158,6 +166,14 @@ pub struct TabsTriggerProps {
     pub attributes: Vec<Attribute>,
     /// Trigger label.
     pub children: Element,
+}
+
+/// Without mounted handles, every key still targets the original button after selection moves.
+fn navigation_index(enabled: &[String], target: &str, selected: Option<&str>) -> usize {
+    selected
+        .and_then(|value| enabled.iter().position(|entry| entry == value))
+        .or_else(|| enabled.iter().position(|entry| entry == target))
+        .unwrap_or(0)
 }
 
 fn next_index(key: &Key, current: usize, len: usize, orientation: Orientation) -> Option<usize> {
@@ -225,7 +241,11 @@ pub fn TabsTrigger(props: TabsTriggerProps) -> Element {
                     return;
                 }
 
-                let current = enabled.iter().position(|entry| *entry == key_value).unwrap_or(0);
+                let current = navigation_index(
+                    &enabled,
+                    &key_value,
+                    key_tabs.mounted.peek().is_empty().then_some(key_tabs.selected.peek().as_str()),
+                );
 
                 if let Some(index) =
                     next_index(&event.key(), current, enabled.len(), key_tabs.orientation)
@@ -284,7 +304,24 @@ pub fn TabsPanel(props: TabsPanelProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::{Key, Orientation, next_index};
+    use super::{Key, Orientation, navigation_index, next_index};
+
+    #[test]
+    fn repeated_arrows_follow_selection_without_mounted_handles() {
+        let enabled = ["a", "b", "c"].map(String::from);
+        let current = navigation_index(&enabled, "a", Some("b"));
+        assert_eq!(
+            next_index(
+                &Key::ArrowRight,
+                current,
+                enabled.len(),
+                Orientation::Horizontal
+            ),
+            Some(2)
+        );
+        assert_eq!(navigation_index(&enabled, "b", Some("removed")), 1);
+        assert_eq!(navigation_index(&enabled, "a", None), 0);
+    }
 
     #[test]
     fn arrow_keys_loop_through_tabs() {

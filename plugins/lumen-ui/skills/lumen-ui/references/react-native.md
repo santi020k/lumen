@@ -34,10 +34,13 @@ whole catalog wherever that entry is imported.
 
 Use `lumen_get_setup` with `target: "react-native"` and native component lookup with
 `platform: "react-native"`. Confirm React, React Native, and SVG peer ranges for the installed
-version. Date fields use the `/datetime` entry and its optional `@react-native-community/datetimepicker`
-peer; add it only when needed. The phone field, flags and country helpers use the `/phone` entry.
+version. When using date or time fields from `/datetime`, add the optional picker with
+`pnpm add @react-native-community/datetimepicker@^9.1.0`. The phone field, flags and country helpers
+use the `/phone` entry.
 Themes render the system font by default; pass `fonts="bundled"` to `LumenProvider` only after
-registering the fonts from `/fonts`, as the package README shows.
+registering the fonts from `/fonts`, as the package README shows. For v7’s compact Mono preset,
+import `monoTheme` from `@santi020k/lumen-react-native/themes/mono` and pass
+`definition={monoTheme}` to the provider. Its bundled family is JetBrains Mono.
 
 ## HarmonyOS preview
 

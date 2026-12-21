@@ -29,11 +29,11 @@ pub use breadcrumb::{
     breadcrumb_items,
 };
 pub use chrome::{
-    AppHeader, AppHeaderProps, ContextNavigation, ContextNavigationProps, NavigationVariant,
-    Sidebar, SidebarCollapse, SidebarItem, SidebarItemProps, SidebarProps, SidebarTrigger,
-    SidebarTriggerAction, SidebarTriggerProps, SiteFooter, SiteFooterGroup, SiteFooterGroupProps,
-    SiteFooterLink, SiteFooterProps, SiteHeader, SiteHeaderCollapse, SiteHeaderItem,
-    SiteHeaderProps,
+    AppHeader, AppHeaderProps, Banner, BannerProps, ContextNavigation, ContextNavigationProps,
+    NavigationVariant, Sidebar, SidebarCollapse, SidebarItem, SidebarItemProps, SidebarProps,
+    SidebarTrigger, SidebarTriggerAction, SidebarTriggerProps, SiteFooter, SiteFooterGroup,
+    SiteFooterGroupProps, SiteFooterLink, SiteFooterProps, SiteHeader, SiteHeaderCollapse,
+    SiteHeaderItem, SiteHeaderProps,
 };
 pub use command::{
     Command, CommandEmpty, CommandEmptyProps, CommandInput, CommandInputProps, CommandItem,

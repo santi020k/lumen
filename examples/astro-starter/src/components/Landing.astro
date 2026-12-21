@@ -1,32 +1,26 @@
 ---
 import '../styles/landing.css'
 
-import {
-  Accordion,
-  ButtonLink,
-  Card,
-  CardDescription,
-  CardTitle,
-  Code,
-  CodeTabs,
-  Container,
-  FeatureGrid,
-  FeatureGridItem,
-  Hero,
-  Icon,
-  Kbd,
-  Link,
-  Pill,
-  RevealGroup,
-  ScrollReveal,
-  SectionHeader,
-  SplitText,
-  Stat,
-  StatGroup,
-  StatLabel,
-  StatValue,
-  VisualEffect
-} from '@santi020k/lumen-astro'
+import Accordion from '@santi020k/lumen-astro/components/Accordion'
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Card from '@santi020k/lumen-astro/components/Card'
+import CardDescription from '@santi020k/lumen-astro/components/CardDescription'
+import CardTitle from '@santi020k/lumen-astro/components/CardTitle'
+import Code from '@santi020k/lumen-astro/components/Code'
+import CodeTabs from '@santi020k/lumen-astro/components/CodeTabs'
+import Container from '@santi020k/lumen-astro/components/Container'
+import FeatureGrid from '@santi020k/lumen-astro/components/FeatureGrid'
+import FeatureGridItem from '@santi020k/lumen-astro/components/FeatureGridItem'
+import Hero from '@santi020k/lumen-astro/components/Hero'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Kbd from '@santi020k/lumen-astro/components/Kbd'
+import Link from '@santi020k/lumen-astro/components/Link'
+import Pill from '@santi020k/lumen-astro/components/Pill'
+import RevealGroup from '@santi020k/lumen-astro/components/RevealGroup'
+import ScrollReveal from '@santi020k/lumen-astro/components/ScrollReveal'
+import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
+import SplitText from '@santi020k/lumen-astro/components/SplitText'
+import VisualEffect from '@santi020k/lumen-astro/components/VisualEffect'
 
 import { astroThemesUrl, starterSetupCommands } from '../lib/setup'
 import { starterThemes } from '../scripts/themes'
@@ -99,13 +93,6 @@ const downloadHref = 'https://lumen.santi020k.com/downloads/lumen-astro-starter.
 const guideHref = 'https://lumen.santi020k.com/guides/build-an-astro-starter'
 const docsHref = 'https://lumen.santi020k.com/docs/frameworks/astro'
 
-const stats = [
-  { value: String(starterPages.length), label: 'Templates' },
-  { value: String(starterThemes.length), label: 'Theme families' },
-  { value: '2', label: 'Color modes' },
-  { value: 'MIT', label: 'License' }
-] as const
-
 const features = [
   {
     art: 'modes',
@@ -113,7 +100,7 @@ const features = [
     size: 'wide',
     title: 'Light and dark',
     description:
-      'Every family ships both modes. A first visit follows the system, and the header toggle remembers the choice.'
+      'Follow your device or use the header toggle. Switch back to the mode your device uses to follow it again.'
   },
   {
     art: 'keys',
@@ -157,31 +144,23 @@ const features = [
 <Container size="lg" class="starter-landing-hero">
   <Hero
     layout="split"
-    eyebrow="Free Astro starter · Lumen UI 6"
-    footnote="Open source under the MIT license. Free for personal and commercial projects."
+    eyebrow="Astro starter · Lumen UI 7"
+    footnote="Free for personal and commercial use · MIT"
   >
     <Fragment slot="title">
-      <SplitText as="span" text="Make room for" trigger="load" />{' '}
-      <SplitText as="span" class="starter-title-quiet" offset={3} text="your next idea." trigger="load" />
+      <SplitText as="span" text="Your next site," trigger="load" />{' '}
+      <SplitText as="span" class="starter-landing-emphasis" offset={3} text="in your colors." trigger="load" />
     </Fragment>
     <Fragment slot="description">
-      {templateCount} free templates: this landing page plus {templateList} pages, in {familyCount} theme families with
-      light and dark modes. Every part is a public Lumen component you can read and change.
+      {templateCount} editable Astro templates in {familyCount} themes. Pick a look for this landing page, then try
+      it on the {templateList}.
     </Fragment>
     <Fragment slot="actions">
       <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
-      <ButtonLink href="#templates" variant="secondary">Browse the templates</ButtonLink>
+      <ButtonLink href="#templates" variant="outline">Browse templates</ButtonLink>
     </Fragment>
     <HeroPreview slot="aside" />
   </Hero>
-  <StatGroup class="starter-landing-stats">
-    {stats.map(stat => (
-      <Stat variant="bare">
-        <StatValue>{stat.value}</StatValue>
-        <StatLabel>{stat.label}</StatLabel>
-      </Stat>
-    ))}
-  </StatGroup>
 </Container>
 
 <Container as="section" size="lg" class="starter-section starter-landing-section" id="templates">
@@ -189,8 +168,8 @@ const features = [
     <SectionHeader
       class="starter-section-header"
       eyebrow="Templates"
-      title="Pick a page. Make it yours."
-      description="Every template shares one header, one theme picker, and the same Lumen tokens, so a change in one place carries everywhere."
+      title="Choose a starting point"
+      description="Open a template to see how your theme looks on a different page."
     />
   </ScrollReveal>
   <ScrollReveal>
@@ -221,11 +200,14 @@ const features = [
     <SectionHeader
       class="starter-section-header"
       eyebrow="Themes"
-      title={`${capitalize(familyCount)} theme families. One codebase.`}
-      description="Choose a family to restyle every template. The header picker follows along, and this browser remembers your choice."
+      title={`Explore ${familyCount} theme families`}
+      description="Choose a family to change the type, colors and shape of every template."
     />
   </ScrollReveal>
   <ThemeGallery />
+  <script>
+    import '../scripts/landing'
+  </script>
   <p class="starter-fine starter-landing-theme-hint">
     <Icon name="sun-moon" size="sm" />
     Switch light and dark with the toggle in the header. Every swatch follows the mode you pick.

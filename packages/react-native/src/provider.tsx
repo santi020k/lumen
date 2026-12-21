@@ -1,5 +1,7 @@
 import { createContext, type ReactNode, use, useMemo } from 'react'
 import { useColorScheme } from 'react-native'
+import type { LumenSafeAreaInsets } from './overlay-components.js'
+import { SafeAreaContext, useLumenSafeAreaInsets } from './safe-area.js'
 
 import {
   createLumenTheme,
@@ -17,6 +19,8 @@ const MotionOverrideContext = createContext<LumenMotionIntensity | undefined>(un
 
 export interface LumenProviderProps {
   children: ReactNode
+  /** Insets supplied by the host safe-area provider, in logical pixels. */
+  safeAreaInsets?: LumenSafeAreaInsets
   scheme?: LumenColorScheme | 'system'
   definition?: LumenThemeDefinition
   /**
@@ -41,6 +45,7 @@ const resolveLumenProviderScheme = (
 
 export const LumenProvider = ({
   children,
+  safeAreaInsets,
   definition,
   fonts = 'system',
   motionIntensity,
@@ -48,6 +53,7 @@ export const LumenProvider = ({
   scheme = 'system',
   theme
 }: LumenProviderProps) => {
+  const insets = useLumenSafeAreaInsets(safeAreaInsets)
   const systemScheme = useColorScheme()
   const resolvedScheme = resolveLumenProviderScheme(scheme, systemScheme)
 
@@ -65,7 +71,9 @@ export const LumenProvider = ({
 
   return (
     <MotionOverrideContext value={theme ? theme.motion?.intensity : motionIntensity}>
-      <LumenThemeContext value={value}>{children}</LumenThemeContext>
+      <SafeAreaContext value={insets}>
+        <LumenThemeContext value={value}>{children}</LumenThemeContext>
+      </SafeAreaContext>
     </MotionOverrideContext>
   )
 }

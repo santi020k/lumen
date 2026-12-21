@@ -33,7 +33,7 @@ import { readCrateVersion } from '../../../scripts/sync-dioxus-version.mjs'
 
 import { createCatalogHash } from './catalog-hash.mjs'
 import { buildReactTypeResolver } from './react-types.mjs'
-import { buildSetup, buildThemes } from './themes-setup-data.mjs'
+import { arkuiRegistryCommand, buildSetup, buildThemes } from './themes-setup-data.mjs'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 
@@ -403,7 +403,10 @@ const parseReactParts = (source, symbols, componentNames) => {
   for (const symbol of symbols) {
     if (catalog.has(symbol) || !isUppercaseLetter(symbol.charAt(0))) continue
 
-    const root = roots.find(name => symbol.startsWith(name) && isUppercaseLetter(symbol.charAt(name.length)))
+    const root =
+      symbol === 'IconButton'
+        ? 'Button'
+        : roots.find(name => symbol.startsWith(name) && isUppercaseLetter(symbol.charAt(name.length)))
 
     if (root) owners.set(symbol, root)
   }
@@ -1469,6 +1472,7 @@ const loadWorkspaceFiles = async p => ({
   installCommandSource: await readIfExists(p('packages/core/src/install-command.ts')),
   nativeDocsSource: await readIfExists(p('apps/docs/src/data/native-components.ts')),
   arkuiDocsSource: await readIfExists(p('apps/docs/src/data/arkui-components.generated.ts')),
+  arkuiReadme: await readFile(p('packages/arkui/README.md'), 'utf8'),
   elementsSource: [
     await readIfExists(p('packages/elements/src/define.ts')),
     // Chart and phone elements load on demand from their own modules.
@@ -1479,6 +1483,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/consumer-behaviors.ts')),
     await readIfExists(p('packages/elements/src/components/foundations.ts')),
     await readIfExists(p('packages/elements/src/components/badge.ts')),
+    await readIfExists(p('packages/elements/src/components/banner.ts')),
     await readIfExists(p('packages/elements/src/components/button.ts')),
     await readIfExists(p('packages/elements/src/components/button-link.ts')),
     await readIfExists(p('packages/elements/src/components/card.ts')),
@@ -1530,6 +1535,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/react/src/visual-interactions.tsx')),
     await readIfExists(p('packages/react/src/attachments.tsx')),
     await readIfExists(p('packages/react/src/amount-field.tsx')),
+    await readIfExists(p('packages/react/src/banner.tsx')),
     await readIfExists(p('packages/react/src/components.tsx')),
     await readIfExists(p('packages/react/src/form-primitives.tsx')),
     await readIfExists(p('packages/react/src/inline-edit.tsx')),
@@ -1605,7 +1611,8 @@ const reactNativeSubpaths = new Map([
   ['LumenDateField', '/datetime'],
   ['LumenDateRangeField', '/datetime'],
   ['LumenPhoneInput', '/phone'],
-  ['LumenPhoneNumberView', '/phone']
+  ['LumenPhoneNumberView', '/phone'],
+  ['LumenTimeField', '/datetime']
 ])
 
 const nativePlatformConfigs = {
@@ -1620,17 +1627,23 @@ const nativePlatformConfigs = {
     adapter: 'arkUI',
     docsPlatform: 'harmonyos',
     importStatement: symbol => `import { ${symbol} } from '@santi020k/lumen-arkui'`,
-    install: () =>
-      'Pilot source module. From a pinned checkout of https://github.com/santi020k/lumen, add "@santi020k/lumen-arkui": "file:../path/to/lumen/packages/arkui" to the dependencies in the consuming module\'s oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).',
+    install: ({ arkuiCommand }) =>
+      `Install the published pilot with \`${arkuiCommand}\` and check its exports. For preview APIs, pin a matching checkout of https://github.com/santi020k/lumen, add "@santi020k/lumen-arkui": "file:../path/to/lumen/packages/arkui" to the consuming module's oh-package.json5 dependencies, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).`,
     setup:
-      'Render one LumenTheme inside a built-in application root container; it publishes the palette application-wide. The full phone/tablet catalog and five canonical font families have source implementations. Keep Pilot maturity until exact-release native build, phone rendering, interaction, and accessibility evidence is recorded and ohpm releases are automated. Use apps/playground-arkui for the SDK 24 native consumer build and shared examples. The API can change in any release.'
+      'Render one LumenTheme inside a built-in application root container to publish the palette application-wide. The source includes the full phone and tablet catalog and all bundled font families. Keep Pilot maturity until exact-release native build, phone rendering, interaction, and accessibility evidence is recorded and ohpm releases are automated. Use apps/playground-arkui for the SDK 24 native consumer build and shared examples. The API can change in any release.'
   },
   'react-native': {
     adapter: 'reactNative',
     docsPlatform: 'react-native',
     importStatement: symbol =>
       `import { ${symbol} } from '@santi020k/lumen-react-native${reactNativeSubpaths.get(symbol) ?? ''}'`,
-    install: () => 'pnpm add @santi020k/lumen-react-native',
+    install: (_release, symbol) => {
+      const command = 'pnpm add @santi020k/lumen-react-native react-native-svg'
+
+      return reactNativeSubpaths.get(symbol) === '/datetime'
+        ? `${command} @react-native-community/datetimepicker@^9.1.0`
+        : command
+    },
     setup: 'Mount one LumenProvider near the application root. Native adapters do not load CSS or the Astro runtime.'
   },
   swiftui: {
@@ -1765,7 +1778,7 @@ const buildNativeImplementation = ({ config, implementation, nativeRegistry, pla
     })),
     exportName: implementation.exportName,
     importStatement: implementationOverride?.importStatement ?? config.importStatement(symbol),
-    install: (implementationOverride?.install ?? config.install)(release),
+    install: (implementationOverride?.install ?? config.install)(release, symbol),
     language: implementation.language,
     maturity: implementation.maturity,
     packageName: implementationOverride?.packageName ?? nativeRegistry.adapters[config.adapter].package,
@@ -2314,7 +2327,7 @@ const main = async () => {
     repoRoot,
     files,
     nativeRegistry,
-    releaseManifest.release
+    { ...releaseManifest.release, arkuiCommand: arkuiRegistryCommand(files.arkuiReadme) }
   )
 
   const chart = parseVisualizationColors(platformTokensSource)
@@ -2563,37 +2576,28 @@ const main = async () => {
     typeScale
   }
 
-  const packagePaths = {
-    '@santi020k/lumen-astro': 'packages/astro/package.json',
-    '@santi020k/lumen-core': 'packages/core/package.json',
-    '@santi020k/lumen-elements': 'packages/elements/package.json',
-    '@santi020k/lumen-mcp': 'packages/mcp/package.json',
-    '@santi020k/lumen-react': 'packages/react/package.json',
-    '@santi020k/lumen-react-native': 'packages/react-native/package.json',
-    '@santi020k/lumen-tokens': 'packages/tokens/package.json'
-  }
-
-  const packageVersions = {}
-
-  for (const [packageName, packagePath] of Object.entries(packagePaths)) {
-    const manifest = JSON.parse(await readFile(p(packagePath), 'utf8'))
-
-    Reflect.set(packageVersions, packageName, manifest.version)
-  }
-
-  packageVersions.LumenUI = releaseManifest.release.swift.tag.slice(1)
-  packageVersions.LumenWidgetUI = packageVersions.LumenUI
-  packageVersions.LumenPhone = packageVersions.LumenUI
-
-  for (const artifact of releaseManifest.release.compose.artifacts) {
-    packageVersions[artifact] = releaseManifest.release.compose.version
-  }
-
-  packageVersions[dioxus.crate.crate] = dioxus.crate.version
-  packageVersions['lumen-gpui-theme'] = readCrateVersion(await readFile(p('packages/gpui-theme/Cargo.toml'), 'utf8'))
+  // The release graph includes companions without component records. The ArkUI pilot has
+  // separate distribution and remains outside compatibility checks.
+  const { release } = releaseManifest
+  const swiftManifest = await readFile(p('Package.swift'), 'utf8')
+  const swiftProducts = [...swiftManifest.matchAll(/\.library\(name: "([A-Za-z0-9]+)"/g)].map(match => match[1])
+  const crates = [release.dioxus, release.gpuiFonts, release.gpuiTheme, release.gpui, release.gpuiCe]
+  const packageVersions = Object.fromEntries([
+    ...Object.entries(release.npm.packages).map(([name, entry]) => [name, entry.version]),
+    ...swiftProducts.map(name => [name, release.swift.tag.slice(1)]),
+    ...release.compose.artifacts.map(name => [name, release.compose.version]),
+    ...crates.map(entry => [entry.crate, entry.version])
+  ])
 
   // Install and setup facts for lumen_get_setup (themes-setup-data.mjs).
-  const setup = await buildSetup({ components, nativeComponents, packageVersions, releaseManifest, repoRoot })
+  const setup = await buildSetup({
+    components,
+    compileSdk: nativeRegistry.adapters.compose.toolchain.compileSdk,
+    nativeComponents,
+    packageVersions,
+    releaseManifest,
+    repoRoot
+  })
 
   const catalogHash = createCatalogHash({
     components,
@@ -2664,8 +2668,7 @@ const main = async () => {
           ...nativeComponents.flatMap(component =>
             Object.values(component.implementations).map(implementation => implementation.packageName)
           ),
-          dioxus.crate.crate,
-          'lumen-gpui-theme'
+          ...Object.keys(packageVersions)
         ])
       ],
       packageVersions,

@@ -120,6 +120,8 @@ test.each([
   ['/docs/mcp/reference', 'ai'],
   ['/docs/ai-skill', 'ai'],
   ['/docs/migrations/v5-to-v6', 'docs'],
+  ['/docs/migrations/v6-to-v7', 'docs'],
+  ['/docs/whats-new/v7', 'docs'],
   ['/docs/frameworks/dioxus', 'docs']
 ])('selects the appropriate visual for %s', (pathname, visual) => {
   expect(getSocialCardMetadata(page(pathname)).visual).toBe(visual)

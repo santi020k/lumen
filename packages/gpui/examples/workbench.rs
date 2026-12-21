@@ -13,7 +13,7 @@ use gpui_kit::component::{ActiveTheme as _, Icon, StyledExt as _, h_flex, v_flex
 use gpui_kit::{
     AppContext as _, Bounds, ClipboardItem, Context, Entity, InteractiveElement as _, IntoElement,
     ParentElement as _, Render, SharedString, StatefulInteractiveElement as _, Styled as _, Task,
-    TitlebarOptions, Window, WindowBounds, WindowOptions, div, px, size,
+    TaskExt as _, TitlebarOptions, Window, WindowBounds, WindowOptions, div, px, size,
 };
 use lumen_gpui::prelude::*;
 use lumen_gpui_theme::icons::lucide;
@@ -309,7 +309,7 @@ fn main() {
             cx,
             |window, cx| cx.new(|cx| Workbench::new(window, cx)),
         )
-        .expect("the workbench window opens");
+        .detach_and_log_err(cx);
         cx.activate(true);
     });
 }

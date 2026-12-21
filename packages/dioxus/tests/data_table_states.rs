@@ -20,11 +20,11 @@ use support::{Token, attribute, normalize_generated_ids, opening_tags, render, t
 const CUE_ICON: &str = r#"<svg aria-hidden="true" class="ui-icon__svg lucide-move-horizontal" fill="none" focusable="false" height="1em" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="m18 8 4 4-4 4"></path><path d="M2 12h20"></path><path d="m6 8-4 4 4 4"></path></svg>"#;
 
 /// lumen-react markup for `Table` with `scrollCue`, before any measurement.
-const REACT_TABLE_SCROLL_CUE: &str = r#"<div class="ui-table-scroll" data-ui-scroll-cue=""><div class="ui-scroll-cue" data-scroll-cue-message="" data-slot="scroll-cue" hidden="" id="_R_0_">{icon}<span>Scroll horizontally to compare</span></div><div aria-label="Table" data-scroll-cue-viewport="" role="region" tabindex="0" class="ui-table-wrap" data-slot="table"><table><tbody><tr><td>Cell</td></tr></tbody></table></div></div>"#;
+const REACT_TABLE_SCROLL_CUE: &str = r#"<div class="ui-table-scroll" data-ui-scroll-cue="" data-ui-owner="react"><div class="ui-scroll-cue" data-scroll-cue-message="" data-slot="scroll-cue" hidden="" id="_R_0_">{icon}<span>Scroll horizontally to compare</span></div><div aria-label="Table" data-scroll-cue-viewport="" role="region" tabindex="0" class="ui-table-wrap" data-slot="table"><table><tbody><tr><td>Cell</td></tr></tbody></table></div></div>"#;
 
 /// lumen-react markup for a condensed `Table` with a sticky header, a labelled scroll cue, and
 /// `aria-labelledby`.
-const REACT_TABLE_CONDENSED_CUE: &str = r#"<div class="ui-table-scroll" data-ui-scroll-cue=""><div class="ui-scroll-cue" data-scroll-cue-message="" data-slot="scroll-cue" hidden="" id="_R_0_">{icon}<span>Swipe to compare</span></div><div aria-labelledby="plans" data-scroll-cue-viewport="" role="region" tabindex="0" class="ui-table-wrap ui-table-wrap--condensed ui-table-wrap--sticky-header" data-slot="table"><table><tbody><tr><td>Cell</td></tr></tbody></table></div></div>"#;
+const REACT_TABLE_CONDENSED_CUE: &str = r#"<div class="ui-table-scroll" data-ui-scroll-cue="" data-ui-owner="react"><div class="ui-scroll-cue" data-scroll-cue-message="" data-slot="scroll-cue" hidden="" id="_R_0_">{icon}<span>Swipe to compare</span></div><div aria-labelledby="plans" data-scroll-cue-viewport="" role="region" tabindex="0" class="ui-table-wrap ui-table-wrap--condensed ui-table-wrap--sticky-header" data-slot="table"><table><tbody><tr><td>Cell</td></tr></tbody></table></div></div>"#;
 
 /// lumen-react markup for a records `Table`: the scroll cue does not apply, and the sticky header
 /// makes the frame a focusable, named region.
@@ -37,7 +37,7 @@ const REACT_DATA_TABLE_SLOTS: &str = r#"<div class="ui-data-table ui-table-wrap-
 
 /// lumen-react markup for a loading `DataTable` without rows: the status text and placeholder rows
 /// whose cells carry their column's classes.
-const REACT_DATA_TABLE_LOADING: &str = r#"<div class="ui-data-table" data-ui-datatable="true" data-ui-datatable-sort-mode="client" aria-busy="true"><span class="ui-sr-only" role="status">Loading members</span><table role="table"><thead role="rowgroup"><tr role="row"><th class="ui-table__cell--title" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Name</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Email</th></tr></thead><tbody aria-hidden="true" role="rowgroup"><tr class="ui-table__skeleton-row"><td class="ui-table__cell--title"><span class="ui-skeleton ui-skeleton--text"></span></td><td class="ui-table__cell--secondary"><span class="ui-skeleton ui-skeleton--text"></span></td></tr><tr class="ui-table__skeleton-row"><td class="ui-table__cell--title"><span class="ui-skeleton ui-skeleton--text"></span></td><td class="ui-table__cell--secondary"><span class="ui-skeleton ui-skeleton--text"></span></td></tr></tbody></table></div>"#;
+const REACT_DATA_TABLE_LOADING: &str = r#"<div class="ui-data-table" data-ui-datatable="true" data-ui-datatable-sort-mode="client"><span class="ui-sr-only" role="status">Loading members</span><table role="table" aria-busy="true"><thead role="rowgroup"><tr role="row"><th class="ui-table__cell--title" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Name</th><th class="ui-table__cell--secondary" data-ui-datatable-sort-bound="true" role="columnheader" scope="col" data-numeric="false">Email</th></tr></thead><tbody aria-hidden="true" role="rowgroup"><tr class="ui-table__skeleton-row"><td class="ui-table__cell--title"><span class="ui-skeleton ui-skeleton--text"></span></td><td class="ui-table__cell--secondary"><span class="ui-skeleton ui-skeleton--text"></span></td></tr><tr class="ui-table__skeleton-row"><td class="ui-table__cell--title"><span class="ui-skeleton ui-skeleton--text"></span></td><td class="ui-table__cell--secondary"><span class="ui-skeleton ui-skeleton--text"></span></td></tr></tbody></table></div>"#;
 
 /// lumen-react markup for a `DataTable` without rows and without loading: an empty status region
 /// and the default empty row.
@@ -73,12 +73,11 @@ fn classes(html: &str, tag: &str) -> Vec<Option<String>> {
 
 #[test]
 fn tables_with_scroll_cues_match_lumen_react() {
-    assert_react(
-        &render(rsx! {
-            Table { scroll_cue: true, {cell_table()} }
-        }),
-        REACT_TABLE_SCROLL_CUE,
-    );
+    let html = render(rsx! {
+        Table { scroll_cue: true, {cell_table()} }
+    });
+    assert!(html.contains(r#"data-ui-owner="dioxus""#), "{html}");
+    assert_react(&html, REACT_TABLE_SCROLL_CUE);
     assert_react(
         &render(rsx! {
             Table {

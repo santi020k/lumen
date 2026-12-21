@@ -1,6 +1,6 @@
 [package]
 name = "lumen-dioxus"
-version = "6.2.0"
+version = "7.0.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Lumen UI components for Dioxus: web, desktop, mobile, and Dioxus Native (Blitz)."
@@ -27,52 +27,64 @@ include = [
 ]
 
 [package.metadata.docs.rs]
-features = ["icon-names", "brand-icons", "fonts"]
+features = ["icon-names", "locale-data", "brand-icons", "fonts"]
 
 [dependencies]
 dioxus = { version = "0.7.10", default-features = false, features = ["macro", "html", "signals", "hooks", "document"] }
 # ICU4X is pure Rust and supports the same Rust 1.88 minimum on every renderer. Keep the
 # experimental currency/percent and compact APIs pinned together; see README localization notes.
 # icu_decimal's `alloc` builds the symbols of explicit numbering systems that ICU4X lacks.
-fixed_decimal = "=0.7.3"
-icu_decimal = { version = "=2.4.0", features = ["alloc", "unstable"] }
-icu_experimental = "=0.7.0"
-icu_locale = "=2.4.0"
-icu_plurals = "=2.4.0"
-icu_provider = "=2.4.0"
-writeable = "=0.6.4"
+fixed_decimal = { version = "=0.7.3", optional = true }
+icu_decimal = { version = "=2.4.0", features = ["alloc", "unstable"], optional = true }
+icu_experimental = { version = "=0.7.0", optional = true }
+icu_locale = { version = "=2.4.1", optional = true }
+icu_plurals = { version = "=2.4.0", optional = true }
+icu_provider = { version = "=2.4.0", optional = true }
+writeable = { version = "=0.6.4", optional = true }
 # Names the ICU4X provider types that the currency and plural overrides build. Keep it on the
 # zerovec release line the ICU4X crates above depend on.
-zerovec = { version = "0.11.9", default-features = false }
+zerovec = { version = "0.11.9", default-features = false, optional = true }
 
 # Timers for toasts, countdowns, and rolling text. Dioxus desktop and Native already run on Tokio;
-# the web renderer already uses gloo-timers 0.3.
+# the web renderer needs a timer backed by the browser event loop.
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
-tokio = { version = "1.54", default-features = false, features = ["time"] }
+tokio = { version = "1.55", default-features = false, features = ["time"] }
 
 [target.'cfg(target_family = "wasm")'.dependencies]
-gloo-timers = { version = "0.3", features = ["futures"] }
+gloo-timers = { version = "0.4.1", features = ["futures"] }
 
 [dev-dependencies]
 dioxus-ssr = "0.7.10"
 serde_json = "1"
 # Runs timer-driven paths (toast dismissal, copy resets) in tests.
-tokio = { version = "1.54", features = ["macros", "rt", "time"] }
+tokio = { version = "1.55", features = ["macros", "rt", "time"] }
 dioxus = { version = "0.7.10", default-features = false, features = ["macro", "html", "signals", "hooks", "launch"] }
 
 [features]
-default = ["icon-names"]
+default = ["icon-names", "locale-data"]
+# Localized display numbers, including currency and unit names. The English formatter
+# has its own tables and remains available without ICU4X or the CLDR locale tables.
+locale-data = [
+    "dep:fixed_decimal",
+    "dep:icu_decimal",
+    "dep:icu_experimental",
+    "dep:icu_locale",
+    "dep:icu_plurals",
+    "dep:icu_provider",
+    "dep:writeable",
+    "dep:zerovec",
+]
 # Resolve icons by name at runtime (`Icon { name: "trash" }`). Links the whole Lucide catalog into
 # any binary that renders an Icon; turn default features off to keep only the constants you use.
 icon-names = []
 # Font Awesome Free brand icons (CC BY 4.0), as `icons::brand` constants and `brand:<name>` names.
 brand-icons = []
-# The theme fonts (SIL OFL 1.1) as `LUMEN_FONTS_CSS`, which `LumenStyles` embeds. Adds about 680 KB
+# The theme fonts (SIL OFL 1.1) as `LUMEN_FONTS_CSS`, which `LumenStyles` embeds. Adds about 754 KB
 # of WOFF2 data URLs to the binary. Without it, text falls back to the system font.
 fonts = []
 # Renderers for the gallery examples, with the theme fonts. Off by default so `cargo test` stays
 # fast; apps pick their renderer in their own `dioxus` dependency instead.
-native-example = ["dioxus/native", "fonts"]
+native-example = ["dioxus/native", "fonts", "locale-data"]
 desktop-example = ["dioxus/desktop", "fonts"]
 web-example = ["dioxus/web", "dioxus/devtools", "fonts"]
 

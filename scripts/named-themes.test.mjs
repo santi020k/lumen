@@ -101,6 +101,11 @@ test('resolves product-theme typography, shape, elevation, border and density fr
   assert.equal(themes.signal.elevation, 'offset')
   assert.equal(themes.signal.motionIntensity, 'expressive')
   assert.equal(themes.studio.motionIntensity, 'calm')
+  assert.deepEqual(themes.mono.radii, { sm: 0, md: 0, lg: 0 })
+  assert.equal(themes.mono.flatCards, true)
+  assert.equal(themes.mono.typography.family, 'JetBrains Mono')
+  assert.equal(themes.mono.motionIntensity, 'calm')
+  assert.equal(themes.mono.density, 'compact')
   assert.equal(themes.aura.motionIntensity, 'expressive')
   assert.equal(themes.luminous.motionIntensity, undefined)
 

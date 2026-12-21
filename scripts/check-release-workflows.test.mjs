@@ -73,6 +73,7 @@ const releaseInputs = [
   '.github/workflows/publish-compose.yml',
   '.github/workflows/publish-dioxus.yml',
   '.github/workflows/publish-gpui-ce.yml',
+  '.github/workflows/publish-gpui-fonts.yml',
   '.github/workflows/publish-gpui-theme.yml',
   '.github/workflows/publish-gpui.yml',
   '.github/workflows/release.yml',
@@ -89,6 +90,8 @@ const releaseInputs = [
   'scripts/check-web-api-baseline.test.mjs',
   'scripts/check-web-consumer-evidence.mjs',
   'scripts/check-web-consumer-evidence.test.mjs',
+  'scripts/stage-v7-consumers.mjs',
+  'scripts/stage-v7-consumers.test.mjs',
   'scripts/check-approved-release-revision.mjs',
   'scripts/check-approved-release-revision.test.mjs',
   'scripts/check-coordinated-release-revision.mjs',
@@ -698,6 +701,23 @@ test('npm publication accepts a prior Swift pin only from its original release',
   ])
 })
 
+test('only a synced stable Swift package produces a public install summary', async () => {
+  const workflow = await readWorkflow('sync-swift-package.yml')
+
+  assertOrderedCommands(workflow, 'Swift package mirror', [
+    "github.event.workflow_run.conclusion == 'success'",
+    'gh release list --exclude-drafts --exclude-pre-releases',
+    'git merge-base --is-ancestor "$revision" HEAD',
+    'if (( major < 7 ))',
+    'if [[ "$latest" != "$RELEASE_TAG" ]]',
+    'bash .github/scripts/sync-swift-package.sh',
+    'echo "synced=true" >> "$GITHUB_OUTPUT"',
+    "if: steps.publish.outputs.synced == 'true'",
+    'node scripts/stage-swift-package.mjs --summary',
+    '>> "$GITHUB_STEP_SUMMARY"'
+  ])
+})
+
 test('initial npm publication verifies the complete family before tagging', () => {
   assertOrderedCommands(npmWorkflow, 'npm publication', [
     'name: Verify published npm package family',
@@ -979,7 +999,9 @@ test('Dioxus publication verifies the approved release commit before crates.io c
     'node scripts/check-release-contract.mjs --require-approved',
     'node scripts/sync-dioxus-version.mjs --check',
     'cargo clippy --all-targets --locked -- -D warnings',
-    'cargo test --locked',
+    'cargo test --locked --features brand-icons',
+    'cargo test --locked --no-default-features --lib',
+    'cargo test --locked --features fonts --test styles',
     'cargo package --locked',
     'name: Authenticate with crates.io Trusted Publishing',
     'rust-lang/crates-io-auth-action@',
@@ -1027,6 +1049,98 @@ test('npm releases launch the Dioxus release from the tagged release commit', ()
   ])
 })
 
+test('Dioxus screenshot comparison is opt-in and keeps artifacts on threshold failure', async () => {
+  const workflow = await readWorkflow('dioxus-visual.yml')
+
+  assert.doesNotMatch(workflow, /^ {2}(?:push|pull_request|schedule):|secrets\.|id-token:/mu)
+  assertOrderedCommands(workflow, 'Dioxus visual reporting', [
+    'workflow_dispatch:',
+    'limits:',
+    'persist-credentials: false',
+    'pnpm exec playwright install --with-deps chromium',
+    `LUMEN_GALLERY_LIMITS: \${{ inputs.limits }}`,
+    'manifest=packages/dioxus/visual/Cargo.toml',
+    'test --locked --manifest-path "$manifest"',
+    'run --locked --manifest-path "$manifest"',
+    'if: always()',
+    'uses: actions/upload-artifact@',
+    'gallery/*.png',
+    'gallery/report.json'
+  ])
+})
+
+test('Rust dependency audit covers every checked-in lockfile without registry credentials', async () => {
+  const workflow = await readWorkflow('rust-audit.yml')
+
+  assertOrderedCommands(workflow, 'Rust dependency audit', [
+    'schedule:',
+    'persist-credentials: false',
+    "git ls-files -z -- '**/Cargo.lock'",
+    'cargo +stable install cargo-audit --version',
+    'cargo +stable audit --file "$GITHUB_WORKSPACE/$lock" || failed=1',
+    'exit "$failed"'
+  ])
+
+  assert.doesNotMatch(workflow, /id-token|secrets\./u)
+})
+
+test('GPUI CI packages the unpublished font dependency and keeps fonts out of the theme archive', async () => {
+  const workflow = await readWorkflow('gpui-theme.yml')
+
+  assertOrderedCommands(workflow, 'GPUI crate packaging', [
+    'working-directory: packages/gpui-fonts',
+    'cargo test --locked',
+    'cargo package --locked',
+    'cargo package --locked --workspace --all-features',
+    'tar -tzf target/package/lumen-gpui-theme-*.crate',
+    'The theme archive must leave font files in lumen-gpui-fonts.'
+  ])
+})
+
+test('GPUI fonts publication verifies the approved release commit before crates.io credentials', async () => {
+  const gpuiWorkflow = await readWorkflow('publish-gpui-fonts.yml')
+
+  assertOrderedCommands(gpuiWorkflow, 'GPUI fonts publication', [
+    'fetch-depth: 0',
+    'if [[ "$GITHUB_REF" != "refs/tags/gpui-fonts-v$LUMEN_GPUI_FONTS_VERSION" ]]; then',
+    'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
+    'name: Verify approved release candidate',
+    `refs/tags/v\${umbrella_version}^{commit}`,
+    '--require-current-approval --candidate-ref "$GITHUB_SHA"',
+    'node scripts/check-release-contract.mjs --require-approved',
+    'node scripts/sync-gpui-version.mjs --check',
+    'cargo fmt --check',
+    'cargo clippy --all-targets --all-features --locked -- -D warnings',
+    'cargo test --all-features --locked',
+    'cargo package --locked',
+    'name: Authenticate with crates.io Trusted Publishing',
+    'rust-lang/crates-io-auth-action@',
+    'cargo publish --locked --no-verify',
+    'name: Smoke-test the published crate',
+    `cargo add "lumen-gpui-fonts@=\${LUMEN_GPUI_FONTS_VERSION}"`
+  ])
+
+  assert.match(gpuiWorkflow, /id-token: write/u, 'Trusted Publishing needs an OIDC token')
+
+  const verifyJob = gpuiWorkflow.slice(gpuiWorkflow.indexOf('  verify:'), gpuiWorkflow.indexOf('  publish:'))
+
+  assert.ok(verifyJob.includes('cargo test --all-features --locked'), 'the verify job must run the crate tests')
+  assert.ok(!verifyJob.includes('id-token'), 'build scripts and tests must run without an OIDC token')
+  assert.ok(gpuiWorkflow.includes('crates.io answered HTTP'), 'unexpected registry answers must fail the publication')
+
+  const publishJob = gpuiWorkflow.slice(gpuiWorkflow.indexOf('  publish:'), gpuiWorkflow.indexOf('  smoke:'))
+  const smokeJob = gpuiWorkflow.slice(gpuiWorkflow.indexOf('  smoke:'))
+
+  assert.ok(publishJob.includes('cargo publish --locked --no-verify'), 'the token job must not build dependencies')
+  assert.ok(!publishJob.includes('cargo run'), 'the smoke test must not run in the token job')
+  assert.ok(smokeJob.includes('cargo run --quiet'), 'the smoke test must run the published crate')
+  assert.ok(!smokeJob.includes('id-token'), 'the smoke test must run without an OIDC token')
+
+  assert.ok(!gpuiWorkflow.includes('secrets.'), 'GPUI fonts publication must not use long-lived registry secrets')
+
+  assert.ok(!gpuiWorkflow.includes('pnpm run'), 'GPUI fonts publication must not invoke pnpm before installing it')
+})
+
 test('GPUI theme publication verifies the approved release commit before crates.io credentials', async () => {
   const gpuiWorkflow = await readWorkflow('publish-gpui-theme.yml')
 
@@ -1039,6 +1153,10 @@ test('GPUI theme publication verifies the approved release commit before crates.
     '--require-current-approval --candidate-ref "$GITHUB_SHA"',
     'node scripts/check-release-contract.mjs --require-approved',
     'node scripts/sync-gpui-version.mjs --check',
+    'name: Wait for lumen-gpui-fonts on crates.io',
+    'LUMEN_GPUI_FONTS_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-fonts)"',
+    `"https://crates.io/api/v1/crates/lumen-gpui-fonts/\${LUMEN_GPUI_FONTS_VERSION}"`,
+    'Publish lumen-gpui-fonts first (docs/gpui-release.md)',
     'cargo fmt --check',
     'cargo clippy --all-targets --all-features --locked -- -D warnings',
     'cargo test --all-features --locked',
@@ -1074,6 +1192,13 @@ test('GPUI theme publication verifies the approved release commit before crates.
 test('npm releases launch the GPUI theme release from the tagged release commit', () => {
   assertOrderedCommands(npmWorkflow, 'GPUI theme release launch', [
     'name: Create and launch Dioxus release',
+    'name: Create and launch GPUI fonts release',
+    'GPUI_FONTS_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-fonts)"',
+    `GPUI_FONTS_TAG="gpui-fonts-v\${GPUI_FONTS_VERSION}"`,
+    `"https://crates.io/api/v1/crates/lumen-gpui-fonts/\${GPUI_FONTS_VERSION}"`,
+    'git diff --quiet "$GPUI_FONTS_TAG" "$GITHUB_SHA" -- packages/gpui-fonts',
+    'git tag -a "$GPUI_FONTS_TAG"',
+    'gh workflow run publish-gpui-fonts.yml --ref "$GPUI_FONTS_TAG"',
     'name: Create and launch GPUI theme release',
     `release_commit="$(git rev-list -n 1 "v\${VERSION}")"`,
     'GPUI_VERSION="$(node scripts/sync-gpui-version.mjs --print)"',
@@ -1116,6 +1241,7 @@ test('lumen-gpui publication waits for its theme dependency before crates.io cre
     'cargo publish --locked --no-verify',
     'name: Smoke-test the published crate',
     `cargo add "lumen-gpui@=\${LUMEN_GPUI_VERSION}"`,
+    'cargo add gpui-kit@1.0',
     'cargo run --quiet'
   ])
 
@@ -1380,8 +1506,14 @@ test('published native consumers verify each package at its own immutable revisi
   assert.match(publishedNativeWorkflow, /apple-public:[\s\S]*private == false[\s\S]*runs-on: xcode-27/u)
 
   assertOrderedCommands(xcodeCloudChecks, 'published Apple checks', [
+    'published)',
     'check:react-native-native-release:ios',
-    'smoke-swift-package-candidate.mjs'
+    'swift_url=https://github.com/santi020k/lumen\n',
+    'if [[ "$swift_version" != [0-6].* && "$swift_version" != *-* ]]',
+    'swift_url=https://github.com/santi020k/lumen-swift',
+    'smoke-swift-package-candidate.mjs',
+    '--url "$swift_url"',
+    '--version "$swift_version"'
   ])
 
   assert.ok(

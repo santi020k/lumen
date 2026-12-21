@@ -4,6 +4,8 @@ import { hasUnsafeUrlCharacter } from './url-safety.js'
 export interface LumenSearchResult {
   description?: string | undefined
   href: string
+  /** Short context line, such as the category or slash command. */
+  meta?: string | undefined
   title: string
 }
 
@@ -91,13 +93,14 @@ type StatusLabels = Pick<LumenSearchDialogLabels, keyof typeof lumenSearchDialog
 export const resolveLumenSearchDialogStatusText = (
   status: LumenSearchDialogStatus,
   count: number,
-  labels: StatusLabels
+  labels: StatusLabels,
+  query = ''
 ): string => {
   switch (status) {
     case 'empty':
-      return labels.empty
+      return labels.empty.split('{query}').join(query)
     case 'error':
-      return labels.failure
+      return labels.failure.split('{query}').join(query)
     case 'loading':
       return labels.loading
     case 'results':
@@ -193,8 +196,9 @@ export const normalizeLumenSearchResults = (value: unknown, base: string): Lumen
     seen.add(href)
 
     const description = 'description' in item && typeof item.description === 'string' ? item.description.trim() : ''
+    const meta = 'meta' in item && typeof item.meta === 'string' ? item.meta.trim() : ''
 
-    results.push(description ? { description, href, title } : { href, title })
+    results.push({ ...(description && { description }), href, ...(meta && { meta }), title })
   }
 
   return results
@@ -451,9 +455,11 @@ const appendText = (parent: HTMLElement, className: string, text: string): void 
  * followed. Adapters own the lifecycle and may route opening and closing through their own state.
  */
 export const createLumenSearchDialogController = (
-  dialog: HTMLDialogElement,
+  dialog: HTMLElement,
   options: LumenSearchDialogControllerOptions = {}
 ): LumenSearchDialogController => {
+  const modal = isDialog(dialog) ? dialog : undefined
+  const isOpen = (): boolean => !modal || modal.open
   const host = options.host ?? dialog
   const doc = dialog.ownerDocument
   const view = doc.defaultView
@@ -464,8 +470,11 @@ export const createLumenSearchDialogController = (
   let request: AbortController | undefined
   let generation = 0
   let returnTarget: HTMLElement | undefined
-  let wasOpen = dialog.open
+  let wasOpen = isOpen()
   let destroyed = false
+  let activeIndex = -1
+  let commands = false
+  let currentQuery = ''
 
   const part = (slot: string): HTMLElement | undefined => {
     const element = dialog.querySelector(`[data-slot="${slot}"]`)
@@ -482,12 +491,19 @@ export const createLumenSearchDialogController = (
   const resultLinks = (): HTMLElement[] =>
     Array.from(dialog.querySelectorAll('[data-slot="search-dialog-result"]')).filter(isHtmlElement)
 
+  const listbox = field()?.getAttribute('role') === 'combobox'
+  const minimum = Number(dialog.getAttribute('data-min-query-length')) || 1
+
   const readStatusLabels = (): StatusLabels =>
     resolveLumenSearchDialogLabels({
-      empty: dialog.getAttribute(lumenSearchDialogStatusLabelAttributes.empty),
+      empty:
+        (commands && dialog.getAttribute('data-empty-commands-label')) ||
+        dialog.getAttribute(lumenSearchDialogStatusLabelAttributes.empty),
       failure: dialog.getAttribute(lumenSearchDialogStatusLabelAttributes.failure),
       loading: dialog.getAttribute(lumenSearchDialogStatusLabelAttributes.loading),
-      results: dialog.getAttribute(lumenSearchDialogStatusLabelAttributes.results)
+      results:
+        (commands && dialog.getAttribute('data-command-results-label')) ||
+        dialog.getAttribute(lumenSearchDialogStatusLabelAttributes.results)
     })
 
   const isTrigger = (element: Element): boolean =>
@@ -499,17 +515,41 @@ export const createLumenSearchDialogController = (
     }
   }
 
-  const setStatus = (next: LumenSearchDialogStatus, count = 0): void => {
+  const setStatus = (next: LumenSearchDialogStatus, count = 0, hint = ''): void => {
     status = next
 
     dialog.setAttribute('data-status', next)
 
     const region = part('search-dialog-status')
     const retry = part('search-dialog-retry')
+    const group = part('search-dialog-commands')
+    const empty = part('search-dialog-empty')
+    const list = part('search-dialog-results')
 
-    if (region) region.textContent = resolveLumenSearchDialogStatusText(next, count, readStatusLabels())
-
+    if (region) {
+      region.textContent = hint || resolveLumenSearchDialogStatusText(next, count, readStatusLabels(), currentQuery)
+    }
     if (retry) retry.hidden = next !== 'error'
+    if (empty) empty.hidden = next !== 'empty' || commands
+    if (group) {
+      group.hidden = !commands || next !== 'results'
+      if (group.hidden) list?.removeAttribute('aria-labelledby')
+      else list?.setAttribute('aria-labelledby', group.id)
+    }
+    if (listbox) field()?.setAttribute('aria-expanded', String(next === 'results'))
+  }
+
+  const activate = (links: HTMLElement[], index: number): void => {
+    const option = links[index]
+
+    if (!option) return
+
+    const moving = activeIndex !== -1
+    links[activeIndex]?.setAttribute('aria-selected', 'false')
+    activeIndex = index
+    option.setAttribute('aria-selected', 'true')
+    field()?.setAttribute('aria-activedescendant', option.id)
+    if (moving) option.scrollIntoView?.({ block: 'nearest' })
   }
 
   const render = (results: readonly LumenSearchResult[]): void => {
@@ -517,7 +557,10 @@ export const createLumenSearchDialogController = (
 
     if (!list) return
 
-    const items = results.map(result => {
+    activeIndex = -1
+    if (listbox) field()?.removeAttribute('aria-activedescendant')
+
+    const items = results.map((result, index) => {
       const item = doc.createElement('li')
       const link = doc.createElement('a')
 
@@ -526,6 +569,15 @@ export const createLumenSearchDialogController = (
       link.href = result.href
       link.setAttribute('data-slot', 'search-dialog-result')
 
+      if (listbox) {
+        item.setAttribute('role', 'presentation')
+        link.id = `${host.id}-option-${index}`
+        link.tabIndex = -1
+        link.setAttribute('role', 'option')
+        link.setAttribute('aria-selected', 'false')
+      }
+
+      if (result.meta) appendText(link, 'ui-search-dialog__result-meta', result.meta)
       appendText(link, 'ui-search-dialog__result-title', result.title)
 
       if (result.description) appendText(link, 'ui-search-dialog__result-description', result.description)
@@ -536,6 +588,11 @@ export const createLumenSearchDialogController = (
     })
 
     list.replaceChildren(...items)
+
+    if (listbox && items.length) {
+      list.scrollTop = 0
+      activate(resultLinks(), 0)
+    }
   }
 
   const requestResults = (query: string, requestSignal: AbortSignal): SearchResponse => {
@@ -577,7 +634,7 @@ export const createLumenSearchDialogController = (
   ): Promise<void> => {
     const outcome = await settle(value)
 
-    if (destroyed || current !== generation || pending.signal.aborted || !dialog.open) return
+    if (destroyed || current !== generation || pending.signal.aborted || !isOpen()) return
 
     request = undefined
 
@@ -606,15 +663,36 @@ export const createLumenSearchDialogController = (
     request = undefined
   }
 
+  const dismiss = (): void => {
+    cancel()
+    render([])
+    setStatus('idle')
+  }
+
   const run = (): void => {
     cancel()
-
     render([])
 
-    const query = field()?.value.trim() ?? ''
+    const value = field()?.value ?? ''
+    const clear = part('search-dialog-clear')
 
-    if (destroyed || !dialog.open || !query) {
-      setStatus('idle')
+    if (clear) clear.hidden = !value
+    const query = value.trim()
+    currentQuery = query
+    commands = dialog.hasAttribute('data-commands') && (!query || query.startsWith('/'))
+
+    if (destroyed || !isOpen()) return
+
+    if (!commands && query.length < minimum) {
+      const hint = dialog.getAttribute('data-minimum-label') ?? ''
+
+      const prompt = hint
+        .split('{min}')
+        .join(String(minimum))
+        .split('{remaining}')
+        .join(String(minimum - query.length))
+
+      setStatus('idle', 0, prompt)
 
       return
     }
@@ -642,7 +720,13 @@ export const createLumenSearchDialogController = (
   }
 
   const show = (target: HTMLElement | undefined): void => {
-    if (destroyed || dialog.open) return
+    if (destroyed || modal?.open) return
+
+    if (!modal) {
+      field()?.focus()
+
+      return
+    }
 
     returnTarget = target
 
@@ -653,17 +737,18 @@ export const createLumenSearchDialogController = (
     }
 
     try {
-      dialog.showModal()
+      modal.showModal()
     } catch {
       /* disconnected or already shown */
     }
   }
 
   const hide = (): void => {
-    if (!dialog.open) return
+    if (!isOpen()) return
 
     if (options.hide) options.hide()
-    else dialog.close()
+    else if (modal) modal.close()
+    else dismiss()
   }
 
   const restoreFocus = (): void => {
@@ -671,7 +756,7 @@ export const createLumenSearchDialogController = (
 
     returnTarget = undefined
 
-    if (!target?.isConnected || dialog.open) return
+    if (!target?.isConnected || isOpen()) return
 
     const active = doc.activeElement
 
@@ -698,23 +783,19 @@ export const createLumenSearchDialogController = (
     Array.from(doc.querySelectorAll('dialog[open]')).some(element => element !== dialog)
 
   const onOpenChange = (): void => {
-    if (dialog.open === wasOpen) return
+    if (isOpen() === wasOpen) return
 
-    wasOpen = dialog.open
-
-    if (dialog.open) {
+    if (isOpen()) {
       field()?.focus()
 
+      wasOpen = true
       run()
 
       return
     }
 
-    cancel()
-
-    render([])
-
-    setStatus('idle')
+    wasOpen = false
+    dismiss()
 
     view?.setTimeout(restoreFocus, 0)
   }
@@ -727,6 +808,23 @@ export const createLumenSearchDialogController = (
   })
 
   observer.observe(dialog, { attributeFilter: ['data-shortcut', 'open'], attributes: true })
+
+  if (listbox || !modal) {
+    const body = part('dialog-body') ?? dialog
+    const dismissOutside = (event: Event): void => {
+      if (isOpen() && isElement(event.target) && !body.contains(event.target) && !triggerFrom(event.target)) dismiss()
+    }
+
+    doc.addEventListener('click', dismissOutside, { signal })
+    doc.addEventListener('focusin', dismissOutside, { signal })
+    dialog.addEventListener(
+      'focusin',
+      event => {
+        if (event.target === field() && wasOpen && status === 'idle') run()
+      },
+      { signal }
+    )
+  }
 
   // Capture runs before client routers, which would otherwise follow the fallback link.
   doc.addEventListener(
@@ -762,12 +860,13 @@ export const createLumenSearchDialogController = (
   doc.addEventListener(
     'keydown',
     event => {
-      if (!dialog.hasAttribute('data-shortcut') || !isLumenSearchDialogShortcut(event)) return
+      if (!modal || !dialog.hasAttribute('data-shortcut') || !isLumenSearchDialogShortcut(event)) return
 
-      if (dialog.open) {
+      if (modal.open) {
         event.preventDefault()
 
-        field()?.focus()
+        if (dialog.hasAttribute('data-toggle-shortcut')) hide()
+        else field()?.focus()
 
         return
       }
@@ -813,6 +912,37 @@ export const createLumenSearchDialogController = (
       }
 
       const links = resultLinks()
+
+      if (listbox && event.target === input) {
+        if (
+          event.defaultPrevented ||
+          event.isComposing ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey
+        )
+          return
+
+        if (event.key === 'Enter' && links[activeIndex]) {
+          event.preventDefault()
+          links[activeIndex]?.click()
+
+          return
+        }
+
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+
+        event.preventDefault()
+
+        const action = resolveLumenSearchDialogKey(event, { count: links.length, index: activeIndex })
+
+        if (action) activate(links, action.index)
+        else if (status === 'idle') run()
+
+        return
+      }
+
       const index = event.target === input ? -1 : links.findIndex(link => link === event.target)
 
       if (index < -1 || (index === -1 && event.target !== input)) return
@@ -835,10 +965,12 @@ export const createLumenSearchDialogController = (
     event => {
       if (!isElement(event.target)) return
 
-      if (event.target.closest('[data-slot="search-dialog-retry"]')) {
-        field()?.focus()
+      if (event.target.closest('[data-slot="search-dialog-retry"], [data-slot="search-dialog-clear"]')) {
+        const input = field()
 
+        if (input && event.target.closest('[data-slot="search-dialog-clear"]')) input.value = ''
         run()
+        input?.focus()
 
         return
       }
@@ -856,7 +988,7 @@ export const createLumenSearchDialogController = (
 
   syncTriggers()
 
-  if (dialog.open) run()
+  if (modal?.open || (!modal && field() === doc.activeElement)) run()
 
   return {
     close: hide,
@@ -880,7 +1012,7 @@ export const createLumenSearchDialogController = (
       show(target)
     },
     refresh: () => {
-      if (dialog.open) run()
+      if (isOpen()) run()
     },
     get status() {
       return status

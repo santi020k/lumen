@@ -16,6 +16,7 @@ export const lumenComponentNames = [
   'Backdrop',
   'BackToTop',
   'Badge',
+  'Banner',
   'BarChart',
   'Breadcrumb',
   'Bubble',
@@ -454,6 +455,7 @@ export const lumenComponentBehavior = {
   SidebarTrigger: { astro: 'none', elements: 'registered-element', react: 'component' },
   SiteFooter: { astro: 'none', elements: 'registered-element', react: 'component' },
   SiteFooterGroup: { astro: 'none', elements: 'registered-element', react: 'component' },
+  Banner: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   SiteHeader: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Skeleton: { astro: 'none', elements: 'registered-element', react: 'component' },
   SkipLink: { astro: 'none', elements: 'registered-element', react: 'component' },
@@ -655,6 +657,7 @@ export const lumenStylingContracts = {
       'section-header-title',
       'section-header-count',
       'section-header-description',
+      'section-header-help',
       'section-header-actions',
       'section-header-body'
     ],
@@ -713,6 +716,12 @@ export const lumenStylingContracts = {
     customProperties: [],
     parts: ['world-map-frame', 'world-map-zoom-controls'],
     rootSlot: 'world-map',
+    stability: 'stable'
+  },
+  Banner: {
+    customProperties: ['--ui-banner-height', '--ui-banner-offset'],
+    parts: [],
+    rootSlot: 'banner',
     stability: 'stable'
   },
   WorkspacePanel: {

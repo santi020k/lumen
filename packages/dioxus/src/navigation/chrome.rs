@@ -259,6 +259,36 @@ pub fn SiteFooterGroup(props: SiteFooterGroupProps) -> Element {
     }
 }
 
+/// Configuration for a page-wide notice.
+#[derive(Props, Clone, PartialEq)]
+pub struct BannerProps {
+    /// Reserve space above sticky site navigation on web and desktop.
+    #[props(default)]
+    pub sticky: bool,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Other attributes on the notice.
+    #[props(extends = GlobalAttributes, extends = aside)]
+    pub attributes: Vec<Attribute>,
+    /// Notice content and optional actions.
+    pub children: Element,
+}
+
+/// A page-wide announcement or archive notice.
+#[component]
+pub fn Banner(props: BannerProps) -> Element {
+    let key = use_unique_id();
+    let sticky_key = props.sticky.then_some(key);
+    super::web::use_banner_layout(sticky_key.as_deref());
+    let class = compose([
+        Some("ui-banner"),
+        props.sticky.then_some("ui-banner--sticky"),
+        props.class.as_deref(),
+    ]);
+    rsx! { aside { class, "data-slot": "banner", "data-lumen-banner": sticky_key, ..props.attributes, {props.children} } }
+}
+
 /// How a [`SiteHeader`] collapses its navigation and actions while it is narrower than 40rem.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]

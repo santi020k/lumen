@@ -17,26 +17,36 @@ interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
   className?: string
   /** Search page the link opens without JavaScript, or with a modified click. */
   fallbackHref: string
+  /** Show only the slotted icon and use label as the accessible name. */
+  iconOnly?: boolean
   /** Visible text when the trigger has no content of its own. */
   label?: string | undefined
   /** The `id` of the SearchDialog to open. */
   target: string
 }
 
-const { class: classProp = '', className = '', fallbackHref, label, target, ...rest } = Astro.props
+const { class: classProp = '', className = '', fallbackHref, iconOnly, label, target, ...rest } = Astro.props
 
 const text = label?.trim() || lumenSearchDialogTriggerLabel
+const compact = iconOnly && Astro.slots.has('default')
 ---
 
 <a
   {...rest}
-  class={composeClassName(lumenSearchDialogTriggerClassName, classProp, className)}
+  aria-label={rest['aria-label'] ?? (compact ? text : undefined)}
+  class={composeClassName(
+    compact ? 'ui-button ui-button--ghost ui-button--icon ui-search-dialog-trigger' : lumenSearchDialogTriggerClassName,
+    classProp,
+    className
+  )}
   data-slot="search-dialog-trigger"
   data-ui-search-dialog-trigger={target}
   href={fallbackHref}
 >
   <span class="ui-button__content">
     {Astro.slots.has('default') ? <slot /> : <span>{text}</span>}
-    <Kbd aria-hidden="true" class="ui-search-dialog-trigger__shortcut" data-slot="search-dialog-shortcut">Ctrl K</Kbd>
+    {!compact && (
+      <Kbd aria-hidden="true" class="ui-search-dialog-trigger__shortcut" data-slot="search-dialog-shortcut">Ctrl K</Kbd>
+    )}
   </span>
 </a>

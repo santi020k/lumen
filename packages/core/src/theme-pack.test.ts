@@ -1,8 +1,9 @@
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 import { createFigmaColorCollection } from './figma-color-variables.js'
 import { createThemeFromHue, createThemePreset } from './theme.js'
 import {
+  createLumenReadingThemePack,
   createLumenThemePack,
   exportLumenThemePackCss,
   exportLumenThemePackFigma,
@@ -272,5 +273,38 @@ describe('editable native theme output', () => {
     expect(result.unsupportedTokens).toContainEqual({ scheme: 'light', token: 'ui-radius' })
     expect(result.unsupportedTokens).toContainEqual({ scheme: 'light', token: 'ui-radius-sm' })
     expect(result.source).not.toContain('calc(')
+  })
+})
+
+test('exports Aura paint stops, scheme-specific glow layers and text roles beside the variables', () => {
+  const collection = exportLumenThemePackFigma(createLumenReadingThemePack('aura'))
+  for (const mode of collection.modes) {
+    expect(mode.paintStyles[0]?.angle).toBe(135)
+    expect(mode.paintStyles[0]?.gradientStops.map(stop => stop.position)).toEqual([0, 0.5, 1])
+    for (const stop of mode.paintStyles[0]?.gradientStops ?? []) {
+      expect(mode.variables.find(variable => variable.name === stop.variable)?.value).toEqual(stop.color)
+    }
+    expect(mode.textStyles).toHaveLength(11)
+    expect(mode.textStyles[0]).toMatchObject({
+      name: 'text/display',
+      fontSize: 36,
+      maxFontSize: 64,
+      fontFamily: 'Geist'
+    })
+    expect(mode.effectStyles[1]?.effects[2]?.color.a).toBe(mode.name === 'Dark' ? 0.35 : 0.22)
+  }
+})
+
+test('preserves square corners and scales type from the pack root size without inventing a paint', () => {
+  const pack = createLumenReadingThemePack('mono')
+  pack.rootFontSize = 20
+  const light = exportLumenThemePackFigma(pack).modes[0]
+  expect(light?.paintStyles).toEqual([])
+  expect(light?.variables.find(variable => variable.name === 'appearance/ui/space/lg')?.value).toBe(20)
+  expect(light?.variables.find(variable => variable.name === 'appearance/ui/radius')?.value).toBe(0)
+  expect(light?.textStyles.find(style => style.name === 'text/body')).toMatchObject({
+    fontSize: 20,
+    fontFamily: 'JetBrains Mono',
+    lineHeight: { unit: 'PERCENT', value: 160 }
   })
 })

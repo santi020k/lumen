@@ -6,26 +6,26 @@ import {
   appearancesFor,
   defaultFor,
   isNativeTarget,
-  isV6Target,
   nativeSetupFor,
   nativeVersionsFor,
   readTarget,
+  targetSupportsV6Features,
   versions
 } from './targets.js'
 
-test('defaults each web adapter to its exact v6 release contract and retains prior web releases', () => {
-  expect(versions).toEqual(['6.2.0', '6.0.0', '5.0.0', '4.4.0'])
+test('defaults each web adapter to its exact v7 release contract and retains prior web releases', () => {
+  expect(versions).toEqual(['7.0.0', '6.2.0', '6.0.0', '5.0.0', '4.4.0'])
   for (const platform of ['astro', 'react', 'elements'] as const) {
     const target = defaultFor(platform)
     expect(target.version).toBe(releaseManifest.release.npm.packages[`@santi020k/lumen-${platform}`].version)
-    expect(isV6Target(target)).toBe(true)
+    expect(targetSupportsV6Features(target)).toBe(true)
     for (const version of versions) {
       expect(readTarget(platform, version, 'project')).toEqual({ platform, version, appearance: 'project' })
     }
   }
 })
 
-test('offers the explicit Lumen foundation and independent starting modes only in the v6 web contract', () => {
+test('offers the explicit Lumen foundation and independent starting modes in web contracts from v6', () => {
   expect(appearancesFor('6.0.0').some(option => option.value === 'lumen')).toBe(true)
   for (const platform of ['astro', 'react', 'elements'] as const) {
     expect(readTarget(platform, '6.0.0', 'lumen', 'dark')).toEqual({
@@ -40,6 +40,7 @@ test('offers the explicit Lumen foundation and independent starting modes only i
       appearance: 'signal',
       scheme: 'light'
     })
+    expect(readTarget(platform, '7.0.0', 'mono', 'light')).toMatchObject({ appearance: 'mono' })
     expect(readTarget(platform, '6.0.0', 'studio', 'dark')).toEqual({
       platform,
       version: '6.0.0',
@@ -70,14 +71,14 @@ test('offers current and retained native targets with matching setup', () => {
     const available = nativeVersionsFor(platform)
     expect(available).toContain('6.0.0')
     expect(available[0]).toBe(defaultFor(platform).version)
-    expect(available).toHaveLength(platform === 'react-native' ? 2 : 3)
+    expect(available).toHaveLength(platform === 'react-native' ? 3 : 4)
     for (const version of available) {
       const target = readTarget(platform, version, 'project')
       if (!target || !isNativeTarget(target)) throw new Error('Missing advertised native export target.')
       expect(target).toEqual({ platform, version, appearance: 'project' })
       const setup = nativeSetupFor(target)
       expect(setup).toContain(version)
-      expect(isV6Target(target)).toBe(version.startsWith('6.'))
+      expect(targetSupportsV6Features(target)).toBe(version.startsWith('6.') || version === '7.0.0')
       expect(setup).not.toContain('release candidate')
     }
   }
@@ -93,6 +94,7 @@ test('rejects unknown releases and unavailable appearances at the message bounda
     ['astro', '6.0.0', 'clay'],
     ['react', '6.0.0', 'field'],
     ['compose', '6.0.0', 'studio'],
+    ['react', '6.2.0', 'mono'],
     ['react', '5.0.0', 'aura'],
     ['astro', '4.4.0', 'aura'],
     ['swiftui-ios', '6.0.0', 'aura'],
@@ -102,7 +104,7 @@ test('rejects unknown releases and unavailable appearances at the message bounda
   }
 })
 
-test('offers santi020k Mono only in the v6 web contract', () => {
+test('offers santi020k Mono in web contracts from v6', () => {
   for (const platform of ['astro', 'react', 'elements'] as const) {
     for (const appearance of ['santi020k-mono-light', 'santi020k-mono-dark'] as const) {
       expect(readTarget(platform, '6.0.0', appearance)).toEqual({ platform, version: '6.0.0', appearance })
@@ -144,5 +146,21 @@ test('validates generated palettes at the message boundary', () => {
   }
   for (const platform of ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const) {
     expect(readTarget(platform, '6.0.0', 'project', undefined, 'field')).toBeNull()
+  }
+})
+
+test('uses split resources and the Swift mirror only on version 7', () => {
+  for (const [platform, guidance] of [
+    ['swiftui-ios', 'github.com/santi020k/lumen-swift'],
+    ['swiftui-macos', 'github.com/santi020k/lumen-swift'],
+    ['compose', 'lumen-compose-icons'],
+    ['react-native', 'lumen-react-native/phone']
+  ] as const) {
+    const current = defaultFor(platform)
+    const previous = readTarget(platform, '6.0.0', 'project')
+    if (!isNativeTarget(current) || !previous || !isNativeTarget(previous)) throw new Error('Missing native setup')
+    expect(current.version).toBe('7.0.0')
+    expect(nativeSetupFor(current)).toContain(guidance)
+    expect(nativeSetupFor(previous)).not.toContain(guidance)
   }
 })

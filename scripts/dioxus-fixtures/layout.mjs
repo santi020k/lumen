@@ -140,6 +140,8 @@ export default ({ h, L }) => ({
     description: 'Active work.',
     title: 'Projects'
   }),
+  'section-header-help': h(L.SectionHeader, { title: 'Members', help: 'Invited members', helpLabel: 'About access' }),
+  'section-header-inline-help': h(L.SectionHeader, { title: 'Members', help: 'Invited members', helpMode: 'inline' }),
   'section-header-title': h(L.SectionHeader, { count: '  ', headingLevel: 3, title: 'Members' }),
   'stack-default': h(L.Stack, null, h('div', null, 'One')),
   'stack-page-gap': h(L.Stack, { gap: 'page' }, h('section', null, 'Band')),
@@ -184,6 +186,7 @@ export default ({ h, L }) => ({
     { className: 'extra' },
     h('p', null, 'cspell:ignore Csvg Ctext Fsvg Ftext Fwww Body')
   ),
+  'banner-default': h(L.Banner, null, 'Archive'),
   'workspace-panel-default': h(L.WorkspacePanel, { title: 'Usage' }, h('p', null, 'Chart')),
   'workspace-panel-rail': h(
     L.WorkspacePanel,

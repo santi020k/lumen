@@ -6,19 +6,27 @@ import { dirname, join, parse } from 'node:path'
 
 import { afterAll, afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
 
+import { loadLumenData } from './data.js'
 import {
   formatLumenProjectSummary,
   getProject,
   LumenProjectError,
   type LumenProjectSummary,
   lumenProjectOutputSchema,
+  maxProjectContextCharacters,
   maxProjectPathLength,
+  maxProjectReportCharacters,
+  projectContextLines,
   readLumenProjectUsage,
   scanCss,
   scanLumenProject
 } from './project.js'
+import { validateCode } from './validate.js'
 
 let base = ''
+const versions = loadLumenData().meta.packageVersions
+const reactVersion = versions['@santi020k/lumen-react']
+const reactRange = `^${reactVersion}`
 
 const writeFiles = async (root: string, files: Readonly<Record<string, string>>): Promise<void> => {
   for (const [path, text] of Object.entries(files)) {
@@ -77,10 +85,10 @@ const reactApp: Readonly<Record<string, string>> = {
   'node_modules/@santi020k/lumen-react/index.tsx': '<Button variant="dependency" />',
   'node_modules/@santi020k/lumen-react/package.json': JSON.stringify({
     name: '@santi020k/lumen-react',
-    version: '6.0.0'
+    version: reactVersion
   }),
   'package.json': JSON.stringify({
-    dependencies: { '@santi020k/lumen-react': '^6.0.0', react: '^19.0.0' },
+    dependencies: { '@santi020k/lumen-react': reactRange, react: '^19.0.0' },
     devDependencies: { vite: '^7.0.0' },
     name: 'fixture-app'
   }),
@@ -114,7 +122,7 @@ describe('scanLumenProject', () => {
 
     expect(lumenProjectOutputSchema.safeParse(summary).success).toBe(true)
     expect(summary.name).toBe('fixture-app')
-    expect(summary.packages).toEqual([{ installed: '6.0.0', name: '@santi020k/lumen-react', range: '^6.0.0' }])
+    expect(summary.packages).toEqual([{ installed: reactVersion, name: '@santi020k/lumen-react', range: reactRange }])
     expect(summary.adapters).toEqual(['react'])
     expect(summary.appFrameworks).toEqual(expect.arrayContaining(['react', 'vite']))
     expect(summary.appearance.documents).toEqual([
@@ -177,7 +185,9 @@ describe('scanLumenProject', () => {
 
   it('reads Astro default imports and lumen-* custom elements', async () => {
     const root = await fixture('astro-app', {
-      'package.json': JSON.stringify({ dependencies: { '@santi020k/lumen-astro': '^6.0.0', astro: '^6.0.0' } }),
+      'package.json': JSON.stringify({
+        dependencies: { '@santi020k/lumen-astro': `^${versions['@santi020k/lumen-astro']}`, astro: '^6.0.0' }
+      }),
       'src/layouts/Base.astro': [
         '---',
         "import '@santi020k/lumen-astro/styles/lumen.css'",
@@ -286,7 +296,7 @@ describe('scanLumenProject', () => {
 
   it.skipIf(process.platform === 'win32')('never waits on a named pipe where a file is expected', async () => {
     const root = await fixture('pipe-app', {
-      'package.json': JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^6.0.0' } })
+      'package.json': JSON.stringify({ dependencies: { '@santi020k/lumen-react': reactRange } })
     })
     const installed = join(root, 'node_modules', '@santi020k', 'lumen-react')
 
@@ -296,7 +306,7 @@ describe('scanLumenProject', () => {
     const started = performance.now()
     const summary = await scanLumenProject(root, { cwd: base })
 
-    expect(summary.packages).toEqual([{ name: '@santi020k/lumen-react', range: '^6.0.0' }])
+    expect(summary.packages).toEqual([{ name: '@santi020k/lumen-react', range: reactRange }])
     expect(summary.scan.notes).toContain(
       'No installed version was found inside the project folder for @santi020k/lumen-react. Workspaces and hoisted installs keep packages outside it; ask the package manager for the resolved versions.'
     )
@@ -318,7 +328,7 @@ describe('scanLumenProject', () => {
       ].join('\n'),
       'app/page.mjs':
         'import { Button } from \'@santi020k/lumen-react\'\nexport const Page = () => <Button variant="ghost" />',
-      'package.json': JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^6.0.0', next: '^16.0.0' } })
+      'package.json': JSON.stringify({ dependencies: { '@santi020k/lumen-react': reactRange, next: '^16.0.0' } })
     })
     const summary = await scanLumenProject(root, { cwd: base })
 
@@ -417,6 +427,27 @@ describe('scanLumenProject', () => {
 })
 
 describe('readLumenProjectUsage', () => {
+  it('checks a rare component even when 80 more common components fill the report', async () => {
+    const imports = "import { Button } from '@santi020k/lumen-react'"
+    const code = `${imports}\n<Button variant="secondary">Save</Button>`
+    const root = await fixture('many-components', {
+      'index.html': Array.from({ length: 80 }, (_, index) => `<lumen-item-${index} />`.repeat(2)).join('\n'),
+      'package.json': '{}',
+      'src/App.tsx': `${imports}\n<Button variant="ghost">Cancel</Button>`
+    })
+    const summary = await scanLumenProject(root, { cwd: base })
+    const project = await readLumenProjectUsage(root, { code, cwd: base })
+    const { issues } = validateCode({ code, framework: 'react', project }).data
+
+    expect(summary.scan.truncated).toBe(true)
+    expect(summary.scan.notes).toContain('Listed the 80 most used of 81 components.')
+    expect(Object.keys(summary.components)).toHaveLength(80)
+    expect(summary.components.Button).toBeUndefined()
+    expect(project.truncated).toBe(false)
+    expect(Object.keys(project.components)).toHaveLength(81)
+    expect(issues).toContainEqual(expect.objectContaining({ component: 'Button', ruleId: 'new-variant' }))
+  })
+
   it('leaves out files that hold exactly the code being validated', async () => {
     const root = await fixture('usage-app', {
       'package.json': '{}',
@@ -436,6 +467,87 @@ describe('readLumenProjectUsage', () => {
 })
 
 describe('getProject', () => {
+  it('distinguishes components omitted for size from an empty project', async () => {
+    const root = await fixture('oversized-tag', {
+      'index.html': `<lumen-${'a'.repeat(maxProjectReportCharacters)} />`,
+      'package.json': '{}'
+    })
+    const summary = await scanLumenProject(root, { cwd: base })
+    const text = formatLumenProjectSummary(summary)
+
+    expect(summary.scan.truncated).toBe(true)
+    expect(summary.components).toEqual({})
+    expect(text).toContain('No components shown in this partial report.')
+    expect(text).not.toContain('No Lumen components found.')
+    expect(text).not.toContain('Page base: not found.')
+    expect(projectContextLines(summary)).toContain('Partial project report.')
+    expect(JSON.stringify(summary).length).toBeLessThanOrEqual(maxProjectReportCharacters)
+    expect(text.length).toBeLessThanOrEqual(maxProjectReportCharacters)
+  })
+
+  it('bounds large reports without hiding infrequent values from project validation', async () => {
+    const variants = Array.from({ length: 700 }, (_, index) => `option-${index}-${'a'.repeat(80)}`)
+    const root = await fixture('large-variants', {
+      'package.json': '{}',
+      'src/App.tsx': [
+        "import { Button } from '@santi020k/lumen-react'",
+        '<Button variant="ghost" /><Button variant="ghost" />',
+        ...variants.map(variant => `<Button variant="${variant}" />`)
+      ].join('\n')
+    })
+    const result = await getProject({}, root)
+    const summary = await scanLumenProject(root, { cwd: base })
+    const usage = await readLumenProjectUsage(root, { code: '<Button />', cwd: base })
+
+    expect(result.data).toEqual(summary)
+    expect(summary.scan.truncated).toBe(true)
+    expect(summary.components.Button?.count).toBe(702)
+    expect(buttonVariants(summary)).toContain('ghost')
+    expect(result.text).toContain('Partial report')
+    expect(result.text.length).toBeLessThanOrEqual(maxProjectReportCharacters)
+    expect(JSON.stringify(result.data).length).toBeLessThanOrEqual(maxProjectReportCharacters)
+    expect(usage.truncated).toBe(false)
+    expect(Object.keys(usage.components.Button?.props?.variant ?? {})).toHaveLength(701)
+  })
+
+  it('keeps repeated inline context small even if the full report fits', async () => {
+    const root = await fixture('verbose-context', {
+      ...reactApp,
+      'src/List.tsx': [
+        "import { Button } from '@santi020k/lumen-react'",
+        ...Array.from({ length: 50 }, (_, index) => {
+          const value = index < 10 ? String(index) : `${'a'.repeat(80)}${index}`
+
+          return `<Button variant="${value}" />`
+        })
+      ].join('\n')
+    })
+    const summary = await scanLumenProject(root, { cwd: base })
+    const context = projectContextLines(summary).join('\n')
+
+    expect(summary.scan.truncated).toBe(false)
+    expect(context.length).toBeLessThanOrEqual(maxProjectContextCharacters)
+    expect(context).toContain('Partial context')
+    expect(context).toContain('data-theme="dark"')
+    expect(context).toContain('variant: ghost')
+    expect(context).toContain('Card density: compact')
+  })
+
+  it('keeps inline text under the limit even when runtime setters fill the available space', async () => {
+    const summary = await scanLumenProject(await fixture('long-paths', reactApp), { cwd: base })
+    summary.appearance.runtime = Array.from({ length: 4 }, (_, index) => ({
+      attribute: 'data-theme',
+      code: 'document.documentElement.dataset.theme = theme',
+      file: `${'nested/'.repeat(85)}page-${index}.tsx`,
+      line: 1
+    }))
+    const context = projectContextLines(summary).join('\n')
+
+    expect(context.length).toBeLessThanOrEqual(maxProjectContextCharacters)
+    expect(context).toContain('Partial context')
+    expect(context).toContain('variant: ghost')
+  })
+
   it('returns the summary as data and a compact text report', async () => {
     const root = await fixture('text-app', reactApp)
     const result = await getProject({}, root)

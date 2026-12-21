@@ -22,7 +22,7 @@ jobs:
   verify:
     name: Verify lumen-gpui-theme
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     # No OIDC permission here: build and test code runs before any registry credential exists.
     permissions:
       contents: read
@@ -72,6 +72,49 @@ jobs:
       - name: Validate documented version
         run: node scripts/sync-gpui-version.mjs --check
 
+      # cargo package replaces the lumen-gpui-fonts path dependency with its crates.io release, so
+      # the font crate version this commit pins must be on crates.io first. The Release workflow
+      # dispatches both publications together; this credential-free step waits for the font crate.
+      - name: Wait for lumen-gpui-fonts on crates.io
+        run: |
+          LUMEN_GPUI_FONTS_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-fonts)"
+          if [[ ! "$LUMEN_GPUI_FONTS_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid lumen-gpui-fonts version: $LUMEN_GPUI_FONTS_VERSION" >&2
+            exit 1
+          fi
+
+          deadline=$((SECONDS + 45 * 60))
+          failures=0
+          while true; do
+            # curl prints 000 when the request itself fails; count that like any other bad answer.
+            status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
+              --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
+              "https://crates.io/api/v1/crates/lumen-gpui-fonts/${LUMEN_GPUI_FONTS_VERSION}" || true)"
+            case "$status" in
+              200)
+                echo "lumen-gpui-fonts ${LUMEN_GPUI_FONTS_VERSION} is on crates.io."
+                break
+                ;;
+              404)
+                failures=0
+                echo "Waiting for lumen-gpui-fonts ${LUMEN_GPUI_FONTS_VERSION} on crates.io."
+                ;;
+              *)
+                failures=$((failures + 1))
+                if (( failures >= 5 )); then
+                  echo "crates.io answered HTTP ${status} for lumen-gpui-fonts ${LUMEN_GPUI_FONTS_VERSION} ${failures} times in a row; retry the workflow once the registry is reachable." >&2
+                  exit 1
+                fi
+                ;;
+            esac
+
+            if (( SECONDS >= deadline )); then
+              echo "lumen-gpui-fonts ${LUMEN_GPUI_FONTS_VERSION} did not reach crates.io within 45 minutes. Publish lumen-gpui-fonts first (docs/gpui-release.md), then rerun this workflow." >&2
+              exit 1
+            fi
+            sleep 30
+          done
+
       - name: Install the stable Rust toolchain
         run: |
           # Pinned to the toolchain that validated this release: a newer stable can add lints that
@@ -85,7 +128,7 @@ jobs:
           cargo fmt --check
           cargo clippy --all-targets --all-features --locked -- -D warnings
           cargo test --all-features --locked
-          cargo package --locked
+          cargo package --locked --all-features
 
   publish:
     name: Publish lumen-gpui-theme
@@ -177,7 +220,7 @@ jobs:
               assert!(custom.contains("\"Smoke Dark\""), "custom palette failed");
 
               let families: Vec<&str> = lumen_gpui_theme::fonts::ALL.iter().map(|face| face.family).collect();
-              for family in ["Inter", "Manrope", "Bricolage Grotesque", "Montserrat", "Geist"] {
+              for family in ["Inter", "Manrope", "Bricolage Grotesque", "Montserrat", "Geist", "JetBrains Mono"] {
                   assert!(families.contains(&family), "missing bundled font {family}");
               }
               let fonts = lumen_gpui_theme::fonts::all_font_bytes();

@@ -36,6 +36,9 @@ typography, motion, and elevation shared by every adapter.
 
 ## Install
 
+Install the published JSON document directly. It has no dependencies and works without
+a Lumen framework adapter.
+
 ```bash
 pnpm add @santi020k/lumen-tokens
 ```
@@ -90,3 +93,14 @@ to use the generated definitions on a phone or tablet.
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+## Shared control labels
+
+Import `@santi020k/lumen-tokens/lumen.strings.json` for common action, status and search
+labels. Each key has English and Spanish values. For example, `labels.clear_search.es` is
+`Borrar búsqueda`. Hosts choose the language and can override any label.
+
+The source is `tokens/lumen.strings.json`. Run `pnpm run generate:native-strings` from the
+repository root after changes. It updates this package, Android and ArkUI string resources,
+the React Native label map and the optional Swift string catalog. The Swift catalog also includes
+literal English defaults from Swift sources. Copy it into an application before adding translations.

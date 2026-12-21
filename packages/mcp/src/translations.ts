@@ -94,8 +94,9 @@ const headerParts: LumenTranslation = {
 }
 
 const themeProvider: LumenTranslation = {
-  example: '<ThemeToggle /> // or: const { isDark, toggleTheme } = useThemeToggle()',
-  use: 'No provider: the theme is data-theme on <html>. Use ThemeToggle or useThemeToggle() to switch it.'
+  example:
+    'const { isDark, toggleTheme } = useThemeToggle()\n<ThemeToggle aria-pressed={isDark} onClick={toggleTheme} />',
+  use: 'The theme is data-theme on <html>. Connect ThemeToggle to useThemeToggle() to switch it.'
 }
 
 const toaster: LumenTranslation = {
@@ -136,11 +137,6 @@ const partTranslations: Readonly<Record<string, LumenTranslation>> = {
   ComboboxList: comboboxParts,
   ComboboxTrigger: comboboxParts,
   DialogContent: dialogParts,
-  DialogDescription: {
-    example:
-      '<Dialog aria-labelledby="t" aria-describedby="d"><DialogHeader><DialogTitle id="t">Invite</DialogTitle><p id="d">They get an email.</p></DialogHeader>…</Dialog>',
-    use: 'Write the description as a <p id> in DialogHeader or DialogBody and point the Dialog’s aria-describedby at it.'
-  },
   DialogTrigger: {
     example:
       '<Button onClick={() => setOpen(true)}>Invite</Button>\n<Dialog open={open} onOpenChange={setOpen}>…</Dialog>',
@@ -171,17 +167,10 @@ const partTranslations: Readonly<Record<string, LumenTranslation>> = {
   Tab: { example: '<TabsTrigger value="profile">Profile</TabsTrigger>', use: 'Use TabsTrigger inside TabsList.' },
   TabList: { use: 'Use TabsList, with a TabsTrigger for each tab.' },
   TabPanel: { use: 'Use TabsPanel value="…" for each tab’s content.' },
-  TableBody: nativeTable,
   TableCaption: nativeTable,
   TableFooter: nativeTable,
   TableHead: nativeTable,
-  TableHeader: nativeTable,
   TableHeaderCell: nativeTable,
-  TableRow: nativeTable,
-  TabsContent: {
-    example: '<TabsPanel value="profile">…</TabsPanel>',
-    use: 'Use TabsPanel value="…" for each tab’s content.'
-  },
   Text: typography,
   ThemeProvider: themeProvider,
   Toaster: toaster,

@@ -5,6 +5,7 @@
 Keep project paths, private source, personal data and credentials out of public catalog queries.
 Use `lumen_check_compatibility` with public Lumen versions. When they match, check web and Dioxus
 contracts with `lumen_get_components` or native contracts with `lumen_get_native_components`.
+For GPUI, use `lumen_get_setup` with `target: "gpui"` and verify the crate's public Rust types.
 If versions differ or the catalog is unavailable, use matching public types and documentation.
 
 ## Inspect the requested surface

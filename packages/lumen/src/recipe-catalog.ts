@@ -1,6 +1,7 @@
 import { getLumenItemTargets, type LumenAddTarget } from './installer.js'
 import { lumenRegistry } from './registry-data.js'
 import type { LumenRegistry } from './registry-types.js'
+import { terminalLine } from './terminal-output.js'
 
 /** One recipe in `lumen list recipes`; `--json` prints an array of these. */
 export interface LumenRecipeSummary {
@@ -51,5 +52,7 @@ export const formatLumenRecipeList = (recipes: readonly LumenRecipeSummary[], ta
         ...(recipe.components.length ? [`  components: ${recipe.components.join(', ')}`] : [])
       ]
     })
-  ].join('\n')
+  ]
+    .map(terminalLine)
+    .join('\n')
 }

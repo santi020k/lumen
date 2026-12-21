@@ -25,6 +25,7 @@ import HomeWorkbench from '../components/HomeWorkbench.astro'
 import { figmaCommunityFiles } from '../data/community'
 import { frameworkSetups } from '../data/docs'
 import { getPlatformGuide } from '../data/platforms'
+import { lumen7 } from '../data/release-state'
 import { showcaseProjects } from '../data/showcase'
 import { documentedComponentCount, primaryPageMetadata } from '../data/site-metadata'
 import BaseLayout from '../layouts/BaseLayout.astro'
@@ -106,9 +107,9 @@ const useCases = showcaseProjects.slice(0, 3)
   <main class="home">
     <div class="home-hero">
       <Hero class="home-hero__intro">
-        <Pill class="home-hero__announce" href="/docs/whats-new#lumen-6-2" slot="eyebrow" variant="outline">
+        <Pill class="home-hero__announce" href="/docs/whats-new/v7" slot="eyebrow" variant="outline">
           <Badge variant="secondary">New</Badge>
-          <span>Lumen 6.2: theme-aware headers</span>
+          <span>{lumen7.title}</span>
           <Icon decorative name="arrow-right" size="sm" />
         </Pill>
         <Fragment slot="title">The UI library built for AI.</Fragment>
@@ -339,7 +340,7 @@ const useCases = showcaseProjects.slice(0, 3)
               </div>
               <h3>
                 {useCase.name}
-                {useCase.status !== 'site' && <Badge variant="info">Preview</Badge>}
+                {useCase.status !== 'site' && <Badge variant="info">Lumen 7</Badge>}
               </h3>
               <p>{useCase.description}</p>
               <ButtonLink

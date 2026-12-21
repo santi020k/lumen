@@ -1,11 +1,12 @@
 //! Renders Lumen's core controls in gpui-kit's headless test windows and drives them like a
 //! person would.
 
+mod common;
+
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{
-    AnyWindowHandle, App, AppContext as _, Bounds, Context, Entity, IntoElement,
-    ParentElement as _, Point, Render, Role, SharedString, TestAppContext, Window, WindowBounds,
-    WindowOptions, div, px, size,
+    AnyWindowHandle, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
+    Render, Role, SharedString, TestAppContext, Window, div, px, size,
 };
 use lumen_gpui::prelude::*;
 
@@ -18,20 +19,8 @@ fn open<V: Render>(
             LumenGpuiOptions::new(LumenPreset::Studio).scheme(LumenScheme::Light),
             cx,
         );
-        let bounds = Bounds {
-            origin: Point::default(),
-            size: size(px(900.), px(700.)),
-        };
-        gpui_kit::open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                ..WindowOptions::default()
-            },
-            cx,
-            build,
-        )
-        .expect("the test window opens")
-    })
+    });
+    common::open_window(cx, Some(size(px(900.), px(700.))), build)
 }
 
 /// A settings row: a segmented mode, a switch and buttons that change it.
@@ -438,6 +427,9 @@ fn tree_moves_by_branch_and_skips_disabled_nodes(cx: &mut TestAppContext) {
             window.within("files").find("generated").disabled(),
             Some(true)
         );
+        window.press("alt-left", cx);
+        window.render_frame(cx);
+        assert!(window.within("files").try_find("lib").is_some());
         window.press("right", cx);
         window.render_frame(cx);
         window.press("enter", cx);

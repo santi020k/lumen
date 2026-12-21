@@ -1,31 +1,9 @@
-# Free Astro starter campaign
+# Lumen Astro Starter publishing kit
 
-**Status: held until the public demo and source pass verification.** See the
-[publishing queue](PUBLISHING_QUEUE.md) for the owner’s publication decisions.
-
-## Distribution order
-
-1. Verify the [starter page](https://lumen.santi020k.com/starters/astro) and
-   [GitHub source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) after
-   deployment. Follow the production page’s setup command from an empty directory, run a
-   production build, and open all five examples. Also install the ZIP with npm once
-   `@santi020k/lumen-astro` 6.0.0 is on npm. `create astro --template` from the monorepo path
-   downloads the whole repository, so the listing should point to a small template repository
-   if one is created. Check that theme controls, mobile navigation,
-   and every download or source link work. Browser editor launches are not supported by the
-   starter's pinned pnpm toolchain; do not advertise an editable browser runtime.
-2. Submit one free starter through the [Astro Developer Portal](https://portal.astro.build).
-   Sign in with the maintainer’s GitHub account. Record the submission separately from the
-   eventual listing URL. Use the title, description, source, demo, and images below.
-3. When the next npm release includes `astro-component`, verify the published package keywords
-   and check the [Astro Integrations directory](https://astro.build/integrations/) after its next
-   weekly refresh. Astro indexes packages with the documented keyword automatically. If the
-   listing is still missing after the refresh, follow [Astro’s submission
-guidance](https://docs.astro.build/en/guides/integrations/) before opening a support issue.
-4. Share the walkthrough on Santiago’s personal LinkedIn profile and in an Astro community that
-   allows maintainer posts. Disclose who built it. Direct readers to the starter page. Record
-   publication URLs and dates in the [publishing queue](PUBLISHING_QUEUE.md), then use the
-   [28-day measurement plan](MEASUREMENT.md#astro-starter-campaign-baseline).
+**The v7 update is on hold.** The [current listing](https://astro.build/themes/details/lumen-astro-starter/)
+describes four templates and seven themes. On 20 December 2026, the [demo](https://lumen.santi020k.com/starters/astro)
+and [public manifest](https://github.com/santi020k/lumen/blob/main/examples/astro-starter/package.json)
+still used Lumen 6. The screenshots below come from the standalone v7 preview.
 
 ## Astro Themes listing draft
 
@@ -35,46 +13,118 @@ guidance](https://docs.astro.build/en/guides/integrations/) before opening a sup
 | Author            | Santiago Molina                                                                              |
 | Price and license | Free, MIT                                                                                    |
 | Categories        | Landing Page, E-commerce, Portfolio, Blog                                                    |
-| Technology        | Astro, TypeScript                                                                            |
+| Technology        | TypeScript                                                                                   |
 | Live demo         | [Lumen Astro Starter](https://lumen.santi020k.com/starters/astro)                            |
-| Source            | [GitHub starter source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) |
+| Public repo       | [GitHub starter source](https://github.com/santi020k/lumen/tree/main/examples/astro-starter) |
+| Setup guide       | [Build an Astro starter](https://lumen.santi020k.com/guides/build-an-astro-starter)          |
 
-**Short description**
+### Short description
 
-A free Astro starter with five editable layouts built with Lumen UI 6. Explore a landing page,
-storefront, dashboard, portfolio, and blog, then start your project with the layout and theme you like.
+Five Astro templates with Lumen UI 7. Switch between 12 themes, preview your brand in light and
+dark, and export your palette.
 
-**Full description**
+### Full description
 
-Start an Astro project with a working layout and a set of UI components you can reuse as it
-grows. The starter includes landing, storefront, dashboard, portfolio, and blog examples. Each
-uses the same Lumen components and theme tokens. The blog runs on an Astro content collection with
-an RSS feed, and every page ships SEO metadata, a sitemap, and a 404 page. Switch themes in the
-demo, then download the MIT-licensed source and replace the example content.
-The storefront, dashboard, and forms use sample data and never send it anywhere.
+Start with a landing page, storefront, dashboard, portfolio, or Markdown blog. Each template shares
+the same navigation, theme picker, and Lumen UI 7 components, so a change to your brand carries
+across the site.
 
-Use five production captures, one per layout. Lead with the landing page. Capture each at the
-same desktop viewport with its default theme, then take one additional capture of a contrasting
-theme if the listing supports it. Write alt text describing what each image actually shows.
+Harbor opens with serif headings and a lighthouse that changes from day to night. Try 12 themes,
+add a brand color or gradient, and compare light and dark previews. Copy the result as CSS or a
+JSON theme pack.
+
+Browse products and try the cart, filter sample orders, or explore portfolio projects by
+discipline. The blog uses Astro content collections and includes tag filters, reading time, and
+RSS.
+
+The source is free under the MIT license for personal and commercial projects. The cart stays in
+the browser, the dashboard uses sample data, and the forms and checkout are demos. Connect your own
+services before taking orders or collecting messages.
+
+## Screenshot order and alt text
+
+Lead with the lighthouse. The [portal guide](https://astro-dev-portal-docs.vercel.app/themes/best-practices/)
+describes four screenshots and an 8 MB combined limit. The current listing shows five images.
+Use the four numbered files in `upload/` and add the portfolio from `optional/` only if a fifth
+slot is available. Keep the review sheet out of the carousel.
+
+| Order | Screenshot                                                                  | Alt text                                                                                                   |
+| ----- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| 01    | [Landing](../assets/astro-starter/lumen-astro-starter-landing.jpg)          | Harbor landing page with a serif headline, theme controls, and a sailboat below a lighthouse at sunset.    |
+| 02    | [Storefront](../assets/astro-starter/lumen-astro-starter-storefront.jpg)    | Sample homeware shop featuring an Arc table lamp, a vase, two mugs, and a quick view button.               |
+| 03    | [Dashboard](../assets/astro-starter/lumen-astro-starter-dashboard-dark.jpg) | Dark store dashboard with four sales metrics, a weekly revenue comparison, and a sales chart by category.  |
+| 04    | [Blog](../assets/astro-starter/lumen-astro-starter-blog.jpg)                | Notes on making things blog with an RSS link and a featured article titled “Start with the page you need.” |
+| 05    | Portfolio, selected work                                                    | Portfolio with project filters and illustrated case studies for a storefront and a publisher.              |
+
+### Refresh the screenshots
+
+The [tracked gallery](../assets/astro-starter/) contains all five templates in Harbor light and
+dark. The [capture script](../../apps/docs/scripts/capture-astro-starter.mjs) writes those JPEGs and
+a local set in `dist/artifacts/lumen-astro-starter-v7-publishing/`. Desktop captures are 1600 × 900.
+The `alternates/` directory includes the theme gallery, gradient editor, and additional layouts.
+The `mobile/` directory contains 780 × 1688 phone captures of each template in both modes.
+
+Use a running starter as the URL argument. To refresh from production after the v7 deployment, run
+the following from the repository root with the workspace dependencies and Playwright Chromium installed.
+
+```bash
+pnpm exec node apps/docs/scripts/capture-astro-starter.mjs https://lumen.santi020k.com/starters/astro
+```
+
+The script opens a fresh session for each color mode, waits for Harbor and the fonts, and hides
+the Astro dev toolbar. Review the images against the release and update the alt text if needed.
+
+## Release checklist
+
+1. Confirm that both `@santi020k/lumen-astro` and `@santi020k/lumen-core` 7.0.0 are public on npm.
+   Refresh the standalone lockfile with
+   `pnpm --dir examples/astro-starter install --lockfile-only --no-frozen-lockfile`. Include it in
+   the release and remove the temporary preview notes from the starter README.
+2. Verify that the public source, [download](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip),
+   and demo all use v7. Use the published package ranges for distribution. Keep the locally bundled
+   preview ZIP for internal review.
+3. Follow the live setup command in an empty directory. Install the downloaded ZIP separately
+   with npm and with a frozen pnpm lockfile. Build the standalone site and open all five templates.
+   Set Astro’s `site` URL to check canonical links, sharing, the sitemap, and RSS. Check navigation on
+   phones, family and mode changes, palette export, and the source and download links. The template
+   command fetches the monorepo. Avoid claims about a browser editor or a small repository download.
+4. Compare the final demo with the screenshots. Have Santiago record his decision in the
+   [publishing queue](PUBLISHING_QUEUE.md) for the copy, assets, and destination.
+5. Sign in to the [Astro Developer Portal](https://portal.astro.build/) with the maintainer’s GitHub
+   account and edit **Lumen Astro Starter**. Keep the existing listing URL. After saving, check the
+   public card, carousel, Get started link, and Live demo link. Record the live update and date
+   separately from the portal edit.
+
+## Related distribution
+
+1. When a release includes `astro-component`, verify the published package keywords and check the
+   [Astro Integrations directory](https://astro.build/integrations/) after its next weekly refresh.
+   Astro indexes packages with the documented keyword automatically. If the listing is still
+   missing, follow [Astro’s submission guidance](https://docs.astro.build/en/guides/integrations/)
+   before opening a support issue.
+2. After separate approval, share the walkthrough on Santiago’s personal LinkedIn profile and in
+   an Astro community that allows maintainer posts. Disclose who built it. Record publication URLs
+   and dates in the [publishing queue](PUBLISHING_QUEUE.md), then use the
+   [28-day measurement plan](MEASUREMENT.md#astro-starter-campaign-baseline).
 
 ## Walkthrough draft
 
-| Time    | Screen                                                      | Voiceover                                                                                                    |
-| ------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 0–5 s   | Open the Astro starter page and select the landing example  | “I built a free Astro starter for five projects I keep seeing people start from scratch.”                    |
-| 5–13 s  | Move through the storefront, dashboard, portfolio, and blog | “Pick a landing page, storefront, dashboard, portfolio, or blog. All five use the same Lumen UI components.” |
-| 13–21 s | Pick a family in the landing page's theme gallery           | “Try a different theme before you touch the source.”                                                         |
-| 21–30 s | Download the ZIP and show the starter running locally       | “Download it, run two commands, and edit the Astro files. The starter is free under MIT.”                    |
+| Time    | Screen                                               | Voiceover                                                                               |
+| ------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 0–5 s   | Toggle Harbor from day to night                      | “I updated Lumen Astro Starter with a lighthouse that follows your color mode.”         |
+| 5–13 s  | Open the store, dashboard, portfolio, and blog       | “Pick one of five templates. They all share the same navigation and theme.”             |
+| 13–21 s | Enable a gradient and copy the theme pack            | “Compare your colors in light and dark, then take the palette with you as CSS or JSON.” |
+| 21–30 s | Download the starter and show a successful local run | “The source is free under MIT. Replace the samples with your own content.”              |
 
-Keep captions visible and use a production capture for the closing frame. Show a successful local
-run with the same setup command shown on the page.
+Keep captions visible. Use the production demo and the setup command shown there.
 
 ## Maintainer post draft
 
-I built a free Astro starter for five common projects. It includes a landing page, storefront,
-dashboard, portfolio, and blog, all using the same Lumen UI components and theme tokens. You can try
-each layout, switch themes, and run the MIT-licensed source locally.
+I updated Lumen Astro Starter with a new default theme called Harbor. Try switching to dark mode
+and watch the lighthouse come on.
 
-If you try it, I’d like to know which example you’d start from and where the setup could be clearer.
+Pick a brand color, compare it in light and dark, then try it on a storefront, dashboard,
+portfolio, or Markdown blog. The editor exports CSS and a JSON theme pack. All five templates
+are free under MIT.
 
-[Try the free Astro starter](https://lumen.santi020k.com/starters/astro)
+[Try the starter](https://lumen.santi020k.com/starters/astro)

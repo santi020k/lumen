@@ -6,7 +6,9 @@ import Testing
 @testable import LumenFonts
 @testable import LumenUI
 
-private let bundledFamilies: Set<String> = ["Bricolage Grotesque", "Geist", "Inter", "Manrope", "Montserrat"]
+private let bundledFamilies: Set<String> = [
+    "Bricolage Grotesque", "Geist", "Inter", "JetBrains Mono", "Manrope", "Montserrat"
+]
 
 private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.luminous, LumenThemeTypography(family: "Manrope", headingWeight: 700, headingTracking: -0.03)),
@@ -14,12 +16,15 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
     (.signal, LumenThemeTypography(family: "Bricolage Grotesque", headingWeight: 800, headingTracking: -0.035)),
     (.classic, LumenThemeTypography(family: "Montserrat", headingWeight: 700, headingTracking: 0)),
     (.studio, LumenThemeTypography(family: "Inter", headingWeight: 600, headingTracking: -0.02)),
+    (.mono, LumenThemeTypography(family: "JetBrains Mono", headingWeight: 700, headingTracking: 0)),
     (.aura, LumenThemeTypography(family: "Geist", headingWeight: 600, headingTracking: -0.03))
 ]
 
 @Test func bundleShipsOneFilePerFamily() {
     let files = LumenFonts.fontURLs().map(\.lastPathComponent)
-    #expect(files == ["BricolageGrotesque.ttf", "Geist.ttf", "Inter.ttf", "Manrope.ttf", "Montserrat.ttf"])
+    #expect(files == [
+        "BricolageGrotesque.ttf", "Geist.ttf", "Inter.ttf", "JetBrainsMono.ttf", "Manrope.ttf", "Montserrat.ttf"
+    ])
     #expect(Set(LumenFonts.fontURLs().flatMap(LumenFonts.familyNames(at:))) == bundledFamilies)
 }
 

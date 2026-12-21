@@ -56,3 +56,16 @@ export const resolveLumenWorkspacePanelLayout = (value: unknown): LumenWorkspace
 /** Body classes: `padded` spaces a group of controls or cards inside the body. */
 export const getLumenWorkspacePanelBodyClasses = (padded = false): string[] =>
   padded ? ['ui-workspace-panel__body', 'ui-workspace-panel__body--padded'] : ['ui-workspace-panel__body']
+
+/** Plain text stays safe in all three renderers, including attribute-driven custom elements. */
+export const resolveLumenSectionHelp = (help: unknown, label: unknown, mode: unknown) => {
+  const text = typeof help === 'string' ? help.trim() : ''
+
+  if (!text) return
+
+  return {
+    inline: mode === 'inline',
+    label: (typeof label === 'string' && label.trim()) || 'Help',
+    text
+  }
+}

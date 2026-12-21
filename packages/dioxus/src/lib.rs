@@ -7,7 +7,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! lumen-dioxus = "6.2"
+//! lumen-dioxus = "7.0"
 //! ```
 //!
 //! Render [`LumenStyles`] once near the root, wrap the app in [`LumenTheme`], and use the
@@ -38,7 +38,8 @@
 //! ```
 //!
 //! Without the `fonts` feature, text falls back to the system font. The feature embeds the theme
-//! fonts, such as Inter and Geist, so every renderer, Dioxus Native included, draws them.
+//! fonts, including JetBrains Mono, so every renderer can draw them. The default `locale-data`
+//! feature enables localized numbers and percentages. Without it, these use English.
 //!
 //! Icons live in [`icons`]; brand icons need the `brand-icons` feature. On Dioxus Native,
 //! check controls render as ARIA buttons, glass needs a renderer with `backdrop-filter` support,
@@ -111,7 +112,7 @@ pub use pickers::*;
 pub const LUMEN_CSS: &str = include_str!("../assets/lumen.css");
 
 /// The `@font-face` rules of Lumen's theme fonts: Inter, Manrope, Bricolage Grotesque,
-/// Montserrat and Geist, each embedded as a WOFF2 data URL. Needs the `fonts` feature.
+/// Montserrat, Geist, and JetBrains Mono as WOFF2 data URLs. Needs the `fonts` feature.
 ///
 /// [`LumenStyles`] adds it when the feature is on. Dioxus Native has no font loader, so this is
 /// the only way it draws these faces. Load it with [`LUMEN_CSS`] if you load styles yourself.

@@ -5,3 +5,10 @@
     min-width: 0;
   }
 }
+
+@layer lumen.components {
+  .ui-search-dialog__control > .ui-search-field {
+    flex: 1;
+    min-width: 0;
+  }
+}

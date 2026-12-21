@@ -36,6 +36,10 @@ Components.
 
 ## Install
 
+Add the pack alongside your [web adapter](https://lumen.santi020k.com/docs/packages)
+using Node.js 22.12 or newer. Match the adapter's major version and make sure both
+packages resolve to the same copy of `@santi020k/lumen-core` for icon registration.
+
 ```bash
 pnpm add @santi020k/lumen-icons-brand
 ```

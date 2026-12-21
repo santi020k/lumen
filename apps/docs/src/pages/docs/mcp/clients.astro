@@ -94,7 +94,18 @@ const hostedConfigurations = mcpClients.flatMap(client =>
       <p>For another stdio client, adapt the generic configuration to its server settings. The server name, command, and arguments stay the same.</p>
       <p>In Cursor, you can also <Link href={cursorInstallLinks.local}>add the local server with one click</Link>.</p>
       <p>Codex also supports the command <code>codex mcp add lumen -- npx -y {packageName}</code>.</p>
-      <p>These unpinned commands use the latest published catalog. Read <code>lumen_get_meta</code> and check installed package versions with <code>lumen_check_compatibility</code> before applying its contracts. Migration guidance defaults to the latest contract (v6). Request <code>lumen_get_migration</code> with <code>targetVersion: "5.0.0"</code> or <code>targetVersion: "6.0.0"</code> to select a supported major explicitly.</p>
+      <p>
+        Unpinned commands use the latest published catalog. Read <code>lumen_get_meta</code> and compare
+        installed packages with <code>lumen_check_compatibility</code>. For a v6 upgrade, pass{' '}
+        <code>targetVersion: "6.0.0"</code> to <code>lumen_get_migration</code>. To plan a v7 upgrade,
+        use a catalog that includes the <Link href="/docs/migrations/v6-to-v7">v7 contract</Link> and
+        request <code>targetVersion: "7.0.0"</code>.
+      </p>
+      <p>
+        The <Link href="/docs/migrations/v6-to-v7#mcp-text-results">v7 server returns text by default</Link>.
+        For structured results, start the local server with <code>--structured</code> or add{' '}
+        <code>structured=1</code> to the HTTP query string.
+      </p>
       <Callout title="Hosting the HTTP transport">
         Streamable HTTP supports local or self-hosted use, with safe response headers and bounded request rates. Public hosting must terminate TLS, set the exact allowed host, and configure authentication if the deployed data requires it.
       </Callout>
@@ -138,7 +149,7 @@ const hostedConfigurations = mcpClients.flatMap(client =>
           The plugin bundles the workflow skill and hosted, read-only public catalog, with no
           separate Lumen account, API key, or local server setup.
         </p>
-        <p>The repository plugin pins an exact <code>@santi020k/lumen-mcp</code> version and bundles the build, review and migration skills, including the Lumen 5 to 6 upgrade. Ask the agent to run <code>lumen_get_meta</code> to see which catalog a connection serves and which package versions it covers.</p>
+        <p>The repository plugin pins an exact <code>@santi020k/lumen-mcp</code> version and bundles the build, review and migration skills. Ask the agent to run <code>lumen_get_meta</code> to see which catalog a connection serves and which package versions it covers.</p>
       </div>
       <p>Try: “Find the right Lumen components for an accessible React settings screen.”</p>
       <DocsActionLink href={pluginUrl} target="_blank" rel="noopener noreferrer">

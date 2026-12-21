@@ -244,6 +244,40 @@ const collectLockReferences = (source: string): ConsumerReference[] => {
   return references
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+// npm lockfile versions 2 and 3 list hoisted and nested installations by their physical paths.
+const collectNpmLockReferences = (source: string): ConsumerReference[] => {
+  const lock: unknown = JSON.parse(source)
+
+  if (!isRecord(lock) || (lock.lockfileVersion !== 2 && lock.lockfileVersion !== 3) || !isRecord(lock.packages)) {
+    throw new Error('Expected a package-lock.json with a packages map (npm lockfile version 2 or 3).')
+  }
+
+  const references: ConsumerReference[] = []
+  const marker = '/node_modules/'
+
+  for (const [path, entry] of Object.entries(lock.packages)) {
+    const location = `/${path}`
+    const index = location.lastIndexOf(marker)
+
+    if (index < 0 || !isRecord(entry) || entry.link === true) continue
+
+    const packageName = location.slice(index + marker.length)
+
+    if (!isLumenPackage(packageName)) continue
+
+    const version = typeof entry.version === 'string' ? valid(entry.version) : null
+
+    if (!version) throw new Error(`Missing or invalid version for ${packageName} in package-lock.json.`)
+
+    references.push({ file: 'package-lock.json', packageName, source: 'lockfile', version })
+  }
+
+  return references
+}
+
 const getResolvedVersions = (references: ConsumerReference[]): Record<string, string[]> => {
   const graph: Record<string, Set<string>> = {}
 
@@ -287,14 +321,23 @@ export const inspectLumenConsumer = async (
   const rootManifest = await readManifest(rootManifestPath)
   const references = manifests.flatMap(({ file, manifest }) => collectManifestReferences(manifest, file, root))
   const workspacePath = join(root, 'pnpm-workspace.yaml')
-  const lockPath = join(root, 'pnpm-lock.yaml')
+  const npm = rootManifest.packageManager
+    ? rootManifest.packageManager.startsWith('npm@')
+    : !(await regularFileExists(join(root, 'pnpm-lock.yaml'))) &&
+      (await regularFileExists(join(root, 'package-lock.json')))
+  const lockfile = npm ? 'package-lock.json' : 'pnpm-lock.yaml'
+  const lockPath = join(root, lockfile)
 
-  if (await regularFileExists(workspacePath)) {
+  if (!npm && (await regularFileExists(workspacePath))) {
     references.push(...collectYamlReferences(await readFile(workspacePath, 'utf8'), 'pnpm-workspace.yaml'))
   }
 
   if (await regularFileExists(lockPath)) {
-    references.push(...collectLockReferences(await readFile(lockPath, 'utf8')))
+    const source = await readFile(lockPath, 'utf8')
+
+    const locked = npm ? collectNpmLockReferences(source) : collectLockReferences(source)
+
+    for (const reference of locked) references.push(reference)
   }
 
   const resolvedVersions = getResolvedVersions(references)
@@ -343,7 +386,7 @@ export const inspectLumenConsumer = async (
       }
 
       if (release && validRange(version) && !resolvedVersions[packageName]?.length) {
-        warnings.push(`${packageName} has no verified resolution in pnpm-lock.yaml; expected ${target}.`)
+        warnings.push(`${packageName} has no verified resolution in ${lockfile}; expected ${target}.`)
       }
     }
 
@@ -353,7 +396,7 @@ export const inspectLumenConsumer = async (
     if (umbrellaTarget && frameworks.some(name => name !== 'react-native') && !resolvedVersions[umbrella]?.length) {
       packageTargets.set(umbrella, umbrellaTarget)
 
-      warnings.push(`${umbrella} has no verified resolution in pnpm-lock.yaml; expected ${umbrellaTarget}.`)
+      warnings.push(`${umbrella} has no verified resolution in ${lockfile}; expected ${umbrellaTarget}.`)
     }
 
     for (const [packageName, versions] of Object.entries(resolvedVersions)) {

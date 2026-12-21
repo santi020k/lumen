@@ -2,15 +2,21 @@
 
 <p align="center">Live themes · Lucide icons · Accessible buttons · Theme picker · AI workbench widgets for GPUI Community Edition</p>
 
+<p align="center">
+  <a href="https://crates.io/crates/lumen-gpui-ce"><img src="https://img.shields.io/crates/v/lumen-gpui-ce?style=flat-square" alt="crates.io version"></a>
+  <a href="https://docs.rs/lumen-gpui-ce"><img src="https://img.shields.io/docsrs/lumen-gpui-ce?style=flat-square" alt="docs.rs"></a>
+  <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
+</p>
+
 [Lumen GPUI Community Edition setup](https://lumen.santi020k.com/docs/frameworks/gpui#lumen-gpui-ce-title)
 
 **Crate:** `lumen-gpui-ce` · **Builds on:** `gpui-ce` 0.3, `gpui_ce_elements` 0.3, and
-[`lumen-gpui-theme`](../gpui-theme/README.md)
+[`lumen-gpui-theme`](https://crates.io/crates/lumen-gpui-theme)
 
 `lumen-gpui-ce` brings [Lumen UI](https://lumen.santi020k.com) to desktop apps built on
 [GPUI Community Edition](https://gpui-ce.github.io) (`gpui-ce`). It gives `gpui-ce` apps the same
-widgets as [`lumen-gpui`](../gpui/README.md), which can't run there: `gpui-kit` and
-`gpui-component` pin Zed's `gpui-pre`. This crate draws them with `gpui-ce`'s own elements, its
+widgets as [`lumen-gpui`](https://crates.io/crates/lumen-gpui), which can't run there: `gpui-kit` and
+`gpui-component` use Zed's `gpui` 0.3. This crate draws them with `gpui-ce`'s own elements, its
 accessibility tree, and `gpui_ce_elements`'s text area instead.
 
 - `init` registers Lumen's bundled fonts, installs the key bindings, and installs a preset.
@@ -18,7 +24,7 @@ accessibility tree, and `gpui_ce_elements`'s text area instead.
   read the `LumenTheme` global through `cx.theme()`.
 - `LumenAssets` serves the Lucide catalog, and `LumenIcon` draws an icon from it.
 - `Button`, `Badge`, and `Spinner` are the primitives the widgets share, ready for your own views.
-- `LumenThemePicker` switches the eight presets and light or dark mode.
+- `LumenThemePicker` switches the nine presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, `lumen-gpui`, and native components.
 
@@ -27,13 +33,22 @@ the keyboard, and shows a focus ring during keyboard navigation.
 
 ## Install
 
-Add it next to `gpui-ce`, which the crate and its examples call `gpui`:
+In a `gpui-ce` 0.3 project with Rust 1.95 or newer,
+install the published crate from crates.io.
+
+```sh
+cargo add lumen-gpui-ce
+```
+
+The `Cargo.toml` example below targets Lumen 7. If Cargo resolves v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/gpui-ce#install).
+The examples call `gpui-ce` and `gpui_ce_platform` by their aliases below.
 
 ```toml
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = "6.0"
+lumen-gpui-ce = "7.0"
 ```
 
 The default features are `fonts` and `icons`. Set `default-features = false` for system fonts and
@@ -168,3 +183,15 @@ accessibility actions to check the events and accessibility tree they report.
 
 MIT. Fonts and icons come from `lumen-gpui-theme`; see its notices. `gpui-ce` and
 `gpui_ce_elements` are Apache-2.0.
+
+## Response controls
+
+`MessageActions::new("reply-actions").feedback(rating).on_action(handler)` emits
+`MessageAction::Copy`, `Regenerate` or `Feedback`. Store the returned rating in the host view.
+Pressing the same rating twice clears it. Localize the four button labels with `.labels(...)`.
+
+Use `PromptSuggestions::new("starters", [PromptSuggestion::new("Summarize")]).on_select(handler)`
+to receive the original index, label and prompt. Blank labels are skipped.
+`SourceCitation::new("manual", "Manual", "doc:123").on_open(handler)` passes the title and
+source to the app. Resolve destinations in the host before opening them. Without handlers,
+the widgets render disabled buttons.

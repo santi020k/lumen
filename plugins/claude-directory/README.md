@@ -3,7 +3,7 @@
 Build an accessible interface, review an existing screen or plan a Lumen upgrade. Tell Claude
 which framework and Lumen version your project uses. For example, ask it to design a React
 settings form, check keyboard focus in an Astro dialog or explain what changes for a SwiftUI
-app moving to Lumen 6.
+app moving from Lumen 6 to 7.
 
 The three skills use Lumen's public, read-only component catalog. Build and migration work
 stays within the changes you request. Reviews report findings without editing your files.

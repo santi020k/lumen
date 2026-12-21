@@ -773,7 +773,7 @@ private fun AppearanceSettings(
                 onValueChange = { value ->
                     val selected = PlaygroundScheme.valueOf(value)
                     onSchemeChange(selected)
-                    onStatus("${selected.label} color scheme applied")
+                    onStatus("${selected.name} color scheme applied")
                 }
             )
         }

@@ -516,7 +516,7 @@ const focusedThemeEntries = async p => {
   requireText(arkTheme, 'fontFamily: string = LumenFontFamily.Inter', 'ArkUI default font')
   requireText(arkTheme, 'this.getUIContext().getFont().registerFont', 'ArkUI font registration')
   requireText(arkTheme, 'this.onFontRegistrationError(family)', 'ArkUI font failure callback')
-  for (const family of ['System', 'Inter', 'Manrope', 'BricolageGrotesque', 'Montserrat', 'Geist'])
+  for (const family of ['System', 'Inter', 'Manrope', 'BricolageGrotesque', 'Montserrat', 'Geist', 'JetbrainsMono'])
     requireText(arkFonts, `  ${family} = `, 'ArkUI font catalog')
   requireText(widget, 'public struct LumenWidgetText:', 'WidgetKit components')
   requireText(widget, '.modifier(LumenWidgetForegroundModifier(tone: tone))', 'WidgetKit semantic rendering')
@@ -544,9 +544,9 @@ const focusedThemeEntries = async p => {
       importStatement:
         "import { LumenTheme, LumenColorSchemePreference, LumenFontFamily } from '@santi020k/lumen-arkui'",
       notes: [
-        'ArkUI pilot source module. Render one theme inside a built-in root container; it publishes an application-wide palette, not a scoped subtree.',
-        'The default semantic palette follows system light/dark appearance. Named presets and a glass preset are not exported; lightColors and darkColors accept application-provided palettes, read when the theme appears.',
-        'LumenTheme registers bundled Inter by default. Select LumenFontFamily.Manrope, BricolageGrotesque, Montserrat, Geist, or System with fontFamily; custom family strings must already be registered by the application. Registration failures fall back to the system font and invoke onFontRegistrationError.'
+        'ArkUI pilot. Render one theme inside a built-in root container to publish an application-wide palette.',
+        'The default semantic palette follows system light/dark appearance. Pass a LumenNamedThemes entry as namedTheme for its paired colors and font, or supply lightColors and darkColors when the theme appears.',
+        'LumenTheme registers bundled Inter by default. Select LumenFontFamily.Manrope, BricolageGrotesque, Montserrat, Geist, JetbrainsMono, or System with fontFamily; custom family strings must already be registered by the application. Registration failures fall back to the system font and invoke onFontRegistrationError.'
       ],
       platform: 'harmonyos',
       usage:
@@ -580,7 +580,11 @@ const focusedThemeEntries = async p => {
     }
   ]
 
-  return { entries, wearNamedThemes }
+  requireText(arkExports, 'LumenNamedThemes }', 'ArkUI public named themes')
+  requireText(arkTheme, 'namedTheme?: LumenNamedTheme', 'ArkUI named theme input')
+  const arkThemes = await readFile(p('packages/arkui/src/main/ets/theme/NamedThemes.generated.ts'), 'utf8')
+
+  return { arkThemes, entries, wearNamedThemes }
 }
 
 const nativeThemeEntries = ({ compose, dioxus, focused, gpui, id, isPreset, reactNative, selfHostedFont, swift }) => {
@@ -673,6 +677,16 @@ const nativeThemeEntries = ({ compose, dioxus, focused, gpui, id, isPreset, reac
       notes: [],
       platform: 'compose',
       usage: `LumenTheme(preset = LumenThemePreset.${composePreset}) { AppContent() }`
+    })
+  }
+
+  if (composeNamed && focused.arkThemes.includes(`static readonly ${composeNamed}: LumenNamedTheme`)) {
+    entries.push({
+      api: `LumenNamedThemes.${composeNamed}`,
+      importStatement: "import { LumenTheme, LumenNamedThemes } from '@santi020k/lumen-arkui'",
+      notes: ['ArkUI pilot. The preset supplies paired colors and the body font. Web effects stay on the web.'],
+      platform: 'harmonyos',
+      usage: `LumenTheme({ namedTheme: LumenNamedThemes.${composeNamed} }) { /* application content */ }`
     })
   }
 
@@ -948,6 +962,7 @@ const buildCli = async p => {
   const diagnostics = await readFile(p('packages/lumen/src/integration-diagnostics.ts'), 'utf8')
 
   if (manifest.bin?.lumen === undefined) fail('@santi020k/lumen no longer provides the lumen bin')
+  if (!manifest.peerDependencies?.typescript) fail('@santi020k/lumen lacks its TypeScript compiler API peer')
 
   for (const text of ["case 'init':", "case 'create':", "case 'add':", '--dry-run', '--cwd <path>', '--theme <name>'])
     requireText(cli, text, 'packages/lumen/src/cli.ts')
@@ -967,6 +982,7 @@ const buildCli = async p => {
     createThemes: parseQuotedArray(create, 'lumenCreateThemes'),
     initFrameworks,
     packageName: manifest.name,
+    typescriptPeer: manifest.peerDependencies.typescript,
     version: manifest.version
   }
 }
@@ -1156,6 +1172,76 @@ const buildDioxusTarget = async (p, releaseManifest) => {
   }
 }
 
+// The first table in each section lists the controls, before any mode or keyboard tables.
+const gpuiTable = (readme, heading) => {
+  const controls = []
+
+  for (const line of linesOf(markdownSection(readme, heading))) {
+    if (!line.startsWith('| `')) {
+      if (controls.length > 0) break
+
+      continue
+    }
+
+    const cells = line.split('|').map(cell => cell.trim())
+    const name = cells[1].slice(1, -1)
+    const usage = cells.slice(2, -1).join(' — ')
+
+    if (!name || !usage) fail(`Invalid GPUI control row under ${heading}`)
+    controls.push({ name, usage })
+  }
+
+  if (controls.length === 0) fail(`Missing GPUI controls under ${heading}`)
+
+  return controls
+}
+
+const buildGpuiDesktop = async (p, releaseManifest) => {
+  const readme = await readFile(p('packages/gpui/README.md'), 'utf8')
+  const source = await readFile(p('packages/gpui/src/lib.rs'), 'utf8')
+  const { crate, version } = releaseManifest.release.gpui
+  const toml = requireBlock(readme, '## Install', block => block.language === 'toml', 'GPUI dependencies')
+  const usage = requireBlock(readme, '## Usage', block => block.language === 'rust', 'GPUI application')
+  const controls = [
+    ...gpuiTable(readme, '## Core controls in Lumen 7'),
+    ...gpuiTable(readme, '## AI workbench widgets'),
+    { name: 'LumenThemePicker', usage: 'Switch presets and light or dark mode.' },
+    { name: 'MessageActions', usage: 'Handle copy, regenerate and feedback requests in on_action.' },
+    { name: 'PromptSuggestions', usage: 'Use on_select to receive the original index, label and prompt.' },
+    { name: 'SourceCitation', usage: 'Resolve the destination in the host application with on_open.' }
+  ]
+  const prelude = new Set(source.split('pub mod prelude {')[1]?.split(/[^a-zA-Z0-9_]+/))
+
+  for (const { name } of controls) {
+    if (!prelude.has(name)) fail(`Missing ${name} in the lumen-gpui prelude`)
+  }
+
+  requireText(toml.code, `${crate} = "${version.split('.')[0]}.`, 'GPUI dependencies')
+  requireText(usage.code, 'lumen_gpui::init_with', 'GPUI application')
+
+  return {
+    controls,
+    docs: firstDocsUrl(readme, 'GPUI README'),
+    ecosystem: 'cargo',
+    installCommands: [`cargo add ${crate}@${version}`],
+    installNotes: [
+      'Use these controls in a gpui-kit project. On GPUI Community Edition, use lumen-gpui-ce for the theme picker and AI widgets. It does not include the desktop controls.',
+      requireParagraph(readme, '## Install', 'The `fonts` and `icons` features', 'GPUI features')
+    ],
+    installSnippets: [toml],
+    label: 'GPUI desktop (lumen-gpui)',
+    packages: [{ name: crate, version }],
+    peers: [],
+    requirements: [requireParagraph(readme, '## Install', 'Use stable Rust', 'GPUI toolchain')],
+    runtime: {
+      code: usage,
+      summary:
+        'Install LumenAssets and call lumen_gpui::init_with before opening windows. Await the open_window task or import gpui_kit::TaskExt and call .detach_and_log_err(cx).'
+    },
+    styles: noStyles('none', ['GPUI renders natively. The application initializes Lumen once.'])
+  }
+}
+
 const buildGpuiTarget = async (p, releaseManifest) => {
   const readme = await readFile(p('packages/gpui-theme/README.md'), 'utf8')
   const cargo = await readFile(p('packages/gpui-theme/Cargo.toml'), 'utf8')
@@ -1188,6 +1274,15 @@ const buildGpuiTarget = async (p, releaseManifest) => {
   requireText(toml.code, `${name} = "${version.split('.')[0]}.`, 'packages/gpui-theme/README.md Cargo.toml snippet')
   requireText(usage.code, 'preset.theme_set_json()', 'packages/gpui-theme/README.md usage snippet')
 
+  const gpuiCargo = await readFile(p('packages/gpui/Cargo.toml'), 'utf8')
+  const kit = linesOf(gpuiCargo).find(line => line.startsWith('gpui-kit = "'))
+
+  if (!kit) fail('packages/gpui/Cargo.toml lacks the gpui-kit version')
+
+  const kitVersion = kit.slice('gpui-kit = "'.length, -1)
+  const gpuiVersion = releaseManifest.release.gpui.version.split('.').slice(0, 2).join('.')
+  const ceVersion = releaseManifest.release.gpuiCe.version.split('.').slice(0, 2).join('.')
+
   return {
     docs: field('homepage'),
     ecosystem: 'cargo',
@@ -1195,9 +1290,9 @@ const buildGpuiTarget = async (p, releaseManifest) => {
     installNotes: [
       'Zero required runtime dependencies. Enable optional `fonts` for bundled OFL variable TrueType faces and `icons` for Lucide SVG assets.',
       'Pair with `gpui-kit` / `gpui-component` for desktop widgets, or use `LumenColor::to_u32_rgb()` / `to_hsla()` directly in raw GPUI.',
-      'On GPUI Community Edition (`gpui-ce`), `gpui-component` pins `gpui-pre`, so the ThemeSet JSON and `lumen-gpui` do not apply; plain elements can still use the tokens, fonts, and icons directly.',
-      'For gpui-kit apps, the companion `lumen-gpui` crate on crates.io adds one-line init, live theme switching, LumenThemePicker, and the AI workbench widgets.',
-      'For gpui-ce 0.3 apps, the companion `lumen-gpui-ce` crate adds the same init, live theme switching, LumenThemePicker, and AI workbench widgets without gpui-component. It needs Rust 1.95 or later: depend on it with `lumen-gpui-ce = "6.0"` next to `gpui = { package = "gpui-ce", version = "0.3" }`.'
+      `For desktop controls, live themes and AI widgets, pair \`lumen-gpui\` ${gpuiVersion} with \`gpui-kit\` ${kitVersion}. Pass components such as Button or Tree to lumen_get_setup for the desktop setup. Await the open_window task or import gpui_kit::TaskExt and call .detach_and_log_err(cx).`,
+      'GPUI Community Edition (`gpui-ce`) uses different types from Zed’s `gpui` 0.3. Use the tokens, fonts and icons directly for plain CE elements.',
+      `For gpui-ce 0.3 apps, the companion \`lumen-gpui-ce\` crate adds the same init, live theme switching, LumenThemePicker, and AI workbench widgets without gpui-component. With Rust 1.95 or later, use \`lumen-gpui-ce = "${ceVersion}"\` next to \`gpui = { package = "gpui-ce", version = "0.3" }\`.`
     ],
     installSnippets: [{ code: toml.code, language: 'toml' }],
     label: 'GPUI (lumen-gpui-theme)',
@@ -1218,7 +1313,7 @@ const buildGpuiTarget = async (p, releaseManifest) => {
   }
 }
 
-const buildNativeTargets = async (p, { nativeComponents, packageVersions }) => {
+const buildNativeTargets = async (p, { androidRequirement, nativeComponents, packageVersions }) => {
   const rnManifest = await readJson(p('packages/react-native/package.json'))
   const rnReadme = await readFile(p('packages/react-native/README.md'), 'utf8')
   const rnInstalled = readmeInstallPackages(rnReadme, rnManifest.name)
@@ -1281,7 +1376,7 @@ const buildNativeTargets = async (p, { nativeComponents, packageVersions }) => {
       label: 'Jetpack Compose',
       packages: [{ name: 'com.santi020k:lumen-compose', version: composeVersion }],
       peers: [],
-      requirements: [`Android minSdk ${minSdkLine.slice('minSdk = '.length)}`],
+      requirements: [`Android minSdk ${minSdkLine.slice('minSdk = '.length)}`, androidRequirement],
       runtime: {
         code: { code: composeUsage.code, language: 'kotlin' },
         summary: nativeSetup(nativeComponents, 'compose', 'com.santi020k:lumen-compose')
@@ -1329,10 +1424,21 @@ const buildNativeTargets = async (p, { nativeComponents, packageVersions }) => {
   }
 }
 
-const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, native) => {
+// The ArkUI pilot ships separately. Its public version can lag behind the workspace API.
+export const arkuiRegistryCommand = readme =>
+  requireBlock(
+    readme,
+    '## Install',
+    block => block.language === 'bash' && /^ohpm install @santi020k\/lumen-arkui@\d+\.\d+\.\d+$/u.test(block.code),
+    'published ArkUI pilot command'
+  ).code
+
+const buildFocusedTargets = async (p, { androidRequirement, nativeComponents, packageVersions }, native) => {
   const arkReadme = await readFile(p('packages/arkui/README.md'), 'utf8')
   const arkManifest = await readFile(p('packages/arkui/oh-package.json5'), 'utf8')
   const arkWorkspace = await readJson(p('packages/arkui/package.json'))
+  const registryInstall = arkuiRegistryCommand(arkReadme)
+  const published = registryInstall === `ohpm install ${arkWorkspace.name}@${arkWorkspace.version}`
   const arkInstall = requireBlock(
     arkReadme,
     '## Install',
@@ -1389,12 +1495,14 @@ const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, nat
     harmonyos: {
       docs: arkDocs,
       ecosystem: 'ohpm',
-      installCommands: ['ohpm install'],
-      installNotes: [
-        'Pilot source module. Add the file dependency below before running ohpm install in the consuming module. npm does not distribute ArkUI.',
-        'Pin the Lumen checkout to a release revision. Public ohpm resolution of 6.0.0 could not be verified.'
-      ],
-      installSnippets: [{ code: arkInstall.code, language: 'json5' }],
+      installCommands: [published ? registryInstall : 'ohpm install'],
+      installNotes: published
+        ? ['Run the command in the consuming module. The ArkUI package remains a pilot.']
+        : [
+            `For this catalog's ${arkWorkspace.version} APIs, pin a matching Lumen checkout and add the file dependency below to the consuming module's oh-package.json5 before running ohpm install.`,
+            `For the published pilot, run \`${registryInstall}\` instead and use that version's API. npm does not distribute ArkUI.`
+          ],
+      installSnippets: published ? [] : [{ code: arkInstall.code, language: 'json5' }],
       label: 'HarmonyOS ArkUI (pilot)',
       packages: [{ name: '@santi020k/lumen-arkui', version: arkWorkspace.version }],
       peers: [],
@@ -1412,7 +1520,9 @@ const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, nat
       docs: firstDocsUrl(widgetReadme, 'WidgetKit README'),
       ecosystem: 'swiftpm',
       installCommands: [],
-      installNotes: [requireParagraph(widgetReadme, '## Install', 'In Xcode', 'WidgetKit installation')],
+      installNotes: [
+        requireParagraph(widgetReadme, '## Install', 'Use Swift Package Manager', 'WidgetKit installation')
+      ],
       installSnippets: widgetInstall,
       label: 'WidgetKit',
       packages: [{ name: 'LumenWidgetUI', version: packageVersions.LumenWidgetUI }],
@@ -1439,7 +1549,7 @@ const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, nat
       label: 'Wear OS',
       packages: [{ name: wearPackage, version: packageVersions[wearPackage] }],
       peers: [],
-      requirements: [`Wear OS minSdk ${wearMinSdk.slice('minSdk = '.length)}`],
+      requirements: [`Wear OS minSdk ${wearMinSdk.slice('minSdk = '.length)}`, androidRequirement],
       runtime: {
         code: {
           code: `${wearImports}\n\n${wearUsage.code}`,
@@ -1452,7 +1562,14 @@ const buildFocusedTargets = async (p, { nativeComponents, packageVersions }, nat
   }
 }
 
-export const buildSetup = async ({ components, nativeComponents, packageVersions, releaseManifest, repoRoot }) => {
+export const buildSetup = async ({
+  components,
+  compileSdk,
+  nativeComponents,
+  packageVersions,
+  releaseManifest,
+  repoRoot
+}) => {
   const p = (...parts) => join(repoRoot, ...parts)
 
   for (const name of [
@@ -1466,8 +1583,13 @@ export const buildSetup = async ({ components, nativeComponents, packageVersions
   }
 
   const web = await buildWebTargets(p, { components, packageVersions })
-  const native = await buildNativeTargets(p, { nativeComponents, packageVersions })
-  const focused = await buildFocusedTargets(p, { nativeComponents, packageVersions }, native)
+  const nativeInputs = {
+    androidRequirement: `Android compileSdk ${compileSdk} or newer`,
+    nativeComponents,
+    packageVersions
+  }
+  const native = await buildNativeTargets(p, nativeInputs)
+  const focused = await buildFocusedTargets(p, nativeInputs, native)
 
   return {
     cli: await buildCli(p),
@@ -1475,6 +1597,7 @@ export const buildSetup = async ({ components, nativeComponents, packageVersions
       p,
       components.map(component => component.name)
     ),
+    gpuiDesktop: await buildGpuiDesktop(p, releaseManifest),
     targets: {
       astro: web.astro,
       react: web.react,

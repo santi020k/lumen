@@ -2,7 +2,7 @@
   "mcpServers": {
     "lumen": {
       "command": "npx",
-      "args": ["-y", "@santi020k/lumen-mcp@6.1.1"]
+      "args": ["-y", "@santi020k/lumen-mcp@7.0.0"]
     }
   }
 }

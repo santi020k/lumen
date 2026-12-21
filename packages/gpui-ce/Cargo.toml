@@ -1,6 +1,6 @@
 [package]
 name = "lumen-gpui-ce"
-version = "6.0.0"
+version = "7.0.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Lumen UI for GPUI Community Edition (gpui-ce) apps: themes, Lucide icons, accessible buttons, a theme picker, and AI workbench widgets without gpui-component."
@@ -17,7 +17,7 @@ include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LI
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_ce_elements = "0.3"
-lumen-gpui-theme = { version = "6.0", path = "../gpui-theme", features = ["widget-icons"] }
+lumen-gpui-theme = { version = "7.0", path = "../gpui-theme", features = ["widget-icons"] }
 log = "0.4"
 
 [dev-dependencies]
@@ -27,7 +27,7 @@ gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
 [features]
 default = ["fonts", "icons"]
 icons = ["lumen-gpui-theme/icons"]
-# Registers Lumen's five bundled variable fonts in `init`.
+# Registers Lumen's six bundled variable fonts in `init`.
 fonts = ["lumen-gpui-theme/fonts"]
 
 [[example]]

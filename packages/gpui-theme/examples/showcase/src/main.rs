@@ -236,14 +236,14 @@ impl Render for LumenShowcase {
                                     "alert-info",
                                     "Loaded directly from lumen-gpui-theme embedded ThemeSet JSON.",
                                 )
-                                .title("Zero-dependency theme bridge"),
+                                .title("Embedded theme data"),
                             )
                             .child(
                                 Alert::success(
                                     "alert-success",
-                                    "All 16 Lumen preset/scheme pairs pass WCAG AA contrast checks.",
+                                    "Preview 18 light and dark themes across nine presets.",
                                 )
-                                .title("Accessible semantic tokens"),
+                                .title("Semantic tokens"),
                             ),
                     )
                     .child(
@@ -348,7 +348,7 @@ fn main() {
                 cx,
                 |_, cx| cx.new(LumenShowcase::new),
             )
-            .expect("Failed to open Lumen GPUI showcase window");
+            .detach_and_log_err(cx);
         });
 }
 

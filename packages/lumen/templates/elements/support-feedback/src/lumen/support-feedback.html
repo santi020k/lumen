@@ -1,0 +1,20 @@
+<!-- Replace the action with your route. Use distinct IDs when embedding more than one form. -->
+<form action="/support/feedback" aria-label="Send feedback" class="lumen-support-feedback" method="post">
+  <lumen-section-header
+    heading="Send feedback"
+    description="Tell us what you were doing and what happened. Leave out passwords and personal information."
+  ></lumen-section-header>
+  <lumen-field>
+    <lumen-label id="feedback-label">Message</lumen-label>
+    <lumen-textarea
+      aria-labelledby="feedback-label"
+      aria-describedby="feedback-error"
+      maxlength="2000"
+      name="message"
+      required
+      rows="6"
+    ></lumen-textarea>
+    <lumen-field-error id="feedback-error" hidden></lumen-field-error>
+  </lumen-field>
+  <lumen-button type="submit">Send feedback</lumen-button>
+</form>

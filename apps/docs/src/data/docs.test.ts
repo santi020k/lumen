@@ -43,6 +43,29 @@ const sortByName = (names: readonly string[]) => [...names].sort((a, b) => a.loc
 const documentedComponentNames = lumenComponentNames
 
 describe('component docs snippets', () => {
+  it.each([
+    { component: 'DatePicker', attribute: 'editable', frameworks: ['react'] },
+    { component: 'DropdownMenu', attribute: 'DropdownMenuRowActions', frameworks: ['react'] },
+    { component: 'NumberField', attribute: 'stepper', frameworks: ['react'] },
+    { component: 'AmountField', attribute: 'currencyPrefix', frameworks: ['astro', 'react'] },
+    { component: 'SectionHeader', attribute: 'title', frameworks: ['astro', 'react'] },
+    { component: 'SectionHeader', attribute: 'actions', frameworks: ['astro', 'react'] },
+    { component: 'SectionHeader', attribute: 'heading', frameworks: ['elements'] },
+    { component: 'SectionHeader', attribute: 'help-mode', frameworks: ['elements'] },
+    { component: 'SectionHeader', attribute: 'data-slot', frameworks: ['elements'] }
+  ])('limits $component.$attribute to its supported frameworks', ({ component, attribute, frameworks }) => {
+    const rows = componentDocs.find(doc => doc.name === component)?.apiReference
+    expect(rows?.find(row => row.attribute === attribute)?.frameworks).toEqual(frameworks)
+  })
+
+  it('scopes native Combobox submission and selection callbacks to React', () => {
+    const rows = componentDocs.find(component => component.name === 'Combobox')?.apiReference
+    for (const prop of ['nativeSelect', 'commitExact', 'filterOption', 'noOptionsMessage', 'onValueChange']) {
+      expect(rows?.find(row => row.attribute === prop)?.frameworks).toEqual(['react'])
+    }
+    expect(rows?.find(row => row.attribute === 'clearLabel')?.description).toContain('onValueChange in select mode')
+  })
+
   it('document every user-facing component exactly once', () => {
     expect(componentDocs.map(component => component.name)).toEqual(documentedComponentNames)
   })
@@ -182,6 +205,7 @@ describe('component docs snippets', () => {
         .sort()
     ).toEqual([
       'AppHeader',
+      'Banner',
       'CharacterCount',
       'CheckboxCard',
       'DialogForm',

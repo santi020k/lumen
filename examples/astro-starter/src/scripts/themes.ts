@@ -48,13 +48,18 @@ export const starterThemes = [
   {
     value: 'harbor',
     label: 'Harbor',
-    description: 'A calm coastal palette',
+    description: 'Coastal colors and serif headings',
     root: 'lumen',
     preset: 'example-harbor'
   }
 ] as const satisfies readonly StarterTheme[]
 
-export const defaultStarterTheme = starterThemes[0]
+/** Keep the family and mode independent so a preset never overrides the system color scheme. */
+export const starterModeKey = 'lumen-starter-mode'
+export const starterFamilyKey = 'lumen-starter-family'
 
 export const findStarterTheme = (value: string | null | undefined): StarterTheme | undefined =>
   starterThemes.find(theme => theme.value === value)
+
+/** Change this name to set the site's first visit and no-script appearance. */
+export const defaultStarterTheme = findStarterTheme('harbor') ?? starterThemes[0]

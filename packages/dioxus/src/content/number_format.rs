@@ -4,7 +4,7 @@
 //! English. It validates options the same way, rounds the shortest round-trip decimal of the value
 //! half away from zero the way ICU does, and reads currency, unit, and compact text from the
 //! generated `number_format_data` tables for `en` and `en-US`. Other locales and Unicode
-//! numbering-system extensions use ICU4X and generated CLDR patterns in `localized`.
+//! numbering-system extensions use ICU4X and generated CLDR patterns with `locale-data`.
 //!
 //! [`format_lumen_date`] renders an ISO 8601 date or date-time as
 //! `Intl.DateTimeFormat("en-US", { timeZone: "UTC" })` does.
@@ -15,6 +15,7 @@ use super::number_format_data::{
     COMPACT_LONG, COMPACT_SHORT, COMPOUND_UNITS, CURRENCIES, Currency, UNITS, Unit,
 };
 
+#[cfg(feature = "locale-data")]
 #[path = "localized_number.rs"]
 mod localized;
 
@@ -393,12 +394,14 @@ pub(crate) fn format_lumen_number(
     let decimal = Decimal::from_f64(number);
     let negative = number.is_sign_negative();
     let used = resolve_spec(options);
+    #[cfg(feature = "locale-data")]
     let locale = localized::resolve_locale(options.locale.as_deref());
     let format = |spec: &Spec| {
-        locale.as_ref().map_or_else(
-            || Some(format_spec(&decimal, negative, spec)),
-            |locale| localized::format(&decimal, negative, spec, locale),
-        )
+        #[cfg(feature = "locale-data")]
+        if let Some(locale) = &locale {
+            return localized::format(&decimal, negative, spec, locale);
+        }
+        Some(format_spec(&decimal, negative, spec))
     };
     let Some(text) = format(&used) else {
         return FormattedNumberText {
@@ -408,6 +411,7 @@ pub(crate) fn format_lumen_number(
             value: None,
         };
     };
+    #[cfg(feature = "locale-data")]
     let currency_name = match (&used.style, &locale, options.currency_name) {
         (Style::Currency(currency), Some(locale), FormattedNumberCurrencyName::Auto)
             if currency.display != FormattedNumberCurrencyDisplay::Name =>
@@ -420,6 +424,8 @@ pub(crate) fn format_lumen_number(
         }
         _ => options.currency_name,
     };
+    #[cfg(not(feature = "locale-data"))]
+    let currency_name = options.currency_name;
     let accessible = format(&accessible_spec(&used, currency_name)).unwrap_or_else(|| text.clone());
 
     FormattedNumberText {
@@ -630,6 +636,7 @@ enum Style {
 #[derive(Clone)]
 struct UnitStyle {
     /// Validated ECMA-402 unit identifier, retained for locale-specific patterns.
+    #[cfg(feature = "locale-data")]
     id: String,
     /// Patterns for every display.
     patterns: UnitPatterns,
@@ -693,6 +700,7 @@ fn resolve_spec(options: &NumberFormatOptions) -> Spec {
             }
             UnitLookup::Known(patterns, percent) => {
                 spec.style = Style::Unit(UnitStyle {
+                    #[cfg(feature = "locale-data")]
                     id: options
                         .unit
                         .as_deref()
@@ -2403,6 +2411,7 @@ mod tests {
         assert_eq!(value(String::from("8").into()), Some("8".to_owned()));
     }
 
+    #[cfg(feature = "locale-data")]
     #[test]
     fn formats_german_currency_in_its_requested_locale() {
         let german = NumberFormatOptions {

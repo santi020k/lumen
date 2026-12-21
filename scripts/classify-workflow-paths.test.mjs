@@ -219,6 +219,34 @@ test('Git scope includes both rename sides, deletions and unusual names from the
   }
 })
 
+test('Git scope keeps the final native path when the release diff exceeds one MiB', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'lumen-workflow-release-'))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
+  const git = (args, input = '') => execFileSync('git', args, { cwd, env, input, encoding: 'utf8' }).trim()
+
+  try {
+    git(['init', '--quiet'])
+    git(['config', 'user.name', 'CI fixture'])
+    git(['config', 'user.email', 'ci@example.test'])
+    git(['commit', '--quiet', '--allow-empty', '-m', 'base'])
+
+    // Populate the index directly so the fixture needs only one blob and no working files.
+    const blob = git(['hash-object', '-w', '--stdin'])
+    const section = 'a'.repeat(210)
+    const paths = Array.from({ length: 5000 }, (_, index) => `docs/${section}${String(index).padStart(4, '0')}.md`)
+
+    paths.push('packages/swift/Release.swift')
+    git(['update-index', '--index-info'], paths.map(path => `100644 ${blob}\t${path}\n`).join(''))
+    const head = git(['commit-tree', git(['write-tree']), '-p', 'HEAD', '-m', 'release'])
+    const changed = changedPaths('HEAD', head, cwd)
+
+    assert.deepEqual(changed, paths)
+    assert.equal(classifyCanaryPaths(changed).swift, true)
+  } finally {
+    rmSync(cwd, { force: true, recursive: true })
+  }
+})
+
 test('Figma plugin sources and browser regressions select browser coverage', () => {
   for (const path of ['apps/figma-plugin/src/plugin.ts', 'tests/figma/plugin.spec.ts']) {
     const classification = classifyCiPaths([path])
@@ -571,6 +599,15 @@ test('manual canary dispatch remains the explicit full matrix', () => {
   assert.equal(classification['react-native'], true)
 })
 
+test('consumer staging changes select the web evidence checks', () => {
+  for (const path of ['scripts/stage-v7-consumers.mjs', 'scripts/stage-v7-consumers.test.mjs']) {
+    const canary = classifyCanaryPaths([path])
+
+    assert.equal(canary.web, true)
+    assert.equal(canary['web-contracts'], true)
+  }
+})
+
 test('publish dry runs target only changed packages unless shared tooling changed', () => {
   assert.deepEqual(classifyChangedNpmPackages(['packages/react/src/Button.tsx']), ['@santi020k/lumen-react'])
 
@@ -581,7 +618,7 @@ test('publish dry runs target only changed packages unless shared tooling change
     'scripts/check-bundle-size.test.mjs',
     'scripts/lib/bundle-size.mjs',
     'scripts/smoke-consumer-packages.mjs',
-    'scripts/react-hook-form-legacy-consumer.mjs',
+    'scripts/react-hook-form-consumer.mjs',
     'scripts/classify-workflow-paths.mjs'
   ]) {
     assert.equal(classifyChangedNpmPackages([path]).length, 10, path)
@@ -614,9 +651,20 @@ test('portable skill and plugin changes select MCP validation', () => {
     'skills/lumen-review/SKILL.md',
     'plugins/lumen-ui/plugin.json',
     'plugins/claude-directory/lumen-ui.md',
+    '.github/workflows/sync-claude-plugin.yml',
     '.github/scripts/stage-claude-plugin.sh',
+    '.github/scripts/sync-claude-plugin.sh',
+    'scripts/check-claude-plugin-release.mjs',
     'scripts/stage-claude-plugin.mjs',
+    'scripts/package-plugin.mjs',
+    'scripts/package-plugin-release.mjs',
     'scripts/package-plugin.test.mjs',
+    'scripts/package-plugin-release.test.mjs',
+    'scripts/sync-plugin-mcp-version.mjs',
+    'scripts/sync-plugin-mcp-version.test.mjs',
+    'scripts/evaluate-ai-agents.mjs',
+    'scripts/evaluate-ai-agents.test.mjs',
+    'scripts/lib/plugin-archive.mjs',
     'scripts/lib/plugin-contract.mjs',
     'scripts/schemas/agent-plugin.schema.json',
     'registry/lumen-6-contract.json',
@@ -670,6 +718,7 @@ test('crate publication workflows select the web release canary without native j
   for (const path of [
     '.github/workflows/publish-dioxus.yml',
     '.github/workflows/publish-gpui-ce.yml',
+    '.github/workflows/publish-gpui-fonts.yml',
     '.github/workflows/publish-gpui-theme.yml',
     '.github/workflows/publish-gpui.yml'
   ]) {

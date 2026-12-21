@@ -101,7 +101,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Install Android platform
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0"'
       - name: Build Core for the export generator
         run: pnpm --filter @santi020k/lumen-core run build
 
@@ -155,6 +155,6 @@ jobs:
             echo '### Lumen for Figma'
             echo 'Validated candidate only. This workflow has not published to Figma Community.'
             echo 'Use the artifact from the approved main commit; check release.json and the ZIP checksum.'
-            echo 'Register the plugin ID, verify it in Figma desktop, then submit or update the Community listing.'
+            echo 'Confirm the registered plugin ID, verify it in Figma desktop, then submit or update the Community listing.'
             echo 'Publishing instructions: apps/figma-plugin/README.md#figma-community-publication'
           } >> "$GITHUB_STEP_SUMMARY"

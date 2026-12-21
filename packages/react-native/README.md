@@ -59,9 +59,9 @@
 
 </details>
 
-> **Lumen 4:** Read the
-> [migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) before upgrading.
-> Use the adapter version in the release manifest; playground store delivery has separate gates.
+> This guide covers Lumen 7. If the npm badge still shows v6, follow the
+> [v6 guide](https://github.com/santi020k/lumen/tree/v6.1.0/packages/react-native#install)
+> for the published package.
 
 ## Action hierarchy and semantic tone
 
@@ -103,19 +103,28 @@ matching the web control height.
 
 ## Install
 
-Install the package and its required SVG peer in an existing Expo or React Native application:
+React 19.2 and React Native 0.86.2 or newer are application-provided peer dependencies.
+In an existing Expo or React Native app, install the adapter and its required SVG peer
+(`react-native-svg` 12 through 15).
 
 ```bash
 pnpm add @santi020k/lumen-react-native react-native-svg
-# or: npm install @santi020k/lumen-react-native react-native-svg
 ```
 
-Date fields live in `@santi020k/lumen-react-native/datetime`. Add the optional picker peer only when
-the application uses that subpath:
+With npm, use the equivalent command.
 
 ```bash
-pnpm add @react-native-community/datetimepicker
+npm install @santi020k/lumen-react-native react-native-svg
 ```
+
+Only date and time fields from `@santi020k/lumen-react-native/datetime` need the picker.
+
+```bash
+pnpm add @react-native-community/datetimepicker@^9.1.0
+```
+
+If you added a native dependency to a custom build, rebuild the app before trying the
+[first screen](#usage).
 
 ### HarmonyOS NEXT (preview)
 
@@ -128,20 +137,11 @@ versions, Metro setup and verification status.
 
 ## Usage
 
-React 19.2 and React Native 0.86.2 or newer are application-provided peer dependencies. Mount one
-`LumenProvider` near the application root; no stylesheet, safe-area package, or web runtime is
-required:
+Mount one `LumenProvider` near the application root. It works without a stylesheet,
+safe-area package or web runtime.
 
 ```tsx
-import {
-  createLumenTheme,
-  LumenButton,
-  LumenIconButton,
-  LumenProvider,
-  LumenSurface,
-  LumenText,
-  type LumenTheme
-} from '@santi020k/lumen-react-native'
+import { LumenButton, LumenIconButton, LumenProvider, LumenSurface, LumenText } from '@santi020k/lumen-react-native'
 import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
 
 export function App() {
@@ -365,7 +365,8 @@ dialog's cancel, confirm, loading, and destructive props; dismissal waits while 
 keyboard avoidance, optional scrolling and pull-to-refresh, a centered 720-point readable width on
 tablets (`maxContentWidth={null}` opts out), and pinned header and footer slots. `LumenEntrance`
 fades and rises content once with React Native `Animated`, staggers lists through `index`, and renders
-the final state immediately when reduce motion is on. None of them add a runtime dependency.
+the final state immediately when reduce motion is on. Static web exports stay visible through
+hydration. Content mounted later on the client can still animate.
 `LumenFieldGroup.requiredLabel` and `LumenTabs.panelAccessibilityLabel` accept translated spoken
 text. A tab panel otherwise uses its selected tab's visible label without an English suffix.
 Text fields inherit the field group's label only when no explicit native or ARIA label is supplied.
@@ -758,7 +759,7 @@ described below and opt in with `fonts="bundled"`; otherwise it keeps the system
 ### Luminous, Voltage, Signal, Studio and Aura
 
 Import `luminousTheme`, `voltageTheme`, `signalTheme`, `studioTheme` and `auraTheme` from
-`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio` and `/themes/aura`. Each one
+`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio`, `/themes/mono` and `/themes/aura`. Each one
 also carries typography, control shape, depth, outline width and density:
 
 | Theme    | Font                              | Actions                        | Depth                       | Density     |
@@ -1698,3 +1699,90 @@ const toast = useToast()
   it again, while `update` keeps its place. Durations past the 2,147,483,647 ms timer limit are capped.
   Generated ids never reuse an id you passed. The `toast` prop needs only `toasts`, `dismiss`, `pause`,
   and `resume`, so the whole `useToast()` result fits.
+
+## Page layouts and safe areas
+
+Pass host-provided `safeAreaInsets` to `LumenProvider`. Screens, sheets, dialogs and menus inherit
+each edge separately. A local zero removes an already-consumed edge. Custom layouts can read the
+same values with `useLumenSafeAreaInsets()`. No safe-area library is required.
+
+```tsx
+;<LumenProvider safeAreaInsets={insets}>
+  <LumenScreen header={<LumenPageHeader title="Accounts" back={{ label: 'Back', onPress: goBack }} />}>
+    <LumenStack gap="md">
+      <LumenText variant="headline">Balances</LumenText>
+      <LumenText>Updated today</LumenText>
+    </LumenStack>
+  </LumenScreen>
+</LumenProvider>
+```
+
+`LumenStack` supports row and column directions, wrapping, alignment and spacing tokens.
+`display`, `headline` and `titleSm` use the heading face and default to the header accessibility role.
+The stack, page header and insets hook also ship in the `/foundations` entry.
+
+## Workspace panels and support feedback
+
+`LumenWorkspacePanel` keeps heading actions independent of the body. Use `layout="rail"` to
+move the heading beside the content on wide panels at normal font scales. Use `padded={false}`
+for content with its own insets. For app destinations use `LumenNavigationBar` with
+`layout="bar"` or `layout="rail"`. `LumenCollapsibleNavigationBar` supports the same choices.
+
+A definition's `typography.headingFamily` names an app-registered heading face. Use
+`androidHeadingFamily` for a family with static weights on Android. Both default to the
+corresponding body family. On the web, the heading stack falls back through the body face.
+
+This support feedback recipe uses a screen-owned draft. Validate and submit in the app,
+prevent duplicate requests, retain the message on failure and show the retry time for a
+rate limit. Clear the draft only after success. Omit `mode` for popover help.
+
+```tsx
+;<LumenWorkspacePanel title="Support" layout="rail">
+  <LumenSectionHeader
+    title="Feedback"
+    help={{ label: 'What should I include?', message: 'Describe what happened. Omit passwords.', mode: 'inline' }}
+  />
+  <LumenTextarea label="Message" value={draft} onChangeText={setDraft} editable={!pending} errorMessage={error} />
+  <LumenButton loading={pending} disabled={!draft.trim()} onPress={() => submit(draft.trim())}>
+    Send feedback
+  </LumenButton>
+</LumenWorkspacePanel>
+```
+
+## Mono typography
+
+Import `monoTheme` from `@santi020k/lumen-react-native/themes/mono` and pass
+`definition={monoTheme}` to `LumenProvider`. Register `lumenThemeFontSources(monoTheme)` and
+enable `fonts="bundled"` for JetBrains Mono. The system font remains the default.
+
+## Search and editing
+
+`LumenSearchDialog` keeps the query visible while a provider loads. The provider receives the
+trimmed query and an `AbortSignal`. Return `LumenCommandItem` records with stable unique IDs in
+the order they should appear. The dialog cancels work when the query changes or the dialog closes,
+and ignores results from cancelled requests. An error exposes a retry action.
+
+```tsx
+import { LumenSearchDialog } from '@santi020k/lumen-react-native'
+
+;<LumenSearchDialog
+  title="Find a project"
+  visible={searchOpen}
+  onDismiss={() => setSearchOpen(false)}
+  minQueryLength={2}
+  hint="Enter at least two characters"
+  provider={findProjects}
+  onSelect={project => {
+    setSearchOpen(false)
+    openProject(project.id)
+  }}
+/>
+```
+
+Use `LumenDialogForm` with `visible`, `onDismiss`, `onSubmit` and `pending` to keep a form open
+while saving. Forward the trigger's `returnFocusRef` to the modal. For a single field, control
+`LumenInlineEdit` with `value`, `editing`, `onEditingChange` and `onSave`. Set `error` and leave
+the editor open after a rejected save. Closing the editor discards its local draft.
+
+All three components accept a `locale` such as `es-CO` for the built-in English and Spanish
+labels. Pass label overrides for additional languages.

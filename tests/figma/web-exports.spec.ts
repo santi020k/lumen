@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test'
 
 for (const [platform, prefix, version, port] of [
+  ['astro', '', '7.0.0', 4766],
+  ['react', 'workspace/', '7.0.0', 4766],
+  ['elements', 'workspace/', '7.0.0', 4766],
   ['astro', '', '6.2.0', 4765],
+  ['react', '', '6.2.0', 4765],
+  ['elements', '', '6.2.0', 4765],
   ['astro', '', '6.0.0', 4764],
   ['react', '', '6.0.0', 4764],
   ['elements', '', '6.0.0', 4764],
-  ['react', 'workspace/', '6.2.0', 4765],
-  ['elements', 'workspace/', '6.2.0', 4765],
   ['astro', '', '5.0.0', 4762],
   ['react', '', '5.0.0', 4762],
   ['elements', '', '5.0.0', 4762],
@@ -39,17 +42,19 @@ for (const [platform, prefix, version, port] of [
   })
 }
 
-// The interactive consumers from verify-web-consumers.mjs export santi020k for 4.4.0 and santi020k Mono
-// from the v6 Elements consumer; every other consumer exports the Paper preset.
+const supportsPalettes = (version: string) => version === '7.0.0' || version.startsWith('6.')
+
+// The interactive consumers export santi020k for 4.4.0 and santi020k Mono for v6 and v7 Elements.
 const brandFamily = (platform: 'react' | 'elements', version: string) => {
   if (version === '4.4.0') return 'santi020k'
 
-  return version.startsWith('6.') && platform === 'elements' ? 'santi020k-mono' : null
+  return supportsPalettes(version) && platform === 'elements' ? 'santi020k-mono' : null
 }
 
 for (const platform of ['react', 'elements'] as const) {
   for (const [version, port, prefix] of [
-    ['6.2.0', 4765, 'workspace/'],
+    ['7.0.0', 4766, 'workspace/'],
+    ['6.2.0', 4765, ''],
     ['6.0.0', 4764, ''],
     ['5.0.0', 4762, ''],
     ['4.4.0', 4763, ''],
@@ -64,7 +69,8 @@ for (const platform of ['react', 'elements'] as const) {
       await input.fill('Edited workspace')
       await expect(input).toHaveAccessibleDescription('Shown to everyone in your workspace.')
       await expect(page.getByRole('heading', { name: 'Workspace settings' })).toBeVisible()
-      if (version.startsWith('6.')) {
+      if (supportsPalettes(version)) {
+        if (platform === 'react') await expect(page.locator('html')).toHaveAttribute('data-lumen-palette', 'field')
         await expect(page.getByRole('button', { name: 'Remove item' })).toHaveClass(/ui-button--tone-danger/u)
         await expect(page.getByRole('button', { name: 'Confirm changes' })).toHaveClass(/ui-button--tone-success/u)
       }

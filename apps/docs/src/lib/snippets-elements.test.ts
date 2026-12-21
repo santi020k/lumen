@@ -8,7 +8,7 @@ import { lumenElementDefinitions } from '@santi020k/lumen-elements'
 import * as chartElements from '@santi020k/lumen-elements/charts'
 import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'
 import * as reactAdapter from '@santi020k/lumen-react'
-import { isValidElement } from 'react'
+import { isValidElement, useId } from 'react'
 import * as reactJsxRuntime from 'react/jsx-runtime'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
@@ -111,6 +111,7 @@ const runExampleModule = (source: string): Record<string, unknown> => {
   runInNewContext(javascript, {
     document,
     exports,
+    HTMLElement,
     require: (specifier: string): unknown => {
       if (specifier === '@santi020k/lumen-elements' || specifier === '@santi020k/lumen-elements/define') return elements
 
@@ -118,9 +119,13 @@ const runExampleModule = (source: string): Record<string, unknown> => {
 
       if (specifier === '@santi020k/lumen-react') return reactAdapter
 
+      if (specifier === 'react') return { useId }
       if (specifier === 'react/jsx-runtime') return reactJsxRuntime
 
-      throw new Error(`Unexpected import in chart example: ${specifier}`)
+      // The installed recipes import CSS for the browser. These cases exercise their DOM.
+      if (specifier.endsWith('.css')) return {}
+
+      throw new Error(`Unexpected import in example: ${specifier}`)
     }
   })
 
@@ -264,7 +269,7 @@ test.each([
   document.body.replaceChildren()
 })
 
-const renderTableExamples = (name: string) => {
+const renderWebExamples = (name: string) => {
   const testPath = expect.getState().testPath
 
   if (!testPath) throw new Error('Expected the active Vitest test path')
@@ -278,6 +283,102 @@ const renderTableExamples = (name: string) => {
   }
 }
 
+const templates = join(import.meta.dirname, '../../../../packages/lumen/templates')
+const feedbackRecipe = (target: 'elements' | 'react', extension: string) =>
+  readFileSync(join(templates, target, `support-feedback/src/lumen/support-feedback.${extension}`), 'utf8')
+
+const isFeedbackHandler = (
+  value: unknown
+): value is (form: HTMLFormElement, message: string, error: string) => boolean => typeof value === 'function'
+
+const draft = 'Please keep <this> & my edits'
+const rejection = 'No se pudo enviar <ahora>.'
+
+const expectRejectedDraft = (root: ParentNode) => {
+  const form = root.querySelector('form')
+  const field = form?.querySelector('textarea')
+  if (!form || !field) throw new Error('Missing feedback form')
+
+  const error = root.querySelector('[data-ui-field-error]')
+  expect(error?.textContent).toBe(rejection)
+  expect(error?.hasAttribute('hidden')).toBe(false)
+  expect(field.getAttribute('aria-describedby')?.split(' ')).toContain(error?.id)
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(field.value).toBe(draft)
+  expect(field.required).toBe(true)
+  expect(field.maxLength).toBe(2000)
+  expect(form.method).toBe('post')
+  expect(new FormData(form).getAll('message')).toEqual([draft])
+
+  field.value = 'Updated draft'
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  expect(new FormData(form).getAll('message')).toEqual(['Updated draft'])
+  return error
+}
+
+test('the React feedback recipe preserves a rejected message for the next POST', () => {
+  const preview = renderReactExample(`${feedbackRecipe('react', 'tsx')}
+    export const Example = () => <SupportFeedback
+      action="/support/feedback" message={${JSON.stringify(draft)}} error={${JSON.stringify(rejection)}} />
+  `)
+  expect(preview.querySelector('form')?.getAttribute('action')).toBe('/support/feedback')
+  expectRejectedDraft(preview)
+})
+
+test('the Elements feedback recipe clears rejection on edit and ignores a stale response', () => {
+  const { showFeedbackError } = runExampleModule(feedbackRecipe('elements', 'ts'))
+  if (!isFeedbackHandler(showFeedbackError)) throw new Error('Missing feedback handler')
+
+  try {
+    document.body.innerHTML = feedbackRecipe('elements', 'html')
+    const form = document.querySelector('form')
+    const field = form?.querySelector('textarea')
+    if (!form || !field) throw new Error('Missing feedback form')
+    field.value = draft
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    expect(showFeedbackError(form, draft, rejection)).toBe(true)
+    expect(document.activeElement).toBe(field)
+    const error = expectRejectedDraft(document)
+    expect(error?.hasAttribute('hidden')).toBe(true)
+    expect(error?.textContent).toBe('')
+    expect(field.hasAttribute('aria-invalid')).toBe(false)
+    expect(showFeedbackError(form, draft, rejection)).toBe(false)
+    expect(field.value).toBe('Updated draft')
+    expect(error?.hasAttribute('hidden')).toBe(true)
+  } finally {
+    document.body.replaceChildren()
+  }
+})
+
+test('copied SectionHeader examples keep the heading, help button and action in React and Elements', () => {
+  const { copied, preview } = renderWebExamples('SectionHeader')
+
+  for (const root of [preview, copied]) {
+    const actions = root.querySelector('[data-slot="section-header"] > [data-slot="section-header-actions"]')
+    expect(root.querySelector('h3[data-slot="section-header-title"]')?.textContent).toBe('Members (12)')
+    expect(root.querySelector('[data-slot="section-header-help"] button')?.textContent).toBe('How access works')
+    expect(actions?.textContent.trim()).toBe('Invite')
+  }
+
+  document.body.replaceChildren()
+})
+
+test('copied SectionHeaderInline examples render inline help in React and Elements', () => {
+  const { copied, preview } = renderWebExamples('SectionHeaderInline')
+
+  for (const root of [preview, copied]) {
+    expect(root.querySelector('h3[data-slot="section-header-title"]')?.textContent).toBe('Permissions')
+    expect(root.querySelector('[data-slot="section-header-help"] details summary')?.textContent).toBe(
+      'Who can change access?'
+    )
+    expect(root.querySelector('[data-slot="section-header-help"] details p')?.textContent).toBe(
+      'Only project owners can change who has access.'
+    )
+  }
+
+  document.body.replaceChildren()
+})
+
 const titleTexts = (root: ParentNode): string[] =>
   [...root.querySelectorAll('tbody .ui-table__cell--title')].map(cell =>
     [...cell.childNodes]
@@ -288,7 +389,7 @@ const titleTexts = (root: ParentNode): string[] =>
   )
 
 test('copied DataTable keeps the condensed columns and secondary values in React and Elements', () => {
-  const { copied, preview } = renderTableExamples('DataTable')
+  const { copied, preview } = renderWebExamples('DataTable')
   const packages = ['@santi020k/lumen-astro', '@santi020k/lumen-react', '@santi020k/lumen-elements']
 
   for (const root of [preview, copied]) {
@@ -305,16 +406,23 @@ test('copied DataTable keeps the condensed columns and secondary values in React
   document.body.replaceChildren()
 })
 
-test('copied DataTable loading and empty states match across React and Elements', () => {
-  const { copied, preview } = renderTableExamples('DataTableStates')
+test('copied DataTable loading and empty states match across React and Elements', async () => {
+  const { copied, preview } = renderWebExamples('DataTableStates')
+  // Elements connects the empty live region before announcing the current loading state.
+  const status = copied.querySelector('.ui-data-table [role="status"]')
+
+  expect(status?.textContent).toBe('')
+  await Promise.resolve()
+  expect(copied.querySelector('.ui-data-table [role="status"]')).toBe(status)
 
   for (const root of [preview, copied]) {
     const [loading, empty] = [...root.querySelectorAll('.ui-data-table')]
 
-    expect(loading?.getAttribute('aria-busy')).toBe('true')
+    expect(loading?.querySelector('table')?.getAttribute('aria-busy')).toBe('true')
+    expect(loading?.querySelector('[role="status"]')?.closest('[aria-busy="true"]')).toBeNull()
     expect(loading?.querySelector('[role="status"]')?.textContent).toBe('Loading invoices')
     expect(loading?.querySelectorAll('tbody[aria-hidden="true"] .ui-table__skeleton-row')).toHaveLength(3)
-    expect(empty?.hasAttribute('aria-busy')).toBe(false)
+    expect(empty?.querySelector('table')?.hasAttribute('aria-busy')).toBe(false)
     expect(empty?.querySelector('tbody .ui-table__empty')?.textContent.trim()).toBe('No invoices match these filters.')
     expect(empty?.querySelector('tbody .ui-table__empty')?.getAttribute('colspan')).toBe('3')
   }
@@ -334,7 +442,7 @@ const cellMarkup = (root: ParentNode): string[] =>
   )
 
 test.each(['Table', 'TableCondensed'])('copied %s writes the same native cells in React and Elements', name => {
-  const { copied, preview } = renderTableExamples(name)
+  const { copied, preview } = renderWebExamples(name)
   const expected = cellMarkup(preview)
 
   expect(expected.some(cell => cell.includes('ui-table__cell--'))).toBe(true)

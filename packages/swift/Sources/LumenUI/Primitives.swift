@@ -381,6 +381,7 @@ public struct LumenIcon: View {
     @Environment(\.lumenControlContentColor) private var contentColor
 
     private let color: Color?
+    private let tone: LumenMetricTone?
     private let label: LocalizedStringKey?
     private let size: LumenIconSize
     private let source: LumenIconSource
@@ -395,17 +396,28 @@ public struct LumenIcon: View {
         self.init(.system(systemName), size: size, color: color, label: label)
     }
 
-    package init(_ source: LumenIconSource, size: LumenIconSize = .md, color: Color? = nil,
+    /// A status symbol tinted by the surrounding theme. Supply the status in words too.
+    public init(
+        systemName: String,
+        size: LumenIconSize = .md,
+        tone: LumenMetricTone,
+        label: LocalizedStringKey? = nil
+    ) {
+        self.init(.system(systemName), size: size, tone: tone, label: label)
+    }
+
+    package init(_ source: LumenIconSource, size: LumenIconSize = .md, color: Color? = nil, tone: LumenMetricTone? = nil,
                  label: LocalizedStringKey? = nil) {
         self.source = source
         self.size = size
         self.color = color
+        self.tone = tone
         self.label = label
     }
 
     public var body: some View {
         iconImage
-            .foregroundStyle(color ?? contentColor ?? theme.colors.ink)
+            .foregroundStyle(color ?? tone.map { metricColor($0, theme: theme) } ?? contentColor ?? theme.colors.ink)
             .frame(width: size.dimension, height: size.dimension)
             .accessibilityHidden(label == nil)
             .accessibilityLabel(label ?? "")
@@ -671,10 +683,14 @@ public struct LumenIconButton: View {
     public var body: some View {
         let metrics = LumenIconButtonMetrics.resolve(size, density: density)
         let iconSize: LumenIconSize = toolbar == nil ? metrics.iconSize : .sm
+        let target = toolbar == nil ? metrics.touchTarget : LumenToolbarMetrics.controlSize
 
         Button(role: role, action: action) {
             buttonContent(size: iconSize)
                 .frame(width: iconSize.dimension, height: iconSize.dimension)
+                // Expose the button's target to accessibility even when the glyph becomes a spinner.
+                .frame(width: target, height: target)
+                .contentShape(Rectangle())
         }
         .buttonStyle(LumenIconButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
@@ -869,6 +885,8 @@ public struct LumenButton<Label: View>: View {
     private let tone: LumenButtonTone?
     private let label: Label
     private let loading: Bool
+    private var showsLoadingSpinner = true
+    private var disablesWhileLoading = true
     private let loadingAccessibilityValue: LumenTextContent
     private let role: ButtonRole?
     private let size: LumenControlSize
@@ -895,11 +913,20 @@ public struct LumenButton<Label: View>: View {
         self.size = size
     }
 
+    /// Keep the loading announcement even when the host supplies its own indicator or
+    /// the action remains available. Explicit and inherited disabled states still win.
+    public func loadingPresentation(showsSpinner: Bool = true, disablesInteraction: Bool = true) -> Self {
+        var copy = self
+        copy.showsLoadingSpinner = showsSpinner
+        copy.disablesWhileLoading = disablesInteraction
+        return copy
+    }
+
     public var body: some View {
         Button(role: role, action: action) {
             // Loading keeps the visible label and adds a leading spinner, as web `.ui-button--loading`.
             HStack(spacing: LumenSpacing.sm) {
-                if loading {
+                if loading && showsLoadingSpinner {
 #if os(tvOS)
                     ProgressView()
                         .environment(\.isEnabled, true)
@@ -917,7 +944,7 @@ public struct LumenButton<Label: View>: View {
             }
         }
         .buttonStyle(LumenButtonStyle(intent: intent, tone: tone, size: size))
-        .disabled(disabled || loading)
+        .disabled(disabled || (loading && disablesWhileLoading))
         .environment(\.lumenButtonLoading, loading && !disabled && isEnabled)
         .accessibilityValue(loading ? loadingAccessibilityValue.text : Text(""))
     }
@@ -1097,6 +1124,14 @@ public struct LumenBadge: View {
     private let content: LumenTextContent
     private let tone: LumenBadgeTone
     private let variant: LumenBadgeVariant
+    private var accessory: AnyView?
+
+    /// Decorative leading content shares the badge foreground. The text remains its name.
+    public func accessory<Accessory: View>(@ViewBuilder _ accessory: () -> Accessory) -> Self {
+        var copy = self
+        copy.accessory = AnyView(accessory())
+        return copy
+    }
 
     public init(
         _ content: LocalizedStringKey,
@@ -1121,13 +1156,19 @@ public struct LumenBadge: View {
     public var body: some View {
         let palette = LumenBadgePalette.resolve(theme: theme, tone: tone, variant: variant)
 
-        content.text
-            .font(theme.font(.caption, weight: .semibold))
-            .foregroundStyle(palette.foreground)
-            .padding(.horizontal, LumenSpacing.sm)
-            .padding(.vertical, LumenSpacing.xs)
-            .background { LumenBrandFill(shape: Capsule(), solid: palette.fill, gradient: palette.gradient) }
-            .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
+        HStack(spacing: LumenSpacing.xs) {
+            if let accessory {
+                accessory.environment(\.lumenControlContentColor, palette.foreground)
+                    .accessibilityHidden(true)
+            }
+            content.text
+        }
+        .font(theme.font(.caption, weight: .semibold))
+        .foregroundStyle(palette.foreground)
+        .padding(.horizontal, LumenSpacing.sm)
+        .padding(.vertical, LumenSpacing.xs)
+        .background { LumenBrandFill(shape: Capsule(), solid: palette.fill, gradient: palette.gradient) }
+        .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
     }
 }
 
@@ -1225,6 +1266,7 @@ public struct LumenDivider: View {
 
 public struct LumenSpinner: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenControlContentColor) private var contentColor
 
     private let label: LumenTextContent
     private let tint: Color?
@@ -1241,7 +1283,7 @@ public struct LumenSpinner: View {
 
     public var body: some View {
         ProgressView()
-            .modifier(LumenProgressTint(color: tint ?? theme.colors.brand))
+            .modifier(LumenProgressTint(color: tint ?? contentColor ?? theme.colors.brand))
             .accessibilityLabel(label.text)
     }
 }

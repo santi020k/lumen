@@ -1,17 +1,29 @@
 # Selective installation
 
-Selective delivery has been available since Lumen 5 and works the same way in Lumen 6. Upgrading an
-existing application? From Lumen 5, complete the [Lumen 5 to 6 migration guide](migrating-v5-to-v6.md)
-first. From Lumen 4, complete the [v4-to-v5 guide](migrating-v4-to-v5.md) before the v5-to-v6 guide.
-Selective delivery is optional; full CSS and existing root exports remain supported. Verify
-publication before installing a registry version.
+Install the adapter for your framework. You can keep full CSS or load only the styles your
+components need. In the **Lumen 7 preview**, several JavaScript exports move even if your
+app keeps full CSS. Follow the [v6 to v7 guide](migrating-v6-to-v7.md) for the complete list
+or the [v5 to v6 guide](migrating-v5-to-v6.md) if you are starting on v5.
 
-Install the CLI separately from the runtime adapter, then copy an editable wrapper:
+| For v7 code that needs…      | Use                                                                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Phone parsing on the server  | `@santi020k/lumen-core/phone`                                                                                                            |
+| Browser phone data and flags | `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader` and `loadLumenPhoneFlagSource` from `@santi020k/lumen-core/phone-flags` |
+| The full icon catalog        | `@santi020k/lumen-core/icons`                                                                                                            |
+| Chart or phone constructors  | `@santi020k/lumen-elements/charts` or `@santi020k/lumen-elements/phone`                                                                  |
+| React Native phone fields    | `@santi020k/lumen-react-native/phone`                                                                                                    |
 
-    pnpm add -D @santi020k/lumen
-    pnpm exec lumen add Button --target astro
-    pnpm exec lumen add Button --target react
-    pnpm exec lumen add Button --target elements
+Install the CLI as a development dependency matching your adapter major. The v7 CLI uses the
+project's TypeScript JavaScript API for source operations. Keep an existing compatible installation
+(`^5.9.0 || ^6.0.0`). After v7 publication, a new Astro consumer can run the following commands.
+
+```bash
+pnpm add @santi020k/lumen-astro@7
+pnpm add -D @santi020k/lumen@7 typescript@^6.0.0
+pnpm exec lumen add Button --target astro
+```
+
+For React or Elements, use the matching adapter and `--target react` or `--target elements`.
 
 Astro wrappers import the public component file directly. Astro components from Lumen 5 onward
 import their foundation and component styles automatically. Mount UIPrimitives once in an application layout

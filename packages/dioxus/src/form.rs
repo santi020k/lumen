@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 
 use crate::class::{Glass, compose};
+use crate::inputs::number_field_host::use_scripting;
 
 /// Field state shared with the controls and error inside a [`Field`].
 #[derive(Clone, Debug, PartialEq)]
@@ -334,7 +335,20 @@ pub struct CheckboxProps {
     pub attributes: Vec<Attribute>,
 }
 
+/// Blitz 0.2 skips the pseudo-elements used for these indicators in browsers.
+pub(crate) fn native_check_indicator(role: &str, state: &str) -> Element {
+    match (role, state) {
+        ("switch", _) => rsx! { span { aria_hidden: "true", class: "ui-dioxus-switch-thumb" } },
+        ("checkbox", "true" | "mixed") => {
+            let mark = if state == "mixed" { "−" } else { "✓" };
+            rsx! { span { aria_hidden: "true", class: "ui-dioxus-check-mark", "{mark}" } }
+        }
+        _ => rsx! {},
+    }
+}
+
 fn checked_control(base: &'static str, role: &'static str, mut props: CheckboxProps) -> Element {
+    let native = use_scripting() == Some(false);
     let mut internal = use_signal(|| props.default_checked);
     let controlled = props.checked;
     let checked = controlled.unwrap_or_else(|| *internal.read());
@@ -350,6 +364,18 @@ fn checked_control(base: &'static str, role: &'static str, mut props: CheckboxPr
     let disabled = props.disabled;
     let indeterminate = props.indeterminate;
     let submitted = props.name.filter(|_| checked && !indeterminate);
+    let mut toggle = move || {
+        if disabled {
+            return;
+        }
+        let next = indeterminate || !checked;
+        if controlled.is_none() {
+            internal.set(next);
+        }
+        if let Some(handler) = onchange {
+            handler.call(next);
+        }
+    };
 
     rsx! {
         button {
@@ -360,22 +386,19 @@ fn checked_control(base: &'static str, role: &'static str, mut props: CheckboxPr
             disabled,
             role,
             r#type: "button",
-            onclick: move |_| {
-                if disabled {
-                    return;
-                }
-
-                let next = indeterminate || !checked;
-
-                if controlled.is_none() {
-                    internal.set(next);
-                }
-
-                if let Some(handler) = onchange {
-                    handler.call(next);
+            "data-ui-dioxus-native": native.then_some("true"),
+            onclick: move |_| toggle(),
+            onkeyup: move |event| {
+                // Blitz does not synthesize button clicks for keyboard activation.
+                if native && (event.key() == Key::Enter || matches!(event.key(), Key::Character(key) if key == " ")) {
+                    event.prevent_default();
+                    toggle();
                 }
             },
             ..props.attributes,
+            if native {
+                {native_check_indicator(role, aria_checked)}
+            }
         }
         if let Some(name) = submitted {
             input { r#type: "hidden", name, value: props.value }
@@ -399,4 +422,48 @@ pub fn Checkbox(props: CheckboxProps) -> Element {
 #[component]
 pub fn Switch(props: SwitchProps) -> Element {
     checked_control("ui-switch", "switch", props)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Checkbox, Switch};
+    use crate::inputs::number_field_host::set_scripting_for_tests;
+    use crate::{CheckboxCard, CheckboxGroupItem, Tabs, TabsList, TabsTrigger};
+    use dioxus::prelude::*;
+
+    #[test]
+    fn native_indicators_are_decorative_and_leave_submitted_values_intact() {
+        for scripting in [None, Some(true), Some(false)] {
+            set_scripting_for_tests(scripting);
+            let html = dioxus_ssr::render_element(rsx! {
+                Checkbox { checked: true, name: "consent", value: "yes" }
+                Checkbox { indeterminate: true }
+                Checkbox { checked: false }
+                CheckboxCard { checked: true, label: "News", value: "news" }
+                CheckboxGroupItem { checked: true, "All" }
+                Switch { checked: true, aria_label: "Alerts" }
+                Switch { checked: false, aria_label: "Updates" }
+                Tabs { default_value: "first",
+                    TabsList {
+                        TabsTrigger { value: "first", "First" }
+                    }
+                }
+            });
+            set_scripting_for_tests(None);
+            assert!(html.contains("name=\"consent\""));
+            assert!(html.contains("value=\"yes\""));
+            assert!(html.contains("aria-checked=\"mixed\""));
+            if scripting == Some(false) {
+                assert_eq!(html.matches("ui-dioxus-check-mark").count(), 4);
+                assert_eq!(html.matches("ui-dioxus-switch-thumb").count(), 2);
+                assert!(html.contains('−'));
+                assert!(html.contains('✓'));
+                assert!(html.contains("aria-hidden=\"true\""));
+            } else {
+                assert!(!html.contains("data-ui-dioxus-native"));
+                assert!(!html.contains("ui-dioxus-check-mark"));
+                assert!(!html.contains("ui-dioxus-switch-thumb"));
+            }
+        }
+    }
 }

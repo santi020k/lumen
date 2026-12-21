@@ -5,6 +5,7 @@ import { Badge, Breadcrumb, Card, Link, Note, Table } from '@santi020k/lumen-ast
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
+import InstallCommandList from '../../../components/InstallCommandList.astro'
 import {
   dioxusBrandIconsToml,
   dioxusCargoToml,
@@ -12,7 +13,6 @@ import {
   dioxusCrate,
   dioxusExampleCommands,
   dioxusIconExample,
-  dioxusInstallCommand,
   dioxusLinks,
   dioxusQuickStart,
   dioxusRendererNotes,
@@ -83,11 +83,13 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
 
     <Note>
       <p>
-        Lumen 6 introduces the stable <code>lumen-dioxus</code> 6.0 release line, which shares the Lumen major.
-        The setup below follows the current release contract; check crates.io for publication before
-        installing. Existing experimental consumers should rename <code>ToggleProps</code> to{' '}
-        <code>CheckboxProps</code> and replace <code>CardVariant::Glass</code> with the{' '}
-        <code>glass</code> prop. See the <Link href="/docs/migrations/v5-to-v6">v6 migration guide</Link>.
+        The installation examples follow the release manifest. Check crates.io for the matching version.
+        In v7, <code>LUMEN_CSS</code> uses system fonts by default. Enable the{' '}
+        <Link href="/docs/migrations/v6-to-v7#dioxus-fonts">fonts feature</Link> for bundled families.
+        Keep the default <code>locale-data</code> feature for localized numbers, units and percentages.
+        If you disable default features, re-enable <code>locale-data</code> to keep those translations.
+        For localized sites, review the{' '}
+        <Link href="/docs/migrations/v6-to-v7#dioxus-language-routes">language route changes</Link>.
       </p>
     </Note>
 
@@ -107,7 +109,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
           "
           >Cargo
           </p>
-          <CodeBlock code={dioxusInstallCommand} lang="bash" />
+          <InstallCommandList packageName={dioxusCrate.name} />
         </Card>
         <Card variant="muted" class="space-y-2">
           <p class="
@@ -222,7 +224,8 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
         <code>LumenPreset::Default</code> uses the v6 cool neutrals, graphite actions, violet
         emphasis and Inter. Choose <code>LumenPreset::Classic</code> for the earlier warm palette
         and Montserrat, or <code>LumenPreset::Studio</code> for dense, quiet surfaces in editors,
-        consoles and admin tools. Text falls back to the system font until you turn on the{' '}
+        consoles and admin tools. <code>LumenPreset::Mono</code> pairs JetBrains Mono with square
+        controls. Text falls back to the system font until you turn on the{' '}
         <code>fonts</code> feature, which embeds the preset fonts; Dioxus Native needs it to draw them.
         Compare the presets in the <Link href="/docs/theme-playground">theme playground</Link>.
       </p>
@@ -232,10 +235,11 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
       <div class="docs-section-heading">
         <h2 id="icons-title" class="text-xl font-bold text-ink">Icons</h2>
         <p class="text-sm/6 text-ink-soft">
-          <code>Icon</code> draws inline SVG that follows the text color. Pass a constant from{' '}
-          <code>icons::lucide</code> so only the icons you use reach the binary, or resolve a name
-          from the <Link href="/docs/icons">Lumen icon catalog</Link> at runtime. Give meaningful
-          icons a <code>label</code>; unnamed icons are decorative.
+          The default <code>icon-names</code> feature links the full{' '}
+          <Link href="/docs/icons">Lumen icon catalog</Link> for runtime name lookup.
+          To include only the icons you use, pass constants from <code>icons::lucide</code> and
+          disable <code>icon-names</code>. Give meaningful icons a <code>label</code>. Unnamed
+          icons are decorative.
         </p>
       </div>
       <CodeBlock code={dioxusIconExample} lang="rust" />

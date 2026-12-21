@@ -46,7 +46,7 @@ export type LumenThemeElevation = 'glow' | 'offset' | 'ring' | 'soft'
 export type LumenThemeDensity = 'comfortable' | 'compact'
 
 /** A font bundled with `@santi020k/lumen-react-native/fonts`. */
-export type LumenThemeFontId = 'bricolage-grotesque' | 'geist' | 'inter' | 'manrope' | 'montserrat'
+export type LumenThemeFontId = 'bricolage-grotesque' | 'geist' | 'inter' | 'jetbrains-mono' | 'manrope' | 'montserrat'
 
 /**
  * Where themed text gets its font. `system`, the default, renders the platform font, so text shows on
@@ -64,6 +64,10 @@ export type LumenThemeFonts = 'bundled' | 'system'
  */
 export interface LumenThemeTypography {
   family: string
+  /** App-registered heading face. Omit to use the body face. */
+  headingFamily?: string
+  /** Android heading face registered with static weights. */
+  androidHeadingFamily?: string
   /**
    * Family to render on Android. React Native Android cannot select weights from one variable
    * TrueType file, so Android keeps the system font unless the app registers static weights,
@@ -117,6 +121,8 @@ export interface LumenAppearance {
   fontFamily?: string
   /** Font family for Android; without it Android renders the system font. */
   androidFontFamily?: string
+  headingFamily?: string
+  androidHeadingFamily?: string
   /** Outline width for buttons, icon buttons, text fields and badges. Defaults to 1. */
   controlBorderWidth?: number
   headingTracking?: number
@@ -228,11 +234,13 @@ const definitionTypographyAppearance = (
   // A bundled font needs the app to register it, so it applies only when the app opts in.
   if (!typography || (typography.font !== undefined && fonts !== 'bundled')) return {}
 
-  const { androidFamily, family, headingTracking, headingWeight } = typography
+  const { androidFamily, androidHeadingFamily, family, headingFamily, headingTracking, headingWeight } = typography
 
   return {
     fontFamily: family,
     ...(androidFamily !== undefined && { androidFontFamily: androidFamily }),
+    ...(headingFamily && { headingFamily }),
+    ...(androidHeadingFamily && { androidHeadingFamily }),
     ...(headingWeight !== undefined && { headingWeight }),
     ...(headingTracking !== undefined && { headingTracking })
   }

@@ -12,6 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
@@ -35,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -236,8 +242,8 @@ fun LumenSearchField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    prompt: String = "Search",
-    clearLabel: String = "Clear search",
+    prompt: String = stringResource(R.string.lumen_search),
+    clearLabel: String = stringResource(R.string.lumen_clear_search),
     enabled: Boolean = true,
     graphic: (@Composable () -> Unit)? = null
 ) {
@@ -260,6 +266,37 @@ fun LumenSearchField(
         minHeight = LumenButtonMetrics.resolve(LumenControlSize.Md).minHeight,
         leadingIcon = graphic ?: { LumenGlyph(LumenChromeIcons.Search, LumenSearchIconSize, colors.inkMuted) },
         trailingIcon = trailingIcon
+    )
+}
+
+/** A single-line search editor. Observe [TextFieldState.text] with snapshotFlow for remote search. */
+@Composable
+fun LumenSearchField(
+    state: TextFieldState,
+    modifier: Modifier = Modifier,
+    prompt: String = stringResource(R.string.lumen_search),
+    clearLabel: String = stringResource(R.string.lumen_clear_search),
+    enabled: Boolean = true,
+    inputTransformation: InputTransformation? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null,
+    graphic: (@Composable () -> Unit)? = null
+) {
+    val colors = LocalLumenTheme.current.colors
+    LumenStackedTextField(
+        state = state,
+        modifier = modifier.fillMaxWidth(),
+        label = null,
+        enabled = enabled,
+        placeholder = prompt,
+        accessibleName = prompt,
+        inputTransformation = inputTransformation,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction,
+        leadingIcon = graphic ?: { LumenGlyph(LumenChromeIcons.Search, LumenSearchIconSize, colors.inkMuted) },
+        trailingIcon = if (enabled && state.text.isNotEmpty()) {
+            { LumenGhostIconButton(name = LumenChromeIcons.X, contentDescription = clearLabel, onClick = { state.clearText() }) }
+        } else null
     )
 }
 

@@ -191,6 +191,8 @@ export const buildArkUIConsumer = async () => {
   process.stdout.write(
     `ArkUI HAR and unsigned consumer compiled. Device verification remains pending.\nEvidence: ${evidencePath}\n`
   )
+
+  return prepared
 }
 
 if (process.argv[1] && resolvePath(process.argv[1]) === fileURLToPath(import.meta.url)) await buildArkUIConsumer()

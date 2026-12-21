@@ -7,7 +7,7 @@ import { expect, test } from 'vitest'
 import { addLumenRegistryItem } from './index.js'
 
 for (const target of ['react', 'elements'] as const) {
-  for (const name of ['article-reading', 'site-search-dialog', 'image-viewer']) {
+  for (const name of ['article-reading', 'legal-page', 'support-feedback', 'site-search-dialog', 'image-viewer']) {
     test(`installs ${name} for ${target} while preserving edited source`, async () => {
       const cwd = await mkdtemp(join(tmpdir(), 'lumen-portable-'))
       try {

@@ -90,24 +90,13 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 
 ## Install
 
-Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
-and run `lumen doctor`. Coming from v4, start with the
-[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
-for optional component CSS, imports and editable recipes.
-
-Requires React 19 or newer in the consuming application.
+Use Node.js 22.12 or newer and React 19 or newer. This command installs the
+published npm version. If it resolves v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/react#install)
+until Lumen 7 is available.
 
 ```bash
 pnpm add @santi020k/lumen-react
-```
-
-The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
-editable recipes, and diagnostics:
-
-```bash
-pnpm add -D @santi020k/lumen
-pnpm exec lumen show Tabs
-pnpm exec lumen doctor
 ```
 
 Import the shared foundation once and component CSS where the component is used. Include styles for
@@ -116,10 +105,36 @@ conditional and runtime-inserted content as well as the initial render.
 ```tsx
 import '@santi020k/lumen-react/styles/foundation.css'
 import '@santi020k/lumen-react/styles/components/button.css'
-import '@santi020k/lumen-react/styles/components/dialog.css'
+import { Button } from '@santi020k/lumen-react'
+
+export function ContinueButton() {
+  return <Button>Continue</Button>
+}
 ```
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+### Optional CLI and upgrades
+
+For component discovery, editable recipes and diagnostics, install the CLI separately.
+
+```bash
+pnpm add -D @santi020k/lumen
+pnpm exec lumen show Tabs
+```
+
+For `pnpm exec lumen doctor` and other source checks, Lumen 7 also needs the
+[TypeScript compiler API](https://github.com/santi020k/lumen/tree/main/packages/lumen#install)
+from TypeScript 5.9 or 6.
+
+When upgrading, follow the guide for your current release
+([v6](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md),
+[v5](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md) or
+[v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)).
+See [selective installation](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+for component imports, CSS and editable recipes.
+
+### Styles
+
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -230,6 +245,35 @@ once the engine loads, it formats and validates the number and calls `onValueCha
 Streaming server rendering and hydration wait for the engine. With `renderToString` or
 `renderToStaticMarkup`, await `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader`
 before rendering to send the formatted number.
+
+## Additional React parts in v7
+
+`IconButton` uses the icon size of `Button` and requires a nonempty `aria-label`. Import it
+from the package root or the `/components/button` entry. `TabsContent` is an alias for `TabsPanel`.
+
+`DialogDescription` renders a paragraph. Each mounted description contributes its ID to the nearest
+dialog's `aria-describedby`. Pass a matching explicit ID and `aria-describedby` for server rendering.
+Both the root and `/components/dialog` export the part.
+
+`TableHeader`, `TableBody` and `TableRow` forward refs and native attributes to `thead`, `tbody`
+and `tr`. Keep the native table inside the scrolling wrapper.
+
+```tsx
+;<Table>
+  <table>
+    <TableHeader>
+      <TableRow>
+        <th scope="col">Project</th>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <td>Lumen</td>
+      </TableRow>
+    </TableBody>
+  </table>
+</Table>
+```
 
 ## Dropdown menus
 
@@ -429,7 +473,7 @@ radio groups remain independent in the DOM and form submission.
 For controlled composites, install the optional adapter:
 
 ```bash
-pnpm add @santi020k/lumen-react-hook-form react-hook-form
+pnpm add @santi020k/lumen-react-hook-form react-hook-form@^7.76.0
 ```
 
 It exports adapters for `Select`, `DatePicker`, `InputOTP`, and `ListBox`. React Hook Form owns
@@ -878,6 +922,11 @@ export function MarketingFooter() {
 ```
 
 ## Site search dialog
+
+For a [static JSON index](../core/README.md#static-site-search), import
+`createLumenStaticSearchProvider` from `@santi020k/lumen-react/components/search-dialog` and use
+`createLumenStaticSearchProvider('/search.json')` as the provider below. Create it once so the
+loaded index can serve later queries.
 
 `SearchDialog` is a modal site search, and `SearchDialogTrigger` is the header control that opens
 it. Pass the provider as `search`: it receives the trimmed query and an `AbortSignal`, and returns
@@ -1430,8 +1479,9 @@ Combobox also supports native form reset: resetting the owning form restores an 
 `onChange`. A controlled `value` is left unchanged.
 
 Set `mode="select"` when the field must submit an option's value instead of the typed text. The
-field shows the chosen option's label, and a hidden input submits its value under `name`. Opening
-the list shows every option and typing filters them; closing the list without a choice puts the
+field shows the chosen option's label. By default, a hidden input submits its value under `name`.
+Use [`nativeSelect`](#native-forms-and-sticky-notices) to delegate required validation to a select.
+Opening the list shows every option and typing filters them. Closing without a choice puts the
 label back, and emptying the text clears the choice. `value` and `defaultValue` hold the option
 value, `onValueChange` reports each new choice, and `onChange` reports only typing.
 
@@ -1621,7 +1671,8 @@ React DataTable adds `layout="records"`, rich `column.render`, and expandable `r
 card; without a `title` column the first non-secondary column without a slot is the title. `secondary: true` hides a column
 while a records or condensed table is narrower than 48rem and repeats its non-empty values under the
 title.
-`loading` marks the table busy, announces `loadingLabel` and, with no rows, shows `loadingRows`
+`loading` marks the generated table busy and announces `loadingLabel` in an adjacent status.
+When you supply children without columns, the wrapper carries `aria-busy`. With columns and no rows, it shows `loadingRows`
 placeholder rows (3 by default, at most 100). With no rows and no loading, `empty` (default
 “No records”) fills one full-width row. Placeholder and empty rows are never selectable or sorted.
 A header cycles ascending, descending, then the original order; with `multiSort` it toggles between
@@ -2240,9 +2291,76 @@ marker to each numeric cell. Alignment follows the writing direction, including 
 records layout retains its start-aligned labels and values.
 
 ```tsx
-<SectionHeader title="Revenue" headingLevel={3} size="sm" />
+<SectionHeader title="Revenue" headingLevel={3} size="sm" help="Net of refunds." helpLabel="About revenue" helpMode="inline" />
 <DataTable
   columns={[{ key: 'amount', header: 'Amount', numeric: true }]}
   rows={[{ id: 'invoice-1', amount: 'COP 24,000' }]}
 />
+```
+
+## Native forms and sticky notices
+
+Use `nativeSelect` with `mode="select"` when the form needs a real select, its validity state
+or a ref. Keep the visible input id distinct from the select id. The select owns the form name,
+required constraint and native change event. A typed query remains a draft until a choice is
+committed. Pass `commitExact` to accept a single enabled exact label on Enter or blur, or provide
+a custom matching function and `filterOption` for locale-aware search.
+
+An empty option value clears the selection, regardless of its position in the list. If the
+current value is missing or disabled, the select submits an empty string and a required field
+fails validation. This also applies when the form resets to an unavailable default.
+With `nativeSelect`, the popup and select share one option per value. They keep the first
+enabled option for each value, or the first disabled option if all matches are disabled.
+
+```tsx
+import { Combobox } from '@santi020k/lumen-react'
+import { useRef } from 'react'
+
+function Region() {
+  const ref = useRef<HTMLSelectElement>(null)
+  return (
+    <Combobox
+      id="region-search"
+      label="Region"
+      list="regions"
+      mode="select"
+      name="region"
+      nativeSelect={{ id: 'region', ref }}
+      options={[{ label: 'Bogotá', value: 'bog' }]}
+      commitExact
+      clearLabel="Clear region"
+      required
+    />
+  )
+}
+```
+
+- `<AmountField currencyPrefix="COP" aria-label="Amount in COP" name="total" />` keeps the
+  currency outside the submitted decimal.
+- `<NumberField stepper={{ decrement: 'Remove', increment: 'Add' }} min={1} step={1} />`
+  follows the native input step and bounds. Omit the buttons for `step="any"`.
+- `<DatePicker editable name="due" aria-label="Due date" />` exposes the browser's editable
+  date segments alongside the calendar. The form receives an ISO date.
+- Put `DropdownMenuItem` children in `<DropdownMenuRowActions label="Actions for invoice 12">`
+  inside a scrollable table. It anchors at the logical end and uses the browser popover layer
+  where available.
+- Place `<Banner sticky aria-label="Archive">Archived version</Banner>` before `SiteHeader`.
+  Its contribution to `--ui-banner-height` updates on resize and is removed on unmount.
+
+For a single icon action, use the button's accessible name for the tooltip as well. A compact
+action can remain recognizable when its tooltip is closed.
+
+```tsx
+import { Button, Icon, Tooltip, TooltipContent } from '@santi020k/lumen-react'
+
+function EditAction({ edit }: { edit: () => void }) {
+  return (
+    <Tooltip>
+      <Button aria-label="Edit invoice" onClick={edit} size="icon" type="button" variant="ghost">
+        <Icon decorative name="pencil" />
+      </Button>
+      <TooltipContent>Edit invoice</TooltipContent>
+    </Tooltip>
+  )
+}
 ```

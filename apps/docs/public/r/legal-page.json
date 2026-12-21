@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "legal-page",
+  "type": "registry:block",
+  "title": "legal-page",
+  "description": "Editable Lumen React composition. Import the React foundation stylesheet once and render LegalPage with article content as children. Keep page metadata in the application. The recipe renders the main landmark.",
+  "dependencies": ["@santi020k/lumen-react", "react", "react-dom"],
+  "files": [
+    {
+      "path": "src/lumen/legal-page.css",
+      "target": "src/lumen/legal-page.css",
+      "type": "registry:file",
+      "content": ".lumen-legal-page {\n  width: min(100% - 2.5rem, 58rem);\n  margin-inline: auto;\n  overflow-wrap: anywhere;\n  padding-block: clamp(3rem, 8vw, 7rem);\n}\n\n.lumen-legal-page__header {\n  max-width: 46rem;\n}\n\n.lumen-legal-page__header h1 {\n  margin-top: 1rem;\n  color: hsl(var(--ink));\n  font-size: clamp(2.8rem, 7vw, 5.5rem);\n  font-weight: 900;\n  letter-spacing: -0.055em;\n  line-height: 0.98;\n}\n\n.lumen-legal-page__header p {\n  margin-top: 1.25rem;\n  color: hsl(var(--ink-soft));\n  font-size: 1.05rem;\n  line-height: 1.7;\n}\n\n.lumen-legal-page__header small {\n  display: block;\n  margin-top: 0.85rem;\n  color: hsl(var(--ink-muted));\n}\n\n.lumen-legal-page__content {\n  display: block;\n  margin-top: 2.5rem;\n  padding: clamp(1.4rem, 4vw, 2.5rem);\n}\n\n.lumen-legal-page__content h2 {\n  margin-top: 2.2rem;\n  color: hsl(var(--ink));\n  font-size: 1.35rem;\n  font-weight: 800;\n  letter-spacing: -0.02em;\n}\n\n.lumen-legal-page__content h2:first-child {\n  margin-top: 0;\n}\n\n.lumen-legal-page__content p,\n.lumen-legal-page__content li {\n  color: hsl(var(--ink-soft));\n  line-height: 1.75;\n}\n\n.lumen-legal-page__content p,\n.lumen-legal-page__content ul {\n  margin-top: 0.8rem;\n}\n\n.lumen-legal-page__content ul {\n  padding-left: 1.25rem;\n}\n\n.lumen-legal-page__content li + li {\n  margin-top: 0.45rem;\n}\n\n.lumen-legal-page__content a {\n  color: hsl(var(--brand));\n  font-weight: 700;\n}\n"
+    },
+    {
+      "path": "src/lumen/legal-page.tsx",
+      "target": "src/lumen/legal-page.tsx",
+      "type": "registry:file",
+      "content": "import { Badge, Card } from '@santi020k/lumen-react/server'\nimport type { ReactNode } from 'react'\n\nimport '@santi020k/lumen-react/styles/components/badge.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport './legal-page.css'\n\nexport interface LegalPageProps {\n  children: ReactNode\n  description: string\n  eyebrow?: string\n  title: string\n  /** Fully localized update line, including the date. */\n  updated?: string\n}\n\nexport const LegalPage = ({ children, description, eyebrow, title, updated }: LegalPageProps) => (\n  <main className=\"lumen-legal-page\">\n    <header className=\"lumen-legal-page__header\">\n      {eyebrow && <Badge variant=\"outline\">{eyebrow}</Badge>}\n      <h1>{title}</h1>\n      <p>{description}</p>\n      {updated && <small>{updated}</small>}\n    </header>\n    <Card as=\"article\" aria-label={title} className=\"lumen-legal-page__content\" variant=\"muted\">\n      {children}\n    </Card>\n  </main>\n)\n"
+    }
+  ]
+}

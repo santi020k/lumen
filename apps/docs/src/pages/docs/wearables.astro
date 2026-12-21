@@ -4,6 +4,7 @@ import { Card, CodeTabs, Link, Note, Stack } from '@santi020k/lumen-astro'
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsGuideContent from '../../components/DocsGuideContent.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import InstallCommandList from '../../components/InstallCommandList.astro'
 import {
   wearableComponentLinks,
   wearablePlaygroundExamples,
@@ -39,17 +40,19 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
       <div class="docs-resource-grid">
         <Card>
           <h3 id="apple-watch">Apple Watch · watchOS 9+</h3>
-          <p>Create or open a SwiftUI watchOS application target in Xcode. Add <code>https://github.com/santi020k/lumen</code> through File → Add Package Dependencies, then attach the <code>LumenUI</code> product to the watch target itself. Linking it only to the iPhone target does not expose it to the watch app.</p>
+          <p>In Xcode, choose File → Add Package Dependencies and paste the URL for your version. Add <code>LumenUI</code> to the watch target. In Lumen 7, also link <code>LumenIcons</code> for the examples below.</p>
+          <InstallCommandList packageName="LumenUI" subject="Lumen for Apple Watch" />
           <p>Import <code>LumenUI</code> and apply <code>.lumenTheme(.dark)</code> to the root watch view. The eight <code>LumenWatch*</code> views compile only for watchOS; shared phone source must keep these views in the watch target or behind a platform condition.</p>
-          <Link href="/docs/apple">SwiftUI installation and themes</Link>
+          <Link href="/docs/apple/installation">SwiftUI installation</Link>
         </Card>
         <Card>
           <h3 id="wear-os">Wear OS · Android API 30+</h3>
           <p>Create or open a Compose-enabled Wear app module. Set <code>minSdk = 30</code>, keep <code>google()</code> and <code>mavenCentral()</code> in the repository configuration, and add <code>lumen-compose-wear</code> only to that module. The artifact brings the shared Lumen foundations transitively.</p>
+          <InstallCommandList packageName="com.santi020k:lumen-compose-wear" />
           <p>Keep your app's Activity Compose dependency, Compose BOM, launcher activity, and watch manifest configuration. Use <code>android.hardware.type.watch</code>; the standalone-app manifest setting must match whether your app requires a phone companion.</p>
           <p><code>LumenWearTheme</code> defaults to dark and applies the shared <code>LumenThemeScope</code>: Lumen semantic values plus <code>androidx.compose.material3</code> colors, typography, and shapes. Pass <code>theme = LumenNamedThemes.Classic</code> for a named appearance, <code>darkTheme = false</code> for light, or explicit <code>values</code> to override its palette.</p>
           <p>Import the APIs from <code>com.santi020k.lumen</code>. Your app still owns any separate <code>androidx.wear.compose.material</code> or <code>androidx.wear.compose.material3</code> provider and its Wear navigation controls; the Lumen scope does not configure those providers.</p>
-          <Link href="/docs/android">Compose installation and themes</Link>
+          <Link href="/docs/android/installation">Compose installation</Link>
         </Card>
       </div>
       <CodeTabs ariaLabel="Watch package setup" items={wearableSetupExamples} />
@@ -111,7 +114,7 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
 
     <section aria-labelledby="playgrounds">
       <h2 id="playgrounds">Run the source examples</h2>
-      <p>These commands use the repository's local source. They do not establish App Store or Google Play availability for a watch app. Install Xcode with a watchOS simulator for Apple, or Android Studio with JDK 21, Android SDK 37, and a Wear emulator for Android.</p>
+      <p>These commands use the repository's local source. They do not establish App Store or Google Play availability for a watch app. Install Xcode with a watchOS simulator for Apple, or Android Studio with JDK 21, Android SDK 37.1, and a Wear emulator for Android.</p>
       <CodeTabs ariaLabel="Run watch source playgrounds" items={wearablePlaygroundExamples} />
       <p>In Xcode, choose the <code>LumenWatchPlayground</code> scheme and a watchOS simulator. Normal launch opens the component catalog. For a specific example or a repeatable capture, use Edit Scheme → Run → Arguments to add <code>--component</code> and one of <code>Wearable action</code>, <code>Wearable progress</code>, <code>Wearable status</code>, <code>Wearable metric</code>, <code>Wearable list row</code>, <code>Wearable action row</code>, <code>Wearable toggle</code>, or <code>Wearable value stepper</code>. The capture script launches all eight in sequence.</p>
       <p>The Apple Watch and Wear OS playgrounds are for local testing only. The existing Apple and Android phone, tablet, and desktop playgrounds include a Wearables section for exploring wearable patterns; the shipped iPhone app excludes the Watch payload. Publishing either native watch app requires a separate future release decision.</p>

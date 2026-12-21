@@ -69,6 +69,7 @@ public struct LumenTheme: Sendable {
     private(set) var named: LumenNamedTheme? = nil
     /// The theme's enabled font family, resolved once when the theme is built; nil uses system fonts.
     private(set) var fontFamily: String? = nil
+    private(set) var headingFontFamily: String? = nil
     /// Set by the theme environment when the system asks for increased contrast. Brand fills then
     /// stay solid.
     private(set) var increasedContrast = false
@@ -130,10 +131,11 @@ public struct LumenTheme: Sendable {
          fontEnabled: (String) -> Bool) {
         let themeStyles: LumenTextStyles
         let fontFamily: String?
+        let headingFamily = definition.typography?.headingFamily.flatMap { fontEnabled($0) ? $0 : nil }
         if let typography = definition.typography {
             let available = fontEnabled(typography.family)
             fontFamily = available ? typography.family : nil
-            themeStyles = .resolve(typography, familyAvailable: available)
+            themeStyles = .resolve(typography, familyAvailable: available, headingFamily: headingFamily)
         } else {
             fontFamily = nil
             themeStyles = LumenTextStyles(title: definition.serifHeadings
@@ -144,6 +146,7 @@ public struct LumenTheme: Sendable {
                   textStyles: textStyles ?? themeStyles)
         self.named = definition
         self.fontFamily = fontFamily
+        self.headingFontFamily = headingFamily
     }
 
     private func replacing(colors: LumenColorPalette, scheme: LumenColorScheme) -> LumenTheme {
@@ -151,6 +154,7 @@ public struct LumenTheme: Sendable {
         theme.preset = preset
         theme.named = named
         theme.fontFamily = fontFamily
+        theme.headingFontFamily = headingFontFamily
         return theme
     }
 
@@ -201,6 +205,15 @@ public struct LumenTheme: Sendable {
 }
 
 public extension LumenColorPalette {
+    /// Derive one scheme's complete brand family from an opaque, resolved accent.
+    /// Pass an explicit foreground for dynamic colors that have no fixed RGB value.
+    func overriding(brandAccent: Color, brandSolid: Color? = nil, onBrand: Color? = nil) -> LumenColorPalette {
+        let fill = brandSolid ?? brandAccent
+        let foreground = onBrand ?? lumenReadableButtonForeground(background: fill, preferred: self.onBrand)
+        return overriding(brand: brandAccent, brandSolid: fill, brandSoft: lumenColorMix(brandAccent, 0.12, surface),
+                          onBrand: foreground, accent: brandAccent)
+    }
+
     func overriding(
         canvas: Color? = nil,
         surface: Color? = nil,

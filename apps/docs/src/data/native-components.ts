@@ -5,7 +5,7 @@ import { arkuiComponentExamples } from './arkui-components.generated.ts'
 export type NativePlatformId = 'android' | 'apple' | 'react-native'
 
 /**
- * Every native platform with component usage data. HarmonyOS (ArkUI) is a pilot installed from source
+ * Every native platform with component usage data. HarmonyOS (ArkUI) is a pilot on ohpm
  * that covers the phone/tablet catalog and has no dedicated documentation routes yet.
  */
 export type NativeCatalogPlatformId = NativePlatformId | 'harmonyos'
@@ -59,7 +59,7 @@ interface NativeComponentImplementation {
   exportName: string
   language: 'arkts' | 'kotlin' | 'swift' | 'tsx'
   maturity: NativeComponentMaturity
-  packageName?: 'LumenUI' | 'LumenWidgetUI'
+  packageName?: 'LumenPhone' | 'LumenUI' | 'LumenWidgetUI'
   platform: NativeCatalogPlatformId
 }
 
@@ -300,23 +300,25 @@ const createComponent = (definition: ComponentDefinition): NativeComponentDoc =>
       | Record<string, never> = {}
 
     if (platform === 'apple') {
-      const packageName = appleWidgetSlugs.has(definition.slug) ? 'LumenWidgetUI' : 'LumenUI'
+      const appProduct = definition.slug === 'phone-input' ? 'LumenPhone' : 'LumenUI'
 
       appleFields = {
         appleAvailability: getAppleAvailability(definition.slug),
-        packageName
+        packageName: appleWidgetSlugs.has(definition.slug) ? 'LumenWidgetUI' : appProduct
       }
     }
 
     implementations[platform] = {
       api:
         arkui?.api ??
-        (definition.platformProperties?.[platform] ?? definition.properties).map(item => ({
-          defaultValue: platformValue(item.defaultValue, platform),
-          description: item.description,
-          name: platformValue(item.name, platform),
-          values: platformValue(item.values, platform)
-        })),
+        (definition.platformProperties?.[platform] ?? definition.properties)
+          .filter(item => typeof item.name === 'string' || item.name[platform] !== undefined)
+          .map(item => ({
+            defaultValue: platformValue(item.defaultValue, platform),
+            description: item.description,
+            name: platformValue(item.name, platform),
+            values: platformValue(item.values, platform)
+          })),
       ...appleFields,
       example: primaryExample.code,
       examples,
@@ -1844,7 +1846,7 @@ export function WorkspaceIdField() {
       'react-native': 'LumenDivider'
     },
     guidance:
-      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native and Compose support a vertical orientation inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI and ArkUI expose horizontal dividers. The ArkUI divider fills its parent width and uses the theme line color. Avoid creating dense grids of lines.',
+      'Use a divider when spacing alone does not show a boundary. SwiftUI, Compose and React Native support vertical dividers in a bounded row. In SwiftUI, use LumenDivider(orientation: .vertical) and give the row a height. Toolbars orient separators across the direction of the controls. ArkUI draws a horizontal line across its parent.',
     name: 'Divider',
     properties: [
       property(
@@ -1857,12 +1859,11 @@ export function WorkspaceIdField() {
         '—',
         'Controls placement and length.'
       ),
-      property('color', 'Semantic line role', 'line', 'Uses the generated divider color.'),
       property(
-        { android: 'orientation', 'react-native': 'orientation' },
-        { android: 'Orientation', 'react-native': "'horizontal' | 'vertical'" },
-        { android: 'Horizontal', 'react-native': "'horizontal'" },
-        'Draws a vertical separator between items in a row.'
+        'orientation',
+        { android: 'Orientation', apple: 'Axis', 'react-native': "'horizontal' | 'vertical'" },
+        { android: 'Orientation.Horizontal', apple: '.horizontal', 'react-native': "'horizontal'" },
+        'Sets the direction of the separator. The theme supplies the line color.'
       )
     ],
     platformProperties: { harmonyos: [] },
@@ -3921,7 +3922,7 @@ export function LockedRegionPicker() {
   },
   {
     accessibility:
-      'The native slider reports its label and current value. A visible formatted value helps people understand the current setting.',
+      'Keep the label and value available to assistive technology even when the screen supplies its own heading. If color signals a warning or success, include that meaning in the formatted value.',
     category: 'Forms',
     examples: {
       android: `LumenSlider(
@@ -3965,26 +3966,38 @@ export function LockedRegionPicker() {
         'Stores the current numeric value.'
       ),
       property(
-        { android: 'valueRange', apple: 'bounds', 'react-native': 'min / max' },
+        { android: 'valueRange', apple: 'in', 'react-native': 'min / max' },
         {
           android: 'ClosedFloatingPointRange<Float>',
           apple: 'ClosedRange<Double>',
           'react-native': 'number'
         },
-        'Required',
+        { android: '0f..1f', apple: 'Required', 'react-native': '0 / 100' },
         'Defines the valid range.'
       ),
       property(
         { android: 'steps', apple: 'step', 'react-native': 'step' },
         { android: 'Int', apple: 'Double?', 'react-native': 'number' },
         { android: '0', apple: 'nil', 'react-native': '1% of range' },
-        'Adds valid stepped increments when positive and finite.'
+        'Compose counts intermediate positions between the endpoints. SwiftUI and React Native take the distance between values.'
       ),
       property(
         'valueLabel',
         { android: 'String', apple: 'String?', 'react-native': 'string' },
         { android: 'value.toString()', apple: 'nil', 'react-native': 'String(value)' },
         'Shows a formatted current value.'
+      ),
+      property(
+        { android: 'tone', apple: 'tone' },
+        'LumenMetricTone',
+        { android: 'LumenMetricTone.Brand', apple: '.brand' },
+        'Colors the active track and thumb.'
+      ),
+      property(
+        { android: 'showsLabel', apple: 'showsLabel' },
+        { android: 'Boolean', apple: 'Bool' },
+        'true',
+        'Set to false when the screen already displays the label and value. The slider retains its accessible name.'
       )
     ],
     slug: 'slider',
@@ -4188,7 +4201,9 @@ fun CareTeamPhoneField() {
         onValueChange = { phone = it }
     )
 }`,
-      apple: `@State private var phone = LumenPhoneNumber.empty(
+      apple: `import LumenPhone
+
+@State private var phone = LumenPhoneNumber.empty(
     country: LumenPhoneCountry(
         regionCode: "CO",
         callingCode: "+57",

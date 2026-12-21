@@ -14,15 +14,18 @@ Work through each major in order. Separate required changes from optional adopti
 
 - For Lumen 4, use the historical migration guide and any supplied preview. The current catalog
   has no v4 contract. Check date triggers, button activation, hidden content and native sheets.
-- For Lumen 5, check asynchronous Astro enhancement, toast timing and focus. Full stylesheets
-  remain supported. Companion packages can stay on v4. Check each release pin separately.
+- For Lumen 5, use the historical guide and the Lumen 6 CLI preview. The Lumen 7 catalog
+  has no v5 contract. Check asynchronous Astro enhancement, toast timing and focus.
+  Full stylesheets remain supported. Companion packages can stay on v4.
 - For Lumen 6, every package shares the major version. Minor and patch versions may differ.
   Review retired icons with `lumen_search_icons`, theme replacements, Card glass styling and
   PhoneInput country options. Check dynamic names and spreads by hand. Verify native signatures
   and Rust enum changes against the actual target.
-- For Lumen 7, move phone helpers and flag sources to the `@santi020k/lumen-core` subpaths that
-  the `7.0.0` contract names. Finish the v5 step with the Lumen 6 CLI first. In React Native apps,
-  review the static icon conversion preview and handle dynamic names separately.
+- For Lumen 7, complete the Lumen 6 migration first. Check moved phone, flag, icon and Elements
+  imports against the `7.0.0` contract. Verify interactions that depend on deferred loading.
+  Review static React Native icon conversions and handle dynamic names separately. Check the
+  Swift package URL, resource products, Compose add-ons and font choices. Review Dioxus font
+  features and GPUI palette types. Confirm whether MCP clients need structured results.
 
 Review the diff and keep workarounds until equivalent behavior is verified. Check types,
 interaction evidence, platform compilation, keyboard focus and responsive layout as applicable.

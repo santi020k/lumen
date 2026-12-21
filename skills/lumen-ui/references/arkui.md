@@ -4,26 +4,27 @@ Use this reference for native ArkTS/ArkUI. For React Native on HarmonyOS NEXT, u
 [React Native](react-native.md); these adapters have different contracts and installation paths.
 
 `@santi020k/lumen-arkui` has source implementations for the full phone/tablet native catalog.
-It is a source pilot without a stability guarantee; wearable components are outside its
+It is a pilot without a stability guarantee. Wearable components are outside its
 scope. Source coverage and publication do not establish native runtime qualification.
 Use `lumen_get_setup` with `target: "harmonyos"` and native component lookup with
 `platform: "harmonyos"`. Read the selected component's usage contract and `supportedPlatforms`.
 
 The minimum is HarmonyOS NEXT 5.0 (API 12), and npm does not distribute ArkUI.
-To build against a pinned Lumen checkout, add the source module to the consumer's
-`oh-package.json5` as a `file:` dependency, then run `ohpm install`, and keep that revision
-reproducible. Follow the
+For the published pilot, run `ohpm install @santi020k/lumen-arkui@6.0.0` in the consuming module.
+Until ohpm lists 7.0.0, use a pinned checkout for Lumen 7 APIs. Add its `packages/arkui` directory
+to the consumer's `oh-package.json5` as a `file:` dependency and run `ohpm install`. Follow the
 [ArkUI package README](https://github.com/santi020k/lumen/blob/main/packages/arkui/README.md)
 for the module layout and installed version's exports.
 
 Render one `LumenTheme` inside the entry component's built-in root container. Its palette is
 application-wide through AppStorage; a second theme replaces it rather than scoping a subtree.
-`colorScheme` and `fontFamily` react to changes; `lightColors` and `darkColors` are read when the
-theme appears. Use the exported semantic token groups and actual ArkTS props. Named theme presets
-are not exported. Do not translate React, Swift, CSS, or DOM APIs into ArkUI.
+In Lumen 7, `colorScheme`, `fontFamily` and `headingFamily` react to changes. The theme reads
+`lightColors` and `darkColors` when it appears. Use the exported semantic token groups and
+actual ArkTS props. Named theme presets are not exported. Do not translate React, Swift, CSS,
+or DOM APIs into ArkUI.
 
 `LumenTheme` defaults to bundled Inter. Its `fontFamily` accepts `LumenFontFamily.Inter`, `.Manrope`,
-`.BricolageGrotesque`, `.Montserrat`, or `.System`; custom family strings must already be registered
+`.BricolageGrotesque`, `.Montserrat`, `.Geist`, or `.System`. Custom family strings must already be registered
 by the host. Bundled-font registration failure falls back to the system font and calls
 `onFontRegistrationError`. Keep the packaged font resources and notices; platform dialogs and
 Hyperlink retain their native typography.

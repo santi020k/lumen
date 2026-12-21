@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lumen-ui",
-  "version": "6.0.1",
+  "version": "7.0.0",
   "description": "Build accessible web and native interfaces from Lumen's real component contracts.",
   "author": {
     "name": "Santiago Molina",
@@ -28,7 +28,7 @@
           "Find the right Lumen components for this interface.",
           "Build this screen with Lumen for React.",
           "Review this UI against Lumen's accessibility contracts.",
-          "Plan and verify my migration to Lumen 6."
+          "Plan and verify my migration to Lumen 7."
         ],
         "brandColor": "#7C3AED",
         "composerIcon": "./assets/icon.png",

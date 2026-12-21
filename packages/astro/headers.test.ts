@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
 import { lumenStylingContracts } from '@santi020k/lumen-core'
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
 const read = (path: string): Promise<string> => readFile(new URL(path, import.meta.url), 'utf8')
 
@@ -178,4 +178,11 @@ describe('WorkspacePanel', () => {
       expect(react).toContain(`className="ui-workspace-panel__${part}" data-slot="workspace-panel-${part}"`)
     }
   })
+})
+
+test('provides native section help controls without requiring a runtime', async () => {
+  const source = await read('./components/SectionHeader.astro')
+  expect(source).toContain('<details><summary>{hint.label}</summary>')
+  expect(source).toContain('popovertarget={hintId}')
+  expect(source).toContain('id={hintId} popover="auto"')
 })

@@ -23,7 +23,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -44,30 +43,29 @@ fun LumenMentions(
 ) {
     val disabled = !enabled
     val valid = isLumenMentionsSelectionValid(value)
-    var nativeValue by remember { mutableStateOf(TextFieldValue(value.text, if (valid)
-        TextRange(value.selection.start, value.selection.end) else TextRange.Zero)) }
-    var accepted by remember { mutableStateOf(value) }
     var focused by remember { mutableStateOf(false) }
     var dismissed by remember { mutableStateOf<LumenMentionsValue?>(null) }
     var activeId by remember { mutableStateOf<String?>(null) }
-    // State synchronization is guarded by actual Android composition metadata.
-    if (nativeValue.composition == null && (accepted != value || nativeValue.text != value.text ||
-        (valid && nativeValue.selection != TextRange(value.selection.start, value.selection.end)))) {
-        accepted = value
-        nativeValue = TextFieldValue(value.text, if (valid) TextRange(value.selection.start, value.selection.end)
-            else TextRange(nativeValue.selection.start.coerceAtMost(value.text.length),
-                nativeValue.selection.end.coerceAtMost(value.text.length)))
-    }
     val editable = !disabled && !readOnly
+    val nativeValue = rememberLumenControlledField(
+        value.text,
+        selection = if (valid) TextRange(value.selection.start, value.selection.end) else null,
+        deferDuringComposition = true
+    ) { text, range ->
+        if (editable) {
+            dismissed = null
+            onValueChange(LumenMentionsValue(text, LumenMentionsSelection(range.min, range.max)))
+        }
+    }
     val query = if (valid && editable && focused && nativeValue.composition == null && status == LumenMentionsStatus.Ready &&
-        dismissed != value && nativeValue.text == value.text && nativeValue.selection ==
+        dismissed != value && nativeValue.text.toString() == value.text && nativeValue.selection ==
         TextRange(value.selection.start, value.selection.end)) resolveLumenMentionQuery(value, trigger) else null
     val matches = filterLumenMentionOptions(options, query)
     val enabled = matches.filterNot { it.disabled }
     val active = enabled.firstOrNull { it.id == activeId } ?: enabled.firstOrNull()
     fun insert(id: String) {
         if (!valid || !editable || nativeValue.composition != null || status != LumenMentionsStatus.Ready) return
-        if (nativeValue.text != value.text || nativeValue.selection != TextRange(value.selection.start, value.selection.end)) return
+        if (nativeValue.text.toString() != value.text || nativeValue.selection != TextRange(value.selection.start, value.selection.end)) return
         val current = filterLumenMentionOptions(options, resolveLumenMentionQuery(value, trigger)).firstOrNull { it.id == id }
             ?: return
         insertLumenMention(value, current, trigger)?.let(onValueChange)
@@ -79,16 +77,7 @@ fun LumenMentions(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenFieldGap)) {
         LumenFieldLabel(label)
         BasicTextField(
-            value = nativeValue, enabled = !disabled, readOnly = readOnly,
-            onValueChange = { next ->
-                if (editable) {
-                    nativeValue = next
-                    dismissed = null
-                    val range = next.selection
-                    onValueChange(LumenMentionsValue(next.text,
-                        LumenMentionsSelection(minOf(range.start, range.end), maxOf(range.start, range.end))))
-                }
-            },
+            state = nativeValue, enabled = !disabled, readOnly = readOnly,
             textStyle = lumenTextStyle(16.sp, lineHeight = 24.sp).copy(color = chrome.text),
             cursorBrush = SolidColor(if (valid) colors.brand else colors.danger),
             modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp)

@@ -37,6 +37,7 @@
 - [Quick start](#quick-start)
 - [Data view state](#data-view-state)
 - [Schedule helpers](#schedule-helpers)
+- [Static site search](#static-site-search)
 - [Appearance presets](#appearance-presets)
 - [Language Helpers](#language-helpers)
 - [Date Helpers](#date-helpers)
@@ -150,7 +151,8 @@ pipeline. See the [font guide](https://lumen.santi020k.com/docs/fonts) and
 
 ## Install
 
-Install core directly when building framework-neutral tooling or a custom adapter:
+Install Core directly for tooling, a custom adapter or imports from `@santi020k/lumen-core`.
+Use Node.js 22.12 or newer and match your adapter's major version.
 
 ```bash
 pnpm add @santi020k/lumen-core
@@ -173,7 +175,7 @@ The DialogForm submit controller, its validation summary helpers, and the dialog
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -205,6 +207,18 @@ match built-in object properties, as ordinary own properties. Repeated filter pa
 the last value. `createDataViewRequestUrl` and `createDataViewServerRequest` append state to
 an endpoint's query before its fragment, preserving existing query parameters and fragment text.
 Import these helpers from the root or `@santi020k/lumen-core/data`.
+
+## Static site search
+
+`createLumenStaticSearchProvider('/search.json', { limit: 8 })` returns a `LumenSearchProvider` for
+SearchDialog. Publish an array of records with `title`, `href` and optional `description`, `text`
+and `keywords` (a string or an array of strings). All query words must match. Title matches rank
+first and ties keep index order. Results contain only the title, link and optional description.
+
+The provider fetches on the first nonblank query, honors its abort signal and caches a successful
+index. A failed load can be retried. Set `base` to an absolute URL outside the browser or to
+override the document base for the index and result links. Only HTTP and HTTPS links without
+credentials are accepted. Keep one provider per index.
 
 ## Schedule helpers
 
@@ -701,7 +715,9 @@ adapters. Currency policy and message state remain consumer-owned.
 `input[role="combobox"]` and a `[role="listbox"]` with `[role="option"]` children.
 It preserves editing focus, observes option changes and supports delegated selection. It returns
 `close()` and `destroy()`; call `destroy()` when the owner disconnects. Astro and Elements manage
-that lifecycle automatically. React uses its state-driven component with the same keyboard contract.
+that lifecycle automatically. If another controller has already taken over the field, use
+`destroy({ preserveDOM: true })` to stop listeners and observers without changing the new owner's
+input or list. React uses its state-driven component with the same keyboard contract.
 An accepted native form reset closes options, clears the active descendant, and refilters against
 the restored input value without emitting change events. Canceled resets preserve editing state;
 `destroy()` cancels pending reset work. Pointer selection cancels native option-button submission.
@@ -989,3 +1005,22 @@ surfaces.
 to `'md'` independently of `resolveLumenHeadingLevel`. `resolveLumenTableNumeric(numeric, sort)`
 honors an explicit boolean and otherwise follows `sort === 'number'`. Adapters use its result for
 the public `data-numeric` cell marker without changing sorting behavior.
+
+## Sticky banner measurement
+
+Adapters call `connectLumenBanner(element)` once per sticky notice and run its cleanup on
+unmount. The document exposes `--ui-banner-height` for site navigation. Each notice receives
+`--ui-banner-offset` in document order.
+
+## Named theme packs and design styles
+
+```ts
+import { createLumenReadingThemePack, exportLumenThemePackFigma } from '@santi020k/lumen-core'
+
+const pack = createLumenReadingThemePack('aura')
+const { modes } = exportLumenThemePackFigma(pack)
+```
+
+Each mode carries editable variables and derived text, paint and effect styles. Use `mono` for
+square corners and JetBrains Mono. On the web, import `styles/themes/mono.css` and set
+`data-lumen-preset="mono"` for the complete component treatment, including compact density.

@@ -203,6 +203,7 @@ pub fn AmountField(props: AmountFieldProps) -> Element {
         span {
             "allow-negative": props.allow_negative.then_some(""),
             "data-ui-amount-field": "true",
+            "data-ui-owner": "dioxus",
             "default-value": props.default_value.clone(),
             "fraction-digits": "{props.fraction_digits}",
             "invalid-message": props.invalid_message.clone(),

@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 use super::util::{attr, heading, heading_level, join_style};
 use crate::class::compose;
 use crate::hooks::use_id_or;
+use crate::inputs::number_field_host::use_scripting;
 
 /// Whether an element prop carries content, like `hasHeaderContent` in `@santi020k/lumen-react`.
 pub(crate) fn has_content(element: &Element) -> bool {
@@ -40,6 +41,7 @@ struct HeaderParts {
     count: Option<String>,
     description: Option<Element>,
     eyebrow: Option<Element>,
+    help: Option<Element>,
     leading: Option<Element>,
     level: u8,
     part: HeaderPart,
@@ -80,6 +82,7 @@ fn header_parts(parts: HeaderParts) -> Element {
             if let Some(description) = parts.description {
                 p { class: class("description"), "data-slot": slot("description"), {description} }
             }
+            {parts.help}
         }
         if let Some(actions) = parts.actions {
             div { class: class("actions"), "data-slot": slot("actions"), {actions} }
@@ -125,6 +128,7 @@ pub fn PageHeader(props: PageHeaderProps) -> Element {
         count: None,
         description: optional(props.description.as_ref()),
         eyebrow: optional(props.eyebrow.as_ref()),
+        help: None,
         leading: optional(props.leading.as_ref()),
         level: heading_level(props.heading_level, 1),
         part: HeaderPart::Page,
@@ -163,6 +167,15 @@ pub struct SectionHeaderProps {
     pub eyebrow: Option<Element>,
     /// Supporting sentence under the title.
     pub description: Option<Element>,
+    /// Plain-text explanation available below the description.
+    #[props(into)]
+    pub help: Option<String>,
+    /// Localized text on the help action.
+    #[props(into)]
+    pub help_label: Option<String>,
+    /// Disclose the explanation in the page instead of a popover.
+    #[props(default)]
+    pub inline_help: bool,
     /// Buttons or links beside the text.
     pub actions: Option<Element>,
     /// Icon or avatar tile before the text.
@@ -179,6 +192,40 @@ pub struct SectionHeaderProps {
     pub children: Element,
 }
 
+#[component]
+fn SectionHelp(text: String, label: String, inline: bool) -> Element {
+    let native = use_scripting() == Some(false);
+    let mut expanded = use_signal(|| false);
+    let id = crate::hooks::use_unique_id();
+
+    rsx! {
+        div { class: "ui-section-header__help", "data-slot": "section-header-help",
+            if native {
+                // Blitz has neither top-layer popovers nor keyboard-generated button clicks.
+                button {
+                    r#type: "button",
+                    aria_controls: id.clone(),
+                    aria_expanded: expanded().to_string(),
+                    onclick: move |_| expanded.toggle(),
+                    onkeyup: move |event| {
+                        if event.key() == Key::Enter || matches!(event.key(), Key::Character(key) if key == " ") {
+                            event.prevent_default();
+                            expanded.toggle();
+                        }
+                    },
+                    "{label}"
+                }
+                p { id, hidden: !expanded(), "{text}" }
+            } else if inline {
+                details { summary { "{label}" } p { "{text}" } }
+            } else {
+                button { r#type: "button", popovertarget: id.clone(), "{label}" }
+                div { id, popover: "auto", "{text}" }
+            }
+        }
+    }
+}
+
 /// A heading row for a section inside a page, with an optional neutral count.
 #[component]
 pub fn SectionHeader(props: SectionHeaderProps) -> Element {
@@ -193,10 +240,15 @@ pub fn SectionHeader(props: SectionHeaderProps) -> Element {
         .map(str::trim)
         .filter(|count| !count.is_empty())
         .map(str::to_string);
+    let help = props.help.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(|text| {
+        let label = props.help_label.as_deref().map(str::trim).filter(|s| !s.is_empty()).unwrap_or("Help");
+        rsx! { SectionHelp { text: text.to_owned(), label: label.to_owned(), inline: props.inline_help } }
+    });
     let parts = header_parts(HeaderParts {
         actions: optional(props.actions.as_ref()),
         body: props.children,
         count,
+        help,
         description: optional(props.description.as_ref()),
         eyebrow: optional(props.eyebrow.as_ref()),
         leading: optional(props.leading.as_ref()),

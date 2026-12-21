@@ -1058,8 +1058,7 @@ describe('@santi020k/lumen-react', () => {
 
     const renderedTable = viewReset.props.children as ReactElement<Record<string, unknown>>
 
-    expect(loadingStatus.props).toMatchObject({ className: 'ui-sr-only', role: 'status' })
-    expect(loadingStatus.props.children).toBeNull()
+    expect(renderToStaticMarkup(loadingStatus)).toBe('<span class="ui-sr-only" role="status"></span>')
     expect(tableProps['aria-busy']).toBeUndefined()
     const tableChildren = renderedTable.props.children as ReactElement<Record<string, unknown>>[]
     const [thead, tbody] = tableChildren

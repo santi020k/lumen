@@ -16,6 +16,17 @@ import Testing
     }.body
     _ = LumenErrorState("Unavailable", graphic: { EmptyView() }, actions: { EmptyView() }).body
     _ = LumenSectionHeader(title, subtitle: detail, count: "**3**").body
+    _ = LumenWorkspacePanel(title, description: detail, rail: true, actions: {
+        LumenButton("History", action: {})
+    }) {
+        LumenSectionHeader("Details").sectionHelp(.verbatim("Help"), message: detail, inline: true)
+    }.body
+    _ = LumenWorkspacePanel("Feedback", padded: false, content: {
+        LumenSectionHeader(title).sectionHelp(.verbatim("Help"), message: detail)
+    }).body
+    _ = LumenNavigationBar(selection: .constant(1), items: [
+        LumenNavigationItem("Home", value: 1), LumenNavigationItem("Support", value: 2)
+    ], orientation: .vertical).body
     _ = LumenSectionHeader(title, leading: { LumenIcon(systemName: "magnifyingglass") }, actions: {
         LumenButton("Show all", action: {})
     }).body

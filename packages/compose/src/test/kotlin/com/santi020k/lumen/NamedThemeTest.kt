@@ -217,6 +217,7 @@ class NamedThemeTest {
             LumenNamedThemes.Voltage,
             LumenNamedThemes.Signal,
             LumenNamedThemes.Classic,
+            LumenNamedThemes.Mono,
             LumenNamedThemes.Studio
         )
         for (theme in solid) {
@@ -251,9 +252,22 @@ class NamedThemeTest {
 
     @Test
     fun namedThemesDrawTheSystemFontUntilAnAppOptsIn() {
-        with(LumenNamedThemes) { listOf(Paper, Luminous, Voltage, Signal, Classic, Studio, Aura, Santi020k) }
+        assertEquals("JetBrains Mono", LumenNamedThemes.Mono.typography?.family)
+        with(LumenNamedThemes) { listOf(Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Santi020k) }
             .mapNotNull { it.typography }
             .forEach { assertNull(it.fontFamily) }
+    }
+
+    @Test
+    fun headingFamilyCanBeSetIndependentlyOfTheBodyOrAnExplicitTypography() {
+        val theme = LumenThemeTypography("Body", 700, 0f, FontFamily.SansSerif, FontFamily.Serif)
+        val paired = Typography().withLumenTypography(theme, theme.fontFamily)
+        assertEquals(FontFamily.Serif, paired.headlineMedium.fontFamily)
+        assertEquals(FontFamily.Serif, paired.titleLarge.fontFamily)
+        assertEquals(FontFamily.SansSerif, paired.bodyMedium.fontFamily)
+        assertEquals(FontFamily.SansSerif, paired.labelSmall.fontFamily)
+        val supplied = Typography().withLumenTypography(theme, null, null)
+        assertEquals(Typography().headlineMedium.fontFamily, supplied.headlineMedium.fontFamily)
     }
 
     @Test

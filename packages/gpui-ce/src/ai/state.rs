@@ -379,3 +379,133 @@ mod tests {
         );
     }
 }
+
+/// A rating for an assistant response.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MessageFeedback {
+    /// Helpful response.
+    Positive,
+    /// Unhelpful response.
+    Negative,
+}
+
+impl MessageFeedback {
+    /// Press the selected rating again to clear it.
+    #[must_use]
+    pub fn toggle(self, current: Option<Self>) -> Option<Self> {
+        (current != Some(self)).then_some(self)
+    }
+}
+
+/// An application-owned response action.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum MessageAction {
+    /// Request a copy of the response.
+    Copy,
+    /// Request a fresh response.
+    Regenerate,
+    /// Replace or clear the current rating.
+    Feedback(Option<MessageFeedback>),
+}
+
+/// A suggested prompt, with optional text distinct from its label.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PromptSuggestion {
+    /// Visible button label.
+    pub label: String,
+    /// Prompt text, defaulting to the label.
+    pub value: Option<String>,
+}
+
+impl PromptSuggestion {
+    /// Show the prompt itself as the button label.
+    pub fn new(label: impl Into<String>) -> Self {
+        Self {
+            label: label.into(),
+            value: None,
+        }
+    }
+
+    /// Give a short label a longer prompt.
+    #[must_use]
+    pub fn value(mut self, value: impl Into<String>) -> Self {
+        self.value = Some(value.into());
+        self
+    }
+
+    /// Discard blank buttons and fall back to the visible label for a blank prompt.
+    pub fn resolve(&self, index: usize) -> Option<PromptSuggestionDetail> {
+        let label = self.label.trim();
+        if label.is_empty() {
+            return None;
+        }
+        let value = self
+            .value
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(label);
+        Some(PromptSuggestionDetail {
+            index,
+            label: label.into(),
+            value: value.into(),
+        })
+    }
+}
+
+/// A chosen prompt. The host decides whether to insert or submit it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PromptSuggestionDetail {
+    /// Index in the original collection.
+    pub index: usize,
+    /// Visible text.
+    pub label: String,
+    /// Resolved prompt text.
+    pub value: String,
+}
+
+/// Untrusted citation metadata handed back to the host for navigation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SourceCitationDetail {
+    /// Label of the source.
+    pub title: String,
+    /// An application-defined document identifier or location.
+    pub source: String,
+}
+
+#[cfg(test)]
+mod response_tests {
+    use super::*;
+
+    #[test]
+    fn ratings_toggle_or_replace() {
+        use MessageFeedback::{Negative, Positive};
+        assert_eq!(Positive.toggle(None), Some(Positive));
+        assert_eq!(Positive.toggle(Some(Positive)), None);
+        assert_eq!(Negative.toggle(Some(Positive)), Some(Negative));
+    }
+
+    #[test]
+    fn suggestions_keep_original_indices_and_skip_blank_labels() {
+        assert!(
+            PromptSuggestion::new("  ")
+                .value("hidden")
+                .resolve(0)
+                .is_none()
+        );
+        let detail = PromptSuggestion::new(" Explain ")
+            .value(" ")
+            .resolve(2)
+            .unwrap();
+        assert_eq!((detail.index, detail.value.as_str()), (2, "Explain"));
+        assert_eq!(
+            PromptSuggestion::new("More")
+                .value(" Show details ")
+                .resolve(3)
+                .unwrap()
+                .value,
+            "Show details"
+        );
+    }
+}

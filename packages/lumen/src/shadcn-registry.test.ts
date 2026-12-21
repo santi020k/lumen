@@ -16,4 +16,13 @@ describe('shadcn recipe interoperability', () => {
     expect(item.files.some(file => file.content.includes('@santi020k/lumen-react'))).toBe(true)
     expect(listLumenShadcnRecipes()).toContain('site-search-dialog')
   })
+  it('leaves feedback submission with the application and preserves the returned draft', async () => {
+    const item = await createLumenShadcnRegistryItem('support-feedback')
+    const source = item.files.find(file => file.target.endsWith('support-feedback.tsx'))?.content
+    expect(source).toContain('method="post"')
+    expect(source).toContain('action={action}')
+    expect(source).toContain('name="message"')
+    expect(source).toContain('defaultValue={message}')
+    expect(source).not.toContain('fetch(')
+  })
 })

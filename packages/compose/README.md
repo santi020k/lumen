@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/santi020k/lumen/tree/main/packages/compose"><img src="https://img.shields.io/badge/platform-Jetpack%20Compose-0369a0?style=flat-square" alt="Jetpack Compose package"></a>
+  <a href="https://central.sonatype.com/artifact/com.santi020k/lumen-compose"><img src="https://img.shields.io/maven-central/v/com.santi020k/lumen-compose?style=flat-square&amp;color=0369a0" alt="lumen-compose version on Maven Central"></a>
   <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -52,9 +53,7 @@
 
 <!-- cspell:words screencap -->
 
-> **Lumen 4:** Read the
-> [migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) before upgrading.
-> Use the adapter version in the release manifest; playground store delivery has separate gates.
+> Upgrading from Lumen 6? Review the [Compose changes](#lumen-7-changes) before updating Gradle.
 
 This Android library provides native Compose foundations and primitives generated from Lumen's
 canonical design tokens. It follows the same semantic color roles, spacing, radii, typography, and
@@ -115,6 +114,44 @@ without a width keeps the 280 dp minimum of the Material outlined fields it repl
 share this structure. The label, value, message and error semantics stay on the one editable node,
 together with IME actions, autofill hints and password masking. `LumenSearchField` keeps its prompt
 as the placeholder and as the field's accessible name. It also shows a leading search icon.
+
+Use a `TextFieldState` with `LumenTextField`, `LumenTextarea` or `LumenSearchField` to preserve
+selection and IME composition. `inputTransformation` filters user edits. The first two components
+also accept `outputTransformation` for display-only formatting and `lineLimits` for vertical sizing.
+The string-based textarea accepts `placeholder`, `minLines`, `maxLines`, `keyboardOptions` and
+`keyboardActions`.
+
+```kotlin
+val note = rememberTextFieldState()
+LumenTextarea(
+    state = note,
+    label = "Note",
+    placeholder = "Add context",
+    inputTransformation = InputTransformation.maxLength(280),
+    lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6)
+)
+```
+
+`LumenDialogForm` keeps submission and dismissal under app control. While `pending` is true,
+Back, outside taps and both actions are disabled. Pass the content slot's `enabled` value to your
+fields. Set `invalidField` to the first invalid field's attached `FocusRequester` after validation.
+
+```kotlin
+LumenDialogForm(
+    visible = open, title = "Rename", submitLabel = "Save",
+    onSubmit = { save(name.text.toString()) }, onDismiss = { open = false }, pending = saving
+) { enabled ->
+    LumenTextField(state = name, label = "Name", enabled = enabled)
+}
+```
+
+For a single value, `LumenInlineEdit("Name", name, onSave = { name = it })` manages its draft.
+Return a localized error from `validate` or `null` to accept. Escape or Cancel discards edits.
+
+`LumenSearchDialog` takes `visible`, `title`, `query`, `onQueryChange`, a suspending `search`
+provider, `onSelect` and `onDismiss`. Return ranked `LumenCommandItem` values with unique,
+nonblank IDs. New queries and dismissal cancel the previous search. A provider failure or invalid
+IDs show a retry action. Arrow keys skip disabled results and Enter opens the active result.
 
 `LumenPicker` and `LumenMultiSelect` open from a select-style field trigger with a chevron instead
 of a filled button, so a picker now fills its width like other fields. Picker and autocomplete
@@ -227,6 +264,11 @@ keeps the only frame.
 `LumenSegmentedControl` hugs its segments, as the web's inline segmented control. Give it
 `Modifier.fillMaxWidth()`, or any other fixed width, and the segments share that width equally.
 Segments that would overflow a narrow container shrink to a common width and truncate their labels.
+At twice the default font size, `lumenUsesLargeText()` returns true and the segmented control uses
+wrapping radio rows with the same selection. Set `adaptive = false` to keep the track. Both text
+overloads accept `maxLines`, `overflow`, `textAlign` and `autoSize`. Use `TextOverflow.Ellipsis`
+for bounded summaries and let essential labels wrap. Recompile v6 consumers against the v7
+signatures even when existing source calls use only default arguments.
 
 ## Custom control content
 
@@ -243,6 +285,44 @@ LumenControlContent(color = foreground) {
 ```
 
 ## Install
+
+Use Android API 23 or newer. Lumen 7 requires
+[compile SDK 37.1 or newer](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md#jetpack-compose).
+
+Add Maven Central with `mavenCentral()` alongside `google()` in the
+`dependencyResolutionManagement` repositories in `settings.gradle.kts`. Put the dependency
+in your application module's `build.gradle.kts` and sync Gradle.
+
+The example targets Lumen 7. Until it appears on [Maven Central](https://central.sonatype.com/artifact/com.santi020k/lumen-compose),
+use version `6.1.0` for the foundation and skip the separate add-ons.
+
+```kotlin
+dependencies {
+    implementation("com.santi020k:lumen-compose:7.0.0")
+}
+```
+
+Now [wrap your screen](#usage) in `LumenTheme`.
+
+### Optional Lumen 7 dependencies
+
+Each add-on includes the foundation. Copy only the lines you need into `dependencies`
+and keep all Lumen artifacts on the same version. For a watch app, follow the
+[Wear OS guide](https://github.com/santi020k/lumen/tree/main/packages/compose/wear#install).
+
+```kotlin
+implementation("com.santi020k:lumen-compose-icons:7.0.0")
+implementation("com.santi020k:lumen-compose-phone:7.0.0")
+implementation("com.santi020k:lumen-compose-qr:7.0.0")
+implementation("com.santi020k:lumen-compose-fonts:7.0.0")
+```
+
+| Artifact                            | Adds                                                               |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `com.santi020k:lumen-compose-icons` | The icon catalog: `LumenIcons.Search` and 2,722 more references    |
+| `com.santi020k:lumen-compose-phone` | `LumenPhoneInput`, `LumenCountryFlag`, libphonenumber and flags    |
+| `com.santi020k:lumen-compose-qr`    | `LumenQRCode` and `encodeLumenQRCode`, with the ZXing core encoder |
+| `com.santi020k:lumen-compose-fonts` | The bundled theme fonts and `withBundledFont()`                    |
 
 ### Lumen 7 changes
 
@@ -307,33 +387,6 @@ needs an `Outline` branch or an `else`.
 Compose and Wear share the 6.0.0 release coordinate. To return to the previous release, restore the
 4.1.1 dependency pin and the previous icon names.
 
-Add Maven Central to the application's repositories, then add Lumen to `app/build.gradle.kts`:
-
-```kotlin
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    implementation("com.santi020k:lumen-compose:6.1.0")
-}
-```
-
-Add the artifacts the app uses at the same version. Each one brings the foundation with it.
-
-| Artifact                            | Adds                                                               |
-| ----------------------------------- | ------------------------------------------------------------------ |
-| `com.santi020k:lumen-compose-icons` | The icon catalog: `LumenIcons.Search` and 2,722 more references    |
-| `com.santi020k:lumen-compose-phone` | `LumenPhoneInput`, `LumenCountryFlag`, libphonenumber and flags    |
-| `com.santi020k:lumen-compose-qr`    | `LumenQRCode` and `encodeLumenQRCode`, with the ZXing core encoder |
-| `com.santi020k:lumen-compose-fonts` | The bundled theme fonts and `withBundledFont()`                    |
-
-```kotlin
-dependencies {
-    implementation("com.santi020k:lumen-compose-icons:6.1.0")
-}
-```
-
 ## Settings in Lumen 7
 
 Use `LumenScreen` for a scrollable, centered column. Group rows with `LumenSettingsSection`,
@@ -341,6 +394,42 @@ which accepts a heading, optional description and footer. Use `LumenSettingsLink
 and `LumenAboutHeader` for the app mark, story and localized version and build text.
 Pass your localized version and build string to `version`. Web links use the host's
 `LocalUriHandler`. Invalid URLs render a row without an action.
+
+## Workspace panels and support feedback
+
+`LumenWorkspacePanel` groups a heading, optional description, actions and content. Pass
+`rail = true` to move the heading beside the content when the panel is at least 896 dp wide
+including its scaled card padding and the font scale is below 1.5. Use `padded = false`
+for a body with its own insets. For app destinations, use
+`LumenAdaptiveNavigationScaffold` with automatic, bar or rail layout.
+
+`LumenThemeTypography("Inter", 700, 0f, headingFamily = FontFamily.Serif)` gives large titles,
+headlines and display text a separate Compose font. Omit `headingFamily` to follow the body
+face. A custom Material typography passed to the scope keeps its own families.
+
+This support feedback recipe takes state from the screen. The application validates the message,
+submits once, keeps the draft on failure and reports a retry time when the server limits requests.
+Clear the draft only after success. A help topic also works as `LumenTooltip(topic)` on a control.
+Omit `inlineHelp` to open it in a popover. Both modes announce the help action's state.
+Pass localized `expandedLabel` and `collapsedLabel` strings to `LumenHelpTopic` alongside
+the label and message. The state labels default to “Expanded” and “Collapsed”.
+
+```kotlin
+@Composable
+fun SupportFeedback(
+    draft: String, onDraftChange: (String) -> Unit, pending: Boolean,
+    error: String?, onSubmit: (String) -> Unit
+) {
+    val topic = LumenHelpTopic("What should I include?", "Describe what happened. Omit passwords.",
+        expandedLabel = "Guidance shown", collapsedLabel = "Guidance hidden")
+    LumenWorkspacePanel("Support", rail = true) {
+        LumenSectionHeader("Feedback", help = topic, inlineHelp = true)
+        LumenTextarea(draft, onDraftChange, "Message", errorMessage = error, enabled = !pending)
+        LumenButton(onClick = { onSubmit(draft.trim()) }, loading = pending,
+            enabled = draft.isNotBlank() && !pending) { LumenText("Send feedback") }
+    }
+}
+```
 
 ## Usage
 
@@ -600,7 +689,8 @@ actions, one blue for links, selection, focus and the first chart series, a viol
 second series, Inter, 4/6/8 dp radii and compact control padding. Its cards are flat with full-strength borders, while menus and other
 overlays keep the ring outline. `LumenNamedThemes.Aura` is an expressive product theme: Geist,
 8/12/20 dp radii, an indigo brand between violet and blue gradient stops, and glow elevation.
-These six themes apply their
+`LumenNamedThemes.Mono` uses JetBrains Mono, compact controls, flat cards and calm motion.
+These seven themes apply their
 heading weight and tracking to display, headline and large title styles. Themes draw the system
 font by default. To draw a theme's own family, add `lumen-compose-fonts` and call
 `withBundledFont()`:
@@ -784,7 +874,7 @@ See the [native compatibility matrix](https://github.com/santi020k/lumen/blob/ma
 JDK, Gradle, Kotlin, and Compose baselines.
 
 Wear OS applications should use the sibling
-[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:6.1.0`). It provides a
+[`lumen-compose-wear`](https://github.com/santi020k/lumen/tree/main/packages/compose/wear) artifact (`com.santi020k:lumen-compose-wear:7.0.0`). It provides a
 deliberately small round-screen tier without
 forcing phone applications to acquire wearable contracts or requiring consumers to migrate their
 selected Wear Material version.

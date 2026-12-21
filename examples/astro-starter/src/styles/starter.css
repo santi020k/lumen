@@ -17,8 +17,9 @@
 }
 
 :root {
-  /* Keeps in-page targets clear of the sticky header. */
-  scroll-padding-top: 5.5rem;
+  /* SiteHeader publishes its measured height on its parent once it mounts. */
+  --ui-site-header-offset: 4rem;
+  scroll-padding-top: calc(var(--ui-site-header-offset) + var(--ui-space-xl, 1.5rem));
 }
 
 .starter-body {
@@ -26,7 +27,7 @@
   background: hsl(var(--canvas));
   color: hsl(var(--ink));
   font-family: var(--ui-font), system-ui, sans-serif;
-  line-height: 1.6;
+  line-height: var(--ui-text-body-leading);
 }
 
 .starter-body *,
@@ -49,7 +50,7 @@
 }
 
 .starter-brand {
-  font-size: 0.9375rem;
+  font-size: var(--ui-text-body-md);
   font-weight: 650;
 }
 
@@ -131,8 +132,8 @@
 /* Shared page rhythm */
 .starter-section {
   display: grid;
-  gap: clamp(2rem, 4vw, 2.75rem);
-  padding-block: clamp(3rem, 6vw, 4.5rem);
+  gap: var(--ui-space-section);
+  padding-block: min(var(--ui-space-page), 4.5rem);
 }
 
 .starter-section-ruled {
@@ -143,14 +144,13 @@
   padding-block-start: 0;
 }
 
-.starter-section-header .ui-section-header__title {
-  font-size: clamp(1.75rem, 1.25rem + 2.5cqi, 2.75rem);
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+.starter-section-header [data-slot="section-header-title"] {
+  font-size: var(--ui-text-headline);
+  line-height: var(--ui-text-headline-leading);
 }
 
 .starter-section-header .ui-section-header__description {
-  font-size: 1rem;
+  font-size: var(--ui-text-body);
 }
 
 .starter-title-quiet {
@@ -159,13 +159,13 @@
 
 .starter-fine {
   color: hsl(var(--ink-muted));
-  font-size: 0.8125rem;
-  line-height: 1.5;
+  font-size: var(--ui-text-label);
+  line-height: var(--ui-text-label-leading);
 }
 
 .starter-muted {
   color: hsl(var(--ink-soft));
-  font-size: 0.9375rem;
+  font-size: var(--ui-text-body-md);
 }
 
 /* Glass is a material, so the canvas gets soft color for the panels to blur. */
@@ -176,20 +176,10 @@
 }
 
 /* Not found */
-.starter-not-found {
-  display: grid;
-  padding-block: clamp(3rem, 10vw, 7rem);
-}
-
-.starter-not-found-art {
-  --ui-graphic-size: 14rem;
-
-  justify-self: center;
-  margin-block-end: -4rem;
-}
-
 .starter-not-found-links {
   display: flex;
+  min-width: 0;
+  flex-basis: 100%;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.25rem;

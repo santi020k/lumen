@@ -9,7 +9,8 @@
     "@rnoh/react-native-openharmony": "file:../node_modules/@react-native-oh/react-native-harmony/react_native_openharmony.har",
   },
   devDependencies: {
-    "@ohos/hypium": "1.0.6",
+    // Hypium 1.0.23 raised its minimum SDK to 17. The host still supports API 12.
+    "@ohos/hypium": "1.0.22",
   },
   overrides: {
     "@rnoh/react-native-openharmony": "file:../node_modules/@react-native-oh/react-native-harmony/react_native_openharmony.har",

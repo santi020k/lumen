@@ -93,7 +93,7 @@ const starterInstructions = (config: LumenCreateConfig): string[] => {
 
   if (config.framework === 'compose')
     return [
-      'Open an existing Compose application with the supported Lumen toolchain.',
+      'Open an existing Compose application using Android compile SDK 37.1 or newer.',
       'Move LumenStarter.kt into the app source set and choose the application package name.',
       'Add the dependency from lumen-dependency.gradle.kts and ensure Maven Central is configured.',
       'Render LumenStarter() from the app content. Run lumen doctor-native, then ./gradlew assembleDebug.',

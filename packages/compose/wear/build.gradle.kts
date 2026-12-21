@@ -1,7 +1,7 @@
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.dokka-javadoc") version "2.3.0"
+    id("org.jetbrains.dokka-javadoc") version "2.3.1"
     id("maven-publish")
     id("signing")
 }
@@ -12,7 +12,9 @@ version = providers.gradleProperty("lumenComposeVersion").get()
 
 android {
     namespace = "com.santi020k.lumen.wear"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 30
@@ -39,7 +41,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
 
     // The foundation only: Wear draws its two step glyphs from its own drawables, not the catalog.
     api(project(":"))
