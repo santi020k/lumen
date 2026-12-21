@@ -30,8 +30,18 @@ fi
 mcp_node=$(pnpm --silent --package=node@20.20.0 dlx node -p 'process.execPath')
 "$mcp_node" packages/mcp/scripts/smoke-package.mjs
 LUMEN_VITEST_MAX_WORKERS=4 pnpm run test:web-coverage
-pnpm run test:interactions
-pnpm run test:framework-conformance
+(
+  # On macOS Firefox can fail to find its profile before Playwright opens a page.
+  # Give these two suites private data directories without touching the user's profile.
+  if [[ $(uname -s) == Darwin ]]; then
+    firefox=$(mktemp -d)
+    trap 'rm -rf "$firefox"' EXIT
+    mkdir "$firefox/data" "$firefox/cache"
+    export MOZ_APP_DATA="$firefox/data" MOZ_LOCAL_APP_DATA="$firefox/cache"
+  fi
+  pnpm run test:interactions
+  pnpm run test:framework-conformance
+)
 pnpm run test:figma-plugin
 pnpm --filter @santi020k/lumen-figma-plugin run package
 pnpm --filter @santi020k/lumen-motion run test:browser

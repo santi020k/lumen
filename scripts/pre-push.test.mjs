@@ -86,6 +86,14 @@ test('local platform checks use the canonical tests and never update baselines o
 
   assert.ok(web.includes('tasks=(build typecheck test)'))
 
+  for (const name of ['MOZ_APP_DATA', 'MOZ_LOCAL_APP_DATA']) {
+    const setup = web.indexOf(`${name}=`)
+
+    assert.ok(setup >= 0 && setup < web.indexOf('pnpm run test:interactions'))
+
+    assert.ok(setup < web.indexOf('pnpm run test:framework-conformance'))
+  }
+
   assert.ok(web.includes('pnpm --filter @santi020k/lumen-figma-plugin run package'))
 
   assert.ok(rust.includes('for features in none icon-names locale-data default'))
