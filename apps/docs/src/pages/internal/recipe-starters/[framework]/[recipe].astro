@@ -1,6 +1,6 @@
 ---
 import { type ComponentType, createElement } from 'react'
-import { renderToString } from 'react-dom/server'
+import { prerender } from 'react-dom/static'
 
 import '@santi020k/lumen/styles.css'
 
@@ -50,7 +50,10 @@ if (framework === 'astro') {
   const module = path ? await reactStarters[path]?.() : undefined
   const Starter = Object.values(module ?? {}).find(isComponent)
 
-  if (Starter) markup = renderToString(createElement(Starter))
+  if (Starter) {
+    const { prelude } = await prerender(createElement(Starter))
+    markup = await new Response(prelude).text()
+  }
 } else if (framework === 'elements') {
   const path = findPath(Object.keys(elementsStarters))
   const source = (path ? await elementsStarters[path]?.() : undefined) ?? ''

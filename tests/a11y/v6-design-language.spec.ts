@@ -181,7 +181,7 @@ for (const tone of ['danger', 'success']) {
   })
 }
 
-test('nested santi020k light success foreground stops at an inner theme boundary', async ({ page }) => {
+test('nested santi020k success colors stop at an inner theme boundary', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPreview(page, 'button')
   const preview = page.locator('.component-doc-preview')
@@ -189,7 +189,14 @@ test('nested santi020k light success foreground stops at an inner theme boundary
     element.setAttribute('data-theme', 'santi020k-light')
   })
   const button = preview.getByRole('button', { name: 'Publish update', exact: true })
-  await expect(button).toHaveCSS('color', 'rgb(0, 0, 0)')
+  await expect(button).toHaveCSS('background-color', 'rgb(48, 105, 73)')
+  await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
+
+  await preview.evaluate(element => {
+    element.setAttribute('data-theme', 'santi020k-dark')
+  })
+  await expect(button).toHaveCSS('background-color', 'rgb(135, 181, 156)')
+  await expect(button).toHaveCSS('color', 'rgb(20, 20, 20)')
 
   await button.evaluate(element => {
     const inner = document.createElement('div')
@@ -197,6 +204,7 @@ test('nested santi020k light success foreground stops at an inner theme boundary
     element.before(inner)
     inner.append(element)
   })
+  await expect(button).toHaveCSS('background-color', 'rgb(26, 112, 75)')
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
 })
 

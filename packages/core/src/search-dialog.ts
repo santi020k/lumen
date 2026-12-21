@@ -933,9 +933,9 @@ export const createLumenSearchDialogController = (
 
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
 
-        event.preventDefault()
-
         const action = resolveLumenSearchDialogKey(event, { count: links.length, index: activeIndex })
+
+        event.preventDefault()
 
         if (action) activate(links, action.index)
         else if (status === 'idle') run()

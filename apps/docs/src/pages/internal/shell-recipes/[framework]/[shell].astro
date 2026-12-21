@@ -1,6 +1,6 @@
 ---
 import { createElement } from 'react'
-import { renderToString } from 'react-dom/server'
+import { prerender } from 'react-dom/static'
 
 import '@santi020k/lumen/styles.css'
 import '../../../../../../../packages/lumen/templates/shared/dashboard-shell/src/lumen/dashboard-shell.css'
@@ -50,7 +50,8 @@ const elementsSource = elementsShells[shell]
 let markup = ''
 
 if (framework === 'react') {
-  markup = renderToString(createElement(reactShells[shell]))
+  const { prelude } = await prerender(createElement(reactShells[shell]))
+  markup = await new Response(prelude).text()
 } else if (framework === 'elements') {
   // The installed file loads its stylesheet and registers elements before the markup.
   markup = elementsSource.slice(elementsSource.indexOf('</script>') + '</script>'.length)

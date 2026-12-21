@@ -237,7 +237,9 @@ for (const dismissal of ['outside click', 'Escape', 'hotkey', 'clear'] as const)
       await expect(results.getByRole('option', { name: /Button/u })).toHaveCount(0)
     } else {
       await expect(results).toBeHidden()
-      await expect(input).toHaveAttribute('aria-expanded', 'false')
+      await expect(results.getByRole('option', { includeHidden: true })).toHaveCount(0)
+      // Closing the dialog removes the combobox from the accessibility tree.
+      await expect(page.locator('#global-docs-search-query')).toHaveAttribute('aria-expanded', 'false')
     }
   })
 }

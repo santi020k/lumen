@@ -137,7 +137,11 @@ describe('Astro SearchDialog runtime', () => {
     expect(byId('guides-results').getAttribute('aria-labelledby')).toBe('quick')
     expect(byId('guides-option-0').textContent).toContain('/uno')
     expect(field.getAttribute('aria-activedescendant')).toBe('guides-option-0')
-    field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowUp' }))
+
+    const arrowUp = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'ArrowUp' })
+
+    field.dispatchEvent(arrowUp)
+    expect(arrowUp.defaultPrevented).toBe(true)
     expect(document.activeElement).toBe(field)
     expect(field.getAttribute('aria-activedescendant')).toBe('guides-option-1')
     expect(byId('guides-option-1').getAttribute('aria-selected')).toBe('true')

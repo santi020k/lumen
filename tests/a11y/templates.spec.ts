@@ -82,7 +82,18 @@ for (const slug of templateSlugs) {
       return {
         duplicateIds: [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))],
         missingHashReferences,
-        unlabeledControls: controls.filter(control => !nameFor(control)).map(control => control.outerHTML.slice(0, 120))
+        unlabeledControls: controls
+          .filter(control => {
+            // The OTP cells are pointer targets for the single accessible input.
+            if (control.matches('[data-ui-input-otp-segment][aria-hidden="true"][tabindex="-1"]')) {
+              const input = control
+                .closest('[data-ui-input-otp]')
+                ?.querySelector<HTMLInputElement>('[data-ui-input-otp-native]')
+              return !input || input.tabIndex < 0 || input.getAttribute('aria-hidden') === 'true' || !nameFor(input)
+            }
+            return !nameFor(control)
+          })
+          .map(control => control.outerHTML.slice(0, 120))
       }
     })
 
@@ -154,8 +165,13 @@ test('analytics filters form one toolbar row on desktop', async ({ page }) => {
   await page.goto('/templates/analytics-dashboard')
   const controls = page.getByRole('region', { name: 'Report filters' }).locator('.ui-filter-bar__controls > *')
   await expect(controls).toHaveCount(3)
-  const tops = await controls.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)))
-  expect(new Set(tops).size).toBe(1)
+  // The enhanced date range control replaces a shorter native fallback.
+  await expect
+    .poll(async () => {
+      const tops = await controls.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)))
+      return new Set(tops).size
+    })
+    .toBe(1)
 })
 
 for (const width of [390, 1440]) {
