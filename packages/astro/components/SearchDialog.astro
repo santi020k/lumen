@@ -21,6 +21,15 @@ import DialogTitle from './DialogTitle.astro'
 import Label from './Label.astro'
 import SearchField from './SearchField.astro'
 
+type SearchDialogLabels = LumenSearchDialogLabelInput & {
+  clear?: string
+  commandResults?: string
+  commands?: string
+  emptyCommands?: string
+  listbox?: string
+  minimum?: string
+}
+
 interface Props extends Omit<HTMLAttributes<'dialog'>, 'id'> {
   class?: string | null
   className?: string
@@ -33,16 +42,7 @@ interface Props extends Omit<HTMLAttributes<'dialog'>, 'id'> {
   /** Render a search landmark in place, with listbox navigation and no modal shortcut. */
   inline?: boolean
   /** Overrides the default labels and live status messages. */
-  labels?:
-    | (LumenSearchDialogLabelInput & {
-        clear?: string
-        commandResults?: string
-        commands?: string
-        emptyCommands?: string
-        listbox?: string
-        minimum?: string
-      })
-    | undefined
+  labels?: SearchDialogLabels | undefined
   /** Keep focus in the field while navigating results with the arrow keys. */
   listbox?: boolean
   /** Minimum trimmed query length before searching. Commands bypass the minimum. */
