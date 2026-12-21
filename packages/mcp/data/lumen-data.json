@@ -82353,7 +82353,7 @@
     }
   },
   "meta": {
-    "catalogHash": "8320a03405129106c926db3f6d57a7edc51802021a972ddd78ea13d376481f8b",
+    "catalogHash": "0448c9bc67c11b7652790e506ec272068c14eb2cd192d07a508b2282fd27a1a5",
     "componentCount": 242,
     "nativeComponentCount": 176,
     "packages": [
@@ -83606,19 +83606,25 @@
         "kind": "breaking",
         "area": "Swift theme appearance",
         "currentContract": "Lumen 6 LumenColorScheme has light and dark cases. lumenTheme(_:enforceColorScheme:applyTint:) defaults enforceColorScheme to true, so a theme sets its scene's appearance unless the call passes false.",
-        "replacement": "Lumen 7 defaults enforceColorScheme to false. Explicit palettes still apply. LumenColorScheme.system follows the local SwiftUI appearance and never sets a window preference.",
+        "replacement": "Lumen 7 defaults enforceColorScheme to false. Explicit palettes still apply. LumenColorScheme.system follows the local SwiftUI appearance and never sets a window preference. LumenColorScheme remains Hashable. With String raw values, Swift supplies hash(into:) and hashValue through RawRepresentable instead of synthesizing them on the enum.",
         "migration": "Handle the new LumenColorScheme.system case in exhaustive switches. Use .lumenTheme(.system) to follow the host or pass enforceColorScheme: true for a pinned appearance. Calls that pass false can drop the argument.",
         "packages": [
           "LumenUI"
         ],
         "evidence": [
           "packages/swift/Sources/LumenUI/LumenTheme.swift",
+          "packages/swift/Tests/LumenUITests/ColorSchemeCompatibilityTests.swift",
           "packages/swift/Tests/LumenUITests/ThemeAppearanceTests.swift"
         ],
         "docs": [
           "docs/migrating-v6-to-v7.md",
           "docs/releases/v7.0.0.md",
           "packages/swift/README.md"
+        ],
+        "swiftApiBreakages": [
+          "enumelement LumenColorScheme.system has been added as a new enum case",
+          "func LumenColorScheme.hash(into:) has been removed",
+          "var LumenColorScheme.hashValue has been removed"
         ]
       },
       {

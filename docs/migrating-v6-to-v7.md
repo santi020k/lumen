@@ -888,6 +888,10 @@ it to the theme. Its `preferredColorScheme` is nil for System. Outside a view, u
 `preference.resolved(for: colorScheme)` for the concrete value. A single custom palette stays
 fixed. Supply both palettes with `LumenNamedTheme(light:dark:)` to switch colors.
 
+`LumenColorScheme` still conforms to `Hashable`. Sets, dictionary keys and calls to
+`hash(into:)` and `hashValue` keep working. Swift now provides those members through
+`RawRepresentable` because the enum has string raw values.
+
 ### SwiftUI names
 
 | Lumen 6                                                    | Lumen 7                                              |
