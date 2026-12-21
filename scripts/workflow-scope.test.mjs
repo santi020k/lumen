@@ -1062,14 +1062,14 @@ for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
   }
 })
 
-test('shared Quality actions use the published immutable v4.4.0 revision', async () => {
+test('shared Quality actions use the published immutable v4.5.0 revision', async () => {
   for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
     if (!name.endsWith('.yml')) continue
 
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
 
     for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)/gu)) {
-      assert.equal(reference[1], '9a2106785c2493d8c7aff3a0dc6c8b9e66c73aab', name)
+      assert.equal(reference[1], '3705db634bd082c1b08a7ab688730a638ff918d5', name)
     }
   }
 })
@@ -1079,7 +1079,7 @@ test('workflows install the Quality release that .quality-version pins', async (
   const workflow = await readRepositoryFile('.github/workflows/ci.yml')
   const step = workflow.split('uses: santi020k/quality/actions/setup-quality@')[1]?.split('\n      - ')[0]
 
-  assert.equal(pinned, '4.4.0')
+  assert.equal(pinned, '4.5.0')
   assert.ok(step)
   assert.ok(step.includes(`# v${pinned}`))
   // Omitting version and version-file selects .quality-version from the checkout.
@@ -1191,7 +1191,20 @@ test('docs deployment retries restore the same verified archive without rebuildi
   const build = workflow.split('  build:\n')[1].split('  deploy:\n')[0]
   const deploy = workflow.split('\n  deploy:\n')[1]
 
-  assert.match(build, /pnpm --filter @santi020k\/lumen-docs run build/u)
+  const steps = [
+    'pnpm --filter @santi020k/lumen-docs run prepare:native-live-previews',
+    'pnpm --filter @santi020k/lumen-docs exec astro build',
+    'pnpm --filter @santi020k/lumen-docs run generate:og',
+    'pnpm --filter @santi020k/lumen-docs run postbuild',
+    'pnpm --filter @santi020k/lumen-docs run prepare:cloudflare',
+    'docs-deployment-artifact.mjs record'
+  ]
+  let previous = -1
+  for (const step of steps) {
+    const position = build.indexOf(step)
+    assert.ok(position > previous, `Expected ${step} in the fresh docs build sequence`)
+    previous = position
+  }
 
   assert.match(build, /docs-deployment-artifact\.mjs record/u)
 
@@ -1367,7 +1380,16 @@ test('docs performance reuses cached builds while deployments always build fresh
 
   assert.match(deployBuild, /pnpm exec turbo run build --filter='@santi020k\/lumen-docs\^\.\.\.'/u)
 
-  assert.match(deployBuild, /pnpm --filter @santi020k\/lumen-docs run build/u)
+  assert.match(deployBuild, /pnpm --filter @santi020k\/lumen-docs exec astro build/u)
+
+  assert.match(deployBuild, /path: apps\/docs\/\.og-cache\.json/u)
+
+  assert.match(
+    deployBuild,
+    /hashFiles\('apps\/docs\/public\/og\/\*\*', 'apps\/docs\/scripts\/\*\*', 'pnpm-lock\.yaml'\)/u
+  )
+
+  assert.doesNotMatch(deployBuild, /path: apps\/docs\/dist\/?\s*$/mu)
 
   assert.match(
     performance,

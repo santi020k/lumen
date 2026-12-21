@@ -169,13 +169,13 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@9a2106785c2493d8c7aff3a0dc6c8b9e66c73aab # v4.4.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
           cache-save: default-branch
           node-version: 22.x
       # The release workflow tests plan versions with quality release status.
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@9a2106785c2493d8c7aff3a0dc6c8b9e66c73aab # v4.4.0
+        uses: santi020k/quality/actions/setup-quality@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
       - name: Check repository and dependency security before builds
         # CI runs the same preflight for every pull request that targets main.
         if: needs.classify.outputs.ci-preflight != 'true'
@@ -224,7 +224,7 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@9a2106785c2493d8c7aff3a0dc6c8b9e66c73aab # v4.4.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -268,7 +268,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@9a2106785c2493d8c7aff3a0dc6c8b9e66c73aab # v4.4.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -305,7 +305,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@9a2106785c2493d8c7aff3a0dc6c8b9e66c73aab # v4.4.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -358,7 +358,7 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@9a2106785c2493d8c7aff3a0dc6c8b9e66c73aab # v4.4.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
           cache-save: default-branch
           node-version: 22.x
