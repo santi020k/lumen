@@ -33,13 +33,18 @@ test('the 6.2 stylesheet path loads the component stylesheet', () => {
   )
 })
 
-test('workspace panel rules sit in the Lumen component layer so utilities can override them', () => {
-  const order = css.indexOf('@layer theme, base, lumen.tokens, lumen.base, components, lumen.components')
-  const layer = css.indexOf('@layer lumen.components {')
+test('workspace panel defaults and layout both precede utility overrides in the cascade', () => {
+  const order = css.indexOf(
+    '@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;'
+  )
 
   expect(order).toBeGreaterThanOrEqual(0)
-  expect(layer).toBeGreaterThan(order)
-  expect(css.indexOf('.ui-workspace-panel')).toBeGreaterThan(layer)
+  expect(css.indexOf('@layer lumen.base.roots {')).toBeGreaterThan(order)
+  expect(css.indexOf('@layer lumen.components {')).toBeGreaterThan(order)
+  expect(css).toMatch(
+    /@layer lumen\.base\.roots \{\s*:where\(\.ui-workspace-panel\) \{[^}]*font-family: var\(--ui-font\);/u
+  )
+  expect(css).toMatch(/@layer lumen\.components \{\s*\.ui-workspace-panel \{\s*display: grid;/u)
 })
 
 test('rail panels choose their layout from their own width', () => {
