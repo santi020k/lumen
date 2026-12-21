@@ -96,10 +96,10 @@ final class EverydayParityInteractionTests: XCTestCase {
 
     @MainActor func testInlineEditKeepsRejectedDraftAndSubmitsWithReturn() {
         let app = launch("Radio card")
-        let edit = app.buttons["Edit billing code"]
+        let edit = app.buttons["Edit workspace code"]
         reveal(edit, in: app)
         edit.tap()
-        let field = app.textFields["Billing code"]
+        let field = app.textFields["Workspace code"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
         field.typeText("12\n")

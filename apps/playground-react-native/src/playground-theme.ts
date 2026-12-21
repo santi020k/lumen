@@ -3,6 +3,7 @@ import { type LumenFontAsset, lumenThemeFonts } from '@santi020k/lumen-react-nat
 import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
 import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'
 import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
+import { monoTheme } from '@santi020k/lumen-react-native/themes/mono'
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 import { signalTheme } from '@santi020k/lumen-react-native/themes/signal'
@@ -31,6 +32,7 @@ export const themePresetOptions = [
     label: 'Studio',
     value: 'studio'
   },
+  { description: 'Square corners, compact controls, flat cards and JetBrains Mono.', label: 'Mono', value: 'mono' },
   { description: 'Geist, violet-to-blue gradient actions and glow elevation.', label: 'Aura', value: 'aura' },
   { description: 'Ink buttons and violet accents.', label: 'santi020k', value: 'santi020k' }
 ] as const
@@ -49,6 +51,7 @@ const namedThemes = {
   aura: auraTheme,
   classic: classicTheme,
   luminous: luminousTheme,
+  mono: monoTheme,
   paper: paperTheme,
   santi020k: santi020kTheme,
   signal: signalTheme,

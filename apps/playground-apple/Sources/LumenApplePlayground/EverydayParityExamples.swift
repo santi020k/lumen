@@ -11,7 +11,7 @@ struct EverydayParityExamples: View {
     @State private var channels: Set<String> = ["email"]
     @State private var selectedCard = true
     @State private var plan = "team"
-    @State private var billingCode = ""
+    @State private var workspaceCode = ""
     @State private var reviewingPlan = false
     @State private var invalid = false
     @State private var presented = true
@@ -105,8 +105,8 @@ struct EverydayParityExamples: View {
                         PlanReview(plan: plan)
                             .presentationDetents([.medium, .large])
                     }
-                LumenInlineEdit(.localizedKey("Billing code"), value: $billingCode,
-                                editLabel: .localizedKey("Edit billing code")) { code in
+                LumenInlineEdit(.localizedKey("Workspace code"), value: $workspaceCode,
+                                editLabel: .localizedKey("Edit workspace code")) { code in
                     code.count < 3 ? .localizedKey("Enter at least three characters") : nil
                 }
             }

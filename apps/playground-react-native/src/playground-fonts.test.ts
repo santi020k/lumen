@@ -22,6 +22,8 @@ describe('playground font registration', () => {
     expect(isPlaygroundFontLoaded('santi020k', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('voltage', fonts)).toBe(true)
     expect(isPlaygroundFontLoaded('studio', fonts)).toBe(true)
+    expect(isPlaygroundFontLoaded('mono', fonts)).toBe(false)
+    expect(isPlaygroundFontLoaded('mono', { ...fonts, 'jetbrains-mono': true })).toBe(true)
     expect(isPlaygroundFontLoaded('aura', fonts)).toBe(false)
     expect(isPlaygroundFontLoaded('classic', fonts)).toBe(false)
     expect(isPlaygroundFontLoaded('luminous', fonts)).toBe(false)

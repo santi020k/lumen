@@ -1365,7 +1365,13 @@ describe('getComponent', () => {
     expect(alert.framework.parts?.map(part => part.name)).toContain('DialogClose')
     // ButtonGroup wraps Buttons, so it is related to Button but not one of its parts.
     expect(button.relatedComponents).toContain('ButtonGroup')
-    expect(button.framework.parts ?? []).toEqual([])
+    expect(button.framework.parts).toEqual([
+      {
+        name: 'IconButton',
+        props: [{ name: 'aria-label', optional: false, type: 'string' }],
+        propsExtends: "Omit<ButtonProps, 'size'>"
+      }
+    ])
     // Astro and summary detail keep the plain contract.
     expect(astro.framework.parts).toBeUndefined()
     expect(astro.framework.types).toBeUndefined()
@@ -1897,7 +1903,7 @@ describe('Dioxus contracts', () => {
     expect(result.text).toContain('# Button')
     expect(result.text).toContain('Framework: dioxus')
     expect(result.text).toContain('Install: cargo add lumen-dioxus')
-    expect(result.text).toContain('Crate features: icon-names (default), brand-icons')
+    expect(result.text).toContain('Crate features: icon-names (default), locale-data (default), brand-icons, fonts')
     expect(result.text).toContain('Import: use lumen_dioxus::prelude::*;')
     expect(result.text).toContain('- `variant`: `ButtonVariant` (default: Default)')
     expect(result.text).toContain('```rust')

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 import { chromium, expect } from '@playwright/test'
 import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+import { monoTheme } from '@santi020k/lumen-react-native/themes/mono'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 
@@ -31,12 +32,22 @@ try {
     await note.fill('Keep my appearance review draft')
 
     const scenarios = ['Light', 'Dark'].flatMap(scheme =>
-      ['Lumen', 'Classic', 'Glass', 'Paper', 'Luminous', 'Voltage', 'Signal', 'Studio', 'Aura', 'santi020k'].map(
-        preset => ({
-          preset,
-          scheme
-        })
-      )
+      [
+        'Lumen',
+        'Classic',
+        'Glass',
+        'Paper',
+        'Luminous',
+        'Voltage',
+        'Signal',
+        'Studio',
+        'Mono',
+        'Aura',
+        'santi020k'
+      ].map(preset => ({
+        preset,
+        scheme
+      }))
     )
 
     for (const { preset, scheme } of scenarios) {
@@ -76,9 +87,10 @@ try {
         await note.fill('Keep my appearance review draft')
       }
 
-      if (preset === 'Studio') {
-        // Studio fills primary actions with ink through its brand-solid color and keeps the on-brand label.
-        const colors = studioTheme[scheme === 'Dark' ? 'dark' : 'light']
+      if (preset === 'Studio' || preset === 'Mono') {
+        // Both themes fill primary actions with ink and keep the on-brand label.
+        const theme = preset === 'Studio' ? studioTheme : monoTheme
+        const colors = theme[scheme === 'Dark' ? 'dark' : 'light']
         const action = page.getByRole('button', { name: 'Validate note' })
 
         await expect(action).toHaveCSS('background-color', rgb(colors.ink))
@@ -128,6 +140,7 @@ try {
       'voltage',
       'signal',
       'studio',
+      'mono',
       'aura',
       'santi020k'
     ]) {

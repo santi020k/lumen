@@ -14,8 +14,13 @@ import { ErrorHandling } from '../../../../packages/lumen/templates/react/error-
 
 const templates = resolve(import.meta.dirname, '../../../../packages/lumen/templates')
 
-beforeAll(() => {
+beforeAll(async () => {
   defineLumenElements()
+  await Promise.all([
+    customElements.whenDefined('lumen-line-chart'),
+    customElements.whenDefined('lumen-bar-chart'),
+    customElements.whenDefined('lumen-phone-input')
+  ])
 })
 
 afterEach(() => {

@@ -44,8 +44,14 @@ describe('motion intensity stylesheet', () => {
 
   it.each([
     ['standard', ':is([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion]))'],
-    ['calm', ':is([data-ui-motion="calm"], [data-lumen-preset="studio"]:not([data-ui-motion]))'],
-    ['expressive', ':is([data-ui-motion="expressive"],']
+    [
+      'calm',
+      ':is([data-ui-motion="calm"], [data-lumen-preset="studio"]:not([data-ui-motion]), [data-lumen-preset="mono"]:not([data-ui-motion]))'
+    ],
+    [
+      'expressive',
+      ':is([data-ui-motion="expressive"], [data-lumen-preset="aura"]:not([data-ui-motion]), [data-lumen-preset="signal"]:not([data-ui-motion]))'
+    ]
   ] as const)('matches the %s model', (intensity, selector) => {
     const model = lumenMotionIntensityModels[intensity]
     const rule = declarations(selector)

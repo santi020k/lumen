@@ -109,18 +109,38 @@ describe('focused platform setup', () => {
     expect(result.text).toContain('not available')
   })
 
-  it.each(['harmonyos', 'widgetkit'] as const)(
-    'limits %s to its real default appearance and native composition',
-    target => {
-      const setup = setupFor({ target, theme: 'default' })
+  it('limits WidgetKit to its default appearance and native composition', () => {
+    const target = 'widgetkit'
+    const setup = setupFor({ target, theme: 'default' })
 
-      expect(setup.availableThemes).toEqual(['default'])
-      expect(setup.theme?.code?.code).toBeTruthy()
-      expect(getSetup({ target, theme: 'glass' }).data.found).toBe(false)
-      expect(getSetup({ target, theme: 'paper' }).data.found).toBe(false)
-      expect(getSetup({ recipe: 'scheduler', target }).text).toContain('editable web starters')
+    expect(setup.availableThemes).toEqual(['default'])
+    expect(setup.theme?.code?.code).toBeTruthy()
+    expect(getSetup({ target, theme: 'glass' }).data.found).toBe(false)
+    expect(getSetup({ target, theme: 'paper' }).data.found).toBe(false)
+    expect(getSetup({ recipe: 'scheduler', target }).text).toContain('editable web starters')
+  })
+
+  it('matches HarmonyOS setup to the named themes exported by ArkUI', async () => {
+    const target = 'harmonyos'
+    const setup = setupFor({ target, theme: 'default' })
+    const source = await repoFile('packages/arkui/src/main/ets/theme/NamedThemes.generated.ts')
+    const names = ['Paper', 'Luminous', 'Voltage', 'Signal', 'Classic', 'Studio', 'Mono', 'Aura', 'Santi020k']
+
+    expect(setup.availableThemes.slice().sort()).toEqual(['default', ...names.map(name => name.toLowerCase())].sort())
+    expect(setup.theme?.code?.code).toBeTruthy()
+    expect(getSetup({ target, theme: 'glass' }).data.found).toBe(false)
+    expect(getSetup({ recipe: 'scheduler', target }).text).toContain('editable web starters')
+
+    for (const name of names) {
+      const selected = setupFor({ target, theme: name.toLowerCase() })
+
+      expect(source).toContain(`static readonly ${name}: LumenNamedTheme`)
+      expect(selected.theme?.code?.code).toContain(
+        "import { LumenTheme, LumenNamedThemes } from '@santi020k/lumen-arkui'"
+      )
+      expect(selected.theme?.code?.code).toContain(`LumenTheme({ namedTheme: LumenNamedThemes.${name} })`)
     }
-  )
+  })
 
   it('matches Wear theme availability to its documented public theme contract', async () => {
     const readme = await repoFile('packages/compose/wear/README.md')
