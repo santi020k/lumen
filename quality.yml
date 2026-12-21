@@ -174,8 +174,9 @@ hooks:
         command: git
         args: [diff, --check, HEAD, --]
   pre-push:
-    # Keep independent gates outside the workspace validation stamp. Quality runs
-    # these in order, stops on errors and can rerun one step with quality ci local.
+    # Only a verified fast-forward can reuse successful independent steps on retry.
+    # Keep setup, audits, baseline checks and deployment preparation live.
+    expose_push_range: true
     steps:
       - name: Check tool versions
         command: quality
@@ -213,8 +214,8 @@ hooks:
         command: bash
         args: [scripts/pre-push-rust.sh, preflight]
       - name: Run Swift package and consumer tests on macOS
-        command: bash
-        args: [scripts/pre-push-apple.sh, swift-package]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, swift-package]
       - name: Validate the complete workspace or restore its validated build
         command: node
         args: [scripts/pre-push.mjs]
@@ -244,29 +245,29 @@ hooks:
             node "$artifact" verify "$work/docs.tar.gz" "$work/manifest.json" "$digest"
             pnpm run check:docs-performance
       - name: Check Rust lints, tests, docs and native examples
-        command: bash
-        args: [scripts/pre-push-rust.sh, crates]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-rust.sh, crates]
       - name: Check workspace compatibility with Node 22 and 24
-        command: bash
-        args: [scripts/pre-push-web.sh, compatibility]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-web.sh, compatibility]
       - name: Verify UI, accessibility, motion and browser contracts
-        command: bash
-        args: [scripts/pre-push-web.sh]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-web.sh]
       - name: Test the packed iOS consumer and SwiftUI exports on macOS
-        command: bash
-        args: [scripts/pre-push-apple.sh, consumers]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, consumers]
       - name: Test Compose, Android consumers and mobile exports
-        command: bash
-        args: [scripts/pre-push-android.sh, packages]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-android.sh, packages]
       - name: Compare packed React Native captures and accessibility
-        command: bash
-        args: [scripts/pre-push-react-native.sh]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-react-native.sh]
       - name: Test Apple Watch controls and VoiceOver on macOS
-        command: bash
-        args: [scripts/pre-push-apple.sh, watch]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, watch]
       - name: Run iPhone and iPad smoke tests and compare Apple captures on macOS
-        command: bash
-        args: [scripts/pre-push-apple.sh, captures]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, captures]
       - name: Run Compose instrumentation and compare Android captures
-        command: bash
-        args: [scripts/pre-push-android.sh, device]
+        command: node
+        args: [scripts/pre-push.mjs, scripts/pre-push-android.sh, device]

@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, resolve } from 'node:path'
 import test from 'node:test'
 
+import { runPushStep } from './lib/push-retry.mjs'
 import { workspaceCommand } from './pre-push.mjs'
 
 const root = resolve(import.meta.dirname, '..')
@@ -43,6 +44,82 @@ test('a workspace validation failure reaches the hook with its exit code', async
   } finally {
     await rm(cwd, { force: true, recursive: true })
   }
+})
+
+test('only successful checks of the same verified clean push can be reused', async t => {
+  const cwd = await mkdtemp(resolve(tmpdir(), 'lumen-retry-'))
+
+  t.after(() => rm(cwd, { force: true, recursive: true }))
+
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+
+  git('init', '--quiet', '--initial-branch=main')
+  git('config', 'user.email', 'push@example.com')
+  git('config', 'user.name', 'Push Test')
+  await writeFile(resolve(cwd, '.gitignore'), 'node_modules/\n')
+  git('add', '.gitignore')
+  git('commit', '-qm', 'base')
+
+  const base = git('rev-parse', 'HEAD')
+
+  git('commit', '--allow-empty', '-qm', 'head')
+
+  const head = git('rev-parse', 'HEAD')
+  const env = { ...process.env, QUALITY_HOOK: 'pre-push', QUALITY_PUSH_BASE: base, QUALITY_PUSH_HEAD: head }
+  const args = ['scripts/pre-push-web.sh']
+  const run = (status, overrides = {}, step = args) => runPushStep(cwd, step, { ...env, ...overrides }, () => status)
+
+  assert.equal(run(17), 17)
+  assert.equal(run(21), 21)
+  assert.equal(run(0), 0)
+  assert.equal(run(1), 0)
+  assert.equal(run(1, {}, [...args, 'compatibility']), 1)
+  assert.equal(run(2, { QUALITY_PUSH_BASE: head }), 2)
+  assert.equal(run(0), 0)
+  assert.equal(run(3, { LUMEN_PLAYWRIGHT_WORKERS: '99' }), 3)
+  assert.equal(run(0), 0)
+  assert.equal(run(4, { LUMEN_INTERACTION_BROWSERS: 'chromium' }), 4)
+  assert.equal(run(0, { LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS: 'chromium' }), 0)
+  assert.equal(run(5), 5)
+  assert.equal(run(0), 0)
+  assert.equal(run(4, { QUALITY_HOOK: undefined }), 4)
+  assert.equal(run(5), 5)
+  assert.equal(run(0), 0)
+  assert.equal(run(6, { QUALITY_PUSH_HEAD: undefined }), 6)
+  assert.equal(run(0), 0)
+  assert.equal(run(7, { QUALITY_PUSH_HEAD: base }), 7)
+
+  const dirty = resolve(cwd, 'dirty.txt')
+
+  assert.equal(run(0), 0)
+  await writeFile(dirty, 'edit')
+  assert.equal(run(8), 8)
+  await rm(dirty)
+  const editedDuringRun = runPushStep(cwd, args, env, () => {
+    writeFileSync(dirty, 'edit')
+
+    return 0
+  })
+
+  assert.equal(editedDuringRun, 0)
+  await rm(dirty)
+  assert.equal(run(9), 9)
+
+  const now = Date.now()
+
+  assert.equal(run(0), 0)
+  t.mock.method(Date, 'now', () => now + 5 * 60 * 60 * 1000)
+  assert.equal(run(10), 10)
+})
+
+test('the push range is verified and live checks remain outside the retry cache', () => {
+  assert.ok(hook.includes('expose_push_range: true'))
+
+  assert.ok(hook.includes('args: [scripts/pre-push.mjs, scripts/pre-push-apple.sh, watch]'))
+
+  assert.ok(hook.includes('args: [scripts/pre-push-apple.sh, visual]'))
+
+  assert.ok(hook.includes('args: [scripts/pre-push-rust.sh, preflight]'))
 })
 
 test('Android instrumentation requires a successful nonempty result for each test APK', () => {
@@ -95,9 +172,9 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
   for (const mode of ['swift-package', 'consumers', 'watch', 'visual', 'captures'])
     assert.ok(hook.includes(`scripts/pre-push-apple.sh, ${mode}`), mode)
 
-  assert.ok(hook.indexOf('swift-package') < hook.indexOf('scripts/pre-push.mjs'))
+  assert.ok(hook.indexOf('swift-package') < hook.indexOf('args: [scripts/pre-push.mjs]'))
 
-  assert.ok(hook.indexOf('scripts/pre-push.mjs') < hook.indexOf('scripts/pre-push-apple.sh, visual'))
+  assert.ok(hook.indexOf('args: [scripts/pre-push.mjs]') < hook.indexOf('scripts/pre-push-apple.sh, visual'))
 })
 
 test('local platform checks use the canonical tests and never update baselines or deploy', () => {

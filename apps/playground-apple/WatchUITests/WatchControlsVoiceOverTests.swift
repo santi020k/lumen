@@ -197,18 +197,16 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         guard #available(watchOS 27.0, *) else { throw requiresVoiceOverService() }
         try withVoiceOver(component: "Wearable value stepper") { app, service, record in
             _ = try focus(containing: ["Duration", "15", "adjustable"], service: service, record: record)
-            // With VoiceOver enabled and its adjustable element focused, these are VoiceOver
-            // increment/decrement gestures. No direct tap of the visible +/- controls is used.
-            app.swipeUp()
+            // Capture the announcement before waiting on the accessibility hierarchy. Guest
+            // VoiceOver can briefly report no speech or still be speaking the previous value.
+            swipeStepper(.up, in: app)
+            let increased = try latestSpeech(service: service, record: record) { $0.contains("20 min") }
             assertStepperValue("20 min", in: app)
-            let increased = try service.currentSpeech().utterance
-            record("Focused value after VoiceOver swipe up: \(increased)")
-            XCTAssertTrue(increased.contains("20"))
-            app.swipeDown()
+            XCTAssertTrue(increased.contains("20 min"), "VoiceOver must announce the increment at the current focus.")
+            swipeStepper(.down, in: app)
+            let decreased = try latestSpeech(service: service, record: record) { $0.contains("15 min") }
             assertStepperValue("15 min", in: app)
-            let decreased = try service.currentSpeech().utterance
-            record("Focused value after VoiceOver swipe down: \(decreased)")
-            XCTAssertTrue(decreased.contains("15"))
+            XCTAssertTrue(decreased.contains("15 min"), "VoiceOver must announce the decrement at the current focus.")
         }
     }
 
@@ -247,7 +245,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         guard #available(watchOS 27.0, *) else { throw requiresVoiceOverService() }
         try withVoiceOver(component: "Wearable value stepper") { app, service, record in
             _ = try focus(containing: ["Duration", "15", "adjustable"], service: service, record: record)
-            app.swipeUp()
+            swipeStepper(.up, in: app)
             assertStepperValue("20 min", in: app)
             let increased = try focus(containing: ["Increase Duration", "button"], service: service, record: record)
             XCTAssertTrue(increased.localizedCaseInsensitiveContains("20 min"))
@@ -257,7 +255,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
 
             _ = try focus(containing: ["Duration", "20", "adjustable"], direction: .backward,
                           service: service, record: record)
-            app.swipeDown()
+            swipeStepper(.down, in: app)
             assertStepperValue("15 min", in: app)
             let restoredIncrease = try focus(containing: ["Increase Duration", "button"], service: service, record: record)
             XCTAssertTrue(restoredIncrease.localizedCaseInsensitiveContains("15 min"))
@@ -273,20 +271,20 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         try withVoiceOver(component: "Wearable value stepper", arguments: ["--at-minimum"]) { app, service, record in
             _ = try focus(containing: ["Duration", "1 min", "adjustable"], service: service, record: record)
             XCTAssertFalse(app.buttons["Decrease Duration"].isEnabled)
-            app.swipeDown()
+            swipeStepper(.down, in: app)
             assertStepperValue("1 min", in: app)
             record("Minimum after decrement gesture: \(try recordedSpeech(service: service))")
-            app.swipeUp()
+            swipeStepper(.up, in: app)
             assertStepperValue("6 min", in: app)
             record("Minimum after increment gesture: \(try recordedSpeech(service: service))")
         }
         try withVoiceOver(component: "Wearable value stepper", arguments: ["--at-maximum"]) { app, service, record in
             _ = try focus(containing: ["Duration", "60", "adjustable"], service: service, record: record)
             XCTAssertFalse(app.buttons["Increase Duration"].isEnabled)
-            app.swipeUp()
+            swipeStepper(.up, in: app)
             assertStepperValue("60 min", in: app)
             record("Maximum after increment gesture: \(try recordedSpeech(service: service))")
-            app.swipeDown()
+            swipeStepper(.down, in: app)
             assertStepperValue("55 min", in: app)
             record("Maximum after decrement gesture: \(try recordedSpeech(service: service))")
         }
@@ -302,9 +300,9 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             assertDisabledSpeech(speech)
             XCTAssertFalse(app.buttons["Decrease Duration"].isEnabled)
             XCTAssertFalse(app.buttons["Increase Duration"].isEnabled)
-            app.swipeUp()
+            swipeStepper(.up, in: app)
             assertStepperValue("15 min", in: app)
-            app.swipeDown()
+            swipeStepper(.down, in: app)
             assertStepperValue("15 min", in: app)
             record("Disabled value after both gestures: \(try recordedSpeech(service: service))")
         }
@@ -600,6 +598,19 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         let target = control.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         record("VoiceOver double tap at \(target.screenPoint) on \(control.label) \(control.frame)")
         target.doubleTap()
+    }
+
+    private enum StepperSwipe { case up, down }
+
+    /// A full-app swipe starts or ends inside the status bar on the watch simulator.
+    /// Keep the same one-finger flick speed in the middle of the screen, between the
+    /// adjustment buttons. Send exactly one gesture while VoiceOver focuses the value.
+    @MainActor
+    private func swipeStepper(_ direction: StepperSwipe, in app: XCUIApplication) {
+        let upper = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+        let (start, end) = direction == .up ? (lower, upper) : (upper, lower)
+        start.press(forDuration: 0, thenDragTo: end, withVelocity: 1000, thenHoldForDuration: 0)
     }
 
     @MainActor

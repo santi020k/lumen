@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { playwrightWorkers } from './playwright.shared.config.js'
+import { docsVisualWorkers } from './playwright.shared.config.js'
 
 const port = process.env.LUMEN_VISUAL_PORT ?? '4322'
 const baseURL = `http://127.0.0.1:${port}`
@@ -37,7 +37,7 @@ export default defineConfig({
   testDir: './tests/visual',
   // Room for page setup plus a slow capture on a busy macOS runner.
   timeout: 60_000,
-  workers: playwrightWorkers,
+  workers: docsVisualWorkers,
   use: {
     baseURL
   },

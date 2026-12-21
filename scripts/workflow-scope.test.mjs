@@ -1337,6 +1337,18 @@ test('parallel browser suites share an environment-driven worker count', async (
 
   assert.equal(resolvePlaywrightWorkers({ LUMEN_PLAYWRIGHT_WORKERS: '' }, 8), 2)
 
+  const apple = { CI: 'true', RUNNER_OS: 'macOS' }
+
+  assert.equal(resolvePlaywrightWorkers(apple, 3), 3)
+
+  assert.equal(resolvePlaywrightWorkers(apple, 3, 'docs-visual'), 2)
+
+  assert.equal(resolvePlaywrightWorkers(apple, 1, 'docs-visual'), 1)
+
+  assert.equal(resolvePlaywrightWorkers({ ...apple, LUMEN_PLAYWRIGHT_WORKERS: '3' }, 3, 'docs-visual'), 3)
+
+  assert.equal(resolvePlaywrightWorkers({ CI: 'true', RUNNER_OS: 'Linux' }, 4, 'docs-visual'), 4)
+
   for (const invalid of ['0', '-1', '1.5', 'four', '1000']) {
     assert.throws(() => resolvePlaywrightWorkers({ LUMEN_PLAYWRIGHT_WORKERS: invalid }, 8), /positive integer/u)
   }
@@ -1352,6 +1364,7 @@ test('parallel browser suites share an environment-driven worker count', async (
     const source = await readRepositoryFile(name)
 
     if (serial.has(name)) assert.match(source, /workers: 1\b/u, name)
+    else if (name === 'playwright.config.ts') assert.match(source, /workers: docsVisualWorkers\b/u, name)
     else if (name === 'playwright.motion.config.ts')
       assert.match(source, /workers: process\.env\.CI \? 1 : playwrightWorkers/u, name)
     else assert.match(source, /workers: playwrightWorkers\b/u, name)

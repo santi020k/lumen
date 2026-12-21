@@ -129,9 +129,15 @@ or `pnpm run pre-push` to run them without pushing, and `quality ci local --step
 failed step. Keep this list aligned with the workflows when adding a check.
 
 The workspace step runs `pnpm run validate`. If it already passed on the same clean tree, this step
-restores the build outputs from the workspace cache where available. The other steps always run,
-including the deployment archive tests, Rust checks, documentation build and performance budgets,
-browser suites, packed consumers and native tests. The full gate can take considerable time.
+restores the build outputs from the workspace cache where available. On a retry of the same
+single-branch fast-forward push, Quality verifies the base and head commits and the clean checkout.
+For four hours, the hook can reuse successful platform, browser and consumer checks in that worktree
+when the command and runtime match. A failed or interrupted step runs again. Manual runs always
+execute those checks and invalidate their previous results. New branches and pushes with multiple
+refs run the full set.
+
+Dependency setup, release checks, Rust advisory checks, visual baseline comparison, deployment
+preparation and performance budgets run on every push. GitHub still runs its full selected checks.
 
 - Install the pinned Quality and pnpm versions and the workspace dependencies. The hook installs
   matching Playwright browsers and caches the pinned Rust audit utility in the user cache. It
@@ -374,10 +380,11 @@ matrix installs Chromium only for the accessibility suites on the 22.x line.
 The matrix limits concurrent Turbo tasks to half the runner's logical CPUs because each Vitest
 suite uses two workers. `LUMEN_VITEST_MAX_WORKERS` raises that bound for a run that owns its machine,
 as the CI coverage lane does. Parallel Playwright suites use two workers locally and up to four in
-CI; `LUMEN_PLAYWRIGHT_WORKERS` overrides both. Node 24 runs build and test only, while Node 22 runs
-the full task set. The native catalog check runs the Android and Apple capture scripts in
-sequence because both launch a subprocess for each fixture interaction. This keeps the capture
-checks within their individual timeouts under load.
+CI. The docs screenshot suite caps workers at two on GitHub's macOS runners to leave room for
+Chromium to capture full pages. `LUMEN_PLAYWRIGHT_WORKERS` overrides these defaults. Node 24 runs
+build and test only, while Node 22 runs the full task set. The native catalog check runs the Android
+and Apple capture scripts in sequence because both launch a subprocess for each fixture interaction.
+This keeps the capture checks within their individual timeouts under load.
 Run `pnpm run ci:preflight` locally for the same early feedback; `pnpm run validate` remains the
 complete release gate.
 Linux browser setup configures 30-second APT connection/data timeouts and two retries per failed

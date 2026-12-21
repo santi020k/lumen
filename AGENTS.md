@@ -180,8 +180,10 @@ any broader instruction to validate during development, at handoff, or after loc
   Tilde on the staged files; fix what it reports instead of bypassing it.
 - Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision,
   from a checkout with no local changes. Quality reuses that validation only for the same clean
-  tree. Every push still runs the platform, browser and deployment checks in `quality.yml`.
-  Keep those steps aligned with CI. Use `quality ci plan` to inspect them.
+  tree. A verified retry of the same clean push can reuse passing independent platform and
+  browser checks for four hours. Release checks, live audits, visual baseline checks and deployment
+  preparation always run. Use `quality ci plan` to inspect steps and `quality ci local --step N`
+  to run a step fresh. Keep those steps aligned with CI.
 - Run a narrow check earlier only when the user asks for it, or to diagnose a failure you can't
   resolve by reading the code. Prefer one test file, such as `pnpm exec vitest run <file>`.
 - In the handoff, say which checks were deferred. Never claim a check passed unless it ran.
