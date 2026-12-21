@@ -224,7 +224,10 @@ comes back. Before a test touches the app, they confirm that VoiceOver moves in 
 the other, and restart VoiceOver and the app when it moves in neither. A timeout while enabling
 VoiceOver counts toward the same three setup attempts. Each attempt checks the current state
 before asking the simulator to enable VoiceOver again. A focus search treats a
-refused move as a boundary and reverses once. Each test also prints its VoiceOver evidence to the
+refused move as a boundary and reverses once. After action row activation, the test waits for
+VoiceOver to speak the updated status. If the focus search runs out of directions and a move
+still fails to send, the test reconnects VoiceOver once, keeping the app open. The updated
+status must still be visible and spoken. Each test also prints its VoiceOver evidence to the
 console, so the CI log shows every move and utterance.
 `testVoiceOverRoutesOffTargetDoubleTapToTheFocusedAction` first double-taps outside a
 focused native `NavigationLink`. When that link does not open, the test skips and routing an

@@ -88,8 +88,26 @@ final class WatchControlsVoiceOverTests: XCTestCase {
             XCTAssertTrue(previous.localizedCaseInsensitiveContains("Start session"))
 
             activateVoiceOverFocus(on: app.buttons["wearable-action-row"], service: service, record: record)
-            XCTAssertTrue(element(label: "Session started", in: app).waitForExistence(timeout: 5))
-            _ = try focus(containing: ["Session started"], service: service, record: record)
+            let status = "Session started"
+            XCTAssertTrue(element(label: status, in: app).waitForExistence(timeout: 5))
+            // The label can update before guest VoiceOver finishes handling the gesture.
+            let speechAfterTap = try latestSpeech(service: service, record: record) {
+                $0.localizedCaseInsensitiveContains(status)
+            }
+            if speechAfterTap.localizedCaseInsensitiveContains(status) { return }
+
+            do {
+                _ = try focus(containing: [status], service: service, record: record)
+            } catch let error as NSError where Self.isUnsentVoiceOverCommand(error) {
+                // A move still failed after reversing direction. Reconnect VoiceOver once.
+                // Keep the running app and its state, and never replay the activation.
+                record("VoiceOver stopped accepting moves after activation. Reconnecting to read the result.")
+                try service.disable()
+                try service.enable()
+                guard service.isEnabled else { throw VoiceOverVerificationError.serviceDidNotEnable }
+                XCTAssertTrue(element(label: status, in: app).exists)
+                _ = try focus(containing: [status], service: service, record: record)
+            }
         }
     }
 
