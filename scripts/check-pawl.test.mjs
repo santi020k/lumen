@@ -20,6 +20,19 @@ import {
 const root = fileURLToPath(new URL('../', import.meta.url))
 const sampleFile = 'scripts/sample.mjs'
 
+test('scoped workflow lint builds the workspace declarations before running Pawl', async () => {
+  for (const [workflow, scope] of [
+    ['figma-plugin', 'apps/figma-plugin'],
+    ['deploy-mcp', 'packages/mcp']
+  ]) {
+    const contents = await readFile(join(root, '.github/workflows', `${workflow}.yml`), 'utf8')
+    const build = contents.indexOf("pnpm exec turbo run build --filter='./packages/*'")
+    const lint = contents.indexOf(`pnpm exec pawl check ${scope}`)
+
+    assert.ok(build >= 0 && lint > build, `${workflow} must build all package declarations before lint`)
+  }
+})
+
 const clean = () => ({
   findings: [],
   setup: [],

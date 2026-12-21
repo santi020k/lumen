@@ -68,7 +68,7 @@ pub enum LumenPreset {
     /// Dense and quiet pro-tool UI: pure grays with ink actions, one blue for selection, and flat
     /// bordered surfaces.
     Studio,
-    /// Compact square corners and JetBrains Mono for technical workspaces.
+    /// Compact square corners and `JetBrains Mono` for technical workspaces.
     Mono,
     /// Bright and expressive, for AI products and developer tools: a violet-to-blue gradient on
     /// filled brand surfaces, brand-tinted glow elevation, and Geist type. A renderer that

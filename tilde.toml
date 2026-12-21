@@ -835,6 +835,14 @@ words = [
 
 [[overrides]]
 files = [
+    "packages/dioxus/Cargo.toml",
+    "packages/dioxus/examples/renderer/zbus-xml/Cargo.toml",
+    "packages/dioxus/examples/renderer/zbus-xml/src/lib.rs",
+]
+words = ["zbus"]
+
+[[overrides]]
+files = [
     "cspell.config.yaml",
     "packages/dioxus/src/content/formatted.rs",
     "packages/dioxus/src/content/localized_number.rs",

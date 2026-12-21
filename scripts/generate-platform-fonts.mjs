@@ -132,7 +132,7 @@ use super::LumenFontFace;
 
 ${gpuiFonts
   .map(
-    ([id, font]) => `/// ${font.family} variable TrueType face.
+    ([id, font]) => `/// \`${font.family}\` variable TrueType face.
 pub const ${rustFontName(id)}: LumenFontFace = LumenFontFace {
     id: ${JSON.stringify(id)},
     family: ${JSON.stringify(font.family)},

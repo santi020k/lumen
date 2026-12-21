@@ -133,22 +133,16 @@ impl Render for LumenShowcase {
                             )
                             .child(Label::new("Lumen GPUI").font_semibold()),
                     )
-                    .child(
-                        Label::new("Presets")
-                            .text_xs()
-                            .text_color(muted_fg),
-                    )
+                    .child(Label::new("Presets").text_xs().text_color(muted_fg))
                     .children(LumenPreset::ALL.iter().map(|&preset| {
                         let is_active = preset == self.preset;
-                        let button = Button::new(SharedString::from(format!(
-                            "preset-{}",
-                            preset.slug()
-                        )))
-                        .small()
-                        .label(preset.display_name())
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.select_preset(preset, cx);
-                        }));
+                        let button =
+                            Button::new(SharedString::from(format!("preset-{}", preset.slug())))
+                                .small()
+                                .label(preset.display_name())
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.select_preset(preset, cx);
+                                }));
 
                         if is_active {
                             button.primary()
@@ -276,7 +270,11 @@ impl Render for LumenShowcase {
                                                 .border_color(border),
                                         )
                                         .child(
-                                            Label::new(format!("{label} {}", color.to_hex_string())).text_xs(),
+                                            Label::new(format!(
+                                                "{label} {}",
+                                                color.to_hex_string()
+                                            ))
+                                            .text_xs(),
                                         )
                                 }),
                             ))
@@ -306,7 +304,11 @@ impl Render for LumenShowcase {
                             .border_1()
                             .border_color(border)
                             .rounded(radius)
-                            .child(Label::new("Lumen Lucide AssetSource").text_sm().font_semibold())
+                            .child(
+                                Label::new("Lumen Lucide AssetSource")
+                                    .text_sm()
+                                    .font_semibold(),
+                            )
                             .children(icon_names.into_iter().map(|name| {
                                 div()
                                     .h_flex()

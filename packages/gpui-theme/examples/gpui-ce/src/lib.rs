@@ -38,7 +38,7 @@ impl AssetSource for LumenAssets {
     }
 }
 
-/// Registers Inter, Manrope, Bricolage Grotesque, Montserrat, Geist, and JetBrains Mono.
+/// Registers Inter, Manrope, Bricolage Grotesque, Montserrat, Geist, and `JetBrains Mono`.
 ///
 /// # Errors
 ///

@@ -61,15 +61,20 @@ test('docs deployment caches dependencies only on main and always rebuilds the s
 
   assert.match(build, /if: github.ref == 'refs\/heads\/main'/u)
 
+  assert.match(build, /cache-save: default-branch/u)
+
   assert.match(build, /task-cache-key: docs-dependencies-main/u)
 
   assert.match(build, /QUALITY_TASK_RUNTIME=\$\(node --version\)-\$\(pnpm --version\)/u)
 
   assert.match(build, /pnpm exec turbo run build --filter='@santi020k\/lumen-docs\^\.\.\.'/u)
 
-  assert.match(build, /pnpm --filter @santi020k\/lumen-docs run build/u)
+  const render = build.indexOf('\n        run: pnpm --filter @santi020k/lumen-docs exec astro build\n')
+  const archive = build.indexOf('docs-deployment-artifact.mjs record')
 
-  assert.ok(build.indexOf('Build fresh docs') < build.indexOf('Bind the built archive'))
+  assert.ok(render >= 0, 'Each deployment must render fresh docs with Astro')
 
-  assert.doesNotMatch(build, /if:.*cache-hit/u)
+  assert.ok(archive > render, 'The archive must be recorded after the fresh render')
+
+  assert.doesNotMatch(build, /cache-hit/u)
 })

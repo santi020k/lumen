@@ -130,6 +130,8 @@ jobs:
       - name: Build and validate the plugin
         run: |
           pnpm exec turbo run build typecheck test --filter=@santi020k/lumen-figma-plugin
+          # Pawl resolves types across the workspace even for a single app.
+          pnpm exec turbo run build --filter='./packages/*'
           pnpm exec pawl check apps/figma-plugin
 
       - name: Install browser

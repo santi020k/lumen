@@ -11,6 +11,7 @@
     "includes": [
       "!examples/tauri-ai-workbench/src-tauri/target",
       "!packages/dioxus/target",
+      "!packages/dioxus/examples/renderer/target",
       "!packages/dioxus/visual/target",
       "!packages/gpui/target",
       "!packages/gpui-ce/target",

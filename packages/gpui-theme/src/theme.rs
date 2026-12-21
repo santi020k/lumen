@@ -49,7 +49,7 @@ pub enum LumenPreset {
     Default,
     /// Dense, quiet pro-tool look with compact spacing and hairline borders.
     Studio,
-    /// Compact, square-cornered tools with JetBrains Mono.
+    /// Compact, square-cornered tools with `JetBrains Mono`.
     Mono,
     /// Warm editorial surfaces with serif heading preference.
     Paper,

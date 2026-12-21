@@ -462,7 +462,7 @@ import Testing
         #expect(site.statusText(site.colors.danger) == (scheme == .light ? site.colors.ink : site.colors.danger))
         #expect(site.statusText(site.colors.success) == (scheme == .light ? site.colors.ink : site.colors.success))
         #expect(site.statusText(site.colors.warning) == (scheme == .light ? site.colors.ink : site.colors.warning))
-        #expect(site.successForeground != site.colors.onBrand)
+        #expect(site.successForeground == (scheme == .light ? site.colors.onBrand : site.colors.canvas))
         #expect(site.actionFill != site.linkForeground)
         #expect(site.linkForeground == site.colors.brand)
         #expect(site.chartColors.series1 == site.chartColors.sequentialMid)

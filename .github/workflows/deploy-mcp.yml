@@ -80,10 +80,11 @@ jobs:
       - name: Validate and build the MCP catalog
         run: |
           pnpm run check:mcp-snapshot
+          # Build the catalog and the workspace declarations Pawl needs.
+          pnpm exec turbo run build --filter='./packages/*'
           pnpm --filter @santi020k/lumen-mcp run typecheck
           pnpm exec pawl check packages/mcp
           pnpm --filter @santi020k/lumen-mcp test
-          pnpm --filter @santi020k/lumen-mcp run build
           node packages/mcp/scripts/evaluate.mjs
 
       - name: Deploy the approved catalog

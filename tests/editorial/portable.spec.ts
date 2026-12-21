@@ -253,6 +253,18 @@ for (const target of ['react', 'elements']) {
     })
     await expect(page.locator('body')).toHaveCSS('color', darkInk)
     await page.addScriptTag({ path: 'packages/elements/node_modules/axe-core/axe.min.js' })
+    // WebKit can finish the body's transition before starting inherited color transitions on
+    // successive descendants. Recheck each frame so the initial audit sees the whole dark theme.
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .every(
+          animation =>
+            !(animation instanceof CSSTransition) ||
+            (animation.transitionProperty !== 'color' && animation.transitionProperty !== 'background-color') ||
+            (!animation.pending && animation.playState !== 'running')
+        )
+    )
     const closed: unknown = await page.evaluate(
       'axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
     )

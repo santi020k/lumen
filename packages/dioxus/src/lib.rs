@@ -38,7 +38,7 @@
 //! ```
 //!
 //! Without the `fonts` feature, text falls back to the system font. The feature embeds the theme
-//! fonts, including JetBrains Mono, so every renderer can draw them. The default `locale-data`
+//! fonts, including `JetBrains Mono`, so every renderer can draw them. The default `locale-data`
 //! feature enables localized numbers and percentages. Without it, these use English.
 //!
 //! Icons live in [`icons`]; brand icons need the `brand-icons` feature. On Dioxus Native,
@@ -112,7 +112,7 @@ pub use pickers::*;
 pub const LUMEN_CSS: &str = include_str!("../assets/lumen.css");
 
 /// The `@font-face` rules of Lumen's theme fonts: Inter, Manrope, Bricolage Grotesque,
-/// Montserrat, Geist, and JetBrains Mono as WOFF2 data URLs. Needs the `fonts` feature.
+/// Montserrat, Geist, and `JetBrains Mono` as WOFF2 data URLs. Needs the `fonts` feature.
 ///
 /// [`LumenStyles`] adds it when the feature is on. Dioxus Native has no font loader, so this is
 /// the only way it draws these faces. Load it with [`LUMEN_CSS`] if you load styles yourself.
