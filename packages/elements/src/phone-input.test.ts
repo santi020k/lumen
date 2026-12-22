@@ -1,8 +1,14 @@
-import { afterEach, expect, test } from 'vitest'
+import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'
+import { loadLumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
+import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 
-import { defineLumenElements } from './define.js'
+import { defineLumenPhoneElements } from './phone-elements.js'
 
-defineLumenElements(['PhoneInput'])
+defineLumenPhoneElements()
+// These tests cover a loaded engine; phone-engine-loading.test.ts covers the elements before it loads.
+beforeAll(async () => {
+  await loadLumenPhoneEngine()
+})
 afterEach(() => {
   document.body.replaceChildren()
 })
@@ -48,6 +54,22 @@ test('synchronizes pasted numbers, flags, and visible accessible validation', ()
   expect(host.dataset.e164).toBe('+12125550123')
 })
 
+test('shows the flag of the latest pasted region', async () => {
+  const { host, input } = mount()
+  const image = host.querySelector<HTMLImageElement>('[data-slot="country-flag"] img')
+
+  input.value = '+1 212 555 0123'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  input.value = '+57 601 555 0123'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+
+  await vi.waitFor(() => {
+    expect(image?.getAttribute('src')).toBe(getLumenPhoneFlagSource('CO'))
+  })
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(image?.getAttribute('src')).toBe(getLumenPhoneFlagSource('CO'))
+})
+
 test('preserves the initial country on native form reset', async () => {
   const form = document.createElement('form')
   document.body.append(form)
@@ -61,7 +83,7 @@ test('preserves the initial country on native form reset', async () => {
   expect(host.querySelector('[data-ui-phone-code]')?.textContent).toBe('+57')
 })
 
-test('registers reusable flag and phone number views with the phone family', () => {
+test('registers reusable flag and phone number views with the phone family', async () => {
   expect(customElements.get('lumen-country-flag')).toBeDefined()
   const number = document.createElement('lumen-phone-number')
   number.setAttribute('country', 'CO')
@@ -69,9 +91,21 @@ test('registers reusable flag and phone number views with the phone family', () 
   number.setAttribute('link', '')
   document.body.append(number)
   expect(number.querySelector('a')?.href).toBe('tel:+576015550123')
-  expect(number.querySelector('img')?.src).toMatch(/^data:image\/png;base64,/)
+  await vi.waitFor(() => {
+    expect(number.querySelector('img')?.src).toMatch(/^data:image\/png;base64,/)
+  })
   number.setAttribute('value', '3')
   expect(number.querySelector('a')).toBeNull()
+})
+
+test('falls back to the region code without loading artwork for an unknown region', () => {
+  const flag = document.createElement('lumen-country-flag')
+
+  flag.setAttribute('country', 'zz')
+  document.body.append(flag)
+
+  expect(flag.textContent).toBe('ZZ')
+  expect(flag.querySelector('img')).toBeNull()
 })
 
 test('visual-size updates both phone controls and removes stale size modifiers', () => {

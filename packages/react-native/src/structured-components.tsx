@@ -14,11 +14,13 @@ import { useLumenAccessibilityAnnouncement } from './accessibility-announcement.
 import { LumenIllustration } from './content-components.js'
 import { LumenControlContentContext } from './control-content-context.js'
 import { LumenCountPill } from './count-pill.js'
+import { LumenButton, LumenText } from './foundation-primitives.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
-import type { LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { resolveLumenFocusRingStyle } from './overlay-recipes.js'
+import { LumenPopover } from './popover-components.js'
 import { adaptLumenViewKeyDown, useLumenPressableInteraction } from './pressable-interaction.js'
 import { LumenIcon } from './primitives.js'
 import {
@@ -29,6 +31,11 @@ import {
 } from './recipes.js'
 import { LumenArrowDownIconGraphic } from './static-icons/arrow-down.generated.js'
 import { LumenArrowUpIconGraphic } from './static-icons/arrow-up.generated.js'
+import { LumenCircleIconGraphic } from './static-icons/circle.generated.js'
+import { LumenCircleCheckIconGraphic } from './static-icons/circle-check.generated.js'
+import { LumenInfoIconGraphic } from './static-icons/info.generated.js'
+import { LumenOctagonXIconGraphic } from './static-icons/octagon-x.generated.js'
+import { LumenTriangleExclamationPointIconGraphic } from './static-icons/triangle-exclamation-point.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import {
   type LumenBannerVariant,
@@ -36,6 +43,7 @@ import {
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
   type LumenMetricTone,
+  type LumenStatusBarIconName,
   resolveLumenBannerColors,
   resolveLumenBannerTone,
   resolveLumenEmptyStatePanel,
@@ -51,6 +59,15 @@ import {
 import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenControlHeights, lumenControlMetrics } from './tokens.generated.js'
+
+// Each tone's icon, imported one by one so status bars and banners never load the icon catalog.
+const statusBarIcons: Readonly<Record<LumenStatusBarIconName, LumenIconGraphic>> = {
+  circle: LumenCircleIconGraphic,
+  'circle-check': LumenCircleCheckIconGraphic,
+  info: LumenInfoIconGraphic,
+  'octagon-x': LumenOctagonXIconGraphic,
+  'triangle-exclamation-point': LumenTriangleExclamationPointIconGraphic
+}
 
 export interface LumenEmptyStateProps extends ViewProps {
   actions?: ReactNode
@@ -501,7 +518,7 @@ export const LumenBanner = ({
           <LumenIcon
             color={iconColor}
             decorative
-            name={resolveLumenStatusBarIconName(resolveLumenBannerTone(variant))}
+            icon={statusBarIcons[resolveLumenStatusBarIconName(resolveLumenBannerTone(variant))]}
             size="md"
           />
         )}
@@ -703,14 +720,46 @@ export const LumenStat = ({
 export interface LumenSectionHeaderProps extends ViewProps {
   actions?: ReactNode
   count?: string
+  /** A localized help action. By default it opens a dismissible popover. */
+  help?: { label: string; message: string; mode?: 'inline' | 'popover' }
   ref?: LumenViewRef
   subtitle?: string
   title: string
 }
 
+function SectionHelp({ label, message, mode }: NonNullable<LumenSectionHeaderProps['help']>) {
+  const [open, setOpen] = useState(false)
+  if (mode !== 'inline') {
+    return (
+      <LumenPopover label={label} onOpenChange={setOpen} open={open} trigger={label}>
+        <LumenText tone="soft">{message}</LumenText>
+      </LumenPopover>
+    )
+  }
+  return (
+    <>
+      <LumenButton
+        accessibilityLabel={label}
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        intent="quiet"
+        onPress={() => {
+          setOpen(previous => !previous)
+        }}
+        size="sm"
+        style={{ alignSelf: 'flex-start' }}
+      >
+        {label}
+      </LumenButton>
+      {open && <LumenText tone="soft">{message}</LumenText>}
+    </>
+  )
+}
+
 export const LumenSectionHeader = ({
   actions,
   count,
+  help,
   ref,
   style,
   subtitle,
@@ -761,6 +810,7 @@ export const LumenSectionHeader = ({
             {subtitle}
           </Text>
         ) : null}
+        {help?.label.trim() && help.message.trim() ? <SectionHelp key={help.label} {...help} /> : null}
       </View>
       {actions ? <View style={{ flexShrink: 1, maxWidth: '45%' }}>{actions}</View> : null}
     </View>
@@ -768,7 +818,8 @@ export const LumenSectionHeader = ({
 }
 
 export interface LumenStatusBarProps extends ViewProps {
-  iconName?: LumenIconName
+  /** Replaces the tone's icon with a graphic such as `LumenWifiOffIconGraphic` from `/icons/wifi-off`. */
+  icon?: LumenIconGraphic
   message: string
   ref?: LumenViewRef
   tone?: LumenMetricTone
@@ -776,7 +827,7 @@ export interface LumenStatusBarProps extends ViewProps {
 }
 
 export const LumenStatusBar = ({
-  iconName,
+  icon,
   message,
   ref,
   style,
@@ -805,7 +856,7 @@ export const LumenStatusBar = ({
       <LumenIcon
         color={resolveLumenMetricColor(theme.colors, tone)}
         decorative
-        name={iconName ?? resolveLumenStatusBarIconName(tone)}
+        icon={icon ?? statusBarIcons[resolveLumenStatusBarIconName(tone)]}
         size="sm"
       />
       <Text

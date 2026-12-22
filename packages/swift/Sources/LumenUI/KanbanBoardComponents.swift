@@ -28,8 +28,9 @@ public struct LumenKanbanBoard<CardContent: View>: View {
     }
     private var interactive: Bool { enabled && !readOnly && !loading && error == nil }
     private var model: LumenKanbanModel { LumenKanbanModel(columns: columns) }
-    private func move(_ cardId: String, to targetId: String, index: Int) -> Bool {
-        guard interactive, let next = model.movingWithDetail(cardId, toColumnId: targetId, toIndex: index) else { return false }
+    private func move(_ cardId: String, to targetId: String, index: Int, input: LumenKanbanMoveInput) -> Bool {
+        guard interactive,
+              let next = model.movingWithDetail(cardId, toColumnId: targetId, toIndex: index, input: input) else { return false }
         columns = next.columns
         onMove?(next.detail)
         return true
@@ -71,7 +72,8 @@ public struct LumenKanbanBoard<CardContent: View>: View {
                 }.dropDestination(for: String.self) { ids, _ in
                     guard ids.count == 1, let id = ids.first else { return false }
                     let currentIndex = column.cards.firstIndex(where: { $0.id == id })
-                    return move(id, to: column.id, index: currentIndex.map { $0 < index ? index - 1 : index } ?? index)
+                    return move(id, to: column.id, index: currentIndex.map { $0 < index ? index - 1 : index } ?? index,
+                                input: .pointer)
                 }
             }
         }
@@ -79,7 +81,7 @@ public struct LumenKanbanBoard<CardContent: View>: View {
         .dropDestination(for: String.self) { ids, _ in
             guard ids.count == 1, let id = ids.first else { return false }
             let count = column.cards.filter { $0.id != id }.count
-            return move(id, to: column.id, index: count)
+            return move(id, to: column.id, index: count, input: .pointer)
         }
     }
     /// Every move stays a visible, labelled control: quiet chevrons up and down within the column,
@@ -99,10 +101,10 @@ public struct LumenKanbanBoard<CardContent: View>: View {
         }
     }
     private func moveButton(_ card: LumenKanbanCard, to target: LumenKanbanColumnData, position: Int,
-                            icon: LumenIconName) -> some View {
+                            icon: LumenIconSource) -> some View {
         let moveLabel = formatMove(card.label, target.label, position + 1)
         return LumenGhostIconButton(icon: icon, label: moveLabel, mirrorsInRightToLeft: true) {
-            _ = move(card.id, to: target.id, index: position)
+            _ = move(card.id, to: target.id, index: position, input: .keyboard)
         }
         .disabled(!interactive || model.moving(card.id, toColumnId: target.id, toIndex: position) == nil)
         .lumenPointerHelp(moveLabel)

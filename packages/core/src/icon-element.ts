@@ -1,4 +1,4 @@
-import type { LumenIconData, LumenIconNode } from './icons.js'
+import type { LumenIconData, LumenIconNode } from './icon-packs.js'
 
 const svgNamespace = 'http://www.w3.org/2000/svg'
 
@@ -62,6 +62,36 @@ const appendLumenIconNodes = (parent: Element, nodes: readonly LumenIconNode[]):
     parent.append(element)
   }
 }
+
+const escapeHtmlAttribute = (value: string) =>
+  value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+
+const renderAttributes = (attributes: Readonly<Record<string, number | string>>) =>
+  Object.entries(attributes)
+    .map(([name, value]) => `${name}="${escapeHtmlAttribute(String(value))}"`)
+    .join(' ')
+
+const renderIconNode = ([tagName, attributes, children]: LumenIconNode): string => {
+  const renderedAttributes = renderAttributes(attributes)
+
+  const openingTag = renderedAttributes ? `<${tagName} ${renderedAttributes}` : `<${tagName}`
+
+  if (!children?.length) {
+    return `${openingTag} />`
+  }
+
+  return `${openingTag}>${children.map(renderIconNode).join('')}</${tagName}>`
+}
+
+/**
+ * Renders one icon definition as a decorative `<svg>` string, without the catalog. Pass a definition
+ * from `@santi020k/lumen-core/icon-data` or from `loadLumenIcon`. `name` sets the `{source}-{name}`
+ * class and defaults to the definition's own name.
+ */
+export const renderLumenIconDataSvg = (icon: LumenIconData, options: LumenIconSvgOptions & { name?: string } = {}) =>
+  `<svg ${renderAttributes(resolveLumenIconSvgAttributes(icon, options.name ?? icon.name ?? 'icon', options))}>${icon.node
+    .map(renderIconNode)
+    .join('')}</svg>`
 
 /**
  * Builds a catalog icon as a decorative `<svg>` with DOM APIs, so client code can draw an icon

@@ -5,8 +5,10 @@ import { dirname, join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import * as elements from '@santi020k/lumen-elements'
 import { lumenElementDefinitions } from '@santi020k/lumen-elements'
+import * as chartElements from '@santi020k/lumen-elements/charts'
+import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'
 import * as reactAdapter from '@santi020k/lumen-react'
-import { isValidElement } from 'react'
+import { isValidElement, useId } from 'react'
 import * as reactJsxRuntime from 'react/jsx-runtime'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
@@ -20,7 +22,11 @@ test('only uses registered custom elements throughout the Elements catalog examp
   if (!testPath) throw new Error('Expected the active Vitest test path')
 
   const directory = join(dirname(testPath), '../examples')
-  const registered = new Set<string>(lumenElementDefinitions.map(([tagName]) => tagName))
+  const registered = new Set<string>(
+    [...lumenElementDefinitions, ...chartElements.lumenChartElementDefinitions].map(([tagName]) => tagName)
+  )
+
+  registered.add(LumenPhoneInputElement.config.tagName)
   const unknownTags: string[] = []
 
   for (const fileName of readdirSync(directory).filter(name => name.endsWith('.astro'))) {
@@ -47,13 +53,19 @@ test('connects the copied Elements Toast example through the public controller',
 })
 
 test.each([
-  { name: 'CalendarHeatmap', value: 'Aug 31, 2026', label: 'Not available', rows: 184 },
-  { name: 'FunnelChart', value: '600', label: 'Activated', rows: 3 },
-  { name: 'BoxPlot', value: '190 ms', label: 'Median', rows: 2 },
-  { name: 'LollipopChart', value: '91', label: 'Score', rows: 3 },
-  { name: 'DumbbellChart', value: '91', label: 'Previous', rows: 3 },
-  { name: 'BulletChart', value: '86%', label: 'Goal', rows: 5 }
-])('copied $name example renders its data and units', ({ name, value, label, rows }) => {
+  {
+    name: 'CalendarHeatmap',
+    tagName: 'lumen-calendar-heatmap',
+    value: 'Aug 31, 2026',
+    label: 'Not available',
+    rows: 184
+  },
+  { name: 'FunnelChart', tagName: 'lumen-funnel-chart', value: '600', label: 'Activated', rows: 3 },
+  { name: 'BoxPlot', tagName: 'lumen-box-plot', value: '190 ms', label: 'Median', rows: 2 },
+  { name: 'LollipopChart', tagName: 'lumen-lollipop-chart', value: '91', label: 'Score', rows: 3 },
+  { name: 'DumbbellChart', tagName: 'lumen-dumbbell-chart', value: '91', label: 'Previous', rows: 3 },
+  { name: 'BulletChart', tagName: 'lumen-bullet-chart', value: '86%', label: 'Goal', rows: 5 }
+])('copied $name example renders its data and units', async ({ name, tagName, value, label, rows }) => {
   const testPath = expect.getState().testPath
 
   if (!testPath) throw new Error('Expected the active Vitest test path')
@@ -76,6 +88,9 @@ test.each([
 
   for (const scriptSource of scriptSources) runExampleModule(scriptSource)
 
+  // defineLumenElements loads chart elements on demand; the chart entry defines them at once.
+  await customElements.whenDefined(tagName)
+
   expect(document.body.querySelector('.ui-chart__empty')).toBeNull()
   expect(document.body.textContent).toContain(value)
   expect(document.body.textContent).toContain(label)
@@ -96,14 +111,21 @@ const runExampleModule = (source: string): Record<string, unknown> => {
   runInNewContext(javascript, {
     document,
     exports,
+    HTMLElement,
     require: (specifier: string): unknown => {
       if (specifier === '@santi020k/lumen-elements' || specifier === '@santi020k/lumen-elements/define') return elements
 
+      if (specifier === '@santi020k/lumen-elements/charts') return chartElements
+
       if (specifier === '@santi020k/lumen-react') return reactAdapter
 
+      if (specifier === 'react') return { useId }
       if (specifier === 'react/jsx-runtime') return reactJsxRuntime
 
-      throw new Error(`Unexpected import in chart example: ${specifier}`)
+      // The installed recipes import CSS for the browser. These cases exercise their DOM.
+      if (specifier.endsWith('.css')) return {}
+
+      throw new Error(`Unexpected import in example: ${specifier}`)
     }
   })
 
@@ -150,7 +172,10 @@ const renderElementsExample = (code: string): HTMLElement => {
   return document.body
 }
 
-const renderChartExamples = (name: string) => {
+/** The custom element tag of a chart component, such as `lumen-bar-chart` for `BarChart`. */
+const chartTagName = (name: string): string => `lumen-${name.replaceAll(/([a-z])([A-Z])/gu, '$1-$2').toLowerCase()}`
+
+const renderChartExamples = async (name: string) => {
   const testPath = expect.getState().testPath
 
   if (!testPath) throw new Error('Expected the active Vitest test path')
@@ -159,6 +184,9 @@ const renderChartExamples = (name: string) => {
   const snippets = buildSnippets(name, source)
   const preview = renderReactExample(snippets[1]?.code ?? '')
   const copied = renderElementsExample(snippets[2]?.code ?? '')
+
+  // defineLumenElements loads chart elements on demand.
+  await customElements.whenDefined(chartTagName(name))
 
   return { copied, preview }
 }
@@ -191,8 +219,8 @@ test.each([
   'ScatterChart',
   'Sparkline',
   'WaterfallChart'
-])('copied %s Elements data matches its source-derived React preview', name => {
-  const { copied, preview } = renderChartExamples(name)
+])('copied %s Elements data matches its source-derived React preview', async name => {
+  const { copied, preview } = await renderChartExamples(name)
 
   expect(copied.querySelector('.ui-chart__empty')).toBeNull()
   expect(tableRows(copied)).toEqual(tableRows(preview))
@@ -209,8 +237,8 @@ test.each([
   document.body.replaceChildren()
 })
 
-test('copied Sparkline preserves the line geometry and accompanying statistic', () => {
-  const { copied, preview } = renderChartExamples('Sparkline')
+test('copied Sparkline preserves the line geometry and accompanying statistic', async () => {
+  const { copied, preview } = await renderChartExamples('Sparkline')
   const copiedPath = getChart(copied).querySelector('path')
   const expectedPath = getChart(preview).querySelector('path')
 
@@ -225,8 +253,8 @@ test('copied Sparkline preserves the line geometry and accompanying statistic', 
 test.each([
   { name: 'ComboChart', markers: 8 },
   { name: 'RangeChart', markers: 0 }
-])('copied $name shows the same readable axes across adapters', ({ name, markers }) => {
-  const { copied, preview } = renderChartExamples(name)
+])('copied $name shows the same readable axes across adapters', async ({ name, markers }) => {
+  const { copied, preview } = await renderChartExamples(name)
 
   for (const selector of ['.ui-chart__grid text', '.ui-chart__axis-labels text']) {
     const expected = [...preview.querySelectorAll(selector)].map(node => node.textContent)
@@ -241,7 +269,7 @@ test.each([
   document.body.replaceChildren()
 })
 
-const renderTableExamples = (name: string) => {
+const renderWebExamples = (name: string) => {
   const testPath = expect.getState().testPath
 
   if (!testPath) throw new Error('Expected the active Vitest test path')
@@ -255,6 +283,102 @@ const renderTableExamples = (name: string) => {
   }
 }
 
+const templates = join(import.meta.dirname, '../../../../packages/lumen/templates')
+const feedbackRecipe = (target: 'elements' | 'react', extension: string) =>
+  readFileSync(join(templates, target, `support-feedback/src/lumen/support-feedback.${extension}`), 'utf8')
+
+const isFeedbackHandler = (
+  value: unknown
+): value is (form: HTMLFormElement, message: string, error: string) => boolean => typeof value === 'function'
+
+const draft = 'Please keep <this> & my edits'
+const rejection = 'No se pudo enviar <ahora>.'
+
+const expectRejectedDraft = (root: ParentNode) => {
+  const form = root.querySelector('form')
+  const field = form?.querySelector('textarea')
+  if (!form || !field) throw new Error('Missing feedback form')
+
+  const error = root.querySelector('[data-ui-field-error]')
+  expect(error?.textContent).toBe(rejection)
+  expect(error?.hasAttribute('hidden')).toBe(false)
+  expect(field.getAttribute('aria-describedby')?.split(' ')).toContain(error?.id)
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(field.value).toBe(draft)
+  expect(field.required).toBe(true)
+  expect(field.maxLength).toBe(2000)
+  expect(form.method).toBe('post')
+  expect(new FormData(form).getAll('message')).toEqual([draft])
+
+  field.value = 'Updated draft'
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  expect(new FormData(form).getAll('message')).toEqual(['Updated draft'])
+  return error
+}
+
+test('the React feedback recipe preserves a rejected message for the next POST', () => {
+  const preview = renderReactExample(`${feedbackRecipe('react', 'tsx')}
+    export const Example = () => <SupportFeedback
+      action="/support/feedback" message={${JSON.stringify(draft)}} error={${JSON.stringify(rejection)}} />
+  `)
+  expect(preview.querySelector('form')?.getAttribute('action')).toBe('/support/feedback')
+  expectRejectedDraft(preview)
+})
+
+test('the Elements feedback recipe clears rejection on edit and ignores a stale response', () => {
+  const { showFeedbackError } = runExampleModule(feedbackRecipe('elements', 'ts'))
+  if (!isFeedbackHandler(showFeedbackError)) throw new Error('Missing feedback handler')
+
+  try {
+    document.body.innerHTML = feedbackRecipe('elements', 'html')
+    const form = document.querySelector('form')
+    const field = form?.querySelector('textarea')
+    if (!form || !field) throw new Error('Missing feedback form')
+    field.value = draft
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    expect(showFeedbackError(form, draft, rejection)).toBe(true)
+    expect(document.activeElement).toBe(field)
+    const error = expectRejectedDraft(document)
+    expect(error?.hasAttribute('hidden')).toBe(true)
+    expect(error?.textContent).toBe('')
+    expect(field.hasAttribute('aria-invalid')).toBe(false)
+    expect(showFeedbackError(form, draft, rejection)).toBe(false)
+    expect(field.value).toBe('Updated draft')
+    expect(error?.hasAttribute('hidden')).toBe(true)
+  } finally {
+    document.body.replaceChildren()
+  }
+})
+
+test('copied SectionHeader examples keep the heading, help button and action in React and Elements', () => {
+  const { copied, preview } = renderWebExamples('SectionHeader')
+
+  for (const root of [preview, copied]) {
+    const actions = root.querySelector('[data-slot="section-header"] > [data-slot="section-header-actions"]')
+    expect(root.querySelector('h3[data-slot="section-header-title"]')?.textContent).toBe('Members (12)')
+    expect(root.querySelector('[data-slot="section-header-help"] button')?.textContent).toBe('How access works')
+    expect(actions?.textContent.trim()).toBe('Invite')
+  }
+
+  document.body.replaceChildren()
+})
+
+test('copied SectionHeaderInline examples render inline help in React and Elements', () => {
+  const { copied, preview } = renderWebExamples('SectionHeaderInline')
+
+  for (const root of [preview, copied]) {
+    expect(root.querySelector('h3[data-slot="section-header-title"]')?.textContent).toBe('Permissions')
+    expect(root.querySelector('[data-slot="section-header-help"] details summary')?.textContent).toBe(
+      'Who can change access?'
+    )
+    expect(root.querySelector('[data-slot="section-header-help"] details p')?.textContent).toBe(
+      'Only project owners can change who has access.'
+    )
+  }
+
+  document.body.replaceChildren()
+})
+
 const titleTexts = (root: ParentNode): string[] =>
   [...root.querySelectorAll('tbody .ui-table__cell--title')].map(cell =>
     [...cell.childNodes]
@@ -265,7 +389,7 @@ const titleTexts = (root: ParentNode): string[] =>
   )
 
 test('copied DataTable keeps the condensed columns and secondary values in React and Elements', () => {
-  const { copied, preview } = renderTableExamples('DataTable')
+  const { copied, preview } = renderWebExamples('DataTable')
   const packages = ['@santi020k/lumen-astro', '@santi020k/lumen-react', '@santi020k/lumen-elements']
 
   for (const root of [preview, copied]) {
@@ -282,19 +406,48 @@ test('copied DataTable keeps the condensed columns and secondary values in React
   document.body.replaceChildren()
 })
 
-test('copied DataTable loading and empty states match across React and Elements', () => {
-  const { copied, preview } = renderTableExamples('DataTableStates')
+test('copied DataTable loading and empty states match across React and Elements', async () => {
+  const { copied, preview } = renderWebExamples('DataTableStates')
+  // Elements connects the empty live region before announcing the current loading state.
+  const status = copied.querySelector('.ui-data-table [role="status"]')
+
+  expect(status?.textContent).toBe('')
+  await Promise.resolve()
+  expect(copied.querySelector('.ui-data-table [role="status"]')).toBe(status)
 
   for (const root of [preview, copied]) {
     const [loading, empty] = [...root.querySelectorAll('.ui-data-table')]
 
-    expect(loading?.getAttribute('aria-busy')).toBe('true')
+    expect(loading?.querySelector('table')?.getAttribute('aria-busy')).toBe('true')
+    expect(loading?.querySelector('[role="status"]')?.closest('[aria-busy="true"]')).toBeNull()
     expect(loading?.querySelector('[role="status"]')?.textContent).toBe('Loading invoices')
     expect(loading?.querySelectorAll('tbody[aria-hidden="true"] .ui-table__skeleton-row')).toHaveLength(3)
-    expect(empty?.hasAttribute('aria-busy')).toBe(false)
+    expect(empty?.querySelector('table')?.hasAttribute('aria-busy')).toBe(false)
     expect(empty?.querySelector('tbody .ui-table__empty')?.textContent.trim()).toBe('No invoices match these filters.')
     expect(empty?.querySelector('tbody .ui-table__empty')?.getAttribute('colspan')).toBe('3')
   }
+
+  document.body.replaceChildren()
+})
+
+const cellMarkup = (root: ParentNode): string[] =>
+  [...root.querySelectorAll('td, th')].map(cell =>
+    [
+      cell.tagName,
+      cell.getAttribute('class') ?? '',
+      cell.getAttribute('data-numeric') ?? '',
+      cell.getAttribute('scope') ?? '',
+      cell.querySelector(':scope > .ui-table__label')?.textContent ?? ''
+    ].join('|')
+  )
+
+test.each(['Table', 'TableCondensed'])('copied %s writes the same native cells in React and Elements', name => {
+  const { copied, preview } = renderWebExamples(name)
+  const expected = cellMarkup(preview)
+
+  expect(expected.some(cell => cell.includes('ui-table__cell--'))).toBe(true)
+  expect(cellMarkup(copied)).toEqual(expected)
+  expect(copied.querySelector('TableCell, tablecell')).toBeNull()
 
   document.body.replaceChildren()
 })

@@ -91,8 +91,8 @@ class PlaygroundThemePresetTest {
     fun ordersSchemePickerExplicitSchemesFirst() {
         assertEquals(
             listOf(PlaygroundScheme.Light, PlaygroundScheme.Dark, PlaygroundScheme.System),
-            PlaygroundScheme.pickerOrder
+            schemePickerOrder
         )
-        assertEquals(PlaygroundScheme.entries.toSet(), PlaygroundScheme.pickerOrder.toSet())
+        assertEquals(PlaygroundScheme.entries.toSet(), schemePickerOrder.toSet())
     }
 }

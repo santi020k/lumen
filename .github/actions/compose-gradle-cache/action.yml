@@ -1,0 +1,30 @@
+name: Restore the Compose Gradle cache
+description: >-
+  Restore the Gradle dependencies and wrapper that the Compose jobs share. Pull requests only read
+  this cache: the cache seeding workflow saves it from main, where every pull request can restore it.
+inputs:
+  lookup-only:
+    description: Check whether the cache exists without downloading it.
+    required: false
+    default: "false"
+outputs:
+  cache-hit:
+    description: Whether the exact key was found.
+    value: ${{ steps.gradle.outputs.cache-hit }}
+  key:
+    description: The key a seeding job saves the cache under.
+    value: ${{ steps.gradle.outputs.cache-primary-key }}
+runs:
+  using: composite
+  steps:
+    - name: Restore Gradle dependencies
+      id: gradle
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: compose-gradle-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/compose/**/*.gradle*', 'packages/compose/gradle/wrapper/gradle-wrapper.properties', 'apps/playground-android/**/*.gradle*') }}
+        # A pull request that changes the build files still starts from main's dependencies.
+        restore-keys: compose-gradle-${{ runner.os }}-${{ runner.arch }}-
+        lookup-only: ${{ inputs.lookup-only }}

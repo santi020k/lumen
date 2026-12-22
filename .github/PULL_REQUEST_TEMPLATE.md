@@ -34,5 +34,5 @@
 
 ## Release Notes
 
-- [ ] Changeset added for user-visible package changes.
-- [ ] No changeset needed, reason:
+- [ ] Change file added with `pnpm changeset` for user-visible package changes.
+- [ ] No change file needed, reason:

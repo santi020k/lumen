@@ -4,6 +4,33 @@ import { expect, test, vi } from 'vitest'
 import { assertLumenAmountFieldBounds } from './internal/amount-field.js'
 import { cleanupAmountFields, initAmountFields } from './runtime/controllers/amount-field.js'
 
+test('leaves formatting and change events to React and Elements on a mixed page', () => {
+  const parts = '<input data-ui-amount-input><input data-ui-amount-value type="hidden">'
+  const host = document.createElement('div')
+  host.innerHTML = `
+    <span data-ui-amount-field>${parts}</span>
+    <span data-ui-amount-field data-ui-owner="react">${parts}</span>
+    <lumen-amount-field data-ui-amount-field>${parts}</lumen-amount-field>
+  `
+  const changed = vi.fn()
+  host.addEventListener('ui:amount-change', changed)
+  document.body.append(host)
+
+  try {
+    initAmountFields(host)
+    const inputs = [...host.querySelectorAll<HTMLInputElement>('[data-ui-amount-input]')]
+    for (const input of inputs) {
+      input.value = '1234'
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+    expect(inputs.map(input => input.value)).toEqual(['1,234', '1234', '1234'])
+    expect(changed).toHaveBeenCalledTimes(1)
+  } finally {
+    cleanupAmountFields()
+    host.remove()
+  }
+})
+
 test('reinitialization rebinds adopted amount resets without duplicate edits or losing drafts', async () => {
   const frame = document.createElement('iframe')
   const form = document.createElement('form')

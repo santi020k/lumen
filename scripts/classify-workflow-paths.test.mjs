@@ -11,6 +11,7 @@ import {
   classifyCanaryPaths,
   classifyChangedNpmPackages,
   classifyCiPaths,
+  defersAppleChecks,
   isCiPullRequest,
   requiresFullAppleChecks
 } from './classify-workflow-paths.mjs'
@@ -46,7 +47,6 @@ test('Apple scope expands shared, unknown and classification inputs conservative
     'pnpm-lock.yaml',
     'quality.yml',
     'packages/core/src/index.ts',
-    '.changeset/config.json',
     'scripts/classify-workflow-paths.mjs',
     'scripts/classify-workflow-paths.test.mjs',
     'scripts/workflow-scope.test.mjs',
@@ -94,7 +94,7 @@ test('manual and same-repository release branches retain every Apple gate', () =
   for (const context of [
     { eventName: 'workflow_dispatch' },
     { eventName: 'pull_request', headRef: 'release/v5.3.0', headRepository: repository, repository },
-    { eventName: 'pull_request', headRef: 'changeset-release/main', headRepository: repository, repository }
+    { eventName: 'pull_request', headRef: 'release/next', headRepository: repository, repository }
   ]) {
     const full = requiresFullAppleChecks(context)
 
@@ -116,6 +116,33 @@ test('manual and same-repository release branches retain every Apple gate', () =
   assert.equal(requiresFullAppleChecks({ headRef: 'feature/button', headRepository: repository, repository }), false)
 
   assert.equal(requiresFullAppleChecks({ headRef: 'release/v5.3.0' }), false)
+})
+
+test('a draft release pull request waits for review before its macOS qualification', () => {
+  const repository = 'santi020k/lumen'
+  const release = { eventName: 'pull_request', headRef: 'release/v7.0.0', headRepository: repository, repository }
+
+  assert.equal(defersAppleChecks({ ...release, draft: true }), true)
+
+  const deferred = classifyApplePaths(['packages/swift/Sources/LumenUI/Button.swift', 'new-toolchain.toml'], {
+    deferred: true,
+    full: true
+  })
+
+  assert.equal(deferred.reason, 'draft-release')
+
+  for (const check of ['swift', 'react-native', 'captures', 'visual', 'framework-visual', 'full'])
+    assert.equal(deferred[check], false, check)
+
+  // Ready for review, a manual run, any other pull request, and a fork's release branch keep their gates.
+  for (const context of [
+    { ...release, draft: false },
+    { ...release },
+    { eventName: 'workflow_dispatch', draft: true },
+    { eventName: 'pull_request', draft: true, headRef: 'feature/button', headRepository: repository, repository },
+    { ...release, draft: true, headRepository: 'contributor/lumen' }
+  ])
+    assert.equal(defersAppleChecks(context), false, JSON.stringify(context))
 })
 
 test('Git scope includes both rename sides, deletions and unusual names from the merge base', () => {
@@ -189,6 +216,34 @@ test('Git scope includes both rename sides, deletions and unusual names from the
     Object.assign(process.env, original)
 
     rmSync(directory, { recursive: true, force: true })
+  }
+})
+
+test('Git scope keeps the final native path when the release diff exceeds one MiB', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'lumen-workflow-release-'))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
+  const git = (args, input = '') => execFileSync('git', args, { cwd, env, input, encoding: 'utf8' }).trim()
+
+  try {
+    git(['init', '--quiet'])
+    git(['config', 'user.name', 'CI fixture'])
+    git(['config', 'user.email', 'ci@example.test'])
+    git(['commit', '--quiet', '--allow-empty', '-m', 'base'])
+
+    // Populate the index directly so the fixture needs only one blob and no working files.
+    const blob = git(['hash-object', '-w', '--stdin'])
+    const section = 'a'.repeat(210)
+    const paths = Array.from({ length: 5000 }, (_, index) => `docs/${section}${String(index).padStart(4, '0')}.md`)
+
+    paths.push('packages/swift/Release.swift')
+    git(['update-index', '--index-info'], paths.map(path => `100644 ${blob}\t${path}\n`).join(''))
+    const head = git(['commit-tree', git(['write-tree']), '-p', 'HEAD', '-m', 'release'])
+    const changed = changedPaths('HEAD', head, cwd)
+
+    assert.deepEqual(changed, paths)
+    assert.equal(classifyCanaryPaths(changed).swift, true)
+  } finally {
+    rmSync(cwd, { force: true, recursive: true })
   }
 })
 
@@ -461,18 +516,31 @@ test('retired Lumen 2 and 3 contract paths no longer select contract gates', () 
   }
 })
 
-test('the Lumen 6 contract selects native and publication qualification gates', () => {
-  const path = 'registry/lumen-6-contract.json'
-  const ci = classifyCiPaths([path])
-  const canary = classifyCanaryPaths([path])
+test('the Swift package mirror selects the native release gates', () => {
+  for (const path of [
+    '.github/scripts/stage-swift-package.sh',
+    '.github/scripts/sync-swift-package.sh',
+    '.github/workflows/sync-swift-package.yml',
+    'scripts/stage-swift-package.mjs',
+    'scripts/stage-swift-package.test.mjs'
+  ]) {
+    assert.equal(classifyCanaryPaths([path]).native, true, path)
+  }
+})
 
-  assert.equal(ci.apple, true)
+test('the Lumen 6 and 7 contracts select native and publication qualification gates', () => {
+  for (const path of ['registry/lumen-6-contract.json', 'registry/lumen-7-contract.json']) {
+    const ci = classifyCiPaths([path])
+    const canary = classifyCanaryPaths([path])
 
-  assert.equal(ci['native-contracts'], true)
+    assert.equal(ci.apple, true, path)
 
-  assert.equal(canary.native, true)
+    assert.equal(ci['native-contracts'], true, path)
 
-  assert.equal(canary.swift, true)
+    assert.equal(canary.native, true, path)
+
+    assert.equal(canary.swift, true, path)
+  }
 })
 
 test('canaries isolate web, Swift, and Compose package changes', () => {
@@ -531,6 +599,15 @@ test('manual canary dispatch remains the explicit full matrix', () => {
   assert.equal(classification['react-native'], true)
 })
 
+test('consumer staging changes select the web evidence checks', () => {
+  for (const path of ['scripts/stage-v7-consumers.mjs', 'scripts/stage-v7-consumers.test.mjs']) {
+    const canary = classifyCanaryPaths([path])
+
+    assert.equal(canary.web, true)
+    assert.equal(canary['web-contracts'], true)
+  }
+})
+
 test('publish dry runs target only changed packages unless shared tooling changed', () => {
   assert.deepEqual(classifyChangedNpmPackages(['packages/react/src/Button.tsx']), ['@santi020k/lumen-react'])
 
@@ -541,7 +618,7 @@ test('publish dry runs target only changed packages unless shared tooling change
     'scripts/check-bundle-size.test.mjs',
     'scripts/lib/bundle-size.mjs',
     'scripts/smoke-consumer-packages.mjs',
-    'scripts/react-hook-form-legacy-consumer.mjs',
+    'scripts/react-hook-form-consumer.mjs',
     'scripts/classify-workflow-paths.mjs'
   ]) {
     assert.equal(classifyChangedNpmPackages([path]).length, 10, path)
@@ -573,6 +650,21 @@ test('portable skill and plugin changes select MCP validation', () => {
   for (const path of [
     'skills/lumen-review/SKILL.md',
     'plugins/lumen-ui/plugin.json',
+    'plugins/claude-directory/lumen-ui.md',
+    '.github/workflows/sync-claude-plugin.yml',
+    '.github/scripts/stage-claude-plugin.sh',
+    '.github/scripts/sync-claude-plugin.sh',
+    'scripts/check-claude-plugin-release.mjs',
+    'scripts/stage-claude-plugin.mjs',
+    'scripts/package-plugin.mjs',
+    'scripts/package-plugin-release.mjs',
+    'scripts/package-plugin.test.mjs',
+    'scripts/package-plugin-release.test.mjs',
+    'scripts/sync-plugin-mcp-version.mjs',
+    'scripts/sync-plugin-mcp-version.test.mjs',
+    'scripts/evaluate-ai-agents.mjs',
+    'scripts/evaluate-ai-agents.test.mjs',
+    'scripts/lib/plugin-archive.mjs',
     'scripts/lib/plugin-contract.mjs',
     'scripts/schemas/agent-plugin.schema.json',
     'registry/lumen-6-contract.json',
@@ -626,6 +718,7 @@ test('crate publication workflows select the web release canary without native j
   for (const path of [
     '.github/workflows/publish-dioxus.yml',
     '.github/workflows/publish-gpui-ce.yml',
+    '.github/workflows/publish-gpui-fonts.yml',
     '.github/workflows/publish-gpui-theme.yml',
     '.github/workflows/publish-gpui.yml'
   ]) {
@@ -697,8 +790,8 @@ test('v5 delivery and portable fixtures select browser coverage', () => {
   }
 })
 
-test('v5 contract sources select contract and MCP checks', () => {
-  for (const path of ['registry/lumen-5-contract.json', 'scripts/generate-v5-migration.mjs']) {
+test('the Lumen 6 and 7 contracts select contract and MCP checks', () => {
+  for (const path of ['registry/lumen-6-contract.json', 'registry/lumen-7-contract.json']) {
     assert.equal(classifyCiPaths([path]).mcp, true, path)
 
     assert.equal(classifyCanaryPaths([path]).web, true, path)

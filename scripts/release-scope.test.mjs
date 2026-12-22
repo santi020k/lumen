@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -8,41 +8,33 @@ import { fileURLToPath } from 'node:url'
 
 import { classifyReleasePackages, mergeReleasePackageNames, selectPendingReleaseNames } from './release-scope.mjs'
 
-const readPendingChangesetPlan = async root => {
+const quality = process.env.QUALITY_BIN || 'quality'
+
+const readPendingReleasePlan = async root => {
   const pending = (await readdir(join(root, '.changeset'))).filter(name => name.endsWith('.md') && name !== 'README.md')
 
-  // Version preparation consumes the notes; an empty directory is a valid release state.
-  if (pending.length === 0) return []
+  // Version preparation consumes the change files; an empty directory is a valid release state.
+  if (pending.length === 0) return { releases: [] }
 
-  const directory = await mkdtemp(join(tmpdir(), 'lumen-changeset-regression-'))
-  const output = join(directory, 'status.json')
+  const result = spawnSync(quality, ['release', 'status', '--format', 'json'], { cwd: root, encoding: 'utf8' })
 
-  try {
-    const cli = fileURLToPath(import.meta.resolve('@changesets/cli/bin.js'))
+  assert.equal(result.status, 0, result.error?.message ?? `${result.stdout}\n${result.stderr}`)
 
-    const result = spawnSync(process.execPath, [cli, 'status', '--output', output], {
-      cwd: root,
-      encoding: 'utf8'
-    })
+  const status = JSON.parse(result.stdout)
 
-    assert.equal(result.status, 0, result.error?.message ?? `${result.stdout}\n${result.stderr}`)
+  assert.ok(Array.isArray(status.releases), 'quality release status must produce a valid release plan')
 
-    const status = JSON.parse(await readFile(output, 'utf8'))
-
-    assert.ok(Array.isArray(status.releases), 'Changesets must produce a valid release plan')
-
-    return status.releases
-  } finally {
-    await rm(directory, { force: true, recursive: true })
-  }
+  return status
 }
 
-test('pending changesets resolve without mixing private and public release packages', async () => {
-  await readPendingChangesetPlan(fileURLToPath(new URL('..', import.meta.url)))
+const nextVersion = (status, name) => status.releases.find(release => release.name === name)?.next
+
+test('pending change files resolve to public release packages', async () => {
+  await readPendingReleasePlan(fileURLToPath(new URL('..', import.meta.url)))
 })
 
-test('changeset validation accepts prepared releases and rejects mixed private package notes', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'lumen-changeset-states-'))
+test('Quality applies independent bumps and rejects private package notes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'lumen-release-states-'))
 
   const runGit = args => {
     const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' })
@@ -52,8 +44,6 @@ test('changeset validation accepts prepared releases and rejects mixed private p
 
   try {
     await mkdir(join(root, '.changeset'))
-
-    await mkdir(join(root, 'packages/public'), { recursive: true })
 
     await mkdir(join(root, 'packages/private'), { recursive: true })
 
@@ -68,31 +58,24 @@ test('changeset validation accepts prepared releases and rejects mixed private p
 
     await writeFile(join(root, 'pnpm-workspace.yaml'), "packages:\n  - 'packages/*'\n")
 
+    // The fixture uses the release settings of the repository's quality.yml.
     await writeFile(
-      join(root, 'packages/public/package.json'),
-      JSON.stringify({ name: '@fixture/public', version: '1.0.0' })
+      join(root, 'quality.yml'),
+      'version: 1\nrelease:\n  repository: santi020k/lumen\n  workspace: true\n'
     )
+
+    for (const name of ['lumen', 'lumen-mcp', 'lumen-tokens']) {
+      const directory = join(root, 'packages', name)
+
+      await mkdir(directory)
+
+      await writeFile(join(directory, 'package.json'), JSON.stringify({ name: `@santi020k/${name}`, version: '6.1.0' }))
+    }
 
     await writeFile(
       join(root, 'packages/private/package.json'),
       JSON.stringify({ name: '@fixture/private', version: '1.0.0', private: true })
     )
-
-    await writeFile(
-      join(root, '.changeset/config.json'),
-      JSON.stringify({
-        changelog: false,
-        commit: false,
-        fixed: [],
-        linked: [],
-        access: 'public',
-        baseBranch: 'main',
-        updateInternalDependencies: 'patch',
-        ignore: []
-      })
-    )
-
-    await writeFile(join(root, '.changeset/README.md'), '# Changesets\n')
 
     runGit(['init', '-b', 'main'])
 
@@ -111,24 +94,36 @@ test('changeset validation accepts prepared releases and rejects mixed private p
 
     const note = join(root, '.changeset/release.md')
 
-    await writeFile(note, '---\n"@fixture/public": patch\n---\n\nFix a public behavior.\n')
+    await writeFile(note, '---\n"@santi020k/lumen": minor\n"@santi020k/lumen-mcp": patch\n---\n\nUpdate the catalog.\n')
 
-    const plan = await readPendingChangesetPlan(root)
+    const plan = await readPendingReleasePlan(root)
 
-    assert.ok(plan.some(release => release.name === '@fixture/public' && release.newVersion === '1.0.1'))
+    assert.deepEqual(selectPendingReleaseNames(plan).sort(), ['@santi020k/lumen', '@santi020k/lumen-mcp'])
 
-    await writeFile(note, '---\n"@fixture/public": patch\n"@fixture/private": patch\n---\n\nFix a public behavior.\n')
+    assert.equal(nextVersion(plan, '@santi020k/lumen'), '6.2.0')
 
-    await assert.rejects(readPendingChangesetPlan(root), /private|ignored/u)
+    assert.equal(nextVersion(plan, '@santi020k/lumen-mcp'), '6.1.1')
+
+    await writeFile(
+      join(root, 'packages/lumen/package.json'),
+      JSON.stringify({ name: '@santi020k/lumen', version: '6.2.0' })
+    )
+
+    await writeFile(note, '---\n"@santi020k/lumen-mcp": patch\n---\n\nFix the catalog.\n')
+
+    const patch = await readPendingReleasePlan(root)
+
+    assert.deepEqual(selectPendingReleaseNames(patch), ['@santi020k/lumen-mcp'])
+
+    assert.equal(nextVersion(patch, '@santi020k/lumen-mcp'), '6.1.1')
+
+    await writeFile(note, '---\n"@santi020k/lumen": patch\n"@fixture/private": patch\n---\n\nFix a public behavior.\n')
+
+    await assert.rejects(readPendingReleasePlan(root), /@fixture\/private/u)
 
     await rm(note)
 
-    await writeFile(
-      join(root, 'packages/public/package.json'),
-      JSON.stringify({ name: '@fixture/public', version: '1.0.1' })
-    )
-
-    assert.deepEqual(await readPendingChangesetPlan(root), [])
+    assert.deepEqual((await readPendingReleasePlan(root)).releases, [])
   } finally {
     await rm(root, { force: true, recursive: true })
   }
@@ -144,14 +139,19 @@ test('release scope merges pending and unpublished packages deterministically', 
   )
 })
 
-test('release scope ignores private packages Changesets reports as unchanged', () => {
+test('release scope reads package names from the Quality release plan', () => {
   assert.deepEqual(
-    selectPendingReleaseNames([
-      { name: '@santi020k/lumen-core', type: 'minor' },
-      { name: '@santi020k/lumen-docs', type: 'none' }
-    ]),
-    ['@santi020k/lumen-core']
+    selectPendingReleaseNames({
+      schema_version: 1,
+      releases: [
+        { name: '@santi020k/lumen-core', bump: 'minor', current: '6.2.0', next: '6.3.0' },
+        { name: '@santi020k/lumen-react', bump: 'patch', current: '6.2.0', next: '6.2.1' }
+      ]
+    }),
+    ['@santi020k/lumen-core', '@santi020k/lumen-react']
   )
+
+  assert.throws(() => selectPendingReleaseNames({ schema_version: 1 }), /releases array/u)
 })
 
 test('an isolated React release selects web validation only', () => {

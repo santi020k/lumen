@@ -150,3 +150,25 @@ export const resolveLumenLoadingSemantics = ({
     role: hasExplicitRole || !isNamed ? undefined : 'status'
   }
 }
+
+/**
+ * Whether a Skeleton that holds content is still loading. `false` keeps the content hidden inside
+ * the placeholder, which takes its size; `true` crossfades the content in as the placeholder clears.
+ * Unset leaves a plain placeholder. Attribute values `"false"`, `"true"` and `""` also count.
+ */
+export type LumenSkeletonState = 'loaded' | 'loading'
+
+export const resolveLumenSkeletonState = (loaded: unknown): LumenSkeletonState | undefined => {
+  if (loaded === true || loaded === 'true' || loaded === '') return 'loaded'
+
+  if (loaded === false || loaded === 'false') return 'loading'
+
+  return undefined
+}
+
+/** Skeleton semantics: a loaded Skeleton is plain content, neither hidden nor a status region. */
+export const resolveLumenSkeletonSemantics = (
+  input: LumenLoadingSemanticsInput,
+  state: LumenSkeletonState | undefined
+): LumenLoadingSemantics =>
+  state === 'loaded' ? { ariaHidden: undefined, role: undefined } : resolveLumenLoadingSemantics(input)

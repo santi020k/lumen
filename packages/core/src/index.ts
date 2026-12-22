@@ -28,6 +28,7 @@ export {
   lumenAttachmentPreviewLabels,
   resolveLumenAttachmentPreviewState
 } from './attachments.js'
+export { connectLumenBanner } from './banner.js'
 export {
   type LumenBreadcrumbItem,
   type LumenResolvedBreadcrumbItem,
@@ -183,7 +184,14 @@ export {
   moveLumenCollectionItem,
   orderLumenCollection
 } from './collection-move.js'
-export { createLumenComboboxController, type LumenComboboxController } from './combobox.js'
+export {
+  createLumenComboboxController,
+  type LumenComboboxController,
+  type LumenComboboxMode,
+  lumenComboboxModes,
+  lumenComboboxValueSelector,
+  resolveLumenComboboxMode
+} from './combobox.js'
 export {
   createLumenComparisonGeometry,
   isLumenComparisonDatum,
@@ -304,11 +312,18 @@ export { getLumenDirectionalKey } from './direction.js'
 export {
   type LumenErrorStateAnnouncement,
   type LumenErrorStateContent,
+  type LumenErrorStateCopy,
+  type LumenErrorStateCopyOptions,
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
   lumenErrorStateAnnouncements,
+  lumenErrorStateHomeLabel,
   lumenErrorStateKinds,
-  lumenErrorStateLayouts
+  lumenErrorStateLayouts,
+  lumenErrorStateNotFoundDefaults,
+  lumenErrorStateNotFoundIcon,
+  resolveLumenErrorStateCopy,
+  resolveLumenErrorStateKind
 } from './error-state.js'
 export * from './extended-charts.js'
 export {
@@ -327,6 +342,7 @@ export {
   type LumenFigmaVariableMode,
   type LumenStructureDesignToken
 } from './figma.js'
+export type { LumenFigmaThemeStyles } from './figma-theme-styles.js'
 export {
   connectLumenFloatingPanel,
   type LumenFloatingPanelOptions,
@@ -352,15 +368,20 @@ export {
   normalizeLumenSchemaIssues
 } from './forms.js'
 export {
+  getLumenWorkspacePanelBodyClasses,
   type LumenHeadingLevel,
   type LumenHeroLayout,
   type LumenSectionHeaderSize,
+  type LumenWorkspacePanelLayout,
   lumenHeadingLevels,
   lumenHeroLayouts,
   lumenSectionHeaderSizes,
+  lumenWorkspacePanelLayouts,
   resolveLumenHeadingLevel,
   resolveLumenHeroLayout,
-  resolveLumenSectionHeaderSize
+  resolveLumenSectionHeaderSize,
+  resolveLumenSectionHelp,
+  resolveLumenWorkspacePanelLayout
 } from './headers.js'
 export {
   enhanceLumenHeadingAnchor,
@@ -373,9 +394,8 @@ export {
   resolveLumenHeadingAnchorHref,
   resolveLumenHeadingAnchorUrl
 } from './heading-anchor.js'
-export { createLumenIconElement, type LumenIconSvgOptions } from './icon-element.js'
+export { createLumenIconElement, type LumenIconSvgOptions, renderLumenIconDataSvg } from './icon-element.js'
 export {
-  getLumenIcon,
   getLumenIconPack,
   getRegisteredLumenIconNames,
   type LumenIconData,
@@ -383,12 +403,8 @@ export {
   type LumenIconNode,
   type LumenIconPack,
   type LumenIconStyle,
-  lumenIconNames,
-  lumenIcons,
-  registerLumenIconPack,
-  renderLumenIconSvg,
-  resolveLumenIconName
-} from './icons.js'
+  registerLumenIconPack
+} from './icon-packs.js'
 export {
   type LumenIllustrationElement,
   type LumenIllustrationName,
@@ -425,6 +441,16 @@ export {
   resolveLumenInlineEditLabels
 } from './inline-edit.js'
 export {
+  bindLumenInstallManagers,
+  formatLumenInstallCommand,
+  type LumenInstallOperation,
+  type LumenPackageManager,
+  lumenPackageManagers,
+  readLumenInstallManager,
+  selectLumenInstallManager,
+  subscribeLumenInstallManager
+} from './install-command.js'
+export {
   createLumenKanbanMoveDetail,
   createLumenKanbanMoveResultDetail,
   formatLumenKanbanMessage,
@@ -446,9 +472,11 @@ export {
 export {
   formatLumenLanguageLabel,
   getLumenLocalePair,
+  type LumenLanguageLink,
   type LumenLocaleOption,
   lumenDefaultLocales,
-  normalizeLumenLocales
+  normalizeLumenLocales,
+  resolveLumenLanguageLinks
 } from './language.js'
 export {
   createLumenLoadMoreController,
@@ -480,13 +508,16 @@ export {
   type LumenSkeletonAnimation,
   type LumenSkeletonShape,
   type LumenSkeletonSize,
+  type LumenSkeletonState,
   lumenSkeletonAnimations,
   lumenSkeletonShapes,
   normalizeLumenProgress,
   resolveLumenLoadingSemantics,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
-  resolveLumenSkeletonSize
+  resolveLumenSkeletonSize,
+  resolveLumenSkeletonState
 } from './loading.js'
 export {
   type LumenLocale,
@@ -549,6 +580,7 @@ export {
   type LumenMotionResult,
   type LumenPresenceOptions
 } from './motion.js'
+export * from './motion-intensity.js'
 export * from './motion-workflows.js'
 export {
   isLumenDecimalInBounds,
@@ -577,19 +609,6 @@ export {
   resolveLumenPageNavLink
 } from './page-nav.js'
 export * from './pagination.js'
-export {
-  createEmptyLumenPhoneNumber,
-  formatLumenPhoneNumber,
-  getLumenPhoneCountries,
-  getLumenPhoneCountry,
-  getLumenPhoneFlag,
-  getLumenPhoneFlagSource,
-  type LumenPhoneCountry,
-  type LumenPhoneCountryOptions,
-  type LumenPhoneNumber,
-  resolveLumenPhoneNumber,
-  sanitizeLumenPhoneInput
-} from './phone.js'
 export {
   type LumenAstroPropsResult,
   type LumenClassValue,
@@ -782,6 +801,7 @@ export {
   resolveLumenShareUrl,
   restoreLumenShareFocus
 } from './share.js'
+export * from './shared-transition.js'
 export {
   createLumenSidebarController,
   type LumenSidebarCollapse,
@@ -799,13 +819,20 @@ export {
   resolveLumenSidebarItemBadge,
   resolveLumenSidebarItemLink
 } from './sidebar-item.js'
+export { type LumenSiteFooterLink, resolveLumenSiteFooterLinks } from './site-footer.js'
 export {
   createLumenSiteHeaderController,
   isLumenSiteHeaderScrolled,
   type LumenSiteHeaderCollapse,
   type LumenSiteHeaderController,
+  type LumenSiteHeaderItem,
+  type LumenSiteHeaderScrollHideInput,
+  type LumenSiteHeaderScrollHideState,
+  lumenSiteHeaderScrollHideTolerance,
   lumenSiteHeaderScrollThreshold,
-  resolveLumenSiteHeaderCollapse
+  resolveLumenSiteHeaderCollapse,
+  resolveLumenSiteHeaderItems,
+  resolveLumenSiteHeaderScrollHide
 } from './site-header.js'
 export {
   bindLumenSplitTextLines,
@@ -824,6 +851,7 @@ export {
   splitLumenText
 } from './split-text.js'
 export { getLumenStatToneClassName, type LumenStatTone, lumenStatTones } from './stat.js'
+export { createLumenStaticSearchProvider, type LumenStaticSearchOptions } from './static-search.js'
 export {
   formatLumenNumber,
   type LumenCurrencyDisplay,
@@ -895,12 +923,14 @@ export {
   type LumenDataTableCell,
   type LumenDataTableColumn,
   type LumenDataTableRow,
+  type LumenTableCellOptions,
   type LumenTableRecordSlot,
   lumenDataTableDefaults,
   lumenTableRecordSlots,
   parseLumenDataTableColumns,
   parseLumenDataTableRows,
   resolveLumenDataTableRecordValue,
+  resolveLumenTableCellClasses,
   resolveLumenTableDisclosureColumn,
   resolveLumenTableNumeric,
   resolveLumenTableRecordSlots
@@ -1001,9 +1031,11 @@ export {
   themeBuilderHexToHsl
 } from './theme-builder.js'
 export {
+  createLumenReadingThemePack,
   createLumenThemePack,
   exportLumenThemePackCss,
   exportLumenThemePackFigma,
+  type LumenReadingTheme,
   type LumenThemePack,
   type LumenThemePackFigmaCollection,
   type LumenThemePackFigmaVariable,
@@ -1035,6 +1067,11 @@ export {
   parseLumenPaletteSeeds
 } from './theme-palette.js'
 export {
+  createLumenThemeScript,
+  type LumenThemeScriptColors,
+  type LumenThemeScriptOptions
+} from './theme-script.js'
+export {
   applyLumenRootTheme,
   type CommitLumenThemeOptions,
   commitLumenTheme,
@@ -1049,6 +1086,7 @@ export {
   readLumenRootTheme,
   readLumenStoredTheme,
   resolveLumenNextTheme,
+  resolveLumenSystemTheme,
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme
 } from './theme-toggle.js'
@@ -1091,6 +1129,7 @@ export {
   type LumenColorScheme,
   type LumenSemanticColor,
   type LumenSpringName,
+  type LumenTextRole,
   lumenChartCssColorTokens,
   lumenChartOklchColorTokens,
   lumenColorTokens,
@@ -1116,7 +1155,10 @@ export {
   lumenShadow,
   lumenSpacing,
   lumenSprings,
-  lumenThemeAttribute
+  lumenTextRoles,
+  lumenTextStyles,
+  lumenThemeAttribute,
+  normalizeLumenTextRole
 } from './tokens.js'
 export {
   createLumenVirtualCollectionController,

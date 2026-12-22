@@ -19,7 +19,8 @@ const [
   reactServerComponentsSource
 ] = await Promise.all([
   Promise.all(
-    ['define', 'consumer-behaviors', 'editorial-behaviors'].map(name =>
+    // Chart and phone elements load on demand from their own modules.
+    ['define', 'consumer-behaviors', 'editorial-behaviors', 'chart-elements', 'phone-elements'].map(name =>
       readFile(new URL(`../packages/elements/src/${name}.ts`, import.meta.url), 'utf8')
     )
   ).then(sources => sources.join('\n')),
@@ -27,6 +28,7 @@ const [
     [
       'ai-surfaces',
       'badge',
+      'banner',
       'button',
       'button-link',
       'card',
@@ -63,6 +65,7 @@ const [
       'install-command',
       'terminal',
       'world-map',
+      'workspace-panel',
       'timeline',
       'virtual-list',
       'visual-interactions',
@@ -86,6 +89,7 @@ const [
       'device-frame',
       'amount-field',
       'attachments',
+      'banner',
       'bullet-chart',
       'comparison-chart',
       'combobox',
@@ -114,6 +118,8 @@ const [
       'testimonial',
       'text-roll',
       'install-command',
+      'install-command-line',
+      'install-managers',
       'terminal',
       'reorderable-list',
       'selection-bar',
@@ -142,7 +148,8 @@ const exceptions = {
   CardFooter: 'ui-card__footer',
   CardHeader: 'ui-card__header',
   CardTitle: 'ui-card__title',
-  NativeSelect: 'ui-select'
+  NativeSelect: 'ui-select',
+  SiteFooterGroup: 'ui-site-footer__group'
 }
 
 const slug = name =>

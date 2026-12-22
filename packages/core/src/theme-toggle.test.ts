@@ -12,6 +12,7 @@ import {
   readLumenRootTheme,
   readLumenStoredTheme,
   resolveLumenNextTheme,
+  resolveLumenSystemTheme,
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme
 } from './theme-toggle.js'
@@ -61,15 +62,22 @@ describe('theme toggle options', () => {
     expect(resolveLumenThemeToggleOptions()).toEqual({
       darkTheme: 'dark',
       lightTheme: 'light',
-      storageKey: 'lumen-theme'
+      storageKey: 'lumen-theme',
+      system: false
     })
     expect(
-      resolveLumenThemeToggleOptions({ darkTheme: 'paper-dark', lightTheme: 'paper-light', storageKey: 'site-theme' })
-    ).toEqual({ darkTheme: 'paper-dark', lightTheme: 'paper-light', storageKey: 'site-theme' })
+      resolveLumenThemeToggleOptions({
+        darkTheme: 'paper-dark',
+        lightTheme: 'paper-light',
+        storageKey: 'site-theme',
+        system: true
+      })
+    ).toEqual({ darkTheme: 'paper-dark', lightTheme: 'paper-light', storageKey: 'site-theme', system: true })
     expect(resolveLumenThemeToggleOptions({ darkTheme: '', storageKey: '' })).toEqual({
       darkTheme: 'dark',
       lightTheme: 'light',
-      storageKey: 'lumen-theme'
+      storageKey: 'lumen-theme',
+      system: false
     })
   })
 })
@@ -215,6 +223,44 @@ describe('committing a theme', () => {
     expect(commitLumenTheme(root, 'dark')).toBeUndefined()
     expect(localStorage.getItem('lumen-theme')).toBeNull()
     expect(changes).toEqual([])
+  })
+
+  it('forgets the saved choice when a system toggle returns to the system preference', () => {
+    const setMatchMedia = (matches: boolean): void => {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: () => ({ matches }),
+        writable: true
+      })
+    }
+
+    setMatchMedia(true)
+
+    root.dataset.theme = 'dark'
+
+    commitLumenTheme(root, 'light', { system: true })
+
+    expect(localStorage.getItem('lumen-theme')).toBe('light')
+
+    const detail = commitLumenTheme(root, 'dark', { system: true })
+
+    expect(detail).toEqual({ followsSystem: true, previousTheme: 'light', storageKey: 'lumen-theme', theme: 'dark' })
+    expect(localStorage.getItem('lumen-theme')).toBeNull()
+    expect(resolveLumenSystemTheme({ darkTheme: 'paper-dark' })).toBe('paper-dark')
+
+    // Without the option, a choice that matches the system is still saved.
+    commitLumenTheme(root, 'light')
+    commitLumenTheme(root, 'dark')
+
+    expect(localStorage.getItem('lumen-theme')).toBe('dark')
+
+    setMatchMedia(false)
+
+    expect(resolveLumenSystemTheme()).toBe('light')
+
+    Reflect.deleteProperty(window, 'matchMedia')
+
+    expect(resolveLumenSystemTheme()).toBeUndefined()
   })
 
   it('still switches when storage is blocked', () => {

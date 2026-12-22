@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -297,8 +298,9 @@ fun LumenThemeToggle(
     onDarkThemeChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     label: String = "Toggle color theme",
-    disabled: Boolean = false
+    enabled: Boolean = true
 ) {
+    val disabled = !enabled
     val colors = LocalLumenTheme.current.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -363,7 +365,7 @@ fun LumenThemeToggle(
         contentAlignment = Alignment.Center
     ) {
         LumenGlyph(
-            LumenIconName.Sun,
+            LumenChromeIcons.Sun,
             LumenThemeToggleIconSize,
             tint,
             Modifier.graphicsLayer {
@@ -374,7 +376,7 @@ fun LumenThemeToggle(
             }
         )
         LumenGlyph(
-            LumenIconName.Moon,
+            LumenChromeIcons.Moon,
             LumenThemeToggleIconSize,
             tint,
             Modifier.graphicsLayer {
@@ -409,8 +411,9 @@ fun LumenLanguageToggle(
     modifier: Modifier = Modifier,
     locales: List<LumenLocaleOption> = LumenDefaultLocales,
     labelTemplate: String = LumenLanguageLabelTemplate,
-    disabled: Boolean = false
+    enabled: Boolean = true
 ) {
+    val disabled = !enabled
     val colors = LocalLumenTheme.current.colors
     val normalized = remember(locales) { normalizeLumenLocales(locales) }
     val (current, next) = getLumenLocalePair(normalized, value)
@@ -448,7 +451,7 @@ fun LumenLanguageToggle(
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LumenGlyph(LumenIconName.Languages, 16.dp, colors.inkSoft)
+        LumenGlyph(LumenChromeIcons.Languages, 16.dp, colors.inkSoft)
         Text(
             visible,
             Modifier.clearAndSetSemantics { },
@@ -509,7 +512,7 @@ internal fun lumenLanguageLabel(locale: LumenLocaleOption): AnnotatedString {
  * [LumenIconButton], [LumenToggleButton], [LumenDivider], [LumenButtonGroup], and
  * [LumenToggleGroup] read it to take the compact toolbar look.
  */
-internal val LocalLumenToolbar = staticCompositionLocalOf<LumenToolbarOrientation?> { null }
+internal val LocalLumenToolbar = staticCompositionLocalOf<Orientation?> { null }
 
 /**
  * The compact toolbar control: 32 dp visuals, 8 dp inline content inset, 13 sp labels, 16 dp icons,
@@ -560,7 +563,7 @@ internal fun LumenToolbarTouchScope(content: @Composable () -> Unit) {
 }
 
 /**
- * A framed row, or with [LumenToolbarOrientation.Vertical] a column, of compact controls named
+ * A framed row, or with [Orientation.Vertical] a column, of compact controls named
  * [label]. A horizontal toolbar fills the width and wraps its controls 2 dp apart; a vertical one
  * hugs its widest control and stretches the others to match.
  *
@@ -580,7 +583,7 @@ internal fun LumenToolbarTouchScope(content: @Composable () -> Unit) {
 fun LumenToolbar(
     modifier: Modifier = Modifier,
     label: String = "Toolbar",
-    orientation: LumenToolbarOrientation = LumenToolbarOrientation.Horizontal,
+    orientation: Orientation = Orientation.Horizontal,
     content: @Composable () -> Unit
 ) {
     val colors = LocalLumenTheme.current.colors
@@ -607,13 +610,13 @@ fun LumenToolbar(
         LocalContentColor provides colors.inkSoft
     ) {
         when (orientation) {
-            LumenToolbarOrientation.Horizontal -> FlowRow(
+            Orientation.Horizontal -> FlowRow(
                 modifier.fillMaxWidth().then(frame),
                 horizontalArrangement = Arrangement.spacedBy(LumenToolbarMetrics.Gap),
                 verticalArrangement = Arrangement.spacedBy(LumenToolbarMetrics.WrapGap),
                 itemVerticalAlignment = Alignment.CenterVertically
             ) { content() }
-            LumenToolbarOrientation.Vertical -> LumenStretchColumn(modifier.then(frame), LumenToolbarMetrics.Gap, content)
+            Orientation.Vertical -> LumenStretchColumn(modifier.then(frame), LumenToolbarMetrics.Gap, content)
         }
     }
 }
@@ -651,7 +654,7 @@ internal fun LumenToolbarToggleButton(
     pressed: Boolean,
     onPressedChange: (Boolean) -> Unit,
     modifier: Modifier,
-    icon: LumenIconName?,
+    icon: LumenIconResource?,
     iconOnly: Boolean,
     disabled: Boolean
 ) {
@@ -710,14 +713,14 @@ internal fun LumenToolbarToggleButton(
  * as the web's separator inside a toolbar. It is decorative and hidden from accessibility services.
  */
 @Composable
-internal fun LumenToolbarSeparator(orientation: LumenToolbarOrientation, modifier: Modifier = Modifier) {
+internal fun LumenToolbarSeparator(orientation: Orientation, modifier: Modifier = Modifier) {
     val colors = LocalLumenTheme.current.colors
     val thickness = lumenDividerThickness(LocalLumenNamedTheme.current)
     val size = when (orientation) {
-        LumenToolbarOrientation.Horizontal -> Modifier
+        Orientation.Horizontal -> Modifier
             .padding(horizontal = LumenToolbarMetrics.SeparatorMargin)
             .size(width = thickness, height = LumenToolbarMetrics.SeparatorLength)
-        LumenToolbarOrientation.Vertical -> Modifier
+        Orientation.Vertical -> Modifier
             .padding(vertical = LumenToolbarMetrics.SeparatorMargin)
             .fillMaxWidth()
             .height(thickness)

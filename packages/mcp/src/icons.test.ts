@@ -102,18 +102,31 @@ describe('icon snapshot', () => {
 
   it('matches the identifiers in the generated SwiftUI, Compose, ArkUI, React Native and Dioxus catalogs', () => {
     const swift = generatedIdentifiers(
-      readRepositoryFile('packages/swift/Sources/LumenUI/Icons.generated.swift'),
+      readRepositoryFile('packages/swift/Sources/LumenIcons/Icons.generated.swift'),
       'case ',
       ' = ',
       '= "'
     )
 
-    const compose = generatedIdentifiers(
-      readRepositoryFile('packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt'),
+    // LumenIcons maps each property to a drawable, and LumenIconCatalog maps each name to the same drawable.
+    const composeProperties = generatedIdentifiers(
+      readRepositoryFile('packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIcons.generated.kt'),
       'val ',
       ':',
-      'LumenIconName("'
+      'R.drawable.',
+      ')'
     )
+
+    const compose = new Map<string, string>()
+
+    for (const line of readRepositoryFile(
+      'packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIconCatalog.generated.kt'
+    ).split('\n')) {
+      const [name, drawable] = line.trim().split(' -> R.drawable.')
+      const property = drawable === undefined ? undefined : composeProperties.get(drawable)
+
+      if (name?.startsWith('"') && property) compose.set(name.slice(1, -1), property)
+    }
 
     // Biome ignores `*.generated.*`, so the ArkUI catalog keeps the generator's double-quoted strings.
     const arkui = generatedIdentifiers(
@@ -149,9 +162,17 @@ describe('icon snapshot', () => {
     }
 
     const names = allIconNames()
+    const { webAliases } = loadLumenData().icons
+    // The native catalogs also keep the names of icons Lucide renamed, which resolve as web aliases.
+    const renamed = [...swift.keys()].filter(name => !names.includes(name))
 
-    expect(swift.size).toBe(names.length)
-    expect(arkui.size).toBe(names.length)
+    expect(renamed).toEqual(expect.arrayContaining(['link-2', 'square-split-horizontal', 'unlink']))
+
+    for (const name of renamed) expect(names).toContain(webAliases[name])
+
+    expect(swift.size).toBe(names.length + renamed.length)
+    expect(compose.size).toBe(swift.size)
+    expect(arkui.size).toBe(swift.size)
 
     for (const name of names) {
       const usage = iconUsageFor(name)
@@ -159,7 +180,7 @@ describe('icon snapshot', () => {
       const key = brand ? name.slice('brand:'.length) : name
 
       expect(usage?.swiftui).toBe(`LumenIcon(name: .${swift.get(name)})`)
-      expect(usage?.compose).toBe(`LumenIcon(name = LumenIconName.${compose.get(name)})`)
+      expect(usage?.compose).toBe(`LumenIcon(name = LumenIcons.${compose.get(name)})`)
       expect(usage?.harmonyos).toBe(
         `import { LumenIcon, LumenIconName } from '@santi020k/lumen-arkui'\n\nLumenIcon({ name: LumenIconName.${arkui.get(name)} })`
       )
@@ -190,18 +211,19 @@ describe('searchIcons', () => {
       pack: 'lucide',
       score: 100,
       usage: {
-        compose: 'LumenIcon(name = LumenIconName.Trash)',
+        compose: 'LumenIcon(name = LumenIcons.Trash)',
         dioxus: 'Icon { icon: &icons::lucide::TRASH }',
         dioxusName: 'Icon { name: "trash" }',
         elements: '<lumen-icon name="trash"></lumen-icon>',
         harmonyos:
           "import { LumenIcon, LumenIconName } from '@santi020k/lumen-arkui'\n\nLumenIcon({ name: LumenIconName.Trash })",
-        reactNative: '<LumenIcon name="trash" />',
+        reactNative:
+          "import { LumenTrashIconGraphic } from '@santi020k/lumen-react-native/icons/trash'\n\n<LumenIcon icon={LumenTrashIconGraphic} />",
         reactNativeGraphic: "import { LumenTrashIconGraphic } from '@santi020k/lumen-react-native/icons/trash'",
         swiftui: 'LumenIcon(name: .trash)',
         web: '<Icon name="trash" />',
         wearos:
-          'import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIconName\n\nLumenIcon(name = LumenIconName.Trash)',
+          'import com.santi020k.lumen.LumenIcon\nimport com.santi020k.lumen.LumenIcons\n\nLumenIcon(name = LumenIcons.Trash)',
         widgetkit: null
       }
     })
@@ -288,7 +310,7 @@ describe('searchIcons', () => {
         name: 'brand:x-twitter',
         pack: 'brand',
         usage: {
-          compose: 'LumenIcon(name = LumenIconName.BrandXTwitter)',
+          compose: 'LumenIcon(name = LumenIcons.BrandXTwitter)',
           dioxus: 'Icon { icon: &icons::brand::X_TWITTER }',
           swiftui: 'LumenIcon(name: .brandXTwitter)',
           web: '<Icon name="brand:x-twitter" />'
@@ -387,6 +409,16 @@ describe('searchIcons with a framework', () => {
     expect(searchFor('react', ellipsis).matches.map(match => match.name)).toEqual(
       search(ellipsis).matches.map(match => match.name)
     )
+  })
+
+  it('explains the v7 icon delivery paths in framework-specific searches', () => {
+    const react = searchFor('react', ellipsis).notes.join(' ')
+    const swift = searchFor('swiftui', ellipsis).notes.join(' ')
+
+    expect(react).toContain('loads the selected icon on demand')
+    expect(react).not.toContain('whole catalog')
+    expect(swift).toContain('link and import LumenUI and LumenIcons')
+    expect(swift).toContain('LumenIcon(systemName:) needs only LumenUI')
   })
 
   it('aliases React icon exports that share a component name', () => {

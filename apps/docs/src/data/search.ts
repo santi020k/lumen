@@ -18,13 +18,15 @@ import {
   runtimeEvents,
   themeSetups
 } from './docs'
+import { gpuiCargoToml, gpuiCrate, gpuiPresets, gpuiSummary, lumenGpuiWidgets } from './gpui'
 import { publishedGuides } from './guides'
 import { mcpGuideTopics } from './mcp-guides'
 import { getNativeComponentsForPlatform } from './native-components'
 import { nativeGuidePlatforms, nativeGuideTopics } from './native-guide-topics'
-import { packageGuides, worldMapTopics } from './package-guides'
+import { allPackageGuides, worldMapTopics } from './package-guides'
 import { platformGuides } from './platforms'
 import { reactHookGuides } from './react-hooks'
+import { lumen7 } from './release-state'
 import { visualGuideHref, visualGuides } from './visual-guides'
 
 const canonicalComponentNames = new Set<string>(lumenComponentNames)
@@ -43,7 +45,7 @@ const chartKeywords = (name: string): string => {
   return guide ? `${guide.question} ${guide.category}` : ''
 }
 
-const componentItems: DocsSearchItem[] = componentDocs.map(component => ({
+export const componentItems: DocsSearchItem[] = componentDocs.map(component => ({
   category: component.category,
   description: component.summary,
   href: `/docs/components/${toSlug(component.name)}`,
@@ -112,17 +114,17 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Packages',
-    description: 'Browse published npm packages by purpose.',
+    description: 'Find Lumen install commands, registries and setup guides for your platform.',
     href: '/docs/packages',
-    keywords: 'npm install packages adapters foundations integrations',
+    keywords: 'npm swiftpm maven cargo ohpm install packages adapters foundations integrations',
     title: 'Package directory',
     type: 'Recipe'
   },
-  ...packageGuides.map(pkg => ({
+  ...allPackageGuides.map(pkg => ({
     category: 'Packages',
     description: `${pkg.packageName}: ${pkg.description}`,
     href: `/docs/packages#${pkg.slug}`,
-    keywords: normalizeKeywords(pkg.name, pkg.packageName, pkg.group),
+    keywords: normalizeKeywords(pkg.name, pkg.packageName, pkg.group, pkg.manager, pkg.command, 'install'),
     title: pkg.name,
     type: 'Recipe' as const
   })),
@@ -532,6 +534,26 @@ const recipeItems: DocsSearchItem[] = [
     type: 'Recipe'
   },
   {
+    category: 'Migrations',
+    description: 'Plan a v7 upgrade by platform, replace removed imports and verify the result with the CLI.',
+    href: '/docs/migrations/v6-to-v7',
+    keywords: normalizeKeywords(
+      'migration v6 v7 version 6 version 7 upgrade lumen 7 doctor audit-consumer phone icons charts SwiftUI fonts safe area'
+    ),
+    title: `Migrating from Lumen 6 to ${lumen7.title}`,
+    type: 'Recipe'
+  },
+  {
+    category: 'Releases',
+    description: 'Preview the v7 release notes for web, React Native, SwiftUI, Compose, Dioxus, GPUI and MCP.',
+    href: '/docs/whats-new/v7',
+    keywords: normalizeKeywords(
+      'whats new v7 lumen 7 version 7 release notes changes highlights language toggle site header search'
+    ),
+    title: `What's new in ${lumen7.title}`,
+    type: 'Recipe'
+  },
+  {
     category: 'Releases',
     description: 'Discover new v6 components, design changes, product workflows, Dioxus, and native improvements.',
     href: '/docs/whats-new',
@@ -588,6 +610,27 @@ const recipeItems: DocsSearchItem[] = [
       dioxusSummary
     ),
     title: 'Dioxus framework guide',
+    type: 'Recipe'
+  },
+  {
+    category: 'Framework setup',
+    description: `Install ${gpuiCrate.name} with Cargo and choose a GPUI runtime, font and icon features.`,
+    href: '/docs/frameworks/gpui#install-title',
+    keywords: normalizeKeywords('GPUI Rust Cargo crates.io lumen-gpui-fonts', gpuiCrate.name, gpuiCargoToml),
+    title: 'GPUI setup',
+    type: 'Recipe'
+  },
+  {
+    category: 'Framework guides',
+    description: gpuiSummary,
+    href: '/docs/frameworks/gpui',
+    keywords: normalizeKeywords(
+      'GPUI Rust desktop gpui-component gpui-kit lumen-gpui lumen-gpui-ce Community Edition',
+      gpuiCrate.name,
+      ...gpuiPresets.flatMap(row => [row.preset, row.font]),
+      ...lumenGpuiWidgets.map(row => row.widget)
+    ),
+    title: 'GPUI framework guide',
     type: 'Recipe'
   },
   ...reactHookGuides.map(hook => ({

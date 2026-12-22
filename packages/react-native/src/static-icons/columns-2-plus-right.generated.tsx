@@ -27,7 +27,7 @@ const LumenColumns2PlusRightIconGraphic = ({
       <Path d="M12 3v18" />
       <Path d="M16 12h6" />
       <Path d="M19 15V9" />
-      <Path d="M21 5.536V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-.535" />
+      <Path d="M21 5.536V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-.535" />
   </Svg>
 )
 

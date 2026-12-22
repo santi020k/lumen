@@ -50,4 +50,26 @@ describe('content flow attributes', () => {
     grid.remove()
     card.remove()
   })
+
+  it('maps page rhythm gaps and type roles to classes', () => {
+    defineLumenFoundations()
+
+    const stack = document.createElement('lumen-stack')
+    const typography = document.createElement('lumen-typography')
+
+    document.body.append(stack, typography)
+    stack.setAttribute('gap', 'page')
+    typography.setAttribute('variant', 'headline')
+    expect(stack.classList.contains('ui-stack--gap-page')).toBe(true)
+    expect(typography.classList.contains('ui-typography--headline')).toBe(true)
+
+    typography.setAttribute('variant', 'caption')
+    expect(typography.classList.contains('ui-typography--caption')).toBe(true)
+    expect(typography.classList.contains('ui-typography--headline')).toBe(false)
+
+    typography.setAttribute('variant', 'unknown')
+    expect([...typography.classList]).toEqual(['ui-typography'])
+    stack.remove()
+    typography.remove()
+  })
 })

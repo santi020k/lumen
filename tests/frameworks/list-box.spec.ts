@@ -103,33 +103,24 @@ test('external labels name and focus the visible ListBox while explicit names ke
 })
 
 test('React ListBox follows labels after adoption into another document', async ({ page }) => {
-  await page.locator('#external-reviewer').evaluate(async select => {
-    const root = select.closest('[data-ui-list-box]')
-    if (!root) throw new Error('Expected ListBox root')
+  await expect(page.getByRole('listbox', { name: 'External reviewer', exact: true })).toBeVisible()
+  await page.evaluate(() => {
     const frame = document.createElement('iframe')
     frame.title = 'Adopted ListBox'
-    // Adopt into the loaded document, since an iframe can replace its initial about:blank.
-    const loaded = new Promise<void>(resolve => {
-      frame.addEventListener(
-        'load',
-        () => {
-          resolve()
-        },
-        { once: true }
-      )
-    })
-    frame.srcdoc = '<!doctype html><html lang="en"><title>Adopted ListBox</title><body></body></html>'
+    frame.srcdoc =
+      '<!doctype html><html lang="en"><title>Adopted ListBox</title><body><label id="destination-label" for="external-reviewer">Destination reviewer</label></body></html>'
     document.body.append(frame)
-    await loaded
-    const destination = frame.contentDocument
-    if (!destination) throw new Error('Expected frame document')
-    const label = destination.createElement('label')
-    label.htmlFor = select.id
-    label.id = 'destination-label'
-    label.textContent = 'Destination reviewer'
-    destination.body.append(label, root)
   })
   const frame = page.frameLocator('iframe[title="Adopted ListBox"]')
+  // Wait for the actual srcdoc content. WebKit can fire load for the initial about:blank.
+  await expect(frame.locator('#destination-label')).toBeVisible()
+  await page.locator('#external-reviewer').evaluate(select => {
+    const root = select.closest('[data-ui-list-box]')
+    const destination = document.querySelector('iframe[title="Adopted ListBox"]')
+    if (!root || !(destination instanceof HTMLIFrameElement) || !destination.contentDocument)
+      throw new Error('Expected ListBox root and frame document')
+    destination.contentDocument.body.append(root)
+  })
   const list = frame.getByRole('listbox')
   await expect(list).toHaveAccessibleName('Destination reviewer')
   await frame.locator('label').evaluate(label => {

@@ -1,0 +1,27 @@
+{
+  "string": [
+    { "name": "lumen_cancel", "value": "Cancel" },
+    { "name": "lumen_clear_search", "value": "Clear search" },
+    { "name": "lumen_close", "value": "Close" },
+    { "name": "lumen_confirm", "value": "Confirm" },
+    { "name": "lumen_copy", "value": "Copy" },
+    { "name": "lumen_dismiss", "value": "Dismiss" },
+    { "name": "lumen_done", "value": "Done" },
+    { "name": "lumen_edit", "value": "Edit" },
+    { "name": "lumen_invalid_value", "value": "Invalid value" },
+    { "name": "lumen_loading", "value": "Loading" },
+    { "name": "lumen_next", "value": "Next" },
+    { "name": "lumen_no_results", "value": "No results found" },
+    { "name": "lumen_previous", "value": "Previous" },
+    { "name": "lumen_progress", "value": "Progress" },
+    { "name": "lumen_remove", "value": "Remove" },
+    { "name": "lumen_retry", "value": "Retry" },
+    { "name": "lumen_save", "value": "Save" },
+    { "name": "lumen_saving", "value": "Saving" },
+    { "name": "lumen_search", "value": "Search" },
+    { "name": "lumen_search_unavailable", "value": "Search unavailable" },
+    { "name": "lumen_searching", "value": "Searching" },
+    { "name": "lumen_share", "value": "Share" },
+    { "name": "lumen_today", "value": "Today" }
+  ]
+}

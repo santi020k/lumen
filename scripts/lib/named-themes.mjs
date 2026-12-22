@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import { mapSanti020kSiteColors, readSanti020kSiteColors } from './santi020k-site-colors.mjs'
 
-const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'aura']
+const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura']
 const controlShapes = ['rounded', 'pill']
 const elevations = ['soft', 'ring', 'offset', 'glow']
 const densities = ['comfortable', 'compact']
@@ -179,6 +179,7 @@ const styleRules = {
   elevation: value => elevations.includes(value),
   borderWidth: value => Number.isFinite(value) && value >= 1 && value <= 3,
   density: value => densities.includes(value),
+  motionIntensity: value => ['calm', 'standard', 'expressive'].includes(value),
   flatCards: value => typeof value === 'boolean'
 }
 
@@ -187,6 +188,7 @@ const styleLabels = {
   elevation: 'elevation',
   borderWidth: 'border width',
   density: 'density',
+  motionIntensity: 'motion intensity',
   flatCards: 'flat cards'
 }
 
@@ -307,9 +309,19 @@ export const resolveNamedThemes = (source, site, fonts = null) => {
     })
   )
 
-  // Native success buttons use a solid status fill. White works on the brand fill but
-  // fails contrast on both site greens. Use black in light mode and the site canvas in dark.
-  const onSuccess = { light: '#000000', dark: colors.dark.canvas }
+  // Native success buttons use a solid status fill. Use white, as on the brand fill, where it meets
+  // 4.5:1 on the site green; otherwise black in light mode and the site canvas in dark.
+  const onSuccess = Object.fromEntries(
+    schemes.map(scheme => {
+      const fill = hexChannels(colors[scheme].success)
+      const candidates = ['#FFFFFF', scheme === 'light' ? '#000000' : colors.dark.canvas]
+      const label = candidates.find(candidate => contrast(hexChannels(candidate), fill) >= 4.5)
+
+      if (!label) throw new Error(`santi020k ${scheme} success fill has no success-button label with 4.5:1 contrast`)
+
+      return [scheme, label]
+    })
+  )
 
   themes.santi020k = {
     ...colors,
@@ -412,7 +424,7 @@ const appearanceCss = (name, style) => {
     const { family, headingWeight, headingTracking } = style.typography
 
     values.push(
-      `    --ui-font: ${cssString(webFamily(family))}, ${cssString(family)}, system-ui, sans-serif;`,
+      `    --ui-font: ${cssString(webFamily(family))}, ${cssString(family)}, ${name === 'mono' ? 'ui-monospace, monospace' : 'system-ui, sans-serif'};`,
       `    --ui-heading-weight: ${headingWeight};`,
       `    --ui-heading-tracking: ${headingTracking}em;`
     )
@@ -557,10 +569,7 @@ const swiftStyle = theme => {
       ? ''
       : `, headingWeight: ${typography.headingWeight}, headingTracking: ${typography.headingTracking}`
 
-  if (typography)
-    args.push(
-      `typography: .init(family: ${JSON.stringify(typography.family)}, resource: ${JSON.stringify(typography.file.replace(/\.ttf$/u, ''))}${heading})`
-    )
+  if (typography) args.push(`typography: .init(family: ${JSON.stringify(typography.family)}${heading})`)
 
   if (theme.controlShape) args.push(`controlShape: .${theme.controlShape}`)
 
@@ -591,7 +600,7 @@ const kotlinStyle = theme => {
   // heading style that LumenTheme gives the default scope (weight 700, no tracking).
   if (typography)
     args.push(
-      `typography = LumenThemeTypography(family = ${JSON.stringify(typography.family)}, fontResource = R.font.lumen_${typography.font.replaceAll('-', '_')}, headingWeight = ${typography.headingWeight ?? 700}, headingTracking = ${typography.headingTracking ?? 0}f)`
+      `typography = LumenThemeTypography(family = ${JSON.stringify(typography.family)}, headingWeight = ${typography.headingWeight ?? 700}, headingTracking = ${typography.headingTracking ?? 0}f)`
     )
 
   if (theme.controlShape) args.push(`controlShape = LumenControlShape.${pascal(theme.controlShape)}`)
@@ -621,11 +630,12 @@ const paletteArgs = (colors, separator, color) =>
     .join(',\n')
 
 const swiftTheme = ([name, theme]) => {
+  const motion = theme.motionIntensity ? `.withMotionIntensity(.${theme.motionIntensity})` : ''
   const palette = scheme => `LumenColorPalette(\n${paletteArgs(theme[scheme], ': ', swiftColor)}\n        )`
   const radii = theme.radii ? `.init(sm: ${theme.radii.sm}, md: ${theme.radii.md}, lg: ${theme.radii.lg})` : 'nil'
   const optionalColor = (values, scheme) => (values?.[scheme] ? swiftColor(values[scheme]) : 'nil')
 
-  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}${swiftStyle(theme)}\n    )`
+  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}${swiftStyle(theme)}\n    )${motion}`
 }
 
 const kotlinTheme = ([name, theme]) => {
@@ -644,6 +654,14 @@ export const namedThemeOutputs = async (source, root) => {
   const fonts = await readFontCatalog(root)
   const resolved = resolveNamedThemes(source, await readSanti020kSiteColors(), fonts)
   const themes = Object.entries(resolved)
+  const motion = themes
+    .filter(([, theme]) => theme.motionIntensity)
+    .map(([name, theme]) => [name, theme.motionIntensity])
+    .sort(([first], [second]) => first.localeCompare(second))
+  const kotlinMotion = motion.map(
+    ([name, intensity]) => `        theme.hasStyleOf(${pascal(name)}) -> LumenMotionIntensity.${pascal(intensity)}`
+  )
+  const arkMotion = motion.map(([name, intensity]) => `  if (preset === '${name}') return '${intensity}'`)
   const readings = source.$extensions['com.santi020k.lumen'].readingThemes
   const foundation = source.$extensions['com.santi020k.lumen'].themePresets.default
 
@@ -658,8 +676,85 @@ export const namedThemeOutputs = async (source, root) => {
     })
   )
 
+  const packSources = Object.fromEntries(
+    readingNames.map(name => {
+      const recipe = readings[name]
+      const modes = Object.fromEntries(
+        schemes.map(scheme => [
+          scheme,
+          {
+            brand: recipe[scheme]['brand-solid'],
+            ...recipe[scheme],
+            'ui-font': resolved[name].typography?.family ?? 'Inter',
+            'ui-radius-sm': `${recipe.radii.sm}px`,
+            'ui-radius': `${recipe.radii.md}px`,
+            'ui-radius-lg': `${recipe.radii.lg}px`
+          }
+        ])
+      )
+      const gradient = recipe.brandGradient
+      const brandGradient = gradient
+        ? {
+            light: { angle: gradient.angle, stops: gradient.light },
+            dark: { angle: gradient.angle, stops: gradient.dark }
+          }
+        : undefined
+      return [name, { name: pascal(name), modes, brandGradient }]
+    })
+  )
+
+  const arkThemes = themes.map(([name, theme]) => {
+    const family = theme.typography?.family ?? 'Inter'
+    return `  static readonly ${pascal(name)}: LumenNamedTheme = new LumenNamedTheme(
+    ${JSON.stringify(theme.light, null, 2)},
+    ${JSON.stringify(theme.dark, null, 2)},
+    'Lumen ${family}'
+  )`
+  })
+
   return [
     ...css,
+    [
+      'packages/core/src/reading-theme-packs.generated.ts',
+      `${generated}
+export const readingThemePacks = ${JSON.stringify(packSources, null, 2)} as const
+`
+    ],
+    [
+      'packages/arkui/src/main/ets/theme/NamedThemes.generated.ts',
+      `${generated}
+import type { LumenColorPalette } from '../tokens/Tokens.generated'
+
+export class LumenNamedTheme {
+  readonly light: LumenColorPalette
+  readonly dark: LumenColorPalette
+  readonly fontFamily: string
+
+  constructor(light: LumenColorPalette, dark: LumenColorPalette, fontFamily: string) {
+    this.light = light
+    this.dark = dark
+    this.fontFamily = fontFamily
+  }
+}
+
+export class LumenNamedThemes {
+${arkThemes.join('\n')}
+}
+`
+    ],
+    [
+      'packages/core/src/motion-presets.generated.ts',
+      `${generated}\nexport const lumenPresetMotionIntensities = ${JSON.stringify(Object.fromEntries(motion), null, 2)} as const\n`
+    ],
+    [
+      'packages/arkui/src/main/ets/theme/MotionPresets.generated.ts',
+      `${generated}
+export const presetMotionIntensity = (preset?: string): 'calm' | 'standard' | 'expressive' => {
+${arkMotion.join('\n')}
+  return 'standard'
+}
+`
+    ],
     ...themes.map(([name, theme]) => [
       `packages/react-native/src/themes/${name}.generated.ts`,
       `${generated}\nexport const ${name}Theme = ${JSON.stringify(theme, null, 2)} as const\n`
@@ -670,7 +765,14 @@ export const namedThemeOutputs = async (source, root) => {
     ],
     [
       'packages/compose/src/main/kotlin/com/santi020k/lumen/NamedThemes.generated.kt',
-      `${generated}\npackage com.santi020k.lumen\n\nimport androidx.compose.ui.graphics.Color\n\nobject LumenNamedThemes {\n${themes.map(kotlinTheme).join('\n\n')}\n}\n`
+      `${generated}\npackage com.santi020k.lumen\n\nimport androidx.compose.ui.graphics.Color\n\nobject LumenNamedThemes {\n${themes.map(kotlinTheme).join('\n\n')}
+
+    internal fun motionIntensity(theme: LumenNamedTheme): LumenMotionIntensity = when {
+${kotlinMotion.join('\n')}
+        else -> LumenMotionIntensity.Standard
+    }
+}
+`
     ]
   ]
 }

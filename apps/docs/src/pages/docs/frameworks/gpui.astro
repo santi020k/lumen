@@ -4,6 +4,7 @@ import { Breadcrumb, Card, Link, Note, Table } from '@santi020k/lumen-astro'
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
+import InstallCommandList from '../../../components/InstallCommandList.astro'
 import {
   gpuiAssetSourceSnippet,
   gpuiCargoAllFeaturesToml,
@@ -15,7 +16,6 @@ import {
   gpuiCustomPaletteSnippet,
   gpuiFeatures,
   gpuiFlavors,
-  gpuiInstallCommand,
   gpuiKitApplySnippet,
   gpuiPresets,
   gpuiRawSnippet,
@@ -69,7 +69,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       stats={[
         { label: 'Crate', value: gpuiCrate.name },
         { label: 'Dependencies', value: '0 required' },
-        { label: 'Themes', value: '14 + custom' }
+        { label: 'Themes', value: `${gpuiPresets.length * 2} + custom` }
       ]}
       title="GPUI"
     >
@@ -90,6 +90,12 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         churn. Pair it with <code>gpui-kit</code> / <code>gpui-component</code> (or{' '}
         <code>lumen-gpui-ce</code> on gpui-ce) for desktop widgets, or use its <code>to_u32_rgb()</code> /{' '}
         <code>to_hsla()</code> helpers directly in raw GPUI.
+      </p>
+      <p>
+        For v7, check the <Link href="/docs/migrations/v6-to-v7#gpui-palette-types">palette types</Link>{' '}
+        and <Link href="/docs/migrations/v6-to-v7#gpui-ce-icon-assets">GPUI CE icon assets</Link>.
+        The <Link href="/docs/whats-new/v7#gpui-desktop-controls">new desktop controls</Link>{' '}
+        use callbacks so your app handles message actions, prompt suggestions and source links.
       </p>
     </Note>
 
@@ -116,7 +122,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="grid gap-4">
         <Card variant="muted" class="space-y-2">
           <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Cargo</p>
-          <CodeBlock code={gpuiInstallCommand} lang="bash" />
+          <InstallCommandList packageName={gpuiCrate.name} />
         </Card>
         <Card variant="muted" class="space-y-2">
           <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Minimal Cargo.toml</p>
@@ -168,7 +174,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="presets-title" class="text-xl font-bold text-ink">Built-in presets</h2>
         <p class="text-sm/6 text-ink-soft">
-          All eight presets ship both <code>LumenScheme::Light</code> and <code>LumenScheme::Dark</code>{' '}
+          Each preset ships both <code>LumenScheme::Light</code> and <code>LumenScheme::Dark</code>{' '}
           from canonical <code>tokens/lumen.tokens.json</code> values.
         </p>
       </div>
@@ -240,7 +246,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
           is a community fork of Zed's GPUI. For widgets, theme switching, and the theme picker, use{' '}
           <Link href="#lumen-gpui-ce-title">lumen-gpui-ce</Link>. <code>lumen-gpui-theme</code> has no GPUI
           dependency, so its typed tokens, bundled fonts, and Lucide icons also work there unchanged on plain elements.
-          The <code>ThemeSet</code> JSON needs <code>gpui-component</code>, which pins Zed's <code>gpui-pre</code>.
+          The <code>ThemeSet</code> JSON needs <code>gpui-component</code>, which uses Zed's <code>gpui</code> 0.3.
         </p>
       </div>
       <Table>
@@ -283,15 +289,25 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
 
     <section class="docs-section space-y-4" aria-labelledby="lumen-gpui-title">
       <div class="docs-section-heading">
-        <h2 id="lumen-gpui-title" class="text-xl font-bold text-ink">lumen-gpui: setup, theme picker &amp; AI widgets</h2>
+        <h2 id="lumen-gpui-title" class="text-xl font-bold text-ink">lumen-gpui controls, theme picker &amp; AI widgets</h2>
         <p class="text-sm/6 text-ink-soft">
-          <code>lumen-gpui</code> builds on <code>gpui-kit</code> 0.12 and this crate. One{' '}
+          <code>lumen-gpui</code> builds on <code>gpui-kit</code> 1.0 and this crate. One{' '}
           <code>init</code> call registers the fonts and installs a preset, theme switches survive{' '}
           <code>gpui-component</code>'s system-appearance sync, and the AI widgets follow the same
           contracts as Lumen's web, Dioxus, and native components. It doesn't run on gpui-ce; use{' '}
           <Link href="#lumen-gpui-ce-title">lumen-gpui-ce</Link> there.
         </p>
+        <p class="text-sm/6 text-ink-soft">
+          The Lumen 7 development version of <code>lumen-gpui</code> adds controls including{' '}
+          <code>Button</code>, <code>Input</code>, <code>Switch</code>, <code>SidebarItem</code> and{' '}
+          <code>DropdownMenu</code>. For narrow toolbars, use <code>compact(true)</code> on{' '}
+          <code>Segmented</code> to show the same options and selection in a menu. For review
+          windows, combine <code>ImageComparison</code>, <code>StepNavigation</code> and{' '}
+          <code>Filmstrip</code>, or pair <code>CodeDiff</code> with <code>ChangeMinimap</code>.
+          These review controls require <code>gpui-kit</code>.
+        </p>
       </div>
+      <InstallCommandList packageName="lumen-gpui" />
       <Table>
         <table>
           <thead>
@@ -340,6 +356,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
           Rust {lumenGpuiCe.msrv} or later; see the <Link href={lumenGpuiCe.readmeUrl}>crate README</Link>.
         </p>
       </div>
+      <InstallCommandList packageName={lumenGpuiCe.name} />
       <div class="grid gap-4">
         <Card variant="muted" class="space-y-2">
           <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Cargo.toml</p>
@@ -360,8 +377,8 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       <div class="docs-section-heading">
         <h2 id="showcase-title" class="text-xl font-bold text-ink">Run the native desktop showcase</h2>
         <p class="text-sm/6 text-ink-soft">
-          Launch the standalone <code>gpui-kit 0.12</code> showcase crate in this repository to inspect
-          all 16 themes, bundled variable fonts, and Lucide SVGs in a real GPU-rendered window.
+          Launch the standalone <code>gpui-kit 1.0</code> showcase crate in this repository to inspect
+          all {gpuiPresets.length * 2} themes, bundled variable fonts, and Lucide SVGs in a real GPU-rendered window.
           Also see <Link href="/docs/frameworks/dioxus">Dioxus</Link> for full Rust component parity
           and <Link href="/docs/frameworks/tauri">Tauri v2</Link> for webview-based Rust desktop apps.
         </p>

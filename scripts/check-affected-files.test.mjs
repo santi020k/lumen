@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -57,4 +57,49 @@ test('ignores committed affected files that were deleted during local version pr
   } finally {
     rmSync(repository, { force: true, recursive: true })
   }
+})
+
+test('a release diff larger than one MiB runs full checks without passing all paths as arguments', () => {
+  const repository = mkdtempSync(join(tmpdir(), 'lumen-affected-release-'))
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
+  const git = args => run('git', args, repository, env)
+
+  try {
+    git(['init', '--quiet'])
+    git(['config', 'user.email', 'lumen@example.com'])
+    git(['config', 'user.name', 'Lumen Test'])
+    git(['commit', '--allow-empty', '--quiet', '-m', 'base'])
+
+    const section = 'a'.repeat(180)
+    const docs = join(repository, 'docs', section, section, section, section)
+
+    mkdirSync(docs, { recursive: true })
+    for (let index = 0; index < 1500; index += 1) writeFileSync(join(docs, `${index}.md`), '')
+
+    git(['add', 'docs'])
+    git(['commit', '--quiet', '-m', 'release'])
+    writeFileSync(join(repository, 'pnpm'), '#!/bin/sh\necho "$@"\n', { mode: 0o755 })
+
+    const output = run(process.execPath, [scriptPath], repository, {
+      ...env,
+      PATH: `${repository}:${env.PATH}`,
+      TURBO_SCM_BASE: 'HEAD^',
+      TURBO_SCM_HEAD: git(['rev-parse', 'HEAD']).trim()
+    })
+
+    assert.deepEqual(output.trim().split('\n'), ['run lint', 'run lint:spell'])
+  } finally {
+    rmSync(repository, { force: true, recursive: true })
+  }
+})
+
+test('runs Astro Doctor through the docs script when docs templates or its settings change', () => {
+  const source = readFileSync(scriptPath, 'utf8')
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  const docs = JSON.parse(readFileSync(new URL('../apps/docs/package.json', import.meta.url), 'utf8'))
+
+  assert.equal(scripts['lint:astro'], 'pnpm --filter @santi020k/lumen-docs run doctor')
+  assert.match(docs.scripts.doctor, /--fail-on warning --baseline \.astro-doctor-baseline\.json$/u)
+  assert.match(source, /run\('pnpm', \['run', 'lint:astro'\]\)/u)
+  assert.match(scripts['validate:repo'], /pnpm run lint:astro/u)
 })

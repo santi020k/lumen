@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
@@ -22,7 +20,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 
@@ -92,9 +89,20 @@ fun LumenRichTextEditor(
     errorMessage: String? = null,
     formatLabel: (LumenRichTextFormat) -> String = { it.name }
 ) {
-    var composition by remember { mutableStateOf<TextRange?>(null) }
     val clampedSelection = TextRange(selection.start.coerceIn(0, document.text.length),
         selection.end.coerceIn(0, document.text.length))
+    val state = rememberLumenControlledField(document.text, clampedSelection) { text, range ->
+        if (enabled && !readOnly && text != document.text) onDocumentChange(document.replacing(text))
+        if (enabled) onSelectionChange(range)
+    }
+    val formatText = remember(document) {
+        val styles = document.annotated().spanStyles
+        OutputTransformation {
+            styles.forEach { span ->
+                if (span.end <= length) addStyle(span.item, span.start, span.end)
+            }
+        }
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
         LumenText(label)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
@@ -109,13 +117,8 @@ fun LumenRichTextEditor(
                     }) { LumenText(formatLabel(format)) }
             }
         }
-        BasicTextField(value = TextFieldValue(document.annotated(), clampedSelection,
-            composition?.takeIf { it.min >= 0 && it.max <= document.text.length }),
-            onValueChange = { value ->
-                composition = value.composition
-                if (enabled && !readOnly && value.text != document.text) onDocumentChange(document.replacing(value.text))
-                if (enabled) onSelectionChange(value.selection)
-            }, enabled = enabled, readOnly = readOnly,
+        BasicTextField(
+            state = state, enabled = enabled, readOnly = readOnly, outputTransformation = formatText,
             textStyle = androidx.compose.ui.text.TextStyle(color = LocalLumenTheme.current.colors.ink),
             modifier = Modifier.heightIn(min = 120.dp).semantics {
                 contentDescription = label

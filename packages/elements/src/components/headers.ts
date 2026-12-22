@@ -1,4 +1,9 @@
-import { type LumenHeadingLevel, resolveLumenHeadingLevel, resolveLumenHeroLayout } from '@santi020k/lumen-core'
+import {
+  type LumenHeadingLevel,
+  resolveLumenHeadingLevel,
+  resolveLumenHeroLayout,
+  resolveLumenSectionHelp
+} from '@santi020k/lumen-core'
 
 import {
   defineLumenElement,
@@ -32,7 +37,7 @@ abstract class LumenHeaderLayoutElement extends LumenElement {
   protected abstract readonly partPrefix: HeaderPrefix
   protected abstract readonly defaultHeadingLevel: LumenHeadingLevel
   protected parsed = false
-  private readonly generated = new Map<TextPart | 'content' | 'count', HTMLElement>()
+  private readonly generated = new Map<TextPart | 'content' | 'count' | 'help', HTMLElement>()
   private parseWait: AbortController | undefined
 
   override connectedCallback(): void {
@@ -93,11 +98,11 @@ abstract class LumenHeaderLayoutElement extends LumenElement {
     /* Subclasses add parts. */
   }
 
-  protected generatedPart(name: TextPart | 'content' | 'count'): HTMLElement | undefined {
+  protected generatedPart(name: TextPart | 'content' | 'count' | 'help'): HTMLElement | undefined {
     return this.generated.get(name)
   }
 
-  protected setGeneratedPart(name: TextPart | 'content' | 'count', element: HTMLElement | undefined): void {
+  protected setGeneratedPart(name: TextPart | 'content' | 'count' | 'help', element: HTMLElement | undefined): void {
     if (element) this.generated.set(name, element)
     else this.generated.delete(name)
   }
@@ -111,7 +116,7 @@ abstract class LumenHeaderLayoutElement extends LumenElement {
     return undefined
   }
 
-  protected removeGenerated(name: TextPart | 'content' | 'count'): void {
+  protected removeGenerated(name: TextPart | 'content' | 'count' | 'help'): void {
     this.generated.get(name)?.remove()
 
     this.generated.delete(name)
@@ -127,7 +132,7 @@ abstract class LumenHeaderLayoutElement extends LumenElement {
     if (content?.childElementCount === 0) this.removeGenerated('content')
   }
 
-  private content(): HTMLElement {
+  protected content(): HTMLElement {
     const slot = `${this.partPrefix}-content`
     const existing = this.generated.get('content') ?? this.querySelector<HTMLElement>(`:scope > [data-slot="${slot}"]`)
 
@@ -247,11 +252,13 @@ export class LumenPageHeaderElement extends LumenHeaderLayoutElement {
   protected readonly partPrefix = 'page-header'
 }
 
+let sectionHelpSequence = 0
+
 export const lumenSectionHeaderElementConfig = {
   attributeClasses: { size: { sm: 'ui-section-header--sm' } },
   baseClassName: 'ui-section-header',
   defaults: { 'data-slot': 'section-header' },
-  observedAttributes: [...headerTextAttributes, 'count', 'size'],
+  observedAttributes: [...headerTextAttributes, 'count', 'help', 'help-label', 'help-mode', 'size'],
   tagName: 'lumen-section-header'
 } as const satisfies LumenElementConfig
 
@@ -266,7 +273,62 @@ export class LumenSectionHeaderElement extends LumenHeaderLayoutElement {
   protected readonly defaultHeadingLevel = 2
   protected readonly partPrefix = 'section-header'
 
+  private syncHelp(): void {
+    const existing = this.generatedPart('help')
+    const hint = resolveLumenSectionHelp(
+      this.getAttribute('help'),
+      this.getAttribute('help-label'),
+      this.getAttribute('help-mode')
+    )
+
+    if (!hint || this.authoredPart('section-header-help', existing)) {
+      this.removeGenerated('help')
+
+      return
+    }
+
+    const doc = this.ownerDocument
+    const wrapper = existing ?? doc.createElement('div')
+
+    wrapper.className = 'ui-section-header__help'
+    wrapper.dataset.slot = 'section-header-help'
+
+    const trigger = wrapper.querySelector(hint.inline ? 'summary' : 'button')
+    const panel = wrapper.querySelector(hint.inline ? 'p' : '[popover]')
+
+    if (trigger && panel) {
+      if (trigger.textContent !== hint.label) trigger.textContent = hint.label
+      if (panel.textContent !== hint.text) panel.textContent = hint.text
+    } else if (hint.inline) {
+      const details = doc.createElement('details')
+      const summary = doc.createElement('summary')
+      const paragraph = doc.createElement('p')
+
+      summary.textContent = hint.label
+      paragraph.textContent = hint.text
+      details.append(summary, paragraph)
+      wrapper.replaceChildren(details)
+    } else {
+      const button = doc.createElement('button')
+      const popover = doc.createElement('div')
+
+      sectionHelpSequence += 1
+      popover.id = `ui-element-section-help-${sectionHelpSequence}`
+      popover.setAttribute('popover', 'auto')
+      popover.textContent = hint.text
+      button.type = 'button'
+      button.textContent = hint.label
+      button.setAttribute('popovertarget', popover.id)
+      wrapper.replaceChildren(button, popover)
+    }
+
+    if (!wrapper.parentElement) this.content().append(wrapper)
+    this.setGeneratedPart('help', wrapper)
+  }
+
   protected override syncExtraParts(): void {
+    this.syncHelp()
+
     const generated = this.generatedPart('count')
     const text = readLumenTextAttribute(this, 'count')
     const title = this.querySelector<HTMLElement>('[data-slot="section-header-title"]')

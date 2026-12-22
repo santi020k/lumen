@@ -1,4 +1,5 @@
 import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+import { monoTheme } from '@santi020k/lumen-react-native/themes/mono'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 import { describe, expect, test as it, test, vi } from 'vitest'
@@ -23,12 +24,14 @@ describe('playground appearance', () => {
       'Voltage',
       'Signal',
       'Studio',
+      'Mono',
       'Aura',
       'santi020k'
     ])
     for (const option of themePresetOptions) expect(isThemePreset(option.value)).toBe(true)
     expect(isThemePreset('unknown')).toBe(false)
     expect(isThemePreset('studio')).toBe(true)
+    expect(isThemePreset('mono')).toBe(true)
     expect(isThemePreset('aura')).toBe(true)
     expect(isThemePreset('field')).toBe(false)
     expect(isThemePreset('clay')).toBe(false)
@@ -85,6 +88,16 @@ test('Studio keeps flat compact cards, ink actions and a blue chart brand in bot
     })
     expect(studio.colors.brandSolid).toBe(studio.colors.ink)
     expect(studio.chartColors.series1).toBe(studioTheme.chartBrand[scheme])
+  }
+})
+
+test('Mono keeps square corners, compact controls and JetBrains Mono in both schemes', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const mono = createPlaygroundTheme('mono', scheme)
+
+    expect(mono.colors).toEqual(monoTheme[scheme])
+    expect(mono.radii).toMatchObject({ sm: 0, md: 0, lg: 0 })
+    expect(mono.appearance).toMatchObject({ density: 'compact', flatCards: true, fontFamily: 'JetBrains Mono' })
   }
 })
 

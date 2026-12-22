@@ -1,7 +1,5 @@
 //! [`BarChart`]: grouped or stacked bars, vertical or horizontal.
 
-use std::fmt::Write as _;
-
 use dioxus::prelude::*;
 
 use super::activation::{ChartDatumActivation, DatumAction, motion_key};
@@ -15,7 +13,7 @@ use super::geometry::{
     chart_size,
 };
 use super::model::{ChartDatum, ChartLabels, ChartSeries, ChartX, format_with, summarize};
-use super::native_paints::paint_attributes;
+use super::native_paints::{paint_attributes, plot_style};
 use super::scale::{
     CategoryTick, CategoryTickOptions, align_series, category_ticks, chart_categories,
     fitted_label, has_chart_data, scale_value,
@@ -301,13 +299,7 @@ pub fn BarChart(props: BarChartProps) -> Element {
     );
     let viewbox_width = js_number(geometry.width);
     let viewbox_height = js_number(geometry.height);
-    let mut svg_style = format!("--ui-chart-viewbox-width: {viewbox_width}");
-    if native_paints.is_some() {
-        let _ = write!(
-            svg_style,
-            ";width:{viewbox_width}px;height:auto;max-width:100%;min-width:0;aspect-ratio:{viewbox_width}/{viewbox_height}"
-        );
-    }
+    let svg_style = plot_style(native_paints, &viewbox_width, &viewbox_height);
     let left = js_number(margin.left);
     let right = js_number(plot_end);
     let top = js_number(margin.top);

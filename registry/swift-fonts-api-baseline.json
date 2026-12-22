@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "module": "LumenFonts",
+  "maturity": "stable",
+  "platforms": {
+    "macOS": {
+      "minimumVersion": "13",
+      "supported": [
+        {
+          "declaration": "enum LumenFonts",
+          "kind": "swift.enum",
+          "path": ["LumenFonts"],
+          "precise": "s:10LumenFontsAAO"
+        },
+        {
+          "declaration": "@discardableResult static func register() -> Set<String>",
+          "kind": "swift.type.method",
+          "path": ["LumenFonts", "register()"],
+          "precise": "s:10LumenFontsAAO8registerShySSGyFZ"
+        }
+      ],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    },
+    "iOS": {
+      "minimumVersion": "16",
+      "supported": [
+        {
+          "declaration": "enum LumenFonts",
+          "kind": "swift.enum",
+          "path": ["LumenFonts"],
+          "precise": "s:10LumenFontsAAO"
+        },
+        {
+          "declaration": "@discardableResult static func register() -> Set<String>",
+          "kind": "swift.type.method",
+          "path": ["LumenFonts", "register()"],
+          "precise": "s:10LumenFontsAAO8registerShySSGyFZ"
+        }
+      ],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    },
+    "tvOS": {
+      "minimumVersion": "16",
+      "supported": [
+        {
+          "declaration": "enum LumenFonts",
+          "kind": "swift.enum",
+          "path": ["LumenFonts"],
+          "precise": "s:10LumenFontsAAO"
+        },
+        {
+          "declaration": "@discardableResult static func register() -> Set<String>",
+          "kind": "swift.type.method",
+          "path": ["LumenFonts", "register()"],
+          "precise": "s:10LumenFontsAAO8registerShySSGyFZ"
+        }
+      ],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    },
+    "visionOS": {
+      "minimumVersion": "1",
+      "supported": [
+        {
+          "declaration": "enum LumenFonts",
+          "kind": "swift.enum",
+          "path": ["LumenFonts"],
+          "precise": "s:10LumenFontsAAO"
+        },
+        {
+          "declaration": "@discardableResult static func register() -> Set<String>",
+          "kind": "swift.type.method",
+          "path": ["LumenFonts", "register()"],
+          "precise": "s:10LumenFontsAAO8registerShySSGyFZ"
+        }
+      ],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    },
+    "watchOS": {
+      "minimumVersion": "9",
+      "supported": [
+        {
+          "declaration": "enum LumenFonts",
+          "kind": "swift.enum",
+          "path": ["LumenFonts"],
+          "precise": "s:10LumenFontsAAO"
+        },
+        {
+          "declaration": "@discardableResult static func register() -> Set<String>",
+          "kind": "swift.type.method",
+          "path": ["LumenFonts", "register()"],
+          "precise": "s:10LumenFontsAAO8registerShySSGyFZ"
+        }
+      ],
+      "experimental": [],
+      "deprecated": [],
+      "unclassified": []
+    }
+  }
+}

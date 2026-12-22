@@ -151,7 +151,7 @@ public struct LumenAlert<Content: View>: View {
 
         // Text stays in ink on every tone; the opaque tinted surface carries the status.
         HStack(alignment: .top, spacing: LumenSpacing.md) {
-            LumenIcon(name: statusIcon, size: .md, color: theme.colors.ink)
+            LumenIcon(statusIcon, size: .md, color: theme.colors.ink)
             content.frame(maxWidth: .infinity, alignment: .leading)
         }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,7 +164,7 @@ public struct LumenAlert<Content: View>: View {
             }
     }
 
-    private var statusIcon: LumenIconName {
+    private var statusIcon: LumenIconSource {
         switch variant {
         case .default: .info
         case .destructive: .octagonX
@@ -207,6 +207,10 @@ public struct LumenProgressValue: Equatable, Sendable {
 
     public var fraction: Double { value / max }
 
+    func percent(in locale: Locale, format: ((Double, Locale) -> String)?) -> String {
+        format?(fraction, locale) ?? fraction.formatted(.percent.precision(.fractionLength(0)).locale(locale))
+    }
+
     public static func resolve(value: Double, max: Double) -> LumenProgressValue {
         let safeMax = max.isFinite && max > 0 ? max : 100
         let finiteValue = value.isFinite ? value : 0
@@ -218,8 +222,10 @@ public struct LumenProgressValue: Equatable, Sendable {
 
 public struct LumenProgress: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.locale) private var locale
 
-    private let label: String?
+    private let label: LumenTextContent
+    private let formatPercent: ((Double, Locale) -> String)?
     private let progress: LumenProgressValue
 
     public init(
@@ -227,8 +233,20 @@ public struct LumenProgress: View {
         max: Double = 100,
         label: String? = nil
     ) {
+        self.init(value: value, max: max, label: label.map(LumenTextContent.verbatim) ?? .localizedKey("Progress"))
+    }
+
+    /// VoiceOver reads the supplied name and a localized percentage. Custom formatters
+    /// receive a normalized fraction (0 through 1) and the current SwiftUI locale.
+    public init(
+        value: Double = 0,
+        max: Double = 100,
+        label: LumenTextContent,
+        formatPercent: ((Double, Locale) -> String)? = nil
+    ) {
         progress = LumenProgressValue.resolve(value: value, max: max)
         self.label = label
+        self.formatPercent = formatPercent
     }
 
     public var body: some View {
@@ -242,8 +260,8 @@ public struct LumenProgress: View {
         }
         .frame(height: LumenSpacing.sm)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(label ?? "Progress"))
-        .accessibilityValue(Text("\(Int(progress.fraction * 100)) percent"))
+        .accessibilityLabel(label.text)
+        .accessibilityValue(Text(verbatim: progress.percent(in: locale, format: formatPercent)))
     }
 }
 

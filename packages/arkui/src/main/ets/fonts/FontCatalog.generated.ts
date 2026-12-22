@@ -6,7 +6,8 @@ export enum LumenFontFamily {
   Inter = 'Lumen Inter',
   BricolageGrotesque = 'Lumen Bricolage Grotesque',
   Montserrat = 'Lumen Montserrat',
-  Geist = 'Lumen Geist'
+  Geist = 'Lumen Geist',
+  JetbrainsMono = 'Lumen JetBrains Mono'
 }
 
 export class LumenFontDefinition {
@@ -36,6 +37,8 @@ export const lumenFontDefinition = (family: string): LumenFontDefinition | undef
       return new LumenFontDefinition(LumenFontFamily.Montserrat, 'Montserrat.ttf', 100, 900)
     case LumenFontFamily.Geist:
       return new LumenFontDefinition(LumenFontFamily.Geist, 'Geist.ttf', 100, 900)
+    case LumenFontFamily.JetbrainsMono:
+      return new LumenFontDefinition(LumenFontFamily.JetbrainsMono, 'JetBrainsMono.ttf', 100, 800)
     default:
       return undefined
   }

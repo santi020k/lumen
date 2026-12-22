@@ -10,6 +10,7 @@ export type PlaygroundFontState = Readonly<Record<LumenThemeFontId, boolean>>
 const unloadedFonts: PlaygroundFontState = {
   geist: false,
   inter: false,
+  'jetbrains-mono': false,
   manrope: false,
   montserrat: false,
   'bricolage-grotesque': false
@@ -29,6 +30,7 @@ const fontSource = (id: LumenThemeFontId) => {
 const sources = {
   geist: fontSource('geist'),
   inter: fontSource('inter'),
+  'jetbrains-mono': fontSource('jetbrains-mono'),
   manrope: fontSource('manrope'),
   montserrat: fontSource('montserrat'),
   'bricolage-grotesque': fontSource('bricolage-grotesque')
@@ -40,6 +42,7 @@ export const PlaygroundFontsContext = createContext<PlaygroundFontState>(unloade
 export const usePlaygroundFonts = (): PlaygroundFontState => {
   const [geist, geistError] = useFonts(sources.geist)
   const [inter, interError] = useFonts(sources.inter)
+  const [mono, monoError] = useFonts(sources['jetbrains-mono'])
   const [manrope, manropeError] = useFonts(sources.manrope)
   const [montserrat, montserratError] = useFonts(sources.montserrat)
   const [bricolage, bricolageError] = useFonts(sources['bricolage-grotesque'])
@@ -47,6 +50,7 @@ export const usePlaygroundFonts = (): PlaygroundFontState => {
   return {
     geist: geist && geistError === null,
     inter: inter && interError === null,
+    'jetbrains-mono': mono && monoError === null,
     manrope: manrope && manropeError === null,
     montserrat: montserrat && montserratError === null,
     'bricolage-grotesque': bricolage && bricolageError === null
@@ -55,7 +59,7 @@ export const usePlaygroundFonts = (): PlaygroundFontState => {
 
 export const isPlaygroundFontLoaded = (preset: ThemePreset, fonts: PlaygroundFontState): boolean => {
   const family = createPlaygroundTheme(preset, 'light').appearance?.fontFamily
-  const ids = ['geist', 'inter', 'manrope', 'montserrat', 'bricolage-grotesque'] as const
+  const ids = ['geist', 'inter', 'jetbrains-mono', 'manrope', 'montserrat', 'bricolage-grotesque'] as const
   const id = ids.find(candidate => lumenThemeFonts[candidate].family === family)
 
   return id ? fonts[id] : true

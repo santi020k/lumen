@@ -45,7 +45,9 @@ test('home theme choices stay readable without JavaScript', async ({ browser }) 
 
   const section = page.locator('#themes')
 
-  await expect(section.getByRole('group', { name: 'Preview a theme' }).getByRole('button')).toHaveCount(8)
+  const choices = section.getByRole('group', { name: 'Preview a theme' })
+  await expect(choices.getByRole('button')).toHaveCount(9)
+  await expect(choices.getByRole('button', { name: 'Mono', exact: true })).toBeVisible()
   await expect(section.locator('[data-home-themes-stage]')).toHaveAttribute('data-lumen-preset', 'default')
   await context.close()
 })

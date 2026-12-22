@@ -1,9 +1,11 @@
 name: Apple native checks
-# cspell:words simctl ARCHS
+# cspell:words bootstatus simctl ARCHS xctestrun
 
 on:
   pull_request:
     branches: [main]
+    # A draft release pull request defers its macOS gates; marking it ready runs them.
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch: {}
 
 permissions:
@@ -45,6 +47,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          PULL_REQUEST_DRAFT: ${{ github.event.pull_request.draft }}
         run: >-
           node scripts/classify-workflow-paths.mjs apple
           --base "$BASE_SHA" --head "$HEAD_SHA" --output "$GITHUB_OUTPUT"
@@ -55,14 +58,14 @@ jobs:
     if: always() && github.event.repository.private == false
     # Keep every required check name present. Unaffected ordinary PR checks only
     # validate the plan on Linux; release and manual runs always select macOS.
-    runs-on: ${{ needs.classify.outputs[matrix.check] == 'true' && 'macos-26' || 'ubuntu-latest' }}
-    timeout-minutes: 45
+    runs-on: ${{ needs.classify.outputs[matrix.check] == 'true' && 'xcode-27' || 'ubuntu-latest' }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        check: [swift, react-native, visual, framework-visual]
+        check: [react-native, visual, framework-visual]
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_NATIVE_SETUP_READY: "1"
       LUMEN_PLAYWRIGHT_READY: "1"
     steps:
@@ -75,7 +78,7 @@ jobs:
           test "$CLASSIFICATION_RESULT" = success
           case "$SELECTED" in
             true) echo "Running Apple gate ($SCOPE_REASON)." ;;
-            false) echo "Apple gate is unaffected by these owned inputs." ;;
+            false) echo "Apple gate is not selected ($SCOPE_REASON)." ;;
             *) echo "Missing or invalid Apple scope." >&2; exit 1 ;;
           esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -85,42 +88,16 @@ jobs:
       - name: Verify stable Apple toolchain
         if: needs.classify.outputs[matrix.check] == 'true'
         run: apps/playground-apple/scripts/check-app-store-toolchain.sh
-      - uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+      - uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         if: needs.classify.outputs[matrix.check] == 'true'
         with:
+          cache-save: default-branch
           node-version: 22.x
-      # Pull requests only read Swift build caches. The cache seeding workflow writes them
-      # from main, where every pull request can restore them.
-      - name: Restore Swift build cache
-        if: needs.classify.outputs[matrix.check] == 'true' && matrix.check == 'swift'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift') }}
-          restore-keys: swift-${{ runner.os }}-${{ runner.arch }}-26.5-
-      - name: Restore playground Swift build cache
-        if: needs.classify.outputs[matrix.check] == 'true' && matrix.check == 'swift'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
-          restore-keys: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-
       - name: Set up cached browsers
         if: needs.classify.outputs[matrix.check] == 'true' && (matrix.check == 'visual' || matrix.check == 'framework-visual')
         uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
-      - name: Ensure watchOS simulator support
-        if: needs.classify.outputs[matrix.check] == 'true' && matrix.check == 'swift'
-        # CoreSimulator can still be starting on a fresh runner, which fails the download with
-        # "Unable to connect to simulator".
-        run: |
-          for attempt in 1 2 3; do
-            xcodebuild -downloadPlatform watchOS && exit 0
-            echo "::warning::The watchOS platform download failed on attempt ${attempt}."
-            sleep 30
-          done
-          exit 1
       - name: Run equivalent Apple gate
         if: needs.classify.outputs[matrix.check] == 'true'
         run: apps/playground-apple/ci_scripts/run-native-checks.sh "${{ matrix.check }}"
@@ -133,17 +110,105 @@ jobs:
             test-results
             apps/docs/test-results
             apps/playground-apple/Screenshots
-            apps/playground-apple/.build/watch-tests/Logs/Test
           retention-days: 3
+
+  # The clean consumer build and the watch simulator each need a fresh runner.
+  # Run them in parallel with separate logs and one required result.
+  swift-checks:
+    name: Run Apple ${{ matrix.check }}
+    needs: classify
+    if: github.event.repository.private == false && needs.classify.outputs.swift == 'true'
+    runs-on: xcode-27
+    timeout-minutes: ${{ matrix.check == 'swift-package' && 90 || 60 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [swift-package, watch]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      LUMEN_NATIVE_SETUP_READY: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+      - name: Verify stable Apple toolchain
+        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
+      - uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+      # Pull requests only read Swift build caches. The cache seeding workflow writes them
+      # from main, where every pull request can restore them.
+      - name: Restore Swift build cache
+        if: matrix.check == 'swift-package'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: swift-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift') }}
+          restore-keys: swift-${{ runner.os }}-${{ runner.arch }}-27.2-
+      - name: Restore playground Swift build cache
+        if: matrix.check == 'swift-package'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/playground-apple/.build
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
+          restore-keys: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-
+      - name: Ensure watchOS simulator support
+        # CoreSimulator can still be starting on a fresh runner, which fails the download with
+        # "Unable to connect to simulator".
+        run: |
+          for attempt in 1 2 3; do
+            xcodebuild -downloadPlatform watchOS && exit 0
+            echo "::warning::The watchOS platform download failed on attempt ${attempt}."
+            sleep 30
+          done
+          exit 1
+      - name: Create a watch simulator matching the Xcode 27.2 runtime
+        if: matrix.check == 'watch'
+        run: |
+          device_id="$(xcrun simctl create 'Lumen Watch' \
+            com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm \
+            com.apple.CoreSimulator.SimRuntime.watchOS-27-2)"
+          test -n "$device_id"
+          echo "LUMEN_WATCH_SIMULATOR_UDID=$device_id" >> "$GITHUB_ENV"
+      - name: Run the selected Swift checks
+        run: apps/playground-apple/ci_scripts/run-native-checks.sh "${{ matrix.check }}"
+      - name: Keep watch test results
+        if: failure() && matrix.check == 'watch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apple-watch-failure-${{ github.run_attempt }}
+          path: apps/playground-apple/.build/watch-tests/Logs/Test
+          retention-days: 3
+
+  swift:
+    name: Apple swift
+    needs: [classify, swift-checks]
+    if: always() && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require Swift package and watch results
+        env:
+          CLASSIFICATION_RESULT: ${{ needs.classify.result }}
+          SELECTED: ${{ needs.classify.outputs.swift }}
+          SWIFT_RESULT: ${{ needs.swift-checks.result }}
+        run: |
+          test "$CLASSIFICATION_RESULT" = success
+          case "$SELECTED" in
+            true) test "$SWIFT_RESULT" = success ;;
+            false) test "$SWIFT_RESULT" = skipped ;;
+            *) echo "Missing or invalid Swift scope." >&2; exit 1 ;;
+          esac
 
   capture-build:
     name: Build native capture products
     needs: classify
     if: github.event.repository.private == false && needs.classify.outputs.captures == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -175,14 +240,14 @@ jobs:
     needs: [classify, capture-build]
     name: Apple capture group ${{ matrix.shard }}
     if: github.event.repository.private == false && needs.classify.outputs.captures == 'true'
-    runs-on: macos-26
-    timeout-minutes: 45
+    runs-on: xcode-27
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         shard: [0, 1, 2, 3]
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -204,7 +269,7 @@ jobs:
           echo "LUMEN_CAPTURE_PRODUCTS=$RUNNER_TEMP/capture-products" >> "$GITHUB_ENV"
       - name: Select native screenshot device
         run: |
-          device_id="$(xcrun simctl create 'Lumen CI' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-5)"
+          device_id="$(xcrun simctl create 'Lumen CI' com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
           echo "LUMEN_SIMULATOR_UDID=$device_id" >> "$GITHUB_ENV"
       - name: Capture assigned native components
         env:
@@ -217,6 +282,41 @@ jobs:
           done < "$RUNNER_TEMP/components.txt"
           CI_XCODE_CLOUD=1 apps/playground-apple/scripts/capture-component-screenshots.sh \
             apps/playground-apple/Screenshots "${components[@]}"
+      - name: Open Components from Home on iPhone and iPad
+        if: matrix.shard == 0 || matrix.shard == 1
+        env:
+          CAPTURE_SHARD: ${{ matrix.shard }}
+        run: |
+          set -o pipefail
+          device_id="$LUMEN_SIMULATOR_UDID"
+          if [[ "$CAPTURE_SHARD" == 1 ]]; then
+            xcrun simctl shutdown "$device_id"
+            device_id="$(xcrun simctl create 'Lumen iPad CI' com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4 com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
+          fi
+          # A simulator that xcodebuild boots itself can leave the UI test runner stalled while
+          # preparing; finish the first boot before testing.
+          xcrun simctl boot "$device_id" 2>/dev/null || true
+          xcrun simctl bootstatus "$device_id" -b
+          test_log="$RUNNER_TEMP/open-components.log"
+          open_components() {
+            xcodebuild -xctestrun "$LUMEN_CAPTURE_PRODUCTS"/*.xctestrun \
+              -destination "platform=iOS Simulator,id=$device_id" \
+              -parallel-testing-enabled NO \
+              -only-testing:LumenApplePlaygroundUITests/AdvancedInputTests/testOpenComponentsFromHome \
+              test-without-building 2>&1 | tee "$test_log"
+          }
+          status=0
+          open_components || status=$?
+          # Retry only startup failures. An assertion, crash or failed build stays failed.
+          if [[ "$status" != 0 ]] && {
+            grep -Fq "Timed out while launching application via Xcode." "$test_log" ||
+            { ! grep -Fq "Test Case '" "$test_log" && grep -Fq "before establishing connection" "$test_log"; }
+          }; then
+            echo "The simulator could not start the Components check. Trying once more."
+            open_components
+          else
+            exit "$status"
+          fi
       - name: Upload native captures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -266,9 +366,10 @@ jobs:
         if: needs.classify.outputs.captures == 'true'
         with:
           fetch-depth: 1
-      - uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+      - uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         if: needs.classify.outputs.captures == 'true'
         with:
+          cache-save: default-branch
           node-version: 22.x
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.classify.outputs.captures == 'true'
@@ -285,7 +386,7 @@ jobs:
 
   qualification:
     name: Apple full qualification
-    needs: [classify, checks, captures]
+    needs: [classify, checks, swift, captures]
     if: always() && github.event.repository.private == false && needs.classify.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -293,6 +394,7 @@ jobs:
       - name: Require every Apple surface before signing eligibility
         env:
           CLASSIFICATION_RESULT: ${{ needs.classify.result }}
+          SWIFT_RESULT: ${{ needs.swift.result }}
           CHECKS_RESULT: ${{ needs.checks.result }}
           CAPTURES_RESULT: ${{ needs.captures.result }}
           SWIFT_SELECTED: ${{ needs.classify.outputs.swift }}
@@ -302,6 +404,7 @@ jobs:
           FRAMEWORK_VISUAL_SELECTED: ${{ needs.classify.outputs.framework-visual }}
         run: |
           test "$CLASSIFICATION_RESULT" = success
+          test "$SWIFT_RESULT" = success
           test "$CHECKS_RESULT" = success
           test "$CAPTURES_RESULT" = success
           for selected in "$SWIFT_SELECTED" "$REACT_NATIVE_SELECTED" "$CAPTURES_SELECTED" "$VISUAL_SELECTED" "$FRAMEWORK_VISUAL_SELECTED"; do

@@ -24,7 +24,7 @@ const LumenSquareArrowUpLeftEnterIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M15.33 21H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10.33" />
+      <Path d="M15.33 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10.33" />
       <Path d="M17 11h-6v6" />
       <Path d="m20 20-9-9" />
   </Svg>

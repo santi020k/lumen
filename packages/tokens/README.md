@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -35,6 +35,9 @@ Community Group token types and carries the semantic light and dark colors, spac
 typography, motion, and elevation shared by every adapter.
 
 ## Install
+
+Install the published JSON document directly. It has no dependencies and works without
+a Lumen framework adapter.
 
 ```bash
 pnpm add @santi020k/lumen-tokens
@@ -72,7 +75,9 @@ Platform packages expose native generated values, so most application code shoul
 
 The `$extensions["com.santi020k.lumen"].readingThemes` object contains Paper, Luminous, Voltage,
 Signal, Classic, Studio and Aura light and dark colors as opaque HSL channels, corner radii in
-logical pixels, and the editorial heading preference. A theme can also carry an optional
+logical pixels, and the editorial heading preference. The optional `motionIntensity` field sets
+the default to `expressive` for Aura and Signal and `calm` for Studio. An omitted field means
+`standard`. A theme can also carry an optional
 `brandGradient`: an angle and two or three HSL stops per scheme. Aura's is a violet-to-blue
 gradient; `brandSolid` stays the solid fallback for adapters that can't draw it. See the [appearance guide](../../docs/appearance-presets.md#named-themes-on-mobile)
 to use the generated definitions on a phone or tablet.
@@ -88,3 +93,14 @@ to use the generated definitions on a phone or tablet.
 
 Part of [Lumen UI](https://lumen.santi020k.com), created by [Santiago Molina](https://santi020k.com).
 Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); third-party artwork retains its own notices.
+
+## Shared control labels
+
+Import `@santi020k/lumen-tokens/lumen.strings.json` for common action, status and search
+labels. Each key has English and Spanish values. For example, `labels.clear_search.es` is
+`Borrar búsqueda`. Hosts choose the language and can override any label.
+
+The source is `tokens/lumen.strings.json`. Run `pnpm run generate:native-strings` from the
+repository root after changes. It updates this package, Android and ArkUI string resources,
+the React Native label map and the optional Swift string catalog. The Swift catalog also includes
+literal English defaults from Swift sources. Copy it into an application before adding translations.

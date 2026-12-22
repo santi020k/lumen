@@ -119,6 +119,22 @@ export default ({ h, L }) => ({
     list: 'framework-labelledby',
     options: comboboxFrameworks
   }),
+  'combobox-clear-blank': h(L.Combobox, {
+    clearLabel: '  ',
+    defaultValue: 'Astro',
+    emptyMessage: '',
+    label: 'Framework',
+    list: 'framework-clear-blank',
+    options: comboboxFrameworks
+  }),
+  'combobox-clear-empty': h(L.Combobox, {
+    clearLabel: 'Clear framework',
+    defaultValue: 'Astro',
+    emptyMessage: 'No frameworks match',
+    label: 'Framework',
+    list: 'framework-clear',
+    options: comboboxFrameworks
+  }),
   'combobox-default': h(L.Combobox, { label: 'Framework', list: 'framework-options', options: comboboxFrameworks }),
   'combobox-disabled': h(L.Combobox, {
     defaultValue: 'Astro',
@@ -146,6 +162,50 @@ export default ({ h, L }) => ({
     readOnly: true,
     type: 'search',
     value: 'web'
+  }),
+  'combobox-select': h(L.Combobox, {
+    defaultValue: 'react',
+    label: 'Framework',
+    list: 'framework-select',
+    mode: 'select',
+    name: 'framework',
+    options: [
+      { label: 'Astro', value: 'astro' },
+      { label: 'React', value: 'react' }
+    ]
+  }),
+  'combobox-select-clear': h(L.Combobox, {
+    clearLabel: 'Clear framework',
+    defaultValue: 'react',
+    label: 'Framework',
+    list: 'framework-select-clear',
+    mode: 'select',
+    name: 'framework',
+    options: [
+      { label: 'Astro', value: 'astro' },
+      { label: 'React', value: 'react' }
+    ]
+  }),
+  'combobox-select-clear-disabled': h(L.Combobox, {
+    clearLabel: 'Clear framework',
+    defaultValue: 'react',
+    disabled: true,
+    label: 'Framework',
+    list: 'framework-select-clear-disabled',
+    mode: 'select',
+    name: 'framework',
+    options: [
+      { label: 'Astro', value: 'astro' },
+      { label: 'React', value: 'react' }
+    ]
+  }),
+  'combobox-select-empty-disabled': h(L.Combobox, {
+    disabled: true,
+    label: 'Framework',
+    list: 'framework-select-disabled',
+    mode: 'select',
+    name: 'framework',
+    options: comboboxFrameworks
   }),
   'error-summary-empty': h(L.ErrorSummary, null),
   'error-summary-field-errors': h(L.ErrorSummary, {

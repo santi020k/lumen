@@ -1,6 +1,8 @@
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import { type ComponentPropsWithoutRef, type ComponentPropsWithRef, createElement, type ElementType } from 'react'
 
+import { withLumenTransitionName } from './shared-transition.js'
+
 // Card lives apart from server-components so `@santi020k/lumen-react/components/card` loads only
 // tokens and React, not the helpers the other server components need.
 
@@ -15,13 +17,22 @@ type PrimitiveProps = ComponentPropsWithoutRef<'div'> & {
   as?: ElementType
 }
 
-const Primitive = ({ as, className, uiClassName, ...props }: PrimitiveProps & { uiClassName: string }) => {
+const Primitive = ({
+  as,
+  className,
+  style,
+  transitionName,
+  uiClassName,
+  ...props
+}: PrimitiveProps & { transitionName?: string; uiClassName: string }) => {
   const tag = as ?? 'div'
   const safeClassName = typeof className === 'string' ? className : undefined
+  const resolvedStyle = withLumenTransitionName(style, transitionName)
 
   return createElement(tag, {
     className: composeClassName(uiClassName, safeClassName),
-    ...props
+    ...props,
+    ...(resolvedStyle ? { style: resolvedStyle } : {})
   })
 }
 
@@ -34,6 +45,11 @@ export type CardProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T> & 
   'data-variant'?: CardVariant
   density?: 'comfortable' | 'compact' | 'spacious'
   glass?: LumenGlassProp
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page or view morphs from this one; names must be unique on a page.
+   */
+  transitionName?: string
   variant?: CardVariant
 }
 
@@ -69,7 +85,13 @@ export const CardHeader = <T extends ElementType = 'div'>({ as, ...props }: Card
   <Primitive {...(as ? { as } : {})} data-slot="card-header" {...props} uiClassName="ui-card__header" />
 )
 
-export type CardTitleProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T>
+export type CardTitleProps<T extends ElementType = 'div'> = LumenPrimitiveProps<T> & {
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page or view morphs from this one; names must be unique on a page.
+   */
+  transitionName?: string
+}
 
 export const CardTitle = <T extends ElementType = 'div'>({ as, ...props }: CardTitleProps<T>) => (
   <Primitive {...(as ? { as } : {})} data-slot="card-title" {...props} uiClassName="ui-card__title" />

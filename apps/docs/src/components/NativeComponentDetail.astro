@@ -85,10 +85,10 @@ const iconPlatformGuidance: Record<
   }
 > = {
   android: {
-    brandName: 'LumenIconName.BrandGithub',
+    brandName: 'LumenIcons.BrandGithub',
     customSource: 'imageVector = Icons.Default.Search',
-    interfaceName: 'LumenIconName.Search',
-    nameCollection: 'LumenIconName.entries'
+    interfaceName: 'LumenIcons.Search',
+    nameCollection: 'LumenIconCatalog.names'
   },
   apple: {
     brandName: '.brandGithub',
@@ -97,9 +97,9 @@ const iconPlatformGuidance: Record<
     nameCollection: 'LumenIconName.allCases'
   },
   'react-native': {
-    brandName: 'brand:github',
+    brandName: 'LumenBrandGithubIconGraphic',
     customSource: 'icon={ProductMark}',
-    interfaceName: 'search',
+    interfaceName: 'LumenSearchIconGraphic',
     nameCollection: 'lumenIconNames'
   }
 }
@@ -247,9 +247,18 @@ const metadata = getNativeComponentMetadata(component, guide.id)
         <p>{guide.shortLabel} icon catalog</p>
         <h2 id="icon-names-title">Choose an icon name</h2>
         <p>
-          Search the visual catalogs, copy the displayed Lumen name, then use the{' '}
-          {guide.shortLabel} spelling below. The package includes both catalogs without another
-          native dependency.
+          {guide.id === 'apple' && (
+            <>Link and import <code>LumenIcons</code> alongside <code>LumenUI</code> for catalog names.
+              For SF Symbols, <code>LumenUI</code> alone is enough.</>
+          )}
+          {guide.id === 'android' && (
+            <>Add <code>com.santi020k:lumen-compose-icons</code> for catalog references.
+              Only runtime lookup needs <code>@OptIn(LumenIconCatalogApi::class)</code>.</>
+          )}
+          {guide.id === 'react-native' && (
+            <>Import each graphic from <code>@santi020k/lumen-react-native/icons/&lt;name&gt;</code>.
+              Use <code>@santi020k/lumen-react-native/icons</code> for names chosen at runtime.</>
+          )}
         </p>
       </div>
       <div class="native-detail-icon-resources">
@@ -561,7 +570,7 @@ const metadata = getNativeComponentMetadata(component, guide.id)
     max-width: 100%;
     max-height: 46rem;
     border-radius: 0.85rem;
-    box-shadow: 0 1.5rem 4rem hsl(var(--ink) / 0.18);
+    box-shadow: 0 1.5rem 4rem hsl(var(--docs-shadow-color) / 0.18);
   }
 
   .native-detail-capture figcaption,

@@ -1,0 +1,377 @@
+---
+// cspell:words GROV
+import { Button, DataTable, Descriptions, Icon, Sparkline, Stack } from '@santi020k/lumen-astro'
+
+// All symbols and prices are fictional. Only current feeds advance with the simulation.
+const quotes = [
+  {
+    symbol: 'NOVA',
+    name: 'Nova Foundry',
+    unit: 'USD',
+    price: 187.46,
+    state: 'Delayed',
+    time: '14:18:06',
+    history: [178, 179, 182, 181, 183, 179, 180, 176, 178, 177, 181, 180, 185, 183, 186, 184, 187, 185, 187, 184.32]
+  },
+  {
+    symbol: 'KITE',
+    name: 'Kite Materials',
+    unit: 'EUR',
+    price: 62.31,
+    state: 'Current',
+    time: '14:32:00',
+    history: [67, 68, 66, 67, 64, 65, 66, 67, 65, 66, 62, 63, 61, 64, 62, 63.24]
+  },
+  {
+    symbol: 'ARCH',
+    name: 'Arch Works',
+    unit: 'GBP',
+    price: 34.07,
+    state: 'Current',
+    time: '14:32:00',
+    history: [31, 30, 29, 32, 31, 32, 31, 33, 32, 34, 33, 34, 35, 34, 33.92]
+  },
+  { symbol: 'MESA', name: 'Mesa Textiles', unit: 'USD', price: null, state: 'Missing', time: '—', history: [] },
+  {
+    symbol: 'TIDE',
+    name: 'Tide Logistics',
+    unit: 'CAD',
+    price: 108.72,
+    state: 'Current',
+    time: '14:32:00',
+    history: [105, 104, 106, 105, 106, 103, 104, 105, 103, 107, 106, 105, 107, 105, 106.5]
+  },
+  {
+    symbol: 'GROV',
+    name: 'Grove Energy',
+    unit: 'EUR',
+    price: 91.53,
+    state: 'Delayed',
+    time: '14:22:42',
+    history: [98, 98, 99, 95, 97, 94, 96, 95, 96, 93, 95, 94, 95, 94.11]
+  },
+  {
+    symbol: 'FLUX',
+    name: 'Flux Systems',
+    unit: 'USD',
+    price: 219.84,
+    state: 'Current',
+    time: '14:32:00',
+    history: [206, 210, 208, 207, 212, 209, 208, 210, 214, 213, 216, 215, 217, 218.2]
+  },
+  {
+    symbol: 'VOLT',
+    name: 'Volt Rights',
+    unit: 'GBP',
+    price: 0,
+    state: 'Current',
+    time: '14:32:00',
+    history: [0.24, 0.25, 0.21, 0.22, 0.16, 0.13, 0.12, 0.13, 0.11, 0.09, 0.1, 0.06]
+  }
+].map(quote => {
+  const close = quote.history.at(-1)
+  const change = quote.price === null || close === undefined ? null : quote.price - close
+  const positive = change !== null && change > 0
+  const sign = positive ? '+' : ''
+  const trend = positive ? 'up' : 'down'
+  return {
+    ...quote,
+    value: quote.price?.toFixed(2) ?? '—',
+    move: change === null ? '—' : `${sign}${change.toFixed(2)}`,
+    trend: change === null ? 'none' : trend,
+    close: close?.toFixed(2) ?? '—'
+  }
+})
+---
+
+<section class="relay" data-relay aria-label="Relay quote terminal">
+  <div class="desk">
+    <header class="top">
+      <strong class="logo">
+        <svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true">
+          <path fill="currentColor" d="M0 24 9 0h6L6 24zm10 0 9-24h6l-9 24zm10 0 6-16h6l-6 16z" />
+        </svg>
+        RELAY
+      </strong>
+      <span class="session">Simulated feed</span>
+      <span class="clock">Snapshot <strong data-clock>14:32:00</strong> UTC</span>
+    </header>
+
+    <div class="commands">
+      <h1>Watchlist <span>{String(quotes.length).padStart(2, '0')}</span></h1>
+      <Stack direction="horizontal" gap="sm" wrap>
+        <Button data-fail variant="outline" disabled>Simulate failure</Button>
+        <Button data-refresh disabled>
+          <Icon name="refresh-cw" size="sm" decorative /> <span data-command>Refresh quotes</span>
+        </Button>
+      </Stack>
+    </div>
+
+    <p class="system" role="status" data-message>2 delayed · 1 missing. Choose a symbol to inspect its feed.</p>
+
+    <div class="console-grid">
+      <DataTable class="watch">
+        <table aria-label="Simulated watchlist">
+          <thead>
+            <tr>
+              <th scope="col">Symbol</th>
+              <th scope="col" class="number">Last</th>
+              <th scope="col" class="extra">Currency</th>
+              <th scope="col" class="extra number">Change</th>
+              <th scope="col" class="trend">Prior session</th>
+              <th scope="col" class="extra number">Time UTC</th>
+              <th scope="col">Feed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {quotes.map((quote, index) => (
+              <tr data-quote={quote.symbol} data-state-feed={quote.state} data-trend={quote.trend}>
+                <th scope="row">
+                  <Button
+                    class="symbol"
+                    variant="ghost"
+                    aria-pressed={index === 0 ? 'true' : 'false'}
+                    aria-controls="relay-inspector"
+                    data-symbol={quote.symbol}
+                    disabled
+                  >{quote.symbol}</Button>
+                </th>
+                <td class="number price">
+                  {quote.value}
+                  <span class="compact">{quote.unit}</span>
+                </td>
+                <td class="extra">{quote.unit}</td>
+                <td class="extra number delta">{quote.move}</td>
+                <td class="trend">
+                  {quote.history.length > 0 ?
+                    <Sparkline class="mini" label={`Prior close ${quote.close} ${quote.unit}`} values={quote.history} showEndpoint={false} /> :
+                    '—'}
+                </td>
+                <td class="extra number" data-time>{quote.time}</td>
+                <td><span class="feed" data-feed>{quote.state}</span><span class="compact" data-time>{quote.time}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </DataTable>
+
+      <aside id="relay-inspector" tabindex="-1" aria-label="Quote inspector">
+        <div class="rail">
+          <span>Quote inspector</span>
+          <Icon name="scan-line" decorative size="sm" />
+        </div>
+        {quotes.map((quote, index) => (
+          <section data-detail={quote.symbol} data-state-feed={quote.state} data-trend={quote.trend} hidden={index !== 0}>
+            <div class="identity">
+              <h2>{quote.symbol}</h2>
+              <span class="feed" data-feed>{quote.state}</span>
+            </div>
+            <p>{quote.name}</p>
+            <div class="reading">
+              <strong>{quote.value}</strong> {quote.unit}
+              <span class="delta">{quote.move}</span>
+            </div>
+            <div class="trace">
+              {quote.history.length > 0 ?
+                <Sparkline
+                  class="plot"
+                  values={quote.history}
+                  area
+                  label={`Prior session ranged from ${Math.min(...quote.history)} to ${Math.max(...quote.history)} ${quote.unit}. Close ${quote.close}.`}
+                /> :
+                <p>No quote history received.</p>}
+            </div>
+            <p class="caption">Prior session · {quote.unit}</p>
+            <div class="timestamp">Last update <strong data-time>{quote.time}</strong> UTC</div>
+            <Descriptions items={[
+              { label: 'Previous close', value: quote.close },
+              { label: 'Change', value: quote.move }
+            ]} columns={2} />
+          </section>
+        ))}
+        <Button class="return" data-return variant="outline">Return to symbol</Button>
+      </aside>
+    </div>
+    <footer>
+      <span>Fictional instruments · No live market data</span>
+      <span>Refresh advances current feeds by 15 s at unchanged prices. A dash means no data.</span>
+    </footer>
+    <noscript>Enable JavaScript to select a symbol and refresh the simulation.</noscript>
+  </div>
+</section>
+
+<script>
+  const mount = (root: HTMLElement) => {
+    if (root.dataset.ready) return
+    const inspector = root.querySelector<HTMLElement>('#relay-inspector')
+    const symbols = root.querySelectorAll<HTMLButtonElement>('[data-symbol]')
+    const details = root.querySelectorAll<HTMLElement>('[data-detail]')
+    const refresh = root.querySelector<HTMLButtonElement>('[data-refresh]')
+    const fail = root.querySelector<HTMLButtonElement>('[data-fail]')
+    const clock = root.querySelector('[data-clock]')
+    const command = root.querySelector('[data-command]')
+    const message = root.querySelector('[data-message]')
+    const back = root.querySelector<HTMLButtonElement>('[data-return]')
+    if (!inspector || !refresh || !fail || !clock || !command || !message || !back) return
+
+    let seconds = 14 * 3600 + 32 * 60
+    for (const button of symbols) {
+      button.disabled = false
+      button.addEventListener('click', () => {
+        for (const item of symbols) item.setAttribute('aria-pressed', String(item === button))
+        for (const detail of details) detail.hidden = detail.dataset.detail !== button.dataset.symbol
+        if (back.getClientRects().length) inspector.focus()
+      })
+    }
+    back.addEventListener('click', () => root.querySelector<HTMLButtonElement>('[data-symbol][aria-pressed="true"]')?.focus())
+
+    const update = (failed: boolean) => {
+      if (!failed) seconds += 15
+      const time = new Date(seconds * 1000).toISOString().slice(11, 19)
+      root.dataset.offline = String(failed)
+      clock.textContent = time
+      command.textContent = failed ? 'Retry refresh' : 'Refresh quotes'
+      for (const record of root.querySelectorAll('[data-state-feed="Current"]')) {
+        const label = record.querySelector('[data-feed]')
+        if (label) label.textContent = failed ? 'Stale' : 'Current'
+        if (!failed) {
+          for (const stamp of record.querySelectorAll('[data-time]')) stamp.textContent = time
+        }
+      }
+      message.textContent = failed ?
+        `Refresh failed. Showing the last snapshot from ${time} UTC. Prices and timestamps are unchanged.` :
+        `Snapshot received at ${time} UTC. 2 delayed · 1 missing.`
+    }
+
+    refresh.disabled = false
+    fail.disabled = false
+    refresh.addEventListener('click', () => update(false))
+    fail.addEventListener('click', () => update(true))
+    root.dataset.ready = 'true'
+  }
+
+  const init = () => document.querySelectorAll<HTMLElement>('[data-relay]').forEach(mount)
+  init()
+  document.addEventListener('astro:page-load', init)
+</script>
+
+<style>
+  .relay {
+    --canvas: 215 23% 7%;
+    --surface: 215 20% 10%;
+    --surface-muted: 216 18% 13%;
+    --surface-strong: 216 16% 20%;
+    --line: 214 13% 29%;
+    --ink: 210 22% 94%;
+    --ink-soft: 210 15% 80%;
+    --ink-muted: 211 13% 68%;
+    --brand: 39 100% 63%;
+    --brand-solid: var(--brand);
+    --brand-soft: 36 46% 17%;
+    --on-brand: 217 22% 6%;
+    --accent: 167 72% 65%;
+    --success: 158 68% 62%;
+    --warning: var(--brand);
+    --danger: 5 100% 73%;
+    --ui-radius-sm: 0.2rem;
+    --ui-radius: 0.25rem;
+    --ui-radius-lg: 0.25rem;
+    --ui-font: var(--ui-font-mono);
+    color-scheme: dark;
+    background: hsl(var(--canvas));
+    color: hsl(var(--ink));
+    font: 0.875rem/1.5 var(--ui-font);
+    font-variant-numeric: tabular-nums;
+    min-height: calc(100svh - 2.75rem);
+    overflow-wrap: anywhere;
+    padding: 0 clamp(0.75rem, 3.5vw, 4rem) 3rem;
+  }
+
+  .desk { max-width: 92rem; margin-inline: auto; container: desk / inline-size; }
+  .top, .commands, .rail, .identity, .timestamp, footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .top { border-bottom: 1px solid hsl(var(--line)); padding-block: 1.25rem; }
+  .logo { display: inline-flex; gap: 0.6rem; align-items: center; color: hsl(var(--brand)); font: 850 1.25rem/1 system-ui; letter-spacing: 0.04em; }
+  .session, .caption, .rail, .clock, footer { color: hsl(var(--ink-muted)); font-size: 0.75rem; }
+  .session, .rail, .caption { text-transform: uppercase; letter-spacing: 0.09em; }
+  .clock { margin-inline-start: auto; }
+  .clock strong { color: hsl(var(--ink)); }
+  .commands { padding-block: clamp(1.5rem, 4vw, 3rem) 1rem; }
+  h1, h2, p { margin: 0; }
+  h1 { font: 600 clamp(2rem, 4.2cqi, 3.5rem)/1.05 system-ui; letter-spacing: -0.05em; }
+  h1 span { font: 500 0.875rem/1 var(--ui-font); color: hsl(var(--ink-muted)); letter-spacing: 0; vertical-align: top; }
+  .system { margin-bottom: var(--ui-space-xl); color: hsl(var(--warning)); }
+  [data-offline="true"] .system { color: hsl(var(--danger)); }
+  .console-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-space-lg); }
+  .console-grid :global(.watch) {
+    --ui-table-cell-padding: 0.5rem clamp(0.45rem, 1cqi, 1.125rem);
+    border-color: hsl(var(--line));
+    container: watch / inline-size;
+  }
+  .console-grid table { height: 100%; }
+  .console-grid :global(.symbol) {
+    --ui-button-padding: 0.4rem;
+    min-width: 4rem;
+    color: hsl(var(--ink));
+    font-weight: 700;
+  }
+  .console-grid :global(.symbol[aria-pressed="true"]) { color: hsl(var(--brand)); }
+  tr:has(:global([aria-pressed="true"])) { background: hsl(var(--brand-soft)); box-shadow: inset 3px 0 hsl(var(--brand)); }
+  .number { text-align: right; }
+  .price { color: hsl(var(--ink)); font-weight: 600; }
+  .compact { display: none; }
+  .feed { font-weight: 600; color: hsl(var(--ink-muted)); }
+  [data-state-feed="Current"] .feed { color: hsl(var(--success)); }
+  [data-state-feed="Delayed"] .feed, [data-offline="true"] [data-state-feed="Current"] .feed { color: hsl(var(--warning)); }
+  [data-trend="up"] { --move: var(--success); }
+  [data-trend="down"] { --move: var(--danger); }
+  .delta { color: hsl(var(--move, var(--ink-muted))); }
+  .console-grid :global(.mini), .console-grid :global(.plot) { --ui-chart-color: hsl(var(--accent)); }
+  .console-grid :global(.mini) { width: 5.5rem; height: 1.625rem; vertical-align: middle; }
+  aside {
+    min-width: 0;
+    background: hsl(var(--surface));
+    padding: clamp(1rem, 2cqi, 2rem);
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius);
+    scroll-margin-block: 4rem;
+  }
+  aside:focus-visible { outline: 2px solid hsl(var(--brand)); outline-offset: 2px; }
+  .rail { border-bottom: 1px solid hsl(var(--line)); padding-bottom: 1rem; }
+  .identity { margin-top: 1.25rem; }
+  h2 { font: 700 1.875rem/1.1 var(--ui-font); letter-spacing: -0.05em; }
+  aside p { color: hsl(var(--ink-muted)); }
+  .reading { margin-block: 1.5rem 0.875rem; color: hsl(var(--ink-soft)); }
+  .reading strong { font-size: 1.625rem; color: hsl(var(--ink)); }
+  .reading span { margin-inline-start: 0.75rem; }
+  .trace {
+    display: grid;
+    min-height: 7rem;
+    align-items: center;
+    background-size: 100% 25%;
+    background-image: linear-gradient(to bottom, hsl(var(--line) / 0.6) 1px, transparent 1px);
+  }
+  .trace :global(.plot) { width: 100%; height: clamp(7rem, 11cqi, 10rem); }
+  .caption { margin-top: 0.5rem; }
+  .timestamp { margin-block: 1rem; color: hsl(var(--ink-soft)); }
+  .timestamp strong { margin-inline-start: auto; color: hsl(var(--ink)); }
+  .console-grid :global(.return) { margin-top: 1rem; }
+  footer { padding-block: 1.25rem; }
+  @container desk (min-width: 66rem) {
+    .console-grid { grid-template-columns: minmax(0, 2.3fr) minmax(19rem, 1fr); }
+    .console-grid :global(.return) { display: none; }
+  }
+  @container watch (max-width: 46rem) {
+    .trend { display: none; }
+  }
+  @container watch (max-width: 38rem) {
+    .extra { display: none; }
+    .compact { display: block; color: hsl(var(--ink-muted)); font-weight: 400; font-size: 0.75rem; }
+    .console-grid table { table-layout: fixed; }
+  }
+</style>

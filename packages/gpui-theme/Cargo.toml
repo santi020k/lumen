@@ -1,10 +1,10 @@
 [package]
 name = "lumen-gpui-theme"
-version = "6.0.0"
+version = "7.0.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Lumen UI design tokens, complete gpui-component ThemeSet JSONs with syntax highlighting, runtime custom palettes, optional bundled OFL fonts, and Lucide SVG icons for GPUI desktop apps."
-license = "MIT AND ISC AND OFL-1.1"
+license = "MIT AND ISC"
 authors = ["Santiago Molina (https://santi020k.com)"]
 repository = "https://github.com/santi020k/lumen"
 homepage = "https://lumen.santi020k.com/docs/frameworks/gpui"
@@ -15,25 +15,27 @@ categories = ["gui"]
 include = [
     "src/**",
     "themes/*.json",
-    "fonts/*.ttf",
     "tests/**",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "FONT_NOTICES.md",
     "THIRD_PARTY_NOTICES.md",
 ]
 
 [package.metadata.docs.rs]
 all-features = true
 
+[dependencies]
+lumen-gpui-fonts = { version = "7.0", path = "../gpui-fonts", optional = true }
+
 [features]
 default = []
 # Bundles the canonical Lucide interface icon catalog as compact SVG assets for GPUI AssetSource.
 icons = []
-# Bundles Lumen's five variable TrueType fonts (Inter, Manrope, Bricolage Grotesque, Montserrat,
-# and Geist).
-fonts = []
+# Minimal set for the CE controls when the app opts out of the full catalog.
+widget-icons = []
+# Download and embed the variable faces only when the application opts in.
+fonts = ["dep:lumen-gpui-fonts"]
 
 [lints.rust]
 missing_docs = "warn"

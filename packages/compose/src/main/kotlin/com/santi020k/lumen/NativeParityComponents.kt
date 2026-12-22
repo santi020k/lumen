@@ -52,7 +52,7 @@ internal fun LumenStatTrendPill(trend: LumenStatTrend) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         LumenIcon(
-            name = if (trend.direction == LumenStatTrendDirection.Up) LumenIconName.ArrowUp else LumenIconName.ArrowDown,
+            name = if (trend.direction == LumenStatTrendDirection.Up) LumenChromeIcons.ArrowUp else LumenChromeIcons.ArrowDown,
             contentDescription = null,
             modifier = Modifier.size(12.dp),
             tint = palette.foreground,

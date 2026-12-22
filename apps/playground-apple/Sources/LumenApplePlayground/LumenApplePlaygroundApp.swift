@@ -1,10 +1,22 @@
 // cspell:words Capacidad
 import Foundation
+import LumenFonts
+import LumenIcons
+import LumenPhone
 import LumenUI
 import SwiftUI
 
 @main
 struct LumenApplePlaygroundApp: App {
+    #if os(macOS)
+    @State private var showsRecipeMenuBarExtra = false
+    #endif
+
+    init() {
+        // Themes resolve their fonts when they are built, so register the faces first.
+        LumenFonts.register()
+    }
+
     var body: some Scene {
         WindowGroup("Lumen Playground", id: "playground") {
             Group {
@@ -34,6 +46,22 @@ struct LumenApplePlaygroundApp: App {
             SidebarCommands()
             PlaygroundMacCommands()
         }
+        #endif
+
+        // A postfix #if may only hold modifiers, so the Mac-only scenes need their own block.
+        #if os(macOS)
+        Window("Desktop Recipes", id: PlaygroundDesktopRecipe.windowID) {
+            PlaygroundDesktopRecipe(showsMenuBarExtra: $showsRecipeMenuBarExtra)
+                .lumenThemeScope(.studio)
+        }
+        .defaultSize(width: 880, height: 560)
+        .commands { SidebarCommands() }
+
+        MenuBarExtra("Lumen Activity", systemImage: "list.bullet", isInserted: $showsRecipeMenuBarExtra) {
+            PlaygroundMenuBarRecipe()
+                .lumenThemeScope(.studio)
+        }
+        .menuBarExtraStyle(.window)
         #endif
     }
 }
@@ -121,7 +149,7 @@ struct ComponentsCatalogView: View {
     @State private var playgroundSection = PlaygroundCatalogSection.appUI
     @State private var wearablePreview = PlaygroundWearablePreviewState()
     @State private var disclosureExpanded = true
-    @Binding private var themePreference: PlaygroundThemePreference
+    @Binding private var themePreference: LumenColorScheme
     @State private var notificationsEnabled = true
     @State private var notes = "Native components now share one documented contract."
     @State private var phoneNumber = LumenPhoneNumber.empty(
@@ -157,7 +185,7 @@ struct ComponentsCatalogView: View {
     private let componentNames = PlaygroundCatalog.componentNames
 
     init(
-        themePreference: Binding<PlaygroundThemePreference>,
+        themePreference: Binding<LumenColorScheme>,
         componentFilter: String? = nil,
         initialCategory: PlaygroundComponentCategory = .all,
         initialSection: PlaygroundCatalogSection = .appUI
@@ -403,10 +431,10 @@ struct ComponentsCatalogView: View {
 
     private var themeButton: some View {
         LumenIconButton(
-            name: themePreference == .dark ? .sun : .moon,
-            label: themePreference == .dark ? "Use light theme" : "Use dark theme"
+            name: theme.scheme == .dark ? .sun : .moon,
+            label: theme.scheme == .dark ? "Use light theme" : "Use dark theme"
         ) {
-            themePreference = themePreference == .dark ? .light : .dark
+            themePreference = theme.scheme == .dark ? .light : .dark
         }
     }
 
@@ -524,6 +552,7 @@ struct ComponentsCatalogView: View {
                             iconButtonSample("Loading", intent: .primary, loading: true)
                             iconButtonSample("Disabled", intent: .primary, disabled: true)
                         }
+                        SearchButtonExample()
                     }
                 }
             }
@@ -903,7 +932,8 @@ struct ComponentsCatalogView: View {
                             value: $progress,
                             in: 0...100,
                             step: 1,
-                            valueLabel: "\(Int(progress))%"
+                            valueLabel: "\(Int(progress))%",
+                            tone: progress == 100 ? .success : .brand
                         )
                     }
                     if matches("Range slider") {
@@ -1445,8 +1475,24 @@ private enum CatalogSection {
     static let presentation = ["Alert dialog", "Sheet", "Menu", "Share button"]
 }
 
+private struct SearchButtonExample: View {
+    @State private var searching = false
+
+    var body: some View {
+        LumenButtonGroup {
+            LumenIconButton(systemName: "magnifyingglass", label: "Search library", size: .sm,
+                            loading: searching, loadingAccessibilityValue: .localizedKey("Searching")) {
+                searching = true
+            }
+            LumenButton("Cancel search", intent: .quiet, role: .cancel, disabled: !searching) {
+                searching = false
+            }
+        }
+    }
+}
+
 /// An open section header above one contained preview surface. Settings rows use
-/// `PlaygroundSettingsSection`, which holds a Lumen settings group instead of a card.
+/// `LumenSettingsSection`, which holds a Lumen settings group instead of a card.
 struct PlaygroundSection<Content: View>: View {
     private let content: Content
     private let description: LocalizedStringKey

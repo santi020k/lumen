@@ -1,11 +1,12 @@
-//! Page structure and content lists: `PageHeader`, `SectionHeader`, `Hero`, `Steps`,
-//! `StepsItem`, `FeatureGrid`, and `FeatureGridItem`.
+//! Page structure and content lists: `PageHeader`, `SectionHeader`, `Hero`, `WorkspacePanel`,
+//! `Steps`, `StepsItem`, `FeatureGrid`, and `FeatureGridItem`.
 
 use dioxus::prelude::*;
 
 use super::util::{attr, heading, heading_level, join_style};
 use crate::class::compose;
 use crate::hooks::use_id_or;
+use crate::inputs::number_field_host::use_scripting;
 
 /// Whether an element prop carries content, like `hasHeaderContent` in `@santi020k/lumen-react`.
 pub(crate) fn has_content(element: &Element) -> bool {
@@ -40,6 +41,7 @@ struct HeaderParts {
     count: Option<String>,
     description: Option<Element>,
     eyebrow: Option<Element>,
+    help: Option<Element>,
     leading: Option<Element>,
     level: u8,
     part: HeaderPart,
@@ -80,6 +82,7 @@ fn header_parts(parts: HeaderParts) -> Element {
             if let Some(description) = parts.description {
                 p { class: class("description"), "data-slot": slot("description"), {description} }
             }
+            {parts.help}
         }
         if let Some(actions) = parts.actions {
             div { class: class("actions"), "data-slot": slot("actions"), {actions} }
@@ -125,6 +128,7 @@ pub fn PageHeader(props: PageHeaderProps) -> Element {
         count: None,
         description: optional(props.description.as_ref()),
         eyebrow: optional(props.eyebrow.as_ref()),
+        help: None,
         leading: optional(props.leading.as_ref()),
         level: heading_level(props.heading_level, 1),
         part: HeaderPart::Page,
@@ -163,6 +167,15 @@ pub struct SectionHeaderProps {
     pub eyebrow: Option<Element>,
     /// Supporting sentence under the title.
     pub description: Option<Element>,
+    /// Plain-text explanation available below the description.
+    #[props(into)]
+    pub help: Option<String>,
+    /// Localized text on the help action.
+    #[props(into)]
+    pub help_label: Option<String>,
+    /// Disclose the explanation in the page instead of a popover.
+    #[props(default)]
+    pub inline_help: bool,
     /// Buttons or links beside the text.
     pub actions: Option<Element>,
     /// Icon or avatar tile before the text.
@@ -179,6 +192,40 @@ pub struct SectionHeaderProps {
     pub children: Element,
 }
 
+#[component]
+fn SectionHelp(text: String, label: String, inline: bool) -> Element {
+    let native = use_scripting() == Some(false);
+    let mut expanded = use_signal(|| false);
+    let id = crate::hooks::use_unique_id();
+
+    rsx! {
+        div { class: "ui-section-header__help", "data-slot": "section-header-help",
+            if native {
+                // Blitz has neither top-layer popovers nor keyboard-generated button clicks.
+                button {
+                    r#type: "button",
+                    aria_controls: id.clone(),
+                    aria_expanded: expanded().to_string(),
+                    onclick: move |_| expanded.toggle(),
+                    onkeyup: move |event| {
+                        if event.key() == Key::Enter || matches!(event.key(), Key::Character(key) if key == " ") {
+                            event.prevent_default();
+                            expanded.toggle();
+                        }
+                    },
+                    "{label}"
+                }
+                p { id, hidden: !expanded(), "{text}" }
+            } else if inline {
+                details { summary { "{label}" } p { "{text}" } }
+            } else {
+                button { r#type: "button", popovertarget: id.clone(), "{label}" }
+                div { id, popover: "auto", "{text}" }
+            }
+        }
+    }
+}
+
 /// A heading row for a section inside a page, with an optional neutral count.
 #[component]
 pub fn SectionHeader(props: SectionHeaderProps) -> Element {
@@ -193,10 +240,15 @@ pub fn SectionHeader(props: SectionHeaderProps) -> Element {
         .map(str::trim)
         .filter(|count| !count.is_empty())
         .map(str::to_string);
+    let help = props.help.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(|text| {
+        let label = props.help_label.as_deref().map(str::trim).filter(|s| !s.is_empty()).unwrap_or("Help");
+        rsx! { SectionHelp { text: text.to_owned(), label: label.to_owned(), inline: props.inline_help } }
+    });
     let parts = header_parts(HeaderParts {
         actions: optional(props.actions.as_ref()),
         body: props.children,
         count,
+        help,
         description: optional(props.description.as_ref()),
         eyebrow: optional(props.eyebrow.as_ref()),
         leading: optional(props.leading.as_ref()),
@@ -322,6 +374,109 @@ pub fn Hero(props: HeroProps) -> Element {
             if let Some(aside) = aside {
                 div { class: "ui-hero__aside", "data-slot": "hero-aside", {aside} }
             }
+        }
+    }
+}
+
+/// Arrangement of a [`WorkspacePanel`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum WorkspacePanelLayout {
+    /// Header above the body at every width.
+    #[default]
+    Stack,
+    /// Header beside the body once the panel itself is 56rem wide.
+    Rail,
+}
+
+impl WorkspacePanelLayout {
+    /// The `data-layout` value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Stack => "stack",
+            Self::Rail => "rail",
+        }
+    }
+}
+
+/// Props for [`WorkspacePanel`].
+#[derive(Props, Clone, PartialEq)]
+pub struct WorkspacePanelProps {
+    /// The panel title. It also names the section.
+    pub title: Element,
+    /// Supporting sentence under the title.
+    pub description: Option<Element>,
+    /// Controls at the end of the header, such as a filter or a primary action.
+    pub actions: Option<Element>,
+    /// Arrangement. Give a rail panel its width from its parent.
+    #[props(default)]
+    pub layout: WorkspacePanelLayout,
+    /// Spaces a group of controls or cards inside the body.
+    #[props(default)]
+    pub padded: bool,
+    /// Heading level for the title. Defaults to 2; values outside 1-6 clamp.
+    pub heading_level: Option<i64>,
+    /// Section id. The title id is `{id}-title`; generated when unset.
+    #[props(into)]
+    pub id: Option<String>,
+    /// Extra classes appended after the Lumen classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<section>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = section)]
+    pub attributes: Vec<Attribute>,
+    /// The panel's content.
+    pub children: Element,
+}
+
+/// A titled panel that groups a heading, optional controls and the content they describe.
+#[component]
+pub fn WorkspacePanel(props: WorkspacePanelProps) -> Element {
+    let base_id = use_id_or(props.id.as_deref());
+    let title_id = format!("{base_id}-title");
+    let class = compose([Some("ui-workspace-panel"), props.class.as_deref()]);
+    let body_class = if props.padded {
+        "ui-workspace-panel__body ui-workspace-panel__body--padded"
+    } else {
+        "ui-workspace-panel__body"
+    };
+    let title_attributes = vec![
+        attr("class", "ui-workspace-panel__title"),
+        attr("data-slot", "workspace-panel-title"),
+        attr("id", title_id.clone()),
+    ];
+    let title = heading(
+        heading_level(props.heading_level, 2),
+        title_attributes,
+        props.title,
+    );
+    let description = optional(props.description.as_ref());
+    let actions = optional(props.actions.as_ref());
+
+    rsx! {
+        section {
+            aria_labelledby: title_id,
+            class,
+            "data-layout": props.layout.as_str(),
+            "data-slot": "workspace-panel",
+            id: props.id,
+            ..props.attributes,
+            header { class: "ui-workspace-panel__header", "data-slot": "workspace-panel-header",
+                div { class: "ui-workspace-panel__heading", "data-slot": "workspace-panel-heading",
+                    {title}
+                    if let Some(description) = description {
+                        p {
+                            class: "ui-workspace-panel__description",
+                            "data-slot": "workspace-panel-description",
+                            {description}
+                        }
+                    }
+                }
+                if let Some(actions) = actions {
+                    div { class: "ui-workspace-panel__actions", "data-slot": "workspace-panel-actions", {actions} }
+                }
+            }
+            div { class: body_class, "data-slot": "workspace-panel-body", {props.children} }
         }
     }
 }

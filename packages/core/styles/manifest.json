@@ -26,8 +26,8 @@
   },
   "AmountField": {
     "stylesheet": "styles/components/amount-field.css",
-    "parts": ["input"],
-    "dependencies": []
+    "parts": ["input", "amount-field", "input-group"],
+    "dependencies": ["InputGroup"]
   },
   "Anchor": {
     "stylesheet": "styles/components/anchor.css",
@@ -103,6 +103,11 @@
     "stylesheet": "styles/components/badge.css",
     "parts": ["badge", "status-dot"],
     "dependencies": ["StatusDot"]
+  },
+  "Banner": {
+    "stylesheet": "styles/components/banner.css",
+    "parts": ["banner"],
+    "dependencies": []
   },
   "BarChart": {
     "stylesheet": "styles/components/bar-chart.css",
@@ -266,8 +271,8 @@
   },
   "Combobox": {
     "stylesheet": "styles/components/combobox.css",
-    "parts": ["input", "label", "combobox"],
-    "dependencies": []
+    "parts": ["button", "spinner", "input", "combobox", "label"],
+    "dependencies": ["Button"]
   },
   "Command": {
     "stylesheet": "styles/components/command.css",
@@ -391,7 +396,7 @@
   },
   "DropdownMenu": {
     "stylesheet": "styles/components/dropdown-menu.css",
-    "parts": ["menu"],
+    "parts": ["button", "menu"],
     "dependencies": []
   },
   "DropdownMenuContent": {
@@ -426,8 +431,8 @@
   },
   "ErrorState": {
     "stylesheet": "styles/components/error-state.css",
-    "parts": ["illustration", "error-state"],
-    "dependencies": ["Illustration"]
+    "parts": ["button", "illustration", "icon", "error-state"],
+    "dependencies": ["ButtonLink", "Illustration"]
   },
   "ErrorSummary": {
     "stylesheet": "styles/components/error-summary.css",
@@ -711,8 +716,8 @@
   },
   "NumberField": {
     "stylesheet": "styles/components/number-field.css",
-    "parts": ["input", "number-field"],
-    "dependencies": []
+    "parts": ["button", "spinner", "input", "number-field"],
+    "dependencies": ["Button"]
   },
   "PageHeader": {
     "stylesheet": "styles/components/page-header.css",
@@ -891,13 +896,13 @@
       "spinner",
       "input",
       "label",
+      "search-field",
       "dialog",
       "dialog-header",
       "dialog-title",
       "dialog-body",
       "dialog-close",
-      "search-dialog",
-      "search-field"
+      "search-dialog"
     ],
     "dependencies": [
       "Button",
@@ -982,6 +987,11 @@
   },
   "SiteFooter": {
     "stylesheet": "styles/components/site-footer.css",
+    "parts": ["site-footer"],
+    "dependencies": []
+  },
+  "SiteFooterGroup": {
+    "stylesheet": "styles/components/site-footer-group.css",
     "parts": ["site-footer"],
     "dependencies": []
   },
@@ -1109,6 +1119,11 @@
     "stylesheet": "styles/components/table.css",
     "parts": ["icon", "table", "scroll-cue"],
     "dependencies": ["Icon"]
+  },
+  "TableCell": {
+    "stylesheet": "styles/components/table-cell.css",
+    "parts": ["table"],
+    "dependencies": []
   },
   "Tabs": {
     "stylesheet": "styles/components/tabs.css",
@@ -1288,6 +1303,11 @@
   "Watermark": {
     "stylesheet": "styles/components/watermark.css",
     "parts": ["watermark"],
+    "dependencies": []
+  },
+  "WorkspacePanel": {
+    "stylesheet": "styles/components/workspace-panel.css",
+    "parts": ["workspace-panel"],
     "dependencies": []
   },
   "WorldMap": {

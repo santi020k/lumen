@@ -254,12 +254,3 @@ export {
   auditLumenTokenCss,
   type LumenTokenAuditFinding
 } from './token-audit.js'
-export {
-  formatLumenVersionMigration,
-  type LumenMigrationVersion,
-  type LumenVersionMigrationFinding,
-  type LumenVersionMigrationOptions,
-  type LumenVersionMigrationReport,
-  type LumenVersionSourceMigration,
-  migrateLumenVersion
-} from './version-migration.js'

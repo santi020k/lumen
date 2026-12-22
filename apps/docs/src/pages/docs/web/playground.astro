@@ -62,7 +62,7 @@ const heroThemes = playgroundAppearances.filter(appearance =>
     { href: '/docs/web', label: 'Web' },
     { href: '/docs/web/playground', label: 'Playground' }
   ]}
-  description="Try one Lumen interface in Astro, React, and Web Components, switch Lumen 6 themes in your browser, then explore component examples, themes, and templates."
+  description="Try one Lumen interface in Astro, React, and Web Components, switch Lumen themes in your browser, then explore component examples, themes, and templates."
   title="Web playground - Lumen UI"
 >
   <DocsPageHero
@@ -81,7 +81,7 @@ const heroThemes = playgroundAppearances.filter(appearance =>
       <ButtonLink href="/docs/components" variant="secondary">Explore components</ButtonLink>
     </Fragment>
     <div class="playground-hero-visual" slot="visual" aria-hidden="true" inert>
-      <p class="playground-hero-visual__label">One component · four Lumen 6 themes</p>
+      <p class="playground-hero-visual__label">One component · four Lumen themes</p>
       <div class="playground-hero-visual__themes">
         {heroThemes.map(theme => (
           <div class="playground-hero-visual__theme" data-lumen-preset={theme.preset} data-lumen-scheme="light">
@@ -102,7 +102,7 @@ const heroThemes = playgroundAppearances.filter(appearance =>
         <Badge class="web-framework-playground__badge" variant="secondary">Interactive demo</Badge>
         <h2 id="framework-playground-title">One experience. Three ways to build it.</h2>
         <p>
-          Pick your framework and a Lumen 6 theme, then take the controls. Advance a release,
+          Pick your framework and a Lumen theme, then take the controls. Advance a release,
           explore the tabs, and feel how the same Lumen components work in your stack.
         </p>
       </div>
@@ -583,7 +583,14 @@ const heroThemes = playgroundAppearances.filter(appearance =>
     background: hsl(var(--canvas));
     color: hsl(var(--ink));
     font-family: var(--ui-font, inherit);
-    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  /* Keep the canvas and its text in the same scheme, even during the 1ms reduced-motion reset. */
+  .web-framework-playground__viewport,
+  :global(.web-framework-preview__heading h2),
+  :global(.web-framework-preview__heading p),
+  :global(.web-framework-preview__surface [role="tabpanel"]) {
+    transition-property: none;
   }
 
   .web-framework-playground__footer {
@@ -755,8 +762,7 @@ const heroThemes = playgroundAppearances.filter(appearance =>
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :global(.playground-path__card),
-    .web-framework-playground__viewport {
+    :global(.playground-path__card) {
       transition: none;
     }
   }

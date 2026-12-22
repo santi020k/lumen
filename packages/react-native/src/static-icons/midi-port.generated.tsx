@@ -25,7 +25,7 @@ const LumenMidiPortIconGraphic = ({
     width={size}
   >
       <Path d="M12 18h.01" />
-      <Path d="M15 2.458V5a1 1 0 01-1 1h-4a1 1 0 01-1-1V2.458" />
+      <Path d="M15 2.458V5a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V2.458" />
       <Path d="M16 16h.01" />
       <Path d="M18 12h.01" />
       <Path d="M6 12h.01" />

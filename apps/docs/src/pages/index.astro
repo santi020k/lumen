@@ -7,27 +7,29 @@ import {
   Code,
   CodeTabs,
   Eyebrow,
+  Hero,
   Icon,
   Image,
   Link,
+  Pill,
   RevealGroup,
   ScrollReveal,
-  Stack,
   Stat
 } from '@santi020k/lumen-astro'
 
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
-import HomeBuildLedger from '../components/HomeBuildLedger.astro'
 import HomeParityShowcase from '../components/HomeParityShowcase.astro'
 import HomeThemes from '../components/HomeThemes.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
 import { figmaCommunityFiles } from '../data/community'
 import { frameworkSetups } from '../data/docs'
 import { getPlatformGuide } from '../data/platforms'
+import { lumen7 } from '../data/release-state'
 import { showcaseProjects } from '../data/showcase'
 import { documentedComponentCount, primaryPageMetadata } from '../data/site-metadata'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { getBenchmarkScreenshot } from '../lib/benchmark-screenshots'
 
 const componentCount = documentedComponentCount
 const aiSkillInstallCommand = 'npx skills add santi020k/lumen --skill lumen-ui'
@@ -95,38 +97,7 @@ const playgroundLinks: readonly PlaygroundLink[] = [
   }
 ]
 
-interface UseCase {
-  category: string
-  href: string
-  desktop: {
-    height: number
-    src: string
-    width: number
-  }
-  mobile: {
-    height: number
-    src: string
-    width: number
-  }
-  name: string
-  stack: string
-}
-
-const featuredProjects = ['Astro Doctor', 'PostLens', 'Between Contractions']
-
-const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
-  const project = showcaseProjects.find(item => item.name === name)
-
-  return project
-    ? [
-        {
-          ...project,
-          desktop: { height: 1000, src: project.image, width: 1440 },
-          mobile: { height: 844, src: project.mobileImage, width: 390 }
-        }
-      ]
-    : []
-})
+const useCases = showcaseProjects.slice(0, 3)
 ---
 
 <BaseLayout
@@ -134,29 +105,25 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   title={primaryPageMetadata.home.title}
 >
   <main class="home">
-    <section class="home-hero">
-      <div class="home-hero__wash" aria-hidden="true"></div>
-      <Stack class="home-hero__copy" gap="none" align="center">
-        <Link class="home-hero__announce" href="/docs/whats-new">
+    <div class="home-hero">
+      <Hero class="home-hero__intro">
+        <Pill class="home-hero__announce" href="/docs/whats-new/v7" slot="eyebrow" variant="outline">
           <Badge variant="secondary">New</Badge>
-          <span>Lumen 6 brings a sharper default design</span>
-          <Icon name="arrow-right" />
-        </Link>
-        <h1>
-          The UI library<br />
-          built for <em>AI.</em>
-        </h1>
-        <p class="home-hero__lede">
+          <span>{lumen7.title}</span>
+          <Icon decorative name="arrow-right" size="sm" />
+        </Pill>
+        <Fragment slot="title">The UI library built for AI.</Fragment>
+        <Fragment slot="description">
           Accessible components for web and native apps, with guidance your coding agent can follow.
-        </p>
-        <div class="home-hero__actions">
+        </Fragment>
+        <Fragment slot="actions">
           <ButtonLink class="home-button-lg" href="/guides/build-ui-with-ai" showArrow variant="primary">
             Build with AI
           </ButtonLink>
           <ButtonLink class="home-button-lg" href="#playgrounds" variant="secondary">
             Try the playgrounds
           </ButtonLink>
-        </div>
+        </Fragment>
         <CodeTabs
           ariaLabel="Choose a web framework to install"
           class="home-installer"
@@ -164,13 +131,11 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           copiedLabel="Install command copied"
           copyLabel="Copy install command"
           items={heroInstallers}
+          slot="footnote"
         />
-      </Stack>
-
-      <ScrollReveal animation="scale" class="home-hero__product" delay={140}>
-        <HomeWorkbench />
-      </ScrollReveal>
-    </section>
+        <HomeWorkbench slot="aside" />
+      </Hero>
+    </div>
 
     <section class="home-proof" aria-label="Lumen at a glance">
       <div class="home-container home-proof__inner">
@@ -243,7 +208,27 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
           </div>
         </Card>
       </ScrollReveal>
-      <HomeBuildLedger />
+      <figure class="home-ai__example">
+        <Image
+          alt="Fieldnote dashboard showing project progress and recent activity"
+          class="home-ai__shot home-ai__shot--light"
+          sizes="(min-width: 77rem) 74rem, 100vw"
+          src={getBenchmarkScreenshot('lumen', 'light')}
+          widths={[480, 960, 1440]}
+        />
+        <Image
+          alt="Fieldnote dashboard in its dark theme, showing project progress and recent activity"
+          class="home-ai__shot home-ai__shot--dark"
+          sizes="(min-width: 77rem) 74rem, 100vw"
+          src={getBenchmarkScreenshot('lumen', 'dark')}
+          widths={[480, 960, 1440]}
+        />
+        <figcaption>
+          Claude Code built Fieldnote, a project tracker, with Lumen. We checked that saving a new
+          project added it to the table and showed a confirmation.{' '}
+          <ButtonLink href="/benchmark#lumen-title" showArrow variant="inline">See the prompt and results</ButtonLink>
+        </figcaption>
+      </figure>
     </section>
 
     <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
@@ -319,15 +304,15 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
       </div>
     </section>
 
-    <section class="home-section home-container home-use-cases" aria-labelledby="use-cases-title">
+    <section class="home-section home-container home-use-cases" id="showcase" aria-labelledby="use-cases-title">
       <ScrollReveal animation="slide-up">
         <div class="home-section__head home-section__head--split">
           <div>
-            <Eyebrow>Lumen in production</Eyebrow>
-            <h2 id="use-cases-title">Our own products.<br />One system.</h2>
+            <Eyebrow>Our projects</Eyebrow>
+            <h2 id="use-cases-title">Built with Lumen 6</h2>
           </div>
           <div class="home-section__aside">
-            <ButtonLink href="/community" showArrow variant="inline">See the showcase</ButtonLink>
+            <ButtonLink href="/community#showcase" showArrow variant="inline">See all projects</ButtonLink>
           </div>
         </div>
       </ScrollReveal>
@@ -339,23 +324,13 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
               <div class="home-use-case__browser">
                 <div class="home-use-case__browser-bar" aria-hidden="true">
                   <span><i></i><i></i><i></i></span>
-                  <code>{new URL(useCase.href).hostname.replace('www.', '')}</code>
+                  <code>{useCase.href ? new URL(useCase.href).hostname : useCase.name}</code>
                 </div>
-                <Image
-                  alt={`${useCase.name} website on desktop`}
-                  height={useCase.desktop.height}
-                  src={useCase.desktop.src}
-                  width={useCase.desktop.width}
-                />
+                <Image alt={`${useCase.name} website on desktop`} radius="none" {...useCase.desktop} />
               </div>
               <div class="home-use-case__phone">
                 <span aria-hidden="true"></span>
-                <Image
-                  alt={`${useCase.name} website on mobile`}
-                  height={useCase.mobile.height}
-                  src={useCase.mobile.src}
-                  width={useCase.mobile.width}
-                />
+                <Image alt={`${useCase.name} website on mobile`} radius="none" {...useCase.mobile} />
               </div>
             </div>
             <div class="home-use-case__body">
@@ -363,15 +338,21 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
                 <Badge variant="outline">{useCase.category}</Badge>
                 <span>{useCase.stack}</span>
               </div>
-              <h3>{useCase.name}</h3>
+              <h3>
+                {useCase.name}
+                {useCase.status !== 'site' && <Badge variant="info">Lumen 7</Badge>}
+              </h3>
+              <p>{useCase.description}</p>
               <ButtonLink
-                ariaLabel={`Visit ${useCase.name} (opens in a new tab)`}
-                href={useCase.href}
-                newTab
+                ariaLabel={useCase.href
+                  ? `Visit site for ${useCase.name} (opens in a new tab)`
+                  : `View preview of ${useCase.name}`}
+                href={useCase.href ?? `/community#${useCase.id}`}
+                newTab={Boolean(useCase.href)}
                 showArrow
                 variant="inline"
               >
-                Visit
+                {useCase.href ? 'Visit site' : 'View preview'}
               </ButtonLink>
             </div>
           </Card>
@@ -393,135 +374,82 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     margin-inline: auto;
   }
 
-  .home-hero {
-    position: relative;
-    padding: var(--home-section-space) 0 0;
-  }
-
-  .home-hero__wash {
-    position: absolute;
-    top: -12rem;
-    left: 50%;
-    z-index: -1;
-    width: min(100rem, 130vw);
-    height: 52rem;
-    transform: translateX(-50%);
-    background:
-      radial-gradient(circle at 30% 35%, hsl(var(--brand) / .17), transparent 31%),
-      radial-gradient(circle at 70% 30%, hsl(var(--accent) / .12), transparent 28%);
-    filter: blur(18px);
-    pointer-events: none;
-  }
-
-  .home-hero__copy {
-    display: flex;
-    width: min(100% - 2.5rem, 61rem);
+  /* Hero owns the layout; the active theme supplies the headline weight and tracking. */
+  .home-hero__intro {
+    --ui-hero-gap: clamp(2rem, 3vw, 2.5rem);
+    --ui-hero-padding-block: clamp(1.75rem, 3vw, 2.5rem);
+    --ui-hero-title-measure: none;
+    --ui-hero-title-size: clamp(2.5rem, 8.4cqi, 6.25rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100% - 2.5rem, 74rem);
     margin-inline: auto;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+    padding-block-end: 0;
+  }
+
+  /* Montserrat runs wider, so Classic needs a smaller size to keep the headline on one line. */
+  :global(:root[data-lumen-preset="classic"]) .home-hero__intro {
+    --ui-hero-title-size: clamp(2.25rem, 7cqi, 5.2rem);
+  }
+
+  /* The headline runs the full width; the copy and the install command share the row below it. */
+  .home-hero__intro :global([data-slot="hero-content"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(22rem, 34cqi, 25rem));
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: clamp(1.5rem, 4cqi, 3rem);
+    row-gap: .875rem;
+  }
+
+  .home-hero__intro :global([data-slot="hero-title"]) {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-block-end: .5rem;
+  }
+
+  .home-hero__intro :global([data-slot="hero-eyebrow"]) {
+    grid-column: 2;
+    grid-row: 2;
+    letter-spacing: normal;
+    text-transform: none;
   }
 
   .home-hero__announce {
-    display: inline-flex;
-    max-width: 100%;
-    align-items: center;
     gap: .6rem;
-    margin-bottom: 1.75rem;
-    padding: .3rem .85rem .3rem .3rem;
-    border: 1px solid hsl(var(--line));
-    border-radius: 999px;
-    background: hsl(var(--surface));
-    color: hsl(var(--ink-soft));
-    font-size: .875rem;
-    text-decoration: none;
-    transition: border-color var(--ui-duration-fast) var(--ui-ease), color var(--ui-duration-fast) var(--ui-ease);
+    padding-inline: .5rem .85rem;
+    font-weight: 500;
   }
 
-  .home-hero__announce:hover {
-    border-color: hsl(var(--ink-muted));
-    color: hsl(var(--ink));
+  .home-hero__announce :global(.ui-badge) {
+    flex: none;
   }
 
-  .home-hero__announce :global(svg) {
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
+  .home-hero__intro :global([data-slot="hero-title"]) {
+    font-family: var(--app-font-display);
   }
 
-  .home-hero h1 {
-    max-width: 20ch;
-    margin: 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display), "Montserrat", sans-serif;
-    font-size: clamp(3rem, 6vw, 5.25rem);
-    font-weight: 700;
-    letter-spacing: -.045em;
-    line-height: 1.06;
+  .home-hero__intro :global([data-slot="hero-description"]) {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    max-width: 38rem;
   }
 
-  .home-hero h1 em {
-    position: relative;
-    display: inline-block;
-    background: linear-gradient(110deg, hsl(var(--brand)), hsl(var(--accent)));
-    background-clip: text;
-    color: transparent;
-    font-style: normal;
+  .home-hero__intro :global([data-slot="hero-actions"]) {
+    grid-column: 1;
+    grid-row: 4;
+    margin-block-start: 0;
   }
 
-  .home-hero h1 em::after {
-    position: absolute;
-    right: -.04em;
-    bottom: -.08em;
-    left: -.04em;
-    height: .08em;
-    border-radius: 999px;
-    background: linear-gradient(90deg, hsl(var(--brand)), hsl(var(--accent)));
-    content: "";
-    transform: rotate(-1.5deg);
-  }
-
-  .home-hero__lede {
-    max-width: 36rem;
-    margin: 1.8rem 0 0;
-    color: hsl(var(--ink-soft));
-    font-size: clamp(1rem, 1.7vw, 1.22rem);
-    line-height: 1.7;
-  }
-
-  .home-hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .75rem;
-    margin-top: 1.8rem;
+  .home-hero__intro :global([data-slot="hero-footnote"]) {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+    justify-self: stretch;
+    color: inherit;
+    font-size: inherit;
   }
 
   .home-button-lg {
     min-height: 3.25rem;
     padding-inline: 1.55rem;
-  }
-
-  .home-installer {
-    width: min(100%, 34rem);
-    margin-top: 1.5rem;
-    text-align: left;
-  }
-
-  .home-hero__product {
-    position: relative;
-    width: min(100% - 2.5rem, 74rem);
-    margin: var(--home-section-space) auto 0;
-  }
-
-  .home-hero__product::before {
-    position: absolute;
-    inset: -2rem 5% 30%;
-    z-index: -1;
-    border-radius: 50%;
-    background: hsl(var(--brand) / .14);
-    content: "";
-    filter: blur(55px);
   }
 
   .home-proof {
@@ -590,7 +518,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   .home :global(.home-section__head h2) {
     margin: 0;
     color: hsl(var(--ink));
-    font-family: var(--app-font-display), "Montserrat", sans-serif;
+    font-family: var(--app-font-display);
     font-size: clamp(2rem, 3.5vw, 3rem);
     font-weight: 700;
     text-wrap: balance;
@@ -606,6 +534,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
 
   .home-use-cases {
     padding-bottom: var(--home-section-space);
+    scroll-margin-top: 4rem;
   }
 
   .home-use-cases__grid {
@@ -619,6 +548,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     display: flex;
     min-width: 0;
     flex-direction: column;
+    gap: 0;
     overflow: hidden;
     border-color: hsl(var(--line) / .78);
     background: hsl(var(--surface) / .88);
@@ -628,13 +558,12 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
 
   .home-use-case__stage {
     position: relative;
-    min-height: 17rem;
     overflow: hidden;
     border-bottom: 1px solid hsl(var(--line) / .72);
     background:
       radial-gradient(circle at 78% 28%, hsl(var(--brand) / .2), transparent 34%),
       linear-gradient(145deg, hsl(var(--surface-muted)), hsl(var(--surface-strong)));
-    padding: 1.5rem 3.25rem 2.25rem 1.25rem;
+    padding: 1.5rem 23% 2.25rem 5%;
   }
 
   .home-use-case__stage::before {
@@ -655,7 +584,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     border: 1px solid hsl(var(--line));
     border-radius: .85rem;
     background: hsl(var(--canvas));
-    box-shadow: 0 2rem 4rem -2rem hsl(var(--ink) / .6);
+    box-shadow: 0 2rem 4rem -2rem hsl(var(--docs-shadow-color) / .6);
   }
 
   .home-use-case__browser-bar {
@@ -693,22 +622,20 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   .home-use-case__browser :global(.ui-image) {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
-    object-position: top center;
+    height: auto;
   }
 
   .home-use-case__phone {
     position: absolute;
     z-index: 2;
-    right: clamp(.65rem, 2.5vw, 1.6rem);
-    bottom: clamp(.7rem, 2vw, 1.35rem);
-    width: clamp(5.6rem, 21%, 8.2rem);
+    right: 4%;
+    bottom: 7%;
+    width: 22%;
     overflow: hidden;
     border: 3px solid hsl(var(--ink));
-    border-radius: 1.3rem;
+    border-radius: 20% / 10%;
     background: hsl(var(--ink));
-    box-shadow: 0 1.2rem 2.8rem hsl(var(--ink) / .42);
+    box-shadow: 0 1.2rem 2.8rem hsl(var(--docs-shadow-color) / .42);
   }
 
   .home-use-case__phone > span {
@@ -758,6 +685,10 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   }
 
   .home-use-case h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
     margin: 0;
     color: hsl(var(--ink));
     font-family: var(--app-font-display), sans-serif;
@@ -767,8 +698,16 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     line-height: 1.15;
   }
 
+  .home-use-case__body p {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: .9rem;
+    line-height: 1.55;
+  }
+
   .home-use-case__body > :global(.ui-button-link) {
     margin-top: auto;
+    padding-inline: 0;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -797,6 +736,38 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     display: grid;
     justify-items: start;
     gap: 1rem;
+  }
+
+  .home-ai__example {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .home-ai__example :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid hsl(var(--line));
+  }
+
+  /* Show the screenshot that matches the page scheme; the hidden one stays lazy and never loads. */
+  .home-ai__example :global(.home-ai__shot--dark),
+  :global(:root.dark) .home-ai__example :global(.home-ai__shot--light) {
+    display: none;
+  }
+
+  :global(:root.dark) .home-ai__example :global(.home-ai__shot--dark) {
+    display: block;
+  }
+
+  .home-ai__example figcaption {
+    display: grid;
+    justify-items: start;
+    gap: .5rem;
+    max-width: 65ch;
+    color: hsl(var(--ink-soft));
+    line-height: 1.6;
   }
 
   .home-ai__copy > p {
@@ -962,7 +933,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     border: .35rem solid hsl(var(--surface-strong));
     border-radius: 2rem;
     background: hsl(var(--surface));
-    box-shadow: 0 1.5rem 3rem -.8rem hsl(var(--ink) / .25), 0 0 0 1px hsl(var(--line));
+    box-shadow: 0 1.5rem 3rem -.8rem hsl(var(--docs-shadow-color) / .25), 0 0 0 1px hsl(var(--line));
   }
 
   .home-playgrounds__phone :global(.ui-image) {
@@ -993,7 +964,7 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     max-width: 100%;
     transform: translateX(-50%);
     border: 1px solid hsl(var(--line));
-    box-shadow: 0 .5rem 1.5rem hsl(var(--ink) / .08);
+    box-shadow: 0 .5rem 1.5rem hsl(var(--docs-shadow-color) / .08);
     padding: .65rem .9rem;
   }
 
@@ -1071,6 +1042,18 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     }
   }
 
+  @media (max-width: 800px) {
+    .home-hero__intro :global([data-slot="hero-content"]) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+
+    .home-hero__intro :global([data-slot="hero-content"] > *) {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  }
+
   @media (max-width: 720px) {
     .home-playgrounds__copy h2 {
       font-size: clamp(2.75rem, 10.5vw, 4rem);
@@ -1096,21 +1079,18 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
     }
 
     .home :global(.home-container),
-    .home-hero__copy,
-    .home-hero__product {
+    .home-hero__intro {
       width: min(100% - 2rem, 74rem);
     }
 
-    .home-hero {
-      padding-top: 3.75rem;
+    .home-hero__intro :global([data-slot="hero-actions"]) {
+      width: 100%;
+      gap: .5rem;
     }
 
-    .home-hero h1 {
-      font-size: clamp(2.5rem, 10.5vw, 4rem);
-    }
-
-    .home-hero__lede {
-      font-size: .98rem;
+    .home-hero__intro .home-button-lg {
+      flex: 1 1 auto;
+      padding-inline: 1rem;
     }
 
     .home-use-case {
@@ -1128,15 +1108,6 @@ const useCases: readonly UseCase[] = featuredProjects.flatMap(name => {
   }
 
   @media (max-width: 440px) {
-    .home-hero__actions {
-      width: 100%;
-      flex-direction: column;
-    }
-
-    .home-hero__actions :global(.ui-button-link) {
-      width: 100%;
-    }
-
     .home-proof__stats {
       width: 100%;
       justify-content: space-between;

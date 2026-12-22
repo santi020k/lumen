@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/package-dark.svg">
-      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -41,6 +41,7 @@ pnpm --filter @santi020k/lumen-motion build
 pnpm --filter @santi020k/lumen-motion typecheck
 pnpm --filter @santi020k/lumen-motion lint
 pnpm --filter @santi020k/lumen-motion test
+pnpm --filter @santi020k/lumen-motion test:browser
 pnpm --filter @santi020k/lumen-motion check:composition
 pnpm --filter @santi020k/lumen-motion render:portrait
 pnpm --filter @santi020k/lumen-motion render:square
@@ -48,9 +49,9 @@ pnpm --filter @santi020k/lumen-motion render:landscape
 pnpm --filter @santi020k/lumen-motion render:outro
 ```
 
-Tests start their own preview of this worktree's build and require the repository's Playwright
-Chromium installation. If port 4341 is occupied, select a free test port with
-`LUMEN_MOTION_PORT=4379 pnpm --filter @santi020k/lumen-motion test`.
+`test:browser` starts its own preview of this worktree's build and requires the repository's
+Playwright Chromium installation. If port 4341 is occupied, select a free test port with
+`LUMEN_MOTION_PORT=4379 pnpm --filter @santi020k/lumen-motion test:browser`.
 HyperFrames needs a compatible
 local Chrome and FFmpeg; its `doctor` command describes missing dependencies. The render scripts
 export at 30 fps to:

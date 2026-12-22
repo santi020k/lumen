@@ -13,6 +13,13 @@ import {
 } from './theme-pack.js'
 import { importLumenThemePackFigma } from './theme-pack-figma-import.js'
 import { exportLumenThemePackNative } from './theme-pack-native.js'
+import { createLumenPalette, lumenPaletteToThemePack } from './theme-palette.js'
+
+const gradientPack = () =>
+  lumenPaletteToThemePack(
+    'Aurora',
+    createLumenPalette({ brand: '#7c3aed', brandGradient: { to: '#2563eb', angle: 135.25 } })
+  )
 
 const makePack = () =>
   createLumenThemePack({
@@ -33,6 +40,76 @@ const variable = (collection: LumenThemePackFigmaCollection, name: string, mode 
 }
 
 describe('paired Figma theme import', () => {
+  it('preserves scaled page spacing in both schemes', () => {
+    const pack = createLumenThemePack({
+      name: 'Compact reading',
+      rootFontSize: 16,
+      modes: {
+        light: createThemeBuilderTokens({ scheme: 'light', spacingScale: 0.5 }).tokens,
+        dark: createThemeBuilderTokens({ scheme: 'dark', spacingScale: 1.5 }).tokens
+      }
+    })
+    const collection = exportLumenThemePackFigma(pack)
+
+    expect(variable(collection, 'appearance/ui/space/4xl')).toMatchObject({ type: 'FLOAT', value: 32 })
+    expect(variable(collection, 'appearance/ui/space/5xl', 'Dark')).toMatchObject({ type: 'FLOAT', value: 144 })
+    expect(importLumenThemePackFigma(collection)).toEqual(pack)
+  })
+
+  it('round trips a fitted gradient with independent editable stop and angle variables', () => {
+    const pack = gradientPack()
+    const collection = exportLumenThemePackFigma(pack)
+    const angle = variable(collection, 'appearance/brand-fill/angle', 'Dark')
+    const middle = variable(collection, 'color/brand-fill/mid', 'Dark')
+
+    expect(variable(collection, 'color/brand-fill/start').cssValue).toBe(`hsl(${pack.brandGradient?.light.stops[0]})`)
+    expect(variable(collection, 'color/brand-fill/end').cssValue).toBe(`hsl(${pack.brandGradient?.light.stops[2]})`)
+    expect(angle).toMatchObject({ type: 'FLOAT', value: 135.25, cssValue: '135.25deg' })
+    expect(importLumenThemePackFigma(JSON.parse(JSON.stringify(collection)))).toEqual(pack)
+
+    if (angle.type !== 'FLOAT' || middle.type !== 'COLOR') throw new Error('Expected editable gradient values.')
+
+    angle.value = 90
+    middle.value = { r: 1, g: 0, b: 0, a: 1 }
+    const edited = importLumenThemePackFigma(collection)
+
+    expect(edited.brandGradient?.light).toEqual(pack.brandGradient?.light)
+    expect(edited.brandGradient?.dark.angle).toBe(90)
+    expect(edited.brandGradient?.dark.stops[1]).toBe('0 100% 50%')
+    expect(edited.modes).toEqual(pack.modes)
+    expect(exportLumenThemePackCss(edited)).toContain('linear-gradient(90deg,')
+    expect(exportLumenThemePackNative(edited, 'react-native').source).toContain('"#ff0000"')
+    expect(exportLumenThemePackNative(edited, 'swiftui').source).toContain('LumenBrandGradient(angle: 90,')
+    expect(exportLumenThemePackNative(edited, 'compose').source).toContain('LumenBrandGradient(angle = 90f,')
+  })
+
+  it('rejects partial or translucent stops and invalid gradient metadata on import', () => {
+    const collection = exportLumenThemePackFigma(gradientPack())
+    const start = variable(collection, 'color/brand-fill/start')
+    const angle = variable(collection, 'appearance/brand-fill/angle')
+
+    if (start.type !== 'COLOR' || angle.type !== 'FLOAT') throw new Error('Expected editable gradient values.')
+
+    start.value.a = 0.5
+    expect(() => importLumenThemePackFigma(collection)).toThrow(TypeError)
+    start.value.a = 1
+    angle.value = Number.POSITIVE_INFINITY
+    expect(() => importLumenThemePackFigma(collection)).toThrow(TypeError)
+    angle.value = 360
+    angle.cssValue = '361deg'
+    expect(() => importLumenThemePackFigma(collection)).toThrow(TypeError)
+    angle.cssValue = `${'0'.repeat(100_000)}deg`
+    expect(() => importLumenThemePackFigma(collection)).toThrow(TypeError)
+    angle.cssValue = '0deg'
+
+    const modes = collection.modes.map(mode => ({
+      ...mode,
+      variables: mode.variables.filter(entry => entry !== start)
+    }))
+
+    expect(() => importLumenThemePackFigma({ ...collection, modes })).toThrow(TypeError)
+  })
+
   it('retains selected typography and flat elevation through JSON and paired Figma round trips', () => {
     const appearance = { preset: 'default', fontFamily: 'serif', elevation: 'flat' }
     const pack = createLumenThemePack({

@@ -1,4 +1,5 @@
 import Foundation
+import LumenIcons
 import LumenUI
 import SwiftUI
 #if os(macOS)
@@ -55,26 +56,6 @@ enum PlaygroundDestination: String, CaseIterable, Identifiable {
     }
 }
 
-enum PlaygroundThemePreference: String, CaseIterable, Identifiable {
-    case system
-    case light
-    case dark
-
-    var id: String { rawValue }
-
-    var title: String {
-        rawValue.capitalized
-    }
-
-    func resolvedScheme(systemScheme: ColorScheme) -> LumenColorScheme {
-        switch self {
-        case .system: systemScheme == .dark ? .dark : .light
-        case .light: .light
-        case .dark: .dark
-        }
-    }
-}
-
 /// Every Lumen 6 appearance the SwiftUI adapter ships, in the shared playground order.
 /// Raw values are the stable `--theme` launch-argument ids.
 enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
@@ -124,7 +105,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
 
     func theme(for scheme: LumenColorScheme) -> LumenTheme {
         switch self {
-        case .lumen: scheme == .dark ? .dark : .light
+        case .lumen: LumenTheme(preset: .default, scheme: scheme)
         case .classic: LumenTheme(.classic, scheme: scheme)
         case .glass: LumenTheme(preset: .glass, scheme: scheme)
         case .paper: LumenTheme(.paper, scheme: scheme)
@@ -177,7 +158,7 @@ struct PlaygroundRootView: View {
     #endif
     @State private var destination: PlaygroundDestination
     @State private var visitedDestinations: Set<PlaygroundDestination>
-    @State private var themePreference: PlaygroundThemePreference
+    @State private var themePreference: LumenColorScheme
     @State private var themePreset = PlaygroundThemePreset.lumen
     @State private var catalogCategory = PlaygroundComponentCategory.all
     @State private var catalogSection: PlaygroundCatalogSection
@@ -342,10 +323,10 @@ struct PlaygroundRootView: View {
         LumenPicker(selection: $themePreference, style: .menu) {
             Text("Appearance")
         } currentValueLabel: {
-            Text(themePreference.title)
+            Text(themePreference.rawValue.capitalized)
         } content: {
-            ForEach(PlaygroundThemePreference.allCases) { preference in
-                Text(preference.title).tag(preference)
+            ForEach(LumenColorScheme.allCases, id: \.self) { preference in
+                Text(preference.rawValue.capitalized).tag(preference)
             }
         }
         .accessibilityLabel("Appearance")
@@ -475,9 +456,9 @@ struct PlaygroundRootView: View {
 
     private var resolvedScheme: LumenColorScheme {
         #if os(macOS)
-        themePreference.resolvedScheme(systemScheme: systemColorScheme)
+        themePreference.resolved(for: systemColorScheme)
         #else
-        themePreference.resolvedScheme(systemScheme: colorScheme)
+        themePreference.resolved(for: colorScheme)
         #endif
     }
 }

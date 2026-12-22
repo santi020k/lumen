@@ -16,7 +16,6 @@ import {
   type ViewStyle
 } from 'react-native'
 
-import { getLumenIconGraphic, type LumenIconName } from './icons.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import {
   type LumenNavigationBadge,
@@ -35,32 +34,20 @@ import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenControlMetrics } from './tokens.generated.js'
 
-interface LumenNavigationItemBase {
+export interface LumenNavigationItem {
   badge?: LumenNavigationBadge
   disabled?: boolean
+  /** A graphic such as `LumenHouseIconGraphic` from `@santi020k/lumen-react-native/icons/house`. */
+  icon?: LumenIconGraphic
   label: string
+  /** The graphic the selected destination swaps to. Falls back to `icon`. */
+  selectedIcon?: LumenIconGraphic
   value: string
 }
 
-/** A destination draws either a custom graphic or a shared catalog icon, never both. */
-type LumenNavigationItemIcon = { icon?: LumenIconGraphic; iconName?: never } | { icon?: never; iconName: LumenIconName }
-
-/** The selected destination may swap to its own graphic or catalog icon, never both. */
-type LumenNavigationItemSelectedIcon =
-  | { selectedIcon?: LumenIconGraphic; selectedIconName?: never }
-  | { selectedIcon?: never; selectedIconName: LumenIconName }
-
-export type LumenNavigationItem = LumenNavigationItemBase & LumenNavigationItemIcon & LumenNavigationItemSelectedIcon
-
-const resolveNavigationIconGraphic = (
-  icon: LumenIconGraphic | undefined,
-  name: LumenIconName | undefined
-): LumenIconGraphic | undefined => icon ?? (name === undefined ? undefined : getLumenIconGraphic(name))
-
 /** The selected destination prefers its selected icon and falls back to its resting icon. */
 const resolveNavigationItemGraphic = (item: LumenNavigationItem, selected: boolean): LumenIconGraphic | undefined =>
-  (selected ? resolveNavigationIconGraphic(item.selectedIcon, item.selectedIconName) : undefined) ??
-  resolveNavigationIconGraphic(item.icon, item.iconName)
+  (selected ? item.selectedIcon : undefined) ?? item.icon
 
 export interface LumenNavigationBarProps extends Omit<ViewProps, 'children'> {
   accessibilityLabel?: string

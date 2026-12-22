@@ -349,6 +349,9 @@ fn cases() -> Vec<Case> {
                 }
             }
         }),
+        ("install-command-managers", || {
+            rsx! { InstallCommand { command: "lumen", managers: true, operation: InstallOperation::Dev } }
+        }),
         ("install-command-default", || {
             rsx! { InstallCommand { command: "pnpm add @santi020k/lumen" } }
         }),
@@ -531,6 +534,9 @@ fn cases() -> Vec<Case> {
         }),
         ("typography", || {
             rsx! { Typography { h2 { "Title" } p { "Body" } } }
+        }),
+        ("typography-variant", || {
+            rsx! { Typography { class: "extra", variant: TextRole::TitleSm, h3 { "Plan" } } }
         }),
         // Carries the fixture file's spelling allowances; see scripts/dioxus-fixtures/content.mjs.
     ]

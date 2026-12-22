@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 
 import { describe, expect, test as it } from 'vitest'
 
+import { readExampleIcons } from './batch-icons.js'
 import { componentsOutputSchema, nativeComponentsOutputSchema, webComponentOutputSchema } from './contracts.js'
 import { type LumenData, loadLumenData } from './data.js'
 import {
@@ -21,6 +22,7 @@ import {
   listNativeComponents,
   maxBatchCharacters,
   maxBatchComponents,
+  maxWebBatchCharacters,
   resolveComponent,
   resolveNativeComponent,
   resolveRecipe,
@@ -87,11 +89,15 @@ describe('lumen-mcp data snapshot', () => {
       registration: 'defineLumenElements()',
       tagName: 'lumen-date-range-picker'
     })
-    expect(
-      data.components.every(component =>
-        Object.values(component.frameworkDetails).every(framework => framework.available)
-      )
-    ).toBe(true)
+    const missing = data.components.flatMap(component =>
+      Object.entries(component.frameworkDetails)
+        .filter(([, framework]) => !framework.available)
+        .map(([framework]) => `${framework}: ${component.name}`)
+    )
+    expect(missing).toEqual([])
+    const banner = resolveComponent('Banner', data)?.frameworkDetails
+    expect(banner?.react.props.map(prop => prop.name)).toContain('sticky')
+    expect(banner?.elements.attributes).toContain('sticky')
   })
 
   it('discovers Elements ButtonLink and preserves its native anchor child contract', () => {
@@ -125,6 +131,9 @@ describe('lumen-mcp data snapshot', () => {
     expect(inlineEdit?.elements.source).toContain('lumenInlineEditElementConfig')
     expect(inlineEdit?.elements.example).toContain('maxlength="80"')
     expect(searchDialog?.react.source).toContain('SearchDialogProps')
+    const searchProps = searchDialog?.astro.props.map(prop => prop.name)
+    expect(searchProps).toContain('labels')
+    expect(searchProps).not.toContain('emptyCommands')
     expect(searchDialog?.elements.source).toContain('lumenSearchDialogElementConfig')
     expect(trigger?.react.props.map(prop => prop.name)).toEqual(expect.arrayContaining(['fallbackHref', 'target']))
     expect(trigger?.react.example).toContain('actions={<SearchDialogTrigger fallbackHref="/search/"')
@@ -572,6 +581,32 @@ describe('native component tools', () => {
     expect(compose.text).toContain('import com.santi020k.lumen.LumenSettingsRow')
   })
 
+  it('includes SVG for React Native and adds the picker only for datetime components', () => {
+    const install = 'pnpm add @santi020k/lumen-react-native react-native-svg'
+
+    for (const name of ['Button', 'Phone input']) {
+      expect(resolveNativeComponent(name)?.implementations['react-native']?.install).toBe(install)
+    }
+    for (const name of ['Date field', 'Date range field', 'Time field']) {
+      const component = resolveNativeComponent(name)?.implementations['react-native']
+
+      expect(component?.importStatement).toContain('@santi020k/lumen-react-native/datetime')
+      expect(component?.install).toBe(`${install} @react-native-community/datetimepicker@^9.1.0`)
+    }
+  })
+
+  it.each([
+    ['swiftui', 'import LumenIcons'],
+    ['compose', 'com.santi020k:lumen-compose-icons']
+  ] as const)('explains catalog dependencies in %s usage and batches', (platform, dependency) => {
+    const single = getNativeComponent({ name: 'Icon', platform })
+    const batch = getNativeComponents({ names: ['Button', 'Icon'], platform })
+
+    expect(single.text).toContain(dependency)
+    expect(single.data.component?.guidance).toContain(dependency)
+    expect(batch.data.components.find(entry => entry.name === 'Icon')?.guidance).toContain(dependency)
+  })
+
   it('installs Compose components from Maven Central at the catalog version', () => {
     const version = loadLumenData().meta.packageVersions['com.santi020k:lumen-compose']
     const install = resolveNativeComponent('Settings row')?.implementations.compose?.install
@@ -614,6 +649,14 @@ describe('native component tools', () => {
     expect(wearable?.implementations.compose?.install).toContain(
       `implementation("com.santi020k:lumen-compose-wear:${loadLumenData().meta.packageVersions['com.santi020k:lumen-compose-wear']}")`
     )
+  })
+
+  it('routes SwiftUI phone components to the LumenPhone product', () => {
+    expect(resolveNativeComponent('phone-input')?.implementations.swiftui).toMatchObject({
+      importStatement: 'import LumenPhone',
+      packageName: 'LumenPhone',
+      sourceFile: 'packages/swift/Sources/LumenPhone/PhoneComponents.swift'
+    })
   })
 
   it('resolves native source declarations instead of same-name icon references', () => {
@@ -715,7 +758,7 @@ describe('native component tools', () => {
     expect(component && 'source' in component ? component.source : '').toContain(`export struct ${symbol}`)
     expect(result.text).toContain('Platform: harmonyos')
     expect(result.text).toContain('Maturity: Pilot')
-    expect(result.text).toContain('file:../path/to/lumen/packages/arkui')
+    expect(result.text).toContain('ohpm install @santi020k/lumen-arkui@6.0.0')
     expect(result.text).toContain('file:../path/to/lumen/packages/arkui')
     expect(result.text).toContain('```arkts')
     expect(result.text).toContain('LumenTheme')
@@ -1164,7 +1207,9 @@ describe('getComponent', () => {
 
     expect(partNames('Toast')).toContain('ToastProvider')
     expect(partNames('Tabs')).toEqual(expect.arrayContaining(['TabsList', 'TabsPanel', 'TabsTrigger']))
-    expect(partNames('Button')).toEqual([])
+    expect(partNames('Button')).toEqual(['IconButton'])
+    expect(partNames('Tabs')).toContain('TabsContent')
+    expect(partNames('Table')).toEqual(expect.arrayContaining(['TableHeader', 'TableBody', 'TableRow']))
   })
 
   it('states the modal keyboard and focus contract for the dialog family', () => {
@@ -1284,6 +1329,7 @@ describe('getComponent', () => {
     const parts = component.framework.parts ?? []
 
     expect(parts.map(part => part.name)).toEqual([
+      'DialogDescription',
       'DialogHeader',
       'DialogTitle',
       'DialogBody',
@@ -1319,7 +1365,13 @@ describe('getComponent', () => {
     expect(alert.framework.parts?.map(part => part.name)).toContain('DialogClose')
     // ButtonGroup wraps Buttons, so it is related to Button but not one of its parts.
     expect(button.relatedComponents).toContain('ButtonGroup')
-    expect(button.framework.parts ?? []).toEqual([])
+    expect(button.framework.parts).toEqual([
+      {
+        name: 'IconButton',
+        props: [{ name: 'aria-label', optional: false, type: 'string' }],
+        propsExtends: "Omit<ButtonProps, 'size'>"
+      }
+    ])
     // Astro and summary detail keep the plain contract.
     expect(astro.framework.parts).toBeUndefined()
     expect(astro.framework.types).toBeUndefined()
@@ -1403,14 +1455,17 @@ describe('getRecipe', () => {
     ).toContain('editorial')
   })
 
-  it.each(['article-reading', 'site-search-dialog', 'image-viewer'])('advertises %s for each web adapter', name => {
-    for (const framework of ['astro', 'react', 'elements'] as const) {
-      const result = getRecipe({ name, framework })
-      expect(result.data.found).toBe(true)
-      expect(new Set(result.data.recipe?.frameworks)).toEqual(new Set(['astro', 'react', 'elements']))
-      expect(result.text).toContain(`lumen add ${name} --target ${framework}`)
+  it.each(['article-reading', 'captcha-field', 'legal-page', 'site-search-dialog', 'image-viewer'])(
+    'advertises %s for each web adapter',
+    name => {
+      for (const framework of ['astro', 'react', 'elements'] as const) {
+        const result = getRecipe({ name, framework })
+        expect(result.data.found).toBe(true)
+        expect(new Set(result.data.recipe?.frameworks)).toEqual(new Set(['astro', 'react', 'elements']))
+        expect(result.text).toContain(`lumen add ${name} --target ${framework}`)
+      }
     }
-  })
+  )
 
   // share reads the ShareLinks result events with helpers from @santi020k/lumen-core.
   it.each([
@@ -1610,9 +1665,36 @@ describe('getTokens and getRules', () => {
     expect(tokens.chart.series1).toBeDefined()
     expect(result.text).toContain('Data visualization tokens')
     expect(tokens.spacing.md).toBe(12)
-    expect(tokens.spacingRoles).toEqual({ group: 'lg', inset: 'xl', related: 'sm', section: '2xl' })
+    expect(tokens.spacingRoles).toEqual({ group: 'lg', inset: 'xl', page: '3xl', related: 'sm', section: '2xl' })
+    expect(tokens.spacing['5xl']).toBe(96)
     expect(result.text).toContain('--ui-space-section')
     expect(result.text).toContain('surfaces own padding')
+  })
+
+  it('returns type roles with their CSS variables', () => {
+    const result = getTokens()
+
+    if (!('tokens' in result.data)) throw new Error('Expected the default token output.')
+
+    const { typeScale } = result.data.tokens
+
+    expect(Object.keys(typeScale)).toEqual([
+      'display',
+      'headline',
+      'title',
+      'title-sm',
+      'lead',
+      'body',
+      'body-md',
+      'body-sm',
+      'label',
+      'caption',
+      'micro'
+    ])
+    expect(typeScale.display).toMatchObject({ fontSize: 36, heading: true, maxFontSize: 64 })
+    expect(typeScale['body-sm']).toMatchObject({ fontSize: 14, heading: false, lineHeight: 1.5 })
+    expect(result.text).toContain('- display: 36px growing to 64px, line height 1.05, heading face; --ui-text-display')
+    expect(result.text).toContain('Never set a literal font-size.')
   })
 
   it('labels every native theme API in theme detail, including GPUI', () => {
@@ -1821,7 +1903,7 @@ describe('Dioxus contracts', () => {
     expect(result.text).toContain('# Button')
     expect(result.text).toContain('Framework: dioxus')
     expect(result.text).toContain('Install: cargo add lumen-dioxus')
-    expect(result.text).toContain('Crate features: icon-names (default), brand-icons')
+    expect(result.text).toContain('Crate features: icon-names (default), locale-data (default), brand-icons, fonts')
     expect(result.text).toContain('Import: use lumen_dioxus::prelude::*;')
     expect(result.text).toContain('- `variant`: `ButtonVariant` (default: Default)')
     expect(result.text).toContain('```rust')
@@ -2047,6 +2129,144 @@ describe('getComponents', () => {
     expect(componentsOutputSchema.parse(result.data).framework).toBe('react')
   })
 
+  it('bundles the static React definitions in the examples once, including nested JSX', () => {
+    const result = getComponents({
+      framework: 'react',
+      names: ['Icon', 'VisuallyHidden', 'SidebarItem', 'Graphic', 'StatIcon']
+    })
+    const parsed = componentsOutputSchema.parse(result.data)
+
+    expect(parsed.icons?.map(icon => icon.name)).toEqual(['search', 'wand-sparkles', 'inbox', 'sparkles', 'users'])
+    expect(parsed.imports).toContain(
+      "import { Icon, Search, WandSparkles, Inbox, Sparkles, Users } from '@santi020k/lumen-react/icons'"
+    )
+    expect(parsed.imports.filter(line => line.endsWith(rootImport)).join(' ')).not.toMatch(/\bIcon\b/u)
+    expect(parsed.styles.filter(line => line.endsWith("/icon.css'"))).toHaveLength(1)
+    expect(result.text).toContain('## Icons in examples')
+    expect(result.text).toContain('<Icon icon={Search} label="Search" />')
+    expect(result.text).toContain('icon={<Icon icon={Inbox} />}')
+    expect(result.text).toContain('<Icon icon={Sparkles} decorative size="xl" />')
+    expect(result.text).not.toContain('<Icon name=')
+    expect(result.data.setup).toContain('For a name chosen at runtime')
+    const renderer = result.data.components.find(entry => entry.name === 'Icon')
+    expect(renderer).toMatchObject({ typesFile: 'node_modules/@santi020k/lumen-react/dist/icons.d.ts' })
+    const props = renderer?.props?.map(prop => prop.name)
+    expect(props).toContain('icon')
+    expect(props).not.toContain('name')
+  })
+
+  it('includes Astro and Elements icon dependencies even when Icon was not requested', () => {
+    const astro = getComponents({ framework: 'astro', names: ['Graphic'] })
+    const elements = getComponents({ framework: 'elements', names: ['Graphic'] })
+
+    expect(astro.data.icons).toEqual([{ code: '<Icon name="sparkles" />', name: 'sparkles' }])
+    expect(astro.data.imports).toContain("import { Graphic, Icon } from '@santi020k/lumen-astro'")
+    expect(astro.data.styles).toEqual([])
+    expect(elements.data.icons).toEqual([{ code: '<lumen-icon name="sparkles"></lumen-icon>', name: 'sparkles' }])
+    expect(elements.data.styles).toContain("import '@santi020k/lumen-elements/styles/components/icon.css'")
+    expect(elements.data.imports).toEqual(["import { defineLumenElements } from '@santi020k/lumen-elements/define'"])
+  })
+
+  it('keeps SpeedDial action keys as strings without adding unused React imports', () => {
+    const result = getComponents({ framework: 'react', names: ['SpeedDial'] })
+
+    expect(result.data.icons).toEqual([
+      { code: 'icon: "file-plus-corner"', name: 'file-plus-corner' },
+      { code: 'icon: "folder-plus"', name: 'folder-plus' }
+    ])
+    expect(result.data.imports.join('\n')).not.toContain('/icons')
+  })
+
+  it('rewrites nested icons in source order even when the parent name comes last', () => {
+    const example = '<Icon children={<Icon name="search" />} name="menu" label="Name" />'
+    expect(readExampleIcons(example, 'react', loadLumenData()).example).toBe(
+      '<Icon children={<Icon icon={Search} />} icon={Menu} label="Name" />'
+    )
+  })
+
+  it('ignores long unknown icon names and nonliteral action values', () => {
+    const unknown = 'not-an-icon-'.repeat(20_000)
+    const example = `<SpeedDial actions={[{ icon: "${unknown}" }, { icon: "menu" + suffix }]} /><Icon name="${unknown}" />`
+    const result = readExampleIcons(example, 'react', loadLumenData())
+
+    expect(result.example).toBe(example)
+    expect(result.icons.size).toBe(0)
+  })
+
+  it('offers each common trigger once and keeps its optional imports separate', () => {
+    const result = getComponents({ framework: 'react', names: ['AppHeader', 'Drawer', 'DropdownMenu'] })
+    const { icons, imports, optionalIconImports, styles } = componentsOutputSchema.parse(result.data)
+
+    expect(icons).toEqual([
+      { code: '<Icon icon={Menu} />', name: 'menu', optional: true },
+      { code: '<Icon icon={Ellipsis} />', name: 'ellipsis', optional: true }
+    ])
+    expect(optionalIconImports).toEqual([
+      "import { Icon, Menu, Ellipsis } from '@santi020k/lumen-react/icons'",
+      "import '@santi020k/lumen-react/styles/components/icon.css'"
+    ])
+    expect(imports.join('\n')).not.toContain('/icons')
+    expect(styles.join('\n')).not.toContain('/icon.css')
+    expect(result.text).toContain('## Optional trigger icons')
+    expect(getComponents({ framework: 'react', names: ['Icon', 'Drawer'] }).data.optionalIconImports).toEqual([
+      "import { Menu } from '@santi020k/lumen-react/icons'"
+    ])
+  })
+
+  it('skips summaries, deferred components and non-web contracts', () => {
+    const summary = getComponents({ detail: 'summary', framework: 'react', names: ['Icon', 'Drawer'] })
+
+    expect(summary.data.icons).toBeUndefined()
+    expect(getComponents({ framework: 'dioxus', names: ['Icon', 'Drawer'] }).data.icons).toBeUndefined()
+    const names = [
+      'Button',
+      ...Array.from({ length: maxBatchComponents - 1 }, (_, i) => `Missing${i}`),
+      'Graphic',
+      'Drawer'
+    ]
+    const result = getComponents({ framework: 'react', names })
+
+    expect(result.data.deferred).toEqual(['Graphic', 'Drawer'])
+    expect(result.data.icons).toBeUndefined()
+    expect(result.data.optionalIconImports).toBeUndefined()
+    expect(result.text).not.toContain('/icons')
+  })
+
+  it('preserves runtime names, skips unknown definitions and aliases conflicting React bindings', () => {
+    const data = loadLumenData()
+    const example = [
+      '<Icon name={current} />',
+      '<Icon name="brand:github" />',
+      '<Icon name="unknown-icon-name" />',
+      '<Icon name={"calendar"} />',
+      '<!-- <Icon name="menu" /> -->',
+      '<Input name="search" />'
+    ].join('\n')
+    const components = data.components.map(component => {
+      if (component.name !== 'Icon') return component
+
+      const { frameworkDetails } = component
+
+      return {
+        ...component,
+        frameworkDetails: { ...frameworkDetails, react: { ...frameworkDetails.react, example } }
+      }
+    })
+    const result = getComponents({ framework: 'react', names: ['Icon'] }, { ...data, components })
+
+    expect(result.data.icons).toEqual([
+      { code: '<Icon name="brand:github" />', name: 'brand:github' },
+      { code: '<Icon icon={CalendarIcon} />', name: 'calendar' }
+    ])
+    expect(result.data.imports).toContain("import { Icon } from '@santi020k/lumen-react'")
+    expect(result.data.imports).toContain("import { Calendar as CalendarIcon } from '@santi020k/lumen-react/icons'")
+    expect(result.text).toContain('<Icon name={current} />')
+    expect(result.text).toContain('<Icon name="unknown-icon-name" />')
+    const icon = result.data.components[0]
+    expect(icon).toHaveProperty('typesFile', 'node_modules/@santi020k/lumen-react/dist/types/icon.d.ts')
+    expect(icon).toHaveProperty('props', expect.arrayContaining([expect.objectContaining({ name: 'name' })]))
+  })
+
   it('points React contracts at the generated per-component declaration file', () => {
     const typesFile = (framework: 'astro' | 'react', name: string): unknown => {
       const component = getComponents({ framework, names: [name] }).data.components[0]
@@ -2117,7 +2337,7 @@ describe('getComponents', () => {
     }
   })
 
-  it(`defers components past ${maxBatchCharacters} characters to a later call`, () => {
+  it(`defers components past ${maxWebBatchCharacters} characters to a later call`, () => {
     const data = loadLumenData()
     const largest = [...data.components]
       .sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)
@@ -2128,20 +2348,117 @@ describe('getComponents', () => {
 
     expect(deferred.length).toBeGreaterThan(0)
     expect(components.length + deferred.length + first.data.missing.length).toBe(maxBatchComponents)
-    expect(
-      JSON.stringify([
-        components,
-        first.data.hooks ?? {},
-        first.data.sharedApiReference ?? [],
-        first.data.parts ?? [],
-        first.data.types ?? {}
-      ]).length
-    ).toBeLessThanOrEqual(maxBatchCharacters + 1000)
-    expect(first.text).toContain(`Call lumen_get_components again with: ${deferred.join(', ')}.`)
+    // Web batches are measured as the text the model reads; shared imports and hooks come on top.
+    expect(first.text.length).toBeLessThanOrEqual(maxWebBatchCharacters + 6000)
+    expect(first.text).toContain(`Call lumen_get_components again with: ${deferred.join(', ')}, at the same detail`)
 
     const second = getComponents({ framework: 'react', names: deferred.slice(0, 3) })
 
     expect(second.data.components.map(component => component.name)).toEqual(deferred.slice(0, 3))
+  })
+
+  it(`keeps structured web batches under ${maxBatchCharacters} characters of JSON`, () => {
+    const data = loadLumenData()
+    const largest = [...data.components]
+      .sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)
+      .slice(0, maxBatchComponents)
+      .map(component => component.name)
+    const text = getComponents({ framework: 'react', names: largest }, data)
+    const structured = getComponents({ framework: 'react', names: largest }, data, { structured: true })
+
+    expect(structured.data.deferred.length).toBeGreaterThan(text.data.deferred.length)
+    expect(JSON.stringify(structured.data.components).length).toBeLessThanOrEqual(maxBatchCharacters + 2_000)
+  })
+
+  it('deduplicates spellings and missing names before spending contract slots', () => {
+    const names = [
+      ...Array.from({ length: maxBatchComponents }, () => 'Button'),
+      'SiteHeader',
+      'site-header',
+      'MissingOne',
+      'MissingOne',
+      'LanguageToggle'
+    ]
+    const result = getComponents({ framework: 'astro', names, includeSetup: true })
+    expect(result.data.components.map(entry => entry.name)).toEqual(['Button', 'SiteHeader', 'LanguageToggle'])
+    expect(result.data.missing.map(entry => entry.name)).toEqual(['MissingOne'])
+    expect(result.data.deferred).toEqual([])
+  })
+
+  it(`defers names past ${maxBatchComponents} instead of dropping them`, () => {
+    const names = loadLumenData()
+      .components.filter(component => component.frameworkDetails.react.available)
+      .slice(0, maxBatchComponents + 3)
+      .map(component => component.name)
+    const result = getComponents({ detail: 'summary', framework: 'react', names: [...names, names[0] ?? ''] })
+
+    expect(result.data.components).toHaveLength(maxBatchComponents)
+    expect(result.data.deferred).toEqual(names.slice(maxBatchComponents))
+    expect(result.text).toContain(`Call lumen_get_components again with: ${names.slice(maxBatchComponents).join(', ')}`)
+  })
+
+  it('fits a 27-component dashboard screen in one text result', () => {
+    const screen = ['AppHeader', 'Button', 'ThemeToggle', 'Drawer', 'Stat', 'Progress', 'Alert', 'Badge', 'Avatar']
+      .concat(['Card', 'Table', 'Input', 'Select', 'Dialog', 'AlertDialog', 'Field', 'RadioGroup', 'Textarea'])
+      .concat(['Toast', 'DropdownMenu', 'Sheet', 'Tabs', 'Switch', 'Empty', 'Timeline', 'Label', 'PageHeader'])
+    const result = getComponents({ framework: 'react', names: screen })
+
+    expect(result.data.deferred).toEqual([])
+    // Claude Code caps a tool result at 25,000 tokens, about 100,000 characters.
+    expect(result.text.length).toBeLessThan(80_000)
+
+    const combined = getComponents({ framework: 'react', includeSetup: true, names: screen })
+    const parsed = componentsOutputSchema.parse(combined.data)
+
+    expect(parsed.deferred).toEqual([])
+    expect(parsed.missing).toEqual([])
+    expect(parsed.components).toEqual(result.data.components)
+    expect(parsed.hooks).toEqual(result.data.hooks)
+    expect(parsed.types).toEqual(result.data.types)
+    expect(parsed.styles).toEqual(result.data.styles)
+    const reactVersion = loadLumenData().meta.packageVersions['@santi020k/lumen-react']
+    expect(parsed.setup).toContain(`@santi020k/lumen-react@${reactVersion}`)
+    expect(combined.text).toContain('## Types')
+    expect(combined.text).toContain('## Related parts')
+    expect(combined.text).toContain('onClick={toggleTheme}')
+    expect(combined.text).toContain('Keyboard (built in)')
+    expect(combined.text.length).toBeLessThan(result.text.length)
+    // This is one tool response. Only the authenticated benchmark measures all calls in a build.
+    expect(combined.text.length).toBeLessThan(50_000)
+  })
+
+  it('adds the runtime for the accepted components and preserves existing batch setup', () => {
+    const setup = (framework: 'astro' | 'elements' | 'react', names: string[]) =>
+      getComponents({ framework, includeSetup: true, names }).data.setup
+
+    expect(setup('astro', ['Button'])).toContain('Static components need no runtime')
+    expect(setup('astro', ['Dialog'])).toContain('<UIPrimitives />')
+    expect(setup('elements', ['Button', 'Button', 'UnknownName', 'Badge'])).toContain(
+      'defineLumenElements(["Button", "Badge"])'
+    )
+    expect(setup('react', ['Icon'])).toContain('The static Icon takes the icon prop')
+    expect(setup('react', ['UnknownName'])).toBeUndefined()
+    expect(getComponents({ framework: 'react', names: ['Button'] }).data.setup).toBeUndefined()
+  })
+
+  it('registers and styles compound Elements examples without a second global registration', () => {
+    const result = getComponents({ framework: 'elements', includeSetup: true, names: ['Dialog', 'Graphic', 'Badge'] })
+
+    expect(result.data.setup).toContain('"DialogTitle"')
+    expect(result.data.setup).toContain('"Icon"')
+    expect(result.data.styles).toContain("import '@santi020k/lumen-elements/styles/components/dialog-title.css'")
+    expect(result.text).not.toContain('Call defineLumenElements()')
+    expect(result.text).toContain('`dot` boolean = false')
+  })
+
+  it('preserves summary descriptions and leaves Dioxus setup alone', () => {
+    const data = loadLumenData()
+    const summary = getComponents({ detail: 'summary', framework: 'astro', includeSetup: true, names: ['Button'] })
+    const button = resolveComponent('Button', data)
+    if (!button) throw new Error('Missing Button contract')
+    expect(summary.text).toContain(button.description)
+    const dioxus = { framework: 'dioxus', names: ['Button'] } as const
+    expect(getComponents({ ...dioxus, includeSetup: true })).toEqual(getComponents(dioxus))
   })
 
   it('lists related parts nobody requested and every type the batch names once', () => {
@@ -2170,7 +2487,7 @@ describe('getComponents', () => {
     expect(parsed.types?.DialogOptions).toMatch(/^interface DialogOptions /)
     expect(parsed.types?.lumenStatTones).toContain('as const')
     expect(result.text).toContain('## Related parts')
-    expect(result.text).toContain('### CardTitle')
+    expect(result.text).toContain('\n- CardTitle — ')
     expect(result.text).toContain('## Types\n```ts\n')
   })
 

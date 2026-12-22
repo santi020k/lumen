@@ -82,8 +82,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="luminous"],
   :root[data-lumen-preset="luminous"],
-  :root[data-theme][data-lumen-preset="luminous"],
-  [data-theme][data-lumen-preset="luminous"] {
+  [data-theme][data-lumen-preset="luminous"],
+  :root[data-theme][data-lumen-preset="luminous"] {
     color-scheme: var(--_luminous-scheme);
     --canvas: var(--_luminous-canvas);
     --surface: var(--_luminous-surface);

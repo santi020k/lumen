@@ -74,10 +74,10 @@ class ButtonTextContrastTest {
                 LumenSurface(tone = LumenSurfaceTone.Canvas) {
                     Column {
                         LumenText("BODY", modifier = Modifier.testTag("body"))
-                        LumenIcon(LumenIconName.Check, modifier = Modifier.testTag("body-icon"), contentDescription = "Body icon")
+                        LumenIcon(LumenChromeIcons.Check, modifier = Modifier.testTag("body-icon"), contentDescription = "Body icon")
                         LumenButton(onClick = {}) {
                             LumenText("LABEL", modifier = Modifier.testTag("label"))
-                            LumenIcon(LumenIconName.Check, modifier = Modifier.testTag("button-icon"), contentDescription = "Button icon")
+                            LumenIcon(LumenChromeIcons.Check, modifier = Modifier.testTag("button-icon"), contentDescription = "Button icon")
                             LumenText("DANGER", modifier = Modifier.testTag("danger"), tone = LumenTextTone.Danger)
                         }
                     }

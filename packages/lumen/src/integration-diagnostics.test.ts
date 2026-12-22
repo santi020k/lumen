@@ -4,9 +4,78 @@ import { join } from 'node:path'
 
 import { describe, expect, test as it, test } from 'vitest'
 
+import lumen7Contract from '../../../registry/lumen-7-contract.json' with { type: 'json' }
+
 import { createLumenSetup, inspectLumenIntegration, type LumenDiagnosticFinding } from './integration-diagnostics.js'
 
 describe('Lumen integration diagnostics', () => {
+  it('warns when density is set only at run time with no default on <html>', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-appearance-'))
+
+    try {
+      await writeFile(
+        join(root, 'index.html'),
+        '<!doctype html>\n<html lang="en" data-theme="dark">\n<body></body>\n</html>\n'
+      )
+      await writeFile(
+        join(root, 'density.ts'),
+        "export const compact = () => document.documentElement.setAttribute('data-ui-density', 'compact')\n"
+      )
+
+      expect((await inspectLumenIntegration(root)).findings).toEqual([
+        expect.objectContaining({ file: 'density.ts', rule: 'appearance-runtime-only', severity: 'advisory' })
+      ])
+
+      await writeFile(
+        join(root, 'index.html'),
+        '<!doctype html>\n<html lang="en" data-theme="dark" data-ui-density="compact">\n<body></body>\n</html>\n'
+      )
+
+      expect((await inspectLumenIntegration(root)).findings).toEqual([])
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
+  it('follows cyclic CSS imports and reports only extra styles missing from a selective consumer', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-critical-selective-'))
+
+    try {
+      await writeFile(
+        join(root, 'package.json'),
+        JSON.stringify({ dependencies: { '@santi020k/lumen-react': '^7.0.0' } })
+      )
+      await writeFile(
+        join(root, 'view.tsx'),
+        "import { Card, Pill, Stack } from '@santi020k/lumen-react'\nimport './base.css'\n"
+      )
+      await writeFile(
+        join(root, 'base.css'),
+        "@import url(theme.css);@import '@santi020k/lumen-react/styles/components/stack.css';"
+      )
+      await writeFile(join(root, 'unused.css'), "@import '@santi020k/lumen-react/styles/components/pill.css';")
+      const theme = "@import './base.css';@import url(@santi020k/lumen-react/styles/critical.css);"
+
+      await writeFile(join(root, 'theme.css'), theme)
+      const report = await inspectLumenIntegration(root)
+
+      expect(report.findings).toHaveLength(1)
+      expect(report.findings[0]).toMatchObject({ file: 'theme.css', rule: 'framework-critical-style-coverage' })
+      expect(report.findings[0]?.message).toContain('components: Pill.')
+      expect(report.findings[0]?.remediation).toContain('/styles/components/pill.css')
+
+      await writeFile(join(root, 'theme.css'), `${theme}@import '@santi020k/lumen-react/styles/components/pill.css';`)
+      expect((await inspectLumenIntegration(root)).healthy).toBe(true)
+
+      await writeFile(join(root, 'base.css'), "/* @import 'theme.css'; */")
+      expect((await inspectLumenIntegration(root)).findings.some(item => item.rule === 'framework-style-missing')).toBe(
+        true
+      )
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+
   it('follows a critical stylesheet through relative imports and flags uncovered components', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-critical-style-'))
 
@@ -742,6 +811,10 @@ describe('Lumen integration diagnostics', () => {
     expect(createLumenSetup('astro')).toContain('<UIPrimitives />')
     expect(createLumenSetup('elements')).toContain('/styles/foundation.css')
     expect(createLumenSetup('elements')).not.toContain('defineLumenElements()')
+    expect(createLumenSetup('react')).toContain('background: hsl(var(--canvas));')
+
+    for (const framework of ['astro', 'elements', 'react'] as const)
+      expect(createLumenSetup(framework)).toContain('<html lang="en" data-theme="light" data-ui-density="comfortable">')
   })
 })
 
@@ -809,6 +882,16 @@ test.each([
   [
     'studio-imported',
     "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/studio.css'\nconst View = () => <section data-lumen-preset=\"studio\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
+    'mono-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"mono\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'mono-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/mono.css'\nconst View = () => <section data-lumen-preset=\"mono\"><Card>Preview</Card></section>",
     true
   ],
   [
@@ -1200,5 +1283,248 @@ describe('Lumen 6 removed surfaces', () => {
 
     await inspectFile(name, source)
     expect(performance.now() - started).toBeLessThan(2_000)
+  })
+})
+
+describe('Lumen 7 retired and moved exports', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      return (await inspectLumenIntegration(root)).findings
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it.each(['import', 'export'])('reports every v7 contract removal in aliased %s declarations', async keyword => {
+    const entries = lumen7Contract.removedExports.map(entry => {
+      const separator = entry.indexOf('#')
+
+      return { moduleName: entry.slice(0, separator), name: entry.slice(separator + 1) }
+    })
+    const source = entries
+      .map(({ moduleName, name }, index) => `${keyword} { ${name} as legacy${index} } from '${moduleName}'`)
+      .join('\n')
+    const findings = (await inspectFile('legacy.ts', source)).filter(
+      item => item.rule.startsWith('moved-') || item.rule === 'retired-migration-export'
+    )
+
+    expect(findings).toHaveLength(entries.length)
+    for (const [index, { moduleName, name }] of entries.entries()) {
+      expect(findings[index]?.severity).toBe('error')
+      expect(findings[index]?.message).toContain(`${name} `)
+      expect(findings[index]?.message).toContain(`${moduleName} `)
+    }
+  })
+
+  it('directs retired migration APIs to the Lumen 6 CLI and ignores unrelated bindings', async () => {
+    const source = [
+      "import type { LumenVersionMigrationReport as Report } from '@santi020k/lumen'",
+      'export { type LumenMigrationVersion, migrateLumenVersion as migrate } from "@santi020k/lumen"',
+      "export type { LumenVersionMigrationOptions as Options } from '@santi020k/lumen'",
+      "import { inspectLumenIntegration as migrateLumenVersion } from '@santi020k/lumen'",
+      "export { formatLumenVersionMigration } from './local'",
+      "export { LumenVersionMigrationFinding } from '@santi020k/lumen/registry'",
+      "// import { LumenVersionSourceMigration } from '@santi020k/lumen'"
+    ].join('\n')
+    const findings = (await inspectFile('legacy.mts', source)).filter(item => item.rule === 'retired-migration-export')
+
+    expect(findings.map(item => item.message.split(' ')[0])).toEqual([
+      'LumenVersionMigrationReport',
+      'LumenMigrationVersion',
+      'migrateLumenVersion',
+      'LumenVersionMigrationOptions'
+    ])
+    for (const item of findings) {
+      expect(item.remediation).toContain('npx @santi020k/lumen@6 migrate v5 --dry-run')
+      expect(item.remediation).toContain('lumen audit-consumer . --version 7.0.0')
+    }
+  })
+
+  it('points each root phone import at the phone subpath and keeps type and alias bindings', async () => {
+    const source =
+      "import { getLumenPhoneCountry, resolveLumenPhoneNumber as resolve, type LumenPhoneNumber } from '@santi020k/lumen-core'\n"
+    const findings = (await inspectFile('phone.ts', source)).filter(item => item.rule === 'moved-phone-export')
+
+    expect(findings).toHaveLength(3)
+    expect(findings[0]).toMatchObject({ file: 'phone.ts', severity: 'error' })
+    expect(findings.map(item => item.remediation).sort()).toEqual([
+      "Import it from the phone subpath instead: import { getLumenPhoneCountry } from '@santi020k/lumen-core/phone'.",
+      "Import it from the phone subpath instead: import { resolveLumenPhoneNumber as resolve } from '@santi020k/lumen-core/phone'.",
+      "Import it from the phone subpath instead: import { type LumenPhoneNumber } from '@santi020k/lumen-core/phone'."
+    ])
+  })
+
+  it.each([
+    ['flag.ts', "import { getLumenPhoneFlagSource } from '@santi020k/lumen-core'\n"],
+    [
+      'flag.astro',
+      "---\nimport { getLumenPhoneFlagSource as flag } from '@santi020k/lumen-core/phone'\n---\n<img src={flag('CO')} />\n"
+    ]
+  ])('sends getLumenPhoneFlagSource in %s to the lazy loader or the eager map', async (name, source) => {
+    const findings = (await inspectFile(name, source)).filter(item => item.rule === 'moved-phone-flag-source')
+
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.remediation).toContain("from '@santi020k/lumen-core/phone-flags'")
+    expect(findings[0]?.remediation).toContain("from '@santi020k/lumen-core/phone-flag-sources'")
+  })
+
+  it('points root icon catalog imports at the catalog subpath and the loader', async () => {
+    const source = [
+      "import { getLumenIcon, registerLumenIconPack, renderLumenIconSvg as svg } from '@santi020k/lumen-core'",
+      'export { lumenIconNames } from "@santi020k/lumen-core"',
+      ''
+    ].join('\n')
+    const findings = (await inspectFile('icons.ts', source)).filter(item => item.rule === 'moved-icon-catalog-export')
+
+    expect(findings.map(item => item.message.split(' ')[0]).sort()).toEqual([
+      'getLumenIcon',
+      'lumenIconNames',
+      'renderLumenIconSvg'
+    ])
+    expect(findings[0]).toMatchObject({ file: 'icons.ts', severity: 'error' })
+    expect(findings.map(item => item.remediation)).toContainEqual(
+      expect.stringContaining("import { renderLumenIconSvg as svg } from '@santi020k/lumen-core/icons'")
+    )
+    expect(findings[0]?.remediation).toContain("from '@santi020k/lumen-core/icon-loader'")
+  })
+
+  it('does not flag the new subpaths or unrelated modules', async () => {
+    const source = [
+      "import { getLumenPhoneCountry, type LumenPhoneNumber } from '@santi020k/lumen-core/phone'",
+      "import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'",
+      "import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'",
+      "import { getLumenIcon, lumenIcons } from '@santi020k/lumen-core/icons'",
+      "import { loadLumenIcon } from '@santi020k/lumen-core/icon-loader'",
+      "import { registerLumenIconPack, type LumenIconData } from '@santi020k/lumen-core'",
+      "import { resolveLumenPhoneNumber } from './local-phone'",
+      ''
+    ].join('\n')
+    const rules = (await inspectFile('ok.ts', source)).map(item => item.rule)
+
+    expect(rules).not.toContain('moved-phone-export')
+    expect(rules).not.toContain('moved-phone-flag-source')
+    expect(rules).not.toContain('moved-icon-catalog-export')
+  })
+})
+
+describe('Lumen 7 moved Elements imports', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-elements-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      return (await inspectLumenIntegration(root)).findings
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it('points chart and phone constructors at their subpaths and keeps alias bindings', async () => {
+    const source = [
+      "import { defineLumenElements, LumenBarChartElement as BarChart } from '@santi020k/lumen-elements'",
+      "import { LumenPhoneInputElement } from '@santi020k/lumen-elements/define'",
+      ''
+    ].join('\n')
+    const findings = (await inspectFile('elements.ts', source)).filter(item => item.rule === 'moved-elements-export')
+
+    expect(findings).toHaveLength(2)
+    expect(findings[0]).toMatchObject({ file: 'elements.ts', severity: 'error' })
+    expect(findings.map(item => item.remediation)).toEqual([
+      expect.stringContaining("import { LumenBarChartElement as BarChart } from '@santi020k/lumen-elements/charts'"),
+      expect.stringContaining("import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'")
+    ])
+  })
+
+  it('does not flag the new subpaths or elements that stayed in the root entry', async () => {
+    const source = [
+      "import { defineLumenElements, LumenButtonElement, LumenChartElement } from '@santi020k/lumen-elements'",
+      "import { defineLumenChartElements, LumenBarChartElement } from '@santi020k/lumen-elements/charts'",
+      "import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'",
+      ''
+    ].join('\n')
+    const rules = (await inspectFile('ok.ts', source)).map(item => item.rule)
+
+    expect(rules).not.toContain('moved-elements-export')
+  })
+})
+
+describe('Lumen 7 moved React Native imports', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-react-native-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"app"}\n')
+      await writeFile(join(root, name), source)
+
+      return (await inspectLumenIntegration(root)).findings
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it('points catalog, phone and resolver imports at the modules that serve them', async () => {
+    const source = [
+      'import {',
+      '  LumenButton,',
+      '  lumenIcons as icons,',
+      '  type LumenIconName,',
+      '  LumenPhoneInput,',
+      '  type LumenPhoneNumber,',
+      '  resolveLumenPhoneNumber',
+      "} from '@santi020k/lumen-react-native'",
+      "export { getLumenPhoneCountry } from '@santi020k/lumen-react-native'",
+      ''
+    ].join('\n')
+    const findings = (await inspectFile('App.tsx', source)).filter(item => item.rule === 'moved-react-native-export')
+
+    expect(findings.map(item => item.message.split(' ')[0]).sort()).toEqual([
+      'LumenIconName',
+      'LumenPhoneInput',
+      'LumenPhoneNumber',
+      'getLumenPhoneCountry',
+      'lumenIcons',
+      'resolveLumenPhoneNumber'
+    ])
+    expect(findings[0]).toMatchObject({ file: 'App.tsx', severity: 'error' })
+
+    const remediation = findings.map(item => item.remediation)
+
+    expect(remediation).toContainEqual(expect.stringContaining('lumen codemod react-native-icons --dry-run'))
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { lumenIcons as icons } from '@santi020k/lumen-react-native/icons'")
+    )
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { type LumenIconName } from '@santi020k/lumen-react-native/icons'")
+    )
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { LumenPhoneInput } from '@santi020k/lumen-react-native/phone'")
+    )
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { type LumenPhoneNumber } from '@santi020k/lumen-react-native/phone'")
+    )
+    expect(remediation).toContainEqual(
+      expect.stringContaining("import { resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'")
+    )
+  })
+
+  it('does not flag the subpaths or names that stayed in the root entry', async () => {
+    const source = [
+      "import { LumenIcon, LumenProvider, LumenToggleButton } from '@santi020k/lumen-react-native'",
+      "import { LumenIcon as NamedIcon, lumenIcons } from '@santi020k/lumen-react-native/icons'",
+      "import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'",
+      "import { LumenPhoneInput, type LumenPhoneNumber } from '@santi020k/lumen-react-native/phone'",
+      "import { lumenIcons as webIcons } from '@santi020k/lumen-core/icons'",
+      ''
+    ].join('\n')
+    const rules = (await inspectFile('App.tsx', source)).map(item => item.rule)
+
+    expect(rules).not.toContain('moved-react-native-export')
   })
 })

@@ -5,7 +5,7 @@ import { arkuiComponentExamples } from './arkui-components.generated.ts'
 export type NativePlatformId = 'android' | 'apple' | 'react-native'
 
 /**
- * Every native platform with component usage data. HarmonyOS (ArkUI) is a pilot installed from source
+ * Every native platform with component usage data. HarmonyOS (ArkUI) is a pilot on ohpm
  * that covers the phone/tablet catalog and has no dedicated documentation routes yet.
  */
 export type NativeCatalogPlatformId = NativePlatformId | 'harmonyos'
@@ -59,7 +59,7 @@ interface NativeComponentImplementation {
   exportName: string
   language: 'arkts' | 'kotlin' | 'swift' | 'tsx'
   maturity: NativeComponentMaturity
-  packageName?: 'LumenUI' | 'LumenWidgetUI'
+  packageName?: 'LumenPhone' | 'LumenUI' | 'LumenWidgetUI'
   platform: NativeCatalogPlatformId
 }
 
@@ -300,23 +300,25 @@ const createComponent = (definition: ComponentDefinition): NativeComponentDoc =>
       | Record<string, never> = {}
 
     if (platform === 'apple') {
-      const packageName = appleWidgetSlugs.has(definition.slug) ? 'LumenWidgetUI' : 'LumenUI'
+      const appProduct = definition.slug === 'phone-input' ? 'LumenPhone' : 'LumenUI'
 
       appleFields = {
         appleAvailability: getAppleAvailability(definition.slug),
-        packageName
+        packageName: appleWidgetSlugs.has(definition.slug) ? 'LumenWidgetUI' : appProduct
       }
     }
 
     implementations[platform] = {
       api:
         arkui?.api ??
-        (definition.platformProperties?.[platform] ?? definition.properties).map(item => ({
-          defaultValue: platformValue(item.defaultValue, platform),
-          description: item.description,
-          name: platformValue(item.name, platform),
-          values: platformValue(item.values, platform)
-        })),
+        (definition.platformProperties?.[platform] ?? definition.properties)
+          .filter(item => typeof item.name === 'string' || item.name[platform] !== undefined)
+          .map(item => ({
+            defaultValue: platformValue(item.defaultValue, platform),
+            description: item.description,
+            name: platformValue(item.name, platform),
+            values: platformValue(item.values, platform)
+          })),
       ...appleFields,
       example: primaryExample.code,
       examples,
@@ -987,16 +989,18 @@ const sharedDefinitions: ComponentDefinition[] = [
     category: 'Data display',
     examples: {
       android: `LumenIcon(
-    name = LumenIconName.Search,
+    name = LumenIcons.Search,
     contentDescription = "Search",
     size = LumenIconSize.Md
 )
 
 LumenIcon(
-    name = LumenIconName.BrandGithub,
+    name = LumenIcons.BrandGithub,
     contentDescription = "GitHub"
 )`,
-      apple: `LumenIcon(
+      apple: `import LumenIcons
+
+LumenIcon(
     name: .search,
     size: .md,
     label: "Search"
@@ -1009,13 +1013,16 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     LumenIcon({ name: LumenIconName.BrandGithub, label: 'GitHub' })
   }
 }`,
-      'react-native': `<LumenIcon
-  name="search"
+      'react-native': `import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons/brand-github'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
+
+<LumenIcon
+  icon={LumenSearchIconGraphic}
   label="Search"
   size="md"
 />
 
-<LumenIcon name="brand:github" label="GitHub" />`
+<LumenIcon icon={LumenBrandGithubIconGraphic} label="GitHub" />`
     },
     exports: {
       android: 'LumenIcon',
@@ -1024,19 +1031,19 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
       'react-native': 'LumenIcon'
     },
     guidance:
-      'Prefer a generated Lumen name when an interface or brand icon should remain consistent across platforms. Use an SF Symbol, ImageVector, or React Native graphic component when the operating system or product owns the artwork.',
+      'Prefer a generated Lumen icon when an interface or brand icon should remain consistent across platforms. React Native imports each one as a graphic from /icons/<name>, and LumenIcon from /icons draws names chosen at runtime. Use an SF Symbol, ImageVector, or your own React Native graphic component when the operating system or product owns the artwork.',
     name: 'Icon',
     properties: [
       property(
         {
           android: 'name or imageVector',
           apple: 'name or systemName',
-          'react-native': 'name or icon'
+          'react-native': 'icon or name'
         },
         {
-          android: 'LumenIconName or ImageVector',
+          android: 'LumenIconResource or ImageVector',
           apple: 'LumenIconName or SF Symbol name',
-          'react-native': 'LumenIconName or LumenIconGraphic'
+          'react-native': 'LumenIconGraphic, or LumenIconName from /icons'
         },
         'Exactly one required',
         'Selects a generated catalog icon or a platform-specific custom graphic.'
@@ -1093,11 +1100,13 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     category: 'Actions',
     examples: {
       android: `LumenIconButton(
-    name = LumenIconName.Settings,
+    name = LumenIcons.Settings,
     contentDescription = "Settings",
     onClick = ::openSettings
 )`,
-      apple: `LumenIconButton(
+      apple: `import LumenIcons
+
+LumenIconButton(
     name: .settings,
     label: "Settings",
     action: openSettings
@@ -1109,8 +1118,10 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
     onPress: () => this.openSettings()
   })
 }`,
-      'react-native': `<LumenIconButton
-  name="settings"
+      'react-native': `import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
+
+<LumenIconButton
+  icon={LumenSettingsIconGraphic}
   label="Settings"
   onPress={openSettings}
 />`
@@ -1135,12 +1146,12 @@ LumenIcon(name: .brandGithub, label: "GitHub")`,
         {
           android: 'name or imageVector',
           apple: 'name or systemName',
-          'react-native': 'name or icon'
+          'react-native': 'icon or name'
         },
         {
-          android: 'LumenIconName or ImageVector',
+          android: 'LumenIconResource or ImageVector',
           apple: 'LumenIconName or SF Symbol name',
-          'react-native': 'LumenIconName or LumenIconGraphic'
+          'react-native': 'LumenIconGraphic, or LumenIconName from /icons'
         },
         'Exactly one required',
         'Selects a generated catalog icon or a platform-specific custom graphic.'
@@ -1264,7 +1275,7 @@ fun NewProjectButtonExample() {
     var projects by remember { mutableStateOf(0) }
 
     LumenButton(onClick = { projects += 1 }, intent = LumenButtonIntent.Secondary) {
-        LumenIcon(LumenIconName.Plus, contentDescription = null, size = LumenIconSize.Sm)
+        LumenIcon(LumenIcons.Plus, contentDescription = null, size = LumenIconSize.Sm)
         LumenText("New project")
     }
 }`,
@@ -1315,7 +1326,8 @@ struct SaveActionsExample: View {
           label: 'Loading and disabled'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct NewProjectButtonExample: View {
@@ -1396,6 +1408,7 @@ export function SaveActions() {
         {
           code: `import { useState } from 'react'
 import { LumenButton, LumenIcon, LumenText } from '@santi020k/lumen-react-native'
+import { LumenPlusIconGraphic } from '@santi020k/lumen-react-native/icons/plus'
 
 export function NewProjectButton() {
   const [projects, setProjects] = useState(0)
@@ -1403,7 +1416,7 @@ export function NewProjectButton() {
   return (
     <>
       <LumenButton intent="secondary" onPress={() => setProjects(count => count + 1)}>
-        <LumenIcon decorative name="plus" size="sm" /> New project
+        <LumenIcon decorative icon={LumenPlusIconGraphic} size="sm" /> New project
       </LumenButton>
       <LumenText tone="muted">{projects} projects created</LumenText>
     </>
@@ -1833,7 +1846,7 @@ export function WorkspaceIdField() {
       'react-native': 'LumenDivider'
     },
     guidance:
-      'Use a divider only when spacing and grouping are insufficient to communicate a boundary. React Native and Compose support a vertical orientation inside a row with a defined or content-driven height; horizontal remains the default. SwiftUI and ArkUI expose horizontal dividers. The ArkUI divider fills its parent width and uses the theme line color. Avoid creating dense grids of lines.',
+      'Use a divider when spacing alone does not show a boundary. SwiftUI, Compose and React Native support vertical dividers in a bounded row. In SwiftUI, use LumenDivider(orientation: .vertical) and give the row a height. Toolbars orient separators across the direction of the controls. ArkUI draws a horizontal line across its parent.',
     name: 'Divider',
     properties: [
       property(
@@ -1846,12 +1859,11 @@ export function WorkspaceIdField() {
         '—',
         'Controls placement and length.'
       ),
-      property('color', 'Semantic line role', 'line', 'Uses the generated divider color.'),
       property(
-        { android: 'orientation', 'react-native': 'orientation' },
-        { android: 'LumenDividerOrientation', 'react-native': "'horizontal' | 'vertical'" },
-        { android: 'Horizontal', 'react-native': "'horizontal'" },
-        'Draws a vertical separator between items in a row.'
+        'orientation',
+        { android: 'Orientation', apple: 'Axis', 'react-native': "'horizontal' | 'vertical'" },
+        { android: 'Orientation.Horizontal', apple: '.horizontal', 'react-native': "'horizontal'" },
+        'Sets the direction of the separator. The theme supplies the line color.'
       )
     ],
     platformProperties: { harmonyos: [] },
@@ -3910,7 +3922,7 @@ export function LockedRegionPicker() {
   },
   {
     accessibility:
-      'The native slider reports its label and current value. A visible formatted value helps people understand the current setting.',
+      'Keep the label and value available to assistive technology even when the screen supplies its own heading. If color signals a warning or success, include that meaning in the formatted value.',
     category: 'Forms',
     examples: {
       android: `LumenSlider(
@@ -3954,26 +3966,38 @@ export function LockedRegionPicker() {
         'Stores the current numeric value.'
       ),
       property(
-        { android: 'valueRange', apple: 'bounds', 'react-native': 'min / max' },
+        { android: 'valueRange', apple: 'in', 'react-native': 'min / max' },
         {
           android: 'ClosedFloatingPointRange<Float>',
           apple: 'ClosedRange<Double>',
           'react-native': 'number'
         },
-        'Required',
+        { android: '0f..1f', apple: 'Required', 'react-native': '0 / 100' },
         'Defines the valid range.'
       ),
       property(
         { android: 'steps', apple: 'step', 'react-native': 'step' },
         { android: 'Int', apple: 'Double?', 'react-native': 'number' },
         { android: '0', apple: 'nil', 'react-native': '1% of range' },
-        'Adds valid stepped increments when positive and finite.'
+        'Compose counts intermediate positions between the endpoints. SwiftUI and React Native take the distance between values.'
       ),
       property(
         'valueLabel',
         { android: 'String', apple: 'String?', 'react-native': 'string' },
         { android: 'value.toString()', apple: 'nil', 'react-native': 'String(value)' },
         'Shows a formatted current value.'
+      ),
+      property(
+        { android: 'tone', apple: 'tone' },
+        'LumenMetricTone',
+        { android: 'LumenMetricTone.Brand', apple: '.brand' },
+        'Colors the active track and thumb.'
+      ),
+      property(
+        { android: 'showsLabel', apple: 'showsLabel' },
+        { android: 'Boolean', apple: 'Bool' },
+        'true',
+        'Set to false when the screen already displays the label and value. The slider retains its accessible name.'
       )
     ],
     slug: 'slider',
@@ -4018,7 +4042,7 @@ fun CatalogSearchExample() {
         prompt = "Search components",
         clearLabel = "Clear component search"
     ) {
-        LumenIcon(LumenIconName.Search, contentDescription = null)
+        LumenIcon(LumenIcons.Search, contentDescription = null)
     }
 }`,
           description: 'Add a decorative graphic and a specific label for the clear button.',
@@ -4093,6 +4117,7 @@ export function ProjectSearch() {
         {
           code: `import { useState } from 'react'
 import { LumenIcon, LumenSearchField } from '@santi020k/lumen-react-native'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
 
 export function CatalogSearch() {
   const [query, setQuery] = useState('')
@@ -4100,7 +4125,7 @@ export function CatalogSearch() {
   return (
     <LumenSearchField
       clearLabel="Clear component search"
-      graphic={<LumenIcon decorative name="search" size="sm" />}
+      graphic={<LumenIcon decorative icon={LumenSearchIconGraphic} size="sm" />}
       onChangeText={setQuery}
       prompt="Search components"
       returnKeyType="search"
@@ -4160,7 +4185,8 @@ export function CatalogSearch() {
       'The country selector announces the localized country name and calling code. Flags supplement visible text and are never the only country identifier.',
     category: 'Forms',
     examples: {
-      android: `@Composable
+      android: `// Requires com.santi020k:lumen-compose-phone.
+@Composable
 fun CareTeamPhoneField() {
     val defaultCountry = remember {
         requireNotNull(LumenPhoneCountries.forRegion("CO"))
@@ -4175,7 +4201,9 @@ fun CareTeamPhoneField() {
         onValueChange = { phone = it }
     )
 }`,
-      apple: `@State private var phone = LumenPhoneNumber.empty(
+      apple: `import LumenPhone
+
+@State private var phone = LumenPhoneNumber.empty(
     country: LumenPhoneCountry(
         regionCode: "CO",
         callingCode: "+57",
@@ -4187,7 +4215,13 @@ LumenPhoneInput(
     "Hospital or OB phone number",
     value: $phone
 )`,
-      'react-native': `const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
+      'react-native': `import {
+  createEmptyLumenPhoneNumber,
+  getLumenPhoneCountry,
+  LumenPhoneInput
+} from '@santi020k/lumen-react-native/phone'
+
+const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
 if (!colombia) throw new Error('Missing Colombia metadata')
 
 const [phone, setPhone] = useState(() =>
@@ -5337,7 +5371,7 @@ fun NoProjectsExample() {
     LumenEmptyState(
         title = "No projects yet",
         description = "Projects you create or join appear here.",
-        graphic = { LumenIcon(LumenIconName.Folder, contentDescription = null, size = LumenIconSize.Lg) }
+        graphic = { LumenIcon(LumenIcons.Folder, contentDescription = null, size = LumenIconSize.Lg) }
     )
 }`,
           id: 'basic',
@@ -5357,7 +5391,7 @@ fun EmptyDraftsExample() {
         LumenEmptyState(
             title = "No drafts",
             description = "Drafts you start on any device sync here.",
-            graphic = { LumenIcon(LumenIconName.Inbox, contentDescription = null, size = LumenIconSize.Lg) },
+            graphic = { LumenIcon(LumenIcons.Inbox, contentDescription = null, size = LumenIconSize.Lg) },
             actions = { LumenButton(onClick = { drafts += 1 }) { LumenText("Create a draft") } }
         )
     }
@@ -5376,7 +5410,7 @@ fun NoResultsExample() {
         title = "No matching files",
         description = "Try a shorter search.",
         layout = LumenEmptyStateLayout.Compact,
-        graphic = { LumenIcon(LumenIconName.Search, contentDescription = null) }
+        graphic = { LumenIcon(LumenIcons.Search, contentDescription = null) }
     )
 }`,
           description: 'The compact layout fits inside lists, panels, and search results.',
@@ -5386,7 +5420,8 @@ fun NoResultsExample() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct NoProjectsExample: View {
@@ -5402,7 +5437,8 @@ struct NoProjectsExample: View {
           label: 'Basic'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct EmptyDraftsExample: View {
@@ -5423,7 +5459,8 @@ struct EmptyDraftsExample: View {
           label: 'With action'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct NoResultsExample: View {
@@ -5444,12 +5481,13 @@ struct NoResultsExample: View {
       'react-native': [
         {
           code: `import { LumenEmptyState, LumenIcon } from '@santi020k/lumen-react-native'
+import { LumenFolderIconGraphic } from '@santi020k/lumen-react-native/icons/folder'
 
 export function NoProjects() {
   return (
     <LumenEmptyState
       description="Projects you create or join appear here."
-      graphic={<LumenIcon decorative name="folder" size="lg" />}
+      graphic={<LumenIcon decorative icon={LumenFolderIconGraphic} size="lg" />}
       title="No projects yet"
     />
   )
@@ -5460,6 +5498,7 @@ export function NoProjects() {
         {
           code: `import { useState } from 'react'
 import { LumenButton, LumenEmptyState, LumenIcon, LumenText } from '@santi020k/lumen-react-native'
+import { LumenInboxIconGraphic } from '@santi020k/lumen-react-native/icons/inbox'
 
 export function EmptyDrafts() {
   const [drafts, setDrafts] = useState(0)
@@ -5470,7 +5509,7 @@ export function EmptyDrafts() {
     <LumenEmptyState
       actions={<LumenButton onPress={() => setDrafts(1)}>Create a draft</LumenButton>}
       description="Drafts you start on any device sync here."
-      graphic={<LumenIcon decorative name="inbox" size="lg" />}
+      graphic={<LumenIcon decorative icon={LumenInboxIconGraphic} size="lg" />}
       title="No drafts"
     />
   )
@@ -5638,7 +5677,7 @@ import com.santi020k.lumen.*
 
 @Composable
 fun FolderRowExample() {
-    LumenListRow(leading = { LumenIcon(LumenIconName.Folder, contentDescription = null) }) {
+    LumenListRow(leading = { LumenIcon(LumenIcons.Folder, contentDescription = null) }) {
         Column {
             LumenText("Design assets", variant = LumenTextVariant.Label)
             LumenText("128 files · updated today", variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
@@ -5658,7 +5697,7 @@ fun MemberRowExample() {
     var invited by remember { mutableStateOf(false) }
 
     LumenListRow(
-        leading = { LumenIcon(LumenIconName.User, contentDescription = null) },
+        leading = { LumenIcon(LumenIcons.User, contentDescription = null) },
         trailing = {
             LumenButton(onClick = { invited = true }, intent = LumenButtonIntent.Secondary, enabled = !invited) {
                 LumenText(if (invited) "Invited" else "Invite")
@@ -5678,7 +5717,8 @@ fun MemberRowExample() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct FolderRowExample: View {
@@ -5697,7 +5737,8 @@ struct FolderRowExample: View {
           label: 'Basic'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct MemberRowExample: View {
@@ -5724,10 +5765,11 @@ struct MemberRowExample: View {
       'react-native': [
         {
           code: `import { LumenIcon, LumenListRow, LumenText } from '@santi020k/lumen-react-native'
+import { LumenFolderIconGraphic } from '@santi020k/lumen-react-native/icons/folder'
 
 export function FolderRow() {
   return (
-    <LumenListRow leading={<LumenIcon decorative name="folder" />}>
+    <LumenListRow leading={<LumenIcon decorative icon={LumenFolderIconGraphic} />}>
       <LumenText variant="label">Design assets</LumenText>
       <LumenText tone="muted" variant="caption">
         128 files · updated today
@@ -5741,13 +5783,14 @@ export function FolderRow() {
         {
           code: `import { useState } from 'react'
 import { LumenButton, LumenIcon, LumenListRow, LumenText } from '@santi020k/lumen-react-native'
+import { LumenUserIconGraphic } from '@santi020k/lumen-react-native/icons/user'
 
 export function MemberRow() {
   const [invited, setInvited] = useState(false)
 
   return (
     <LumenListRow
-      leading={<LumenIcon decorative name="user" />}
+      leading={<LumenIcon decorative icon={LumenUserIconGraphic} />}
       trailing={
         <LumenButton disabled={invited} intent="secondary" onPress={() => setInvited(true)} size="sm">
           {invited ? 'Invited' : 'Invite'}
@@ -5860,7 +5903,7 @@ fun TrialBannerExample() {
         title = "Keep your projects running",
         description = "Your trial ends in 3 days.",
         variant = LumenBannerVariant.Warning,
-        graphic = { LumenIcon(LumenIconName.Sparkles, contentDescription = null) },
+        graphic = { LumenIcon(LumenIcons.Sparkles, contentDescription = null) },
         actions = {
             LumenButton(onClick = { requested = true }, size = LumenControlSize.Sm, enabled = !requested) {
                 LumenText(if (requested) "Upgrade requested" else "Upgrade")
@@ -5875,7 +5918,8 @@ fun TrialBannerExample() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct MaintenanceBannerExample: View {
@@ -5942,6 +5986,7 @@ export function MaintenanceBanner() {
         {
           code: `import { useState } from 'react'
 import { LumenBanner, LumenButton, LumenIcon } from '@santi020k/lumen-react-native'
+import { LumenSparklesIconGraphic } from '@santi020k/lumen-react-native/icons/sparkles'
 
 export function TrialBanner() {
   const [requested, setRequested] = useState(false)
@@ -5954,7 +5999,7 @@ export function TrialBanner() {
         </LumenButton>
       }
       description="Your trial ends in 3 days."
-      graphic={<LumenIcon decorative name="sparkles" />}
+      graphic={<LumenIcon decorative icon={LumenSparklesIconGraphic} />}
       title="Keep your projects running"
       variant="warning"
     />
@@ -6778,7 +6823,7 @@ Scaffold(
     category: 'Actions',
     examples: {
       android: `LumenFloatingActionButton(
-    name = LumenIconName.Plus,
+    name = LumenIcons.Plus,
     contentDescription = "Create project",
     onClick = ::createProject,
     scrollState = navigationScrollState,
@@ -7061,6 +7106,114 @@ Scaffold(
     ],
     slug: 'tab-accessory',
     summary: 'Adapt application-owned accessory content to expanded and inline tab-bar placement.'
+  },
+  {
+    accessibility:
+      'Centers readable text that wraps at every Dynamic Type size, and lets people select the version line to copy it.',
+    category: 'Layout',
+    examples: {
+      apple: `LumenAboutHeader(
+    story: .verbatim(String(localized: "about.story")),
+    version: LumenAppVersion().map { .verbatim($0.formatted()) }
+) {
+    AppWordmark()
+}`
+    },
+    exports: { apple: 'LumenAboutHeader / LumenAppVersion' },
+    guidance: 'Use at the top of an About screen. The app supplies its own mark, localized story and version format.',
+    name: 'About header',
+    properties: [
+      property('story', 'LumenTextContent?', 'nil', 'A short description of the app under its mark.'),
+      property('version', 'LumenTextContent?', 'nil', 'The version line, often from LumenAppVersion().formatted().'),
+      property('brand', '@ViewBuilder () -> View', 'Required', 'The app mark or wordmark.')
+    ],
+    slug: 'about-header',
+    summary: 'App mark, short story and version line at the top of an About screen.'
+  },
+  {
+    accessibility: 'Reads as one link named by the row title; the external indicator is decorative.',
+    category: 'Navigation',
+    examples: {
+      apple: `LumenSettingsGroup {
+    LumenExternalLinkRow(String(localized: "Terms"), destination: termsURL, systemName: "doc.text")
+}`
+    },
+    exports: { apple: 'LumenExternalLinkRow' },
+    guidance:
+      'Use for the website, terms, privacy policy or support pages in settings. Link LumenIcons to pass a catalog icon with icon:.',
+    name: 'External link row',
+    properties: [
+      property('title', 'String', 'Required', 'The row label and the link name.'),
+      property('destination', 'URL', 'Required', 'The page the row opens.'),
+      property(
+        'systemName',
+        'String?',
+        'nil',
+        'An SF Symbol before the title. LumenIcons adds icon: for catalog icons.'
+      )
+    ],
+    slug: 'external-link-row',
+    summary: 'A settings row that opens a web page and shows an external link indicator.'
+  },
+  {
+    accessibility:
+      'Both actions are labeled buttons; clearing asks for confirmation and reports a failure in an alert.',
+    category: 'Actions',
+    examples: {
+      apple: `LumenDiagnosticsControls(report: diagnostics.reportText, canClear: !diagnostics.events.isEmpty) {
+    diagnostics.clear()
+}`
+    },
+    exports: { apple: 'LumenDiagnosticsControls' },
+    guidance:
+      'Use on a diagnostics or support screen. The app builds the report text and owns the stored events; the clear closure returns whether it succeeded.',
+    name: 'Diagnostics controls',
+    properties: [
+      property('report', 'String', 'Required', 'The text the export action shares.'),
+      property('canClear', 'Bool', 'Required', 'Enables clearing when there is history to remove.'),
+      property(
+        'labels',
+        'LumenDiagnosticsControls.Labels',
+        'English defaults',
+        'Every button, alert and message label.'
+      ),
+      property('clear', '() -> Bool', 'Required', 'Removes the stored history and returns whether it succeeded.')
+    ],
+    slug: 'diagnostics-controls',
+    summary: 'Export a diagnostic report and clear stored diagnostic history after confirmation.'
+  },
+  {
+    accessibility:
+      'Every field has a visible label, the send button stays disabled until the draft is valid, and the result is announced in an alert.',
+    category: 'Forms',
+    examples: {
+      apple: `LumenFeedbackForm(send: { try await feedbackService.submit($0) }) {
+    LumenText(.verbatim(diagnostics.summary), variant: .caption, tone: .muted)
+}`
+    },
+    exports: { apple: 'LumenFeedbackForm / LumenFeedbackDraft / LumenFeedbackSubmission / LumenFeedbackKind' },
+    guidance:
+      'Use for bug reports and ideas. The app owns delivery in send; the attachment slot shows only for bug reports.',
+    name: 'Feedback form',
+    properties: [
+      property('initialKind', 'LumenFeedbackKind', '.bug', 'Starts the form as a bug report or an idea.'),
+      property('labels', 'LumenFeedbackForm.Labels', 'English defaults', 'Every field, button and alert label.'),
+      property(
+        'failureMessage',
+        '(Error) -> String',
+        'Try again in a moment.',
+        'Turns a send error into the alert message.'
+      ),
+      property(
+        'send',
+        '@Sendable (LumenFeedbackSubmission) async throws -> Void',
+        'Required',
+        'Delivers a valid submission.'
+      ),
+      property('attachment', '@ViewBuilder () -> View', 'Required', 'Extra context shown with bug reports.')
+    ],
+    slug: 'feedback-form',
+    summary: 'A bug report or idea form with length limits, an optional email and a send state.'
   },
   {
     accessibility:
@@ -7782,7 +7935,7 @@ fun ProjectMenuExample() {
     var lastAction by remember { mutableStateOf("None") }
 
     Box {
-        LumenIconButton(LumenIconName.EllipsisVertical, "Project actions", onClick = { expanded = true })
+        LumenIconButton(LumenIcons.EllipsisVertical, "Project actions", onClick = { expanded = true })
         LumenMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
@@ -7809,7 +7962,7 @@ fun FileMenuExample() {
     var deleted by remember { mutableStateOf(false) }
 
     Box {
-        LumenIconButton(LumenIconName.EllipsisVertical, "File actions", onClick = { expanded = true })
+        LumenIconButton(LumenIcons.EllipsisVertical, "File actions", onClick = { expanded = true })
         LumenMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
@@ -7827,7 +7980,8 @@ fun FileMenuExample() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct ProjectMenuExample: View {
@@ -7849,7 +8003,8 @@ struct ProjectMenuExample: View {
           label: 'Basic'
         },
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct FileMenuExample: View {
@@ -7873,6 +8028,7 @@ struct FileMenuExample: View {
         {
           code: `import { useState } from 'react'
 import { LumenIcon, LumenMenu, LumenText } from '@santi020k/lumen-react-native'
+import { LumenEllipsisVerticalIconGraphic } from '@santi020k/lumen-react-native/icons/ellipsis-vertical'
 
 export function ProjectMenu() {
   const [lastAction, setLastAction] = useState('None')
@@ -7885,7 +8041,7 @@ export function ProjectMenu() {
           { label: 'Rename', onPress: () => setLastAction('Rename') },
           { label: 'Duplicate', onPress: () => setLastAction('Duplicate') }
         ]}
-        trigger={<LumenIcon decorative name="ellipsis-vertical" />}
+        trigger={<LumenIcon decorative icon={LumenEllipsisVerticalIconGraphic} />}
       />
       <LumenText tone="muted">Last action: {lastAction}</LumenText>
     </>
@@ -9194,7 +9350,7 @@ struct VerificationCode: View {
   },
   {
     accessibility:
-      'Keeps the anchor independently named and delegates long-press, pointer, and popup dismissal to Material.',
+      'Give the trigger its own accessible name. On Apple platforms, closing an icon tooltip returns focus to the trigger.',
     category: 'Actions',
     examples: {
       android: [
@@ -9207,7 +9363,7 @@ fun SaveHelpExample() {
     var saved by remember { mutableStateOf(false) }
 
     LumenTooltip("Save this project to your bookmarks") {
-        LumenIconButton(LumenIconName.Bookmark, if (saved) "Saved" else "Save project", onClick = { saved = !saved })
+        LumenIconButton(LumenIcons.Bookmark, if (saved) "Saved" else "Save project", onClick = { saved = !saved })
     }
 }`,
           description: 'Long-press or hover shows the help. The anchor keeps its own accessible name.',
@@ -9254,6 +9410,25 @@ struct PrivacyHelpExample: View {
           description: 'The tooltip renders its own button anchor, named by the first argument.',
           id: 'basic',
           label: 'Basic'
+        },
+        {
+          code: `import LumenIcons
+import LumenUI
+import SwiftUI
+
+struct ProjectRolesHelp: View {
+    @State private var showingRoles = false
+
+    var body: some View {
+        LumenTooltip("About project roles", topics: [
+            .init(title: "Viewers", text: "Can read notes and comments.", icon: .eye),
+            .init(title: "Editors", text: "Can also edit notes and reply to comments.", icon: .pencil)
+        ], isPresented: $showingRoles, dismissLabel: "Close project roles")
+    }
+}`,
+          description: 'One info button opens both sections. Its accessible name stays separate from their headings.',
+          id: 'topics',
+          label: 'Icon and topics'
         },
         {
           code: `import LumenUI
@@ -9305,6 +9480,7 @@ export function PrivacyHelp() {
         {
           code: `import { useState } from 'react'
 import { LumenIcon, LumenTooltip } from '@santi020k/lumen-react-native'
+import { LumenInfoIconGraphic } from '@santi020k/lumen-react-native/icons/info'
 
 export function StorageHelp() {
   const [visible, setVisible] = useState(false)
@@ -9317,7 +9493,7 @@ export function StorageHelp() {
       text="Files in the trash still count toward your storage."
       visible={visible}
     >
-      <LumenIcon decorative name="info" size="sm" />
+      <LumenIcon decorative icon={LumenInfoIconGraphic} size="sm" />
     </LumenTooltip>
   )
 }`,
@@ -9368,6 +9544,22 @@ export function OptionalHelp() {
       property('enabled', 'Boolean', 'true', 'Enables help and dismisses it when disabled.'),
       property('content', '@Composable () -> Unit', 'Required', 'Provides an independently labeled native anchor.')
     ],
+    platformProperties: {
+      apple: [
+        property('_ label', 'String', 'Required', 'Names the button even when only its icon is visible.'),
+        property('text', 'String', 'Required without topics', 'Provides a single localized explanation.'),
+        property(
+          'topics',
+          '[LumenTooltipTopic]',
+          'Required without text',
+          'Groups explanations with optional titles and icons. Sections with blank text are omitted.'
+        ),
+        property('icon', 'LumenIconName', 'Text button for text, .info for topics', 'Shows an icon button.'),
+        property('isPresented', 'Binding<Bool>', 'Required', 'Controls the popover and receives dismissals.'),
+        property('disabled', 'Bool', 'false', 'Disables the trigger and suppresses the popover.'),
+        property('dismissLabel', 'String', '"Dismiss help"', 'Names the close button for assistive technology.')
+      ]
+    },
     slug: 'tooltip',
     summary: 'Show native contextual help around an independently accessible anchor.'
   },
@@ -9566,7 +9758,7 @@ const composeProductDefinitions: ComponentDefinition[] = [
       android: `val behavior = rememberLumenTopAppBarScrollBehavior(LumenTopAppBarScrollMode.EnterAlways)
 // Attach Modifier.nestedScroll(behavior.nestedScrollConnection) to the screen container.
 LumenTopAppBar("Projects", scrollBehavior = behavior,
-    navigationIcon = { LumenIconButton(LumenIconName.ArrowLeft, "Back", onClick = ::goBack) })`
+    navigationIcon = { LumenIconButton(LumenIcons.ArrowLeft, "Back", onClick = ::goBack) })`
     },
     exports: { android: 'LumenTopAppBar' },
     guidance:
@@ -10681,7 +10873,8 @@ export function ProjectColumnExample() {
     category: 'Data display',
     examples: {
       apple: 'LumenQRCode("Project link", value: "https://lumen.santi020k.com")',
-      android: 'LumenQRCode(value = "https://lumen.santi020k.com", label = "Project link")',
+      android: `// Requires com.santi020k:lumen-compose-qr.
+LumenQRCode(value = "https://lumen.santi020k.com", label = "Project link")`,
       'react-native': '<LumenQRCode label="Project link" value="https://lumen.santi020k.com" />'
     },
     exports: { android: 'LumenQRCode', apple: 'LumenQRCode', 'react-native': 'LumenQRCode' },
@@ -10893,7 +11086,7 @@ fun StreamedAnswerExample(answer: String, streaming: Boolean) {
                 copyValue = answer,
                 feedback = feedback,
                 onFeedback = { _, next -> feedback = next },
-                disabled = streaming
+                enabled = !streaming
             )
         },
         sources = { LumenSourceCitation("Lumen docs", "https://lumen.santi020k.com/docs") }
@@ -11003,7 +11196,7 @@ fun AskExample(send: (String) -> Unit, cancel: () -> Unit) {
         onStop = { cancel(); pending = false },
         actions = {
             LumenIconButton(
-                name = LumenIconName.Paperclip,
+                name = LumenIcons.Paperclip,
                 contentDescription = "Attach a file",
                 onClick = {},
                 size = LumenControlSize.Sm
@@ -11773,7 +11966,7 @@ fun FavoriteToggle() {
         label = "Favorite",
         pressed = favorite,
         onPressedChange = { favorite = it },
-        icon = LumenIconName.Star
+        icon = LumenIcons.Star
     )
 }`,
           description: 'A pressed-state Favorite button with a star icon that reports its new pressed value.',
@@ -11783,7 +11976,8 @@ fun FavoriteToggle() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct ToggleButtonExample: View {
@@ -11807,6 +12001,8 @@ struct ToggleButtonExample: View {
       'react-native': [
         {
           code: `import { LumenToggleButton } from '@santi020k/lumen-react-native'
+import { LumenItalicIconGraphic } from '@santi020k/lumen-react-native/icons/italic'
+import { LumenUnderlineIconGraphic } from '@santi020k/lumen-react-native/icons/underline'
 import { useState } from 'react'
 import { View } from 'react-native'
 
@@ -11816,10 +12012,10 @@ export function FormattingToolbar() {
 
   return (
     <View style={{ flexDirection: 'row', gap: 8 }}>
-      <LumenToggleButton label="Italic" icon="italic" pressed={italic} onPressedChange={setItalic} />
+      <LumenToggleButton label="Italic" icon={LumenItalicIconGraphic} pressed={italic} onPressedChange={setItalic} />
       <LumenToggleButton
         label="Underline"
-        icon="underline"
+        icon={LumenUnderlineIconGraphic}
         iconOnly
         pressed={underline}
         onPressedChange={setUnderline}
@@ -11867,9 +12063,9 @@ fun FormattingToolbar() {
     LumenToggleGroup(
         label = "Text formatting",
         items = listOf(
-            LumenToggleOption("italic", "Italic", LumenIconName.Italic),
-            LumenToggleOption("underline", "Underline", LumenIconName.Underline),
-            LumenToggleOption("strikethrough", "Strikethrough", LumenIconName.Strikethrough)
+            LumenToggleOption("italic", "Italic", LumenIcons.Italic),
+            LumenToggleOption("underline", "Underline", LumenIcons.Underline),
+            LumenToggleOption("strikethrough", "Strikethrough", LumenIcons.Strikethrough)
         ),
         pressed = pressed,
         onPressedChange = { pressed = it }
@@ -11882,7 +12078,8 @@ fun FormattingToolbar() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct ToggleGroupExample: View {
@@ -11905,6 +12102,9 @@ struct ToggleGroupExample: View {
       'react-native': [
         {
           code: `import { LumenToggleGroup } from '@santi020k/lumen-react-native'
+import { LumenItalicIconGraphic } from '@santi020k/lumen-react-native/icons/italic'
+import { LumenStrikethroughIconGraphic } from '@santi020k/lumen-react-native/icons/strikethrough'
+import { LumenUnderlineIconGraphic } from '@santi020k/lumen-react-native/icons/underline'
 import { useState } from 'react'
 
 export function TextFormatting() {
@@ -11916,9 +12116,9 @@ export function TextFormatting() {
       value={formats}
       onValueChange={setFormats}
       items={[
-        { value: 'italic', label: 'Italic', icon: 'italic' },
-        { value: 'underline', label: 'Underline', icon: 'underline' },
-        { value: 'strikethrough', label: 'Strikethrough', icon: 'strikethrough' }
+        { value: 'italic', label: 'Italic', icon: LumenItalicIconGraphic },
+        { value: 'underline', label: 'Underline', icon: LumenUnderlineIconGraphic },
+        { value: 'strikethrough', label: 'Strikethrough', icon: LumenStrikethroughIconGraphic }
       ]}
     />
   )
@@ -12071,7 +12271,7 @@ fun ActivitySummariesCard() {
         onCheckedChange = { checked = it },
         modifier = Modifier.fillMaxWidth(),
         description = "Receive a digest of your team's updates.",
-        icon = LumenIconName.Bell
+        icon = LumenIcons.Bell
     )
 }`,
           description: 'A full-width checkbox card with an icon and description for an optional notification digest.',
@@ -12081,7 +12281,8 @@ fun ActivitySummariesCard() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct CheckboxCardExample: View {
@@ -12107,6 +12308,7 @@ struct CheckboxCardExample: View {
       'react-native': [
         {
           code: `import { LumenCheckboxCard, LumenText } from '@santi020k/lumen-react-native'
+import { LumenHeadphonesIconGraphic } from '@santi020k/lumen-react-native/icons/headphones'
 import { useState } from 'react'
 
 export function PrioritySupportOption() {
@@ -12116,7 +12318,7 @@ export function PrioritySupportOption() {
     <LumenCheckboxCard
       label="Priority support"
       description="Get help from our team within one business day."
-      icon="headphones"
+      icon={LumenHeadphonesIconGraphic}
       checked={checked}
       onCheckedChange={setChecked}
       addon={<LumenText tone="muted">$9/mo</LumenText>}
@@ -12178,7 +12380,8 @@ fun WorkspacePlanPicker() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct RadioCardExample: View {
@@ -12200,6 +12403,8 @@ struct RadioCardExample: View {
       'react-native': [
         {
           code: `import { LumenRadioCardGroup } from '@santi020k/lumen-react-native'
+import { LumenPackageIconGraphic } from '@santi020k/lumen-react-native/icons/package'
+import { LumenTruckIconGraphic } from '@santi020k/lumen-react-native/icons/truck'
 import { useState } from 'react'
 
 export function ShippingMethod() {
@@ -12211,8 +12416,8 @@ export function ShippingMethod() {
       value={method}
       onValueChange={setMethod}
       options={[
-        { value: 'standard', label: 'Standard', description: '3–5 business days · Free', icon: 'package' },
-        { value: 'express', label: 'Express', description: '1–2 business days · $12', icon: 'truck' },
+        { value: 'standard', label: 'Standard', description: '3–5 business days · Free', icon: LumenPackageIconGraphic },
+        { value: 'express', label: 'Express', description: '1–2 business days · $12', icon: LumenTruckIconGraphic },
         { value: 'same-day', label: 'Same day', description: 'Not available in your area', disabled: true }
       ]}
     />
@@ -12550,7 +12755,8 @@ fun WebsiteField() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct InputGroupExample: View {
@@ -13009,11 +13215,11 @@ fun ReportAttachment() {
     LumenAttachment(
         name = "Quarterly report.pdf",
         meta = if (uploading) "Uploading · 68%" else "2.4 MB · PDF",
-        icon = LumenIconName.FileText,
+        icon = LumenIcons.FileText,
         busy = uploading,
         onClick = { uploading = false },
         trailing = {
-            LumenIconButton(LumenIconName.Download, "Download Quarterly report.pdf", onClick = {}, size = LumenControlSize.Sm)
+            LumenIconButton(LumenIcons.Download, "Download Quarterly report.pdf", onClick = {}, size = LumenControlSize.Sm)
         }
     )
 }`,
@@ -13024,7 +13230,8 @@ fun ReportAttachment() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct AttachmentExample: View {
@@ -13047,6 +13254,7 @@ struct AttachmentExample: View {
       'react-native': [
         {
           code: `import { LumenAttachment, LumenIconButton } from '@santi020k/lumen-react-native'
+import { LumenDownloadIconGraphic } from '@santi020k/lumen-react-native/icons/download'
 
 export function ReportAttachment({ onOpen, onDownload }: { onOpen: () => void; onDownload: () => void }) {
   return (
@@ -13055,7 +13263,7 @@ export function ReportAttachment({ onOpen, onDownload }: { onOpen: () => void; o
       meta="PDF · 2.4 MB"
       onPress={onOpen}
       trailing={
-        <LumenIconButton label="Download Quarterly-report-2026.pdf" name="download" size="sm" onPress={onDownload} />
+        <LumenIconButton label="Download Quarterly-report-2026.pdf" icon={LumenDownloadIconGraphic} size="sm" onPress={onDownload} />
       }
     />
   )
@@ -13098,7 +13306,7 @@ fun ProjectFiles() {
                 LumenAttachment(
                     name = file,
                     meta = "Added today",
-                    trailing = { LumenIconButton(LumenIconName.X, "Remove $file", onClick = { files = files - file }, size = LumenControlSize.Sm) }
+                    trailing = { LumenIconButton(LumenIcons.X, "Remove $file", onClick = { files = files - file }, size = LumenControlSize.Sm) }
                 )
             }
         }
@@ -13111,7 +13319,8 @@ fun ProjectFiles() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct AttachmentListExample: View {
@@ -13133,13 +13342,15 @@ struct AttachmentListExample: View {
       'react-native': [
         {
           code: `import { LumenAttachment, LumenAttachmentList } from '@santi020k/lumen-react-native'
+import { LumenFileTextIconGraphic } from '@santi020k/lumen-react-native/icons/file-text'
+import { LumenImageIconGraphic } from '@santi020k/lumen-react-native/icons/image'
 
 export function ProjectFiles() {
   return (
     <LumenAttachmentList label="Project files">
       <LumenAttachment name="Design-system.fig" meta="Figma · 8.1 MB" />
-      <LumenAttachment busy icon="image" name="Onboarding-flow.png" meta="Uploading · 32%" />
-      <LumenAttachment icon="file-text" name="Release-notes.md" meta="Text · 4 KB" />
+      <LumenAttachment busy icon={LumenImageIconGraphic} name="Onboarding-flow.png" meta="Uploading · 32%" />
+      <LumenAttachment icon={LumenFileTextIconGraphic} name="Release-notes.md" meta="Text · 4 KB" />
     </LumenAttachmentList>
   )
 }`,
@@ -13177,7 +13388,7 @@ fun NotificationsButton() {
     var unread by remember { mutableIntStateOf(3) }
     LumenFloatingBadge(count = unread) {
         LumenIconButton(
-            name = LumenIconName.Bell,
+            name = LumenIcons.Bell,
             contentDescription = "Notifications, $unread unread",
             onClick = { unread = 0 },
             intent = LumenButtonIntent.Outline
@@ -13191,7 +13402,8 @@ fun NotificationsButton() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct FloatingBadgeExample: View {
@@ -13214,6 +13426,7 @@ struct FloatingBadgeExample: View {
       'react-native': [
         {
           code: `import { LumenFloatingBadge, LumenIconButton } from '@santi020k/lumen-react-native'
+import { LumenBellIconGraphic } from '@santi020k/lumen-react-native/icons/bell'
 
 export function NotificationsButton({ unread, onPress }: { unread: number; onPress: () => void }) {
   return (
@@ -13221,7 +13434,7 @@ export function NotificationsButton({ unread, onPress }: { unread: number; onPre
       <LumenIconButton
         intent="outline"
         label={\`Notifications, \${unread} unread\`}
-        name="bell"
+        icon={LumenBellIconGraphic}
         onPress={onPress}
       />
     </LumenFloatingBadge>
@@ -13420,9 +13633,9 @@ fun CreateSpeedDial() {
     var last by remember { mutableStateOf<String?>(null) }
     LumenSpeedDial(
         actions = listOf(
-            LumenSpeedDialAction("New note", LumenIconName.Pencil, "note"),
-            LumenSpeedDialAction("Upload file", LumenIconName.Upload, "upload"),
-            LumenSpeedDialAction("Invite people", LumenIconName.UserPlus, "invite")
+            LumenSpeedDialAction("New note", LumenIcons.Pencil, "note"),
+            LumenSpeedDialAction("Upload file", LumenIcons.Upload, "upload"),
+            LumenSpeedDialAction("Invite people", LumenIcons.UserPlus, "invite")
         ),
         onAction = { value -> last = value },
         label = "Create"
@@ -13435,7 +13648,8 @@ fun CreateSpeedDial() {
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct SpeedDialExample: View {
@@ -13461,15 +13675,18 @@ struct SpeedDialExample: View {
       'react-native': [
         {
           code: `import { LumenSpeedDial } from '@santi020k/lumen-react-native'
+import { LumenFileTextIconGraphic } from '@santi020k/lumen-react-native/icons/file-text'
+import { LumenFolderIconGraphic } from '@santi020k/lumen-react-native/icons/folder'
+import { LumenUploadIconGraphic } from '@santi020k/lumen-react-native/icons/upload'
 
 export function CreateMenu({ onCreate }: { onCreate: (kind: string) => void }) {
   return (
     <LumenSpeedDial
       label="Create"
       actions={[
-        { icon: 'file-text', label: 'New document', value: 'document' },
-        { icon: 'folder', label: 'New folder', value: 'folder' },
-        { icon: 'upload', label: 'Upload file', value: 'upload' }
+        { icon: LumenFileTextIconGraphic, label: 'New document', value: 'document' },
+        { icon: LumenFolderIconGraphic, label: 'New folder', value: 'folder' },
+        { icon: LumenUploadIconGraphic, label: 'Upload file', value: 'upload' }
       ]}
       onAction={onCreate}
     />
@@ -13683,22 +13900,22 @@ fun EditorToolbars(onUndo: () -> Unit, onRedo: () -> Unit, onPublish: () -> Unit
     var lists by remember { mutableStateOf(setOf("bullets")) }
 
     LumenToolbar(label = "Text formatting") {
-        LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIconName.Italic, iconOnly = true)
-        LumenToggleButton("Underline", underline, { underline = it }, icon = LumenIconName.Underline, iconOnly = true)
+        LumenToggleButton("Italic", italic, { italic = it }, icon = LumenIcons.Italic, iconOnly = true)
+        LumenToggleButton("Underline", underline, { underline = it }, icon = LumenIcons.Underline, iconOnly = true)
         LumenDivider()
         LumenToggleGroup(
             label = "Lists",
             items = listOf(
-                LumenToggleOption("bullets", "Bullets", LumenIconName.List),
-                LumenToggleOption("numbers", "Numbers", LumenIconName.ListOrdered)
+                LumenToggleOption("bullets", "Bullets", LumenIcons.List),
+                LumenToggleOption("numbers", "Numbers", LumenIcons.ListOrdered)
             ),
             pressed = lists,
             onPressedChange = { lists = it }
         )
     }
     LumenToolbar(label = "Draft") {
-        LumenIconButton(LumenIconName.Undo2, "Undo", onClick = onUndo)
-        LumenIconButton(LumenIconName.Redo2, "Redo", onClick = onRedo)
+        LumenIconButton(LumenIcons.Undo2, "Undo", onClick = onUndo)
+        LumenIconButton(LumenIcons.Redo2, "Redo", onClick = onRedo)
         LumenDivider()
         LumenButton(onClick = onPublish) { LumenText("Publish") }
     }
@@ -13711,7 +13928,8 @@ fun EditorToolbars(onUndo: () -> Unit, onRedo: () -> Unit, onPublish: () -> Unit
       ],
       apple: [
         {
-          code: `import LumenUI
+          code: `import LumenIcons
+import LumenUI
 import SwiftUI
 
 struct FormattingToolbar: View {
@@ -13754,6 +13972,9 @@ import {
   LumenToggleButton,
   LumenToolbar
 } from '@santi020k/lumen-react-native'
+import { LumenItalicIconGraphic } from '@santi020k/lumen-react-native/icons/italic'
+import { LumenLetterBIconGraphic } from '@santi020k/lumen-react-native/icons/letter-b'
+import { LumenLinkIconGraphic } from '@santi020k/lumen-react-native/icons/link'
 
 export const FormattingToolbar = ({ onComment, onLink }: { onComment: () => void; onLink: () => void }) => {
   const [bold, setBold] = useState(false)
@@ -13761,10 +13982,10 @@ export const FormattingToolbar = ({ onComment, onLink }: { onComment: () => void
 
   return (
     <LumenToolbar label="Text formatting">
-      <LumenToggleButton icon="letter-b" iconOnly label="Bold" onPressedChange={setBold} pressed={bold} />
-      <LumenToggleButton icon="italic" iconOnly label="Italic" onPressedChange={setItalic} pressed={italic} />
+      <LumenToggleButton icon={LumenLetterBIconGraphic} iconOnly label="Bold" onPressedChange={setBold} pressed={bold} />
+      <LumenToggleButton icon={LumenItalicIconGraphic} iconOnly label="Italic" onPressedChange={setItalic} pressed={italic} />
       <LumenDivider />
-      <LumenIconButton label="Insert link" name="link" onPress={onLink} />
+      <LumenIconButton label="Insert link" icon={LumenLinkIconGraphic} onPress={onLink} />
       <LumenDivider />
       <LumenButton intent="quiet" onPress={onComment}>
         Comment

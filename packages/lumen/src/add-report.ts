@@ -3,32 +3,10 @@ import { dirname, join, posix, resolve } from 'node:path'
 
 import { lumenComponentNames } from '@santi020k/lumen-core'
 import { componentCssName } from '@santi020k/lumen-core/component-delivery'
-import {
-  canHaveModifiers,
-  createSourceFile,
-  type ExportDeclaration,
-  getModifiers,
-  type ImportDeclaration,
-  isClassDeclaration,
-  isEnumDeclaration,
-  isExportAssignment,
-  isExportDeclaration,
-  isFunctionDeclaration,
-  isIdentifier,
-  isImportDeclaration,
-  isInterfaceDeclaration,
-  isNamedExports,
-  isNamedImports,
-  isStringLiteral,
-  isTypeAliasDeclaration,
-  isVariableStatement,
-  ScriptKind,
-  ScriptTarget,
-  type Statement,
-  SyntaxKind
-} from 'typescript'
+import type { ExportDeclaration, ImportDeclaration, ScriptKind, Statement, SyntaxKind } from 'typescript'
 
 import { readComponentImports } from './component-imports.js'
+import { readCssImports } from './css-imports.js'
 import {
   installLumenRegistryItems,
   type LumenAddOptions,
@@ -39,6 +17,8 @@ import {
 import { getLumenRegistryItem } from './registry.js'
 import type { LumenRegistryEntry } from './registry-types.js'
 import { getComponentStylesheet } from './style-coverage.js'
+import { terminalLine } from './terminal-output.js'
+import { ts } from './typescript-runtime.js'
 
 /** One registry item installed by `lumen add`, with what happened to each of its files. */
 export interface LumenAddItemReport {
@@ -152,13 +132,13 @@ const pascalCase = (value: string): string =>
     .join('')
 
 const scriptKind = (path: string): ScriptKind => {
-  if (path.endsWith('.tsx')) return ScriptKind.TSX
+  if (path.endsWith('.tsx')) return ts().ScriptKind.TSX
 
-  if (path.endsWith('.jsx')) return ScriptKind.JSX
+  if (path.endsWith('.jsx')) return ts().ScriptKind.JSX
 
-  if (path.endsWith('.js') || path.endsWith('.mjs')) return ScriptKind.JS
+  if (path.endsWith('.js') || path.endsWith('.mjs')) return ts().ScriptKind.JS
 
-  return ScriptKind.TS
+  return ts().ScriptKind.TS
 }
 
 // Astro front matter ends at the next line that is exactly "---".
@@ -187,11 +167,11 @@ const astroFrontmatter = (source: string): string => {
 const importNames = (statement: ImportDeclaration): string[] => {
   const clause = statement.importClause
 
-  if (!clause?.namedBindings || clause.phaseModifier === SyntaxKind.TypeKeyword) return []
+  if (!clause?.namedBindings || clause.phaseModifier === ts().SyntaxKind.TypeKeyword) return []
 
   const bindings = clause.namedBindings
 
-  if (!isNamedImports(bindings)) return []
+  if (!ts().isNamedImports(bindings)) return []
 
   return bindings.elements
     .filter(binding => !binding.isTypeOnly)
@@ -199,11 +179,11 @@ const importNames = (statement: ImportDeclaration): string[] => {
 }
 
 const readExportDeclaration = (statement: ExportDeclaration, parsed: ParsedModule): void => {
-  if (statement.moduleSpecifier && isStringLiteral(statement.moduleSpecifier)) {
+  if (statement.moduleSpecifier && ts().isStringLiteral(statement.moduleSpecifier)) {
     parsed.imports.push({ names: [], specifier: statement.moduleSpecifier.text })
   }
 
-  if (!statement.exportClause || !isNamedExports(statement.exportClause)) return
+  if (!statement.exportClause || !ts().isNamedExports(statement.exportClause)) return
 
   for (const element of statement.exportClause.elements) {
     const target = statement.isTypeOnly || element.isTypeOnly ? parsed.typeExports : parsed.exports
@@ -213,25 +193,32 @@ const readExportDeclaration = (statement: ExportDeclaration, parsed: ParsedModul
 }
 
 const hasModifier = (statement: Statement, kind: SyntaxKind): boolean =>
-  canHaveModifiers(statement) && Boolean(getModifiers(statement)?.some(modifier => modifier.kind === kind))
+  ts().canHaveModifiers(statement) &&
+  Boolean(
+    ts()
+      .getModifiers(statement)
+      ?.some(modifier => modifier.kind === kind)
+  )
 
 const readDeclaredExport = (statement: Statement, parsed: ParsedModule): void => {
-  if (!hasModifier(statement, SyntaxKind.ExportKeyword)) return
+  if (!hasModifier(statement, ts().SyntaxKind.ExportKeyword)) return
 
-  if (hasModifier(statement, SyntaxKind.DefaultKeyword)) {
+  if (hasModifier(statement, ts().SyntaxKind.DefaultKeyword)) {
     parsed.defaultExport = true
 
     return
   }
 
-  if (isInterfaceDeclaration(statement) || isTypeAliasDeclaration(statement)) {
+  if (ts().isInterfaceDeclaration(statement) || ts().isTypeAliasDeclaration(statement)) {
     parsed.typeExports.push(statement.name.text)
-  } else if (isVariableStatement(statement)) {
+  } else if (ts().isVariableStatement(statement)) {
     for (const declaration of statement.declarationList.declarations) {
-      if (isIdentifier(declaration.name)) parsed.exports.push(declaration.name.text)
+      if (ts().isIdentifier(declaration.name)) parsed.exports.push(declaration.name.text)
     }
   } else if (
-    (isFunctionDeclaration(statement) || isClassDeclaration(statement) || isEnumDeclaration(statement)) &&
+    (ts().isFunctionDeclaration(statement) ||
+      ts().isClassDeclaration(statement) ||
+      ts().isEnumDeclaration(statement)) &&
     statement.name
   ) {
     parsed.exports.push(statement.name.text)
@@ -243,7 +230,7 @@ const parseScript = (source: string, path: string, kind: ScriptKind): ParsedModu
   let statements: readonly Statement[]
 
   try {
-    statements = createSourceFile(path, source, ScriptTarget.Latest, false, kind).statements
+    statements = ts().createSourceFile(path, source, ts().ScriptTarget.Latest, false, kind).statements
   } catch (error: unknown) {
     // Deeply nested registry sources can exhaust the parser's stack; report no imports or exports.
     if (!(error instanceof RangeError)) throw error
@@ -252,13 +239,13 @@ const parseScript = (source: string, path: string, kind: ScriptKind): ParsedModu
   }
 
   for (const statement of statements) {
-    if (isImportDeclaration(statement)) {
-      if (isStringLiteral(statement.moduleSpecifier)) {
+    if (ts().isImportDeclaration(statement)) {
+      if (ts().isStringLiteral(statement.moduleSpecifier)) {
         parsed.imports.push({ names: importNames(statement), specifier: statement.moduleSpecifier.text })
       }
-    } else if (isExportDeclaration(statement)) {
+    } else if (ts().isExportDeclaration(statement)) {
       readExportDeclaration(statement, parsed)
-    } else if (isExportAssignment(statement)) {
+    } else if (ts().isExportAssignment(statement)) {
       if (!statement.isExportEquals) parsed.defaultExport = true
     } else {
       readDeclaredExport(statement, parsed)
@@ -266,37 +253,6 @@ const parseScript = (source: string, path: string, kind: ScriptKind): ParsedModu
   }
 
   return parsed
-}
-
-const cssWhitespace = new Set([' ', '\t', '\n', '\r', '\f'])
-
-const skipCssWhitespace = (source: string, start: number): number => {
-  let index = start
-
-  while (index < source.length && cssWhitespace.has(source.charAt(index))) index += 1
-
-  return index
-}
-
-// Reads quoted @import targets in one forward pass; each step moves past the previous match.
-const readCssImports = (source: string): string[] => {
-  const specifiers: string[] = []
-  let cursor = source.indexOf('@import')
-
-  while (cursor >= 0) {
-    let start = skipCssWhitespace(source, cursor + 7)
-
-    if (source.startsWith('url(', start)) start = skipCssWhitespace(source, start + 4)
-
-    const quote = source.charAt(start)
-    const end = quote === '"' || quote === "'" ? source.indexOf(quote, start + 1) : -1
-
-    if (end > start) specifiers.push(source.slice(start + 1, end))
-
-    cursor = source.indexOf('@import', Math.max(end, start) + 1)
-  }
-
-  return specifiers
 }
 
 const parseModule = (file: LumenRecipeFile): ParsedModule | undefined => {
@@ -308,7 +264,7 @@ const parseModule = (file: LumenRecipeFile): ParsedModule | undefined => {
 
   if (file.path.endsWith('.astro')) {
     // An Astro component's only export is the component itself.
-    return { ...parseScript(astroFrontmatter(file.source), file.path, ScriptKind.TS), defaultExport: true }
+    return { ...parseScript(astroFrontmatter(file.source), file.path, ts().ScriptKind.TS), defaultExport: true }
   }
 
   return isScriptPath(file.path) ? parseScript(file.source, file.path, scriptKind(file.path)) : undefined
@@ -706,11 +662,13 @@ export const addLumenRegistryItems = async (
 }
 
 const formatItem = (item: LumenAddItemReport, heading: string): string[] => [
-  `${item.conflicts.length ? 'Review conflicts for' : heading} ${item.name}`,
-  ...item.added.map(file => `- ${file}`),
-  ...item.merged.map(file => `- merged existing ${file}`),
-  ...item.skipped.map(file => `- skipped existing ${file}`),
-  ...item.conflicts.map(({ path, diff }) => `- preserved edited ${path}\n${diff}`)
+  `${item.conflicts.length ? 'Review conflicts for' : heading} ${terminalLine(item.name)}`,
+  ...item.added.map(file => `- ${terminalLine(file)}`),
+  ...item.merged.map(file => `- merged existing ${terminalLine(file)}`),
+  ...item.skipped.map(file => `- skipped existing ${terminalLine(file)}`),
+  ...item.conflicts.map(
+    ({ path, diff }) => `- preserved edited ${terminalLine(path)}\n${diff.split('\n').map(terminalLine).join('\n')}`
+  )
 ]
 
 const formatModuleImport = (entry: LumenAddModuleImport): string => {
@@ -723,11 +681,11 @@ const formatModuleImport = (entry: LumenAddModuleImport): string => {
 const importLocation = (base: string): string => (base === '.' ? 'the project root' : `${base}/`)
 
 const formatStep = (heading: string, lines: readonly string[]): string[] =>
-  lines.length ? [heading, ...lines.map(line => `   ${line}`)] : []
+  lines.length ? [heading, ...lines.map(line => `   ${terminalLine(line)}`)] : []
 
 /** Formats a report as the text `lumen add` prints. */
 export const formatLumenAddReport = (report: LumenAddReport): string => {
-  const location = importLocation(report.importBase)
+  const location = terminalLine(importLocation(report.importBase))
 
   const steps = [
     formatStep('Install packages:', [report.installCommand]),

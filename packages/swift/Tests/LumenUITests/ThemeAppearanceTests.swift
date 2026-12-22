@@ -8,6 +8,7 @@ import Testing
 @MainActor private final class AppearanceObservation {
     var colorScheme: ColorScheme?
     var themeScheme: LumenColorScheme?
+    var canvas: Color?
     var draft: String?
     var editDraft: ((String) -> Void)?
     var enforced: Bool?
@@ -15,6 +16,7 @@ import Testing
 
 @MainActor private final class AppearanceControl: ObservableObject {
     @Published var enforce = false
+    @Published var hostScheme: ColorScheme = .light
 }
 
 private struct StatefulAppearanceProbe: View {
@@ -63,6 +65,18 @@ private struct AppearanceProbe: View {
     private func record(_ scheme: ColorScheme) {
         observation.colorScheme = scheme
         observation.themeScheme = theme.scheme
+        observation.canvas = theme.colors.canvas
+    }
+}
+
+private struct SystemAppearanceFixture: View {
+    @ObservedObject var control: AppearanceControl
+    let observation: AppearanceObservation
+
+    var body: some View {
+        AppearanceProbe(observation: observation)
+            .lumenTheme(LumenTheme(.studio, scheme: .system), enforceColorScheme: true)
+            .environment(\.colorScheme, control.hostScheme)
     }
 }
 
@@ -107,6 +121,28 @@ private func observeAppearance<Content: View>(
 @Suite(.serialized)
 struct ThemeAppearanceTests {
     @MainActor @Test
+    func installedSystemThemeTracksChangesInTheHost() async throws {
+        let observation = AppearanceObservation()
+        let control = AppearanceControl()
+        try await observeAppearance(SystemAppearanceFixture(control: control, observation: observation),
+                                    observation: observation, expected: .light, fixture: "system-preference") {
+            #expect(observation.themeScheme == .light)
+            #expect(observation.canvas == LumenNamedTheme.studio.light.canvas)
+            for host in [ColorScheme.dark, .light] {
+                control.hostScheme = host
+                for _ in 0..<25 {
+                    try await Task.sleep(for: .milliseconds(20))
+                    if observation.colorScheme == host { break }
+                }
+                #expect(observation.colorScheme == host)
+                #expect(observation.themeScheme == (host == .dark ? .dark : .light))
+                let palette = host == .dark ? LumenNamedTheme.studio.dark : LumenNamedTheme.studio.light
+                #expect(observation.canvas == palette.canvas)
+            }
+        }
+    }
+
+    @MainActor @Test
     func scopesFollowTheSystemOrNearestThemeAndMayPinOnlyTheirSubtree() async throws {
         let custom = LumenNamedTheme(light: LumenColors.light, dark: LumenColors.dark)
         let system = AppearanceObservation()
@@ -117,10 +153,12 @@ struct ThemeAppearanceTests {
 
         let inherited = AppearanceObservation()
         let locked = AppearanceObservation()
+        let followsHost = AppearanceObservation()
         let sibling = AppearanceObservation()
         let views = VStack {
             AppearanceProbe(observation: inherited).lumenThemeScope(custom)
             AppearanceProbe(observation: locked).lumenThemeScope(custom, scheme: .light)
+            AppearanceProbe(observation: followsHost).lumenThemeScope(custom, scheme: .system)
             AppearanceProbe(observation: sibling)
         }.lumenTheme(.dark, enforceColorScheme: false)
         try await observeAppearance(views, observation: inherited, expected: .dark,
@@ -128,6 +166,8 @@ struct ThemeAppearanceTests {
         #expect(inherited.themeScheme == .dark)
         #expect(locked.colorScheme == .light)
         #expect(locked.themeScheme == .light)
+        #expect(followsHost.themeScheme == .light)
+        #expect(followsHost.colorScheme == .light)
         #expect(sibling.colorScheme == .light)
         #expect(sibling.themeScheme == .dark)
     }
@@ -233,6 +273,20 @@ struct ThemeAppearanceTests {
                     #expect(observation.themeScheme == theme.scheme)
                 }
             }
+        }
+    }
+
+    @MainActor @Test
+    func themesFollowTheHostAppearanceByDefault() async throws {
+        for hostScheme in [ColorScheme.light, .dark] {
+            let observation = AppearanceObservation()
+            let theme: LumenTheme = hostScheme == .light ? .dark : .light
+            try await observeAppearance(
+                AppearanceProbe(observation: observation).lumenTheme(theme),
+                observation: observation, expected: hostScheme, hostScheme: hostScheme,
+                fixture: "host-\(hostScheme)-default"
+            )
+            #expect(observation.themeScheme == theme.scheme)
         }
     }
 }

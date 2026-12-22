@@ -46,15 +46,15 @@ internal fun EverydayParityExample(name: String) {
             "Toggle button" -> {
                 var pinned by remember { mutableStateOf(false) }
                 var starred by remember { mutableStateOf(true) }
-                LumenToggleButton("Pin project", pinned, { pinned = it }, icon = LumenIconName.Pin)
-                LumenToggleButton("Starred", starred, { starred = it }, icon = LumenIconName.Star)
-                LumenToggleButton("Archived", false, {}, icon = LumenIconName.Archive, disabled = true)
+                LumenToggleButton("Pin project", pinned, { pinned = it }, icon = LumenIcons.Pin)
+                LumenToggleButton("Starred", starred, { starred = it }, icon = LumenIcons.Star)
+                LumenToggleButton("Archived", false, {}, icon = LumenIcons.Archive, enabled = false)
                 LumenText("Pinned: ${if (pinned) "Yes" else "No"} · Starred: ${if (starred) "Yes" else "No"}")
             }
             "Toggle group" -> {
                 var pressed by remember { mutableStateOf(setOf("bold")) }
                 LumenToggleGroup("Text formatting", listOf(LumenToggleOption("bold", "Bold"),
-                    LumenToggleOption("italic", "Italic", LumenIconName.Italic), LumenToggleOption("underline", "Underline", LumenIconName.Underline)),
+                    LumenToggleOption("italic", "Italic", LumenIcons.Italic), LumenToggleOption("underline", "Underline", LumenIcons.Underline)),
                     pressed, { pressed = it })
                 LumenText("Selected: ${pressed.joinToString().ifEmpty { "None" }}")
             }
@@ -68,8 +68,8 @@ internal fun EverydayParityExample(name: String) {
             "Checkbox card" -> {
                 var checked by remember { mutableStateOf(true) }
                 LumenCheckboxCard("Activity summaries", checked, { checked = it }, description = "Receive a digest of your team's updates.",
-                    icon = LumenIconName.Bell, modifier = Modifier.fillMaxWidth())
-                LumenCheckboxCard("Managed notifications", false, {}, description = "Only your administrator can change this.", disabled = true)
+                    icon = LumenIcons.Bell, modifier = Modifier.fillMaxWidth())
+                LumenCheckboxCard("Managed notifications", false, {}, description = "Only your administrator can change this.", enabled = false)
             }
             "Radio card" -> {
                 var value by remember { mutableStateOf<String?>("team") }

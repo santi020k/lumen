@@ -11,8 +11,10 @@ use std::rc::Rc;
 
 use dioxus::prelude::*;
 
+use super::number_field_host::use_scripting;
 use super::radio_group::is_space;
 use crate::class::{Orientation, compose};
+use crate::form::native_check_indicator;
 use crate::hooks::use_controllable;
 use crate::overlay::focus_element;
 
@@ -128,6 +130,7 @@ pub struct CheckboxGroupItemProps {
 /// toggles it, and so does Space on every renderer.
 #[component]
 pub fn CheckboxGroupItem(props: CheckboxGroupItemProps) -> Element {
+    let native = use_scripting() == Some(false);
     let state = use_controllable(props.checked, || props.default_checked, props.onchange);
     let mut mounted = use_hook(|| CopyValue::new(None::<Rc<MountedData>>));
     let group_disabled = use_checkbox_group_disabled();
@@ -180,6 +183,7 @@ pub fn CheckboxGroupItem(props: CheckboxGroupItemProps) -> Element {
                 role: "checkbox",
                 r#type: "button",
                 value: control_value,
+                "data-ui-dioxus-native": native.then_some("true"),
                 onkeyup: move |event| {
                     // Browsers toggle a focused button on Space key-up; preventing that default and
                     // toggling here gives one toggle on the web and on Dioxus Native.
@@ -190,6 +194,9 @@ pub fn CheckboxGroupItem(props: CheckboxGroupItemProps) -> Element {
                 },
                 onmounted: move |event| mounted.set(Some(event.data())),
                 ..props.attributes,
+                if native {
+                    {native_check_indicator("checkbox", aria_checked)}
+                }
             }
             " "
             {props.children}

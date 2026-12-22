@@ -213,6 +213,17 @@ pub struct ButtonLinkProps {
 /// pass the same classes to it.
 #[component]
 pub fn ButtonLink(props: ButtonLinkProps) -> Element {
+    use crate::ButtonVariant;
+
+    let foreground = match props.variant {
+        ButtonLinkVariant::Primary => ButtonVariant::Default,
+        ButtonLinkVariant::Ghost => ButtonVariant::Ghost,
+        ButtonLinkVariant::Secondary | ButtonLinkVariant::Outline | ButtonLinkVariant::Unstyled => {
+            ButtonVariant::Secondary
+        }
+        ButtonLinkVariant::Inline => ButtonVariant::Link,
+    };
+    crate::icons::use_button_foreground(foreground, None, false);
     let styled = props.variant != ButtonLinkVariant::Unstyled;
     let icon = props.shape == ButtonLinkShape::Icon && props.variant != ButtonLinkVariant::Inline;
     let class = compose([

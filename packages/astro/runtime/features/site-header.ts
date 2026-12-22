@@ -26,3 +26,5 @@ export const cleanupSiteHeaders = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initSiteHeaders, cleanup: cleanupSiteHeaders }

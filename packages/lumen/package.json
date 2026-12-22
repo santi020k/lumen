@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "description": "Umbrella package for the Lumen multi-framework primitive UI system.",
   "keywords": [
     "accessible-ui",
@@ -31,6 +31,7 @@
     "./styles/critical.css",
     "./styles/motion.css",
     "./styles/route-motion.css",
+    "./styles/page-transitions.css",
     "./styles/world-map.css",
     "./tailwind.css",
     "./styles/**/*.css",
@@ -64,6 +65,7 @@
     "./fonts/*.woff2": "./fonts/*.woff2",
     "./styles/motion.css": "./styles/motion.css",
     "./styles/route-motion.css": "./styles/route-motion.css",
+    "./styles/page-transitions.css": "./styles/page-transitions.css",
     "./styles/world-map.css": "./styles/world-map.css",
     "./tailwind.css": "./tailwind.css",
     "./styles/foundation.css": "./styles/foundation.css",
@@ -71,6 +73,7 @@
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/mono.css": "./styles/themes/mono.css",
     "./styles/themes/aura.css": "./styles/themes/aura.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
@@ -101,6 +104,7 @@
     "fonts",
     "FONT_NOTICES.md",
     "dist",
+    "!dist/**/*.d.ts.map",
     "layers.css",
     "native-components.json",
     "release-manifest.json",
@@ -110,7 +114,6 @@
     "README.md",
     "LICENSE",
     "tailwind.css",
-    "v5-migration.json",
     "mascot"
   ],
   "scripts": {
@@ -123,8 +126,7 @@
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
-    "semver": "catalog:",
-    "typescript": "catalog:"
+    "semver": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",
@@ -140,15 +142,21 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
     "react": ">=19",
+    "typescript": "^5.9.0 || ^6.0.0",
     "vite": "*"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "typescript": {
       "optional": true
     },
     "vite": {

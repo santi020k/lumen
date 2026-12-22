@@ -7,9 +7,9 @@ each platform's rendering, image, focus, and accessibility systems. This referen
 the supported component surface, platform mappings, and the checks required for a component to be
 considered supported.
 
-> **Lumen 4:** Read the [migration guide](migrating-to-lumen.md) before upgrading.
-> Use the exact version for each adapter in the release manifest; package and store versions are
-> released independently.
+> **Lumen 7 preview** — Check the [release manifest](../registry/release-manifest.json) and the
+> package registry for each target. The [v6 to v7 guide](migrating-v6-to-v7.md) covers changes to
+> icons, phone fields, fonts and native resource dependencies.
 
 ## Install and consume
 
@@ -29,41 +29,46 @@ export function App() {
 }
 ```
 
-Import date components from their dedicated entrypoint and add the optional picker peer only when
-the application uses that entrypoint:
+Add the optional picker peer only when importing date or time fields from the `/datetime` entry.
 
 ```bash
-pnpm add @react-native-community/datetimepicker
+pnpm add @react-native-community/datetimepicker@^9.1.0
 ```
 
 ```tsx
-import { LumenDateField, LumenDateRangeField } from '@santi020k/lumen-react-native/datetime'
+import { LumenDateField, LumenDateRangeField, LumenTimeField } from '@santi020k/lumen-react-native/datetime'
 ```
 
-Shared icons use `name="search"`; applications can instead pass graphic components with `color`,
-`size`, and `strokeWidth` props when a product-specific icon is not in the catalog.
+Import `LumenSearchIconGraphic` from `@santi020k/lumen-react-native/icons/search` and use
+`<LumenIcon icon={LumenSearchIconGraphic} />`. For names chosen at runtime, use the
+[`/icons` catalog](migrating-v6-to-v7.md#react-native-icons). Phone fields live in
+`@santi020k/lumen-react-native/phone`. The provider uses system fonts until the app registers
+the font files and opts in with `fonts="bundled"`.
 
 ### SwiftUI
 
+These examples target the Lumen 7 preview. Check the tag before installing. For v6, keep the
+original `santi020k/lumen` repository. See the [SwiftUI migration](migrating-v6-to-v7.md#5-update-swiftui-apps)
+for the new repository, product names and font registration.
+
 In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen`, and choose **Exact Version** `6.1.0` for a reproducible
-production build. Use **Up to Next Major Version** from `6.1.0` only when the application accepts
-compatible updates, and reserve `main` for local evaluation. Add the `LumenUI` product to the
-application target. The repository-root `Package.swift` is the public package entry point; no
-CocoaPod or npm package is involved.
+`https://github.com/santi020k/lumen-swift`, and choose **Exact Version** `7.0.0` for a reproducible
+production build. Use **Up to Next Major Version** from `7.0.0` only when the application accepts
+compatible updates. Add the `LumenUI` product to the application target. The package is a mirror
+that each release updates with only the Swift sources, so no CocoaPod or npm package is involved.
 
 Projects with their own Swift package manifest can declare the dependency directly:
 
 ```swift
 dependencies: [
     .package(
-        url: "https://github.com/santi020k/lumen",
-        exact: "6.1.0"
+        url: "https://github.com/santi020k/lumen-swift",
+        exact: "7.0.0"
     )
 ]
 ```
 
-Use `from: "6.1.0"` instead of `exact: "6.1.0"` for a compatible-version policy. Commit
+Use `from: "7.0.0"` instead of `exact: "7.0.0"` for a compatible-version policy. Commit
 `Package.resolved` for application and CI builds and verify that its version and revision match the
 intended release tag. XcodeGen and other deterministic project generators should keep the package
 requirement in their checked-in configuration and regenerate project files from that source.
@@ -122,15 +127,17 @@ SharedProfileActions().lumenControlDensity(.regular)
 
 Applications can initialize `LumenColorPalette` and `LumenTheme` from product-owned light and dark
 palettes. Use `LumenColors.light.overriding(...)` or `LumenColors.dark.overriding(...)` to replace
-only the semantic colors a product owns. Use
-`.lumenTheme(productTheme, enforceColorScheme: false, applyTint: false)` when the application's
-stored appearance and native tint remain application-owned. Apply the modifier to every independent
+only the semantic colors a product owns. `.lumenTheme(productTheme)` leaves the stored appearance
+to the application; pass `enforceColorScheme: true` to set it from the theme. Pass
+`applyTint: false` when the native tint remains application-owned. Apply the modifier to every independent
 window, settings, menu-bar, widget, and preview scene that renders Lumen content.
 
 ### Jetpack Compose
 
-The Android module is available from Maven Central. Add `mavenCentral()` to the application's
-repositories and use the published coordinate:
+Add `mavenCentral()` to the application's repositories and check the target version before
+installing. The base module covers common controls. Add the
+[optional artifacts](migrating-v6-to-v7.md#jetpack-compose) for shared icons, phone fields,
+QR codes and bundled fonts as needed.
 
 ```kotlin
 // app/build.gradle.kts
@@ -139,7 +146,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.santi020k:lumen-compose:6.1.0")
+    implementation("com.santi020k:lumen-compose:7.0.0")
 }
 ```
 
@@ -153,35 +160,49 @@ mapped Lumen values when the application needs them independently.
 
 ### Cross-platform icon catalog
 
-The native adapters include all 2,151 interface icon names and all 572 namespaced Font
-Awesome Free brand entries used by Lumen on the web. Use a semantic Lumen name when the artwork
-should remain consistent across the product:
+The native adapters include all 2,199 Lucide interface icon names, 11 former names of icons Lucide
+renamed, such as `unlink` for `link-broken`, and all 572 namespaced Font Awesome Free brand entries
+used by Lumen on the web. Use a semantic Lumen name when the artwork should remain consistent across
+the product. React Native imports each icon as a graphic from `/icons/<name>`, so Metro bundles only
+the icons the app draws; `/icons` draws names chosen at runtime:
 
 ```tsx
-<LumenIcon name="search" label="Search" />
-<LumenIconButton name="settings" label="Settings" onPress={openSettings} />
-<LumenIcon name="brand:github" label="GitHub" />
+import { LumenIcon, LumenIconButton } from '@santi020k/lumen-react-native'
+import { LumenBrandGithubIconGraphic } from '@santi020k/lumen-react-native/icons/brand-github'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
+import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
+
+<LumenIcon icon={LumenSearchIconGraphic} label="Search" />
+<LumenIconButton icon={LumenSettingsIconGraphic} label="Settings" onPress={openSettings} />
+<LumenIcon icon={LumenBrandGithubIconGraphic} label="GitHub" />
 ```
 
 ```swift
+import LumenIcons // The catalog is a separate product in Lumen 7.
+
 LumenIcon(name: .search, label: "Search")
 LumenIconButton(name: .settings, label: "Settings", action: openSettings)
 LumenIcon(name: .brandGithub, label: "GitHub")
 ```
 
 ```kotlin
-LumenIcon(name = LumenIconName.Search, contentDescription = "Search")
-LumenIcon(name = LumenIconName.BrandGithub, contentDescription = "GitHub")
+LumenIcon(name = LumenIcons.Search, contentDescription = "Search")
+LumenIcon(name = LumenIcons.BrandGithub, contentDescription = "GitHub")
 LumenIconButton(
-    name = LumenIconName.Settings,
+    name = LumenIcons.Settings,
     contentDescription = "Settings",
     onClick = ::openSettings
 )
 ```
 
-React Native exports `lumenIconNames`; Swift exposes `LumenIconName.allCases`; Compose exposes
-`LumenIconName.entries`. Brand names use `brand:github` in React Native, `.brandGithub` in Swift,
-and `LumenIconName.BrandGithub` in Compose. Continue using the existing custom graphic,
+Compose icons come from the `com.santi020k:lumen-compose-icons` artifact. Each `LumenIcons`
+property is a direct drawable reference, so R8 keeps only the icons an app uses.
+
+React Native exports `lumenIconNames` from `@santi020k/lumen-react-native/icons`; Swift exposes
+`LumenIconName.allCases`; Compose exposes `LumenIconCatalog.names` behind an explicit
+`@OptIn(LumenIconCatalogApi::class)`, because a name lookup keeps every icon. Brand names use
+`brand:github` in React Native (`icons/brand-github` for its graphic), `.brandGithub` in Swift, and
+`LumenIcons.BrandGithub` in Compose. Continue using the existing custom graphic,
 `systemName`, or `ImageVector` forms for product artwork outside the catalog and for operating-system
 concepts whose native symbol is part of the platform convention. Standalone decorative icons omit
 their label or content description; icon-only controls always require one.
@@ -200,7 +221,7 @@ contracts. Its application module requires Android API 30 or newer:
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose-wear:6.1.0")
+    implementation("com.santi020k:lumen-compose-wear:7.0.0")
 }
 ```
 
@@ -224,8 +245,8 @@ The in-app input tier adds `LumenWearActionRow`, `LumenWearToggle`, and `LumenWe
 
 ### ArkUI (pilot)
 
-The HarmonyOS adapter in [`packages/arkui`](../packages/arkui/README.md) is a pilot
-installed from a pinned checkout with an ohpm file dependency. It has source implementations for all 120
+Install the HarmonyOS pilot with `ohpm install @santi020k/lumen-arkui@6.0.0`. For the Lumen 7
+preview, [pin the source module](../packages/arkui/README.md#install). It has source implementations for all 120
 incoming phone/tablet components, including the complete shared icon catalog and bundled Inter,
 Manrope, Bricolage Grotesque, Montserrat, and Geist fonts. This includes
 `LumenAccordion`, `LumenPopover`, `LumenToggleButton`, `LumenToggleGroup`, `LumenCheckboxGroup`,
@@ -234,9 +255,7 @@ and `LumenTimer`. Wearable components remain outside its scope.
 
 The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and all 120 consumer
 examples with SDK 24 and API 12 compatibility. Native compilation does not establish phone rendering
-or accessibility: Huawei's emulator installer is region-blocked on this machine. The release record reports a manual
-6.0.0 submission. The public registry returned HTTP 404 on December 10, 2026. Use the pinned
-source checkout until a clean public install succeeds. See the
+or accessibility. Huawei's emulator installer is region-blocked on this machine. See the
 [ArkUI contracts](../packages/arkui/docs/contracts.md) for platform-specific APIs and interaction
 limits.
 The tables below describe the React Native, SwiftUI, and Compose adapters;
@@ -342,6 +361,10 @@ They use Lumen tokens and accessibility rules without promising artificial API p
 | `LumenEntrance`                   | React Native | iOS, Android         | Fade and rise entrance with staggering that honors reduced motion      |
 | `LumenLink`                       | React Native | iOS, Android         | Theme-colored text link that opens only safe http or https URLs        |
 | `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening               |
+| `LumenAboutHeader`                | SwiftUI      | iOS, macOS, visionOS | App mark, story, and version at the top of an About screen             |
+| `LumenExternalLinkRow`            | SwiftUI      | iOS, macOS, visionOS | Settings row that opens a website, terms, or privacy page              |
+| `LumenDiagnosticsControls`        | SwiftUI      | iOS, macOS, visionOS | Share a diagnostic report and clear it after confirmation              |
+| `LumenFeedbackForm`               | SwiftUI      | iOS, macOS, visionOS | Bug or idea form with limits, validation, and send states              |
 | `lumenTabBarMinimizeBehavior`     | SwiftUI      | iOS                  | Native iPhone tab minimization with an iOS 16-compatible fallback      |
 | `LumenTabAccessory`               | SwiftUI      | iOS                  | Expanded and compact content for native tab-bar accessory placement    |
 | `LumenShortcutRecorder`           | SwiftUI      | macOS                | Keyboard capture with cancel, clear, and application validation states |
@@ -623,6 +646,38 @@ uses `LumenRefreshControl` when `onRefresh` is supplied, and `scroll={false}` re
 offsets the start and `index` adds a `stagger` step (40 milliseconds by default) for lists. When
 the platform reduce-motion setting is on, the final state renders without animation.
 
+### App support screens
+
+`LumenAboutHeader`, `LumenExternalLinkRow`, `LumenDiagnosticsControls` and `LumenFeedbackForm` cover
+the About, diagnostics and feedback screens most apps ship. They take every label as a string, so
+the app keeps its own localization, and every action as a closure, so it keeps its own store and
+backend.
+
+```swift
+LumenAboutHeader(
+    story: .verbatim(String(localized: "about.story")),
+    version: LumenAppVersion().map { .verbatim($0.formatted(String(localized: "Version %@ (%@)"))) }
+) {
+    AppWordmark()
+}
+LumenSettingsGroup {
+    LumenExternalLinkRow(String(localized: "Terms"), destination: termsURL, icon: .fileText)
+}
+LumenDiagnosticsControls(report: diagnostics.reportText, canClear: !diagnostics.events.isEmpty) {
+    diagnostics.clear()
+}
+LumenFeedbackForm(send: { try await feedbackService.submit($0) }) {
+    LumenText(.verbatim(diagnostics.summary), variant: .caption, tone: .muted)
+}
+```
+
+`LumenExternalLinkRow` takes an SF Symbol as `systemName:`. Its `icon:` initializer, used above,
+comes from the `LumenIcons` product.
+
+`LumenFeedbackForm` limits the subject to 5–120 characters, the details to 20–2,000 and the email
+to 254, accepts an empty or well-formed email, and keeps the send button disabled until
+`LumenFeedbackDraft.canSubmit`. The attachment slot shows only for bug reports.
+
 ### Platform-native actions and input
 
 React Native scroll containers retain ownership of scrolling while Lumen supplies the refresh
@@ -714,6 +769,12 @@ name and calling code; they are never the only country identifier.
 React Native:
 
 ```tsx
+import {
+  createEmptyLumenPhoneNumber,
+  getLumenPhoneCountry,
+  LumenPhoneInput
+} from '@santi020k/lumen-react-native/phone'
+
 const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
 if (!colombia) throw new Error('Missing Colombia metadata')
 
@@ -1680,9 +1741,10 @@ the continuous ring, partial segments retain the precise value, and segmentation
 stops or change the formatted accessible value.
 
 Native Kanban boards and columns retain their controlled column/state APIs and add optional
-`onMove`. `LumenKanbanMoveDetail` includes `card`, `fromColumnId`, `toColumnId`, `fromIndex`, and
-`toIndex`; indices are zero-based and the destination index is measured after removing the source
-card. The callback follows an accepted local state update, including accessible reorder actions.
+`onMove`. In React Native and SwiftUI, `LumenKanbanMoveDetail` includes `card`, `fromColumnId`,
+`toColumnId`, `fromIndex`, and `toIndex`; indices are zero-based and the destination index is
+measured after removing the source card. Compose reports the core shape: `itemId`, `fromColumn`,
+`toColumn`, `beforeId`, the card the moved card now precedes, and `input`, `Keyboard` or `Pointer`. The callback follows an accepted local state update, including accessible reorder actions.
 Invalid, disabled, capacity-rejected, and unchanged moves produce no callback. It is a move request,
 not proof that persistence succeeded: applications own saving, authorization, failure recovery, and
 user-facing confirmation.

@@ -2,16 +2,19 @@ import { expect, test } from '@playwright/test'
 
 import { openPreview } from './open-preview.js'
 
+const editablePreview = '.component-doc-preview [data-ui-combobox]:not([data-mode="select"])'
+
 for (const width of [390, 1440]) {
   test(`Combobox keeps editing focus during option navigation at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await openPreview(page, 'combobox')
-    const input = page.locator('.component-doc-preview input[role="combobox"]')
+    const root = page.locator(editablePreview)
+    const input = root.getByRole('combobox', { name: 'Framework', exact: true })
 
     await input.fill('rea')
     await input.press('ArrowDown')
     await expect(input).toBeFocused()
-    const option = page.locator('.component-doc-preview [role="option"][aria-selected="true"]')
+    const option = root.getByRole('option', { selected: true })
 
     await expect(option).toHaveText('React')
     await expect(input).toHaveAttribute('aria-activedescendant', (await option.getAttribute('id')) ?? '')
@@ -25,9 +28,43 @@ for (const width of [390, 1440]) {
   })
 }
 
+test('select mode announces repeated empty searches and preserves keyboard focus when cleared', async ({ page }) => {
+  await openPreview(page, 'combobox')
+  const root = page.locator('.component-doc-preview [data-ui-combobox][data-mode="select"]')
+  const input = root.getByRole('combobox', { name: 'Country', exact: true })
+  const value = root.locator('input[name="country"]')
+  const status = root.locator('[role="status"]')
+
+  for (const query of ['unknown', 'missing']) {
+    await input.fill(query)
+    await expect(status).toHaveText('No countries match')
+    await expect(input).toHaveAttribute('aria-expanded', 'false')
+    await expect(input).not.toHaveAttribute('aria-activedescendant')
+    await input.press('Escape')
+    await expect(status).toBeEmpty()
+    await expect(input).toHaveValue('Colombia')
+    await expect(value).toHaveValue('co')
+  }
+
+  await input.fill('jap')
+  await input.press('ArrowDown')
+  const option = root.getByRole('option', { name: 'Japan', selected: true })
+  await expect(option).toBeVisible()
+  await expect(input).toHaveAttribute('aria-activedescendant', (await option.getAttribute('id')) ?? '')
+  await input.press('Enter')
+  await expect(input).toHaveValue('Japan')
+  await expect(value).toHaveValue('jp')
+  const clear = root.getByRole('button', { name: 'Clear country' })
+  await clear.press('Enter')
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('')
+  await expect(value).toHaveValue('')
+  await expect(clear).toBeHidden()
+})
+
 test('Combobox ignores composing keys and follows options added after initialization', async ({ page }) => {
   await openPreview(page, 'combobox')
-  const root = page.locator('.component-doc-preview [data-ui-combobox]')
+  const root = page.locator(editablePreview)
   const input = root.locator('input')
 
   await input.fill('rea')
@@ -54,7 +91,7 @@ test('Combobox ignores composing keys and follows options added after initializa
 
 test('Escape closes a Combobox before its containing dialog', async ({ page }) => {
   await openPreview(page, 'combobox')
-  const root = page.locator('.component-doc-preview [data-ui-combobox]')
+  const root = page.locator(editablePreview)
 
   await root.evaluate(element => {
     const dialog = document.createElement('dialog')
@@ -77,7 +114,7 @@ test('Escape closes a Combobox before its containing dialog', async ({ page }) =
 
 test('nested disclosures consume Escape once from either the trigger or the panel', async ({ page }) => {
   await openPreview(page, 'combobox')
-  const root = page.locator('.component-doc-preview [data-ui-combobox]')
+  const root = page.locator(editablePreview)
 
   await root.evaluate(async element => {
     const wrapper = document.createElement('div')
@@ -127,7 +164,7 @@ for (const width of [390, 1440]) {
   test(`Combobox selection preserves form and hidden options at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await openPreview(page, 'combobox')
-    const root = page.locator('.component-doc-preview [data-ui-combobox]')
+    const root = page.locator(editablePreview)
 
     await root.evaluate(element => {
       const form = document.createElement('form')
@@ -167,7 +204,7 @@ for (const width of [390, 1440]) {
 
 test('Combobox respects disabled fieldset ancestors and the first legend exception', async ({ page }) => {
   await openPreview(page, 'combobox')
-  const root = page.locator('.component-doc-preview [data-ui-combobox]')
+  const root = page.locator(editablePreview)
 
   await root.evaluate(element => {
     const fieldset = document.createElement('fieldset')
@@ -207,7 +244,7 @@ test('Combobox respects disabled fieldset ancestors and the first legend excepti
 
 test('Combobox observes form resets and disabled ancestors inside shadow DOM', async ({ page }) => {
   await openPreview(page, 'combobox')
-  await page.locator('.component-doc-preview [data-ui-combobox]').evaluate(async element => {
+  await page.locator(editablePreview).evaluate(async element => {
     const host = document.createElement('div')
 
     host.id = 'shadow-combobox-fixture'

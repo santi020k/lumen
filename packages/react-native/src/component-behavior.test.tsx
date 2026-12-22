@@ -1,8 +1,9 @@
 // cspell:words Espacios Configuración Cambios guardados Registro actualizado Otro
 
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
-import { getLumenPhoneCountry } from '@santi020k/lumen-core'
 import type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
+import { getLumenPhoneCountry, resolveLumenPhoneNumber } from '@santi020k/lumen-core/phone'
+import * as phoneLoader from '@santi020k/lumen-core/phone-loader'
 import {
   act,
   type ComponentRef,
@@ -40,11 +41,17 @@ import {
   type LumenIconGraphicProps
 } from './graphics.js'
 import { type LumenToastHookController, type LumenToastHookOptions, useToast } from './hooks.js'
+import {
+  getLumenIconGraphic,
+  lumenIconNames,
+  LumenIcon as NamedIcon,
+  LumenIconButton as NamedIconButton
+} from './icons.js'
+import { LumenPageHeader, LumenStack } from './layout-primitives.js'
 import { LumenMediaThumbnail, LumenMediaViewport } from './media-workspace-components.js'
 import { LumenMultiSelect } from './multi-select-components.js'
 import { LumenAlertDialog, LumenMenu, LumenShareButton, LumenSheet } from './overlay-components.js'
 import { LumenPhoneInput } from './phone-components.js'
-import { resolveLumenPhoneInputValue } from './phone-recipes.js'
 import { LumenNavigationBar } from './platform-components.js'
 import {
   LumenButton,
@@ -59,13 +66,18 @@ import { LumenProvider, LumenThemeScope } from './provider.js'
 import { LumenRating } from './rating-components.js'
 import { resolveLumenRating } from './rating-recipes.js'
 import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
+import { useLumenSafeAreaInsets } from './safe-area.js'
 import { LumenCheckbox, LumenRadioGroup, LumenSegmentedControl, LumenTabs } from './selection-components.js'
 import { LumenProgress } from './shared-components.js'
 import { LumenBrandGithubIconGraphic } from './static-icons/brand-github.generated.js'
+import { LumenLinkBrokenIconGraphic } from './static-icons/link-broken.generated.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
+import { LumenSquareAxisVerticalIconGraphic } from './static-icons/square-axis-vertical.generated.js'
+import { LumenSquareSplitHorizontalIconGraphic } from './static-icons/square-split-horizontal.generated.js'
+import { LumenUnlinkIconGraphic } from './static-icons/unlink.generated.js'
 import { LumenStepper } from './stepper-components.js'
 import { resolveLumenStepState } from './stepper-recipes.js'
-import { LumenBanner, LumenErrorState, LumenStatusBar } from './structured-components.js'
+import { LumenBanner, LumenErrorState, LumenSectionHeader, LumenStatusBar } from './structured-components.js'
 import { LumenDataTable } from './table-components.js'
 import type { LumenTableRow } from './table-recipes.js'
 import { createLumenTheme } from './theme.js'
@@ -73,10 +85,12 @@ import { useLumenTheme } from './theme-context.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
 import { signalTheme } from './themes/signal.js'
+import { studioTheme } from './themes/studio.js'
 import { LumenTimeField, type LumenTimeFieldProps } from './time-components.js'
 import { LumenTimeline, LumenTimelineItem } from './timeline-components.js'
 import { lumenColorMix } from './tokens.generated.js'
 import { LumenPicker, LumenRangeSlider, LumenSlider } from './value-components.js'
+import { LumenWorkspacePanel } from './workspace-panel.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
@@ -530,6 +544,27 @@ afterEach(async () => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
+
+interface ControlledPhoneProps {
+  empty: ReturnType<typeof phoneLoader.createEmptyLumenPhoneNumber>
+  onValueChange: (next: ReturnType<typeof resolveLumenPhoneNumber>) => void
+}
+
+const ControlledPhone = ({ empty, onValueChange }: ControlledPhoneProps) => {
+  const [value, setValue] = useState(empty)
+
+  return (
+    <LumenPhoneInput
+      countries={[]}
+      label="Phone"
+      onValueChange={next => {
+        onValueChange(next)
+        setValue({ ...next, country: { ...next.country } })
+      }}
+      value={value}
+    />
+  )
+}
 
 describe('Lumen React Native component behavior', () => {
   it.each(['bar', 'line', 'scatter', 'range', 'combo'] as const)(
@@ -1090,7 +1125,7 @@ describe('Lumen React Native component behavior', () => {
     expect(restingStyle).toEqual(expect.arrayContaining([expect.objectContaining({ backgroundColor: 'transparent' })]))
 
     const iconRoot = await renderNative(
-      <LumenIconButton intent="quiet" label="Remove device" name="trash" tone="danger" />
+      <NamedIconButton intent="quiet" label="Remove device" name="trash" tone="danger" />
     )
     const icon = findByAccessibilityLabel(iconRoot, 'Remove device')
     expect(readProp(icon, 'accessibilityRole')).toBe('button')
@@ -1292,7 +1327,7 @@ describe('Lumen React Native component behavior', () => {
         label="Phone"
         onValueChange={vi.fn()}
         readOnly
-        value={resolveLumenPhoneInputValue([country], country, '', {})}
+        value={resolveLumenPhoneNumber(country, '', {})}
       />
     )
     expect(readProp(findByAccessibilityLabel(root, 'Country code, Colombia, +57'), 'disabled')).toBe(true)
@@ -1306,7 +1341,7 @@ describe('Lumen React Native component behavior', () => {
 
     if (!country) return
 
-    const value = resolveLumenPhoneInputValue([country], country, '', {})
+    const value = resolveLumenPhoneNumber(country, '', {})
     const root = await renderNative(
       <LumenPhoneInput countries={[country]} enabled={false} label="Phone" onValueChange={vi.fn()} value={value} />
     )
@@ -1327,7 +1362,7 @@ describe('Lumen React Native component behavior', () => {
 
     if (!country) return
 
-    const value = resolveLumenPhoneInputValue([country], country, '415', {})
+    const value = resolveLumenPhoneNumber(country, '415', {})
     const root = await renderNative(
       <LumenPhoneInput
         countries={[country]}
@@ -1350,7 +1385,7 @@ describe('Lumen React Native component behavior', () => {
 
     if (!country) return
 
-    const value = resolveLumenPhoneInputValue([country], country, '', {})
+    const value = resolveLumenPhoneNumber(country, '', {})
     const root = await renderNative(
       <LumenPhoneInput countries={[]} label="Phone" onValueChange={vi.fn()} value={value} />
     )
@@ -1361,6 +1396,47 @@ describe('Lumen React Native component behavior', () => {
       disabled: true,
       expanded: false
     })
+  })
+
+  it('reports a copied phone edit once more when the engine loads with an empty country list', async () => {
+    const country = getLumenPhoneCountry('US')
+
+    if (!country) throw new Error('Missing phone fixture')
+
+    const empty = phoneLoader.createEmptyLumenPhoneNumber(country)
+    const formatted = resolveLumenPhoneNumber(country, '2015550123')
+    const onValueChange = vi.fn()
+    const engine = { resolveLumenPhoneNumber }
+    let finishLoading: () => void = () => undefined
+    const request = new Promise<phoneLoader.LumenPhoneEngine>(resolve => {
+      finishLoading = () => {
+        resolve(engine)
+      }
+    })
+    const snapshot = vi.spyOn(phoneLoader, 'getLoadedLumenPhoneEngine').mockReturnValue(null)
+    const load = vi.spyOn(phoneLoader, 'loadLumenPhoneEngine').mockReturnValue(request)
+
+    try {
+      const root = await renderNative(<ControlledPhone empty={empty} onValueChange={onValueChange} />)
+      const number = () => findByAccessibilityLabel(root, 'Phone number')
+      const typed = { ...empty, nationalNumber: '2015550123' }
+
+      await runNativeAction(() => {
+        callInputAction(readProp(number(), 'onChangeText'), '201 555-0123')
+      })
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(typed)
+
+      await act(async () => {
+        snapshot.mockReturnValue(engine)
+        finishLoading()
+        await request
+      })
+      expect(onValueChange.mock.calls).toEqual([[typed], [formatted]])
+      expect(readProp(number(), 'value')).toBe(formatted.nationalNumber)
+    } finally {
+      load.mockRestore()
+      snapshot.mockRestore()
+    }
   })
 
   it('generic picker disables empty options and does not reopen after disabling', async () => {
@@ -1831,7 +1907,7 @@ describe('Lumen React Native component behavior', () => {
 
     if (!country) return
 
-    const value = resolveLumenPhoneInputValue([country], country, '', {})
+    const value = resolveLumenPhoneNumber(country, '', {})
     const renderPhone = (enabled: boolean): ReactElement => (
       <LumenProvider scheme="light">
         <LumenPhoneInput countries={[country]} enabled={enabled} label="Phone" onValueChange={vi.fn()} value={value} />
@@ -2761,12 +2837,12 @@ describe('Static graphic icon accessibility', () => {
     expect(readProp(named, 'aria-hidden')).toBeUndefined()
   })
 
-  it('preserves named and custom icons through the root entrypoint', async () => {
+  it('draws named icons from /icons and graphics from both entrypoints', async () => {
     const root = await renderNative(
       <>
-        <LumenIcon name="search" label="Named search" />
+        <NamedIcon name="search" label="Named search" />
         <LumenIcon icon={Graphic} label="Custom search" />
-        <LumenIconButton name="search" label="Named search action" disabled />
+        <NamedIconButton name="search" label="Named search action" disabled />
         <LumenIconButton icon={Graphic} label="Custom search action" disabled />
       </>
     )
@@ -2786,9 +2862,9 @@ describe('Static graphic icon accessibility', () => {
   it('canonical per-icon imports match named artwork and preserve accessible labels', async () => {
     const root = await renderNative(
       <>
-        <LumenIcon name="search" label="Named search" size="lg" strokeWidth={3} />
+        <NamedIcon name="search" label="Named search" size="lg" strokeWidth={3} />
         <GraphicIcon icon={LumenSearchIconGraphic} label="Static search" size="lg" strokeWidth={3} />
-        <LumenIcon name="brand:github" decorative />
+        <NamedIcon name="brand:github" decorative />
         <GraphicIcon icon={LumenBrandGithubIconGraphic} decorative />
       </>
     )
@@ -2807,6 +2883,30 @@ describe('Static graphic icon accessibility', () => {
     expect(geometry(graphics[2])).toEqual(geometry(graphics[3]))
     const icons = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'image')
     expect(icons.map(icon => readProp(icon, 'accessibilityLabel'))).toEqual(['Named search', 'Static search'])
+  })
+
+  it('draws names Lucide renamed from /icons and their per-icon entrypoints', async () => {
+    expect(lumenIconNames).toEqual(expect.arrayContaining(['unlink', 'link-broken', 'square-split-horizontal']))
+    expect(getLumenIconGraphic('unlink')).toBe(getLumenIconGraphic('link-broken'))
+    expect(LumenUnlinkIconGraphic).toBe(LumenLinkBrokenIconGraphic)
+    expect(LumenSquareSplitHorizontalIconGraphic).toBe(LumenSquareAxisVerticalIconGraphic)
+
+    const root = await renderNative(
+      <>
+        <NamedIcon name="unlink" label="Former name" />
+        <GraphicIcon icon={LumenUnlinkIconGraphic} label="Former entrypoint" />
+        <GraphicIcon icon={LumenLinkBrokenIconGraphic} label="Current entrypoint" />
+      </>
+    )
+    const graphics = root.container.queryAll(instance => instance.type === 'Svg')
+    expect(graphics).toHaveLength(3)
+    const children = graphics.map(graphic =>
+      graphic.children
+        .filter(child => typeof child !== 'string')
+        .map(child => ({ type: child.type, props: child.props }))
+    )
+    expect(children[0]).toEqual(children[2])
+    expect(children[1]).toEqual(children[2])
   })
 
   it('keeps graphic buttons named and announces disabled state', async () => {
@@ -3745,7 +3845,7 @@ test.each(['light', 'dark'] as const)(
           <LumenText accessibilityLabel="Explicit tone" tone="danger">
             Warning
           </LumenText>
-          <LumenIcon name="search" label="Inherited icon" />
+          <NamedIcon name="search" label="Inherited icon" />
         </LumenButton>
         <LumenText accessibilityLabel="Outside control">Outside</LumenText>
       </LumenProvider>
@@ -3886,6 +3986,40 @@ test.each([true, false])('media pinch-to-pan preserves the host-accepted zoom (a
   expect(change).toHaveBeenLastCalledWith({ zoom: accept ? 4 : 2, x: accept ? 1 / 12 : 0.25, y: 0 })
 })
 
+const MotionLabel = ({ name }: { name: string }): ReactElement => {
+  const { durations } = useLumenTheme()
+  return <LumenText accessibilityLabel={`${name} ${durations.standard}`} />
+}
+
+test('scopes use local preset motion unless the provider fixes the intensity', async () => {
+  const root = await renderNative(
+    <LumenProvider definition={signalTheme}>
+      <MotionLabel name="Signal" />
+      <LumenThemeScope definition={studioTheme}>
+        <MotionLabel name="Studio" />
+        <LumenThemeScope definition={paperTheme}>
+          <MotionLabel name="Paper" />
+        </LumenThemeScope>
+      </LumenThemeScope>
+      <LumenProvider motionIntensity="standard">
+        <LumenThemeScope definition={signalTheme}>
+          <MotionLabel name="Fixed" />
+        </LumenThemeScope>
+      </LumenProvider>
+      <LumenProvider theme={createLumenTheme('light', { motionIntensity: 'calm' })}>
+        <LumenThemeScope definition={signalTheme}>
+          <MotionLabel name="Custom" />
+        </LumenThemeScope>
+      </LumenProvider>
+    </LumenProvider>
+  )
+  expect(findByAccessibilityLabel(root, 'Signal 192')).toBeDefined()
+  expect(findByAccessibilityLabel(root, 'Studio 120')).toBeDefined()
+  expect(findByAccessibilityLabel(root, 'Paper 160')).toBeDefined()
+  expect(findByAccessibilityLabel(root, 'Fixed 160')).toBeDefined()
+  expect(findByAccessibilityLabel(root, 'Custom 120')).toBeDefined()
+})
+
 test('scopes follow the parent scheme or pin a sheet while a draft and sibling keep their owners', async () => {
   const root = await renderNative(<ThemeScopeFixture />)
   const sheetLabel = `Sheet light ${paperTheme.light.surface}`
@@ -4023,9 +4157,9 @@ test('icon buttons expose loading busy state, hide icons while loading, and matc
   const onStaticPress = vi.fn()
   const root = await renderNative(
     <LumenThemeScope definition={signalTheme}>
-      <LumenIconButton intent="primary" label="Sync item" loading name="search" onPress={onNamedPress} size="lg" />
+      <NamedIconButton intent="primary" label="Sync item" loading name="search" onPress={onNamedPress} size="lg" />
       <GraphicIconButton icon={StaticGraphic} intent="secondary" label="Refresh item" loading onPress={onStaticPress} />
-      <LumenIconButton intent="quiet" label="Dismiss item" loading name="search" />
+      <NamedIconButton intent="quiet" label="Dismiss item" loading name="search" />
     </LumenThemeScope>
   )
   const named = findByAccessibilityLabel(root, 'Sync item')
@@ -4314,4 +4448,72 @@ describe('v6 selection visuals', () => {
     expect(readProp(svg, 'stroke')).toBe(theme.colors.onBrand)
     expect(root.container.queryAll(instance => readProp(instance, 'children') === '✓')).toHaveLength(0)
   })
+})
+
+test('keeps inline help open across panel resizes without activating another action', async () => {
+  const action = vi.fn()
+  const measure = vi.fn()
+  const root = await renderNative(
+    <LumenWorkspacePanel
+      actions={<LumenButton onPress={action}>History</LumenButton>}
+      layout="rail"
+      onLayout={measure}
+      testID="panel"
+      title="Support"
+    >
+      <LumenSectionHeader help={{ label: 'Why?', message: 'Details', mode: 'inline' }} title="Feedback" />
+    </LumenWorkspacePanel>
+  )
+  const help = () => findByAccessibilityLabel(root, 'Why?')
+  expect(readProp(help(), 'aria-expanded')).toBe(false)
+  await runNativeAction(() => {
+    callAction(readProp(help(), 'onPress'), 'Expected the help button')
+  })
+  const panel = root.container.queryAll(instance => readProp(instance, 'testID') === 'panel')[0]
+  if (!panel) throw new Error('Expected the workspace panel')
+  const resize = readProp(panel, 'onLayout')
+  if (typeof resize !== 'function') throw new Error('Expected a panel layout handler')
+  for (const width of [900, 320]) {
+    await runNativeAction(() => {
+      Reflect.apply(resize, undefined, [{ nativeEvent: { layout: { width } } }])
+    })
+    const card = panel.queryAll(instance => instance.type === 'View' && readProp(instance, 'testID') !== 'panel')[0]
+    if (!card) throw new Error('Expected a static card inside the panel')
+    expect(readProp(card, 'style')).toContainEqual(
+      expect.objectContaining({ flexDirection: width === 900 ? 'row' : 'column' })
+    )
+    expect(readProp(help(), 'aria-expanded')).toBe(true)
+    expect(root.container.queryAll(instance => readProp(instance, 'children') === 'Details')).toHaveLength(1)
+  }
+  expect(measure).toHaveBeenCalledTimes(2)
+  expect(action).not.toHaveBeenCalled()
+})
+
+type SafeAreaSnapshot = ReturnType<typeof useLumenSafeAreaInsets>
+
+function SafeAreaProbe({ ref }: { ref: Ref<SafeAreaSnapshot> }) {
+  const insets = useLumenSafeAreaInsets({ right: -5 })
+  useImperativeHandle(ref, () => insets, [insets])
+  return (
+    <LumenStack wrap direction="row" gap="sm">
+      <LumenPageHeader title="Accounts" />
+    </LumenStack>
+  )
+}
+
+test('inherits safe areas per edge and renders a wrapping page heading', async () => {
+  const insets = createRef<SafeAreaSnapshot>()
+  const root = await renderNative(
+    <LumenProvider safeAreaInsets={{ top: 25, left: 12, right: 10 }}>
+      <LumenProvider safeAreaInsets={{ top: 0, bottom: 15 }}>
+        <SafeAreaProbe ref={insets} />
+      </LumenProvider>
+    </LumenProvider>
+  )
+  expect(insets.current).toEqual({ top: 0, bottom: 15, left: 12, right: 0 })
+  expect(
+    root.container.queryAll(
+      instance => instance.type === 'Text' && readProp(instance, 'accessibilityRole') === 'header'
+    )
+  ).toHaveLength(1)
 })

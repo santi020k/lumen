@@ -9,6 +9,7 @@ import test from 'node:test'
 
 const binary = process.env.QUALITY_BIN || 'quality'
 const config = await readFile(resolve(import.meta.dirname, '../quality-impact.json'), 'utf8')
+const pinnedVersion = (await readFile(resolve(import.meta.dirname, '../.quality-version'), 'utf8')).trim()
 const gitEnvironment = { ...process.env }
 
 for (const key of [
@@ -84,8 +85,8 @@ const fixture = async callback => {
   }
 }
 
-test('integration tests use the published Quality 2.0.0 contract', () => {
-  assert.equal(execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim(), 'quality 2.0.0')
+test('integration tests use the Quality release that .quality-version pins', () => {
+  assert.equal(execFileSync(binary, ['--version'], { encoding: 'utf8' }).trim(), `quality ${pinnedVersion}`)
 })
 
 test('web changes include consumers and keep unrelated native checks out', async () => {

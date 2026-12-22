@@ -12,7 +12,7 @@ use gallery_page::Gallery;
 use lumen_dioxus::{LumenStyles, LumenTheme};
 
 fn main() {
-    dioxus::launch(App);
+    gallery_renderer::launch(App);
 }
 
 #[component]

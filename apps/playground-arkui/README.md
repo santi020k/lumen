@@ -1,6 +1,6 @@
 # Lumen ArkUI native playground
 
-<!-- cspell:words DEVECO hvigorw ohpm -->
+<!-- cspell:words DEVECO hvigorw ohpm openharmony ohpmrc -->
 
 A native ArkTS consumer for `packages/arkui`, separate from the React Native
 [HarmonyOS playground](../playground-harmony/README.md). It exercises every public ArkUI component,
@@ -93,6 +93,95 @@ assistive technology, screenshots, observed failures, and each scenario's result
 
 Keep the adapter labeled pilot until the native verification and publication requirements in
 [HarmonyOS documentation](../../docs/harmonyos.md#native-arkui-adapter-pilot) are satisfied.
+
+## Release a pilot HAR
+
+The [manual workflow](../../.github/workflows/publish-arkui.yml) covers an initial major release
+on its protected umbrella tag, such as `v7.0.0`. It checks the tag against the checkout, the
+approved release contract and the history of `main`. The Lumen 7 contract is still a draft.
+Runner licensing, provisioning, the Lumen 7 build, physical phone review and delivery are pending.
+The [public registry](https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui) returned 6.0.0 on
+December 20, 2026. The 1,789,117-byte download matched its published SHA-512 integrity value.
+
+### Provisioning
+
+1. Confirm licensing for the SDK and CI use. Restrict both ephemeral runner groups to this workflow
+   at the protected release tag. Keep pull requests and unrelated workflows off these runners.
+   Configure `arkui-sdk` and `arkui-ohpm` as protected environments limited to release tags.
+   Require independent reviewers on `arkui-ohpm` and prohibit self-review.
+   Reserve `ARKUI_REVIEWED_REPORT_SHA256` for the `arkui-ohpm` environment. Keep the reviewer
+   in control of that variable and leave it unset at repository and organization level.
+2. Provision the `lumen-arkui-sdk` group with the documented SDK 24 toolchain and no publisher or
+   signing credentials. Both groups need Git, Bash, tar, a supported Node version and an absolute
+   `LUMEN_OHPM` path. Use a fresh home directory and clean workspace for each job.
+3. The isolated `lumen-arkui-publisher` group needs an authorized, noninteractive
+   [ohpm publisher](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-ohpm-publish/)
+   for the [public registry](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-ohpmrc/).
+   Provision its publisher configuration outside the checkout only for the protected publication
+   job. Mount reviewed evidence read-only at `LUMEN_ARKUI_DEVICE_EVIDENCE`. Keep keys, signed
+   apps and phone captures off GitHub. Only after provisioning set the repository variable
+   `ARKUI_SDK_LICENSED` to `true`.
+
+### Dispatch and review
+
+Run **Verify or publish the ArkUI pilot** from the approved release tag. Leave `publish` off
+for a build alone. To request delivery, enable it when starting a new run and keep the publication
+job waiting for approval. Review that run's diagnostics and download its artifact within 30 days.
+Use the unsigned HAP from the artifact for authorized local signing. Verify its SHA-256 before
+signing. Run the device checklist above on a physical phone and confirm that the displayed
+revision and snapshot match the job summary. Discard evidence after any build change.
+
+Under `$LUMEN_ARKUI_DEVICE_EVIDENCE/<harSha256>/`, retain the signed HAP, the observations in
+`device-verification.md` and light and dark screenshots. Create `device-verification.json`
+beside them with the four identity fields from the candidate summary and the following fields.
+Fill in the actual results and SHA-256 digests of all four files. Record `passed` only after
+observing a successful scenario. A missing or failed scenario blocks publication.
+
+```json
+{
+  "sourceRevision": "",
+  "snapshotSha256": "",
+  "harSha256": "",
+  "unsignedHapSha256": "",
+  "deviceType": "physical-phone",
+  "reviewer": "",
+  "model": "",
+  "osVersion": "",
+  "displaySize": "",
+  "screenReader": "",
+  "results": {
+    "rendering": "",
+    "touch": "",
+    "keyboard": "",
+    "screenReader": "",
+    "largeText": "",
+    "lightDarkSystem": "",
+    "reducedMotion": "",
+    "controlStates": ""
+  },
+  "files": {
+    "entry-signed.hap": "",
+    "device-verification.md": "",
+    "light.png": "",
+    "dark.png": ""
+  }
+}
+```
+
+An independent reviewer verifies the phone observations, captures, HAP signature and origin
+against the candidate. The reviewer computes the SHA-256 of the exact reviewed JSON bytes and
+sets `ARKUI_REVIEWED_REPORT_SHA256` to that lowercase hexadecimal digest in the protected
+`arkui-ohpm` environment before approving the pending job. Keep that value independent of
+the mounted files. Recompute it after reviewing any changes.
+
+Publication downloads the original artifact by ID and checks the source, HAR and HAP hashes.
+It requires the approved report digest, checks all recorded file hashes and results, and rejects
+the unsigned HAP passed off as the signed app. Signature validity and physical phone observations
+remain the reviewer's responsibility. A matching public version skips submission. A different
+digest stops the job. The final job compares the registry metadata and the downloaded public
+HAR's SHA-512 with the original build, then installs the exact version anonymously in a clean
+consumer. If registry review delays availability, rerun only the failed verification job after
+it resolves.
 
 ## Maintain the harness
 

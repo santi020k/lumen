@@ -7,6 +7,8 @@ import { gzipSync } from 'node:zlib'
 
 import { build } from 'esbuild'
 
+import { lumenCss } from './lumen-css.mjs'
+
 const typecheck = async consumer => {
   await writeFile(
     join(consumer, 'tsconfig.json'),
@@ -30,7 +32,7 @@ const typecheck = async consumer => {
 
   await writeFile(join(consumer, 'styles.d.ts'), 'declare module "*.css" {}\n')
 
-  const tsc = spawnSync(process.execPath, [join(consumer, 'node_modules/typescript/bin/tsc'), '-p', consumer], {
+  const tsc = spawnSync(process.execPath, [join(consumer, 'node_modules/typescript-7/bin/tsc'), '-p', consumer], {
     cwd: consumer,
     stdio: 'inherit'
   })
@@ -66,15 +68,16 @@ const verifiedAdapter = async (platform, pkg, source, expected) => {
   return adapter
 }
 
-// Older exports keep their published baselines. The v6 export uses the matching
+// Older exports keep their published baselines. The v7 export uses the matching
 // workspace package; a passing consumer check does not establish publication.
 export const webConsumerAdapters = async (platform, version) => {
   const pkg = `@santi020k/lumen-${platform}`
 
-  if (version === '6.0.0')
-    return [{ adapter: await verifiedAdapter(platform, pkg, 'v6', version), version, scope: 'baseline' }]
+  // The two v6 selections share one contract. Exercise both against its published floor.
+  if (version === '6.0.0' || version === '6.2.0')
+    return [{ adapter: await verifiedAdapter(platform, pkg, 'v6', '6.0.0'), version: '6.0.0', scope: 'baseline' }]
 
-  if (version === '6.1.0') {
+  if (version === '7.0.0') {
     const adapter = await verifiedAdapter(platform, pkg, 'current', version)
 
     return [{ adapter, version, scope: 'workspace' }]
@@ -140,12 +143,13 @@ const verifyWebConsumer = async ({
 
   await linkDependency(modules, pkg, adapter)
 
-  for (const name of ['react', 'react-dom', '@types/react', '@types/react-dom', 'typescript']) {
+  // `typescript-7` is the TypeScript 7 compiler; the workspace's `typescript` is TypeScript 6 for API consumers.
+  for (const name of ['react', 'react-dom', '@types/react', '@types/react-dom', 'typescript-7']) {
     await linkDependency(modules, name, join(root, 'node_modules', name))
   }
 
-  // The interactive v6 consumers also exercise santi020k Mono (Elements) and a generated palette (React).
-  const current = version.startsWith('6.') && !scenario
+  // The interactive v6 and v7 consumers also exercise santi020k Mono (Elements) and a generated palette (React).
+  const current = (version.startsWith('6.') || version === '7.0.0') && !scenario
   let target = { platform, version, appearance: legacy ? 'santi020k-dark' : 'paper' }
 
   if (current && platform === 'elements') target = { ...target, appearance: 'santi020k-mono-dark' }
@@ -186,6 +190,7 @@ createRoot(root).render(<LumenSelection />)
     loader: { '.woff2': 'dataurl' }, // cspell:word dataurl
     minify: scenario === 'static',
     metafile: true,
+    plugins: [lumenCss],
     define: { 'process.env.NODE_ENV': '"production"' }
   })
 

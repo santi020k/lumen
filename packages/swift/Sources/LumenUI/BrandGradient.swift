@@ -23,7 +23,8 @@ public struct LumenBrandGradient: Hashable, Sendable {
         self.dark = dark
     }
 
-    /// The stops for a scheme.
+    /// The stops for a scheme. Pass the installed theme's scheme for the current appearance.
+    /// An unresolved .system uses the light stops.
     public func stops(for scheme: LumenColorScheme) -> [Color] {
         scheme == .dark ? dark : light
     }

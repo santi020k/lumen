@@ -55,7 +55,26 @@ describe('lumen_get_tokens themes', () => {
         .filter(theme => theme.kind === 'stylesheet-theme')
         .map(theme => theme.id)
         .sort()
-    ).toEqual(['aura', 'classic', 'luminous', 'paper', 'santi020k', 'santi020k-mono', 'signal', 'studio', 'voltage'])
+    ).toEqual([
+      'aura',
+      'classic',
+      'luminous',
+      'mono',
+      'paper',
+      'santi020k',
+      'santi020k-mono',
+      'signal',
+      'studio',
+      'voltage'
+    ])
+  })
+
+  it('distinguishes the Mono style from the santi020k Mono palette', () => {
+    expect(themes.find(theme => theme.id === 'mono')).toMatchObject({
+      fonts: { family: 'JetBrains Mono', selfHosted: true },
+      presetAttribute: 'mono',
+      stylesheet: 'styles/themes/mono.css'
+    })
   })
 
   it('describes Aura as a stylesheet theme with self-hosted Geist and every native API', () => {
@@ -74,6 +93,7 @@ describe('lumen_get_tokens themes', () => {
       ['swiftui', 'LumenNamedTheme.aura'],
       ['compose', 'LumenNamedThemes.Aura'],
       ['wearos', 'LumenNamedThemes.Aura'],
+      ['harmonyos', 'LumenNamedThemes.Aura'],
       ['dioxus', 'LumenPreset::Aura'],
       ['gpui', 'LumenPreset::Aura']
     ])
@@ -95,12 +115,16 @@ describe('lumen_get_tokens themes', () => {
       ['swiftui', 'LumenNamedTheme.studio'],
       ['compose', 'LumenNamedThemes.Studio'],
       ['wearos', 'LumenNamedThemes.Studio'],
+      ['harmonyos', 'LumenNamedThemes.Studio'],
       ['dioxus', 'LumenPreset::Studio'],
       ['gpui', 'LumenPreset::Studio']
     ])
 
     expect(studio?.native.find(entry => entry.platform === 'react-native')?.importStatement).toBe(
       "import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'"
+    )
+    expect(studio?.native.find(entry => entry.platform === 'swiftui')?.notes.join(' ')).toContain(
+      'LumenFonts.register()'
     )
   })
 
@@ -232,7 +256,7 @@ describe('lumen_get_tokens themes', () => {
         .filter(theme => theme.native.some(entry => entry.platform === 'dioxus'))
         .map(theme => theme.id)
         .sort()
-    ).toEqual(['aura', 'classic', 'default', 'luminous', 'paper', 'signal', 'studio', 'voltage'])
+    ).toEqual(['aura', 'classic', 'default', 'luminous', 'mono', 'paper', 'signal', 'studio', 'voltage'])
 
     for (const declaration of declarations) expect(declaration.source).toContain(declaration.text)
 

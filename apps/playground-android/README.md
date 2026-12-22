@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/package-dark.svg">
-      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -25,8 +25,9 @@
 
 <!-- cspell:words screencap Automator Pandroid keyboardqualification performancequalification -->
 
-A polished Jetpack Compose reference application for `lumen-compose`, plus a local Wear
-application that compiles the separate `lumen-compose-wear` artifact. Only the phone application
+A polished Jetpack Compose reference application for `lumen-compose` with the icons, phone and QR
+artifacts, plus a local Wear application that compiles the separate `lumen-compose-wear` artifact.
+Both draw the system font; neither depends on `lumen-compose-fonts`. Only the phone application
 is published; the Wear OS application stays available for local testing and captures. The phone
 experience has four adaptive destinations: Home, complete Examples, the searchable Components
 catalog, and Settings.
@@ -98,7 +99,7 @@ background work.
 ## Run locally
 
 Open this directory, not the repository root, in Android Studio. Wait for Gradle sync, select an
-emulator or connected device, and run the `app` configuration. Android SDK 37 and JDK 21
+emulator or connected device, and run the `app` configuration. Android SDK 37.1 and JDK 21
 are required.
 
 Alternatively, build an installable debug APK from the repository root:
@@ -115,7 +116,9 @@ and Google Play distribution.
 ## Candidate artifact checks
 
 Release canaries first publish the candidate AARs to the local staging repository, then force both
-consumers to resolve those artifacts instead of the included source build:
+consumers to resolve those artifacts instead of the included source build. The isolation task also
+fails if the phone app resolves an artifact it doesn't use, such as `lumen-compose-wear` or
+`lumen-compose-fonts`:
 
 ```bash
 (cd packages/compose && ./gradlew verifyMavenPublication)

@@ -8,6 +8,8 @@ interface WorldMapBinding {
 }
 
 const boundWorldMaps = new WeakMap<HTMLElement, WorldMapBinding>()
+// Counts selections per map across its bindings, so a newer one, even from a rebind, takes over.
+const worldMapSelections = new WeakMap<HTMLElement, number>()
 
 const findCountryPath = (group: SVGGElement, countryId: string): SVGPathElement | null =>
   [...group.querySelectorAll<SVGPathElement>('[data-ui-world-map-country]')].find(
@@ -54,6 +56,29 @@ const createWorldMapAbort = (root: HTMLElement): AbortController => {
 
   return new AbortConstructor()
 }
+
+/**
+ * The country's shape in the map's current shapes, which a rebind may have replaced, marked selected.
+ * Null when the rebound map shows another choice in its picker or shapes: the new binding owns it.
+ */
+const keptCountryPath = (root: HTMLElement, countryId: string): SVGPathElement | null => {
+  const group = root.querySelector<SVGGElement>('.ui-world-map__countries')
+  const select = root.querySelector<HTMLSelectElement>('[data-ui-world-map-select]')
+  const path = group ? findCountryPath(group, countryId) : null
+
+  if (!group || !path || (select && select.value !== countryId)) return null
+
+  for (const selected of group.querySelectorAll('.ui-world-map__country--selected')) if (selected !== path) return null
+
+  path.classList.add('ui-world-map__country--selected')
+
+  return path
+}
+
+/** Whether the map's current picker or shapes show a chosen country. */
+const showsChoice = (root: HTMLElement): boolean =>
+  Boolean(root.querySelector<HTMLSelectElement>('[data-ui-world-map-select]')?.value) ||
+  root.querySelector('.ui-world-map__countries .ui-world-map__country--selected') !== null
 
 const updateSelectionOutline = (root: HTMLElement, path: SVGPathElement | null): void => {
   root.querySelector('.ui-world-map__selection')?.setAttribute('d', path?.getAttribute('d') ?? '')
@@ -105,23 +130,52 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
 
       if (previous === next) return
 
+      const selection = (worldMapSelections.get(root) ?? 0) + 1
+
+      worldMapSelections.set(root, selection)
+
       previous?.classList.remove('ui-world-map__country--selected')
 
       next?.classList.add('ui-world-map__country--selected')
 
-      if (select) select.value = next ? countryId : ''
+      let path = next
 
-      updateSelectionOutline(root, next)
+      if (select && select.value !== (next ? countryId : '')) {
+        select.value = next ? countryId : ''
+        const EventConstructor = root.ownerDocument.defaultView?.Event ?? Event
+        select.dispatchEvent(new EventConstructor('change'))
 
-      showLabel(next)
+        // A selection that a change listener starts, here or after rebinding the map, owns the outline,
+        // label and event. A rebind that keeps this country leaves this selection to finish.
+        if (selection !== worldMapSelections.get(root)) return
 
-      if (next) {
+        // A listener may render another choice, with or without rebinding the map or replacing its
+        // shapes. Finish only if the map still shows this choice, and with this country's current shape.
+        path = next ? keptCountryPath(root, countryId) : null
+
+        if (next ? !path : showsChoice(root)) {
+          // Draw the choice the map shows; whoever chose it owns its event.
+          const shown = root.querySelector<SVGPathElement>('.ui-world-map__countries .ui-world-map__country--selected')
+
+          updateSelectionOutline(root, shown)
+
+          showLabel(shown)
+
+          return
+        }
+      }
+
+      updateSelectionOutline(root, path)
+
+      showLabel(path)
+
+      if (path) {
         const EventConstructor = root.ownerDocument.defaultView?.CustomEvent ?? CustomEvent
 
         root.dispatchEvent(
           new EventConstructor<LumenWorldMapSelectDetail>('ui:world-map-select', {
             bubbles: true,
-            detail: readSelectDetail(next)
+            detail: readSelectDetail(path)
           })
         )
       }
@@ -168,6 +222,9 @@ export const initWorldMapControllers = (scope: ParentNode): void => {
         { signal }
       )
     }
+
+    // A rebind can land while a selection is under way, so draw the current outline as well.
+    updateSelectionOutline(root, currentSelection())
 
     showLabel(currentSelection())
   }

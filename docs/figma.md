@@ -12,9 +12,14 @@ AI agents maintaining the library itself should follow the reusable
 
 ## Figma plugin
 
-Lumen for Figma 6.1.0 exports an Astro component, React TSX component or Web Components HTML fragment with its app setup and structured handoff. The default **6.1.0** target adds the current named appearances, santi020k Mono, generated brand palettes and independent Button tones. Select **6.0.0** for the first v6 release, **5.0.0** for its selective styles and appearances or **4.4.0** for full adapter CSS. The 4.4.0 release uses Astro 4.4.0 and the published React and Elements 4.3.0 adapters. The plugin recognizes all 239 public component families of the canonical library by key and maps the properties of its supported controls, editorial content, timelines and reveal groups. Other recognized components become named placeholders in the starter. Review detached instances, custom layers, responsive behavior and application actions before integration.
+Lumen for Figma 7 defaults to 7.0.0 for Astro, React, Web Components, React Native, Android
+Compose and SwiftUI on iPhone or Mac. Verify the installed version before using a starter.
+The [target tables](../apps/figma-plugin/README.md) list earlier versions. Web exports for
+v6 and v7 include named appearances, santi020k Mono, brand palettes and independent Button
+tones. Native handoffs for v7 describe the Swift mirror, Compose modules and React Native
+subpaths. The plugin recognizes canonical library keys and maps properties for supported
+components. Other recognized components become named placeholders for manual review.
 
-Native targets use React Native **6.0.0**, Android Compose **6.1.0** and Swift **v6.1.0** for iPhone or Mac. The selector also retains React Native and Compose 4.1.0 and Swift v5.0.0. Each handoff asks the agent to check the installed version against the bundled contract.
 Native packages share the Lumen major with the web packages, with independent minor versions; see [shared major versions](../CONTRIBUTING.md#shared-major-versions).
 Native exports support linked components including labels and checkboxes, text and nested layouts. Unmapped components and
 custom layers stay in the handoff with review findings.
@@ -26,7 +31,7 @@ alongside the starter. Changing the selection or export settings clears the prev
 The plugin runs offline; review selected text before sharing it with an agent. See
 [setup, component coverage and version compatibility](../apps/figma-plugin/README.md).
 
-Plugin 6.1.0 remains a local build until its Community submission is approved. Its bundled version
+Plugin 7.0.0 remains a local build until its Community submission is approved. Its bundled version
 choices do not establish npm, Maven or Swift tag availability. The design files, Figma plugin, AI plugin and framework packages have
 separate publication steps; the [AI client guide](https://lumen.santi020k.com/docs/mcp/clients)
 covers the ChatGPT, Codex and Claude Code plugin.
@@ -46,8 +51,10 @@ Open a Community listing to get your own copy, or use the working file to inspec
 The [Community artwork](../apps/docs/src/assets/figma-community/README.md) contains each cover and its four gallery screenshots.
 
 The working library source uses the v6 foundation values and Inter text styles while preserving
-existing component and variable IDs. Its 247 public assets cover all 239 registry component families,
-plus seven presentation sets and the preserved legacy Sonner asset. The December 5 update added
+existing component and variable IDs. Its 247 public assets cover 239 of the 242 registry component
+families, plus seven presentation sets and the preserved legacy Sonner asset. Banner, WorkspacePanel and
+SiteFooterGroup still need live assets. The [local installer](../apps/figma-plugin/library-v7/README.md)
+adds their editable source components using existing library styles and variables. The December 5 update added
 SearchDialog, SearchDialogTrigger, DialogForm, InlineEdit and SidebarTrigger. The source has 310
 top-level assets in total, including 63 private dependencies, and 1,123 variables. Sheet and
 SectionHeader are now component sets with Side and Size axes. Glass treatments use a `Glass` variant
@@ -186,6 +193,7 @@ Use a portable theme pack to export a complete light/dark pair from the current 
 
 ```ts
 import {
+  createLumenReadingThemePack,
   createLumenThemePack,
   createThemeBuilderTokens,
   exportLumenThemePackFigma,
@@ -201,16 +209,35 @@ const pack = createLumenThemePack({
 })
 
 const figmaVariables = exportLumenThemePackFigma(pack)
+const auraLibrary = exportLumenThemePackFigma(createLumenReadingThemePack('aura'))
 const designTokens = exportThemeDesignTokens(light)
 ```
 
-`exportLumenThemePackFigma` returns matching named variables in Light and Dark modes: semantic
-colors, numeric dimensions in pixels, and preserved CSS-only values as strings. The pack's
-explicit `rootFontSize` converts rem dimensions. Strings for shadows, motion and font stacks
-require a consumer mapping to appropriate Figma styles; they are not executable expressions.
+Each mode in `exportLumenThemePackFigma` includes variables and three derived style lists.
+
+- `textStyles` maps the 11 type roles to a font family, weight, pixel size and percentage leading.
+  Fluid roles retain the upper size as `maxFontSize`. The pack's `rootFontSize` scales the sizes.
+- `paintStyles` contains the brand gradient, when supplied, with its angle, colors and variable
+  bindings. Solid packs have an empty list.
+- `effectStyles` describes the three glow elevations with the mode's brand color, depth and edge.
+  Apply these styles to raised layers that use glow. Exporting them leaves flat surfaces alone.
+
+Import reads the variables. Regenerate the derived styles after editing variables. To prepare
+a named pair, use `createLumenReadingThemePack('aura')` or `createLumenReadingThemePack('mono')`.
+The names identify the CSS palettes, type families and radii. Component styling and density
+still come from the matching theme stylesheet.
+
 `exportThemeDesignTokens` returns design-token JSON, including semantic colors as hex values,
 for token importers. The single-mode `exportThemeFigmaVariables` API was removed in Lumen 6; migrate
 to the paired theme-pack exporter.
+
+For a [palette with a brand gradient](appearance-presets.md#brand-gradient-fills), pass
+`lumenPaletteToThemePack('Harbor', palette)` to the same exporter. Each mode includes three opaque
+`COLOR` variables named `color/brand-fill/start`, `color/brand-fill/mid` and `color/brand-fill/end`
+and a `FLOAT` named `appearance/brand-fill/angle` in CSS degrees. Bind the colors to the 0%, 50%
+and 100% stops of a linear gradient above the solid fill. Use the exported paint descriptor to
+create the paint in the design tool. Keep all four variables in
+both modes and check label contrast after editing the colors.
 
 Keep the validated JSON pack as the interchange source of truth. `serializeLumenThemePack` and
 `parseLumenThemePack` preserve its original values and units. To return a reviewed collection from

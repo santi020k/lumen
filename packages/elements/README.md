@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -81,34 +81,55 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 
 ## Install
 
-Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
-and run `lumen doctor`. Coming from v4, start with the
-[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
-for optional component CSS, imports and editable recipes.
+Use Node.js 22.12 or newer and a bundler that supports CSS imports. This command installs the
+published npm version. If it resolves v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/elements#install)
+until Lumen 7 is available.
 
 ```bash
 pnpm add @santi020k/lumen-elements
 ```
 
-The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
-editable recipes, and diagnostics:
+Import the shared foundation once and component CSS where the component is used. Include styles for
+conditional and runtime-inserted content as well as the initial render.
+
+```ts
+import '@santi020k/lumen-elements/styles/foundation.css'
+import '@santi020k/lumen-elements/styles/components/button.css'
+import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+defineLumenElements(['Button'])
+```
+
+After registering the element in your browser entry point, add it to your HTML.
+
+```html
+<lumen-button>Continue</lumen-button>
+```
+
+### Optional CLI and upgrades
+
+For component discovery, editable recipes and diagnostics, install the CLI separately.
 
 ```bash
 pnpm add -D @santi020k/lumen
 pnpm exec lumen show Tabs
-pnpm exec lumen doctor
 ```
 
-Import the shared foundation once and component CSS where the component is used. Include styles for
-conditional and runtime-inserted content as well as the initial render.
+For `pnpm exec lumen doctor` and other source checks, Lumen 7 also needs the
+[TypeScript compiler API](https://github.com/santi020k/lumen/tree/main/packages/lumen#install)
+from TypeScript 5.9 or 6.
 
-```tsx
-import '@santi020k/lumen-elements/styles/foundation.css'
-import '@santi020k/lumen-elements/styles/components/button.css'
-import '@santi020k/lumen-elements/styles/components/dialog.css'
-```
+When upgrading, follow the guide for your current release
+([v6](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md),
+[v5](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md) or
+[v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)).
+See [selective installation](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+for component imports, CSS and editable recipes.
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+### Styles
+
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -133,6 +154,10 @@ WOFF2 URLs for optional preloads. For a custom font, keep your application's fon
 [font guide](https://lumen.santi020k.com/docs/fonts) for complete examples and font licenses.
 
 ## Public styling parts
+
+Set `--ui-hero-title-size`, `--ui-hero-title-measure`, `--ui-hero-gap` and `--ui-hero-padding-block`
+on `lumen-hero`. Authored and generated title slots follow the active preset's typography in
+all three [header components](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md#headers-and-hero-composition).
 
 Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)
 for Timeline item tail/dot/content, ThemeToggle sun/moon icons, and WorldMap frame/zoom controls.
@@ -176,8 +201,32 @@ defineLumenElements(['Card', 'Input', 'Button'])
 ```
 
 The component-name list is typed, duplicate names are ignored, already-registered tags are
-preserved, and omitting it retains complete-catalog registration. This controls registry scope, but
-the `define` module still contains the complete implementation.
+preserved, and omitting it retains complete-catalog registration. This controls registry scope; the
+`define` module contains every implementation except the chart and phone elements, which it loads
+on demand.
+
+### Charts and phone inputs on demand
+
+Since Lumen 7, the sixteen chart elements and `lumen-phone-input` live in their own modules.
+`defineLumenElements` registers every other element at once and loads those modules the first time
+it registers a chart or `PhoneInput`. Their tags upgrade when the module arrives, and properties set
+before then reach the element. A page that registers neither doesn't download them: registering
+any other component loads about 143 KB gzip, with 28 KB more for charts and 8 KB for phone inputs.
+A module that fails to load is reported through `reportError` and requested again by the next
+registration.
+
+To define them at once, for example before a script reads `instanceof` or in tests, register them
+from their entries, which also export their constructors:
+
+```ts
+import { defineLumenChartElements, LumenBarChartElement } from '@santi020k/lumen-elements/charts'
+import { defineLumenPhoneElements } from '@santi020k/lumen-elements/phone'
+
+defineLumenChartElements(['BarChart'])
+defineLumenPhoneElements()
+```
+
+Otherwise wait for a tag with `customElements.whenDefined('lumen-bar-chart')`.
 
 For a small surface that uses only Badge, Button, Card, and Combobox, import their implementation-level
 entrypoints instead:
@@ -226,7 +275,11 @@ Skeleton, Spinner, Stack, Typography, and VisuallyHidden. It does not import the
 
 `lumen-phone-input` can generate its complete country and telephone controls. It exposes `value`,
 `valid`, and `e164`, and emits `ui:phone-change` with the normalized phone model. Country names and
-calling codes remain visible so the flag is never the only identifier.
+calling codes remain visible so the flag is never the only identifier. The phone engine loads after
+the element connects: the input accepts typing at once, and `valid`, `e164`, its validity and
+`ui:phone-change` follow once the engine loads. `lumen-phone-number` shows the number as written
+until then. Await `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader` before reading
+them synchronously, for example in tests.
 
 ```html
 <lumen-phone-input country="CO" locale="en-US" name="hospitalPhone"></lumen-phone-input>
@@ -280,6 +333,8 @@ the same contract as the Astro `ThemeToggle` and the React `useThemeToggle` hook
   Lumen's CSS uses, so `santi020k-dark` switches to the light theme.
 - `storage-key` names the `localStorage` key for the visitor's choice. It defaults to `lumen-theme`.
   Give it another value, such as `storage-key="site-theme"`, to keep a separate choice.
+- `system` makes choosing the theme that matches the system preference forget the saved choice, so
+  the page follows the system again. The event then carries `followsSystem: true`.
 
 On mount, the toggle only puts back a choice saved under its key. It never writes a default, so a
 `data-theme` your page sets stays as it is until the visitor clicks. Restoring a choice doesn't fire
@@ -306,6 +361,20 @@ updates to match, so toggles from different adapters stay in sync.
 The toggle reveals the new theme with a circular transition that starts at the toggle. The overlay
 uses the page's background from just before the change, so it fits any theme or palette. The theme
 switches at once when the visitor prefers reduced motion or uses a touch screen.
+
+A custom element defines itself after the page parses, so a visitor who chose dark sees a light
+flash first. Generate the head script with `createLumenThemeScript` from `@santi020k/lumen-core`
+when you build the page, and place it early in `<head>`:
+
+```js
+import { createLumenThemeScript } from '@santi020k/lumen-core'
+
+const themeScript = `<script>${createLumenThemeScript({ storageKey: 'site-theme' })}</script>`
+```
+
+It applies the saved choice, or the system preference when nothing is saved, before first paint.
+Its options match the Astro `ThemeScript`: `lightTheme`, `darkTheme`, `storageKey`, `defaultTheme`,
+`themes`, `aliases` and `themeColor`.
 
 ## Forms
 
@@ -485,7 +554,54 @@ returns focus to the menu button. Browsers without popover support keep the link
 </lumen-site-header>
 ```
 
+## Translated pages and install commands in Lumen 7
+
+Pass JSON in the `locales` and `items` attributes. A locale with `href` switches the control
+to native links. Set `variant="segmented"` to display all translations.
+
+```html
+<lumen-language-toggle value="en" variant="segmented"
+  locales='[{"label":"English","value":"en","href":"/en/"},{"label":"Español","value":"es","href":"/es/"}]'>
+</lumen-language-toggle>
+<lumen-site-header current-path="/docs" items='[{"label":"Learn","children":[{"label":"Docs","href":"/docs"}]}]'>
+  <nav data-slot="site-header-collapsed"><a href="/docs">Docs</a></nav>
+</lumen-site-header>
+<lumen-install-command managers command="@santi020k/lumen-elements"></lumen-install-command>
+```
+
+Register `CopyButton` alongside `InstallCommand`. The header publishes its measured height
+as `--ui-site-header-offset` on its parent. With `managers`, pass only package names or arguments.
+Use `operation="dev"` for development dependencies or `operation="exec"` for a package runner.
+The selected manager updates every opted-in command and its copy button on the page.
+
+## Site footer
+
+`lumen-site-footer` lays out a brand column, link groups inside a footer navigation landmark, and a
+bottom row. Each `lumen-site-footer-group` generates its heading from `heading` (an `h2` unless you
+set `heading-level`) and adopts an authored `ul` or `ol`; bare links are wrapped in list items. A
+`data-slot="site-footer-colophon"` child holds the copyright line at the start of the bottom row, so
+author the legal part as a container, such as a `div`, when you add both.
+
+```html
+<lumen-site-footer>
+  <a data-slot="site-footer-brand" href="/">Acme</a>
+  <lumen-site-footer-group heading="Product">
+    <ul>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+    </ul>
+  </lumen-site-footer-group>
+  <p data-slot="site-footer-colophon">© 2026 Acme</p>
+  <div data-slot="site-footer-legal"><a href="/privacy">Privacy</a></div>
+</lumen-site-footer>
+```
+
 ## Site search dialog
+
+For a [static JSON index](../core/README.md#static-site-search), import
+`createLumenStaticSearchProvider` from `@santi020k/lumen-elements/components/search-dialog` and use
+`createLumenStaticSearchProvider('/search.json')` as the provider below. Create it once so the
+loaded index can serve later queries.
 
 `lumen-search-dialog` is a modal site search. Author it empty with an `id`; it renders its own
 native `<dialog>`, title, search field, live status, Retry search button, and result list, and
@@ -713,7 +829,8 @@ links, badges, and expandable detail rows.
 
 `layout` accepts `scroll` (default), `records` or `condensed`, and `sticky-header` keeps the header
 row visible while the table scrolls within `--ui-table-max-height` (default 32rem). `loading` sets
-`aria-busy="true"` and fills a visually hidden `role="status"` with `loading-label` (default
+`aria-busy="true"` on the generated table or on the wrapper for authored children.
+It fills a visually hidden `role="status"` with `loading-label` (default
 `Loading rows`). The status stays mounted, empty, while idle, so screen readers announce loading
 that starts after the table renders. With no rows, a loading table renders `loading-rows` skeleton
 rows (default 3, at most 100); otherwise it renders one row with `empty-label` (default
@@ -827,6 +944,10 @@ with `aria-labelledby`, and use the documented `data-slot="error-state-*"` hooks
 failure; application code owns exception capture, logging, and retry policy. See the repository
 [Web Components error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#web-components) for the complete
 light-DOM structure, ARIA ownership, retry boundary, and verification guidance.
+
+`kind="not-found"` styles a missing-page state. The element does not generate copy: author the
+heading, description and link home, and put `<lumen-icon name="file-question-mark">` inside a
+`data-slot="error-state-icon"` wrapper in the graphic part.
 
 `lumen-anchor` uses the greater of `activation-offset` and the root `scroll-padding-top` plus
 heading `scroll-margin-top`, with one CSS pixel of rounding tolerance. It reads live styles for
@@ -1067,6 +1188,8 @@ engine owns it. See the [editor guidance](https://github.com/santi020k/lumen/blo
 Phone inputs bundle the same offline flag artwork on every platform. The selected country shows
 its flag and calling code inside one continuous input border. Country names remain in the native
 picker and its accessible name; flags are supplementary. Unknown flag codes fall back to text.
+Since Lumen 7, `lumen-country-flag` and the phone input load each flag on demand, about a kilobyte
+per flag, instead of shipping every flag in the element bundle.
 
 Astro and React `PhoneInput` accept `disabled`, `readOnly`, `required`, `errorMessage`,
 `showValidationError`, and `inputProps`. Their `id` targets the number input in v4; React also
@@ -1084,14 +1207,52 @@ Artwork attribution is shipped with the core package in `PHONE_FLAG_LICENSE.txt`
 
 When `PhoneInput` is registered, `defineLumenElements` also registers `lumen-country-flag`
 (`country`, `decorative`, optional `label`) and `lumen-phone-number` (`country`, `value`, `link`,
-optional `locale`). The read-only element normalizes its string value before creating a tel link.
+optional `locale`) once the phone module loads; `defineLumenPhoneElements` from
+`@santi020k/lumen-elements/phone` registers all three at once. The read-only element normalizes its string value before creating a tel link.
 
 ## Combobox keyboard behavior
 
-In v4, Combobox retains input focus and exposes its active option through `aria-activedescendant`.
-Enter commits an active option; text editing and composition remain native. Escape dismisses one
-nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
-for dynamic options, controlled inputs and migration guidance.
+Combobox retains input focus and exposes its active option through `aria-activedescendant`.
+Enter commits an active option. Text editing and composition remain native. Escape dismisses one
+nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior)
+for dynamic options, controlled inputs and form values.
+
+For select mode, add a hidden `input[data-ui-combobox-value]` that carries the `name` and the chosen
+value, and leave the visible input without a name. The element shows the chosen option's label,
+writes each choice to the hidden input and dispatches `input` and `change` from it. Typed text
+reverts when the list closes, and emptying the text clears the choice.
+
+```html
+<lumen-combobox data-mode="select">
+  <label class="ui-label" for="country-input">Country</label>
+  <input aria-controls="country-options" autocomplete="off" class="ui-input" id="country-input" role="combobox" />
+  <input data-ui-combobox-value name="country" type="hidden" value="co" />
+  <div class="ui-combobox__list" hidden id="country-options" role="listbox">
+    <button data-ui-combobox-option data-value="co" role="option" type="button">Colombia</button>
+    <button data-ui-combobox-option data-value="jp" role="option" type="button">Japan</button>
+  </div>
+</lumen-combobox>
+```
+
+Two optional parts work in either mode. A hidden `[data-ui-combobox-clear]` button with the
+`ui-combobox__clear` class appears while an editable field has text; it empties the text, or the
+choice in select mode, and returns focus to the input. A `[data-ui-combobox-empty]` status after
+the list shows its `data-message` in place of the list while a typed query matches no option.
+
+```html
+<lumen-combobox>
+  <label class="ui-label" for="city-input">City</label>
+  <input aria-controls="city-options" class="ui-input" id="city-input" name="city" role="combobox" />
+  <lumen-button aria-label="Clear city" class="ui-combobox__clear" data-ui-combobox-clear hidden size="icon" variant="ghost">
+    <lumen-icon name="x"></lumen-icon>
+  </lumen-button>
+  <div class="ui-combobox__list" hidden id="city-options" role="listbox">
+    <button data-ui-combobox-option data-value="Bogotá" role="option" type="button">Bogotá</button>
+    <button data-ui-combobox-option data-value="Lima" role="option" type="button">Lima</button>
+  </div>
+  <div class="ui-combobox__empty" data-message="No cities match" data-ui-combobox-empty role="status"></div>
+</lumen-combobox>
+```
 
 ## Editorial and sharing
 
@@ -1138,6 +1299,9 @@ for label/control/feedback. See [content flow](https://github.com/santi020k/lume
 ### Reading and complete compositions
 
 Prose and Typography trim outer child margins and separate headings from preceding text.
+Give one-off text a type role with `variant`, from `display` to `micro`:
+`<lumen-typography variant="headline"><h1>Plan</h1></lumen-typography>` sizes the heading the outline needs. Use `gap="page"` between page bands such as a hero and
+the section after it; it grows from 48px on phones to 96px.
 Container gutters grow from 16px to 32px with viewport width; override `--ui-container-gutter`
 when a product needs fixed gutters. Card allows interactive overflow; use AspectRatio to clip media.
 Install `content-flow-header`, `content-flow-settings`, `content-flow-list` or `content-flow-actions`
@@ -1448,7 +1612,8 @@ All three accept `valueFormatter`, chart `labels`, `summary`, and `show-table` (
 Exact data and missing measurements remain readable; invalid input fails closed instead of dropping
 observations or clipping the domain. Prefer retaining the data table for complete visual inspection.
 
-Register `CalendarHeatmap`, `FunnelChart`, and `BoxPlot` through `defineLumenElements`.
+Register `CalendarHeatmap`, `FunnelChart`, and `BoxPlot` through `defineLumenElements`, or through
+`defineLumenChartElements` from `@santi020k/lumen-elements/charts` before assigning properties.
 Use `<lumen-calendar-heatmap start-date="2026-01-01" end-date="2026-01-31">`,
 `<lumen-funnel-chart>`, and `<lumen-box-plot>`. Assign typed `data`, `labels`, `valueFormatter`,
 `dateFormatter`/`weekdayLabels` (calendar), and `statisticLabels` (box) properties, or supply JSON
@@ -1641,6 +1806,54 @@ The docs compose public `Code` and `Collapsible` primitives to preview the first
 examples longer than 24 lines. Folding is application policy; clipboard content always remains
 the complete source. Pass the original `code` when supplying highlighted or preview content.
 
+## Hydrating tables with a scroll cue
+
+When a framework owns the table DOM, **enable `scroll-cue` after hydration**. If an earlier
+island has already registered `lumen-table`, a cue enabled on the server can fill the message
+before React hydrates it. React then replaces the table and can lose the visitor's focus.
+
+Reserve both direct children in the server markup. Keep the message placeholder empty and put
+the table in the viewport. Render the host's default class and slot so both the unregistered
+and already registered element match the first client render.
+
+```html
+<lumen-table class="ui-table-wrap" data-slot="table" aria-label="Invoices">
+  <div data-scroll-cue-message hidden></div>
+  <div data-scroll-cue-viewport>
+    <table><tbody><tr><td>Invoice 17</td></tr></tbody></table>
+  </div>
+</lumen-table>
+```
+
+For example, in React, set `ref={tableRef}` on the host and enable the cue in an effect.
+
+```tsx
+import { defineLumenElements } from '@santi020k/lumen-elements'
+import { useEffect, useRef } from 'react'
+
+function useTableCue() {
+  const tableRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    defineLumenElements(['Table'])
+    const host = tableRef.current
+    host?.setAttribute('scroll-cue', '')
+    return () => {
+      host?.removeAttribute('scroll-cue')
+    }
+  }, [])
+
+  return tableRef
+}
+```
+
+Call `const tableRef = useTableCue()` in the component. The controller moves the accessible
+name to the focusable viewport while the cue is active. It adds the scroll instructions to
+`aria-describedby` only when the table overflows. Keep row updates inside the same viewport.
+
+For standalone HTML, set `scroll-cue` directly on `lumen-table`. The element can create both
+wrappers around a direct table child.
+
 ## Anchored table row labels
 
 Set `stickyFirstColumn` on `Table` in Astro/React or `sticky-first-column="true"` on
@@ -1787,13 +2000,38 @@ The new v6 APIs and behavior remain available: Classic is an appearance, not a v
 Status colors use the v6 accessible values, so status text meets AA contrast on Classic
 surfaces.
 
+## Workspace panels
+
+`lumen-workspace-panel` frames one area of an app view and exposes a region named by its title.
+Set `heading`, `description` and `heading-level` to generate the header text, and put the content
+in a `workspace-panel-body` child. To add controls, author the header yourself; generated parts
+never replace authored ones. `layout="rail"` places the header beside the body once the panel
+itself is 56rem wide, and `padded` spaces a group of cards in the body.
+
+```html
+<lumen-workspace-panel heading="Usage" description="Requests in the last 30 days." padded>
+  <div data-slot="workspace-panel-body">…</div>
+</lumen-workspace-panel>
+
+<lumen-workspace-panel layout="rail">
+  <div data-slot="workspace-panel-header">
+    <div data-slot="workspace-panel-heading">
+      <h2 data-slot="workspace-panel-title">Schedule</h2>
+      <p data-slot="workspace-panel-description">Upcoming appointments for your team.</p>
+    </div>
+    <div data-slot="workspace-panel-actions"><lumen-button size="sm">New</lumen-button></div>
+  </div>
+  <div data-slot="workspace-panel-body">…</div>
+</lumen-workspace-panel>
+```
+
 ## Dashboard composition
 
 Use `size="sm"` on `lumen-section-header` for card-level headings, or `size="md"` for the default
 section scale. `heading-level` still controls the document outline independently of visual size.
 
 ```html
-<lumen-section-header heading="Revenue" heading-level="3" size="sm"></lumen-section-header>
+<lumen-section-header heading="Revenue" heading-level="3" size="sm" help="Net of refunds." help-label="About revenue" help-mode="inline"></lumen-section-header>
 <lumen-table>
   <table>
     <thead><tr><th scope="col" data-numeric="true">Amount</th></tr></thead>
@@ -1851,3 +2089,9 @@ with accessible text from `sort-priority-label` (default `Sort priority {priorit
 The `{priority}` and `{direction}` placeholders use one-based priority and the localized
 `sort-ascending-label`/`sort-descending-label`, which default to `ascending`/`descending`.
 All copy remains text. Selection and expanded detail rows remain attached to their records.
+
+## Page notices
+
+Place `<lumen-banner sticky aria-label="Archive">Archived version</lumen-banner>` before
+`<lumen-site-header sticky>`. With the catalog registered, sticky notices reserve their
+combined height in `--ui-banner-height`. Removing `sticky` returns a notice to normal flow.

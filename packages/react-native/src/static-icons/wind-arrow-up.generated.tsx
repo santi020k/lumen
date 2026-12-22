@@ -25,8 +25,8 @@ const LumenWindArrowUpIconGraphic = ({
     width={size}
   >
       <Path d="M11 3v6" />
-      <Path d="M12.8 20.6A2 2 0 1014 17H2" />
-      <Path d="M17.5 9a2.5 2.5 0 112 4H2" />
+      <Path d="M12.8 20.6A2 2 0 1 0 14 17H2" />
+      <Path d="M17.5 9a2.5 2.5 0 1 1 2 4H2" />
       <Path d="m8 6 3-3 3 3" />
   </Svg>
 )

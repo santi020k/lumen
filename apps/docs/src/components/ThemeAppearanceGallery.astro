@@ -14,7 +14,7 @@ const titleId = `${id}-title`
 <section class="theme-gallery" data-theme-gallery id={id} aria-labelledby={titleId}>
   <div class="theme-gallery__heading">
     <div class="theme-gallery__intro">
-      <p class="theme-gallery__eyebrow">Lumen 6 appearances</p>
+      <p class="theme-gallery__eyebrow">Lumen appearances</p>
       <h2 id={titleId}>Start from a finished theme</h2>
       <p>
         {playgroundAppearances.length} named appearances share the same semantic roles, so components keep
@@ -32,7 +32,7 @@ const titleId = `${id}-title`
     />
   </div>
 
-  <ul class="theme-gallery__grid" aria-label="Lumen 6 appearances">
+  <ul class="theme-gallery__grid" aria-label="Lumen appearances">
     {playgroundAppearances.map(appearance => (
       <li class="theme-gallery__tile" data-lumen-preset={appearance.preset} data-lumen-scheme="light">
         <div class="theme-gallery__preview" aria-hidden="true" inert>

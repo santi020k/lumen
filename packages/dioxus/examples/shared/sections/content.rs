@@ -162,7 +162,7 @@ fn CodeSamples() -> Element {
     let mut manager = use_signal(|| "cargo".to_string());
     let items = vec![
         CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-        CodeTabsItem::new("toml", "lumen-dioxus = \"6.1\"").language("toml"),
+        CodeTabsItem::new("toml", "lumen-dioxus = \"7.0\"").language("toml"),
     ];
 
     rsx! {
@@ -192,7 +192,7 @@ fn CodeSamples() -> Element {
                 copy: true,
                 lines: vec![
                     TerminalLine::command("cargo add lumen-dioxus"),
-                    TerminalLine::output("Adding lumen-dioxus v0.1.0").tone(TerminalLineTone::Success),
+                    TerminalLine::output("Adding lumen-dioxus v7.0.0").tone(TerminalLineTone::Success),
                     TerminalLine::comment("# then run the gallery"),
                     TerminalLine::command("cargo run --example gallery --features native-example"),
                 ],

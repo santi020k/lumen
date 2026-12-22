@@ -10,9 +10,12 @@
       "project": ["src/**/*.{ts,tsx}", "scripts/*.mjs"]
     },
     ".": {
+      "commitlint": true,
       "entry": [
+        "scripts/check-android-instrumentation.mjs",
         "scripts/check-maven-pom-metadata.mjs",
         "scripts/check-theme-pack-native.mjs",
+        "scripts/prepare-publication.mjs",
         "scripts/report-android-workspace-runtime.mjs",
         "examples/astro-starter/astro.config.mjs",
         "examples/astro-starter/src/pages/**/*.{astro,ts}"
@@ -85,12 +88,16 @@
         "templates/elements/article-reading/src/lumen/article-reading.ts",
         "templates/elements/adaptive-overlay/src/lumen/adaptive-overlay.ts",
         "templates/elements/adaptive-overlay/src/lumen/adaptive-overlay-elements.css",
+        "templates/elements/captcha-field/src/lumen/captcha-field.ts",
         "templates/elements/changelog/src/lumen/changelog.ts",
         "templates/elements/image-viewer/src/lumen/image-viewer.ts",
+        "templates/elements/legal-page/src/lumen/legal-page.ts",
         "templates/elements/notification-bell/src/lumen/notification-bell.ts",
         "templates/elements/site-search-dialog/src/lumen/site-search-dialog.ts",
+        "templates/elements/support-feedback/src/lumen/support-feedback.ts",
         "templates/shared/changelog/src/lumen/changelog-events.ts",
         "templates/shared/notification-bell/src/lumen/notification-bell-events.ts",
+        "templates/shared/support-feedback/src/lumen/support-feedback.css",
         "templates/react/article-reading/src/lumen/article-reading.css",
         "templates/react/image-viewer/src/lumen/image-viewer.css",
         "templates/react/site-search-dialog/src/lumen/site-search-dialog.css",

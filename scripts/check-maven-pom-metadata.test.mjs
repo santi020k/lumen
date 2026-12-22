@@ -9,14 +9,35 @@ const checkerPath = resolve(import.meta.dirname, 'check-maven-pom-metadata.mjs')
 
 const version = '2.0.0'
 
+const artifactMetadata = {
+  'lumen-compose': [
+    'Lumen UI for Jetpack Compose',
+    'Accessible Jetpack Compose foundations and primitives for Lumen UI.'
+  ],
+  'lumen-compose-fonts': [
+    'Lumen UI fonts for Jetpack Compose',
+    'The bundled Lumen theme fonts and an opt-in typography helper.'
+  ],
+  'lumen-compose-icons': [
+    'Lumen UI icons for Jetpack Compose',
+    'The Lumen icon catalog as vector drawables with direct references.'
+  ],
+  'lumen-compose-phone': [
+    'Lumen UI phone input for Jetpack Compose',
+    'Phone number input, country picker and flags for Lumen UI.'
+  ],
+  'lumen-compose-qr': ['Lumen UI QR code for Jetpack Compose', 'An offline QR code view for Lumen UI.'],
+  'lumen-compose-wear': ['Lumen UI for Wear OS', 'At-a-glance, accessible wearable primitives for Lumen UI.']
+}
+
 const pomFor = artifactId => `<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.santi020k</groupId>
   <artifactId>${artifactId}</artifactId>
   <version>${version}</version>
-  <name>${artifactId === 'lumen-compose' ? 'Lumen UI for Jetpack Compose' : 'Lumen UI for Wear OS'}</name>
-  <description>${artifactId === 'lumen-compose' ? 'Accessible Jetpack Compose foundations and primitives for Lumen UI.' : 'At-a-glance, accessible wearable primitives for Lumen UI.'}</description>
+  <name>${(artifactMetadata[artifactId] ?? artifactMetadata['lumen-compose-wear'])[0]}</name>
+  <description>${(artifactMetadata[artifactId] ?? artifactMetadata['lumen-compose-wear'])[1]}</description>
   <licenses>
     <license>
       <name>MIT License</name>
@@ -42,7 +63,7 @@ const pomFor = artifactId => `<?xml version="1.0" encoding="UTF-8"?>
 
 const withPoms = async (mutate, callback) => {
   const directory = await mkdtemp(resolve(tmpdir(), 'lumen-maven-poms-'))
-  const artifacts = ['lumen-compose', 'lumen-compose-wear']
+  const artifacts = Object.keys(artifactMetadata)
 
   try {
     const poms = Object.fromEntries(artifacts.map(artifactId => [artifactId, pomFor(artifactId)]))
@@ -63,7 +84,7 @@ const withPoms = async (mutate, callback) => {
   }
 }
 
-test('accepts both generated publication POM shapes', async () => {
+test('accepts every generated publication POM shape', async () => {
   await withPoms(
     () => undefined,
     result => {

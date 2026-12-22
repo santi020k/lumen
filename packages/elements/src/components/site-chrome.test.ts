@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 // cspell:words contentinfo
-import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import {
   defineLumenAppHeader,
   defineLumenSiteFooter,
+  defineLumenSiteFooterGroup,
   defineLumenSiteHeader,
   LumenSiteHeaderElement
 } from './site-chrome.js'
@@ -51,6 +52,8 @@ beforeAll(() => {
   defineLumenSiteHeader()
 
   defineLumenSiteFooter()
+
+  defineLumenSiteFooterGroup()
 
   defineLumenAppHeader()
 })
@@ -402,7 +405,107 @@ describe('lumen-site-footer', () => {
 
     expect(query(footer, '[data-slot="site-footer-top"]').hidden).toBe(true)
     expect(query(footer, '[data-slot="site-footer-legal"]').hidden).toBe(false)
+    expect(query(footer, '[data-slot="site-footer-colophon"]').hidden).toBe(true)
     expect(query(footer, 'nav').getAttribute('aria-label')).toBe('Links')
+  })
+
+  it('opens the bottom row with the colophon before the legal links', () => {
+    const footer = mount(`
+<lumen-site-footer>
+  <div data-slot="site-footer-legal"><a href="/privacy">Privacy</a></div>
+  <p data-slot="site-footer-colophon">© 2026 Acme</p>
+</lumen-site-footer>`)
+    const legal = query(footer, 'div.ui-site-footer__legal')
+    const colophon = query(legal, 'p.ui-site-footer__colophon')
+
+    expect(legal.firstElementChild).toBe(colophon)
+    expect(colophon.textContent).toBe('© 2026 Acme')
+    expect(legal.lastElementChild?.textContent).toBe('Privacy')
+    expect(legal.hidden).toBe(false)
+  })
+
+  it('shows the bottom row for a colophon alone and hides it when both are empty', () => {
+    const footer = mount('<lumen-site-footer><p data-slot="site-footer-colophon">© Acme</p></lumen-site-footer>')
+
+    expect(query(footer, '[data-slot="site-footer-legal"]').hidden).toBe(false)
+    expect(query(footer, '[data-slot="site-footer-colophon"]').hidden).toBe(false)
+
+    const empty = mount('<lumen-site-footer><a href="/docs">Docs</a></lumen-site-footer>')
+
+    expect(query(empty, '[data-slot="site-footer-legal"]').hidden).toBe(true)
+  })
+})
+
+describe('lumen-site-footer-group', () => {
+  it('generates the title and moves links into a list', () => {
+    const group = mount(`
+<lumen-site-footer-group heading="Product">
+  <a href="/docs">Docs</a>
+  <li><a href="/pricing">Pricing</a></li>
+</lumen-site-footer-group>`)
+
+    expect(group.className).toBe('ui-site-footer__group')
+    expect(group.dataset.slot).toBe('site-footer-group')
+
+    const title = query(group, 'h2.ui-site-footer__group-title')
+    const list = query(group, 'ul.ui-site-footer__group-list')
+
+    expect(group.firstElementChild).toBe(title)
+    expect(title.dataset.slot).toBe('site-footer-group-title')
+    expect(title.textContent).toBe('Product')
+    expect(list.dataset.slot).toBe('site-footer-group-list')
+    expect([...list.querySelectorAll('li > a')].map(link => link.textContent)).toEqual(['Docs', 'Pricing'])
+  })
+
+  it('reflects heading changes and clamps the heading level', () => {
+    const group = mount('<lumen-site-footer-group heading="Product" heading-level="3"></lumen-site-footer-group>')
+
+    expect(query(group, 'h3').textContent).toBe('Product')
+
+    group.setAttribute('heading-level', '9')
+    group.setAttribute('heading', 'Company')
+
+    expect(query(group, 'h6').textContent).toBe('Company')
+    expect(group.querySelector('h3')).toBeNull()
+
+    group.removeAttribute('heading')
+
+    expect(group.querySelector('[data-slot="site-footer-group-title"]')).toBeNull()
+  })
+
+  it('keeps an authored title and list', () => {
+    const group = mount(`
+<lumen-site-footer-group heading="Ignored">
+  <h3 data-slot="site-footer-group-title">Resources</h3>
+  <ol><li><a href="/blog">Blog</a></li></ol>
+</lumen-site-footer-group>`)
+
+    expect(group.querySelectorAll('[data-slot="site-footer-group-title"]')).toHaveLength(1)
+    expect(query(group, 'h3').textContent).toBe('Resources')
+    expect(query(group, 'ol').className).toBe('ui-site-footer__group-list')
+    expect(group.querySelector('ul')).toBeNull()
+  })
+
+  it('moves links appended after the upgrade into the list', async () => {
+    const group = mount('<lumen-site-footer-group heading="Product"></lumen-site-footer-group>')
+    const link = document.createElement('a')
+
+    link.href = '/changelog'
+    link.textContent = 'Changelog'
+    group.append(link)
+
+    await Promise.resolve()
+
+    expect(link.parentElement?.parentElement).toBe(query(group, 'ul'))
+  })
+
+  it('sits in the footer navigation as a group', () => {
+    const footer = mount(`
+<lumen-site-footer>
+  <lumen-site-footer-group heading="Product"><a href="/docs">Docs</a></lumen-site-footer-group>
+</lumen-site-footer>`)
+
+    expect(query(footer, 'nav.ui-site-footer__nav > lumen-site-footer-group h2').textContent).toBe('Product')
   })
 })
 
@@ -550,4 +653,18 @@ describe('page chrome child contract and landmarks', () => {
     expect(query(footer, 'a.ui-site-footer__brand').textContent).toBe('Acme')
     expect(query(footer, 'p.ui-site-footer__legal').hidden).toBe(false)
   })
+})
+
+test('updates structured links without discarding authored navigation', () => {
+  const host = mount(
+    '<lumen-site-header><a href="/about">About</a><nav data-slot="site-header-collapsed">Mobile</nav></lumen-site-header>'
+  )
+
+  host.setAttribute('items', JSON.stringify([{ label: 'Learn', children: [{ label: 'Guide', href: '/docs/' }] }]))
+  host.setAttribute('current-path', '/docs')
+  expect(query(host, 'details a').getAttribute('aria-current')).toBe('page')
+  expect(query(host, '[data-slot="site-header-nav"]').hasAttribute('data-has-collapsed')).toBe(true)
+  host.setAttribute('items', '[]')
+  expect(host.querySelector('details')).toBeNull()
+  expect(query(host, 'a[href="/about"]').textContent).toBe('About')
 })

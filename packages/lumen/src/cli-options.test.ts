@@ -15,6 +15,25 @@ const binPath = fileURLToPath(new URL('../bin/lumen.mjs', import.meta.url))
 const distCliPath = fileURLToPath(new URL('../dist/cli.js', import.meta.url))
 
 describe('CLI option validation', () => {
+  it('previews a scoped icon codemod by default and requires an explicit apply', () => {
+    const argv = ['codemod', 'react-native-icons', '--cwd', './mobile', '--json']
+
+    expect(parseCliOptions(argv)).toMatchObject({ apply: false, cwd: './mobile', json: true })
+    expect(parseCliOptions([...argv, '--apply'])).toMatchObject({ apply: true })
+    expect(() => parseCliOptions([...argv, '--apply', '--dry-run'])).toThrow('either --dry-run or --apply')
+    expect(() => parseCliOptions(['rollout', '--apply', '--dry-run'])).toThrow('either --dry-run or --apply')
+  })
+
+  it.each([
+    ['other'],
+    ['react-native-icons', '../elsewhere'],
+    ['react-native-icons', '--cwd=elsewhere'],
+    ['react-native-icons', '--cwd', 'mobile', '--cwd', 'other'],
+    ['react-native-icons', '--force']
+  ])('rejects ambiguous codemod apply arguments %#', (...args) => {
+    expect(() => parseCliOptions(['codemod', ...args, '--apply'])).toThrow('Usage: lumen codemod')
+  })
+
   it('audit-tokens uses --cwd instead of treating --cwd as a filename', () => {
     const parsed = parseCliOptions(['audit-tokens', '--cwd', './src'])
 
@@ -206,36 +225,45 @@ describe('CLI option validation', () => {
     30_000
   )
 
-  it.skipIf(!existsSync(distCliPath))('bin/lumen.mjs runs help and rejects invalid args', async () => {
+  it.skipIf(!existsSync(distCliPath))(
+    'bin/lumen.mjs runs help and rejects invalid args',
+    async () => {
+      const { stdout } = await execFileAsync(process.execPath, [binPath, 'help'])
+
+      expect(stdout).toContain('Lumen registry helper')
+
+      await expect(execFileAsync(process.execPath, [binPath, 'rollout', '--report', '--apply'])).rejects.toMatchObject({
+        code: 1
+      })
+    },
+    // Two CLI processes start here; on a loaded machine, such as a parallel pre-push run, each can take
+    // more than the default five seconds allows.
+    30_000
+  )
+
+  it.skipIf(!existsSync(distCliPath))('help lists the icon codemod and retires versioned migrations', async () => {
     const { stdout } = await execFileAsync(process.execPath, [binPath, 'help'])
 
-    expect(stdout).toContain('Lumen registry helper')
-
-    await expect(execFileAsync(process.execPath, [binPath, 'rollout', '--report', '--apply'])).rejects.toMatchObject({
-      code: 1
-    })
+    expect(stdout).toContain('lumen codemod react-native-icons')
+    expect(stdout).toContain('Retired in Lumen 7')
+    expect(stdout).not.toContain('lumen migrate v5')
+    expect(stdout).not.toContain('--dependencies')
   })
 
-  it.skipIf(!existsSync(distCliPath))('help lists the current migration without removed migration ranges', async () => {
-    const { stdout } = await execFileAsync(process.execPath, [binPath, 'help'])
-
-    expect(stdout).toContain('lumen migrate v5')
-    expect(stdout).not.toContain('v2|v3')
-    expect(stdout).not.toContain('v4|v5')
-  })
-
-  it.skipIf(!existsSync(distCliPath))('explains that Lumen 6 has no v6 source migration', async () => {
-    await expect(execFileAsync(process.execPath, [binPath, 'migrate', 'v6', '--dry-run'])).rejects.toThrow(
-      'run lumen doctor and lumen audit-consumer . --version 6.0.0'
+  it.skipIf(!existsSync(distCliPath))('explains how to upgrade without a general migration', async () => {
+    await expect(execFileAsync(process.execPath, [binPath, 'migrate', 'v7', '--dry-run'])).rejects.toThrow(
+      'run lumen doctor and lumen audit-consumer . --version 7.0.0'
     )
   })
 
-  it.skipIf(!existsSync(distCliPath)).each(['v2', 'v3', 'v4'])(
-    'points the removed %s migration to the Lumen 5 CLI',
-    async version => {
-      await expect(execFileAsync(process.execPath, [binPath, 'migrate', version, '--dry-run'])).rejects.toThrow(
-        `npx @santi020k/lumen@5 migrate ${version} --dry-run`
-      )
-    }
-  )
+  it.skipIf(!existsSync(distCliPath)).each([
+    ['v2', 5],
+    ['v3', 5],
+    ['v4', 5],
+    ['v5', 6]
+  ])('points the removed %s migration to the Lumen %i CLI', async (version, cliMajor) => {
+    await expect(execFileAsync(process.execPath, [binPath, 'migrate', version, '--dry-run'])).rejects.toThrow(
+      `npx @santi020k/lumen@${cliMajor} migrate ${version} --dry-run`
+    )
+  })
 })

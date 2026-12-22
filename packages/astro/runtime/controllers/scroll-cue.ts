@@ -1,4 +1,4 @@
-import { queryScope } from '../scope.js'
+import { queryScope, scrollCueScope } from '../scope.js'
 
 // cspell:words loadingdone
 interface ScrollCueBinding {
@@ -104,13 +104,16 @@ const bindScrollCue = (root: HTMLElement): ScrollCueBinding | undefined => {
 
       pending.delete(binding)
 
+      if (!root.matches(scrollCueScope.selector)) return
+
       message.hidden = true
 
       updateDescription(viewport, id, false)
     },
     measure: () => root.isConnected && hasOverflow(viewport),
     render: visible => {
-      if (!active || !root.isConnected || previousVisibility === visible) return
+      if (!active || !root.isConnected || previousVisibility === visible || !root.matches(scrollCueScope.selector))
+        return
 
       previousVisibility = visible
 
@@ -168,7 +171,7 @@ const syncFontListeners = (): void => {
 /** Enhance the documented Code/Table markup without owning native scrolling or focus. */
 export const initScrollCues = (scope: ParentNode): void => {
   for (const [root, binding] of bindings) {
-    if (!root.isConnected) {
+    if (!root.isConnected || !root.matches(scrollCueScope.selector)) {
       binding.cleanup()
 
       bindings.delete(root)
@@ -177,7 +180,7 @@ export const initScrollCues = (scope: ParentNode): void => {
 
   const added: ScrollCueBinding[] = []
 
-  for (const root of queryScope(scope, '[data-ui-scroll-cue]')) {
+  for (const root of queryScope(scope, scrollCueScope.selector)) {
     const binding = bindings.has(root) ? undefined : bindScrollCue(root)
 
     if (binding) added.push(binding)
@@ -192,7 +195,7 @@ export const initScrollCues = (scope: ParentNode): void => {
 export const refreshScrollCues = (scope: ParentNode): void => {
   const cues: ScrollCueBinding[] = []
 
-  for (const root of queryScope(scope, '[data-ui-scroll-cue]')) {
+  for (const root of queryScope(scope, scrollCueScope.selector)) {
     const binding = bindings.get(root)
 
     if (binding) cues.push(binding)
@@ -200,3 +203,5 @@ export const refreshScrollCues = (scope: ParentNode): void => {
 
   renderCues(cues)
 }
+
+export const runtimeController = { init: initScrollCues, cleanup: clearScrollCues }

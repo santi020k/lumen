@@ -31,7 +31,7 @@ internal fun CarouselParityExample() {
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenCarousel(if (spanish) "Plantillas destacadas" else "Featured templates",
             if (empty) emptyList() else slides.map { LumenCarouselSlide(it.id, it.title) },
-            index, { index = it }, height = 132.dp, disabled = disabled, status = status,
+            index, { index = it }, height = 132.dp, enabled = !disabled, status = status,
             labels = if (spanish) LumenCarouselLabels("Plantilla anterior", "Plantilla siguiente", "Sin plantillas", "Índice inválido",
                 "Cargando plantillas", "No se pudieron cargar las plantillas", { slide, page, count -> "${slide.label}, plantilla ${page + 1} de $count" })
             else LumenCarouselLabels("Previous template", "Next template")) { slide, _ ->

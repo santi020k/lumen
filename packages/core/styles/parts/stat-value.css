@@ -3,7 +3,7 @@
 @layer lumen.components {
   .ui-stat-value {
     color: var(--ui-stat-tone-color, hsl(var(--ink)));
-    font-size: 1.75rem;
+    font-size: min(var(--ui-text-headline), 1.75rem);
     font-weight: var(--ui-heading-weight, 600);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--ui-heading-tracking, -0.02em);

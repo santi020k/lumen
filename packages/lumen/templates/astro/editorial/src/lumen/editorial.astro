@@ -113,14 +113,14 @@ const studioStudy = readArtwork('studio-study')
   </section>
 
   <section class="editorial-showcase__section" aria-labelledby="editorial-methods">
-    <EditorialCoverSpread
-      description="Start with what people need to understand. Arrange the details around that question, then make the next action easy to find."
-      eyebrow="The approach"
-      headingId="editorial-methods"
-      headingLevel={2}
-      title="A story shaped by its evidence."
-    />
+    <Typography>
+      <h2 class="editorial-showcase__section-title" id="editorial-methods">A story shaped by its evidence.</h2>
+      <p class="editorial-showcase__description">
+        Start with what people need to understand. Arrange the details around that question, then make the next action easy to find.
+      </p>
+    </Typography>
     <EditorialIntroduction
+      category="The approach"
       description="A small observation can change the direction of a project. Capture what happened, explain the decision, and leave enough detail for someone else to learn from it."
       label="Field notes"
     />
@@ -173,6 +173,7 @@ const studioStudy = readArtwork('studio-study')
 
 <style>
   .editorial-showcase {
+    container: editorial-showcase / inline-size;
     box-sizing: border-box;
     display: grid;
     gap: clamp(3rem, 8vw, 6rem);
@@ -213,10 +214,6 @@ const studioStudy = readArtwork('studio-study')
     margin: 0;
     color: hsl(var(--ink-soft));
     line-height: 1.65;
-  }
-
-  .editorial-showcase__section {
-    scroll-margin-block-start: 7rem;
   }
 
   .editorial-showcase :global(.editorial-showcase__cover-image) {
@@ -265,13 +262,39 @@ const studioStudy = readArtwork('studio-study')
   }
 
   .editorial-showcase__section-title {
+    scroll-margin-block-start: 7rem;
     margin: 0;
     color: hsl(var(--ink));
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-size: clamp(1.5rem, 4cqi, 2.5rem);
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.04em;
     overflow-wrap: anywhere;
+  }
+
+  .editorial-showcase__description {
+    margin: var(--ui-space-md) 0 0;
+    max-width: 62ch;
+  }
+
+  /* Keep the standalone cards and contact panel subordinate to the cover in this composition. */
+  .editorial-showcase :global(section[data-slot='card'] h2) {
+    font-size: clamp(1.5rem, 4cqi, 1.875rem);
+  }
+
+  .editorial-showcase__cards :global(article h3) {
+    font-size: clamp(1.25rem, 6cqi, 1.375rem);
+  }
+
+  @container editorial-showcase (width < 16rem) {
+    .editorial-showcase__section-title,
+    .editorial-showcase :global(section[data-slot='card'] h2) {
+      font-size: 1.125rem;
+    }
+
+    .editorial-showcase__cards :global(article h3) {
+      font-size: 1rem;
+    }
   }
 
   .editorial-showcase__cards {
@@ -298,7 +321,9 @@ const studioStudy = readArtwork('studio-study')
       width: min(100% - 2rem, 72rem);
       padding-block: var(--ui-space-lg) var(--ui-space-2xl);
     }
+  }
 
+  @container editorial-showcase (width < 46rem) {
     .editorial-showcase__cover-details {
       gap: var(--ui-space-md);
       margin-block-start: var(--ui-space-md);

@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -39,12 +39,19 @@ is managed through `Controller`.
 
 ## Install
 
-Requires React 19 or newer, React Hook Form 7.76 or newer within major 7, and a compatible
-Lumen React 4, 5, or 6 release. Load `@santi020k/lumen-react/styles.css` once in the application entry;
-this adapter does not load global styles for you.
+Install both Lumen packages together in a React 19 or newer app. The command uses the
+published versions and keeps React Hook Form in its supported range.
 
 ```bash
-pnpm add @santi020k/lumen-react @santi020k/lumen-react-hook-form react-hook-form
+pnpm add @santi020k/lumen-react @santi020k/lumen-react-hook-form react-hook-form@^7.76.0
+```
+
+Lumen 7 requires both Lumen packages on major 7. Keep `@santi020k/lumen-react-hook-form@6`
+in apps using Lumen React 4, 5 or 6 until you migrate. If you haven't set up Lumen styles
+yet, import the full stylesheet once in the application entry.
+
+```tsx
+import '@santi020k/lumen-react/styles.css'
 ```
 
 ## Usage

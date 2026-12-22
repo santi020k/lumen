@@ -1,9 +1,8 @@
 # Image comparison
 
 `ImageComparison` reveals two versions of the same media without changing their framing. It is
-available in Astro, React, and Web Components, and as `LumenImageComparison` in the native
-adapters. The native range control works with keyboard, touch, and assistive technology; the reveal
-follows the document's writing direction.
+available in Astro, React, Web Components, Dioxus and [GPUI](#gpui), and as
+`LumenImageComparison` in the native adapters. The reveal follows the writing direction.
 
 Use matching crops and dimensions. Lumen clips a full-size overlay instead of resizing it as the
 control moves. Supply meaningful image alternative text, a visible control label, and localized
@@ -119,6 +118,18 @@ const [position, setPosition] = useState(0.5)
 ```
 
 See [native components](native-components.md) for the SwiftUI and Compose signatures.
+
+## GPUI
+
+In `lumen-gpui` 7, `ImageComparison::new(id, before, after)` accepts two noninteractive elements.
+Use `img(path).size_full()` or a column of tiles for each layer. Set the frame dimensions on the
+parent and keep a whole percentage from 0 to 100 in the view. In `Reveal` mode this controls the
+visible width of the after layer. In `Overlay` mode it controls that layer's opacity.
+
+Pass the percentage to `.value(...)` and update it in `.on_value_change(...)`. Name the
+comparison with `.aria_label(...)` and localize the spoken percentage with `.value_label(...)`.
+See the [desktop example](../packages/gpui/examples/comparison.rs) for keyboard and pointer
+interaction, changing modes and stepping through a sequence.
 
 ## Shared contract
 

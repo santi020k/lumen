@@ -1,42 +1,41 @@
 ---
 import '../styles/dashboard.css'
 
-import {
-  AnimatedNumber,
-  Badge,
-  BarChart,
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Container,
-  Field,
-  FormattedDate,
-  FormattedNumber,
-  Icon,
-  Label,
-  LineChart,
-  Meter,
-  PageHeader,
-  SectionHeader,
-  Select,
-  Sidebar,
-  SidebarItem,
-  SidebarTrigger,
-  Sparkline,
-  Stat,
-  StatDescription,
-  StatGroup,
-  StatIcon,
-  StatLabel,
-  StatTrend,
-  StatusDot,
-  StatValue,
-  Table,
-  Timeline,
-  TimelineItem,
-  VisuallyHidden
-} from '@santi020k/lumen-astro'
+import AnimatedNumber from '@santi020k/lumen-astro/components/AnimatedNumber'
+import Badge from '@santi020k/lumen-astro/components/Badge'
+import BarChart from '@santi020k/lumen-astro/components/BarChart'
+import Card from '@santi020k/lumen-astro/components/Card'
+import CardDescription from '@santi020k/lumen-astro/components/CardDescription'
+import CardHeader from '@santi020k/lumen-astro/components/CardHeader'
+import CardTitle from '@santi020k/lumen-astro/components/CardTitle'
+import Container from '@santi020k/lumen-astro/components/Container'
+import Field from '@santi020k/lumen-astro/components/Field'
+import FormattedDate from '@santi020k/lumen-astro/components/FormattedDate'
+import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Label from '@santi020k/lumen-astro/components/Label'
+import LineChart from '@santi020k/lumen-astro/components/LineChart'
+import Meter from '@santi020k/lumen-astro/components/Meter'
+import PageHeader from '@santi020k/lumen-astro/components/PageHeader'
+import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
+import Select from '@santi020k/lumen-astro/components/Select'
+import Sidebar from '@santi020k/lumen-astro/components/Sidebar'
+import SidebarItem from '@santi020k/lumen-astro/components/SidebarItem'
+import SidebarTrigger from '@santi020k/lumen-astro/components/SidebarTrigger'
+import Sparkline from '@santi020k/lumen-astro/components/Sparkline'
+import Stat from '@santi020k/lumen-astro/components/Stat'
+import StatDescription from '@santi020k/lumen-astro/components/StatDescription'
+import StatGroup from '@santi020k/lumen-astro/components/StatGroup'
+import StatIcon from '@santi020k/lumen-astro/components/StatIcon'
+import StatLabel from '@santi020k/lumen-astro/components/StatLabel'
+import StatTrend from '@santi020k/lumen-astro/components/StatTrend'
+import StatusDot from '@santi020k/lumen-astro/components/StatusDot'
+import StatValue from '@santi020k/lumen-astro/components/StatValue'
+import Table from '@santi020k/lumen-astro/components/Table'
+import TableCell from '@santi020k/lumen-astro/components/TableCell'
+import Timeline from '@santi020k/lumen-astro/components/Timeline'
+import TimelineItem from '@santi020k/lumen-astro/components/TimelineItem'
+import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
 
 import {
   activity,
@@ -397,36 +396,33 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
         <table aria-label="Recent sample orders" role="table">
           <thead role="rowgroup">
             <tr role="row">
-              <th role="columnheader" scope="col">Order</th>
-              <th role="columnheader" scope="col">Date</th>
-              <th role="columnheader" scope="col">Status</th>
-              <th class="starter-numeric" role="columnheader" scope="col">Amount</th>
+              <TableCell header role="columnheader">Order</TableCell>
+              <TableCell header role="columnheader">Date</TableCell>
+              <TableCell header role="columnheader">Status</TableCell>
+              <TableCell header numeric role="columnheader">Amount</TableCell>
             </tr>
           </thead>
           <tbody role="rowgroup">
             {orders.map(order => (
               <tr data-order-status={order.status} role="row">
-                <th class="ui-table__cell--wide starter-order" role="rowheader" scope="row">
+                <TableCell class="starter-order" header record="title" role="rowheader" scope="row">
                   <span>{order.item}</span>
                   <small>
                     {order.id} · {order.channel}
                   </small>
-                </th>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Date</span>
+                </TableCell>
+                <TableCell label="Date" role="cell">
                   <FormattedDate datetime={order.date}>{shortDate.format(new Date(order.date))}</FormattedDate>
-                </td>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Status</span>
+                </TableCell>
+                <TableCell label="Status" role="cell">
                   <Badge variant={statusBadge(order.status)}>
                     <StatusDot />
                     {order.status}
                   </Badge>
-                </td>
-                <td class="starter-numeric" role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Amount</span>
+                </TableCell>
+                <TableCell numeric record="trailing" role="cell">
                   <FormattedNumber currency="USD" format="currency" value={order.amount} />
-                </td>
+                </TableCell>
               </tr>
             ))}
           </tbody>

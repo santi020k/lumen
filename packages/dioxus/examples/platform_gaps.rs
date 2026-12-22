@@ -10,7 +10,7 @@ use lumen_dioxus::prelude::*;
 const ROW: &str = "display: flex; flex-wrap: wrap; gap: 12px; align-items: center;";
 
 fn main() {
-    dioxus::launch(App);
+    gallery_renderer::launch(App);
 }
 
 #[component]

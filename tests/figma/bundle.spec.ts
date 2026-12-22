@@ -69,11 +69,11 @@ test('the built sandbox and offline UI exchange versioned web exports', async ({
   expect(errors).toEqual([])
 })
 
-for (const [label, extension, version, previous] of [
-  ['React Native', 'tsx', '6.0.0', '4.1.0'],
-  ['Android · Jetpack Compose', 'kt', '6.1.0', '4.1.0'],
-  ['iPhone · SwiftUI', 'swift', '6.1.0', '5.0.0'],
-  ['Mac · SwiftUI', 'swift', '6.1.0', '5.0.0']
+for (const [label, extension, previous] of [
+  ['React Native', 'tsx', '4.1.0'],
+  ['Android · Jetpack Compose', 'kt', '4.1.0'],
+  ['iPhone · SwiftUI', 'swift', '5.0.0'],
+  ['Mac · SwiftUI', 'swift', '5.0.0']
 ] as const)
   test(`the offline inspector exports a ${label} starter`, async ({ page }) => {
     const { panel, errors } = await openBundle(page)
@@ -81,7 +81,7 @@ for (const [label, extension, version, previous] of [
     await panel.getByRole('option', { name: label, exact: true }).click()
     await expect(panel.getByRole('tablist')).toHaveCount(0)
     const versionPicker = panel.getByRole('combobox', { name: 'Target version' })
-    await expect(versionPicker).toHaveText(version)
+    await expect(versionPicker).toHaveText('7.0.0')
     await expect(panel.getByRole('combobox', { name: 'Project appearance' })).toHaveCount(0)
     await panel.getByRole('button', { name: 'Inspect selection' }).click()
     await panel.getByRole('button', { name: 'Open handoff' }).click()
@@ -89,6 +89,8 @@ for (const [label, extension, version, previous] of [
     const download = page.waitForEvent('download')
     await panel.getByRole('button', { name: 'Save starter' }).click()
     expect((await download).suggestedFilename()).toBe(`LumenSelection.${extension}`)
+    await panel.getByRole('tab', { name: 'AI handoff' }).click()
+    await expect(panel.getByRole('tabpanel')).toContainText('7.0.0')
     await panel.getByRole('button', { name: 'Back to review' }).click()
     await panel.getByRole('button', { name: 'Back to setup' }).click()
     await versionPicker.click()
@@ -193,7 +195,7 @@ test('keeps the handoff available for an unsupported design and resets on a new 
           type: 'result',
           result: {
             target: 'astro',
-            lumenVersion: '6.0.0',
+            lumenVersion: '7.0.0',
             selectionName: 'Artwork',
             code: '',
             layout: 'Setup',

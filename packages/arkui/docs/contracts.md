@@ -1,7 +1,8 @@
 # ArkUI component contracts
 
-ArkUI has source implementations for all 120 phone/tablet components in the incoming Lumen 6 native
-catalog. Install it from a pinned source checkout. It remains a pilot until the final release revision passes native
+ArkUI has source implementations for all 120 phone/tablet components in the Lumen 6 native
+catalog. [Install the published pilot with ohpm](../README.md#install) or use a pinned source
+checkout for the Lumen 7 preview. It remains a pilot until the final release revision passes native
 builds plus phone rendering and accessibility verification, and later releases ship through an
 automated ohpm workflow. Wearable components are outside this adapter's declared scope.
 
@@ -31,7 +32,7 @@ restores the native font. Custom family names must be registered by the host. Re
 failures fall back to the system font and call `onFontRegistrationError`. Platform dialogs and API
 12 Hyperlink text retain system typography. All Lumen text continues to follow system font scaling.
 
-The complete 2,723-icon catalog shares the canonical vector source. Graphic, Backdrop and
+The complete 2,782-icon catalog shares the canonical vector source. Graphic, Backdrop and
 Illustration use native vector artwork; decorative content stays outside the accessibility tree.
 Images retain native loading/error callbacks and explicit accessible labels.
 
@@ -132,5 +133,6 @@ The native harness records source hashes and builds both the HAR and an unsigned
 A successful compile does not prove touch behavior, screen-reader output, rendering, font fidelity,
 or API 12 device behavior. Verify the final revision on a supported phone at normal and large text
 sizes, light/dark appearance, keyboard input and reduced motion. Huawei's phone-image installer
-currently blocks this machine by region. The public ohpm registry returned HTTP 404 for the manually submitted 6.0.0 package
-on December 10, 2026. Later releases need an automated workflow on a licensed HarmonyOS SDK runner.
+currently blocks this machine by region. The [public 6.0.0 HAR](https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui)
+resolved on December 20, 2026. The [delivery workflow](../../../apps/playground-arkui/README.md#release-a-pilot-har)
+still needs licensed runners and evidence for the Lumen 7 release revision.

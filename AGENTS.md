@@ -28,11 +28,16 @@ the other packages adapt or expose shared pieces.
   core data, and `pnpm run generate:dioxus-docs` after editing
   `packages/dioxus/docs/components/*.md`. New registry components need a Dioxus port
   (`pnpm run check:dioxus-coverage`). Releases follow [docs/dioxus-release.md](docs/dioxus-release.md).
+  The optional [gallery comparison](packages/dioxus/README.md#compare-the-gallery-in-chromium-and-blitz)
+  has its own lockfile under `packages/dioxus/visual`. Keep it aligned when changing the crate version.
   Build the crate with `CARGO_TARGET_DIR` outside the repository, or run `cargo clean` before
   committing: a large `packages/dioxus/target` exceeds `pawl check`'s directory scan limit.
-- `packages/gpui-theme` holds the stable, zero-dependency `lumen-gpui-theme` Rust crate for Zed's
+- `packages/gpui-fonts` holds the optional `lumen-gpui-fonts` crate with variable TrueType fonts
+  and OFL notices. Run `pnpm run sync:gpui-version` after changing its `Cargo.toml`. Publish it
+  before the theme crate as described in [docs/gpui-release.md](docs/gpui-release.md).
+- `packages/gpui-theme` holds the `lumen-gpui-theme` Rust crate for Zed's
   GPUI and `gpui-component`: typed tokens, complete `gpui-component` `ThemeSet` JSONs (100+ color
-  keys + Zed-compatible syntax highlighting) for all eight presets, pure-Rust runtime custom
+  keys + Zed-compatible syntax highlighting) for all nine presets, pure-Rust runtime custom
   palettes (`create_palette`), optional bundled OFL variable fonts (`fonts` feature), and optional
   Lucide SVG icon assets (`icons` feature). Run `pnpm run generate:platform-fonts` after changing
   fonts, `pnpm run generate:gpui-theme` after changing `tokens/lumen.tokens.json` or
@@ -40,8 +45,8 @@ the other packages adapt or expose shared pieces.
   and `pnpm run sync:gpui-version` after changing `packages/gpui-theme/Cargo.toml`. Releases follow
   [docs/gpui-release.md](docs/gpui-release.md). Build or test it with `CARGO_TARGET_DIR` outside
   the repository.
-- `packages/gpui` holds the `lumen-gpui` Rust crate on `gpui-kit` 0.12: `init`, live preset and
-  palette switching, `LumenAssets`, `LumenThemePicker`, and the AI workbench widgets. Run
+- `packages/gpui` holds the `lumen-gpui` Rust crate on `gpui-kit` 1.0: `init`, live preset and
+  palette switching, `LumenAssets`, `LumenThemePicker`, desktop controls and AI widgets. Run
   `pnpm run sync:gpui-version` after changing `packages/gpui/Cargo.toml`; releases follow
   [docs/gpui-release.md](docs/gpui-release.md). Its tests run in `gpui-kit`'s headless test
   windows; build and test it with `CARGO_TARGET_DIR` outside the repository.
@@ -69,7 +74,7 @@ and visual guidance.
   details belong in the matching framework package.
 - Treat `tokens/lumen.tokens.json` as the canonical native foundation source. Run
   `pnpm run generate:platform-tokens` after changing it and commit the generated adapter sources.
-- Paper, Luminous, Voltage, Signal, Classic, Studio and Aura share colors and radii in the canonical token
+- Paper, Luminous, Voltage, Signal, Classic, Studio, Mono and Aura share colors and radii in the canonical token
   document’s `readingThemes` extension.
   Regenerate platform tokens before component CSS when changing these themes.
 - Add a style preset only when it changes typography, shape, elevation or density. Color-only looks are
@@ -83,12 +88,19 @@ and visual guidance.
 - Treat `icons/lumen.icons.json` as the canonical shared native icon catalog and
   `icons/THIRD_PARTY_NOTICES.md` as its license source. Run `pnpm run generate:platform-icons` after
   changing either file and commit the generated native sources, resources, and package notices.
+- Maintain shared labels in `tokens/lumen.strings.json`. Run `pnpm run generate:native-strings`
+  after changing shared labels or Swift default strings. The Swift catalog belongs to the host app.
 - Treat `fonts/lumen.fonts.json` and the `fonts/<id>/` binaries as the canonical theme font catalog. Run
   `pnpm run generate:platform-fonts` after changing them, then `generate:platform-tokens` and
   `generate:component-css`, and commit the generated fonts and `FONT_NOTICES.md` files.
 - Treat `registry/native-playground-catalog.json` as the canonical phone-playground category map.
   Run `pnpm run generate:native-playground-catalogs` after changing it and commit the generated
   React Native, SwiftUI, and Compose catalogs.
+- Import phone helpers from `@santi020k/lumen-core/phone`, never the core root entry. Browser code
+  loads flags with `loadLumenPhoneFlagSource` from `/phone-flags`; only server rendering and native
+  code may use the eager `/phone-flag-sources` map. Browser components load the phone engine with
+  `loadLumenPhoneEngine` and take country helpers from `/phone-loader`; a browser chunk that loads
+  only with a phone field, such as the Astro phone controller, may import `/phone`.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
   Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
   commit both generated resources and notices.
@@ -100,16 +112,19 @@ and visual guidance.
 - Treat Astro as the reference surface unless the task explicitly targets another framework.
 - Keep public APIs small and stable. Add exports intentionally and update the package README when
   the usage story changes.
-- Start a composition of existing components as a recipe. Promote it to a component only when it
-  passes the [recipe-or-component rule](CONTRIBUTING.md#recipe-or-component).
+- Ship a composition as a component when it saves consumers real work, native-only included. Keep
+  product-specific flows as recipes. See the [recipe-or-component rule](CONTRIBUTING.md#recipe-or-component).
 - Preserve user work. Check `git status --short` before editing and do not overwrite unrelated
   local changes.
-- Add a changeset for user-visible package changes. Documentation-only and internal maintenance
-  work usually does not need one.
-- Every published package, Compose, Dioxus and the Swift tag share the umbrella's major version; a
-  major release moves them all to `X.0.0`. Follow
+- Add a change file with `pnpm changeset` (`quality release add`) for user-visible package changes.
+  Documentation-only and internal maintenance work usually does not need one.
+- A major release moves every published package and app to `X.0.0`. For minor and patch releases,
+  bump only changed packages and apps, each from its own version. Follow
   [Shared major versions](CONTRIBUTING.md#shared-major-versions).
 - Keep generated or built output out of commits unless the repo already tracks it.
+- Playwright screenshot baselines live in `santi020k/lumen-visual-baselines`, not in this
+  repository. After `test:visual:update`, run `pnpm run push:visual-baselines` and commit the
+  updated `tests/visual/baselines.json` pin with the change.
 
 ## Commands
 
@@ -127,6 +142,11 @@ swift test
 (cd packages/compose && ./gradlew test lint)
 ```
 
+`tsc` is TypeScript 7 (`typescript-7` in the catalog). It has no JavaScript API, so `typescript`
+resolves to Microsoft's TypeScript 6 package for `astro check`, typescript-eslint, knip, Next.js, the
+`lumen` CLI, the React and MCP generators and the tests that parse source with it. Drop the alias once
+those tools support 7.
+
 ### Linting and formatting
 
 [Pawl](https://pawl.santi020k.com) runs once from the repo root; packages have no `lint` scripts.
@@ -138,9 +158,10 @@ swift test
 - `pnpm run lint` checks the whole repo and `pnpm run lint:fix` applies safe fixes. Run `lint` after
   `pnpm run build`, because the typed rules read built workspace declarations. Both give Node a 12 GB
   heap: one ESLint run type-checks every workspace project and outgrew 8 GB in December 2026.
-- `pnpm run lint:affected` checks changed files with Pawl and cspell. `pnpm run check:pawl` is the
-  repository-level gate for files outside `apps/` and `packages/`; it runs before the full build and
-  first builds only `@santi020k/lumen-core`, which the Astro starter's scripts import.
+- `pnpm run lint:affected` checks changed files with Pawl and Tilde, and changed docs templates with
+  Astro Doctor. `pnpm run check:pawl` is the repository-level gate for files outside `apps/` and
+  `packages/`; it runs before the full build and first builds only `@santi020k/lumen-core`, which
+  the Astro starter's scripts import.
 - Generators format their output through `scripts/format-generated.mjs`, so committed output already
   matches Biome.
 - Biome ends Astro front matter at any line starting with `---`, including one inside a template
@@ -155,10 +176,14 @@ any broader instruction to validate during development, at handoff, or after loc
   Still write or update the tests the change needs, and still run the required `generate:*` scripts,
   because their output is committed source.
 - Local commits and local merges into the release branch need no extra checks. The `pre-commit`
-  hook already runs `lint-staged`, which runs `pawl fix`, `pawl check`, and cspell on the staged
-  files; fix what it reports instead of bypassing it.
-- Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision.
-  The `pre-push` hook then runs `pnpm run check:affected`; with a warm Turbo cache that's quick.
+  hook already runs `lint-staged`, which runs `pawl fix` (it fails on what it can't fix) and
+  Tilde on the staged files; fix what it reports instead of bypassing it.
+- Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision,
+  from a checkout with no local changes. Quality reuses that validation only for the same clean
+  tree. A verified retry of the same clean push can reuse passing independent platform and
+  browser checks for four hours. Release checks, live audits, visual baseline checks and deployment
+  preparation always run. Use `quality ci plan` to inspect steps and `quality ci local --step N`
+  to run a step fresh. Keep those steps aligned with CI.
 - Run a narrow check earlier only when the user asks for it, or to diagnose a failure you can't
   resolve by reading the code. Prefer one test file, such as `pnpm exec vitest run <file>`.
 - In the handoff, say which checks were deferred. Never claim a check passed unless it ran.
@@ -171,7 +196,7 @@ any broader instruction to validate during development, at handoff, or after loc
 - Standalone component CSS lives in `packages/astro/styles/lumen.css`. The docs app can layer its
   own theme tokens in `apps/docs/src/styles/global.css`.
 - Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Luminous, Voltage, Signal,
-  Classic, Studio and Aura stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
+  Classic, Studio, Mono and Aura stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
   component style dependencies, including dynamically inserted markup. Run
   `pnpm run generate:component-css` after changing either source. Do not edit generated core or
   adapter component styles. Astro imports them automatically; React and Elements import the shared
@@ -237,15 +262,17 @@ any broader instruction to validate during development, at handoff, or after loc
 <!-- commitprompt:start -->
 ## Commit generation
 
-- Inspect the repository status and staged diff before proposing a commit message.
-- Run `pnpm exec commitprompt types --json` and
-  `pnpm exec commitprompt instructions --json` to load the repository rules.
-- Pass structured fields to `pnpm exec commitprompt format --json`, then validate
-  the exact message with `pnpm exec commitprompt validate --json`.
-- Only run `pnpm exec commitprompt commit --yes --json` when the user explicitly
+- Inspect the repository instructions, status, staged diff, and unstaged diff
+  before proposing a commit message.
+- Do not stage files unless the user explicitly asks you to.
+- Run `commitprompt types --json`, `commitprompt scopes --json`, and
+  `commitprompt instructions --json` to load the repository rules.
+- Pass all six structured fields to `commitprompt format --json`, then validate
+  the exact message with `commitprompt validate --json`.
+- Only run `commitprompt commit --yes --json` when the user explicitly
   authorizes a commit. Never stage unrelated files or bypass Git hooks.
-- Review messages generated by Zed or VS Code. The `commit-msg` hook is the final
-  authority and rejected messages must be corrected, not forced through.
+- Review messages generated by Zed or VS Code. The `commit-msg` hook is the
+  final authority and rejected messages must be corrected, not forced through.
 <!-- commitprompt:end -->
 
 ## Turborepo guidance
@@ -259,11 +286,15 @@ level-one heading that violates this repository's Markdown rules. Maintain this 
 
 - Root `skills/` and `plugins/lumen-ui/plugin.json` plus `mcp.json` are canonical; run
   `pnpm run generate:plugin-package`, then `pnpm run check:plugin-package` after changing them.
-- `registry/lumen-5-contract.json` supplies the CLI `lumen migrate v5` data and the MCP migration
-  tool's v5 contract; run `pnpm run generate:v5-migration` and regenerate the MCP snapshot after
-  changing it.
-- `registry/lumen-6-contract.json` is the current major's release contract that release CI validates;
-  regenerate the MCP snapshot after changing it.
+- The [Claude directory bundle](docs/claude-code-plugin.md#preview-the-directory-bundle) combines
+  `plugins/claude-directory/` with selected skill sections. Keep local setup instructions out of it.
+- Prepare the [plugin distributions](CONTRIBUTING.md#plugin-distributions) with
+  `pnpm run package:plugin-release`. Keep the library maintenance installer out of submissions.
+- Release CI selects the contract for the umbrella package's major. On `release/v7.0.0`,
+  `registry/lumen-7-contract.json` describes the draft release. A version bump alone does not
+  establish publication. The MCP migration tool also serves `registry/lumen-6-contract.json`.
+  Regenerate the MCP snapshot after changing either contract. Document each v7 breaking change
+  in the v7 contract and [the migration guide](docs/migrating-v6-to-v7.md).
 - Actual authenticated agent benchmarks are opt-in; see `docs/agent-benchmarks.md`. They are separate
   from deterministic CI and public publication evidence.
 
@@ -274,3 +305,33 @@ archive, signing, and App Store uploads. Private repositories use Xcode Cloud. D
 paid runners or run duplicate pipelines. Keep signing credentials in Infisical and restrict their
 injection to protected releases from merged main. Preserve all existing validation and exact-revision
 release approval gates when changing providers.
+
+## Code quality
+
+- Run `quality doctor` after changing quality tooling or `quality.yml`.
+- Run `quality hooks status` after changing hook steps and `quality hooks install`
+  once after cloning the repository. Use `quality pull` to run the pre-pull gate.
+- Run `quality check --changed` for fast feedback while editing.
+- Run the complete `quality check` before handoff.
+- Treat every reported diagnostic as work to resolve.
+- Use `quality fix` only when modifications are intended, then inspect its changes.
+- Do not bypass configured checks or weaken `quality.yml` merely to obtain a passing result.
+- Keep Git hook behavior in `quality.yml`; do not add a package-manager-specific hook manager.
+
+## Pull requests
+
+- Open or edit a pull request only when the user asks.
+- Fill in the repository's pull request template, such as
+  `.github/PULL_REQUEST_TEMPLATE.md`, and keep every heading.
+- Write the summary from the branch itself, compared with its base branch, such as
+  `git log --oneline origin/main..HEAD` and `git diff origin/main...HEAD`. Say what
+  changed for users and why.
+- When the repository has `quality-impact.json`, run
+  `quality impact plan --base origin/main` to see which checks the change affects.
+- Report a check as passed only after you see it pass on the final commit.
+  List every other check as not run, with the reason.
+- When `quality.yml` has a `release` section, run
+  `quality release status --since origin/main`. Mention a change file only when one
+  describes this change.
+- Pass the body from a file, such as `gh pr create --body-file`, instead of inlining
+  it in the command.

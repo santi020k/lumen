@@ -2,11 +2,21 @@
 
 use dioxus::prelude::*;
 
+use crate::ThemeBuilderTokens;
 use crate::class::compose;
+use crate::inputs::number_field_host::use_scripting;
 
 /// Reactive, renderer-independent theme identity for isolated Native SVG images.
 #[derive(Clone, Copy)]
-pub(crate) struct ThemeContext(pub Signal<(LumenScheme, LumenPreset)>);
+pub(crate) struct ThemeContext(pub Signal<SvgTheme>);
+
+#[derive(Clone, Default, PartialEq)]
+pub(crate) struct SvgTheme {
+    pub scheme: LumenScheme,
+    pub preset: LumenPreset,
+    pub native: bool,
+    pub colors: std::collections::BTreeMap<String, [f64; 3]>,
+}
 
 /// Light or dark color scheme.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -58,6 +68,8 @@ pub enum LumenPreset {
     /// Dense and quiet pro-tool UI: pure grays with ink actions, one blue for selection, and flat
     /// bordered surfaces.
     Studio,
+    /// Compact square corners and `JetBrains Mono` for technical workspaces.
+    Mono,
     /// Bright and expressive, for AI products and developer tools: a violet-to-blue gradient on
     /// filled brand surfaces, brand-tinted glow elevation, and Geist type. A renderer that
     /// cannot draw the gradient shows the solid brand color.
@@ -75,6 +87,7 @@ impl LumenPreset {
             Self::Voltage => "voltage",
             Self::Signal => "signal",
             Self::Studio => "studio",
+            Self::Mono => "mono",
             Self::Aura => "aura",
         }
     }
@@ -89,6 +102,9 @@ pub struct LumenThemeProps {
     /// Appearance preset for this subtree.
     #[props(default)]
     pub preset: LumenPreset,
+    /// Literal HSL overrides for isolated SVGs on Native. Pass the same tokens you apply
+    /// to the subtree with [`crate::theme_builder_style`]. Web and SSR use CSS as usual.
+    pub native_svg_palette: Option<ThemeBuilderTokens>,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -107,10 +123,20 @@ pub struct LumenThemeProps {
 /// attributes on `<html>`. Nest it to theme a section differently.
 #[component]
 pub fn LumenTheme(props: LumenThemeProps) -> Element {
-    let mut current = use_signal(|| (props.scheme, props.preset));
+    let theme = SvgTheme {
+        scheme: props.scheme,
+        preset: props.preset,
+        native: use_scripting() == Some(false),
+        colors: props
+            .native_svg_palette
+            .as_ref()
+            .map(ThemeBuilderTokens::svg_colors)
+            .unwrap_or_default(),
+    };
+    let mut current = use_signal(|| theme.clone());
     use_context_provider(|| ThemeContext(current));
-    if *current.peek() != (props.scheme, props.preset) {
-        current.set((props.scheme, props.preset));
+    if *current.peek() != theme {
+        current.set(theme);
     }
     let scheme = props.scheme.as_str();
     let class = compose([Some("ui-dioxus-theme"), props.class.as_deref()]);
@@ -144,6 +170,7 @@ mod tests {
         assert_eq!(LumenPreset::Voltage.as_str(), "voltage");
         assert_eq!(LumenPreset::Signal.as_str(), "signal");
         assert_eq!(LumenPreset::Studio.as_str(), "studio");
+        assert_eq!(LumenPreset::Mono.as_str(), "mono");
         assert_eq!(LumenPreset::Aura.as_str(), "aura");
     }
 

@@ -1,0 +1,425 @@
+---
+import { CopyButton, Icon, Image, Label, Link, NumberField, RadioCard, RadioGroup } from '@santi020k/lumen-astro'
+
+const width = 132
+const finishes = [
+  { id: 'oak', name: 'Natural', price: '£860', stock: 'In stock · Ships in 5 days', texture: 'honey-colored' },
+  { id: 'smoked', name: 'Smoked', price: '£940', stock: 'Made to order · Ships in 6 weeks', texture: 'espresso brown' },
+  {
+    id: 'limed',
+    name: 'Limed',
+    note: 'Sold out',
+    price: '£890',
+    stock: 'Sold out · No restock date',
+    texture: 'pale, whitewashed'
+  }
+]
+---
+
+<div class="rowan">
+  <header class="wordmark">
+    <div>
+      <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+        {[4, 9, 14, 19].map(r => <ellipse cx="22" cy={27 - r / 4} rx={r * 0.84} ry={r} transform="rotate(32 22 22)" />)}
+      </svg>
+      Rowan
+    </div>
+    <Link href="#rowan-care" variant="inherit">Materials & care <Icon name="arrow-down" decorative size="sm" /></Link>
+  </header>
+  <article class="piece" aria-labelledby="bench-title">
+    <figure>
+      {finishes.map((finish, index) => (
+        <div data-finish={finish.id}>
+          <Image
+            src={`/examples/rowan/${finish.id}.webp`}
+            alt={`Sill bench in ${finish.texture} oak with a rounded seat and two flared slab legs.`}
+            width={1254}
+            height={1254}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            radius="none"
+          />
+        </div>
+      ))}
+      <figcaption>
+        <span>Solid oak · Hand finished</span>
+        <span>Collection 01 / Seating</span>
+      </figcaption>
+    </figure>
+
+    <div class="details">
+      <div>
+        <p class="index">Seating &nbsp; / &nbsp; 04</p>
+        <h1 id="bench-title">Sill bench</h1>
+        <p class="intro">One continuous seat, two flared legs. The exposed wedge at each end locks the oak together.</p>
+      </div>
+      <dl class="dimensions">
+        {['Width', 'Depth', 'Height'].map((label, i) => (
+          <div><dt>{label}</dt><dd>{[width, 36, 44][i]} cm</dd></div>
+        ))}
+      </dl>
+      <div>
+        <RadioGroup class="finishes">
+          <legend>Oak finish</legend>
+          {finishes.map((finish, index) => (
+            <RadioCard
+              class="choice"
+              name="rowan-finish"
+              value={finish.id}
+              checked={index === 0}
+              label={finish.name}
+              {...(finish.note ? { description: finish.note } : {})}
+              aria-describedby={`stock-${finish.id}`}
+            >
+              <span slot="icon" class="grain" style={`background-image: url(/examples/rowan/${finish.id}.webp)`}></span>
+            </RadioCard>
+          ))}
+        </RadioGroup>
+        <div class="offer" role="status" aria-atomic="true">
+          {finishes.map(finish => (
+            <div data-finish={finish.id}>
+              <strong>{finish.price}</strong>
+              <span id={`stock-${finish.id}`}>{finish.stock}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="fit" data-fit hidden>
+        <div>
+          <Label for="alcove-width">Alcove width (cm)</Label>
+          <p id="clearance" role="status"></p>
+        </div>
+        <NumberField
+          id="alcove-width"
+          value="140"
+          min="1"
+          max="10000"
+          step="0.1"
+          inputmode="decimal"
+          required
+          data-bench-width={width}
+          aria-describedby="clearance"
+        />
+      </div>
+      <noscript>In a 140 cm alcove, a centered bench leaves 4 cm on each side.</noscript>
+      <div class="actions">
+        {finishes.map(finish => (
+          <div data-finish={finish.id}>
+            <CopyButton
+              variant="default"
+              label="Copy specifications"
+              recoveryLabel="Select and copy the specifications"
+              value={`Rowan · Sill bench\n${finish.name} oak · ${finish.price}\n${width} cm wide × 36 cm deep × 44 cm high\n${finish.stock}`}
+            >
+              Copy specifications <Icon name="copy" decorative size="sm" />
+              <Fragment slot="copied">Specifications copied</Fragment>
+            </CopyButton>
+          </div>
+        ))}
+      </div>
+    </div>
+  </article>
+  <section id="rowan-care" tabindex="-1">
+    <h2>Materials & care</h2>
+    <p>The grain runs the length of the seat. Each piece takes the oil a little differently, especially at the end grain.</p>
+    <p>Wipe spills with a soft, dry cloth. Keep the bench away from direct heat and refresh the oil when the wood feels dry.</p>
+  </section>
+</div>
+
+<script>
+  const initFit = () => {
+    const fit = document.querySelector<HTMLElement>('[data-fit]')
+    const input = fit?.querySelector('input')
+    const result = fit?.querySelector('#clearance')
+    if (!fit?.hidden || !input || !result) return
+
+    const measure = () => {
+      if (!input.validity.valid || !Number.isFinite(input.valueAsNumber)) {
+        result.textContent = 'Enter 1 to 10,000 cm, with up to one decimal place.'
+        input.setAttribute('aria-invalid', 'true')
+        return
+      }
+      input.removeAttribute('aria-invalid')
+      const gap = Math.round((input.valueAsNumber - Number(input.dataset.benchWidth)) * 10) / 10
+      if (gap < 0) result.textContent = `Too narrow by ${-gap} cm.`
+      else if (gap === 0) result.textContent = 'Exact width. No space on either side.'
+      else result.textContent = `Fits with ${gap / 2} cm on each side.`
+    }
+
+    fit.hidden = false
+    input.addEventListener('input', measure)
+    measure()
+  }
+
+  initFit()
+  document.addEventListener('astro:page-load', initFit)
+</script>
+
+<style>
+  .rowan {
+    --canvas: 40 32% 95%;
+    --surface: 40 35% 98%;
+    --ink: 35 22% 13%;
+    --ink-soft: 32 14% 31%;
+    --line: 34 14% 74%;
+    --brand: 24 48% 29%;
+    --brand-solid: var(--ink);
+    --on-brand: var(--surface);
+    --display: Baskerville, "Iowan Old Style", Georgia, serif;
+    --gutter: clamp(1rem, 4.5vw, 6rem);
+    color-scheme: light;
+    color: hsl(var(--ink));
+    background: hsl(var(--canvas));
+    padding-inline: var(--gutter);
+    overflow-wrap: anywhere;
+  }
+
+  .rowan :is(figure, p, h1, h2, dl, dd) {
+    margin: 0;
+  }
+
+  .rowan > * {
+    margin-inline: auto;
+    max-width: 94rem;
+  }
+
+  .wordmark,
+  .wordmark div,
+  .wordmark :global(a),
+  .offer > div,
+  .fit,
+  figcaption {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .wordmark {
+    flex-wrap: wrap;
+    padding-block: clamp(1rem, 2vw, 2rem);
+    border-block-end: 1px solid hsl(var(--line));
+    font-size: 0.875rem;
+  }
+
+  .wordmark div {
+    font: 500 clamp(1.75rem, 3.4vw, 3rem)/1 var(--display);
+    letter-spacing: -0.055em;
+  }
+
+  .wordmark :global(a) {
+    gap: 0.35rem;
+    min-height: 2.75rem;
+  }
+
+  .piece {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.75rem, 6vw, 7rem);
+    padding-block: clamp(1rem, 3vw, 3rem) clamp(3rem, 6vw, 7rem);
+  }
+
+  figure :global(img) {
+    display: block;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: center 58%;
+  }
+
+  figcaption,
+  .index {
+    color: hsl(var(--ink-soft));
+    font-size: 0.6875rem;
+    letter-spacing: 0.11em;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  figcaption {
+    margin-block-start: 0.875rem;
+    flex-wrap: wrap;
+  }
+
+  .details {
+    display: grid;
+    gap: clamp(1.25rem, 2.2vw, 2.25rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  h1 {
+    font: 400 clamp(3rem, 6vw, 6.5rem)/1.06 var(--display);
+    letter-spacing: -0.06em;
+    padding-block: 0.625rem 1rem;
+  }
+
+  .intro, #rowan-care p {
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 46ch;
+    color: hsl(var(--ink-soft));
+  }
+
+  .dimensions, .details :global(.finishes) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .dimensions {
+    padding-block: 1rem;
+    border-block: 1px solid hsl(var(--line));
+  }
+
+  dt, .offer span, .fit p {
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  dd {
+    padding-block-start: 0.25rem;
+    font: 400 clamp(1.125rem, 2vw, 1.875rem)/1.2 var(--display);
+  }
+
+  /* RadioCard keeps the radio semantics; the swatch replaces its card frame and radio dot. */
+  .details :global(.choice > label) {
+    align-items: center;
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    gap: 0.7rem;
+  }
+
+  .details :global(.choice [data-slot="selection-card-icon"]) {
+    color: inherit;
+    margin: 0;
+  }
+
+  .details :global(.choice [data-slot="selection-card-content"]) {
+    gap: 0;
+  }
+
+  .details :global(.choice [data-slot="selection-card-label"]) {
+    font-weight: inherit;
+    line-height: inherit;
+  }
+
+  .details :global(.choice [data-slot="selection-card-description"]) {
+    font-size: 0.75rem;
+  }
+
+  .details :global(.choice input) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .grain {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 50%;
+    background-size: 1050%;
+    background-position: 17% 68%;
+    box-shadow: inset 0 0 0 1px hsl(var(--ink) / 0.12);
+  }
+
+  .details :global(.choice:has(input:checked)) .grain {
+    outline: 1.5px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .details :global(.choice:has(:focus-visible) > label) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 0.375rem;
+  }
+
+  .offer {
+    padding-block-start: 1.25rem;
+  }
+
+  .offer strong {
+    font: 400 2rem/1 var(--display);
+    white-space: nowrap;
+  }
+
+  /* Native radio state keeps the photograph, stock and price in sync even without scripts. */
+  .rowan:not(:has(input[value="oak"]:checked)) [data-finish="oak"],
+  .rowan:not(:has(input[value="smoked"]:checked)) [data-finish="smoked"],
+  .rowan:not(:has(input[value="limed"]:checked)) [data-finish="limed"] {
+    display: none;
+  }
+
+  .fit {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid hsl(var(--line));
+  }
+
+  .fit :global(input) {
+    width: 6.5rem;
+    flex: none;
+  }
+
+  .actions :global(button) {
+    width: 100%;
+    border-radius: 0;
+    min-height: 3.25rem;
+    font-weight: 500;
+    white-space: normal;
+    background: hsl(var(--brand-solid));
+    color: hsl(var(--on-brand));
+  }
+
+  .actions :global(button:hover) {
+    background: hsl(var(--brand));
+  }
+
+  #rowan-care {
+    display: grid;
+    gap: 1.5rem;
+    border-block-start: 1px solid hsl(var(--line));
+    padding-block: 3rem;
+  }
+
+  h2 {
+    font: 400 2rem/1 var(--display);
+    letter-spacing: -0.04em;
+  }
+
+  @media (width >= 52rem) {
+    .piece {
+      grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 1fr);
+    }
+
+    figure :global(img) {
+      aspect-ratio: 1;
+    }
+
+    #rowan-care {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (width < 26rem), (52rem <= width < 64rem) {
+    .details :global(.choice > label) {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  }
+
+  @media (scripting: none) {
+    .actions {
+      display: none;
+    }
+  }
+</style>

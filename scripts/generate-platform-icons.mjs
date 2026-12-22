@@ -1,8 +1,9 @@
 import { mkdir, readdir, readFile, rm, unlink, writeFile } from 'node:fs/promises'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 
 import { normalizeCoreSvgPathData } from './core-svg-path.mjs'
 import { formatGenerated } from './format-generated.mjs'
+import { lucideRenamedIcons } from './lib/lucide-renamed-icons.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const catalogPath = join(repositoryRoot, 'icons/lumen.icons.json')
@@ -11,13 +12,87 @@ const reactNativePath = join(repositoryRoot, 'packages/react-native/src/icons.ge
 const nativeIconDictionaryPath = join(repositoryRoot, 'icons/native-icon-words.generated.txt')
 const reactNativeGraphicsPath = join(repositoryRoot, 'packages/react-native/src/static-icons')
 const reactNativeGraphicExportsPath = join(repositoryRoot, 'packages/react-native/src/static-icon-exports.generated.ts')
-const swiftPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Icons.generated.swift')
+const swiftPath = join(repositoryRoot, 'packages/swift/Sources/LumenIcons/Icons.generated.swift')
 
-const swiftAssetsPath = join(repositoryRoot, 'packages/swift/Sources/LumenUI/Resources/LumenIcons.xcassets')
+const swiftAssetsPath = join(repositoryRoot, 'packages/swift/Sources/LumenIcons/Resources/LumenIcons.xcassets')
 
-const composePath = join(repositoryRoot, 'packages/compose/src/main/kotlin/com/santi020k/lumen/Icons.generated.kt')
+const composeRoot = join(repositoryRoot, 'packages/compose')
+const composeKotlin = 'src/main/kotlin/com/santi020k/lumen'
+const composeIconsPath = join(composeRoot, 'icons', composeKotlin, 'LumenIcons.generated.kt')
+const composeIconCatalogPath = join(composeRoot, 'icons', composeKotlin, 'LumenIconCatalog.generated.kt')
+const composeDrawablesPath = join(composeRoot, 'icons/src/main/res/drawable')
 
-const composeDrawablesPath = join(repositoryRoot, 'packages/compose/src/main/res/drawable')
+// Compose modules other than lumen-compose-icons draw only these icons, from their own drawables,
+// so an app that uses none of the catalog ships none of it. Add a name here before a component
+// draws a new icon. Every Compose artifact shares the com.santi020k.lumen Kotlin package.
+const composeChromeSets = [
+  {
+    drawables: join(composeRoot, 'src/main/res/drawable'),
+    kotlin: join(composeRoot, composeKotlin, 'LumenChromeIcons.generated.kt'),
+    names: [
+      'arrow-down',
+      'arrow-up',
+      'calendar',
+      'check',
+      'chevron-down',
+      'chevron-left',
+      'chevron-right',
+      'chevron-up',
+      'chevrons-left-right',
+      'chevrons-up-down',
+      'circle',
+      'circle-check',
+      'circle-exclamation-point',
+      'clock',
+      'copy',
+      'ellipsis',
+      'eye',
+      'eye-off',
+      'file',
+      'globe',
+      'grip-vertical',
+      'image-off',
+      'info',
+      'languages',
+      'list-filter',
+      'minus',
+      'moon',
+      'octagon-x',
+      'plus',
+      'rotate-ccw',
+      'search',
+      'share-2',
+      'sparkle',
+      'sun',
+      'thumbs-down',
+      'thumbs-up',
+      'triangle-exclamation-point',
+      'x'
+    ],
+    objectName: 'LumenChromeIcons',
+    prefix: 'lumen_chrome_',
+    resourceImport: undefined,
+    summary: "The icons the foundation's own components draw. Apps take icons from LumenIcons."
+  },
+  {
+    drawables: join(composeRoot, 'phone/src/main/res/drawable'),
+    kotlin: join(composeRoot, 'phone', composeKotlin, 'LumenPhoneIcons.generated.kt'),
+    names: ['check', 'chevron-down'],
+    objectName: 'LumenPhoneIcons',
+    prefix: 'lumen_phone_',
+    resourceImport: 'com.santi020k.lumen.phone.R',
+    summary: 'The icons the phone input draws, without the catalog.'
+  },
+  {
+    drawables: join(composeRoot, 'wear/src/main/res/drawable'),
+    kotlin: join(composeRoot, 'wear/src/main/kotlin/com/santi020k/lumen/wear/LumenWearIcons.generated.kt'),
+    names: ['minus', 'plus'],
+    objectName: 'LumenWearIcons',
+    prefix: 'lumen_wear_',
+    resourceImport: 'com.santi020k.lumen.wear.R',
+    summary: 'The icons the Wear components draw, without the catalog.'
+  }
+]
 const arkUIIconsPath = join(repositoryRoot, 'packages/arkui/src/main/ets/icons')
 
 const packageNoticePaths = [
@@ -25,7 +100,12 @@ const packageNoticePaths = [
   join(repositoryRoot, 'packages/swift/THIRD_PARTY_NOTICES.md'),
   join(repositoryRoot, 'packages/compose/THIRD_PARTY_NOTICES.md'),
   join(repositoryRoot, 'packages/arkui/THIRD_PARTY_NOTICES.md'),
-  join(repositoryRoot, 'packages/compose/src/main/resources/META-INF/THIRD_PARTY_NOTICES.md')
+  // Each Compose artifact that ships icon drawables carries the notice under its own path, so an
+  // app that depends on several of them has no duplicate Java resource.
+  join(repositoryRoot, 'packages/compose/src/main/resources/META-INF/THIRD_PARTY_NOTICES.md'),
+  join(repositoryRoot, 'packages/compose/icons/src/main/resources/META-INF/lumen-compose-icons/THIRD_PARTY_NOTICES.md'),
+  join(repositoryRoot, 'packages/compose/phone/src/main/resources/META-INF/lumen-compose-phone/THIRD_PARTY_NOTICES.md'),
+  join(repositoryRoot, 'packages/compose/wear/src/main/resources/META-INF/lumen-compose-wear/THIRD_PARTY_NOTICES.md')
 ]
 
 const checkOnly = process.argv.includes('--check')
@@ -339,7 +419,17 @@ ${icon.node.map(renderReactNativeNode).join('\n')}
 
 const graphicSlug = icon => icon.publicName.replace(':', '-')
 
+const reactNativeComponentName = name => `Lumen${toPascalCase(name)}IconGraphic`
+
 const generateReactNativeGraphic = icon => {
+  // A name kept after Lucide renamed the icon exports the graphic of the new name.
+  if (icon.renamedTo) {
+    return `${generatedHeader}
+
+export { ${reactNativeComponentName(icon.renamedTo)} as ${reactNativeComponentName(icon.publicName)} } from './${icon.renamedTo}.generated.js'
+`
+  }
+
   const elements = [...new Set(icon.node.map(([tagName]) => reactNativeElement(tagName)))].sort()
   const componentName = `Lumen${toPascalCase(icon.publicName)}IconGraphic`
 
@@ -361,10 +451,13 @@ const generateReactNative = icons => {
     .sort()
     .join(',\n  ')
 
-  const components = icons.map(generateReactNativeComponent).join('\n\n')
+  const components = icons
+    .filter(icon => !icon.renamedTo)
+    .map(generateReactNativeComponent)
+    .join('\n\n')
 
   const entries = icons
-    .map(icon => `  '${icon.publicName}': Lumen${toPascalCase(icon.publicName)}IconGraphic`)
+    .map(icon => `  '${icon.publicName}': ${reactNativeComponentName(icon.renamedTo ?? icon.publicName)}`)
     .join(',\n')
 
   return `${generatedHeader}
@@ -551,31 +644,36 @@ ${chunks.map((_, index) => `    case ${index}: vector = lumenIconVector${index}(
   return files
 }
 
-const generateCompose = icons => {
-  const entries = icons
-    .map(icon => {
-      const propertyName = toPascalCase(icon.publicName)
+const composeIconProperty = (icon, prefix) =>
+  `    val ${toPascalCase(icon.publicName)}: LumenIconResource get() = LumenIconResource(R.drawable.${prefix}${toResourceName(icon.publicName)})`
 
-      return `        val ${propertyName}: LumenIconName get() = LumenIconName("${icon.publicName}")`
-    })
-    .join('\n')
+// One getter per icon: R8 removes each getter an app never calls, and resource shrinking then drops
+// the drawable that only that getter referenced.
+const generateComposeIcons = icons => `${generatedHeader}
+package com.santi020k.lumen
 
-  const entryChunks = []
+import com.santi020k.lumen.icons.R
+
+/**
+ * Every Lumen catalog icon as a direct drawable reference, such as \`LumenIcons.Search\`. An app
+ * keeps only the icons it reads when it builds with R8 and resource shrinking.
+ */
+object LumenIcons {
+${icons.map(icon => composeIconProperty(icon, 'lumen_icon_')).join('\n')}
+}
+`
+
+const generateComposeIconCatalog = icons => {
+  const nameChunks = []
 
   for (let index = 0; index < icons.length; index += 180) {
-    const chunk = icons.slice(index, index + 180)
-
-    entryChunks.push(chunk.map(icon => `            LumenIconName("${icon.publicName}")`).join(',\n'))
+    nameChunks.push(icons.slice(index, index + 180).map(icon => `        "${icon.publicName}"`))
   }
 
-  const entryFunctions = entryChunks
-    .map(
-      (entriesChunk, index) =>
-        `        private fun entries${index}(): List<LumenIconName> = listOf(\n${entriesChunk}\n        )`
-    )
+  const nameFunctions = nameChunks
+    .map((chunk, index) => `private fun lumenIconNames${index}(): List<String> = listOf(\n${chunk.join(',\n')}\n)`)
     .join('\n\n')
 
-  const entryAssembly = entryChunks.map((_, index) => `            addAll(entries${index}())`).join('\n')
   const lookupChunks = Array.from({ length: composeLookupChunkCount }, () => [])
 
   for (const icon of icons) {
@@ -585,10 +683,10 @@ const generateCompose = icons => {
   const lookupFunctions = lookupChunks
     .map((chunk, index) => {
       const branches = chunk
-        .map(icon => `        "${icon.publicName}" -> R.drawable.lumen_icon_${toResourceName(icon.publicName)}`)
+        .map(icon => `    "${icon.publicName}" -> R.drawable.lumen_icon_${toResourceName(icon.publicName)}`)
         .join('\n')
 
-      return `private fun lumenIconResourceId${index}(name: String): Int = when (name) {\n${branches}\n    else -> error("Unknown Lumen icon: $name")\n}`
+      return `private fun lumenIconResourceId${index}(name: String): Int = when (name) {\n${branches}\n    else -> 0\n}`
     })
     .join('\n\n')
 
@@ -597,35 +695,74 @@ const generateCompose = icons => {
   return `${generatedHeader}
 package com.santi020k.lumen
 
-@JvmInline
-value class LumenIconName private constructor(val rawValue: String) {
-    companion object {
-${entries}
+import com.santi020k.lumen.icons.R
 
-        private val allEntries: List<LumenIconName> by lazy {
-            buildList {
-${entryAssembly}
-            }
+/**
+ * Marks the name-based icon lookup. It references every catalog drawable, so an app that calls it
+ * ships the whole catalog. Prefer the \`LumenIcons\` properties.
+ */
+@RequiresOptIn(
+    message = "LumenIconCatalog keeps every catalog icon in the app. Prefer LumenIcons properties.",
+    level = RequiresOptIn.Level.ERROR
+)
+@Retention(AnnotationRetention.BINARY)
+@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY)
+annotation class LumenIconCatalogApi
+
+/** Looks up catalog icons by their cross-platform names, such as \`search\` and \`brand:github\`. */
+@LumenIconCatalogApi
+object LumenIconCatalog {
+    /** Every catalog name, sorted. */
+    val names: List<String> by lazy {
+        buildList {
+${nameChunks.map((_, index) => `            addAll(lumenIconNames${index}())`).join('\n')}
         }
-
-        val entries: List<LumenIconName> get() = allEntries
-
-${entryFunctions}
     }
 
-    internal val resourceId: Int get() = lumenIconResourceId(rawValue)
+    /** The icon for a catalog name, or null when the catalog has no icon by that name. */
+    fun resource(name: String): LumenIconResource? =
+        lumenIconResourceId(name).takeIf { it != 0 }?.let(::LumenIconResource)
 }
+
+${nameFunctions}
 
 private fun lumenIconResourceId(name: String): Int = when (
     (name.hashCode() and Int.MAX_VALUE) % ${composeLookupChunkCount}
 ) {
 ${lookupDispatch}
-    else -> error("Unknown Lumen icon: $name")
+    else -> 0
 }
 
 ${lookupFunctions}
 `
 }
+
+const generateComposeChromeIcons = (icons, set) => {
+  const byName = new Map(icons.map(icon => [icon.publicName, icon]))
+  const chrome = set.names.map(name => {
+    const icon = byName.get(name)
+
+    if (!icon) throw new Error(`The ${set.objectName} icon ${name} is not in the catalog.`)
+
+    return icon
+  })
+
+  return `${generatedHeader}
+package com.santi020k.lumen
+${set.resourceImport ? `\nimport ${set.resourceImport}\n` : ''}
+/** ${set.summary} */
+internal object ${set.objectName} {
+${chrome.map(icon => composeIconProperty(icon, set.prefix)).join('\n')}
+}
+`
+}
+
+const generateCompose = icons =>
+  new Map([
+    [composeIconsPath, generateComposeIcons(icons)],
+    [composeIconCatalogPath, generateComposeIconCatalog(icons)],
+    ...composeChromeSets.map(set => [set.kotlin, generateComposeChromeIcons(icons, set)])
+  ])
 
 const swiftAssetContents = iconName => `${JSON.stringify(
   {
@@ -678,17 +815,25 @@ const createBrandIcons = fab => {
   }))
 }
 
+const createInterfaceIcon = (name, icon) => ({
+  height: 'size' in icon ? icon.size : icon.height,
+  node: icon.node,
+  publicName: name,
+  source: 'lucide',
+  style: 'stroke',
+  width: 'size' in icon ? icon.size : icon.width
+})
+
 const createInterfaceIcons = lucideIcons => {
   const interfaceIcons = new Map(Object.values(lucideIcons).map(icon => [icon.name, icon]))
 
-  return [...interfaceIcons].map(([name, icon]) => ({
-    height: 'size' in icon ? icon.size : icon.height,
-    node: icon.node,
-    publicName: name,
-    source: 'lucide',
-    style: 'stroke',
-    width: 'size' in icon ? icon.size : icon.width
+  // Names Lumen kept after Lucide renamed the icon draw the icon under its new name on every platform.
+  const renamedIcons = lucideRenamedIcons(lucideIcons).map(({ icon, name }) => ({
+    ...createInterfaceIcon(name, icon),
+    renamedTo: icon.name
   }))
+
+  return [...[...interfaceIcons].map(([name, icon]) => createInterfaceIcon(name, icon)), ...renamedIcons]
 }
 
 const validateIcons = icons => {
@@ -750,7 +895,7 @@ const expectedFiles = async notices => {
     [reactNativeGraphicExportsPath, generateReactNativeGraphicExports(icons)],
     [nativeIconDictionaryPath, generateNativeIconDictionary(icons)],
     [swiftPath, generateSwift(icons)],
-    [composePath, generateCompose(icons)],
+    ...generateCompose(icons),
     ...generateArkUI(icons),
     [join(swiftAssetsPath, 'Contents.json'), assetCatalogContents],
     ...packageNoticePaths.map(path => [path, notices])
@@ -769,6 +914,15 @@ const expectedFiles = async notices => {
     files.set(join(imageSetPath, `${swiftName}.svg`), renderSvg(icon))
 
     files.set(join(composeDrawablesPath, drawableName), renderVectorDrawable(icon))
+
+    for (const set of composeChromeSets) {
+      if (set.names.includes(icon.publicName)) {
+        files.set(
+          join(set.drawables, `${set.prefix}${toResourceName(icon.publicName)}.xml`),
+          renderVectorDrawable(icon)
+        )
+      }
+    }
   }
 
   return { files, icons }
@@ -796,6 +950,9 @@ const listFiles = async directory => {
   return files.flat()
 }
 
+const listGeneratedChromeDrawables = async set =>
+  (await listFiles(set.drawables)).filter(path => path.endsWith('.xml') && basename(path).startsWith(set.prefix))
+
 const readExisting = async path => {
   try {
     return await readFile(path, 'utf8')
@@ -817,7 +974,8 @@ const checkGeneratedFiles = async files => {
     ...(await listFiles(reactNativeGraphicsPath)),
     ...(await listFiles(swiftAssetsPath)),
     ...(await listFiles(arkUIIconsPath)),
-    ...(await listFiles(composeDrawablesPath)).filter(path => /lumen_icon_[^/]+\.xml$/.test(path))
+    ...(await listFiles(composeDrawablesPath)).filter(path => /lumen_icon_[^/]+\.xml$/.test(path)),
+    ...(await Promise.all(composeChromeSets.map(async set => listGeneratedChromeDrawables(set)))).flat()
   ]
 
   for (const path of generatedFiles) {
@@ -838,6 +996,10 @@ const writeGeneratedFiles = async files => {
 
   for (const path of await listFiles(composeDrawablesPath)) {
     if (/lumen_icon_[^/]+\.xml$/.test(path)) await unlink(path)
+  }
+
+  for (const set of composeChromeSets) {
+    for (const path of await listGeneratedChromeDrawables(set)) await unlink(path)
   }
 
   for (const [path, contents] of files) {

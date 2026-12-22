@@ -102,7 +102,8 @@ Use the guide for your starting version:
 When skipping major versions, complete and verify each step in order. Lumen 6 removed the
 `lumen migrate v2`, `lumen migrate v3` and `lumen migrate v4` automated migrations; run them with
 the Lumen 5 CLI (`npx @santi020k/lumen@5 migrate v2`, then `migrate v3` and `migrate v4`) before
-continuing. `lumen migrate v5` reports review and adoption guidance without rewriting source.
+continuing. Lumen 7 removed `lumen migrate v5`, which reports review and adoption guidance without
+rewriting source; run it with the Lumen 6 CLI (`npx @santi020k/lumen@6 migrate v5`).
 
 ### Migrating from version 3 to version 4
 

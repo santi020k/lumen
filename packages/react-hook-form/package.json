@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react-hook-form",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Optional React Hook Form adapters for Lumen composite controls.",
   "keywords": [
     "accessible-forms",
@@ -38,6 +38,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/**/*.d.ts.map",
     "README.md",
     "LICENSE"
   ],
@@ -59,13 +60,13 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "catalog:",
-    "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:",
     "yup": "catalog:",
     "zod": "catalog:"
   },
   "peerDependencies": {
-    "@santi020k/lumen-react": "^4.0.0 || ^5.0.0 || ^6.0.0",
+    "@santi020k/lumen-react": "^7.0.0",
     "react": ">=19",
     "react-hook-form": ">=7.76.0 <8"
   },

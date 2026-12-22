@@ -32,7 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -51,6 +53,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -127,12 +130,12 @@ fun lumenMetricColor(colors: LumenColorPalette, tone: LumenMetricTone): Color = 
     LumenMetricTone.Warning -> colors.warning
 }
 
-internal fun lumenStatusBarIconName(tone: LumenMetricTone): LumenIconName = when (tone) {
-    LumenMetricTone.Accent, LumenMetricTone.Brand -> LumenIconName.Info
-    LumenMetricTone.Danger -> LumenIconName.OctagonX
-    LumenMetricTone.Neutral -> LumenIconName.Circle
-    LumenMetricTone.Success -> LumenIconName.CircleCheck
-    LumenMetricTone.Warning -> LumenIconName.TriangleExclamationPoint
+internal fun lumenStatusBarIconName(tone: LumenMetricTone): LumenIconResource = when (tone) {
+    LumenMetricTone.Accent, LumenMetricTone.Brand -> LumenChromeIcons.Info
+    LumenMetricTone.Danger -> LumenChromeIcons.OctagonX
+    LumenMetricTone.Neutral -> LumenChromeIcons.Circle
+    LumenMetricTone.Success -> LumenChromeIcons.CircleCheck
+    LumenMetricTone.Warning -> LumenChromeIcons.TriangleExclamationPoint
 }
 
 internal fun LumenBannerVariant.metricTone(): LumenMetricTone = when (this) {
@@ -163,7 +166,7 @@ fun lumenBannerPalette(
 @Composable
 internal fun LumenDismissButton(label: String, onDismiss: () -> Unit) {
     LumenIconButton(
-        name = LumenIconName.X,
+        name = LumenChromeIcons.X,
         contentDescription = label,
         onClick = onDismiss,
         intent = LumenButtonIntent.Quiet,
@@ -681,6 +684,24 @@ fun LumenSectionHeader(
     subtitle: String? = null,
     count: String? = null,
     actions: (@Composable () -> Unit)? = null
+) = SectionHeaderContent(title, modifier, subtitle, count, null, false, actions)
+
+/** Adds a labelled help action with an inline explanation or a dismissible popover. */
+@Composable
+fun LumenSectionHeader(
+    title: String,
+    help: LumenHelpTopic,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    count: String? = null,
+    inlineHelp: Boolean = false,
+    actions: (@Composable () -> Unit)? = null
+) = SectionHeaderContent(title, modifier, subtitle, count, help, inlineHelp, actions)
+
+@Composable
+private fun SectionHeaderContent(
+    title: String, modifier: Modifier, subtitle: String?, count: String?,
+    help: LumenHelpTopic?, inlineHelp: Boolean, actions: (@Composable () -> Unit)?
 ) {
     val colors = LocalLumenTheme.current.colors
 
@@ -702,7 +723,8 @@ fun LumenSectionHeader(
                     modifier = Modifier.weight(1f, fill = false).semantics { heading() },
                     color = colors.ink,
                     style = lumenTextStyle(LumenTypography.LgSize, LumenTypography.BoldWeight, 22.5.sp)
-                        .copy(letterSpacing = LumenSectionTitleTracking.em)
+                        .copy(fontFamily = MaterialTheme.typography.titleLarge.fontFamily,
+                            letterSpacing = LumenSectionTitleTracking.em)
                 )
                 if (count != null) LumenCountPill(count)
             }
@@ -714,9 +736,32 @@ fun LumenSectionHeader(
                     style = lumenTextStyle(LumenTypography.SmSize, lineHeight = 21.sp)
                 )
             }
+            if (help != null) SectionHelp(help, inlineHelp)
         }
 
         actions?.invoke()
+    }
+}
+
+@Composable
+private fun SectionHelp(topic: LumenHelpTopic, inline: Boolean) {
+    var expanded by remember(topic, inline) { mutableStateOf(false) }
+    val trigger: @Composable (Modifier) -> Unit = { modifier ->
+        LumenButton(onClick = { expanded = !expanded }, modifier = modifier,
+            intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) {
+            LumenText(topic.label)
+        }
+    }
+    if (inline) {
+        trigger(Modifier.semantics {
+            stateDescription = if (expanded) topic.expandedLabel else topic.collapsedLabel
+        })
+        if (expanded) LumenText(topic.message, tone = LumenTextTone.Soft)
+    } else {
+        LumenPopover(expanded, onDismissRequest = { expanded = false }, anchor = trigger, label = topic.label,
+            expandedLabel = topic.expandedLabel, collapsedLabel = topic.collapsedLabel) {
+            LumenText(topic.message, tone = LumenTextTone.Soft)
+        }
     }
 }
 
@@ -725,7 +770,7 @@ fun LumenStatusBar(
     message: String,
     modifier: Modifier = Modifier,
     tone: LumenMetricTone = LumenMetricTone.Neutral,
-    iconName: LumenIconName? = null,
+    iconName: LumenIconResource? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val colors = LocalLumenTheme.current.colors

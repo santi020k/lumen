@@ -4,7 +4,7 @@ import { Image as AstroImage, type LocalImageProps, type RemoteImageProps } from
 import '../styles/foundation.css'
 import '../styles/components/image.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { mergeLumenTransitionStyle, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 type Props = (LocalImageProps | RemoteImageProps) & {
   class?: string | null
@@ -12,6 +12,11 @@ type Props = (LocalImageProps | RemoteImageProps) & {
   fit?: 'contain' | 'cover'
   invertOnDark?: boolean
   radius?: 'full' | 'lg' | 'md' | 'none' | 'sm'
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page morphs from this one; names must be unique on a page. See styles/page-transitions.css.
+   */
+  transitionName?: string
 }
 
 const {
@@ -21,6 +26,7 @@ const {
   invertOnDark = false,
   loading = 'lazy',
   radius = 'lg',
+  transitionName,
   ...rest
 } = Astro.props
 
@@ -30,6 +36,9 @@ const { classList, passthrough } = resolveLumenAstroProps(
   classProp,
   className
 )
+
+// Shared-element view transitions read the name from the inline style.
+if (transitionName !== undefined) passthrough.style = mergeLumenTransitionStyle(passthrough.style, transitionName)
 ---
 
 <AstroImage

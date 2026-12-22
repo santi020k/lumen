@@ -122,8 +122,20 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
 
   assert.equal(unknownTarget.status, 400, `Hosted MCP accepted an unknown target (HTTP ${unknownTarget.status})`)
 
+  // The directory plugins use the default text-only endpoint. Opt in to JSON for machine checks.
+  const preview = await rpc('tools/call', { arguments: {}, name: 'lumen_get_meta' })
+
+  assert.ok(!preview.isError, 'Hosted text-only metadata call failed')
+
+  assert.ok(
+    preview.content?.some(item => item.type === 'text' && item.text?.includes(snapshot.meta.catalogHash)),
+    'Hosted text-only metadata omitted the released catalog hash'
+  )
+
+  assert.equal(preview.structuredContent, undefined, 'Hosted MCP returned structured data by default')
+
   const call = async (name, args = {}) => {
-    const result = await rpc('tools/call', { arguments: args, name })
+    const result = await rpc('tools/call', { arguments: args, name }, `${endpoint}?structured=1`)
 
     assert.ok(!result.isError, `${name} returned a tool error`)
 
@@ -139,6 +151,24 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
   }
 
   assert.equal((await call('lumen_diagnose')).status, 'healthy', 'Hosted catalog integrity failed')
+
+  for (const [args, contract] of [
+    [{}, snapshot.migrationV7],
+    [{ targetVersion: snapshot.migrationV6.targetVersion }, snapshot.migrationV6]
+  ]) {
+    const migration = await call('lumen_get_migration', args)
+    const label = `Hosted migration for ${args.targetVersion ?? 'the default target'}`
+
+    assert.equal(migration.targetVersion, contract.targetVersion, `${label} returned the wrong version`)
+
+    assert.equal(migration.status, contract.status, `${label} returned a stale contract status`)
+
+    assert.deepEqual(
+      migration.changes?.map(change => change.id),
+      contract.changes.map(change => change.id),
+      `${label} does not match the released changes`
+    )
+  }
 
   const samples = [
     'Button',
@@ -219,6 +249,7 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
     ['react', '@santi020k/lumen-react'],
     ['elements', '@santi020k/lumen-elements'],
     ['dioxus', 'lumen-dioxus'],
+    ['gpui', 'lumen-gpui-theme'],
     ['react-native', '@santi020k/lumen-react-native'],
     ['swiftui', 'LumenUI'],
     ['compose', 'com.santi020k:lumen-compose'],
@@ -229,7 +260,7 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
   const workflows = [
     { args: { request: 'Build an accessible status surface.' }, name: 'lumen-build' },
     { args: { scope: 'Review the status surface.' }, name: 'lumen-review' },
-    { args: { targetVersion: '6.0.0' }, name: 'lumen-migrate' }
+    { args: { targetVersion: snapshot.migrationV7.targetVersion }, name: 'lumen-migrate' }
   ]
   const prompts = await rpc('prompts/list', {})
 

@@ -1,9 +1,11 @@
 import { Badge, Button, Card, Stack } from '@santi020k/lumen-react'
 import { useState } from 'react'
 
+import auraTheme from '../../../../packages/gpui-theme/themes/lumen-aura.json'
 import classicTheme from '../../../../packages/gpui-theme/themes/lumen-classic.json'
 import defaultTheme from '../../../../packages/gpui-theme/themes/lumen-default.json'
 import luminousTheme from '../../../../packages/gpui-theme/themes/lumen-luminous.json'
+import monoTheme from '../../../../packages/gpui-theme/themes/lumen-mono.json'
 import paperTheme from '../../../../packages/gpui-theme/themes/lumen-paper.json'
 import signalTheme from '../../../../packages/gpui-theme/themes/lumen-signal.json'
 import studioTheme from '../../../../packages/gpui-theme/themes/lumen-studio.json'
@@ -39,12 +41,14 @@ const defaultPresetEntry = { id: 'studio', label: 'Studio', set: studioTheme }
 
 const presets: readonly { id: string; label: string; set: GpuiThemeSet }[] = [
   defaultPresetEntry,
+  { id: 'mono', label: 'Mono', set: monoTheme },
   { id: 'default', label: 'Default', set: defaultTheme },
   { id: 'paper', label: 'Paper', set: paperTheme },
   { id: 'luminous', label: 'Luminous', set: luminousTheme },
   { id: 'voltage', label: 'Voltage', set: voltageTheme },
   { id: 'signal', label: 'Signal', set: signalTheme },
-  { id: 'classic', label: 'Classic', set: classicTheme }
+  { id: 'classic', label: 'Classic', set: classicTheme },
+  { id: 'aura', label: 'Aura', set: auraTheme }
 ]
 
 const swatchKeys = [
@@ -136,7 +140,10 @@ export const GpuiThemePlayground = () => {
             boxShadow: theme.shadow ? '0 10px 28px rgba(0, 0, 0, 0.16)' : 'none',
             color: c.foreground,
             display: 'grid',
-            fontFamily: `${theme['font.family']}, system-ui, sans-serif`,
+            fontFamily:
+              selected.id === 'mono'
+                ? '"Lumen JetBrains Mono", "JetBrains Mono", ui-monospace, monospace'
+                : `"Lumen ${theme['font.family']}", "${theme['font.family']}", system-ui, sans-serif`,
             fontSize: `${theme['font.size']}px`,
             gridTemplateColumns: 'minmax(11rem, 13rem) 1fr',
             overflow: 'hidden'
@@ -271,7 +278,7 @@ export const GpuiThemePlayground = () => {
                   border: `1px solid ${c.ring}`,
                   borderRadius: `${theme.radius}px`,
                   color: theme.highlight?.['editor.foreground'] ?? c.foreground,
-                  fontFamily: `${theme['mono_font.family']}, ui-monospace, monospace`,
+                  fontFamily: `"Lumen ${theme['mono_font.family']}", "${theme['mono_font.family']}", ui-monospace, monospace`,
                   fontSize: `${theme['mono_font.size']}px`,
                   padding: '0.5rem 0.65rem'
                 }}

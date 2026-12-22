@@ -1,0 +1,209 @@
+---
+// cspell:words Zugriff Projekt Änderungen Projektzugriff benachrichtigen Teammitglieder werden geladen
+// cspell:words Noch keine Beispielteam anzeigen konnten nicht Erneut versuchen
+import {
+  Avatar,
+  Button,
+  Card,
+  Empty,
+  ErrorState,
+  Illustration,
+  Item,
+  Label,
+  SectionHeader,
+  Separator,
+  Skeleton,
+  Stack,
+  Switch
+} from '@santi020k/lumen-astro'
+
+import '../../styles/global.css'
+
+const people = [
+  {
+    name: 'Ana Ruiz',
+    arabic: 'آنا رويز',
+    initials: 'AR',
+    photo: '/demo-media/portrait-curly.webp',
+    email: 'ana.ruiz@example.org'
+  },
+  {
+    name: 'Jordan Lee',
+    arabic: 'جوردان لي',
+    initials: 'JL',
+    photo: '/demo-media/portrait-glasses.webp',
+    email: 'jordan.lee+project-coordination@example.org'
+  }
+]
+
+const translations = [
+  {
+    lang: 'en',
+    title: 'Project access',
+    notifications: 'Email notifications',
+    loading: 'Loading team members…',
+    empty: 'No project members yet',
+    restore: 'Show sample team',
+    error: 'Could not load team members',
+    retry: 'Try again'
+  },
+  {
+    lang: 'de',
+    title: 'Zugriff auf das Projekt',
+    notifications: 'Bei Änderungen am Projektzugriff per E-Mail benachrichtigen',
+    loading: 'Teammitglieder werden geladen…',
+    empty: 'Noch keine Teammitglieder',
+    restore: 'Beispielteam anzeigen',
+    error: 'Teammitglieder konnten nicht geladen werden',
+    retry: 'Erneut versuchen'
+  },
+  {
+    lang: 'ar',
+    title: 'الوصول إلى المشروع',
+    notifications: 'إشعارات البريد الإلكتروني',
+    loading: 'جارٍ تحميل أعضاء الفريق…',
+    empty: 'لا يوجد أعضاء في المشروع بعد',
+    restore: 'عرض فريق تجريبي',
+    error: 'تعذّر تحميل أعضاء الفريق',
+    retry: 'إعادة المحاولة'
+  }
+]
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Project access</title>
+  </head>
+  <body>
+    <main id="stress-content">
+      {translations.map(copy => (
+        <div data-language={copy.lang} dir={copy.lang === 'ar' ? 'rtl' : 'ltr'} hidden={copy.lang !== 'en'} lang={copy.lang}>
+          <div data-state="ready">
+            <Card density="compact">
+              <SectionHeader count={people.length} data-restored-focus headingLevel={1} tabindex={-1} title={copy.title} />
+              <ul>
+                {people.map(person => (
+                  <Item as="li" class="person">
+                    <span aria-hidden="true" class="photo"><Avatar alt="" src={person.photo} /></span>
+                    <span aria-hidden="true" class="initials"><Avatar fallback={person.initials} /></span>
+                    <span class="identity">
+                      <strong>{copy.lang === 'ar' ? person.arabic : person.name}</strong>
+                      <small><bdi dir="ltr">{person.email}</bdi></small>
+                    </span>
+                  </Item>
+                ))}
+              </ul>
+              <Separator />
+              <Label class="notifications" for={`notify-${copy.lang}`}>
+                <span>{copy.notifications}</span>
+                <Switch checked id={`notify-${copy.lang}`} name="notifications" />
+              </Label>
+            </Card>
+          </div>
+          <div data-state="loading" hidden>
+            <Card density="compact">
+              <SectionHeader headingLevel={1} title={copy.title} />
+              <p role="status">{copy.loading}</p>
+              {people.map(() => (
+                <div class="placeholder" aria-hidden="true">
+                  <Skeleton shape="circle" />
+                  <Stack gap="sm">
+                    <Skeleton shape="text" width="45%" />
+                    <Skeleton shape="text" width="85%" />
+                  </Stack>
+                </div>
+              ))}
+            </Card>
+          </div>
+          <div data-state="empty" hidden>
+            <Empty variant="compact">
+              <Illustration size="sm" variant="empty" />
+              <h1>{copy.empty}</h1>
+              <Button data-restore>{copy.restore}</Button>
+            </Empty>
+          </div>
+          <div data-state="error" hidden>
+            <ErrorState announce="polite" headingLevel={1} layout="compact" title={copy.error}>
+              <Button data-restore slot="actions">{copy.retry}</Button>
+            </ErrorState>
+          </div>
+        </div>
+      ))}
+    </main>
+  </body>
+</html>
+
+<style>
+  html, body {
+    min-height: 0;
+    overflow: visible;
+  }
+
+  main {
+    padding: min(4vw, var(--ui-space-xl));
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  :global(html[data-fallback]) .photo,
+  :global(html:not([data-fallback])) .initials {
+    display: none;
+  }
+
+  .person, .notifications {
+    flex-wrap: wrap;
+    padding-inline: 0;
+  }
+
+  .identity, .notifications span {
+    min-inline-size: 0;
+    flex: 1 1 11rem;
+  }
+
+  .identity {
+    display: grid;
+    font-size: 0.9375rem;
+  }
+
+  bdi {
+    hyphens: none;
+  }
+
+  .notifications {
+    display: flex;
+    align-items: center;
+    gap: var(--ui-space-related);
+    min-block-size: 2.75rem;
+    cursor: pointer;
+  }
+
+  .placeholder {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--ui-space-md);
+  }
+
+  h1 {
+    margin-block-end: var(--ui-space-sm);
+    color: hsl(var(--ink));
+    font-size: 1.125rem;
+    font-weight: var(--ui-heading-weight, 700);
+  }
+
+  main :global([data-restore]) {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  main :global([data-restored-focus]:focus-visible) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: var(--ui-space-xs);
+  }
+</style>

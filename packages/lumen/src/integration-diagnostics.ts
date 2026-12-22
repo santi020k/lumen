@@ -11,31 +11,18 @@ import {
   lumenStylingContracts
 } from '@santi020k/lumen-core'
 import { componentCssName } from '@santi020k/lumen-core/component-delivery'
-import {
-  createSourceFile,
-  forEachChild,
-  type ImportDeclaration,
-  type ImportSpecifier,
-  isForOfStatement,
-  isImportDeclaration,
-  isJsxAttribute,
-  isNamedImports,
-  isStringLiteral,
-  type JsxAttribute,
-  type Node,
-  ScriptKind,
-  ScriptTarget,
-  type SourceFile,
-  type Statement,
-  SyntaxKind
-} from 'typescript'
+import type { ImportDeclaration, ImportSpecifier, JsxAttribute, Node, SourceFile, Statement } from 'typescript'
 
 import { readComponentImports } from './component-imports.js'
+import { readCssImports } from './css-imports.js'
 import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
 import { findMarkupTagEnd, getMarkupStart } from './source-parsing.js'
 import { hasComponentCss } from './style-coverage.js'
-import { findLumen6Removals, type Lumen6Removal } from './v6-removals.js'
+import { terminalLine } from './terminal-output.js'
+import { ts } from './typescript-runtime.js'
+import { findLumen6Removals, type Lumen6Removal, readModuleBindings } from './v6-removals.js'
 import { findLumen6ThemeRemovals, lumen6ThemeRemediation } from './v6-theme-removals.js'
+import { findLumen7Removals, type Lumen7ReactNativeMove, type Lumen7Removal } from './v7-removals.js'
 
 export type LumenDiagnosticSeverity = 'advisory' | 'error'
 
@@ -57,7 +44,20 @@ export interface LumenDiagnosticReport {
   runtimeComponents: string[]
 }
 
-const sourceExtensions = new Set(['.astro', '.html', '.htm', '.css', '.js', '.jsx', '.mjs', '.ts', '.tsx'])
+const sourceExtensions = new Set([
+  '.astro',
+  '.html',
+  '.htm',
+  '.css',
+  '.js',
+  '.jsx',
+  '.mjs',
+  '.cjs',
+  '.ts',
+  '.tsx',
+  '.mts',
+  '.cts'
+])
 
 const ignoredDirectories = new Set([
   '.astro',
@@ -161,8 +161,7 @@ interface PackageManifest {
 const packageNamePattern = String.raw`@santi020k\/lumen(?:-(?:astro|elements|react|core))?(?:\/[^'"]*)?`
 
 const packageReferencePattern = new RegExp(
-  String.raw`(?:^|\n)\s*(?:export|import)\s+(?:type\s+)?(?:[^'"\n]*?\s+from\s+)?['"]` +
-    String.raw`(${packageNamePattern})['"]`,
+  String.raw`(?:^|\n)\s*(?:export|import)\s+(?:type\s+)?(?:[^'"\n]*?\s+from\s+)?['"](${packageNamePattern})['"]`,
   'g'
 )
 
@@ -456,12 +455,112 @@ const lumen6RemovalFinding = (file: string, removal: Lumen6Removal): LumenDiagno
   )
 }
 
+// Types among the React Native moves, so the remediation keeps a type-only import.
+const reactNativeMovedTypes: ReadonlySet<string> = new Set([
+  'LumenIconName',
+  'LumenPhoneCountry',
+  'LumenPhoneCountryOptions',
+  'LumenPhoneInputProps',
+  'LumenPhoneNumber'
+])
+
+const reactNativeExportFinding = (
+  file: string,
+  removal: Lumen7ReactNativeMove,
+  name: string
+): LumenDiagnosticFinding => {
+  const binding = reactNativeMovedTypes.has(removal.moved) ? `type ${name}` : name
+  const message = `${removal.moved} is no longer exported from ${removal.module} in Lumen 7.0`
+
+  if (removal.target === '@santi020k/lumen-core/phone') {
+    return finding(
+      file,
+      'moved-react-native-export',
+      `${message}; the root entry no longer loads libphonenumber-js.`,
+      `Native code can import it from core: import { ${binding} } from '@santi020k/lumen-core/phone'. Code that also runs on the web can await loadLumenPhoneEngine from '@santi020k/lumen-react-native/phone' and call its resolveLumenPhoneNumber.`
+    )
+  }
+
+  if (removal.target === '@santi020k/lumen-react-native/icons') {
+    return finding(
+      file,
+      'moved-react-native-export',
+      `${message}; the icon catalog moved to a subpath because Metro bundles all of it wherever it is imported.`,
+      `Preview static icon prop changes with lumen codemod react-native-icons --dry-run. Import a known icon's graphic, such as import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search', and pass it as icon. To choose icons by name at runtime, use import { ${binding} } from '@santi020k/lumen-react-native/icons'.`
+    )
+  }
+
+  return finding(
+    file,
+    'moved-react-native-export',
+    `${message}; the phone field moved to a subpath so apps without one don't bundle phone code.`,
+    `Import it from the phone subpath instead: import { ${binding} } from '@santi020k/lumen-react-native/phone'.`
+  )
+}
+
+const lumen7RemovalFinding = (file: string, removal: Lumen7Removal): LumenDiagnosticFinding => {
+  if (removal.kind === 'migration-export') {
+    return finding(
+      file,
+      'retired-migration-export',
+      `${removal.removed} is no longer exported from @santi020k/lumen because Lumen 7 retired the v5 migration API.`,
+      'Remove this import or re-export. To migrate a Lumen 4 project to v5, preview the changes with npx @santi020k/lumen@6 migrate v5 --dry-run. For a v6 to v7 upgrade, use lumen doctor and lumen audit-consumer . --version 7.0.0.'
+    )
+  }
+
+  if (removal.kind === 'phone-flag-source') {
+    return finding(
+      file,
+      'moved-phone-flag-source',
+      `getLumenPhoneFlagSource moved out of ${removal.module} in Lumen 7.0, so phone helpers no longer bundle every flag.`,
+      "In browser code, load one flag on demand: import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags' and await it. On a server or in a native app, keep the synchronous call: " +
+        `import { getLumenPhoneFlagSource${removal.local === 'getLumenPhoneFlagSource' ? '' : ` as ${removal.local}`} } from '@santi020k/lumen-core/phone-flag-sources'.`
+    )
+  }
+
+  const name = removal.local === removal.moved ? removal.moved : `${removal.moved} as ${removal.local}`
+
+  if (removal.kind === 'react-native-export') return reactNativeExportFinding(file, removal, name)
+
+  if (removal.kind === 'elements-family-export') {
+    const charts = removal.target.endsWith('/charts')
+
+    return finding(
+      file,
+      'moved-elements-export',
+      `${removal.moved} is no longer exported from ${removal.module} in Lumen 7.0; ${charts ? 'chart elements' : 'phone elements'} moved to a subpath that defineLumenElements loads only when it registers one.`,
+      `Import it from the ${charts ? 'charts' : 'phone'} subpath instead: import { ${name} } from '${removal.target}'. Register with ${charts ? 'defineLumenChartElements' : 'defineLumenPhoneElements'} from the same subpath when a script sets the element's properties right away.`
+    )
+  }
+
+  if (removal.kind === 'icon-catalog-export') {
+    return finding(
+      file,
+      'moved-icon-catalog-export',
+      `${removal.moved} is no longer exported from ${removal.module} in Lumen 7.0; the icon catalog moved to a subpath so the root entry doesn't load every icon.`,
+      `On a server, in a build script or on a page that lists the catalog, import it from the catalog subpath: import { ${name} } from '@santi020k/lumen-core/icons'. In browser code, load icons by name with loadLumenIcon from '@santi020k/lumen-core/icon-loader'.`
+    )
+  }
+
+  // The moved names that start with Lumen are the phone types.
+  const binding = removal.moved.startsWith('Lumen') ? `type ${name}` : name
+
+  return finding(
+    file,
+    'moved-phone-export',
+    `${removal.moved} is no longer exported from ${removal.module} in Lumen 7.0; phone helpers moved to a subpath so the root entry doesn't load libphonenumber-js.`,
+    `Import it from the phone subpath instead: import { ${binding} } from '@santi020k/lumen-core/phone'.`
+  )
+}
+
 const collectCompatibilityFindings = (root: string, sources: SourceEntry[]): LumenDiagnosticFinding[] =>
   sources.flatMap(item => {
     const file = relative(root, item.file)
+    const bindings = item.file.endsWith('.css') ? [] : readModuleBindings(item.source, item.file)
 
     return [
-      ...findLumen6Removals(item.source, item.file).map(removal => lumen6RemovalFinding(file, removal)),
+      ...findLumen7Removals(bindings).map(removal => lumen7RemovalFinding(file, removal)),
+      ...findLumen6Removals(item.source, item.file, bindings).map(removal => lumen6RemovalFinding(file, removal)),
       ...findLumen6ThemeRemovals(item.source, item.file).map(removal =>
         finding(
           file,
@@ -680,8 +779,8 @@ const getGlobalRuntimeBehaviors = (sources: SourceEntry[]): string[] =>
     .map(behavior => behavior.name)
 
 const isRuntimeImport = (statement: Statement): statement is ImportDeclaration =>
-  isImportDeclaration(statement) &&
-  isStringLiteral(statement.moduleSpecifier) &&
+  ts().isImportDeclaration(statement) &&
+  ts().isStringLiteral(statement.moduleSpecifier) &&
   statement.moduleSpecifier.text === '@santi020k/lumen-astro/runtime'
 
 const getDefaultRuntimeName = (binding: ImportSpecifier): string[] =>
@@ -690,12 +789,12 @@ const getDefaultRuntimeName = (binding: ImportSpecifier): string[] =>
 const getImportRuntimeNames = (statement: ImportDeclaration): string[] => {
   const clause = statement.importClause
 
-  if (!clause || clause.phaseModifier === SyntaxKind.TypeKeyword) return []
+  if (!clause || clause.phaseModifier === ts().SyntaxKind.TypeKeyword) return []
 
   const names = clause.name ? [clause.name.text] : []
   const bindings = clause.namedBindings
 
-  if (!bindings || !isNamedImports(bindings)) return names
+  if (!bindings || !ts().isNamedImports(bindings)) return names
 
   return [...names, ...bindings.elements.flatMap(getDefaultRuntimeName)]
 }
@@ -704,7 +803,7 @@ const getRuntimeBindingNames = ({ file, source }: SourceEntry): Set<string> => {
   if (!source.includes('@santi020k/lumen-astro/runtime')) return new Set(['UIPrimitives'])
 
   try {
-    const parsed = createSourceFile(file, source, ScriptTarget.Latest, false, ScriptKind.TS)
+    const parsed = ts().createSourceFile(file, source, ts().ScriptTarget.Latest, false, ts().ScriptKind.TS)
     const imports = parsed.statements.filter(isRuntimeImport)
 
     // Preserve canonical-name detection for legacy imports and wrapper components.
@@ -779,7 +878,7 @@ const getForOfRegexStarts = (source: string): Set<number> => {
   const starts = new Set<number>()
 
   try {
-    const parsed = createSourceFile('runtime.tsx', source, ScriptTarget.Latest, true, ScriptKind.TSX)
+    const parsed = ts().createSourceFile('runtime.tsx', source, ts().ScriptTarget.Latest, true, ts().ScriptKind.TSX)
     const pending: Node[] = [parsed]
 
     while (pending.length > 0) {
@@ -787,9 +886,9 @@ const getForOfRegexStarts = (source: string): Set<number> => {
 
       if (!node) continue
 
-      if (isForOfStatement(node)) starts.add(node.expression.getStart(parsed))
+      if (ts().isForOfStatement(node)) starts.add(node.expression.getStart(parsed))
 
-      forEachChild(node, child => {
+      ts().forEachChild(node, child => {
         pending.push(child)
       })
     }
@@ -1062,21 +1161,33 @@ const criticalStyleComponents = new Set<string>([
   'Tooltip'
 ])
 
-const localStylesheetImport = /(?:^|[;\n])\s*(?:import\s+|@import\s+(?:url\(\s*)?)['"](\.{1,2}\/[^'"\r\n]+\.css)['"]/gu
+const localStylesheetImport = /(?:^|[;\n])[ \t]*import\s+['"](\.{1,2}\/[^'"\r\n]+\.css)['"]/gu
 
+// Only follow files already discovered in this application. A cycle cannot enqueue a file twice.
 const connectedStyleSources = (sources: SourceEntry[]): SourceEntry[] => {
   const byPath = new Map(sources.map(item => [item.file, item]))
   const visited = new Set(sources.filter(item => !item.file.endsWith('.css')))
   const queue = [...visited]
 
   for (const item of queue) {
-    for (const match of item.source.matchAll(localStylesheetImport)) {
-      const stylesheet = byPath.get(resolve(dirname(item.file), match[1] ?? ''))
+    const stylesheet = item.file.endsWith('.css')
+    const source = stylesheet ? item.source : withoutComments(item.source)
+    const paths = readCssImports(source)
+
+    if (!stylesheet) {
+      for (const match of source.matchAll(localStylesheetImport)) {
+        if (match[1]) paths.push(match[1])
+      }
+    }
+
+    for (const path of paths) {
+      if (!path.endsWith('.css') || path.startsWith('@')) continue
+
+      const stylesheet = byPath.get(resolve(dirname(item.file), path))
 
       if (!stylesheet || visited.has(stylesheet)) continue
 
       visited.add(stylesheet)
-
       queue.push(stylesheet)
     }
   }
@@ -1084,17 +1195,20 @@ const connectedStyleSources = (sources: SourceEntry[]): SourceEntry[] => {
   return queue
 }
 
+const styleReferences = (entry: SourceEntry): string[] =>
+  entry.file.endsWith('.css') ? readCssImports(entry.source) : getPackageReferences(entry.source)
+
 const missingCriticalComponents = (sources: SourceEntry[], framework: LumenFramework): string[] => {
   const names =
     framework === 'elements'
       ? sources.flatMap(item =>
-          [...item.source.matchAll(/<lumen-([a-z][a-z0-9-]*)[\s/>]/gu)].map(match =>
+          [...withoutComments(item.source).matchAll(/<lumen-([a-z][a-z0-9-]*)[\s/>]/gu)].map(match =>
             componentByClassName.get(match[1] ?? '')
           )
         )
-      : sources.flatMap(item => item.imports[framework].components)
+      : []
 
-  return [...new Set(names)]
+  return [...new Set([...names, ...sources.flatMap(item => item.imports[framework].components)])]
     .filter((name): name is string =>
       Boolean(name && Object.hasOwn(lumenComponentBehavior, name) && !criticalStyleComponents.has(name))
     )
@@ -1107,26 +1221,36 @@ const collectCriticalStyleFindings = (
   effectiveSources: SourceEntry[],
   framework: LumenFramework
 ): LumenDiagnosticFinding[] | undefined => {
-  const styleImport = criticalStyleImport(framework)
+  const paths = [criticalStyleImport(framework), '@santi020k/lumen/styles/critical.css']
 
-  const entry = connectedStyleSources(boundary.sources).find(item =>
-    getPackageReferences(item.source).includes(styleImport)
-  )
+  if (!effectiveSources.some(item => item.source.includes('/styles/critical.css'))) return undefined
+
+  const sources = connectedStyleSources(effectiveSources)
+  const entry = sources.find(item => styleReferences(item).some(path => paths.includes(path)))
 
   if (!entry) return undefined
 
-  const missing = missingCriticalComponents(effectiveSources, framework)
+  const references = new Set(sources.flatMap(styleReferences))
+  const missing = missingCriticalComponents(effectiveSources, framework).filter(
+    name => !hasComponentCss(name, references, framework)
+  )
 
-  return missing.length
-    ? [
-        finding(
-          relative(repositoryRoot, entry.file),
-          'framework-critical-style-coverage',
-          `The ${framework} critical stylesheet does not cover these detected components: ${missing.join(', ')}.`,
-          `Replace ${styleImport} with ${styleImportByFramework[framework]} in the application stylesheet.`
-        )
-      ]
-    : []
+  if (!missing.length) return []
+
+  const additional = missing.map(
+    name => `@santi020k/lumen-${framework}/styles/components/${componentCssName(name)}.css`
+  )
+
+  return [
+    finding(
+      relative(repositoryRoot, entry.file),
+      'framework-critical-style-coverage',
+      `The ${framework} critical stylesheet does not cover these detected components: ${missing.join(', ')}.`,
+      boundary.deliveryVersions[framework] === 'selective'
+        ? `Import ${additional.join(', ')} or use ${styleImportByFramework[framework]}.`
+        : `Use ${styleImportByFramework[framework]} in the application stylesheet.`
+    )
+  ]
 }
 
 const countOccurrences = (source: string, value: string): number => source.split(value).length - 1
@@ -1247,7 +1371,7 @@ const collectCssFindings = (root: string, boundaries: ApplicationBoundary[]): Lu
 const namedAppearance = (name: string, value: string): string | undefined => {
   if (
     name === 'data-lumen-preset' &&
-    ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'aura', 'glass'].includes(value)
+    ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura', 'glass'].includes(value)
   )
     return value
 
@@ -1264,7 +1388,7 @@ const attributeAppearance = (attribute: JsxAttribute, parsed: SourceFile): strin
   if (name === 'glass')
     return attribute.initializer?.getText(parsed).replaceAll(/\s/gu, '') === '{false}' ? undefined : 'glass'
 
-  if (!attribute.initializer || !isStringLiteral(attribute.initializer)) return undefined
+  if (!attribute.initializer || !ts().isStringLiteral(attribute.initializer)) return undefined
 
   return namedAppearance(name, attribute.initializer.text)
 }
@@ -1298,7 +1422,7 @@ const appearanceSignals = (entry: SourceEntry): string[] => {
     const markup = entry.source.slice(getMarkupStart(entry.source, entry.file))
     const source = ['.astro', '.html', '.htm'].includes(extname(entry.file)) ? withoutHtmlComments(markup) : markup
 
-    parsed = createSourceFile('appearance.tsx', source, ScriptTarget.Latest, false, ScriptKind.TSX)
+    parsed = ts().createSourceFile('appearance.tsx', source, ts().ScriptTarget.Latest, false, ts().ScriptKind.TSX)
   } catch (error: unknown) {
     if (!(error instanceof RangeError)) throw error
 
@@ -1313,7 +1437,7 @@ const appearanceSignals = (entry: SourceEntry): string[] => {
 
     if (!node) continue
 
-    if (isJsxAttribute(node)) {
+    if (ts().isJsxAttribute(node)) {
       const appearance = attributeAppearance(node, parsed)
 
       if (appearance) found.add(appearance)
@@ -1330,11 +1454,12 @@ const appearanceSignals = (entry: SourceEntry): string[] => {
 const collectSelectiveStyleFindings = (
   root: string,
   boundary: ApplicationBoundary,
-  framework: LumenFramework
+  framework: LumenFramework,
+  critical = false
 ): LumenDiagnosticFinding[] => {
   const adapter = `@santi020k/lumen-${framework}`
   const components = [...new Set(boundary.sources.flatMap(item => item.imports[framework].components))]
-  const references = new Set(boundary.sources.flatMap(item => getPackageReferences(item.source)))
+  const references = new Set(boundary.sources.flatMap(styleReferences))
 
   const foundation = [adapter, '@santi020k/lumen', '@santi020k/lumen-core'].some(packageName =>
     references.has(`${packageName}/styles/foundation.css`)
@@ -1349,7 +1474,7 @@ const collectSelectiveStyleFindings = (
     )
     .map(path => `${adapter}/${path}`)
 
-  const automatic = framework === 'astro' && components.length > 0
+  const automatic = critical || (framework === 'astro' && components.length > 0)
 
   const required = [
     ...appearancePaths,
@@ -1379,14 +1504,23 @@ const collectFrameworkStyleFindings = (
 ): LumenDiagnosticFinding[] =>
   frameworks.flatMap(framework => {
     const styleImport = styleImportByFramework[framework]
-    const references = boundary.sources.filter(item => getPackageReferences(item.source).includes(styleImport))
-
-    if (references.length === 0 && boundary.deliveryVersions[framework] === 'selective') {
-      return collectSelectiveStyleFindings(repositoryRoot, { ...boundary, sources: selectiveSources }, framework)
-    }
+    const references = boundary.sources.filter(item => styleReferences(item).includes(styleImport))
 
     if (references.length === 0) {
+      const selective = boundary.deliveryVersions[framework] === 'selective'
       const critical = collectCriticalStyleFindings(repositoryRoot, boundary, selectiveSources, framework)
+
+      if (selective) {
+        // Astro imports the styles of its own components. Still check explicit theme and effect imports.
+        const findings = collectSelectiveStyleFindings(
+          repositoryRoot,
+          { ...boundary, sources: selectiveSources },
+          framework,
+          critical !== undefined
+        )
+
+        return framework === 'astro' ? findings : [...findings, ...(critical ?? [])]
+      }
 
       if (critical) return critical
 
@@ -1483,6 +1617,72 @@ const uniqueFindings = (findings: LumenDiagnosticFinding[]): LumenDiagnosticFind
   ...new Map(findings.map(item => [`${item.file}\u0000${item.rule}\u0000${item.message}`, item])).values()
 ]
 
+/** Appearance attributes a new page or sibling app must copy, by the dataset key that sets them. */
+const appearanceDefaults = [
+  ['data-ui-density', 'uiDensity'],
+  ['data-lumen-preset', 'lumenPreset'],
+  ['data-lumen-palette', 'lumenPalette']
+] as const
+
+/** The opening `<html …>` tag of a root document or layout, or undefined when the source has none. */
+const htmlOpeningTag = (source: string): string | undefined => {
+  const lower = source.toLowerCase()
+  let start = lower.indexOf('<html')
+
+  while (start !== -1) {
+    const next = lower.charAt(start + 5)
+
+    if (next === '' || next === '>' || next === ' ' || next === '\n' || next === '\t' || next === '\r') {
+      const end = lower.indexOf('>', start)
+
+      return source.slice(start, end === -1 ? undefined : end + 1)
+    }
+
+    start = lower.indexOf('<html', start + 5)
+  }
+
+  return undefined
+}
+
+const setsAtRuntime = (source: string, attribute: string, datasetKey: string): boolean =>
+  source.includes(`.dataset.${datasetKey}`) ||
+  ((source.includes(`'${attribute}'`) || source.includes(`"${attribute}"`) || source.includes(`\`${attribute}\``)) &&
+    source.includes('setAttribute'))
+
+/**
+ * A density, preset or palette that code sets at run time with no default on `<html>` leaves a new
+ * page, a sibling app, or a coding agent reading the source with the wrong appearance.
+ */
+const collectAppearanceDefaultFindings = (root: string, sources: readonly SourceEntry[]): LumenDiagnosticFinding[] => {
+  const documents = sources.flatMap(entry => {
+    const tag = entry.file.endsWith('.css') ? undefined : htmlOpeningTag(entry.source)
+
+    return tag === undefined ? [] : [tag]
+  })
+
+  if (documents.length === 0) return []
+
+  return appearanceDefaults.flatMap(([attribute, datasetKey]) => {
+    if (documents.some(tag => tag.includes(attribute))) return []
+
+    const setter = sources.find(
+      entry => !entry.file.endsWith('.css') && setsAtRuntime(entry.source, attribute, datasetKey)
+    )
+
+    return setter
+      ? [
+          finding(
+            relative(root, setter.file),
+            'appearance-runtime-only',
+            `${attribute} is set only at run time; the root document's <html> has no default.`,
+            `Write the default ${attribute} on <html> in the root document or layout, so new pages, sibling apps and coding agents match it before any script runs.`,
+            'advisory'
+          )
+        ]
+      : []
+  })
+}
+
 export const inspectLumenIntegration = async (repository: string): Promise<LumenDiagnosticReport> => {
   const root = resolve(repository)
 
@@ -1507,7 +1707,11 @@ export const inspectLumenIntegration = async (repository: string): Promise<Lumen
 
   const runtimeComponents = new Set<string>()
 
-  const findings = [...collectCompatibilityFindings(root, sources), ...collectCssFindings(root, boundaries)]
+  const findings = [
+    ...collectCompatibilityFindings(root, sources),
+    ...collectCssFindings(root, boundaries),
+    ...collectAppearanceDefaultFindings(root, sources)
+  ]
 
   for (const boundary of boundaries.filter(item => item.kind === 'library')) {
     findings.push(...collectSharedLibraryStyleFindings(root, boundary))
@@ -1552,9 +1756,23 @@ export const formatLumenDiagnostics = (report: LumenDiagnosticReport): string =>
 
   return [
     heading,
-    ...report.findings.map(item => `[${item.severity}] ${item.file} ${item.rule}: ${item.message} ${item.remediation}`)
+    ...report.findings.map(item =>
+      terminalLine(`[${item.severity}] ${item.file} ${item.rule}: ${item.message} ${item.remediation}`)
+    )
   ].join('\n')
 }
+
+/**
+ * The appearance defaults to write on `<html>`. A user preference may change them at run time, but the
+ * values in source are what a new page, a sibling app or a coding agent reads.
+ */
+const appearanceDefaultsNote = [
+  "Write the app's default appearance on <html> in the root document or layout, even when a",
+  'preference changes it at run time, so new pages, sibling apps and coding agents match it:',
+  '<html lang="en" data-theme="light" data-ui-density="comfortable">',
+  'Add data-lumen-preset and data-lumen-palette when the app uses them. lumen doctor warns about',
+  'a density, preset or palette set only at run time.'
+]
 
 export const createLumenSetup = (framework: 'astro' | 'elements' | 'react', tailwind = false): string => {
   const adapter = `@santi020k/lumen-${framework}`
@@ -1581,13 +1799,26 @@ import UIPrimitives from '@santi020k/lumen-astro/runtime'
 <UIPrimitives />
 <slot />
 
-<!-- For manually authored Lumen markup outside components, explicitly import foundation and its component CSS. -->`
+<!-- For manually authored Lumen markup outside components, explicitly import foundation and its component CSS. -->
+<!--
+${appearanceDefaultsNote.join('\n')}
+-->`
   }
 
   return `${styles}
 
+/* Lumen styles components, not the document: paint the page once. */
+body {
+  margin: 0;
+  background: hsl(var(--canvas));
+  color: hsl(var(--ink));
+  font-family: var(--ui-font);
+}
+
 /* Lumen: component wrappers installed by lumen add include their component CSS.
    Elements wrappers register only their selected constructor.
    If importing primitives directly, also import each required styles/components/<name>.css.
-   Full styles.css remains an explicit convenience alternative. */`
+   Full styles.css remains an explicit convenience alternative.
+
+   ${appearanceDefaultsNote.join('\n   ')} */`
 }

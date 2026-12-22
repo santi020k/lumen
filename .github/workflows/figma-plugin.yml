@@ -3,6 +3,7 @@ name: Figma plugin candidate
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "apps/figma-plugin/**"
       - "packages/core/**"
@@ -54,8 +55,12 @@ concurrency:
 
 jobs:
   apple-exports:
-    runs-on: macos-26
+    # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    runs-on: xcode-27
     timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - name: Check out candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,8 +68,9 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Build Core for the export generator
@@ -83,8 +89,9 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -94,7 +101,7 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Install Android platform
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0"'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0"'
       - name: Build Core for the export generator
         run: pnpm --filter @santi020k/lumen-core run build
 
@@ -115,13 +122,16 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Build and validate the plugin
         run: |
           pnpm exec turbo run build typecheck test --filter=@santi020k/lumen-figma-plugin
+          # Pawl resolves types across the workspace even for a single app.
+          pnpm exec turbo run build --filter='./packages/*'
           pnpm exec pawl check apps/figma-plugin
 
       - name: Install browser
@@ -147,6 +157,6 @@ jobs:
             echo '### Lumen for Figma'
             echo 'Validated candidate only. This workflow has not published to Figma Community.'
             echo 'Use the artifact from the approved main commit; check release.json and the ZIP checksum.'
-            echo 'Register the plugin ID, verify it in Figma desktop, then submit or update the Community listing.'
+            echo 'Confirm the registered plugin ID, verify it in Figma desktop, then submit or update the Community listing.'
             echo 'Publishing instructions: apps/figma-plugin/README.md#figma-community-publication'
           } >> "$GITHUB_STEP_SUMMARY"

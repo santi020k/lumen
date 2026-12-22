@@ -1,4 +1,4 @@
-import { lumenComponentNames } from '@santi020k/lumen-core'
+import { lumenComponentNames, lumenTableRecordSlots, resolveLumenTableCellClasses } from '@santi020k/lumen-core'
 import ts from 'typescript'
 
 import { getDioxusExample } from '../data/dioxus'
@@ -554,13 +554,86 @@ const elementsTag = (source: string, tag: MarkupTag): string => {
   return `<${name}${formBehavior}${attributes}${ending}${closing}`
 }
 
+const escapeElementsText = (value: string): string =>
+  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+
+const isBooleanTrue = (value: string | undefined): boolean => value === undefined || value === '{true}'
+
+// TableCell is an Astro and React part. A custom element can't sit in a table row, so the Elements
+// example writes the native cell with the classes, numeric marker and label TableCell renders.
+const elementsTableCell = (source: string, tag: MarkupTag): { element: 'td' | 'th'; text: string } => {
+  // Parse only the tag's attributes, so a bare boolean before `>` ends at the tag.
+  const attributeSource = source.slice(tag.nameEnd, tag.end - (tag.selfClosing ? 2 : 1))
+  const options: {
+    header: boolean
+    label?: string
+    numeric: boolean
+    record?: string
+    scope?: string
+    secondary: boolean
+  } = {
+    header: false,
+    numeric: false,
+    secondary: false
+  }
+  const passthrough: string[] = []
+  const classes: string[] = []
+  let cursor = 0
+
+  while (cursor < attributeSource.length) {
+    const start = whitespaceEnd(attributeSource, cursor)
+
+    if (start >= attributeSource.length) break
+
+    const attribute = snippetAttribute(attributeSource, start)
+    const text = quotedAttributeContent(attribute.value)
+
+    if (attribute.name === 'header') options.header = isBooleanTrue(attribute.value)
+    else if (attribute.name === 'numeric') options.numeric = isBooleanTrue(attribute.value)
+    else if (attribute.name === 'secondary') options.secondary = isBooleanTrue(attribute.value)
+    else if (attribute.name === 'record' && text !== undefined) options.record = text
+    else if (attribute.name === 'label' && text !== undefined) options.label = text
+    else if (attribute.name === 'class' && text !== undefined) classes.push(text)
+    else {
+      if (attribute.name === 'scope') options.scope = text ?? ''
+      passthrough.push(elementsAttributes(attributeSource.slice(cursor, attribute.end)))
+    }
+
+    cursor = attribute.end
+  }
+
+  const element = options.header ? 'th' : 'td'
+  const record = lumenTableRecordSlots.find(slot => slot === options.record)
+  const className = [...resolveLumenTableCellClasses({ ...options, record }), ...classes].join(' ')
+  const attributes = [
+    className ? ` class="${className}"` : '',
+    options.numeric ? ' data-numeric="true"' : '',
+    options.header && options.scope === undefined ? ' scope="col"' : '',
+    passthrough.join('')
+  ].join('')
+  const label =
+    options.label && !options.header
+      ? `<span class="ui-table__label" aria-hidden="true">${escapeElementsText(options.label)}</span>`
+      : ''
+
+  return { element, text: `<${element}${attributes}>${label}${tag.selfClosing ? `</${element}>` : ''}` }
+}
+
 const toElementsSnippet = (body: string, registrations?: string[]): string => {
   const source = stripEmbeddedAstroBlocks(body)
+  const tableCells: ('td' | 'th')[] = []
 
-  const output = transformMarkup(source, tag => ({
-    end: tag.end,
-    text: elementsTag(source, tag)
-  }))
+  const output = transformMarkup(source, tag => {
+    if (tag.name !== 'TableCell') return { end: tag.end, text: elementsTag(source, tag) }
+
+    if (tag.closing) return { end: tag.end, text: `</${tableCells.pop() ?? 'td'}>` }
+
+    const cell = elementsTableCell(source, tag)
+
+    if (!tag.selfClosing) tableCells.push(cell.element)
+
+    return { end: tag.end, text: cell.text }
+  })
 
   const header = registrations
     ? `<script type="module">
@@ -1009,6 +1082,25 @@ export const Example = () => (
   </>
 )
 `,
+  SectionHeader: `import { Button, SectionHeader } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <SectionHeader
+    actions={<Button size="sm" variant="secondary">Invite</Button>}
+    count={12}
+    description="People who can view and edit this workspace."
+    headingLevel={3}
+    help="Guests can open shared files but cannot invite new members."
+    helpLabel="How access works"
+    title="Members"
+  />
+)
+`,
+  Banner: `import { Banner } from '@santi020k/lumen-react'
+
+export function Example() {
+  return <Banner sticky aria-label="Archive">You are reading an archived version.</Banner>
+}`,
   SiteHeader: `import { ButtonLink, SiteHeader, Stack, ThemeToggle, Typography } from '@santi020k/lumen-react'
 
 // Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet.
@@ -1427,10 +1519,28 @@ export const Example = () => (
   </Stack>
 )
 `,
-  Combobox: `import { Combobox } from '@santi020k/lumen-react'
+  Combobox: `import { Combobox, Stack } from '@santi020k/lumen-react'
+
+const countries = [
+  { label: 'Colombia', value: 'co' },
+  { label: 'Japan', value: 'jp' },
+  { label: 'Peru', value: 'pe' }
+]
 
 export const Example = () => (
-  <Combobox label="Framework" list="framework-options" options={['Astro', 'React', 'Web Components']} placeholder="Search frameworks" />
+  <Stack gap="related">
+    <Combobox label="Framework" list="framework-options" options={['Astro', 'React', 'Web Components']} placeholder="Search frameworks" />
+    <Combobox
+      clearLabel="Clear country"
+      defaultValue="co"
+      emptyMessage="No countries match"
+      label="Country"
+      list="country-options"
+      mode="select"
+      name="country"
+      options={countries}
+    />
+  </Stack>
 )
 `,
   CoverImage: `import { CoverImage, Grid, Image } from '@santi020k/lumen-react'
@@ -1581,21 +1691,76 @@ export const Example = () => (
   <Code code={themeExample} copy label="theme.ts" language="ts" variant="block" />
 )
 `,
-  ErrorState: `import { Button, ButtonLink, ErrorState } from '@santi020k/lumen-react'
+  ErrorState: `import { Button, ButtonLink, ErrorState, Stack } from '@santi020k/lumen-react'
 
 export const Example = () => (
-  <ErrorState
-    actions={(
+  <Stack gap="section">
+    <ErrorState
+      actions={(
+        <>
+          <Button size="sm">Try again</Button>
+          <ButtonLink href="/docs" variant="secondary">Open help</ButtonLink>
+        </>
+      )}
+      description="Check your connection and try again. Your existing projects are unchanged."
+      id="projects-error"
+      reference="REQ-4F82"
+      title="Could not load projects"
+    />
+    <ErrorState homeHref="/docs" homeLabel="Go to the docs" kind="not-found" />
+  </Stack>
+)
+`,
+  SiteFooter: `import { SiteFooter, SiteFooterGroup } from '@santi020k/lumen-react'
+
+const productLinks = [
+  { href: '/docs', label: 'Docs' },
+  { href: '/docs', label: 'Changelog' }
+]
+
+const companyLinks = [
+  { href: '/docs', label: 'About' },
+  { href: '/docs', label: 'Contact' }
+]
+
+export const Example = () => (
+  <SiteFooter
+    brand={(
       <>
-        <Button size="sm">Try again</Button>
-        <ButtonLink href="/docs" variant="secondary">Open help</ButtonLink>
+        <a href="/docs">Acme</a>
+        <p>Tools for small teams that ship every day.</p>
       </>
     )}
-    description="Check your connection and try again. Your existing projects are unchanged."
-    id="projects-error"
-    reference="REQ-4F82"
-    title="Could not load projects"
-  />
+    colophon={<p>© 2026 Acme. Built with <a href="https://lumen.santi020k.com">Lumen</a>.</p>}
+    legal={(
+      <>
+        <a href="/docs">Privacy</a>
+        <a href="/docs">Terms</a>
+      </>
+    )}
+    navLabel="Example footer"
+  >
+    <SiteFooterGroup links={productLinks} title="Product" />
+    <SiteFooterGroup links={companyLinks} title="Company" />
+  </SiteFooter>
+)
+`,
+  SiteFooterGroup: `import { SiteFooter, SiteFooterGroup } from '@santi020k/lumen-react'
+
+const resourceLinks = [
+  { href: '/docs', label: 'Guides' },
+  { href: '/docs', label: 'Components' },
+  { href: '/docs', label: 'Changelog' }
+]
+
+export const Example = () => (
+  <SiteFooter navLabel="Footer group example">
+    <SiteFooterGroup links={resourceLinks} title="Resources" />
+    <SiteFooterGroup title="Community">
+      <li><a href="https://github.com/santi020k/lumen">GitHub</a></li>
+      <li><a href="/docs">Contributing</a></li>
+    </SiteFooterGroup>
+  </SiteFooter>
 )
 `,
   Image: `import { Image } from '@santi020k/lumen-react'
@@ -1636,6 +1801,78 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
+  SiteFooter: `${elementsHeader}
+
+<lumen-site-footer nav-label="Example footer">
+  <div data-slot="site-footer-brand">
+    <a href="/docs">Acme</a>
+    <p>Tools for small teams that ship every day.</p>
+  </div>
+  <lumen-site-footer-group heading="Product">
+    <ul>
+      <li><a href="/docs">Docs</a></li>
+      <li><a href="/docs">Changelog</a></li>
+    </ul>
+  </lumen-site-footer-group>
+  <lumen-site-footer-group heading="Company">
+    <ul>
+      <li><a href="/docs">About</a></li>
+      <li><a href="/docs">Contact</a></li>
+    </ul>
+  </lumen-site-footer-group>
+  <p data-slot="site-footer-colophon">© 2026 Acme. Built with <a href="https://lumen.santi020k.com">Lumen</a>.</p>
+  <div data-slot="site-footer-legal">
+    <a href="/docs">Privacy</a>
+    <a href="/docs">Terms</a>
+  </div>
+</lumen-site-footer>
+`,
+  // lumen-site-footer-group generates the heading from its heading attribute and adopts the list.
+  SiteFooterGroup: `${elementsHeader}
+
+<lumen-site-footer nav-label="Footer group example">
+  <lumen-site-footer-group heading="Resources">
+    <ul>
+      <li><a href="/docs">Guides</a></li>
+      <li><a href="/docs">Components</a></li>
+      <li><a href="/docs">Changelog</a></li>
+    </ul>
+  </lumen-site-footer-group>
+  <lumen-site-footer-group heading="Community">
+    <a href="https://github.com/santi020k/lumen">GitHub</a>
+    <a href="/docs">Contributing</a>
+  </lumen-site-footer-group>
+</lumen-site-footer>
+`,
+  // Elements authors the header parts, so the actions slot and the body need their data-slot wrappers.
+  WorkspacePanel: `${elementsHeader}
+
+<lumen-workspace-panel padded>
+  <div data-slot="workspace-panel-header">
+    <div data-slot="workspace-panel-heading">
+      <h3 data-slot="workspace-panel-title">Usage</h3>
+      <p data-slot="workspace-panel-description">Requests and errors across every project in the last 30 days.</p>
+    </div>
+    <div data-slot="workspace-panel-actions">
+      <lumen-button size="sm" variant="secondary">Export</lumen-button>
+    </div>
+  </div>
+  <div data-slot="workspace-panel-body">
+    <lumen-grid gap="md" style="--ui-grid-min: 12rem">
+      <lumen-stat>
+        <lumen-stat-label>Requests</lumen-stat-label>
+        <lumen-stat-value>1,284</lumen-stat-value>
+        <lumen-stat-description>Illustrative data</lumen-stat-description>
+      </lumen-stat>
+      <lumen-stat>
+        <lumen-stat-label>Errors</lumen-stat-label>
+        <lumen-stat-value>12</lumen-stat-value>
+        <lumen-stat-description>Illustrative data</lumen-stat-description>
+      </lumen-stat>
+    </lumen-grid>
+  </div>
+</lumen-workspace-panel>
+`,
   ReorderableList: `${elementsHeader}
 
 <lumen-reorderable-list label="Gallery order" move-buttons>
@@ -1833,6 +2070,34 @@ const elementsOverrides: Record<string, string> = {
     guides.filter(guide => guide.title.toLowerCase().includes(query.toLowerCase()))
 </script>
 `,
+  SectionHeader: `${elementsHeader}
+
+<lumen-section-header
+  count="12"
+  description="People who can view and edit this workspace."
+  heading="Members"
+  heading-level="3"
+  help="Guests can open shared files but cannot invite new members."
+  help-label="How access works"
+>
+  <div data-slot="section-header-actions">
+    <lumen-button size="sm" variant="secondary">Invite</lumen-button>
+  </div>
+</lumen-section-header>
+`,
+  SectionHeaderInline: `${elementsHeader}
+
+<lumen-section-header
+  heading="Permissions"
+  heading-level="3"
+  help="Only project owners can change who has access."
+  help-label="Who can change access?"
+  help-mode="inline"
+></lumen-section-header>
+`,
+  Banner: `${elementsHeader}
+
+<lumen-banner sticky aria-label="Archive">You are reading an archived version.</lumen-banner>`,
   SiteHeader: `${elementsHeader}
 
 <!-- Below 40rem the default header opens its links below the brand; collapse="sheet" opens them in a sheet. -->
@@ -2028,9 +2293,9 @@ const elementsOverrides: Record<string, string> = {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenFunnelChartElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenFunnelChartElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['FunnelChart'])
+defineLumenChartElements(['FunnelChart'])
 
 const chart = document.getElementById('example-funnel-chart')
 
@@ -2053,9 +2318,9 @@ if (chart instanceof LumenFunnelChartElement) {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenBoxPlotElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenBoxPlotElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['BoxPlot'])
+defineLumenChartElements(['BoxPlot'])
 
 const chart = document.getElementById('example-box-plot')
 
@@ -2079,9 +2344,9 @@ if (chart instanceof LumenBoxPlotElement) {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenLollipopChartElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenLollipopChartElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['LollipopChart'])
+defineLumenChartElements(['LollipopChart'])
 
 const chart = document.getElementById('example-lollipop-chart')
 
@@ -2105,9 +2370,9 @@ if (chart instanceof LumenLollipopChartElement) {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenDumbbellChartElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenDumbbellChartElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['DumbbellChart'])
+defineLumenChartElements(['DumbbellChart'])
 
 const chart = document.getElementById('example-dumbbell-chart')
 
@@ -2131,9 +2396,9 @@ if (chart instanceof LumenDumbbellChartElement) {
 
 <!-- In a module processed by your bundler, after the chart markup. -->
 <script type="module">
-import { defineLumenElements, LumenBulletChartElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenBulletChartElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['BulletChart'])
+defineLumenChartElements(['BulletChart'])
 
 const chart = document.getElementById('example-bullet-chart')
 
@@ -2360,6 +2625,20 @@ const accent = "hsl(var(--accent))";</code></pre>
     <a class="ui-button ui-button--secondary ui-button--sm" href="/docs">Open help</a>
   </div>
 </lumen-error-state>
+
+<!-- Elements styles the not-found kind; author its copy and the link home. -->
+<lumen-error-state kind="not-found" aria-labelledby="missing-page-title">
+  <div aria-hidden="true" data-slot="error-state-graphic">
+    <span data-slot="error-state-icon"><lumen-icon name="file-question-mark"></lumen-icon></span>
+  </div>
+  <div data-slot="error-state-content">
+    <h2 data-slot="error-state-title" id="missing-page-title">Page not found</h2>
+    <p data-slot="error-state-description">This page does not exist or has moved.</p>
+  </div>
+  <div data-slot="error-state-actions">
+    <lumen-button-link><a href="/docs">Go to the docs</a></lumen-button-link>
+  </div>
+</lumen-error-state>
 `,
   Image: `<img
   alt="Lumen UI logo"
@@ -2390,6 +2669,38 @@ const accent = "hsl(var(--accent))";</code></pre>
     <button data-ui-combobox-option data-value="React" role="option" type="button">React</button>
     <button data-ui-combobox-option data-value="Web Components" role="option" type="button">Web Components</button>
   </div>
+</lumen-combobox>
+
+<lumen-combobox data-ui-combobox data-mode="select">
+  <label class="ui-label" for="ex-countries-input">Country</label>
+  <input
+    aria-autocomplete="list"
+    aria-controls="ex-countries"
+    aria-expanded="false"
+    autocomplete="off"
+    class="ui-input"
+    id="ex-countries-input"
+    role="combobox"
+    type="text"
+    value="Colombia"
+  />
+  <lumen-button
+    aria-label="Clear country"
+    class="ui-combobox__clear"
+    data-ui-combobox-clear
+    hidden
+    size="icon"
+    variant="ghost"
+  >
+    <lumen-icon name="x"></lumen-icon>
+  </lumen-button>
+  <input data-ui-combobox-value name="country" type="hidden" value="co" />
+  <div class="ui-combobox__list" hidden id="ex-countries" role="listbox">
+    <button data-ui-combobox-option data-value="co" role="option" type="button">Colombia</button>
+    <button data-ui-combobox-option data-value="jp" role="option" type="button">Japan</button>
+    <button data-ui-combobox-option data-value="pe" role="option" type="button">Peru</button>
+  </div>
+  <div class="ui-combobox__empty" data-message="No countries match" data-state="closed" data-ui-combobox-empty role="status"></div>
 </lumen-combobox>
 `,
   Form: `${elementsHeader}

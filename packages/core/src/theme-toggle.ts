@@ -8,6 +8,10 @@
 /** The localStorage key a toggle remembers the visitor's choice under unless it names its own. */
 export const lumenThemeStorageKey = 'lumen-theme'
 
+// The inline script and adapter bundles share this symbol without adding an HTML attribute.
+export const themeScriptMarker = 'lumen.theme-script.storage-key'
+const scriptKey = Symbol.for(themeScriptMarker)
+
 /** Dispatched from the toggle that changed the theme, or from the root; it bubbles out of shadow roots to `window`. */
 export const lumenThemeChangeEventName = 'ui:theme-change'
 
@@ -18,15 +22,23 @@ export interface LumenThemeToggleOptions {
   lightTheme?: string | undefined
   /** localStorage key for the visitor's choice. Defaults to `lumen-theme`. */
   storageKey?: string | undefined
+  /**
+   * Choosing the theme that matches the system preference forgets the saved choice, so the page
+   * follows the system again. `ThemeScript` keeps it in step while nothing is saved.
+   */
+  system?: boolean | undefined
 }
 
 export interface ResolvedLumenThemeToggleOptions {
   darkTheme: string
   lightTheme: string
   storageKey: string
+  system: boolean
 }
 
 export interface LumenThemeChangeDetail {
+  /** True when the page now follows the system preference instead of a saved choice. */
+  followsSystem?: boolean | undefined
   /** The theme the root declared before the change, if any. */
   previousTheme?: string | undefined
   storageKey: string
@@ -40,8 +52,20 @@ export const resolveLumenThemeToggleOptions = (
 ): ResolvedLumenThemeToggleOptions => ({
   darkTheme: options.darkTheme || 'dark',
   lightTheme: options.lightTheme || 'light',
-  storageKey: options.storageKey || lumenThemeStorageKey
+  storageKey: options.storageKey || lumenThemeStorageKey,
+  system: options.system === true
 })
+
+/** The theme the system preference asks for, or `undefined` where it can't be read. */
+export const resolveLumenSystemTheme = (
+  options: Pick<LumenThemeToggleOptions, 'darkTheme' | 'lightTheme'> = {}
+): string | undefined => {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
+
+  const { darkTheme, lightTheme } = resolveLumenThemeToggleOptions(options)
+
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? darkTheme : lightTheme
+}
 
 /**
  * Whether a theme is dark, using the rule Lumen's CSS uses: `dark`, any theme ending in `-dark`, or
@@ -86,6 +110,11 @@ export const restoreLumenStoredTheme = (
   options: LumenThemeToggleOptions = {}
 ): string | undefined => {
   const { darkTheme, storageKey } = resolveLumenThemeToggleOptions(options)
+
+  // ThemeScript already resolved aliases and rejected unknown values before first paint. A
+  // toggle mounting later must not put the raw stored value back, even when storage is read-only.
+  if (root.dataset.theme && scriptKey in root && root[scriptKey] === storageKey) return undefined
+
   const storedTheme = readLumenStoredTheme(storageKey)
 
   if (!storedTheme || storedTheme === root.dataset.theme) return undefined
@@ -102,7 +131,8 @@ export interface CommitLumenThemeOptions extends LumenThemeToggleOptions {
 
 /**
  * Applies a theme the visitor picked: updates the root, saves the choice, and dispatches
- * `ui:theme-change`. Does nothing and returns `undefined` when the root already has that theme.
+ * `ui:theme-change`. With `system`, a theme that matches the system preference removes the saved
+ * choice instead. Does nothing and returns `undefined` when the root already has that theme.
  */
 export const commitLumenTheme = (
   root: HTMLElement,
@@ -111,18 +141,23 @@ export const commitLumenTheme = (
 ): LumenThemeChangeDetail | undefined => {
   if (root.dataset.theme === theme) return undefined
 
-  const { darkTheme, storageKey } = resolveLumenThemeToggleOptions(options)
+  const { darkTheme, lightTheme, storageKey, system } = resolveLumenThemeToggleOptions(options)
   const previousTheme = readLumenRootTheme(root, darkTheme)
+  const followsSystem = system && theme === resolveLumenSystemTheme({ darkTheme, lightTheme })
 
   applyLumenRootTheme(root, theme, darkTheme)
 
   try {
-    localStorage.setItem(storageKey, theme)
+    if (followsSystem) localStorage.removeItem(storageKey)
+    else localStorage.setItem(storageKey, theme)
   } catch {
     // Storage can be unavailable in privacy modes; switching the theme still works.
   }
 
-  const detail: LumenThemeChangeDetail = { previousTheme, storageKey, theme }
+  // Only a change that returns to the system preference carries the flag.
+  const detail: LumenThemeChangeDetail = followsSystem
+    ? { followsSystem, previousTheme, storageKey, theme }
+    : { previousTheme, storageKey, theme }
   const source = options.source ?? root
 
   source.dispatchEvent(new CustomEvent(lumenThemeChangeEventName, { bubbles: true, composed: true, detail }))

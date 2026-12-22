@@ -60,9 +60,9 @@ fun LumenKanbanColumn(
     val bounds = remember { mutableStateMapOf<String, Rect>() }
     val interactive = enabled && !readOnly && !column.disabled && !loading && error == null
     val frame = lumenKanbanColumnFrame()
-    fun move(id: String, index: Int) {
+    fun move(id: String, index: Int, input: LumenKanbanMoveInput) {
         if (!interactive) return
-        val result = model.movingWithDetail(id, column.id, index) ?: return
+        val result = model.movingWithDetail(id, column.id, index, input) ?: return
         val next = result.columns.firstOrNull() ?: return
         reportColumn(next)
         reportMove?.invoke(result.detail)
@@ -87,7 +87,7 @@ fun LumenKanbanColumn(
                                 if (bounds["column:${column.id}"]?.contains(position) == true) {
                                     val remaining = column.cards.filter { it.id != card.id }
                                     val before = remaining.indexOfFirst { candidate -> bounds["card:${candidate.id}"]?.let { position.y < it.center.y } == true }
-                                    move(card.id, if (before < 0) remaining.size else before)
+                                    move(card.id, if (before < 0) remaining.size else before, LumenKanbanMoveInput.Pointer)
                                 }
                             }
                         )
@@ -104,7 +104,7 @@ fun LumenKanbanColumn(
                                 LumenGhostIconButton(
                                     name = lumenKanbanMoveIcon(0, 0, index, position),
                                     contentDescription = formatMove(card.label, position + 1),
-                                    onClick = { if (movable) move(card.id, position) },
+                                    onClick = { if (movable) move(card.id, position, LumenKanbanMoveInput.Keyboard) },
                                     enabled = movable && model.moving(card.id, column.id, position) != null,
                                     visualSize = LumenKanbanMoveVisualSize,
                                     iconSize = LumenKanbanMoveIconSize
@@ -119,7 +119,7 @@ fun LumenKanbanColumn(
                 val canAdd = interactive && (column.capacity == null || column.cards.size < column.capacity)
                 LumenButton(enabled = canAdd, onClick = { if (canAdd) onAdd() }, intent = LumenButtonIntent.Quiet,
                     size = LumenControlSize.Sm) {
-                    LumenIcon(LumenIconName.Plus, size = LumenIconSize.Sm)
+                    LumenIcon(LumenChromeIcons.Plus, size = LumenIconSize.Sm)
                     Spacer(Modifier.width(6.dp))
                     LumenText(addLabel)
                 }

@@ -3,7 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import snapshot from '../data/lumen-data.json' with { type: 'json' }
 
 import { type LumenData, setLumenData } from './data.js'
-import { scopeFromSearchParams } from './scope.js'
+import { scopeFromSearchParams, structuredOption } from './scope.js'
 import { createLumenServer } from './server.js'
 
 interface RateLimitBinding {
@@ -67,7 +67,10 @@ const handleMcpRequest = async (request: Request, url: URL): Promise<Response> =
 
   if ('error' in requested) return jsonResponse(requested, 400)
 
-  const server = createLumenServer({ scope: requested.scope })
+  const server = createLumenServer({
+    scope: requested.scope,
+    structured: structuredOption({ searchParams: url.searchParams })
+  })
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
 
   try {

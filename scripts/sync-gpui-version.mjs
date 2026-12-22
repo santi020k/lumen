@@ -1,6 +1,5 @@
-// Keeps the documented versions of the lumen-gpui-theme, lumen-gpui, and lumen-gpui-ce crates in step with their
-// manifests, packages/gpui-theme/Cargo.toml, packages/gpui/Cargo.toml, and packages/gpui-ce/Cargo.toml, including
-// the theme requirement in the lumen-gpui and lumen-gpui-ce manifests.
+// Keeps each documented GPUI requirement in step with its crate manifest, including
+// the optional fonts dependency of the theme and the theme dependency of both runtimes.
 //
 // Documentation pins each crate as `<crate> = "<major>.<minor>"`, Cargo's default caret requirement, or as
 // `<crate> = { version = "<major>.<minor>", … }`. Run without flags to rewrite stale requirements for every
@@ -65,6 +64,14 @@ const gpuiCeCrate = {
   requirementPrefix: 'lumen-gpui-ce = '
 }
 
+/** @type {GpuiCrate} */
+const gpuiFontsCrate = {
+  documentationPaths: ['packages/gpui-fonts/README.md', 'packages/gpui-theme/Cargo.toml'],
+  manifestPath: 'packages/gpui-fonts/Cargo.toml',
+  name: 'lumen-gpui-fonts',
+  requirementPrefix: 'lumen-gpui-fonts = '
+}
+
 /**
  * Every crate whose documented requirement this script keeps in step. No requirement prefix occurs inside another
  * crate's requirement (`lumen-gpui = ` is not a substring of `lumen-gpui-ce = ` or `lumen-gpui-theme = `, and
@@ -72,7 +79,7 @@ const gpuiCeCrate = {
  *
  * @type {readonly GpuiCrate[]}
  */
-export const gpuiCrates = [gpuiThemeCrate, gpuiCrate, gpuiCeCrate]
+export const gpuiCrates = [gpuiThemeCrate, gpuiCrate, gpuiCeCrate, gpuiFontsCrate]
 
 const previewLength = 80
 const versionKey = 'version = "'

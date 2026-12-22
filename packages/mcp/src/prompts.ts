@@ -3,7 +3,8 @@ import * as z from 'zod'
 
 import { type LumenSetupTarget, lumenNativeSetupPlatforms, lumenSetupTargets } from './data.js'
 import { lumenIconFrameworks } from './icons.js'
-import { lumenMigrationTargets } from './migration.js'
+import { lumen7DoctorGuidance, lumenMigrationTargets, reactNativeIconMigration } from './migration.js'
+import { webPolish } from './web-setup.js'
 
 /** Web frameworks, Dioxus, and native platforms a workflow prompt can target; the same set as lumen_get_setup. */
 export const lumenPromptTargets = lumenSetupTargets
@@ -46,12 +47,35 @@ const isWebTarget = (target: LumenPromptTarget | undefined): boolean =>
 const isNativeTarget = (target: LumenPromptTarget | undefined): target is keyof typeof lumenNativeSetupPlatforms =>
   target !== undefined && target in lumenNativeSetupPlatforms
 
+const webDesignContext =
+  'Read any existing design brief (such as docs/design-brief.md). Inspect representative screens, project tokens and supplied references for recurring typography, spacing and imagery.'
+
+const webLayoutCheck =
+  'Try realistic titles and item counts in place of placeholders. Do repeated cards, badges or a three-column grid help comparison or hide priority? Does a template hero, oversized header or repeated decorative animation delay the main task?'
+
+const webBuildGuidance = [
+  webDesignContext,
+  'For additions, preserve the existing design system. For new pages and redesigns, identify the audience, primary task and mobile reading order.',
+  'When the brief leaves the layout open, compare two layouts with different focal points and content grouping before choosing a theme or palette.',
+  webLayoutCheck,
+  'Swiss, Editorial, Cinematic, Industrial, Boutique, Playful and Utility are optional art directions (https://lumen.santi020k.com/guides/design-playground). Never use these labels as preset names.',
+  'Build the layout that best serves the task. For decisions worth reusing across pages, update the project brief or start a short Markdown brief if none exists.'
+].join(' ')
+
+const webReviewGuidance = [
+  webDesignContext,
+  webPolish,
+  'At phone and desktop widths, check whether the audience can find the primary content or action. Trace the mobile reading order and keyboard focus as columns stack.',
+  webLayoutCheck,
+  'Judge changes against the request and the existing design system. Respect intentional departures, treat the brief as optional and report how each issue affects the task.'
+].join(' ')
+
 const targetGuidance = (target: LumenPromptTarget | undefined): string => {
   if (target === 'gpui')
-    return 'lumen-gpui-theme is a zero-dependency Rust crate providing Lumen tokens, 100+ gpui-component ThemeSet colors, Zed-compatible syntax highlighting, pure-Rust custom palettes (create_palette), optional bundled variable OFL fonts (`fonts` feature), and optional Lucide SVG assets (`icons` feature). Pair it with gpui-kit / gpui-component for desktop widgets or raw gpui::rgb/hsla for custom elements.'
+    return 'Check Cargo.toml first. Use lumen-gpui with gpui-kit 1.0 for desktop controls and AI widgets. GPUI Community Edition uses lumen-gpui-ce for the theme picker and AI widgets. The zero-dependency lumen-gpui-theme crate provides tokens, ThemeSets, custom palettes and optional fonts and icons.'
 
   if (target === 'harmonyos')
-    return 'ArkUI is a pilot installed from a pinned source checkout, without a stability guarantee. Use platform "harmonyos" for native tools; React Native on HarmonyOS instead uses target and platform "react-native". Use LumenIcon with LumenIconName for shared icons. LumenTheme registers bundled fonts with LumenFontFamily.Inter by default; other families and System are explicit choices. Only the default semantic palette is supported, without named presets. Compile the consuming app with DevEco Studio and verify it on a device; catalog coverage is not device qualification.'
+    return 'ArkUI is a pilot on ohpm without a stability guarantee. Match the installed version to its exports. Use a pinned source checkout for unpublished APIs. Use platform "harmonyos" for native tools; React Native on HarmonyOS instead uses target and platform "react-native". Use LumenIcon with LumenIconName for shared icons. LumenTheme registers bundled fonts with LumenFontFamily.Inter by default; other families and System are explicit choices. Only the default semantic palette is supported, without named presets. Compile the consuming app with DevEco Studio and verify it on a device; catalog coverage is not device qualification.'
 
   if (target === 'react-native')
     return 'React Native on HarmonyOS is a separate pinned RNOH preview, not the ArkUI pilot. Keep target and platform "react-native". Before applying generic React Native install commands, Expo setup, or theme font loading to HarmonyOS, read https://github.com/santi020k/lumen/blob/main/docs/harmonyos.md and https://github.com/santi020k/lumen/blob/main/apps/playground-harmony/README.md. Preserve the documented React Native/RNOH/CLI and SVG, Safe Area Context, and date-picker port versions as one tuple, along with Metro aliases, native font registration, and the matching SDK. Do not substitute newer stable packages or assume Expo integrations work unchanged. Verify the native build and device behavior independently; bundle coverage does not establish runtime support.'
@@ -74,19 +98,27 @@ const iconSearchCall = (target: LumenPromptTarget | undefined): string => {
 
 const discoveryStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'gpui')
-    return 'Call lumen_get_setup with target "gpui" and lumen_get_tokens to inspect presets and semantic color roles; pass a theme to lumen_get_tokens for its bundled font metadata.'
+    return 'Call lumen_get_setup with target "gpui". Pass components such as Button or Tree for the gpui-kit desktop adapter. Omit components for theme setup and Community Edition guidance.'
 
   if (isNativeTarget(target))
     return `Call lumen_search with platform "${lumenNativeSetupPlatforms[target]}", kind "native-component", and limit 5.`
+
+  if (isWebTarget(target))
+    return `Skip discovery for known names. For unfamiliar components or recipes, use lumen_search with framework "${target}" and limit 5.`
 
   return target
     ? `Call lumen_search with framework "${target}", limit 5, and kind "component"${target === 'dioxus' ? '.' : ' or "recipe".'}`
     : 'Call lumen_search with the detected framework or native platform, limit 5, and the appropriate kind.'
 }
 
+const controlSourceRule = (target: LumenPromptTarget | undefined): string =>
+  target === 'gpui'
+    ? 'Reuse a project component or an installed Lumen control. Use a themed kit widget for any remaining gap in a gpui-kit app.'
+    : 'For visible controls, reuse a project component built on Lumen or the target adapter’s public primitive.'
+
 const contractStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'gpui')
-    return 'Use lumen-gpui-theme preset ThemeSet JSONs or create_palette() for theming, optional fonts::all_font_bytes() for variable fonts, and icons::load_asset_path() for GPUI AssetSource; pair with gpui-kit / gpui-component widgets.'
+    return 'Check imports and methods against the installed Rust crate. With gpui-kit 1.0, await the open_window task or use TaskExt to call .detach_and_log_err(cx). In Community Edition, use lumen_gpui_ce::{Badge, Button, Spinner} and keep gpui-kit imports out of the build.'
 
   if (isNativeTarget(target))
     return `Read every selected contract in one lumen_get_native_components call, platform "${lumenNativeSetupPlatforms[target]}", at detail "usage". Check packageName and supportedPlatforms for the intended application target.`
@@ -94,7 +126,7 @@ const contractStep = (target: LumenPromptTarget | undefined): string => {
   if (target === 'dioxus')
     return 'Read each selected contract with lumen_get_component, framework "dioxus", at detail "usage"; request "source" only for a specific missing detail.'
 
-  return 'Read each selected contract with lumen_get_component at detail "usage" for the target framework; request "source" only for a specific missing detail.'
+  return `Read the selected contracts in one lumen_get_components call with includeSetup: true and framework "${target}". Reuse its icon snippets and search only for missing icons. Write the screen before requesting more details. Request deferred names in a later batch without setup. Use lumen_get_component for unresolved details.`
 }
 
 const reviewContractStep = (target: LumenPromptTarget | undefined): string => {
@@ -105,7 +137,7 @@ const reviewContractStep = (target: LumenPromptTarget | undefined): string => {
     return '2. Compare usage with lumen_get_component and framework "dioxus"; lumen_validate checks web files only, so check Rust against the installed crate.'
 
   if (target === 'gpui')
-    return '2. Compare theme, font, and icon usage with lumen_get_setup (target: "gpui") and the installed lumen-gpui-theme crate; lumen_validate checks web files only.'
+    return '2. Compare controls, theme, fonts and icons with lumen_get_setup (target: "gpui") and the installed Rust crate. Pass components only for lumen-gpui desktop controls. lumen_validate checks web files only.'
 
   return `2. Compare usage with one lumen_get_native_components call for every reviewed component, platform "${isNativeTarget(target) ? lumenNativeSetupPlatforms[target] : target}"; lumen_validate checks web files only.`
 }
@@ -121,7 +153,7 @@ const detectTargetPrompt = (workflow: string, request: string): string =>
     targetLine(undefined),
     request,
     'Inspect the project manifests, lock files, source imports, and intended app or extension target before selecting Lumen tools. Do not infer a web framework from an omitted target.',
-    `Supported targets: ${lumenPromptTargets.join(', ')}. SwiftUI app targets use swiftui; WidgetKit extensions use widgetkit; Wear OS apps use wearos; ArkUI uses harmonyos; React Native on HarmonyOS uses react-native. Rust uses dioxus (full component catalog) or gpui (lumen-gpui-theme tokens, ThemeSets, fonts, and icons).`,
+    `Supported targets: ${lumenPromptTargets.join(', ')}. SwiftUI app targets use swiftui; WidgetKit extensions use widgetkit; Wear OS apps use wearos; ArkUI uses harmonyos; React Native on HarmonyOS uses react-native. Rust uses dioxus (full component catalog) or gpui (desktop controls, themes, fonts and icons).`,
     `Once identified, request the ${workflow} prompt again with the explicit target and the same request arguments, then follow that target-specific workflow. If the project contains several targets, review each affected target separately. Ask for the intended target only when project evidence cannot resolve it.`,
     'Do not choose web component tools, web recipe starters, a validator, or a migration codemod until the target is known.'
   ].join('\n\n')
@@ -132,20 +164,22 @@ export const buildPromptText = (args: { request: string; target?: LumenPromptTar
     : [
         'Build the interface below with Lumen UI, following its real component contracts.',
         targetLine(args.target),
-        targetGuidance(args.target),
+        isWebTarget(args.target) ? webBuildGuidance : targetGuidance(args.target),
         quoted('Request', args.request),
         'Workflow:',
         '1. Inspect the project: framework, package manager, global style entry, theme overrides, and the resolved installed Lumen versions from the lockfile.',
         '2. Call lumen_check_compatibility with the exact installed versions. On a mismatch, rely on the installed public types and README instead of this catalog, and do not upgrade the app.',
-        '3. If Lumen is not set up yet, call lumen_get_setup for the target, the package manager, and any requested theme.',
+        isWebTarget(args.target)
+          ? '3. Get web setup with the component batch below. Call lumen_get_setup separately only for a specific theme, recipe or package manager command.'
+          : '3. If Lumen is not set up yet, call lumen_get_setup for the target, the package manager, and any requested theme.',
         `4. Plan the screen as product structure and states. ${discoveryStep(args.target)} Widen only when results do not cover the need.`,
-        `5. ${contractStep(args.target)} ${isWebTarget(args.target) ? 'For a supported web target, inspect a related recipe with lumen_get_recipe when several primitives compose one flow.' : 'Editable web recipes do not support this target; compose its documented primitives.'}`,
-        `6. Use lumen_get_tokens before custom styling (pass theme only when applying one), and ${iconSearchCall(args.target)} for canonical icon names where the adapter supports that catalog; collect icon needs into few searches. Respect platform-specific icon boundaries.`,
+        `5. ${contractStep(args.target)} ${isWebTarget(args.target) ? 'Use lumen_get_recipe for a matching starter when it saves application code.' : 'Editable web recipes do not support this target; compose its documented primitives.'}`,
+        `6. Use lumen_get_tokens before custom styling (pass theme only when applying one). Group remaining icon needs into a single ${iconSearchCall(args.target)} call where the adapter supports that catalog. Respect platform-specific icon boundaries.`,
         isWebTarget(args.target)
           ? '7. Run lumen_validate on each generated Astro, React, or Elements file and fix reported errors; treat warnings as review prompts.'
           : '7. Verify the generated code against the installed adapter types; lumen_validate checks Astro, React, and Elements only.',
         '8. Verify keyboard, focus, accessible names, and loading, empty, error, and disabled states, then run the project checks for the edited surface.',
-        'Rules: never invent a component, prop, variant, event, icon, or import path. Prefer Lumen primitives over hand-built replacements. Default to Select for option lists and Combobox for searchable choices on the web. Use only semantic tokens, not a second palette. Keep state in the host application.'
+        `Rules: never invent a component, prop, variant, event, icon, or import path. ${controlSourceRule(args.target)} Keep native controls for required platform behavior, compound children, and progressive fallbacks. Default to Select for option lists and Combobox for searchable choices on the web. Use only semantic tokens, not a second palette. Keep state in the host application.`
       ].join('\n\n')
 
 export const reviewPromptText = (args: { scope: string; target?: LumenPromptTarget | undefined }): string =>
@@ -154,13 +188,13 @@ export const reviewPromptText = (args: { scope: string; target?: LumenPromptTarg
     : [
         'Review the Lumen interface below. Report evidence-backed findings only; do not edit files or upgrade dependencies.',
         targetLine(args.target),
-        targetGuidance(args.target),
+        isWebTarget(args.target) ? webReviewGuidance : targetGuidance(args.target),
         quoted('Scope', args.scope),
         'Workflow:',
         '1. Resolve the installed Lumen versions and call lumen_check_compatibility. When versions differ, review against the installed public types instead of this catalog.',
         reviewContractStep(args.target),
         '3. Read lumen_get_setup for the selected target and check its package, provider, runtime, and theme requirements; focused WidgetKit and Wear packages have distinct boundaries.',
-        `4. Look for duplicate primitive implementations, incorrect compound children, raw palettes, removed Lumen 6 APIs, and unknown canonical icon names where ${iconSearchCall(args.target)} supports the adapter.`,
+        `4. Look for duplicate primitive implementations, incorrect compound children, raw palettes, APIs removed in Lumen 6 or 7, and unknown canonical icon names where ${iconSearchCall(args.target)} supports the adapter.`,
         '5. Review interactions and states: keyboard and focus paths, dismissal, accessible names, validation, loading, empty, and error feedback, touch targets, reduced motion, and phone and desktop layout.',
         'Report findings in priority order with file locations, observable consequences, and suggested fixes. List the checks performed and any behavior you could not verify. Do not claim WCAG certification from an automated scan.'
       ].join('\n\n')
@@ -169,13 +203,16 @@ const migrationPreviewStep = (
   target: LumenPromptTarget,
   targetVersion: (typeof lumenMigrationTargets)[number]
 ): string => {
+  if (target === 'react-native' && targetVersion === '7.0.0')
+    return `3. Compare the installed adapter contracts with lumen_get_migration. ${reactNativeIconMigration} Verify the result with the native toolchain.`
+
   if (!isWebTarget(target))
     return '3. Compare the installed adapter contracts and platform release notes with lumen_get_migration. Web migration tools and lumen doctor do not validate native or Rust source; compile with the target toolchain and preserve platform-specific package boundaries.'
 
-  if (targetVersion === '5.0.0')
-    return '3. Preview lumen migrate v5 --dry-run --json in the consumer; it reports review findings and rewrites no source. Projects older than Lumen 4 first run the earlier migrations with the Lumen 5 CLI (npx @santi020k/lumen@5 migrate v2, v3 and v4).'
+  if (targetVersion === '6.0.0')
+    return '3. Lumen 6 has no source migration. Bring projects older than Lumen 5 to Lumen 5 first, in order from their version: run v2, v3 and v4 with the Lumen 5 CLI (npx @santi020k/lumen@5 migrate v2, then v3 and v4), then v5 with the Lumen 6 CLI (npx @santi020k/lumen@6 migrate v5), each with --dry-run before --apply. Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 6.0.0 --json in the consumer: the doctor reports removed surfaces and the audit flags behavior to review.'
 
-  return '3. Lumen 6 has no source migration. Bring projects older than Lumen 5 to Lumen 5 first with the Lumen 5 CLI migrations, in order from their version (npx @santi020k/lumen@5 migrate v2, then v3, v4, and v5, each with --dry-run before --apply). Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 6.0.0 --json in the consumer: the doctor reports removed surfaces and the audit flags behavior to review.'
+  return `3. Bring projects older than Lumen 6 to Lumen 6 first by calling lumen_get_migration with targetVersion "6.0.0" and following its steps. Then upgrade every Lumen package together and run lumen doctor --json and lumen audit-consumer . --version 7.0.0 --json in the consumer. ${lumen7DoctorGuidance} The audit flags behavior to review.`
 }
 
 export const migratePromptText = (args: {
@@ -195,9 +232,7 @@ export const migratePromptText = (args: {
         '1. Resolve the installed Lumen versions from package metadata and lock files, and preserve existing user changes.',
         `2. Call lumen_get_migration with targetVersion "${args.targetVersion}". Treat compatibility-review changes as required checks and adoption opportunities as optional.`,
         migrationPreviewStep(args.target, args.targetVersion),
-        args.targetVersion === '5.0.0'
-          ? '4. Update every Lumen package in the family to the versions the release manifest requires; Lumen 5 companion packages may keep their own versions.'
-          : '4. Update every Lumen package in the family to the versions the release manifest requires; from Lumen 6 every published package, companions included, shares the Lumen major.',
+        '4. Update every Lumen package in the family to the versions the release manifest requires; from Lumen 6 every published package, companions included, shares the Lumen major.',
         '5. Re-run lumen_check_compatibility. Run lumen_validate only on changed Astro, React, or Elements files, and consult lumen_search_icons only for adapters that support its catalog.',
         '6. Run the checks supported by the consumer toolchain and verify the affected rendered or native screens; use the native compiler or Rust compiler for non-web targets.',
         'Report the changes made, the checks run, and anything left for manual review.'
@@ -226,7 +261,7 @@ export const registerLumenPrompts = (server: McpServer): void => {
         scope: textArgument('The files, screen, or change to review.'),
         target: targetArgument
       }),
-      description: 'Review a Lumen interface for contracts, setup, tokens, accessibility, and Lumen 6 removals.',
+      description: 'Review a Lumen interface for contracts, setup, tokens, accessibility, and Lumen 6 and 7 removals.',
       title: 'Review a Lumen interface'
     },
     args => userMessage(reviewPromptText(args))
@@ -240,7 +275,7 @@ export const registerLumenPrompts = (server: McpServer): void => {
         targetVersion: completable(
           z
             .enum(lumenMigrationTargets)
-            .default('6.0.0')
+            .default('7.0.0')
             .meta({ description: `Lumen version to migrate to: ${lumenMigrationTargets.join(' or ')}.` }),
           completeFrom(lumenMigrationTargets)
         )

@@ -11,8 +11,11 @@
     "includes": [
       "!examples/tauri-ai-workbench/src-tauri/target",
       "!packages/dioxus/target",
+      "!packages/dioxus/examples/renderer/target",
+      "!packages/dioxus/visual/target",
       "!packages/gpui/target",
       "!packages/gpui-ce/target",
+      "!packages/gpui-fonts/target",
       "!packages/gpui-theme/target",
       "!packages/gpui-theme/examples/gpui-ce/target",
       "!packages/gpui-theme/examples/showcase/target",
@@ -29,13 +32,15 @@
       "!**/SKILL.md",
       "!plugins/*/agents",
       "!packages/dioxus/assets/lumen.css",
+      "!packages/dioxus/assets/lumen-fonts.css",
       "!apps/motion/public/assets",
       "!apps/figma-plugin/.verification",
       "!apps/playground-harmony/.harmony-check",
       "!apps/playground-arkui/.native-build",
       "!apps/playground-react-native/.expo",
       "!examples/ai-benchmark/apps",
-      "!examples/ai-benchmark/harness"
+      "!examples/ai-benchmark/harness",
+      "!examples/ai-benchmark/v7-round"
     ]
   },
   "vcs": {

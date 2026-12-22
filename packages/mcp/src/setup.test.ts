@@ -107,23 +107,29 @@ describe('lumen_get_setup targets', () => {
     const compose = setupFor({ target: 'compose' })
 
     expect(dioxus.install.commands).toEqual(['cargo add lumen-dioxus'])
-    expect(dioxus.install.snippets[0]?.code).toContain('lumen-dioxus = "6.')
+    const dioxusVersion = data.meta.packageVersions['lumen-dioxus']
+    expect(dioxus.install.snippets[0]?.code).toContain(
+      `lumen-dioxus = "${dioxusVersion?.split('.').slice(0, 2).join('.')}"`
+    )
     expect(dioxus.runtime.code?.code).toContain('use lumen_dioxus::prelude::*;')
     expect(dioxus.runtime.code?.code).toContain('LumenStyles {}')
     expect(dioxus.cli).toBeNull()
     // The Dioxus contracts add lumen-dioxus to meta.packageVersions, so its version is checked like the npm packages.
     expect(dioxus.verification.join(' ')).toContain('lumen_check_compatibility')
-    expect(dioxus.verification.join(' ')).toContain('lumen-dioxus 6.')
+    expect(dioxus.verification.join(' ')).toContain(`lumen-dioxus ${dioxusVersion}`)
 
     const gpui = setupFor({ target: 'gpui', theme: 'studio' })
 
     expect(gpui.install.commands).toEqual(['cargo add lumen-gpui-theme'])
-    expect(gpui.install.snippets[0]?.code).toContain('lumen-gpui-theme = "6.')
+    expect(gpui.install.notes.join(' ')).toContain('`gpui-kit` 1.0')
+    const gpuiVersion = data.meta.packageVersions['lumen-gpui-theme']
+    expect(gpui.install.snippets[0]?.code).toContain(
+      `lumen-gpui-theme = "${gpuiVersion?.split('.').slice(0, 2).join('.')}"`
+    )
     expect(gpui.runtime.code?.code).toContain('preset.theme_set_json()')
     expect(gpui.theme?.code?.code).toContain('LumenPreset::Studio')
     expect(gpui.cli).toBeNull()
-    expect(gpui.verification.join(' ')).toContain('lumen-gpui-theme 6.')
-    expect(failureFor({ components: ['Button'], target: 'gpui' }).message).toContain('Omit components')
+    expect(gpui.verification.join(' ')).toContain(`lumen-gpui-theme ${gpuiVersion}`)
 
     expect(reactNative.install.commands[0]).toContain('@santi020k/lumen-react-native@')
     expect(reactNative.install.commands[0]).toContain('"react-native-svg@>=12 <16"')
@@ -139,7 +145,87 @@ describe('lumen_get_setup targets', () => {
       `com.santi020k:lumen-compose:${data.meta.packageVersions['com.santi020k:lumen-compose']}`
     )
     expect(compose.requirements.join(' ')).toMatch(/minSdk \d+/)
+    expect(compose.requirements).toContain('Android compileSdk 37.1 or newer')
     expect(compose.runtime.code?.code).toContain('LumenTheme {')
+  })
+
+  it('includes the optional native picker only for requests that import the datetime entry', () => {
+    const picker = '@react-native-community/datetimepicker'
+    const setup = setupFor({
+      components: ['Date field', 'Date range field', 'Time field'],
+      packageManager: 'npm',
+      target: 'react-native'
+    })
+
+    expect(setup.install.commands[0]).toContain(`"${picker}@>=9.1 <10"`)
+    expect(setup.packages.find(entry => entry.name === picker)?.optional).toBe(false)
+    expect(setup.requirements.join(' ')).not.toContain(picker)
+    expect(setupFor({ components: ['Button'], target: 'react-native' }).install.commands[0]).not.toContain(picker)
+  })
+
+  it('selects the gpui-kit desktop crate for controls and keeps theme-only setup independent', () => {
+    const setup = setupFor({
+      components: ['button', 'Tree', 'Button', 'code-diff', 'PromptComposer', 'SourceCitation'],
+      target: 'gpui',
+      theme: 'paper'
+    })
+
+    expect(lumenSetupOutputSchema.safeParse({ found: true, setup }).success).toBe(true)
+    expect(adapterVersion(setup, 'lumen-gpui')).toBe(data.meta.packageVersions['lumen-gpui'])
+    expect(setup.install.snippets[0]?.code).toContain('gpui-kit = "1.0"')
+    expect(setup.install.notes.join(' ')).toContain('lumen-gpui-ce')
+    expect(setup.runtime.code?.code).toContain('.detach_and_log_err(cx)')
+    expect(setup.theme?.code?.code).toContain('LumenGpuiOptions::new(LumenPreset::Paper)')
+    expect(setup.components.map(component => component.name)).toEqual([
+      'Button',
+      'Tree',
+      'CodeDiff',
+      'PromptComposer',
+      'SourceCitation'
+    ])
+    expect(setup.components[1]?.setup.join(' ')).toContain('on_expanded_change')
+    expect(setup.components[2]?.imports).toEqual(['use lumen_gpui::CodeDiff;'])
+    expect(setup.verification.join(' ')).not.toContain('Theme::update')
+    expect(failureFor({ components: ['Buton'], target: 'gpui' }).suggestions).toContain('Button')
+    expect(adapterVersion(setupFor({ components: [], target: 'gpui' }), 'lumen-gpui')).toBeUndefined()
+  })
+
+  it('points native icon examples at the optional catalog products', () => {
+    const swift = setupFor({ components: ['Icon'], target: 'swiftui' })
+    const compose = setupFor({ components: ['Icon'], target: 'compose' })
+
+    expect(swift.components[0]?.setup.join(' ')).toContain('.product(name: "LumenIcons", package: "lumen-swift")')
+    expect(compose.components[0]?.setup.join(' ')).toContain('com.santi020k:lumen-compose-icons')
+    expect(compose.components[0]?.setup.join(' ')).toContain('import com.santi020k.lumen.LumenIcons')
+    expect(adapterVersion(swift, 'LumenIcons')).toBeUndefined()
+    expect(adapterVersion(compose, 'com.santi020k:lumen-compose-icons')).toBeUndefined()
+  })
+
+  it('shows the additional Swift product for phone fields', () => {
+    const setup = setupFor({ components: ['Phone input'], target: 'swiftui' })
+
+    expect(setup.install.snippets[1]?.code).toContain('.product(name: "LumenPhone", package: "lumen-swift")')
+    expect(setupFor({ target: 'swiftui' }).install.snippets).toHaveLength(1)
+  })
+
+  it('installs the Compose add-ons selected by the components and keeps the base example self-contained', () => {
+    const base = setupFor({ target: 'compose' })
+    const setup = setupFor({ components: ['phone-input', 'qr-code'], target: 'compose' })
+    const version = data.meta.packageVersions['com.santi020k:lumen-compose']
+    const gradle = setup.install.snippets.map(snippet => snippet.code).join('\n')
+
+    expect(base.runtime.code?.code).not.toContain('LumenIcons')
+    expect(base.install.snippets).toHaveLength(1)
+
+    for (const name of ['com.santi020k:lumen-compose-phone', 'com.santi020k:lumen-compose-qr']) {
+      expect(adapterVersion(base, name)).toBeUndefined()
+      expect(adapterVersion(setup, name)).toBe(version)
+      expect(setup.components.find(component => component.packageName === name)?.setup[0]).toContain(
+        `implementation("${name}:${version}")`
+      )
+      expect(gradle).toContain(`implementation("${name}:${version}")`)
+      expect(setup.verification.join(' ')).toContain(`${name} ${version}`)
+    }
   })
 
   it('omits the CLI commands the lumen CLI does not support', () => {
@@ -177,6 +263,10 @@ describe('lumen_get_setup package managers', () => {
     expect(setup.packageManager).toBe(packageManager)
     expect(setup.install.commands).toEqual([install])
     expect(setup.cli?.install).toBe(cliInstall)
+    const notes = setup.cli?.notes.join(' ')
+    expect(notes).toContain('^5.9.0 || ^6.0.0')
+    expect(notes).toContain(cliInstall.replaceAll(cli, 'typescript@6'))
+    expect(notes).toContain('npm:@typescript/typescript6')
     expect(setup.cli?.commands.every(entry => entry.command.startsWith(`${runLumen} `))).toBe(true)
     expect(setup.recipe?.command).toBe(`${runLumen} add scheduler --target react`)
   })
@@ -198,6 +288,7 @@ describe('lumen_get_setup appearance', () => {
 
     expect(react).toContain('data-theme="dark"')
     expect(react).toContain('prefers-color-scheme')
+    expect(react).toContain('ThemeScript from @santi020k/lumen-react/server')
     expect(react).toContain('useThemeToggle')
     expect(react).toContain('data-lumen-preset')
     expect(react).toContain('data-ui-density="compact"')
@@ -268,7 +359,7 @@ describe('lumen_get_setup themes', () => {
       '.lumenThemeScope(.luminous)'
     )
     expect(setupFor({ target: 'swiftui', theme: 'glass' }).theme?.code?.code).toContain(
-      '.lumenTheme(LumenTheme(preset: .glass, scheme: .light))'
+      '.lumenTheme(LumenTheme(preset: .glass, scheme: .system))'
     )
     expect(setupFor({ target: 'compose', theme: 'santi020k' }).theme?.code?.code).toContain(
       'LumenThemeScope(LumenNamedThemes.Santi020k)'
@@ -544,7 +635,7 @@ describe('lumen_get_setup over MCP', () => {
   const withClient = async (callback: (client: Client) => Promise<void>) => {
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     const client = new Client({ name: 'lumen-mcp-setup-tests', version: '1.0.0' })
-    const server = createLumenServer()
+    const server = createLumenServer({ structured: true })
 
     await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
 
@@ -581,8 +672,7 @@ describe('lumen_get_setup over MCP', () => {
 
   it('returns schema-valid structured content for every target', async () => {
     const sampleComponents = (target: LumenSetupTarget): string[] | undefined => {
-      if (target === 'gpui') return undefined
-      if (target === 'dioxus') return ['Button']
+      if (target === 'gpui' || target === 'dioxus') return ['Button']
       if (target === 'widgetkit') return ['Widget text']
       if (target === 'wearos') return ['Wearable action']
 

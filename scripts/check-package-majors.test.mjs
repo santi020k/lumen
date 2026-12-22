@@ -3,6 +3,8 @@ import { test } from 'node:test'
 
 import {
   analyzePendingChangesets,
+  androidPlaygroundMemberName,
+  applePlaygroundMemberName,
   checkPackageMajors,
   claudePluginMemberName,
   collectFamilyMembers,
@@ -12,12 +14,12 @@ import {
   findMajorMismatches,
   formatMismatch,
   gpuiCeMemberName,
+  gpuiFontsMemberName,
   gpuiMemberName,
   gpuiThemeMemberName,
   isChangesetFileName,
   parseChangesetFrontmatter,
   parseMajor,
-  playgroundAppsMemberName,
   readComposeVersion,
   readManifestVersion,
   readSwiftTag,
@@ -39,12 +41,15 @@ const npmFamilyNames = npmFamily.map(({ name }) => name)
  * @returns {Parameters<typeof checkPackageMajors>[0]}
  */
 const sources = (overrides = {}) => ({
+  androidPlaygroundVersion: '6.0.0',
+  applePlaygroundVersion: '6.1.0',
   changesets: [],
   claudePluginVersion: '6.3.0',
   composeVersion: '6.1.0',
   dioxusVersion: '6.0.1',
   figmaPluginVersion: '6.0.0',
   gpuiCeVersion: '6.0.3',
+  gpuiFontsVersion: '6.0.0',
   gpuiThemeVersion: '6.0.0',
   gpuiVersion: '6.0.2',
   packageManifests: [
@@ -54,7 +59,6 @@ const sources = (overrides = {}) => ({
     { name: '@santi020k/lumen-root', private: true, version: '0.0.0' },
     { name: 'unrelated-package', version: '1.0.0' }
   ],
-  playgroundAppsVersion: '6.1.0',
   swiftTag: 'v6.2.0',
   ...overrides
 })
@@ -90,7 +94,7 @@ test('accepts a family that shares the umbrella major with different minors and 
 
   assert.equal(
     result.summary,
-    'All 12 Lumen release members share major 6; no pending Changeset makes a major release.'
+    'All 14 Lumen release members share major 6; no pending Changeset makes a major release.'
   )
 })
 
@@ -120,6 +124,12 @@ test('reports Dioxus crate drift', () => {
   const result = checkPackageMajors(sources({ dioxusVersion: '1.0.0' }))
 
   assert.ok(result.errors[0]?.split('\n').includes(`${dioxusMemberName} 1.0.0 (expected major 6)`))
+})
+
+test('reports GPUI font crate drift', () => {
+  const result = checkPackageMajors(sources({ gpuiFontsVersion: '0.1.0' }))
+
+  assert.ok(result.errors[0]?.split('\n').includes(`${gpuiFontsMemberName} 0.1.0 (expected major 6)`))
 })
 
 test('reports GPUI theme crate drift', () => {
@@ -175,15 +185,21 @@ test('lists every mismatch in one report', () => {
 
 test('rejects distributed apps that do not share the umbrella major', () => {
   const result = checkPackageMajors(
-    sources({ claudePluginVersion: '1.1.6', figmaPluginVersion: '1.2.0', playgroundAppsVersion: '1.0.4' })
+    sources({
+      androidPlaygroundVersion: '5.0.0',
+      applePlaygroundVersion: '1.0.4',
+      claudePluginVersion: '1.1.6',
+      figmaPluginVersion: '1.2.0'
+    })
   )
 
   assert.equal(result.errors.length, 1)
 
   for (const line of [
+    `${androidPlaygroundMemberName} 5.0.0 (expected major 6)`,
     `${figmaPluginMemberName} 1.2.0 (expected major 6)`,
     `${claudePluginMemberName} 1.1.6 (expected major 6)`,
-    `${playgroundAppsMemberName} 1.0.4 (expected major 6)`
+    `${applePlaygroundMemberName} 1.0.4 (expected major 6)`
   ]) {
     assert.ok(result.errors[0]?.includes(line), line)
   }
@@ -209,7 +225,19 @@ test('ignores private packages and packages outside the Lumen family', () => {
 
   assert.deepEqual(
     members.filter(member => member.kind !== 'npm').map(member => member.kind),
-    ['compose', 'dioxus', 'gpui', 'gpui-ce', 'gpui-theme', 'swift', 'figma-plugin', 'claude-plugin', 'playground-apps']
+    [
+      'compose',
+      'dioxus',
+      'gpui',
+      'gpui-ce',
+      'gpui-fonts',
+      'gpui-theme',
+      'swift',
+      'figma-plugin',
+      'claude-plugin',
+      'playground-apple',
+      'playground-android'
+    ]
   )
 })
 

@@ -8,9 +8,13 @@ import {
   type LumenErrorStateAnnouncement,
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
-  resolveLumenAstroProps
+  renderLumenIconDataSvg,
+  resolveLumenAstroProps,
+  resolveLumenErrorStateCopy
 } from '@santi020k/lumen-core'
+import { FileQuestionMark } from '@santi020k/lumen-core/component-icons'
 
+import ButtonLink from './ButtonLink.astro'
 import Illustration from './Illustration.astro'
 
 type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
@@ -34,18 +38,25 @@ const resolveAnnouncementRole = (announce: LumenErrorStateAnnouncement, role: Pr
   return undefined
 }
 
-interface Props extends HTMLAttributes<'section'> {
+interface Props extends Omit<HTMLAttributes<'section'>, 'title'> {
   announce?: LumenErrorStateAnnouncement
   class?: string | null
   className?: string
+  /** Supporting sentence. A not-found state defaults to "This page does not exist or has moved."; pass "" for none. */
   description?: string
   headingLevel?: HeadingLevel
+  /** Adds a link home before the `actions` slot, for example on a not-found page. Unsafe URLs add nothing. */
+  homeHref?: string
+  /** Text of the home link. Defaults to "Go to the home page". */
+  homeLabel?: string
+  /** `not-found` supplies default copy and an icon for a missing page. */
   kind?: LumenErrorStateKind
   layout?: LumenErrorStateLayout
   reference?: string
   referenceLabel?: string
   showGraphic?: boolean
-  title: string
+  /** The heading and accessible name. Required unless `kind` is `not-found`, which defaults to "Page not found". */
+  title?: string
 }
 
 const {
@@ -55,21 +66,26 @@ const {
   className = '',
   description,
   headingLevel = 2,
+  homeHref,
+  homeLabel,
   id,
-  kind = 'error',
+  kind: kindProp,
   layout = 'default',
   reference,
   referenceLabel = 'Reference',
   role,
   showGraphic = true,
-  title,
+  title: titleProp,
   ...rest
 } = Astro.props
 
+const copy = resolveLumenErrorStateCopy({ description, homeHref, homeLabel, kind: kindProp, title: titleProp })
+const { kind, title } = copy
 const Heading = headingTags[headingLevel]
 const titleId = id ? `${id}-title` : undefined
 const resolvedLive = ariaLive ?? (announce === 'off' ? undefined : announce)
 const resolvedRole = resolveAnnouncementRole(announce, role)
+const hasActions = Boolean(copy.home) || Astro.slots.has('actions')
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
@@ -95,17 +111,23 @@ const { classList, passthrough } = resolveLumenAstroProps(
     <div class="ui-error-state__graphic" data-slot="error-state-graphic" aria-hidden="true">
       {Astro.slots.has('graphic') ?
         (<slot name="graphic" />) :
-        (
-          <Illustration
-            size={layout === 'compact' ? 'sm' : 'md'}
-            variant={kind}
-          />
-        )}
+        kind === 'not-found' ?
+          (
+            <span class="ui-error-state__icon" data-slot="error-state-icon">
+              <Fragment set:html={renderLumenIconDataSvg(FileQuestionMark)} />
+            </span>
+          ) :
+          (
+            <Illustration
+              size={layout === 'compact' ? 'sm' : 'md'}
+              variant={kind}
+            />
+          )}
     </div>
   )}
   <div class="ui-error-state__content" data-slot="error-state-content">
     <Heading class="ui-error-state__title" data-slot="error-state-title" id={titleId}>{title}</Heading>
-    {description && <p class="ui-error-state__description" data-slot="error-state-description">{description}</p>}
+    {copy.description && <p class="ui-error-state__description" data-slot="error-state-description">{copy.description}</p>}
     {Astro.slots.has('default') && <div class="ui-error-state__details" data-slot="error-state-details"><slot /></div>}
     {reference && (
       <p class="ui-error-state__reference" data-slot="error-state-reference">
@@ -113,7 +135,10 @@ const { classList, passthrough } = resolveLumenAstroProps(
       </p>
     )}
   </div>
-  {Astro.slots.has('actions') && (
-    <div class="ui-error-state__actions" data-slot="error-state-actions"><slot name="actions" /></div>
+  {hasActions && (
+    <div class="ui-error-state__actions" data-slot="error-state-actions">
+      {copy.home && <ButtonLink href={copy.home.href}>{copy.home.label}</ButtonLink>}
+      <slot name="actions" />
+    </div>
   )}
 </section>

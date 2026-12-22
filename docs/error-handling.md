@@ -38,12 +38,18 @@ renders `ToastProvider`, export and render `ErrorHandlingSection` instead of `Er
 
 ## Shared ErrorState contract
 
-- `title` is required. State what could not be shown in plain language, such as “Could not load
-  projects.” Do not use an exception class or provider status as the title.
+- `title` is required, except for a not-found state. State what could not be shown in plain
+  language, such as “Could not load projects.” Do not use an exception class or provider status as
+  the title.
 - `description` should give the next useful step. Avoid blaming the user or promising that a retry
   will succeed.
 - The error kind is the default. Select offline only after the application has classified the
   failure as connectivity-related.
+- On the web and in Dioxus, `kind="not-found"` is the missing-page state. It defaults the title to
+  “Page not found”, the description to “This page does not exist or has moved.” and the graphic to
+  the `file-question-mark` icon; pass `title`, `description` (empty for none) and `homeLabel` to
+  localize them. `homeHref` adds a primary link home before the other actions in any kind, and an
+  unsafe URL adds nothing. Elements styles the kind; author its content as for the other kinds.
 - The default layout fits a normal region. Use compact inside a bounded card or panel, and page when
   the state should occupy the available page height. The screen still owns scrolling, safe areas,
   and navigation.

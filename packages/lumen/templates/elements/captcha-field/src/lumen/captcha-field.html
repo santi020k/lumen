@@ -1,0 +1,26 @@
+<lumen-field id="signup-captcha">
+  <lumen-label id="signup-captcha-label">Security check</lumen-label>
+  <fieldset
+    aria-labelledby="signup-captcha-label"
+    aria-describedby="signup-captcha-status signup-captcha-error"
+    data-captcha-status="loading"
+    style="border: 0; margin: 0; min-inline-size: 0; padding: 0"
+  >
+    <div data-captcha-slot aria-busy="true" tabindex="-1" style="min-block-size: 65px"></div>
+    <p id="signup-captcha-status" role="status">
+      <span data-captcha-spinner><lumen-spinner aria-hidden="true"></lumen-spinner></span>
+      <span
+        data-captcha-message
+        data-expired="The check expired."
+        data-failed="The check could not load."
+        data-loading="Loading the security check…"
+        data-verified="Check complete."
+      >Loading the security check…</span>
+    </p>
+    <div data-captcha-retry hidden>
+      <lumen-button type="button" size="sm" variant="outline">Try again</lumen-button>
+    </div>
+  </fieldset>
+  <input data-captcha-token type="hidden" name="captcha-token" value="" />
+  <lumen-field-error id="signup-captcha-error" hidden></lumen-field-error>
+</lumen-field>

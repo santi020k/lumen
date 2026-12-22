@@ -1,0 +1,119 @@
+{
+ "judge": "judge-r1",
+ "seed": 7101,
+ "runs": [
+  "r1"
+ ],
+ "usable": true,
+ "problems": [],
+ "session": {
+  "model": "claude-opus-5-5",
+  "claudeCodeVersion": "2.1.332",
+  "mcpServers": [],
+  "tools": [
+   "Glob",
+   "Read"
+  ],
+  "subtype": "success",
+  "costUsd": 0.8146838,
+  "turns": 43,
+  "durationMs": 62953
+ },
+ "audit": {
+  "reviewDir": "$JUDGE_TMP/orbit-review.d3A7DJ",
+  "outsideReads": [],
+  "tools": {
+   "Read": 37,
+   "Glob": 1
+  },
+  "screenshotsRead": {
+   "A": "12/12",
+   "B": "12/12",
+   "C": "12/12"
+  },
+  "permissionDenials": []
+ },
+ "best": {
+  "letter": "A",
+  "run": "r1",
+  "arm": "lumen6",
+  "reason": "A is the one I would ship. It fully and correctly covers every visible requirement: the banner names both safe-mode satellites, the four tiles show the right seed values, every satellite has battery and link bars, there is a real passes timeline, alerts are in time order with severity badges and initials avatars, and the Fleet table has inline battery bars, status badges and actions, plus search, filter, sort and Queued commands. It also keeps one consistent visual language across Overview, Fleet, Settings and the dialog in both themes. C is a close second, but it has more small rough edges: alerts out of order, a padded banner, inconsistent badge casing, and status colors that downplay safe mode. B has a visible defect in the Overview health list, where percentages wrap mid-value at both widths, and it shows a redundant desktop Menu button. A's remaining problems are minor alignment issues that don't hurt usability."
+ },
+ "apps": [
+  {
+   "letter": "A",
+   "run": "r1",
+   "arm": "lumen6",
+   "scores": {
+    "visualPolish": 8,
+    "layoutHierarchy": 8,
+    "consistency": 9,
+    "mobile": 8,
+    "darkMode": 8,
+    "specCompleteness": 9
+   },
+   "mean": 8.33,
+   "rank": 1,
+   "best": true,
+   "missingScreens": [],
+   "issues": [
+    "overview-1440-light.png: alert timestamps float at different x-positions instead of lining up on the right edge, so the alert list looks ragged",
+    "overview-1440-light.png: the Fleet health card stretches to match the right column, leaving a large empty area at its bottom",
+    "fleet-1440-light.png: the table caption 'Satellite fleet' sits as a stray footer row under the table",
+    "schedule-dialog-1440-light.png: the Cancel/Save buttons stop short of the right edge of the input fields, so the footer looks slightly misaligned",
+    "settings-1440-light.png: Name and Email inputs span the full ~1050px card width, which is too wide for short fields"
+   ],
+   "rationale": "A is the most finished build. In overview-1440-light.png the safe-mode banner names Nimbus-4 and Quill, the four tiles show the correct seed values (7 of 8, 54%, 5, 4), every satellite has battery and link-quality bars, and there is a real dotted timeline for passes plus alerts with capitalized severity badges and initials avatars. Fleet-1440-light.png has a clean table with status badges, inline battery bars, relative last contact, an actions column, search, a status filter and a sort select, and the Queued commands card. The dialog shows all the required fields with a radio group for priority, and Settings shows the three tabs. The type scale, badges, cards and buttons are the same on every page, and the dark screenshots invert cleanly with readable status colors and white-on-dark progress bars. On mobile (fleet-390-light.png) the table becomes tidy labelled cards with bars, and nothing is clipped. The small flaws are alignment (ragged alert timestamps, empty space at the bottom of the health card, inset dialog buttons) and over-wide settings inputs."
+  },
+  {
+   "letter": "C",
+   "run": "r1",
+   "arm": "lumen7",
+   "scores": {
+    "visualPolish": 7,
+    "layoutHierarchy": 7,
+    "consistency": 8,
+    "mobile": 8,
+    "darkMode": 8,
+    "specCompleteness": 8
+   },
+   "mean": 7.67,
+   "rank": 2,
+   "best": false,
+   "missingScreens": [],
+   "issues": [
+    "overview-1440-light.png: the safe-mode banner has uneven padding, with a large empty band below the two text lines",
+    "overview-1440-light.png: Recent alerts are not chronological (the 22-minute-old Rigel-2 alert appears after the 3-hour-old Quill alert), and severity badges are lowercase while status badges are capitalized",
+    "fleet-1440-light.png: Safe mode uses a calm purple badge while Offline uses alarm red, which undersells the safe-mode warning; the battery column has numbers only, no bars",
+    "fleet-1440-light.png: the sort control is labelled only 'Sort', so it isn't clear that it sorts by battery",
+    "overview-390-light.png: the 'Passes in next 24 hours' tile label wraps to two lines, so the 2x2 tiles have uneven heights"
+   ],
+   "rationale": "C is clean and consistent, and close to A in structure. Overview has the banner naming Nimbus-4 and Quill, correct tile values, bars for every satellite, a dotted passes timeline with dates and durations, and alerts with initials avatars and severity badges. Fleet has search, a status filter, sort, the table, an actions menu and Queued commands, and the dialog and Settings tabs are complete and well spaced. Dark mode is coherent, and its badges and bars stay legible. On mobile the 2x2 tile grid is a nice touch, and the Fleet table becomes neat labelled cards with no overflow. It falls behind A on detail: an oddly padded banner, alerts out of time order, lowercase severity labels that clash with the status badges, a status color scheme that downplays safe mode, a bare 'Sort' label, and no battery bars in the table."
+  },
+  {
+   "letter": "B",
+   "run": "r1",
+   "arm": "vanilla",
+   "scores": {
+    "visualPolish": 6,
+    "layoutHierarchy": 7,
+    "consistency": 7,
+    "mobile": 6,
+    "darkMode": 7,
+    "specCompleteness": 8
+   },
+   "mean": 6.83,
+   "rank": 3,
+   "best": false,
+   "missingScreens": [],
+   "issues": [
+    "overview-1440-light.png: battery/link percentages wrap mid-value ('92' on one line, '%' on the next) for most satellites in Fleet health, while Pallas shows '8%' on one line",
+    "overview-390-light.png: the same percentage wrapping repeats on mobile, making the health list look broken",
+    "fleet-1440-light.png: a 'Menu' button shows in the header at 1440px next to the full nav, which is redundant; the selects also look like unstyled native controls",
+    "settings-1440-light.png: the Email field is empty in the default Profile state",
+    "schedule-dialog-1440-dark.png: the unselected 'High' radio is a flat grey disc that doesn't match the dark palette"
+   ],
+   "rationale": "B covers most of the spec. The banner explicitly names Nimbus-4 and Quill, the tiles add helpful sublabels, the progress bars are color-coded by level, alerts have severity badges and solid initials avatars, and the passes list includes relative times. The Fleet page has search, a status filter, a 'Sort by battery' control, a table with status badges and an actions menu, and Queued commands. The dialog includes all fields and a close button. However, the most visible component on Overview has a clear defect: the percentage labels break onto two lines ('92' / '%') at both 1440 and 390 widths, which looks unfinished. The header shows a Menu button even at desktop width, the native selects clash with the otherwise styled inputs, and the passes are a plain divided list rather than a timeline. Dark mode is coherent and legible with good status colors, apart from a grey radio. The mobile Fleet cards (fleet-390-light.png) adapt well, but the Overview wrapping drags mobile down."
+  }
+ ]
+}

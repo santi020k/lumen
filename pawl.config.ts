@@ -53,9 +53,10 @@ export default definePolicy({
     // like the .changeset files Pawl already skips. pnpm run check:plugin-package validates the front matter.
     '**/SKILL.md',
     'plugins/*/agents/**',
-    // The Dioxus bundle is a generated subset of the linted packages/lumen/styles.css and is over Biome's size limit;
-    // scripts/generate-dioxus-css.mjs formats it.
+    // The Dioxus bundle is a generated subset of the linted packages/lumen/styles.css, and its opt-in fonts stylesheet
+    // is base64 font data; scripts/generate-dioxus-css.mjs formats both.
     'packages/dioxus/assets/lumen.css',
+    'packages/dioxus/assets/lumen-fonts.css',
     // Local output that only a nested .gitignore lists, which pawl doesn't read: the minified GSAP files
     // prepare-assets.mjs copies from node_modules, the figma-plugin's generated consumer projects, the Harmony
     // bundle:check bundle and Expo's local state.
@@ -67,7 +68,8 @@ export default definePolicy({
     // Benchmark evidence: the apps two isolated agents wrote and the harness that measured them, kept byte-for-byte
     // as recorded. Fixing them would change what was measured; examples/ai-benchmark/README.md documents them.
     'examples/ai-benchmark/apps/**',
-    'examples/ai-benchmark/harness/**'
+    'examples/ai-benchmark/harness/**',
+    'examples/ai-benchmark/v7-round/**'
   ],
   rules: {
     // Lumen ships its own `ui-*` classes, which Tailwind's class list doesn't know.

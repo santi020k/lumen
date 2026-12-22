@@ -90,7 +90,7 @@ const behaviorTest = (components: readonly LumenComponentName[], title: string, 
 behaviorTest(['Combobox'], 'Combobox filters and commits a keyboard selection', async ({ page }) => {
   await openPreview(page, 'combobox')
 
-  const input = page.locator('.component-doc-preview [role="combobox"]')
+  const input = page.locator('.component-doc-preview').getByRole('combobox', { name: 'Framework', exact: true })
 
   await input.fill('rea')
   await expect(input).toHaveAttribute('aria-expanded', 'true')
@@ -683,6 +683,59 @@ behaviorTest(
   }
 )
 
+test('SectionHeader opens contextual help from the keyboard and restores focus on Escape', async ({ page }) => {
+  await openPreview(page, 'section-header')
+  const preview = page.locator('.component-doc-preview')
+  const trigger = preview.getByRole('button', { name: 'How access works' })
+  const panel = preview.locator('[data-slot="section-header-help"] [popover]')
+
+  await expect(panel).toBeHidden()
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(panel).toBeVisible()
+  await expect(panel).toContainText('Guests can open shared files')
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(trigger).toBeFocused()
+})
+
+test('SectionHeader inline help stays open when focus leaves and toggles from the keyboard', async ({ page }) => {
+  await openPreview(page, 'section-header')
+  const disclosure = page.locator('.component-doc-variant-preview [data-slot="section-header-help"] details')
+  const trigger = disclosure.locator('summary')
+  const explanation = disclosure.getByText('Only project owners can change who has access.')
+  await expect(trigger).toHaveText('Who can change access?')
+  await expect(explanation).toBeHidden()
+  await trigger.focus()
+  await page.keyboard.press('Space')
+  await expect(explanation).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(trigger).not.toBeFocused()
+  await expect(explanation).toBeVisible()
+  await trigger.focus()
+  await page.keyboard.press('Enter')
+  await expect(explanation).toBeHidden()
+  await expect(trigger).toBeFocused()
+})
+
+behaviorTest(['Banner'], 'sticky navigation follows a notice as it wraps and hides', async ({ page }) => {
+  await openPreview(page, 'banner')
+  const scope = page.locator('.component-doc-preview [data-ui-banner-scope]')
+  const banner = scope.locator('[data-ui-banner]')
+  const header = scope.locator('[data-ui-site-header]')
+  const top = () => header.evaluate(element => Number.parseFloat(getComputedStyle(element).insetBlockStart))
+  await expect(banner).toBeVisible()
+  await expect.poll(top).toBeCloseTo(await banner.evaluate(element => element.getBoundingClientRect().height), 1)
+  await scope.evaluate(element => {
+    element.style.width = '12rem'
+  })
+  await expect.poll(top).toBeCloseTo(await banner.evaluate(element => element.getBoundingClientRect().height), 1)
+  await banner.evaluate(element => {
+    element.hidden = true
+  })
+  await expect.poll(top).toBe(0)
+})
+
 behaviorTest(
   ['SiteHeader'],
   'SiteHeader collapses its navigation inline or as a sheet until the header widens',
@@ -729,6 +782,25 @@ behaviorTest(
     await expect.poll(isOpen).toBe(false)
     await expect(sheetToggle).toBeFocused()
 
+    // A client router can handle the link itself. Focus leaving for an ancestor
+    // on mouse down must not dismiss the sheet before that click reaches it.
+    await sheetToggle.click()
+    await expect(close).toBeFocused()
+    const pricing = sheet.getByRole('link', { name: 'Pricing', exact: true })
+    await pricing.evaluate(link => {
+      link.addEventListener(
+        'click',
+        event => {
+          event.preventDefault()
+          link.setAttribute('data-followed', 'true')
+        },
+        { once: true }
+      )
+    })
+    await pricing.click()
+    await expect.poll(isOpen).toBe(false)
+    await expect(sheet.locator('[data-followed]')).toHaveText('Pricing')
+
     await sheetToggle.click()
     await expect.poll(isOpen).toBe(true)
     // The header collapses below 40rem of its own width. At 1280px the docs preview column still holds
@@ -767,14 +839,22 @@ behaviorTest(
     await expect(field).toBeFocused()
 
     await field.fill('dialog')
-    await expect(status).toHaveText('Results found: 2')
-    await expect(results).toHaveCount(2)
+    await expect(results.nth(1)).toBeVisible()
+
+    const resultCount = await results.count()
+
+    expect(resultCount).toBeLessThanOrEqual(8)
+    await expect(status).toHaveText(`Results found: ${resultCount}`)
     await expect(results.first()).toHaveAttribute('href', /\/docs\/components\/dialog$/)
 
     await field.press('ArrowDown')
     await expect(results.first()).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await expect(results.nth(1)).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(results.first()).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(results.last()).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await expect(results.first()).toBeFocused()
 
@@ -784,9 +864,9 @@ behaviorTest(
 
     await trigger.press('Space')
     await expect(dialog).toBeVisible()
-    await expect(status).toHaveText('Results found: 2')
+    await expect(status).toHaveText(`Results found: ${resultCount}`)
 
-    await field.fill('missing')
+    await field.fill('no-such-component-0000')
     await expect(status).toHaveText('No results found.')
     await expect(results).toHaveCount(0)
 
@@ -965,6 +1045,40 @@ behaviorTest(['Command'], 'Command filters actions from its search input', async
   await expect(items.filter({ hasText: 'Create component' })).toBeHidden()
 })
 
+test('Command styles the input inside an Elements host like a direct header input', async ({ page }) => {
+  await openPreview(page, 'command')
+
+  const input = page.locator('.component-doc-preview').getByRole('searchbox', { name: 'Command search' })
+
+  const readHeader = () =>
+    input.evaluate(element => {
+      const style = getComputedStyle(element)
+
+      return {
+        background: style.backgroundColor,
+        borderBottom: style.borderBottomWidth,
+        borderTop: style.borderTopWidth,
+        minHeight: style.minHeight,
+        paddingInline: style.paddingInlineStart
+      }
+    })
+
+  const direct = await readHeader()
+
+  expect(await input.evaluate(element => element.parentElement?.firstElementChild === element)).toBe(true)
+  expect(direct.borderTop).toBe('0px')
+  // lumen-input renders its native control inside a display: contents host with the same classes.
+  await input.evaluate(element => {
+    const host = document.createElement('lumen-input')
+
+    host.setAttribute('class', element.getAttribute('class') ?? '')
+    host.style.display = 'contents'
+    element.replaceWith(host)
+    host.append(element)
+  })
+  await expect.poll(readHeader).toEqual(direct)
+})
+
 behaviorTest(['Select'], 'Select commits a keyboard option to its native form control', async ({ page }) => {
   await openPreview(page, 'select')
 
@@ -1002,12 +1116,17 @@ behaviorTest(['InputOTP'], 'InputOTP synchronizes typed digits with its visual s
   const root = page.locator('.component-doc-preview [data-ui-input-otp]')
   const input = root.locator('[data-ui-input-otp-native]')
 
+  await expect(root.getByRole('textbox', { name: 'Verification code' })).toHaveCount(1)
+  await expect(root.getByRole('button')).toHaveCount(0)
   await input.fill('')
   await input.focus()
   await page.keyboard.type('654321')
 
   await expect(input).toHaveValue('654321')
   await expect(root.locator('[data-ui-input-otp-char]')).toHaveText(['6', '5', '4', '3', '2', '1', '\u00a0', '\u00a0'])
+  await root.locator('[data-ui-input-otp-segment]').nth(2).click()
+  await expect(input).toBeFocused()
+  await expect(input).toHaveJSProperty('selectionStart', 2)
 })
 
 behaviorTest(['DataTable'], 'DataTable sorts records and reports row selection', async ({ page }) => {

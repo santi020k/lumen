@@ -183,7 +183,7 @@ class WearAccessibilityTest {
                 ) {
                     Column {
                         LumenText("Go", variant = LumenTextVariant.Label)
-                        LumenIcon(LumenIconName.Play, contentDescription = null)
+                        LumenIcon(LumenWearIcons.Plus, contentDescription = null)
                     }
                 }
             }

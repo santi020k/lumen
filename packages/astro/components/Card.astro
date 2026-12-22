@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/card.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { mergeLumenTransitionStyle, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   as?: 'article' | 'div' | 'section'
@@ -13,6 +13,11 @@ interface Props extends HTMLAttributes<'div'> {
   density?: 'comfortable' | 'compact' | 'spacious'
   glass?: boolean | 'subtle' | 'strong'
   variant?: 'default' | 'interactive' | 'muted' | 'unstyled'
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page morphs from this one; names must be unique on a page. See styles/page-transitions.css.
+   */
+  transitionName?: string
 }
 
 const {
@@ -21,6 +26,7 @@ const {
   className = '',
   density = 'comfortable',
   glass = false,
+  transitionName,
   variant = 'default',
   ...rest
 } = Astro.props
@@ -40,6 +46,9 @@ const { classList, passthrough } = resolveLumenAstroProps(
   classProp,
   className
 )
+
+// Shared-element view transitions read the name from the inline style.
+if (transitionName !== undefined) passthrough.style = mergeLumenTransitionStyle(passthrough.style, transitionName)
 ---
 
 <Tag

@@ -35,7 +35,7 @@ enum class LumenStepsLayout { List, Rail }
  * keeps the first action of a repeated value.
  */
 @Immutable
-data class LumenSpeedDialAction(val label: String, val icon: LumenIconName? = null, val value: String = label)
+data class LumenSpeedDialAction(val label: String, val icon: LumenIconResource? = null, val value: String = label)
 
 /**
  * The side a [LumenSpeedDial] opens toward. [Left] and [Right] follow the layout direction: in a

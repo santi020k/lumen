@@ -2434,6 +2434,22 @@
       "width": 454
     },
     {
+      "alt": "About header rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/about-header-dark.webp",
+        "sha256": "72929df2dcbcd110e1f8fea9491312cc0230516c209329d710006015ddf4a79d",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "40cd19c072fc96a50175f4fd038651c2f450eb8129a3b4faa3dcfcfde7f153c3",
+      "slug": "about-header",
+      "src": "/native-components/apple/about-header.webp",
+      "width": 900
+    },
+    {
       "alt": "Accordion rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3026,6 +3042,22 @@
       "width": 900
     },
     {
+      "alt": "Diagnostics controls rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/diagnostics-controls-dark.webp",
+        "sha256": "8df4dcf2eff94a537582f165cd711fc669c0ae50a96561fba4e5c8ad283a1a84",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "889ce06a0c018e04dc6baa378c40aa43adf22475b123f630f2a05238b4776d48",
+      "slug": "diagnostics-controls",
+      "src": "/native-components/apple/diagnostics-controls.webp",
+      "width": 900
+    },
+    {
       "alt": "Disclosure rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3119,6 +3151,38 @@
       "sha256": "2d1ec226fe9a60e5354091d5ade9e17c61567f6d9469b7a6172df8c03c937eee",
       "slug": "error-summary",
       "src": "/native-components/apple/error-summary.webp",
+      "width": 900
+    },
+    {
+      "alt": "External link row rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/external-link-row-dark.webp",
+        "sha256": "c0a0e37e52b89a0b68895f5ebb296bad8b2492e4ccc56751649da5e94a11473b",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "c51e6c6450029da17cad9442af59d7a426a91cd0fe8b6f0929a3c9be29996feb",
+      "slug": "external-link-row",
+      "src": "/native-components/apple/external-link-row.webp",
+      "width": 900
+    },
+    {
+      "alt": "Feedback form rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/feedback-form-dark.webp",
+        "sha256": "04b28f5db41f21612df57c23efa6521d33bc6ea2457a644b6fb995d038c99303",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "ac73f57ee22ea582a587681be33cdede3a38572d731d78a74203349d280df663",
+      "slug": "feedback-form",
+      "src": "/native-components/apple/feedback-form.webp",
       "width": 900
     },
     {

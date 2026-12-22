@@ -3707,6 +3707,12 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Native component input. See the usage example and package contract."
       },
       {
+        "name": "rail",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "isDisabled",
         "values": "boolean",
         "defaultValue": "false",
@@ -4994,7 +5000,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
   },
   "section-header": {
     "exportName": "LumenSectionHeader",
-    "code": "import { LumenSectionHeader, LumenButton, LumenText } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUISectionHeaderExample {\n  @State count:number=4\n  @Builder addProject() { LumenButton({label:'Add project',onPress:()=>{this.count++}}) }\n  build() {\n    Column({ space: 16 }) {\n      LumenSectionHeader({title:'Projects',subtitle:'Work your team is shaping',count:String(this.count),actions:this.addProject})\n    }.width('100%')\n  }\n}\n",
+    "code": "import { LumenSectionHeader, LumenButton, LumenText } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUISectionHeaderExample {\n  @State count:number=4\n  @Builder addProject() { LumenButton({label:'Add project',onPress:()=>{this.count++}}) }\n  build() {\n    Column({ space: 16 }) {\n      LumenSectionHeader({title:'Projects',subtitle:'Work your team is shaping',count:String(this.count),helpLabel:'Which projects?',helpMessage:'Includes projects shared with your team.',inlineHelp:true,actions:this.addProject})\n    }.width('100%')\n  }\n}\n",
     "api": [
       {
         "name": "title",
@@ -5012,6 +5018,42 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "name": "count",
         "values": "string",
         "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "helpLabel",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "helpMessage",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inlineHelp",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "expandedLabel",
+        "values": "string",
+        "defaultValue": "'Expanded'",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "collapsedLabel",
+        "values": "string",
+        "defaultValue": "'Collapsed'",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "closeLabel",
+        "values": "string",
+        "defaultValue": "'Close'",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -5900,7 +5942,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
   },
   "theme": {
     "exportName": "LumenTheme",
-    "code": "import { LumenTheme, LumenText, LumenFontFamily, LumenColorSchemePreference } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIThemeExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenTheme({fontFamily:LumenFontFamily.Inter,colorScheme:LumenColorSchemePreference.System}) { LumenText({text:'Theme follows system appearance.'}) }\n    }.width('100%')\n  }\n}\n",
+    "code": "import { LumenTheme, LumenText, LumenNamedThemes, LumenFontFamily, LumenColorSchemePreference } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIThemeExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenTheme({namedTheme:LumenNamedThemes.Aura,headingFamily:LumenFontFamily.Manrope,colorScheme:LumenColorSchemePreference.System}) { LumenText({text:'Theme follows system appearance.'}) }\n    }.width('100%')\n  }\n}\n",
     "api": [
       {
         "name": "colorScheme",
@@ -5921,10 +5963,22 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Bundled Lumen font family or host-registered font name."
       },
       {
+        "name": "headingFamily",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "onFontRegistrationError",
         "values": "(family: LumenFontFamily) => void",
         "defaultValue": "(_family: LumenFontFamily) => {",
         "description": "Host callback; application state and side effects stay in the caller."
+      },
+      {
+        "name": "namedTheme",
+        "values": "LumenNamedTheme",
+        "defaultValue": "Optional",
+        "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "lightColors",

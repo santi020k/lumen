@@ -35,9 +35,10 @@ private fun LumenRGBA.composeColor() = Color(red / 255f, green / 255f, blue / 25
 @Composable
 fun LumenColorPicker(
     label: String, value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier,
-    allowAlpha: Boolean = false, disabled: Boolean = false, readOnly: Boolean = false,
+    allowAlpha: Boolean = false, enabled: Boolean = true, readOnly: Boolean = false,
     palette: List<LumenColorSwatch> = emptyList(), labels: LumenColorPickerLabels = LumenColorPickerLabels()
 ) {
+    val disabled = !enabled
     val theme = LocalLumenTheme.current
     val parsed = parseLumenColor(value)
     val source = parsed?.let { formatLumenColor(it, allowAlpha) }
@@ -73,13 +74,13 @@ fun LumenColorPicker(
         }, label = labels.field, error = invalid, errorMessage = if (invalid) labels.invalid else null, enabled = enabled)
         if (hsva != null) {
             LumenSlider(labels.hue, hsva.hue.toFloat(), { change(hsva.copy(hue = it.toDouble())) },
-                valueRange = 0f..360f, valueLabel = "${hsva.hue.toInt()}°", enabled = enabled, modifier = Modifier.heightIn(min = 44.dp).semantics { contentDescription = labels.hue })
+                valueRange = 0f..360f, valueLabel = "${hsva.hue.toInt()}°", enabled = enabled, modifier = Modifier.heightIn(min = 44.dp))
             LumenSlider(labels.saturation, hsva.saturation.toFloat(), { change(hsva.copy(saturation = it.toDouble())) },
-                valueLabel = "${(hsva.saturation * 100).toInt()}%", enabled = enabled, modifier = Modifier.heightIn(min = 44.dp).semantics { contentDescription = labels.saturation })
+                valueLabel = "${(hsva.saturation * 100).toInt()}%", enabled = enabled, modifier = Modifier.heightIn(min = 44.dp))
             LumenSlider(labels.brightness, hsva.value.toFloat(), { change(hsva.copy(value = it.toDouble())) },
-                valueLabel = "${(hsva.value * 100).toInt()}%", enabled = enabled, modifier = Modifier.heightIn(min = 44.dp).semantics { contentDescription = labels.brightness })
+                valueLabel = "${(hsva.value * 100).toInt()}%", enabled = enabled, modifier = Modifier.heightIn(min = 44.dp))
             if (allowAlpha) LumenSlider(labels.alpha, hsva.alpha.toFloat(), { change(hsva.copy(alpha = it.toDouble())) },
-                valueLabel = "${(hsva.alpha * 100).toInt()}%", enabled = enabled, modifier = Modifier.heightIn(min = 44.dp).semantics { contentDescription = labels.alpha })
+                valueLabel = "${(hsva.alpha * 100).toInt()}%", enabled = enabled, modifier = Modifier.heightIn(min = 44.dp))
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
             lumenValidColorPalette(palette, allowAlpha).forEach { swatch ->

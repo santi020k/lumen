@@ -24,8 +24,8 @@ const LumenMessageSquareReplyIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M22 17a2 2 0 01-2 2H6.828a2 2 0 00-1.414.586l-2.202 2.202A.7.7 0 012 21.286V5a2 2 0 012-2h16a2 2 0 012 2z" />
-      <Path d="M16 14v-1a2 2 0 00-2-2H8" />
+      <Path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.7.7 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+      <Path d="M16 14v-1a2 2 0 0 0-2-2H8" />
       <Path d="m11 8-3 3 3 3" />
   </Svg>
 )

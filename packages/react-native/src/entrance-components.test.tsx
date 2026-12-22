@@ -16,6 +16,8 @@ interface TimingConfig {
 }
 
 const motion = vi.hoisted(() => ({
+  os: 'ios',
+  server: false,
   listeners: [] as ((value: boolean) => void)[],
   reduced: Promise.resolve<boolean>(false),
   start: vi.fn(),
@@ -23,6 +25,15 @@ const motion = vi.hoisted(() => ({
   timing: vi.fn(),
   values: [] as { setValue: ReturnType<typeof vi.fn>; value: number }[]
 }))
+
+vi.mock(import('react'), async importOriginal => {
+  const react = await importOriginal()
+  return {
+    ...react,
+    useSyncExternalStore: <T,>(subscribe: (listener: () => void) => () => void, client: () => T, server?: () => T) =>
+      react.useSyncExternalStore(subscribe, motion.server && server ? server : client, server)
+  }
+})
 
 vi.mock('react-native', () => {
   class Value {
@@ -62,7 +73,11 @@ vi.mock('react-native', () => {
       View: (props: Record<string, unknown>): ReactElement => createElement('AnimatedView', props)
     },
     Easing: { bezier: () => (value: number) => value },
-    Platform: { OS: 'ios' },
+    Platform: {
+      get OS() {
+        return motion.os
+      }
+    },
     Text: (props: Record<string, unknown>): ReactElement => createElement('Text', props)
   }
 })
@@ -82,6 +97,8 @@ afterEach(() => {
     for (const root of roots) root.unmount()
   })
 
+  motion.os = 'ios'
+  motion.server = false
   roots.length = 0
   motion.listeners.length = 0
   motion.values.length = 0
@@ -197,4 +214,31 @@ test('clamps invalid timing values', async () => {
   await render({ delay: -50, duration: Number.NaN, index: -2, stagger: Number.POSITIVE_INFINITY })
 
   expect(timingConfigs()[0]).toMatchObject({ delay: 0, duration: 300 })
+})
+
+test('static web content stays visible during hydration and later client mounts still animate', async () => {
+  motion.os = 'web'
+  motion.server = true
+  const mounted = await render()
+  expect(motion.values[0]?.value).toBe(1)
+  expect(motion.timing).not.toHaveBeenCalled()
+
+  motion.server = false
+  const { LumenEntrance } = await import('./entrance-components.js')
+  await act(async () => {
+    mounted.render(
+      <LumenEntrance>
+        <Text>Content</Text>
+      </LumenEntrance>
+    )
+    await Promise.resolve()
+  })
+  expect(motion.values).toHaveLength(1)
+  expect(motion.values[0]?.value).toBe(1)
+  expect(motion.timing).not.toHaveBeenCalled()
+
+  await render()
+  expect(motion.values[1]?.value).toBe(0)
+  expect(motion.timing).toHaveBeenCalledTimes(1)
+  expect(motion.timing).toHaveBeenCalledWith(motion.values[1], expect.objectContaining({ useNativeDriver: false }))
 })

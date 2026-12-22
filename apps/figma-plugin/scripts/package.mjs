@@ -43,7 +43,18 @@ const readManifest = async root => {
   return manifest
 }
 
-export const packagePlugin = async (root, { revision, dirty }) => {
+export const readCandidateSource = async root => {
+  const { stdout: revision } = await execute('git', ['rev-parse', 'HEAD'], { cwd: root })
+  const { stdout: status } = await execute('git', ['-c', 'core.fsmonitor=false', 'status', '--porcelain'], {
+    cwd: root
+  })
+
+  if (process.env.CI && status.trim()) throw new Error('CI packaging requires a clean checkout.')
+
+  return { revision: revision.trim(), dirty: Boolean(status.trim()) }
+}
+
+export const packagePlugin = async (root, { revision, dirty }, destination) => {
   if (!/^[a-f0-9]{40}$/u.test(revision) || typeof dirty !== 'boolean') {
     throw new Error('Packaging requires a Git commit and an explicit working-tree status.')
   }
@@ -51,7 +62,6 @@ export const packagePlugin = async (root, { revision, dirty }) => {
   const version = await readVersion(root)
   const manifest = await readManifest(root)
   const staging = await mkdtemp(join(tmpdir(), 'lumen-figma-package-'))
-  const output = join(root, 'dist/artifacts')
   const archiveName = `lumen-figma-${version}-${revision.slice(0, 12)}${dirty ? '-dirty' : ''}.zip`
 
   try {
@@ -97,9 +107,14 @@ export const packagePlugin = async (root, { revision, dirty }) => {
 
     const archiveHash = digest(await readFile(join(staging, archiveName)))
 
-    await rm(output, { recursive: true, force: true })
+    // Keep prior candidates and their checksums together, including dirty builds at the same HEAD.
+    const artifacts = join(root, 'dist/artifacts')
 
-    await mkdir(output, { recursive: true })
+    if (!destination) await mkdir(artifacts, { recursive: true })
+
+    const output = destination ?? (await mkdtemp(join(artifacts, `${archiveName.slice(0, -4)}-`)))
+
+    if (destination) await mkdir(output)
 
     await copyFile(join(staging, archiveName), join(output, archiveName))
 
@@ -115,14 +130,7 @@ export const packagePlugin = async (root, { revision, dirty }) => {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('../', import.meta.url))
-  const { stdout: revision } = await execute('git', ['rev-parse', 'HEAD'], { cwd: root })
-  const { stdout: status } = await execute('git', ['-c', 'core.fsmonitor=false', 'status', '--porcelain'], {
-    cwd: root
-  })
-
-  if (process.env.CI && status.trim()) throw new Error('CI packaging requires a clean checkout.')
-
-  const result = await packagePlugin(root, { revision: revision.trim(), dirty: Boolean(status.trim()) })
+  const result = await packagePlugin(root, await readCandidateSource(root))
 
   process.stdout.write(`Packaged ${result.archiveName} in ${result.output}.\n`)
 

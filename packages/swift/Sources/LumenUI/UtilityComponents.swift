@@ -28,7 +28,7 @@ extension View {
     /// Presented content (popovers, sheets, dialogs, menus and tooltips) inherits the environment of
     /// the control that opened it. Applied to that content, this leaves the toolbar, so its buttons
     /// and dividers keep their usual size.
-    func lumenOutsideToolbar() -> some View {
+    package func lumenOutsideToolbar() -> some View {
         environment(\.lumenToolbarScope, nil)
     }
 }
@@ -277,11 +277,12 @@ private struct LumenOdometerReel: View {
 // MARK: - Theme toggle
 
 /// A round icon button bound to the host's light or dark scheme. The sun shows in light mode and the
-/// moon in dark mode; pressing switches to the other scheme, which the host applies.
+/// moon in dark mode. With .system the icon follows SwiftUI and the first press pins the opposite scheme.
 ///
 /// Dark mode reads as on, the way `LumenToggleButton` exposes its pressed state.
 public struct LumenThemeToggle: View {
     @Binding private var scheme: LumenColorScheme
+    @Environment(\.colorScheme) private var systemScheme
     private let label: String
     private let disabled: Bool
 
@@ -292,7 +293,7 @@ public struct LumenThemeToggle: View {
     }
 
     public var body: some View {
-        let dark = scheme == .dark
+        let dark = scheme.resolved(for: systemScheme) == .dark
         let name = LumenThemeToggleMetrics.label(label)
         Button {
             scheme = dark ? .light : .dark

@@ -3,8 +3,9 @@ import { spawnSync } from 'node:child_process'
 import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
-import { checkLegacyHookFormConsumer } from './react-hook-form-legacy-consumer.mjs'
+import { checkHookFormConsumer } from './react-hook-form-consumer.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const temporaryRoot = await mkdtemp(join(tmpdir(), 'lumen-consumer-packages-'))
@@ -109,6 +110,27 @@ const checkAstroConsumer = async () => {
 
   const graph = JSON.parse(await readFile(join(consumerDirectory, '.cache/lumen/build-report.json'), 'utf8'))
 
+  // Measure packed browser output. A small lazy wrapper alone says nothing about
+  // the other chunks a route loads, so report actual assets by the modules they contain.
+  let measuredPhone = false
+  for (const asset of graph.assets) {
+    if (!asset.path.endsWith('.js')) continue
+    const modules = asset.imports.map(chain => chain.at(-1))
+    const phone = modules.some(name => name?.includes('lumen-astro/runtime/controllers/phone-input.'))
+    const relevant = modules.some(
+      name =>
+        name?.includes('lumen-core/dist/phone-loader.') ||
+        name?.includes('lumen-core/dist/icon-loader.') ||
+        name?.includes('lumen-elements/dist/chart-elements.')
+    )
+    if (!phone && !relevant) continue
+    const bytes = await readFile(join(consumerDirectory, 'dist', asset.path))
+    if (phone) measuredPhone = true
+    process.stdout.write(`Packed Astro ${asset.path}: ${bytes.length} bytes, ${gzipSync(bytes).length} gzip\n`)
+    if (phone) assert.ok(bytes.length < 500_000, 'Astro phone controller exceeds the 500 kB chunk budget')
+  }
+  assert.ok(measuredPhone, 'Build report must trace the packed Astro phone controller')
+
   assert.ok(
     graph.assets.some(asset => asset.imports.some(chain => chain.at(-1)?.startsWith('@santi020k/lumen-elements/'))),
     'Astro client build must trace packed Elements imports'
@@ -190,7 +212,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { useForm } from 'react-hook-form'
 
 import { addLumenRegistryItem, lumen } from '@santi020k/lumen'
-import { lumenComponentNames, renderLumenIconSvg } from '@santi020k/lumen-core'
+import { lumenComponentNames } from '@santi020k/lumen-core'
+import { renderLumenIconSvg } from '@santi020k/lumen-core/icons'
 import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 import { Badge, Card } from '@santi020k/lumen-react'
 import { ImageComparison } from '@santi020k/lumen-react/components/image-comparison'
@@ -213,7 +236,24 @@ for (const name of ['attachments', 'bullet-chart', 'comparison-chart', 'data-tab
 }
 assert.equal(typeof (await import('@santi020k/lumen-react/hooks')).useDialog, 'function')
 
+// Exercise public export maps against the files npm actually installed.
+for (const path of [
+  'core/phone-loader', 'core/phone-flags', 'core/icons', 'core/phone',
+  'elements/charts', 'elements/phone', 'astro/markdown', 'astro/search-dialog',
+  'react/styles/workspace-panel.css'
+]) {
+  const target = new URL(import.meta.resolve('@santi020k/lumen-' + path))
+  assert.ok((await readFile(target)).length, 'Missing packed file for ' + path)
+}
+const core = await import('@santi020k/lumen-core')
+for (const moved of ['getLumenPhoneCountry', 'getLumenIcon', 'getLumenPhoneFlagSource']) {
+  assert.equal(Object.hasOwn(core, moved), false, 'Unexpected eager core export ' + moved)
+}
 for (const target of ['astro', 'react', 'elements']) {
+  for (const name of ['banner', 'site-footer-group', 'workspace-panel']) {
+    const specifier = '@santi020k/lumen-' + target + '/styles/components/' + name + '.css'
+    assert.ok((await readFile(new URL(import.meta.resolve(specifier)))).length, specifier)
+  }
   for (const name of ['header', 'settings', 'list', 'actions']) {
     const cwd = join(process.cwd(), 'installed-recipes', target)
     const result = await addLumenRegistryItem('content-flow-' + name, { cwd, target })
@@ -375,7 +415,7 @@ assert.ok(foundationConstructors.has('lumen-visually-hidden'))
   await writeFile(
     join(consumerDirectory, 'src', 'pages', 'index.astro'),
     `---
-import { Badge, BulletChart, Card, CopyButton, Heatmap, RevealGroup, ScrollReveal, Stat } from '@santi020k/lumen-astro'
+import { Badge, Banner, BulletChart, Card, CopyButton, Heatmap, LanguageToggle, Link, RevealGroup, ScrollReveal, SiteFooterGroup, SiteHeader, Stat } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 import '@santi020k/lumen-astro/styles.css'
 import '@santi020k/lumen-elements/styles.css'
@@ -396,6 +436,15 @@ const unavailableHeatmap = [NaN, Infinity, null].map((value, index) => ({ x: ind
   <CopyButton value="Packed copy value" />
   <RevealGroup as="ul"><ScrollReveal as="li"><Stat label="Checks" value="4" /></ScrollReveal></RevealGroup>
   <p>Packed Astro consumer</p>
+  <Banner sticky>Maintenance notice</Banner>
+  <SiteHeader currentPath="/en/" items={[{ label: 'Learn', children: [{ label: 'Guides', href: '/en/' }] }]}>
+    <Link slot="brand" href="/">Acme</Link>
+    <LanguageToggle slot="actions" variant="segmented" value="en" locales={[
+      { value: 'en', label: 'English', href: '/en/' },
+      { value: 'es', label: 'Español', href: '/es/guias/' }
+    ]} />
+  </SiteHeader>
+  <SiteFooterGroup title="Resources" links={[{ label: 'Help center', href: '/help/' }]} />
   <BulletChart value={NaN} target={20} formatValue={finiteBulletValue} labels={{ invalidData: 'Invalid bullet data fallback' }} />
   <BulletChart value={10} target={Infinity} formatValue={finiteBulletValue} labels={{ invalidData: 'Invalid bullet data fallback' }} />
   {invalidRanges.map(props => <BulletChart {...props} formatValue={() => { throw new Error('Malformed ranges reached the formatter') }} labels={{ invalidData: 'Invalid bullet data fallback' }} />)}
@@ -519,11 +568,15 @@ export default function Page() {
 
   assert.equal(astroHtml.match(/Invalid bullet data fallback/g)?.length, 8)
 
+  assert.ok(astroHtml.includes('href="/es/guias/"'))
+  assert.ok(astroHtml.includes('aria-current="page"'))
+  assert.ok(astroHtml.includes('data-ui-banner'))
+  assert.ok(astroHtml.includes('href="/help/"'))
   assert.match(astroHtml, /Missing heatmap fallback/)
 
   assert.doesNotMatch(astroHtml, /data-ui-chart-datum=/)
 
-  await checkLegacyHookFormConsumer({ archives, temporaryRoot, run })
+  await checkHookFormConsumer({ archives, publishedPackageSpecs, temporaryRoot, run })
 
   process.stdout.write(
     'Packed Core, umbrella, React, React Hook Form, Elements, Astro, Next.js, and brand-icon packages passed clean-consumer smoke tests\n'

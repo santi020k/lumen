@@ -4,15 +4,24 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/install-command.css'
 
-import { lumenTerminalDefaultPrompt, resolveLumenAstroProps, resolveLumenOptionalText } from '@santi020k/lumen-core'
+import {
+  formatLumenInstallCommand,
+  type LumenInstallOperation,
+  lumenTerminalDefaultPrompt,
+  resolveLumenAstroProps,
+  resolveLumenOptionalText
+} from '@santi020k/lumen-core'
 
 import CopyButton from './CopyButton.astro'
 
 interface Props extends Omit<HTMLAttributes<'div'>, 'children'> {
   class?: string | null
   className?: string
-  /** The exact text that is shown and copied. */
+  /** The exact text to show and copy, or arguments when managers is enabled. */
   command: string
+  /** Offer pnpm, npm, yarn and bun with a shared preference. */
+  managers?: boolean
+  operation?: LumenInstallOperation
   copiedLabel?: string
   /** Accessible name for the copy button. Defaults to "Copy install command", or "Copy {label}". */
   copyLabel?: string
@@ -26,7 +35,9 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'children'> {
 const {
   class: classProp = '',
   className = '',
-  command,
+  command: input,
+  managers = false,
+  operation = 'add',
   copiedLabel = 'Command copied to clipboard',
   copyLabel,
   errorLabel = 'Could not copy the command. Select and copy it manually.',
@@ -44,10 +55,18 @@ const resolvedCopyLabel =
 const resolvedCopiedLabel = resolveLumenOptionalText(copiedLabel) ?? 'Command copied to clipboard'
 const resolvedErrorLabel =
   resolveLumenOptionalText(errorLabel) ?? 'Could not copy the command. Select and copy it manually.'
+const command = managers ? formatLumenInstallCommand(input, 'pnpm', operation) : input
 const showCopy = resolveLumenOptionalText(command) !== undefined
 ---
 
 <div aria-label={groupLabel} class:list={classList} data-slot="install-command" role="group" {...passthrough}>
+  {managers && showCopy && (
+    <lumen-install-managers
+      class="ui-install-command__managers"
+      data-command={input}
+      data-operation={operation}
+    ></lumen-install-managers>
+  )}
   <span aria-label={groupLabel} class="ui-install-command__scroll" data-slot="install-command-scroll" role="region" tabindex="0">{prompt !== '' && (
 <span
 aria-hidden="true"
@@ -68,3 +87,31 @@ class="ui-install-command__prompt"
     </span>
   )}
 </div>
+
+<script>
+  import { bindLumenInstallManagers, formatLumenInstallCommand } from '@santi020k/lumen-core'
+
+  class InstallManagers extends HTMLElement {
+    private stop?: () => void
+
+    connectedCallback() {
+      this.stop?.()
+      this.stop = bindLumenInstallManagers(this, manager => {
+        const { command, operation } = this.dataset
+        const mode = operation === 'exec' || operation === 'dev' ? operation : 'add'
+        const text = formatLumenInstallCommand(command ?? '', manager, mode)
+        const code = this.parentElement?.querySelector('code')
+        const copy = this.parentElement?.querySelector('[data-ui-copy-button]')
+
+        if (code) code.textContent = text
+        copy?.setAttribute('data-copy-value', text)
+      })
+    }
+
+    disconnectedCallback() {
+      this.stop?.()
+    }
+  }
+
+  if (!customElements.get('lumen-install-managers')) customElements.define('lumen-install-managers', InstallManagers)
+</script>

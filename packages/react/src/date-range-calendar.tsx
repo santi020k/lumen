@@ -4,7 +4,7 @@ import {
   isLumenDateRangeValid as isCalendarRangeValid,
   parseLumenDate as parseCalendarDate
 } from '@santi020k/lumen-core'
-import { ChevronLeft, ChevronRight } from '@santi020k/lumen-core/icon-data'
+import { ChevronLeft, ChevronRight } from '@santi020k/lumen-core/component-icons'
 import { type ComponentPropsWithoutRef, useEffect, useRef, useState } from 'react'
 
 import { Button } from './components.js'

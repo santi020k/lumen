@@ -100,7 +100,7 @@ export const checkAppearanceDelivery = async (browser, repo) => {
     'styles/components/code',
     'styles/components/stat'
   ])
-  const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'aura']
+  const readingNames = ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura']
   const readings = Object.fromEntries(
     await Promise.all(readingNames.map(async name => [name, await css([`styles/themes/${name}`])]))
   )
@@ -158,6 +158,31 @@ export const checkAppearanceDelivery = async (browser, repo) => {
 
   try {
     await compareNativeThemes(page, repo, siteColors, { full, base, readings, branded })
+
+    for (const preset of ['studio', 'mono', 'signal', 'aura']) {
+      const calm = preset === 'studio' || preset === 'mono'
+      const expected = calm ? ['0.75', '0.985', '0px'] : ['1.2', '0.95', '-4px']
+
+      for (const styles of [full, base + readings[preset], readings[preset] + base]) {
+        await page.setContent(`<!doctype html><html data-lumen-preset="${preset}"><style>${styles}</style>
+          <div data-lumen-preset="default"></div>
+          <div data-lumen-preset="${preset}" data-ui-motion="standard"></div>
+          <section data-ui-motion="reduce"><div data-lumen-preset="${preset}"></div></section></html>`)
+
+        const travel = await page.locator('[data-lumen-preset]').evaluateAll(elements =>
+          elements.map(element => {
+            const style = getComputedStyle(element)
+
+            return ['--_ui-motion-scale', '--ui-press-scale', '--ui-hover-lift'].map(key =>
+              style.getPropertyValue(key).trim()
+            )
+          })
+        )
+        const standard = ['1', '0.975', '-2px']
+
+        assert.deepEqual(travel, [expected, standard, standard, [expected[0], '1', '0px']], preset)
+      }
+    }
 
     const read = async (styles, theme, preset) => {
       await page.setContent(`<!doctype html><html data-theme="${theme}" data-lumen-preset="${preset}"><head>

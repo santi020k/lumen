@@ -9,6 +9,7 @@ on:
       - ".github/workflows/publish-compose.yml"
       - ".github/workflows/publish-dioxus.yml"
       - ".github/workflows/publish-gpui-ce.yml"
+      - ".github/workflows/publish-gpui-fonts.yml"
       - ".github/workflows/publish-gpui-theme.yml"
       - ".github/workflows/publish-gpui.yml"
       - ".github/workflows/verify-native-release.yml"
@@ -44,16 +45,21 @@ on:
       - "playwright.motion.config.ts"
       - "registry/native-api-baseline.json"
       - "registry/compose-api-classification.json"
-      - "registry/lumen-5-contract.json"
       - "registry/lumen-6-contract.json"
-      - "scripts/generate-v5-migration.mjs"
+      - "registry/lumen-7-contract.json"
       - "registry/web-api-baseline.json"
       - "registry/web-consumer-evidence.json"
       - "registry/swift-api-baseline.json"
+      - "registry/swift-fonts-api-baseline.json"
+      - "registry/swift-icons-api-baseline.json"
+      - "registry/swift-phone-api-baseline.json"
+      - "registry/swift-tokens-api-baseline.json"
       - "registry/swift-widget-api-baseline.json"
       - "registry/wear-api-classification.json"
       - "registry/release-manifest.json"
       - "scripts/check-swift-api-baseline.mjs"
+      - "scripts/swift-api-products.mjs"
+      - "scripts/swift-api-products.test.mjs"
       - "scripts/check-compose-api-classification.mjs"
       - "scripts/check-approved-release-revision.mjs"
       - "scripts/check-approved-release-revision.test.mjs"
@@ -81,6 +87,8 @@ on:
       - "scripts/check-web-api-baseline.test.mjs"
       - "scripts/check-web-consumer-evidence.mjs"
       - "scripts/check-web-consumer-evidence.test.mjs"
+      - "scripts/stage-v7-consumers.mjs"
+      - "scripts/stage-v7-consumers.test.mjs"
       - "scripts/check-playground-eas-version.mjs"
       - "scripts/check-playground-eas-version.test.mjs"
       - "scripts/check-react-native-peer-docs.mjs"
@@ -97,7 +105,9 @@ on:
       - "scripts/classify-workflow-paths.test.mjs"
       - "scripts/release-scope.mjs"
       - "scripts/release-scope.test.mjs"
-      - "scripts/publish-packages.mjs"
+      - "scripts/prepare-publication.mjs"
+      - "quality.yml"
+      - ".quality-version"
       - "scripts/workflow-scope.test.mjs"
       - "scripts/version-packages.mjs"
   workflow_dispatch: {}
@@ -162,9 +172,13 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
+      # The release workflow tests plan versions with quality release status.
+      - name: Set up Quality
+        uses: santi020k/quality/actions/setup-quality@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
       - name: Check repository and dependency security before builds
         # CI runs the same preflight for every pull request that targets main.
         if: needs.classify.outputs.ci-preflight != 'true'
@@ -172,7 +186,7 @@ jobs:
       - run: pnpm run check:release-manifest
       - run: pnpm run check:package-majors && pnpm run test:package-majors
       - run: node --test scripts/generate-release-manifest.test.mjs
-      - run: pnpm run check:web-api-baseline && pnpm run test:web-api-baseline && pnpm run check:v5-migration
+      - run: pnpm run check:web-api-baseline && pnpm run test:web-api-baseline
         if: needs.classify.outputs.web-contracts == 'true'
       - run: pnpm run check:web-consumer-evidence && pnpm run test:web-consumer-evidence
         if: needs.classify.outputs.web-contracts == 'true'
@@ -213,8 +227,9 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
           task-cache-path: .turbo/cache
           task-cache-key: canary-web
@@ -256,8 +271,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
           install: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -265,16 +281,13 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: 21
-          cache: gradle
-          cache-dependency-path: |
-            packages/compose/**/*.gradle*
-            packages/compose/gradle/wrapper/gradle-wrapper.properties
-            apps/playground-android/**/*.gradle*
+      - name: Restore the Compose Gradle cache
+        uses: ./.github/actions/compose-gradle-cache
       - name: Install Android platform
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           "$android_sdk_root/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-37.0" \
+            "platforms;android-37.1" \
             "build-tools;36.0.0"
       - run: pnpm install --frozen-lockfile
       - run: ./gradlew test lint apiCheck verifyMavenPublication
@@ -295,8 +308,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
           task-cache-path: .turbo/cache
           task-cache-key: canary-react-native
@@ -347,8 +361,9 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
           task-cache-path: .turbo/cache
           task-cache-key: canary-browser-${{ matrix.shard }}

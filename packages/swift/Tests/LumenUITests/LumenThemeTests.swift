@@ -7,6 +7,49 @@ import Testing
     #expect(LumenTheme.dark.scheme == .dark)
 }
 
+@Test func systemPreferenceFollowsTheHostWithoutEnforcingAnAppearance() {
+    #expect(LumenColorScheme.allCases.map(\.rawValue) == ["system", "light", "dark"])
+    #expect(LumenColorScheme(rawValue: "system") == .system)
+    #expect(LumenColorScheme.system.preferredColorScheme == nil)
+    #expect(LumenTheme.system.resolvedPreferredColorScheme(enforceColorScheme: true) == nil)
+    for host in [ColorScheme.light, .dark] {
+        let expected: LumenColorScheme = host == .dark ? .dark : .light
+        #expect(LumenColorScheme.system.resolved(for: host) == expected)
+        #expect(LumenColorScheme.light.resolved(for: host) == .light)
+        #expect(LumenColorScheme.dark.resolved(for: host) == .dark)
+        #expect(LumenTheme.system.resolved(for: host).scheme == expected)
+        #expect(LumenTheme.dark.resolved(for: host).scheme == .dark)
+        #expect(LumenTheme.light.resolved(for: host).scheme == .light)
+    }
+}
+
+@Test func systemThemesKeepCustomTreatmentsAndResolveBothPalettes() {
+    let named = LumenNamedTheme.aura.overridingColors { colors, scheme in
+        colors.overriding(accent: scheme == .dark ? .pink : .purple)
+    }
+    let custom = LumenTheme(named, scheme: .system, textStyles: LumenTextStyles(title: .headline),
+                            fontEnabled: { _ in true })
+    let glass = LumenTheme(preset: .glass, scheme: .system, appearance: LumenAppearance(radiusScale: 2))
+    let fixed = LumenTheme(colors: LumenColors.light.overriding(brand: .green), scheme: .system)
+    for host in [ColorScheme.dark, .light, .dark] {
+        let scheme: LumenColorScheme = host == .dark ? .dark : .light
+        let resolved = custom.resolved(for: host)
+        #expect(resolved.colors.accent == (host == .dark ? .pink : .purple))
+        #expect(resolved.textStyles.title == .headline)
+        #expect(resolved.fontFamily == named.typography?.family)
+        #expect(resolved.named?.motionIntensity == .expressive)
+        #expect(resolved.brandGradient?.stops == named.brandGradient?.stops(for: scheme))
+        let contrast = resolved.increasingContrast()
+        #expect(contrast.colors.line == resolved.colors.inkSoft)
+        #expect(contrast.brandGradient == nil)
+        #expect(glass.resolved(for: host).appearance.radiusScale == 2)
+        #expect(glass.resolved(for: host).colors.canvas == LumenThemePreset.glass.colors(for: scheme).canvas)
+        #expect(fixed.resolved(for: host).colors.brand == .green)
+        #expect(fixed.resolved(for: host).scheme == scheme)
+    }
+    #expect(custom.scheme == .system)
+}
+
 @MainActor @Test func glassPresetsPreserveStatusRolesAndUseSharedAppearance() {
     for scheme in [LumenColorScheme.light, .dark] {
         let theme = LumenTheme(preset: .glass, scheme: scheme)
@@ -283,24 +326,6 @@ import Testing
     #expect(LumenIconButtonMetrics.resolve(.lg, density: .regular).touchTarget == 52)
 }
 
-@Test func sharedIconCatalogHasStableUniqueNames() {
-    let icons = LumenIconName.allCases
-
-    #expect(icons.count == 2_723)
-    #expect(icons.contains(.bangladeshiTaka))
-    #expect(icons.contains(.layoutGridCircles))
-    #expect(icons.contains(.letters))
-    #expect(icons.contains(.printer3d))
-    #expect(icons.contains(.squareBookmark))
-    #expect(icons.contains(.trash))
-    #expect(["album", "trash-2", "triangle-alert", "brand:x"].allSatisfy { LumenIconName(rawValue: $0) == nil })
-    #expect(Set(icons.map(\.rawValue)).count == icons.count)
-    #expect(icons.filter { $0.rawValue.hasPrefix("brand:") }.count == 572)
-    #expect(icons.contains(.search))
-    #expect(icons.contains(.settings))
-    #expect(icons.contains(.brandGithub))
-}
-
 @Test func progressValuesAreFiniteAndClamped() {
     #expect(LumenProgressValue.resolve(value: 120, max: 100).value == 100)
     #expect(LumenProgressValue.resolve(value: -10, max: 0) == LumenProgressValue(max: 100, value: 0))
@@ -431,13 +456,13 @@ import Testing
 
 @Test func namedThemesResolvePaletteTypeShapesAndComponentActionsIndependently() {
     for scheme in [LumenColorScheme.light, .dark] {
-        let site = LumenTheme(.santi020k, scheme: scheme)
+        let site = LumenTheme(.santi020k, scheme: scheme, fontEnabled: { _ in true })
         #expect(site.actionFill == site.colors.ink)
         #expect(site.actionForeground == site.colors.surface)
         #expect(site.statusText(site.colors.danger) == (scheme == .light ? site.colors.ink : site.colors.danger))
         #expect(site.statusText(site.colors.success) == (scheme == .light ? site.colors.ink : site.colors.success))
         #expect(site.statusText(site.colors.warning) == (scheme == .light ? site.colors.ink : site.colors.warning))
-        #expect(site.successForeground != site.colors.onBrand)
+        #expect(site.successForeground == (scheme == .light ? site.colors.onBrand : site.colors.canvas))
         #expect(site.actionFill != site.linkForeground)
         #expect(site.linkForeground == site.colors.brand)
         #expect(site.chartColors.series1 == site.chartColors.sequentialMid)

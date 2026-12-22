@@ -104,6 +104,7 @@ import {
   LumenSectionHeader,
   LumenText
 } from '@santi020k/lumen-react-native'
+import { LumenChevronRightIconGraphic } from '@santi020k/lumen-react-native/icons/chevron-right'
 
 export function WorkspaceRows({ onOpen }: { onOpen: () => void }) {
   return (
@@ -111,7 +112,7 @@ export function WorkspaceRows({ onOpen }: { onOpen: () => void }) {
       <LumenSectionHeader title="Workspaces shared with your household" count="3" />
       <LumenListRow
         leading={<LumenAvatar fallback="LM" />}
-        trailing={<LumenIconButton name="chevron-right" label="Open Lumen workspace" onPress={onOpen} />}
+        trailing={<LumenIconButton icon={LumenChevronRightIconGraphic} label="Open Lumen workspace" onPress={onOpen} />}
       >
         <LumenText variant="label">Lumen workspace</LumenText>
         <LumenText tone="muted">Edited five minutes ago</LumenText>

@@ -313,8 +313,10 @@ export const componentsOutputSchema = z.strictObject({
   framework: componentFrameworkNameSchema,
   groups: z.array(dioxusGroupSchema).optional(),
   hooks: z.record(textSchema, z.strictObject(batchHookShape)).optional(),
+  icons: z.array(z.strictObject({ code: textSchema, name: textSchema, optional: z.boolean().optional() })).optional(),
   imports: stringsSchema,
   missing: z.array(z.strictObject({ message: textSchema, name: textSchema, suggestions: stringsSchema.optional() })),
+  optionalIconImports: stringsSchema.optional(),
   /** React: compact props of related catalog components the call did not request, such as DialogTitle. */
   parts: z.array(partSchema).optional(),
   recipes: z.array(

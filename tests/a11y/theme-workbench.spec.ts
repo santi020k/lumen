@@ -123,7 +123,7 @@ test('workbench controls reconnect after client navigation away and back', async
   await expect(page.locator('[data-theme-comparison]')).toHaveCSS('--brand', /^90 /u)
 })
 
-test('appearance gallery compares every scoped Lumen 6 theme in light and dark', async ({ page }) => {
+test('appearance gallery compares every scoped Lumen theme in light and dark', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lumen-theme', 'lumen-light')
   })
@@ -133,7 +133,8 @@ test('appearance gallery compares every scoped Lumen 6 theme in light and dark',
   const tiles = gallery.locator('li[data-lumen-preset]')
 
   await expect(gallery).toHaveAttribute('data-ready', 'true')
-  await expect(tiles).toHaveCount(9)
+  await expect(tiles).toHaveCount(10)
+  await expect(gallery.getByRole('heading', { level: 3, name: 'Mono', exact: true })).toBeVisible()
   await expect(gallery.getByRole('heading', { level: 3, name: 'Classic' })).toBeVisible()
   await expect(gallery.locator('li[data-lumen-preset="signal"]')).toHaveAttribute('data-lumen-scheme', 'light')
 

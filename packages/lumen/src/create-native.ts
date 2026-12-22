@@ -7,18 +7,20 @@ export interface LumenStarterRelease {
   composeVersion: string
 }
 
-// The supported Expo tuple follows pnpm-workspace.yaml's Expo catalog.
+// The supported Expo tuple follows pnpm-workspace.yaml's Expo catalog, which matches the versions
+// `expo install --check` expects for Expo SDK 58.
 export const lumenStarterToolchains = {
-  expo: '58.1.0',
-  react: '19.3.0',
-  reactNative: '0.88.1',
+  expo: '58.1.4',
+  expoReact: '19.3.0',
+  reactNative: '0.88.2',
   svg: '15.16.0',
   safeArea: '~5.11.1',
   typescript: '~6.0.3',
-  reactTypes: '19.3.3',
+  react: '19.3.1',
+  reactTypes: '19.3.4',
   reactDomTypes: '19.3.0',
-  astro: '^7.4.13',
-  vite: '^8.4.0'
+  astro: '^7.5.2',
+  vite: '^8.4.4'
 } as const
 
 const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
@@ -53,7 +55,7 @@ const expoFiles = (config: LumenCreateConfig, release: LumenStarterRelease): Lum
         dependencies: {
           '@santi020k/lumen-react-native': release.npm['@santi020k/lumen-react-native'],
           expo: lumenStarterToolchains.expo,
-          react: lumenStarterToolchains.react,
+          react: lumenStarterToolchains.expoReact,
           'react-native': lumenStarterToolchains.reactNative,
           'react-native-svg': lumenStarterToolchains.svg,
           'react-native-safe-area-context': lumenStarterToolchains.safeArea
@@ -125,8 +127,8 @@ let package = Package(
     name: "LumenStarter",
     platforms: [.iOS(.v16), .macOS(.v13)],
     products: [.library(name: "LumenStarter", targets: ["LumenStarter"])],
-    dependencies: [.package(url: "https://github.com/santi020k/lumen", exact: "${release.swiftVersion}")],
-    targets: [.target(name: "LumenStarter", dependencies: [.product(name: "LumenUI", package: "lumen")])]
+    dependencies: [.package(url: "https://github.com/santi020k/lumen-swift", exact: "${release.swiftVersion}")],
+    targets: [.target(name: "LumenStarter", dependencies: [.product(name: "LumenUI", package: "lumen-swift")])]
 )
 `
     },

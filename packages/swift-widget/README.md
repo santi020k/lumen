@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/santi020k/lumen/tree/main/packages/swift-widget"><img src="https://img.shields.io/badge/platform-WidgetKit-0369a0?style=flat-square" alt="WidgetKit package"></a>
+  <a href="https://github.com/santi020k/lumen/blob/main/Package.swift"><img src="https://img.shields.io/badge/SwiftPM-Package.swift-e34c26?style=flat-square" alt="Swift Package Manager manifest"></a>
   <a href="https://github.com/santi020k/lumen/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-13967e?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -28,18 +29,36 @@
 
 **On this page:** [Install](#install) · [Usage](#usage) · [Progress](#progress) · [Rendering and accessibility](#rendering-and-accessibility) · [Preview tools](#preview-tools) · [Resources](#resources)
 
-`LumenWidgetUI` is a focused Swift Package product for WidgetKit presentation. It contains generated
-semantic colors, spacing, and radii plus text, SF Symbol, badge, compact-stat, and determinate-progress treatments. It does
-not link `LumenUI`, application controls, timelines, App Intents, deep links, or
-container-background policy.
+`LumenWidgetUI` is a focused Swift Package product for WidgetKit presentation. It contains text,
+SF Symbol, badge, compact-stat, and determinate-progress treatments, and re-exports the generated
+semantic colors, spacing, and radii it shares with `LumenUI`: `LumenColors`, `LumenSpacing`, and
+`LumenRadius` are the same types in an app and its widget. It carries no resources and does not
+link `LumenUI`, application controls, timelines, App Intents, deep links, or container-background
+policy.
 
 ## Install
 
-In Xcode, add `https://github.com/santi020k/lumen` through **File → Add Package Dependencies**.
-Follow the [Swift package installation policy](https://github.com/santi020k/lumen/blob/main/packages/swift/README.md)
-for the current version and reproducible resolution. Choose the `LumenWidgetUI` product for the
-widget extension target. The package requires Swift 6; check the native compatibility guide below
-for platform support.
+Use Swift Package Manager with Swift 6. If your app already uses Lumen, select its existing
+package and add the **LumenWidgetUI** product to the widget extension target.
+
+In Xcode, choose **File → Add Package Dependencies**. For Lumen 7, use
+`https://github.com/santi020k/lumen-swift` once the release appears in the
+[Swift mirror tags](https://github.com/santi020k/lumen-swift/tags) and select `LumenWidgetUI`
+for the extension. For [v6.1.0](https://github.com/santi020k/lumen/releases/tag/v6.1.0),
+use `https://github.com/santi020k/lumen` at **Exact Version** `6.1.0`.
+
+Copy the Lumen 7 package URL for Xcode.
+
+```text
+https://github.com/santi020k/lumen-swift
+```
+
+For a Swift package, add the [v7 package dependency](../swift/README.md#lumen-7-in-packageswift)
+once, then include this product in the widget target's dependencies.
+
+```swift
+.product(name: "LumenWidgetUI", package: "lumen-swift")
+```
 
 ## Usage
 
@@ -52,7 +71,7 @@ import WidgetKit
 
 struct StatusWidgetView: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: LumenWidgetSpacing.sm) {
+        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             LumenWidgetBadge(
                 .verbatim("Ready"),
                 iconSystemName: "checkmark.circle.fill",

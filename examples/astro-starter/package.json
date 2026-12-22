@@ -2,7 +2,7 @@
   "name": "lumen-astro-starter",
   "version": "1.0.0",
   "private": true,
-  "description": "Five free Astro templates built with Lumen UI 6: landing page, storefront, dashboard, portfolio, and blog.",
+  "description": "Five free Astro templates with Lumen UI 7, twelve themes and a live brand palette editor.",
   "keywords": [
     "astro",
     "astro-template",
@@ -28,16 +28,16 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
-    "@santi020k/lumen-astro": "^6.0.0",
-    "@santi020k/lumen-core": "^6.0.0",
-    "astro": "^7.4.13"
+    "@astrojs/sitemap": "^3.7.8",
+    "@santi020k/lumen-astro": "^7.0.0",
+    "@santi020k/lumen-core": "^7.0.0",
+    "astro": "^7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "typescript": "^6.0.3"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=22.23.4"
   }

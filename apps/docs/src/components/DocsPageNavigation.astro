@@ -251,7 +251,7 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
   @media (prefers-reduced-motion: reduce) { .docs-page-navigation :global(.docs-page-navigation__chevron) { transition: none; } }
   .docs-page-navigation__label { flex-shrink: 0; color: hsl(var(--ink)); font-weight: 800; }
   .docs-page-navigation__current { min-width: 0; overflow: hidden; color: hsl(var(--ink-soft)); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-  .docs-page-navigation :global(.docs-page-navigation__panel) { position: absolute; z-index: 30; top: calc(100% + 0.5rem); inset-inline-start: 0; width: min(22rem, 100%); overflow: auto; max-height: min(55dvh, 26rem); margin: 0; padding: var(--ui-space-sm); border: 1px solid hsl(var(--line)); border-radius: 0.65rem; background: hsl(var(--surface)); box-shadow: 0 8px 24px hsl(var(--ink) / 0.1); overscroll-behavior: contain; }
+  .docs-page-navigation :global(.docs-page-navigation__panel) { position: absolute; z-index: 30; top: calc(100% + 0.5rem); inset-inline-start: 0; width: min(22rem, 100%); overflow: auto; max-height: min(55dvh, 26rem); margin: 0; padding: var(--ui-space-sm); border: 1px solid hsl(var(--line)); border-radius: 0.65rem; background: hsl(var(--surface)); box-shadow: 0 8px 24px hsl(var(--docs-shadow-color) / 0.1); overscroll-behavior: contain; }
   .docs-page-navigation ol { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
   .docs-page-navigation li { min-width: 0; }
   .docs-page-navigation :global([data-docs-page-link]) { display: flex; align-items: center; min-height: 2.75rem; padding: 0.55rem 0.75rem; border-radius: 0.4rem; color: hsl(var(--ink-soft)); font-size: 0.8125rem; font-weight: 600; line-height: 1.5; text-decoration: none; }

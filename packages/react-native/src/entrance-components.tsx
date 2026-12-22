@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode, useEffect, useState } from 'react'
+import { type ReactElement, type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
 import { AccessibilityInfo, Animated, Easing, Platform, type ViewProps } from 'react-native'
 
 import type { LumenViewRef } from './native-ref-types.js'
@@ -20,6 +20,9 @@ export interface LumenEntranceProps extends Omit<ViewProps, 'children'> {
 }
 
 const defaultStagger = 40
+const subscribe = () => () => undefined
+const serverRender = () => true
+const clientRender = () => false
 // Remember the last platform answer so later entrances can render their final state on the
 // first frame instead of waiting for the asynchronous accessibility query.
 let knownReducedMotion: boolean | undefined
@@ -53,12 +56,18 @@ export const LumenEntrance = ({
   ...props
 }: LumenEntranceProps): ReactElement => {
   const theme = useLumenTheme()
-  const [progress] = useState(() => new Animated.Value(knownReducedMotion === true ? 1 : 0))
+  // Freeze the hydration decision for this mount. A static export should never disappear
+  // while React attaches listeners, even before the motion preference has resolved.
+  const hydrating = useSyncExternalStore(subscribe, clientRender, serverRender)
+  const [staticWeb] = useState(() => Platform.OS === 'web' && hydrating)
+  const [progress] = useState(() => new Animated.Value(staticWeb || knownReducedMotion === true ? 1 : 0))
   const startDelay = resolveEntranceDelay({ delay, index, stagger })
   const animationDuration = nonNegative(duration, theme.durations.slow)
   const rise = nonNegative(distance, theme.spacing.md)
 
   useEffect(() => {
+    if (staticWeb) return
+
     let active = true
     let animation: Animated.CompositeAnimation | undefined
 
@@ -118,7 +127,7 @@ export const LumenEntrance = ({
 
       subscription.remove()
     }
-  }, [animationDuration, progress, startDelay])
+  }, [animationDuration, progress, startDelay, staticWeb])
 
   return (
     <Animated.View

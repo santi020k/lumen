@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -59,9 +59,9 @@
 
 </details>
 
-> **Lumen 4:** Read the
-> [migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-to-lumen.md) before upgrading.
-> Use the adapter version in the release manifest; playground store delivery has separate gates.
+> This guide covers Lumen 7. If the npm badge still shows v6, follow the
+> [v6 guide](https://github.com/santi020k/lumen/tree/v6.1.0/packages/react-native#install)
+> for the published package.
 
 ## Action hierarchy and semantic tone
 
@@ -98,24 +98,33 @@ matching the web control height.
 
 ```tsx
 <LumenButton intent="outline" onPress={preview}>Preview</LumenButton>
-<LumenIconButton intent="outline" label="Settings" name="settings" onPress={openSettings} />
+<LumenIconButton icon={LumenSettingsIconGraphic} intent="outline" label="Settings" onPress={openSettings} />
 ```
 
 ## Install
 
-Install the package and its required SVG peer in an existing Expo or React Native application:
+React 19.2 and React Native 0.86.2 or newer are application-provided peer dependencies.
+In an existing Expo or React Native app, install the adapter and its required SVG peer
+(`react-native-svg` 12 through 15).
 
 ```bash
 pnpm add @santi020k/lumen-react-native react-native-svg
-# or: npm install @santi020k/lumen-react-native react-native-svg
 ```
 
-Date fields live in `@santi020k/lumen-react-native/datetime`. Add the optional picker peer only when
-the application uses that subpath:
+With npm, use the equivalent command.
 
 ```bash
-pnpm add @react-native-community/datetimepicker
+npm install @santi020k/lumen-react-native react-native-svg
 ```
+
+Only date and time fields from `@santi020k/lumen-react-native/datetime` need the picker.
+
+```bash
+pnpm add @react-native-community/datetimepicker@^9.1.0
+```
+
+If you added a native dependency to a custom build, rebuild the app before trying the
+[first screen](#usage).
 
 ### HarmonyOS NEXT (preview)
 
@@ -128,20 +137,12 @@ versions, Metro setup and verification status.
 
 ## Usage
 
-React 19.2 and React Native 0.86.2 or newer are application-provided peer dependencies. Mount one
-`LumenProvider` near the application root; no stylesheet, safe-area package, or web runtime is
-required:
+Mount one `LumenProvider` near the application root. It works without a stylesheet,
+safe-area package or web runtime.
 
 ```tsx
-import {
-  createLumenTheme,
-  LumenButton,
-  LumenIconButton,
-  LumenProvider,
-  LumenSurface,
-  LumenText,
-  type LumenTheme
-} from '@santi020k/lumen-react-native'
+import { LumenButton, LumenIconButton, LumenProvider, LumenSurface, LumenText } from '@santi020k/lumen-react-native'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
 
 export function App() {
   return (
@@ -149,12 +150,18 @@ export function App() {
       <LumenSurface>
         <LumenText variant="title">Welcome</LumenText>
         <LumenButton onPress={() => {}}>Continue</LumenButton>
-        <LumenIconButton name="search" label="Search" onPress={() => {}} />
+        <LumenIconButton icon={LumenSearchIconGraphic} label="Search" onPress={() => {}} />
       </LumenSurface>
     </LumenProvider>
   )
 }
 ```
+
+Components import only the icons they draw. Pass an icon as a graphic, such as
+`LumenSearchIconGraphic` from `@santi020k/lumen-react-native/icons/search`; see
+[icons](#canonical-per-icon-imports). The phone field lives in
+[`@santi020k/lumen-react-native/phone`](#phone-input), and themes render the system font until you
+opt in to [bundled fonts](#default-typography).
 
 Start the application with its normal Expo or React Native command:
 
@@ -290,7 +297,7 @@ that no longer fits truncates. `LumenButton` reports `loading` as busy through b
 `accessibilityState` and `aria-busy`, which react-native-web reads.
 
 ```tsx
-<LumenListRow leading={<LumenIcon decorative name="folder" />} onPress={openProject} selected={isOpen}>
+<LumenListRow leading={<LumenIcon decorative icon={LumenFolderIconGraphic} />} onPress={openProject} selected={isOpen}>
   <LumenText variant="label">Lumen UI</LumenText>
 </LumenListRow>
 <LumenSettingsGroup>
@@ -358,7 +365,8 @@ dialog's cancel, confirm, loading, and destructive props; dismissal waits while 
 keyboard avoidance, optional scrolling and pull-to-refresh, a centered 720-point readable width on
 tablets (`maxContentWidth={null}` opts out), and pinned header and footer slots. `LumenEntrance`
 fades and rises content once with React Native `Animated`, staggers lists through `index`, and renders
-the final state immediately when reduce motion is on. None of them add a runtime dependency.
+the final state immediately when reduce motion is on. Static web exports stay visible through
+hydration. Content mounted later on the client can still animate.
 `LumenFieldGroup.requiredLabel` and `LumenTabs.panelAccessibilityLabel` accept translated spoken
 text. A tab panel otherwise uses its selected tab's visible label without an English suffix.
 Text fields inherit the field group's label only when no explicit native or ARIA label is supplied.
@@ -367,8 +375,9 @@ Native `accessibilityLabelledBy` accepts one or more consumer-owned label IDs wi
 Checkbox and Toggle expose their visible `description` as an accessibility hint unless the consumer
 supplies `accessibilityHint`, including an intentionally empty hint.
 Cards accept semantic `padding` and `radius` roles while preserving the extra-large/large defaults.
-Status bars use a distinct decorative icon for every tone and accept `iconName` when a product needs
-a more specific symbol, so visual status is not conveyed by color alone.
+Status bars use a distinct decorative icon for every tone and accept an `icon` graphic, such as
+`LumenWifiOffIconGraphic` from `/icons/wifi-off`, when a product needs a more specific symbol, so
+visual status is not conveyed by color alone.
 
 ## React hooks
 
@@ -483,13 +492,15 @@ semantics:
 Use `LumenNavigationBar` for a small set of peer app destinations. The application still owns the
 router, navigation history, and selected screen. Items support dot, text, and capped count badges;
 `onReselect` handles app-owned scroll-to-top, refresh, or nested-stack behavior. Give each item a
-shared catalog icon with `iconName` (and optionally `selectedIconName`), or a custom graphic
-component with `icon` and `selectedIcon`; an item takes one source for each, not both:
+graphic with `icon`, and optionally a `selectedIcon` for the selected destination:
 
 ```tsx
+import { LumenBellIconGraphic } from '@santi020k/lumen-react-native/icons/bell'
+import { LumenHouseIconGraphic } from '@santi020k/lumen-react-native/icons/house'
+
 const destinations = [
-  { iconName: 'house', label: 'Home', value: 'home' },
-  { badge: 3, iconName: 'bell', label: 'Updates', value: 'updates' }
+  { icon: LumenHouseIconGraphic, label: 'Home', value: 'home' },
+  { badge: 3, icon: LumenBellIconGraphic, label: 'Updates', value: 'updates' }
 ] as const
 
 ;<LumenNavigationBar
@@ -541,13 +552,14 @@ for application events such as destination changes or completing a refresh.
 
 The package intentionally uses native numeric dimensions and hexadecimal colors instead of CSS
 values. Components use native accessibility roles, states, touch targets, and refs without depending
-on the DOM or the Lumen web runtime. `LumenIcon` and `LumenIconButton` accept every canonical Lucide
-name, such as `search`, `settings`, and `circle-exclamation-point`, plus namespaced Font Awesome Free
-brands such as `brand:github`. These render the same Lumen-managed geometry as the SwiftUI, Compose,
-and web adapters. The exported `lumenIconNames` array contains the complete 2,723-entry native
-catalog. Former Lucide names such as `trash-2` and `triangle-alert` were removed in 6.0.
-Applications can still pass any graphic component with `color`, `size`, and `strokeWidth` props
-through `icon`; Lucide React Native components work directly. Standalone icons are decorative unless
+on the DOM or the Lumen web runtime. `LumenIcon` and `LumenIconButton` draw a graphic passed as
+`icon`. Every canonical Lucide icon, such as `search`, `settings`, and `circle-exclamation-point`,
+and every namespaced Font Awesome Free brand, such as `brand:github`, has its own module under
+`@santi020k/lumen-react-native/icons/<name>`. These render the same Lumen-managed geometry as the
+SwiftUI, Compose, and web adapters. Former Lucide names such as `trash-2` and `triangle-alert` were
+removed in 6.0. Names of icons Lucide renamed later, such as `unlink` for `link-broken`, keep their
+modules and draw the renamed icon. Applications can also pass any graphic component with `color`,
+`size`, and `strokeWidth` props; Lucide React Native components work directly. Standalone icons are decorative unless
 given a label, while every `LumenIconButton` requires an accessible label and supports `loading` to
 swap its artwork for a hidden spinner while marking the button `busy` and `disabled`. `LumenSpinner`
 defaults to `"Loading"` (`progressbar`), inherits control content color, and accepts `decorative` to
@@ -558,10 +570,19 @@ On React Native Web, each radio group and segmented control has one tab stop. Ar
 selection between enabled options. Home and End choose the first and last enabled options.
 Modified keys remain available for browser and assistive technology shortcuts.
 
-Use `LumenPhoneInput` when an application needs a localized country picker and a validated E.164
-result:
+### Phone input
+
+Use `LumenPhoneInput` from `@santi020k/lumen-react-native/phone` when an application needs a
+localized country picker and a validated E.164 result. The root entry leaves the phone field out,
+so apps without one bundle no phone code.
 
 ```tsx
+import {
+  createEmptyLumenPhoneNumber,
+  getLumenPhoneCountry,
+  LumenPhoneInput
+} from '@santi020k/lumen-react-native/phone'
+
 const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
 if (!colombia) throw new Error('Missing Colombia metadata')
 
@@ -575,6 +596,15 @@ const [phone, setPhone] = useState(() => createEmptyLumenPhoneNumber(colombia))
 ```
 
 Persist or dial `phone.e164` only when `phone.isValid` is true.
+
+The field loads each flag and the phone engine, libphonenumber-js with its metadata, the first time
+it shows them. React Native web is browser code, and Expo web splits them into their own chunks.
+Until the engine loads, the field accepts typing and country choices, keeps the number as typed,
+reports `isValid: false` and `e164: null`, and shows no validation error. Once it loads, the field
+formats the number and reports it again. The flag slot stays empty until its flag loads. Tests that
+read validity right after rendering await `loadLumenPhoneEngine` from `/phone` first. Native code
+that resolves a number outside the field can import the synchronous `resolveLumenPhoneNumber` from
+`@santi020k/lumen-core/phone`.
 
 Use `LumenImage` for native image sources that need shared contain or cover fitting, an optional
 aspect ratio, semantic corner radius, and decorative-or-labeled accessibility behavior. React
@@ -665,6 +695,11 @@ scope. Themes resolve from Lumen foundations for the selected scheme. Applicatio
 to `createLumenTheme` take precedence over the definition. A complete `theme` on the provider takes
 precedence over its other settings.
 
+Aura and Signal use expressive motion, Studio uses calm motion, and other themes use standard
+motion. Each `LumenThemeScope` follows its own definition. Set `motionIntensity="standard"` on
+`LumenProvider` to override preset defaults in all its scopes. When you supply a complete `theme`,
+its resolved motion intensity applies to the scopes too.
+
 Recoloring the brand fill drops the definition's brand gradient, as the web palette reset does. When
 `colors` replaces `brandSolid` or `onBrand` with a different value, the resolved theme has no
 `appearance.brandGradient`, so actions fill with your solid color. Pass `appearance.brandGradient` to
@@ -685,16 +720,29 @@ const custom = createLumenTheme('light', {
 
 ### Default typography
 
-The default and Glass presets and `santi020kTheme` use bundled Inter on iOS, as on the web.
-`santi020kTheme` keeps the default heading weight and tracking. Register Inter before rendering, using the optional font
-entrypoint with your existing font loader. For Expo, pass this map to `useFonts` and handle both
-its loaded and error states as shown in the named-theme example below:
+Themes render the platform font by default, so text shows on the first frame and the app bundles
+no font. Bundled fonts are an opt-in: register them, then pass `fonts="bundled"` to
+`LumenProvider`, or `fonts: 'bundled'` to `createLumenTheme`. `LumenThemeScope` follows its
+provider. With bundled fonts, the default and Glass presets and `santi020kTheme` use Inter on iOS,
+as on the web, and each named theme uses its own family with its heading weight and tracking.
+`santi020kTheme` keeps the default heading weight and tracking.
+
+Register Inter before rendering, using the optional font entrypoint with your existing font loader.
+For Expo, pass this map to `useFonts` and handle both its loaded and error states as shown in the
+named-theme example below:
 
 ```tsx
 import { lumenThemeFonts } from '@santi020k/lumen-react-native/fonts'
 
 const fonts = { [lumenThemeFonts.inter.family]: lumenThemeFonts.inter.source }
+
+// After useFonts(fonts) settles:
+<LumenProvider fonts="bundled">{children}</LumenProvider>
 ```
+
+Without `fonts="bundled"`, a definition's typography that names a bundled font is ignored with its
+heading weight and tracking. Typography without a bundled `font`, your own registered family,
+always applies.
 
 Android keeps the system font unless the app registers static Inter weights and sets
 `appearance.androidFontFamily` to that registered family. The variable-font limitations below
@@ -706,12 +754,12 @@ also apply to Inter. Explicit appearance overrides remain available. See the
 Import `classicTheme` from `/themes/classic` to keep the Lumen 5 default look: warm paper neutrals,
 a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic keeps the default
 rounded controls, token depth and comfortable density. Register its bundled Montserrat font as
-described below, or set `typography: null` to keep system fonts.
+described below and opt in with `fonts="bundled"`; otherwise it keeps the system font.
 
 ### Luminous, Voltage, Signal, Studio and Aura
 
 Import `luminousTheme`, `voltageTheme`, `signalTheme`, `studioTheme` and `auraTheme` from
-`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio` and `/themes/aura`. Each one
+`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio`, `/themes/mono` and `/themes/aura`. Each one
 also carries typography, control shape, depth, outline width and density:
 
 | Theme    | Font                              | Actions                        | Depth                       | Density     |
@@ -779,10 +827,10 @@ a brand-tinted glow. Compact density only reduces vertical padding. Controls kee
 for controls.
 
 The fonts ship in the package under the SIL Open Font License (see `FONT_NOTICES.md`). The app
-registers them. Lumen does not depend on `expo-font`. On iOS, text that names an unregistered family
-renders in the system font. Expo can print a development warning, so register the fonts before you
-render themed text. To keep system fonts everywhere, set `typography: null`, as in
-`{ ...signalTheme, typography: null }`.
+registers them and opts in with `fonts="bundled"`. Lumen does not depend on `expo-font`. On iOS,
+text that names an unregistered family renders in the system font. Expo can print a development
+warning, so register the fonts before you render themed text. Without the opt-in, themes keep the
+system font and no Lumen module references a font asset.
 
 **Android keeps the system font by default.** Each bundled font is one variable TrueType file.
 React Native Android reads asset fonts only as `fonts/<family>.ttf` for regular text and
@@ -820,7 +868,7 @@ export function App() {
   if (!loaded && !error) return null
 
   return (
-    <LumenProvider definition={luminousTheme}>
+    <LumenProvider definition={luminousTheme} fonts="bundled">
       <Root />
     </LumenProvider>
   )
@@ -974,7 +1022,7 @@ unrelated actions independently named instead of making their parent row another
 
 ### Phone presentation in v4
 
-`LumenPhoneInput` uses bundled flag artwork and a continuous control frame, and accepts `readOnly`
+`LumenPhoneInput` uses Lumen flag artwork and a continuous control frame, and accepts `readOnly`
 in addition to `enabled`. Read-only fields also lock country selection. `LumenCountryFlag` and
 `LumenPhoneNumberView` expose the same artwork and normalized read-only phone presentation.
 Country names and calling codes remain the accessible selector label. The flag source and license
@@ -984,7 +1032,7 @@ are documented in [flags/README.md](https://github.com/santi020k/lumen/blob/main
 
 For screens using only text, surfaces, buttons, fields, badges, dividers, and spinners, use the
 optional foundations entrypoint. It shares the root implementation and theme context while avoiding
-the root catalog, chart, phone, and icon lookup imports. Mixing entrypoints uses the same provider.
+the root catalog and chart imports. Mixing entrypoints uses the same provider.
 
 ```tsx
 import { LumenButton, LumenProvider } from '@santi020k/lumen-react-native/foundations'
@@ -994,23 +1042,22 @@ import { LumenButton, LumenProvider } from '@santi020k/lumen-react-native/founda
 </LumenProvider>
 ```
 
-Native adapters consume focused core entrypoints so the root native catalog does not also load the
-web icon lookup catalog. Named native icons remain available with the same API.
+Native adapters consume focused core entrypoints, and the root entry imports neither the icon
+catalog nor phone code.
 
 Run `pnpm run measure:react-native-imports` from the repository to compare production Hermes
-bytecode for a platform baseline, root button, root icon, foundation button, and matching
-four-icon navigation fixtures using root or static graphics imports. Both static graphics
-fixtures and the public per-icon fixture use canonical generated artwork and retain the existing overhead budget. Build time is a
-local build measurement; it does not establish native startup latency or scrolling performance.
+bytecode for a platform baseline, root button, root icon, foundation button, named icons from
+`/icons`, and matching four-icon navigation fixtures using root or static graphics imports. Build
+time is a local build measurement; it does not establish native startup latency or scrolling
+performance.
 
 ### Static graphic imports
 
 For app-owned SVG components, import `LumenIcon` and `LumenIconButton` from
 `@santi020k/lumen-react-native/graphics`. This entrypoint shares the root rendering, theme,
-touch-target, and accessibility behavior without loading the named icon catalog. Its `icon` prop
-is required; named `name` lookups remain available from the package root. Graphic components accept
-`LumenIconGraphicProps` (`color`, `size`, and `strokeWidth`). Do not import the root catalog to
-construct a static graphic, since that restores its eager import cost.
+touch-target, and accessibility behavior. Its `icon` prop is required, as at the root. Graphic
+components accept `LumenIconGraphicProps` (`color`, `size`, and `strokeWidth`). Do not import the
+`/icons` catalog to construct a static graphic, since that restores its eager import cost.
 
 ```tsx
 import { LumenIcon, LumenProvider } from '@santi020k/lumen-react-native/graphics'
@@ -1024,10 +1071,10 @@ import { SearchGraphic } from './SearchGraphic'
 ### Canonical per-icon imports
 
 Use `@santi020k/lumen-react-native/icons/<name>` for canonical artwork without loading the full
-named catalog. Each module exports one graphic. Pair it with the `graphics` entrypoint:
+named catalog. Each module exports one graphic. Pass it to any icon prop:
 
 ```tsx
-import { LumenIcon, LumenProvider } from '@santi020k/lumen-react-native/graphics'
+import { LumenIcon, LumenProvider } from '@santi020k/lumen-react-native'
 import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
 
 ;<LumenProvider>
@@ -1037,9 +1084,22 @@ import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/sear
 
 Icon paths use the catalog name; replace the brand namespace colon with a hyphen:
 `brand:github` becomes `icons/brand-github`, exporting `LumenBrandGithubIconGraphic`.
-The root `name` lookup remains available for dynamic choices and retains its full catalog.
-The generator emits both representations from the same artwork and rendering function; the root
-keeps its compact single-module layout to avoid thousands of module records in Hermes bundles.
+For icons chosen at runtime, such as names stored in settings, `@santi020k/lumen-react-native/icons`
+exports `LumenIcon` and `LumenIconButton` that take a `name`, with `lumenIcons`, `lumenIconNames`,
+`getLumenIconGraphic` and the `LumenIconName` type. That entry bundles the whole 2,782-icon catalog,
+so import it only on screens that need it:
+
+```tsx
+import { LumenIcon, type LumenIconName } from '@santi020k/lumen-react-native/icons'
+
+const SavedShortcut = ({ icon, label }: { icon: LumenIconName; label: string }) => (
+  <LumenIcon label={label} name={icon} />
+)
+```
+
+The generator emits both representations from the same artwork and rendering function; the
+catalog keeps its compact single-module layout to avoid thousands of module records in Hermes
+bundles.
 Labels, decorative treatment, themes and touch targets remain the responsibility of `LumenIcon`
 and `LumenIconButton`. The same `react-native-svg` peer is required.
 
@@ -1103,11 +1163,11 @@ data work together. Domains include zero and all measurements; invalid inputs fa
 Null values stay distinct from zero. See the [chart guide](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md#actual-values-and-targets)
 for the input, localization, and domain contracts.
 
-### React Native 0.88.1 live iOS text resizing
+### React Native 0.88 live iOS text resizing
 
 This renderer version can retain stale text geometry after a live system Text Size change.
 The Lumen playground applies the exact-version source patch in
-`patches/react-native@0.88.1.patch` and builds iOS React Native from source. See
+`patches/react-native@0.88.2.patch` and builds iOS React Native from source. See
 [the playground instructions](https://github.com/santi020k/lumen/blob/main/apps/playground-react-native/README.md#live-ios-text-resizing)
 for the patch, rebuild requirements, and mounted-draft regression check. Installing Lumen alone
 does not change the host application's native renderer. Native font scaling remains enabled.
@@ -1343,7 +1403,8 @@ Licensed under [MIT](https://github.com/santi020k/lumen/blob/main/LICENSE); thir
 
 Import `classicTheme` from `@santi020k/lumen-react-native/themes/classic` and pass it as
 `definition` to `LumenThemeScope`. Register `lumenThemeFontSources(classicTheme)` through
-the optional `/fonts` entrypoint before rendering Montserrat on iOS. Android keeps its
+the optional `/fonts` entrypoint and pass `fonts="bundled"` to the provider before rendering
+Montserrat on iOS. Android keeps its
 system fallback unless static weights are registered using `androidFamily` as described above.
 Classic restores warm neutrals, teal actions, and 6/10/12px radii. Native charts use teal
 series 1 and the existing named-theme scale mapping; sequential middle/high values are not
@@ -1438,8 +1499,10 @@ Meter; invalid counts retain the continuous ring. Gaps do not round partial valu
 `valueLabel`, such as "3 of 5 seats", for the single accessible measurement.
 
 `LumenKanbanBoard` and `LumenKanbanColumn` accept `onMove(detail)` in addition to their existing
-controlled-state callbacks. `LumenKanbanMoveDetail` contains `card`, `fromColumnId`, `toColumnId`,
-`fromIndex` and `toIndex`. Indices are zero-based and the destination is measured after removal.
+controlled-state callbacks. `LumenKanbanMoveDetail` is the core shape web Kanban reports:
+`itemId`, `fromColumn`, `toColumn`, an optional `beforeId` naming the card the moved card lands
+before (left out when it lands last), and `input`, `pointer` for a drag and `keyboard` for the move
+buttons.
 The detail callback follows the state callback for valid drag or accessible-control requests;
 no-op, disabled, read-only or capacity-blocked requests emit nothing. The host still owns persistence
 and confirmation: a move request is not evidence that saving succeeded.
@@ -1574,9 +1637,9 @@ Odometer planning, secret masks and labels, and locale labels come from the `@sa
 const toast = useToast()
 
 <LumenToolbar label="Text formatting">
-  <LumenToggleButton icon="letter-b" iconOnly label="Bold" pressed={bold} onPressedChange={setBold} />
+  <LumenToggleButton icon={LumenLetterBIconGraphic} iconOnly label="Bold" pressed={bold} onPressedChange={setBold} />
   <LumenDivider />
-  <LumenIconButton label="Insert link" name="link" onPress={insertLink} />
+  <LumenIconButton icon={LumenLinkIconGraphic} label="Insert link" onPress={insertLink} />
 </LumenToolbar>
 <LumenAnimatedNumber decimals={1} suffix="%" value={99.8} />
 <LumenSecretValue autoHideAfter={30_000} label="API key" loadValue={fetchKey} onCopy={Clipboard.setStringAsync} />
@@ -1636,3 +1699,90 @@ const toast = useToast()
   it again, while `update` keeps its place. Durations past the 2,147,483,647 ms timer limit are capped.
   Generated ids never reuse an id you passed. The `toast` prop needs only `toasts`, `dismiss`, `pause`,
   and `resume`, so the whole `useToast()` result fits.
+
+## Page layouts and safe areas
+
+Pass host-provided `safeAreaInsets` to `LumenProvider`. Screens, sheets, dialogs and menus inherit
+each edge separately. A local zero removes an already-consumed edge. Custom layouts can read the
+same values with `useLumenSafeAreaInsets()`. No safe-area library is required.
+
+```tsx
+;<LumenProvider safeAreaInsets={insets}>
+  <LumenScreen header={<LumenPageHeader title="Accounts" back={{ label: 'Back', onPress: goBack }} />}>
+    <LumenStack gap="md">
+      <LumenText variant="headline">Balances</LumenText>
+      <LumenText>Updated today</LumenText>
+    </LumenStack>
+  </LumenScreen>
+</LumenProvider>
+```
+
+`LumenStack` supports row and column directions, wrapping, alignment and spacing tokens.
+`display`, `headline` and `titleSm` use the heading face and default to the header accessibility role.
+The stack, page header and insets hook also ship in the `/foundations` entry.
+
+## Workspace panels and support feedback
+
+`LumenWorkspacePanel` keeps heading actions independent of the body. Use `layout="rail"` to
+move the heading beside the content on wide panels at normal font scales. Use `padded={false}`
+for content with its own insets. For app destinations use `LumenNavigationBar` with
+`layout="bar"` or `layout="rail"`. `LumenCollapsibleNavigationBar` supports the same choices.
+
+A definition's `typography.headingFamily` names an app-registered heading face. Use
+`androidHeadingFamily` for a family with static weights on Android. Both default to the
+corresponding body family. On the web, the heading stack falls back through the body face.
+
+This support feedback recipe uses a screen-owned draft. Validate and submit in the app,
+prevent duplicate requests, retain the message on failure and show the retry time for a
+rate limit. Clear the draft only after success. Omit `mode` for popover help.
+
+```tsx
+;<LumenWorkspacePanel title="Support" layout="rail">
+  <LumenSectionHeader
+    title="Feedback"
+    help={{ label: 'What should I include?', message: 'Describe what happened. Omit passwords.', mode: 'inline' }}
+  />
+  <LumenTextarea label="Message" value={draft} onChangeText={setDraft} editable={!pending} errorMessage={error} />
+  <LumenButton loading={pending} disabled={!draft.trim()} onPress={() => submit(draft.trim())}>
+    Send feedback
+  </LumenButton>
+</LumenWorkspacePanel>
+```
+
+## Mono typography
+
+Import `monoTheme` from `@santi020k/lumen-react-native/themes/mono` and pass
+`definition={monoTheme}` to `LumenProvider`. Register `lumenThemeFontSources(monoTheme)` and
+enable `fonts="bundled"` for JetBrains Mono. The system font remains the default.
+
+## Search and editing
+
+`LumenSearchDialog` keeps the query visible while a provider loads. The provider receives the
+trimmed query and an `AbortSignal`. Return `LumenCommandItem` records with stable unique IDs in
+the order they should appear. The dialog cancels work when the query changes or the dialog closes,
+and ignores results from cancelled requests. An error exposes a retry action.
+
+```tsx
+import { LumenSearchDialog } from '@santi020k/lumen-react-native'
+
+;<LumenSearchDialog
+  title="Find a project"
+  visible={searchOpen}
+  onDismiss={() => setSearchOpen(false)}
+  minQueryLength={2}
+  hint="Enter at least two characters"
+  provider={findProjects}
+  onSelect={project => {
+    setSearchOpen(false)
+    openProject(project.id)
+  }}
+/>
+```
+
+Use `LumenDialogForm` with `visible`, `onDismiss`, `onSubmit` and `pending` to keep a form open
+while saving. Forward the trigger's `returnFocusRef` to the modal. For a single field, control
+`LumenInlineEdit` with `value`, `editing`, `onEditingChange` and `onSave`. Set `error` and leave
+the editor open after a rejected save. Closing the editor discards its local draft.
+
+All three components accept a `locale` such as `es-CO` for the built-in English and Spanish
+labels. Pass label overrides for additional languages.

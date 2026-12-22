@@ -1,5 +1,31 @@
 # @santi020k/lumen-tokens
 
+## 7.0.0
+
+### Major Changes
+
+- Align the token package with Lumen 7 under the shared major policy.
+
+### Minor Changes
+
+- Publish shared English and Spanish control labels through the lumen.strings.json subpath.
+
+- Add the Mono preset with JetBrains Mono, square corners, flat cards and compact controls.
+
+- Share named motion defaults across platforms. Aura and Signal start expressive, Studio starts calm, and explicit motion choices take priority.
+
+- Add type roles and page rhythm. The canonical tokens gain eleven roles under
+  `typography.text-style`, from `display` to `micro`, exposed on the web as `--ui-text-<role>` and
+  `--ui-text-<role>-leading`. Components share these roles, including headings that previously used
+  local sizes. `Typography` takes a `variant` to apply one role. Heading slots read `--ui-font-heading`,
+  falling back to the face they inherit, and Paper sets its serif through it, so WorkspacePanel,
+  ErrorState and Empty titles now share Paper's serif. Spacing gains `4xl`, `5xl` and a fluid `page`
+  role: Stack and Grid accept them as `gap`, and Hero's block padding uses `page`, which grows from
+  48px on phones to 96px. Theme presets, theme packs and the theme builder carry `ui-space-4xl` and
+  `ui-space-5xl` and scale them with density; packs without them still import. Core exports
+  `lumenTextRoles`, `lumenTextStyles` and `normalizeLumenTextRole`, and React Native gains the text
+  size, line height and spacing constants.
+
 ## 6.0.0
 
 ### Major Changes

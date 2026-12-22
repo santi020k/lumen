@@ -4,6 +4,7 @@ import { transform } from 'esbuild'
 
 for (const file of [
   'components.js',
+  'combobox.js',
   'select-form.js',
   'data-table.js',
   'data-table-view.js',

@@ -8,6 +8,38 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UtilityModelsTest {
+    // Motion intensity
+
+    @Test fun motionIntensityFollowsTheNamedPresetWithOrWithoutBundledFonts() {
+        assertEquals(LumenMotionIntensity.Standard, lumenPresetMotionIntensity(null))
+        assertEquals(LumenMotionIntensity.Standard, lumenPresetMotionIntensity(LumenNamedThemes.Paper))
+        assertEquals(LumenMotionIntensity.Expressive, lumenPresetMotionIntensity(LumenNamedThemes.Aura))
+        assertEquals(LumenMotionIntensity.Expressive, lumenPresetMotionIntensity(LumenNamedThemes.Signal))
+        val recolored = LumenNamedThemes.Aura.copy(
+            light = LumenColors.Light, dark = LumenColors.Dark, brandGradient = null
+        )
+        assertEquals(LumenMotionIntensity.Expressive, lumenPresetMotionIntensity(recolored))
+        val studio = LumenNamedThemes.Studio
+        val font = androidx.compose.ui.text.font.FontFamily.SansSerif
+        val bundled = studio.copy(typography = requireNotNull(studio.typography).copy(fontFamily = font))
+        assertEquals(LumenMotionIntensity.Calm, lumenPresetMotionIntensity(studio))
+        assertEquals(LumenMotionIntensity.Calm, lumenPresetMotionIntensity(bundled))
+    }
+
+    @Test fun motionIntensityScalesDurationsAndPicksSpringsAsTheWebModel() {
+        assertEquals(listOf("Calm", "Standard", "Expressive"), LumenMotionIntensity.entries.map { it.name })
+        assertEquals(LumenMotion.StandardDurationMillis, LumenMotionIntensity.Standard.millis(LumenMotionDuration.Standard))
+        assertEquals(90, LumenMotionIntensity.Calm.millis(LumenMotionDuration.Fast))
+        assertEquals(1200, LumenMotionIntensity.Expressive.millis(LumenMotionDuration.Scene))
+        assertEquals(288, LumenMotionIntensity.Expressive.scaleMillis(240))
+        assertEquals(LumenMotion.FastSpring, LumenMotionIntensity.Calm.moveSpring)
+        assertEquals(LumenMotion.StandardSpring, LumenMotionIntensity.Standard.moveSpring)
+        assertEquals(LumenMotion.BouncySpring, LumenMotionIntensity.Expressive.moveSpring)
+        assertEquals(LumenMotion.FastSpring, LumenMotionIntensity.Standard.pressSpring)
+        assertEquals(0f, LumenMotionIntensity.Calm.hoverLiftDp)
+        assertTrue(LumenMotionIntensity.Expressive.pressScale < LumenMotionIntensity.Standard.pressScale)
+    }
+
     // Animated number
 
     @Test fun animatedNumberFormatsFixedDecimalsWithHalfUpRoundingAndOptionalGrouping() {

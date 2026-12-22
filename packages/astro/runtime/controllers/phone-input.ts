@@ -1,10 +1,10 @@
 import {
   getLumenPhoneCountry,
-  getLumenPhoneFlagSource,
   type LumenPhoneCountryOptions,
   type LumenPhoneNumber,
   resolveLumenPhoneNumber
-} from '@santi020k/lumen-core'
+} from '@santi020k/lumen-core/phone'
+import { getLoadedLumenPhoneFlagSource, loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'
 
 import { getScopeTarget } from '../relationships.js'
 import { queryScope } from '../scope.js'
@@ -12,6 +12,7 @@ import { queryScope } from '../scope.js'
 const phoneInputSelector = '[data-ui-phone-input]'
 const phoneCommits = new WeakMap<HTMLInputElement, () => void>()
 const resetRoots = new WeakSet<Node>()
+const flagRegions = new WeakMap<HTMLElement, string>()
 
 const isQueryRoot = (root: Node): root is Document | DocumentFragment | Element =>
   'querySelectorAll' in root && typeof root.querySelectorAll === 'function'
@@ -112,11 +113,34 @@ const syncPhoneValidation = (
   else numberInput.removeAttribute('aria-errormessage')
 }
 
+// Until a region's flag arrives, or if it can't load, the image stays empty rather than keeping
+// another country's flag. A newer region wins over a slower earlier response.
+const showPhoneFlag = async (root: HTMLElement, flag: HTMLImageElement, region: string): Promise<void> => {
+  const loaded = getLoadedLumenPhoneFlagSource(region)
+
+  if (loaded) {
+    flag.src = loaded
+
+    return
+  }
+
+  flag.removeAttribute('src')
+
+  const source = await loadLumenPhoneFlagSource(region)
+
+  if (source && flagRegions.get(root) === region) flag.src = source
+}
+
 const syncPhoneCountry = (root: HTMLElement, phoneNumber: LumenPhoneNumber): void => {
   const flag = root.querySelector<HTMLImageElement>('[data-slot="country-flag"] img')
-  const flagSource = getLumenPhoneFlagSource(phoneNumber.country.regionCode)
+  const region = phoneNumber.country.regionCode
 
-  if (flag && flagSource) flag.src = flagSource
+  // The server rendered the first region's flag; each later region loads its own.
+  if (flag && flagRegions.get(root) !== region) {
+    flagRegions.set(root, region)
+
+    showPhoneFlag(root, flag, region).catch(() => undefined)
+  }
 
   const code = root.querySelector('[data-ui-phone-code]')
 
@@ -137,6 +161,11 @@ export const initPhoneInputControllers = (scope: ParentNode): void => {
     root.dataset.uiPhoneBound = 'true'
 
     root.dataset.phoneEnhanced = 'true'
+
+    // The server rendered the flag of the option it selected, which a restored form value doesn't change.
+    const renderedRegion = [...countrySelect.options].find(option => option.defaultSelected)?.value
+
+    if (renderedRegion) flagRegions.set(root, renderedRegion)
 
     const errorId = root.dataset.errorId ?? ''
     const descriptions = (numberInput.getAttribute('aria-describedby') ?? '')

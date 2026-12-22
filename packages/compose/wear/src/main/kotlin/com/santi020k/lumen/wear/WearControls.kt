@@ -247,10 +247,10 @@ fun LumenWearValueStepper(
             horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
         ) {
             WearValueAction(
-                decreaseName, LumenIconName.Minus, canDecrease, formattedValue, Modifier.weight(1f)
+                decreaseName, LumenWearIcons.Minus, canDecrease, formattedValue, Modifier.weight(1f)
             ) { onValueChange(state.previousValue) }
             WearValueAction(
-                increaseName, LumenIconName.Plus, canIncrease, formattedValue, Modifier.weight(1f)
+                increaseName, LumenWearIcons.Plus, canIncrease, formattedValue, Modifier.weight(1f)
             ) { onValueChange(state.nextValue) }
         }
     }
@@ -276,7 +276,7 @@ private fun WearControlLabel(label: String, detail: String?, modifier: Modifier 
 @Composable
 private fun WearValueAction(
     label: String,
-    icon: LumenIconName,
+    icon: LumenIconResource,
     enabled: Boolean,
     formattedValue: String,
     modifier: Modifier,

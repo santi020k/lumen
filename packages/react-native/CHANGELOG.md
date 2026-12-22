@@ -1,5 +1,109 @@
 # @santi020k/lumen-react-native
 
+## 7.0.0
+
+### Major Changes
+
+- Move the React Native icon catalog and phone field out of the root entry, which Metro bundles whole. `lumenIcons`, `lumenIconNames`, `getLumenIconGraphic`, `LumenIconName`, and `LumenIcon` and `LumenIconButton` that draw by name move to `@santi020k/lumen-react-native/icons`. The root `LumenIcon` and `LumenIconButton` take `icon` only, and every root component icon prop takes a graphic: `LumenStatusBar` takes `icon` instead of `iconName`, and `LumenNavigationBar` items drop `iconName` and `selectedIconName`. The phone field, flags and country helpers move to `@santi020k/lumen-react-native/phone`, which loads each flag and the phone engine on demand; until the engine loads, `LumenPhoneInput` keeps the number as typed and shows no validation error. Native code imports `resolveLumenPhoneNumber` from `@santi020k/lumen-core/phone`. `lumen doctor` reports moved imports as `moved-react-native-export`.
+
+- Render the system font in React Native themes unless the app opts in to bundled fonts. `createLumenTheme` takes `fonts: 'system' | 'bundled'` and `LumenProvider` a `fonts` prop, both defaulting to `system`; `LumenThemeScope` follows its provider. With `system`, typography that names a bundled font is ignored with its heading weight and tracking, and typography with the app's own family still applies. Apps that register fonts with `lumenThemeFontSources` pass `fonts="bundled"` to keep them.
+
+- Report the core Kanban move detail from React Native `LumenKanbanBoard` and `LumenKanbanColumn`. `onMove` receives `{ itemId, fromColumn, toColumn, beforeId?, input }`, the shape web Kanban reports, instead of `{ card, fromColumnId, toColumnId, fromIndex, toIndex }`. `input` is `pointer` for a drag and `keyboard` for the move buttons. `LumenKanbanModel.movingWithDetail` takes the input as a fourth argument, and the root entry exports `LumenKanbanMoveInput`.
+
+### Minor Changes
+
+- Add provider-backed search, pending dialog forms and inline editing. Keep statically rendered entrances visible through web hydration.
+
+- Add the Mono preset with JetBrains Mono, square corners, flat cards and compact controls.
+
+- Add responsive workspace panels, navigation rails, contextual section help and an optional heading font family.
+
+- Add sticky announcement banners, Markdown rendering for Astro, native form integration for React Combobox, typed date and amount controls, row actions, sign-in recipe hooks, shadcn color aliases and React Native layout primitives.
+
+- Update Lucide from 1.84 to 1.94. It adds 50 icons, such as `duck`, `volcano` and `person-walking`,
+  and redraws others, such as `mountain`, `mountain-snow`, `send`, `navigation`, `mouse-pointer` and
+  `star`. Lucide renamed 11 icons. Their former names keep working everywhere Lumen takes an icon name
+  or exports an icon, and draw the icon under its new name: `getLumenIcon`, `loadLumenIcon`, `Icon`,
+  `lumen-icon`, the `@santi020k/lumen-core/icon-data` and `@santi020k/lumen-react/icons` exports (such
+  as `Unlink`, now `LinkBroken`), the React Native `@santi020k/lumen-react-native/icons` catalog
+  (`LumenIcon` names, `lumenIcons` and `getLumenIconGraphic`) and its `/icons/*` graphics, and the
+  SwiftUI, Compose, ArkUI, Dioxus and GPUI catalogs. The MCP icon snapshot lists the new icons and
+  resolves the former names.
+
+  | Former name               | Draws                        |
+  | ------------------------- | ---------------------------- |
+  | `accessibility`           | `person-wheelchair-mobility` |
+  | `bike`                    | `person-cycling`             |
+  | `link-2`                  | `link-horizontal`            |
+  | `link-2-off`              | `link-horizontal-off`        |
+  | `navigation-2`            | `navigation-vertical`        |
+  | `navigation-2-off`        | `navigation-vertical-off`    |
+  | `person-standing`         | `person-arms-spread`         |
+  | `square-split-horizontal` | `square-axis-vertical`       |
+  | `square-split-vertical`   | `square-axis-horizontal`     |
+  | `unlink`                  | `link-broken`                |
+  | `unlink-2`                | `link-horizontal-broken`     |
+
+- More motion, still off under reduced motion:
+
+  - `data-ui-motion="calm|standard|expressive"` sets how much components move. It retunes durations,
+    the move and press springs, the press scale and the card hover lift together. Aura and Signal
+    default to expressive and Studio to calm. Core exports `lumenMotionIntensityModels`,
+    `readLumenMotionIntensity` and `resolveLumenMotionDuration` from `/motion-intensity`. In React
+    Native, `createLumenTheme({ motionIntensity })` and `LumenProvider`'s `motionIntensity` prop scale
+    the theme durations and pick the toast spring.
+  - Toggles, toggle groups, segmented controls, selection cards and tab triggers press in. Dialogs,
+    alert dialogs and toasts move on the move spring.
+  - `transitionName` on Astro and React `Card`, `CardTitle`, `Image`, `MediaThumbnail` and `Avatar`
+    makes them shared elements in view transitions. The opt-in
+    `@santi020k/lumen/styles/page-transitions.css` turns on cross-document transitions. Core exports
+    `normalizeLumenTransitionName` and `mergeLumenTransitionStyle` from `/shared-transition`.
+  - The toast stack in all three web adapters, Astro `TagGroup` removal and Astro and Elements
+    `DataTable` sorting glide into place with the `MotionGroup` controller.
+  - `hideOnScroll` on a sticky `SiteHeader` (`hide-on-scroll` in Elements) slides it away while the
+    page scrolls down. Core exports `resolveLumenSiteHeaderScrollHide`.
+  - The copy check in `Code`, `SecretValue`, `MessageActions` and `ShareLinks`, the `PasswordField`
+    eye and the `SiteHeader` menu toggle settle in instead of swapping.
+  - `Skeleton` takes `loaded` (an attribute in Elements) to wrap the real content and crossfade to it.
+    Core exports `resolveLumenSkeletonState` and `resolveLumenSkeletonSemantics`.
+  - `TextRoll` rolls its children or default slot as one line when `text` is unset.
+
+- Share named motion defaults across platforms. Aura and Signal start expressive, Studio starts calm, and explicit motion choices take priority.
+
+- Follow the softer santi020k 5 palette. The `santi020k-light` and `santi020k-dark` themes, and the
+  santi020k named themes for React Native, SwiftUI and Compose, take their colors from
+  `@santi020k/theme` 5.0.1: charcoal and soft-white backgrounds, lighter ink and muted violet. Light
+  backgrounds move from `#FFFFFF` to `#FAFAFA` and dark ones from `#0A0A0A` to `#141414`. The site
+  green and amber are darker in light mode, so light success and warning text now meets 4.5:1 on
+  the canvas and surfaces. Filled success buttons in light mode now use
+  a white label, at 6.5:1, instead of black, which falls to 3.2:1 on the new green. Dark mode keeps
+  the canvas label. `santi020k-mono-light` and `santi020k-mono-dark` keep their ink actions and take
+  the new violet for `--ui-website-brand` and their sequential chart colors.
+
+- Add type roles and page rhythm. The canonical tokens gain eleven roles under
+  `typography.text-style`, from `display` to `micro`, exposed on the web as `--ui-text-<role>` and
+  `--ui-text-<role>-leading`. Components share these roles, including headings that previously used
+  local sizes. `Typography` takes a `variant` to apply one role. Heading slots read `--ui-font-heading`,
+  falling back to the face they inherit, and Paper sets its serif through it, so WorkspacePanel,
+  ErrorState and Empty titles now share Paper's serif. Spacing gains `4xl`, `5xl` and a fluid `page`
+  role: Stack and Grid accept them as `gap`, and Hero's block padding uses `page`, which grows from
+  48px on phones to 96px. Theme presets, theme packs and the theme builder carry `ui-space-4xl` and
+  `ui-space-5xl` and scale them with density; packs without them still import. Core exports
+  `lumenTextRoles`, `lumenTextStyles` and `normalizeLumenTextRole`, and React Native gains the text
+  size, line height and spacing constants.
+
+### Patch Changes
+
+- Stop publishing declaration maps. Every `.d.ts.map` pointed at a `src` folder that no package
+  publishes, so editors could not follow them. The packages drop 3,529 files and about 1.85 MB, 2,887
+  files and 1.3 MB of them from `@santi020k/lumen-react-native`, which also stops shipping
+  `dist/static-icon-exports.generated.*`, about 485 KB that its `exports` map never exposed. Inside
+  the repository the maps still link workspace packages to their sources.
+
+- Validate copied phone edits when the engine loads in React and React Native, including React Native fields with an empty country list. Honor explicit Elements phone errors while validation is unavailable.
+
+- Updated dependency: @santi020k/lumen-core@7.0.0
+
 ## 6.0.0
 
 ### Major Changes

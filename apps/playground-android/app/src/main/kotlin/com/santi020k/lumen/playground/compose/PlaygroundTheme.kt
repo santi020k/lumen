@@ -1,20 +1,15 @@
 package com.santi020k.lumen.playground.compose
 
+import com.santi020k.lumen.LumenColorScheme
 import com.santi020k.lumen.LumenNamedTheme
 import com.santi020k.lumen.LumenNamedThemes
 import com.santi020k.lumen.LumenThemePreset
 import java.util.Locale
 
-internal enum class PlaygroundScheme(val label: String) {
-    System("System"),
-    Light("Light"),
-    Dark("Dark");
+internal typealias PlaygroundScheme = LumenColorScheme
 
-    companion object {
-        /** Segmented-control order: explicit schemes first, then the system default. */
-        val pickerOrder: List<PlaygroundScheme> = listOf(Light, Dark, System)
-    }
-}
+/** Explicit schemes first, then the system default. */
+internal val schemePickerOrder = listOf(PlaygroundScheme.Light, PlaygroundScheme.Dark, PlaygroundScheme.System)
 
 /**
  * The Lumen 6 appearance catalog exposed by the playground, in display order.

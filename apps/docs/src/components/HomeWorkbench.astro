@@ -1,27 +1,25 @@
 ---
 import {
-  Alert,
-  Avatar,
   Badge,
+  Bubble,
   Button,
   Card,
   Checkbox,
-  Field,
+  Form,
   Icon,
   Input,
   Label,
   LineChart,
-  Marker,
+  Link,
   Progress,
+  Segmented,
+  SettingsRow,
   Sparkline,
-  Stack,
   Stat,
-  Switch
+  StatTrend,
+  Switch,
+  ToolActivity
 } from '@santi020k/lumen-astro'
-
-import { documentedComponentCount } from '../data/site-metadata.ts'
-
-import LumenLogo from './LumenLogo.astro'
 
 const revenue = [
   { x: 'Feb', y: 12000 },
@@ -35,561 +33,611 @@ const revenue = [
 const revenueSeries = [{ data: revenue, id: 'revenue', label: 'Revenue' }]
 const formatRevenue = (value: number) => `$${(value / 1000).toLocaleString('en-US', { maximumFractionDigits: 2 })}k`
 
-const navigation = [
-  { icon: 'layout-dashboard', label: 'Overview' },
-  { icon: 'chart-no-axes-column-increasing', label: 'Analytics' },
-  { icon: 'users', label: 'Customers' },
-  { icon: 'settings-2', label: 'Settings' }
-] as const
+const customers = [164, 188, 181, 236, 262, 312]
 
-const activity = [
-  { initials: 'AK', label: 'Ada joined the workspace', time: '2m' },
-  { initials: 'JM', label: 'New theme published', time: '18m' },
-  { initials: 'LR', label: 'Accessibility audit passed', time: '1h' }
+const tasks = [
+  { done: true, label: 'Write the release notes' },
+  { done: true, label: 'Review the pricing page' },
+  { done: false, label: 'Test checkout on mobile' },
+  { done: false, label: 'Invite the beta customers' }
+]
+
+const doneCount = tasks.filter(task => task.done).length
+
+// Each entry links to its docs page and outlines the matching part of the screen on hover and focus.
+const usedComponents = [
+  { label: 'LineChart', slug: 'line-chart' },
+  { label: 'Stat', slug: 'stat' },
+  { label: 'Sparkline', slug: 'sparkline' },
+  { label: 'SettingsRow', slug: 'settings-row' },
+  { label: 'Switch', slug: 'switch' },
+  { label: 'Progress', slug: 'progress' },
+  { label: 'Checkbox', slug: 'checkbox' },
+  { label: 'Input', slug: 'input' },
+  { label: 'Button', slug: 'button' }
 ] as const
 ---
 
-<Card class="home-workbench">
-  <header class="home-workbench__bar">
-    <div class="home-workbench__brand">
-      <LumenLogo markClass="size-7" showText={false} />
-      <span>Atlas</span>
-      <Badge variant="secondary">Pro</Badge>
-    </div>
-    <div class="home-workbench__bar-actions">
-      <Button aria-label="Search" size="icon" variant="ghost">
-        <Icon name="search" size="sm" />
-      </Button>
-      <Button aria-label="Notifications" size="icon" variant="ghost">
-        <Icon name="bell" size="sm" />
-      </Button>
-      <Avatar fallback="SA" />
-    </div>
-  </header>
+<div class="home-workbench" data-home-workbench>
+  <section class="home-workbench__request" aria-labelledby="home-workbench-request">
+    <h2 class="home-workbench__step" id="home-workbench-request">Ask your coding agent</h2>
+    <Bubble class="home-workbench__prompt" from="user">
+      <p>
+        Build a launch overview for Atlas. Chart six months of revenue, show new customers, track our
+        launch tasks, and let me turn on a weekly summary.
+      </p>
+    </Bubble>
+  </section>
 
-  <div class="home-workbench__body">
-    <aside class="home-workbench__nav" aria-label="Demo navigation">
-      <nav>
-        {navigation.map((item, index) => (
-          <Button
-            aria-label={item.label}
-            class="home-workbench__nav-item"
-            variant={index === 0 ? 'secondary' : 'ghost'}
-          >
-            <Icon name={item.icon} size="sm" />
-            <span class="home-workbench__nav-label">{item.label}</span>
+  <section
+    class="home-workbench__app"
+    aria-labelledby="home-workbench-title"
+    data-home-workbench-app
+    data-theme="lumen-dark"
+  >
+    {/* The result wears the opposite scheme, so it must match the saved theme before the first paint. */}
+    <script is:inline data-astro-rerun>
+      {
+        const app = document.querySelector('[data-home-workbench-app]')
+        const { lumenPreset, theme = 'lumen-light' } = document.documentElement.dataset
+
+        app.dataset.theme = theme.endsWith('dark') ? theme.replace(/dark$/, 'light') : theme.replace(/light$/, 'dark')
+
+        if (lumenPreset) app.dataset.lumenPreset = lumenPreset
+      }
+    </script>
+    <header class="home-workbench__bar">
+      <h2 id="home-workbench-title">Atlas launch</h2>
+      <Badge variant="outline">Example data</Badge>
+      <Segmented
+        aria-label="Color scheme of the example"
+        class="home-workbench__scheme"
+        data-home-workbench-scheme
+        name="home-workbench-scheme"
+        options={[
+          { label: 'Light', value: 'light' },
+          { label: 'Dark', value: 'dark' }
+        ]}
+        value="dark"
+        visualSize="sm"
+      />
+    </header>
+
+    <div class="home-workbench__body">
+      <Card class="home-workbench__chart">
+        <Stat class="home-workbench__figure" data-part="stat" label="Revenue in July" value="$48,290" variant="bare">
+          <StatTrend tone="success">+50.9% from June</StatTrend>
+        </Stat>
+        <LineChart
+          aria-label="Example monthly revenue"
+          area
+          data-part="line-chart"
+          formatValue={formatRevenue}
+          height={200}
+          presentation="bare"
+          series={revenueSeries}
+          width={640}
+        />
+      </Card>
+
+      <Card class="home-workbench__tasks" data-home-workbench-tasks>
+        <div class="home-workbench__tasks-head">
+          <h3 id="home-workbench-tasks-title">Launch tasks</h3>
+          <span aria-live="polite" data-task-count>{doneCount} of {tasks.length} done</span>
+        </div>
+        <Progress
+          aria-labelledby="home-workbench-tasks-title"
+          data-part="progress"
+          data-task-progress
+          max={tasks.length}
+          value={doneCount}
+        />
+        <ul class="home-workbench__task-list" data-task-list>
+          {tasks.map((task, index) => (
+            <li>
+              <Label>
+                <Checkbox checked={task.done} data-part={index === 0 ? 'checkbox' : undefined} />
+                <span>{task.label}</span>
+              </Label>
+            </li>
+          ))}
+        </ul>
+        <template data-task-template>
+          <li>
+            <Label>
+              <Checkbox />
+              <span></span>
+            </Label>
+          </li>
+        </template>
+        <Form class="home-workbench__add" data-task-form enhance={false}>
+          <Label class="ui-sr-only" for="home-workbench-task">New task</Label>
+          <Input
+            autocomplete="off"
+            data-part="input"
+            id="home-workbench-task"
+            maxlength={40}
+            name="task"
+            placeholder="Add a task"
+            required
+          />
+          <Button data-part="button" type="submit">
+            <Icon decorative name="plus" size="sm" />
+            Add
           </Button>
+        </Form>
+      </Card>
+
+      <Card class="home-workbench__stat">
+        <Stat label="New customers in July" value="312" variant="bare" />
+        <Sparkline
+          class="home-workbench__spark"
+          data-part="sparkline"
+          label="Example new customers rose from 164 in February to 312 in July"
+          values={customers}
+        />
+      </Card>
+
+      <Card class="home-workbench__summary">
+        <SettingsRow
+          controlId="home-workbench-summary"
+          data-part="settings-row"
+          description="Email the team every Monday."
+          label="Weekly summary"
+        >
+          <Switch
+            aria-describedby="home-workbench-summary-description"
+            checked
+            data-part="switch"
+            id="home-workbench-summary"
+          />
+        </SettingsRow>
+      </Card>
+    </div>
+  </section>
+
+  <section class="home-workbench__activity" aria-labelledby="home-workbench-activity">
+    <h2 class="home-workbench__step" id="home-workbench-activity">Lumen guides the build</h2>
+    <ToolActivity
+      class="home-workbench__tool"
+      label="lumen_get_components"
+      open
+      status="success"
+      statusLabel="Reads the API of each component it needs."
+    >
+      <ul class="home-workbench__used">
+        {usedComponents.map(component => (
+          <li>
+            <Link
+              aria-label={`${component.label} documentation`}
+              data-used={component.slug}
+              href={`/docs/components/${component.slug}`}
+              variant="inherit"
+            >{component.label}</Link>
+          </li>
         ))}
-      </nav>
-      <Alert class="home-workbench__upgrade" variant="success">
-        <Icon name="sparkles" size="sm" />
-        <strong>All systems ready</strong>
-        <p>{documentedComponentCount} primitives synced.</p>
-      </Alert>
-    </aside>
+      </ul>
+    </ToolActivity>
+    <ToolActivity
+      class="home-workbench__tool"
+      label="lumen_validate"
+      status="success"
+      statusLabel="Checks props, accessible names, and tokens before you review the code."
+    />
+  </section>
+</div>
 
-    <section class="home-workbench__main" aria-labelledby="workbench-title">
-      <div class="home-workbench__heading">
-        <div>
-          <p>Example workspace · Illustrative data</p>
-          <h2 id="workbench-title">Welcome back, Santi.</h2>
-        </div>
-        <div class="home-workbench__heading-actions">
-          <Button variant="outline">
-            <Icon name="sliders-horizontal" size="sm" />
-            Filter
-          </Button>
-          <Button>
-            <Icon name="plus" size="sm" />
-            New report
-          </Button>
-        </div>
-      </div>
+<script>
+  let themeObserver: MutationObserver | undefined
 
-      <div class="home-workbench__stats">
-        <Card class="home-workbench__stat">
-          <div class="home-workbench__stat-top">
-            <span>Monthly revenue</span>
-            <Icon name="wallet-cards" size="sm" />
-          </div>
-          <Stat value="$48,290" variant="bare">
-            <p class="home-workbench__stat-detail">+50.9% from last month</p>
-          </Stat>
-          <Sparkline
-            class="home-workbench__spark"
-            label="Illustrative revenue rose from $12,000 in February to $48,290 in July"
-            values={revenue.map(point => point.y)}
-          />
-        </Card>
+  const isDark = (theme: string | undefined): boolean => (theme ?? '').endsWith('dark')
 
-        <Card class="home-workbench__stat">
-          <div class="home-workbench__stat-top">
-            <span>Active projects</span>
-            <Icon name="folder-kanban" size="sm" />
-          </div>
-          <Stat value="24" variant="bare">
-            <p class="home-workbench__stat-detail">8 due this week</p>
-          </Stat>
-          <Progress aria-label="Project completion" value={72} />
-        </Card>
+  const withScheme = (theme: string | undefined, scheme: string): string =>
+    `${(theme ?? 'lumen-light').replace(/-(?:dark|light)$/, '')}-${scheme}`
 
-        <Card class="home-workbench__stat home-workbench__stat--accent">
-          <div class="home-workbench__stat-top">
-            <span>Team health</span>
-            <Marker variant="success">Excellent</Marker>
-          </div>
-          <Stat value="94%" variant="bare">
-            <p class="home-workbench__stat-detail">Across 4 squads</p>
-          </Stat>
-          <div class="home-workbench__avatars" aria-label="Team members">
-            <Avatar fallback="AK" />
-            <Avatar fallback="JM" />
-            <Avatar fallback="LR" />
-            <Avatar fallback="+8" />
-          </div>
-        </Card>
-      </div>
+  const bindScheme = (app: HTMLElement): void => {
+    const root = document.documentElement
+    const choices = [...app.querySelectorAll<HTMLInputElement>('[data-home-workbench-scheme] input')]
 
-      <div class="home-workbench__lower">
-        <Card class="home-workbench__chart">
-          <div class="home-workbench__card-head">
-            <div>
-              <h3>Performance</h3>
-              <p>Revenue across the last 6 months</p>
-            </div>
-            <Badge variant="outline">Feb–Jul</Badge>
-          </div>
-          <LineChart
-            aria-label="Illustrative monthly revenue"
-            area
-            formatValue={formatRevenue}
-            height={240}
-            presentation="bare"
-            series={revenueSeries}
-            width={480}
-          />
-        </Card>
+    const apply = (scheme: string): void => {
+      app.dataset.theme = withScheme(root.dataset.theme, scheme)
 
-        <Card class="home-workbench__activity">
-          <div class="home-workbench__card-head">
-            <div>
-              <h3>Recent activity</h3>
-              <p>Your workspace today</p>
-            </div>
-            <Button aria-label="More activity options" size="icon" variant="ghost">
-              <Icon name="ellipsis" size="sm" />
-            </Button>
-          </div>
-          <div class="home-workbench__activity-list">
-            {activity.map(item => (
-              <div class="home-workbench__activity-item">
-                <Avatar fallback={item.initials} />
-                <span>{item.label}</span>
-                <time>{item.time}</time>
-              </div>
-            ))}
-          </div>
-          <Label class="home-workbench__notify">
-            <Checkbox checked />
-            <span>Email me a daily summary</span>
-          </Label>
-        </Card>
-      </div>
-    </section>
+      if (root.dataset.lumenPreset) app.dataset.lumenPreset = root.dataset.lumenPreset
+      else delete app.dataset.lumenPreset
 
-    <aside class="home-workbench__rail" aria-label="Demo quick panel">
-      <div class="home-workbench__rail-head">
-        <span>Quick add</span>
-        <Button aria-label="Close quick panel" size="icon" variant="ghost">
-          <Icon name="x" size="sm" />
-        </Button>
-      </div>
-      <Stack class="home-workbench__rail-form" gap="md">
-        <Field>
-          <Label for="home-demo-title">Task title</Label>
-          <Input id="home-demo-title" placeholder="What needs doing?" />
-        </Field>
-        <Field>
-          <Label for="home-demo-owner">Owner</Label>
-          <Input id="home-demo-owner" value="Santi A." />
-        </Field>
-        <Label class="home-workbench__switch">
-          <span>High priority</span>
-          <Switch name="home-demo-priority" />
-        </Label>
-        <Button>
-          <Icon name="plus" size="sm" />
-          Add task
-        </Button>
-      </Stack>
-      <div class="home-workbench__rail-note">
-        <Icon name="wand-sparkles" size="sm" />
-        <p><strong>Built with Lumen.</strong> Every control in this canvas is a library primitive.</p>
-      </div>
-    </aside>
-  </div>
-</Card>
+      for (const choice of choices) choice.checked = choice.value === scheme
+    }
+
+    const contrastPage = (): void => {
+      apply(isDark(root.dataset.theme) ? 'light' : 'dark')
+    }
+
+    for (const choice of choices) {
+      choice.addEventListener('change', () => {
+        apply(choice.value)
+      })
+    }
+
+    contrastPage()
+
+    themeObserver = new MutationObserver(contrastPage)
+
+    themeObserver.observe(root, { attributeFilter: ['data-theme', 'data-lumen-preset'], attributes: true })
+  }
+
+  const bindTasks = (tasks: HTMLElement): void => {
+    const list = tasks.querySelector<HTMLElement>('[data-task-list]')
+    const count = tasks.querySelector<HTMLElement>('[data-task-count]')
+    const progress = tasks.querySelector<HTMLElement>('[data-task-progress]')
+    const bar = progress?.querySelector<HTMLElement>('[data-slot="progress-indicator"]')
+    const template = tasks.querySelector<HTMLTemplateElement>('[data-task-template]')
+    const form = tasks.querySelector<HTMLFormElement>('[data-task-form]')
+    const input = form?.querySelector<HTMLInputElement>('input')
+
+    if (!list || !count || !progress || !bar || !template || !form || !input) return
+
+    const update = (): void => {
+      const total = list.querySelectorAll('input').length
+      const done = list.querySelectorAll('input:checked').length
+
+      count.textContent = `${done} of ${total} done`
+
+      progress.setAttribute('aria-valuemax', String(total))
+
+      progress.setAttribute('aria-valuenow', String(done))
+
+      bar.style.width = `${(done / total) * 100}%`
+    }
+
+    list.addEventListener('change', update)
+
+    form.addEventListener('submit', event => {
+      event.preventDefault()
+
+      const label = input.value.trim()
+      const item = document.importNode(template.content, true)
+      const text = item.querySelector('span')
+
+      if (!label || !text) return
+
+      text.textContent = label
+
+      list.append(item)
+
+      list.scrollTop = list.scrollHeight
+
+      form.reset()
+
+      update()
+    })
+  }
+
+  const bindHomeWorkbench = (): void => {
+    const workbench = document.querySelector<HTMLElement>('[data-home-workbench]:not([data-ready])')
+    const app = workbench?.querySelector<HTMLElement>('[data-home-workbench-app]')
+    const tasks = workbench?.querySelector<HTMLElement>('[data-home-workbench-tasks]')
+
+    if (!workbench || !app || !tasks) return
+
+    workbench.dataset.ready = 'true'
+
+    bindScheme(app)
+
+    bindTasks(tasks)
+  }
+
+  bindHomeWorkbench()
+
+  document.addEventListener('astro:page-load', bindHomeWorkbench)
+
+  document.addEventListener('astro:before-swap', () => {
+    themeObserver?.disconnect()
+
+    themeObserver = undefined
+  })
+</script>
 
 <style>
   .home-workbench {
-    overflow: hidden;
-    border-color: hsl(var(--line) / .86);
-    border-radius: var(--ui-radius-lg);
-    background: hsl(var(--surface));
-    box-shadow: 0 24px 64px -40px hsl(var(--ink) / .3);
-    /* The shell is an app frame, so its header and body meet without the card's content gap. */
-    gap: 0;
+    display: grid;
+    grid-template-areas:
+      "request app"
+      "activity app";
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 1.25rem clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .home-workbench__request {
+    display: grid;
+    grid-area: request;
+    align-content: start;
+    gap: .75rem;
+  }
+
+  .home-workbench__step {
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .home-workbench__prompt {
+    max-width: none;
+    border-end-end-radius: .25rem;
+    padding: .9rem 1.1rem;
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .home-workbench__activity {
+    display: grid;
+    grid-area: activity;
+    align-content: start;
+    gap: .5rem;
+  }
+
+  .home-workbench__tool {
+    --ui-disclosure-inset: .9rem;
+    --ui-disclosure-indicator-size: 1.5rem;
+    font-size: .8125rem;
+  }
+
+  .home-workbench__tool :global(summary) {
+    /* Centers the disclosure indicator in the shorter row. */
+    --ui-space-md: .375rem;
+    min-height: 2.75rem;
+    padding-block: .7rem;
+    font-family: var(--ui-font-mono);
+    font-size: .8125rem;
+    font-weight: 500;
+  }
+
+  .home-workbench__tool[open] > :global(summary) {
+    margin-block-end: 0;
+  }
+
+  .home-workbench__used {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .375rem;
+    margin: 0;
     padding: 0;
+    list-style: none;
+  }
+
+  .home-workbench__used :global(a) {
+    display: inline-flex;
+    min-height: 1.75rem;
+    align-items: center;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-sm);
+    padding-inline: .55rem;
+    color: hsl(var(--ink));
+    font-family: var(--ui-font-mono);
+    font-size: .75rem;
+    text-decoration: none;
+  }
+
+  .home-workbench__used :global(a:hover) {
+    border-color: hsl(var(--brand));
+    color: hsl(var(--brand));
+  }
+
+  /* Point at the part of the screen each listed component draws. */
+  .home-workbench:has([data-used="line-chart"]:is(:hover, :focus-visible)) :global([data-part="line-chart"]),
+  .home-workbench:has([data-used="stat"]:is(:hover, :focus-visible)) :global([data-part="stat"]),
+  .home-workbench:has([data-used="sparkline"]:is(:hover, :focus-visible)) :global([data-part="sparkline"]),
+  .home-workbench:has([data-used="settings-row"]:is(:hover, :focus-visible)) :global([data-part="settings-row"]),
+  .home-workbench:has([data-used="switch"]:is(:hover, :focus-visible)) :global([data-part="switch"]),
+  .home-workbench:has([data-used="progress"]:is(:hover, :focus-visible)) :global([data-part="progress"]),
+  .home-workbench:has([data-used="checkbox"]:is(:hover, :focus-visible)) :global([data-part="checkbox"]),
+  .home-workbench:has([data-used="input"]:is(:hover, :focus-visible)) :global([data-part="input"]),
+  .home-workbench:has([data-used="button"]:is(:hover, :focus-visible)) :global([data-part="button"]) {
+    border-radius: var(--ui-radius-sm);
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 4px;
+  }
+
+  /* The result: its own theme scope, in the scheme opposite to the page. */
+  .home-workbench__app {
+    grid-area: app;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid hsl(var(--line));
+    border-radius: calc(var(--ui-radius-lg) + .25rem);
+    background: hsl(var(--canvas));
+    color: hsl(var(--ink-soft));
+    font-family: var(--ui-font);
   }
 
   .home-workbench__bar {
     display: flex;
-    min-height: 4.25rem;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    border-bottom: 1px solid hsl(var(--line) / .75);
-    padding: .75rem 1rem;
+    gap: .5rem .75rem;
+    border-bottom: 1px solid hsl(var(--line));
+    background: hsl(var(--surface));
+    padding: .6rem 1rem;
   }
 
-  .home-workbench__brand,
-  .home-workbench__bar-actions,
-  .home-workbench__heading,
-  .home-workbench__heading-actions,
-  .home-workbench__stat-top,
-  .home-workbench__card-head,
-  .home-workbench__rail-head,
-  .home-workbench__switch {
-    display: flex;
-    align-items: center;
+  .home-workbench__bar h2,
+  .home-workbench__tasks-head h3 {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: var(--ui-heading-weight, 700);
+    line-height: 1.4;
   }
 
-  .home-workbench__brand,
-  .home-workbench__bar-actions,
-  .home-workbench__heading-actions {
-    gap: .55rem;
-  }
-
-  .home-workbench__brand > span {
-    font-family: var(--app-font-display), sans-serif;
-    font-weight: 700;
-  }
-
-  .home-workbench__bar-actions :global(.ui-avatar) {
-    width: 2.2rem;
-    height: 2.2rem;
-    background: hsl(var(--brand-solid));
-    color: hsl(var(--on-brand));
-    font-size: .72rem;
+  .home-workbench__scheme {
+    margin-inline-start: auto;
   }
 
   .home-workbench__body {
     display: grid;
-    grid-template-columns: 10rem minmax(0, 1fr) 13rem;
-    min-height: 36rem;
-  }
-
-  .home-workbench__nav,
-  .home-workbench__rail {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    background: hsl(var(--surface-muted) / .45);
-    padding: 1rem;
-  }
-
-  .home-workbench__nav {
-    justify-content: space-between;
-    border-right: 1px solid hsl(var(--line) / .7);
-  }
-
-  .home-workbench__nav nav {
-    display: grid;
-    gap: .3rem;
-  }
-
-  .home-workbench__nav-item {
-    width: 100%;
-    justify-content: flex-start;
-    border-radius: var(--ui-radius-sm);
-  }
-
-  .home-workbench__upgrade {
-    display: grid;
-    gap: .3rem;
-    padding: .85rem;
-    font-size: .75rem;
-  }
-
-  .home-workbench__upgrade p,
-  .home-workbench__heading p,
-  .home-workbench__card-head p,
-  .home-workbench__rail-note p {
-    margin: 0;
-  }
-
-  .home-workbench__main {
-    display: grid;
-    align-content: start;
-    gap: 1rem;
-    min-width: 0;
-    padding: 1.25rem;
-  }
-
-  .home-workbench__heading,
-  .home-workbench__card-head,
-  .home-workbench__rail-head,
-  .home-workbench__switch {
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .home-workbench__heading p,
-  .home-workbench__card-head p {
-    color: hsl(var(--ink-muted));
-    font-size: .75rem;
-  }
-
-  .home-workbench__card-head h3 + p {
-    margin-top: .25rem;
-  }
-
-  .home-workbench__heading h2,
-  .home-workbench__card-head h3 {
-    margin: .15rem 0 0;
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display), sans-serif;
-  }
-
-  .home-workbench__heading h2 {
-    font-size: 1.35rem;
-    font-weight: 600;
-  }
-
-  .home-workbench__card-head h3 {
-    font-size: .92rem;
-    font-weight: 600;
-  }
-
-  .home-workbench__stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.15fr);
     gap: .75rem;
+    padding: .75rem;
   }
 
-  .home-workbench__stat {
-    display: grid;
-    gap: .75rem;
-    min-width: 0;
-    padding: 1rem;
-  }
-
-  .home-workbench__stat--accent {
-    background:
-      linear-gradient(145deg, hsl(var(--brand-soft) / .85), hsl(var(--surface)));
-  }
-
-  .home-workbench__stat-top {
-    justify-content: space-between;
-    gap: .75rem;
-    color: hsl(var(--ink-muted));
-    font-size: .72rem;
-    font-weight: 700;
-  }
-
-  .home-workbench__stat :global(.ui-stat-value) {
-    color: hsl(var(--ink));
-    font-family: var(--app-font-display), sans-serif;
-    font-size: 1.55rem;
-    font-weight: 700;
-  }
-
-  .home-workbench__stat-detail {
-    margin: 0;
-    color: hsl(var(--ink-muted));
-    font-size: .68rem;
-  }
-
-  .home-workbench__spark {
-    width: 100%;
-    height: 1.75rem;
-  }
-
-  .home-workbench__avatars {
-    display: flex;
-    padding-left: .4rem;
-  }
-
-  .home-workbench__avatars :global(.ui-avatar) {
-    width: 1.8rem;
-    height: 1.8rem;
-    margin-left: -.4rem;
-    border: 2px solid hsl(var(--surface));
-    background: hsl(var(--surface-strong));
-    font-size: .58rem;
-  }
-
-  .home-workbench__lower {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(14rem, .75fr);
-    gap: .75rem;
-  }
-
-  .home-workbench__chart,
-  .home-workbench__activity {
+  .home-workbench__body > :global(*) {
     min-width: 0;
     padding: 1rem;
   }
 
   .home-workbench__chart {
     display: grid;
-    gap: 1rem;
-  }
-
-  .home-workbench__activity {
-    display: flex;
-    flex-direction: column;
-    gap: .9rem;
-  }
-
-  .home-workbench__activity-list {
-    display: grid;
+    grid-column: span 2;
     gap: .75rem;
   }
 
-  .home-workbench__activity-item {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: .55rem;
-    font-size: .7rem;
-    line-height: 1.35;
+  .home-workbench__figure {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .home-workbench__activity-item :global(.ui-avatar) {
-    width: 1.75rem;
-    height: 1.75rem;
-    background: hsl(var(--brand-soft));
-    color: hsl(var(--brand));
-    font-size: .55rem;
+  .home-workbench__figure :global(:is([data-slot="stat-value"], [data-slot="stat-trend"])) {
+    grid-column: auto;
+    justify-self: start;
   }
 
-  .home-workbench__activity-item time {
+  .home-workbench__app :global(.ui-stat-value) {
+    color: hsl(var(--ink));
+    font-family: inherit;
+    font-size: 1.75rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--ui-heading-weight, 700);
+    line-height: 1.2;
+  }
+
+  /* Six points stay readable at phone width, so the plot shrinks instead of scrolling. */
+  .home-workbench__chart :global(.ui-chart__plot > svg) {
+    min-width: 0;
+  }
+
+  .home-workbench__tasks {
+    display: flex;
+    flex-direction: column;
+    gap: .85rem;
+  }
+
+  .home-workbench__tasks-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    font-size: .8125rem;
+  }
+
+  .home-workbench__task-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-workbench__task-list :global(li + li) {
+    border-top: 1px solid hsl(var(--line));
+  }
+
+  .home-workbench__task-list :global(.ui-label) {
+    display: flex;
+    gap: .65rem;
+    cursor: pointer;
+    padding-block: .7rem;
+    color: hsl(var(--ink));
+    font-size: .875rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .home-workbench__task-list :global(.ui-label:has(:checked)) {
     color: hsl(var(--ink-muted));
   }
 
-  .home-workbench__notify {
+  .home-workbench__add {
     display: flex;
-    align-items: center;
     gap: .5rem;
     margin-top: auto;
-    border-top: 1px solid hsl(var(--line) / .7);
-    padding-top: .85rem;
-    color: hsl(var(--ink-soft));
-    font-size: .68rem;
   }
 
-  .home-workbench__rail {
-    border-left: 1px solid hsl(var(--line) / .7);
+  .home-workbench__add :global(.ui-input) {
+    min-width: 0;
+    flex: 1;
   }
 
-  .home-workbench__rail-head {
-    font-size: .78rem;
-    font-weight: 700;
+  .home-workbench__stat {
+    display: flex;
+    grid-column: span 2;
+    flex-direction: row;
+    align-items: end;
+    gap: 1.5rem;
   }
 
-  .home-workbench__rail-form :global(.ui-input) {
-    width: 100%;
+  .home-workbench__spark {
+    min-width: 0;
+    height: 2.5rem;
+    flex: 1;
   }
 
-  .home-workbench__switch {
-    margin: .25rem 0;
-    border-top: 1px solid hsl(var(--line) / .7);
-    border-bottom: 1px solid hsl(var(--line) / .7);
-    padding: .75rem 0;
+  .home-workbench__summary :global(.ui-settings-row) {
+    --ui-settings-row-min-height: 0;
+    --ui-settings-row-padding-block: 0;
+    flex-wrap: nowrap;
   }
 
-  .home-workbench__rail-note {
-    display: grid;
-    gap: .5rem;
-    margin-top: auto;
-    border: 1px solid hsl(var(--brand) / .18);
-    border-radius: var(--ui-radius);
-    background: hsl(var(--brand-soft) / .6);
-    color: hsl(var(--ink-soft));
-    padding: .8rem;
-    font-size: .68rem;
-    line-height: 1.5;
+  .home-workbench__summary :global([data-slot="settings-row-control"]) {
+    flex: none;
   }
 
-  .home-workbench__rail-note :global(.ui-icon) {
-    color: hsl(var(--brand));
-  }
-
-  @media (max-width: 1100px) {
-    .home-workbench__body {
-      grid-template-columns: 4.5rem minmax(0, 1fr);
-    }
-
-    .home-workbench__nav-item {
-      justify-content: center;
-    }
-
-    .home-workbench__nav-label,
-    .home-workbench__upgrade,
-    .home-workbench__rail {
-      display: none;
-    }
-  }
-
-  @media (max-width: 760px) {
+  @media (max-width: 1080px) {
     .home-workbench {
-      border-radius: var(--ui-radius-lg);
+      grid-template-areas:
+        "request"
+        "app"
+        "activity";
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+
+    .home-workbench__activity {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .home-workbench__activity > h2 {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .home-workbench__activity {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .home-workbench__body {
-      display: block;
-      min-height: 0;
-    }
-
-    .home-workbench__nav,
-    .home-workbench__heading-actions,
-    .home-workbench__activity {
-      display: none;
-    }
-
-    .home-workbench__main {
-      padding: .8rem;
-    }
-
-    .home-workbench__stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .home-workbench__stat--accent {
-      display: none;
+    .home-workbench__body > :global(*) {
+      grid-column: 1 / -1;
     }
 
-    .home-workbench__lower {
-      display: block;
-    }
-
-    .home-workbench__bar {
-      min-height: 3.6rem;
+    .home-workbench__body > :global(:is(.home-workbench__stat, .home-workbench__summary)) {
+      grid-column: auto;
     }
   }
 
-  @media (max-width: 480px) {
-    .home-workbench__stats {
-      grid-template-columns: 1fr;
+  @media (max-width: 540px) {
+    .home-workbench__bar {
+      gap: .5rem;
+      padding-inline: .75rem;
     }
 
-    .home-workbench__stat:nth-child(2) {
-      display: none;
-    }
-
-    .home-workbench__heading h2 {
-      font-size: 1.05rem;
+    .home-workbench__body {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

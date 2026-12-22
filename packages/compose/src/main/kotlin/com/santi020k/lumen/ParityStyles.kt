@@ -136,12 +136,12 @@ internal fun lumenTextStyle(
 internal fun lumenIsRtl(): Boolean = LocalLayoutDirection.current == LayoutDirection.Rtl
 
 /**
- * A catalog icon at an exact size. [rotation] turns it in degrees; [mirrored] flips it
+ * A Lumen icon at an exact size. [rotation] turns it in degrees; [mirrored] flips it
  * horizontally, for directional glyphs in right-to-left layouts.
  */
 @Composable
 internal fun LumenGlyph(
-    name: LumenIconName,
+    name: LumenIconResource,
     size: Dp,
     tint: Color,
     modifier: Modifier = Modifier,
@@ -149,7 +149,7 @@ internal fun LumenGlyph(
     mirrored: Boolean = false
 ) {
     Icon(
-        painter = painterResource(name.resourceId),
+        painter = painterResource(name.id),
         contentDescription = null,
         modifier = modifier
             .size(size)
@@ -168,7 +168,7 @@ internal fun LumenGlyph(
  */
 @Composable
 internal fun LumenGhostIconButton(
-    name: LumenIconName,
+    name: LumenIconResource,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -280,7 +280,7 @@ internal fun LumenQuietRow(
 @Composable
 internal fun LumenFieldTrigger(
     text: String,
-    trailingIcon: LumenIconName,
+    trailingIcon: LumenIconResource,
     modifier: Modifier = Modifier,
     placeholder: Boolean = false,
     expanded: Boolean = false,
@@ -303,7 +303,7 @@ internal fun LumenFieldTrigger(
         restBorderWidth = frame.restBorderWidth
     )
     val rotation by animateFloatAsState(
-        if (expanded && trailingIcon == LumenIconName.ChevronDown) 180f else 0f,
+        if (expanded && trailingIcon == LumenChromeIcons.ChevronDown) 180f else 0f,
         lumenTween(LumenMotion.StandardDurationMillis),
         label = "field trigger chevron"
     )

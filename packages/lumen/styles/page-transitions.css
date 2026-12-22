@@ -1,0 +1,31 @@
+@layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
+
+/* Opt-in cross-document page transitions. Import it once, after styles.css: same-origin navigations
+   crossfade, and an element given a transitionName on both pages (Card, CardTitle, Image,
+   MediaThumbnail, Avatar, or any element with view-transition-name and the ui-shared
+   view-transition-class) morphs from its old place and size into the new one with the motion move
+   spring, so motion intensity shapes it. A name must be unique on each page; a duplicate skips the
+   transition. Browsers without cross-document view transitions navigate as usual. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+@layer lumen.components {
+  /* The pseudo-elements inherit from the root, so the root's motion intensity sets the spring. */
+  ::view-transition-group(.ui-shared) {
+    animation-duration: var(--ui-spring-move-duration, var(--ui-spring-standard-duration, 320ms));
+    animation-timing-function: var(--ui-spring-move, var(--ui-spring-standard, cubic-bezier(0.2, 0, 0, 1)));
+  }
+
+  html[data-ui-motion="reduce"]::view-transition-group(*),
+  html[data-ui-motion="reduce"]::view-transition-old(*),
+  html[data-ui-motion="reduce"]::view-transition-new(*) {
+    animation: none;
+  }
+}

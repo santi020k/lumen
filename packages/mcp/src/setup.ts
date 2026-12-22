@@ -17,9 +17,12 @@ import {
   lumenSetupTargets
 } from './data.js'
 import { resolveImportStatements } from './imports.js'
+import { nativeIconSetup } from './native-icons.js'
 import { normalize } from './normalize.js'
 import { resolveTheme } from './themes.js'
 import { type LumenToolResult, resolveComponent, resolveNativeComponent, resolveRecipe } from './tools.js'
+import { reactTranslationGuide } from './translations.js'
+import { pageBaseCss, themeStartup, themeSwitchNotes } from './web-setup.js'
 
 export const lumenPackageManagers = ['pnpm', 'npm', 'yarn', 'bun'] as const
 
@@ -168,19 +171,12 @@ const isWebTarget = (target: LumenSetupTarget): target is WebTarget =>
 
 const isNativeTarget = (target: LumenSetupTarget): target is NativeTarget => target in lumenNativeSetupPlatforms
 
-const themeSwitchNotes: Record<WebTarget, string> = {
-  astro: 'For a theme switch, render <ThemeToggle /> with UIPrimitives mounted.',
-  elements: 'For a theme switch, render <lumen-theme-toggle> after registering ThemeToggle.',
-  react:
-    'For a theme switch, wire the hook: const { toggleTheme } = useThemeToggle(); <ThemeToggle onClick={toggleTheme} />. ThemeToggle alone only renders the button.'
-}
-
 // Verified against packages/core/styles/foundation.css, packages/core/src/theme-toggle.ts and the
 // density rules in packages/lumen/styles.css. Native targets theme through their own setup steps.
 const appearanceNotes = (target: LumenSetupTarget): string[] =>
   isWebTarget(target)
     ? [
-        'Light is the default. Dark mode is data-theme="dark" on <html>, or on a container to scope it. The CSS does not follow prefers-color-scheme: to match the system, set data-theme from matchMedia("(prefers-color-scheme: dark)") yourself.',
+        `Light is the default. Set data-theme="dark" on <html> or a container for dark mode. To restore a saved theme or follow prefers-color-scheme before first paint, use the head script. ${themeStartup[target]}`,
         `${themeSwitchNotes[target]} It sets data-theme and the dark class on <html> and saves the choice in localStorage under "lumen-theme".`,
         'Named presets add their stylesheet and data-lumen-preset="<id>" on <html> (pass theme for exact steps); they switch to dark with the same data-theme="dark", or data-lumen-scheme="dark".',
         'Density: data-ui-density="compact", "comfortable" or "spacious" on <html> or any container sets control heights, padding and gaps, not text size. Unset is the default: 40px controls with a fine pointer, 44px on touch screens and narrow viewports. The root "comfortable" is a step larger (44px everywhere), unlike Card\'s density="comfortable", which is the Card default; map an app setting named "comfortable" or "default" to unset unless it should enlarge controls.',
@@ -302,9 +298,32 @@ const targetPackages = (snapshot: LumenSetupTargetSnapshot): LumenSetupPackage[]
   }))
 ]
 
-const installSetup = (snapshot: LumenSetupTargetSnapshot, packageManager: LumenPackageManager) => {
+const installSetup = (
+  snapshot: LumenSetupTargetSnapshot,
+  packageManager: LumenPackageManager,
+  adapters: LumenSetupPackage[]
+) => {
   if (snapshot.ecosystem !== 'npm') {
-    return { commands: snapshot.installCommands, notes: snapshot.installNotes, snippets: snapshot.installSnippets }
+    const snippets = [...snapshot.installSnippets]
+
+    if (snapshot.ecosystem === 'gradle') {
+      const dependencies = adapters
+        .filter(adapter => !snapshot.packages.some(entry => entry.name === adapter.name))
+        .map(adapter => `    implementation("${adapter.name}:${adapter.version}")`)
+
+      if (dependencies.length > 0) {
+        snippets.push({ code: `dependencies {\n${dependencies.join('\n')}\n}`, language: 'kotlin' })
+      }
+    }
+
+    if (snapshot.ecosystem === 'swiftpm' && adapters.some(adapter => adapter.name === 'LumenPhone')) {
+      snippets.push({
+        code: '// Add alongside LumenUI in the app target’s dependencies.\n.product(name: "LumenPhone", package: "lumen-swift")',
+        language: 'swift'
+      })
+    }
+
+    return { commands: snapshot.installCommands, notes: snapshot.installNotes, snippets }
   }
 
   const specs = [
@@ -330,6 +349,7 @@ const setupError = (message: string, suggestions: string[]): SetupError => ({ er
 
 interface ResolvedInputs {
   components: LumenComponentSnapshot[]
+  desktop?: { components: LumenSetupComponent[]; snapshot: LumenSetupTargetSnapshot }
   nativeComponents: LumenNativeComponentSnapshot[]
   recipe: LumenRecipeSnapshot | undefined
   theme: LumenThemeSnapshot | undefined
@@ -351,13 +371,6 @@ const resolveComponents = (
   const native: LumenNativeComponentSnapshot[] = []
   const missing: { name: string; suggestions: string[] }[] = []
   const unavailable: string[] = []
-
-  if (target === 'gpui' && names.length > 0) {
-    return setupError(
-      'lumen-gpui-theme provides tokens, gpui-component ThemeSet JSONs, syntax highlighting, runtime custom palettes, bundled fonts, and Lucide SVG assets rather than GPUI widget primitives. Omit components when calling lumen_get_setup with target "gpui".',
-      []
-    )
-  }
 
   for (const name of unique(names)) {
     if (isNativeTarget(target)) {
@@ -424,6 +437,43 @@ const resolveComponents = (
   return { components, native }
 }
 
+const resolveGpuiControls = (
+  names: readonly string[],
+  catalog: LumenData['setup']['gpuiDesktop']
+): NonNullable<ResolvedInputs['desktop']> | SetupError => {
+  const adapter = catalog?.packages[0]
+
+  if (!catalog || !adapter) return setupError('This GPUI catalog supports theme setup only. Omit components.', [])
+
+  const components: LumenSetupComponent[] = []
+  const controls = new Map(catalog.controls.map(control => [compact(control.name), control]))
+
+  for (const name of names) {
+    const control = controls.get(compact(name))
+
+    if (!control) {
+      const available = catalog.controls.map(entry => entry.name)
+
+      return setupError(
+        `Unknown GPUI control "${name}". Available controls include ${available.join(', ')}.`,
+        suggestNames(name, available)
+      )
+    }
+
+    if (components.some(entry => entry.name === control.name)) continue
+
+    components.push({
+      imports: [`use lumen_gpui::${control.name};`],
+      name: control.name,
+      packageName: adapter.name,
+      setup: [control.usage],
+      styleImports: []
+    })
+  }
+
+  return { components, snapshot: catalog }
+}
+
 const resolveInputs = (args: LumenSetupArgs, data: LumenData, label: string): ResolvedInputs | SetupError => {
   const { target } = args
   let theme: LumenThemeSnapshot | undefined
@@ -475,6 +525,14 @@ const resolveInputs = (args: LumenSetupArgs, data: LumenData, label: string): Re
     }
   }
 
+  if (target === 'gpui' && args.components?.length) {
+    const desktop = resolveGpuiControls(args.components, data.setup.gpuiDesktop)
+
+    if ('error' in desktop) return desktop
+
+    return { components: [], desktop, nativeComponents: [], recipe, theme }
+  }
+
   const resolved = resolveComponents([...(args.components ?? []), ...(recipe?.components ?? [])], target, data, label)
 
   if ('error' in resolved) return resolved
@@ -514,10 +572,12 @@ const nativeComponentSetup = (
       imports: [implementation.importStatement],
       name: component.name,
       packageName: implementation.packageName,
-      setup:
-        implementation.packageName === basePackage
+      setup: [
+        ...(implementation.packageName === basePackage
           ? []
-          : [`Install ${implementation.packageName}: ${implementation.install}`, implementation.setup],
+          : [`Install ${implementation.packageName}: ${implementation.install}`, implementation.setup]),
+        ...nativeIconSetup(implementation)
+      ],
       styleImports: []
     }
   ]
@@ -530,6 +590,8 @@ const componentSetups = (
   data: LumenData
 ): LumenSetupComponent[] => {
   const basePackage = snapshot.packages[0]?.name ?? ''
+
+  if (inputs.desktop) return inputs.desktop.components
 
   if (isWebTarget(target)) {
     return inputs.components.map(component => webComponentSetup(component, target, basePackage, data))
@@ -548,12 +610,6 @@ const componentSetups = (
     setup: [],
     styleImports: []
   }))
-}
-
-// The foundation sets fonts and colors on component roots only, so React and Elements apps paint the document.
-const pageBaseCss: LumenSetupCode = {
-  code: 'body {\n  margin: 0;\n  background: hsl(var(--canvas));\n  color: hsl(var(--ink));\n  font-family: var(--ui-font);\n}',
-  language: 'css'
 }
 
 const pageBaseNote = 'Add pageBase once to the global stylesheet: Lumen styles component roots, not the document body.'
@@ -773,6 +829,16 @@ const themeSetup = (
 
   if (!entry) return `Theme ${theme.label} (${theme.id}) is not available for ${snapshot.label}.`
 
+  if (target === 'gpui' && snapshot.packages[0]?.name === 'lumen-gpui') {
+    return {
+      code: { code: `lumen_gpui::init_with(LumenGpuiOptions::new(${entry.api}), cx);`, language: 'rust' },
+      id: theme.id,
+      kind: theme.kind,
+      label: theme.label,
+      steps: ['Use this preset in the existing init_with call. The default features register the bundled fonts.']
+    }
+  }
+
   const usage = target === 'dioxus' ? ['rsx! {', '    LumenStyles {}', `    ${entry.usage}`, '}'] : [entry.usage]
   const code = [entry.importStatement, '', ...usage].join('\n')
 
@@ -831,6 +897,12 @@ const cliSetup = (
 
   if (commands.length === 0) return null
 
+  if (isWebTarget(target) && cli.typescriptPeer) {
+    notes.push(
+      `lumen add and lumen doctor use the project's typescript compiler API (${cli.typescriptPeer}). If missing, run ${addCommand(packageManager, ['typescript@6'], true)}. For tsc 7, keep the compiler under a separate alias and map typescript to npm:@typescript/typescript6@~6.0.2.`
+    )
+  }
+
   if (!isWebTarget(target))
     notes.push('The CLI runs on Node.js; it scaffolds the native starter but does not install it.')
 
@@ -840,13 +912,13 @@ const cliSetup = (
 const verificationSteps = (
   target: LumenSetupTarget,
   packageManager: LumenPackageManager,
-  snapshot: LumenSetupTargetSnapshot,
+  adapters: LumenSetupPackage[],
   data: LumenData,
   theme: LumenThemeSnapshot | undefined
 ): string[] => {
   const exec = execPrefixes[packageManager]
-  const tracked = snapshot.packages.filter(entry => Object.hasOwn(data.meta.packageVersions, entry.name))
-  const untracked = snapshot.packages.filter(entry => !tracked.includes(entry))
+  const tracked = adapters.filter(entry => Object.hasOwn(data.meta.packageVersions, entry.name))
+  const untracked = adapters.filter(entry => !tracked.includes(entry))
   const steps: string[] = []
 
   if (tracked.length > 0) {
@@ -882,13 +954,17 @@ const verificationSteps = (
       'Confirm LumenStyles renders once near the root and that LumenTheme wraps the app.',
       'Run the app with your renderer, for example dx serve --platform web.'
     ],
-    gpui: [
-      'Confirm lumen-gpui-theme resolves with zero transitive dependencies and that your gpui-kit / gpui-component app applies the selected ThemeConfig via Theme::update.',
-      'When using non-Inter presets (Manrope, Bricolage Grotesque, Montserrat, Geist), enable the `fonts` feature and call cx.text_system().add_fonts(lumen_gpui_theme::fonts::all_font_bytes()).',
-      'Keep Cargo build artifacts outside the repository when validating locally and run cargo test --all-features and cargo clippy --all-targets --all-features -- -D warnings.'
-    ],
+    gpui: adapters.some(entry => entry.name === 'lumen-gpui')
+      ? [
+          'Confirm the gpui-kit window opens and the selected theme applies to its controls.',
+          'Verify keyboard focus and disabled states with the host application’s key bindings.'
+        ]
+      : [
+          'For gpui-component, apply the selected ThemeConfig via Theme::update.',
+          'For bundled fonts, enable the `fonts` feature and call cx.text_system().add_fonts(lumen_gpui_theme::fonts::all_font_bytes()).'
+        ],
     harmonyos: [
-      'Confirm ohpm resolves @santi020k/lumen-arkui from the pinned checkout; the ArkUI pilot is not an npm install.',
+      'Confirm ohpm resolves the requested @santi020k/lumen-arkui version or pinned local checkout. Check the installed exports before using preview APIs.',
       'Compile the consuming ArkTS application with its configured DevEco Studio SDK and validate rendering, interaction, and accessibility on a HarmonyOS device.',
       'Render one LumenTheme inside a built-in root container; its palette is application-wide, not scoped per subtree.'
     ],
@@ -937,10 +1013,24 @@ const verificationSteps = (
 const buildDetails = (
   args: LumenSetupArgs,
   inputs: ResolvedInputs,
-  snapshot: LumenSetupTargetSnapshot,
+  base: LumenSetupTargetSnapshot,
   data: LumenData
 ): LumenSetupDetails | string => {
   const { target } = args
+  // A request for a datetime component makes its picker peer required for this app only.
+  const needsPicker =
+    target === 'react-native' &&
+    inputs.nativeComponents.some(component =>
+      nativeImplementation(component, target)?.importStatement.includes('@santi020k/lumen-react-native/datetime')
+    )
+  const snapshot = needsPicker
+    ? {
+        ...base,
+        peers: base.peers.map(peer =>
+          peer.name === '@react-native-community/datetimepicker' ? { ...peer, install: true, optional: false } : peer
+        )
+      }
+    : base
   const packageManager = args.packageManager ?? 'pnpm'
   const theme = themeSetup(inputs.theme, target, snapshot)
 
@@ -978,13 +1068,15 @@ const buildDetails = (
     })
   }
 
+  const adapters = packages.filter(entry => entry.role === 'adapter')
+
   return {
     appearance: appearanceNotes(target),
     availableThemes: data.tokens.themes.filter(entry => themeAvailable(entry, target)).map(entry => entry.id),
     cli,
     components,
     docs: snapshot.docs,
-    install: installSetup(snapshot, packageManager),
+    install: installSetup(snapshot, packageManager, adapters),
     label: snapshot.label,
     packageManager,
     packages,
@@ -1006,7 +1098,7 @@ const buildDetails = (
     styles: styleSetup(target, snapshot, components),
     target,
     theme,
-    verification: verificationSteps(target, packageManager, snapshot, data, inputs.theme)
+    verification: verificationSteps(target, packageManager, adapters, data, inputs.theme)
   }
 }
 
@@ -1070,7 +1162,7 @@ const formatSetup = (setup: LumenSetupDetails): string => {
     sections.push(
       '',
       '## Theme',
-      `The Lumen 6 default appearance needs no theme step. Themes for ${setup.label}: ${setup.availableThemes.join(', ')}.`
+      `The default appearance needs no theme step. Themes for ${setup.label}: ${setup.availableThemes.join(', ')}.`
     )
   }
 
@@ -1096,6 +1188,9 @@ const formatSetup = (setup: LumenSetupDetails): string => {
     )
   }
 
+  // React agents bring shadcn/ui and Radix names; the guide maps them before the first draft.
+  if (setup.target === 'react') sections.push('', '## Coming from shadcn/ui or Radix', ...reactTranslationGuide())
+
   sections.push('', '## Verify', ...setup.verification.map(line => `- ${line}`))
 
   return sections.join('\n')
@@ -1111,7 +1206,7 @@ export const getSetup = (
 
   if ('error' in inputs) return inputs.error
 
-  const setup = buildDetails(args, inputs, snapshot, data)
+  const setup = buildDetails(args, inputs, inputs.desktop?.snapshot ?? snapshot, data)
 
   if (typeof setup === 'string') return notFound(setup, [])
 

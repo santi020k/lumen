@@ -113,7 +113,7 @@ fun LumenAttachment(
     name: String,
     modifier: Modifier = Modifier,
     meta: String? = null,
-    icon: LumenIconName = LumenIconName.File,
+    icon: LumenIconResource = LumenChromeIcons.File,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     busy: Boolean = false,

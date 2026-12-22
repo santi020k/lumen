@@ -1,7 +1,7 @@
 ---
 import { getLumenRegistryItem } from '@santi020k/lumen/registry'
-import { Badge, Breadcrumb, Icon, Link, Note, Pagination, Separator, Tabs } from '@santi020k/lumen-astro'
-import { lumenComponentBehavior } from '@santi020k/lumen-core'
+import { Badge, Breadcrumb, Code, Icon, Link, Note, Pagination, Separator, Tabs } from '@santi020k/lumen-astro'
+import { lumenComponentBehavior, lumenStylingContracts } from '@santi020k/lumen-core'
 import { chartGuides, getChartGuide } from '../data/chart-guides'
 import { componentExampleVariants } from '../data/component-example-variants'
 import { deviceFrameQuickStart } from '../data/device-frame'
@@ -50,6 +50,48 @@ const snippetFrameworks = snippets.map(snippet => snippet.label)
 const frameworkChoices = new Intl.ListFormat('en', { type: 'disjunction' }).format(snippetFrameworks)
 const registryEntry = getLumenRegistryItem(component.name)
 const customizationContract = registryEntry?.type === 'component' ? registryEntry.contract : undefined
+const styling = Object.entries(lumenStylingContracts).find(([key]) => key === component.name)?.[1]
+const stylingParts = new Set([
+  ...(styling ? [styling.rootSlot, ...styling.parts] : []),
+  ...(customizationContract?.stylingParts ?? [])
+])
+const getStyleExample = (slug: string) => {
+  if (slug === 'hero') {
+    return {
+      title: 'Headline and spacing',
+      code: `.product-hero {
+  --ui-hero-title-size: clamp(2rem, 1.5rem + 3cqi, 3.75rem);
+  --ui-hero-title-measure: 16ch;
+  --ui-hero-padding-block: var(--ui-space-section);
+  --ui-hero-gap: var(--ui-space-xl);
+}`
+    }
+  }
+
+  if (slug === 'page-header' || slug === 'section-header') {
+    return {
+      title: 'Limit the reading width',
+      code: `.product-${slug} [data-slot="${slug}-title"] {
+  max-inline-size: 28ch;
+}
+
+.product-${slug} [data-slot="${slug}-description"] {
+  max-inline-size: 52ch;
+}`
+    }
+  }
+
+  return {
+    title: 'Scoped theme overrides',
+    code: `.product-${slug} {
+  --surface: 0 0% 100%;
+  --ink: 220 20% 15%;
+  --line: 220 15% 82%;
+}`
+  }
+}
+
+const styleExample = getStyleExample(componentSlug)
 const customizationRows = component.apiReference.filter(
   row => row.attribute.includes('CSS') || row.attribute.includes('data-') || row.attribute.includes('class')
 )
@@ -476,9 +518,26 @@ undefined}
     <section class="mt-10 space-y-3" aria-labelledby={customizationRows.length > 0 ? undefined : 'customize-title'}>
       <h2 id="customize-title">Customize {component.name}</h2>
       <p>Start with semantic theme tokens and a class on the public component. Keep its accessible name, focus treatment, and interaction state intact.</p>
-      <CodeBlock lang="css" title="Scoped theme overrides" code={`.product-${componentSlug} {\n  --surface: 0 0% 100%;\n  --ink: 220 20% 15%;\n  --line: 220 15% 82%;\n}`} />
-      <p>Apply <code>product-{componentSlug}</code> through Astro's <code>class</code>, React's <code>className</code>, or the custom element's <code>class</code>. Verify foreground and background contrast in both schemes.</p>
-      {customizationContract?.stylingParts && <p>Documented styling parts: {customizationContract.stylingParts.map(part => <code>{part} </code>)}</p>}
+      <CodeBlock lang="css" title={styleExample.title} code={styleExample.code} />
+      <p>Apply <Code>product-{componentSlug}</Code> through Astro's <Code>class</Code>, React's <Code>className</Code>, or the custom element's <Code>class</Code>. Verify foreground and background contrast in both schemes.</p>
+      {component.name === 'Hero' && (
+        <p>
+          The title can grow up to <Code>16ch</Code> wide. Adjust the gap between the copy and the
+          aside independently of the space above and below the hero. See the{' '}
+          <Link href="/guides/design-with-lumen">layout guide</Link> for a wider title with less space below it.
+        </p>
+      )}
+      {styling && styling.customProperties.length > 0 && (
+        <p class="flex flex-wrap items-baseline gap-2 [overflow-wrap:anywhere]">
+          CSS custom properties{' '}
+          {styling.customProperties.map(property => <Code class="max-w-full">{property}</Code>)}
+        </p>
+      )}
+      {stylingParts.size > 0 && (
+        <p class="flex flex-wrap items-baseline gap-2 [overflow-wrap:anywhere]">
+          Documented styling parts: {Array.from(stylingParts, part => <Code class="max-w-full">{part}</Code>)}
+        </p>
+      )}
       {customizationRows.length > 0 && <DocsReferenceTable columns={['Hook', 'Values', 'Default', 'Contract']} rows={customizationRows.map(row => [row.attribute, row.values, row.defaultValue, row.description])} labelledBy="customize-title" />}
       <p>Use the documented hooks above and adapter types when targeting component states. <Link href="/docs/web/themes">Theme guide</Link> · <Link href="/docs/accessibility-evidence">Accessibility verification scope</Link></p>
     </section>

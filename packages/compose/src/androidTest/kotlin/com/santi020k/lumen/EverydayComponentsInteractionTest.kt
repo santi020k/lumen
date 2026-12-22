@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -101,12 +102,13 @@ class EverydayComponentsInteractionTest {
 
     @Test fun tagsReturnFocusAfterControlledRemovalAndEmptyGroup() {
         val tags = mutableStateOf(listOf(LumenTag("a", "Alpha"), LumenTag("b", "Beta")))
-        rule.setContent { LumenTheme {
+        setKeyboardContent {
             LumenTagGroup("Filters", tags.value, onRemove = { value -> tags.value = tags.value.filter { it.value != value } })
-        } }
-        rule.onNodeWithContentDescription("Remove Alpha").assertTouchWidthIsEqualTo(LumenMinTouchTarget).assertTouchHeightIsEqualTo(LumenMinTouchTarget).performClick()
+        }
+        rule.onNodeWithContentDescription("Remove Alpha").assertTouchWidthIsEqualTo(LumenMinTouchTarget)
+            .assertTouchHeightIsEqualTo(LumenMinTouchTarget).performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithContentDescription("Remove Alpha").assertDoesNotExist()
-        rule.onNodeWithContentDescription("Remove Beta").assertIsFocused().performClick()
+        rule.onNodeWithContentDescription("Remove Beta").assertIsFocused().performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithContentDescription("Filters").assertIsFocused()
     }
 
@@ -146,7 +148,7 @@ class EverydayComponentsInteractionTest {
             LumenAccordion(listOf(LumenAccordionItem("a", "Account")), setOf("a"), {}) {
                 Column {
                     LumenText("ACCORDION BODY", Modifier.testTag("accordion-text"))
-                    LumenIcon(LumenIconName.Check, contentDescription = "Accordion icon", modifier = Modifier.testTag("accordion-icon"))
+                    LumenIcon(LumenChromeIcons.Check, contentDescription = "Accordion icon", modifier = Modifier.testTag("accordion-icon"))
                     LumenText("ACCORDION DANGER", Modifier.testTag("accordion-danger"), tone = LumenTextTone.Danger)
                 }
             }
@@ -154,7 +156,7 @@ class EverydayComponentsInteractionTest {
                 LumenButton(onClick = {}, modifier = anchorModifier) { LumenText("Details") }
             }) {
                 LumenText("POPOVER BODY", Modifier.testTag("popover-text"))
-                LumenIcon(LumenIconName.Check, contentDescription = "Popover icon", modifier = Modifier.testTag("popover-icon"))
+                LumenIcon(LumenChromeIcons.Check, contentDescription = "Popover icon", modifier = Modifier.testTag("popover-icon"))
                 LumenButton(onClick = {}) { LumenText("Done", Modifier.testTag("popover-action")) }
             }
         } } }
@@ -202,15 +204,12 @@ class EverydayComponentsInteractionTest {
 
     @Test fun removingTheFinalTagKeepsAVisibleAccessibleKeyboardFocusTarget() {
         val tags = mutableStateOf(listOf(LumenTag("a", "Alpha")))
-        var inputMode: InputModeManager? = null
-        rule.setContent { LumenTheme { Column {
-            inputMode = LocalInputModeManager.current
+        setKeyboardContent { Column {
             LumenTagGroup("Filters", tags.value, onRemove = { value ->
                 tags.value = tags.value.filter { it.value != value }
             })
             LumenButton(onClick = {}) { LumenText("Next action") }
-        } } }
-        rule.runOnIdle { assertTrue(requireNotNull(inputMode).requestInputMode(InputMode.Keyboard)) }
+        } }
         rule.onNodeWithContentDescription("Remove Alpha")
             .performSemanticsAction(SemanticsActions.RequestFocus) { it() }
         rule.onNodeWithContentDescription("Remove Alpha").assertIsFocused()
@@ -238,12 +237,12 @@ class EverydayComponentsInteractionTest {
 
     @Test fun batchedTagRemovalsFocusTheNextSurvivingNeighbor() {
         val tags = mutableStateOf(listOf(LumenTag("a", "Alpha"), LumenTag("b", "Beta"), LumenTag("c", "Gamma"), LumenTag("d", "Delta")))
-        rule.setContent { LumenTheme {
+        setKeyboardContent {
             LumenTagGroup("Filters", tags.value, onRemove = { value ->
                 tags.value = tags.value.filter { it.value != value && it.value != "a" }
             })
-        } }
-        rule.onNodeWithContentDescription("Remove Beta").performClick()
+        }
+        rule.onNodeWithContentDescription("Remove Beta").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithContentDescription("Remove Alpha").assertDoesNotExist()
         rule.onNodeWithContentDescription("Remove Gamma").assertIsFocused()
         rule.onNodeWithContentDescription("Remove Delta").assertIsNotFocused()
@@ -251,24 +250,25 @@ class EverydayComponentsInteractionTest {
 
     @Test fun batchedTagRemovalsFallBackToThePreviousSurvivingNeighbor() {
         val tags = mutableStateOf(listOf(LumenTag("a", "Alpha"), LumenTag("b", "Beta"), LumenTag("c", "Gamma"), LumenTag("d", "Delta")))
-        rule.setContent { LumenTheme {
+        setKeyboardContent {
             LumenTagGroup("Filters", tags.value, onRemove = { value ->
                 tags.value = tags.value.filter { it.value != value && it.value != "d" }
             })
-        } }
-        rule.onNodeWithContentDescription("Remove Gamma").performClick()
+        }
+        rule.onNodeWithContentDescription("Remove Gamma").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithContentDescription("Remove Delta").assertDoesNotExist()
         rule.onNodeWithContentDescription("Remove Beta").assertIsFocused()
     }
 
     @Test fun tagFocusWaitsForRemovalAfterTheHostDisablesThePendingTag() {
         val tags = mutableStateOf(listOf(LumenTag("a", "Alpha"), LumenTag("b", "Beta"), LumenTag("c", "Gamma")))
-        rule.setContent { LumenTheme {
+        setKeyboardContent {
             LumenTagGroup("Filters", tags.value, onRemove = { value ->
                 tags.value = tags.value.map { if (it.value == value) it.copy(disabled = true) else it }
             })
-        } }
-        rule.onNodeWithContentDescription("Remove Beta").performClick().assertIsNotEnabled()
+        }
+        rule.onNodeWithContentDescription("Remove Beta")
+            .performSemanticsAction(SemanticsActions.OnClick).assertIsNotEnabled()
         rule.onNodeWithContentDescription("Remove Gamma").assertIsNotFocused()
         rule.runOnIdle { tags.value = tags.value.filter { it.value != "b" } }
         rule.onNodeWithContentDescription("Remove Beta").assertDoesNotExist()
@@ -277,12 +277,12 @@ class EverydayComponentsInteractionTest {
 
     @Test fun replacingAllTagsKeepsGroupFallbackFocusUntilKeyboardNavigation() {
         val tags = mutableStateOf(listOf(LumenTag("a", "Alpha"), LumenTag("b", "Beta")))
-        rule.setContent { LumenTheme {
+        setKeyboardContent {
             LumenTagGroup("Filters", tags.value, onRemove = {
                 tags.value = listOf(LumenTag("x", "New first"), LumenTag("y", "New second"))
             })
-        } }
-        rule.onNodeWithContentDescription("Remove Beta").performClick()
+        }
+        rule.onNodeWithContentDescription("Remove Beta").performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithContentDescription("Remove Alpha").assertDoesNotExist()
         rule.onNodeWithContentDescription("Remove Beta").assertDoesNotExist()
         rule.onNodeWithContentDescription("Remove New first").assertIsNotFocused()
@@ -305,20 +305,20 @@ class EverydayComponentsInteractionTest {
 
     @Test fun popoverOpensInteractiveContentAndReturnsFocusOnDismiss() {
         val open = mutableStateOf(false)
-        rule.setContent { LumenTheme {
+        setKeyboardContent {
             LumenPopover(open.value, { open.value = false }, anchor = { anchorModifier ->
                 LumenButton(onClick = { open.value = true }, modifier = anchorModifier) { LumenText("Open details") }
             }) { LumenButton(onClick = { open.value = false }) { LumenText("Done") } }
-        } }
+        }
         rule.onNodeWithText("Open details").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Collapsed"))
-        rule.onNodeWithText("Open details").performClick()
-        rule.onNodeWithText("Done").assertIsDisplayed().performClick()
+        rule.onNodeWithText("Open details").performSemanticsAction(SemanticsActions.OnClick)
+        rule.onNodeWithText("Done").assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
         rule.onNodeWithText("Done").assertDoesNotExist()
         rule.onNodeWithText("Open details").assertIsFocused()
-        rule.onNodeWithText("Open details").performClick()
+        rule.onNodeWithText("Open details").performSemanticsAction(SemanticsActions.OnClick)
         pressBackOnFocusedPopup(rule)
         rule.onNodeWithText("Done").assertDoesNotExist()
-        rule.onNodeWithText("Open details").assertIsFocused().performClick()
+        rule.onNodeWithText("Open details").assertIsFocused().performSemanticsAction(SemanticsActions.OnClick)
         rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Popover")).performKeyInput { pressKey(Key.Escape) }
         rule.onNodeWithText("Done").assertDoesNotExist()
     }
@@ -356,6 +356,17 @@ class EverydayComponentsInteractionTest {
             assertEquals(triggerBounds.right, contentBounds.right + contentPadding, 2f)
             assertEquals(triggerBounds.bottom + gap, contentBounds.top - contentPadding, 2f)
         }
+    }
+
+    // Android performClick injects a tap, which makes clickable controls ineligible for focus.
+    // Start focus tests in keyboard mode and activate buttons through their semantics.
+    private fun setKeyboardContent(content: @Composable () -> Unit) {
+        var inputMode: InputModeManager? = null
+        rule.setContent {
+            inputMode = LocalInputModeManager.current
+            LumenTheme(content = content)
+        }
+        rule.runOnIdle { assertTrue(requireNotNull(inputMode).requestInputMode(InputMode.Keyboard)) }
     }
 
     private fun renderedTextStyle(tag: String): TextStyle {

@@ -635,7 +635,7 @@ mod examples {
                     storage_key: "package-manager",
                     items: vec![
                         CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-                        CodeTabsItem::new("toml", "lumen-dioxus = \"6.1\"").language("toml"),
+                        CodeTabsItem::new("toml", "lumen-dioxus = \"7.0\"").language("toml"),
                     ],
                 }
             }
@@ -1200,6 +1200,8 @@ mod examples {
                     h2 { "Getting started" }
                     p { "Render LumenStyles once, then use the components." }
                 }
+                Typography { variant: TextRole::Display, h1 { "Ship calm interfaces" } }
+                Typography { variant: TextRole::Lead, p { "One stylesheet, every renderer." } }
             }
         }
 
@@ -2079,7 +2081,7 @@ mod examples {
         fn Example() -> Element {
             rsx! {
                 Card {
-                    CardHeader { CardTitle { "Billing" } }
+                    CardHeader { CardTitle { transition_name: "billing-title", "Billing" } }
                 }
             }
         }
@@ -3553,6 +3555,31 @@ mod examples {
         }
     }
 
+    mod layout_workspace_panel {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                WorkspacePanel {
+                    actions: rsx! { Button { size: ButtonSize::Sm, "Export" } },
+                    description: rsx! { "Requests in the last 30 days." },
+                    padded: true,
+                    title: rsx! { "Usage" },
+                    p { "1,284 requests" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the WorkspacePanel example rendered nothing");
+        }
+    }
+
     mod layout_affix {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;
@@ -4617,12 +4644,14 @@ mod examples {
             rsx! {
                 SiteFooter {
                     brand: rsx! { strong { "Lumen" } },
-                    legal: rsx! { Link { href: "https://santi020k.com", "santi020k" } },
-                    div { "data-slot": "site-footer-group",
-                        h2 { "Docs" }
-                        ul {
-                            li { a { href: "/docs", "Getting started" } }
-                        }
+                    colophon: rsx! { "© 2026 Acme. Built with Lumen." },
+                    legal: rsx! { Link { href: "/privacy", "Privacy" } },
+                    SiteFooterGroup {
+                        title: "Docs",
+                        links: vec![
+                            SiteFooterLink::new("Getting started", "/docs"),
+                            SiteFooterLink::new("Components", "/components"),
+                        ],
                     }
                 }
             }
@@ -4633,6 +4662,50 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the SiteFooter example rendered nothing");
+        }
+    }
+
+    mod navigation_site_footer_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                SiteFooterGroup { title: "Company", heading_level: 3,
+                    li { a { href: "/about", "About" } }
+                    li { a { href: "/careers", "Careers" } }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SiteFooterGroup example rendered nothing");
+        }
+    }
+
+    mod navigation_banner {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                Banner { sticky: true, "aria-label": "Archive",
+                    "You are reading an archived version. "
+                    a { href: "/", "View current docs" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Banner example rendered nothing");
         }
     }
 

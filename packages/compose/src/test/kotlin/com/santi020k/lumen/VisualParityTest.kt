@@ -149,9 +149,9 @@ class VisualParityTest {
             LumenBannerPalette(light.warning, Color(0xFFF8F3EB), Color(0xFFC3AE98)),
             lumenBannerPalette(light, LumenBannerVariant.Warning)
         )
-        assertEquals(LumenIconName.TriangleExclamationPoint, lumenStatusBarIconName(LumenBannerVariant.Warning.metricTone()))
-        assertEquals(LumenIconName.OctagonX, lumenStatusBarIconName(LumenBannerVariant.Destructive.metricTone()))
-        assertEquals(LumenIconName.Info, lumenStatusBarIconName(LumenBannerVariant.Default.metricTone()))
+        assertEquals(LumenChromeIcons.TriangleExclamationPoint, lumenStatusBarIconName(LumenBannerVariant.Warning.metricTone()))
+        assertEquals(LumenChromeIcons.OctagonX, lumenStatusBarIconName(LumenBannerVariant.Destructive.metricTone()))
+        assertEquals(LumenChromeIcons.Info, lumenStatusBarIconName(LumenBannerVariant.Default.metricTone()))
     }
 
     @Test

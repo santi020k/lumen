@@ -59,7 +59,7 @@ const customizeAppearance = (tokens: LumenThemeTokens, options: LumenThemeBuilde
 
   scaleAppearanceDimensions(
     tokens,
-    ['zero', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'].map(name => `ui-space-${name}`),
+    ['zero', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'].map(name => `ui-space-${name}`),
     options.spacingScale
   )
 

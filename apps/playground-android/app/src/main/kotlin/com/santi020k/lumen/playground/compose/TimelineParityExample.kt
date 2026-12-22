@@ -31,7 +31,7 @@ internal fun TimelineParityExample() {
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenTimeline(if (spanish) "Cronología de ejemplo" else "Example timeline") {
             events.forEach { event -> key(event.id) {
-                LumenTimelineItem(isLast = event.id == events.last().id, dot = if (custom) ({ LumenIcon(LumenIconName.Check, contentDescription = null, size = LumenIconSize.Sm) }) else null) {
+                LumenTimelineItem(isLast = event.id == events.last().id, dot = if (custom) ({ LumenIcon(LumenIcons.Check, contentDescription = null, size = LumenIconSize.Sm) }) else null) {
                     // A small title with a muted time caption and a quiet action, as the web timeline item.
                     LumenText(event.title, variant = LumenTextVariant.Label)
                     LumenText(event.time, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)

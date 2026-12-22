@@ -145,6 +145,105 @@ test('combobox binds late children, replaces controls and stops binding when dis
   root.remove()
 })
 
+test('combobox switches to select mode when a hidden value input joins it', async () => {
+  const root = document.createElement('lumen-combobox')
+
+  document.body.append(root)
+  root.innerHTML =
+    '<input role="combobox"><div role="listbox"><button type="button" role="option" data-value="co">Colombia</button><button type="button" role="option" data-value="jp">Japan</button></div>'
+  await Promise.resolve()
+  root.insertAdjacentHTML('beforeend', '<input type="hidden" data-ui-combobox-value name="country" value="jp">')
+  await Promise.resolve()
+  const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const hidden = root.querySelector<HTMLInputElement>('input[type="hidden"]')
+  const colombia = root.querySelector<HTMLElement>('[data-value="co"]')
+
+  if (!input || !hidden || !colombia) throw new Error('Expected select-mode combobox parts')
+
+  expect(input.value).toBe('Japan')
+  input.focus()
+  colombia.click()
+  expect(hidden.value).toBe('co')
+  expect(input.value).toBe('Colombia')
+  root.remove()
+})
+
+test('combobox keeps the original reset value across rebinds until the hidden input changes', async () => {
+  const form = document.createElement('form')
+  const root = document.createElement('lumen-combobox')
+
+  root.innerHTML = `<input role="combobox">
+    <input type="hidden" name="country" data-ui-combobox-value value="co">
+    <div role="listbox">
+      <button type="button" role="option" data-value="co">Colombia</button>
+      <button type="button" role="option" data-value="jp">Japan</button>
+    </div>`
+  form.append(root)
+  document.body.append(form)
+  const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const hidden = root.querySelector<HTMLInputElement>('input[type="hidden"]')
+  const japan = root.querySelector<HTMLElement>('[data-value="jp"]')
+
+  if (!input || !hidden || !japan) throw new Error('Expected select-mode combobox parts')
+
+  input.focus()
+  japan.click()
+  expect(hidden.value).toBe('jp')
+  input.insertAdjacentHTML('afterend', '<button data-ui-combobox-clear type="button">Clear</button>')
+  await Promise.resolve()
+  expect(input.value).toBe('Japan')
+  form.reset()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(hidden.value).toBe('co')
+  expect(input.value).toBe('Colombia')
+
+  const replacement = document.createElement('input')
+
+  replacement.type = 'hidden'
+  replacement.dataset.uiComboboxValue = ''
+  replacement.value = 'jp'
+  hidden.replaceWith(replacement)
+  await Promise.resolve()
+  replacement.value = 'co'
+  form.reset()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(replacement.value).toBe('jp')
+  expect(input.value).toBe('Japan')
+  form.remove()
+})
+
+test('combobox shows a clear button that joins late and fills its no-match status', async () => {
+  const root = document.createElement('lumen-combobox')
+
+  document.body.append(root)
+  root.innerHTML =
+    '<input role="combobox" value="Colombia"><div role="listbox"><button type="button" role="option">Colombia</button></div><div data-message="No countries match" data-ui-combobox-empty role="status"></div>'
+  await Promise.resolve()
+  root
+    .querySelector('input')
+    ?.insertAdjacentHTML(
+      'afterend',
+      '<button aria-label="Clear country" data-ui-combobox-clear hidden type="button"></button>'
+    )
+  await Promise.resolve()
+  const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const clear = root.querySelector<HTMLButtonElement>('[data-ui-combobox-clear]')
+  const status = root.querySelector<HTMLElement>('[data-ui-combobox-empty]')
+
+  if (!input || !clear || !status) throw new Error('Expected combobox clear and status parts')
+
+  expect(clear.hidden).toBe(false)
+  input.focus()
+  input.value = 'zzz'
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  expect(status.textContent).toBe('No countries match')
+  clear.click()
+  expect(input.value).toBe('')
+  expect(clear.hidden).toBe(true)
+  expect(status.textContent).toBe('')
+  root.remove()
+})
+
 test('visually-hidden applies focusable modifier class from attribute', () => {
   const hidden = document.createElement('lumen-visually-hidden')
 

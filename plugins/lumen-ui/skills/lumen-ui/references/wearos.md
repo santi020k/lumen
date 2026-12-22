@@ -3,7 +3,8 @@
 Use the separate Maven artifact `com.santi020k:lumen-compose-wear:<version>` in the Wear module.
 Verify that the chosen version is published and keep it aligned with the Lumen Compose foundation.
 Do not add the Wear artifact to a phone-only module. Follow the installed artifact's Android and
-Wear Compose compatibility requirements; the current baseline is Wear OS API 30.
+Wear Compose compatibility requirements. Lumen 7 requires compile SDK 37.1 or newer and
+supports devices from Wear OS API 30.
 
 Use `lumen_get_setup` with `target: "wearos"`. Native component lookup uses
 `platform: "compose"`; select contracts whose artifact is `lumen-compose-wear` and check
@@ -11,11 +12,12 @@ Use `lumen_get_setup` with `target: "wearos"`. Native component lookup uses
 tier, not every phone/tablet control. Wrap wearable content in `LumenWearTheme` inside the
 application's chosen Wear Material theme; preserve that Material version.
 
-Select appearance from the installed catalog's `availableThemes`. Lumen 6's shared theme scope
-supports bundled Inter and named-theme typography through `LumenWearTheme(theme =
-LumenNamedThemes.Studio)`. Pass `darkTheme = false` for light appearance; explicit `values`
-override the named theme's palette. Verify that the installed Wear API exposes `theme` before
-applying this to an older consumer, and retrieve the selected theme's exact symbol and imports.
+Select appearance from the installed catalog's `availableThemes`, for example
+`LumenWearTheme(theme = LumenNamedThemes.Studio)`. Pass `darkTheme = false` for light appearance.
+Explicit `values` override the named theme's palette. Since Lumen 7, Wear depends on the
+foundation only. Add the matching `lumen-compose-icons` for catalog icons. Themes use system
+fonts by default. For bundled faces, add `lumen-compose-fonts` and pass
+`LumenNamedThemes.Studio.withBundledFont()`. Verify the installed Wear API for older consumers.
 
 Keep navigation, rotary input, haptics, tiles, complications, data synchronization, lifecycle,
 and background behavior in the host application. Use only the selected wearable contract's icon

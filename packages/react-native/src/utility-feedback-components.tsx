@@ -14,6 +14,7 @@ import { LumenToast } from './additional-components.js'
 import { LumenButton } from './foundation-primitives.js'
 import type { LumenToastHookController, LumenToastRecord } from './hooks.js'
 import { useLumenReducedMotion } from './reduced-motion.js'
+import { resolveLumenThemeMotion } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenEasings, lumenSprings } from './tokens.generated.js'
 import { LumenAnnouncerRegion } from './utility-announcer.js'
@@ -60,6 +61,7 @@ const ToastViewportItem = ({
   top
 }: ToastViewportItemProps): ReactElement => {
   const theme = useLumenTheme()
+  const moveSpring = resolveLumenThemeMotion(theme).moveSpring
   const { dismiss, pause, resume } = controller
   const { enterDistance, exitDistance, exitDuration, exitScale } = lumenToastViewportMetrics
   const holds = useRef(new Set<LumenToastHoldReason>())
@@ -154,9 +156,9 @@ const ToastViewportItem = ({
       : Animated.parallel([
           timing(motion.opacity, 1, theme.durations.standard),
           Animated.spring(motion.offset, {
-            damping: lumenSprings.standard.damping,
-            mass: lumenSprings.standard.mass,
-            stiffness: lumenSprings.standard.stiffness,
+            damping: lumenSprings[moveSpring].damping,
+            mass: lumenSprings[moveSpring].mass,
+            stiffness: lumenSprings[moveSpring].stiffness,
             toValue: 0,
             useNativeDriver
           }),
@@ -170,7 +172,7 @@ const ToastViewportItem = ({
     return () => {
       animation.stop()
     }
-  }, [closing, id, motion, onClosed, reduced, theme.durations.standard, top])
+  }, [closing, id, motion, moveSpring, onClosed, reduced, theme.durations.standard, top])
 
   const close = (): void => {
     dismiss(id)

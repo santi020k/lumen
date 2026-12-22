@@ -1,0 +1,11 @@
+[package]
+name = "gallery-renderer"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[features]
+native = ["dioxus/native"]
+
+[dependencies]
+dioxus = { version = "0.7.10", default-features = false, features = ["launch"], optional = true }

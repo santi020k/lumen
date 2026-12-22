@@ -36,7 +36,7 @@ theme that also changes elevation, shape and type. The [brand guidelines](brand-
 | Badge and calendar days | **Included.** The default Badge tone and selected Calendar and RangeCalendar days take the gradient, so every filled brand surface with an on-brand label matches.                                                          |
 | Hover                   | **No hover gradient.** Browsers can't transition between two gradient images, and Lumen 6 already keeps contrast-fitted fills unchanged on hover. Elevation gives hover feedback, so there is no `--ui-brand-fill-hover`.   |
 | High contrast           | A private gate, `--_ui-brand-fill-off`, is `none` under `prefers-contrast: more` and `forced-colors: active`. Components read it before `--ui-brand-fill`, so it wins wherever a theme or palette sets the public property. |
-| Theme packs             | **Not yet.** Theme packs accept only known HSL color tokens, so `lumenPaletteToThemePack` and its Figma and native exports use the solid brand. Tracked in the [open backlog](feature-roadmap.md#themes).                   |
+| Theme packs             | Lumen 7 keeps each mode's angle and fitted stops in `brandGradient`. The CSS, Figma and native exporters use the gradient alongside the solid brand.                                                                        |
 
 ## Brand gradient fills
 
@@ -137,8 +137,8 @@ reduced opacity, on the web and every native adapter.
 | Compose      | `LumenBrandGradient` on the named theme                                    | `brandSolid`                |
 | React Native | `brandGradient` on the theme definition                                    | `brandSolid`                |
 | GPUI         | None: `gpui-component` `ThemeSet` JSON holds only flat colors              | `brandSolid`                |
-| Figma        | None: COLOR variables can't hold a gradient, and there are no paint styles | `brandSolid` variable       |
-| ArkUI        | None: no named themes yet                                                  | Solid custom palette colors |
+| Figma        | [Theme pack variables](figma.md#theme-tokens) for three stops and an angle | `brandSolid` variable       |
+| ArkUI        | Named colors and type family in the v7 pilot                               | Solid custom palette colors |
 
 ## The `glow` elevation mode
 
@@ -205,6 +205,6 @@ secondary, ghost, soft or status controls, a page background built into the them
 the existing `VisualEffect` mesh and aurora effects or the aurora `Backdrop`), OKLCH color tokens,
 and changes to the default look or other themes.
 
-Later, tracked in the [open backlog](feature-roadmap.md#themes): `brandGradient` in theme packs,
-Figma gradient paint and glow effect styles with an Aura library mode, named themes for ArkUI,
+The [open backlog](feature-roadmap.md#themes) tracks Figma gradient paint and glow effect
+styles with an Aura library mode, named themes for ArkUI,
 gradient borders if rendered review shows a need, and a Mono theme.

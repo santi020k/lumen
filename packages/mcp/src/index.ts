@@ -6,7 +6,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/server/stdio'
 import type { Request as ExpressRequest, Response as ExpressResponse, NextFunction } from 'express'
 
 import { loadLumenData } from './data.js'
-import { resolveLumenScope, scopeFromSearchParams } from './scope.js'
+import { resolveLumenScope, scopeFromSearchParams, structuredOption } from './scope.js'
 import { createLumenServer } from './server.js'
 
 export { checkCompatibility, type LumenCompatibilityReport, type LumenVersionCheck } from './compatibility.js'
@@ -29,7 +29,8 @@ export {
   resolveLumenScope,
   type ScopeFileSystem,
   scopeFrameworks,
-  scopePlatforms
+  scopePlatforms,
+  structuredOption
 } from './scope.js'
 export { createLumenServer, type LumenServerOptions } from './server.js'
 export {
@@ -52,6 +53,8 @@ export interface LumenMcpStdioOptions {
   cwd?: string | undefined
   /** A target list used when argv has no `--target`; the `lumen-mcp` bin passes LUMEN_MCP_TARGET. */
   envTarget?: string | undefined
+  /** `1` or `true` adds structured JSON to every result, like `--structured`; the bin passes LUMEN_MCP_STRUCTURED. */
+  envStructured?: string | undefined
 }
 
 /**
@@ -62,14 +65,16 @@ export interface LumenMcpStdioOptions {
 export const startLumenMcp = async (options: LumenMcpStdioOptions = {}): Promise<void> => {
   const data = loadLumenData()
   const cwd = options.cwd ?? process.cwd()
+  const argv = options.argv ?? process.argv.slice(2)
   const scope = resolveLumenScope({
-    argv: options.argv ?? process.argv.slice(2),
+    argv,
     currentMajor: Number.parseInt(data.meta.serverVersion, 10),
     cwd,
     envTarget: options.envTarget
   })
+  const structured = structuredOption({ argv, env: options.envStructured })
   // Only this local server reads the project on disk; the HTTP and Worker servers never pass `project`.
-  const server = createLumenServer({ project: { cwd }, scope })
+  const server = createLumenServer({ project: { cwd }, scope, structured })
   const transport = new StdioServerTransport()
 
   await server.connect(transport)
@@ -286,9 +291,8 @@ const handleMcpRequest = async (
 
   // `/mcp?target=react` registers only the tools a React project uses; no target keeps every tool.
   const queryStart = request.originalUrl.indexOf('?')
-  const requested = scopeFromSearchParams(
-    new URLSearchParams(queryStart === -1 ? '' : request.originalUrl.slice(queryStart + 1))
-  )
+  const searchParams = new URLSearchParams(queryStart === -1 ? '' : request.originalUrl.slice(queryStart + 1))
+  const requested = scopeFromSearchParams(searchParams)
 
   if ('error' in requested) {
     sendJson(response, 400, requested)
@@ -299,7 +303,7 @@ const handleMcpRequest = async (
   let mcpServer: ReturnType<typeof createLumenServer> | undefined
 
   try {
-    mcpServer = createLumenServer({ scope: requested.scope })
+    mcpServer = createLumenServer({ scope: requested.scope, structured: structuredOption({ searchParams }) })
 
     const transport = new WebStandardStreamableHTTPServerTransport({
       enableJsonResponse: true

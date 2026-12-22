@@ -1,5 +1,5 @@
 // cspell:words subheadline
-#if os(iOS) || os(macOS) || os(visionOS)
+#if os(iOS) || os(macOS) || os(visionOS) || os(watchOS)
 import SwiftUI
 
 public struct LumenToggle<Label: View>: View {
@@ -28,6 +28,10 @@ public extension LumenToggle where Label == Text {
         self.init(isOn: isOn) {
             Text(title)
         }
+    }
+
+    init(_ title: LumenTextContent, isOn: Binding<Bool>) {
+        self.init(isOn: isOn) { title.text }
     }
 }
 
@@ -102,7 +106,7 @@ private struct LumenSwitchToggleBody: View {
     var body: some View {
         // `labelsHidden()` sets `labelsVisibility`; earlier systems cannot read it, so only the
         // settings-row default applies there.
-        if #available(iOS 18, macOS 15, visionOS 2, *) {
+        if #available(iOS 18, macOS 15, visionOS 2, watchOS 11, *) {
             LumenLabelsVisibilityReader { visibility in
                 switchButton(showsLabel: LumenSwitchLabelVisibility.showsLabel(visibility, inSettingsRow: inSettingsRow))
             }
@@ -129,7 +133,7 @@ private struct LumenSwitchToggleBody: View {
     }
 }
 
-@available(iOS 18, macOS 15, visionOS 2, *)
+@available(iOS 18, macOS 15, visionOS 2, watchOS 11, *)
 private struct LumenLabelsVisibilityReader<Content: View>: View {
     @Environment(\.labelsVisibility) private var visibility
     @ViewBuilder let content: (Visibility) -> Content
@@ -220,6 +224,62 @@ private extension EnvironmentValues {
     }
 }
 
+/// A scrollable screen with a readable content width. The app supplies its navigation container.
+public struct LumenScreen<Content: View>: View {
+    private let content: Content
+    private let maxWidth: CGFloat
+
+    public init(maxWidth: CGFloat = 720, @ViewBuilder content: () -> Content) {
+        self.maxWidth = maxWidth.isFinite && maxWidth > 0 ? maxWidth : 720
+        self.content = content()
+    }
+
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: LumenSpacing.xl) { content }
+                .frame(maxWidth: maxWidth, alignment: .leading)
+                #if os(watchOS)
+                .padding(LumenSpacing.xs)
+                #else
+                .padding(LumenSpacing.lg)
+                #endif
+                .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+/// An open section header above one Lumen settings group, with an optional muted note below.
+public struct LumenSettingsSection<Rows: View>: View {
+    private let description: LocalizedStringKey?
+    private let footer: LocalizedStringKey?
+    private let rows: Rows
+    private let title: LocalizedStringKey
+
+    public init(
+        _ title: LocalizedStringKey,
+        description: LocalizedStringKey? = nil,
+        footer: LocalizedStringKey? = nil,
+        @ViewBuilder rows: () -> Rows
+    ) {
+        self.title = title
+        self.description = description
+        self.footer = footer
+        self.rows = rows()
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            LumenSectionHeader(title, subtitle: description)
+            LumenSettingsGroup { rows }
+            if let footer {
+                LumenText(footer, variant: .caption, tone: .muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+}
+
 /// A framed group of settings rows with hairline separators and token radii.
 public struct LumenSettingsGroup<Content: View>: View {
     private let content: Content
@@ -258,18 +318,7 @@ public struct LumenSettingsRow<Control: View>: View {
                   control: control)
     }
 
-    /// A settings row led by a decorative icon from the shared Lumen catalog.
-    public init(
-        _ title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
-        icon: LumenIconName,
-        action: (() -> Void)? = nil,
-        @ViewBuilder control: () -> Control
-    ) {
-        self.init(title, description: description, source: .catalog(icon), action: action, control: control)
-    }
-
-    private init(
+    package init(
         _ title: LocalizedStringKey,
         description: LocalizedStringKey?,
         source: LumenIconSource?,
@@ -295,8 +344,17 @@ public struct LumenSettingsRow<Control: View>: View {
 
     // `.ui-settings-row`: a 15-point semibold ink label over a 13-point muted description, with
     // 0.75rem block padding inside a 3.5rem minimum height.
-    private func row(navigates: Bool) -> some View {
-        HStack(alignment: .center, spacing: LumenSpacing.lg) {
+    fileprivate func row(navigates: Bool) -> some View {
+        #if os(watchOS)
+        let layout = navigates
+            ? AnyLayout(HStackLayout(spacing: LumenSpacing.sm))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: LumenSpacing.xs))
+        let inset = LumenSpacing.sm
+        #else
+        let layout = AnyLayout(HStackLayout(spacing: LumenSpacing.lg))
+        let inset = LumenSpacing.lg
+        #endif
+        return layout {
             if let icon {
                 LumenIcon(icon, size: .sm, color: theme.colors.inkSoft)
             }
@@ -316,7 +374,9 @@ public struct LumenSettingsRow<Control: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             control
+                #if !os(watchOS)
                 .fixedSize(horizontal: true, vertical: false)
+                #endif
                 .environment(\.lumenSettingsRowControl, true)
 
             if navigates {
@@ -326,7 +386,7 @@ public struct LumenSettingsRow<Control: View>: View {
         }
         .padding(.vertical, LumenSpacing.md)
         .frame(minHeight: LumenSettingsRowMetrics.minHeight)
-        .padding(.horizontal, grouped ? LumenSpacing.lg : 0)
+        .padding(.horizontal, grouped ? inset : 0)
         .contentShape(Rectangle())
         .overlay(alignment: .bottom) {
             if grouped { LumenHairline(color: theme.cardBorder(increasedContrast: contrast == .increased)) }
@@ -344,15 +404,48 @@ public extension LumenSettingsRow where Control == EmptyView {
     ) {
         self.init(title, description: description, systemName: systemName, action: action) { EmptyView() }
     }
+}
 
-    /// A navigation row led by a decorative icon from the shared Lumen catalog.
-    init(
-        _ title: LocalizedStringKey,
-        description: LocalizedStringKey? = nil,
-        icon: LumenIconName,
-        action: @escaping () -> Void
-    ) {
-        self.init(title, description: description, icon: icon, action: action) { EmptyView() }
+/// An external settings destination with one native link and one accessible name.
+public struct LumenSettingsLink: View {
+    private let title: LocalizedStringKey
+    private let description: LocalizedStringKey?
+    private let destination: URL
+
+    public init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil, destination: URL) {
+        self.title = title
+        self.description = description
+        self.destination = destination
+    }
+
+    public var body: some View {
+        Link(destination: destination) {
+            LumenSettingsRow(title, description: description) {
+                Image(systemName: "arrow.up.right").accessibilityHidden(true)
+            }.row(navigates: false)
+        }
+        .buttonStyle(LumenSettingsRowButtonStyle())
+    }
+}
+
+/// Push a settings destination inside the app's NavigationStack.
+public struct LumenSettingsNavigationLink<Destination: View>: View {
+    private let title: LocalizedStringKey
+    private let description: LocalizedStringKey?
+    private let destination: () -> Destination
+
+    public init(_ title: LocalizedStringKey, description: LocalizedStringKey? = nil,
+                @ViewBuilder destination: @escaping () -> Destination) {
+        self.title = title
+        self.description = description
+        self.destination = destination
+    }
+
+    public var body: some View {
+        NavigationLink(destination: destination) {
+            LumenSettingsRow(title, description: description) { EmptyView() }.row(navigates: true)
+        }
+        .buttonStyle(LumenSettingsRowButtonStyle())
     }
 }
 
@@ -361,7 +454,7 @@ enum LumenSettingsRowMetrics {
     /// `3.5rem`.
     static let minHeight: CGFloat = 56
     /// The trailing indicator of a row that navigates; it mirrors in right-to-left layouts.
-    static let navigationIcon = LumenIconName.chevronRight
+    static let navigationIcon = LumenIconSource.chevronRight
     static let navigationIconSize: CGFloat = 16
 }
 
@@ -443,23 +536,40 @@ public struct LumenPicker<SelectionValue: Hashable, Content: View>: View {
 
     @ViewBuilder
     private var styledPicker: some View {
+        #if os(watchOS)
+        // SwiftUI has no menu or segmented picker on watchOS. The system picker
+        // retains the tagged choices, label and Digital Crown interaction.
+        picker
+        #else
         switch style {
         case .automatic:
             #if os(macOS)
             picker
             #else
-            LumenPickerField { picker.pickerStyle(.menu).labelsHidden() }
+            menuField
             #endif
         case .menu:
             #if os(macOS)
             picker.pickerStyle(.menu)
             #else
-            LumenPickerField { picker.pickerStyle(.menu).labelsHidden() }
+            menuField
             #endif
         case .segmented:
             picker.pickerStyle(.segmented)
         }
+        #endif
     }
+
+    #if !os(watchOS) && !os(macOS)
+    private var menuField: some View {
+        LumenPickerField {
+            // The title-only field shows the selected option. A custom label can
+            // carry an icon or swatch the host expects to remain visible.
+            if richLabel != nil { picker.pickerStyle(.menu) }
+            else { picker.pickerStyle(.menu).labelsHidden() }
+        }
+    }
+    #endif
 
     @ViewBuilder
     private var picker: some View {
@@ -531,8 +641,31 @@ public struct LumenSliderConfiguration: Equatable, Sendable {
     }
 }
 
+/// Keep the user's numeric type and SwiftUI transaction at the binding boundary.
+func lumenSliderBinding<Value: BinaryFloatingPoint & Sendable>(_ source: Binding<Value>) -> Binding<Double> {
+    Binding(get: { Double(source.wrappedValue) }, set: { next, transaction in
+        let converted = Value(next)
+        guard converted.isFinite, converted != source.wrappedValue else { return }
+        source.transaction(transaction).wrappedValue = converted
+    })
+}
+
+/// Widening a Float step such as 0.1 can turn ten reachable intervals into 9.99999985.
+/// Snap only whole intervals within the precision of the original binding.
+func lumenSliderStep<Value: BinaryFloatingPoint>(_ step: Value, in bounds: ClosedRange<Value>) -> Double {
+    let span = Double(bounds.upperBound) - Double(bounds.lowerBound)
+    let step = Double(step)
+    guard step.isFinite, step > 0, span.isFinite, span > 0 else { return step }
+    let intervals = span / step
+    let nearest = intervals.rounded()
+    guard intervals.isFinite, nearest >= 1,
+          abs(intervals - nearest) <= Double(Value.ulpOfOne) * nearest else { return step }
+    return span / nearest
+}
+
 public struct LumenSlider: View {
     @Binding private var value: Double
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
 
     private let configuration: LumenSliderConfiguration
@@ -540,6 +673,23 @@ public struct LumenSlider: View {
     private let onEditingChanged: (Bool) -> Void
     private let valueLabel: String?
     private let showsLabel: Bool
+    private let tone: LumenMetricTone
+
+    /// Accepts Float and CGFloat bindings without requiring a second piece of view state.
+    public init<Value: BinaryFloatingPoint & Sendable>(
+        _ label: LocalizedStringKey,
+        value: Binding<Value>,
+        in bounds: ClosedRange<Value>,
+        step: Value? = nil,
+        valueLabel: String? = nil,
+        showsLabel: Bool = true,
+        tone: LumenMetricTone = .brand,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
+    ) {
+        self.init(label, value: lumenSliderBinding(value), in: Double(bounds.lowerBound)...Double(bounds.upperBound),
+                  step: step.map { lumenSliderStep($0, in: bounds) }, valueLabel: valueLabel, showsLabel: showsLabel, tone: tone,
+                  onEditingChanged: onEditingChanged)
+    }
 
     public init(
         _ label: LocalizedStringKey,
@@ -550,27 +700,42 @@ public struct LumenSlider: View {
         showsLabel: Bool = true,
         onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
+        self.init(label, value: value, in: bounds, step: step, valueLabel: valueLabel,
+                  showsLabel: showsLabel, tone: .brand, onEditingChanged: onEditingChanged)
+    }
+
+    /// Colors the active track and thumb. Include the meaning of the tone in valueLabel.
+    public init(
+        _ label: LocalizedStringKey,
+        value: Binding<Double>,
+        in bounds: ClosedRange<Double>,
+        step: Double? = nil,
+        valueLabel: String? = nil,
+        showsLabel: Bool = true,
+        tone: LumenMetricTone,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
+    ) {
         self.label = label
         _value = value
         configuration = LumenSliderConfiguration.resolve(bounds: bounds, step: step)
         self.valueLabel = valueLabel
         self.showsLabel = showsLabel
+        self.tone = tone
         self.onEditingChanged = onEditingChanged
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
             if showsLabel {
-                HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.md) {
-                    Text(label)
-                        .lumenFieldLabel()
-
-                    Spacer(minLength: LumenSpacing.md)
-
-                    if let valueLabel {
-                        Text(valueLabel)
-                            .font(.caption.monospacedDigit())
-                            .foregroundStyle(theme.colors.inkMuted)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.md) {
+                        Text(label).lumenFieldLabel()
+                        Spacer(minLength: LumenSpacing.md)
+                        formattedValue
+                    }
+                    VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                        Text(label).lumenFieldLabel()
+                        formattedValue
                     }
                 }
             }
@@ -580,13 +745,28 @@ public struct LumenSlider: View {
     }
 
     @ViewBuilder
+    private var formattedValue: some View {
+        if let valueLabel {
+            Text(verbatim: valueLabel)
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(theme.colors.inkMuted)
+        }
+    }
+
+    private var activeColor: Color {
+        LumenSliderMetrics.activeColor(theme: theme, tone: tone, enabled: isEnabled)
+    }
+
+    @ViewBuilder
     private var sliderControl: some View {
-        #if os(iOS)
+        #if os(watchOS)
+        accessibleSlider.labelsHidden().tint(activeColor)
+        #elseif os(iOS)
         if #available(iOS 17, *) {
             drawnSlider
         } else {
             // Custom keyboard focus requires iOS 17. Retain the native interaction on iOS 16.
-            accessibleSlider.labelsHidden().tint(theme.colors.brand)
+            accessibleSlider.labelsHidden().tint(activeColor)
                 .frame(minHeight: LumenQuietControlMetrics.hitTarget)
         }
         #else
@@ -594,11 +774,13 @@ public struct LumenSlider: View {
         #endif
     }
 
+    #if !os(watchOS)
     private var drawnSlider: some View {
         // The representation supplies accessibility elements only; the drawn control owns keyboard input.
-        LumenSliderTrack(value: $value, configuration: configuration, onEditingChanged: onEditingChanged)
+        LumenSliderTrack(value: $value, configuration: configuration, active: activeColor, onEditingChanged: onEditingChanged)
             .accessibilityRepresentation { accessibleSlider }
     }
+    #endif
 
     @ViewBuilder
     private var accessibleSlider: some View {
@@ -631,19 +813,23 @@ public struct LumenSlider: View {
 }
 
 /// Slider geometry and the step-tick rule shared with Compose and React Native: a thin
-/// surface-strong track with a brand segment up to a brand thumb in a surface ring. Steps draw small
+/// surface-strong track with a colored segment up to a matching thumb in a surface ring. Steps draw small
 /// ticks on the track itself, only when the slider has 10 or fewer of them.
 enum LumenSliderMetrics {
     static let trackHeight: CGFloat = 4
     static let thumbSize: CGFloat = 20
-    /// The surface ring around the brand disc of the thumb.
+    /// The surface ring around the disc of the thumb.
     static let thumbRing: CGFloat = 2
     static let tickSize: CGFloat = 2
     static let maxTickedIntervals = 10
-    /// Ticks over the brand segment use the surface at this opacity; the rest use muted ink.
+    /// Ticks over the active segment use the surface at this opacity. The rest use muted ink.
     static let activeTickOpacity = 0.72
     /// Movement before a drag commits to an axis, so vertical swipes keep scrolling the page.
     static let dragSlop: CGFloat = 6
+
+    static func activeColor(theme: LumenTheme, tone: LumenMetricTone, enabled: Bool) -> Color {
+        enabled ? metricColor(tone, theme: theme) : theme.colors.inkMuted
+    }
 
     /// The whole steps that fit the span, ignoring floating-point noise such as `0.3 / 0.1`.
     static func wholeIntervals(span: Double, step: Double) -> Double {
@@ -743,7 +929,8 @@ enum LumenSliderMetrics {
     }
 }
 
-/// The drawn slider: track, brand segment, step ticks and thumb, with a drag that jumps to a tap
+#if !os(watchOS)
+/// The drawn slider has a track, active segment, step ticks and thumb, with a drag that jumps to a tap
 /// and follows horizontal drags. Drawing happens left to right with explicit mirroring.
 private struct LumenSliderTrack: View {
     @Binding var value: Double
@@ -754,13 +941,13 @@ private struct LumenSliderTrack: View {
     @FocusState private var focused: Bool
     @State private var editing = false
     let configuration: LumenSliderConfiguration
+    let active: Color
     let onEditingChanged: (Bool) -> Void
 
     var body: some View {
         let rightToLeft = layoutDirection == .rightToLeft
         let fraction = LumenSliderMetrics.fraction(of: value, in: configuration.bounds)
         let ticks = LumenSliderMetrics.tickFractions(bounds: configuration.bounds, step: configuration.step)
-        let active = isEnabled ? theme.colors.brand : theme.colors.inkMuted
         let rest = theme.colors.surfaceStrong
         let tickRest = theme.colors.inkMuted
         let tickActive = theme.colors.surface.opacity(LumenSliderMetrics.activeTickOpacity)
@@ -902,6 +1089,8 @@ private struct LumenSliderKeyboardModifier: ViewModifier {
                                                enabled: isEnabled && !editing, onEditingChanged: onEditingChanged)
     }
 }
+
+#endif
 
 public struct LumenSearchField: View {
     @Binding private var text: String

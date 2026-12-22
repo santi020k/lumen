@@ -42,6 +42,10 @@ export type LumenProjectScanLimits = { [Key in keyof typeof lumenProjectScanLimi
 /** Upper bound on a requested project path. */
 export const maxProjectPathLength = 4_096
 
+/** Reports are shared with the CLI. Inline context is sent with each component and setup request. */
+export const maxProjectReportCharacters = 32_000
+export const maxProjectContextCharacters = 2_000
+
 const maxListedFiles = 3
 const maxComponents = 80
 const maxDocuments = 5
@@ -52,6 +56,7 @@ const maxCssFiles = 10
 const maxAttributeSelectors = 12
 const maxExcerptLength = 120
 const maxValueLength = 120
+const maxReportValues = 12
 const maxRangeLength = 200
 const maxSkippedNames = 5
 const maxScanBack = 32
@@ -1046,15 +1051,12 @@ const componentSummary = (usage: UsageBuilder): LumenComponentUsage => {
   }
 }
 
-const componentsSummary = (facts: ProjectFacts, notes: string[]): LumenProjectComponents => {
+const componentsSummary = (facts: ProjectFacts, limit?: number): LumenProjectComponents => {
   const ordered = [...facts.components].sort(([leftName, left], [rightName, right]) =>
     byCount([leftName, left.count], [rightName, right.count])
   )
 
-  if (ordered.length > maxComponents)
-    notes.push(`Listed the ${maxComponents} most used of ${ordered.length} components.`)
-
-  return Object.fromEntries(ordered.slice(0, maxComponents).map(([name, usage]) => [name, componentSummary(usage)]))
+  return Object.fromEntries(ordered.slice(0, limit).map(([name, usage]) => [name, componentSummary(usage)]))
 }
 
 const appearanceNotes = (facts: ProjectFacts, adapters: readonly LumenProjectAdapter[]): string[] => {
@@ -1109,6 +1111,8 @@ const scanNotes = (notes: ScanNotes, limits: LumenProjectScanLimits): string[] =
 ]
 
 interface ScanOptions {
+  /** Reports list the most common components. Validation compares every component scanned. */
+  componentLimit?: number
   /** Leave out files whose trimmed content equals this text, such as the snippet being validated. */
   excludeContent?: string | undefined
   limits?: Partial<LumenProjectScanLimits> | undefined
@@ -1174,7 +1178,12 @@ const scanRoot = async (root: string, options: ScanOptions): Promise<ProjectScan
         'point path at the app directory to cover more of it.'
     )
 
-  const components = componentsSummary(facts, scanMessages)
+  const components = componentsSummary(facts, options.componentLimit)
+
+  if (options.componentLimit !== undefined && facts.components.size > options.componentLimit) {
+    scanMessages.push(`Listed the ${options.componentLimit} most used of ${facts.components.size} components.`)
+    truncated = true
+  }
 
   return {
     excludedFiles,
@@ -1196,17 +1205,69 @@ const scanRoot = async (root: string, options: ScanOptions): Promise<ProjectScan
   }
 }
 
-/**
- * Scan the project at `path` (default: `cwd`; relative paths resolve from `cwd`). Throws
- * LumenProjectError when the directory can't be read.
- */
+// Scan limits bound the input, but a single file can still contain thousands of distinct variants
+// or very long stylesheet paths. Budget the report only, never the usage that validation compares.
+const limitProjectReport = (summary: LumenProjectSummary): LumenProjectSummary => {
+  if (JSON.stringify(summary).length <= maxProjectReportCharacters) return summary
+
+  const notice = 'Partial report. Some entries exceeded the output limit. Point path at a smaller app for more detail.'
+  const result: LumenProjectSummary = {
+    ...summary,
+    appearance: { documents: [], notes: [], runtime: [] },
+    components: {},
+    packages: [],
+    scan: { ...summary.scan, notes: [] },
+    styles: { globalCss: [], lumenImports: [], pageBase: null }
+  }
+
+  result.scan.notes.push(notice)
+  result.scan.truncated = true
+  let remaining = maxProjectReportCharacters - JSON.stringify(result).length
+
+  const take = <T>(entries: readonly T[]): T[] =>
+    entries.filter(entry => {
+      const size = JSON.stringify(entry).length + 1
+
+      if (size > remaining) return false
+
+      remaining -= size
+      return true
+    })
+
+  result.appearance.documents = take(summary.appearance.documents)
+  result.appearance.runtime = take(summary.appearance.runtime)
+  result.appearance.notes = take(summary.appearance.notes)
+  if (summary.styles.pageBase) result.styles.pageBase = take([summary.styles.pageBase])[0] ?? null
+  result.scan.notes.push(...take(summary.scan.notes))
+  result.packages = take(summary.packages)
+  const components = Object.entries(summary.components).map(([name, usage]) => {
+    if (!usage.props) return [name, usage] as const
+    // Numeric keys enumerate in numeric order even when countsRecord inserted the common values first.
+    const props = Object.entries(usage.props).map(([prop, counts]) => {
+      const values = Object.entries(counts).sort(byCount).slice(0, maxReportValues)
+      return [prop, Object.fromEntries(values)] as const
+    })
+
+    return [name, { ...usage, props: Object.fromEntries(props) }] as const
+  })
+
+  result.components = Object.fromEntries(take(components))
+  result.styles.globalCss = take(summary.styles.globalCss)
+  result.styles.lumenImports = take(summary.styles.lumenImports)
+
+  return result
+}
+
+/** Scan one app, returning a bounded summary or throwing LumenProjectError for an unreadable directory. */
 export const scanLumenProject = async (
   path: string | undefined,
   options: { cwd: string; limits?: Partial<LumenProjectScanLimits> | undefined }
 ): Promise<LumenProjectSummary> => {
   const root = await resolveRoot(path, options.cwd)
 
-  return (await scanRoot(root, { limits: options.limits })).summary
+  const { summary } = await scanRoot(root, { componentLimit: maxComponents, limits: options.limits })
+
+  return limitProjectReport(summary)
 }
 
 /** Component usage for lumen_validate's new-variant rule, leaving out files that hold `code` itself. */
@@ -1245,12 +1306,30 @@ const componentLine = ([name, usage]: [string, LumenComponentUsage]): string => 
 const packageLine = (entry: LumenProjectSummary['packages'][number]): string =>
   `${entry.name} ${entry.range}${entry.installed ? ` (installed ${entry.installed})` : ''}`
 
-const styleLines = (styles: LumenProjectSummary['styles']): string[] => [
+const limitLines = (lines: string[], limit: number, notice: string, footer?: string): string[] => {
+  const complete = footer ? [...lines, footer] : lines
+  if (complete.join('\n').length <= limit) return complete
+
+  const result: string[] = []
+  let remaining = limit - notice.length
+
+  for (const line of lines) {
+    if (line.length + 1 > remaining) continue
+    result.push(line)
+    remaining -= line.length + 1
+  }
+
+  return [...result, notice]
+}
+
+const styleLines = (styles: LumenProjectSummary['styles'], truncated: boolean): string[] => [
   ...styles.lumenImports.map(
     entry =>
       `Lumen stylesheets in ${entry.file}:${entry.line}: ${[...entry.imports, ...(entry.componentStyles > 0 ? [counted(entry.componentStyles, 'component stylesheet', 'component stylesheets')] : [])].join(', ')}.`
   ),
-  styles.pageBase ? `Page base: ${styles.pageBase.file}:${styles.pageBase.line}.` : 'Page base: not found.',
+  styles.pageBase
+    ? `Page base: ${styles.pageBase.file}:${styles.pageBase.line}.`
+    : `Page base: ${truncated ? 'not shown in this partial report' : 'not found'}.`,
   ...styles.globalCss.map(entry =>
     [
       `Global CSS ${entry.file}:`,
@@ -1265,26 +1344,87 @@ const styleLines = (styles: LumenProjectSummary['styles']): string[] => [
 /** Readable form of the summary for the MCP text content and the `lumen context` CLI. */
 export const formatLumenProjectSummary = (summary: LumenProjectSummary): string => {
   const { appearance, components } = summary
+  const emptyPackages = summary.scan.truncated ? 'none shown in this partial report' : 'none'
+  const emptyComponents = summary.scan.truncated
+    ? 'No components shown in this partial report.'
+    : 'No Lumen components found.'
   const frameworks = [
     summary.adapters.length > 0 ? `Lumen adapters: ${summary.adapters.join(', ')}.` : 'No Lumen adapter package.',
     summary.appFrameworks.length > 0 ? ` App: ${summary.appFrameworks.join(', ')}.` : ''
   ].join('')
 
-  return [
+  const lines = [
     `Lumen project ${summary.name ?? '(unnamed)'} at ${summary.root}`,
-    `Packages: ${summary.packages.length > 0 ? summary.packages.map(packageLine).join('; ') : 'none'}.`,
+    `Packages: ${summary.packages.length > 0 ? summary.packages.map(packageLine).join('; ') : emptyPackages}.`,
     frameworks,
     ...appearance.documents.map(
       document => `Root document ${document.file}:${document.line}: ${attributeList(document.attributes)}.`
     ),
     ...appearance.runtime.map(setter => `Runtime ${setter.attribute} in ${setter.file}:${setter.line}: ${setter.code}`),
     ...appearance.notes.map(note => `Note: ${note}`),
-    ...styleLines(summary.styles),
-    Object.keys(components).length > 0 ? 'Components (count, files, variant values):' : 'No Lumen components found.',
+    ...styleLines(summary.styles, summary.scan.truncated),
+    Object.keys(components).length > 0 ? 'Components (count, files, variant values):' : emptyComponents,
     ...Object.entries(components).map(componentLine),
     `Scanned ${summary.scan.files} files${summary.scan.truncated ? ' (partial)' : ''}.`,
     ...summary.scan.notes.map(note => `Note: ${note}`)
-  ].join('\n')
+  ]
+
+  return limitLines(lines, maxProjectReportCharacters, 'Partial report. Some entries exceeded the output limit.').join(
+    '\n'
+  )
+}
+
+const maxContextComponents = 8
+const maxContextSetters = 4
+const maxContextValues = 4
+
+/**
+ * The few lines of a project summary that a session adding to an existing app must not miss: the
+ * appearance on <html>, values set only at runtime, the page base, and the variants already in use.
+ * Empty for a project with no Lumen appearance and no components, such as a new app.
+ */
+export const projectContextLines = (summary: LumenProjectSummary): string[] => {
+  const { appearance, components } = summary
+  const used = Object.entries(components).filter(([, usage]) => Object.keys(usage.props ?? {}).length > 0)
+  const hasAppearance =
+    appearance.runtime.length > 0 || appearance.documents.some(document => Object.keys(document.attributes).length > 0)
+
+  if (!summary.scan.truncated && !hasAppearance && Object.keys(components).length === 0) return []
+
+  let partial = used.length > maxContextComponents || appearance.runtime.length > maxContextSetters
+  const variants = used.slice(0, maxContextComponents).map(([name, usage]) => {
+    const props = Object.entries(usage.props ?? {}).map(([prop, values]) => {
+      const ranked = Object.entries(values).sort(byCount)
+      if (ranked.length > maxContextValues) partial = true
+
+      const examples = ranked.slice(0, maxContextValues).map(([value]) => value)
+
+      return `${prop}: ${examples.join('/')}`
+    })
+
+    return `  ${name} ${props.join(', ')}`
+  })
+
+  const lines = [
+    '## This project',
+    ...appearance.documents.map(
+      document => `Root document ${document.file}:${document.line}: ${attributeList(document.attributes)}.`
+    ),
+    ...appearance.runtime
+      .slice(0, maxContextSetters)
+      .map(
+        setter => `Runtime ${setter.attribute} in ${setter.file}:${setter.line}: ${clip(setter.code, maxExcerptLength)}`
+      ),
+    ...appearance.notes.map(note => `Note: ${note}`),
+    summary.styles.pageBase ? `Page base: ${summary.styles.pageBase.file}:${summary.styles.pageBase.line}.` : '',
+    ...(variants.length > 0 ? ['Variants in use (reuse these before adding new ones):', ...variants] : []),
+    summary.scan.truncated ? 'Partial project report.' : ''
+  ].filter(Boolean)
+
+  const notice = 'Partial context. See lumen_get_project for details.'
+  const footer = partial ? notice : 'Use lumen_get_project for more detail.'
+
+  return limitLines(lines, maxProjectContextCharacters, notice, footer)
 }
 
 /** The lumen_get_project tool and `lumen context`: a summary, or a not-found result explaining why. */

@@ -151,6 +151,7 @@ test('server output keeps the native share action hidden', () => {
   const html = renderToStaticMarkup(createElement(ShareLinks, { nativeShare: true, url: 'https://example.com' }))
 
   expect(html).toContain('data-ui-share-native')
+  expect(html).toContain('data-ui-owner="react"')
   expect(html).toMatch(/<li[^>]*data-slot="share-links-native"[^>]*hidden/u)
 })
 
@@ -345,6 +346,22 @@ test('a throwing onShareStart still runs the share and clears the busy state', a
 
   expect(onShareResult).toHaveBeenCalledExactlyOnceWith('shared')
   expect(button.hasAttribute('aria-busy')).toBe(false)
+})
+
+test('takes focus from the previous control on pointer activation before a cancelled share', async () => {
+  const { settle } = stubPendingShare()
+  const { button, container } = await mountNativeShare()
+  const previous = document.createElement('button')
+  container.append(previous)
+  previous.focus()
+  act(() => {
+    button.click()
+  })
+  expect(document.activeElement).toBe(button)
+  await settleWithin(() => {
+    settle(Object.assign(new Error('cancelled'), { name: 'AbortError' }))
+  })
+  expect(document.activeElement).toBe(button)
 })
 
 test('returns focus to the native button before onShareResult when the share sheet dropped it', async () => {

@@ -1,14 +1,15 @@
 //! Renders lumen-gpui in gpui-kit's headless test windows and drives it like a person would.
 
+mod common;
+
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui_kit::component::{ActiveTheme as _, Theme, ThemeMode};
 use gpui_kit::test::TestWindowExt as _;
 use gpui_kit::{
-    AnyWindowHandle, App, AppContext as _, Bounds, Context, Entity, IntoElement,
-    ParentElement as _, Point, Render, TestAppContext, Window, WindowBounds, WindowOptions, div,
-    px, size,
+    AnyWindowHandle, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _,
+    Render, TestAppContext, Window, div, px, size,
 };
 use lumen_gpui::prelude::*;
 use lumen_gpui_theme::palette::starters;
@@ -17,22 +18,7 @@ fn open<V: Render>(
     cx: &mut TestAppContext,
     build: impl FnOnce(&mut Window, &mut App) -> Entity<V>,
 ) -> (AnyWindowHandle, Entity<V>) {
-    cx.update(|cx| {
-        let bounds = Bounds {
-            origin: Point::default(),
-            size: size(px(900.), px(700.)),
-        };
-        let (window, view) = gpui_kit::open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                ..WindowOptions::default()
-            },
-            cx,
-            build,
-        )
-        .expect("the test window opens");
-        (window, view)
-    })
+    common::open_window(cx, Some(size(px(900.), px(700.))), build)
 }
 
 fn init(cx: &mut TestAppContext, preset: LumenPreset, scheme: LumenScheme) {
@@ -434,6 +420,18 @@ fn display_widgets_render(cx: &mut TestAppContext) {
                         .child("The release branch is green."),
                 )
                 .child(
+                    MessageActions::new("response-actions")
+                        .feedback(Some(MessageFeedback::Positive))
+                        .on_action(|_, _, _| {}),
+                )
+                .child(
+                    PromptSuggestions::new("starters", [PromptSuggestion::new("Summarize")])
+                        .on_select(|_, _, _| {}),
+                )
+                .child(
+                    SourceCitation::new("reference", "Build log", "log:42").on_open(|_, _, _| {}),
+                )
+                .child(
                     Stat::new("Pass rate", "98.4%")
                         .description("Last 7 days")
                         .trend("+2.1%", StatTrendTone::Success)
@@ -448,6 +446,8 @@ fn display_widgets_render(cx: &mut TestAppContext) {
     cx.update_window(window, |_, window, cx| {
         window.render_frame(cx);
         assert!(window.find("reply").visible());
+        assert!(window.find("response-actions").visible());
+        assert!(window.find("starters").visible());
     })
     .expect("the window is open");
 }

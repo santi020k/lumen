@@ -303,11 +303,6 @@ h2:focus-visible {
   border-radius: var(--ui-radius-sm);
   background: hsl(var(--surface-muted));
 }
-.findings-scroll:focus-visible,
-.conversion-code [role="tabpanel"]:focus-visible {
-  outline: 2px solid hsl(var(--brand));
-  outline-offset: 2px;
-}
 .findings li {
   display: grid;
   gap: var(--ui-space-xs);
@@ -343,6 +338,12 @@ h2:focus-visible {
 .conversion-code [role="tabpanel"] {
   max-height: clamp(7rem, calc(100vh - 35rem), 19rem);
   overflow: auto;
+}
+
+.findings-scroll:focus-visible,
+.conversion-code [role="tabpanel"]:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
 }
 .conversion-code pre {
   font-size: 0.76rem;

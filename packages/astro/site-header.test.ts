@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { experimental_AstroContainer as AstroContainer } from 'astro/container'
-import { afterAll, beforeAll, describe, expect, test as it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, test as it, test } from 'vitest'
 
 type AstroComponent = Parameters<AstroContainer['renderToString']>[0]
 
@@ -157,4 +157,28 @@ describe('SiteHeader sheet stylesheet', () => {
     expect(css).toMatch(/@supports selector\(:popover-open\)\s*\{\s*@container ui-site-header \(width < 40rem\)/u)
     expect(css).toContain('--ui-site-header-sheet-width')
   })
+})
+
+test('renders safe submenu links, matches paths and accepts separate collapsed content', async () => {
+  const html = await container.renderToString(SiteHeader, {
+    props: {
+      currentPath: '/docs/',
+      items: [
+        {
+          label: 'Learn',
+          children: [
+            { href: '/docs?tab=web', label: 'Guide' },
+            { href: 'javascript:bad', label: 'Bad' }
+          ]
+        }
+      ]
+    },
+    slots: { collapsed: '<a href="/all">All pages</a>' }
+  })
+
+  expect(html).toContain('<summary>Learn</summary>')
+  expect(tagWith(html, 'href="/docs?tab=web"')).toContain('aria-current="page"')
+  expect(html).not.toContain('javascript:')
+  expect(html).toContain('data-has-collapsed')
+  expect(html).toContain('data-slot="site-header-collapsed"')
 })

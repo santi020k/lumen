@@ -79,7 +79,7 @@ if (!guide || !setup) {
         <h2 id="install-title" class="text-xl font-bold text-ink">Installation</h2>
         <p class="text-sm/6 text-ink-soft">{setup.note}</p>
       </div>
-      <InstallCommandList commands={setup.installCommands} subject="Lumen Astro" />
+      <InstallCommandList packageName={setup.packageName} subject="Lumen Astro" />
       <div class="mt-4">
         <h3 class="mb-2 text-sm font-bold text-ink">Usage Example</h3>
         <CodeBlock code={setup.usage} lang={setup.lang} />

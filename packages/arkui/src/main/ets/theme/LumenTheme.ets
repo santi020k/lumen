@@ -1,3 +1,4 @@
+import { LumenNamedTheme } from './NamedThemes.generated'
 import { mediaquery } from '@kit.ArkUI'
 import { LumenFontDefinition, LumenFontFamily } from '../fonts/FontCatalog.generated'
 import { lumenFontResource } from '../fonts/FontResources.generated'
@@ -22,13 +23,17 @@ export struct LumenTheme {
     LumenColorSchemePreference.System
   @Prop fillsParent: boolean = true
   @Prop @Watch('onFontFamilyChange') fontFamily: string = LumenFontFamily.Inter
+  @Prop @Watch('onFontFamilyChange') headingFamily: string = ''
   onFontRegistrationError: (family: LumenFontFamily) => void = (_family: LumenFontFamily) => {
   }
+  /** Optional preset palette and body family, read once when this component appears. */
+  namedTheme?: LumenNamedTheme
   lightColors: LumenColorPalette = LumenColors.light
   darkColors: LumenColorPalette = LumenColors.dark
   private systemIsDark: boolean = false
   private schemeListener?: mediaquery.MediaQueryListener
   private resolvedFontFamily: string = LumenFontFamily.System
+  private resolvedHeadingFamily: string = LumenFontFamily.System
   private registeredFontFamilies: LumenFontFamily[] = []
   private hasAppeared: boolean = false
 
@@ -69,8 +74,15 @@ export struct LumenTheme {
   }
 
   private applyFont(): void {
-    this.resolvedFontFamily = lumenRegisteredFontFamily(
-      this.fontFamily,
+    const family = this.namedTheme?.fontFamily ?? this.fontFamily
+    this.resolvedFontFamily = this.registerFamily(family)
+    this.resolvedHeadingFamily = this.headingFamily === family
+      ? this.resolvedFontFamily : this.registerFamily(this.headingFamily)
+  }
+
+  private registerFamily(family: string): string {
+    return lumenRegisteredFontFamily(
+      family,
       (definition: LumenFontDefinition) => {
         if (this.registeredFontFamilies.includes(definition.family)) return
 
@@ -94,9 +106,10 @@ export struct LumenTheme {
   private applyTheme(): void {
     AppStorage.setOrCreate<LumenThemeValues>('lumenTheme', lumenThemeValues(
       resolveLumenIsDark(this.colorScheme, this.systemIsDark),
-      this.lightColors,
-      this.darkColors,
-      this.resolvedFontFamily
+      this.namedTheme?.light ?? this.lightColors,
+      this.namedTheme?.dark ?? this.darkColors,
+      this.resolvedFontFamily,
+      this.resolvedHeadingFamily
     ))
   }
 

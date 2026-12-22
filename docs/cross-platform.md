@@ -42,7 +42,8 @@ pnpm run check:platform-icons
 ```
 
 The generator creates the React Native name-to-component map, the Swift `LumenIconName` enum and SVG
-asset catalog, and the Compose `LumenIconName` value catalog and VectorDrawable resources. It also
+asset catalog, and the Compose `LumenIcons` references, opt-in `LumenIconCatalog` and VectorDrawable
+resources. It also
 copies `icons/THIRD_PARTY_NOTICES.md` into every native distribution. Generated sources, resources,
 and notices are committed; validation rejects missing, changed, or stale outputs. Native adapters
 retain their custom component, SF Symbol, and `ImageVector` forms as platform escape hatches.
@@ -144,6 +145,6 @@ Future features that do not yet meet the supported contract bar should be labele
 ## Release discipline
 
 Token and shared icon changes are user-visible changes to every adapter. Update the relevant source
-once, regenerate all outputs, review the platform diffs, add a changeset for affected published
+once, regenerate all outputs, review the platform diffs, add a change file for affected published
 packages, and run the repository validation commands. Platform packages may release independently
 when an implementation changes without altering the shared contract.

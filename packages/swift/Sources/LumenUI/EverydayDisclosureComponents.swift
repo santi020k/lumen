@@ -171,7 +171,6 @@ private struct LumenPopoverModifier<Panel: View>: ViewModifier {
             .accessibilityFocused($anchorFocused)
             .popover(isPresented: $isPresented, attachmentAnchor: .point(point), arrowEdge: top ? .bottom : .top) {
                 LumenPopoverPanel(content: panel)
-                    .lumenOutsideToolbar()
             }
             .lumenOnValueChange(of: isPresented) { open in
                 if !open { anchorFocused = true }
@@ -182,16 +181,31 @@ private struct LumenPopoverModifier<Panel: View>: ViewModifier {
 private struct LumenPopoverPanel<Content: View>: View {
     @Environment(\.lumenTheme) private var theme
     @Environment(\.colorSchemeContrast) private var contrast
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        LumenPopoverViewport {
+            // Default-tone LumenText reads the content color, so both match the web panel's ink-soft.
+            VStack(alignment: .leading, spacing: LumenSpacing.md, content: content)
+                .font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
+                .environment(\.lumenControlContentColor, theme.colors.inkSoft)
+        }
+        .background(theme.colors.surface)
+        .clipShape(RoundedRectangle(cornerRadius: theme.surfaceRadius(.md)))
+        .overlay(RoundedRectangle(cornerRadius: theme.surfaceRadius(.md)).strokeBorder(theme.cardBorder(increasedContrast: contrast == .increased), lineWidth: 1))
+        .lumenShadow(theme.depthShadow(.sm))
+    }
+}
+
+/// Shared sizing and focus for anchored panels. Tooltips leave the surface and arrow to the system.
+struct LumenPopoverViewport<Content: View>: View {
     @State private var contentHeight: CGFloat = 1
     @AccessibilityFocusState private var panelFocused: Bool
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         ScrollView {
-            // Default-tone LumenText reads the content color, so both match the web panel's ink-soft.
-            VStack(alignment: .leading, spacing: LumenSpacing.md, content: content)
-                .font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft)
-                .environment(\.lumenControlContentColor, theme.colors.inkSoft)
+            content()
                 .frame(maxWidth: .infinity, alignment: .leading).padding(LumenSpacing.lg)
                 .fixedSize(horizontal: false, vertical: true)
                 .background(GeometryReader { proxy in
@@ -201,14 +215,11 @@ private struct LumenPopoverPanel<Content: View>: View {
         .frame(idealWidth: 288, maxWidth: 288)
         .frame(idealHeight: min(contentHeight, 480), maxHeight: min(contentHeight, 480))
         .onPreferenceChange(LumenPopoverHeightKey.self) { contentHeight = max(1, $0) }
-        .background(theme.colors.surface)
-        .clipShape(RoundedRectangle(cornerRadius: theme.surfaceRadius(.md)))
-        .overlay(RoundedRectangle(cornerRadius: theme.surfaceRadius(.md)).strokeBorder(theme.cardBorder(increasedContrast: contrast == .increased), lineWidth: 1))
-        .lumenShadow(theme.depthShadow(.sm))
         .accessibilityElement(children: .contain)
         .accessibilityFocused($panelFocused)
         .onAppear { panelFocused = true }
         .modifier(LumenEverydayPopoverAdaptation())
+        .lumenOutsideToolbar()
     }
 }
 

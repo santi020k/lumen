@@ -1,0 +1,253 @@
+---
+import { Button, Form, Icon, Image, RadioCard, RadioGroup, SectionHeader, Stack } from '@santi020k/lumen-astro'
+
+const photos = [
+  {
+    title: 'The tide line',
+    time: '06:12 · Coast',
+    src: '/demo-media/coast-morning.webp',
+    alt: 'Waves breaking over rocks below a misty headland',
+    caption: 'At first light, the tide sets the pace.'
+  },
+  {
+    title: 'Over the pass',
+    time: '12:40 · Highlands',
+    src: '/demo-media/highland-path.webp',
+    alt: 'A stone path winding across a green mountain meadow',
+    caption: 'A narrow trail cuts through the high grass.'
+  },
+  {
+    title: 'Still water',
+    time: '18:26 · Lake',
+    src: '/demo-media/lake-dusk.webp',
+    alt: 'Mountain peaks reflected in a purple lake at dusk',
+    caption: 'The last mile ends at the water’s edge.'
+  }
+]
+---
+
+<Form data-cover-picker enhance={false} autocomplete="off">
+  <SectionHeader
+    eyebrow="Motion choreography"
+    title="Choose a journal cover"
+    description="Preview a photo, then set it as the cover of this local draft. Replay keeps your choices."
+  >
+    <Button slot="actions" data-replay disabled variant="outline">
+      <Icon name="rotate-ccw" decorative size="sm" /> Replay sequence
+    </Button>
+  </SectionHeader>
+
+  <div class="studio">
+    <RadioGroup aria-label="Cover photos" disabled>
+      {photos.map((photo, index) => (
+        <span data-choice>
+          <RadioCard name="photo" value={photo.title} label={photo.title} description={photo.time} checked={index === 0}>
+            <Image slot="icon" class="thumbnail" src={photo.src} width={1440} height={960} alt="" radius="sm" />
+          </RadioCard>
+        </span>
+      ))}
+    </RadioGroup>
+
+    <div class="proof" data-proof>
+      <div class="masthead"><strong>Traverse</strong> Issue 04</div>
+      {photos.map((photo, index) => (
+        <figure data-photo={photo.title} hidden={index !== 0}>
+          <Image src={photo.src} alt={photo.alt} width={1440} height={960} radius="none" />
+          <figcaption>{photo.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+
+  <Stack direction="horizontal" align="center" gap="group" wrap>
+    <Button data-apply disabled><span data-action>Set cover</span></Button>
+    <p data-feedback role="status">No cover set.</p>
+  </Stack>
+  <noscript>Turn on JavaScript to try the other covers and replay the sequence.</noscript>
+</Form>
+
+<script>
+  import {
+    animateLumenPresence,
+    createLumenMotionGroupController,
+    isLumenWorkflowMotionReduced
+  } from '@santi020k/lumen-core'
+
+  const mount = (form: HTMLFormElement) => {
+    const list = form.querySelector('fieldset')
+    const preview = form.querySelector<HTMLElement>('[data-proof]')
+    const feedback = form.querySelector<HTMLElement>('[data-feedback]')
+    const apply = form.querySelector<HTMLButtonElement>('[data-apply]')
+    const action = form.querySelector('[data-action]')
+    const replay = form.querySelector<HTMLButtonElement>('[data-replay]')
+
+    if (!list || !preview || !feedback || !apply || !action || !replay || form.dataset.ready) return
+
+    const rows = [...list.querySelectorAll<HTMLElement>('[data-choice]')]
+    const frames = preview.querySelectorAll<HTMLElement>('[data-photo]')
+    const host = form.closest('[data-motion-playground]')
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const lifetime = new AbortController()
+    const listeners = { signal: lifetime.signal }
+    let playback = new AbortController()
+    let cover = ''
+    const selected = () => new FormData(form).get('photo')
+    const stop = () => playback.abort()
+
+    const play = async (target: HTMLElement, stagger = false) => {
+      stop()
+      if (isLumenWorkflowMotionReduced(form)) return
+
+      playback = new AbortController()
+      const { signal } = playback
+      try {
+        if (stagger) {
+          const group = createLumenMotionGroupController(list, { stagger: 60, maxDelay: 120 })
+          const release = () => {
+            group.destroy()
+            for (const row of rows) delete row.dataset.uiMotionKey
+            preview.style.removeProperty('opacity')
+          }
+          signal.addEventListener('abort', release, { once: true })
+
+          // Give the existing choices fresh entrance keys without replacing focused inputs.
+          group.update(() => {
+            for (const [index, row] of rows.entries()) row.dataset.uiMotionKey = String(index)
+          })
+          preview.style.opacity = '0'
+          await Promise.allSettled(rows.flatMap(row => row.getAnimations().map(animation => animation.finished)))
+          if (signal.aborted) return
+          signal.removeEventListener('abort', release)
+          release()
+        }
+
+        // The playground sets --ui-duration. Standalone copies use the host's standard timing.
+        const preset = host?.querySelector<HTMLSelectElement>('#motion-preset')?.value
+        await animateLumenPresence(target, {
+          preset: preset === 'scale' || preset === 'slide-up' ? preset : 'fade',
+          signal
+        })
+      } catch {
+        // A failed visual effect must leave the current photo and controls usable.
+        if (!signal.aborted) stop()
+      }
+    }
+
+    const showSelection = () => {
+      const title = selected()
+      for (const frame of frames) frame.hidden = frame.dataset.photo !== title
+      action.textContent = cover === title ? 'Remove cover' : 'Set cover'
+    }
+
+    list.addEventListener('change', () => {
+      showSelection()
+      void play(preview)
+    }, listeners)
+    apply.addEventListener('click', () => {
+      const title = selected()
+      if (typeof title !== 'string') return
+      cover = cover === title ? '' : title
+      showSelection()
+      feedback.textContent = cover ? `Draft cover set to “${cover}”.` : 'No cover set.'
+      void play(feedback)
+    }, listeners)
+    replay.addEventListener('click', () => {
+      void play(preview, true)
+    }, listeners)
+
+    preference.addEventListener('change', stop, listeners)
+    host?.addEventListener('change', event => {
+      if (event.target instanceof HTMLSelectElement) stop()
+    }, listeners)
+    document.addEventListener('astro:before-swap', () => {
+      stop()
+      lifetime.abort()
+      delete form.dataset.ready
+    }, { once: true })
+
+    list.disabled = false
+    apply.disabled = false
+    replay.disabled = false
+    showSelection()
+    form.dataset.ready = 'true'
+  }
+
+  const init = () => document.querySelectorAll<HTMLFormElement>('[data-cover-picker]').forEach(mount)
+  init()
+  document.addEventListener('astro:page-load', init)
+</script>
+
+<style>
+  :global(form[data-cover-picker]) {
+    container: cover-picker / inline-size;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--ui-space-group);
+  }
+
+  .studio :global(.thumbnail) {
+    width: 3rem;
+    height: 3rem;
+    object-fit: cover;
+  }
+
+  .proof {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+    overflow-wrap: anywhere;
+  }
+
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--ui-space-sm);
+    padding: var(--ui-space-md) var(--ui-space-lg);
+    font: 0.8125rem var(--ui-font-mono);
+  }
+
+  .masthead strong {
+    font: 500 clamp(1.75rem, 6cqi, 3.25rem) / 1 Georgia, serif;
+    letter-spacing: -0.055em;
+  }
+
+  figure, [data-feedback] {
+    margin: 0;
+  }
+
+  figure :global(img) {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+  }
+
+  figcaption {
+    padding: var(--ui-space-md) var(--ui-space-lg);
+    font: italic 1rem/1.45 Georgia, serif;
+  }
+
+  [data-feedback] {
+    font-size: 0.9375rem;
+    color: hsl(var(--ink-soft));
+    overflow-wrap: anywhere;
+  }
+
+  @container cover-picker (width < 16rem) {
+    .studio :global([data-slot="selection-card-icon"]) {
+      display: none;
+    }
+  }
+
+  @container cover-picker (min-width: 40rem) {
+    .studio {
+      grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
+      gap: var(--ui-space-xl);
+    }
+  }
+</style>

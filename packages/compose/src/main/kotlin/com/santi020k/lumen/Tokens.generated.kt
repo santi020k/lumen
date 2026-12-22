@@ -163,6 +163,8 @@ object LumenSpacing {
     val Xl = 24f.dp
     val Size2xl = 32f.dp
     val Size3xl = 48f.dp
+    val Size4xl = 64f.dp
+    val Size5xl = 96f.dp
 }
 
 object LumenRadius {
@@ -186,6 +188,28 @@ object LumenTypography {
     const val MediumWeight = 500
     const val SemiboldWeight = 600
     const val BoldWeight = 700
+    val DisplayTextSize = 36f.sp
+    const val DisplayLineHeight = 1.05f
+    val HeadlineTextSize = 24f.sp
+    const val HeadlineLineHeight = 1.15f
+    val TitleTextSize = 18f.sp
+    const val TitleLineHeight = 1.25f
+    val TitleSmTextSize = 18f.sp
+    const val TitleSmLineHeight = 1.3f
+    val LeadTextSize = 17f.sp
+    const val LeadLineHeight = 1.6f
+    val BodyTextSize = 16f.sp
+    const val BodyLineHeight = 1.6f
+    val BodyMdTextSize = 15f.sp
+    const val BodyMdLineHeight = 1.55f
+    val BodySmTextSize = 14f.sp
+    const val BodySmLineHeight = 1.5f
+    val LabelTextSize = 13f.sp
+    const val LabelLineHeight = 1.45f
+    val CaptionTextSize = 12f.sp
+    const val CaptionLineHeight = 1.4f
+    val MicroTextSize = 11f.sp
+    const val MicroLineHeight = 1.35f
 }
 
 @Immutable

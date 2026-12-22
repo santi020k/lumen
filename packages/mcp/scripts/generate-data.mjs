@@ -26,12 +26,14 @@ import {
   rustFiles,
   unwrapCodeSpan
 } from '../../../scripts/lib/dioxus-catalog.mjs'
+import { lucideRenamedIconNames, lucideRenamedIcons } from '../../../scripts/lib/lucide-renamed-icons.mjs'
 import { parseSpacingTokens } from '../../../scripts/lib/spacing-tokens.mjs'
+import { parseTypeScale } from '../../../scripts/lib/type-scale.mjs'
 import { readCrateVersion } from '../../../scripts/sync-dioxus-version.mjs'
 
 import { createCatalogHash } from './catalog-hash.mjs'
 import { buildReactTypeResolver } from './react-types.mjs'
-import { buildSetup, buildThemes } from './themes-setup-data.mjs'
+import { arkuiRegistryCommand, buildSetup, buildThemes } from './themes-setup-data.mjs'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 
@@ -401,7 +403,10 @@ const parseReactParts = (source, symbols, componentNames) => {
   for (const symbol of symbols) {
     if (catalog.has(symbol) || !isUppercaseLetter(symbol.charAt(0))) continue
 
-    const root = roots.find(name => symbol.startsWith(name) && isUppercaseLetter(symbol.charAt(name.length)))
+    const root =
+      symbol === 'IconButton'
+        ? 'Button'
+        : roots.find(name => symbol.startsWith(name) && isUppercaseLetter(symbol.charAt(name.length)))
 
     if (root) owners.set(symbol, root)
   }
@@ -497,7 +502,7 @@ const processGranularElementDeclaration = (declaration, initializer, sourceFile)
 const processElementConfigCollection = (declaration, initializer, entries, sourceFile) => {
   if (
     !ts.isIdentifier(declaration.name) ||
-    declaration.name.text !== 'elementConfigs' ||
+    !['chartElementConfigs', 'elementConfigs'].includes(declaration.name.text) ||
     !initializer ||
     !ts.isObjectLiteralExpression(initializer)
   )
@@ -571,6 +576,17 @@ const loadDocsData = async (source, modules = new Map()) => {
       const values = modules.get(specifier)
       if (values === undefined) throw new Error(`Unbound documentation data import: ${specifier}`)
       if (clause === undefined) return
+      // A source module keeps its formatter and the constants it closes over together.
+      // Only the caller can supply a URL. Never resolve a workspace import from the docs.
+      if (values instanceof URL) {
+        return ts.factory.updateImportDeclaration(
+          node,
+          node.modifiers,
+          clause,
+          ts.factory.createStringLiteral(values.href),
+          node.attributes
+        )
+      }
       const declarations = []
       const bind = (local, exported) => {
         if (!Object.hasOwn(values, exported))
@@ -809,7 +825,7 @@ export function CountrySelect() {
   SectionHeader:
     '<SectionHeader title="Members" count={12} actions={<Button size="sm" variant="secondary">Invite</Button>} />',
   SiteFooter:
-    '<SiteFooter brand={<a href="/">Acme</a>} legal={<p>© 2026 Acme</p>}><div data-slot="site-footer-group"><h2>Product</h2><ul><li><a href="/docs">Docs</a></li></ul></div></SiteFooter>',
+    '<SiteFooter brand={<a href="/">Acme</a>} colophon="© 2026 Acme" legal={<a href="/privacy">Privacy</a>}><SiteFooterGroup title="Product" links={[{ label: "Docs", href: "/docs" }, { label: "Pricing", href: "/pricing" }]} /></SiteFooter>',
   SiteHeader:
     '<SiteHeader collapse="sheet" brand={<a href="/">Acme</a>} actions={<ThemeToggle />}><a href="/docs" aria-current="page">Docs</a><a href="/pricing">Pricing</a></SiteHeader>',
   SearchDialogTrigger:
@@ -1101,12 +1117,12 @@ const elementsExampleOverrides = {
   <div data-slot="site-header-actions"><lumen-theme-toggle></lumen-theme-toggle></div>
 </lumen-site-header>`,
   SiteFooter: `<lumen-site-footer>
-  <div data-slot="site-footer-brand"><a href="/">Acme</a></div>
-  <div data-slot="site-footer-group">
-    <h2>Product</h2>
+  <a data-slot="site-footer-brand" href="/">Acme</a>
+  <lumen-site-footer-group heading="Product">
     <ul><li><a href="/docs">Docs</a></li><li><a href="/pricing">Pricing</a></li></ul>
-  </div>
-  <p data-slot="site-footer-legal">© 2026 Acme</p>
+  </lumen-site-footer-group>
+  <p data-slot="site-footer-colophon">© 2026 Acme</p>
+  <div data-slot="site-footer-legal"><a href="/privacy">Privacy</a></div>
 </lumen-site-footer>`,
   AppHeader: `<lumen-app-header sticky>
   <div data-slot="app-header-leading"><lumen-button variant="ghost">Sidebar</lumen-button></div>
@@ -1453,15 +1469,21 @@ const loadWorkspaceFiles = async p => ({
   aiUsage: await readIfExists(p('docs/ai-usage.md')),
   componentsSource: await readIfExists(p('packages/core/src/components.ts')),
   docsSource: await readIfExists(p('apps/docs/src/data/docs.ts')),
+  installCommandSource: await readIfExists(p('packages/core/src/install-command.ts')),
   nativeDocsSource: await readIfExists(p('apps/docs/src/data/native-components.ts')),
   arkuiDocsSource: await readIfExists(p('apps/docs/src/data/arkui-components.generated.ts')),
+  arkuiReadme: await readFile(p('packages/arkui/README.md'), 'utf8'),
   elementsSource: [
     await readIfExists(p('packages/elements/src/define.ts')),
+    // Chart and phone elements load on demand from their own modules.
+    await readIfExists(p('packages/elements/src/chart-elements.ts')),
+    await readIfExists(p('packages/elements/src/phone-elements.ts')),
     await readIfExists(p('packages/elements/src/editorial-behaviors.ts')),
     await readIfExists(p('packages/elements/src/components/timeline.ts')),
     await readIfExists(p('packages/elements/src/consumer-behaviors.ts')),
     await readIfExists(p('packages/elements/src/components/foundations.ts')),
     await readIfExists(p('packages/elements/src/components/badge.ts')),
+    await readIfExists(p('packages/elements/src/components/banner.ts')),
     await readIfExists(p('packages/elements/src/components/button.ts')),
     await readIfExists(p('packages/elements/src/components/button-link.ts')),
     await readIfExists(p('packages/elements/src/components/card.ts')),
@@ -1505,13 +1527,15 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/share-links.ts')),
     await readIfExists(p('packages/elements/src/components/testimonial.ts')),
     await readIfExists(p('packages/elements/src/components/text-roll.ts')),
-    await readIfExists(p('packages/elements/src/components/scroll-motion.ts'))
+    await readIfExists(p('packages/elements/src/components/scroll-motion.ts')),
+    await readIfExists(p('packages/elements/src/components/workspace-panel.ts'))
   ].join('\n'),
   reactSource: [
     await readIfExists(p('packages/react/src/ai-surfaces.tsx')),
     await readIfExists(p('packages/react/src/visual-interactions.tsx')),
     await readIfExists(p('packages/react/src/attachments.tsx')),
     await readIfExists(p('packages/react/src/amount-field.tsx')),
+    await readIfExists(p('packages/react/src/banner.tsx')),
     await readIfExists(p('packages/react/src/components.tsx')),
     await readIfExists(p('packages/react/src/form-primitives.tsx')),
     await readIfExists(p('packages/react/src/inline-edit.tsx')),
@@ -1581,6 +1605,16 @@ const loadNativeRegistry = async p => JSON.parse(await readFile(p('registry/nati
 const mavenCentralInstall = (artifact, version) =>
   `Add mavenCentral() to the application repositories, then add implementation("${artifact}:${version}") to the app module's build.gradle.kts.`
 
+// React Native components that the root entry leaves out, by the subpath that exports them.
+const reactNativeSubpaths = new Map([
+  ['LumenCountryFlag', '/phone'],
+  ['LumenDateField', '/datetime'],
+  ['LumenDateRangeField', '/datetime'],
+  ['LumenPhoneInput', '/phone'],
+  ['LumenPhoneNumberView', '/phone'],
+  ['LumenTimeField', '/datetime']
+])
+
 const nativePlatformConfigs = {
   compose: {
     adapter: 'compose',
@@ -1593,16 +1627,23 @@ const nativePlatformConfigs = {
     adapter: 'arkUI',
     docsPlatform: 'harmonyos',
     importStatement: symbol => `import { ${symbol} } from '@santi020k/lumen-arkui'`,
-    install: () =>
-      'Pilot source module. From a pinned checkout of https://github.com/santi020k/lumen, add "@santi020k/lumen-arkui": "file:../path/to/lumen/packages/arkui" to the dependencies in the consuming module\'s oh-package.json5, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).',
+    install: ({ arkuiCommand }) =>
+      `Install the published pilot with \`${arkuiCommand}\` and check its exports. For preview APIs, pin a matching checkout of https://github.com/santi020k/lumen, add "@santi020k/lumen-arkui": "file:../path/to/lumen/packages/arkui" to the consuming module's oh-package.json5 dependencies, then run ohpm install. Requires HarmonyOS NEXT 5.0 (API 12).`,
     setup:
-      'Render one LumenTheme inside a built-in application root container; it publishes the palette application-wide. The full phone/tablet catalog and five canonical font families have source implementations. Keep Pilot maturity until exact-release native build, phone rendering, interaction, and accessibility evidence is recorded and ohpm releases are automated. Use apps/playground-arkui for the SDK 24 native consumer build and shared examples. The API can change in any release.'
+      'Render one LumenTheme inside a built-in application root container to publish the palette application-wide. The source includes the full phone and tablet catalog and all bundled font families. Keep Pilot maturity until exact-release native build, phone rendering, interaction, and accessibility evidence is recorded and ohpm releases are automated. Use apps/playground-arkui for the SDK 24 native consumer build and shared examples. The API can change in any release.'
   },
   'react-native': {
     adapter: 'reactNative',
     docsPlatform: 'react-native',
-    importStatement: symbol => `import { ${symbol} } from '@santi020k/lumen-react-native'`,
-    install: () => 'pnpm add @santi020k/lumen-react-native',
+    importStatement: symbol =>
+      `import { ${symbol} } from '@santi020k/lumen-react-native${reactNativeSubpaths.get(symbol) ?? ''}'`,
+    install: (_release, symbol) => {
+      const command = 'pnpm add @santi020k/lumen-react-native react-native-svg'
+
+      return reactNativeSubpaths.get(symbol) === '/datetime'
+        ? `${command} @react-native-community/datetimepicker@^9.1.0`
+        : command
+    },
     setup: 'Mount one LumenProvider near the application root. Native adapters do not load CSS or the Astro runtime.'
   },
   swiftui: {
@@ -1610,7 +1651,7 @@ const nativePlatformConfigs = {
     docsPlatform: 'apple',
     importStatement: () => 'import LumenUI',
     install: () =>
-      'Add https://github.com/santi020k/lumen with Swift Package Manager, pin an exact or compatible release version, and link the LumenUI product to the application target.',
+      'Add https://github.com/santi020k/lumen-swift with Swift Package Manager, pin an exact or compatible release version, and link the LumenUI product to the application target.',
     setup: 'Apply .lumenTheme(...) near the SwiftUI application root and preserve native environment behavior.'
   }
 }
@@ -1622,18 +1663,35 @@ const nativeSourceExtensions = {
   swiftui: new Set(['.swift'])
 }
 
-const nativeImplementationOverrides = [
-  {
-    install: ({ compose }) => mavenCentralInstall('com.santi020k:lumen-compose-wear', compose.version),
-    packageName: 'com.santi020k:lumen-compose-wear',
+const composeAddOn = (moduleName, setup) => {
+  const packageName = `com.santi020k:lumen-compose-${moduleName}`
+
+  return {
+    install: ({ compose }) => mavenCentralInstall(packageName, compose.version),
+    packageName,
     platform: 'compose',
-    setup: 'Wrap wearable content in LumenWearTheme inside the application-owned Wear Material theme.',
-    sourcePrefix: 'packages/compose/wear/'
+    setup,
+    sourcePrefix: `packages/compose/${moduleName}/`
+  }
+}
+
+const nativeImplementationOverrides = [
+  composeAddOn('phone', nativePlatformConfigs.compose.setup),
+  composeAddOn('qr', nativePlatformConfigs.compose.setup),
+  composeAddOn('wear', 'Wrap wearable content in LumenWearTheme inside the application-owned Wear Material theme.'),
+  {
+    importStatement: 'import LumenPhone',
+    install: () =>
+      'Add https://github.com/santi020k/lumen-swift with Swift Package Manager and link the LumenUI and LumenPhone products to the application target. LumenPhone carries the flag images and phone metadata.',
+    packageName: 'LumenPhone',
+    platform: 'swiftui',
+    setup: 'Apply .lumenTheme(...) near the SwiftUI application root. Import LumenPhone where the phone field is used.',
+    sourcePrefix: 'packages/swift/Sources/LumenPhone/'
   },
   {
     importStatement: 'import LumenWidgetUI',
     install: () =>
-      'Add https://github.com/santi020k/lumen with Swift Package Manager and link the focused LumenWidgetUI product to the widget extension target.',
+      'Add https://github.com/santi020k/lumen-swift with Swift Package Manager and link the focused LumenWidgetUI product to the widget extension target.',
     packageName: 'LumenWidgetUI',
     platform: 'swiftui',
     setup:
@@ -1720,7 +1778,7 @@ const buildNativeImplementation = ({ config, implementation, nativeRegistry, pla
     })),
     exportName: implementation.exportName,
     importStatement: implementationOverride?.importStatement ?? config.importStatement(symbol),
-    install: (implementationOverride?.install ?? config.install)(release),
+    install: (implementationOverride?.install ?? config.install)(release, symbol),
     language: implementation.language,
     maturity: implementation.maturity,
     packageName: implementationOverride?.packageName ?? nativeRegistry.adapters[config.adapter].package,
@@ -1809,7 +1867,17 @@ const mapRecipesByComponent = registry => {
 }
 
 const buildContextData = async (files, registry, names) => {
-  const docsData = await loadDocsData(files.docsSource)
+  const modules = new Map()
+  if (files.installCommandSource) {
+    const { outputText } = ts.transpileModule(files.installCommandSource, {
+      compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 }
+    })
+    modules.set(
+      '@santi020k/lumen-core',
+      new URL(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`)
+    )
+  }
+  const docsData = await loadDocsData(files.docsSource, modules)
   const componentBehavior = parseComponentBehavior(files.componentsSource)
   const missingBehavior = names.filter(name => !componentBehavior.has(name))
 
@@ -2030,6 +2098,13 @@ const buildIconCatalog = async repoRoot => {
     if (!lucideNameSet.has(key) && !Object.hasOwn(webAliases, key)) webAliases[key] = icon.name
   }
 
+  // It also resolves a name Lumen published before Lucide renamed the icon, such as unlink for link-broken.
+  for (const { exportName, icon, name } of lucideRenamedIcons(lucidePackage.module.icons)) {
+    for (const key of [name, toKebab(exportName)]) {
+      if (!lucideNameSet.has(key) && !Object.hasOwn(webAliases, key)) webAliases[key] = icon.name
+    }
+  }
+
   return {
     brandNames,
     lucideNames,
@@ -2170,10 +2245,20 @@ const buildIconSnapshot = (catalog, tables) => {
     name.startsWith(brandPrefix) ? brand.has(name.slice(brandPrefix.length)) : lucide.has(name)
   )
 
+  // A Lumen 6 replacement that Lucide has since renamed, such as square-split-horizontal, points
+  // straight at the icon's current name, so a search finds it.
+  const currentNames = table =>
+    Object.fromEntries(
+      Object.entries(table).map(([removed, replacement]) => [
+        removed,
+        Object.hasOwn(lucideRenamedIconNames, replacement) ? lucideRenamedIconNames[replacement] : replacement
+      ])
+    )
+
   return {
     names: { brand: catalog.brandNames, lucide: catalog.lucideNames },
     packs: catalog.packs,
-    removedAliases: { native: tables.removedNativeNames, web: tables.removedWebNames },
+    removedAliases: { native: currentNames(tables.removedNativeNames), web: currentNames(tables.removedWebNames) },
     webAliases: catalog.webAliases
   }
 }
@@ -2242,13 +2327,27 @@ const main = async () => {
     repoRoot,
     files,
     nativeRegistry,
-    releaseManifest.release
+    { ...releaseManifest.release, arkuiCommand: arkuiRegistryCommand(files.arkuiReadme) }
   )
 
   const chart = parseVisualizationColors(platformTokensSource)
   const colors = parsePlatformColors(platformTokensSource)
   const glass = parseTokenBlock(tokensSource, 'lumenGlass')
   const { spacing, spacingRoles } = parseSpacingTokens(platformTokensSource)
+  // Sizes in px at the default 16px root. Fluid roles grow to maxFontSize with their container.
+  const typeScale = Object.fromEntries(
+    parseTypeScale(JSON.parse(platformTokensSource)).map(role => [
+      role.name,
+      {
+        fontSize: role.fontSize,
+        fontWeight: role.fontWeight,
+        heading: role.heading,
+        lineHeight: role.lineHeight,
+        ...(role.fluid ? { maxFontSize: role.fluid.max } : {}),
+        use: role.description
+      }
+    ])
+  )
 
   const semanticTokens = [
     'canvas',
@@ -2443,8 +2542,8 @@ const main = async () => {
       })
   )
 
-  const migrationV5 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-5-contract.json'), 'utf8'))
   const migrationV6 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-6-contract.json'), 'utf8'))
+  const migrationV7 = JSON.parse(await readFile(join(repoRoot, 'registry/lumen-7-contract.json'), 'utf8'))
   const docs = { aiUsage, readme }
 
   // Icon catalog and Lumen 6 removal tables for lumen_search_icons and lumen_validate.
@@ -2473,47 +2572,40 @@ const main = async () => {
     spacing,
     spacingRoles,
     themeAttribute: 'data-theme',
-    themes
+    themes,
+    typeScale
   }
 
-  const packagePaths = {
-    '@santi020k/lumen-astro': 'packages/astro/package.json',
-    '@santi020k/lumen-core': 'packages/core/package.json',
-    '@santi020k/lumen-elements': 'packages/elements/package.json',
-    '@santi020k/lumen-mcp': 'packages/mcp/package.json',
-    '@santi020k/lumen-react': 'packages/react/package.json',
-    '@santi020k/lumen-react-native': 'packages/react-native/package.json',
-    '@santi020k/lumen-tokens': 'packages/tokens/package.json'
-  }
-
-  const packageVersions = {}
-
-  for (const [packageName, packagePath] of Object.entries(packagePaths)) {
-    const manifest = JSON.parse(await readFile(p(packagePath), 'utf8'))
-
-    Reflect.set(packageVersions, packageName, manifest.version)
-  }
-
-  packageVersions.LumenUI = releaseManifest.release.version
-  packageVersions.LumenWidgetUI = releaseManifest.release.version
-
-  packageVersions['com.santi020k:lumen-compose'] = releaseManifest.release.compose.version
-
-  packageVersions['com.santi020k:lumen-compose-wear'] = releaseManifest.release.compose.version
-
-  packageVersions[dioxus.crate.crate] = dioxus.crate.version
-  packageVersions['lumen-gpui-theme'] = readCrateVersion(await readFile(p('packages/gpui-theme/Cargo.toml'), 'utf8'))
+  // The release graph includes companions without component records. The ArkUI pilot has
+  // separate distribution and remains outside compatibility checks.
+  const { release } = releaseManifest
+  const swiftManifest = await readFile(p('Package.swift'), 'utf8')
+  const swiftProducts = [...swiftManifest.matchAll(/\.library\(name: "([A-Za-z0-9]+)"/g)].map(match => match[1])
+  const crates = [release.dioxus, release.gpuiFonts, release.gpuiTheme, release.gpui, release.gpuiCe]
+  const packageVersions = Object.fromEntries([
+    ...Object.entries(release.npm.packages).map(([name, entry]) => [name, entry.version]),
+    ...swiftProducts.map(name => [name, release.swift.tag.slice(1)]),
+    ...release.compose.artifacts.map(name => [name, release.compose.version]),
+    ...crates.map(entry => [entry.crate, entry.version])
+  ])
 
   // Install and setup facts for lumen_get_setup (themes-setup-data.mjs).
-  const setup = await buildSetup({ components, nativeComponents, packageVersions, releaseManifest, repoRoot })
+  const setup = await buildSetup({
+    components,
+    compileSdk: nativeRegistry.adapters.compose.toolchain.compileSdk,
+    nativeComponents,
+    packageVersions,
+    releaseManifest,
+    repoRoot
+  })
 
   const catalogHash = createCatalogHash({
     components,
     dioxus: dioxus.crate,
     docs,
     icons,
-    migrationV5,
     migrationV6,
+    migrationV7,
     nativeComponents,
     nativeSources,
     recipes,
@@ -2576,18 +2668,17 @@ const main = async () => {
           ...nativeComponents.flatMap(component =>
             Object.values(component.implementations).map(implementation => implementation.packageName)
           ),
-          dioxus.crate.crate,
-          'lumen-gpui-theme'
+          ...Object.keys(packageVersions)
         ])
       ],
       packageVersions,
       registryName: registry.name ?? 'lumen',
       registryVersion: registry.version ?? 1,
-      schemaVersion: 11,
+      schemaVersion: 12,
       serverVersion: packageJson.version
     },
-    migrationV5,
     migrationV6,
+    migrationV7,
     nativeComponents,
     nativeSources,
     recipes,

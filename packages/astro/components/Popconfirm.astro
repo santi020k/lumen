@@ -6,6 +6,8 @@ import '../styles/components/popconfirm.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import Button from './Button.astro'
+
 interface Props extends HTMLAttributes<'div'> {
   cancelLabel?: string
   class?: string | null
@@ -44,8 +46,8 @@ role="dialog"
   >
     <p class="ui-popconfirm__message" id={messageId}>{title}</p>
     <div class="ui-popconfirm__actions">
-      <button class="ui-button ui-button--ghost ui-button--sm" data-ui-popconfirm-cancel type="button">{cancelLabel}</button>
-      <button class="ui-button ui-button--destructive ui-button--sm" data-ui-popconfirm-confirm type="button">{confirmLabel}</button>
+      <Button variant="ghost" size="sm" data-ui-popconfirm-cancel type="button">{cancelLabel}</Button>
+      <Button variant="destructive" size="sm" data-ui-popconfirm-confirm type="button">{confirmLabel}</Button>
     </div>
   </div>
 </div>

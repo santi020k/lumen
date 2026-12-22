@@ -3,7 +3,9 @@ import {
   createLumenSiteHeaderController,
   type LumenSiteHeaderCollapse,
   type LumenSiteHeaderController,
-  resolveLumenSiteHeaderCollapse
+  resolveLumenHeadingLevel,
+  resolveLumenSiteHeaderCollapse,
+  resolveLumenSiteHeaderItems
 } from '@santi020k/lumen-core'
 
 import {
@@ -12,7 +14,7 @@ import {
   LumenElement,
   type LumenElementConfig
 } from '../element-base.js'
-import { whenLumenChildrenParsed } from '../parse-ready.js'
+import { readLumenTextAttribute, whenLumenChildrenParsed } from '../parse-ready.js'
 
 interface LayoutParts {
   /** The default part that receives children without a known `data-slot`. */
@@ -240,7 +242,16 @@ export const lumenSiteHeaderElementConfig = {
   },
   baseClassName: 'ui-site-header',
   defaults: { 'data-slot': 'site-header', 'data-ui-site-header': '', sticky: 'true' },
-  observedAttributes: ['close-label', 'collapse', 'menu-label', 'nav-label', 'sticky'],
+  observedAttributes: [
+    'close-label',
+    'collapse',
+    'current-path',
+    'hide-on-scroll',
+    'items',
+    'menu-label',
+    'nav-label',
+    'sticky'
+  ],
   tagName: 'lumen-site-header'
 } as const satisfies LumenElementConfig
 
@@ -305,6 +316,55 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
   private controller: LumenSiteHeaderController | undefined
   private header: SiteHeaderParts | undefined
 
+  private itemSource: string | undefined
+
+  private syncItems(nav: HTMLElement): void {
+    const raw = this.getAttribute('items')
+    const path = this.getAttribute('current-path')
+    const source = JSON.stringify([raw, path])
+
+    if (this.itemSource === source) return
+    this.itemSource = source
+
+    for (const child of nav.querySelectorAll(':scope > [data-ui-header-item]')) child.remove()
+    if (!raw) return
+
+    let items: unknown
+    try {
+      items = JSON.parse(raw)
+    } catch {
+      return
+    }
+
+    const link = ({ href, label, current }: { href: string; label: string; current: boolean }) => {
+      const anchor = this.ownerDocument.createElement('a')
+      anchor.href = href
+      anchor.textContent = label
+      if (current) anchor.setAttribute('aria-current', 'page')
+      return anchor
+    }
+
+    const fragment = this.ownerDocument.createDocumentFragment()
+    for (const item of resolveLumenSiteHeaderItems(items, path)) {
+      if ('children' in item) {
+        const details = part(this, 'details', 'ui-site-header__submenu', 'site-header-submenu')
+        const summary = this.ownerDocument.createElement('summary')
+        const list = this.ownerDocument.createElement('div')
+
+        details.dataset.uiHeaderItem = ''
+        summary.textContent = item.label
+        for (const child of item.children) list.append(link(child))
+        details.append(summary, list)
+        fragment.append(details)
+      } else {
+        const anchor = link(item)
+        anchor.dataset.uiHeaderItem = ''
+        fragment.append(anchor)
+      }
+    }
+    nav.prepend(fragment)
+  }
+
   /** Opens the collapsed menu. */
   open(): void {
     this.controller?.open()
@@ -334,6 +394,7 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
     const closeIcon = part(this, 'span', 'ui-site-header__toggle-icon', 'site-header-close-icon')
     const closeLabel = part(this, 'span', 'ui-site-header__toggle-label', 'site-header-close-label')
     const nav = part(this, 'nav', 'ui-site-header__nav', 'site-header-nav')
+    const collapsed = part(this, 'nav', 'ui-site-header__collapsed', 'site-header-collapsed')
     const actions = part(this, 'div', 'ui-site-header__actions', 'site-header-actions')
 
     nextSiteHeaderId += 1
@@ -365,7 +426,7 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
 
     close.append(closeIcon, closeLabel)
 
-    panel.append(nav, actions)
+    panel.append(nav, collapsed, actions)
 
     inner.append(brand, toggle, panel)
 
@@ -376,7 +437,7 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
     return {
       fallback: nav,
       nodes: [inner],
-      parts: { 'site-header-actions': actions, 'site-header-brand': brand }
+      parts: { 'site-header-actions': actions, 'site-header-brand': brand, 'site-header-collapsed': collapsed }
     }
   }
 
@@ -385,13 +446,28 @@ export class LumenSiteHeaderElement extends LumenSlottedLayoutElement {
 
     if (!parts) return
 
-    parts.nav.setAttribute('aria-label', textAttribute(this, 'nav-label', 'Main'))
+    const label = textAttribute(this, 'nav-label', 'Main')
+    const collapsed = this.partElement('site-header-collapsed')
+
+    parts.nav.setAttribute('aria-label', label)
+    collapsed?.setAttribute('aria-label', label)
+    parts.nav.toggleAttribute('data-has-collapsed', Boolean(collapsed && hasContent(collapsed)))
+    this.hideWhenEmpty(collapsed)
+    this.syncItems(parts.nav)
 
     parts.label.textContent = textAttribute(this, 'menu-label', 'Menu')
 
     parts.closeLabel.textContent = textAttribute(this, 'close-label', 'Close menu')
 
     this.dataset.sticky = this.getAttribute('sticky') === 'false' ? 'false' : 'true'
+
+    // The shared controller reads data-hide-on-scroll on every scroll, so no rebind is needed.
+    this.toggleAttribute(
+      'data-hide-on-scroll',
+      this.dataset.sticky === 'true' &&
+        this.hasAttribute('hide-on-scroll') &&
+        this.getAttribute('hide-on-scroll') !== 'false'
+    )
 
     this.hideWhenEmpty(this.partElement('site-header-brand'), this.partElement('site-header-actions'))
 
@@ -420,10 +496,11 @@ export const lumenSiteFooterElementConfig = {
 } as const satisfies LumenElementConfig
 
 /**
- * Website footer. Children with `data-slot="site-footer-brand"` and `data-slot="site-footer-legal"`
- * become the brand column and bottom row; other children are navigation groups, each a
- * `data-slot="site-footer-group"` element with a heading and a list of links. It is a
- * `contentinfo` landmark unless it sits inside sectioning content, like `<footer>`.
+ * Website footer. Children with `data-slot="site-footer-brand"`, `data-slot="site-footer-colophon"`
+ * and `data-slot="site-footer-legal"` become the brand column, the copyright and credit line, and
+ * the bottom row that holds it before the legal links; other children are navigation groups, usually
+ * `lumen-site-footer-group` elements. It is a `contentinfo` landmark unless it sits inside sectioning
+ * content, like `<footer>`.
  */
 export class LumenSiteFooterElement extends LumenSlottedLayoutElement {
   static override config: LumenElementConfig = lumenSiteFooterElementConfig
@@ -436,8 +513,12 @@ export class LumenSiteFooterElement extends LumenSlottedLayoutElement {
     const brand = part(this, 'div', 'ui-site-footer__brand', 'site-footer-brand')
     const nav = part(this, 'nav', 'ui-site-footer__nav', 'site-footer-nav')
     const legal = part(this, 'div', 'ui-site-footer__legal', 'site-footer-legal')
+    // A phrasing placeholder, so an authored `<p>` legal row stays valid until a colophon replaces it.
+    const colophon = part(this, 'span', 'ui-site-footer__colophon', 'site-footer-colophon')
 
     top.append(brand, nav)
+
+    legal.append(colophon)
 
     inner.append(top, legal)
 
@@ -446,7 +527,7 @@ export class LumenSiteFooterElement extends LumenSlottedLayoutElement {
     return {
       fallback: nav,
       nodes: [inner],
-      parts: { 'site-footer-brand': brand, 'site-footer-legal': legal }
+      parts: { 'site-footer-brand': brand, 'site-footer-colophon': colophon, 'site-footer-legal': legal }
     }
   }
 
@@ -458,10 +539,183 @@ export class LumenSiteFooterElement extends LumenSlottedLayoutElement {
     parts.nav.setAttribute('aria-label', textAttribute(this, 'nav-label', 'Footer'))
 
     const brand = this.partElement('site-footer-brand')
+    const colophon = this.partElement('site-footer-colophon')
+    const legal = this.partElement('site-footer-legal')
 
-    this.hideWhenEmpty(brand, parts.nav, this.partElement('site-footer-legal'))
+    // An authored legal row adopts the colophon after its own children; the colophon opens the row.
+    if (legal && colophon?.parentElement === legal && legal.firstChild !== colophon) legal.prepend(colophon)
+
+    this.hideWhenEmpty(brand, parts.nav, colophon)
+
+    if (legal) {
+      legal.hidden = !Array.from(legal.childNodes).some(node =>
+        node === colophon ? !colophon.hidden : node.nodeType === Node.ELEMENT_NODE || Boolean(node.textContent?.trim())
+      )
+    }
 
     parts.top.hidden = (brand?.hidden ?? true) && parts.nav.hidden
+  }
+}
+
+export const lumenSiteFooterGroupElementConfig = {
+  baseClassName: 'ui-site-footer__group',
+  defaults: { 'data-slot': 'site-footer-group' },
+  observedAttributes: ['heading', 'heading-level'],
+  tagName: 'lumen-site-footer-group'
+} as const satisfies LumenElementConfig
+
+/** Children that belong in the group's list: list items, and bare links that get one each. */
+const isSiteFooterGroupItem = (node: Node): node is HTMLElement =>
+  node instanceof HTMLElement && (node.tagName === 'LI' || node.tagName === 'A')
+
+/**
+ * A titled list of links in a `lumen-site-footer`. Set `heading` (and `heading-level`, default 2)
+ * to generate the title, or author an h1-h6 with `data-slot="site-footer-group-title"`. `<li>`
+ * children, and bare `<a>` children, move into a generated `<ul>`; an authored `<ul>` or `<ol>`
+ * becomes the list instead.
+ */
+export class LumenSiteFooterGroupElement extends LumenElement {
+  static override config: LumenElementConfig = lumenSiteFooterGroupElementConfig
+  #list: HTMLElement | undefined
+  #observer: MutationObserver | undefined
+  #parseWait: AbortController | undefined
+  #title: HTMLElement | undefined
+
+  override connectedCallback(): void {
+    super.connectedCallback()
+
+    if (this.#list) {
+      this.#sync()
+
+      this.#observe()
+
+      return
+    }
+
+    this.#parseWait?.abort()
+
+    this.#parseWait = whenLumenChildrenParsed(this, () => {
+      this.#parseWait = undefined
+
+      if (!this.isConnected) return
+
+      this.#sync()
+
+      this.#observe()
+    })
+  }
+
+  override disconnectedCallback(): void {
+    this.#parseWait?.abort()
+
+    this.#parseWait = undefined
+
+    this.#observer?.disconnect()
+
+    this.#observer = undefined
+
+    super.disconnectedCallback()
+  }
+
+  override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null): void {
+    super.attributeChangedCallback(name, previousValue, value)
+
+    if (this.#list && this.isConnected && previousValue !== value) this.#syncTitle()
+  }
+
+  #sync(): void {
+    this.#syncList()
+
+    this.#syncTitle()
+  }
+
+  #syncList(): void {
+    if (!this.#list) {
+      const authored = Array.from(this.children).find(
+        (child): child is HTMLElement =>
+          child instanceof HTMLElement && (child.tagName === 'UL' || child.tagName === 'OL')
+      )
+      const list = authored ?? this.ownerDocument.createElement('ul')
+
+      list.classList.add('ui-site-footer__group-list')
+
+      list.dataset.slot ??= 'site-footer-group-list'
+
+      if (!authored) this.append(list)
+
+      this.#list = list
+    }
+
+    for (const node of Array.from(this.childNodes)) this.#adopt(node)
+  }
+
+  /** Moves a list item, or a bare link wrapped in one, into the list. */
+  #adopt(node: Node): void {
+    const list = this.#list
+
+    if (!list || !isSiteFooterGroupItem(node)) return
+
+    if (node.tagName === 'LI') {
+      list.append(node)
+
+      return
+    }
+
+    const item = this.ownerDocument.createElement('li')
+
+    list.append(item)
+
+    item.append(node)
+  }
+
+  #syncTitle(): void {
+    const authored = this.querySelector<HTMLElement>('[data-slot="site-footer-group-title"]')
+    const text = readLumenTextAttribute(this, 'heading')
+
+    if ((authored && authored !== this.#title) || text === undefined) {
+      this.#title?.remove()
+
+      this.#title = undefined
+
+      return
+    }
+
+    const tag = `H${resolveLumenHeadingLevel(this.getAttribute('heading-level'), 2)}`
+    let title = this.#title
+
+    if (!title || title.tagName !== tag) {
+      const replacement = this.ownerDocument.createElement(tag)
+
+      replacement.className = 'ui-site-footer__group-title'
+
+      replacement.dataset.slot = 'site-footer-group-title'
+
+      if (title) title.replaceWith(replacement)
+      else this.prepend(replacement)
+
+      title = replacement
+    }
+
+    title.textContent = text
+
+    this.#title = title
+  }
+
+  /** Items appended after the upgrade join the list. */
+  #observe(): void {
+    this.#observer?.disconnect()
+
+    if (typeof MutationObserver === 'undefined') return
+
+    this.#observer = new MutationObserver(records => {
+      for (const record of records) {
+        for (const added of record.addedNodes) {
+          if (added.parentNode === this) this.#adopt(added)
+        }
+      }
+    })
+
+    this.#observer.observe(this, { childList: true })
   }
 }
 
@@ -517,6 +771,10 @@ export const defineLumenSiteHeader = (registry?: LumenCustomElementRegistry): vo
 
 export const defineLumenSiteFooter = (registry?: LumenCustomElementRegistry): void => {
   defineLumenElement(lumenSiteFooterElementConfig, LumenSiteFooterElement, registry)
+}
+
+export const defineLumenSiteFooterGroup = (registry?: LumenCustomElementRegistry): void => {
+  defineLumenElement(lumenSiteFooterGroupElementConfig, LumenSiteFooterGroupElement, registry)
 }
 
 export const defineLumenAppHeader = (registry?: LumenCustomElementRegistry): void => {

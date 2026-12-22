@@ -96,6 +96,14 @@ export default ({ h, L }) => ({
   ),
   'heading-anchor-no-copy': h(L.HeadingAnchor, { copy: false, id: 'api', level: 4 }, 'API'),
   'heading-anchor-no-id': h(L.HeadingAnchor, { id: '  ' }, 'Untitled'),
+  'language-toggle-links': h(L.LanguageToggle, {
+    locales: [
+      { label: 'English', value: 'en', href: '/en' },
+      { label: 'Español', value: 'es', href: '/es' }
+    ],
+    value: 'en',
+    variant: 'segmented'
+  }),
   'language-toggle-default': h(L.LanguageToggle),
   'language-toggle-locales': h(L.LanguageToggle, {
     defaultValue: 'fr',
@@ -217,12 +225,43 @@ export default ({ h, L }) => ({
   'sidebar-trigger-close': h(L.SidebarTrigger, { action: 'close', label: '   ', target: 'app-nav' }),
   'sidebar-trigger-default': h(L.SidebarTrigger, { target: 'app-nav' }),
   'sidebar-trigger-label': h(L.SidebarTrigger, { label: '  Open navigation  ', target: 'app-nav' }),
+  'site-footer-colophon': h(L.SiteFooter, { colophon: '© 2026 Acme', legal: h('a', { href: '/privacy' }, 'Privacy') }),
+  'site-footer-colophon-only': h(L.SiteFooter, { colophon: '© 2026 Acme' }),
   'site-footer-empty': h(L.SiteFooter, { legal: 'Legal' }),
   'site-footer-full': h(
     L.SiteFooter,
     { brand: 'Lumen', legal: '© 2026', navLabel: 'Site' },
     h('div', { 'data-slot': 'site-footer-group' }, h('h2', null, 'Docs'))
   ),
+  'site-footer-group-children': h(
+    L.SiteFooterGroup,
+    { className: 'extra', headingLevel: 9, title: 'Company' },
+    h('li', null, h('a', { href: '/about' }, 'About'))
+  ),
+  'site-footer-group-links': h(L.SiteFooterGroup, {
+    headingLevel: 3,
+    links: [
+      { href: '/docs', label: ' Docs ' },
+      { href: 'https://example.com', label: 'Example' },
+      { href: 'javascript:alert(1)', label: 'Unsafe' },
+      { href: '/blank', label: '  ' }
+    ],
+    title: 'Product'
+  }),
+  'site-header-submenu': h(L.SiteHeader, {
+    id: 'pages',
+    currentPath: '/docs/',
+    collapsed: h('a', { href: '/all' }, 'All'),
+    items: [
+      {
+        label: 'Explore',
+        children: [
+          { label: 'Docs', href: '/docs' },
+          { label: 'Unsafe', href: 'javascript:void(0)' }
+        ]
+      }
+    ]
+  }),
   'site-header-default': h(L.SiteHeader, { actions: 'Theme', brand: 'Lumen' }, h('a', { href: '/' }, 'Home')),
   'site-header-id': h(
     L.SiteHeader,

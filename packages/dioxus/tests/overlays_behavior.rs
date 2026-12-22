@@ -410,6 +410,12 @@ fn provider_toasts_render_in_their_placement_stack() {
         Some("top-center")
     );
     assert_eq!(toasts.len(), 2);
+    for toast in &toasts {
+        assert_eq!(
+            attribute(toast, "data-ui-motion-key"),
+            attribute(toast, "id")
+        );
+    }
 
     let saved = &toasts[0];
     assert_eq!(attribute(saved, "id").as_deref(), Some("saved"));

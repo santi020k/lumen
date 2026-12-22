@@ -275,7 +275,8 @@ describe('DataTable loading and empty states', () => {
 
     const skeletonRows = bodyRows()
 
-    expect(element('.ui-data-table').getAttribute('aria-busy')).toBe('true')
+    expect(element('[role="status"]').closest('[aria-busy="true"]')).toBeNull()
+    expect(element('.ui-data-table > table').getAttribute('aria-busy')).toBe('true')
     expect(skeletonRows).toHaveLength(3)
     expect(container.querySelector('.ui-table__empty')).toBeNull()
     expect(container.querySelector('[data-ui-datatable-row]')).toBeNull()
@@ -301,6 +302,26 @@ describe('DataTable loading and empty states', () => {
     expect(element('[data-ui-datatable-select-all]').hasAttribute('disabled')).toBe(true)
   })
 
+  it('mounts an empty client status before announcing a load without rerendering records', async () => {
+    const renderName = vi.fn(() => 'Ada')
+    const firstCommit = vi.fn()
+    await run(() => {
+      root.render(
+        <div
+          ref={host => {
+            if (host) firstCommit(host.querySelector('[role="status"]')?.textContent)
+          }}
+        >
+          <DataTable loading rows={[{ id: 'a', name: 'Ada' }]} columns={[{ key: 'name', render: renderName }]} />
+        </div>
+      )
+    })
+
+    expect(firstCommit).toHaveBeenCalledExactlyOnceWith('')
+    expect(element('[role="status"]').textContent).toBe('Loading rows')
+    expect(renderName).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps a visually hidden status before the table and fills it only while loading', async () => {
     await render({ loading: true, loadingLabel: 'Fetching clients' })
 
@@ -316,7 +337,7 @@ describe('DataTable loading and empty states', () => {
     await render({ loading: false })
     expect(element('[role="status"]')).toBe(status)
     expect(status.textContent).toBe('')
-    expect(element('.ui-data-table').hasAttribute('aria-busy')).toBe(false)
+    expect(element('.ui-data-table > table').hasAttribute('aria-busy')).toBe(false)
 
     await render({ rows: [], loading: true })
     expect(element('[role="status"]')).toBe(status)
@@ -353,8 +374,9 @@ describe('DataTable loading and empty states', () => {
   it('renders the same states without a browser', () => {
     const markup = renderToStaticMarkup(<DataTable columns={columns} rows={[]} loading loadingRows={1} />)
 
-    expect(markup).toContain('aria-busy="true"')
-    expect(markup).toContain('<span class="ui-sr-only" role="status">Loading rows</span><table role="table">')
+    expect(markup).toContain(
+      '<span class="ui-sr-only" role="status">Loading rows</span><table role="table" aria-busy="true">'
+    )
     expect(renderToStaticMarkup(<DataTable columns={columns} rows={[]} />)).toContain(
       '<span class="ui-sr-only" role="status"></span><table role="table">'
     )

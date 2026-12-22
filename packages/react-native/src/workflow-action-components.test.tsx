@@ -2,6 +2,7 @@ import { act, createElement, type ReactElement, type ReactNode, type Ref, Strict
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { LumenFileTextIconGraphic } from './static-icons/file-text.generated.js'
 import {
   LumenSelectionBar,
   type LumenSelectionBarProps,
@@ -331,7 +332,10 @@ describe('LumenSelectionBar', () => {
 })
 
 describe('LumenSpeedDial', () => {
-  const actions = [{ icon: 'file-text', label: 'New document', value: 'document' }, { label: 'Upload' }] as const
+  const actions = [
+    { icon: LumenFileTextIconGraphic, label: 'New document', value: 'document' },
+    { label: 'Upload' }
+  ] as const
 
   const dial = (props: Partial<LumenSpeedDialProps> = {}): ReactElement => (
     <LumenSpeedDial actions={actions} label="Create" {...props} />

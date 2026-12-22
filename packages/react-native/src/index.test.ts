@@ -2,8 +2,9 @@ import { readFile } from 'node:fs/promises'
 
 import { describe, expect, test as it, vi } from 'vitest'
 
-import { lumenIconNames } from './icons.generated.js'
-import { createLumenTheme, type LumenTheme, lumenDarkTheme, lumenLightTheme } from './theme.js'
+import { lumenIconNames, lumenIcons } from './icons.generated.js'
+import { LumenLinkBrokenIconGraphic, LumenUnlinkIconGraphic } from './static-icon-exports.generated.js'
+import { createLumenTheme, type LumenTheme, lumenDarkTheme, lumenLightTheme, resolveLumenThemeMotion } from './theme.js'
 import { lumenChartColorTokens, lumenColorTokens } from './tokens.generated.js'
 
 vi.mock('react-native-svg', () => ({
@@ -60,6 +61,17 @@ describe('Lumen React Native foundations', () => {
     expect(theme.spacing.lg).toBe(16)
     expect(theme.radii.md).toBe(10)
     expect(theme.durations.standard).toBe(160)
+    expect(theme.motion?.intensity).toBe('standard')
+  })
+
+  it('scales durations and picks springs for a motion intensity', () => {
+    const calm = createLumenTheme('light', { motionIntensity: 'calm' })
+    const expressive = createLumenTheme('light', { motionIntensity: 'expressive' })
+
+    expect(calm.durations).toEqual({ entrance: 525, fast: 90, scene: 750, slow: 225, standard: 120 })
+    expect(expressive.durations.scene).toBe(1200)
+    expect(resolveLumenThemeMotion(expressive)).toMatchObject({ intensity: 'expressive', moveSpring: 'bouncy' })
+    expect(resolveLumenThemeMotion({})).toMatchObject({ intensity: 'standard', moveSpring: 'standard' })
   })
 
   it('accepts application-defined semantic color palettes', () => {
@@ -85,8 +97,8 @@ describe('Lumen React Native foundations', () => {
   })
 
   it('exposes the complete unique interface and brand icon catalog', () => {
-    expect(lumenIconNames).toHaveLength(2_723)
-    expect(new Set(lumenIconNames).size).toBe(2_723)
+    expect(lumenIconNames).toHaveLength(2_782)
+    expect(new Set(lumenIconNames).size).toBe(2_782)
     expect(lumenIconNames).toEqual(
       expect.arrayContaining(['bangladeshi-taka', 'layout-grid-circles', 'letters', 'printer-3d'])
     )
@@ -96,5 +108,11 @@ describe('Lumen React Native foundations', () => {
     expect(lumenIconNames).toContain('trash')
     expect(lumenIconNames.filter(name => ['album', 'trash-2', 'triangle-alert', 'brand:x'].includes(name))).toEqual([])
     expect(lumenIconNames).toContain('brand:github')
+  })
+
+  it('keeps names Lucide renamed and draws the icon under its new name', () => {
+    expect(lumenIcons.unlink).toBe(lumenIcons['link-broken'])
+    expect(lumenIcons['square-split-horizontal']).toBe(lumenIcons['square-axis-vertical'])
+    expect(LumenUnlinkIconGraphic).toBe(LumenLinkBrokenIconGraphic)
   })
 })

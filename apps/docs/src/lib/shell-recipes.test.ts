@@ -14,8 +14,10 @@ import { MarketingShell } from '../../../../packages/lumen/templates/react/marke
 
 const templates = resolve(import.meta.dirname, '../../../../packages/lumen/templates')
 
-beforeAll(() => {
+beforeAll(async () => {
   defineLumenElements()
+  // Registering the entire catalog also starts the lazy chart and phone imports.
+  await Promise.all([customElements.whenDefined('lumen-bar-chart'), customElements.whenDefined('lumen-phone-input')])
 })
 
 const elementsMarkup = async (name: string): Promise<string> => {

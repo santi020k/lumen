@@ -20,7 +20,7 @@ export const checkSwiftAssets = async ({ platform = process.platform } = {}) => 
   try {
     await mkdir(outputDirectory)
 
-    const catalogPath = resolve('packages/swift/Sources/LumenUI/Resources/LumenIcons.xcassets')
+    const catalogPath = resolve('packages/swift/Sources/LumenIcons/Resources/LumenIcons.xcassets')
 
     const { stderr, stdout } = await execFileAsync(
       'xcrun',

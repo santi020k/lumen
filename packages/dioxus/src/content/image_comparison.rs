@@ -158,7 +158,7 @@ pub struct ImageComparisonProps {
     /// Form field name of the slider.
     #[props(into)]
     pub name: Option<String>,
-    /// BCP 47 locale of the slider value text; defaults to English.
+    /// BCP 47 locale of the slider value text. Without `locale-data`, this uses English.
     #[props(into)]
     pub locale: Option<String>,
     /// Extra classes appended after the Lumen class.
@@ -376,5 +376,7 @@ mod tests {
     fn value_text_reads_the_percentage() {
         assert_eq!(value_text(30.0, "Edited", None), "30% Edited");
         assert_eq!(value_text(150.0, "After", Some("en")), "100% After");
+        #[cfg(not(feature = "locale-data"))]
+        assert_eq!(value_text(30.0, "After", Some("fr")), "30% After");
     }
 }

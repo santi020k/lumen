@@ -1,7 +1,7 @@
 //! Lumen UI for [GPUI Community Edition](https://gpui-ce.github.io) (`gpui-ce`) applications.
 //!
 //! `gpui-component` and `gpui-kit`, which [`lumen-gpui`](https://docs.rs/lumen-gpui) builds on,
-//! pin Zed's `gpui-pre`, so they can't run on `gpui-ce`. This crate draws the same Lumen widgets
+//! use Zed's `gpui` 0.3, so they can't run on `gpui-ce`. This crate draws the same Lumen widgets
 //! with `gpui-ce`'s own elements, its accessibility tree, and `gpui_ce_elements`'s text area:
 //!
 //! - [`init`] registers Lumen's bundled fonts (with the `fonts` feature), installs the text-editing
@@ -73,8 +73,10 @@ use lumen_gpui_theme::{LumenPreset, LumenScheme};
 
 pub use ai::{
     ApprovalCard, ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus,
-    PromptComposer, PromptComposerEvent, PromptComposerSubmitDetail, Reasoning,
-    ReasoningDisclosure, StreamMessage, StreamMessageStatus, ToolActivity, ToolActivityStatus,
+    MessageAction, MessageActions, MessageFeedback, PromptComposer, PromptComposerEvent,
+    PromptComposerSubmitDetail, PromptSuggestion, PromptSuggestionDetail, PromptSuggestions,
+    Reasoning, ReasoningDisclosure, SourceCitation, SourceCitationDetail, StreamMessage,
+    StreamMessageStatus, ToolActivity, ToolActivityStatus,
 };
 pub use assets::{LumenAssets, LumenAssetsWith};
 pub use badge::{Badge, BadgeTone};
@@ -204,6 +206,10 @@ pub mod prelude {
         ReasoningDisclosure, Spinner, Stat, StatTone, StatTrendTone, StatVariant, StreamMessage,
         StreamMessageStatus, ToolActivity, ToolActivityStatus, apply_palette, apply_preset,
         current_theme, set_preset, set_scheme, toggle_scheme,
+    };
+    pub use crate::{
+        MessageAction, MessageActions, MessageFeedback, PromptSuggestion, PromptSuggestionDetail,
+        PromptSuggestions, SourceCitation, SourceCitationDetail,
     };
     pub use lumen_gpui_theme::prelude::*;
 }

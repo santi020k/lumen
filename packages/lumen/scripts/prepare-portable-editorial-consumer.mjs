@@ -45,8 +45,9 @@ for (const name of ['core', 'react', 'elements', 'lumen']) {
   execFileSync('tar', ['-xzf', tarball, '--strip-components=1', '-C', destination])
 }
 
-for (const name of ['react', 'react-dom', 'typescript', 'semver']) {
-  const owner = name === 'semver' || name === 'typescript' ? 'lumen' : 'react'
+// `lumen add` loads the TypeScript 6 API from `typescript`; the consumer compiles with `typescript-7`.
+for (const name of ['react', 'react-dom', 'typescript', 'typescript-7', 'semver']) {
+  const owner = name === 'semver' || name.startsWith('typescript') ? 'lumen' : 'react'
 
   await linkDependency(name, join(root, 'packages', owner, 'node_modules', name))
 }
@@ -56,8 +57,6 @@ await linkDependency('@types/react', join(root, 'packages/react/node_modules/@ty
 await linkDependency('@types/react-dom', join(root, 'packages/react/node_modules/@types/react-dom'))
 
 await linkDependency('libphonenumber-js', join(root, 'packages/core/node_modules/libphonenumber-js'))
-
-await linkDependency('@lucide/icons', join(root, 'packages/core/node_modules/@lucide/icons'))
 
 for (const target of ['react', 'elements']) {
   const installed = join(consumer, `${target}-source`)
@@ -129,7 +128,7 @@ await writeFile(
 
 execFileSync(
   process.execPath,
-  [join(consumer, 'node_modules/typescript/bin/tsc'), '--project', join(consumer, 'tsconfig.json')],
+  [join(consumer, 'node_modules/typescript-7/bin/tsc'), '--project', join(consumer, 'tsconfig.json')],
   { cwd: consumer, stdio: 'inherit' }
 )
 

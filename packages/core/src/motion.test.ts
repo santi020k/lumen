@@ -74,6 +74,26 @@ test.each([
   expect(await unstyledResult).toBe('finished')
 })
 
+test('presence follows preset duration scaling for unresolved CSS calculations', async () => {
+  const fixture = createFixture()
+  fixture.element.dataset.lumenPreset = 'studio'
+  fixture.element.style.setProperty('--ui-duration-entrance', 'calc(700ms * 0.75)')
+  const result = animateLumenPresence(fixture.element, { duration: 'entrance' })
+  expect(fixture.animate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ duration: 525 }))
+  fixture.finish()
+  expect(await result).toBe('finished')
+})
+
+test('a shadow host can disable presence throughout the shadow tree', async () => {
+  const fixture = createFixture()
+  const host = document.createElement('div')
+  host.dataset.uiMotion = 'reduce'
+  document.body.append(host)
+  host.attachShadow({ mode: 'open' }).append(fixture.element)
+  expect(await animateLumenPresence(fixture.element)).toBe('skipped')
+  expect(fixture.animate).not.toHaveBeenCalled()
+})
+
 test('reverses the preset for exits without owning DOM removal', async () => {
   const fixture = createFixture()
   const result = animateLumenPresence(fixture.element, { phase: 'exit', preset: 'scale' })

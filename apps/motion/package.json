@@ -14,7 +14,8 @@
     "render:outro": "node scripts/render-outro.mjs",
     "render:portrait": "HYPERFRAMES_NO_TELEMETRY=1 hyperframes render dist --composition portrait/index.html --output renders/one-interface-four-appearances-vertical.mp4 --fps 30 --quality delivery",
     "render:square": "HYPERFRAMES_NO_TELEMETRY=1 hyperframes render dist --composition square/index.html --output renders/one-interface-four-appearances-square.mp4 --fps 30 --quality delivery",
-    "test": "node --test scripts/composition-selectors.test.mjs && playwright test",
+    "test": "node --test scripts/composition-selectors.test.mjs",
+    "test:browser": "playwright test",
     "typecheck": "astro check"
   },
   "dependencies": {
@@ -33,7 +34,7 @@
     "postcss-selector-parser": "catalog:",
     "typescript": "catalog:"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=22.18.0"
   }

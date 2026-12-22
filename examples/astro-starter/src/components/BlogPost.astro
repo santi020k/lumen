@@ -2,22 +2,21 @@
 import '../styles/blog.css'
 
 import { render } from 'astro:content'
-import {
-  Anchor,
-  Avatar,
-  ButtonLink,
-  Card,
-  Collapsible,
-  Container,
-  Eyebrow,
-  FormattedDate,
-  Icon,
-  Link,
-  PageNav,
-  Pill,
-  Prose,
-  ScrollProgress
-} from '@santi020k/lumen-astro'
+import Anchor from '@santi020k/lumen-astro/components/Anchor'
+import Avatar from '@santi020k/lumen-astro/components/Avatar'
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Card from '@santi020k/lumen-astro/components/Card'
+import Collapsible from '@santi020k/lumen-astro/components/Collapsible'
+import Container from '@santi020k/lumen-astro/components/Container'
+import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
+import FormattedDate from '@santi020k/lumen-astro/components/FormattedDate'
+import Icon from '@santi020k/lumen-astro/components/Icon'
+import Link from '@santi020k/lumen-astro/components/Link'
+import PageNav from '@santi020k/lumen-astro/components/PageNav'
+import Pill from '@santi020k/lumen-astro/components/Pill'
+import Prose from '@santi020k/lumen-astro/components/Prose'
+import ScrollProgress from '@santi020k/lumen-astro/components/ScrollProgress'
+import ShareLinks from '@santi020k/lumen-astro/components/ShareLinks'
 
 import {
   authorInitials,
@@ -144,6 +143,18 @@ const contentsLabel = 'On this page'
   </div>
 
   <footer class="starter-post-footer">
+    <!-- A static build without a site URL has no public origin for the shared link. -->
+    {(Astro.site || import.meta.env.DEV) && (
+      <ShareLinks
+        class="starter-post-share"
+        label="Share this post"
+        labels={{ email: 'Email' }}
+        nativeShare
+        targets={['email']}
+        title={title}
+        url={Astro.url.pathname}
+      />
+    )}
     <Card as="section" class="starter-post-about" variant="muted" aria-labelledby="post-about-heading">
       <Avatar aria-hidden="true" class="starter-post-about-avatar" fallback={authorInitials(author)} />
       <div class="starter-post-about-copy">

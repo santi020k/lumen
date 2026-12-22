@@ -1,6 +1,8 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "agentGuidance": false,
+  "cacheMaxAge": "14d",
+  "cacheMaxSize": "8GB",
   "globalEnv": ["CI", "VITEST", "QUALITY_TASK_RUNTIME"],
   "tasks": {
     "build": {

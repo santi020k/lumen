@@ -24,8 +24,8 @@ const LumenSquareChevronsDownIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M9 14L12 17L15 14" />
-      <Path d="M9 8L12 11L15 8" />
+      <Path d="m9 14 3 3 3-3" />
+      <Path d="m9 8 3 3 3-3" />
       <Rect x="3" y="3" width="18" height="18" rx="2" />
   </Svg>
 )

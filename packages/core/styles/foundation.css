@@ -78,10 +78,35 @@
     --ui-space-xl: 1.5rem;
     --ui-space-2xl: 2rem;
     --ui-space-3xl: 3rem;
+    --ui-space-4xl: 4rem;
+    --ui-space-5xl: 6rem;
     --ui-space-related: var(--ui-space-sm);
     --ui-space-group: var(--ui-space-lg);
     --ui-space-section: var(--ui-space-2xl);
     --ui-space-inset: var(--ui-space-xl);
+    --ui-space-page: clamp(var(--ui-space-3xl), 6vw, var(--ui-space-5xl));
+    --ui-text-display: clamp(2.25rem, 1.5rem + 4cqi, 4rem);
+    --ui-text-display-leading: 1.05;
+    --ui-text-headline: clamp(1.5rem, 1.25rem + 1.5cqi, 2.25rem);
+    --ui-text-headline-leading: 1.15;
+    --ui-text-title: clamp(1.125rem, 1rem + 0.75cqi, 1.375rem);
+    --ui-text-title-leading: 1.25;
+    --ui-text-title-sm: 1.125rem;
+    --ui-text-title-sm-leading: 1.3;
+    --ui-text-lead: clamp(1.0625rem, 1rem + 0.5cqi, 1.25rem);
+    --ui-text-lead-leading: 1.6;
+    --ui-text-body: 1rem;
+    --ui-text-body-leading: 1.6;
+    --ui-text-body-md: 0.9375rem;
+    --ui-text-body-md-leading: 1.55;
+    --ui-text-body-sm: 0.875rem;
+    --ui-text-body-sm-leading: 1.5;
+    --ui-text-label: 0.8125rem;
+    --ui-text-label-leading: 1.45;
+    --ui-text-caption: 0.75rem;
+    --ui-text-caption-leading: 1.4;
+    --ui-text-micro: 0.6875rem;
+    --ui-text-micro-leading: 1.35;
     --ui-container-gutter: clamp(var(--ui-space-group), 4vw, var(--ui-space-section));
     --ui-border-width: 1px;
     --ui-radius: 0.625rem;
@@ -236,9 +261,6 @@
 }
 
 @layer lumen.base {
-  /* Surfaces, overlays and the dividers inside them use a line a step lighter than controls: the
-     theme line mixed toward the surface. It is computed on every element so a nested theme mixes its
-     own line; set --ui-surface-border-color to override it. High contrast restores the full line. */
   :where(*, ::before, ::after) {
     --_ui-surface-line: var(
       --ui-surface-border-color,
@@ -246,14 +268,12 @@
     );
   }
 
-  /* Set the line itself, not the mix, so a preset that resets the mix can't soften it again. */
   @media (prefers-contrast: more) {
     :where(*, ::before, ::after) {
       --_ui-surface-line: var(--ui-surface-border-color, hsl(var(--line)));
     }
   }
 
-  /* Preserve native hiding even when a primitive establishes its own display mode. */
   [hidden]:not([hidden="until-found"]) {
     /* biome-ignore lint/complexity/noImportantStyles: the hidden attribute must beat every primitive's display rule */
     display: none !important;
@@ -277,6 +297,14 @@
 
     50% {
       opacity: 0.55;
+    }
+  }
+
+  @keyframes ui-icon-swap-in {
+    from {
+      opacity: 0;
+      scale: 0.5;
+      rotate: -25deg;
     }
   }
 
@@ -356,227 +384,29 @@
     border: 0;
   }
 
-  /* Every component root, layout wrappers included, sets the theme font so it never falls back to the page font
-     when an app styles no body. Parts inherit from their root. Zero specificity lets mono parts, presets and
-     consumer classes override it; apps change the font through --ui-font. The roots are checked against the
-     component catalog in scripts/component-css.test.mjs. */
   :where(
-    .ui-accordion,
-    .ui-affix,
-    .ui-agenda,
-    .ui-alert,
-    .ui-alert-dialog,
-    .ui-anchor,
-    .ui-animated-logo,
-    .ui-animated-number,
-    .ui-animated-portrait,
-    .ui-app-header,
-    .ui-approval-card,
-    .ui-aspect-ratio,
-    .ui-attachment,
-    .ui-attachment-list,
-    .ui-attachment-preview,
-    .ui-autocomplete,
-    .ui-avatar,
-    .ui-back-to-top,
-    .ui-backdrop,
-    .ui-badge,
-    .ui-bar-chart,
-    .ui-box-plot,
-    .ui-breadcrumb,
-    .ui-bubble,
-    .ui-button,
-    .ui-button-group,
-    .ui-button-link,
-    .ui-calendar,
-    .ui-calendar-heatmap,
-    .ui-callout,
-    .ui-card,
-    .ui-carousel,
-    .ui-cascader,
-    .ui-change-summary,
-    .ui-character-count,
-    .ui-chart,
-    .ui-checkbox,
-    .ui-checkbox-group,
-    .ui-code,
-    .ui-code-tabs,
-    .ui-collapsible,
-    .ui-color-picker,
-    .ui-combo-chart,
-    .ui-combobox,
-    .ui-command,
-    .ui-container,
-    .ui-context-navigation,
-    .ui-copy-button,
-    .ui-country-flag,
-    .ui-cover-image,
-    .ui-data-table,
-    .ui-date-picker-field,
-    .ui-date-range-picker,
-    .ui-descriptions,
-    .ui-device-frame,
-    .ui-dialog,
-    .ui-direction,
-    .ui-drawer,
-    .ui-empty,
-    .ui-error-state,
-    .ui-error-summary,
-    .ui-eyebrow,
-    .ui-feature-grid,
-    .ui-field,
-    .ui-field-error,
-    .ui-file-upload,
-    .ui-filter-bar,
-    .ui-floating-badge,
-    .ui-form,
-    .ui-formatted-date,
-    .ui-formatted-number,
-    .ui-funnel-chart,
-    .ui-gradient-divider,
-    .ui-graphic,
-    .ui-grid,
-    .ui-heading-anchor,
-    .ui-heatmap,
-    .ui-hero,
-    .ui-histogram,
-    .ui-hover-card,
-    .ui-icon,
-    .ui-illustration,
-    .ui-image,
-    .ui-image-comparison,
-    .ui-inline-edit,
-    .ui-input,
-    .ui-input-group,
-    .ui-input-otp,
-    .ui-input-otp-field,
-    .ui-install-command,
-    .ui-item,
-    .ui-kanban,
-    .ui-kbd,
-    .ui-label,
-    .ui-language-toggle,
-    .ui-line-chart,
-    .ui-link,
-    .ui-list-box,
-    .ui-load-more,
-    .ui-marker,
-    .ui-marquee,
-    .ui-media-filmstrip,
-    .ui-media-thumbnail,
-    .ui-media-viewport,
-    .ui-mentions,
-    .ui-menu,
-    .ui-menubar,
-    .ui-message,
-    .ui-message-actions,
-    .ui-message-scroller,
-    .ui-meter,
-    .ui-motion-group,
-    .ui-navigation-menu,
-    .ui-note,
-    .ui-number-field,
-    .ui-page-header,
-    .ui-page-nav,
-    .ui-pagination,
-    .ui-parallax,
-    .ui-particles,
-    .ui-phone-input,
-    .ui-phone-number,
-    .ui-pie-chart,
-    .ui-pill,
-    .ui-popconfirm,
-    .ui-popover,
-    .ui-progress,
-    .ui-prompt-composer,
-    .ui-prompt-suggestions,
-    .ui-prose,
-    .ui-qr-code,
-    .ui-radio-group,
-    .ui-range-chart,
-    .ui-rating,
-    .ui-reasoning,
-    .ui-reorderable-list,
-    .ui-resizable,
-    .ui-reveal-group,
-    .ui-rich-text-editor,
-    .ui-route-progress,
-    .ui-scatter-chart,
-    .ui-schedule,
-    .ui-scroll-area,
-    .ui-scroll-progress,
-    .ui-scroll-reveal,
-    .ui-search-dialog,
-    .ui-search-dialog-trigger,
-    .ui-search-field,
-    .ui-secret-value,
-    .ui-section-header,
-    .ui-segmented,
-    .ui-select,
-    .ui-select-field,
-    .ui-selection-bar,
-    .ui-selection-card,
-    .ui-separator,
-    .ui-settings-row,
-    .ui-share-links,
-    .ui-sheet,
-    .ui-sidebar,
-    .ui-sidebar-item,
-    .ui-sidebar-trigger,
-    .ui-site-footer,
-    .ui-site-header,
-    .ui-skeleton,
-    .ui-skip-link,
-    .ui-slider,
-    .ui-source-citation,
-    .ui-sparkline,
-    .ui-speed-dial,
-    .ui-spinner,
-    .ui-stack,
-    .ui-stat,
-    .ui-stat-group,
-    .ui-status-dot,
-    .ui-stepper,
-    .ui-steps,
-    .ui-stream-message,
-    .ui-swipe-card,
-    .ui-switch,
-    .ui-table-wrap,
-    .ui-tabs,
-    .ui-tag-group,
-    .ui-terminal,
-    .ui-testimonial,
-    .ui-testimonial-group,
-    .ui-text-roll,
-    .ui-textarea,
-    .ui-theme-builder,
-    .ui-theme-toggle,
-    .ui-time-field,
-    .ui-timeline,
-    .ui-timer,
-    .ui-toast,
-    .ui-toggle,
-    .ui-toggle-group,
-    .ui-tool-activity,
-    .ui-toolbar,
-    .ui-tooltip,
-    .ui-tour,
-    .ui-transfer,
-    .ui-tree,
-    .ui-tree-grid,
-    .ui-tree-select,
-    .ui-tvp,
-    .ui-typography,
-    .ui-view-progress,
-    .ui-virtual-list,
-    .ui-visual-effect,
-    .ui-visually-hidden,
-    .ui-waterfall-chart,
-    .ui-watermark,
-    .ui-world-map
+    .ui-hero__title,
+    .ui-hero [data-slot="hero-title"],
+    .ui-page-header__title,
+    .ui-page-header [data-slot="page-header-title"],
+    .ui-section-header__title,
+    .ui-section-header [data-slot="section-header-title"],
+    .ui-card__title,
+    .ui-dialog-title,
+    .ui-workspace-panel [data-slot="workspace-panel-title"],
+    .ui-error-state__title,
+    .ui-error-state [data-slot="error-state-title"],
+    .ui-empty > :is(h2, h3, h4),
+    .ui-prose :is(h1, h2, h3, h4, h5, h6),
+    .ui-typography :is(h1, h2, h3, h4, h5, h6),
+    .ui-typography:is(
+      .ui-typography--display,
+      .ui-typography--headline,
+      .ui-typography--title,
+      .ui-typography--title-sm
+    )
   ) {
-    box-sizing: border-box;
-    font-family: var(--ui-font);
+    font-family: var(--ui-font-heading, inherit);
   }
 
   :where(
@@ -635,7 +465,8 @@
     transition:
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard);
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard));
   }
 }
 
@@ -658,7 +489,7 @@
 @layer lumen.components {
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .card-interactive:hover {
-      transform: translateY(-2px);
+      transform: translateY(var(--ui-hover-lift, -2px));
     }
   }
 }
@@ -737,7 +568,7 @@
   @container ui-sidebar (max-width: 13rem) {
     a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)) {
       padding: 0.45rem 0.5rem;
-      font-size: 0.8125rem;
+      font-size: var(--ui-text-label);
     }
   }
 }
@@ -862,6 +693,76 @@
 }
 
 @layer lumen.tokens.foundation {
+  :where(:root) {
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+}
+
+@layer lumen.tokens.foundation {
+  :is(
+    [data-ui-motion="standard"],
+    [data-ui-motion="calm"],
+    [data-ui-motion="expressive"],
+    [data-lumen-preset]:not([data-ui-motion])
+  ) {
+    --ui-duration-fast: calc(120ms * var(--_ui-motion-scale, 1));
+    --ui-duration: calc(160ms * var(--_ui-motion-scale, 1));
+    --ui-duration-slow: calc(300ms * var(--_ui-motion-scale, 1));
+    --ui-duration-entrance: calc(700ms * var(--_ui-motion-scale, 1));
+    --ui-duration-scene: calc(1000ms * var(--_ui-motion-scale, 1));
+  }
+}
+
+@layer lumen.tokens.foundation {
+  :where([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion])) {
+    --_ui-motion-scale: 1;
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+}
+
+@layer lumen.tokens.foundation {
+  [data-ui-motion="calm"] {
+    --_ui-motion-scale: 0.75;
+    --ui-press-scale: 0.985;
+    --ui-hover-lift: 0px;
+    --ui-spring-move: var(--ui-spring-fast);
+    --ui-spring-move-duration: var(--ui-spring-fast-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+}
+
+@layer lumen.tokens.foundation {
+  [data-ui-motion="expressive"] {
+    --_ui-motion-scale: 1.2;
+    --ui-press-scale: 0.95;
+    --ui-hover-lift: -4px;
+    --ui-spring-move: var(--ui-spring-bouncy);
+    --ui-spring-move-duration: var(--ui-spring-bouncy-duration);
+    --ui-spring-press: var(--ui-spring-bouncy);
+    --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
+  }
+}
+
+@layer lumen.tokens {
+  [data-ui-motion="reduce"],
+  [data-ui-motion="reduce"] :is([data-lumen-preset], [data-ui-motion]) {
+    --ui-press-scale: 1;
+    --ui-hover-lift: 0px;
+  }
+}
+
+@layer lumen.tokens.foundation {
   :root,
   [data-theme],
   [data-lumen-preset],
@@ -974,6 +875,8 @@
     --ui-space-xl: 1.5rem;
     --ui-space-2xl: 2rem;
     --ui-space-3xl: 3rem;
+    --ui-space-4xl: 4rem;
+    --ui-space-5xl: 6rem;
     --ui-radius-sm: 0.375rem;
     --ui-radius: 0.625rem;
     --ui-radius-lg: 0.75rem;

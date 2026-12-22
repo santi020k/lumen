@@ -229,3 +229,5 @@ export const cleanupKanbanBoards = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initKanbanBoards, cleanup: cleanupKanbanBoards }

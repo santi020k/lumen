@@ -1,6 +1,12 @@
 'use client'
 
-export type { LumenSearchProvider, LumenSearchResult, LumenSearchResults } from '@santi020k/lumen-core'
+export {
+  createLumenStaticSearchProvider,
+  type LumenSearchProvider,
+  type LumenSearchResult,
+  type LumenSearchResults,
+  type LumenStaticSearchOptions
+} from '@santi020k/lumen-core'
 export {
   SearchDialog,
   type SearchDialogProps,

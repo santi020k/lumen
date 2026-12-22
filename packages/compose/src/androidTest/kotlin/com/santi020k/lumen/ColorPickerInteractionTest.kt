@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -38,7 +37,7 @@ class ColorPickerInteractionTest {
         rule.runOnIdle { assertEquals("#ff800080", value.value); readOnly.value = true }
         slider("Hue").assertIsNotEnabled()
     }
-    private fun slider(label: String) = rule.onNode(hasAnyAncestor(hasContentDescription(label)) and
+    private fun slider(label: String) = rule.onNode(hasContentDescription(label) and
         SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo), useUnmergedTree = true)
     private fun change(label: String, value: Float) {
         slider(label).performSemanticsAction(SemanticsActions.SetProgress) { it(value) }

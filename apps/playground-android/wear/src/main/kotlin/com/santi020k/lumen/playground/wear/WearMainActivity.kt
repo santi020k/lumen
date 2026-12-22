@@ -41,7 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenNamedTheme
 import com.santi020k.lumen.LumenNamedThemes
@@ -223,7 +223,7 @@ private fun WearNavigationRow(
             detail = detail,
             enabled = enabled,
             leading = {
-                LumenIcon(LumenIconName.ChevronRight, contentDescription = null, size = LumenIconSize.Sm)
+                LumenIcon(LumenIcons.ChevronRight, contentDescription = null, size = LumenIconSize.Sm)
             }
         )
         return
@@ -232,7 +232,7 @@ private fun WearNavigationRow(
         modifier = Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
         trailing = {
             LumenIcon(
-                if (selected == true) LumenIconName.CircleCheck else LumenIconName.ChevronRight,
+                if (selected == true) LumenIcons.CircleCheck else LumenIcons.ChevronRight,
                 contentDescription = null,
                 size = LumenIconSize.Sm
             )
@@ -278,9 +278,9 @@ private fun WearSessionExample(
             ) {
                 LumenIcon(
                     when {
-                        complete -> LumenIconName.CircleCheck
-                        running -> LumenIconName.Pause
-                        else -> LumenIconName.Play
+                        complete -> LumenIcons.CircleCheck
+                        running -> LumenIcons.Pause
+                        else -> LumenIcons.Play
                     },
                     contentDescription = null,
                     size = LumenIconSize.Md
@@ -317,7 +317,7 @@ private fun WearActionExample() {
         onClick = { active = !active }
     ) {
         LumenIcon(
-            if (active) LumenIconName.Pause else LumenIconName.Play,
+            if (active) LumenIcons.Pause else LumenIcons.Play,
             contentDescription = null,
             size = LumenIconSize.Lg
         )
@@ -356,7 +356,7 @@ private fun WearProgressExample() {
 @Composable
 private fun WearStatusExample() {
     LumenWearStatus("Ready to go", tone = LumenWearTone.Success, leading = {
-        LumenIcon(LumenIconName.CircleCheck, contentDescription = null, size = LumenIconSize.Sm)
+        LumenIcon(LumenIcons.CircleCheck, contentDescription = null, size = LumenIconSize.Sm)
     })
     LumenWearStatus("Phone unavailable", tone = LumenWearTone.Warning)
     LumenWearStatus("Sync paused", tone = LumenWearTone.Neutral)

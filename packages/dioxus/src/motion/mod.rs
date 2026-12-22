@@ -3,16 +3,16 @@
 //! `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`, `AnimatedPortrait`, and
 //! `Illustration`.
 //!
-//! Lumen's motion is CSS-driven: these components render the same classes, data attributes, and
-//! custom properties as `@santi020k/lumen-react`, and Lumen's stylesheet animates them. Behavior
-//! that needs browser observers (scroll reveals, counting numbers, the spotlight) runs on the web
-//! and desktop renderers and degrades to the static, fully visible state on Dioxus Native.
+//! These components share classes, data attributes, and CSS properties with
+//! `@santi020k/lumen-react`. Behavior that needs browser observers (scroll reveals, counting
+//! numbers and list motion) runs on web and webviews. Dioxus Native shows the final state.
 
 mod animated_number;
 mod decoration;
 mod effects;
 #[rustfmt::skip]
 mod illustration_data;
+mod list;
 mod marquee;
 mod particles;
 mod reveal;
@@ -20,6 +20,10 @@ mod scroll;
 mod shared;
 mod split_text;
 mod text_roll;
+mod transition;
+
+pub(crate) use list::{ListMotion, use_list_motion};
+pub(crate) use transition::transition_attributes;
 
 pub use animated_number::{AnimatedNumber, AnimatedNumberProps};
 pub use decoration::{

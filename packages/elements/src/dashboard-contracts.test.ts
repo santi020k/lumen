@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, test as it } from 'vitest'
 
-import { defineLumenElements, LumenScatterChartElement } from './index.js'
+import { defineLumenChartElements, LumenScatterChartElement } from './chart-elements.js'
+import { defineLumenElements } from './index.js'
 
 defineLumenElements()
+defineLumenChartElements()
 afterEach(() => {
   document.body.replaceChildren()
 })

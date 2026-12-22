@@ -81,7 +81,10 @@ const initializeFeatures = async (requests: readonly FeatureRequest[]): Promise<
 /** Load only the behaviors needed by the current markup, in the established initialization order. */
 export const initUiPrimitives = async (scope: ParentNode = document): Promise<void> => {
   const revision = navigation
-  const features = runtimeFeatures.filter(feature => matchesScope(scope, feature.selector))
+  const features = runtimeFeatures.filter(feature => {
+    const selector = feature.refreshSelector && loaded.has(feature) ? feature.refreshSelector : feature.selector
+    return matchesScope(scope, selector)
+  })
 
   await initializeFeatures(features.map(feature => ({ feature, scope })))
 

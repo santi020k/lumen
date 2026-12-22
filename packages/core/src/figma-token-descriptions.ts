@@ -41,6 +41,8 @@ export const lumenTokenDescriptions = {
   'ui-space-xl': 'Extra large spacing.',
   'ui-space-2xl': 'Section spacing.',
   'ui-space-3xl': 'Large section spacing.',
+  'ui-space-4xl': 'Gap between page sections.',
+  'ui-space-5xl': 'Hero and page band spacing.',
   'ui-duration-fast': 'Fast transition duration for small state changes.',
   'ui-duration-slow': 'Slow transition duration for larger movements.',
   'ui-duration-entrance': 'Editorial entrance duration for reveals and split text.',

@@ -1,0 +1,109 @@
+---
+import { Code, Collapsible, Container, Hero, Link, Prose, SectionHeader, Stack } from '@santi020k/lumen-astro'
+
+import PhotoLayouts from '../../components/PhotoLayouts.astro'
+import source from '../../components/PhotoLayouts.astro?raw'
+import { getGuide } from '../../data/guides'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
+
+const guide = getGuide('/guides/design-with-lumen')
+
+const prompt = `Use $lumen-ui to design a festival program for people deciding where to go next.
+Use the existing event data, links, theme and controls. Compare a poster led by the
+opening act with a timetable grouped by start time. Which lets someone find the
+next session and its venue fastest on a phone? Build that layout only.
+Keep the venue beside its event when titles wrap. Check keyboard order and long
+titles at phone and desktop widths in both themes.`
+---
+
+<BaseLayout
+  article={{ author: guide.author, publishedAt: guide.publishedAt }}
+  breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/guides', label: 'Guides' }, { href: guide.href, label: guide.title }]}
+  description={guide.description}
+  title={`${guide.title}${siteTitleSuffix}`}
+>
+  <Container as="main" class="layout-guide">
+    <Hero
+      class="introduction"
+      eyebrow="Design guide · Astro"
+      title={guide.title}
+      description="What changes when a reader wants to follow a walk, compare the light or find a shot by time? Try each layout with the same three photographs."
+    />
+
+    <Stack gap="section">
+      <Stack gap="group">
+        <PhotoLayouts />
+        <p class="credit">Select a title to open the full image. This fictional walk uses AI-generated landscapes.</p>
+      </Stack>
+
+      <Stack as="section" gap="group">
+        <SectionHeader title="What should the reader notice first?" />
+        <Prose>
+          <p>
+            In <strong>Story</strong>, the coast takes up two rows. Its larger caption sets the
+            starting point. On a phone, the coast still fills the width while the later stops
+            become smaller entries below it.
+          </p>
+          <p>
+            In <strong>Compare</strong>, each frame gets equal space. Keeping the original aspect
+            ratio lets a reader compare the horizon and the light across the three scenes.
+          </p>
+          <p>
+            In <strong>Time log</strong>, try finding the shot taken at 12:40. Aligned digits make
+            the times easy to scan. When space runs out, the time moves above its title and the
+            thumbnail stays beside both.
+          </p>
+          <p>
+            Take these photos to the <Link href="/guides/design-playground">Design playground</Link>.
+            Try seven art directions for a field journal, then adjust the type and spacing to see
+            how much of the walk fits on a phone.
+          </p>
+        </Prose>
+        <Collapsible>
+          <summary>Copy the Astro example</summary>
+          <Stack gap="group">
+            <Prose>
+              <p>Mount <Code>UIPrimitives</Code> once in your <Link href="/docs/frameworks/astro">Astro layout</Link>.
+                Replace the three paths with your own 1440 × 960 images and update the captions
+                and alt text. Keep the layout that fits your audience. The tabs let you compare them here.</p>
+            </Prose>
+            <Code code={source.trim()} language="astro" label="PhotoLayouts.astro" variant="block" copy wrap />
+          </Stack>
+        </Collapsible>
+      </Stack>
+
+      <Stack as="section" gap="group">
+        <SectionHeader title="Try the same exercise with a different brief" />
+        <Prose>
+          <p>Give your <Link href="/docs/ai-skill">coding agent</Link> a reader, a decision and a way to
+            judge the result. Keep your palette fixed until the layout works.</p>
+        </Prose>
+        <Code code={prompt} label="Festival program" copy copyLabel="Copy design prompt" variant="block" wrap />
+        <p>Compare your result with the{' '}
+          <Link href="/guides/design-challenges#festival">working festival timetable</Link> or{' '}
+          <Link href="/guides/design-challenges#briefs">choose another brief</Link>.
+        </p>
+      </Stack>
+    </Stack>
+  </Container>
+</BaseLayout>
+
+<style>
+  :global(.layout-guide) {
+    padding-block-end: var(--ui-space-section);
+  }
+
+  :global(.layout-guide .introduction) {
+    --ui-hero-padding-block: var(--ui-space-section) var(--ui-space-xl);
+    --ui-hero-title-measure: 28ch;
+    --ui-hero-title-size: clamp(2.25rem, 1.5rem + 3cqi, 3.75rem);
+  }
+
+  .credit {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: hsl(var(--ink-muted));
+  }
+</style>

@@ -11,7 +11,7 @@ export struct LumenText {
 
   build() {
     Text(this.text)
-      .fontFamily(this.lumenTheme.fontFamily)
+      .fontFamily(this.variant === LumenTextVariant.Title ? this.lumenTheme.headingFamily : this.lumenTheme.fontFamily)
       .fontSize(lumenTextStyle(this.variant).fontSize)
       .fontWeight(lumenTextStyle(this.variant).fontWeight)
       .fontColor(lumenTextColor(this.lumenTheme.colors, this.tone))

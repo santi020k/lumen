@@ -1,138 +1,152 @@
-/** Anonymous public-site captures, October 3, 2026. See docs/showcase-captures.json. */
-export const showcaseProjects = [
+import type { LumenComponentName } from '@santi020k/lumen-core'
+
+type ShowcaseProject = {
+  id: string
+  category: string
+  component: LumenComponentName
+  description: string
+  name: string
+  stack: string
+} & ({ href: `https://${string}`; status: 'site' | 'redesign' } | { href: null; status: 'preview' })
+
+// The first project leads Community. The first three appear on the homepage.
+// A redesign links to the existing site. A preview has only local screenshots.
+const projects = [
   {
-    category: 'Photo studio',
-    description: 'A photo-editing product with a public Astro site and a native SwiftUI interface.',
-    href: 'https://postlens.santi020k.com/',
-    image: '/use-cases/2026-12/postlens-1440.webp',
-    mobileImage: '/use-cases/2026-12/postlens-390.webp',
-    name: 'PostLens',
-    stack: 'Astro · SwiftUI'
+    id: 'el-culto',
+    category: 'Community',
+    component: 'Card',
+    description: 'Friends in Medellín use illustrated cards to organize game nights and road trips.',
+    href: 'https://cult.santi020k.com/en/',
+    name: 'El Culto',
+    stack: 'Astro',
+    status: 'site'
   },
   {
-    category: 'Timing and history',
-    description: 'A timer experience with localized web and native interfaces.',
-    href: 'https://between.santi020k.com/',
-    image: '/use-cases/2026-12/between-1440.webp',
-    mobileImage: '/use-cases/2026-12/between-390.webp',
-    name: 'Between Contractions',
-    stack: 'Astro · SwiftUI · Compose'
-  },
-  {
-    category: 'Digital storefront',
-    description: 'A branded storefront alongside the Cartera reporting application.',
-    href: 'https://fenixdg.co/',
-    image: '/use-cases/2026-12/fenix-1440.webp',
-    mobileImage: '/use-cases/2026-12/fenix-390.webp',
-    name: 'Fenix Digital',
-    stack: 'Astro · React'
-  },
-  {
-    category: 'Mac utility',
-    description: 'A native Mac utility whose public site demonstrates controls and historical charts.',
-    href: 'https://coolstead.santi020k.com/',
-    image: '/use-cases/2026-12/coolstead-1440.webp',
-    mobileImage: '/use-cases/2026-12/coolstead-390.webp',
-    name: 'Coolstead',
-    stack: 'Astro · SwiftUI'
-  },
-  {
-    category: 'Road-trip game',
-    description: 'A companion game built around clear scores, players, and mobile interactions.',
-    href: 'https://roadscore.santi020k.com/',
-    image: '/use-cases/2026-12/roadscore-1440.webp',
-    mobileImage: '/use-cases/2026-12/roadscore-390.webp',
-    name: 'RoadScore',
-    stack: 'Astro · React Native'
-  },
-  {
-    category: 'Mac workspaces',
-    description: 'A workspace organizer with native controls and a schematic public product tour.',
-    href: 'https://workscene.santi020k.com/',
-    image: '/use-cases/2026-12/workscene-1440.webp',
-    mobileImage: '/use-cases/2026-12/workscene-390.webp',
-    name: 'Workscene',
-    stack: 'Astro · SwiftUI'
-  },
-  {
-    category: 'Developer tooling',
-    description: 'A documentation and product site for Astro quality, security, and accessibility checks.',
+    id: 'doctor',
+    category: 'Developer tools',
+    component: 'Switch',
+    description: 'A single switch previews code fixes and shows how they change a sample site’s health score.',
     href: 'https://doctor.santi020k.com/',
-    image: '/use-cases/2026-12/doctor-1440.webp',
-    mobileImage: '/use-cases/2026-12/doctor-390.webp',
     name: 'Astro Doctor',
-    stack: 'Astro'
+    stack: 'Astro',
+    status: 'site'
   },
   {
-    category: 'Repository checks',
-    description: 'A compact developer site explaining one command for existing project checks.',
-    href: 'https://quality.santi020k.com/',
-    image: '/use-cases/2026-12/quality-1440.webp',
-    mobileImage: '/use-cases/2026-12/quality-390.webp',
-    name: 'Quality',
-    stack: 'Astro'
+    id: 'kinjar',
+    category: 'Family finance',
+    component: 'Progress',
+    description: 'Kids set aside practice coins for a bike and watch a progress bar fill as they save.',
+    href: null,
+    name: 'KinJar',
+    stack: 'Astro · React Native',
+    status: 'preview'
   },
   {
-    category: 'Commit workflow',
-    description: 'Interactive examples and documentation for structured commit messages.',
-    href: 'https://commitprompt.santi020k.com/',
-    image: '/use-cases/2026-12/commitprompt-1440.webp',
-    mobileImage: '/use-cases/2026-12/commitprompt-390.webp',
-    name: 'Commitprompt',
-    stack: 'Astro'
+    id: 'roadscore',
+    category: 'Road trip game',
+    component: 'AnimatedNumber',
+    description: 'Animated counters show how many cards are in the deck and how many ways passengers can score.',
+    href: 'https://roadscore.santi020k.com/',
+    name: 'RoadScore',
+    stack: 'Astro · React Native',
+    status: 'redesign'
   },
   {
-    category: 'Theme ecosystem',
-    description: 'One consolidated theme site with public previews for developer tools.',
-    href: 'https://theme.santi020k.com/codex/',
-    image: '/use-cases/2026-12/theme-codex-1440.webp',
-    mobileImage: '/use-cases/2026-12/theme-codex-390.webp',
-    name: 'Santi020k Themes',
-    stack: 'Astro'
+    id: 'postlens',
+    category: 'Photo editing',
+    component: 'ImageComparison',
+    description: 'Drag a divider across a landscape to compare the original photo with the suggested edit.',
+    href: 'https://postlens.santi020k.com/#result',
+    name: 'PostLens',
+    stack: 'Astro · SwiftUI',
+    status: 'site'
   },
   {
-    category: 'Image tooling',
-    description: 'An image-generation toolkit with code examples and a public metadata checker.',
-    href: 'https://og.santi020k.com/',
-    image: '/use-cases/2026-12/og-1440.webp',
-    mobileImage: '/use-cases/2026-12/og-390.webp',
-    name: 'Open Graph',
-    stack: 'Astro'
+    id: 'coolstead',
+    category: 'Mac utility',
+    component: 'ScrollReveal',
+    description: 'Scroll past the cooling fan to see how a video export affects the temperature of a Mac.',
+    href: 'https://coolstead.santi020k.com/',
+    name: 'Coolstead',
+    stack: 'Astro · SwiftUI',
+    status: 'site'
   },
   {
-    category: 'Dependency intelligence',
-    description: 'A product and documentation site for editor-based dependency insight.',
-    href: 'https://beacon.santi020k.com/',
-    image: '/use-cases/2026-12/beacon-1440.webp',
-    mobileImage: '/use-cases/2026-12/beacon-390.webp',
-    name: 'Dep Beacon',
-    stack: 'Astro'
+    id: 'stickers',
+    category: 'Sticker gallery',
+    component: 'Dialog',
+    description: 'A dialog shows how Lu and friends from the Modo apps pack look in light and dark chats.',
+    href: null,
+    name: 'Stickers by Santi020k',
+    stack: 'Astro',
+    status: 'preview'
   },
   {
-    category: 'Authentication toolkit',
-    description: 'Public documentation for an experimental shared authentication toolkit.',
-    href: 'https://auth.santi020k.com/',
-    image: '/use-cases/2026-12/auth-1440.webp',
-    mobileImage: '/use-cases/2026-12/auth-390.webp',
-    name: 'Auth',
-    stack: 'Astro'
-  },
-  {
+    id: 'pawl',
     category: 'Code quality',
-    description: 'Documentation, package-manager examples, and an interactive configuration builder.',
-    href: 'https://eslint.santi020k.com/',
-    image: '/use-cases/2026-12/eslint-1440.webp',
-    mobileImage: '/use-cases/2026-12/eslint-390.webp',
-    name: 'ESLint Config Basic',
-    stack: 'Astro'
+    component: 'Tabs',
+    description: 'Package manager tabs swap the install command and remember your choice for the next visit.',
+    href: 'https://pawl.santi020k.com/',
+    name: 'Pawl',
+    stack: 'Astro',
+    status: 'site'
   },
   {
+    id: 'between',
+    category: 'Contraction timer',
+    component: 'DeviceFrame',
+    description: 'Switch between iPhone and Android frames to see the same timer on each platform.',
+    href: 'https://between.santi020k.com/',
+    name: 'Between Contractions',
+    stack: 'Astro · SwiftUI · Compose',
+    status: 'redesign'
+  },
+  {
+    id: 'fenix',
+    category: 'Storefront',
+    component: 'ToggleGroup',
+    description: 'Shoppers can filter streaming services by category without losing the plans they’ve selected.',
+    href: 'https://fenixdg.co/en/platforms/',
+    name: 'Fenix Digital',
+    stack: 'Astro',
+    status: 'redesign'
+  },
+  {
+    id: 'website',
     category: 'Portfolio',
-    description: 'A portfolio bringing project stories, documentation, and product links together.',
+    component: 'SplitText',
+    description: 'An animated headline shares the page with a compact index of client work and independent projects.',
     href: 'https://santi020k.com/portfolio/',
-    image: '/use-cases/2026-12/website-1440.webp',
-    mobileImage: '/use-cases/2026-12/website-390.webp',
     name: 'Santiago Molina',
-    stack: 'Astro'
+    stack: 'Astro',
+    status: 'site'
+  },
+  {
+    id: 'quality',
+    category: 'Repository checks',
+    component: 'CodeTabs',
+    description: 'Code tabs group commands by task, from checking changed files to exporting a report.',
+    href: 'https://quality.santi020k.com/',
+    name: 'Quality',
+    stack: 'Astro',
+    status: 'site'
+  },
+  {
+    id: 'og',
+    category: 'Social images',
+    component: 'Badge',
+    description: 'A badge beneath each sample image gives developers the preset name to use in code.',
+    href: 'https://og.santi020k.com/#examples',
+    name: 'Open Graph',
+    stack: 'Astro',
+    status: 'redesign'
   }
-] as const
+] as const satisfies readonly ShowcaseProject[]
+
+// Capture sources and viewport details live in docs/showcase-captures.json.
+export const showcaseProjects = projects.map(project => ({
+  ...project,
+  desktop: { src: `/use-cases/2026-12/${project.id}-1440.webp`, width: 1440, height: 1000 },
+  mobile: { src: `/use-cases/2026-12/${project.id}-390.webp`, width: 390, height: 844 }
+}))

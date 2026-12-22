@@ -548,12 +548,14 @@ body {
   gap: 6px;
   transform: rotate(-6deg) scale(0.7);
 }
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated color swatch rule above; no cascade-safe reorder */
 .mini-layout i {
   height: 22px;
   border: 1px solid hsl(var(--accent) / 0.3);
   border-radius: 5px;
   background: hsl(var(--surface) / 0.8);
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated color swatch rule above; no cascade-safe reorder */
 .mini-layout i:first-child {
   grid-row: span 2;
   height: 50px;

@@ -14,6 +14,7 @@ icon, and accessibility conventions.
 - Copy text or referenced content: `CopyButton`
 - Labeled form control: `Field`, `Label`, `Input`, `Textarea`, `Select`
 - Search or suggestion input: `SearchField`, `Autocomplete`, `Combobox`, `Command`
+- Searchable choice that submits an option value: `Combobox` with `mode="select"`
 - Boolean or mode choice: `Checkbox`, `Switch`, `Toggle`, `ToggleGroup`, `RadioGroup`
 - Compact metadata or status: `Badge`, `Marker`, `Pill`, `TagGroup`
 - Inline guidance or feedback: `Alert`, `Callout`, `Note`, `Progress`, `ScrollProgress`, `Spinner`,
@@ -36,6 +37,8 @@ icon, and accessibility conventions.
 - Dense workspace layout: `Resizable`, `ScrollArea`, `Toolbar`, `Separator`
 - Empty or first-run state: `Empty` with one clear next action
 - Unavailable page or region: `ErrorState` with user-safe context and an app-owned recovery action
+- Missing page (404): `ErrorState kind="not-found"` with `homeHref`; it supplies the title, text and
+  icon, so pass `title` only to change them
 
 ## Common Product Compositions
 
@@ -45,6 +48,14 @@ icon, and accessibility conventions.
 - **Application shell:** `Sidebar` or `NavigationMenu` for primary navigation, `Breadcrumb` when the
   hierarchy is deeper than one level, and one main landmark. Keep mobile navigation reachable
   without conflicting active states.
+- **App view areas:** `WorkspacePanel` frames one area, such as a chart, a settings group or a set
+  of cards, with a title that names the section, an optional `description` and `actions`, and
+  `padded` for a group of cards. `layout="rail"` moves the header beside the content once the panel
+  itself is 56rem wide. Use `SectionHeader` when the content needs a heading but no frame. Don't
+  write `ui-workspace-panel` classes by hand.
+- **Website chrome:** `SiteHeader` for the brand, links and actions, and `SiteFooter` for the brand
+  column, one `SiteFooterGroup` per link group (`title` and `links`), the `colophon` copyright line
+  and `legal` links. Don't hand-write footer columns.
 - **Data workspace:** `SearchField` or `Command` for discovery, `FilterBar` for filters, `DataTable`
   for rows, `Pagination` for server-backed collections, and `ChangeSummary` to review edits.
   `DataTable` renders its own `loading` skeleton rows and empty message; it doesn't filter or
@@ -52,9 +63,9 @@ icon, and accessibility conventions.
 - **Tables:** keep the default `layout="scroll"` for comparison grids, and add `scrollCue` when the
   overflow isn't obvious. Use `layout="records"` for operational rows that stack into cards, or
   `layout="condensed"` to keep the grid and hide secondary columns; both respond while the table
-  itself is narrower than 48rem. Mark record cells with `ui-table__cell--title`, `--trailing`,
-  `--actions`, `--meta` or `--secondary` (DataTable column `record` and `secondary`), set
-  `data-numeric="true"` (column `numeric`) on figures, open rows through a `ui-table__row-link` on
+  itself is narrower than 48rem. Write cells with `TableCell` and its `record` (`title`, `trailing`,
+  `actions`, `meta` or `wide`), `secondary` and `numeric` props (DataTable column `record`,
+  `secondary` and `numeric`; Elements keeps the `ui-table__cell--*` classes on native cells), open rows through a `ui-table__row-link` on
   the title, keep totals in `tfoot`, and use `stickyHeader` for long tables.
 - **Create or edit flow:** a full page for long or consequential work, `Sheet` or `Drawer` for
   supplemental editing, and `Dialog` for short focused tasks. Keep entered state on validation

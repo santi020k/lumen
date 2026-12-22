@@ -10,6 +10,7 @@ const reactEntries: Readonly<Record<string, string>> = {
   BoxPlot: 'expanded-charts',
   BulletChart: 'bullet-chart',
   Button: 'button',
+  IconButton: 'button',
   Card: 'card',
   CalendarHeatmap: 'expanded-charts',
   Collapsible: 'collapsible',
@@ -24,6 +25,7 @@ const reactEntries: Readonly<Record<string, string>> = {
   Dialog: 'dialog',
   DialogBody: 'dialog',
   DialogClose: 'dialog',
+  DialogDescription: 'dialog',
   DialogFooter: 'dialog',
   DialogHeader: 'dialog',
   DialogTitle: 'dialog',
@@ -133,6 +135,7 @@ export const reactServerComponents: readonly string[] = [
   'SettingsRow',
   'SidebarItem',
   'SiteFooter',
+  'SiteFooterGroup',
   'Skeleton',
   'Spinner',
   'Stack',
@@ -140,9 +143,12 @@ export const reactServerComponents: readonly string[] = [
   'StatusDot',
   'Steps',
   'StepsItem',
+  'TableCell',
   'Textarea',
+  'ThemeScript',
   'Typography',
-  'VisuallyHidden'
+  'VisuallyHidden',
+  'WorkspacePanel'
 ]
 
 export const getComponentEntry = (name: string, target: 'elements' | 'react'): string | undefined => {

@@ -16,6 +16,7 @@ export const lumenComponentNames = [
   'Backdrop',
   'BackToTop',
   'Badge',
+  'Banner',
   'BarChart',
   'Breadcrumb',
   'Bubble',
@@ -135,6 +136,7 @@ export const lumenComponentNames = [
   'SidebarItem',
   'SidebarTrigger',
   'SiteFooter',
+  'SiteFooterGroup',
   'SiteHeader',
   'Skeleton',
   'SkipLink',
@@ -240,7 +242,8 @@ export const lumenComponentNames = [
   'SecretValue',
   'Reasoning',
   'MessageActions',
-  'PromptSuggestions'
+  'PromptSuggestions',
+  'WorkspacePanel'
 ] as const
 
 export type LumenComponentName = (typeof lumenComponentNames)[number]
@@ -451,6 +454,8 @@ export const lumenComponentBehavior = {
   SidebarItem: { astro: 'none', elements: 'registered-element', react: 'component' },
   SidebarTrigger: { astro: 'none', elements: 'registered-element', react: 'component' },
   SiteFooter: { astro: 'none', elements: 'registered-element', react: 'component' },
+  SiteFooterGroup: { astro: 'none', elements: 'registered-element', react: 'component' },
+  Banner: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   SiteHeader: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Skeleton: { astro: 'none', elements: 'registered-element', react: 'component' },
   SkipLink: { astro: 'none', elements: 'registered-element', react: 'component' },
@@ -506,7 +511,8 @@ export const lumenComponentBehavior = {
   ChangeSummary: { astro: 'none', elements: 'registered-element', react: 'component' },
   FilterBar: { astro: 'none', elements: 'registered-element', react: 'component' },
   VisuallyHidden: { astro: 'none', elements: 'registered-element', react: 'component' },
-  Watermark: { astro: 'none', elements: 'registered-element', react: 'component' }
+  Watermark: { astro: 'none', elements: 'registered-element', react: 'component' },
+  WorkspacePanel: { astro: 'none', elements: 'registered-element', react: 'component' }
 } as const satisfies Readonly<Record<LumenComponentName, LumenComponentBehavior>>
 
 export interface LumenGlobalBehavior {
@@ -601,6 +607,21 @@ export const lumenStylingContracts = {
     rootSlot: 'context-navigation',
     stability: 'stable'
   },
+  Hero: {
+    customProperties: ['--ui-hero-gap', '--ui-hero-padding-block', '--ui-hero-title-measure', '--ui-hero-title-size'],
+    parts: [
+      'hero-content',
+      'hero-eyebrow',
+      'hero-title',
+      'hero-description',
+      'hero-actions',
+      'hero-footnote',
+      'hero-body',
+      'hero-aside'
+    ],
+    rootSlot: 'hero',
+    stability: 'stable'
+  },
   Link: {
     customProperties: ['--ui-link-font-weight', '--ui-link-underline-offset'],
     parts: [],
@@ -611,6 +632,36 @@ export const lumenStylingContracts = {
     customProperties: ['--ui-navigation-menu-gap', '--ui-navigation-menu-item-padding'],
     parts: [],
     rootSlot: 'navigation-menu',
+    stability: 'stable'
+  },
+  PageHeader: {
+    customProperties: [],
+    parts: [
+      'page-header-leading',
+      'page-header-content',
+      'page-header-eyebrow',
+      'page-header-title',
+      'page-header-description',
+      'page-header-actions',
+      'page-header-body'
+    ],
+    rootSlot: 'page-header',
+    stability: 'stable'
+  },
+  SectionHeader: {
+    customProperties: [],
+    parts: [
+      'section-header-leading',
+      'section-header-content',
+      'section-header-eyebrow',
+      'section-header-title',
+      'section-header-count',
+      'section-header-description',
+      'section-header-help',
+      'section-header-actions',
+      'section-header-body'
+    ],
+    rootSlot: 'section-header',
     stability: 'stable'
   },
   Sidebar: {
@@ -665,6 +716,25 @@ export const lumenStylingContracts = {
     customProperties: [],
     parts: ['world-map-frame', 'world-map-zoom-controls'],
     rootSlot: 'world-map',
+    stability: 'stable'
+  },
+  Banner: {
+    customProperties: ['--ui-banner-height', '--ui-banner-offset'],
+    parts: [],
+    rootSlot: 'banner',
+    stability: 'stable'
+  },
+  WorkspacePanel: {
+    customProperties: [],
+    parts: [
+      'workspace-panel-header',
+      'workspace-panel-heading',
+      'workspace-panel-title',
+      'workspace-panel-description',
+      'workspace-panel-actions',
+      'workspace-panel-body'
+    ],
+    rootSlot: 'workspace-panel',
     stability: 'stable'
   }
 } as const satisfies Partial<Record<LumenComponentName, LumenStylingContract>>

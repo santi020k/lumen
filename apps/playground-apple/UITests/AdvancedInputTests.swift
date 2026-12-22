@@ -6,6 +6,7 @@ final class AdvancedInputTests: XCTestCase {
     @MainActor
     func testOpenComponentsFromHome() throws {
         let app = XCUIApplication()
+        app.launchArguments = ["--destination", "home"]
         app.launch()
         let components = UIDevice.current.userInterfaceIdiom == .pad
             ? app.descendants(matching: .any)["destination-components"].firstMatch

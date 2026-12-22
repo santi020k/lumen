@@ -73,6 +73,22 @@ class UtilityComponentsInteractionTest {
     private fun SemanticsNodeInteraction.text(): String =
         fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }.orEmpty()
 
+    @Test fun motionIntensityFollowsNestedPresetsAndRespectsExplicitStandard() {
+        rule.setContent {
+            LumenThemeScope(LumenNamedThemes.Aura) {
+                assertEquals(LumenMotionIntensity.Expressive, LocalLumenMotionIntensity.current)
+                LumenThemeScope(LumenNamedThemes.Studio) {
+                    assertEquals(LumenMotionIntensity.Calm, LocalLumenMotionIntensity.current)
+                }
+                CompositionLocalProvider(LocalLumenMotionIntensity provides LumenMotionIntensity.Standard) {
+                    LumenThemeScope(LumenNamedThemes.Signal) {
+                        assertEquals(LumenMotionIntensity.Standard, LocalLumenMotionIntensity.current)
+                    }
+                }
+            }
+        }
+    }
+
     // Secret value -------------------------------------------------------------------------------
 
     @Test fun secretValueDropsALoadThatFinishesAfterItWasHiddenOrRequestedAgain() {
@@ -457,7 +473,7 @@ class UtilityComponentsInteractionTest {
     @Test fun disabledListBoxTurnsEveryOptionOff() {
         val value = mutableStateOf(listOf("Starter"))
         rule.setContent { LumenTheme {
-            LumenListBox("Plan", listOf(LumenListBoxOption("Starter"), LumenListBoxOption("Team")), value.value, { value.value = it }, disabled = true)
+            LumenListBox("Plan", listOf(LumenListBoxOption("Starter"), LumenListBoxOption("Team")), value.value, { value.value = it }, enabled = false)
         } }
         rule.onNodeWithText("Starter").assertIsNotEnabled()
         rule.onNodeWithText("Team").assertIsNotEnabled().performClick()

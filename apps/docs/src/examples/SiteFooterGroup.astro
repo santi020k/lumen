@@ -1,0 +1,20 @@
+---
+import { SiteFooter, SiteFooterGroup } from '@santi020k/lumen-astro'
+
+const resourceLinks = [
+  { href: '/docs', label: 'Guides' },
+  { href: '/docs', label: 'Components' },
+  { href: '/docs', label: 'Changelog' }
+]
+---
+
+<SiteFooter
+  navLabel="Footer group example"
+  style="border: 1px solid hsl(var(--line)); border-radius: var(--ui-radius-lg);"
+>
+  <SiteFooterGroup links={resourceLinks} title="Resources" />
+  <SiteFooterGroup title="Community">
+    <li><a href="https://github.com/santi020k/lumen">GitHub</a></li>
+    <li><a href="/docs">Contributing</a></li>
+  </SiteFooterGroup>
+</SiteFooter>

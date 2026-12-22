@@ -1,5 +1,19 @@
 # @santi020k/lumen-react-hook-form
 
+## 7.0.0
+
+### Major Changes
+
+- Require `@santi020k/lumen-react@^7.0.0`. Upgrade both Lumen packages together. Apps using Lumen React 4, 5 or 6 can stay on `@santi020k/lumen-react-hook-form@6`.
+
+### Patch Changes
+
+- Stop publishing declaration maps. Every `.d.ts.map` pointed at a `src` folder that no package
+  publishes, so editors could not follow them. The packages drop 3,529 files and about 1.85 MB, 2,887
+  files and 1.3 MB of them from `@santi020k/lumen-react-native`, which also stops shipping
+  `dist/static-icon-exports.generated.*`, about 485 KB that its `exports` map never exposed. Inside
+  the repository the maps still link workspace packages to their sources.
+
 ## 6.0.0
 
 ### Major Changes

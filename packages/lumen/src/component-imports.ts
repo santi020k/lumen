@@ -1,18 +1,9 @@
 import { lumenComponentNames } from '@santi020k/lumen-core'
 import { componentDeliveryEntries } from '@santi020k/lumen-core/component-delivery'
-import {
-  createSourceFile,
-  type ImportDeclaration,
-  isImportDeclaration,
-  isNamedImports,
-  isStringLiteral,
-  ScriptKind,
-  ScriptTarget,
-  type SourceFile,
-  SyntaxKind
-} from 'typescript'
+import type { ImportDeclaration, SourceFile } from 'typescript'
 
 import { findMarkupTagEnd } from './source-parsing.js'
+import { ts } from './typescript-runtime.js'
 
 const componentName = (name: string): string | undefined => {
   const candidate = name.startsWith('defineLumen') ? name.slice(11) : name
@@ -32,14 +23,14 @@ interface ValueImport {
 const valueImport = (statement: ImportDeclaration): ValueImport[] => {
   const clause = statement.importClause
 
-  if (!clause || clause.phaseModifier === SyntaxKind.TypeKeyword) return []
+  if (!clause || clause.phaseModifier === ts().SyntaxKind.TypeKeyword) return []
 
-  if (!isStringLiteral(statement.moduleSpecifier)) return []
+  if (!ts().isStringLiteral(statement.moduleSpecifier)) return []
 
   const bindings = clause.namedBindings
 
   const named =
-    bindings && isNamedImports(bindings)
+    bindings && ts().isNamedImports(bindings)
       ? bindings.elements
           .filter(binding => !binding.isTypeOnly)
           .map(binding => (binding.propertyName ?? binding.name).text)
@@ -79,7 +70,7 @@ const adapterImports = (entries: readonly ValueImport[], framework: Adapter) => 
 
 const parseConsumer = (body: string): SourceFile | undefined => {
   try {
-    return createSourceFile('consumer.tsx', body, ScriptTarget.Latest, false, ScriptKind.TSX)
+    return ts().createSourceFile('consumer.tsx', body, ts().ScriptTarget.Latest, false, ts().ScriptKind.TSX)
   } catch (error: unknown) {
     if (!(error instanceof RangeError)) throw error
 
@@ -94,7 +85,7 @@ const scriptImports = (body: string, leadingOnly: boolean): ValueImport[] => {
   const entries: ValueImport[] = []
 
   for (const statement of parsed?.statements ?? []) {
-    if (isImportDeclaration(statement)) entries.push(...valueImport(statement))
+    if (ts().isImportDeclaration(statement)) entries.push(...valueImport(statement))
     else if (leadingOnly) break
   }
 

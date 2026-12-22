@@ -94,7 +94,7 @@ func lumenWidgetRenderingKind(_ mode: WidgetRenderingMode) -> LumenWidgetRenderi
 }
 
 func lumenWidgetForeground(
-    palette: LumenWidgetColorPalette,
+    palette: LumenColorPalette,
     tone: LumenWidgetTone,
     rendering: LumenWidgetRenderingKind
 ) -> Color {
@@ -130,7 +130,7 @@ private struct LumenWidgetForegroundModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .foregroundStyle(lumenWidgetForeground(
-                palette: colorScheme == .dark ? LumenWidgetColors.dark : LumenWidgetColors.light,
+                palette: colorScheme == .dark ? LumenColors.dark : LumenColors.light,
                 tone: tone,
                 rendering: lumenWidgetRenderingKind(renderingMode)
             ))
@@ -219,7 +219,7 @@ public struct LumenWidgetBadge: View {
     }
 
     public var body: some View {
-        HStack(spacing: LumenWidgetSpacing.xs) {
+        HStack(spacing: LumenSpacing.xs) {
             if let iconSystemName {
                 Image(systemName: iconSystemName).accessibilityHidden(true)
             }
@@ -229,8 +229,8 @@ public struct LumenWidgetBadge: View {
         }
         .font(.caption.weight(.semibold))
         .modifier(LumenWidgetForegroundModifier(tone: tone))
-        .padding(.horizontal, LumenWidgetSpacing.sm)
-        .padding(.vertical, LumenWidgetSpacing.xs)
+        .padding(.horizontal, LumenSpacing.sm)
+        .padding(.vertical, LumenSpacing.xs)
         .background(foreground.opacity(contrast == .increased ? 0.16 : 0.08), in: Capsule())
         .overlay {
             Capsule().stroke(
@@ -243,7 +243,7 @@ public struct LumenWidgetBadge: View {
 
     private var foreground: Color {
         lumenWidgetForeground(
-            palette: colorScheme == .dark ? LumenWidgetColors.dark : LumenWidgetColors.light,
+            palette: colorScheme == .dark ? LumenColors.dark : LumenColors.light,
             tone: tone,
             rendering: lumenWidgetRenderingKind(renderingMode)
         )
@@ -274,8 +274,8 @@ public struct LumenWidgetCompactStat: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenWidgetSpacing.xs) {
-            HStack(spacing: LumenWidgetSpacing.xs) {
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            HStack(spacing: LumenSpacing.xs) {
                 if let iconSystemName {
                     LumenWidgetIcon(systemName: iconSystemName, tone: tone, size: 12)
                 }
@@ -321,16 +321,16 @@ public struct LumenWidgetProgress: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenWidgetSpacing.sm) {
+        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: LumenWidgetSpacing.xs) {
+                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                     labelContent
                     if showsValue { displayedValue }
                 }
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: LumenWidgetSpacing.sm) {
+                HStack(alignment: .firstTextBaseline, spacing: LumenSpacing.sm) {
                     labelContent
-                    Spacer(minLength: LumenWidgetSpacing.zero)
+                    Spacer(minLength: LumenSpacing.zero)
                     if showsValue { displayedValue }
                 }
             }
@@ -342,7 +342,7 @@ public struct LumenWidgetProgress: View {
                         .frame(width: geometry.size.width * CGFloat(progress.fraction))
                 }
             }
-            .frame(height: contrast == .increased ? LumenWidgetSpacing.sm : LumenWidgetSpacing.xs)
+            .frame(height: contrast == .increased ? LumenSpacing.sm : LumenSpacing.xs)
             .widgetAccentable(tone != .secondary)
         }
         .accessibilityElement(children: .ignore)
@@ -358,8 +358,8 @@ public struct LumenWidgetProgress: View {
         )
     }
 
-    private var palette: LumenWidgetColorPalette {
-        colorScheme == .dark ? LumenWidgetColors.dark : LumenWidgetColors.light
+    private var palette: LumenColorPalette {
+        colorScheme == .dark ? LumenColors.dark : LumenColors.light
     }
 
     private var trackColor: Color {

@@ -2,24 +2,35 @@
   "schemaVersion": 1,
   "release": {
     "compose": {
-      "artifacts": ["com.santi020k:lumen-compose", "com.santi020k:lumen-compose-wear"],
-      "version": "6.1.0"
+      "artifacts": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-fonts",
+        "com.santi020k:lumen-compose-icons",
+        "com.santi020k:lumen-compose-phone",
+        "com.santi020k:lumen-compose-qr",
+        "com.santi020k:lumen-compose-wear"
+      ],
+      "version": "7.0.0"
     },
     "dioxus": {
       "crate": "lumen-dioxus",
-      "version": "6.1.0"
+      "version": "7.0.0"
     },
     "gpui": {
       "crate": "lumen-gpui",
-      "version": "6.0.0"
+      "version": "7.0.0"
     },
     "gpuiCe": {
       "crate": "lumen-gpui-ce",
-      "version": "6.0.0"
+      "version": "7.0.0"
+    },
+    "gpuiFonts": {
+      "crate": "lumen-gpui-fonts",
+      "version": "7.0.0"
     },
     "gpuiTheme": {
       "crate": "lumen-gpui-theme",
-      "version": "6.0.0"
+      "version": "7.0.0"
     },
     "npm": {
       "packages": {
@@ -27,47 +38,48 @@
           "peerDependencies": {
             "astro": ">=5"
           },
-          "version": "6.1.0"
+          "version": "7.0.0"
         },
         "@santi020k/lumen-core": {
           "peerDependencies": {
             "@rive-app/canvas": "^2.44.0"
           },
-          "version": "6.1.0"
+          "version": "7.0.0"
         },
         "@santi020k/lumen-elements": {
           "peerDependencies": {},
-          "version": "6.1.0"
+          "version": "7.0.0"
         },
         "@santi020k/lumen-icons-brand": {
           "peerDependencies": {},
-          "version": "6.0.0"
+          "version": "7.0.0"
         },
         "@santi020k/lumen": {
           "peerDependencies": {
             "react": ">=19",
+            "typescript": "^5.9.0 || ^6.0.0",
             "vite": "*"
           },
-          "version": "6.1.0"
+          "version": "7.0.0"
         },
         "@santi020k/lumen-mcp": {
           "peerDependencies": {},
-          "version": "6.1.0"
+          "version": "7.0.0"
         },
         "@santi020k/lumen-react": {
           "peerDependencies": {
-            "motion": "^14.0.0",
+            "motion": "^14.0.0 || ^15.0.0",
             "react": ">=19"
           },
-          "version": "6.1.0"
+          "version": "7.0.0"
         },
         "@santi020k/lumen-react-hook-form": {
           "peerDependencies": {
-            "@santi020k/lumen-react": "^4.0.0 || ^5.0.0 || ^6.0.0",
+            "@santi020k/lumen-react": "^7.0.0",
             "react": ">=19",
             "react-hook-form": ">=7.76.0 <8"
           },
-          "version": "6.0.0"
+          "version": "7.0.0"
         },
         "@santi020k/lumen-react-native": {
           "peerDependencies": {
@@ -76,20 +88,20 @@
             "react-native": ">=0.86.2",
             "react-native-svg": ">=12 <16"
           },
-          "version": "6.0.0"
+          "version": "7.0.0"
         },
         "@santi020k/lumen-tokens": {
           "peerDependencies": {},
-          "version": "6.0.0"
+          "version": "7.0.0"
         }
       }
     },
     "swift": {
-      "package": "https://github.com/santi020k/lumen.git",
+      "package": "https://github.com/santi020k/lumen-swift.git",
       "revision": null,
-      "tag": "v6.1.0"
+      "tag": "v7.0.0"
     },
-    "version": "6.1.0"
+    "version": "7.0.0"
   },
   "migration": {
     "codemod": null,
@@ -99,29 +111,56 @@
       "react": "@santi020k/lumen-react/styles.css"
     },
     "removedExports": [
-      "@santi020k/lumen#LumenV2MigrationFinding",
-      "@santi020k/lumen#LumenV2MigrationKind",
-      "@santi020k/lumen#LumenV2MigrationOptions",
-      "@santi020k/lumen#LumenV2MigrationReport",
-      "@santi020k/lumen#LumenV2SourceMigration",
-      "@santi020k/lumen#formatLumenV2Migration",
-      "@santi020k/lumen#lumenChart",
-      "@santi020k/lumen#lumenColors",
-      "@santi020k/lumen#lumenDarkColors",
-      "@santi020k/lumen#migrateLumenV2",
-      "@santi020k/lumen#migrateLumenV2Source",
-      "@santi020k/lumen#migrateLumenVersionSource",
-      "@santi020k/lumen-core#exportThemeFigmaVariables",
-      "@santi020k/lumen-core#lumenChart",
-      "@santi020k/lumen-core#lumenColors",
-      "@santi020k/lumen-core#lumenDarkColors",
-      "@santi020k/lumen-core#resolveLumenDateLocale",
-      "@santi020k/lumen-core#resolveLumenGlass",
-      "@santi020k/lumen-core/figma#exportThemeFigmaVariables",
-      "@santi020k/lumen-core/tokens#lumenChart",
-      "@santi020k/lumen-core/tokens#lumenColors",
-      "@santi020k/lumen-core/tokens#lumenDarkChart",
-      "@santi020k/lumen-core/tokens#lumenDarkColors"
+      "@santi020k/lumen#LumenMigrationVersion",
+      "@santi020k/lumen#LumenVersionMigrationFinding",
+      "@santi020k/lumen#LumenVersionMigrationOptions",
+      "@santi020k/lumen#LumenVersionMigrationReport",
+      "@santi020k/lumen#LumenVersionSourceMigration",
+      "@santi020k/lumen#formatLumenVersionMigration",
+      "@santi020k/lumen#migrateLumenVersion",
+      "@santi020k/lumen-core#createEmptyLumenPhoneNumber",
+      "@santi020k/lumen-core#formatLumenPhoneNumber",
+      "@santi020k/lumen-core#getLumenIcon",
+      "@santi020k/lumen-core#getLumenPhoneCountries",
+      "@santi020k/lumen-core#getLumenPhoneCountry",
+      "@santi020k/lumen-core#getLumenPhoneFlag",
+      "@santi020k/lumen-core#getLumenPhoneFlagSource",
+      "@santi020k/lumen-core#lumenIconNames",
+      "@santi020k/lumen-core#lumenIcons",
+      "@santi020k/lumen-core#renderLumenIconSvg",
+      "@santi020k/lumen-core#resolveLumenIconName",
+      "@santi020k/lumen-core#resolveLumenPhoneNumber",
+      "@santi020k/lumen-core#sanitizeLumenPhoneInput",
+      "@santi020k/lumen-core/phone#getLumenPhoneFlagSource",
+      "@santi020k/lumen-elements#LumenBarChartElement",
+      "@santi020k/lumen-elements#LumenBoxPlotElement",
+      "@santi020k/lumen-elements#LumenBulletChartElement",
+      "@santi020k/lumen-elements#LumenCalendarHeatmapElement",
+      "@santi020k/lumen-elements#LumenComboChartElement",
+      "@santi020k/lumen-elements#LumenCountryFlagElement",
+      "@santi020k/lumen-elements#LumenDumbbellChartElement",
+      "@santi020k/lumen-elements#LumenFunnelChartElement",
+      "@santi020k/lumen-elements#LumenHeatmapElement",
+      "@santi020k/lumen-elements#LumenHistogramElement",
+      "@santi020k/lumen-elements#LumenLineChartElement",
+      "@santi020k/lumen-elements#LumenLollipopChartElement",
+      "@santi020k/lumen-elements#LumenPhoneInputElement",
+      "@santi020k/lumen-elements#LumenPhoneNumberElement",
+      "@santi020k/lumen-elements#LumenPieChartElement",
+      "@santi020k/lumen-elements#LumenRangeChartElement",
+      "@santi020k/lumen-elements#LumenScatterChartElement",
+      "@santi020k/lumen-elements#LumenSparklineElement",
+      "@santi020k/lumen-elements#LumenWaterfallChartElement",
+      "@santi020k/lumen-react-native#LumenCountryFlag",
+      "@santi020k/lumen-react-native#LumenPhoneInput",
+      "@santi020k/lumen-react-native#LumenPhoneNumberView",
+      "@santi020k/lumen-react-native#createEmptyLumenPhoneNumber",
+      "@santi020k/lumen-react-native#getLumenIconGraphic",
+      "@santi020k/lumen-react-native#getLumenPhoneCountries",
+      "@santi020k/lumen-react-native#getLumenPhoneCountry",
+      "@santi020k/lumen-react-native#lumenIconNames",
+      "@santi020k/lumen-react-native#lumenIcons",
+      "@santi020k/lumen-react-native#resolveLumenPhoneNumber"
     ],
     "runtime": {
       "astro": "Mount UIPrimitives once when an imported component declares the ui-primitives runtime.",

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { appendFile, mkdtemp, readdir, readFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
+import { appendFile, readdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -86,38 +85,43 @@ const readPublicPackages = async () => {
 export const mergeReleasePackageNames = ({ pending = [], unpublished = [] }) =>
   [...new Set([...pending, ...unpublished])].sort((left, right) => left.localeCompare(right))
 
-export const selectPendingReleaseNames = releases =>
-  releases.filter(release => release.type !== 'none').map(release => release.name)
+/** Package names in a `quality release status --format json` report. */
+export const selectPendingReleaseNames = status => {
+  assert.ok(Array.isArray(status?.releases), 'quality release status must report a releases array')
 
+  return status.releases.map(release => release.name)
+}
+
+// Quality reads the change files in .changeset and plans the versions they produce.
 const readPendingReleaseNames = async () => {
-  const temporaryDirectory = await mkdtemp(join(tmpdir(), 'lumen-release-scope-'))
-  const outputPath = join(temporaryDirectory, 'status.json')
+  const changeFiles = (
+    await readdir(resolve(repositoryRoot, '.changeset')).catch(error => {
+      if (error?.code === 'ENOENT') return []
 
-  const result = spawnSync('pnpm', ['changeset', 'status', '--output', outputPath], {
+      throw error
+    })
+  ).filter(name => name.endsWith('.md') && name.toLowerCase() !== 'readme.md')
+
+  // Version preparation consumes the change files, so an empty directory is a valid release state.
+  if (changeFiles.length === 0) return []
+
+  const result = spawnSync('quality', ['release', 'status', '--format', 'json'], {
     cwd: repositoryRoot,
     encoding: 'utf8',
     stdio: 'pipe'
   })
 
-  if (result.status !== 0) {
-    const changesetFiles = (await readdir(resolve(repositoryRoot, '.changeset'))).filter(name => name.endsWith('.md'))
+  if (result.error || result.status !== 0) {
+    process.stderr.write(result.stdout ?? '')
 
-    if (changesetFiles.length > 0) {
-      process.stderr.write(result.stdout)
+    process.stderr.write(result.stderr ?? '')
 
-      process.stderr.write(result.stderr)
-
-      throw new Error('Unable to resolve the pending Changesets release plan')
-    }
-
-    return []
+    throw new Error('Unable to resolve the pending release plan with quality release status', {
+      cause: result.error
+    })
   }
 
-  const status = JSON.parse(await readFile(outputPath, 'utf8'))
-
-  assert.ok(Array.isArray(status.releases), 'Changesets status must contain a releases array')
-
-  return selectPendingReleaseNames(status.releases)
+  return selectPendingReleaseNames(JSON.parse(result.stdout))
 }
 
 const readUnpublishedPackageNames = async packages => {

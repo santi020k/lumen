@@ -24,8 +24,8 @@ const LumenCircleChevronsUpIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M15 10L12 7L9 10" />
-      <Path d="M15 16L12 13L9 16" />
+      <Path d="m15 10-3-3-3 3" />
+      <Path d="m15 16-3-3-3 3" />
       <Circle cx="12" cy="12" r="10" />
   </Svg>
 )

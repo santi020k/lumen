@@ -241,6 +241,9 @@ Renderer notes: identical on every renderer.
 A heading row for a section, with an optional neutral count read as "Title (count)".
 Use `size: SectionHeaderSize::Sm` for a compact card title, or `Md` (the default) for a section.
 The `heading_level` remains independent and still controls document semantics.
+Set `help` for a contextual popover and `help_label` for localized trigger text. Use
+`inline_help: true` for an in-page disclosure. Whitespace-only help adds no action.
+On Dioxus Native, both modes use an inline button with Enter and Space activation.
 
 | Prop                                           | Type              | Default  | Description                                     |
 | ---------------------------------------------- | ----------------- | -------- | ----------------------------------------------- |
@@ -259,20 +262,20 @@ rsx! {
 }
 ```
 
-Renderer notes: identical on every renderer.
+Renderer notes: browser popovers use the top layer. Blitz shows help in the document flow.
 
 ## Stack
 
 A one-dimensional flex layout on Lumen's spacing scale.
 
-| Prop        | Type           | Default    | Description                                                                          |
-| ----------- | -------------- | ---------- | ------------------------------------------------------------------------------------ |
-| `direction` | `Orientation`  | `Vertical` | Main axis                                                                            |
-| `gap`       | `StackGap`     | `Group`    | `None`, `Xs`, `Sm`, `Md`, `Lg`, `Xl`, `Xl2`, `Xl3`, `Related`, `Group`, or `Section` |
-| `align`     | `StackAlign`   | `Stretch`  | `Start`, `Center`, `End`, or `Stretch`                                               |
-| `justify`   | `StackJustify` | `Start`    | `Start`, `Center`, `End`, or `Between`                                               |
-| `wrap`      | `bool`         | `false`    | Wraps children                                                                       |
-| `r#as`      | `StackElement` | `Div`      | The rendered element                                                                 |
+| Prop        | Type           | Default    | Description                                                                                          |
+| ----------- | -------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| `direction` | `Orientation`  | `Vertical` | Main axis                                                                                            |
+| `gap`       | `StackGap`     | `Group`    | `None`, `Xs` to `Xl5`, or a role: `Related`, `Group`, `Section`, or `Page` (grows with the viewport) |
+| `align`     | `StackAlign`   | `Stretch`  | `Start`, `Center`, `End`, or `Stretch`                                                               |
+| `justify`   | `StackJustify` | `Start`    | `Start`, `Center`, `End`, or `Between`                                                               |
+| `wrap`      | `bool`         | `false`    | Wraps children                                                                                       |
+| `r#as`      | `StackElement` | `Div`      | The rendered element                                                                                 |
 
 ```rust
 rsx! {
@@ -389,6 +392,36 @@ rsx! {
 
 Renderer notes: the overlay uses a CSS `mask-image` data URL. Renderers without mask support,
 such as current Blitz, show the content without the tiled text.
+
+## WorkspacePanel
+
+A titled panel that groups a heading, optional controls and the content they describe. The section
+is named by its own title.
+
+| Prop            | Type                   | Default   | Description                                            |
+| --------------- | ---------------------- | --------- | ------------------------------------------------------ |
+| `title`         | `Element`              | required  | The title; its id names the section                    |
+| `description`   | `Option<Element>`      | `None`    | Supporting sentence under the title                    |
+| `actions`       | `Option<Element>`      | `None`    | Controls at the end of the header                      |
+| `layout`        | `WorkspacePanelLayout` | `Stack`   | `Rail` puts the header beside the body from 56rem wide |
+| `padded`        | `bool`                 | `false`   | Spaces a group of controls or cards in the body        |
+| `heading_level` | `Option<i64>`          | `2`       | Clamps to 1-6                                          |
+| `id`            | `Option<String>`       | generated | Section id; the title id is `{id}-title`               |
+
+```rust
+rsx! {
+    WorkspacePanel {
+        actions: rsx! { Button { size: ButtonSize::Sm, "Export" } },
+        description: rsx! { "Requests in the last 30 days." },
+        padded: true,
+        title: rsx! { "Usage" },
+        p { "1,284 requests" }
+    }
+}
+```
+
+Renderer notes: the rail layout uses a CSS container query. A renderer without container query
+support keeps the header above the body.
 
 ## Affix
 

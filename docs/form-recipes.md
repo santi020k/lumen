@@ -1,14 +1,16 @@
 # Form recipes
 
-These recipes cover four gaps that consumer projects kept rebuilding: a character counter, a captcha
-slot, schema validation, and a form inside a dialog. Only the counter is a library component. The
-rest are installable React sources built from public Lumen components, so each project owns and can
-edit them. See the [live examples](https://lumen.santi020k.com/docs/web/consumer-workflows).
+These recipes cover five gaps that consumer projects kept rebuilding: a character counter, a captcha
+slot, schema validation, feedback and a form inside a dialog. Only the counter is a library component. The
+rest are editable recipes built from public Lumen components. Captcha fields support Astro,
+React and Elements. See the [live examples](https://lumen.santi020k.com/docs/web/consumer-workflows).
 
 ```bash
 lumen add schema-form --target react
 lumen add form-dialog --target react
 lumen add captcha-field --target react
+lumen add captcha-field --target astro
+lumen add captcha-field --target elements
 ```
 
 Every recipe leaves requests, authorization, idempotency, and business rules to the application.
@@ -87,7 +89,7 @@ Turnstile renders its own iframe, sizes, theme, language, and callbacks, so a Lu
 only add a minimum height and some status text. The `captcha-field` recipe provides exactly that
 around a vendor-neutral `mount` function:
 
-- A `Field` with a `Label` that names a `role="group"` around the widget slot. The widget labels
+- A `Field` with a `Label` that names a `fieldset` around the widget slot. The widget labels
   its own checkbox; the group gives it the field's name and description.
 - A reserved `minBlockSize` (65px for Turnstile's normal and flexible sizes, 140px for compact), so
   the form doesn't shift when the widget appears.
@@ -125,7 +127,7 @@ const loadTurnstile = (): Promise<void> => {
   return turnstileScript
 }
 
-// Define it once, outside the component: a new function on every render remounts the widget.
+// In Astro or Elements, use the installed CaptchaMount type for this function.
 const mountTurnstile: CaptchaFieldRecipeProps['mount'] = async (
   container,
   { onError, onExpire, onReady, onVerify }
@@ -164,9 +166,31 @@ const mountTurnstile: CaptchaFieldRecipeProps['mount'] = async (
 />
 ```
 
-Astro and Elements use the same structure without the recipe: a `Field` and `Label`, a slot element
-with a reserved `min-block-size`, a `role="status"` paragraph for state text, and a `FieldError`.
-Render the widget explicitly from a client script and update the status text from its callbacks.
+### Astro and Elements
+
+Render `captcha-field.astro` with the same `id`, `label`, `labels`, optional `error`, `minBlockSize`
+and `name` as above. Supply the mount function from a client script. With Astro's client router,
+bind on page load and dispose before each swap.
+
+```ts
+import { bindCaptchaField } from '../lumen/captcha-controller'
+import { mountTurnstile } from './my-widget'
+
+const connect = () => {
+  const field = document.getElementById('signup-captcha')
+  if (!field) return
+
+  const dispose = bindCaptchaField(field, mountTurnstile)
+  document.addEventListener('astro:before-swap', dispose, { once: true })
+}
+
+document.addEventListener('astro:page-load', connect)
+```
+
+Without a client router, call `connect()` once after the markup loads. For Elements, import
+the foundation stylesheet, edit `captcha-field.html` and import `bindCaptchaField` from the
+installed `captcha-field.ts`. Call the returned disposer before removing the field. Each retry
+uses a new container. Late callbacks from a previous attempt cannot replace the current token.
 
 Before adding a captcha:
 
@@ -277,3 +301,56 @@ document.addEventListener(lumenDialogFormSubmitEventName, event => {
   if (detail?.form.id === 'rename-form') detail.waitUntil(renameProject(detail.values.get('name')))
 })
 ```
+
+## Sign-in codes and provider slots
+
+Install `auth-onboarding` for the target framework. It includes a six-digit InputOTP, one-time-code
+autofill, and a disabled resend control. The application owns verification, rate limits, redirects
+and provider credentials. Only enable a provider action after wiring its handler.
+
+In React, pass `oauth` and `captcha` nodes and an `onResend(signal)` callback that resolves to the
+next allowed time in epoch milliseconds. `resendAt` sets the initial deadline. In Astro use the
+named `oauth` and `captcha` slots. In Elements replace the contents of the corresponding
+`data-slot` containers. For either markup target, include the framework runtime and bind the
+installed helper once the component mounts.
+
+```ts
+import { bindAuthResend, type RequestCode } from './auth-resend.js'
+
+export function mountResend(container: HTMLElement, request: RequestCode, availableAt: number) {
+  const controls = container.querySelector<HTMLElement>('[data-auth-resend]')
+  if (!controls) throw new Error('Missing resend controls')
+  return bindAuthResend(controls, request, availableAt)
+}
+```
+
+Run the returned cleanup function when the screen unmounts. It aborts a pending request and
+stops the timer. Supply localized strings in `data-wait` (with `{seconds}`), `data-sent` and
+`data-failed` on the controls. Enforce the resend deadline on the server too.
+
+## Support feedback
+
+Install the editable form with `lumen add support-feedback --target astro`, substituting
+`react` or `elements` for those adapters. Supply the HTTP POST endpoint as `action` and an
+`id` prefix in Astro. In Elements, edit the form action and give each instance unique IDs.
+Use the Astro slot or React children for any app-owned hidden fields.
+
+The form submits a required `message` of up to 2,000 characters. Trim and validate it on the
+server. On failure, pass the original `message` and a localized `error` back to the Astro or
+React form. The draft stays editable for the next POST. Confirm delivery only after your
+application accepts the message. The recipe includes no analytics or transport client.
+
+In Elements, import `showFeedbackError` from the installed `support-feedback.ts`. For a full
+page response, restore the draft in the field's `value` before calling the helper. For an
+in-place retry, keep the submitted message until the response arrives.
+
+```ts
+import { showFeedbackError } from './support-feedback'
+
+function onRejected(form: HTMLFormElement, submittedMessage: string) {
+  showFeedbackError(form, submittedMessage, 'We could not send your feedback. Try again.')
+}
+```
+
+The helper focuses the field, displays the error as text and clears it on the next edit.
+It returns `false` if the draft has changed, so a late response leaves newer edits alone.

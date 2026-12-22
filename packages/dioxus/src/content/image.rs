@@ -3,6 +3,7 @@
 use dioxus::prelude::*;
 
 use crate::class::compose;
+use crate::motion::transition_attributes;
 
 /// How an [`Image`] fills its box.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -79,6 +80,9 @@ impl ImageLoading {
 /// Props for [`Image`].
 #[derive(Props, Clone, PartialEq)]
 pub struct ImageProps {
+    /// Shared-element name for a browser view transition. Keep it unique on the page.
+    #[props(into)]
+    pub transition_name: Option<String>,
     /// Image URL.
     #[props(into)]
     pub src: String,
@@ -118,6 +122,7 @@ pub struct ImageProps {
 /// A responsive image with Lumen's fit, radius, and dark-mode treatments.
 #[component]
 pub fn Image(props: ImageProps) -> Element {
+    let attributes = transition_attributes(props.attributes, props.transition_name.as_deref());
     let fit = format!("ui-image--fit-{}", props.fit.as_str());
     let radius = format!("ui-image--radius-{}", props.radius.as_str());
     let class = compose([
@@ -147,7 +152,7 @@ pub fn Image(props: ImageProps) -> Element {
                     handler.call(event);
                 }
             },
-            ..props.attributes,
+            ..attributes,
         }
     }
 }

@@ -4,6 +4,24 @@ All notable changes to `lumen-gpui` are documented in this file.
 
 `lumen-gpui` shares the Lumen major version and follows semantic versioning within it.
 
+## 7.0.0
+
+- Upgraded to `gpui-kit` 1.0 and Zed's `gpui` 0.3. Open windows with
+  `gpui_kit::open_window(...).detach_and_log_err(cx)` or await the returned task.
+  Custom text selections now preserve the full alpha of `brand_soft`.
+- Added `Filmstrip` for picking frames by thumbnail, `ChangeMinimap` for jumping to marked regions
+  and `CodeDiff` for displaying large patches with line numbers and inline highlights.
+- Added `ImageComparison` for revealing, blending and viewing two images side by side, and
+  `StepNavigation` for moving through an ordered collection with the mouse or keyboard.
+- Added `apply_brand` and `LumenBrandColors` to customize primary actions and selections across
+  light and dark appearances. On macOS, Lumen looks for an installed monospace font if the
+  requested code font is missing.
+- Added the controlled `Tree` and `TreeNode` components and `LumenAssets::with_fallback`.
+- Added `Button`, `Badge`, `Switch`, `Input`, `Spinner`, `Card`, `Empty`, `Alert`, `Progress`,
+  `SidebarItem`, `StatusDot`, `Eyebrow` and `Kbd` for `gpui-kit`.
+- Added `DropdownMenu` and `Segmented`. Use `compact(true)` to show the same choices in a menu
+  when the toolbar is narrow.
+
 ## 6.0.0
 
 - First release of `lumen-gpui`, Lumen UI for `gpui-kit` 0.12 (`gpui-component` on Zed's

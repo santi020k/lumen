@@ -33,7 +33,7 @@ enum PlaygroundComponentCategory: String, CaseIterable, Identifiable {
 }
 
 enum PlaygroundCatalog {
-    static let lumenVersion = "6.1.0"
+    static let lumenVersion = "7.0.0"
 
     static let categories: [(category: PlaygroundComponentCategory, names: [String])] = [
         (
@@ -68,7 +68,8 @@ enum PlaygroundCatalog {
                 "Toolbar",
                 "Theme toggle",
                 "Language toggle",
-                "Link"
+                "Link",
+                "Diagnostics controls"
             ]
         ),
         (
@@ -112,7 +113,8 @@ enum PlaygroundCatalog {
                 "Secret value",
                 "List box",
                 "Shortcut recorder",
-                "Symbol picker"
+                "Symbol picker",
+                "Feedback form"
             ]
         ),
         (
@@ -186,7 +188,8 @@ enum PlaygroundCatalog {
                 "Stat group",
                 "Steps",
                 "Animated number",
-                "Change summary"
+                "Change summary",
+                "About header"
             ]
         ),
         (
@@ -212,7 +215,8 @@ enum PlaygroundCatalog {
                 "Breadcrumb",
                 "Tour",
                 "Tab bar minimization",
-                "Tab accessory"
+                "Tab accessory",
+                "External link row"
             ]
         )
     ]

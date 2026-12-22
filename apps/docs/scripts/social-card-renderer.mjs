@@ -117,8 +117,8 @@ const themeSwatches = () =>
 const homeVisual = () => `
   <div style="display:flex;position:relative;width:468px;height:400px;">
     <span style="position:absolute;left:-8px;top:0;font-size:13px;font-weight:600;letter-spacing:2px;color:${color('ink-muted')};">DESKTOP + MOBILE WEB</span>
-    <div style="display:flex;position:absolute;left:-8px;top:27px;width:474px;flex-direction:column;padding:4px;border:1px solid ${color('line')};border-radius:14px;background:${color('surface')};box-shadow:0 16px 34px #24203d18;">
-      <div style="display:flex;align-items:center;gap:4px;height:21px;padding-left:7px;">
+    <div style="box-sizing:border-box;display:flex;position:absolute;left:-8px;top:27px;width:474px;flex-direction:column;padding:4px;border:1px solid ${color('line')};border-radius:14px;background:${color('surface')};box-shadow:0 16px 34px #24203d18;">
+      <div style="box-sizing:border-box;display:flex;align-items:center;gap:4px;height:21px;padding-left:7px;">
         ${[0, 1, 2].map(() => `<div style="display:flex;width:4px;height:4px;border-radius:4px;background:${color('line')};"></div>`).join('')}
         <span style="font-size:7px;color:${color('ink-muted')};margin-left:9px;">Lumen workspace</span>
       </div>
@@ -133,7 +133,7 @@ const productVisual = () => `
   <div style="display:flex;position:relative;width:468px;height:370px;">
     <div style="display:flex;position:absolute;left:0;top:10px;width:440px;flex-direction:column;">
       <span style="font-size:13px;font-weight:600;letter-spacing:2px;color:${color('ink-muted')};margin-bottom:12px;">WEB / LUMEN COMPONENTS</span>
-      <img src="web" style="width:440px;height:277px;object-fit:contain;border-radius:12px;border:1px solid ${color('line')};" />
+      <img src="web" style="box-sizing:border-box;width:440px;height:277px;object-fit:contain;border-radius:12px;border:1px solid ${color('line')};" />
     </div>
     <div style="display:flex;position:absolute;left:0;bottom:0;gap:10px;">${themeSwatches()}</div>
   </div>`
@@ -159,7 +159,7 @@ const themeVisual = () => `<div style="display:flex;flex-direction:column;gap:14
 </div>`
 
 const aiVisual =
-  () => `<div style="display:flex;width:420px;flex-direction:column;padding:28px;border:1px solid ${color('line')};border-radius:12px;background:${color('surface')};">
+  () => `<div style="box-sizing:border-box;display:flex;width:420px;flex-direction:column;padding:28px;border:1px solid ${color('line')};border-radius:12px;background:${color('surface')};">
   <span style="font-size:14px;font-weight:600;letter-spacing:2px;color:${color('brand')};">LUMEN / AGENT CONTEXT</span>
   <span style="font-size:29px;font-weight:600;letter-spacing:-1px;margin-top:22px;margin-bottom:20px;">Build with the system.</span>
   ${['Components & variants', 'Usage & composition', 'Keyboard & focus'].map((label, index) => `<div style="display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid ${color('line')};font-size:20px;"><span style="color:${color('brand')};">0${index + 1}</span><span>${label}</span></div>`).join('')}
@@ -167,11 +167,11 @@ const aiVisual =
 </div>`
 
 const chartVisual =
-  () => `<div style="display:flex;flex-direction:column;width:440px;padding:28px;border:1px solid ${color('line')};border-radius:12px;background:${color('surface')};">
+  () => `<div style="box-sizing:border-box;display:flex;flex-direction:column;width:440px;padding:28px;border:1px solid ${color('line')};border-radius:12px;background:${color('surface')};">
   <div style="display:flex;justify-content:space-between;font-size:15px;color:${color('ink-muted')};"><span>Monthly activity</span><span>Illustrative data</span></div>
   <span style="font-size:44px;font-weight:600;letter-spacing:-2px;margin-top:16px;">42.8k</span>
-  <div style="display:flex;align-items:flex-end;gap:18px;height:164px;border-bottom:1px solid ${color('line')};margin-top:16px;">
-    ${[42, 67, 55, 81, 72, 100].map((height, index) => `<div style="display:flex;flex:1;height:${height}%;border-radius:6px 6px 0 0;background:${color(index === 5 ? 'brand' : 'brand-soft')};border:1px solid ${color(index === 5 ? 'brand' : 'line')};"></div>`).join('')}
+  <div style="box-sizing:border-box;display:flex;align-items:flex-end;gap:18px;height:164px;border-bottom:1px solid ${color('line')};margin-top:16px;">
+    ${[42, 67, 55, 81, 72, 100].map((height, index) => `<div style="box-sizing:border-box;display:flex;flex:1;height:${height}%;border-radius:6px 6px 0 0;background:${color(index === 5 ? 'brand' : 'brand-soft')};border:1px solid ${color(index === 5 ? 'brand' : 'line')};"></div>`).join('')}
   </div>
   <div style="display:flex;justify-content:space-between;font-size:14px;color:${color('ink-muted')};margin-top:14px;"><span>Jan</span><span>Jun</span></div>
 </div>`
@@ -193,7 +193,7 @@ const rendererOptions = {
     const image = data.image ? await loadImage(data.image) : undefined
     let visual = home ? homeVisual() : productVisual()
     if (image) {
-      visual = `<div style="display:flex;align-items:center;justify-content:center;width:440px;height:370px;background:${color('surface-muted')};border-radius:12px;padding:12px;"><img src="capture" style="width:416px;height:346px;object-fit:contain;" /></div>`
+      visual = `<div style="box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:440px;height:370px;background:${color('surface-muted')};border-radius:12px;padding:12px;"><img src="capture" style="width:416px;height:346px;object-fit:contain;" /></div>`
     } else if (data.visual === 'themes') {
       visual = themeVisual()
     } else if (data.visual === 'ai') {
@@ -207,13 +207,13 @@ const rendererOptions = {
     else if (data.cardTitle.length > 42) titleSize = 50
     return templateWithImages(
       `
-      <div style="display:flex;flex-direction:column;position:relative;overflow:hidden;width:100%;height:100%;padding:32px 52px 28px;background:${color('canvas')};color:${color('ink')};font-family:Inter;">
+      <div style="box-sizing:border-box;display:flex;flex-direction:column;position:relative;overflow:hidden;width:100%;height:100%;padding:32px 52px 28px;background:${color('canvas')};color:${color('ink')};font-family:Inter;">
         <img src="background" style="position:absolute;left:0;top:0;width:100%;height:100%;" />
-        <div style="display:flex;align-items:center;justify-content:space-between;height:72px;">
+        <div style="display:flex;position:relative;align-items:center;justify-content:space-between;height:72px;">
           <img src="logo" style="width:241px;height:72px;margin-left:-9px;" />
           <span style="font-size:16px;color:${color('ink-muted')};">lumen.santi020k.com</span>
         </div>
-        <div style="display:flex;flex:1;align-items:center;justify-content:space-between;gap:36px;padding-top:16px;padding-bottom:18px;">
+        <div style="display:flex;position:relative;flex:1;align-items:center;justify-content:space-between;gap:36px;padding-top:16px;padding-bottom:18px;">
           <div style="display:flex;flex-direction:column;width:592px;">
             <span style="font-size:14px;font-weight:600;letter-spacing:2px;color:${color('brand')};margin-bottom:22px;">card-badge</span>
             <div style="display:flex;flex-direction:column;font-size:${titleSize}px;line-height:1.07;font-weight:700;letter-spacing:-2.6px;">
@@ -224,7 +224,7 @@ const rendererOptions = {
           </div>
           ${visual}
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid ${color('line')};padding-top:22px;font-size:16px;">
+        <div style="display:flex;position:relative;align-items:center;justify-content:space-between;border-top:1px solid ${color('line')};padding-top:22px;font-size:16px;">
           <span style="color:${color('ink-soft')};">card-footer</span>
           <span style="color:${color('ink-muted')};">by santi020k</span>
         </div>

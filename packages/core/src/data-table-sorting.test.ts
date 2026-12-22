@@ -234,3 +234,21 @@ test('untrusted criteria parsing stays bounded for long malformed input and repe
   ).toEqual([{ key: 'score', direction: 'ascending' }])
   expect(parseLumenDataTableSorting({ key: 'score', direction: 'ascending' })).toEqual([])
 })
+
+test('a user sort keys the records for row motion while detail rows follow their records', () => {
+  const { click, rows, table } = fixture()
+  const records = () => [...table.querySelectorAll<HTMLTableRowElement>('tbody tr[data-value]')]
+
+  expect(records().every(row => row.dataset.uiMotionKey === undefined)).toBe(true)
+
+  click('team')
+
+  expect(rows()).toEqual(['b', 'c', 'd', 'a'])
+  expect(records().map(row => row.dataset.uiMotionKey)).toEqual([
+    'ui-datatable-row-1',
+    'ui-datatable-row-2',
+    'ui-datatable-row-3',
+    'ui-datatable-row-0'
+  ])
+  expect(table.querySelector('tbody tr[data-value="b"]')?.nextElementSibling?.textContent).toBe('Detail B')
+})

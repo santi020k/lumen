@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
+name = "lumen-gpui-fonts"
+version = "7.0.0"
+
+[[package]]
 name = "lumen-gpui-theme"
-version = "6.0.0"
+version = "7.0.0"
+dependencies = [
+ "lumen-gpui-fonts",
+]

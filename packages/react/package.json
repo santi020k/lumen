@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "description": "React primitive components for Lumen UI.",
   "keywords": [
     "accessible-ui",
@@ -103,6 +103,7 @@
       "import": "./dist/data-table-view.js"
     },
     "./styles/data-table-view.css": "./styles/data-table-view.css",
+    "./styles/workspace-panel.css": "./styles/workspace-panel.css",
     "./forms": {
       "types": "./dist/form-workflow.d.ts",
       "import": "./dist/form-workflow.js"
@@ -133,6 +134,7 @@
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/mono.css": "./styles/themes/mono.css",
     "./styles/themes/aura.css": "./styles/themes/aura.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
@@ -221,6 +223,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/**/*.d.ts.map",
     "layers.css",
     "styles.css",
     "styles",
@@ -253,10 +256,11 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "motion": "^14.0.0",
+    "motion": "^14.0.0 || ^15.0.0",
     "react": ">=19"
   },
   "peerDependenciesMeta": {

@@ -38,7 +38,7 @@ import com.santi020k.lumen.LumenMediaThumbnailState
 import com.santi020k.lumen.LumenTextTone
 import com.santi020k.lumen.LumenTextVariant
 import com.santi020k.lumen.LumenIconButton
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenImageComparison
 import com.santi020k.lumen.LumenInputOTP
 import com.santi020k.lumen.LumenPasswordField
@@ -99,7 +99,7 @@ internal fun TooltipExample() {
         LumenText(if (spanish) "Mantén pulsado el icono para mostrar ayuda" else "Long press the icon to show help",
             variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
         LumenTooltip(if (spanish) "Guardar este proyecto" else "Save this project", state = state) {
-            LumenIconButton(LumenIconName.Bookmark, if (spanish) "Guardar" else "Save", onClick = {}, size = LumenControlSize.Lg)
+            LumenIconButton(LumenIcons.Bookmark, if (spanish) "Guardar" else "Save", onClick = {}, size = LumenControlSize.Lg)
         }
         LumenButtonGroup {
             LumenButton(onClick = { scope.launch { state.show() } }, intent = LumenButtonIntent.Secondary, size = LumenControlSize.Sm) {
@@ -257,9 +257,9 @@ internal fun MediaWorkspaceExample(component: String) {
                             PhotoArt(art.getValue(photo.id))
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs, Alignment.CenterHorizontally)) {
-                            LumenIconButton(LumenIconName.ChevronLeft, "Move ${photo.label} earlier", onClick = { move(index, -1) },
+                            LumenIconButton(LumenIcons.ChevronLeft, "Move ${photo.label} earlier", onClick = { move(index, -1) },
                                 intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm, enabled = index > 0)
-                            LumenIconButton(LumenIconName.ChevronRight, "Move ${photo.label} later", onClick = { move(index, 1) },
+                            LumenIconButton(LumenIcons.ChevronRight, "Move ${photo.label} later", onClick = { move(index, 1) },
                                 intent = LumenButtonIntent.Outline, size = LumenControlSize.Sm, enabled = index < photos.lastIndex)
                         }
                     }

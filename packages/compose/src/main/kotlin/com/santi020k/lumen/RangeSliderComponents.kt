@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -64,10 +65,17 @@ fun LumenRangeSlider(
                 style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
             )
         }
-        RangeSlider(value = normalized, onValueChange = { if (editable) onValueChange(it) },
-            valueRange = valueRange, steps = steps, enabled = editable,
+        val slider = remember(steps, valueRange) {
+            RangeSliderState(normalized.start, normalized.endInclusive, steps, valueRange)
+        }
+        // Each setter clamps to the opposite thumb. Expand first for disjoint controlled updates.
+        if (normalized.start > slider.endValue) slider.endValue = normalized.endInclusive
+        slider.startValue = normalized.start
+        slider.endValue = normalized.endInclusive
+        RangeSlider(state = slider, onValueChange = { if (editable) onValueChange(it) },
+            enabled = editable,
             onValueChangeFinished = onValueChangeFinished?.let { finished -> { if (editable) finished() } },
-            startInteractionSource = start, endInteractionSource = end,
+            startThumbInteractionSource = start, endThumbInteractionSource = end,
             startThumb = {
                 LumenSliderThumb(enabled, Modifier.semantics {
                     contentDescription = "$label · $startLabel"
@@ -82,8 +90,8 @@ fun LumenRangeSlider(
             },
             track = { state ->
                 LumenSliderTrack(
-                    lumenSliderFraction(state.activeRangeStart, state.valueRange),
-                    lumenSliderFraction(state.activeRangeEnd, state.valueRange),
+                    lumenSliderFraction(state.startValue, state.trackRange),
+                    lumenSliderFraction(state.endValue, state.trackRange),
                     steps,
                     enabled
                 )

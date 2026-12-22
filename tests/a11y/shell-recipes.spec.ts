@@ -22,6 +22,12 @@ for (const framework of frameworks) {
   for (const shell of shells) {
     for (const width of [320, 900, 1440]) {
       test(`${shell} ${framework} frame at ${width}px`, async ({ page }) => {
+        const errors: string[] = []
+        page.on('pageerror', error => errors.push(error.message))
+        page.on('console', message => {
+          if (message.type() === 'error') errors.push(message.text())
+        })
+
         await page.setViewportSize({ width, height: 900 })
         await page.goto(`/internal/shell-recipes/${framework}/${shell}`)
         await page.waitForLoadState('networkidle')
@@ -62,6 +68,7 @@ for (const framework of frameworks) {
           'axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } })'
         )
         expect(report).toMatchObject({ violations: [] })
+        expect(errors).toEqual([])
       })
     }
   }

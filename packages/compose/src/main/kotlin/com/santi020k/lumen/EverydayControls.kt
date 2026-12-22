@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -34,19 +35,18 @@ import androidx.compose.ui.unit.sp
 enum class LumenAccordionType { Single, Multiple }
 enum class LumenAccordionVariant { Default, Flush, Hairline }
 enum class LumenAccordionIcon { Chevron, Plus, None }
-enum class LumenChoiceOrientation { Vertical, Horizontal }
 enum class LumenSelectionCardVariant { Outline, Soft }
 
 @Immutable
 data class LumenAccordionItem(val value: String, val title: String, val description: String? = null, val disabled: Boolean = false)
 
 @Immutable
-data class LumenToggleOption(val value: String, val label: String, val icon: LumenIconName? = null, val disabled: Boolean = false)
+data class LumenToggleOption(val value: String, val label: String, val icon: LumenIconResource? = null, val disabled: Boolean = false)
 
 @Immutable
 data class LumenSelectionCardOption(
     val value: String, val label: String, val description: String? = null,
-    val icon: LumenIconName? = null, val disabled: Boolean = false
+    val icon: LumenIconResource? = null, val disabled: Boolean = false
 )
 
 internal fun lumenToggleSelection(values: Set<String>, value: String): Set<String> =
@@ -109,7 +109,7 @@ fun LumenAccordion(
                         Modifier.size(32.dp).clearAndSetSemantics {}.then(if (framed) Modifier.background(if (open) colors.surfaceStrong else colors.surfaceMuted, CircleShape) else Modifier),
                         contentAlignment = Alignment.Center
                     ) {
-                        LumenGlyph(if (icon == LumenAccordionIcon.Chevron) LumenIconName.ChevronDown else if (open) LumenIconName.Minus else LumenIconName.Plus,
+                        LumenGlyph(if (icon == LumenAccordionIcon.Chevron) LumenChromeIcons.ChevronDown else if (open) LumenChromeIcons.Minus else LumenChromeIcons.Plus,
                             16.dp, if (open) colors.ink else colors.inkMuted, rotation = if (icon == LumenAccordionIcon.Chevron) rotation else 0f)
                     }
                 }
@@ -142,8 +142,9 @@ internal fun LumenSoftContentSlot(color: Color, style: TextStyle, content: @Comp
 @Composable
 fun LumenToggleButton(
     label: String, pressed: Boolean, onPressedChange: (Boolean) -> Unit, modifier: Modifier = Modifier,
-    icon: LumenIconName? = null, iconOnly: Boolean = false, disabled: Boolean = false
+    icon: LumenIconResource? = null, iconOnly: Boolean = false, enabled: Boolean = true
 ) {
+    val disabled = !enabled
     if (lumenInToolbar()) {
         LumenToolbarToggleButton(label, pressed, onPressedChange, modifier, icon, iconOnly, disabled)
         return
@@ -172,7 +173,8 @@ fun LumenToggleButton(
 /** Independent pressed values; native Tab/directional focus skips disabled buttons. */
 @Composable
 fun LumenToggleGroup(label: String, items: List<LumenToggleOption>, pressed: Set<String>, onPressedChange: (Set<String>) -> Unit,
-    modifier: Modifier = Modifier, disabled: Boolean = false) {
+    modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val disabled = !enabled
     require(items.map { it.value }.distinct().size == items.size) { "Toggle values must be unique." }
     val colors = LocalLumenTheme.current.colors
     val shape = lumenScopedShape(LumenSurfaceRadius.Md)
@@ -184,7 +186,7 @@ fun LumenToggleGroup(label: String, items: List<LumenToggleOption>, pressed: Set
         horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
         items.forEach { item -> key(item.value) {
             LumenToggleButton(item.label, item.value in pressed, { onPressedChange(lumenToggleSelection(pressed, item.value)) }, icon = item.icon,
-                disabled = disabled || item.disabled)
+                enabled = !disabled && !item.disabled)
         } }
     }
 }
@@ -201,14 +203,15 @@ private fun ChoiceLegend(label: String, description: String?, errorMessage: Stri
 @Composable
 fun LumenCheckboxGroup(
     label: String, options: List<LumenSelectionOption>, selected: Set<String>, onSelectedChange: (Set<String>) -> Unit,
-    modifier: Modifier = Modifier, description: String? = null, orientation: LumenChoiceOrientation = LumenChoiceOrientation.Vertical,
-    errorMessage: String? = null, disabled: Boolean = false, required: Boolean = false, requiredLabel: String = "Required"
+    modifier: Modifier = Modifier, description: String? = null, orientation: Orientation = Orientation.Vertical,
+    errorMessage: String? = null, enabled: Boolean = true, required: Boolean = false, requiredLabel: String = "Required"
 ) {
+    val disabled = !enabled
     require(options.map { it.value }.distinct().size == options.size) { "Checkbox values must be unique." }
     Column(modifier.semantics { contentDescription = label; isTraversalGroup = true; errorMessage?.let { error(it) } },
         verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
         ChoiceLegend(label, description, errorMessage, required, requiredLabel)
-        if (orientation == LumenChoiceOrientation.Horizontal) FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        if (orientation == Orientation.Horizontal) FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
             options.forEach { option -> Box(Modifier.widthIn(max = 280.dp)) {
                 LumenCheckbox(option.label, option.value in selected, { onSelectedChange(lumenToggleSelection(selected, option.value)) }, description = option.description, enabled = !disabled && option.enabled)
             } }
@@ -233,7 +236,7 @@ internal fun lumenSelectionCardMarkColors(colors: LumenColorPalette): LumenSelec
 @Composable
 private fun SelectionCard(
     label: String, description: String?, selected: Boolean, disabled: Boolean, invalid: Boolean,
-    variant: LumenSelectionCardVariant, icon: LumenIconName?, modifier: Modifier,
+    variant: LumenSelectionCardVariant, icon: LumenIconResource?, modifier: Modifier,
     radio: Boolean, onClick: () -> Unit, addon: (@Composable () -> Unit)?
 ) {
     val colors = LocalLumenTheme.current.colors
@@ -266,19 +269,21 @@ private fun SelectionCard(
 
 @Composable
 fun LumenCheckboxCard(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier,
-    description: String? = null, icon: LumenIconName? = null, variant: LumenSelectionCardVariant = LumenSelectionCardVariant.Outline,
-    invalid: Boolean = false, disabled: Boolean = false, addon: (@Composable () -> Unit)? = null) {
+    description: String? = null, icon: LumenIconResource? = null, variant: LumenSelectionCardVariant = LumenSelectionCardVariant.Outline,
+    invalid: Boolean = false, enabled: Boolean = true, addon: (@Composable () -> Unit)? = null) {
+    val disabled = !enabled
     SelectionCard(label, description, checked, disabled, invalid, variant, icon, modifier, false, { onCheckedChange(!checked) }, addon)
 }
 
 @Composable
 fun LumenRadioCardGroup(label: String, options: List<LumenSelectionCardOption>, value: String?, onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier, variant: LumenSelectionCardVariant = LumenSelectionCardVariant.Outline,
-    orientation: LumenChoiceOrientation = LumenChoiceOrientation.Vertical, errorMessage: String? = null, disabled: Boolean = false) {
+    orientation: Orientation = Orientation.Vertical, errorMessage: String? = null, enabled: Boolean = true) {
+    val disabled = !enabled
     require(options.map { it.value }.distinct().size == options.size) { "Radio values must be unique." }
     Column(modifier.selectableGroup().semantics { contentDescription = label; errorMessage?.let { error(it) } }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         ChoiceLegend(label, null, errorMessage)
-        if (orientation == LumenChoiceOrientation.Horizontal) FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        if (orientation == Orientation.Horizontal) FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
             options.forEach { option -> SelectionCard(option.label, option.description, option.value == value, disabled || option.disabled, errorMessage != null,
                 variant, option.icon, Modifier.widthIn(max = 280.dp), true, { onValueChange(option.value) }, null) }
         } else options.forEach { option -> SelectionCard(option.label, option.description, option.value == value, disabled || option.disabled, errorMessage != null,

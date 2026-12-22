@@ -1,4 +1,6 @@
-import { lumenDurations, lumenMotion } from './tokens.js'
+import { readLumenDuration } from './motion-duration.js'
+import { hasReducedMotionScope } from './motion-scope.js'
+import { lumenMotion } from './tokens.js'
 
 export type LumenMotionPreset = 'fade' | 'slide-up' | 'scale'
 export type LumenMotionDuration = 'fast' | 'standard' | 'slow' | 'entrance' | 'scene'
@@ -12,17 +14,6 @@ export interface LumenPresenceOptions {
 }
 
 const activeAnimations = new WeakMap<HTMLElement, Animation>()
-
-const readDuration = (style: CSSStyleDeclaration, duration: LumenMotionDuration): number => {
-  const token = duration === 'standard' ? '--ui-duration' : `--ui-duration-${duration}`
-  const match = /^(\d+(?:\.\d+)?|\.\d+)(ms|s)$/.exec(style.getPropertyValue(token).trim())
-
-  if (!match) return lumenDurations[duration]
-
-  const value = Number(match[1]) * (match[2] === 's' ? 1000 : 1)
-
-  return Number.isFinite(value) ? value : lumenDurations[duration]
-}
 
 const presenceFrames = (style: CSSStyleDeclaration, preset: LumenMotionPreset): Keyframe[] => {
   const transform = style.transform || 'none'
@@ -88,13 +79,13 @@ const motionContext = (element: HTMLElement) => {
 
   const preference = view.matchMedia('(prefers-reduced-motion: reduce)')
 
-  if (preference.matches || element.closest('[data-ui-motion="reduce"]')) return
+  if (preference.matches || hasReducedMotionScope(element)) return
 
   return { preference, style: view.getComputedStyle(element) }
 }
 
 const startPresence = (element: HTMLElement, style: CSSStyleDeclaration, options: LumenPresenceOptions) => {
-  const duration = readDuration(style, options.duration ?? 'standard')
+  const duration = readLumenDuration(element, style, options.duration ?? 'standard')
 
   if (duration === 0) return
 

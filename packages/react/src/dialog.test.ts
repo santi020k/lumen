@@ -11,6 +11,7 @@ import {
   DialogBody,
   DialogClose,
   type DialogCloseProps,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   type DialogProps,
@@ -310,4 +311,23 @@ test('compound close reports controlled requests without overriding application 
   })
   expect(onOpenChange).toHaveBeenCalledWith(false)
   expect(getDialog().open).toBe(true)
+})
+
+test('descriptions append to supplied IDs and unregister when their paragraph unmounts', async () => {
+  const props = { 'aria-label': 'Invite', 'aria-describedby': 'external details' }
+  await render(
+    createElement(
+      Dialog,
+      props,
+      createElement(DialogDescription, { id: 'details' }, 'By email'),
+      createElement(DialogDescription, null, 'Expires tomorrow')
+    )
+  )
+  const dialog = getDialog()
+  const generatedId = dialog.querySelector('p:last-child')?.id
+  expect(generatedId).toBeTruthy()
+  expect(dialog.getAttribute('aria-describedby')).toBe(`external details ${generatedId}`)
+
+  await render(createElement(Dialog, props))
+  expect(dialog.getAttribute('aria-describedby')).toBe('external details')
 })

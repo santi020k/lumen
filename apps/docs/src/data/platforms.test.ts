@@ -23,6 +23,27 @@ describe('platform documentation', () => {
     }
   })
 
+  it('uses the Swift package mirror in both v7 installation examples', () => {
+    const examples = getPlatformGuide('apple').codeExamples
+    const url = 'https://github.com/santi020k/lumen-swift'
+    expect(examples.find(example => example.value === 'xcode')?.code).toBe(url)
+    const products = examples.find(example => example.value === 'products')?.code
+
+    for (const product of ['LumenIcons', 'LumenPhone', 'LumenFonts']) {
+      expect(products).toContain(`.product(name: "${product}", package: "lumen-swift")`)
+    }
+    expect(examples.find(example => example.value === 'widget')?.code).toContain(
+      '.product(name: "LumenWidgetUI", package: "lumen-swift")'
+    )
+    expect(
+      examples.some(
+        example =>
+          example.code.includes(`url: "${url}"`) &&
+          example.code.includes('.product(name: "LumenUI", package: "lumen-swift")')
+      )
+    ).toBe(true)
+  })
+
   it('documents theme selection for every native platform guide', () => {
     for (const guide of productPlatformGuides.filter(candidate => candidate.id !== 'web')) {
       expect(guide.theme?.examples.length).toBeGreaterThan(0)
@@ -40,7 +61,7 @@ describe('platform documentation', () => {
     expect(pnpmInstall).toContain('@santi020k/lumen-react-native react-native-svg')
     expect(npmInstall).not.toContain('@react-native-community/datetimepicker')
     expect(pnpmInstall).not.toContain('@react-native-community/datetimepicker')
-    expect(examples).toContain('@react-native-community/datetimepicker')
+    expect(examples).toContain('@react-native-community/datetimepicker@^9.1.0')
     expect(guide.playgroundLaunch).toBeUndefined()
     expect(guide.playgroundCommands?.[0]?.value).toBe('web')
     expect(guide.prerequisites).toEqual(
@@ -52,8 +73,10 @@ describe('platform documentation', () => {
     const guide = getPlatformGuide('android')
     const examples = guide.codeExamples.map(example => example.code).join('\n')
 
-    expect(examples).toContain('com.santi020k:lumen-compose:6.1.0')
-    expect(examples).toContain('com.santi020k:lumen-compose-wear:6.1.0')
+    expect(examples).toContain('com.santi020k:lumen-compose:7.0.0')
+    expect(examples).toContain('com.santi020k:lumen-compose-wear:7.0.0')
+    expect(examples).not.toContain('repositories {')
+    expect(guide.setupSteps?.[0]?.description).toContain('settings.gradle.kts')
     expect(guide.installNote).toContain('only to a Wear OS module')
     expect(guide.prerequisites).toContain('Android Studio with JDK 21 or newer')
     expect(guide.prerequisites?.some(item => item.includes('minSdk 30'))).toBe(true)
@@ -113,9 +136,9 @@ describe('platform documentation', () => {
 
   it('documents shared icon names and native escape hatches per platform', () => {
     const expectedExamples: Record<NativePlatformId, string[]> = {
-      android: ['LumenIconName.Search', 'LumenIconName.BrandGithub'],
+      android: ['LumenIcons.Search', 'LumenIcons.BrandGithub'],
       apple: ['name: .search', 'name: .brandGithub'],
-      'react-native': ['name="search"', 'name="brand:github"']
+      'react-native': ['icon={LumenSearchIconGraphic}', 'icon={LumenBrandGithubIconGraphic}']
     }
 
     for (const platform of Object.keys(expectedExamples) as NativePlatformId[]) {
@@ -123,7 +146,9 @@ describe('platform documentation', () => {
 
       expect(icon).toBeDefined()
       expect(icon?.guidance).toContain('platform')
-      expect(icon?.implementations[platform]?.api[0]?.name).toMatch(/name or (icon|imageVector|systemName)/)
+      expect(icon?.implementations[platform]?.api[0]?.name).toMatch(
+        /^(name or (imageVector|systemName)|icon or name)$/u
+      )
 
       for (const example of expectedExamples[platform]) {
         expect(icon?.implementations[platform]?.example).toContain(example)
@@ -140,7 +165,7 @@ describe('platform documentation', () => {
 
     expect(getPlatformGuide('react-native').components).toHaveLength(146)
     expect(getPlatformGuide('android').components).toHaveLength(155)
-    expect(getPlatformGuide('apple').components).toHaveLength(157)
+    expect(getPlatformGuide('apple').components).toHaveLength(161)
   })
 
   it('gives everyday native controls usable examples rather than empty declarations', () => {
@@ -175,13 +200,19 @@ describe('platform documentation', () => {
 
   it('documents accurate Apple ecosystem availability and Swift products', () => {
     const appleComponents = getNativeComponentsForPlatform('apple')
+    const phone = appleComponents.find(component => component.slug === 'phone-input')?.implementations.apple
+
+    expect(phone?.packageName).toBe('LumenPhone')
+    expect(phone?.example).toContain('import LumenPhone')
+    for (const component of appleComponents.filter(item => item.slug !== 'phone-input')) {
+      expect(component.implementations.apple?.packageName).toMatch(/^Lumen(?:Widget)?UI$/)
+    }
 
     for (const component of appleComponents) {
       const implementation = component.implementations.apple
       const targetIds = implementation?.appleAvailability?.map(target => target.id) ?? []
 
       expect(implementation?.maturity).toBe('Supported')
-      expect(implementation?.packageName).toMatch(/^Lumen(?:Widget)?UI$/)
       expect(targetIds.length).toBeGreaterThan(0)
       expect(new Set(targetIds).size).toBe(targetIds.length)
     }

@@ -26,3 +26,5 @@ export const cleanupInlineEdits = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initInlineEdits, cleanup: cleanupInlineEdits }

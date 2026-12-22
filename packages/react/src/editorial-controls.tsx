@@ -27,6 +27,18 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   variant?: ButtonVariant
 }
 
+export interface IconButtonProps extends Omit<ButtonProps, 'size'> {
+  'aria-label': string
+}
+
+/** The icon-size Button with a required accessible name. */
+export const IconButton = (props: IconButtonProps) => {
+  if (typeof props['aria-label'] !== 'string' || !props['aria-label'].trim()) {
+    throw new TypeError('IconButton requires a non-empty aria-label.')
+  }
+  return <Button {...props} size="icon" />
+}
+
 export interface ButtonChildProps extends HTMLAttributes<HTMLElement> {
   'data-slot'?: string
   ref?: Ref<HTMLElement> | undefined

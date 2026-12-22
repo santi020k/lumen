@@ -33,7 +33,7 @@ export const tools = [
   ],
   [
     'lumen_get_migration',
-    'Read the latest migration contract by default (v6 in this catalog), or select targetVersion: "5.0.0" or "6.0.0" explicitly, without changing files.',
+    'Read the latest migration contract by default (v7 in this catalog), or select targetVersion: "6.0.0" or "7.0.0" explicitly, without changing files.',
     'scroll-text'
   ],
   [
@@ -166,7 +166,10 @@ export const prompts = [
     'lumen-review',
     'Review a Lumen interface for contracts, setup, tokens, accessibility, and Lumen 6 removals without editing files.'
   ],
-  ['lumen-migrate', 'Plan and verify an explicitly requested upgrade with the Lumen 5 or Lumen 6 migration contract.']
+  [
+    'lumen-migrate',
+    'Plan and verify an explicitly requested upgrade using the migration contract for the requested major, including Lumen 7.'
+  ]
 ] as const
 
 export const resources = [

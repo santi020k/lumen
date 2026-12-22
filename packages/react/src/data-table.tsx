@@ -11,7 +11,7 @@ import {
   resolveLumenTableNumeric,
   resolveLumenTableRecordSlots
 } from '@santi020k/lumen-core'
-import { ArrowDown, ArrowUp, ChevronRight } from '@santi020k/lumen-core/icon-data'
+import { ArrowDown, ArrowUp, ChevronRight } from '@santi020k/lumen-core/component-icons'
 import { type ComponentPropsWithoutRef, type ReactNode, use, useId, useMemo, useState } from 'react'
 
 import { Button, Checkbox, Field, Label, type LumenGlassProp, NativeSelect } from './components.js'
@@ -26,7 +26,9 @@ import {
 } from './data-table-model.js'
 import { DataTableViewTableContext } from './data-table-view-context.js'
 import { IconView } from './icon-view.js'
+import { ListMotion } from './list-motion.js'
 import { stickyTableRegionProps } from './table-region.js'
+import { TableStatusText } from './use-table-status.js'
 
 export type DataTableCell =
   | boolean
@@ -477,9 +479,9 @@ const attrs = (
   sortMode: 'client' | 'manual',
   selectable: boolean,
   glass: LumenGlassProp,
-  loading: boolean
+  busyWrapper: boolean
 ) => ({
-  'aria-busy': loading ? true : undefined,
+  'aria-busy': busyWrapper ? true : undefined,
   'data-ui-datatable': true,
   'data-ui-datatable-name': name,
   'data-ui-datatable-sort-mode': sortMode,
@@ -798,19 +800,19 @@ export const DataTable = ({
   return (
     <div
       className={classes(glass, layout, stickyHeader, className)}
-      {...attrs(name, sortMode, selectable, glass, loading)}
+      {...attrs(name, sortMode, selectable, glass, loading && columns.length === 0)}
       {...props}
       {...(stickyHeader ? stickyTableRegionProps(props) : undefined)}
     >
       {/* Mounted even when idle: assistive technology may skip a live region inserted with its text. */}
       <span className="ui-sr-only" role="status">
-        {loading ? loadingLabel : null}
+        {loading && <TableStatusText text={loadingLabel} />}
       </span>
       {/* The view's defaults are this table's; a table nested in a cell or details row starts fresh. */}
       <DataTableViewTableContext value={undefined}>
         {columns.length > 0 ? (
           // biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics.
-          <table role="table">
+          <table role="table" aria-busy={loading || undefined}>
             {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
             <thead role="rowgroup">
               {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
@@ -822,8 +824,12 @@ export const DataTable = ({
                 {columns.map((column, index) => renderHeader(column, slots[index], headerOptions))}
               </tr>
             </thead>
-            {/* biome-ignore lint/a11y/noRedundantRoles: the records layout changes table display, which drops native table semantics. */}
-            <tbody aria-hidden={loading && sortedRows.length === 0 ? 'true' : undefined} role="rowgroup">
+            <ListMotion
+              as="tbody"
+              aria-hidden={loading && sortedRows.length === 0 ? 'true' : undefined}
+              role="rowgroup"
+              sorting={sortMode === 'client' ? criteria : null}
+            >
               {renderBody(
                 sortedRows,
                 {
@@ -853,7 +859,7 @@ export const DataTable = ({
                 },
                 { empty, loading, loadingRows: resolveLoadingRows(loadingRowsProp) }
               )}
-            </tbody>
+            </ListMotion>
           </table>
         ) : (
           children

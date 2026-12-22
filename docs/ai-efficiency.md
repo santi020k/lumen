@@ -182,3 +182,75 @@ prompted, and after each of four rounds. The last two rounds also had the Lumen 
 last one the MCP server registered only the tools the project uses. It extends the question to a
 multi-screen application, where reuse could outweigh discovery. With one run per approach it is a pilot, not a result under this protocol; run three or
 more per approach before publishing a claim.
+
+## Lumen 7 acceptance bar
+
+Lumen 7 succeeds for AI agents only if an agent with Lumen does at least as well as the same agent
+without it. On an app-scale build, with three or more runs per approach and the same model, effort
+and spec, Lumen's median must meet all of these:
+
+- Total tokens no higher than the vanilla build's median.
+- Functional checks and axe results no worse than vanilla.
+- A blind visual polish score of 8 or more out of 10.
+- No more than 50,000 characters of MCP results per build.
+
+[`examples/ai-benchmark/v7-round`](../examples/ai-benchmark/v7-round/README.md) runs this comparison
+against vanilla and Lumen 6.1.0. Until a round meets the bar, describe Lumen's AI support by what it
+measured, not as a saving.
+
+The [18 December 2026 round](../examples/ai-benchmark/v7-round/README.md#results-18-december-2026)
+doesn't meet it. Lumen 7 matched vanilla on checks and axe (24 of 24, no violations) and had the
+best median review (8.0 of 10, picked best in two of three runs). It missed the rest: about four
+times vanilla's tokens (965k against 243k), 64.3k characters of MCP results, and a median visual
+polish of 7. Against Lumen 6.1.0 it cost 25% less and used 34% fewer tokens. Most of the gap to
+vanilla is requests: 16 at about 80k of context against 7 at about 48k.
+
+### What to measure next
+
+In the [same round](../examples/ai-benchmark/v7-round/results/2026-12-18/results.md), the
+`lumen7-next` server fit all requested contracts into one response. Median requests stayed at
+16, MCP output reached 62,000 characters and total tokens reached 992,000. That arm received
+no blind review. Fewer deferred names alone did little to close the gap.
+
+The next candidate combines web setup and selected component contracts in one
+[`lumen_get_components` call](../packages/mcp/README.md#recommended-agent-workflow) with
+`includeSetup: true`. It keeps the examples, signatures, defaults and keyboard guidance, leaving
+out repeated descriptions. The local server limits inline project context to 2,000 characters
+and shows up to five example values per variant finding. The validator still compares every
+variant it scanned.
+The dashboard regression in [tools.test.ts](../packages/mcp/src/tools.test.ts) asks for setup
+and 27 contracts without deferrals. The 50,000-character acceptance target counts **all** MCP
+results for the build, including discovery, compatibility checks, icons and validation.
+
+Use the same model, effort, fixture and blind review for the next three-run comparison. Record
+the first write, model requests, peak context, MCP results by tool, deferred names and searches
+for icons. Inspect the details flagged in the [first](../examples/ai-benchmark/v7-round/results/2026-12-18/judge-r1/unblinded.json),
+[second](../examples/ai-benchmark/v7-round/results/2026-12-18/judge-r2/unblinded.json) and
+[third](../examples/ai-benchmark/v7-round/results/2026-12-18/judge-r3/unblinded.json) reviews.
+Check the active navigation state, warning contrast, alignment of numeric columns, space
+between labels and meters, chronological ordering and wrapping at phone width. The earlier
+scores describe the earlier server. The combined setup path still needs a measured round.
+
+## Guess the API
+
+Models don't know Lumen from training, so whatever they guess costs a lookup or a failed build. In
+December 2026, three models were each asked twice, with no tools and no documentation, to write a
+Lumen React settings screen. The result was type-checked against the real package types. The models
+wrote shadcn/ui and Radix vocabulary:
+
+| Guessed in  | Names Lumen doesn't export                                                                                                                     |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6 of 6 runs | `TableHead`, `TableBody`, `TableRow`, `EmptyState`, `IconButton`, `AccordionItem`                                                              |
+| 5 of 6      | `DialogContent`, `DialogDescription`, `AlertDialogContent`, `AlertDialogAction`, `TooltipTrigger`, `AccordionTrigger`, `AlertTitle`, `NavLink` |
+| 4 of 6      | `DialogTrigger`, `TabsContent`, `SelectTrigger`, `SelectItem`, `TableHeader`, `AvatarImage`, `AvatarFallback`, `Text`                          |
+| 3 of 6      | `RadioGroupItem`, `FormField`, `ThemeProvider`, `useTheme`, `Heading`, `Toaster`                                                               |
+
+Wrong props followed the same pattern: `onCheckedChange` and `label` on `Switch` and `Checkbox`,
+`tone` on `Badge` and `Alert`, `leftIcon` on `Button`, and `type` on `Accordion`.
+
+Every guessed name has a Lumen equivalent, usually a native element inside the Lumen wrapper. So
+`lumen_validate` now names the Lumen form of each, with an example (`unknown-component` and
+`unknown-prop`), and `lumen_get_setup` for React lists the mapping. Agents can write first and let
+the validator correct them instead of looking up every part. Renaming Lumen to match, such as adding
+`TabsContent` or `DialogDescription`, stays a maintainer decision in the
+[open backlog](feature-roadmap.md#open-backlog).

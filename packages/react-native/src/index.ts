@@ -13,15 +13,6 @@ export type {
 } from '@santi020k/lumen-core/charts'
 export type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
 export type { LumenAnimatedNumberVariant } from '@santi020k/lumen-core/odometer'
-export {
-  createEmptyLumenPhoneNumber,
-  getLumenPhoneCountries,
-  getLumenPhoneCountry,
-  type LumenPhoneCountry,
-  type LumenPhoneCountryOptions,
-  type LumenPhoneNumber,
-  resolveLumenPhoneNumber
-} from '@santi020k/lumen-core/phone'
 export type { LumenSecretValueLabels, LumenSecretValueState } from '@santi020k/lumen-core/secret-value'
 export type { LumenTimerAnnounce, LumenTimerFormat, LumenTimerMode, LumenTimerUnit } from '@santi020k/lumen-core/timer'
 export {
@@ -240,6 +231,14 @@ export {
   type LumenToggleProps
 } from './form-components.js'
 export {
+  LumenDialogForm,
+  type LumenDialogFormProps,
+  LumenInlineEdit,
+  type LumenInlineEditProps,
+  LumenSearchDialog,
+  type LumenSearchDialogProps
+} from './form-workflows.js'
+export {
   type LumenDisclosureController,
   type LumenDisclosureOptions,
   type LumenLanguageToggleController,
@@ -264,20 +263,16 @@ export {
   useThemeToggle,
   useToast
 } from './hooks.js'
-export {
-  getLumenIconGraphic,
-  type LumenIconName,
-  lumenIconNames,
-  lumenIcons
-} from './icons.generated.js'
 export { LumenKanbanBoard, type LumenKanbanBoardProps } from './kanban-board-components.js'
 export { LumenKanbanColumn, type LumenKanbanColumnProps } from './kanban-column-components.js'
 export {
   type LumenKanbanCard,
   type LumenKanbanColumnData,
   LumenKanbanModel,
-  type LumenKanbanMoveDetail
+  type LumenKanbanMoveDetail,
+  type LumenKanbanMoveInput
 } from './kanban-recipes.js'
+export { LumenPageHeader, type LumenPageHeaderProps, LumenStack, type LumenStackProps } from './layout-primitives.js'
 export { LumenLink, type LumenLinkProps } from './link-components.js'
 export {
   LumenImage,
@@ -322,12 +317,6 @@ export {
   type LumenMenuPositionInput,
   resolveLumenMenuPosition
 } from './overlay-recipes.js'
-export {
-  LumenCountryFlag,
-  LumenPhoneInput,
-  type LumenPhoneInputProps,
-  LumenPhoneNumberView
-} from './phone-components.js'
 export {
   LumenCollapsibleNavigationBar,
   type LumenCollapsibleNavigationBarProps,
@@ -397,6 +386,7 @@ export {
 export { LumenRating, type LumenRatingProps } from './rating-components.js'
 export { resolveLumenRating } from './rating-recipes.js'
 export { mixLumenColors } from './recipes.js'
+export { useLumenSafeAreaInsets } from './safe-area.js'
 export { LumenSchedule, type LumenScheduleProps } from './schedule-components.js'
 export { type LumenScheduleDay, type LumenSchedulePlacement, lumenScheduleLayout } from './schedule-recipes.js'
 export { LumenScreen, type LumenScreenProps } from './screen-components.js'
@@ -490,17 +480,21 @@ export {
   type LumenChartColorPalette,
   type LumenColorPalette,
   type LumenControlShape,
+  type LumenMotionIntensity,
   type LumenSurfaceMaterial,
   type LumenTheme,
   type LumenThemeBrandGradient,
   type LumenThemeDefinition,
   type LumenThemeDensity,
   type LumenThemeElevation,
+  type LumenThemeFonts,
+  type LumenThemeMotion,
   type LumenThemeOptions,
   type LumenThemePreset,
   type LumenThemeTypography,
   lumenDarkTheme,
-  lumenLightTheme
+  lumenLightTheme,
+  resolveLumenThemeMotion
 } from './theme.js'
 export { useLumenTheme } from './theme-context.js'
 export {
@@ -645,3 +639,4 @@ export {
   type LumenInputGroupProps
 } from './workflow-form-components.js'
 export type { LumenFilterBarFilter, LumenSpeedDialDirection } from './workflow-recipes.js'
+export { LumenWorkspacePanel, type LumenWorkspacePanelProps } from './workspace-panel.js'

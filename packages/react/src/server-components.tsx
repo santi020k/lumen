@@ -1,5 +1,6 @@
 import {
   formatLumenNumber,
+  getLumenWorkspacePanelBodyClasses,
   isLumenStepsMarkerHidden,
   type LumenFeatureGridColumns,
   type LumenFeatureGridVariant,
@@ -10,8 +11,12 @@ import {
   type LumenPageNavLink,
   type LumenSectionHeaderSize,
   type LumenSettingsRowIds,
+  type LumenSiteFooterLink,
   type LumenStepsLayout,
+  type LumenTextRole,
+  type LumenWorkspacePanelLayout,
   lumenFormattedNumberFallback,
+  normalizeLumenTextRole,
   resolveLumenFeatureGridColumns,
   resolveLumenFeatureGridVariant,
   resolveLumenHeadingLevel,
@@ -22,14 +27,17 @@ import {
   resolveLumenPageNavLabels,
   resolveLumenPageNavLink,
   resolveLumenSectionHeaderSize,
+  resolveLumenSectionHelp,
   resolveLumenSettingsRowIds,
   resolveLumenSidebarItemBadge,
   resolveLumenSidebarItemLink,
+  resolveLumenSiteFooterLinks,
   resolveLumenStepsCounterOffset,
   resolveLumenStepsLayout,
-  resolveLumenStepsStart
+  resolveLumenStepsStart,
+  resolveLumenWorkspacePanelLayout
 } from '@santi020k/lumen-core'
-import { ArrowLeft, ArrowRight } from '@santi020k/lumen-core/icon-data'
+import { ArrowLeft, ArrowRight } from '@santi020k/lumen-core/component-icons'
 import {
   type LumenSkeletonAnimation,
   type LumenSkeletonShape,
@@ -37,8 +45,10 @@ import {
   normalizeLumenProgress,
   resolveLumenLoadingSemantics,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
-  resolveLumenSkeletonSize
+  resolveLumenSkeletonSize,
+  resolveLumenSkeletonState
 } from '@santi020k/lumen-core/loading'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
@@ -109,7 +119,21 @@ export const Direction = ({ className, dir = 'ltr', ...props }: DirectionProps) 
 export interface GridProps extends ComponentPropsWithRef<'div'> {
   as?: ElementType
   columns?: 1 | 2 | 3 | 4 | 6 | 12 | 'auto'
-  gap?: '2xl' | '3xl' | 'group' | 'lg' | 'md' | 'none' | 'related' | 'section' | 'sm' | 'xl' | 'xs'
+  gap?:
+    | '2xl'
+    | '3xl'
+    | '4xl'
+    | '5xl'
+    | 'group'
+    | 'lg'
+    | 'md'
+    | 'none'
+    | 'page'
+    | 'related'
+    | 'section'
+    | 'sm'
+    | 'xl'
+    | 'xs'
   minItemWidth?: string
 }
 
@@ -204,6 +228,11 @@ export interface SkeletonProps extends ComponentPropsWithRef<'div'> {
   animation?: LumenSkeletonAnimation
   /** Pixels for numbers, or a CSS length such as `0.75rem` or `60%`. */
   height?: LumenSkeletonSize
+  /**
+   * Set when the Skeleton wraps the real content: `false` hides the content and sizes the
+   * placeholder from it, and `true` crossfades the content in. Leave it unset for a plain placeholder.
+   */
+  loaded?: boolean
   shape?: LumenSkeletonShape
   width?: LumenSkeletonSize
 }
@@ -215,13 +244,15 @@ export const Skeleton = ({
   'aria-labelledby': ariaLabelledby,
   className,
   height,
+  loaded,
   role,
   shape,
   style,
   width,
   ...props
 }: SkeletonProps) => {
-  const semantics = resolveLumenLoadingSemantics({ ariaHidden, ariaLabel, ariaLabelledby, role })
+  const state = resolveLumenSkeletonState(loaded)
+  const semantics = resolveLumenSkeletonSemantics({ ariaHidden, ariaLabel, ariaLabelledby, role }, state)
   const resolvedShape = resolveLumenSkeletonShape(shape)
   const resolvedAnimation = resolveLumenSkeletonAnimation(animation)
 
@@ -244,6 +275,7 @@ export const Skeleton = ({
         resolvedAnimation === 'none' && 'ui-skeleton--static',
         className
       )}
+      data-state={state}
       role={role ?? semantics.role}
       style={skeletonStyle}
       {...props}
@@ -257,19 +289,27 @@ const hasSlotContent = (node: ReactNode): boolean => node !== undefined && node 
 export interface SiteFooterProps extends ComponentPropsWithRef<'footer'> {
   /** Logo lockup and a short description shown before the navigation groups. */
   brand?: ReactNode
-  /** Bottom row for the copyright notice and attribution links. */
+  /** Copyright and credit line, such as "© 2026 Acme. Built with Lumen." It opens the bottom row. */
+  colophon?: ReactNode
+  /** Legal links and notices in the bottom row, after the colophon. */
   legal?: ReactNode
   /** Accessible name of the footer navigation landmark. */
   navLabel?: string
 }
 
-/**
- * Website footer. Pass navigation groups as children, each a
- * `<div data-slot="site-footer-group">` with a heading followed by a list of links.
- */
-export const SiteFooter = ({ brand, children, className, legal, navLabel = 'Footer', ...props }: SiteFooterProps) => {
+/** Website footer. Pass navigation groups as children, usually one `SiteFooterGroup` each. */
+export const SiteFooter = ({
+  brand,
+  children,
+  className,
+  colophon,
+  legal,
+  navLabel = 'Footer',
+  ...props
+}: SiteFooterProps) => {
   const hasBrand = hasSlotContent(brand)
   const hasNavigation = hasSlotContent(children)
+  const hasColophon = hasSlotContent(colophon)
 
   return (
     <footer className={composeClassName('ui-site-footer', className)} data-slot="site-footer" {...props}>
@@ -292,8 +332,13 @@ export const SiteFooter = ({ brand, children, className, legal, navLabel = 'Foot
             ) : null}
           </div>
         ) : null}
-        {hasSlotContent(legal) ? (
+        {hasColophon || hasSlotContent(legal) ? (
           <div className="ui-site-footer__legal" data-slot="site-footer-legal">
+            {hasColophon ? (
+              <div className="ui-site-footer__colophon" data-slot="site-footer-colophon">
+                {colophon}
+              </div>
+            ) : null}
             {legal}
           </div>
         ) : null}
@@ -301,6 +346,45 @@ export const SiteFooter = ({ brand, children, className, legal, navLabel = 'Foot
     </footer>
   )
 }
+
+export interface SiteFooterGroupProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> {
+  /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /** Renders each link as a list item in place of `children`. Unsafe or unlabeled links are omitted. */
+  links?: readonly LumenSiteFooterLink[]
+  /** The group heading, such as "Product". */
+  title: ReactNode
+}
+
+/**
+ * A titled list of links in a `SiteFooter`. Pass `links`, or `<li>` items as children for links
+ * that need more than an href and a label.
+ */
+export const SiteFooterGroup = ({
+  children,
+  className,
+  headingLevel,
+  links,
+  title,
+  ...props
+}: SiteFooterGroupProps) => (
+  <div className={composeClassName('ui-site-footer__group', className)} data-slot="site-footer-group" {...props}>
+    {createElement(
+      `h${resolveLumenHeadingLevel(headingLevel, 2)}`,
+      { className: 'ui-site-footer__group-title', 'data-slot': 'site-footer-group-title' },
+      title
+    )}
+    <ul className="ui-site-footer__group-list" data-slot="site-footer-group-list">
+      {links
+        ? resolveLumenSiteFooterLinks(links).map(link => (
+            <li key={`${link.href} ${link.label}`}>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))
+        : children}
+    </ul>
+  </div>
+)
 
 export interface AppHeaderProps extends ComponentPropsWithRef<'header'> {
   /** Trailing controls such as search, notifications, or the account menu. */
@@ -487,6 +571,7 @@ const headerLayoutClassNames = {
 } as const
 
 interface HeaderLayoutPartsProps extends HeaderLayoutProps {
+  help?: ReactNode
   count?: ReactNode
   level: LumenHeadingLevel
   part: keyof typeof headerLayoutClassNames
@@ -498,6 +583,7 @@ const HeaderLayoutParts = ({
   count,
   description,
   eyebrow,
+  help,
   leading,
   level,
   part,
@@ -524,6 +610,7 @@ const HeaderLayoutParts = ({
             {description}
           </p>
         )}
+        {help}
       </div>
       {hasHeaderContent(actions) && (
         <div className={classNames.actions} data-slot={`${part}-actions`}>
@@ -571,10 +658,38 @@ export const PageHeader = ({
 )
 
 export interface SectionHeaderProps extends PageHeaderProps {
+  /** Contextual help with a localized trigger. Blank help omits the disclosure. */
+  help?: string
+  helpLabel?: string
+  helpMode?: 'inline' | 'popover'
   /** Visual hierarchy independent of headingLevel. Defaults to md. */
   size?: LumenSectionHeaderSize
   /** Neutral count after the title, read as "Title (count)" by assistive technology. */
   count?: number | string
+}
+
+const SectionHelp = ({ inline, label, text }: NonNullable<ReturnType<typeof resolveLumenSectionHelp>>) => {
+  const id = useId()
+
+  return (
+    <div className="ui-section-header__help" data-slot="section-header-help">
+      {inline ? (
+        <details>
+          <summary>{label}</summary>
+          <p>{text}</p>
+        </details>
+      ) : (
+        <>
+          <button type="button" popoverTarget={id}>
+            {label}
+          </button>
+          <div id={id} popover="auto">
+            {text}
+          </div>
+        </>
+      )}
+    </div>
+  )
 }
 
 /** Heading row for a section inside a page, with an optional neutral count. */
@@ -586,11 +701,15 @@ export const SectionHeader = ({
   description,
   eyebrow,
   headingLevel,
+  help,
+  helpLabel,
+  helpMode,
   leading,
   size,
   title,
   ...props
 }: SectionHeaderProps) => {
+  const hint = resolveLumenSectionHelp(help, helpLabel, helpMode)
   const countText = count === undefined ? '' : String(count).trim()
 
   return (
@@ -616,6 +735,7 @@ export const SectionHeader = ({
         }
         description={description}
         eyebrow={eyebrow}
+        help={hint && <SectionHelp {...hint} />}
         leading={leading}
         level={resolveLumenHeadingLevel(headingLevel, 2)}
         part="section-header"
@@ -624,6 +744,78 @@ export const SectionHeader = ({
         {children}
       </HeaderLayoutParts>
     </header>
+  )
+}
+
+export interface WorkspacePanelProps extends Omit<ComponentPropsWithRef<'section'>, 'title'> {
+  /** Controls at the end of the header, such as a filter or a primary action. */
+  actions?: ReactNode
+  /** The panel's content. */
+  children?: ReactNode
+  /** Supporting sentence under the title. */
+  description?: ReactNode
+  /** Heading element for the title. Defaults to 2; invalid values clamp to 1-6. */
+  headingLevel?: LumenHeadingLevel
+  /**
+   * `rail` places the header beside the body once the panel itself is 56rem wide, so give it a
+   * width from its parent. `stack` keeps the header above the body at every width.
+   * @default "stack"
+   */
+  layout?: LumenWorkspacePanelLayout
+  /** Spaces a group of controls or cards inside the body. */
+  padded?: boolean
+  /** Panel title, which names the panel. */
+  title: ReactNode
+}
+
+/** A titled panel that groups a heading, optional controls and the content they describe. */
+export const WorkspacePanel = ({
+  actions,
+  children,
+  className,
+  description,
+  headingLevel,
+  id,
+  layout,
+  padded = false,
+  title,
+  ...props
+}: WorkspacePanelProps) => {
+  const generatedId = useId()
+  const titleId = `${id ?? generatedId}-title`
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className={composeClassName('ui-workspace-panel', className)}
+      data-layout={resolveLumenWorkspacePanelLayout(layout)}
+      data-slot="workspace-panel"
+      id={id}
+      {...props}
+    >
+      <header className="ui-workspace-panel__header" data-slot="workspace-panel-header">
+        <div className="ui-workspace-panel__heading" data-slot="workspace-panel-heading">
+          {createElement(
+            `h${resolveLumenHeadingLevel(headingLevel, 2)}`,
+            { className: 'ui-workspace-panel__title', 'data-slot': 'workspace-panel-title', id: titleId },
+            title
+          )}
+          {hasHeaderContent(description) && (
+            <p className="ui-workspace-panel__description" data-slot="workspace-panel-description">
+              {description}
+            </p>
+          )}
+        </div>
+        {hasHeaderContent(actions) && (
+          <div className="ui-workspace-panel__actions" data-slot="workspace-panel-actions">
+            {actions}
+          </div>
+        )}
+      </header>
+      <div className={composeClassName(...getLumenWorkspacePanelBodyClasses(padded))} data-slot="workspace-panel-body">
+        {children}
+      </div>
+    </section>
   )
 }
 
@@ -1054,7 +1246,21 @@ export interface StackProps extends ComponentPropsWithRef<'div'> {
   align?: 'center' | 'end' | 'start' | 'stretch'
   as?: ElementType
   direction?: Orientation
-  gap?: '2xl' | '3xl' | 'group' | 'lg' | 'md' | 'none' | 'related' | 'section' | 'sm' | 'xl' | 'xs'
+  gap?:
+    | '2xl'
+    | '3xl'
+    | '4xl'
+    | '5xl'
+    | 'group'
+    | 'lg'
+    | 'md'
+    | 'none'
+    | 'page'
+    | 'related'
+    | 'section'
+    | 'sm'
+    | 'xl'
+    | 'xs'
   justify?: 'between' | 'center' | 'end' | 'start'
   wrap?: boolean
 }
@@ -1090,11 +1296,16 @@ export const Textarea = ({ className, ref, rows = 4, ...props }: TextareaProps) 
   <textarea className={composeClassName('ui-textarea', className)} ref={ref} rows={rows} {...props} />
 )
 
-export type TypographyProps = ComponentPropsWithoutRef<'div'>
+export interface TypographyProps extends ComponentPropsWithoutRef<'div'> {
+  /** Applies one type role to this text. Omit it for article content with headings and lists. */
+  variant?: LumenTextRole
+}
 
-export const Typography = ({ className, ...props }: TypographyProps) => (
-  <div className={composeClassName('ui-typography', className)} {...props} />
-)
+export const Typography = ({ className, variant, ...props }: TypographyProps) => {
+  const role = normalizeLumenTextRole(variant)
+
+  return <div className={composeClassName('ui-typography', role && `ui-typography--${role}`, className)} {...props} />
+}
 
 export interface VisuallyHiddenProps extends ComponentPropsWithRef<'span'> {
   focusable?: boolean

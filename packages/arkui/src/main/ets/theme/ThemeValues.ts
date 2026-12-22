@@ -11,12 +11,14 @@ export class LumenThemeValues {
   readonly colors: LumenColorPalette
   readonly isDark: boolean
   readonly fontFamily: string
+  readonly headingFamily: string
 
-  constructor(colors: LumenColorPalette, isDark: boolean, fontFamily = '') {
+  constructor(colors: LumenColorPalette, isDark: boolean, fontFamily = '', headingFamily = '') {
     this.colors = colors
 
     this.isDark = isDark
     this.fontFamily = fontFamily
+    this.headingFamily = headingFamily.trim() || fontFamily
   }
 }
 
@@ -32,5 +34,6 @@ export const lumenThemeValues = (
   isDark: boolean,
   lightColors: LumenColorPalette = LumenColors.light,
   darkColors: LumenColorPalette = LumenColors.dark,
-  fontFamily = ''
-): LumenThemeValues => new LumenThemeValues(isDark ? darkColors : lightColors, isDark, fontFamily)
+  fontFamily = '',
+  headingFamily = ''
+): LumenThemeValues => new LumenThemeValues(isDark ? darkColors : lightColors, isDark, fontFamily, headingFamily)

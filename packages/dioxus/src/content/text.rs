@@ -1,5 +1,5 @@
 //! Text and labelling primitives: `Eyebrow`, `FloatingBadge`, `Item`, `Kbd`, `Marker`, `Note`,
-//! `Pill`, and `Typography`.
+//! `Pill`, and `Typography` with its [`TextRole`] variants.
 
 use dioxus::prelude::*;
 
@@ -339,12 +339,61 @@ pub fn Pill(props: PillProps) -> Element {
     }
 }
 
+/// A type role from Lumen's type scale, largest first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum TextRole {
+    /// Hero and cover titles.
+    Display,
+    /// Page titles.
+    Headline,
+    /// Section titles.
+    Title,
+    /// Card, dialog, and panel titles.
+    TitleSm,
+    /// An introduction under a display or headline title.
+    Lead,
+    /// Reading text and page descriptions.
+    Body,
+    /// Supporting paragraphs, callouts, and navigation links.
+    BodyMd,
+    /// Interface text: control labels and short descriptions.
+    BodySm,
+    /// Compact controls, field hints, and metadata.
+    Label,
+    /// Badges, tooltips, eyebrows, and counts.
+    Caption,
+    /// Chart ticks and other dense annotations.
+    Micro,
+}
+
+impl TextRole {
+    /// The role name, as used by `--ui-text-<role>` and the `ui-typography--<role>` class.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Display => "display",
+            Self::Headline => "headline",
+            Self::Title => "title",
+            Self::TitleSm => "title-sm",
+            Self::Lead => "lead",
+            Self::Body => "body",
+            Self::BodyMd => "body-md",
+            Self::BodySm => "body-sm",
+            Self::Label => "label",
+            Self::Caption => "caption",
+            Self::Micro => "micro",
+        }
+    }
+}
+
 /// Props for [`Typography`].
 #[derive(Props, Clone, PartialEq)]
 pub struct TypographyProps {
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
+    /// Applies one type role to this text. Omit it for article content with headings and lists.
+    pub variant: Option<TextRole>,
     /// Any other `<div>` or global attribute.
     #[props(extends = GlobalAttributes, extends = div)]
     pub attributes: Vec<Attribute>,
@@ -355,7 +404,14 @@ pub struct TypographyProps {
 /// Applies Lumen's type scale to plain HTML content inside it.
 #[component]
 pub fn Typography(props: TypographyProps) -> Element {
-    let class = compose([Some("ui-typography"), props.class.as_deref()]);
+    let variant = props
+        .variant
+        .map(|role| format!("ui-typography--{}", role.as_str()));
+    let class = compose([
+        Some("ui-typography"),
+        variant.as_deref(),
+        props.class.as_deref(),
+    ]);
 
     rsx! {
         div { class, ..props.attributes, {props.children} }

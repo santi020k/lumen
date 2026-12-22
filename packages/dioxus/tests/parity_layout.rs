@@ -346,10 +346,26 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         (
+            "section-header-help",
+            rsx! {
+                SectionHeader { title: rsx! { "Members" }, help: "Invited members", help_label: "About access" }
+            },
+        ),
+        (
+            "section-header-inline-help",
+            rsx! {
+                SectionHeader { title: rsx! { "Members" }, help: "Invited members", inline_help: true }
+            },
+        ),
+        (
             "section-header-title",
             rsx! { SectionHeader { count: "  ", heading_level: 3, title: rsx! { "Members" } } },
         ),
         ("stack-default", rsx! { Stack { div { "One" } } }),
+        (
+            "stack-page-gap",
+            rsx! { Stack { gap: GridGap::Page, section { "Band" } } },
+        ),
         (
             "stack-horizontal",
             rsx! {
@@ -414,5 +430,44 @@ fn cases() -> Vec<(&'static str, Element)> {
             "watermark-default",
             rsx! { Watermark { class: "extra", p { "cspell:ignore Csvg Ctext Fsvg Ftext Fwww Body" } } },
         ),
+        ("banner-default", rsx! { Banner { "Archive" } }),
+        (
+            "workspace-panel-default",
+            rsx! { WorkspacePanel { title: rsx! { "Usage" }, p { "Chart" } } },
+        ),
+        (
+            "workspace-panel-rail",
+            rsx! {
+                WorkspacePanel {
+                    actions: rsx! { Button { size: ButtonSize::Sm, "Export" } },
+                    class: "extra",
+                    description: rsx! { "Requests in the last 30 days." },
+                    heading_level: 3,
+                    id: "usage",
+                    layout: WorkspacePanelLayout::Rail,
+                    padded: true,
+                    title: rsx! { "Usage" },
+                    p { "Cards" }
+                }
+            },
+        ),
     ]
+}
+
+#[test]
+fn section_help_is_optional_and_plain_text() {
+    let markup = render(rsx! {
+        SectionHeader {
+            title: rsx! { "Revenue" },
+            help: "<b>Net of refunds.</b>",
+            help_label: "About revenue",
+            inline_help: true,
+        }
+    });
+    assert!(markup.contains("section-header-help"));
+    assert!(markup.contains("About revenue"));
+    assert!(markup.contains("Net of refunds."));
+    assert!(!markup.contains("<b>"));
+    let blank = render(rsx! { SectionHeader { title: rsx! { "Revenue" }, help: " " } });
+    assert!(!blank.contains("section-header-help"));
 }

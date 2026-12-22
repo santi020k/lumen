@@ -331,8 +331,9 @@ line under the title, and `Wide` for a full-width line. Add `ui-table__cell--sec
 `span { class: "ui-table__meta ui-table__narrow", "…" }`.
 
 Renderer notes: in records layout give each `td` a `span { class: "ui-table__label",
-aria_hidden: "true" }` with its column name. The scroll cue measures the frame through
-`onresize`; renderers that do not report element sizes keep it hidden.
+aria_hidden: "true" }` with its column name. The scroll cue measures the frame on mount and
+resize. Browsers and webviews also follow content changes from child components, including
+replacement tables. Renderers that do not report element sizes keep the cue hidden.
 
 ## DataTable
 
@@ -341,6 +342,15 @@ record details, loading and empty rows, and records or condensed layouts. Cells 
 text and an optional sort value. In a number column, cells that do not parse as numbers sort
 after every number in both directions. Without multi-sort, a header cycles ascending,
 descending, then the original order.
+
+With columns, `loading` puts `aria-busy` on the generated table. The adjacent status announces
+`loading_label` outside that busy region. With authored children, the wrapper remains the busy
+element.
+
+On web and webviews, a client sort glides up to 100 visible records into their new order.
+Expanded details follow their record and count toward the limit only once. A controlled table
+waits for `sorting` to change. Manual sorts, larger tables, reduced motion and Dioxus Native
+show the new order immediately.
 
 | Prop                                            | Type                              | Default        | Description                                              |
 | ----------------------------------------------- | --------------------------------- | -------------- | -------------------------------------------------------- |

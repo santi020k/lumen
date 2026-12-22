@@ -13,9 +13,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -39,8 +43,6 @@ import androidx.compose.ui.semantics.password
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,9 +66,9 @@ fun LumenPasswordField(
     var revealed by remember { mutableStateOf(false) }
     val editable = enabled && !readOnly
     LaunchedEffect(editable) { if (!editable) revealed = false }
+    val state = rememberLumenControlledField(value) { text, _ -> if (editable) onValueChange(text) }
     LumenStackedTextField(
-        value = value,
-        onValueChange = { if (editable) onValueChange(it) },
+        state = state,
         modifier = modifier.onFocusChanged { if (!it.isFocused) revealed = false }.semantics {
             contentType = if (newPassword) ContentType.NewPassword else ContentType.Password
             password()
@@ -78,12 +80,12 @@ fun LumenPasswordField(
         invalid = errorMessage != null,
         message = lumenFieldSupportingText(description, errorMessage),
         messageIsError = errorMessage != null,
-        visualTransformation = if (revealed && editable) VisualTransformation.None else PasswordVisualTransformation(),
+        obfuscation = if (revealed && editable) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-        keyboardActions = KeyboardActions(onDone = { if (editable) onSubmit?.invoke() }),
+        onKeyboardAction = { if (editable) onSubmit?.invoke() },
         trailingIcon = {
             LumenIconButton(
-                name = if (revealed && editable) LumenIconName.EyeOff else LumenIconName.Eye,
+                name = if (revealed && editable) LumenChromeIcons.EyeOff else LumenChromeIcons.Eye,
                 size = LumenControlSize.Lg,
                 contentDescription = if (revealed && editable) hideLabel else showLabel,
                 enabled = editable,
@@ -197,74 +199,89 @@ fun LumenInputOTP(
     val activeCell = lumenOtpActiveCell(value.length, length, focused, enabled)
     val message = lumenFieldSupportingText(description, errorMessage)
 
-    BasicTextField(
-        value = value,
-        onValueChange = { proposal ->
-            if (editable) normalizeLumenOtp(proposal, length)?.let { normalized ->
-                if (normalized != value) {
-                    onValueChange(normalized)
-                    if (normalized.length == length) onComplete?.invoke(normalized)
-                }
+    val state = rememberLumenControlledField(value) { normalized, _ ->
+        if (editable) {
+            onValueChange(normalized)
+            if (normalized.length == length) onComplete?.invoke(normalized)
+        }
+    }
+    val digits = length
+    val normalize = remember(digits) {
+        InputTransformation {
+            val proposed = asCharSequence().toString()
+            val normalized = normalizeLumenOtp(proposed, digits)
+            when {
+                normalized == null -> revertAllChanges()
+                normalized != proposed -> replace(0, this.length, normalized)
             }
-        },
-        modifier = modifier.semantics {
-            contentType = ContentType.SmsOtpCode
-            maxTextLength = length
-            if (masked) password()
-            if (errorMessage != null) error(errorMessage)
-        },
-        enabled = enabled,
-        readOnly = readOnly,
-        singleLine = true,
-        textStyle = lumenTextStyle(16.sp, lineHeight = 24.sp).copy(color = Color.Transparent),
-        cursorBrush = SolidColor(Color.Transparent),
-        visualTransformation = if (masked) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done),
-        interactionSource = interaction,
-        decorationBox = { innerTextField ->
-            LumenFieldStack(
-                label = { LumenFieldLabel(label) },
-                field = {
-                    Box {
-                        // The native input stays composed for focus, IME, paste, and autofill, but draws nothing.
-                        Box(Modifier.matchParentSize().alpha(0f)) { innerTextField() }
-                        Row(
-                            // A bounded row lets the weighted cells share the width even inside a horizontal scroll.
-                            modifier = Modifier
-                                .widthIn(max = lumenOtpRowMaxWidth(length))
-                                .alpha(if (enabled) 1f else LumenControlMetrics.DisabledOpacity)
-                                .clearAndSetSemantics {},
-                            horizontalArrangement = Arrangement.spacedBy(LumenOtpCellGap),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            var index = 0
-                            lumenOtpGroups(length).forEachIndexed { group, size ->
-                                if (group > 0) {
-                                    Box(
-                                        Modifier
-                                            .size(LumenOtpDashWidth, LumenOtpDashHeight)
-                                            .background(colors.inkMuted.copy(alpha = LumenOtpDashOpacity), RoundedCornerShape(1.dp))
-                                    )
-                                }
-                                repeat(size) {
-                                    val cell = index
-                                    LumenOtpCell(
-                                        text = lumenOtpCellText(value, cell, masked),
-                                        chrome = lumenOtpCellChrome(colors, active = cell == activeCell, invalid = invalid),
-                                        frame = frame,
-                                        modifier = Modifier.weight(1f, fill = false)
-                                    )
-                                    index += 1
-                                }
+        }
+    }
+    val field = modifier.semantics {
+        contentType = ContentType.SmsOtpCode
+        maxTextLength = length
+        if (masked) password()
+        if (errorMessage != null) error(errorMessage)
+    }
+    val style = lumenTextStyle(16.sp, lineHeight = 24.sp).copy(color = Color.Transparent)
+    val keyboard = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done)
+    val decoration = TextFieldDecorator { innerTextField ->
+        LumenFieldStack(
+            label = { LumenFieldLabel(label) },
+            field = {
+                Box {
+                    // The native input stays composed for focus, IME, paste, and autofill, but draws nothing.
+                    Box(Modifier.matchParentSize().alpha(0f)) { innerTextField() }
+                    Row(
+                        // A bounded row lets the weighted cells share the width even inside a horizontal scroll.
+                        modifier = Modifier
+                            .widthIn(max = lumenOtpRowMaxWidth(length))
+                            .alpha(if (enabled) 1f else LumenControlMetrics.DisabledOpacity)
+                            .clearAndSetSemantics {},
+                        horizontalArrangement = Arrangement.spacedBy(LumenOtpCellGap),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        var index = 0
+                        lumenOtpGroups(length).forEachIndexed { group, size ->
+                            if (group > 0) {
+                                Box(
+                                    Modifier
+                                        .size(LumenOtpDashWidth, LumenOtpDashHeight)
+                                        .background(colors.inkMuted.copy(alpha = LumenOtpDashOpacity), RoundedCornerShape(1.dp))
+                                )
+                            }
+                            repeat(size) {
+                                val cell = index
+                                LumenOtpCell(
+                                    text = lumenOtpCellText(value, cell, masked),
+                                    chrome = lumenOtpCellChrome(colors, active = cell == activeCell, invalid = invalid),
+                                    frame = frame,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                                index += 1
                             }
                         }
                     }
-                },
-                message = { if (message != null) LumenFieldMessage(message, isError = invalid) },
-                textFitsField = false
-            )
-        }
-    )
+                }
+            },
+            message = { if (message != null) LumenFieldMessage(message, isError = invalid) },
+            textFitsField = false
+        )
+    }
+    if (masked) {
+        BasicSecureTextField(
+            state = state, modifier = field, enabled = enabled, readOnly = readOnly,
+            inputTransformation = normalize, textObfuscationMode = TextObfuscationMode.Hidden,
+            textStyle = style, cursorBrush = SolidColor(Color.Transparent), keyboardOptions = keyboard,
+            interactionSource = interaction, decorator = decoration
+        )
+    } else {
+        BasicTextField(
+            state = state, modifier = field, enabled = enabled, readOnly = readOnly,
+            inputTransformation = normalize, lineLimits = TextFieldLineLimits.SingleLine,
+            textStyle = style, cursorBrush = SolidColor(Color.Transparent), keyboardOptions = keyboard,
+            interactionSource = interaction, decorator = decoration
+        )
+    }
 }
 
 /** One decorative code cell: surface fill, small radius, and an 18 sp medium tabular digit. */

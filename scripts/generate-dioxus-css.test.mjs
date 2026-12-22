@@ -5,7 +5,13 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { addAriaStateAliases, buildDioxusCss, embedLocalFontUrls, inlineImports } from './generate-dioxus-css.mjs'
+import {
+  addAriaStateAliases,
+  buildDioxusCss,
+  embedLocalFontUrls,
+  inlineImports,
+  splitFontFaces
+} from './generate-dioxus-css.mjs'
 import { buildDioxusChartPaints, readDioxusChartPaints } from './lib/dioxus-chart-paints.mjs'
 
 test('checkbox and switch state rules gain aria-checked twins', () => {
@@ -16,11 +22,20 @@ test('checkbox and switch state rules gain aria-checked twins', () => {
   assert.match(css, /\.ui-switch\[aria-checked="true"\]::before/u)
 })
 
+test('state aliases follow other pseudo-classes in the same compound selector', () => {
+  const css = addAriaStateAliases('.ui-switch:dir(rtl):checked::before { transform: none; }')
+
+  assert.match(css, /\.ui-switch:dir\(rtl\)\[aria-checked="true"\]::before \{/u)
+
+  assert.equal(addAriaStateAliases('.ui-switch-group:checked, .ui-switch:not(:checked) { a: b; }'), null)
+
+  assert.equal(addAriaStateAliases('.ui-switch .other:checked { a: b; }'), null)
+})
+
 test('aliases reach rules nested in at-rules and nested selectors', () => {
   const css = addAriaStateAliases('@layer a { @media (x) { .ui-field { .ui-checkbox:indeterminate { y: 1; } } } }')
 
   assert.match(css, /\.ui-checkbox\[aria-checked="mixed"\]/u)
-
   assert.match(css, /^@layer a \{/u)
 })
 
@@ -119,28 +134,121 @@ test('external, embedded, non-font and quoted lookalike URLs remain unchanged', 
   assert.equal(await embedLocalFontUrls(css, '/unused/entry.css'), css)
 })
 
+test('font faces move out of the stylesheet, and repeats keep only their first declaration', () => {
+  const inter = '@font-face { font-family: "Lumen Inter"; src: url("data:font/woff2;base64,AAAA"); }'
+  const geist = '@font-face { font-family: "Lumen Geist"; src: url("data:font/woff2;base64,BBBB"); }'
+  const css = [inter, '.a { b: c; }', geist, inter, '@layer theme {', inter, '}', '.d { e: f; }'].join('\n')
+
+  assert.deepEqual(splitFontFaces(css), {
+    css: ['.a { b: c; }', '@layer theme {', '}', '.d { e: f; }'].join('\n'),
+    faces: [inter, geist]
+  })
+})
+
+test('a stylesheet without font faces, or with only lookalike at-rules, is returned unchanged', () => {
+  const css = [
+    '@layer a { .b { c: d; } }',
+    '@font-feature-values Font { @swash { fancy: 1; } }',
+    '@font-faces { a: b; }'
+  ].join('\n')
+
+  assert.deepEqual(splitFontFaces(css), { css, faces: [] })
+})
+
+test('font faces in comments and strings are not rules', () => {
+  const css = [
+    '/* @font-face { font-family: "A"; } */',
+    '.x::before { content: "@font-face { font-family: \\"A\\"; }"; }'
+  ].join('\n')
+
+  const face = '@font-face { font-family: "A"; }'
+
+  assert.deepEqual(splitFontFaces(`${face}\n${css}`), { css, faces: [face] })
+})
+
+test('font face extraction rejects an unterminated rule and stays linear', () => {
+  assert.throws(() => splitFontFaces('@font-face { font-family: "A";'), /Unterminated @font-face/u)
+
+  const rule = '@font-face { font-family: "A"; }\n'
+  const started = performance.now()
+  const { css, faces } = splitFontFaces(`${rule.repeat(50_000)}.a { b: c; }`)
+
+  assert.equal(css, '.a { b: c; }')
+
+  assert.deepEqual(faces, [rule.trim()])
+
+  assert.ok(performance.now() - started < 2000)
+})
+
+test('the bundled stylesheet has no font faces, and the fonts stylesheet declares each face once', async () => {
+  const { css, fonts } = await buildDioxusCss()
+
+  assert.doesNotMatch(css, /@font-face/u)
+
+  assert.doesNotMatch(css, /data:font\/woff2/u)
+
+  const faces = fonts
+    .split('@font-face')
+    .slice(1)
+    .map(rule => rule.slice(0, rule.indexOf('}')))
+
+  assert.ok(faces.length > 0)
+
+  assert.equal(new Set(faces).size, faces.length)
+
+  assert.ok(faces.every(face => face.includes('data:font/woff2;base64,')))
+
+  assert.doesNotMatch(fonts, /url\(["']?\.\.?\/[^)]*\.woff2/u)
+})
+
+test('every theme font in the bundled stylesheet has a face and a system fallback', async () => {
+  const { css, fonts } = await buildDioxusCss()
+  const stacks = [...css.matchAll(/--ui-font(?:-heading|-mono)?:([^;]*);/gu)].map(match => match[1].trim())
+  const families = new Set(stacks.flatMap(stack => stack.split(',').map(family => family.trim())))
+  const lumenFamilies = [...families].filter(family => family.startsWith('"Lumen '))
+
+  assert.ok(lumenFamilies.length > 0)
+
+  for (const family of lumenFamilies) assert.ok(fonts.includes(`font-family: ${family};`), family)
+
+  for (const stack of stacks) {
+    const fallback = stack.split(',').at(-1).trim()
+
+    assert.ok(['sans-serif', 'serif', 'monospace', 'initial', 'inherit'].includes(fallback), stack)
+  }
+})
+
 test('the bundled stylesheet is self-contained and carries the button resets', async () => {
-  const css = await buildDioxusCss()
+  const { css } = await buildDioxusCss()
 
   assert.doesNotMatch(css, /@import/u)
-
-  assert.match(css, /data:font\/woff2;base64,/u)
-
-  assert.doesNotMatch(css, /url\(["']?\.\.?\/[^)]*\.woff2/u)
 
   assert.match(css, /button\.ui-checkbox,\nbutton\.ui-switch \{\n {2}padding: 0;/u)
 
   assert.match(css, /\.ui-checkbox\[aria-checked="mixed"\]/u)
+  assert.ok(css.includes('.ui-switch[aria-checked="true"] > .ui-dioxus-switch-thumb'))
+  assert.ok(css.includes('button[data-ui-dioxus-native]:focus'))
+  assert.ok(css.includes('.ui-tabs [role="tablist"][data-ui-dioxus-native]'))
 })
 
 test('Native SVG presentation attributes preserve canonical paints without selectors', async () => {
   const root = fileURLToPath(new URL('../', import.meta.url))
   const source = await buildDioxusChartPaints(root)
   const records = await readDioxusChartPaints(root)
-  assert.doesNotMatch(source, /var\(|hsl\(|@container|@media|css:|ui-chart__/u)
+  assert.doesNotMatch(source, /var\(|hsl\(|color-mix\(|@container|@media|css:|ui-chart__/u)
   assert.match(source, /preset: "classic", scheme: "dark"/u)
   assert.match(source, /preset: "default", scheme: "light"/u)
   for (const record of records) {
+    const iconColors = Object.fromEntries(record.iconColors)
+    assert.notDeepEqual(iconColors.ink, iconColors['on-brand'])
+    assert.notDeepEqual(iconColors.danger, iconColors['on-danger'])
+    assert.deepEqual(record.colorRoles, records[0].colorRoles)
+    assert.deepEqual(
+      record.colorRoles.filter(([part, key]) => part === 'crosshair' && key === 'stroke'),
+      [['crosshair', 'stroke', 'chart-selection', '']]
+    )
+    assert.ok(record.colorRoles.some(([part, key, role]) => part === 'pie' && key === 'stroke' && role === 'surface'))
+    assert.ok(record.colorRoles.some(([, , role, alpha]) => role === 'chart-grid' && alpha === '0.5'))
     const part = name => Object.fromEntries(record.parts.find(([key]) => key === name)?.[1] ?? [])
     assert.deepEqual(part('sparkline-line'), {
       'vector-effect': 'non-scaling-stroke',
@@ -159,5 +267,24 @@ test('Native SVG presentation attributes preserve canonical paints without selec
     assert.match(part('grid-label').fill, /^rgb\(/u)
     assert.equal(part('grid-label')['text-anchor'], 'end')
     assert.equal(part('compact-labels').display, 'none')
+    assert.equal(part('line').stroke, 'currentColor')
+    assert.equal(part('line-point').stroke, 'currentColor')
+    assert.equal(part('series-2')['stroke-dasharray'], '8 5')
+    assert.equal(part('series-5-8')['stroke-dasharray'], '2 5')
+    assert.equal(part('solid')['stroke-dasharray'], 'none')
+    assert.equal(part('dashed')['stroke-dasharray'], '6 4')
+    assert.equal(part('dotted')['stroke-dasharray'], '1 4')
+    assert.equal(part('range-area')['fill-opacity'], '0.18')
+    assert.equal(part('range-interval')['stroke-opacity'], '0.45')
+    assert.equal(part('scatter-point')['fill-opacity'], '0.72')
+    assert.match(part('scatter-region').fill, /^rgb\(/u)
+    assert.match(part('connector').stroke, /^rgb\(/u)
+    assert.equal(part('heatmap-cell').fill, undefined)
+    assert.notEqual(part('calendar-cell').fill, part('calendar-empty').fill)
+    assert.equal(record.heatmap.length, 6)
+    for (const [, channels] of record.heatmap) {
+      assert.equal(channels.length, 3)
+      assert.ok(channels.every(channel => Number.isInteger(channel) && channel >= 0 && channel <= 255))
+    }
   }
 })

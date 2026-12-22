@@ -25,7 +25,8 @@ import {
   lumenColorMix,
   lumenControlHeights,
   lumenControlMetrics,
-  lumenShadows
+  lumenShadows,
+  lumenTextStyles
 } from './tokens.generated.js'
 
 export const resolveLumenTextColor = (
@@ -81,14 +82,18 @@ export const resolveLumenFontFamilyStyle = (theme: LumenTheme, platform: Platfor
   return { fontFamily: resolveLumenWebFontStack(fontFamily, theme.fontFamilies.sans) }
 }
 
-/**
- * The heading face: Paper's serif headings use Georgia on iOS and the platform serif elsewhere, and every
- * other theme keeps its own family, as web headings follow `--ui-font-heading`.
- */
-export const resolveLumenHeadingFontFamilyStyle = (theme: LumenTheme, platform: PlatformOSType): TextStyle =>
-  theme.appearance?.serifHeadings
+/** An explicit heading face takes precedence over the serif treatment and the body family. */
+export const resolveLumenHeadingFontFamilyStyle = (theme: LumenTheme, platform: PlatformOSType): TextStyle => {
+  const family = platform === 'android' ? theme.appearance?.androidHeadingFamily : theme.appearance?.headingFamily
+  if (family) {
+    const body = theme.appearance?.fontFamily
+    const stack = body ? [body, ...theme.fontFamilies.sans] : theme.fontFamilies.sans
+    return { fontFamily: platform === 'web' ? resolveLumenWebFontStack(family, stack) : family }
+  }
+  return theme.appearance?.serifHeadings
     ? { fontFamily: platform === 'ios' ? 'Georgia' : 'serif' }
     : resolveLumenFontFamilyStyle(theme, platform)
+}
 
 /** Heading weight and tracking; tracking is in em, so it scales with the heading size. */
 const resolveLumenHeadingStyle = (theme: LumenTheme, fontSize: number): TextStyle => {
@@ -102,6 +107,11 @@ const resolveLumenHeadingStyle = (theme: LumenTheme, fontSize: number): TextStyl
 }
 
 const resolveLumenTextMetrics = (theme: LumenTheme, variant: LumenTextVariant): TextStyle => {
+  if (variant === 'display' || variant === 'headline' || variant === 'titleSm') {
+    const role = lumenTextStyles[variant]
+    const fontSize = (role.fontSize * theme.fontSizes.md) / lumenTextStyles.body.fontSize
+    return { fontSize, lineHeight: fontSize * role.lineHeight, ...resolveLumenHeadingStyle(theme, fontSize) }
+  }
   if (variant === 'caption') {
     return { fontSize: theme.fontSizes.xs, lineHeight: (theme.fontSizes.xs * 4) / 3 }
   }
@@ -129,7 +139,11 @@ export const resolveLumenTextStyle = (
   theme: LumenTheme,
   variant: LumenTextVariant,
   platform: PlatformOSType
-): TextStyle => ({ ...resolveLumenTextMetrics(theme, variant), ...resolveLumenFontFamilyStyle(theme, platform) })
+): TextStyle => {
+  const heading = variant === 'title' || variant === 'titleSm' || variant === 'headline' || variant === 'display'
+  const face = heading ? resolveLumenHeadingFontFamilyStyle : resolveLumenFontFamilyStyle
+  return { ...resolveLumenTextMetrics(theme, variant), ...face(theme, platform) }
+}
 
 /** Structural outline width for surfaces. */
 export const resolveLumenBorderWidth = (theme: LumenTheme): number => theme.appearance?.borderWidth ?? 1

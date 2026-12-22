@@ -62,7 +62,8 @@ import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenCard
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIconResource
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenSectionHeader
 import com.santi020k.lumen.LumenSettingsRow
@@ -246,7 +247,7 @@ internal fun PlaygroundGroupBlock(content: @Composable () -> Unit) {
 internal fun PlaygroundGroupRow(
     title: String,
     description: String? = null,
-    icon: LumenIconName? = null,
+    icon: LumenIconResource? = null,
     control: @Composable () -> Unit
 ) {
     LumenSettingsRow(
@@ -270,7 +271,7 @@ internal fun PlaygroundGroupRow(
 internal fun PlaygroundLinkRow(
     title: String,
     description: String?,
-    icon: LumenIconName,
+    icon: LumenIconResource,
     onClick: () -> Unit,
     external: Boolean = false
 ) {
@@ -293,7 +294,7 @@ internal fun PlaygroundLinkRow(
         graphic = { PlaygroundIconTile(icon) },
         control = {
             LumenIcon(
-                LumenIconName.ExternalLink,
+                LumenIcons.ExternalLink,
                 contentDescription = null,
                 size = LumenIconSize.Md,
                 tint = LocalLumenTheme.current.colors.inkMuted
@@ -303,7 +304,7 @@ internal fun PlaygroundLinkRow(
 }
 
 @Composable
-internal fun PlaygroundIconTile(icon: LumenIconName, size: Dp = 36.dp) {
+internal fun PlaygroundIconTile(icon: LumenIconResource, size: Dp = 36.dp) {
     LumenSurface(
         modifier = Modifier.size(size),
         tone = LumenSurfaceTone.Muted,
@@ -468,7 +469,7 @@ internal fun ThemeSwatch(
                         .background(app.brand, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    LumenIcon(LumenIconName.Check, contentDescription = null, size = LumenIconSize.Sm, tint = app.onBrand)
+                    LumenIcon(LumenIcons.Check, contentDescription = null, size = LumenIconSize.Sm, tint = app.onBrand)
                 }
             }
         }

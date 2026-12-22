@@ -25,8 +25,8 @@ const LumenTennisBallIconGraphic = ({
     width={size}
   >
       <Circle cx="12" cy="12" r="10" />
-      <Path d="M2 12A10 10 0 0012 2" />
-      <Path d="M22 12a10 10 0 00-10 10" />
+      <Path d="M2 12A10 10 0 0 0 12 2" />
+      <Path d="M22 12a10 10 0 0 0-10 10" />
   </Svg>
 )
 

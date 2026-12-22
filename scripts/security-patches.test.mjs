@@ -1,4 +1,4 @@
-// cspell:words jscodeshift
+// cspell:words jscodeshift plist
 
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -74,6 +74,24 @@ const listTree = async directory =>
       return `${entryKind(entry)} ${path.replaceAll('\\', '/')}`
     })
     .sort()
+
+test('Expo’s Xcode dependency reads XML property lists through simple-plist', async context => {
+  const playground = createRequire(resolve(root, 'apps/playground-react-native/package.json'))
+  const expo = consumerDependencyRequire(playground, 'expo')
+  const plugins = consumerDependencyRequire(expo, '@expo/config-plugins')
+  const xcode = consumerDependencyRequire(plugins, 'xcode')
+  const plist = xcode('simple-plist')
+  const directory = await mkdtemp(resolve(tmpdir(), 'lumen-xcode-'))
+
+  context.after(() => rm(directory, { recursive: true, force: true }))
+
+  const file = resolve(directory, 'Info.plist')
+  const info = { CFBundleDisplayName: 'Lumen & Friends', UIRequiresFullScreen: true }
+
+  await writeFile(file, plist.stringify(info))
+
+  assert.deepEqual(plist.readFileSync(file), info)
+})
 
 test('Harmony archive extraction preserves its CommonJS consumer contract', async context => {
   const { directory, tar, unpack } = await harmonyArchiveFixture(context, 'lumen-harmony-archive-')
@@ -302,6 +320,60 @@ test('inventory rejects stale installed dependency links even when a patched cop
   assert.equal(instances.get(policy.name).size, 1)
 })
 
+test('dependencies of a linked workspace package are checked against its own project inventory', async context => {
+  const { directory, packageDirectory, policy } = await createFixture(context)
+  const library = resolve(directory, 'packages/library')
+  const sibling = resolve(directory, 'packages/braces')
+  const app = resolve(directory, 'apps/app')
+
+  await mkdir(resolve(library, 'node_modules'), { recursive: true })
+
+  await mkdir(sibling, { recursive: true })
+
+  await mkdir(resolve(app, 'node_modules'), { recursive: true })
+
+  await symlink(packageDirectory, resolve(library, 'node_modules/braces'), 'dir')
+
+  await symlink(library, resolve(app, 'node_modules/library'), 'dir')
+
+  const libraryProject = {
+    path: library,
+    dependencies: { braces: { path: packageDirectory, version: policy.version } }
+  }
+  // pnpm 12.30 lists the linked package's dependency at the workspace directory that shares its name.
+  const linked = {
+    from: 'library',
+    version: 'link:../../packages/library',
+    path: library,
+    dependencies: { braces: { path: sibling, version: policy.version } }
+  }
+  const appProject = { path: app, dependencies: { library: linked } }
+  const instances = await collectPatchedInstances(directory, [libraryProject, appProject], [policy])
+
+  assert.deepEqual([...instances.get(policy.name).keys()], [await realpath(packageDirectory)])
+
+  await assert.rejects(
+    collectPatchedInstances(directory, [appProject], [policy]),
+    /Missing pnpm dependency inventory for linked package: library/u
+  )
+
+  linked.dependencies.braces.version = '3.0.2'
+
+  await assert.rejects(
+    collectPatchedInstances(directory, [libraryProject, appProject], [policy]),
+    /Linked package inventory differs: braces/u
+  )
+
+  linked.dependencies.braces.version = policy.version
+
+  libraryProject.dependencies.braces.path = sibling
+
+  await assert.rejects(
+    collectPatchedInstances(directory, [libraryProject, appProject], [policy]),
+    /Installed resolution differs from lockfile: braces/u
+  )
+})
+
 test('missing or invalid inventory cannot grant an exception', async context => {
   const { directory, policy } = await createFixture(context)
 
@@ -463,7 +535,7 @@ test('published Zod preserves bounded collection validation', async () => {
 })
 
 test('published Forge preserves signature verification and rejects malformed signatures', async () => {
-  const forge = { name: 'node-forge', version: '1.4.4' }
+  const forge = { name: 'node-forge', version: '1.4.5' }
   const inventory = spawnSync('pnpm', ['list', '--recursive', forge.name, '--depth', 'Infinity', '--json'], {
     cwd: root,
     encoding: 'utf8'

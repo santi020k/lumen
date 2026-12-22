@@ -24,16 +24,16 @@ const LumenCalendarCheck2IconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M 19 3 L 5 3" />
-      <Path d="M 21 13 L 21 5" />
-      <Path d="M 21 5 A2 2 0 0 0 19 3" />
-      <Path d="M 3 19 A2 2 0 0 0 5 21" />
-      <Path d="M 3 5 L 3 19" />
-      <Path d="M 5 3 A2 2 0 0 0 3 5" />
+      <Path d="M19 3H5" />
+      <Path d="M21 13V5" />
+      <Path d="M21 5a2 2 0 0 0-2-2" />
+      <Path d="M3 19a2 2 0 0 0 2 2" />
+      <Path d="M3 5v14" />
+      <Path d="M5 3a2 2 0 0 0-2 2" />
       <Path d="m16 19 2 2 4-4" />
       <Path d="M16 2v3" />
       <Path d="M3 9h18" />
-      <Path d="M5 21 L12.5 21" />
+      <Path d="M5 21h7.5" />
       <Path d="M8 2v3" />
   </Svg>
 )

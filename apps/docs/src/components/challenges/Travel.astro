@@ -1,0 +1,437 @@
+---
+import {
+  Checkbox,
+  Form,
+  Icon,
+  Image,
+  Label,
+  Link,
+  RadioCard,
+  RadioGroup,
+  Timeline,
+  TimelineItem
+} from '@santi020k/lumen-astro'
+
+const walks = [
+  { id: 'bay', name: 'Sheltered bay', distance: 7, minutes: 285 },
+  { id: 'beacon', name: 'Lighthouse loop', distance: 12, minutes: 410 },
+  { id: 'cape', name: 'Outer headland', distance: 16, minutes: 455 }
+]
+const start = 11 * 60
+const lastTrain = 18 * 60 + 40
+const transfer = 15
+const cafe = 40
+const clock = (minutes: number) =>
+  [Math.floor(minutes / 60), minutes % 60].map(part => String(part).padStart(2, '0')).join(':')
+const duration = (minutes: number) => {
+  if (minutes < 60) return `${minutes} min`
+  const hours = Math.floor(minutes / 60)
+  return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`
+}
+
+// Keep the sample times and the connection advice on the same clock.
+const plans = walks.flatMap(walk =>
+  [0, cafe].map(stop => {
+    const finish = start + walk.minutes + stop
+    const arrival = finish + transfer
+    const margin = lastTrain - arrival
+    return {
+      key: `${walk.id}-${stop}`,
+      name: walk.name,
+      stop,
+      finish: clock(finish),
+      platform: clock(arrival),
+      margin,
+      recovery: margin + stop > 0 ? 'Skip the café or choose a shorter walk.' : 'Choose a shorter walk.',
+      message: margin > 0 ? `${duration(margin)} to spare` : `Missed by ${duration(-margin)}`
+    }
+  })
+)
+const initial = 'beacon-0'
+---
+
+<div class="cape" id="cape-alder">
+  <header class="coast">
+    <Image
+      src="/demo-media/coast-morning.webp"
+      width={1440}
+      height={960}
+      radius="none"
+      loading="eager"
+      alt="Waves breaking over dark rocks on a misty coastline at sunrise"
+    />
+    <div class="frame">
+      <div class="mast">
+        <span class="wordmark">
+          <svg width="38" height="32" viewBox="0 0 38 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M8 13a11 11 0 0 1 22 0M1 16q9 -4 18 0t18 0M1 22q9 -4 18 0t18 0M1 28q9 -4 18 0t18 0" />
+          </svg>
+          Day return
+        </span>
+        <Link href="#walk" variant="inherit">Plan the walk <Icon decorative name="arrow-down" size="sm" /></Link>
+      </div>
+      <div class="destination">
+        <p class="route">Rail walks &nbsp; / &nbsp; 04 &nbsp; / &nbsp; South coast</p>
+        <h1>Cape Alder</h1>
+        <p>From Northbridge to the cliffs and back in a day.</p>
+      </div>
+      <div class="facts">
+        <div>Round trip <strong>10 h 55 min</strong></div>
+        <div>Last train <strong>{clock(lastTrain)}</strong></div>
+        <div>Local time <strong>UTC +01:00</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="planner frame" id="walk" tabindex="-1">
+    <section>
+      <h2>Pick your path</h2>
+      <p>Every walk starts at 11:00 and includes a picnic. Allow another {transfer} minutes from the trail to the platform.</p>
+      <Form enhance={false} hidden>
+        <RadioGroup>
+          <legend>Walking route</legend>
+          {walks.map(walk => (
+            <RadioCard
+              name="trail"
+              label={walk.name}
+              description={`${walk.distance} km · ${duration(walk.minutes)}`}
+              value={walk.id}
+              checked={walk.id === 'beacon'}
+            />
+          ))}
+        </RadioGroup>
+        <Label><Checkbox name="stop" value={String(cafe)} /> Add a café stop (+{cafe} min)</Label>
+      </Form>
+      <noscript>The itinerary follows the 12 km lighthouse loop without a café stop.</noscript>
+      <div class="margin" role="status" aria-atomic="true">
+        {plans.map(plan => (
+          <div data-plan={plan.key} hidden={plan.key !== initial} class:list={[plan.margin <= 0 && 'late']}>
+            <strong>{plan.message}</strong>
+            <p>
+              You reach platform 2 at {plan.platform}.{' '}
+              {plan.margin > 0 ? `The last train leaves at ${clock(lastTrain)}.` : plan.recovery}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2>On the line</h2>
+      <Timeline aria-label="Day itinerary" role="list">
+        <TimelineItem>
+          <div class="stop">
+            <time datetime="09:10">09:10</time>
+            <div><strong>Northbridge</strong><p>Take the coastal train from platform 3.</p></div>
+          </div>
+        </TimelineItem>
+        <TimelineItem>
+          <div class="stop">
+            <time datetime="10:35">10:35</time>
+            <div><strong>Cape Alder</strong><p>From platform 1, take the footbridge to the harbor.</p></div>
+          </div>
+        </TimelineItem>
+        <TimelineItem>
+          <div class="stop">
+            <time datetime={clock(start)}>{clock(start)}</time>
+            <div>
+              {plans.map(plan => (
+                <div data-plan={plan.key} hidden={plan.key !== initial}>
+                  <strong>{plan.name}</strong>
+                  <p>{plan.stop > 0 && 'Stop for coffee on the way. '}Leave the trail at {plan.finish} for the {transfer}-minute walk back.</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </TimelineItem>
+        <TimelineItem>
+          {plans.map(plan => (
+            <div data-plan={plan.key} hidden={plan.key !== initial}>
+              <div class="stop">
+                <time datetime={plan.platform}>{plan.platform}</time>
+                <div>
+                  <strong>Cape Alder · Platform 2</strong>
+                  <p>{plan.margin > 0
+                    ? `Board the ${clock(lastTrain)} for Northbridge. Arrive at 20:05.`
+                    : `The last train left at ${clock(lastTrain)}. Change your route to return today.`}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </TimelineItem>
+      </Timeline>
+    </section>
+  </div>
+
+  <footer class="frame">
+    <p>Fictional route and timetable · AI-generated coastal scene</p>
+    <Link href="#cape-alder">Back to the coast</Link>
+  </footer>
+</div>
+
+<script>
+  const mountCoast = () => {
+    const planner = document.querySelector('#walk')
+    const form = planner?.querySelector('form')
+    if (!planner || !form?.hidden) return
+    const plans = planner.querySelectorAll<HTMLElement>('[data-plan]')
+    const update = () => {
+      const data = new FormData(form)
+      const route = data.get('trail')
+      const stop = data.get('stop') ?? '0'
+      if (typeof route !== 'string' || typeof stop !== 'string') return
+      const key = `${route}-${stop}`
+      for (const plan of plans) plan.hidden = plan.dataset.plan !== key
+    }
+    form.addEventListener('change', update)
+    update()
+    form.hidden = false
+  }
+
+  mountCoast()
+  document.addEventListener('astro:page-load', mountCoast)
+</script>
+
+<style>
+  .cape {
+    --canvas: 184 46% 10%;
+    --surface: 184 40% 13%;
+    --surface-muted: 184 39% 16%;
+    --surface-strong: 184 35% 21%;
+    --line: 183 16% 35%;
+    --ink: 57 45% 94%;
+    --ink-soft: 170 20% 81%;
+    --ink-muted: 170 16% 74%;
+    --brand: 73 83% 75%;
+    --brand-solid: var(--brand);
+    --brand-soft: 165 26% 20%;
+    --on-brand: var(--canvas);
+    --warning: 29 100% 76%;
+    --ui-radius-lg: 0.375rem;
+    color-scheme: dark;
+    background: hsl(var(--canvas));
+    color: hsl(var(--ink));
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+    scroll-margin-top: 3rem;
+  }
+
+  .cape :global([hidden]) {
+    display: none;
+  }
+
+  p,
+  h1,
+  h2 {
+    margin: 0;
+  }
+
+  .frame {
+    width: min(100% - 2.5rem, 72rem);
+    margin-inline: auto;
+  }
+
+  .coast {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .coast :global(img),
+  .coast::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-position: center 58%;
+  }
+
+  .coast::after {
+    content: "";
+    background:
+      linear-gradient(to right, hsl(var(--canvas) / 0.61), transparent 83%),
+      linear-gradient(to bottom, hsl(var(--canvas) / 0.95), hsl(var(--canvas) / 0.68) 16%, hsl(var(--canvas) / 0.06) 35%, hsl(var(--canvas) / 0.78) 74%, hsl(var(--canvas)));
+  }
+
+  .coast .frame {
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(26rem, 60svh, 42rem);
+    padding-top: clamp(1.25rem, 3.5vw, 3rem);
+    gap: var(--ui-space-xl);
+  }
+
+  .mast,
+  .facts,
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--ui-space-group);
+  }
+
+  .wordmark,
+  .mast :global(a) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ui-space-related);
+  }
+
+  .mast {
+    font-size: 0.9375rem;
+    font-weight: 550;
+  }
+
+  .wordmark {
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+  }
+
+  .destination {
+    margin-top: auto;
+    width: fit-content;
+    max-width: 100%;
+    font-size: clamp(1rem, 1.75vw, 1.25rem);
+    text-shadow: 0 2px 12px hsl(var(--canvas) / 0.7);
+  }
+
+  .route {
+    font: 600 0.8125rem/1.4 var(--ui-font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: var(--ui-space-related) 0 var(--ui-space-group);
+    font-size: clamp(2.75rem, 13vw, 10rem);
+    font-weight: 550;
+    letter-spacing: -0.08em;
+    line-height: 0.96;
+  }
+
+  .facts {
+    border-block: 1px solid hsl(var(--ink) / 0.34);
+    padding-block: var(--ui-space-group);
+    justify-content: start;
+    gap: var(--ui-space-md) clamp(1rem, 6vw, 5rem);
+    font-size: 0.875rem;
+  }
+
+  .facts strong {
+    margin-inline-start: var(--ui-space-sm);
+    font-size: 1.0625rem;
+    color: hsl(var(--brand));
+    white-space: nowrap;
+  }
+
+  .planner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.5rem, 7vw, 6rem);
+    padding-block: clamp(2rem, 4vw, 4rem);
+    scroll-margin-top: 3rem;
+  }
+
+  h2 {
+    margin-bottom: var(--ui-space-group);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.055em;
+  }
+
+  .planner p {
+    color: hsl(var(--ink-soft));
+    max-width: 54ch;
+  }
+
+  .planner :global(form) {
+    margin-block: var(--ui-space-xl);
+    gap: var(--ui-space-group);
+  }
+
+  .planner :global(label) {
+    cursor: pointer;
+  }
+
+  .margin {
+    color: hsl(var(--brand));
+    border-inline-start: 2px solid currentColor;
+    padding-inline-start: var(--ui-space-group);
+    margin-top: var(--ui-space-xl);
+  }
+
+  .margin:has(.late:not([hidden])) {
+    color: hsl(var(--warning));
+  }
+
+  .margin strong {
+    font-size: 1.5rem;
+    letter-spacing: -0.035em;
+  }
+
+  .cape :global([data-slot="timeline"]) {
+    margin-top: var(--ui-space-xl);
+  }
+
+  .stop {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--ui-space-xs) var(--ui-space-group);
+    font-size: 1rem;
+  }
+
+  .stop > div {
+    flex: 1 1 12rem;
+  }
+
+  .stop strong {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: hsl(var(--ink));
+  }
+
+  time {
+    color: hsl(var(--brand));
+    font: 500 1rem/1.5 var(--ui-font-mono);
+  }
+
+  footer {
+    border-top: 1px solid hsl(var(--line));
+    padding-block: var(--ui-space-xl);
+    font-size: 0.875rem;
+    color: hsl(var(--ink-soft));
+  }
+
+  @media (width >= 50rem) {
+    .planner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 35rem) {
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .facts strong {
+      display: block;
+      margin: 0;
+    }
+
+    .facts div:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .facts div:last-child strong {
+      display: inline;
+      margin-inline-start: var(--ui-space-xs);
+      font-size: inherit;
+    }
+  }
+</style>

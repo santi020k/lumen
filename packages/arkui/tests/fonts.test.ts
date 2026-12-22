@@ -11,7 +11,8 @@ describe('bundled font catalog', () => {
       'Lumen Inter',
       'Lumen Bricolage Grotesque',
       'Lumen Montserrat',
-      'Lumen Geist'
+      'Lumen Geist',
+      'Lumen JetBrains Mono'
     ])
 
     for (const family of Object.values(LumenFontFamily).filter(value => value !== LumenFontFamily.System)) {

@@ -15,6 +15,9 @@ test('reduced motion keeps primary actions and interactive cards stationary', as
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPreview(page, 'button')
   const action = page.locator('.component-doc-preview').getByRole('button', { name: 'Default', exact: true })
+  await action.evaluate(element => {
+    element.setAttribute('data-lumen-preset', 'aura')
+  })
   await action.hover()
   await expect(action).toHaveCSS('transform', 'none')
   await page.mouse.down()
@@ -23,8 +26,62 @@ test('reduced motion keeps primary actions and interactive cards stationary', as
 
   await openPreview(page, 'card')
   const card = page.locator('.component-doc-preview .ui-card--interactive').first()
+  await card.evaluate(element => {
+    element.setAttribute('data-ui-motion', 'expressive')
+  })
   await card.hover()
   await expect(card).toHaveCSS('transform', 'none')
+})
+
+test('a local reduction overrides nested motion presets and intensities', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await openPreview(page, 'card')
+  const preview = page.locator('.component-doc-preview').first()
+  const action = preview.getByRole('button', { name: 'Choose plan', exact: true })
+  const card = preview.locator('.ui-card--interactive').first()
+  const token = (locator: Locator, name: string) =>
+    locator.evaluate((element, key) => Number.parseFloat(getComputedStyle(element).getPropertyValue(key)), name)
+  const travel = async () => ({
+    press: await token(action, '--ui-press-scale'),
+    lift: await token(card, '--ui-hover-lift')
+  })
+
+  await action.evaluate(element => {
+    element.setAttribute('data-lumen-preset', 'aura')
+  })
+  await card.evaluate(element => {
+    element.setAttribute('data-ui-motion', 'expressive')
+  })
+  expect(await travel()).toEqual({ press: 0.95, lift: -4 })
+
+  await preview.evaluate(element => {
+    element.setAttribute('data-ui-motion', 'reduce')
+  })
+  expect(await travel()).toEqual({ press: 1, lift: 0 })
+
+  await preview.evaluate(element => {
+    element.removeAttribute('data-ui-motion')
+  })
+  expect(await travel()).toEqual({ press: 0.95, lift: -4 })
+})
+
+test('a scoped title role sizes only the intended error state', async ({ page }) => {
+  await openPreview(page, 'error-state')
+  const preview = page.locator('.component-doc-preview')
+  const titles = preview.locator('[data-slot="error-state-title"]')
+  const siblingSize = await titles.nth(1).evaluate(element => getComputedStyle(element).fontSize)
+
+  await preview
+    .locator('.ui-error-state')
+    .first()
+    .evaluate(element => {
+      element.style.setProperty('--ui-text-title', '26px')
+      element.style.setProperty('--ui-text-title-leading', '1.5')
+    })
+
+  await expect(titles.first()).toHaveCSS('font-size', '26px')
+  await expect(titles.first()).toHaveCSS('line-height', '39px')
+  await expect(titles.nth(1)).toHaveCSS('font-size', siblingSize)
 })
 
 test('tonal cards remain flat and opaque in light and dark schemes', async ({ page }) => {
@@ -124,7 +181,7 @@ for (const tone of ['danger', 'success']) {
   })
 }
 
-test('nested santi020k light success foreground stops at an inner theme boundary', async ({ page }) => {
+test('nested santi020k success colors stop at an inner theme boundary', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPreview(page, 'button')
   const preview = page.locator('.component-doc-preview')
@@ -132,7 +189,14 @@ test('nested santi020k light success foreground stops at an inner theme boundary
     element.setAttribute('data-theme', 'santi020k-light')
   })
   const button = preview.getByRole('button', { name: 'Publish update', exact: true })
-  await expect(button).toHaveCSS('color', 'rgb(0, 0, 0)')
+  await expect(button).toHaveCSS('background-color', 'rgb(48, 105, 73)')
+  await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
+
+  await preview.evaluate(element => {
+    element.setAttribute('data-theme', 'santi020k-dark')
+  })
+  await expect(button).toHaveCSS('background-color', 'rgb(135, 181, 156)')
+  await expect(button).toHaveCSS('color', 'rgb(20, 20, 20)')
 
   await button.evaluate(element => {
     const inner = document.createElement('div')
@@ -140,6 +204,7 @@ test('nested santi020k light success foreground stops at an inner theme boundary
     element.before(inner)
     inner.append(element)
   })
+  await expect(button).toHaveCSS('background-color', 'rgb(26, 112, 75)')
   await expect(button).toHaveCSS('color', 'rgb(255, 255, 255)')
 })
 

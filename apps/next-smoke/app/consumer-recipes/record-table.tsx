@@ -1,5 +1,5 @@
 // biome-ignore-all lint/a11y/noRedundantRoles: the records layout changes table display, so explicit roles keep table semantics.
-import { Table } from '@santi020k/lumen-react'
+import { Table, TableCell } from '@santi020k/lumen-react'
 import type { ReactNode } from 'react'
 
 interface RecordColumn<Row> {
@@ -27,9 +27,9 @@ export const RecordTable = <Row,>({
       <thead role="rowgroup">
         <tr role="row">
           {columns.map(column => (
-            <th key={column.key} role="columnheader" scope="col">
+            <TableCell header key={column.key} role="columnheader">
               {column.label}
-            </th>
+            </TableCell>
           ))}
         </tr>
       </thead>
@@ -37,12 +37,9 @@ export const RecordTable = <Row,>({
         {rows.map(row => (
           <tr key={rowKey(row)} role="row">
             {columns.map(column => (
-              <td className={column.wide ? 'ui-table__cell--wide' : undefined} key={column.key} role="cell">
-                <span aria-hidden="true" className="ui-table__label">
-                  {column.label}
-                </span>
+              <TableCell key={column.key} label={column.label} record={column.wide ? 'wide' : undefined} role="cell">
                 <div className="ui-table__value">{column.render(row)}</div>
-              </td>
+              </TableCell>
             ))}
           </tr>
         ))}

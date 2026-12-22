@@ -6,9 +6,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontListFontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.font.ResourceFont
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import org.junit.Assert.assertEquals
@@ -21,7 +19,16 @@ import org.junit.Test
 
 class NamedThemeTest {
     @Test
-    fun classicPreservesTealActionsAndBundledMontserrat() {
+    fun onlySystemFollowsTheDeviceAppearance() {
+        for (systemDark in listOf(false, true, false)) {
+            assertEquals(systemDark, LumenColorScheme.System.isDark(systemDark))
+            assertTrue(LumenColorScheme.Dark.isDark(systemDark))
+            assertFalse(LumenColorScheme.Light.isDark(systemDark))
+        }
+    }
+
+    @Test
+    fun classicPreservesTealActionsAndNamesMontserrat() {
         val definition = LumenNamedThemes.Classic
         assertEquals("Montserrat", definition.typography?.family)
         assertEquals(LumenThemeRadii(6f, 10f, 12f), definition.radii)
@@ -70,11 +77,13 @@ class NamedThemeTest {
     }
 
     @Test
-    fun foundationPresetsAndSanti020kUseInterWhilePaperKeepsTheSystemFont() {
-        // The foundation scope (default or Glass) has no named theme and takes bundled Inter, as on the web.
+    fun foundationPresetsAndSanti020kUseTheFoundationHeadingStyleInTheSystemFont() {
+        // The foundation scope (default or Glass) has no named theme. It names Inter, as on the web,
+        // and draws the system font until an app adds lumen-compose-fonts and opts in.
         assertEquals(LumenFoundationTypography, lumenScopeTypography(null))
         assertEquals("Inter", LumenFoundationTypography.family)
-        assertEquals(R.font.lumen_inter, LumenFoundationTypography.fontResource)
+        assertNull(LumenFoundationTypography.fontFamily)
+        assertEquals(700, LumenFoundationTypography.headingWeight)
         // santi020k names Inter like the site and keeps the foundation heading style.
         assertEquals(LumenFoundationTypography, lumenScopeTypography(LumenNamedThemes.Santi020k))
         assertNull(lumenScopeTypography(LumenNamedThemes.Paper))
@@ -84,7 +93,6 @@ class NamedThemeTest {
     fun newThemesCarryTheirTypographyShapeElevationAndDensity() {
         val luminous = LumenNamedThemes.Luminous
         assertEquals("Manrope", luminous.typography?.family)
-        assertEquals(R.font.lumen_manrope, luminous.typography?.fontResource)
         assertEquals(700, luminous.typography?.headingWeight)
         assertEquals(LumenControlShape.Pill, luminous.controlShape)
         assertEquals(LumenThemeElevation.Soft, luminous.elevation)
@@ -108,7 +116,6 @@ class NamedThemeTest {
 
         val classic = LumenNamedThemes.Classic
         assertEquals("Montserrat", classic.typography?.family)
-        assertEquals(R.font.lumen_montserrat, classic.typography?.fontResource)
         assertEquals(10f, classic.radii?.md)
         assertNull(classic.controlShape)
         assertNull(classic.elevation)
@@ -119,7 +126,6 @@ class NamedThemeTest {
 
         val studio = LumenNamedThemes.Studio
         assertEquals("Inter", studio.typography?.family)
-        assertEquals(R.font.lumen_inter, studio.typography?.fontResource)
         assertEquals(600, studio.typography?.headingWeight)
         assertEquals(-0.02f, studio.typography?.headingTracking)
         assertEquals(LumenThemeRadii(4f, 6f, 8f), studio.radii)
@@ -171,7 +177,6 @@ class NamedThemeTest {
     fun auraCarriesGeistGlowRoundedRadiiAndAGradientAroundItsSolidBrand() {
         val aura = LumenNamedThemes.Aura
         assertEquals("Geist", aura.typography?.family)
-        assertEquals(R.font.lumen_geist, aura.typography?.fontResource)
         assertEquals(600, aura.typography?.headingWeight)
         assertEquals(-0.03f, aura.typography?.headingTracking)
         assertEquals(LumenThemeRadii(8f, 12f, 20f), aura.radii)
@@ -212,6 +217,7 @@ class NamedThemeTest {
             LumenNamedThemes.Voltage,
             LumenNamedThemes.Signal,
             LumenNamedThemes.Classic,
+            LumenNamedThemes.Mono,
             LumenNamedThemes.Studio
         )
         for (theme in solid) {
@@ -245,22 +251,28 @@ class NamedThemeTest {
     }
 
     @Test
-    fun variableFontFamilyCoversBodyAndHeadingWeights() {
-        val typography = LumenThemeTypography("Display", fontResource = 7, headingWeight = 800, headingTracking = -0.04f)
-        assertEquals(listOf(400, 500, 600, 700, 800), typography.fontWeights)
-        assertEquals(listOf(400, 500, 600, 700), typography.copy(headingWeight = 600).fontWeights)
+    fun namedThemesDrawTheSystemFontUntilAnAppOptsIn() {
+        assertEquals("JetBrains Mono", LumenNamedThemes.Mono.typography?.family)
+        with(LumenNamedThemes) { listOf(Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Santi020k) }
+            .mapNotNull { it.typography }
+            .forEach { assertNull(it.fontFamily) }
+    }
 
-        val family = typography.fontFamily()
-        assertTrue(family is FontListFontFamily)
-        val fonts = (family as FontListFontFamily).fonts.filterIsInstance<ResourceFont>()
-        assertEquals(typography.fontWeights, fonts.map { it.weight.weight })
-        assertTrue(fonts.all { it.resId == 7 })
-        assertEquals(800f, fonts.last().variationSettings.settings.single().toVariationValue(null))
+    @Test
+    fun headingFamilyCanBeSetIndependentlyOfTheBodyOrAnExplicitTypography() {
+        val theme = LumenThemeTypography("Body", 700, 0f, FontFamily.SansSerif, FontFamily.Serif)
+        val paired = Typography().withLumenTypography(theme, theme.fontFamily)
+        assertEquals(FontFamily.Serif, paired.headlineMedium.fontFamily)
+        assertEquals(FontFamily.Serif, paired.titleLarge.fontFamily)
+        assertEquals(FontFamily.SansSerif, paired.bodyMedium.fontFamily)
+        assertEquals(FontFamily.SansSerif, paired.labelSmall.fontFamily)
+        val supplied = Typography().withLumenTypography(theme, null, null)
+        assertEquals(Typography().headlineMedium.fontFamily, supplied.headlineMedium.fontFamily)
     }
 
     @Test
     fun scopedTypographyAppliesFamilyEverywhereAndHeadingTreatmentToHeadings() {
-        val theme = LumenThemeTypography("Display", fontResource = 7, headingWeight = 650, headingTracking = -0.03f)
+        val theme = LumenThemeTypography("Display", headingWeight = 650, headingTracking = -0.03f)
         val family = FontFamily.Monospace
         val themed = Typography().withLumenTypography(theme, family)
 
@@ -278,11 +290,10 @@ class NamedThemeTest {
 
     @Test
     fun newTreatmentsRejectInvalidValues() {
-        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography(" ", 7, 700, 0f) }
-        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 0, 700, 0f) }
-        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 7, 0, 0f) }
-        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 7, 1001, 0f) }
-        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 7, 700, Float.NaN) }
+        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography(" ", 700, 0f) }
+        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 0, 0f) }
+        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 1001, 0f) }
+        assertThrows(IllegalArgumentException::class.java) { LumenThemeTypography("Display", 700, Float.NaN) }
         val base = LumenNamedThemes.Paper
         assertThrows(IllegalArgumentException::class.java) { base.copy(borderWidth = 0.5f) }
         assertThrows(IllegalArgumentException::class.java) { base.copy(borderWidth = 3.5f) }
@@ -291,14 +302,12 @@ class NamedThemeTest {
     }
 
     @Test
-    fun variableFontsFallBackToTheInheritedFamilyBeforeApi26() {
-        val typography = LumenThemeTypography("Display", fontResource = 7, headingWeight = 800, headingTracking = -0.04f)
-        assertNull(typography.fontFamilyOrNull(23))
-        assertNull(typography.fontFamilyOrNull(25))
-        assertEquals(typography.fontFamily(), typography.fontFamilyOrNull(26))
+    fun themesWithoutAFontKeepTheInheritedFamily() {
+        val typography = LumenThemeTypography("Display", headingWeight = 800, headingTracking = -0.04f)
+        assertNull(lumenScopedFontFamily(typography, inheritsTypography = true))
 
         val base = Typography()
-        val themed = base.withLumenTypography(typography, typography.fontFamilyOrNull(23))
+        val themed = base.withLumenTypography(typography, lumenScopedFontFamily(typography, true))
         assertEquals(base.bodyLarge.fontFamily, themed.bodyLarge.fontFamily)
         assertEquals(base.headlineSmall.fontFamily, themed.headlineSmall.fontFamily)
         assertEquals(FontWeight(800), themed.headlineSmall.fontWeight)
@@ -307,13 +316,17 @@ class NamedThemeTest {
 
     @Test
     fun suppliedTypographyKeepsItsFontFamilies() {
-        val typography = LumenThemeTypography("Display", fontResource = 7, headingWeight = 700, headingTracking = -0.03f)
-        assertNull(lumenScopedFontFamily(typography, inheritsTypography = false, sdkInt = 34))
-        assertNull(lumenScopedFontFamily(typography, inheritsTypography = true, sdkInt = 23))
-        assertEquals(typography.fontFamily(), lumenScopedFontFamily(typography, inheritsTypography = true, sdkInt = 34))
+        val typography = LumenThemeTypography(
+            "Display",
+            headingWeight = 700,
+            headingTracking = -0.03f,
+            fontFamily = FontFamily.Monospace
+        )
+        assertNull(lumenScopedFontFamily(typography, inheritsTypography = false))
+        assertEquals(FontFamily.Monospace, lumenScopedFontFamily(typography, inheritsTypography = true))
 
         val supplied = Typography(bodyLarge = Typography().bodyLarge.copy(fontFamily = FontFamily.Serif))
-        val themed = supplied.withLumenTypography(typography, lumenScopedFontFamily(typography, false, 34))
+        val themed = supplied.withLumenTypography(typography, lumenScopedFontFamily(typography, false))
         assertEquals(FontFamily.Serif, themed.bodyLarge.fontFamily)
         assertEquals(FontWeight(700), themed.titleLarge.fontWeight)
     }

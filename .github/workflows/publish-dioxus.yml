@@ -86,6 +86,8 @@ jobs:
           cargo fmt --check
           cargo clippy --all-targets --locked -- -D warnings
           cargo test --locked --features brand-icons
+          cargo test --locked --no-default-features --lib
+          cargo test --locked --features fonts --test styles
           cargo package --locked
 
   publish:
@@ -176,9 +178,15 @@ jobs:
           fn main() {
               let html = dioxus_ssr::render_element(rsx! {
                   LumenStyles {}
-                  Button { "Ready" }
+                  LumenTheme { preset: LumenPreset::Mono,
+                      Button { "Ready" }
+                      Icon { name: "trash" }
+                      FormattedNumber { value: 1234.5, locale: "de-DE" }
+                  }
               });
               assert!(html.contains("ui-button"), "lumen-dioxus did not render a Lumen button");
+              assert!(html.contains("lucide-trash"), "runtime icons unavailable");
+              assert!(html.contains("1.234,5"), "localized numbers unavailable");
           }
           RUST
 

@@ -74,6 +74,16 @@
   --lumen-logo-mark: 217 30% 20%;
 }
 
+/* Docs chrome shadows. Ink is near-white in dark schemes, where an ink shadow reads as a glow. */
+:root {
+  --docs-shadow-color: var(--ink);
+}
+
+:root:is([data-theme="dark"], [data-theme$="-dark"]):not([data-lumen-scheme="light"]),
+:root[data-lumen-scheme="dark"] {
+  --docs-shadow-color: 0 0% 0%;
+}
+
 :root[data-lumen-preset] {
   --app-font-sans: var(--ui-font);
   --app-font-display: var(--ui-font);
@@ -110,7 +120,7 @@
   border-radius: 0.75rem;
   background: hsl(var(--surface));
   padding: clamp(0.75rem, 3vw, 2.25rem) clamp(0.75rem, 3vw, 2rem);
-  box-shadow: 0 1px 2px hsl(var(--ink) / 0.04);
+  box-shadow: 0 1px 2px hsl(var(--docs-shadow-color) / 0.04);
 
   /* Top-layer overlays (dialogs, popovers, menus) are positioned by Lumen; the stacking margin
      would push them below the viewport top. */
@@ -130,14 +140,14 @@
   & :where(p, span, div:not([class])) > .ui-avatar + .ui-avatar,
   & :where(p, span, div:not([class])) > .ui-toggle + .ui-toggle {
     margin-top: 0;
-    margin-left: 0.6rem;
+    margin-inline-start: 0.6rem;
   }
 
   /* Toolbars and button groups own their control spacing; the loose-row margin would split them. */
   &
     :is(.ui-toolbar, [role="toolbar"], .ui-button-group, .ui-toggle-group, .ui-message-actions, .ui-prompt-suggestions)
     :is(.ui-button, .ui-toggle) {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
 
@@ -176,7 +186,7 @@ body {
 
 .lumen-logo > svg:first-child {
   overflow: visible;
-  filter: drop-shadow(0 0.45rem 0.95rem hsl(var(--ink) / 0.12));
+  filter: drop-shadow(0 0.45rem 0.95rem hsl(var(--docs-shadow-color) / 0.12));
 }
 
 .lumen-logo__wordmark {
@@ -201,7 +211,7 @@ body {
 
 .docs-site-header:has(.docs-header-shell[data-scrolled="true"]) {
   background: hsl(var(--canvas) / 0.94);
-  box-shadow: 0 16px 40px -28px hsl(var(--ink) / 0.32);
+  box-shadow: 0 16px 40px -28px hsl(var(--docs-shadow-color) / 0.32);
 }
 
 .docs-header-shell {
@@ -263,15 +273,6 @@ body {
   padding: 0;
 }
 
-.docs-nav-link:hover {
-  color: hsl(var(--ink));
-}
-
-.docs-nav-track .docs-nav-link:hover,
-.docs-nav-track .docs-nav-link[aria-current="page"] {
-  background: transparent;
-}
-
 .docs-nav-track .docs-nav-link[aria-current="page"] {
   color: hsl(var(--brand));
 }
@@ -308,9 +309,18 @@ body {
   transition: color 200ms ease;
 }
 
+.docs-nav-link:hover {
+  color: hsl(var(--ink));
+}
+
 .docs-nav-link:focus-visible {
   outline: 2px solid hsl(var(--brand));
   outline-offset: 2px;
+}
+
+.docs-nav-track .docs-nav-link:hover,
+.docs-nav-track .docs-nav-link[aria-current="page"] {
+  background: transparent;
 }
 
 .docs-nav-link--active {
@@ -341,52 +351,39 @@ body {
   container-type: inline-size;
   width: min(calc(100% - 2rem), 44rem);
   max-width: 44rem;
-  overflow: auto;
   padding: 1.1rem;
 }
 
-.docs-global-search-dialog[open] {
-  display: flex;
-  flex-direction: column;
+.docs-global-search-dialog .ui-dialog-header,
+.docs-global-search-dialog .ui-search-dialog__body {
+  padding: 0;
 }
 
-.docs-global-search-dialog__header {
-  flex: none;
-}
-
-.docs-global-search-dialog__header h2 {
-  margin: 0;
-  padding-right: 3rem;
+.docs-global-search-dialog .ui-dialog-title {
   color: hsl(var(--ink));
-  font-family: var(--app-font-display), "Montserrat", sans-serif;
+  font-family: var(--app-font-display);
   font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
 
-.docs-global-search-dialog__header p {
+.docs-global-search-dialog :where(.ui-dialog-header) p {
   margin: 0.2rem 0 0;
   color: hsl(var(--ink-muted));
   font-size: 0.78rem;
   line-height: 1.5;
 }
 
-.docs-global-search-dialog__close {
-  position: absolute;
-  top: 0.8rem;
-  right: 0.8rem;
-  margin: 0;
+.docs-global-search-dialog .ui-dialog-close {
   color: hsl(var(--ink-muted));
 }
 
-.docs-global-search-dialog__search .ui-search-field {
+.docs-global-search-dialog .ui-search-field {
   min-height: 3rem;
 }
 
-.docs-global-search-dialog__search {
-  display: flex;
-  min-height: 0;
-  flex-direction: column;
+.docs-global-search-dialog .ui-search-dialog__body {
+  padding-block-start: 0.75rem;
 }
 
 .docs-header-github {
@@ -558,7 +555,7 @@ body {
 .docs-site-footer__statement h2 {
   margin: 0;
   color: hsl(var(--ink));
-  font-family: var(--app-font-display), "Montserrat", sans-serif;
+  font-family: var(--app-font-display);
   font-size: clamp(2rem, 3vw, 2.65rem);
   font-weight: 800;
   letter-spacing: -0.045em;
@@ -585,7 +582,21 @@ body {
   background: hsl(var(--line));
 }
 
-.docs-site-footer__directory {
+.docs-site-footer .docs-site-footer__directory {
+  border: 0;
+  background: transparent;
+}
+
+.docs-site-footer [data-slot="site-footer-inner"] {
+  gap: 0;
+  padding: 0;
+}
+
+.docs-site-footer [data-slot="site-footer-group"] {
+  gap: 0;
+}
+
+.docs-site-footer [data-slot="site-footer-top"] {
   display: grid;
   grid-template-columns: minmax(12rem, 0.75fr) minmax(0, 2fr);
   gap: 4rem;
@@ -617,13 +628,13 @@ body {
   font-weight: 600;
 }
 
-.docs-site-footer__nav {
+.docs-site-footer [data-slot="site-footer-nav"] {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.75rem;
 }
 
-.docs-site-footer__nav h2 {
+.docs-site-footer [data-slot="site-footer-nav"] :where(h2) {
   margin: 0 0 1rem;
   color: hsl(var(--ink));
   font-size: 0.75rem;
@@ -631,7 +642,7 @@ body {
   line-height: 1.5;
 }
 
-.docs-site-footer__nav ul {
+.docs-site-footer [data-slot="site-footer-nav"] ul {
   display: grid;
   gap: 0.5rem;
   padding: 0;
@@ -639,7 +650,7 @@ body {
   list-style: none;
 }
 
-.docs-site-footer__nav a {
+.docs-site-footer [data-slot="site-footer-nav"] :where(a) {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -651,12 +662,22 @@ body {
   text-decoration: none;
 }
 
-.docs-site-footer__nav a:hover,
-.docs-site-footer__meta a:hover {
+.docs-site-footer [data-slot="site-footer-legal"] :where(a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 1.5rem;
+  color: hsl(var(--ink));
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.docs-site-footer [data-slot="site-footer-nav"] :where(a):hover,
+.docs-site-footer [data-slot="site-footer-legal"] :where(a):hover {
   color: hsl(var(--brand));
 }
 
-.docs-site-footer__meta {
+.docs-site-footer [data-slot="site-footer-legal"] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
@@ -669,18 +690,8 @@ body {
   line-height: 1.65;
 }
 
-.docs-site-footer__meta p {
+.docs-site-footer [data-slot="site-footer-legal"] :where(p) {
   margin: 0;
-}
-
-.docs-site-footer__meta a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  min-height: 1.5rem;
-  color: hsl(var(--ink));
-  font-weight: 600;
-  text-decoration: none;
 }
 
 /* Keep Markdown defaults outside public Code and CodeTabs components. */
@@ -830,178 +841,91 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-weight: 500;
 }
 
-.docs-search__results > [role="option"] {
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
-}
-
 .docs-platform-select .ui-select__list [role="option"] {
   min-height: 2.75rem;
   padding-inline: 0.75rem;
   border-radius: 0.45rem;
 }
 
-.docs-search__control {
+.docs-search .ui-search-dialog__body > label,
+.docs-search[data-status="results"] .ui-search-dialog__feedback,
+.docs-search[data-status="idle"] .ui-search-dialog__feedback:has([role="status"]:empty) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.docs-search .ui-search-dialog__control {
   position: relative;
-  display: flex;
-  align-items: center;
+  flex: none;
 }
 
-.docs-search__control .ui-search-field {
-  padding-right: 2.8rem;
-  padding-left: 2.35rem;
-}
-
-.docs-search__control .ui-search-field.has-query {
-  padding-right: 3rem;
-}
-
-.docs-search__control .ui-search-field::-webkit-search-cancel-button {
-  display: none;
-  -webkit-appearance: none;
+.docs-search .ui-search-field {
+  padding-inline: 2.35rem 3rem;
 }
 
 .docs-search__icon {
   position: absolute;
   z-index: 1;
-  left: 0.8rem;
+  inset-inline-start: 0.8rem;
   color: hsl(var(--ink-muted));
   pointer-events: none;
 }
 
-.docs-search__clear {
+.docs-search [data-slot="search-dialog-clear"] {
   position: absolute;
-  right: 0.45rem;
-  display: grid;
+  inset-inline-end: 0.45rem;
   width: 1.9rem;
-  height: 1.9rem;
   min-height: 1.9rem;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 0.55rem;
-  background: transparent;
   color: hsl(var(--ink-muted));
-  cursor: pointer;
 }
 
-.docs-search__clear:hover {
-  background: hsl(var(--surface-strong));
-  color: hsl(var(--ink));
-}
-
-.docs-search__clear:focus-visible {
-  outline: 2px solid hsl(var(--brand));
-  outline-offset: 1px;
-}
-
-.docs-search__clear[hidden] {
-  display: none;
-}
-
-.docs-search__shortcut {
-  position: absolute;
-  right: 0.65rem;
-  display: grid;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
-  place-items: center;
-  border: 1px solid hsl(var(--line) / 0.85);
-  border-radius: 0.4rem;
-  background: hsl(var(--surface-muted) / 0.8);
-  color: hsl(var(--ink-muted));
-  font-family: inherit;
-  font-size: 0.68rem;
-  font-weight: 800;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.docs-search__control:focus-within .docs-search__shortcut,
-.docs-search__control .ui-search-field.has-query + .docs-search__clear + .docs-search__shortcut {
-  display: none;
-}
-
-.docs-search__results {
-  position: absolute;
-  z-index: 50;
-  width: 100%;
-  max-height: min(24rem, calc(100vh - 10rem));
-  margin-top: 0.5rem;
-  overflow-y: auto;
+.docs-search .ui-search-dialog__results {
   padding: 0.5rem;
   border: 1px solid hsl(var(--line));
   border-radius: 0.8rem;
   background: hsl(var(--surface));
-  box-shadow: 0 1.25rem 3rem hsl(var(--ink) / 0.15);
 }
 
-.docs-search__empty {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  color: hsl(var(--ink-soft));
+.docs-search .ui-search-dialog__result-title {
+  color: hsl(var(--ink));
   font-size: 0.875rem;
-  line-height: 1.5;
+  font-weight: 700;
 }
 
-.docs-search__empty > p {
-  margin: 0;
+.docs-search .ui-search-dialog__result-description {
+  display: -webkit-box;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-.docs-search__empty-lu {
-  flex: none;
-  width: 2.5rem;
-  height: auto;
+.docs-search .ui-search-dialog__result-meta {
+  font-size: 0.75rem;
 }
 
-.docs-global-search-dialog__search .docs-search__control {
-  flex: none;
-}
-
-.docs-global-search-dialog__search .docs-search__results {
-  position: static;
-  flex: 0 1 auto;
-  min-height: 3rem;
-  max-height: 25rem;
-  box-shadow: none;
-}
-
-@container (max-width: 20rem) {
-  .docs-global-search-dialog__search .docs-search__icon {
-    display: none;
-  }
-
-  .docs-global-search-dialog__search .docs-search__control .ui-search-field {
-    padding-left: 0.8rem;
-  }
-}
-
-.docs-search__results > [role="option"][data-active="true"] {
-  background: hsl(var(--brand-soft));
-  outline: 1px solid hsl(var(--brand) / 0.18);
-}
-
-.docs-search__group-label {
-  margin: 0;
-  padding: 0.35rem 0.75rem 0.45rem;
-  color: hsl(var(--ink-muted));
+.docs-search .ui-search-dialog__commands {
+  padding: 0.35rem 0.75rem 0;
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.docs-search__command-heading {
-  display: flex;
+.docs-search .ui-search-dialog__results[aria-labelledby] .ui-search-dialog__result {
+  grid-template-columns: minmax(5.6rem, max-content) 1fr;
   align-items: center;
-  gap: 0.6rem;
+  column-gap: 0.6rem;
 }
 
-.docs-search__command {
-  min-width: 5.6rem;
+.docs-search .ui-search-dialog__results[aria-labelledby] .ui-search-dialog__result-meta {
   padding: 0.15rem 0.4rem;
   border: 1px solid hsl(var(--line) / 0.85);
   border-radius: 0.35rem;
@@ -1010,6 +934,21 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-family: var(--docs-font-mono);
   font-size: 0.68rem;
   font-weight: 800;
+}
+
+.docs-search__empty-lu {
+  width: 2.5rem;
+  height: auto;
+}
+
+@container (max-width: 20rem) {
+  .docs-global-search-dialog .docs-search__icon {
+    display: none;
+  }
+
+  .docs-global-search-dialog .ui-search-field {
+    padding-inline-start: 0.8rem;
+  }
 }
 
 .docs-sidebar__nav {
@@ -1042,12 +981,14 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   text-transform: uppercase;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated site footer link hover rule above; no cascade-safe reorder */
 .docs-sidebar__components-label a {
   color: hsl(var(--brand));
   font-size: 0.58rem;
   letter-spacing: 0.04em;
   text-decoration: none;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated site footer link hover rule above; no cascade-safe reorder */
 
 .docs-sidebar__components-label a:hover {
   text-decoration: underline;
@@ -1229,6 +1170,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   gap: 0.75rem;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 .docs-mobile-navigation-bar__header > span {
   min-inline-size: 0;
   overflow-wrap: anywhere;
@@ -1238,6 +1180,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 .docs-mobile-nav-trigger {
   gap: 0.4rem;
@@ -1376,9 +1319,11 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-size: 0.75rem;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated site footer link hover rule above; no cascade-safe reorder */
 .docs-breadcrumb a {
   font-weight: 700;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated site footer link hover rule above; no cascade-safe reorder */
 
 .docs-breadcrumb [aria-current="page"] {
   font-weight: 700;
@@ -1391,6 +1336,23 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 
 .framework-page > .docs-page-hero {
   margin-bottom: 0.5rem;
+}
+
+/* Site gives Markdown tables a named, keyboard-focusable scroll region. */
+.table-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.table-scroll:focus-visible {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+/* Keep horizontal scrolling on the focused region, including inside Prose. */
+.table-scroll > table {
+  display: table;
+  overflow: visible;
 }
 
 /* Reference-table chrome is for the docs' own tables. Live previews are excluded so each
@@ -1562,6 +1524,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   background: hsl(var(--surface) / 0.9);
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 .component-doc-guidance span {
   display: grid;
   width: 2rem;
@@ -1572,6 +1535,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   background: hsl(var(--brand-soft) / 0.72);
   color: hsl(var(--brand));
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 .component-doc-guidance p {
   display: grid;
@@ -1744,6 +1708,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   gap: 0.9rem;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 .component-doc-heading > span {
   display: grid;
   width: 2.4rem;
@@ -1757,6 +1722,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-size: 0.68rem;
   font-weight: 900;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 .component-doc-heading > div {
   display: grid;
@@ -1803,7 +1769,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   border: 1px solid hsl(var(--line));
   border-radius: 1rem;
   background: hsl(var(--surface) / 0.92);
-  box-shadow: 0 1rem 2.5rem hsl(var(--ink) / 0.08);
+  box-shadow: 0 1rem 2.5rem hsl(var(--docs-shadow-color) / 0.08);
 }
 
 [data-icon-preview-header],
@@ -1886,11 +1852,13 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-size: 0.75rem;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 [data-icon-preview-legend] span {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 [data-icon-preview-legend] .ui-icon {
   color: hsl(var(--brand));
@@ -1977,12 +1945,14 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   border-bottom: 1px solid hsl(var(--line));
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 .docs-hero__bar span {
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 999px;
   background: hsl(var(--ink-muted) / 0.28);
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 .docs-hero__showcase-head {
   display: flex;
@@ -2046,6 +2016,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   box-shadow: inset 0 1px 0 hsl(var(--glass-edge-soft));
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 .docs-framework-tile span {
   width: max-content;
   border-radius: 999px;
@@ -2056,6 +2027,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   line-height: 1;
   padding: 0.375rem 0.5rem;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 .docs-framework-tile strong {
   color: hsl(var(--ink));
@@ -2080,10 +2052,12 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   margin-top: 0.5rem;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated icon preview header rule above; no cascade-safe reorder */
 .docs-hero__stats > div {
   display: grid;
   gap: 0.125rem;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated icon preview header rule above; no cascade-safe reorder */
 
 .docs-hero__stats strong {
   color: hsl(var(--ink));
@@ -2092,11 +2066,13 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   line-height: 1.1;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 .docs-hero__stats span {
   color: hsl(var(--ink-muted));
   font-size: 0.8rem;
   line-height: 1.2;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 .docs-token-strip {
   display: flex;
@@ -2108,12 +2084,14 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   padding: 0;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 .docs-token-strip span {
   flex: 1;
   height: 0.625rem;
   border-radius: 999px;
   background: var(--swatch);
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 .docs-step-grid {
   display: grid;
@@ -2129,10 +2107,13 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   padding: 1rem;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated icon preview header rule above; no cascade-safe reorder */
 .docs-step > div {
   min-width: 0;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated icon preview header rule above; no cascade-safe reorder */
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 .docs-step > span {
   display: grid;
   flex: 0 0 auto;
@@ -2145,6 +2126,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-size: 0.8rem;
   font-weight: 900;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 .docs-step h2 {
   color: hsl(var(--ink));
@@ -2222,6 +2204,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   margin: 0;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: section heading lead paragraph rule above; no cascade-safe reorder */
 .docs-section-heading p:not(:first-child),
 .docs-next p {
   color: hsl(var(--ink-soft));
@@ -2235,6 +2218,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-size: 0.8rem;
   line-height: 1.55;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: section heading lead paragraph rule above; no cascade-safe reorder */
 
 .component-doc-related nav {
   display: grid;
@@ -2242,6 +2226,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   gap: 0.5rem;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated site footer link hover rule above; no cascade-safe reorder */
 .component-doc-related nav a {
   display: grid;
   gap: 0.15rem;
@@ -2256,6 +2241,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
     background-color 150ms ease,
     transform 150ms ease;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated site footer link hover rule above; no cascade-safe reorder */
 
 .component-doc-related nav a:hover {
   border-color: hsl(var(--brand) / 0.5);
@@ -2263,10 +2249,12 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   transform: translateY(-1px);
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 .component-doc-related nav a > span {
   font-size: 0.78rem;
   font-weight: 800;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated sidebar group label rule above; no cascade-safe reorder */
 
 .docs-example-card,
 .docs-package-card,
@@ -2314,10 +2302,12 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   max-height: 24rem;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated icon preview header rule above; no cascade-safe reorder */
 .docs-code-panel,
 .docs-code-panel > div {
   min-width: 0;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated icon preview header rule above; no cascade-safe reorder */
 
 .docs-glass-demo {
   position: relative;
@@ -2393,7 +2383,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 
 @media (max-width: 900px) {
   .docs-site-footer__statement,
-  .docs-site-footer__directory {
+  .docs-site-footer [data-slot="site-footer-top"] {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
   }
@@ -2414,7 +2404,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
     grid-column: 1;
   }
 
-  .docs-site-footer__nav {
+  .docs-site-footer [data-slot="site-footer-nav"] {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     row-gap: 2.5rem;
   }
@@ -2434,7 +2424,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
     overflow-wrap: anywhere;
   }
 
-  .docs-site-footer__meta {
+  .docs-site-footer [data-slot="site-footer-legal"] {
     align-items: flex-start;
     flex-direction: column;
   }
@@ -2489,8 +2479,8 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   transition: transform 150ms ease;
 }
 
-.docs-site-footer__nav a .ui-icon,
-.docs-site-footer__meta a .ui-icon {
+.docs-site-footer [data-slot="site-footer-nav"] :where(a) .ui-icon,
+.docs-site-footer [data-slot="site-footer-legal"] :where(a) .ui-icon {
   width: 0.75rem;
   height: 0.75rem;
 }
@@ -2571,6 +2561,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   outline-offset: -2px;
 }
 
+/* biome-ignore-start lint/style/noDescendingSpecificity: theme select hover rule above; no cascade-safe reorder */
 .docs-theme-toggle.ui-theme-toggle {
   width: 2.75rem;
   height: 2.75rem;
@@ -2578,9 +2569,17 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: theme select hover rule above; no cascade-safe reorder */
 
 .docs-theme-toggle.ui-theme-toggle::before {
   display: none;
+}
+
+@media (scripting: none) {
+  /* The picker provides a Themes link. The mode switch requires a click handler. */
+  .docs-theme-controls > .docs-theme-toggle {
+    display: none;
+  }
 }
 
 .docs-theme-toggle.ui-theme-toggle :where(.ui-theme-toggle__sun, .ui-theme-toggle__moon) {
@@ -2719,9 +2718,11 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   min-width: 0;
   flex: 1;
 }
+/* biome-ignore-start lint/style/noDescendingSpecificity: unrelated platform select hover rule above; no cascade-safe reorder */
 .docs-preview-toolbar__theme .ui-select {
   min-height: 2.75rem;
 }
+/* biome-ignore-end lint/style/noDescendingSpecificity: unrelated platform select hover rule above; no cascade-safe reorder */
 .docs-preview-toolbar__controls > .ui-theme-toggle {
   flex-shrink: 0;
 }

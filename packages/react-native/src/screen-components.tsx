@@ -8,11 +8,11 @@ import {
   type ViewProps,
   type ViewStyle
 } from 'react-native'
-
 import type { LumenViewRef } from './native-ref-types.js'
 import type { LumenSafeAreaInsets } from './overlay-components.js'
 import { LumenRefreshControl } from './platform-components.js'
 import type { LumenRefreshIndicatorTone } from './platform-recipes.js'
+import { useLumenSafeAreaInsets } from './safe-area.js'
 import { useLumenTheme } from './theme-context.js'
 
 /** The readable content width applied on wide windows unless a screen overrides it. */
@@ -68,7 +68,6 @@ const readableWidth = (maxContentWidth: number | null): ViewStyle => {
   return { alignSelf: 'center', maxWidth: maxContentWidth, width: '100%' }
 }
 
-const emptyInsets: LumenSafeAreaInsets = Object.freeze({})
 const hasNode = (node: ReactNode): boolean => node !== undefined && node !== null && node !== false
 
 interface ScreenSlotProps {
@@ -201,10 +200,11 @@ export const LumenScreen = ({
   refreshAccessibilityLabel,
   refreshIndicatorTone,
   refreshing,
-  safeAreaInsets = emptyInsets,
+  safeAreaInsets: insetOverrides,
   scroll = true,
   ...frameProps
 }: LumenScreenProps): ReactElement => {
+  const safeAreaInsets = useLumenSafeAreaInsets(insetOverrides)
   const theme = useLumenTheme()
   const topInset = inset(safeAreaInsets.top)
   const bottomInset = inset(safeAreaInsets.bottom)

@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../docs/assets/readme/package-dark.svg">
-      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="../../docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -45,7 +45,7 @@ stable as the layout changes. Open a row to mount its interactive detail.
 Back to catalog retains the search, category, scroll position, and originating control focus.
 Details and embedded component previews isolate the selected control; category embeds keep the
 composed section.
-Exact component links still open directly. Settings includes ten themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
+Exact component links still open directly. Settings includes eleven themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
 localization, app details, privacy, and resources.
 
 > **Local candidate:** This checkout uses the current workspace adapter. Search accepts component IDs and
@@ -150,7 +150,7 @@ http://localhost:8081/?destination=components&category=forms
 ```
 
 The existing `embed=true`, `scheme=light|dark|system`, and
-`theme=lumen|classic|glass|paper|luminous|voltage|signal|studio|aura|santi020k` parameters are
+`theme=lumen|classic|glass|paper|luminous|voltage|signal|studio|mono|aura|santi020k` parameters are
 available for documentation previews. Embedded component captures continue to match component names
 exactly and omit the application shell.
 
@@ -183,10 +183,11 @@ or Android because browser support is environment-dependent.
 
 ## Appearance comparison
 
-Open Settings to switch between Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura and santi020k while editing a note.
+Open Settings to switch between Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Mono, Aura and santi020k while editing a note.
 Classic retains full card borders without a card shadow.
 Studio also keeps cards flat and fully bordered. It fills primary actions with ink, keeps one blue for links, focus and
 the first chart series, and tightens control padding while touch targets stay 44pt.
+Mono pairs square corners and compact controls with JetBrains Mono on hosts that register the font.
 Aura sets type in Geist, fills primary actions, badges, progress, selected days and the web switch track with a
 violet-to-blue gradient, and lifts surfaces with a brand-tinted glow. Native switches keep the solid brand track. Turn on Increase Contrast (iOS) or High contrast text (Android)
 to see the solid brand fallback.
@@ -196,7 +197,7 @@ for browser regression checks and reproducible preview links.
 
 ## Live iOS text resizing
 
-The workspace applies `patches/react-native@0.88.1.patch` through pnpm's exact-version
+The workspace applies `patches/react-native@0.88.2.patch` through pnpm's exact-version
 `patchedDependencies`. The Expo build-properties configuration builds React Native from source
 and disables precompiled modules, so the corrected Fabric/Yoga layout code reaches iOS builds.
 Installing a JavaScript update alone cannot update the native renderer. Regenerate native projects
@@ -209,10 +210,10 @@ regression fixture. On an already mounted screen, edit the draft, grow system Te
 standard setting to its maximum, scroll to the paragraph's final sentence, and restore the standard
 setting. Both plain React Native and Lumen text must wrap and the edited draft must survive.
 
-This correction is specific to React Native 0.88.1. Reevaluate it against upstream changes before
-upgrading. Native iOS source compilation takes longer than using the prebuilt renderer. The patch
-is local application configuration, not a fix automatically installed by the published Lumen
-package. Downstream apps affected by this version must apply the patch and rebuild their native
+This correction is specific to React Native 0.88.2, whose patched renderer files match 0.88.1.
+Reevaluate it against upstream changes before upgrading. Native iOS source compilation takes longer
+than using the prebuilt renderer. The patch is local application configuration, not a fix
+automatically installed by the published Lumen package. Downstream apps affected by this version must apply the patch and rebuild their native
 iOS renderer themselves. Android source builds and physical-device behavior need separate checks.
 
 ## Resources

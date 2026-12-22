@@ -25,14 +25,22 @@ export function App() {
 
 React and React Native are application-provided peers. Do not import web styles or mount the Astro
 runtime. Keep navigation and state in the host app. Verify public component props against the
-installed package before generating code. Icons take a canonical catalog `name` or an
-application-provided native graphic component with the documented `color`, `size`, and
-`strokeWidth` contract.
+installed package before generating code. Root icons and component icon props take a graphic
+component: import each icon the app draws from `@santi020k/lumen-react-native/icons/<name>`, such
+as `LumenSearchIconGraphic` from `/icons/search`, or pass an application graphic with the
+documented `color`, `size`, and `strokeWidth` contract. Import `LumenIcon` with a `name` from
+`@santi020k/lumen-react-native/icons` only when icons are chosen at runtime; Metro bundles the
+whole catalog wherever that entry is imported.
 
 Use `lumen_get_setup` with `target: "react-native"` and native component lookup with
 `platform: "react-native"`. Confirm React, React Native, and SVG peer ranges for the installed
-version. Date fields use the `/datetime` entry and its optional `@react-native-community/datetimepicker`
-peer; add it only when needed. Keep required native font assets aligned with the package README.
+version. When using date or time fields from `/datetime`, add the optional picker with
+`pnpm add @react-native-community/datetimepicker@^9.1.0`. The phone field, flags and country helpers
+use the `/phone` entry.
+Themes render the system font by default; pass `fonts="bundled"` to `LumenProvider` only after
+registering the fonts from `/fonts`, as the package README shows. For v7’s compact Mono preset,
+import `monoTheme` from `@santi020k/lumen-react-native/themes/mono` and pass
+`definition={monoTheme}` to the provider. Its bundled family is JetBrains Mono.
 
 ## HarmonyOS preview
 

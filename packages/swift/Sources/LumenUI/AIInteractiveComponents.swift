@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
 /// as `LumenIconButtonStyle` does for `LumenIcon`.
 private struct LumenAIControlGlyph: View {
     @Environment(\.lumenControlContentColor) private var color
-    let icon: LumenIconName
+    let icon: LumenIconSource
     let size: CGFloat
 
     var body: some View {
@@ -727,7 +727,7 @@ public struct LumenMessageActions<Extra: View>: View {
         .lumenPointerHelp(name)
     }
 
-    private func actionButton(_ icon: LumenIconName, label: String, selected: Bool = false,
+    private func actionButton(_ icon: LumenIconSource, label: String, selected: Bool = false,
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             LumenAIControlGlyph(icon: icon, size: LumenMessageActionMetrics.glyph)

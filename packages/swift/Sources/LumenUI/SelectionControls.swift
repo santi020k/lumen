@@ -1,4 +1,4 @@
-#if os(iOS) || os(macOS) || os(visionOS)
+#if os(iOS) || os(macOS) || os(visionOS) || os(watchOS)
 import SwiftUI
 
 public struct LumenSelectionOption<Value: Hashable>: Identifiable {
@@ -6,6 +6,8 @@ public struct LumenSelectionOption<Value: Hashable>: Identifiable {
     public let id: Value
     public let isDisabled: Bool
     public let title: String
+    let customLabel: AnyView?
+    let accessibilityValue: LumenTextContent?
 
     public init(
         _ title: String,
@@ -17,6 +19,30 @@ public struct LumenSelectionOption<Value: Hashable>: Identifiable {
         id = value
         self.description = description
         self.isDisabled = isDisabled
+        customLabel = nil
+        accessibilityValue = nil
+    }
+
+    /// The title names the option when its visual label contains icons, counts or
+    /// multiple text styles. Keep actions outside this label: the option owns activation.
+    @MainActor public init<Label: View>(
+        _ title: String,
+        value: Value,
+        description: String? = nil,
+        isDisabled: Bool = false,
+        accessibilityValue: LumenTextContent? = nil,
+        @ViewBuilder label: () -> Label
+    ) {
+        self.title = title
+        id = value
+        self.description = description
+        self.isDisabled = isDisabled
+        self.accessibilityValue = accessibilityValue
+        customLabel = AnyView(label())
+    }
+
+    @MainActor @ViewBuilder var label: some View {
+        if let customLabel { customLabel } else { Text(verbatim: title) }
     }
 }
 
@@ -43,6 +69,8 @@ public struct LumenCheckbox: View {
     private let description: String?
     private let label: String
     private let isIndeterminate: Bool
+    private var customLabel: AnyView?
+    private var optionValue: LumenTextContent?
 
     public init(_ label: String, isChecked: Binding<Bool>, description: String? = nil,
                 isIndeterminate: Bool = false) {
@@ -52,6 +80,12 @@ public struct LumenCheckbox: View {
         self.isIndeterminate = isIndeterminate
     }
 
+    init(_ option: LumenSelectionOption<String>, isChecked: Binding<Bool>) {
+        self.init(option.title, isChecked: isChecked, description: option.description)
+        customLabel = option.customLabel
+        optionValue = option.accessibilityValue
+    }
+
     public var body: some View {
         Button { isChecked = lumenCheckboxNextValue(isChecked: isChecked, isIndeterminate: isIndeterminate) } label: {
             HStack(alignment: .top, spacing: LumenSpacing.md) {
@@ -59,7 +93,11 @@ public struct LumenCheckbox: View {
                     .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
 
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                    Text(label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
+                    Group {
+                        if let customLabel { customLabel } else { Text(verbatim: label) }
+                    }
+                    .font(theme.font(.callout, weight: .semibold))
+                    .foregroundStyle(theme.colors.ink)
                     if let description {
                         Text(description)
                             .font(theme.font(.caption, weight: .regular))
@@ -79,6 +117,7 @@ public struct LumenCheckbox: View {
         .opacity(isEnabled ? 1 : 0.52)
         .accessibilityLabel(Text(label))
         .accessibilityValue(Text(isIndeterminate ? "Mixed" : isChecked ? "Checked" : "Not checked"))
+        .accessibilityHint(optionValue?.text ?? Text(""))
     }
 }
 
@@ -114,7 +153,7 @@ public struct LumenRadioGroup<Value: Hashable>: View {
                         LumenRadioIndicator(selected: isSelected)
                             .frame(width: LumenSelectionMarkMetrics.width, height: markLineHeight)
                         VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                            Text(option.title).font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.ink)
+                            option.label.font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.ink)
                             if let description = option.description {
                                 Text(description)
                                     .font(theme.font(.caption, weight: .regular))
@@ -134,7 +173,7 @@ public struct LumenRadioGroup<Value: Hashable>: View {
                 .disabled(option.isDisabled)
                 .opacity(option.isDisabled || !isEnabled ? 0.52 : 1)
                 .accessibilityLabel(Text(option.title))
-                .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
+                .accessibilityValue(option.accessibilityValue?.text ?? Text(isSelected ? "Selected" : "Not selected"))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
@@ -218,6 +257,7 @@ struct LumenSegmentedLayout: Layout {
 
 public struct LumenSegmentedControl<Value: Hashable>: View {
     @Binding private var selection: Value
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
@@ -248,9 +288,18 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
             if showsLabel {
                 Text(label).lumenFieldLabel()
             }
-            LumenSegmentedLayout(spacing: LumenSegmentedMetrics.gap) {
-                ForEach(options) { option in
-                    segment(option, inset: inset, outset: outset)
+            ViewThatFits(in: .horizontal) {
+                if !dynamicTypeSize.isAccessibilitySize {
+                    LumenSegmentedLayout(spacing: LumenSegmentedMetrics.gap) {
+                        ForEach(options) { option in
+                            segment(option, inset: inset, outset: outset, stacked: false)
+                        }
+                    }
+                }
+                VStack(spacing: LumenSegmentedMetrics.gap) {
+                    ForEach(options) { option in
+                        segment(option, inset: inset, outset: outset, stacked: true)
+                    }
                 }
             }
             .padding(.horizontal, inset)
@@ -265,12 +314,12 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
         }
     }
 
-    private func segment(_ option: LumenSelectionOption<Value>, inset: CGFloat, outset: CGFloat) -> some View {
+    private func segment(_ option: LumenSelectionOption<Value>, inset: CGFloat, outset: CGFloat, stacked: Bool) -> some View {
         let isSelected = selection == option.id
         return Button { selection = option.id } label: {
-            Text(option.title)
+            option.label
                 .lumenFont(size: LumenSegmentedMetrics.labelSize, weight: .medium, relativeTo: .subheadline)
-                .lineLimit(1)
+                .lineLimit(stacked ? nil : 1)
                 .minimumScaleFactor(LumenSegmentedMetrics.minimumLabelScale)
                 .padding(.vertical, LumenSegmentedMetrics.optionVerticalPadding)
                 .padding(.horizontal, LumenSegmentedMetrics.optionHorizontalPadding)
@@ -286,7 +335,7 @@ public struct LumenSegmentedControl<Value: Hashable>: View {
         .disabled(option.isDisabled)
         .opacity(option.isDisabled || !isEnabled ? LumenQuietControlMetrics.disabledOpacity : 1)
         .accessibilityLabel(Text(option.title))
-        .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
+        .accessibilityValue(option.accessibilityValue?.text ?? Text(isSelected ? "Selected" : "Not selected"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -309,6 +358,10 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
+    #if os(macOS)
+    @Environment(\.layoutDirection) private var layoutDirection
+    @FocusState private var focusedTab: Value?
+    #endif
 
     private let content: (Value) -> Content
     private let label: String
@@ -380,9 +433,9 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
 
     private func tab(_ option: LumenSelectionOption<Value>) -> some View {
         let isSelected = selection == option.id
-        return Button { selection = option.id } label: {
+        let button = Button { selection = option.id } label: {
             // Selection changes the fill, not the weight, so labels never shift.
-            Text(option.title)
+            option.label
                 .font(theme.font(.callout, weight: .semibold))
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
@@ -401,14 +454,82 @@ public struct LumenTabs<Value: Hashable, Content: View>: View {
         .opacity(option.isDisabled || !isEnabled ? 0.52 : 1)
         .id(option.id)
         .accessibilityLabel(Text(option.title))
-        .accessibilityValue(Text(isSelected ? "Selected" : "Not selected"))
+        .accessibilityValue(option.accessibilityValue?.text ?? Text(isSelected ? "Selected" : "Not selected"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+
+        #if os(macOS)
+        return keyboardTab(button, option: option)
+        #else
+        return button
+        #endif
     }
+
+    #if os(macOS)
+    @ViewBuilder
+    private func keyboardTab(_ button: some View, option: LumenSelectionOption<Value>) -> some View {
+        let enabled = isEnabled && !option.isDisabled
+        let tabWithRing = button.overlay {
+            if enabled && focusedTab == option.id {
+                RoundedRectangle(cornerRadius: theme.surfaceRadius(.sm), style: .continuous)
+                    .strokeBorder(theme.colors.brand, lineWidth: 2)
+                    .padding(.vertical, LumenTabsMetrics.trackInset)
+                    .allowsHitTesting(false)
+            }
+        }
+
+        if #available(macOS 14, *) {
+            tabWithRing
+                .focusable(enabled, interactions: .edit)
+                .focused($focusedTab, equals: option.id)
+                .focusEffectDisabled()
+                .onKeyPress(keys: [.leftArrow, .rightArrow, .space, .return]) { press in
+                    guard enabled, focusedTab == option.id,
+                          press.modifiers.intersection([.command, .control, .option, .shift]).isEmpty else {
+                        return .ignored
+                    }
+                    if press.key == .space || press.key == .return {
+                        selection = option.id
+                        return .handled
+                    }
+                    return moveFocus(from: option.id, movingRight: press.key == .rightArrow) ? .handled : .ignored
+                }
+        } else {
+            tabWithRing.focusable(enabled).focused($focusedTab, equals: option.id).onMoveCommand { direction in
+                guard enabled, focusedTab == option.id else { return }
+                switch direction {
+                case .left: _ = moveFocus(from: option.id, movingRight: false)
+                case .right: _ = moveFocus(from: option.id, movingRight: true)
+                default: break
+                }
+            }
+        }
+    }
+
+    private func moveFocus(from current: Value, movingRight: Bool) -> Bool {
+        guard let next = lumenAdjacentTab(
+            options: options, from: current, movingRight: movingRight, layoutDirection: layoutDirection
+        ) else { return false }
+        selection = next
+        focusedTab = next
+        return true
+    }
+    #endif
 
     private var selectedTitle: String {
         options.first(where: { $0.id == selection })?.title ?? String(describing: selection)
     }
 }
+
+#if os(macOS)
+func lumenAdjacentTab<Value: Hashable>(
+    options: [LumenSelectionOption<Value>], from current: Value, movingRight: Bool, layoutDirection: LayoutDirection
+) -> Value? {
+    let enabled = options.filter { !$0.isDisabled }
+    guard enabled.count > 1, let index = enabled.firstIndex(where: { $0.id == current }) else { return nil }
+    let step = movingRight == (layoutDirection == .leftToRight) ? 1 : -1
+    return enabled[(index + step + enabled.count) % enabled.count].id
+}
+#endif
 
 /// Hover stays on the track's neutral palette; only selection gets the raised surface.
 struct LumenSelectionInteractionPalette: Equatable {

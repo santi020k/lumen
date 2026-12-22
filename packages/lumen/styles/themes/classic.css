@@ -110,8 +110,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="classic"],
   :root[data-lumen-preset="classic"],
-  :root[data-theme][data-lumen-preset="classic"],
-  [data-theme][data-lumen-preset="classic"] {
+  [data-theme][data-lumen-preset="classic"],
+  :root[data-theme][data-lumen-preset="classic"] {
     color-scheme: var(--_classic-scheme);
     --ui-shadow-sm: var(--_classic-shadow-sm);
     --ui-shadow-md: var(--_classic-shadow-md);

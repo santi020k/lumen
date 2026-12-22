@@ -61,7 +61,7 @@ elif [[ "$1" == .github/scripts/apple-store-profiles.mjs ]]; then
 elif [[ "$1" == --input-type=module ]]; then cat >/dev/null; touch "$LUMEN_SIGNING_TEMP/AuthKey.p8" "$LUMEN_SIGNING_TEMP/distribution.p12"; elif [[ "$1" == -p ]]; then echo 1.0.3; else echo 55; fi`,
     mkdir: 'exit 0',
     xcodebuild: `if [[ "$1" == -version ]]; then
-  printf "Xcode 26.5\\nBuild version 17F42\\n"
+  printf "Xcode 27.2\\nBuild version 27B52\\n"
   exit 0
 fi
 if [[ "$(umask)" != 0022 ]]; then
@@ -115,8 +115,8 @@ else
 fi
 printf "%s\\n" "$@" >> "$MOCK_LOG"`,
     plutil: `printf '%s\\n' '{"CFBundleIdentifier":"com.santi020k.lumen.playground.apple","CFBundleShortVersionString":"1.0.3","CFBundleVersion":"55"}'`,
-    xcrun: 'if [[ "$1" == --sdk ]]; then echo 26.5; fi',
-    sw_vers: 'if [[ "$1" == -productVersion ]]; then echo 26.5; else echo 25F77; fi',
+    xcrun: 'if [[ "$1" == --sdk ]]; then echo 27.2; fi',
+    sw_vers: 'if [[ "$1" == -productVersion ]]; then echo 27.2; else echo 26A434; fi',
     security:
       'if [[ "$1" == import ]]; then printf "%s\\n" "$@" > "$MOCK_SECURITY_LOG"; elif [[ "$1" == delete-keychain ]]; then echo cleanup >> "$MOCK_LOG"; fi',
     openssl: 'echo temporary-test-keychain-password'

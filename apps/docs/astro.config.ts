@@ -1,24 +1,25 @@
 import { fileURLToPath } from 'node:url'
 
-import { satteri } from '@astrojs/markdown-satteri'
 import sitemap from '@astrojs/sitemap'
+import { santiSite } from '@santi020k/site/astro'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
 
 import { exampleRoutesIntegration } from './src/lib/example-routes'
 import { lumenAstroComponentImports } from './src/lib/lumen-astro-imports'
 import { cachedLumenThemes } from './src/lib/lumen-shiki-themes'
-import { heroDocumentTitles, repositoryMarkdownLinks } from './src/lib/repository-markdown'
+import { repositoryMarkdown } from './src/lib/repository-markdown'
 import { isIndexablePath } from './src/lib/seo'
 
 export default defineConfig({
   // CI measures application layout without the development toolbar's overlay.
   devToolbar: { enabled: !process.env.CI },
   markdown: {
-    processor: satteri({ mdastPlugins: [repositoryMarkdownLinks, heroDocumentTitles] }),
+    processor: repositoryMarkdown,
     shikiConfig: { theme: cachedLumenThemes.dark }
   },
   integrations: [
+    santiSite(),
     exampleRoutesIntegration(),
     sitemap({
       filter: page => isIndexablePath(new URL(page).pathname)
@@ -32,6 +33,11 @@ export default defineConfig({
     resolve: {
       dedupe: ['@santi020k/lumen-astro'],
       alias: [
+        // Brand registration and server rendering must share the same icon pack map.
+        {
+          find: /^@santi020k\/lumen-core\/icons$/,
+          replacement: fileURLToPath(new URL('../../packages/core/src/icons.ts', import.meta.url))
+        },
         {
           find: /^@santi020k\/lumen-core$/,
           replacement: fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url))

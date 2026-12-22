@@ -23,6 +23,7 @@ Toolbar
 Theme toggle
 Language toggle
 Link
+Diagnostics controls
 Text field
 Textarea
 Field group
@@ -60,6 +61,7 @@ Error summary
 Filter bar
 Secret value
 List box
+Feedback form
 Badge
 Divider
 Spinner
@@ -124,6 +126,7 @@ Stat group
 Steps
 Animated number
 Change summary
+About header
 Message
 Stream message
 Prompt composer
@@ -140,3 +143,4 @@ Breadcrumb
 Tour
 Tab bar minimization
 Tab accessory
+External link row

@@ -1,22 +1,31 @@
 //! Lumen UI for [`gpui-kit`](https://gpui-kit.com) desktop applications.
 //!
-//! `lumen-gpui` builds on the zero-dependency [`lumen_gpui_theme`] crate and adds what an app
+//! `lumen-gpui` builds on the [`lumen_gpui_theme`] crate and adds what an app
 //! on `gpui-kit` / `gpui-component` needs at runtime:
 //!
 //! - [`init`] sets up `gpui-kit`, registers Lumen's bundled fonts (with the `fonts` feature), and
 //!   installs a preset.
 //! - [`apply_preset`], [`apply_palette`], [`set_scheme`], and [`toggle_scheme`] switch themes
 //!   live, and survive `gpui-component`'s system-appearance sync.
+//! - [`apply_brand`] sets light and dark action colors on the installed theme.
+//! - [`ImageComparison`] and [`StepNavigation`] support reviewing pairs of images and
+//!   stepping through an ordered collection.
+//! - [`CodeDiff`], [`ChangeMinimap`] and [`Filmstrip`] show file edits, change locations and
+//!   ordered frames in review tools.
 //! - [`LumenAssets`] serves the Lucide catalog next to `gpui-kit`'s own icons, and
 //!   [`LumenIcon`] names a Lucide icon for `gpui-component`'s `Icon`.
 //! - [`LumenThemePicker`] switches presets and light or dark mode.
 //! - The [`ai`] widgets ([`Reasoning`], [`ToolActivity`], [`ApprovalCard`], [`StreamMessage`],
 //!   [`PromptComposer`]) and [`Stat`] match Lumen's web, Dioxus, and native contracts.
+//! - Core controls and surfaces ([`Button`], [`Badge`], [`Switch`], [`Input`], [`Spinner`],
+//!   [`Card`], [`Segmented`], [`DropdownMenu`], [`Empty`], [`Alert`], [`Progress`], [`SidebarItem`],
+//!   [`StatusDot`], [`Eyebrow`], [`Kbd`], [`Tree`]) follow the contracts of the Lumen components of the
+//!   same names.
 //!
 //! ```no_run
 //! use gpui_kit::{
-//!     AppContext as _, Bounds, Context, IntoElement, ParentElement as _, Render, Window,
-//!     WindowBounds, WindowOptions, div, px, size,
+//!     AppContext as _, Bounds, Context, IntoElement, ParentElement as _, Render, TaskExt as _,
+//!     Window, WindowBounds, WindowOptions, div, px, size,
 //! };
 //! use lumen_gpui::prelude::*;
 //!
@@ -41,12 +50,13 @@
 //!             cx,
 //!             |_, cx| cx.new(|_| Home),
 //!         )
-//!         .expect("the window opens");
+//!         .detach_and_log_err(cx);
 //!     });
 //! ```
 
 pub mod ai;
 mod assets;
+mod components;
 #[cfg(feature = "icons")]
 mod icon;
 mod picker;
@@ -59,17 +69,28 @@ use lumen_gpui_theme::{LumenPreset, LumenScheme};
 
 pub use ai::{
     ApprovalCard, ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus,
-    PromptComposer, PromptComposerEvent, PromptComposerSubmitDetail, Reasoning,
-    ReasoningDisclosure, StreamMessage, StreamMessageStatus, ToolActivity, ToolActivityStatus,
+    MessageAction, MessageActions, MessageFeedback, PromptComposer, PromptComposerEvent,
+    PromptComposerSubmitDetail, PromptSuggestion, PromptSuggestionDetail, PromptSuggestions,
+    Reasoning, ReasoningDisclosure, SourceCitation, SourceCitationDetail, StreamMessage,
+    StreamMessageStatus, ToolActivity, ToolActivityStatus,
 };
-pub use assets::LumenAssets;
+pub use assets::{LumenAssets, LumenAssetsWith};
+pub use components::{
+    Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonTone, ButtonVariant, Card,
+    CardDensity, CardVariant, ChangeMarker, ChangeMinimap, CodeDiff, CodeDiffRow, CodeDiffState,
+    ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow, Filmstrip,
+    FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent, InputState, Kbd,
+    Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot, StatusDotTone,
+    StepNavigation, Switch, Tree, TreeNode,
+};
 #[cfg(feature = "icons")]
 pub use icon::LumenIcon;
 pub use picker::LumenThemePicker;
 pub use stat::{Stat, StatTone, StatTrendTone, StatVariant};
 pub use theme::{
-    LumenThemeError, LumenThemeSelection, apply_palette, apply_preset, current_theme,
-    follow_system_appearance, set_preset, set_scheme, system_scheme, theme_mode, toggle_scheme,
+    LumenBrandColors, LumenThemeError, LumenThemeSelection, apply_brand, apply_palette,
+    apply_preset, current_theme, follow_system_appearance, set_preset, set_scheme, system_scheme,
+    theme_mode, toggle_scheme,
 };
 
 /// How [`init_with`] sets up Lumen.
@@ -131,7 +152,7 @@ pub fn init_with(options: LumenGpuiOptions, cx: &mut App) {
     apply_preset(options.preset, scheme, cx).expect("embedded Lumen ThemeSet JSON is valid");
 }
 
-/// Adds Inter, Manrope, Bricolage Grotesque, Montserrat, and Geist to the text system.
+/// Adds Inter, Manrope, Bricolage Grotesque, Montserrat, Geist, and `JetBrains Mono` to the text system.
 ///
 /// [`init`] calls it with the `fonts` feature and logs a warning instead of failing, so a
 /// rejected font falls back to the system font.
@@ -150,12 +171,24 @@ pub mod prelude {
     #[cfg(feature = "icons")]
     pub use crate::LumenIcon;
     pub use crate::{
+        Alert, AlertVariant, Badge, BadgeVariant, Button, ButtonSize, ButtonTone, ButtonVariant,
+        Card, CardDensity, CardVariant, ChangeMarker, ChangeMinimap, CodeDiff, CodeDiffRow,
+        CodeDiffState, ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow,
+        Filmstrip, FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent,
+        InputState, Kbd, Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot,
+        StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
+    };
+    pub use crate::{
         ApprovalCard, ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus,
-        LumenAssets, LumenGpuiOptions, LumenThemePicker, LumenThemeSelection, PromptComposer,
-        PromptComposerEvent, PromptComposerSubmitDetail, Reasoning, ReasoningDisclosure, Stat,
-        StatTone, StatTrendTone, StatVariant, StreamMessage, StreamMessageStatus, ToolActivity,
-        ToolActivityStatus, apply_palette, apply_preset, current_theme, set_preset, set_scheme,
-        toggle_scheme,
+        LumenAssets, LumenBrandColors, LumenGpuiOptions, LumenThemePicker, LumenThemeSelection,
+        PromptComposer, PromptComposerEvent, PromptComposerSubmitDetail, Reasoning,
+        ReasoningDisclosure, Stat, StatTone, StatTrendTone, StatVariant, StreamMessage,
+        StreamMessageStatus, ToolActivity, ToolActivityStatus, apply_brand, apply_palette,
+        apply_preset, current_theme, set_preset, set_scheme, toggle_scheme,
+    };
+    pub use crate::{
+        MessageAction, MessageActions, MessageFeedback, PromptSuggestion, PromptSuggestionDetail,
+        PromptSuggestions, SourceCitation, SourceCitationDetail,
     };
     pub use lumen_gpui_theme::prelude::*;
 }

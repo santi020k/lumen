@@ -24,11 +24,11 @@ const LumenAppWindowMinusIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M10 4v4" />
       <Path d="M13.354 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v7" />
+      <Path d="M14 4v4" />
       <Path d="M16 17h6" />
+      <Path d="M18 4v4" />
       <Path d="M22 8H2" />
-      <Path d="M6 8V4" />
   </Svg>
 )
 

@@ -1,3 +1,4 @@
+import { loadLumenIcon } from '@santi020k/lumen-core/icon-loader'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { describe, expect, test as it } from 'vitest'
@@ -151,7 +152,10 @@ describe('catalog icons in React components', () => {
     )
   })
 
-  it('draws SpeedDial action icons through the public Icon', () => {
+  it('draws SpeedDial action icons through the public Icon', async () => {
+    // A named icon loads on demand, so a static render draws it only once it has loaded.
+    await loadLumenIcon('pencil')
+
     const markup = renderToStaticMarkup(<SpeedDial actions={[{ icon: 'pencil', label: 'Edit' }, { label: 'Share' }]} />)
 
     expect(markup).toContain(iconSpan('pencil', 'ui-icon ui-speed-dial__action-icon'))

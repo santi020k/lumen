@@ -312,6 +312,21 @@ export const detectLumenScope = (
   }
 }
 
+const enabledValues = new Set(['1', 'true', 'yes'])
+
+/**
+ * Whether a server also returns structured JSON: `--structured` on the command line, `structured=1`
+ * (or `true`) in an HTTP URL, or LUMEN_MCP_STRUCTURED set to 1 or true.
+ */
+export const structuredOption = (source: {
+  argv?: readonly string[] | undefined
+  env?: string | undefined
+  searchParams?: URLSearchParams | undefined
+}): boolean =>
+  (source.argv ?? []).includes('--structured') ||
+  enabledValues.has((source.env ?? '').trim().toLowerCase()) ||
+  enabledValues.has((source.searchParams?.get('structured') ?? '').trim().toLowerCase())
+
 /** Reads `--target <list>` or `--target=<list>` from command-line arguments. */
 export const targetOption = (argv: readonly string[]): string | undefined => {
   for (const [index, argument] of argv.entries()) {

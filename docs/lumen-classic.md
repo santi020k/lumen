@@ -114,7 +114,7 @@ LumenThemeScope(theme = LumenNamedThemes.Classic) {
 
 Montserrat is bundled with the web stylesheet and the SwiftUI and Compose packages. React Native
 ships the font file under the `montserrat` font id; register it with your host like the other theme
-fonts. Without registration, text uses the system font.
+fonts and pass `fonts="bundled"` to `LumenProvider`. Without the opt-in, text uses the system font.
 
 ## Customize Classic
 

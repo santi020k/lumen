@@ -84,6 +84,62 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+test('does not reveal or handle native share buttons owned by React or Elements', () => {
+  const { share } = stubPendingShare()
+  const { button } = render()
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<button hidden data-ui-share-native data-ui-owner="react">Share</button>
+     <lumen-share-links><button hidden data-ui-share-native>Share</button></lumen-share-links>`
+  )
+  initShareLinks(document)
+  const started = vi.fn()
+  for (const other of document.querySelectorAll('button')) {
+    if (other === button) continue
+    expect(other.hidden).toBe(true)
+    other.addEventListener(lumenShareStartEventName, started)
+    other.click()
+  }
+  expect(started).not.toHaveBeenCalled()
+  expect(share).not.toHaveBeenCalled()
+})
+
+test('leaves the next adapter in control when a pending share settles', async () => {
+  const { settle, share } = stubPendingShare()
+  const { button } = render()
+  const result = vi.fn()
+  button.addEventListener(lumenShareResultEventName, result)
+  button.click()
+  button.dataset.uiOwner = 'react'
+  initShareLinks(document)
+  button.setAttribute('aria-busy', 'false')
+  settle()
+  await settled()
+  button.click()
+  expect(button.getAttribute('aria-busy')).toBe('false')
+  expect(share).toHaveBeenCalledTimes(1)
+  expect(result).not.toHaveBeenCalled()
+})
+
+test('releases a settled share when the same button returns to Astro', async () => {
+  const { settle, share } = stubPendingShare()
+  const { button } = render()
+  button.click()
+  button.dataset.uiOwner = 'react'
+  initShareLinks(document)
+  settle()
+  await settled()
+
+  expect(button.getAttribute('aria-busy')).toBe('true')
+  delete button.dataset.uiOwner
+  initShareLinks(document)
+  expect(button.hasAttribute('aria-busy')).toBe(false)
+  button.click()
+  expect(share).toHaveBeenCalledTimes(2)
+  settle()
+  await settled()
+})
+
 test('dispatches one bubbling start event before the share request and none while it is pending', async () => {
   const { settle, share } = stubPendingShare()
   const { button } = render()

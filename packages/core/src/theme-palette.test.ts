@@ -589,11 +589,15 @@ describe('brand gradients', () => {
     expect(css).not.toContain('--_palette-acme-fill')
   })
 
-  it('keeps the gradient out of theme packs', () => {
-    const pack = lumenPaletteToThemePack('Acme', createLumenPalette(aura))
+  it('keeps the fitted gradient in theme packs alongside both solid palettes', () => {
+    const palette = createLumenPalette(aura)
+    const pack = lumenPaletteToThemePack('Acme', palette)
 
     expect(parseLumenThemePack(pack)).toEqual(pack)
-    expect(JSON.stringify(pack)).not.toMatch(/gradient/u)
+    expect(pack.brandGradient).toEqual(palette.gradient)
+    expect(pack.brandGradient?.light.stops).not.toBe(palette.gradient?.light.stops)
+    expect(pack.modes).toEqual({ light: palette.light, dark: palette.dark })
+    expect(lumenPaletteToThemePack('Solid', createLumenPalette({ brand: '#345' }))).not.toHaveProperty('brandGradient')
   })
 
   it('reports gradient sample points that fall below 4.5:1', () => {

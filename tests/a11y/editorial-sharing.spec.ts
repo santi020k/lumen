@@ -38,20 +38,18 @@ const readViolations = async (evaluate: () => Promise<unknown>): Promise<string[
 for (const theme of ['light', 'dark'] as const) {
   for (const { root, slug } of previews) {
     test(`${slug} preview has no axe violations in ${theme}`, async ({ page }) => {
+      // Load the complete theme before rendering. A data-theme change alone leaves the
+      // previous scheme class in place and can measure the wrong inherited colors.
+      const preset = `lumen-${theme}`
+      await page.addInitScript(value => {
+        localStorage.setItem('lumen-theme', value)
+      }, preset)
       await openPreview(page, slug)
-      await page.evaluate(value => {
-        document.documentElement.dataset.theme = value
-      }, theme)
+      await expect(page.locator('html')).toHaveAttribute('data-theme', preset)
       await expect(page.locator(`.component-doc-preview ${root}`).first()).toBeVisible()
-      // Theme colors transition; sample contrast only after finite transitions settle.
-      await page.evaluate(() =>
-        Promise.all(
-          document
-            .getAnimations()
-            .filter(animation => animation instanceof CSSTransition)
-            .map(animation => animation.finished)
-        )
-      )
+      await page.evaluate(async () => {
+        await document.fonts.ready
+      })
       await page.addScriptTag({ path: axePath })
 
       const violations = await readViolations(() => page.evaluate('axe.run(".component-doc-preview")'))
@@ -60,6 +58,49 @@ for (const theme of ['light', 'dark'] as const) {
     })
   }
 }
+
+test('cancelling native sharing returns focus unless the visitor moved it', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true })
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: () =>
+        new Promise<void>((_resolve, reject) => {
+          document.addEventListener(
+            'cancel-test-share',
+            () => {
+              reject(new DOMException('Cancelled', 'AbortError'))
+            },
+            { once: true }
+          )
+        })
+    })
+  })
+  await openPreview(page, 'share-links')
+  const preview = page.locator('.component-doc-preview')
+  const share = preview.getByRole('button', { name: 'Share', exact: true })
+  const link = preview.getByRole('link').first()
+  const cancel = async () => {
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event('cancel-test-share'))
+    })
+    await expect(share).not.toHaveAttribute('aria-busy')
+  }
+
+  await link.focus()
+  await share.click()
+  await expect(share).toHaveAttribute('aria-busy', 'true')
+  await expect(share).toBeFocused()
+  await share.blur()
+  await cancel()
+  await expect(share).toBeFocused()
+
+  await share.press('Enter')
+  await expect(share).toHaveAttribute('aria-busy', 'true')
+  await link.focus()
+  await cancel()
+  await expect(link).toBeFocused()
+})
 
 test('Marquee pause control stops the animation without JavaScript state', async ({ page }) => {
   await openPreview(page, 'marquee')

@@ -1,3 +1,4 @@
+// cspell:words encontrada
 // Parity cases for the lumen-dioxus overlays group: feedback states, progress bars, toasts,
 // dialogs, search dialogs, menus, popovers, tooltips, tours, and confirmation popovers. Rendered by
 // scripts/generate-dioxus-fixtures.mjs into packages/dioxus/tests/fixtures/overlays.json and checked
@@ -156,6 +157,17 @@ export default ({ h, L }) => {
       },
       h('p', null, 'Changes are saved locally.')
     ),
+    'error-state-not-found': h(L.ErrorState, { homeHref: '/', kind: 'not-found', layout: 'page' }),
+    'error-state-not-found-localized': h(L.ErrorState, {
+      actions: h(L.Button, null, 'Buscar'),
+      description: '',
+      headingLevel: 1,
+      homeHref: 'https://example.com',
+      homeLabel: 'Ir al inicio',
+      kind: 'not-found',
+      title: 'Página no encontrada'
+    }),
+    'error-state-unsafe-home': h(L.ErrorState, { homeHref: 'javascript:alert(1)', title: 'Something went wrong' }),
     'error-state-polite-page': h(L.ErrorState, {
       announce: 'polite',
       className: 'extra',

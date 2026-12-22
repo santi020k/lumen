@@ -8,13 +8,12 @@
 use std::time::Duration;
 
 use gpui_kit::assets::IconName;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::text::TextView;
-use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, StyledExt as _, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme as _, Icon, StyledExt as _, h_flex, v_flex};
 use gpui_kit::{
-    AppContext as _, Bounds, Context, Entity, InteractiveElement as _, IntoElement,
+    AppContext as _, Bounds, ClipboardItem, Context, Entity, InteractiveElement as _, IntoElement,
     ParentElement as _, Render, SharedString, StatefulInteractiveElement as _, Styled as _, Task,
-    TitlebarOptions, Window, WindowBounds, WindowOptions, div, px, size,
+    TaskExt as _, TitlebarOptions, Window, WindowBounds, WindowOptions, div, px, size,
 };
 use lumen_gpui::prelude::*;
 use lumen_gpui_theme::icons::lucide;
@@ -209,9 +208,15 @@ impl Workbench {
                     .status(self.reply_status)
                     .action(
                         Button::new("copy")
-                            .ghost()
-                            .xsmall()
-                            .icon(IconName::Copy)
+                            .variant(ButtonVariant::Ghost)
+                            .size(ButtonSize::Sm)
+                            .icon(Icon::new(IconName::Copy))
+                            .aria_label("Copy the reply")
+                            .on_click(cx.listener(|workbench, _, _, cx| {
+                                cx.write_to_clipboard(ClipboardItem::new_string(
+                                    workbench.reply.clone(),
+                                ));
+                            }))
                             .tooltip("Copy the reply"),
                     )
                     .source(
@@ -304,7 +309,7 @@ fn main() {
             cx,
             |window, cx| cx.new(|cx| Workbench::new(window, cx)),
         )
-        .expect("the workbench window opens");
+        .detach_and_log_err(cx);
         cx.activate(true);
     });
 }

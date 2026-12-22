@@ -1,3 +1,4 @@
+// cspell:words encontrada
 import { registerLumenIconPack } from '@santi020k/lumen-core'
 import { type ComponentPropsWithoutRef, createElement, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -570,6 +571,52 @@ describe('@santi020k/lumen-react components', () => {
     expect(props['aria-live']).toBeUndefined()
     expect(props.role).toBeUndefined()
     expect(html).not.toContain('data-slot="error-state-graphic"')
+  })
+
+  it('renders a not-found state with default copy, an icon and a home link', () => {
+    const state = ErrorState({ homeHref: '/', kind: 'not-found', layout: 'page' }) as ReactElement
+    const props = propsOf(state)
+    const html = renderToStaticMarkup(state)
+
+    expect(props.className).toBe('ui-error-state ui-error-state--not-found ui-error-state--page')
+    expect(props['aria-label']).toBe('Page not found')
+    expect(html).toContain('<h2 class="ui-error-state__title" data-slot="error-state-title">Page not found</h2>')
+    expect(html).toContain('This page does not exist or has moved.')
+    expect(html).toContain('<span class="ui-error-state__icon" data-slot="error-state-icon"><svg')
+    expect(html).toContain('lucide-file-question-mark')
+    expect(html).not.toContain('ui-illustration')
+    expect(html).toMatch(
+      /<div class="ui-error-state__actions" data-slot="error-state-actions"><a class="ui-button-link[^"]*"[^>]*href="\/"[^>]*>Go to the home page<\/a><\/div>/u
+    )
+  })
+
+  it('lets a not-found state localize its copy and keep custom actions after the home link', () => {
+    const html = renderToStaticMarkup(
+      ErrorState({
+        actions: createElement('a', { href: '/search' }, 'Buscar'),
+        description: '',
+        headingLevel: 1,
+        homeHref: '/es/',
+        homeLabel: 'Ir al inicio',
+        kind: 'not-found',
+        title: 'Página no encontrada'
+      }) as ReactElement
+    )
+
+    expect(html).toContain('<h1 class="ui-error-state__title" data-slot="error-state-title">Página no encontrada</h1>')
+    expect(html).not.toContain('data-slot="error-state-description"')
+    expect(html.indexOf('Ir al inicio')).toBeLessThan(html.indexOf('Buscar'))
+  })
+
+  it('drops an unsafe home link and keeps the illustration for other kinds', () => {
+    const html = renderToStaticMarkup(
+      ErrorState({ homeHref: 'javascript:alert(1)', title: 'Could not load projects' }) as ReactElement
+    )
+
+    expect(html).not.toContain('javascript:')
+    expect(html).not.toContain('data-slot="error-state-actions"')
+    expect(html).not.toContain('data-slot="error-state-description"')
+    expect(html).toContain('ui-illustration')
   })
 
   it('builds native select with placeholder and normalized options', () => {

@@ -1,0 +1,13 @@
+---
+import { Banner, SiteHeader } from '@santi020k/lumen-astro'
+---
+
+<div data-ui-banner-scope>
+  <Banner aria-label="Archive" sticky>
+    You are reading an archived version. <a href="/">View current docs</a>
+  </Banner>
+  <SiteHeader aria-label="Archive example">
+    <a slot="brand" href="/">Archive</a>
+    <a href="/docs/">Documentation</a>
+  </SiteHeader>
+</div>

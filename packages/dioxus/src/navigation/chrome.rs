@@ -1,5 +1,5 @@
-//! Site and application chrome: `AppHeader`, `SiteHeader`, `SiteFooter`, `Sidebar`,
-//! `SidebarItem`, `SidebarTrigger`, and `ContextNavigation`.
+//! Site and application chrome: `AppHeader`, `SiteHeader`, `SiteFooter`, `SiteFooterGroup`,
+//! `Sidebar`, `SidebarItem`, `SidebarTrigger`, and `ContextNavigation`.
 
 use std::rc::Rc;
 
@@ -11,7 +11,7 @@ use crate::hooks::use_unique_id;
 use crate::overlay::{focus_element, is_escape};
 
 use super::util::{has_content, has_slot, optional_text, resolve_safe_href};
-use super::web::{use_scroll_past, use_site_header_sheet};
+use super::web::{use_scroll_hidden, use_scroll_past, use_site_header_sheet};
 
 /// `data-surface` for a glass prop.
 pub(crate) fn surface(glass: Glass) -> &'static str {
@@ -106,7 +106,10 @@ pub fn AppHeader(props: AppHeaderProps) -> Element {
 pub struct SiteFooterProps {
     /// Logo lockup and a short description shown before the navigation groups.
     pub brand: Option<Element>,
-    /// Bottom row for the copyright notice and attribution links.
+    /// Copyright and credit line, such as "© 2026 Acme. Built with Lumen." It opens the bottom
+    /// row.
+    pub colophon: Option<Element>,
+    /// Legal links and notices in the bottom row, after the colophon.
     pub legal: Option<Element>,
     /// Accessible name of the footer navigation landmark. Defaults to `Footer`.
     #[props(default = "Footer".to_string(), into)]
@@ -117,16 +120,17 @@ pub struct SiteFooterProps {
     /// Any other `<footer>` or global attribute.
     #[props(extends = GlobalAttributes, extends = footer)]
     pub attributes: Vec<Attribute>,
-    /// Navigation groups: each a `div { "data-slot": "site-footer-group", ... }` with a heading
-    /// and a list of links.
+    /// Navigation groups, usually one [`SiteFooterGroup`] each.
     pub children: Element,
 }
 
-/// A website footer with brand, navigation groups, and a legal row.
+/// A website footer with brand, navigation groups, and a bottom row for the colophon and legal
+/// links.
 #[component]
 pub fn SiteFooter(props: SiteFooterProps) -> Element {
     let class = compose([Some("ui-site-footer"), props.class.as_deref()]);
     let brand = props.brand.filter(|slot| has_slot(Some(slot)));
+    let colophon = props.colophon.filter(|slot| has_slot(Some(slot)));
     let legal = props.legal.filter(|slot| has_slot(Some(slot)));
     let has_navigation = has_slot(Some(&props.children));
     let nav_label = optional_text(Some(&props.nav_label)).unwrap_or_else(|| "Footer".to_string());
@@ -149,12 +153,140 @@ pub fn SiteFooter(props: SiteFooterProps) -> Element {
                         }
                     }
                 }
-                if let Some(legal) = legal {
-                    div { class: "ui-site-footer__legal", "data-slot": "site-footer-legal", {legal} }
+                if colophon.is_some() || legal.is_some() {
+                    div { class: "ui-site-footer__legal", "data-slot": "site-footer-legal",
+                        if let Some(colophon) = colophon {
+                            div { class: "ui-site-footer__colophon", "data-slot": "site-footer-colophon", {colophon} }
+                        }
+                        {legal}
+                    }
                 }
             }
         }
     }
+}
+
+/// One link in a [`SiteFooterGroup`].
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SiteFooterLink {
+    /// Destination. Must be a relative reference or a credential-free `http(s)` URL.
+    pub href: String,
+    /// Visible text.
+    pub label: String,
+}
+
+impl SiteFooterLink {
+    /// A link labelled `label` to `href`.
+    pub fn new(label: impl Into<String>, href: impl Into<String>) -> Self {
+        Self {
+            href: href.into(),
+            label: label.into(),
+        }
+    }
+
+    /// The validated link, like `resolveLumenSiteFooterLinks`: blank labels and unsafe
+    /// destinations are dropped, and labels are trimmed.
+    fn resolve(&self) -> Option<Self> {
+        let label = optional_text(Some(&self.label))?;
+        let href = resolve_safe_href(&self.href)?;
+
+        Some(Self { href, label })
+    }
+}
+
+/// Props for [`SiteFooterGroup`].
+#[derive(Props, Clone, PartialEq)]
+pub struct SiteFooterGroupProps {
+    /// The group heading, such as "Product".
+    #[props(into)]
+    pub title: String,
+    /// Heading level for the title. Defaults to 2; values outside 1-6 clamp.
+    pub heading_level: Option<i64>,
+    /// Renders each link as a list item in place of `children`. Unsafe or unlabelled links are
+    /// omitted.
+    pub links: Option<Vec<SiteFooterLink>>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+    /// `li` items, for links that need more than an href and a label.
+    pub children: Element,
+}
+
+fn site_footer_group_title(level: Option<i64>, title: String) -> Element {
+    let class = "ui-site-footer__group-title";
+    let slot = "site-footer-group-title";
+
+    match level.map_or(2, |value| value.clamp(1, 6)) {
+        1 => rsx! { h1 { class, "data-slot": slot, {title} } },
+        2 => rsx! { h2 { class, "data-slot": slot, {title} } },
+        3 => rsx! { h3 { class, "data-slot": slot, {title} } },
+        4 => rsx! { h4 { class, "data-slot": slot, {title} } },
+        5 => rsx! { h5 { class, "data-slot": slot, {title} } },
+        _ => rsx! { h6 { class, "data-slot": slot, {title} } },
+    }
+}
+
+/// A titled list of links in a [`SiteFooter`].
+#[component]
+pub fn SiteFooterGroup(props: SiteFooterGroupProps) -> Element {
+    let class = compose([Some("ui-site-footer__group"), props.class.as_deref()]);
+    let title = site_footer_group_title(props.heading_level, props.title.clone());
+    let links = props.links.as_ref().map(|links| {
+        links
+            .iter()
+            .filter_map(SiteFooterLink::resolve)
+            .collect::<Vec<_>>()
+    });
+
+    rsx! {
+        div { class, "data-slot": "site-footer-group", ..props.attributes,
+            {title}
+            ul { class: "ui-site-footer__group-list", "data-slot": "site-footer-group-list",
+                if let Some(links) = links {
+                    for (index, link) in links.into_iter().enumerate() {
+                        li { key: "{index}:{link.href}",
+                            a { href: link.href.clone(), "{link.label}" }
+                        }
+                    }
+                } else {
+                    {props.children}
+                }
+            }
+        }
+    }
+}
+
+/// Configuration for a page-wide notice.
+#[derive(Props, Clone, PartialEq)]
+pub struct BannerProps {
+    /// Reserve space above sticky site navigation on web and desktop.
+    #[props(default)]
+    pub sticky: bool,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Other attributes on the notice.
+    #[props(extends = GlobalAttributes, extends = aside)]
+    pub attributes: Vec<Attribute>,
+    /// Notice content and optional actions.
+    pub children: Element,
+}
+
+/// A page-wide announcement or archive notice.
+#[component]
+pub fn Banner(props: BannerProps) -> Element {
+    let key = use_unique_id();
+    let sticky_key = props.sticky.then_some(key);
+    super::web::use_banner_layout(sticky_key.as_deref());
+    let class = compose([
+        Some("ui-banner"),
+        props.sticky.then_some("ui-banner--sticky"),
+        props.class.as_deref(),
+    ]);
+    rsx! { aside { class, "data-slot": "banner", "data-lumen-banner": sticky_key, ..props.attributes, {props.children} } }
 }
 
 /// How a [`SiteHeader`] collapses its navigation and actions while it is narrower than 40rem.
@@ -180,9 +312,64 @@ impl SiteHeaderCollapse {
     }
 }
 
+/// A destination or one level of links in a native disclosure.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SiteHeaderItem {
+    /// A single link.
+    Link(SiteFooterLink),
+    /// A labelled list of destinations.
+    Submenu {
+        /// Disclosure title.
+        label: String,
+        /// Links shown when expanded.
+        children: Vec<SiteFooterLink>,
+    },
+}
+
+fn local_route(href: &str) -> Option<&str> {
+    let path = href.split(['?', '#']).next()?;
+    (path.starts_with('/') && !path.starts_with("//")).then(|| path.trim_end_matches('/'))
+}
+
+fn header_navigation(items: &[SiteHeaderItem], path: Option<&str>) -> Element {
+    let route = path.and_then(local_route);
+    let anchor = |link: SiteFooterLink| {
+        let current = route.is_some() && local_route(&link.href) == route;
+        rsx! { a { href: link.href, aria_current: current.then_some("page"), "{link.label}" } }
+    };
+    rsx! {
+        for item in items {
+            match item {
+                SiteHeaderItem::Link(link) => rsx! { {link.resolve().map(anchor)} },
+                SiteHeaderItem::Submenu { label, children } => {
+                    let links: Vec<_> = children.iter().filter_map(SiteFooterLink::resolve).collect();
+                    rsx! {
+                        if !label.trim().is_empty() && !links.is_empty() {
+                            details {
+                                class: "ui-site-header__submenu",
+                                "data-slot": "site-header-submenu",
+                                summary { onclick: move |event| event.stop_propagation(), {label.trim()} }
+                                div { for link in links { {anchor(link)} } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Props for [`SiteHeader`].
 #[derive(Props, Clone, PartialEq)]
 pub struct SiteHeaderProps {
+    /// Links rendered before the default children.
+    #[props(default)]
+    pub items: Vec<SiteHeaderItem>,
+    /// Local pathname to mark with aria-current.
+    #[props(into)]
+    pub current_path: Option<String>,
+    /// Alternate navigation for narrow layouts.
+    pub collapsed: Option<Element>,
     /// Logo lockup, usually a link to the home page.
     pub brand: Option<Element>,
     /// Theme toggle, repository link, or call to action. Collapses with the navigation.
@@ -204,6 +391,10 @@ pub struct SiteHeaderProps {
     /// Keeps the header pinned to the top of the viewport while the page scrolls.
     #[props(default = true)]
     pub sticky: bool,
+    /// Slides a sticky header out of view while the page scrolls down and back on any scroll up.
+    /// It stays in view while it holds focus or its menu is open. Web and desktop only.
+    #[props(default)]
+    pub hide_on_scroll: bool,
     /// Header id; the menu panel id is `{id}-panel`. Generated when unset.
     #[props(into)]
     pub id: Option<String>,
@@ -257,6 +448,8 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
     let mut enhanced = use_signal(|| false);
     let mut toggle_node = use_signal(|| None::<Rc<MountedData>>);
     let scrolled = use_scroll_past(Some(8.0));
+    let hide_on_scroll = props.hide_on_scroll && props.sticky;
+    let scroll_hidden = use_scroll_hidden(hide_on_scroll.then_some(panel_id.as_str()));
     // The native popover owns the sheet's open state; this mirrors it once the script reports.
     let sheet_open = use_site_header_sheet(sheet.then_some(panel_id.as_str()));
 
@@ -288,12 +481,19 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
     let nav_label = optional_text(Some(&props.nav_label)).unwrap_or_else(|| "Main".to_string());
     let toggle_target = sheet.then(|| panel_id.clone());
     let close_target = panel_id.clone();
+    let collapsed = props.collapsed.filter(|slot| has_slot(Some(slot)));
+    let has_collapsed = collapsed.is_some().then_some("");
+    let collapsed_label = nav_label.clone();
+    let navigation = header_navigation(&props.items, props.current_path.as_deref());
+    super::web::use_site_header_layout(&panel_id, open);
 
     rsx! {
         header {
             class,
             "data-collapse": sheet.then_some(props.collapse.as_str()),
             "data-collapsible": (!sheet && enhanced).then_some("true"),
+            "data-hide-on-scroll": hide_on_scroll.then_some(""),
+            "data-scroll-hidden": (hide_on_scroll && scroll_hidden()).then_some(""),
             "data-scrolled": (scrolled() == Some(true)).then_some(""),
             "data-slot": "site-header",
             "data-state": state,
@@ -355,6 +555,7 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
                     nav {
                         aria_label: nav_label,
                         class: "ui-site-header__nav",
+                        "data-has-collapsed": has_collapsed,
                         "data-slot": "site-header-nav",
                         // Following a navigation link should leave the page with the menu closed.
                         onclick: move |_| {
@@ -362,7 +563,17 @@ pub fn SiteHeader(props: SiteHeaderProps) -> Element {
                                 open.set(false);
                             }
                         },
+                        {navigation}
                         {props.children}
+                    }
+                    if let Some(collapsed) = collapsed {
+                        nav {
+                            aria_label: collapsed_label,
+                            class: "ui-site-header__collapsed",
+                            "data-slot": "site-header-collapsed",
+                            onclick: move |_| open.set(false),
+                            {collapsed}
+                        }
                     }
                     if let Some(actions) = actions {
                         div { class: "ui-site-header__actions", "data-slot": "site-header-actions", {actions} }

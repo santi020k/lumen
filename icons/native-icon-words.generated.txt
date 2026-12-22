@@ -66,8 +66,10 @@ LumenAppWindowIconGraphic
 LumenAppWindowMacIconGraphic
 LumenAppWindowMacMinusIconGraphic
 LumenAppWindowMacPlusIconGraphic
+LumenAppWindowMacXIconGraphic
 LumenAppWindowMinusIconGraphic
 LumenAppWindowPlusIconGraphic
+LumenAppWindowXIconGraphic
 LumenAppleIconGraphic
 LumenArchiveArrowDownIconGraphic
 LumenArchiveArrowUpIconGraphic
@@ -212,6 +214,7 @@ LumenBetweenHorizontalStartIconGraphic
 LumenBetweenVerticalEndIconGraphic
 LumenBetweenVerticalStartIconGraphic
 LumenBicepsFlexedIconGraphic
+LumenBigWaveIconGraphic
 LumenBikeIconGraphic
 LumenBinaryIconGraphic
 LumenBinocularsIconGraphic
@@ -878,6 +881,8 @@ LumenBubblesIconGraphic
 LumenBugIconGraphic
 LumenBugOffIconGraphic
 LumenBugPlayIconGraphic
+LumenBugStopIconGraphic
+LumenBugXIconGraphic
 LumenBuildingComplexIconGraphic
 LumenBuildingComplexPlusIconGraphic
 LumenBuildingIconGraphic
@@ -909,11 +914,14 @@ LumenCalendarOffIconGraphic
 LumenCalendarPlus2IconGraphic
 LumenCalendarPlusIconGraphic
 LumenCalendarRangeIconGraphic
+LumenCalendarRssIconGraphic
 LumenCalendarSearchIconGraphic
 LumenCalendarSyncIconGraphic
 LumenCalendarX2IconGraphic
 LumenCalendarXIconGraphic
 LumenCalendarsIconGraphic
+LumenCamcorderIconGraphic
+LumenCamcorderOffIconGraphic
 LumenCameraIconGraphic
 LumenCameraOffIconGraphic
 LumenCanIconGraphic
@@ -1044,6 +1052,7 @@ LumenCircleDashedCheckIconGraphic
 LumenCircleDashedIconGraphic
 LumenCircleDivideIconGraphic
 LumenCircleDollarSignIconGraphic
+LumenCircleDollarSignOffIconGraphic
 LumenCircleDotDashedIconGraphic
 LumenCircleDotIconGraphic
 LumenCircleEllipsisIconGraphic
@@ -1083,6 +1092,7 @@ LumenCircleLetterWIconGraphic
 LumenCircleLetterXIconGraphic
 LumenCircleLetterYIconGraphic
 LumenCircleLetterZIconGraphic
+LumenCircleListIconGraphic
 LumenCircleMinusIconGraphic
 LumenCircleOffIconGraphic
 LumenCirclePauseIconGraphic
@@ -1097,12 +1107,14 @@ LumenCircleQuestionMarkIconGraphic
 LumenCircleSlash2IconGraphic
 LumenCircleSlashIconGraphic
 LumenCircleSmallIconGraphic
+LumenCircleSmallOffIconGraphic
 LumenCircleSpeedLinesIconGraphic
 LumenCircleStarIconGraphic
 LumenCircleStopIconGraphic
 LumenCircleUserIconGraphic
 LumenCircleUserRoundIconGraphic
 LumenCircleXIconGraphic
+LumenCirclesSmallIconGraphic
 LumenCircuitBoardIconGraphic
 LumenCitrusIconGraphic
 LumenClapperboardIconGraphic
@@ -1142,6 +1154,7 @@ LumenClockExclamationPointIconGraphic
 LumenClockFadingIconGraphic
 LumenClockIconGraphic
 LumenClockPlusIconGraphic
+LumenClockXIconGraphic
 LumenClosedCaptionIconGraphic
 LumenCloudBackupIconGraphic
 LumenCloudCheckIconGraphic
@@ -1261,6 +1274,7 @@ LumenDisc2IconGraphic
 LumenDisc3IconGraphic
 LumenDiscAlbumIconGraphic
 LumenDiscIconGraphic
+LumenDisplayPortIconGraphic
 LumenDivideIconGraphic
 LumenDnaIconGraphic
 LumenDnaOffIconGraphic
@@ -1287,6 +1301,7 @@ LumenDropletOffIconGraphic
 LumenDropletsIconGraphic
 LumenDrumIconGraphic
 LumenDrumstickIconGraphic
+LumenDuckIconGraphic
 LumenDumbbellIconGraphic
 LumenEarIconGraphic
 LumenEarOffIconGraphic
@@ -1295,6 +1310,7 @@ LumenEarbudsOffIconGraphic
 LumenEarthIconGraphic
 LumenEarthLockIconGraphic
 LumenEclipseIconGraphic
+LumenEggCrackIconGraphic
 LumenEggFriedIconGraphic
 LumenEggIconGraphic
 LumenEggOffIconGraphic
@@ -1418,6 +1434,7 @@ LumenFlowerIconGraphic
 LumenFocusIconGraphic
 LumenFolderArchiveIconGraphic
 LumenFolderBookmarkIconGraphic
+LumenFolderBoxIconGraphic
 LumenFolderCheckIconGraphic
 LumenFolderClockIconGraphic
 LumenFolderClosedIconGraphic
@@ -1527,6 +1544,9 @@ LumenGrid2x2XIconGraphic
 LumenGrid3x2IconGraphic
 LumenGrid3x3IconGraphic
 LumenGrid3x3OffIconGraphic
+LumenGridLinesHorizontalIconGraphic
+LumenGridLinesIconGraphic
+LumenGridLinesVerticalIconGraphic
 LumenGripHorizontalIconGraphic
 LumenGripIconGraphic
 LumenGripVerticalIconGraphic
@@ -1537,6 +1557,7 @@ LumenGuitarIconGraphic
 LumenHalfNoteIconGraphic
 LumenHamIconGraphic
 LumenHamburgerIconGraphic
+LumenHammerBallPeenIconGraphic
 LumenHammerIconGraphic
 LumenHandCoinsIconGraphic
 LumenHandFistIconGraphic
@@ -1549,6 +1570,7 @@ LumenHandPlatterIconGraphic
 LumenHandTruckIconGraphic
 LumenHandbagIconGraphic
 LumenHandleBottomRightIconGraphic
+LumenHandsFoldedIconGraphic
 LumenHandshakeIconGraphic
 LumenHardDriveDownloadIconGraphic
 LumenHardDriveIconGraphic
@@ -1593,9 +1615,11 @@ LumenHourglassIconGraphic
 LumenHouseArrowLeftIconGraphic
 LumenHouseArrowRightIconGraphic
 LumenHouseCogIconGraphic
+LumenHouseCrackGroundIconGraphic
 LumenHouseHeartIconGraphic
 LumenHouseIconGraphic
 LumenHousePlugIconGraphic
+LumenHousePlusCenterIconGraphic
 LumenHousePlusIconGraphic
 LumenHouseWifiIconGraphic
 LumenHousesIconGraphic
@@ -1605,6 +1629,7 @@ LumenIceSkateIconGraphic
 LumenIdCardIconGraphic
 LumenIdCardLanyardIconGraphic
 LumenImageDownIconGraphic
+LumenImageExclamationPointIconGraphic
 LumenImageIconGraphic
 LumenImageMinusIconGraphic
 LumenImageOffIconGraphic
@@ -1673,6 +1698,7 @@ LumenLayoutPanelTopIconGraphic
 LumenLayoutTemplateIconGraphic
 LumenLeafIconGraphic
 LumenLeafyGreenIconGraphic
+LumenLeatherIconGraphic
 LumenLecternIconGraphic
 LumenLensConcaveIconGraphic
 LumenLensConvexIconGraphic
@@ -1721,7 +1747,13 @@ LumenLineSquiggleIconGraphic
 LumenLineStyleIconGraphic
 LumenLink2IconGraphic
 LumenLink2OffIconGraphic
+LumenLinkBrokenIconGraphic
+LumenLinkHorizontalBrokenIconGraphic
+LumenLinkHorizontalIconGraphic
+LumenLinkHorizontalOffIconGraphic
 LumenLinkIconGraphic
+LumenLinkInterlockedIconGraphic
+LumenLinkOffIconGraphic
 LumenListCheckIconGraphic
 LumenListChecksIconGraphic
 LumenListChevronsDownUpIconGraphic
@@ -1921,6 +1953,8 @@ LumenNavigation2IconGraphic
 LumenNavigation2OffIconGraphic
 LumenNavigationIconGraphic
 LumenNavigationOffIconGraphic
+LumenNavigationVerticalIconGraphic
+LumenNavigationVerticalOffIconGraphic
 LumenNepaliRupeeIconGraphic
 LumenNetworkIconGraphic
 LumenNewspaperIconGraphic
@@ -2008,7 +2042,21 @@ LumenPencilSparklesIconGraphic
 LumenPentagonIconGraphic
 LumenPercentIconGraphic
 LumenPerfumeBottleIconGraphic
+LumenPersonArmsSpreadIconGraphic
+LumenPersonCyclingIconGraphic
+LumenPersonEllipseIconGraphic
+LumenPersonHeightIconGraphic
+LumenPersonIconGraphic
+LumenPersonRunningIconGraphic
+LumenPersonSittingIconGraphic
 LumenPersonStandingIconGraphic
+LumenPersonSwimmingIconGraphic
+LumenPersonWalkingCaneIconGraphic
+LumenPersonWalkingIconGraphic
+LumenPersonWalkingStickIconGraphic
+LumenPersonWheelchairIconGraphic
+LumenPersonWheelchairMobilityIconGraphic
+LumenPersonsHoldingHandsIconGraphic
 LumenPhiIconGraphic
 LumenPhilippinePesoIconGraphic
 LumenPhoneCallIconGraphic
@@ -2097,6 +2145,7 @@ LumenRectangleGogglesIconGraphic
 LumenRectangleHorizontalIconGraphic
 LumenRectangleHorizontalPlayIconGraphic
 LumenRectangleHorizontalPlusIconGraphic
+LumenRectangleVerticalArrowDownIconGraphic
 LumenRectangleVerticalIconGraphic
 LumenRecycleIconGraphic
 LumenRedo2IconGraphic
@@ -2191,6 +2240,7 @@ LumenSearchCodeIconGraphic
 LumenSearchExclamationPointIconGraphic
 LumenSearchIconGraphic
 LumenSearchSlashIconGraphic
+LumenSearchSparklesIconGraphic
 LumenSearchXIconGraphic
 LumenSectionIconGraphic
 LumenSendHorizontalIconGraphic
@@ -2212,6 +2262,7 @@ LumenShareIconGraphic
 LumenSheetIconGraphic
 LumenShellIconGraphic
 LumenShelvingUnitIconGraphic
+LumenShieldArrowRightEnterIconGraphic
 LumenShieldBanIconGraphic
 LumenShieldCheckIconGraphic
 LumenShieldCogCornerIconGraphic
@@ -2384,6 +2435,7 @@ LumenSquareLetterXIconGraphic
 LumenSquareLetterYIconGraphic
 LumenSquareLetterZIconGraphic
 LumenSquareLibraryIconGraphic
+LumenSquareListIconGraphic
 LumenSquareMenuIconGraphic
 LumenSquareMinusIconGraphic
 LumenSquareMousePointerIconGraphic
@@ -2491,6 +2543,7 @@ LumenTable2IconGraphic
 LumenTableCellsMergeIconGraphic
 LumenTableCellsSplitIconGraphic
 LumenTableColumnsSplitIconGraphic
+LumenTableDictionaryIconGraphic
 LumenTableIconGraphic
 LumenTableOfContentsIconGraphic
 LumenTablePropertiesIconGraphic
@@ -2591,6 +2644,7 @@ LumenTriangleExclamationPointIconGraphic
 LumenTriangleIconGraphic
 LumenTriangleRightIconGraphic
 LumenTrophyIconGraphic
+LumenTrowelIconGraphic
 LumenTruckElectricIconGraphic
 LumenTruckIconGraphic
 LumenTubeLotionIconGraphic
@@ -2626,6 +2680,7 @@ LumenUserLockIconGraphic
 LumenUserMinusIconGraphic
 LumenUserPenIconGraphic
 LumenUserPlusIconGraphic
+LumenUserQuestionMarkIconGraphic
 LumenUserRoundArrowLeftIconGraphic
 LumenUserRoundCheckIconGraphic
 LumenUserRoundClockIconGraphic
@@ -2637,9 +2692,11 @@ LumenUserRoundKeyIconGraphic
 LumenUserRoundMinusIconGraphic
 LumenUserRoundPenIconGraphic
 LumenUserRoundPlusIconGraphic
+LumenUserRoundQuestionMarkIconGraphic
 LumenUserRoundSearchIconGraphic
 LumenUserRoundShieldIconGraphic
 LumenUserRoundStarIconGraphic
+LumenUserRoundStethoscopeIconGraphic
 LumenUserRoundXIconGraphic
 LumenUserSearchIconGraphic
 LumenUserShieldIconGraphic
@@ -2670,6 +2727,7 @@ LumenViewIconGraphic
 LumenVirusIconGraphic
 LumenVirusOffIconGraphic
 LumenVoicemailIconGraphic
+LumenVolcanoIconGraphic
 LumenVolleyballIconGraphic
 LumenVolume1IconGraphic
 LumenVolume2IconGraphic
@@ -2683,6 +2741,7 @@ LumenWalletMinimalIconGraphic
 LumenWallpaperIconGraphic
 LumenWandIconGraphic
 LumenWandSparklesIconGraphic
+LumenWardrobeIconGraphic
 LumenWarehouseIconGraphic
 LumenWarehouseWavesIconGraphic
 LumenWashingMachineIconGraphic
@@ -2818,8 +2877,10 @@ app-window
 app-window-mac
 app-window-mac-minus
 app-window-mac-plus
+app-window-mac-x
 app-window-minus
 app-window-plus
+app-window-x
 apper
 apple
 approximately
@@ -3015,6 +3076,7 @@ beyond
 biceps
 biceps-flexed
 big
+big-wave
 bike
 bilibili
 bimobject
@@ -3697,6 +3759,7 @@ briefcase-plus
 bring
 bring-to-front
 broccoli
+broken
 broom
 broom-sparkles
 browser
@@ -3709,6 +3772,8 @@ buffer
 bug
 bug-off
 bug-play
+bug-stop
+bug-x
 build
 building
 building-complex
@@ -3750,12 +3815,15 @@ calendar-off
 calendar-plus
 calendar-plus-2
 calendar-range
+calendar-rss
 calendar-search
 calendar-sync
 calendar-x
 calendar-x-2
 calendars
 call
+camcorder
+camcorder-off
 camera
 camera-off
 camp
@@ -3923,6 +3991,7 @@ circle-dashed
 circle-dashed-check
 circle-divide
 circle-dollar-sign
+circle-dollar-sign-off
 circle-dot
 circle-dot-dashed
 circle-ellipsis
@@ -3961,6 +4030,7 @@ circle-letter-w
 circle-letter-x
 circle-letter-y
 circle-letter-z
+circle-list
 circle-minus
 circle-off
 circle-pause
@@ -3975,6 +4045,7 @@ circle-question-mark
 circle-slash
 circle-slash-2
 circle-small
+circle-small-off
 circle-speed-lines
 circle-star
 circle-stop
@@ -3982,6 +4053,7 @@ circle-user
 circle-user-round
 circle-x
 circles
+circles-small
 circuit
 circuit-board
 citrus
@@ -4027,6 +4099,7 @@ clock-check
 clock-exclamation-point
 clock-fading
 clock-plus
+clock-x
 close
 closed
 closed-caption
@@ -4164,6 +4237,7 @@ cursor
 curve
 cuttlefish
 cw
+cycling
 cylinder
 d
 dailymotion
@@ -4225,6 +4299,7 @@ dice-4
 dice-5
 dice-6
 dices
+dictionary
 diff
 digg
 digit
@@ -4244,6 +4319,8 @@ discourse
 discover
 dish
 dispenser
+display
+display-port
 disqus
 distribute
 divide
@@ -4289,6 +4366,7 @@ droplets
 drum
 drumstick
 drupal
+duck
 dumbbell
 duolingo
 dyalog
@@ -4304,6 +4382,7 @@ ebay
 eclipse
 edge
 egg
+egg-crack
 egg-fried
 egg-off
 eighth
@@ -4485,9 +4564,11 @@ fly
 focus
 fog
 fold
+folded
 folder
 folder-archive
 folder-bookmark
+folder-box
 folder-check
 folder-clock
 folder-closed
@@ -4653,12 +4734,16 @@ grid-2x2-x
 grid-3x2
 grid-3x3
 grid-3x3-off
+grid-lines
+grid-lines-horizontal
+grid-lines-vertical
 grinning
 grip
 grip-horizontal
 grip-vertical
 gripfire
 groceries
+ground
 group
 grunt
 guilded
@@ -4675,6 +4760,7 @@ half-note
 ham
 hamburger
 hammer
+hammer-ball-peen
 hand
 hand-coins
 hand-fist
@@ -4687,6 +4773,8 @@ hand-truck
 handbag
 handle
 handle-bottom-right
+hands
+hands-folded
 handshake
 hard
 hard-drive
@@ -4737,6 +4825,7 @@ hire
 hive
 hockey
 hockey-stick
+holding
 hole
 hook
 hooli
@@ -4755,9 +4844,11 @@ house
 house-arrow-left
 house-arrow-right
 house-cog
+house-crack-ground
 house-heart
 house-plug
 house-plus
+house-plus-center
 house-wifi
 houses
 houzz
@@ -4778,6 +4869,7 @@ id-card-lanyard
 ideal
 image
 image-down
+image-exclamation-point
 image-minus
 image-off
 image-play
@@ -4806,6 +4898,7 @@ inspection-panel
 instagram
 instalod
 intercom
+interlocked
 international
 internet
 intersect
@@ -4916,6 +5009,7 @@ leaf
 leafy
 leafy-green
 leanpub
+leather
 lectern
 leetcode
 left
@@ -4978,6 +5072,12 @@ lines
 link
 link-2
 link-2-off
+link-broken
+link-horizontal
+link-horizontal-broken
+link-horizontal-off
+link-interlocked
+link-off
 linked
 linkedin
 linktree
@@ -5179,6 +5279,7 @@ mix
 mixcloud
 mixer
 mizuni
+mobility
 modx
 monero
 monitor
@@ -5247,6 +5348,8 @@ navigation
 navigation-2
 navigation-2-off
 navigation-off
+navigation-vertical
+navigation-vertical-off
 nc
 nd
 neos
@@ -5398,6 +5501,7 @@ pc
 pc-case
 pd
 peaks
+peen
 pen
 pen-line
 pen-off
@@ -5414,7 +5518,21 @@ perfume
 perfume-bottle
 periscope
 person
+person-arms-spread
+person-cycling
+person-ellipse
+person-height
+person-running
+person-sitting
 person-standing
+person-swimming
+person-walking
+person-walking-cane
+person-walking-stick
+person-wheelchair
+person-wheelchair-mobility
+persons
+persons-holding-hands
 peso
 phabricator
 phi
@@ -5567,6 +5685,7 @@ rectangle-horizontal
 rectangle-horizontal-play
 rectangle-horizontal-plus
 rectangle-vertical
+rectangle-vertical-arrow-down
 rectangular
 recycle
 red
@@ -5654,6 +5773,7 @@ rugby
 rugby-ball
 ruler
 ruler-dimension-line
+running
 rupee
 russian
 russian-ruble
@@ -5718,6 +5838,7 @@ search-check
 search-code
 search-exclamation-point
 search-slash
+search-sparkles
 search-x
 searchengin
 searching
@@ -5750,6 +5871,7 @@ shell
 shelving
 shelving-unit
 shield
+shield-arrow-right-enter
 shield-ban
 shield-check
 shield-cog
@@ -5811,6 +5933,7 @@ siren-off
 sistrix
 sith
 sitrox
+sitting
 sixteenth
 sixteenth-notes
 skate
@@ -5970,6 +6093,7 @@ square-letter-x
 square-letter-y
 square-letter-z
 square-library
+square-list
 square-menu
 square-minus
 square-mouse-pointer
@@ -6105,6 +6229,7 @@ svelte
 swatch
 swatch-book
 swift
+swimming
 swiss
 swiss-franc
 switch
@@ -6123,6 +6248,7 @@ table-2
 table-cells-merge
 table-cells-split
 table-columns-split
+table-dictionary
 table-of-contents
 table-properties
 table-rows-split
@@ -6274,6 +6400,7 @@ triangle-dashed
 triangle-exclamation-point
 triangle-right
 trophy
+trowel
 truck
 truck-electric
 tube
@@ -6338,6 +6465,7 @@ user-lock
 user-minus
 user-pen
 user-plus
+user-question-mark
 user-round
 user-round-arrow-left
 user-round-check
@@ -6349,9 +6477,11 @@ user-round-key
 user-round-minus
 user-round-pen
 user-round-plus
+user-round-question-mark
 user-round-search
 user-round-shield
 user-round-star
+user-round-stethoscope
 user-round-x
 user-search
 user-shield
@@ -6405,6 +6535,7 @@ vk
 vnv
 vocal
 voicemail
+volcano
 volleyball
 volume
 volume-1
@@ -6416,6 +6547,7 @@ vsco
 vuejs
 w
 w3c
+walking
 wall
 wallet
 wallet-cards
@@ -6423,6 +6555,7 @@ wallet-minimal
 wallpaper
 wand
 wand-sparkles
+wardrobe
 warehouse
 warehouse-waves
 washing
@@ -6455,6 +6588,7 @@ whatsapp
 wheat
 wheat-off
 wheel
+wheelchair
 whistle
 whmcs
 whole

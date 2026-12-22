@@ -21,7 +21,6 @@ import {
   formatLumenChartSummary,
   formatLumenChartTicks,
   formatLumenLanguageLabel,
-  formatLumenPhoneNumber,
   resolveLumenLocale as getCalendarLocale,
   getLumenChartAxisDomain,
   getLumenChartCategories,
@@ -31,9 +30,7 @@ import {
   getLumenChartTicks,
   getLumenChartToneClassName,
   getLumenHeatmapColor,
-  getLumenIcon,
-  getLumenPhoneCountries,
-  getLumenPhoneFlagSource,
+  getLumenLocalePair,
   getLumenPieChartVariantClassName,
   getLumenStatToneClassName,
   hasLumenChartData,
@@ -54,21 +51,20 @@ import {
   type LumenComboSeries,
   type LumenControlVisualSize,
   type LumenErrorStateAnnouncement,
+  type LumenErrorStateCopy,
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
   type LumenFormErrorInput,
   type LumenFormStatus,
   type LumenHeatmapDatum,
   type LumenHeatmapOptions,
+  type LumenIconData,
   type LumenIconName,
   type LumenIllustrationElement,
   type LumenLineChartOptions,
   type LumenMotionDuration,
   type LumenPaginationLabels,
   type LumenPaginationStep,
-  type LumenPhoneCountry,
-  type LumenPhoneCountryOptions,
-  type LumenPhoneNumber,
   type LumenPieChartVariant,
   type LumenRangeDatum,
   type LumenResolvedBreadcrumbItem,
@@ -82,13 +78,15 @@ import {
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenButtonLinkVariant,
   normalizeLumenFormErrors,
+  normalizeLumenLocales,
   parseLumenDate as parseCalendarDate,
   resolveLumenDateLabels as resolveDateControlLabels,
   resolveLumenBreadcrumbItems,
   resolveLumenChartLabels,
   resolveLumenChartSize,
   resolveLumenChartTone,
-  resolveLumenPhoneNumber,
+  resolveLumenErrorStateCopy,
+  resolveLumenLanguageLinks,
   scaleLumenChartValue,
   splitLumenOdometer,
   tokenizeLumenCode
@@ -102,12 +100,29 @@ import {
   Copy,
   Eye,
   EyeOff,
+  FileQuestionMark,
   Moon,
   MoveHorizontal,
   Star,
   Sun,
   Upload
-} from '@santi020k/lumen-core/icon-data'
+} from '@santi020k/lumen-core/component-icons'
+import { getLoadedLumenIcon, loadLumenIcon } from '@santi020k/lumen-core/icon-loader'
+import {
+  getLoadedLumenPhoneFlagSource,
+  hasLumenPhoneFlag,
+  loadLumenPhoneFlagSource
+} from '@santi020k/lumen-core/phone-flags'
+import {
+  formatLumenPhoneNumber,
+  getLoadedLumenPhoneEngine,
+  getLumenPhoneCountries,
+  type LumenPhoneCountry,
+  type LumenPhoneCountryOptions,
+  type LumenPhoneEngine,
+  type LumenPhoneNumber,
+  loadLumenPhoneEngine
+} from '@santi020k/lumen-core/phone-loader'
 import {
   createLumenRevealController,
   type LumenRevealAnimation,
@@ -125,6 +140,7 @@ import {
   createElement,
   type ElementType,
   Fragment,
+  type FulfilledReactPromise,
   type HTMLAttributes,
   isValidElement,
   type KeyboardEvent,
@@ -132,6 +148,7 @@ import {
   type ReactNode,
   type Ref,
   type RefObject,
+  Suspense,
   use,
   useCallback,
   useEffect,
@@ -139,7 +156,8 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState
+  useState,
+  useSyncExternalStore
 } from 'react'
 import { renderSVG } from 'uqr'
 
@@ -203,7 +221,13 @@ import {
 } from './hooks.js'
 import { renderCatalogIconSvg, renderIconSvg } from './icon-svg.js'
 import { IconView } from './icon-view.js'
-import { resolveReactPhoneInputCountry, resolveReactPhoneInputValue } from './phone-recipes.js'
+import { ListMotion } from './list-motion.js'
+import {
+  createReactPhoneResolver,
+  isUnresolvedReactPhoneNumber,
+  type ReactPhoneResolver,
+  resolveReactPhoneInputCountry
+} from './phone-recipes.js'
 import {
   composeHandlers,
   composeRefs,
@@ -214,6 +238,7 @@ import {
 } from './primitive-surface.js'
 import { hasSelectPlaceholderLabelChild, parseSelectChildren } from './select-children.js'
 import { Input, type InputProps, Label, Textarea } from './server-components.js'
+import { withLumenTransitionName } from './shared-transition.js'
 import { stickyTableRegionProps } from './table-region.js'
 import { useRovingGroup } from './toggle-group-roving.js'
 import {
@@ -234,6 +259,8 @@ export {
   type DialogBodyProps,
   DialogClose,
   type DialogCloseProps,
+  DialogDescription,
+  type DialogDescriptionProps,
   DialogFooter,
   type DialogFooterProps,
   DialogForm,
@@ -322,6 +349,8 @@ export {
   SidebarItem,
   type SidebarItemProps,
   SiteFooter,
+  SiteFooterGroup,
+  type SiteFooterGroupProps,
   type SiteFooterProps,
   Skeleton,
   type SkeletonProps,
@@ -343,7 +372,9 @@ export {
   Typography,
   type TypographyProps,
   VisuallyHidden,
-  type VisuallyHiddenProps
+  type VisuallyHiddenProps,
+  WorkspacePanel,
+  type WorkspacePanelProps
 } from './server-components.js'
 
 type AlertVariant = 'default' | 'destructive' | 'success' | 'warning'
@@ -569,6 +600,11 @@ export interface AvatarProps extends ComponentPropsWithRef<'span'> {
    */
   size?: 'lg' | 'md' | 'sm'
   src?: string
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page or view morphs from this one; names must be unique on a page.
+   */
+  transitionName?: string
 }
 
 const hasAvatarFallback = (fallback: ReactNode): boolean =>
@@ -578,7 +614,17 @@ const hasAvatarFallback = (fallback: ReactNode): boolean =>
  * Without a fallback, text children such as initials render as the avatar's only, centered content.
  * Without `src`, a non-empty `alt` names the avatar as an image, as it does in Astro.
  */
-export const Avatar = ({ alt = '', children, className, fallback, size = 'md', src, ...props }: AvatarProps) => {
+export const Avatar = ({
+  alt = '',
+  children,
+  className,
+  fallback,
+  size = 'md',
+  src,
+  style,
+  transitionName,
+  ...props
+}: AvatarProps) => {
   const classes = composeClassName(
     'ui-avatar',
     size === 'sm' && 'ui-avatar--sm',
@@ -586,17 +632,18 @@ export const Avatar = ({ alt = '', children, className, fallback, size = 'md', s
     className
   )
   const fallbackContent = hasAvatarFallback(fallback) && <span>{fallback}</span>
+  const resolvedStyle = withLumenTransitionName(style, transitionName)
 
   if (!src && alt)
     return (
-      <span aria-label={alt} className={classes} role="img" {...props}>
+      <span aria-label={alt} className={classes} role="img" style={resolvedStyle} {...props}>
         {fallbackContent}
         {children}
       </span>
     )
 
   return (
-    <span className={classes} {...props}>
+    <span className={classes} style={resolvedStyle} {...props}>
       {src ? <img alt={alt} src={src} /> : fallbackContent}
       {children}
     </span>
@@ -2986,7 +3033,7 @@ export interface CodeTabsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
   wrap?: boolean
 }
 
-export { Combobox, type ComboboxProps } from './combobox.js'
+export { Combobox, type ComboboxOption, type ComboboxProps } from './combobox.js'
 
 export interface CommandProps extends ComponentPropsWithoutRef<'div'> {
   glass?: LumenGlassProp
@@ -3019,6 +3066,8 @@ export const ColorPicker = ({ className, type = 'color', ...props }: ColorPicker
 export type DatePickerProps = Omit<ComponentPropsWithoutRef<'input'>, 'defaultValue' | 'type' | 'value'> &
   SurfaceProps & {
     defaultValue?: string
+    /** Keep the browser date segments editable next to the calendar button. */
+    editable?: boolean
     formatDate?: (value: string) => string
     inputRef?: Ref<HTMLInputElement>
     labels?: { chooseDate?: string; previousMonth?: string; nextMonth?: string }
@@ -3070,6 +3119,7 @@ const useDatePickerDisclosure = (unavailable: boolean) => {
 
 export const DatePicker = ({
   className,
+  editable = false,
   defaultValue,
   disabled,
   formatDate,
@@ -3092,7 +3142,8 @@ export const DatePicker = ({
 }: DatePickerProps) => {
   const generatedId = useId()
   const datePickerId = id ?? generatedId
-  const nativeInputId = `${datePickerId}-native`
+  const nativeInputId = editable ? datePickerId : `${datePickerId}-native`
+  const pickingDate = useRef(false)
   const popoverId = `${datePickerId}-popover`
   const rootRef = useRef<HTMLDivElement | null>(null)
   const nativeInputRef = useRef<HTMLInputElement | null>(null)
@@ -3271,9 +3322,13 @@ export const DatePicker = ({
 
       descriptor?.set?.call(nativeInputRef.current, nextValue)
 
-      nativeInputRef.current.dispatchEvent(new Event('input', { bubbles: true }))
-
-      nativeInputRef.current.dispatchEvent(new Event('change', { bubbles: true }))
+      pickingDate.current = true
+      try {
+        nativeInputRef.current.dispatchEvent(new Event('input', { bubbles: true }))
+        nativeInputRef.current.dispatchEvent(new Event('change', { bubbles: true }))
+      } finally {
+        pickingDate.current = false
+      }
     }
 
     setOpen(false)
@@ -3305,6 +3360,7 @@ export const DatePicker = ({
     <div
       className={composeClassName(
         'ui-date-picker-field',
+        editable && 'ui-date-picker-field--editable',
         glass && 'ui-date-picker-field--glass',
         glass === 'subtle' && 'ui-glass-subtle',
         glass === 'strong' && 'ui-glass-strong',
@@ -3328,10 +3384,10 @@ export const DatePicker = ({
       }}
     >
       <input
-        aria-hidden="true"
-        className="ui-date-picker ui-date-picker__native"
+        aria-hidden={editable ? undefined : true}
+        className={composeClassName('ui-date-picker ui-date-picker__native', editable && 'ui-input')}
         data-ui-date-picker-native
-        data-ui-enhanced="true"
+        data-ui-enhanced={editable ? undefined : 'true'}
         disabled={disabled}
         id={nativeInputId}
         max={max}
@@ -3339,6 +3395,7 @@ export const DatePicker = ({
         name={name}
         onChange={event => {
           if (value === undefined) setInternalValue(event.currentTarget.value)
+          if (editable && !pickingDate.current) onValueChange?.(event.currentTarget.value)
 
           syncValidity()
 
@@ -3351,7 +3408,8 @@ export const DatePicker = ({
 
           syncValidity()
 
-          triggerRef.current?.focus()
+          if (editable) event.currentTarget.focus()
+          else triggerRef.current?.focus()
 
           onInvalid?.(event)
         }}
@@ -3362,7 +3420,7 @@ export const DatePicker = ({
         }}
         required={required}
         readOnly={readOnly}
-        tabIndex={-1}
+        tabIndex={editable ? undefined : -1}
         type="date"
         value={selectedValue}
         {...props}
@@ -3373,8 +3431,8 @@ export const DatePicker = ({
           aria-controls={popoverId}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
-          aria-label={accessibleLabel}
-          aria-labelledby={props['aria-labelledby']}
+          aria-label={editable ? dateLabels.chooseDate : accessibleLabel}
+          aria-labelledby={editable ? undefined : props['aria-labelledby']}
           aria-describedby={props['aria-describedby']}
           aria-errormessage={props['aria-errormessage']}
           aria-invalid={consumerInvalid}
@@ -3383,7 +3441,7 @@ export const DatePicker = ({
           className="ui-input ui-date-picker ui-date-picker__trigger"
           data-ui-date-picker-trigger
           disabled={disabled}
-          id={datePickerId}
+          id={editable ? `${datePickerId}-trigger` : datePickerId}
           onClick={() => {
             if (disabled || readOnly) return
 
@@ -3399,9 +3457,11 @@ export const DatePicker = ({
           ref={triggerRef}
           type="button"
         >
-          <span data-ui-date-picker-value>
-            {formatDatePickerDisplayValue(selectedValue, placeholderText, locale, formatDate)}
-          </span>
+          {!editable && (
+            <span data-ui-date-picker-value>
+              {formatDatePickerDisplayValue(selectedValue, placeholderText, locale, formatDate)}
+            </span>
+          )}
           {renderIconSvg(CalendarIcon, 'ui-icon__svg lucide-calendar ui-date-picker__icon')}
         </button>
         <div
@@ -3539,6 +3599,22 @@ export const DropdownMenu = ({
     </DropdownMenuContext>
   )
 }
+
+export interface DropdownMenuRowActionsProps extends Omit<DropdownMenuProps, 'placement' | 'positioning'> {
+  /** A row-specific accessible name, for example “Actions for invoice 124”. */
+  label: string
+  trigger?: ReactNode
+}
+
+/** Keep actions visible in scrolling tables. The anchored panel uses the native popover layer when available. */
+export const DropdownMenuRowActions = ({ children, label, trigger = '…', ...props }: DropdownMenuRowActionsProps) => (
+  <DropdownMenu {...props} placement="bottom-end" positioning="anchored">
+    <DropdownMenuTrigger aria-label={label} className="ui-button ui-button--ghost ui-button--icon">
+      {trigger}
+    </DropdownMenuTrigger>
+    <DropdownMenuContent aria-label={label}>{children}</DropdownMenuContent>
+  </DropdownMenu>
+)
 
 export type DropdownMenuTriggerProps = ComponentPropsWithoutRef<'button'>
 export const DropdownMenuTrigger = ({ onClick, onKeyDown, ...props }: DropdownMenuTriggerProps) => {
@@ -3682,14 +3758,21 @@ type ErrorStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 export interface ErrorStateProps extends Omit<ComponentPropsWithoutRef<'section'>, 'title'> {
   actions?: ReactNode
   announce?: LumenErrorStateAnnouncement
+  /** Supporting sentence. A not-found state defaults to "This page does not exist or has moved."; pass "" for none. */
   description?: string
   graphic?: false | ReactNode
   headingLevel?: ErrorStateHeadingLevel
+  /** Adds a link home before `actions`, for example on a not-found page. Unsafe URLs add nothing. */
+  homeHref?: string
+  /** Text of the home link. Defaults to "Go to the home page". */
+  homeLabel?: string
+  /** `not-found` supplies default copy and an icon for a missing page. */
   kind?: LumenErrorStateKind
   layout?: LumenErrorStateLayout
   reference?: string
   referenceLabel?: string
-  title: string
+  /** The heading and accessible name. Required unless `kind` is `not-found`, which defaults to "Page not found". */
+  title?: string
 }
 
 interface ErrorStateAnnouncementProps {
@@ -3725,9 +3808,19 @@ interface ErrorStateGraphicProps {
 const ErrorStateGraphic = ({ graphic, kind, layout }: ErrorStateGraphicProps) => {
   if (graphic === false) return null
 
+  // A not-found state draws a catalog icon; the other kinds have their own illustration.
+  const fallback =
+    kind === 'not-found' ? (
+      <span className="ui-error-state__icon" data-slot="error-state-icon">
+        {renderCatalogIconSvg(FileQuestionMark)}
+      </span>
+    ) : (
+      <Illustration size={layout === 'compact' ? 'sm' : 'md'} variant={kind} />
+    )
+
   return (
     <div aria-hidden="true" className="ui-error-state__graphic" data-slot="error-state-graphic">
-      {graphic ?? <Illustration size={layout === 'compact' ? 'sm' : 'md'} variant={kind} />}
+      {graphic ?? fallback}
     </div>
   )
 }
@@ -3779,9 +3872,15 @@ const ErrorStateContent = ({
   </div>
 )
 
-const ErrorStateActions = ({ actions }: Pick<ErrorStateProps, 'actions'>) =>
-  actions ? (
+interface ErrorStateActionsProps {
+  actions: ErrorStateProps['actions']
+  home: LumenErrorStateCopy['home']
+}
+
+const ErrorStateActions = ({ actions, home }: ErrorStateActionsProps) =>
+  home || actions ? (
     <div className="ui-error-state__actions" data-slot="error-state-actions">
+      {home ? <ButtonLink href={home.href}>{home.label}</ButtonLink> : null}
       {actions}
     </div>
   ) : null
@@ -3795,6 +3894,8 @@ export const ErrorState = ({
   description,
   graphic,
   headingLevel,
+  homeHref,
+  homeLabel,
   id,
   kind,
   layout,
@@ -3804,9 +3905,10 @@ export const ErrorState = ({
   title,
   ...props
 }: ErrorStateProps) => {
+  const copy = resolveLumenErrorStateCopy({ description, homeHref, homeLabel, kind, title })
   const resolvedAnnounce = announce ?? 'off'
   const resolvedHeadingLevel = headingLevel ?? 2
-  const resolvedKind = kind ?? 'error'
+  const resolvedKind = copy.kind
   const resolvedLayout = layout ?? 'default'
   const resolvedReferenceLabel = referenceLabel ?? 'Reference'
   const titleId = id ? `${id}-title` : undefined
@@ -3815,7 +3917,7 @@ export const ErrorState = ({
 
   return (
     <section
-      aria-label={titleId ? undefined : title}
+      aria-label={titleId ? undefined : copy.title}
       aria-labelledby={titleId}
       className={composeClassName(
         'ui-error-state',
@@ -3832,16 +3934,16 @@ export const ErrorState = ({
     >
       <ErrorStateGraphic graphic={graphic} kind={resolvedKind} layout={resolvedLayout} />
       <ErrorStateContent
-        description={description}
+        description={copy.description}
         headingLevel={resolvedHeadingLevel}
         reference={reference}
         referenceLabel={resolvedReferenceLabel}
-        title={title}
+        title={copy.title}
         titleId={titleId}
       >
         {children}
       </ErrorStateContent>
-      <ErrorStateActions actions={actions} />
+      <ErrorStateActions actions={actions} home={copy.home} />
     </section>
   )
 }
@@ -4044,14 +4146,55 @@ export const HoverCard = ({
 
 export interface IconProps extends ComponentPropsWithoutRef<'span'> {
   decorative?: boolean
+  /** Artwork to draw at once, such as `Search` from `@santi020k/lumen-core/icon-data`. Wins over `name`. */
+  icon?: LumenIconData
   label?: string
+  /** A Lucide icon name, or `prefix:name` for a registered pack. Catalog icons load on demand. */
   name?: LumenIconName
   size?: IconSize
 }
 
-export const Icon = ({ name, ...props }: IconProps) => (
-  <IconView {...props} icon={name ? getLumenIcon(name) : undefined} />
-)
+type IconRequest = FulfilledReactPromise<LumenIconData | null> | Promise<LumenIconData | null>
+
+// use() reads the status of a fulfilled request, so a module that has already loaded renders on the
+// first pass instead of suspending, including on a server that loaded it before rendering.
+const settledRequest = <Value,>(value: Value): FulfilledReactPromise<Value> =>
+  Object.assign(Promise.resolve(value), { status: 'fulfilled' as const, value })
+
+const NamedIconSvg = ({ fallback, request }: { fallback: ReactNode; request: IconRequest }) => {
+  const icon = use(request)
+
+  return icon ? renderCatalogIconSvg(icon) : fallback
+}
+
+// Core shares pending loads. Keep the request above Suspense so retries read the same promise,
+// while a failed lookup lasts only for this mount or server render.
+const NamedIcon = ({ children, name }: { children: ReactNode; name: string }) => {
+  const loadedIcon = getLoadedLumenIcon(name)
+  const request = useMemo(
+    () => (loadedIcon ? settledRequest<LumenIconData | null>(loadedIcon) : loadLumenIcon(name)),
+    [loadedIcon, name]
+  )
+
+  return (
+    <Suspense fallback={children}>
+      <NamedIconSvg fallback={children} request={request} />
+    </Suspense>
+  )
+}
+
+// A named icon suspends inside its own boundary while it loads, so the rest of the page renders. A
+// streaming server waits for it, and hydration keeps the server's artwork until the icon loads.
+export const Icon = ({ children, icon, name, ...props }: IconProps) =>
+  icon || !name ? (
+    <IconView {...props} icon={icon}>
+      {children}
+    </IconView>
+  ) : (
+    <IconView {...props}>
+      <NamedIcon name={name}>{children}</NamedIcon>
+    </IconView>
+  )
 
 export interface PasswordFieldProps extends Omit<InputProps, 'type' | 'visualSize'> {
   error?: ReactNode
@@ -4297,10 +4440,45 @@ export const InputOTP = ({
   )
 }
 
-export type NumberFieldProps = ComponentPropsWithRef<'input'>
-export const NumberField = ({ className, ref, type = 'number', ...props }: NumberFieldProps) => (
-  <input className={composeClassName('ui-input ui-number-field', className)} ref={ref} type={type} {...props} />
-)
+export type NumberFieldProps = ComponentPropsWithRef<'input'> & {
+  /** Show buttons for native number steps. Supply localized accessible names. */
+  stepper?: { decrement: string; increment: string }
+}
+export const NumberField = ({ className, ref, type = 'number', stepper, ...props }: NumberFieldProps) => {
+  const input = (
+    <input className={composeClassName('ui-input ui-number-field', className)} ref={ref} type={type} {...props} />
+  )
+  if (!stepper || type !== 'number' || String(props.step).toLowerCase() === 'any') return input
+
+  const stepButton = (direction: 'decrement' | 'increment') => (
+    <Button
+      type="button"
+      variant="outline"
+      size="icon"
+      aria-label={stepper[direction]}
+      disabled={props.disabled === true || props.readOnly === true}
+      onClick={event => {
+        const field = event.currentTarget.parentElement?.querySelector('input')
+        if (!field || field.readOnly || field.matches(':disabled')) return
+        const previous = field.value
+        if (direction === 'increment') field.stepUp()
+        else field.stepDown()
+        if (field.value === previous) return
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+        field.dispatchEvent(new Event('change', { bubbles: true }))
+      }}
+    >
+      {direction === 'increment' ? '+' : '−'}
+    </Button>
+  )
+  return (
+    <span className="ui-number-field__stepper">
+      {stepButton('decrement')}
+      {input}
+      {stepButton('increment')}
+    </span>
+  )
+}
 
 export interface ItemProps extends HTMLAttributes<HTMLElement> {
   as?: 'article' | 'div' | 'li' | 'section'
@@ -4476,6 +4654,10 @@ interface ResolvedMetadataPhoneInputProps extends PhoneInputProps {
   visualSize: LumenControlVisualSize
 }
 
+interface MetadataPhoneInputProps extends ResolvedMetadataPhoneInputProps {
+  engine: LumenPhoneEngine | null
+}
+
 const getPhoneInputOptions = (locale: LumenPhoneCountryOptions['locale']): LumenPhoneCountryOptions =>
   locale === undefined ? {} : { locale }
 
@@ -4486,8 +4668,37 @@ export interface CountryFlagProps extends ComponentPropsWithoutRef<'span'> {
   decorative?: boolean
 }
 
+// Hydration starts from what the server rendered. A server only has flags it loaded before
+// rendering, and the browser can't know which, so hydration renders none and fills them in after.
+const isServerRender = typeof document === 'undefined'
+const getNoFlagSource = (): undefined => undefined
+
 export const CountryFlag = ({ regionCode, decorative = false, className, ...props }: CountryFlagProps) => {
-  const source = getLumenPhoneFlagSource(regionCode)
+  const region = regionCode.toUpperCase()
+  const hasArtwork = hasLumenPhoneFlag(region)
+  // Subscribing loads the flag. Until it arrives, or if it can't load, the slot stays empty rather
+  // than keeping another country's flag.
+  const subscribe = useCallback(
+    (onLoad: () => void) => {
+      let current = true
+
+      const load = async () => {
+        await loadLumenPhoneFlagSource(region)
+
+        if (current) onLoad()
+      }
+
+      if (hasArtwork && !getLoadedLumenPhoneFlagSource(region)) load().catch(() => undefined)
+
+      return () => {
+        current = false
+      }
+    },
+    [hasArtwork, region]
+  )
+
+  const getSource = useCallback(() => getLoadedLumenPhoneFlagSource(region) ?? undefined, [region])
+  const source = useSyncExternalStore(subscribe, getSource, isServerRender ? getSource : getNoFlagSource)
 
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the element gets role="img" when not decorative from a conditional role, which this rule can't resolve.
@@ -4499,7 +4710,12 @@ export const CountryFlag = ({ regionCode, decorative = false, className, ...prop
       data-slot="country-flag"
       role={decorative ? undefined : 'img'}
     >
-      {source ? <img alt="" height={18} src={source} width={24} /> : regionCode.toUpperCase().slice(0, 2)}
+      {hasArtwork ? (
+        // A server that preloaded the flag renders its source before the browser has loaded it.
+        <img alt="" height={18} src={source} suppressHydrationWarning width={24} />
+      ) : (
+        region.slice(0, 2)
+      )}
     </span>
   )
 }
@@ -4628,38 +4844,43 @@ const PhoneCountryValue = ({
 }) => (readOnly && !disabled ? <input form={form} name={name} type="hidden" value={value} /> : null)
 
 interface OfferedPhoneValueInput {
+  awaitsEngine: boolean
   countries: readonly LumenPhoneCountry[]
   defaultCountryValue: string
   initialCountry: LumenPhoneCountry
   locale: LumenPhoneCountryOptions['locale']
-  phoneOptions: LumenPhoneCountryOptions
+  resolver: ReactPhoneResolver
   sourceValue: LumenPhoneNumber
   value: LumenPhoneNumber | undefined
 }
 
 const resolveOfferedPhoneValue = ({
+  awaitsEngine,
   countries,
   defaultCountryValue,
   initialCountry,
   locale,
-  phoneOptions,
+  resolver,
   sourceValue,
   value
 }: OfferedPhoneValueInput): LumenPhoneNumber => {
   if (value !== undefined) {
-    return value.country.regionCode === initialCountry.regionCode
+    return value.country.regionCode === initialCountry.regionCode && !awaitsEngine
       ? value
-      : resolveReactPhoneInputValue(countries, initialCountry, value.nationalNumber, phoneOptions)
+      : resolver.resolveOffered(initialCountry, value.nationalNumber)
   }
 
   const isOffered = countries.some(country => country.regionCode === sourceValue.country.regionCode)
+  const keepsCountry = isOffered || countries.length === 0
 
-  if (isOffered || countries.length === 0) return sourceValue
+  if (keepsCountry && !awaitsEngine) return sourceValue
 
   // The selected country left countryOptions: prefer the default country, else the first option.
-  const fallbackCountry = resolveReactPhoneInputCountry(countries, defaultCountryValue, locale, undefined)
+  const country = keepsCountry
+    ? sourceValue.country
+    : resolveReactPhoneInputCountry(countries, defaultCountryValue, locale, undefined)
 
-  return resolveReactPhoneInputValue(countries, fallbackCountry, sourceValue.nationalNumber, phoneOptions)
+  return resolver.resolveOffered(country, sourceValue.nationalNumber)
 }
 
 const MetadataPhoneInput = ({
@@ -4684,8 +4905,9 @@ const MetadataPhoneInput = ({
   showValidationError,
   visualSize,
   value,
+  engine,
   ...props
-}: ResolvedMetadataPhoneInputProps) => {
+}: MetadataPhoneInputProps) => {
   const { selectClass, inputClass } = phoneInputSizeModifiers(visualSize)
   const isDisabled = [disabled, inputProps.disabled].some(Boolean)
   const isReadOnly = [readOnly, inputProps.readOnly].some(Boolean)
@@ -4706,25 +4928,35 @@ const MetadataPhoneInput = ({
     [defaultCountryValue, locale, metadataCountries, value]
   )
 
+  const resolver = useMemo(
+    () => createReactPhoneResolver(engine, metadataCountries, phoneOptions),
+    [engine, metadataCountries, phoneOptions]
+  )
+
   const [internalValue, setInternalValue] = useState<LumenPhoneNumber>(() =>
     defaultValue
-      ? resolveReactPhoneInputValue(metadataCountries, initialCountry, defaultValue, phoneOptions)
+      ? resolver.resolveOffered(initialCountry, defaultValue)
       : { country: initialCountry, e164: null, isValid: false, nationalNumber: '' }
   )
 
+  const [pendingEdit, setPendingEdit] = useState<LumenPhoneNumber>()
   const sourceValue = value ?? internalValue
+  const awaitsEngine = resolver.canValidate && isUnresolvedReactPhoneNumber(sourceValue, pendingEdit)
+
+  if (resolver.canValidate && pendingEdit && !awaitsEngine) setPendingEdit(undefined)
 
   const phoneValue = resolveOfferedPhoneValue({
+    awaitsEngine,
     countries: metadataCountries,
     defaultCountryValue,
     initialCountry,
     locale,
-    phoneOptions,
+    resolver,
     sourceValue,
     value
   })
 
-  const notifiedFallbackRef = useRef<string | undefined>(undefined)
+  const notifiedChangeRef = useRef<string | undefined>(undefined)
 
   const resolvedOptions = metadataCountries.map(country => ({
     disabled: false,
@@ -4734,6 +4966,7 @@ const MetadataPhoneInput = ({
 
   const commitValue = (nextValue: LumenPhoneNumber): void => {
     if (value === undefined) setInternalValue(nextValue)
+    else setPendingEdit(resolver.canValidate ? undefined : nextValue)
 
     onValueChange?.(nextValue)
   }
@@ -4744,40 +4977,45 @@ const MetadataPhoneInput = ({
     )
 
     if (selectedCountry) {
-      commitValue(resolveLumenPhoneNumber(selectedCountry, phoneValue.nationalNumber, phoneOptions))
+      commitValue(resolver.resolve(selectedCountry, phoneValue.nationalNumber))
     }
   }
 
   const handleNumberChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    commitValue(
-      resolveReactPhoneInputValue(metadataCountries, phoneValue.country, event.currentTarget.value, phoneOptions)
-    )
+    commitValue(resolver.resolveOffered(phoneValue.country, event.currentTarget.value))
   }
 
-  const effectiveError = resolvePhoneError(errorMessage, showValidationError, phoneValue, invalidNumberMessage)
+  // Until the phone engine loads, a number can't be checked, so it isn't reported invalid.
+  const effectiveError = resolvePhoneError(
+    errorMessage,
+    showValidationError && resolver.canValidate,
+    phoneValue,
+    invalidNumberMessage
+  )
   const invalid = Boolean(effectiveError)
 
   useEffect(() => {
     numberRef.current?.setCustomValidity(effectiveError ?? '')
   }, [effectiveError])
 
-  // When countryOptions no longer offers the selected country, the picker shows a fallback. Persist it
-  // for uncontrolled usage and report it through onValueChange once per transition, so a controlled
-  // consumer can adopt it without the component overriding application-owned state.
+  // The shown value differs from the source when countryOptions no longer offers the selected country
+  // and the picker shows a fallback, or when the phone engine has just resolved what was typed before
+  // it loaded. Persist it for uncontrolled usage and report it through onValueChange once per change,
+  // so a controlled consumer can adopt it without the component overriding application-owned state.
   useEffect(() => {
-    if (phoneValue.country.regionCode === sourceValue.country.regionCode) {
-      notifiedFallbackRef.current = undefined
+    if (phoneValue === sourceValue) {
+      notifiedChangeRef.current = undefined
 
       return
     }
 
-    const fallbackKey = `${sourceValue.country.regionCode}>${phoneValue.country.regionCode}`
+    const changeKey = `${sourceValue.country.regionCode} ${sourceValue.nationalNumber}>${phoneValue.country.regionCode} ${phoneValue.nationalNumber}`
 
-    if (notifiedFallbackRef.current === fallbackKey) return
+    if (notifiedChangeRef.current === changeKey) return
 
-    notifiedFallbackRef.current = fallbackKey
+    notifiedChangeRef.current = changeKey
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the fallback is persisted with its onValueChange notice, which must not run during render.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the change is persisted with its onValueChange notice, which must not run during render.
     if (value === undefined) setInternalValue(phoneValue)
 
     onValueChange?.(phoneValue)
@@ -4800,7 +5038,7 @@ const MetadataPhoneInput = ({
         if (value === undefined) {
           const country = resolveReactPhoneInputCountry(metadataCountries, defaultCountryValue, locale, undefined)
 
-          setInternalValue(resolveReactPhoneInputValue(metadataCountries, country, defaultValue ?? '', phoneOptions))
+          setInternalValue(resolver.resolveOffered(country, defaultValue ?? ''))
 
           return
         }
@@ -4823,7 +5061,7 @@ const MetadataPhoneInput = ({
 
       form?.removeEventListener('reset', reset)
     }
-  }, [defaultCountryValue, defaultValue, inputProps.form, locale, metadataCountries, phoneOptions, phoneValue, value])
+  }, [defaultCountryValue, defaultValue, inputProps.form, locale, metadataCountries, phoneValue, resolver, value])
 
   return (
     <>
@@ -4894,19 +5132,87 @@ const MetadataPhoneInput = ({
   )
 }
 
-export const PhoneInput = (props: PhoneInputProps) => (
-  <MetadataPhoneInput
-    {...props}
-    countryLabel={props.countryLabel ?? 'Country code'}
-    countryName={props.countryName ?? 'country'}
-    defaultCountryValue={props.defaultCountryValue ?? 'US'}
-    invalidNumberMessage={props.invalidNumberMessage ?? 'Enter a complete phone number.'}
-    name={props.name ?? 'phone'}
-    placeholder={props.placeholder ?? 'Phone number'}
-    showValidationError={props.showValidationError ?? true}
-    visualSize={props.visualSize ?? 'default'}
-  />
-)
+// The phone engine, libphonenumber-js with its metadata, loads on demand. A server render waits for
+// it, and hydration waits with it, so both render the same markup. A phone input rendered only in the
+// browser works as soon as it mounts and formats and validates once the engine arrives.
+//
+// Once the engine loads, core returns it directly. A failed load keeps its request here, so renders
+// don't start a new one each time; inputs rendered in the browser still ask again when they mount.
+let phoneEngineRequest: Promise<LumenPhoneEngine | null> | undefined
+
+const requestPhoneEngine = async (): Promise<LumenPhoneEngine | null> => {
+  const engine = await loadLumenPhoneEngine()
+
+  if (engine) phoneEngineRequest = undefined
+
+  return engine
+}
+
+const getPhoneEngineRequest = (): FulfilledReactPromise<LumenPhoneEngine | null> | Promise<LumenPhoneEngine | null> => {
+  const engine = getLoadedLumenPhoneEngine()
+
+  if (engine) return settledRequest<LumenPhoneEngine | null>(engine)
+
+  phoneEngineRequest ??= requestPhoneEngine()
+
+  return phoneEngineRequest
+}
+
+const subscribePhoneEngine = (onLoad: () => void) => {
+  let current = true
+
+  const load = async () => {
+    const engine = await loadLumenPhoneEngine()
+
+    if (current && engine) onLoad()
+  }
+
+  if (!getLoadedLumenPhoneEngine()) load().catch(() => undefined)
+
+  return () => {
+    current = false
+  }
+}
+
+const subscribeToNothing = () => () => undefined
+const rendersInBrowser = () => false
+const rendersServerMarkup = () => true
+
+const EnginePhoneInput = (props: ResolvedMetadataPhoneInputProps) => {
+  // The server snapshot is read on the server and while hydrating; later renders read the browser's.
+  const matchesServerMarkup = useSyncExternalStore(subscribeToNothing, rendersInBrowser, rendersServerMarkup)
+  const loadedEngine = useSyncExternalStore(subscribePhoneEngine, getLoadedLumenPhoneEngine, getLoadedLumenPhoneEngine)
+  // A suspended hydration can retry with the browser snapshot. Keep reading through use() on
+  // that retry, with an already fulfilled request so a client-only input never suspends.
+  const request = useMemo(
+    () => (matchesServerMarkup ? getPhoneEngineRequest() : settledRequest(loadedEngine)),
+    [matchesServerMarkup, loadedEngine]
+  )
+  const engine = use(request)
+
+  return <MetadataPhoneInput {...props} engine={engine} />
+}
+
+export const PhoneInput = (props: PhoneInputProps) => {
+  const resolvedProps: ResolvedMetadataPhoneInputProps = {
+    ...props,
+    countryLabel: props.countryLabel ?? 'Country code',
+    countryName: props.countryName ?? 'country',
+    defaultCountryValue: props.defaultCountryValue ?? 'US',
+    invalidNumberMessage: props.invalidNumberMessage ?? 'Enter a complete phone number.',
+    name: props.name ?? 'phone',
+    placeholder: props.placeholder ?? 'Phone number',
+    showValidationError: props.showValidationError ?? true,
+    visualSize: props.visualSize ?? 'default'
+  }
+
+  // A server that renders before the engine has loaded, without streaming, sends the unvalidated input.
+  return (
+    <Suspense fallback={<MetadataPhoneInput {...resolvedProps} engine={null} />}>
+      <EnginePhoneInput {...resolvedProps} />
+    </Suspense>
+  )
+}
 
 export interface NavigationMenuProps extends ComponentPropsWithoutRef<'nav'>, SurfaceProps {
   variant?: 'default' | 'unstyled'
@@ -6239,8 +6545,7 @@ export interface TableProps extends ComponentPropsWithoutRef<'div'> {
    * `condensed` hides secondary columns. A records Table restores the table, row group, row, header
    * and cell roles the stacked display drops, and labels each body cell with its column header's
    * text after it mounts. Roles, `data-label` attributes and `.ui-table__label` children you write
-   * yourself are kept. Add `ui-table__cell--wide` to a cell that spans the record and
-   * `ui-table__cell--actions` to the cell that holds row actions.
+   * yourself are kept. Write cells with `TableCell`, whose `record` places a cell in the card.
    * @default "scroll"
    */
   layout?: 'condensed' | 'records' | 'scroll'
@@ -6343,7 +6648,7 @@ const TableScrollFrame = ({
   const { viewportRef, visible } = useScrollCueVisibility()
 
   return (
-    <div className="ui-table-scroll" data-ui-scroll-cue="">
+    <div className="ui-table-scroll" data-ui-scroll-cue="" data-ui-owner="react">
       <div className="ui-scroll-cue" data-scroll-cue-message="" data-slot="scroll-cue" hidden={!visible} id={messageId}>
         {renderCatalogIconSvg(MoveHorizontal)}
         <span>{cueLabel}</span>
@@ -6585,7 +6890,7 @@ export const CodeTabs = ({
 
 export type TagGroupProps = ComponentPropsWithoutRef<'div'>
 export const TagGroup = ({ className, role = 'list', ...props }: TagGroupProps) => (
-  <div className={composeClassName('ui-tag-group', className)} role={role} {...props} />
+  <ListMotion className={composeClassName('ui-tag-group', className)} role={role} {...props} as="div" />
 )
 
 export interface ThemeBuilderProps extends ComponentPropsWithoutRef<'section'> {
@@ -6994,7 +7299,13 @@ export type ImageProps<T extends ElementType = 'img'> = {
   invertOnDark?: boolean
   loading?: 'eager' | 'lazy'
   radius?: 'full' | 'lg' | 'md' | 'none' | 'sm'
-} & Omit<ComponentPropsWithoutRef<T>, 'as' | 'className' | 'fit' | 'loading' | 'radius'>
+  style?: CSSProperties
+  /**
+   * Names the element for shared-element view transitions. The element with the same name on the
+   * next page or view morphs from this one; names must be unique on a page.
+   */
+  transitionName?: string
+} & Omit<ComponentPropsWithoutRef<T>, 'as' | 'className' | 'fit' | 'loading' | 'radius' | 'style' | 'transitionName'>
 
 export const Image = <T extends ElementType = 'img'>({
   as,
@@ -7003,10 +7314,13 @@ export const Image = <T extends ElementType = 'img'>({
   invertOnDark = false,
   loading,
   radius = 'lg',
+  style,
+  transitionName,
   ...props
 }: ImageProps<T>) => {
   const Component = as ?? 'img'
   const resolvedLoading = loading ?? (as ? undefined : 'lazy')
+  const resolvedStyle = withLumenTransitionName(style, transitionName)
 
   return createElement(Component, {
     ...props,
@@ -7017,7 +7331,8 @@ export const Image = <T extends ElementType = 'img'>({
       `ui-image--radius-${radius}`,
       className
     ),
-    ...(resolvedLoading ? { loading: resolvedLoading } : {})
+    ...(resolvedLoading ? { loading: resolvedLoading } : {}),
+    ...(resolvedStyle ? { style: resolvedStyle } : {})
   })
 }
 
@@ -7077,10 +7392,49 @@ export const ThemeToggle = ({ className, type = 'button', ...props }: ThemeToggl
 export interface LanguageToggleProps
   extends Omit<ComponentPropsWithoutRef<'button'>, 'defaultValue' | 'value'>,
     LanguageToggleOptions {
+  variant?: 'default' | 'segmented' | undefined
   labelTemplate?: string | undefined
 }
 
-export const LanguageToggle = ({
+export const LanguageToggle = ({ variant, ...props }: LanguageToggleProps) => {
+  const value = props.value ?? props.defaultValue
+  const links = resolveLumenLanguageLinks(props.locales, value, variant)
+
+  if (!links) return <LanguageButton {...props} />
+  if (!links.length) return null
+
+  const { current } = getLumenLocalePair(normalizeLumenLocales(props.locales), value)
+  const template = props.labelTemplate ?? 'Change language from {current} to {next}'
+
+  return (
+    <span
+      className={composeClassName('ui-language-toggle', props.className)}
+      data-slot="language-links"
+      data-variant={variant}
+      id={props.id}
+      title={props.title}
+    >
+      {links.map(link => (
+        <a
+          aria-current={link.current ? 'page' : undefined}
+          aria-label={
+            variant === 'segmented'
+              ? undefined
+              : (props['aria-label'] ?? formatLumenLanguageLabel(template, current, link))
+          }
+          href={link.href}
+          hrefLang={link.value}
+          key={link.value}
+          lang={link.value}
+        >
+          {variant === 'segmented' ? link.label : (props.children ?? link.label)}
+        </a>
+      ))}
+    </span>
+  )
+}
+
+const LanguageButton = ({
   children,
   className,
   defaultValue,

@@ -215,6 +215,66 @@
       }
     },
     {
+      "name": "legal-page",
+      "description": "Privacy policy or terms page with a heading, optional update line and readable article",
+      "type": "recipe",
+      "components": ["Badge", "Card"],
+      "files": ["docs/interactive-editorial-recipes.md"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "instructions": [
+            "Import legal-page.astro and legal-page.css in the page layout.",
+            "Supply the document and its metadata in the application. The recipe renders the main landmark."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react", "react", "react-dom"],
+          "instructions": [
+            "Import the React foundation stylesheet once and render LegalPage with article content as children.",
+            "Keep page metadata in the application. The recipe renders the main landmark."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Import the Elements foundation stylesheet and legal-page.ts, then edit legal-page.html.",
+            "Keep a single main landmark and replace the example text and date."
+          ]
+        }
+      }
+    },
+    {
+      "name": "support-feedback",
+      "description": "A feedback form with a required message and application-owned POST endpoint",
+      "type": "recipe",
+      "components": ["Button", "Field", "FieldError", "Label", "SectionHeader", "Textarea"],
+      "files": ["docs/form-recipes.md"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "instructions": [
+            "Render support-feedback.astro with a unique id and your action URL.",
+            "Validate the message on the server and return the draft and a field error when delivery fails."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react", "react", "react-dom"],
+          "instructions": [
+            "Render SupportFeedback with your action URL and import the foundation stylesheet once.",
+            "Validate the message on the server and return the draft and a field error when delivery fails."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Import the foundation stylesheet and support-feedback.ts. Replace the action URL in support-feedback.html.",
+            "Validate the message on the server. Keep the draft on failure and call showFeedbackError(form, submittedMessage, error) after registration."
+          ]
+        }
+      }
+    },
+    {
       "name": "site-search-dialog",
       "description": "Header search trigger opening a site search dialog with live results and Ctrl+K shortcut",
       "type": "recipe",
@@ -461,13 +521,13 @@
       "name": "data-collections",
       "description": "Collection views sampler: command filter, table, file tree, tree grid, virtual list, pagination",
       "type": "recipe",
-      "components": ["DataTable", "Tree", "TreeGrid", "VirtualList", "Pagination", "Command"]
+      "components": ["DataTable", "Tree", "TreeGrid", "VirtualList", "Pagination", "Command", "Input"]
     },
     {
       "name": "theme-builder",
       "description": "Brand theme editor with hue slider, live color preview and copyable CSS tokens",
       "type": "recipe",
-      "components": ["ThemeBuilder", "ColorPicker", "Card", "Button", "Input", "Slider"]
+      "components": ["ThemeBuilder", "ColorPicker", "Card", "Button", "Input", "Slider", "Textarea"]
     },
     {
       "name": "rich-text-editor",
@@ -639,7 +699,7 @@
     },
     {
       "name": "auth-onboarding",
-      "description": "Sign-up stepper with workspace setup plus sign-in with a passkey or email code",
+      "description": "Workspace setup and email code sign-in with resend, passkey, OAuth and captcha slots",
       "type": "recipe",
       "components": [
         "Card",
@@ -647,6 +707,7 @@
         "Field",
         "Label",
         "Input",
+        "InputOTP",
         "Alert",
         "Checkbox",
         "Button",
@@ -724,6 +785,7 @@
         "RevealGroup",
         "SectionHeader",
         "SiteFooter",
+        "SiteFooterGroup",
         "SiteHeader",
         "SkipLink"
       ],
@@ -863,7 +925,30 @@
       "description": "Form field slot for a captcha widget like Turnstile with loading, expired and retry states",
       "type": "recipe",
       "components": ["Field", "FieldError", "Label", "Spinner", "Button", "Form"],
-      "files": ["docs/form-recipes.md"]
+      "files": ["docs/form-recipes.md"],
+      "setup": {
+        "astro": {
+          "dependencies": ["@santi020k/lumen-astro"],
+          "instructions": [
+            "Render captcha-field.astro and call bindCaptchaField from captcha-controller.ts in a page script.",
+            "Provide the widget mount function and verify the submitted token on the server."
+          ]
+        },
+        "react": {
+          "dependencies": ["@santi020k/lumen-react", "react", "react-dom"],
+          "instructions": [
+            "Render CaptchaFieldRecipe inside a client component with a widget mount function and translated labels.",
+            "Import Lumen React styles and verify the submitted token on the server."
+          ]
+        },
+        "elements": {
+          "dependencies": ["@santi020k/lumen-elements"],
+          "instructions": [
+            "Import the Elements foundation stylesheet and insert captcha-field.html with unique IDs.",
+            "Call bindCaptchaField from captcha-field.ts with your widget mount function and verify tokens on the server."
+          ]
+        }
+      }
     },
     {
       "name": "operational-records",
@@ -1448,6 +1533,19 @@
       "dependencies": ["styles"]
     },
     {
+      "name": "Banner",
+      "type": "component",
+      "description": "Displays a page-wide notice and reserves space above sticky navigation.",
+      "category": "Feedback",
+      "files": [
+        "packages/core/src/banner.ts",
+        "packages/astro/components/Banner.astro",
+        "packages/astro/styles/lumen.css",
+        "packages/astro/runtime/UIPrimitives.astro"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
       "name": "BarChart",
       "type": "component",
       "description": "Compares categorical or discrete-period values with grouped and stacked bars.",
@@ -1922,7 +2020,7 @@
     {
       "name": "ErrorState",
       "type": "component",
-      "description": "Explains why primary content is unavailable and provides an application-owned recovery path.",
+      "description": "Explains why primary content is unavailable, including a missing page, and provides an application-owned recovery path.",
       "category": "Feedback",
       "files": [
         "packages/core/src/error-state.ts",
@@ -1931,7 +2029,7 @@
         "packages/astro/styles/lumen.css",
         "docs/error-handling.md"
       ],
-      "dependencies": ["Illustration", "styles"]
+      "dependencies": ["ButtonLink", "Illustration", "styles"]
     },
     {
       "name": "ErrorSummary",
@@ -2834,9 +2932,23 @@
     {
       "name": "SiteFooter",
       "type": "component",
-      "description": "Lays out a website footer with brand, navigation groups, and a legal row.",
+      "description": "Lays out a website footer with brand, navigation groups, and a bottom row for the colophon and legal links.",
       "category": "Navigation",
       "files": ["packages/astro/components/SiteFooter.astro", "packages/astro/styles/lumen.css"],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "SiteFooterGroup",
+      "type": "component",
+      "description": "Titles one group of website footer links and lists them, from link data or list items.",
+      "category": "Navigation",
+      "files": [
+        "packages/core/src/site-footer.ts",
+        "packages/astro/components/SiteFooterGroup.astro",
+        "packages/react/src/server-components.tsx",
+        "packages/elements/src/components/site-chrome.ts",
+        "packages/astro/styles/lumen.css"
+      ],
       "dependencies": ["styles"]
     },
     {
@@ -2925,7 +3037,12 @@
       "type": "component",
       "description": "Styles semantic tables for records and comparisons.",
       "category": "Data display",
-      "files": ["packages/astro/components/Table.astro", "packages/astro/styles/lumen.css"],
+      "files": [
+        "packages/core/src/table.ts",
+        "packages/astro/components/Table.astro",
+        "packages/astro/components/TableCell.astro",
+        "packages/astro/styles/lumen.css"
+      ],
       "dependencies": ["styles"]
     },
     {
@@ -4230,6 +4347,20 @@
         "packages/astro/runtime/UIPrimitives.astro"
       ],
       "dependencies": ["Button", "styles", "runtime"]
+    },
+    {
+      "name": "WorkspacePanel",
+      "type": "component",
+      "description": "Groups a titled header, optional controls, and the content they describe in a named panel.",
+      "category": "Layout",
+      "files": [
+        "packages/core/src/headers.ts",
+        "packages/astro/components/WorkspacePanel.astro",
+        "packages/react/src/server-components.tsx",
+        "packages/elements/src/components/workspace-panel.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles"]
     }
   ]
 }

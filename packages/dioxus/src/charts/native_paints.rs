@@ -3,31 +3,121 @@
 
 use dioxus::prelude::*;
 
-use super::model::ChartTone;
-use super::native_paints_data::{PAINTS, Paints};
+use super::model::{ChartSeriesDash, ChartTone};
+use super::native_paints_data::{COLOR_ROLES, PAINTS, Paints};
 use crate::inputs::number_field_host::use_scripting;
 use crate::theme::ThemeContext;
 
 #[derive(Clone, Copy)]
 pub(super) struct NativeChartPaints {
     palette: &'static Paints,
+    custom: Option<ThemeContext>,
     tone: ChartTone,
 }
 
 /// Keep web/SSR SVG markup unchanged. On Native, react to the nearest `LumenTheme` just as the
 /// outside CSS does. Custom CSS variables cannot be read from Blitz's computed style yet.
 pub(super) fn use_native_chart_paints(tone: ChartTone) -> Option<NativeChartPaints> {
-    let scripting = use_scripting();
-    let (scheme, preset) = try_consume_context::<ThemeContext>()
-        .map(|context| *context.0.read())
-        .unwrap_or_default();
-    if scripting != Some(false) {
+    if use_scripting() != Some(false) {
         return None;
     }
+    let context = try_consume_context::<ThemeContext>();
+    let (scheme, preset, custom) = context.map_or_else(Default::default, |context| {
+        let theme = context.0.read();
+        (
+            theme.scheme,
+            theme.preset,
+            (!theme.colors.is_empty()).then_some(context),
+        )
+    });
     let palette = PAINTS
         .iter()
         .find(|paints| paints.scheme == scheme.as_str() && paints.preset == preset.as_str())?;
-    Some(NativeChartPaints { palette, tone })
+    Some(NativeChartPaints {
+        palette,
+        custom,
+        tone,
+    })
+}
+
+/// Give the isolated image an intrinsic ratio while keeping the normal web plot sizing.
+pub(super) fn plot_style(paints: Option<NativeChartPaints>, width: &str, height: &str) -> String {
+    if paints.is_some() {
+        format!(
+            "--ui-chart-viewbox-width: {width};width:{width}px;height:auto;max-width:100%;min-width:0;aspect-ratio:{width}/{height}"
+        )
+    } else {
+        format!("--ui-chart-viewbox-width: {width}")
+    }
+}
+
+/// Explicit line patterns take precedence over the automatic series patterns.
+pub(super) fn line_attributes(
+    paints: Option<NativeChartPaints>,
+    tone: ChartTone,
+    dash: Option<ChartSeriesDash>,
+) -> Vec<Attribute> {
+    let mut attributes = paint_attributes(paints, "line", Some(tone));
+    let pattern = match (dash, tone) {
+        (Some(dash), _) => dash.as_str(),
+        (_, ChartTone::Series2 | ChartTone::Series3 | ChartTone::Series4) => tone.as_str(),
+        (_, ChartTone::Series5 | ChartTone::Series6 | ChartTone::Series7 | ChartTone::Series8) => {
+            "series-5-8"
+        }
+        _ => return attributes,
+    };
+    attributes.extend(paint_attributes(paints, pattern, None));
+    attributes
+}
+
+impl NativeChartPaints {
+    fn color(self, role: &str) -> Option<[f64; 3]> {
+        self.custom?.0.peek().colors.get(role).copied()
+    }
+
+    fn part_color(self, part: &str, attribute: &str) -> Option<String> {
+        self.custom?;
+        let (_, _, role, alpha) = COLOR_ROLES
+            .iter()
+            .find(|(name, key, _, _)| *name == part && *key == attribute)?;
+        let [r, g, b] = self.color(role)?;
+        Some(if alpha.is_empty() {
+            format!("rgb({r},{g},{b})")
+        } else {
+            format!("rgba({r},{g},{b},{alpha})")
+        })
+    }
+
+    /// Interpolate opaque sRGB endpoints using the same weights as the CSS heatmap.
+    pub(super) fn heatmap_fill(self, mix: Option<(&str, &str, f64)>) -> String {
+        let channels = |role: &str| {
+            if self.custom.is_some() {
+                let key = if role == "surface-muted" {
+                    role.to_owned()
+                } else {
+                    format!("chart-{role}")
+                };
+                if let Some(color) = self.color(&key) {
+                    return color;
+                }
+            }
+            self.palette
+                .heatmap
+                .iter()
+                .find(|(name, _)| *name == role)
+                .expect("generated heatmap endpoint")
+                .1
+                .map(f64::from)
+        };
+        let [r, g, b] = if let Some((overlay, base, amount)) = mix {
+            let overlay = channels(overlay);
+            let base = channels(base);
+            std::array::from_fn(|i| (base[i] + (overlay[i] - base[i]) * amount).round())
+        } else {
+            channels("surface-muted")
+        };
+        format!("rgb({r},{g},{b})")
+    }
 }
 
 /// Attach each part's canonical paints directly to the SVG node. Resolving currentColor here
@@ -52,10 +142,24 @@ pub(super) fn paint_attributes(
     let Some((_, entries)) = paints.palette.parts.iter().find(|(name, _)| *name == part) else {
         return Vec::new();
     };
+    let override_color = paints.custom.and_then(|_| {
+        let key = match tone {
+            ChartTone::Neutral => "ink-soft".to_owned(),
+            other if other.as_str().starts_with("series-") => format!("chart-{}", other.as_str()),
+            other => other.as_str().to_owned(),
+        };
+        paints
+            .color(&key)
+            .map(|[r, g, b]| format!("rgb({r},{g},{b})"))
+    });
+    let color = override_color.as_deref().unwrap_or(color);
     entries
         .iter()
         .map(|(name, value)| {
-            Attribute::new(name, value.replace("currentColor", color), None, false)
+            let paint = paints
+                .part_color(part, name)
+                .unwrap_or_else(|| value.replace("currentColor", color));
+            Attribute::new(name, paint, None, false)
         })
         .collect()
 }
@@ -65,8 +169,11 @@ mod tests {
     use super::super::native_paints_data::PAINTS;
     use crate::inputs::number_field_host::set_scripting_for_tests;
     use crate::{
-        BarChart, ChartDatum, ChartSeries, ChartTone, LumenPreset, LumenScheme, LumenTheme,
-        PieChart, Sparkline,
+        BarChart, CalendarHeatmap, CalendarHeatmapDatum, ChartBounds, ChartDatum, ChartSeries,
+        ChartSeriesDash, ChartTone, ComboChart, ComboChartSeries, Heatmap, HeatmapColorScale,
+        HeatmapDatum, Histogram, HistogramBin, LineChart, LineChartAnnotation, LumenPreset,
+        LumenScheme, LumenTheme, PieChart, RangeChart, RangeChartDatum, ScatterChart, Sparkline,
+        WaterfallChart, WaterfallChartDatum,
     };
     use dioxus::prelude::*;
 
@@ -93,6 +200,158 @@ mod tests {
                 tag.contains(&class).then_some(tag)
             })
             .collect()
+    }
+
+    #[component]
+    fn AdditionalCharts() -> Element {
+        let series =
+            |id: &str| ChartSeries::new(id, id, [ChartDatum::new(1, 1.0), ChartDatum::new(2, 2.0)]);
+        rsx! {
+            LineChart {
+                series: vec![series("line").with_tone(ChartTone::Series2)],
+                annotations: vec![LineChartAnnotation::y("goal", "Goal", 1.5)],
+                reference_value: 1.5,
+                area: true,
+                interactive: true,
+                on_datum_activate: |_| {},
+            }
+            ComboChart {
+                series: vec![
+                    ComboChartSeries::bar(series("bars")),
+                    ComboChartSeries::area(series("area").with_dash(ChartSeriesDash::Dotted)),
+                ],
+            }
+            RangeChart {
+                tone: ChartTone::Success,
+                data: vec![RangeChartDatum::new("A", 1.0, 3.0), RangeChartDatum::new("B", 2.0, 5.0)],
+            }
+            ScatterChart { series: vec![series("scatter").with_tone(ChartTone::Warning)] }
+            Histogram { bins: vec![HistogramBin::new(0.0, 1.0, 4.0)], tone: ChartTone::Danger }
+            WaterfallChart {
+                data: vec![
+                    WaterfallChartDatum::total("a", "Start", 3.0),
+                    WaterfallChartDatum::delta("b", "Loss", -1.0),
+                ],
+            }
+            Heatmap {
+                data: vec![
+                    HeatmapDatum::new("negative", "a", -1.0),
+                    HeatmapDatum::new("zero", "a", 0.0),
+                    HeatmapDatum::new("positive", "a", 1.0),
+                    HeatmapDatum::new("missing", "a", None),
+                ],
+                color_scale: HeatmapColorScale::Diverging,
+                domain: ChartBounds::new(-1.0, 1.0),
+            }
+            CalendarHeatmap {
+                start_date: "2025-01-01",
+                end_date: "2025-01-02",
+                data: vec![CalendarHeatmapDatum::new("2025-01-01", 1.0)],
+            }
+        }
+    }
+
+    #[test]
+    fn native_marks_labels_and_missing_cells_have_literal_paints() {
+        set_scripting_for_tests(Some(false));
+        let html = dioxus_ssr::render_element(rsx! { AdditionalCharts {} });
+        set_scripting_for_tests(None);
+        let lines = tags(&html, "ui-line-chart__line");
+        assert_eq!(lines.len(), 2);
+        assert!(lines[0].contains("stroke-dasharray=\"8 5\""));
+        assert!(lines[1].contains("stroke-dasharray=\"1 4\""));
+        for class in [
+            "ui-line-chart__line",
+            "ui-line-chart__point",
+            "ui-chart__reference",
+            "ui-chart__crosshair",
+            "ui-range-chart__interval",
+            "ui-waterfall-chart__connector",
+            "ui-chart-tone--warning",
+        ] {
+            let marks = tags(&html, class);
+            assert!(
+                marks.iter().any(|tag| tag.contains("stroke=\"rgb(")),
+                "{class}: {marks:?}"
+            );
+        }
+        for class in [
+            "ui-line-chart__area",
+            "ui-range-chart__area",
+            "ui-chart-tone--danger",
+            "ui-chart-tone--series-5",
+            "ui-heatmap__missing",
+            "ui-calendar-heatmap__missing",
+            "ui-calendar-heatmap__month",
+            "ui-calendar-heatmap__weekday",
+        ] {
+            let marks = tags(&html, class);
+            assert!(
+                marks.iter().any(|tag| tag.contains("fill=\"rgb(")),
+                "{class}: {marks:?}"
+            );
+        }
+        let palette = PAINTS
+            .iter()
+            .find(|p| p.scheme == "light" && p.preset == "default")
+            .unwrap();
+        for (name, [r, g, b]) in palette.heatmap {
+            if name.starts_with("diverging-") || *name == "surface-muted" {
+                assert!(
+                    html.contains(&format!("fill=\"rgb({r},{g},{b})\"")),
+                    "{name}"
+                );
+            }
+        }
+        assert!(!html.contains("currentColor"));
+        assert!(!html.contains("color-mix("));
+        assert!(html.contains("Explore chart data"));
+    }
+
+    #[test]
+    fn heatmap_interpolates_equal_weights_for_a_flat_scale() {
+        let palette = PAINTS
+            .iter()
+            .find(|p| p.scheme == "light" && p.preset == "default")
+            .unwrap();
+        let native = super::NativeChartPaints {
+            palette,
+            custom: None,
+            tone: ChartTone::Series1,
+        };
+        let mix = crate::charts::geometry::heatmap_mix(
+            Some(2.0),
+            crate::ChartDomain::new(2.0, 2.0),
+            HeatmapColorScale::Sequential,
+            0.0,
+        );
+        assert_eq!(native.heatmap_fill(mix), "rgb(157,141,237)");
+    }
+
+    #[test]
+    fn native_palette_replaces_series_axes_and_heatmap_endpoints_only_on_native() {
+        let mut tokens = crate::ThemeBuilderTokens::new();
+        tokens.set("chart-series-2", "120 100% 50%");
+        tokens.set("chart-axis", "240 100% 50%");
+        tokens.set("chart-grid", "180 100% 50%");
+        tokens.set("chart-diverging-positive", "300 100% 50%");
+        tokens.set("chart-diverging-mid", "invalid");
+        for scripting in [None, Some(true), Some(false)] {
+            set_scripting_for_tests(scripting);
+            let html = dioxus_ssr::render_element(rsx! {
+                LumenTheme { native_svg_palette: tokens.clone(), AdditionalCharts {} }
+            });
+            set_scripting_for_tests(None);
+            for paint in [
+                r#"stroke="rgb(0,255,0)""#,
+                r#"fill="rgb(0,0,255)""#,
+                r#"stroke="rgba(0,255,255,0.5)""#,
+                r#"fill="rgb(255,0,255)""#,
+            ] {
+                assert_eq!(html.contains(paint), scripting == Some(false), "{paint}");
+            }
+            assert!(!html.contains("invalid"), "{html}");
+        }
     }
 
     #[test]
@@ -176,6 +435,7 @@ mod tests {
             LumenPreset::Voltage,
             LumenPreset::Signal,
             LumenPreset::Studio,
+            LumenPreset::Mono,
             LumenPreset::Aura,
         ];
 
@@ -194,7 +454,9 @@ mod tests {
     fn web_and_ssr_before_capability_detection_keep_the_css_cascade() {
         for scripting in [None, Some(true)] {
             set_scripting_for_tests(scripting);
-            let html = dioxus_ssr::render_element(rsx! { Charts {} });
+            let html = dioxus_ssr::render_element(rsx! { Charts {} AdditionalCharts {} });
+            assert!(html.contains("color-mix("));
+            assert!(!html.contains("stroke-dasharray="));
             assert!(!html.contains("<style"), "{html}");
             assert!(
                 tags(&html, "ui-sparkline__line")

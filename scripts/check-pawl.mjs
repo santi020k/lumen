@@ -4,7 +4,8 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-import { BASELINE_FILE, check, exitCode } from '@santi020k/pawl'
+import { check, exitCode } from '@santi020k/pawl'
+import { BASELINE_FILE } from '@santi020k/pawl/internal'
 
 // cspell:words baselined
 

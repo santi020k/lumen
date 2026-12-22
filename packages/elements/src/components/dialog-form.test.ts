@@ -11,8 +11,11 @@ import { defineLumenElements, LumenDialogFormElement, lumenElementDefinitions } 
 
 let listeners = new AbortController()
 
-beforeAll(() => {
+beforeAll(async () => {
   defineLumenElements()
+
+  // Full registration starts both family imports. Let them finish before jsdom can tear down.
+  await Promise.all([customElements.whenDefined('lumen-bar-chart'), customElements.whenDefined('lumen-phone-input')])
 })
 
 afterEach(() => {

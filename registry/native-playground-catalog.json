@@ -247,6 +247,26 @@
         "id": "symbol-picker",
         "label": "Symbol picker",
         "category": "forms"
+      },
+      {
+        "id": "about-header",
+        "label": "About header",
+        "category": "data"
+      },
+      {
+        "id": "external-link-row",
+        "label": "External link row",
+        "category": "navigation"
+      },
+      {
+        "id": "diagnostics-controls",
+        "label": "Diagnostics controls",
+        "category": "actions"
+      },
+      {
+        "id": "feedback-form",
+        "label": "Feedback form",
+        "category": "forms"
       }
     ],
     "compose": [

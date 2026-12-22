@@ -1,8 +1,38 @@
 import { describe, expect, test as it } from 'vitest'
 
-import { parseChangelog, renderChangelogEntry, renderChangelogInline } from './changelog'
+import { resolveReleaseState } from '../data/release-state'
+
+import { getChangelogHighlights, parseChangelog, renderChangelogEntry, renderChangelogInline } from './changelog'
 
 describe('changelog', () => {
+  it.each([
+    ['draft', 'Preview'],
+    ['approved', 'Approved candidate']
+  ])('keeps %s candidates separate from the latest release', (status, label) => {
+    const releases = ['7.0.0', '6.2.0', '6.1.0'].map(version => ({ sections: [], version }))
+    const contract = { status, targetVersion: '7.0.0' }
+    const preview = resolveReleaseState(contract, new Set(['v7.0.0-rc.1']))
+    const bothPending = getChangelogHighlights(releases, preview, false)
+    expect(bothPending.latestRelease?.version).toBe('6.1.0')
+    expect(bothPending.latestReleaseHref).toBe('#v6.1.0')
+    expect(bothPending.releaseLabel('6.2.0')).toBe('Preview')
+    const pending = getChangelogHighlights(releases, preview, true)
+    expect(pending.latestRelease?.version).toBe('6.2.0')
+    expect(pending.latestReleaseHref).toBe('#v6.2.0')
+    expect(releases.map(release => pending.releaseLabel(release.version))).toEqual([label, 'Latest release', 'Release'])
+    const published = getChangelogHighlights(releases, resolveReleaseState(contract, new Set(['v7.0.0'])), true)
+    expect(published.latestRelease?.version).toBe('7.0.0')
+    expect(published.latestReleaseHref).toBe('#v7.0.0')
+    expect(published.releaseLabel('7.0.0')).toBe('Latest release')
+  })
+
+  it('links to highlights when the changelog contains only previews', () => {
+    const preview = resolveReleaseState({ status: 'draft', targetVersion: '7.0.0' }, new Set<string>())
+    const highlights = getChangelogHighlights([{ sections: [], version: '7.0.0' }], preview, false)
+    expect(highlights.latestRelease).toBeUndefined()
+    expect(highlights.latestReleaseHref).toBe('#release-highlights')
+  })
+
   it('parses releases and removes dependency-only entries', () => {
     const releases = parseChangelog(`# @santi020k/lumen
 

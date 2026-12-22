@@ -106,14 +106,24 @@ export default function App() { return <LumenProvider><View style={{ flexDirecti
 `,
   'root-navigation': `import { View } from 'react-native'
 import { LumenIconButton, LumenProvider } from '@santi020k/lumen-react-native'
+import { LumenHouseIconGraphic } from '@santi020k/lumen-react-native/icons/house'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
+import { LumenChartNoAxesCombinedIconGraphic } from '@santi020k/lumen-react-native/icons/chart-no-axes-combined'
+import { LumenSettingsIconGraphic } from '@santi020k/lumen-react-native/icons/settings'
 export default function App() { return <LumenProvider><View style={{ flexDirection: 'row' }}>
-  <LumenIconButton name="house" label="Home" />
-  <LumenIconButton name="search" label="Search" />
-  <LumenIconButton name="chart-no-axes-combined" label="Activity" />
-  <LumenIconButton name="settings" label="Settings" />
+  <LumenIconButton icon={LumenHouseIconGraphic} label="Home" />
+  <LumenIconButton icon={LumenSearchIconGraphic} label="Search" />
+  <LumenIconButton icon={LumenChartNoAxesCombinedIconGraphic} label="Activity" />
+  <LumenIconButton icon={LumenSettingsIconGraphic} label="Settings" />
 </View></LumenProvider> }
 `,
   'root-icon': `import { LumenButton, LumenIcon, LumenProvider } from '@santi020k/lumen-react-native'
+import { LumenSearchIconGraphic } from '@santi020k/lumen-react-native/icons/search'
+export default function App() { return <LumenProvider><LumenButton><LumenIcon icon={LumenSearchIconGraphic} decorative />Search</LumenButton></LumenProvider> }
+`,
+  // Names chosen at runtime load the whole catalog from /icons.
+  'named-icon': `import { LumenButton, LumenProvider } from '@santi020k/lumen-react-native'
+import { LumenIcon } from '@santi020k/lumen-react-native/icons'
 export default function App() { return <LumenProvider><LumenButton><LumenIcon name="search" decorative />Search</LumenButton></LumenProvider> }
 `
 }
@@ -237,6 +247,11 @@ try {
     assert.ok(
       report.scenarios['root-icon'].bundleBytes <= budgets.rootBundleBytes,
       'Root import exceeds its Hermes bundle budget'
+    )
+
+    assert.ok(
+      report.scenarios['named-icon'].bundleBytes <= budgets.rootBundleBytes,
+      'Named icon import exceeds its Hermes bundle budget'
     )
   }
 } finally {

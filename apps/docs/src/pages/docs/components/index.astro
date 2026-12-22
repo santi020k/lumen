@@ -16,6 +16,7 @@ import {
 
 import componentThumbnailSlugs from '../../../data/component-thumbnails.json'
 import { componentCategories, componentCollections, componentDocs } from '../../../data/docs'
+import { lumen7 } from '../../../data/release-state'
 import { primaryPageMetadata } from '../../../data/site-metadata'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
 import { toSlug } from '../../../lib/routes'
@@ -58,8 +59,8 @@ const glassCount = componentDocs.filter(component => component.glass).length
           Every primitive includes a live preview, usage examples, and a complete API reference.
         </p>
         <p>
-          <Link href="/docs/whats-new">New in Lumen 6</Link>: explore the added components,
-          refreshed foundations, and updated interaction contracts before upgrading.
+          This catalog includes <Link href="/docs/whats-new/v7">{lumen7.title}</Link>.
+          Check your installed adapter before using new props or components.
         </p>
       </div>
 

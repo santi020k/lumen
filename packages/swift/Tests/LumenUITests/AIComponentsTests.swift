@@ -164,7 +164,7 @@ import Testing
     _ = LumenPromptComposer("Mensaje", text: .constant("Hola"), sendLabel: "Enviar", stopLabel: "Detener",
                             maxLength: 0, disabled: true, pending: true, submitOnEnter: true,
                             onSubmit: { _ in }, onStop: {}) {
-        LumenIconButton(name: .paperclip, label: "Attach") {}
+        LumenIconButton(systemName: "paperclip", label: "Attach") {}
     }
     _ = LumenReasoning("Thinking…", status: .streaming) { Text(verbatim: "Step one") }
     _ = LumenReasoning("Thought for 12 seconds", collapseOnComplete: false, isExpanded: .constant(true)) {
@@ -173,7 +173,7 @@ import Testing
     _ = LumenMessageActions(messageId: "m1")
     _ = LumenMessageActions(messageId: "", copyValue: "Answer", onCopy: { _, _ in }, retry: true, onRetry: { _ in },
                             feedback: .constant(.positive), onFeedback: { _, _ in }, disabled: true) {
-        LumenIconButton(name: .share, label: "Share") {}
+        LumenIconButton(systemName: "square.and.arrow.up", label: "Share") {}
     }
     _ = LumenPromptSuggestions([LumenPromptSuggestion("Summarize")], onSelect: { _ in })
     _ = LumenPromptSuggestions([], label: "Ideas", disabled: true, onSelect: { _ in }) { Text(verbatim: "More") }

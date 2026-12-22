@@ -147,7 +147,7 @@ describe('Cloudflare Worker MCP transport', () => {
     })
 
     const response = await worker.fetch(
-      new Request('https://lumen.example/mcp', {
+      new Request('https://lumen.example/mcp?structured=1', {
         body: JSON.stringify({
           id: 2,
           jsonrpc: '2.0',

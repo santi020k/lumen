@@ -140,8 +140,11 @@ export default ({ h, L }) => ({
     description: 'Active work.',
     title: 'Projects'
   }),
+  'section-header-help': h(L.SectionHeader, { title: 'Members', help: 'Invited members', helpLabel: 'About access' }),
+  'section-header-inline-help': h(L.SectionHeader, { title: 'Members', help: 'Invited members', helpMode: 'inline' }),
   'section-header-title': h(L.SectionHeader, { count: '  ', headingLevel: 3, title: 'Members' }),
   'stack-default': h(L.Stack, null, h('div', null, 'One')),
+  'stack-page-gap': h(L.Stack, { gap: 'page' }, h('section', null, 'Band')),
   'stack-horizontal': h(
     L.Stack,
     {
@@ -176,11 +179,27 @@ export default ({ h, L }) => ({
   'visually-hidden': h(L.VisuallyHidden, null, 'Skip'),
   'visually-hidden-focusable': h(L.VisuallyHidden, { className: 'extra', focusable: true }, 'Skip'),
   'watermark-custom': h(L.Watermark, { content: 'Draft <A&B>', gap: 80, rotate: 15 }, h('p', null, 'Body')),
-  // The percent-encoded SVG splits into fragments that cspell flags, and JSON has no comments, so
+  // The percent-encoded SVG splits into fragments that the spell checker flags, and JSON has no comments, so
   // this paragraph carries the in-document directive into the generated fixture.
   'watermark-default': h(
     L.Watermark,
     { className: 'extra' },
     h('p', null, 'cspell:ignore Csvg Ctext Fsvg Ftext Fwww Body')
+  ),
+  'banner-default': h(L.Banner, null, 'Archive'),
+  'workspace-panel-default': h(L.WorkspacePanel, { title: 'Usage' }, h('p', null, 'Chart')),
+  'workspace-panel-rail': h(
+    L.WorkspacePanel,
+    {
+      actions: h(L.Button, { size: 'sm' }, 'Export'),
+      className: 'extra',
+      description: 'Requests in the last 30 days.',
+      headingLevel: 3,
+      id: 'usage',
+      layout: 'rail',
+      padded: true,
+      title: 'Usage'
+    },
+    h('p', null, 'Cards')
   )
 })

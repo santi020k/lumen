@@ -235,7 +235,10 @@ Dioxus Native has no page location, so the button stays hidden there.
 
 ## LanguageToggle
 
-A button that switches to the next language in a list.
+A button that switches to the next language in a list. For translated pages, use
+`LanguageToggleLocale::new("Español", "es").href("/es/")` for each locale. The default link goes
+to the next translation. Set `segmented: true` to show all translations. Links leave the document
+language and routing to the destination page.
 
 ```rust
 let mut language = use_signal(|| "en".to_string());
@@ -561,33 +564,78 @@ so the trigger does nothing there; see [`Sidebar`](#sidebar).
 
 ## SiteFooter
 
-A website footer with brand, navigation groups, and a legal row.
+A website footer with brand, navigation groups, and a bottom row that opens with the colophon and
+ends with the legal links.
 
 ```rust
 rsx! {
     SiteFooter {
         brand: rsx! { strong { "Lumen" } },
-        legal: rsx! { Link { href: "https://santi020k.com", "santi020k" } },
-        div { "data-slot": "site-footer-group",
-            h2 { "Docs" }
-            ul {
-                li { a { href: "/docs", "Getting started" } }
-            }
+        colophon: rsx! { "© 2026 Acme. Built with Lumen." },
+        legal: rsx! { Link { href: "/privacy", "Privacy" } },
+        SiteFooterGroup {
+            title: "Docs",
+            links: vec![
+                SiteFooterLink::new("Getting started", "/docs"),
+                SiteFooterLink::new("Components", "/components"),
+            ],
         }
     }
 }
 ```
 
-| Prop             | Type              | Default  | Notes                            |
-| ---------------- | ----------------- | -------- | -------------------------------- |
-| `brand`, `legal` | `Option<Element>` | none     | Optional rows.                   |
-| `nav_label`      | `String`          | `Footer` | Name of the navigation landmark. |
-| `children`       | `Element`         |          | Navigation groups.               |
+| Prop        | Type              | Default  | Notes                                                  |
+| ----------- | ----------------- | -------- | ------------------------------------------------------ |
+| `brand`     | `Option<Element>` | none     | Logo lockup and a short description.                   |
+| `colophon`  | `Option<Element>` | none     | Copyright and credit line; opens the bottom row.       |
+| `legal`     | `Option<Element>` | none     | Legal links and notices, after the colophon.           |
+| `nav_label` | `String`          | `Footer` | Name of the navigation landmark.                       |
+| `children`  | `Element`         |          | Navigation groups, usually one `SiteFooterGroup` each. |
+
+## SiteFooterGroup
+
+A titled list of links in a `SiteFooter`.
+
+```rust
+rsx! {
+    SiteFooterGroup { title: "Company", heading_level: 3,
+        li { a { href: "/about", "About" } }
+        li { a { href: "/careers", "Careers" } }
+    }
+}
+```
+
+| Prop            | Type                          | Default | Notes                                                          |
+| --------------- | ----------------------------- | ------- | -------------------------------------------------------------- |
+| `title`         | `String`                      |         | The group heading.                                             |
+| `heading_level` | `Option<i64>`                 | `2`     | Values outside 1-6 clamp.                                      |
+| `links`         | `Option<Vec<SiteFooterLink>>` | none    | Replaces `children`; blank labels and unsafe URLs are dropped. |
+| `children`      | `Element`                     |         | `li` items, for links that need more than an href and a label. |
+
+Renderer notes: identical markup to lumen-react on every renderer.
+
+## Banner
+
+Show a notice above the site navigation. On web and desktop, sticky notices update
+`--ui-banner-height` when they wrap, keeping the sticky header below the whole stack.
+
+```rust
+rsx! {
+    Banner { sticky: true, "aria-label": "Archive",
+        "You are reading an archived version. "
+        a { href: "/", "View current docs" }
+    }
+}
+```
 
 ## SiteHeader
 
 A public website header whose navigation collapses behind a menu toggle on narrow widths, inline
-below the brand or as an off-canvas sheet.
+below the brand or as an off-canvas sheet. Pass `items` containing
+`SiteHeaderItem::Link(SiteFooterLink::new("Docs", "/docs"))` or
+`SiteHeaderItem::Submenu { label, children }` for a disclosure. Set `current_path` for automatic
+`aria-current` matching. Use `collapsed` to supply a separate navigation element on narrow screens.
+The parent exposes `--ui-site-header-offset` on web and desktop.
 
 ```rust
 let mut theme = use_signal(|| "light".to_string());
@@ -614,12 +662,15 @@ rsx! {
 | `menu_label`, `nav_label` | `String`             | `Menu`, `Main` | Accessible names.                                  |
 | `close_label`             | `String`             | `Close menu`   | Name of the sheet's close button. Used by `Sheet`. |
 | `sticky`                  | `bool`               | `true`         | Pins the header while the page scrolls.            |
+| `hide_on_scroll`          | `bool`               | `false`        | Slides a sticky header away while scrolling down.  |
 | `id`                      | `Option<String>`     | generated      | The panel id is `{id}-panel`.                      |
 
 With the default `Panel`, server rendering keeps the navigation visible with the toggle hidden;
 once mounted the toggle appears. Escape closes the menu and returns focus to the toggle, and
 clicking inside the navigation closes it (lumen-react closes on link clicks anywhere in the panel).
-On web and desktop the header reports `data-scrolled` after 8 px of scrolling. lumen-react also
+On web and desktop the header reports `data-scrolled` after 8 px of scrolling. With
+`hide_on_scroll`, a sticky header also slides out of view once the page scrolls down past it and
+comes back on any scroll up. It stays in view while it holds focus or its menu is open. lumen-react also
 closes the menu when the header grows wide; Dioxus leaves that to the CSS, which shows the full
 navigation.
 

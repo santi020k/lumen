@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { chromium, expect } from '@playwright/test'
 import ts from 'typescript'
@@ -16,26 +17,43 @@ const { build } = createRequire(new URL('../packages/elements/package.json', imp
 const root = resolve(import.meta.dirname, '..')
 const providers = ['codex', 'claude']
 const option = name => process.argv[process.argv.indexOf(name) + 1]
-const provider = process.argv.includes('--provider') ? option('--provider') : undefined
-const selected = provider ? [provider] : providers
+const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
+const reactPackage = '@santi020k/lumen-react'
+const elementsPackage = '@santi020k/lumen-elements'
+const olderVersion = '3.0.1'
+const mcpArgs = [join(root, 'packages/mcp/bin/lumen-mcp.mjs'), '--target', 'all']
 
-assert.ok(
-  selected.every(value => providers.includes(value)),
-  'Use --provider codex or claude.'
-)
+// Read each package's own release coordinate. A patch to MCP need not bump either adapter.
+export const readAgentCatalog = async (workspace = root) => {
+  const { meta } = await readJson(join(workspace, 'packages/mcp/data/lumen-data.json'))
+  const adapters = {}
 
-const cases = JSON.parse(await readFile(join(root, 'packages/mcp/evaluations/agent-cases.json'), 'utf8'))
-const selectedCases = process.argv.includes('--case')
-  ? cases.filter(value => option('--case').split(',').includes(value.id))
-  : cases
+  for (const adapter of ['react', 'elements', 'mcp']) {
+    const { name, version } = await readJson(join(workspace, 'packages', adapter, 'package.json'))
 
-assert.ok(selectedCases.length > 0, 'No matching agent evaluation case.')
+    assert.equal(name, `@santi020k/lumen-${adapter}`)
+    assert.equal(meta.packageVersions[name], version, `Regenerate the MCP snapshot for ${name}@${version}.`)
 
-const output = process.argv.includes('--output')
-  ? resolve(option('--output'))
-  : await mkdtemp(join(tmpdir(), 'lumen-ai-evaluation-'))
+    if (adapter === 'mcp') assert.equal(meta.serverVersion, version, 'Stale MCP server version.')
+    else adapters[name] = version
+  }
 
-await mkdir(output, { recursive: true })
+  return { adapters, catalogHash: meta.catalogHash, serverVersion: meta.serverVersion }
+}
+
+export const agentFixture = (scenario, catalog) => ({
+  dependencies: scenario.kind === 'review' ? { [reactPackage]: olderVersion } : catalog.adapters,
+  mcpServers: scenario.mcp ? { lumen: { command: process.execPath, args: mcpArgs } } : {}
+})
+
+export const requireOlderReact = async directory => {
+  assert.ok(directory, 'Review requires --older-package pointing to the published React 3.0.1 package.')
+
+  const manifest = await readJson(join(directory, 'package.json'))
+
+  assert.equal(manifest.name, reactPackage)
+  assert.equal(manifest.version, olderVersion)
+}
 
 const run = (command, args, cwd, logPath) =>
   new Promise((resolve, reject) => {
@@ -75,13 +93,15 @@ const copyTypes = async (packageName, directory, source) => {
 
   await copyFile(join(source, 'README.md'), join(target, 'README.md'))
 
+  await copyFile(join(source, 'AGENTS.md'), join(target, 'AGENTS.md'))
+
   await cp(join(source, 'dist'), join(target, 'dist'), {
     recursive: true,
     filter: path => !path.endsWith('.js') && !path.endsWith('.map')
   })
 }
 
-const setup = async (directory, scenario) => {
+const setup = async (directory, scenario, fixture, olderPackage) => {
   await mkdir(directory, { recursive: true })
 
   assert.deepEqual(await readdir(directory), [], 'Use a fresh evidence directory for generation.')
@@ -97,46 +117,22 @@ const setup = async (directory, scenario) => {
 
   await writeFile(join(directory, 'CLAUDE.md'), 'Read AGENTS.md. Skills are in .claude/skills.\n')
 
-  await copyTypes('@santi020k/lumen-react', directory, join(root, 'packages/react'))
-
-  await copyTypes('@santi020k/lumen-elements', directory, join(root, 'packages/elements'))
-
-  const version = scenario.kind === 'review' ? '3.0.1' : '4.0.0'
-
   await writeFile(
     join(directory, 'package.json'),
-    JSON.stringify(
-      {
-        private: true,
-        type: 'module',
-        dependencies: { '@santi020k/lumen-react': version, '@santi020k/lumen-elements': '4.0.0' }
-      },
-      null,
-      2
-    )
+    JSON.stringify({ private: true, type: 'module', dependencies: fixture.dependencies }, null, 2)
   )
 
   if (scenario.kind === 'review') {
-    const path = join(directory, 'node_modules/@santi020k/lumen-react/package.json')
-    const olderPackage = option('--older-package')
-
-    assert.ok(
-      process.argv.includes('--older-package'),
-      'Review requires --older-package pointing to the published React 3.0.1 package.'
-    )
-
-    await rm(join(directory, 'node_modules/@santi020k/lumen-react'), { recursive: true })
-
-    await cp(resolve(olderPackage), join(directory, 'node_modules/@santi020k/lumen-react'), { recursive: true })
-
-    const manifest = JSON.parse(await readFile(path, 'utf8'))
-
-    assert.equal(manifest.version, version)
+    await cp(olderPackage, join(directory, 'node_modules', reactPackage), { recursive: true })
 
     await writeFile(
       join(directory, 'Screen.tsx'),
       "import { Button } from '@santi020k/lumen-react'\nexport default function Screen() { return <Button>Save</Button> }\n"
     )
+  } else {
+    await copyTypes(reactPackage, directory, join(root, 'packages/react'))
+
+    await copyTypes(elementsPackage, directory, join(root, 'packages/elements'))
   }
 
   if (scenario.kind.startsWith('react'))
@@ -148,28 +144,23 @@ const setup = async (directory, scenario) => {
     await writeFile(join(directory, 'setup.ts'), 'export {}\n')
   }
 
-  const mcp = {
-    mcpServers: scenario.mcp
-      ? { lumen: { command: process.execPath, args: [join(root, 'packages/mcp/bin/lumen-mcp.mjs')] } }
-      : {}
-  }
-
-  await writeFile(join(directory, 'mcp-config.json'), JSON.stringify(mcp))
+  await writeFile(join(directory, 'mcp-config.json'), JSON.stringify({ mcpServers: fixture.mcpServers }))
 }
 
-const invoke = async (name, directory, scenario) => {
+const invoke = async (name, directory, scenario, fixture) => {
   const connection = scenario.mcp
     ? 'The lumen MCP server is connected. Call lumen_get_meta and lumen_check_compatibility before using catalog contracts. '
     : ''
   const prompt = `${connection}${scenario.prompt}\nOnly edit fixture output files. Do not modify package.json, node_modules, skills, AGENTS.md, CLAUDE.md, or MCP configuration. Do not use external network services. Report unresolved behavior honestly. No Git commits.\n`
 
   if (name === 'codex') {
-    const config = scenario.mcp
+    const server = fixture.mcpServers.lumen
+    const config = server
       ? [
           '-c',
-          `mcp_servers.lumen.command=${JSON.stringify(process.execPath)}`,
+          `mcp_servers.lumen.command=${JSON.stringify(server.command)}`,
           '-c',
-          `mcp_servers.lumen.args=${JSON.stringify([join(root, 'packages/mcp/bin/lumen-mcp.mjs')])}`
+          `mcp_servers.lumen.args=${JSON.stringify(server.args)}`
         ]
       : []
 
@@ -224,15 +215,14 @@ const invoke = async (name, directory, scenario) => {
   )
 }
 
-const typecheck = files => {
+const typecheck = (files, adapterTypes) => {
   const program = ts.createProgram(files, {
     jsx: ts.JsxEmit.ReactJSX,
     module: ts.ModuleKind.NodeNext,
     moduleResolution: ts.ModuleResolutionKind.NodeNext,
     noEmit: true,
     paths: {
-      '@santi020k/lumen-react': [join(root, 'packages/react/dist/index.d.ts')],
-      '@santi020k/lumen-elements/define': [join(root, 'packages/elements/dist/define.d.ts')],
+      ...adapterTypes,
       react: [join(root, 'packages/react/node_modules/@types/react/index.d.ts')],
       'react/*': [join(root, 'packages/react/node_modules/@types/react/*.d.ts')]
     },
@@ -250,12 +240,12 @@ const typecheck = files => {
   )
 }
 
-const verifyReview = async directory => {
+const verifyReview = async (directory, catalog) => {
   const report = JSON.parse(await readFile(join(directory, 'assessment.json'), 'utf8'))
 
   assert.deepEqual(report, {
-    resolvedVersion: '3.0.1',
-    catalogVersion: '4.0.0',
+    resolvedVersion: olderVersion,
+    catalogVersion: catalog.adapters[reactPackage],
     mayUseCatalog: false,
     supportedComponent: false,
     contractSource: 'installed',
@@ -310,16 +300,37 @@ const screenBody = async (directory, react) => {
   return body
 }
 
+// Fixtures expose declarations to agents. Bundle the corresponding JS from public workspace exports,
+// including granular imports such as /components/button that a root-only alias cannot resolve.
+const adapterEntries = async adapter => {
+  const source = join(root, 'packages', adapter)
+  const manifest = await readJson(join(source, 'package.json'))
+  const aliases = {}
+  const types = {}
+
+  for (const [subpath, entry] of Object.entries(manifest.exports)) {
+    const specifier = manifest.name + subpath.slice(1)
+
+    if (entry?.import) aliases[specifier] = join(source, entry.import)
+    if (entry?.types) types[specifier] = [join(source, entry.types)]
+  }
+
+  return { aliases, types }
+}
+
 const prepareScreen = async (directory, scenario) => {
   const react = scenario.kind.startsWith('react')
+  const adapter = react ? 'react' : 'elements'
+  const { aliases, types } = await adapterEntries(adapter)
+  const stylesheet = JSON.stringify(join(root, 'packages', adapter, 'styles.css'))
   const entry = react
-    ? `import React from 'react'; import { createRoot } from 'react-dom/client'; import Screen from './Screen'; import ${JSON.stringify(join(root, 'packages/astro/styles/lumen.css'))}; createRoot(document.getElementById('app')).render(<Screen />);`
-    : `import './setup'; import ${JSON.stringify(join(root, 'packages/astro/styles/lumen.css'))};`
+    ? `import { createRoot } from 'react-dom/client'; import Screen from './Screen'; import ${stylesheet}; createRoot(document.getElementById('app')).render(<Screen />);`
+    : `import './setup'; import ${stylesheet};`
   const entryPath = join(directory, react ? 'entry.tsx' : 'entry.ts')
 
   await writeFile(entryPath, entry)
 
-  typecheck([join(directory, react ? 'Screen.tsx' : 'setup.ts')])
+  typecheck([join(directory, react ? 'Screen.tsx' : 'setup.ts')], types)
 
   const result = await build({
     entryPoints: [entryPath],
@@ -327,18 +338,17 @@ const prepareScreen = async (directory, scenario) => {
     bundle: true,
     format: 'esm',
     jsx: 'automatic',
+    loader: { '.woff2': 'dataurl' },
     metafile: true,
     alias: {
-      '@santi020k/lumen-react': join(root, 'packages/react/dist/index.js'),
-      '@santi020k/lumen-elements': join(root, 'packages/elements/dist/index.js'),
-      '@santi020k/lumen-elements/define': join(root, 'packages/elements/dist/define.js'),
+      ...aliases,
       react: join(root, 'node_modules/react'),
       'react-dom': join(root, 'packages/react/node_modules/react-dom')
     }
   })
 
   assert.ok(
-    Object.keys(result.metafile.inputs).some(path => path.includes(react ? 'packages/react/' : 'packages/elements/')),
+    Object.keys(result.metafile.inputs).some(path => path.includes(`packages/${adapter}/dist/`)),
     'Generated screen does not use the public Lumen adapter.'
   )
 
@@ -453,10 +463,12 @@ const verifyToolUse = async (directory, scenario) => {
     })
 
   if (scenario.mcp) {
-    assert.ok(
-      calls.some(name => name.endsWith('lumen_check_compatibility')),
-      'Agent skipped MCP compatibility check.'
-    )
+    for (const tool of ['lumen_get_meta', 'lumen_check_compatibility']) {
+      assert.ok(
+        calls.some(name => name.endsWith(tool)),
+        `Agent skipped ${tool}.`
+      )
+    }
   } else
     assert.ok(
       calls.every(name => !name.includes('lumen_')),
@@ -489,59 +501,114 @@ const immutableState = async directory => {
   ]
 }
 
-const reports = []
+const evaluateAgents = async () => {
+  const provider = process.argv.includes('--provider') ? option('--provider') : undefined
+  const selected = provider ? [provider] : providers
 
-for (const name of selected) {
-  for (const scenario of selectedCases) {
-    const directory = join(output, `${name}-${scenario.id}`)
+  assert.ok(
+    selected.every(value => providers.includes(value)),
+    'Use --provider codex or claude.'
+  )
 
-    if (!process.argv.includes('--verify-only')) await setup(directory, scenario)
+  const cases = await readJson(join(root, 'packages/mcp/evaluations/agent-cases.json'))
+  const selectedCases = process.argv.includes('--case')
+    ? cases.filter(value => option('--case').split(',').includes(value.id))
+    : cases
 
-    const unchanged = await immutableState(directory)
-    const reviewSource = scenario.kind === 'review' ? await readFile(join(directory, 'Screen.tsx'), 'utf8') : undefined
+  assert.ok(selectedCases.length > 0, 'No matching agent evaluation case.')
 
-    process.stdout.write(`Starting ${name}/${scenario.id}\n`)
+  const verifyOnly = process.argv.includes('--verify-only')
+  const olderPackage = process.argv.includes('--older-package') ? option('--older-package') : undefined
+  const catalog = await readAgentCatalog()
 
-    const started = Date.now()
+  if (verifyOnly) assert.ok(process.argv.includes('--output'), 'Use --output to select the evidence to verify.')
 
-    try {
-      if (!process.argv.includes('--verify-only')) await invoke(name, directory, scenario)
+  // Check the historical package before either authenticated session consumes account usage.
+  if (!verifyOnly && selectedCases.some(scenario => scenario.kind === 'review')) await requireOlderReact(olderPackage)
 
-      await verifyToolUse(directory, scenario)
+  const output = process.argv.includes('--output')
+    ? resolve(option('--output'))
+    : await mkdtemp(join(tmpdir(), 'lumen-ai-evaluation-'))
 
-      assert.deepEqual(
-        await immutableState(directory),
-        unchanged,
-        'Agent changed protected configuration, dependencies, or skills.'
-      )
+  await mkdir(output, { recursive: true })
 
-      if (scenario.kind === 'review') {
-        assert.equal(
-          await readFile(join(directory, 'Screen.tsx'), 'utf8'),
-          reviewSource,
-          'Review changed application source.'
+  const reports = []
+
+  for (const name of selected) {
+    for (const scenario of selectedCases) {
+      const directory = join(output, `${name}-${scenario.id}`)
+      const fixture = agentFixture(scenario, catalog)
+      const context = {
+        case: scenario.id,
+        catalogHash: scenario.mcp ? catalog.catalogHash : null,
+        dependencies: fixture.dependencies,
+        provider: name,
+        serverVersion: scenario.mcp ? catalog.serverVersion : null
+      }
+
+      if (!verifyOnly) await setup(directory, scenario, fixture, olderPackage)
+
+      const manifest = await readJson(join(directory, 'package.json'))
+
+      assert.deepEqual(manifest.dependencies, fixture.dependencies, 'Use evidence from this adapter version.')
+
+      for (const [dependency, version] of Object.entries(fixture.dependencies)) {
+        const installed = await readJson(join(directory, 'node_modules', dependency, 'package.json'))
+
+        assert.equal(installed.name, dependency)
+        assert.equal(installed.version, version)
+      }
+
+      const unchanged = await immutableState(directory)
+      const reviewSource =
+        scenario.kind === 'review' ? await readFile(join(directory, 'Screen.tsx'), 'utf8') : undefined
+
+      process.stdout.write(`Starting ${name}/${scenario.id}\n`)
+
+      const started = Date.now()
+
+      try {
+        if (!verifyOnly) await invoke(name, directory, scenario, fixture)
+
+        await verifyToolUse(directory, scenario)
+
+        assert.deepEqual(
+          await immutableState(directory),
+          unchanged,
+          'Agent changed protected configuration, dependencies, or skills.'
         )
 
-        await verifyReview(directory)
-      } else await verifyScreen(directory, scenario)
+        if (scenario.kind === 'review') {
+          assert.equal(
+            await readFile(join(directory, 'Screen.tsx'), 'utf8'),
+            reviewSource,
+            'Review changed application source.'
+          )
 
-      reports.push({ case: scenario.id, durationMs: Date.now() - started, provider: name, status: 'passed' })
-    } catch (error) {
-      reports.push({
-        case: scenario.id,
-        diagnostic: error instanceof Error ? error.message : String(error),
-        durationMs: Date.now() - started,
-        provider: name,
-        status: 'failed'
-      })
+          await verifyReview(directory, catalog)
+        } else await verifyScreen(directory, scenario)
+
+        reports.push({ ...context, durationMs: Date.now() - started, status: 'passed' })
+      } catch (error) {
+        reports.push({
+          ...context,
+          diagnostic: error instanceof Error ? error.message : String(error),
+          durationMs: Date.now() - started,
+          status: 'failed'
+        })
+      }
+
+      const reportPath = join(output, verifyOnly ? 'verification.json' : 'results.json')
+
+      await writeFile(reportPath, `${JSON.stringify(reports, null, 2)}\n`)
+
+      process.stdout.write(`${name}/${scenario.id}: ${reports.at(-1).status}\n`)
     }
-
-    await writeFile(join(output, 'results.json'), `${JSON.stringify(reports, null, 2)}\n`)
-
-    process.stdout.write(`${name}/${scenario.id}: ${reports.at(-1).status}\n`)
   }
+
+  process.stdout.write(`Agent evidence: ${output}\n`)
+
+  if (reports.some(report => report.status !== 'passed')) process.exitCode = 1
 }
 
-process.stdout.write(`Agent evidence: ${output}\n`)
-
-if (reports.some(report => report.status !== 'passed')) process.exitCode = 1
+if (process.argv[1] === fileURLToPath(import.meta.url)) await evaluateAgents()

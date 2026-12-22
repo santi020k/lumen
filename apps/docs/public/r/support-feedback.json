@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "support-feedback",
+  "type": "registry:block",
+  "title": "support-feedback",
+  "description": "Editable Lumen React composition. Render SupportFeedback with your action URL and import the foundation stylesheet once. Validate the message on the server and return the draft and a field error when delivery fails.",
+  "dependencies": ["@santi020k/lumen-react", "react", "react-dom"],
+  "files": [
+    {
+      "path": "src/lumen/support-feedback.css",
+      "target": "src/lumen/support-feedback.css",
+      "type": "registry:file",
+      "content": ".lumen-support-feedback {\n  display: grid;\n  gap: var(--ui-space-lg, 1rem);\n  width: min(100%, 38rem);\n  color: hsl(var(--ink));\n}\n\n.lumen-support-feedback > :last-child {\n  justify-self: start;\n}\n"
+    },
+    {
+      "path": "src/lumen/support-feedback.tsx",
+      "target": "src/lumen/support-feedback.tsx",
+      "type": "registry:file",
+      "content": "import { Button, Field, FieldError, Label, SectionHeader, Textarea } from '@santi020k/lumen-react'\nimport { type ReactNode, useId } from 'react'\n\nimport '@santi020k/lumen-react/styles/components/button.css'\nimport '@santi020k/lumen-react/styles/components/field.css'\nimport '@santi020k/lumen-react/styles/components/field-error.css'\nimport '@santi020k/lumen-react/styles/components/label.css'\nimport '@santi020k/lumen-react/styles/components/section-header.css'\nimport '@santi020k/lumen-react/styles/components/textarea.css'\nimport './support-feedback.css'\n\ninterface SupportFeedbackProps {\n  action: string\n  children?: ReactNode\n  error?: string\n  message?: string\n}\n\nexport function SupportFeedback({ action, children, error, message = '' }: SupportFeedbackProps) {\n  const control = useId()\n  const errorId = `${control}-error`\n\n  return (\n    <form action={action} aria-label=\"Send feedback\" className=\"lumen-support-feedback\" method=\"post\">\n      <SectionHeader\n        title=\"Send feedback\"\n        description=\"Tell us what you were doing and what happened. Leave out passwords and personal information.\"\n      />\n      <Field controlId={control}>\n        <Label htmlFor={control}>Message</Label>\n        <Textarea\n          aria-describedby={error ? errorId : undefined}\n          aria-invalid={error ? true : undefined}\n          defaultValue={message}\n          id={control}\n          maxLength={2000}\n          name=\"message\"\n          required\n          rows={6}\n        />\n        {error && <FieldError id={errorId} message={error} />}\n      </Field>\n      {children}\n      <Button type=\"submit\">Send feedback</Button>\n    </form>\n  )\n}\n"
+    }
+  ]
+}

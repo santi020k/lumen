@@ -66,6 +66,13 @@ export const siteThemeFamilies = [
     colors: readingThemeColors('studio')
   },
   {
+    label: 'Mono',
+    value: 'mono',
+    preset: 'mono',
+    description: 'JetBrains Mono, square cards, and compact controls for developer tools.',
+    colors: readingThemeColors('mono')
+  },
+  {
     label: 'Aura',
     value: 'aura',
     preset: 'aura',

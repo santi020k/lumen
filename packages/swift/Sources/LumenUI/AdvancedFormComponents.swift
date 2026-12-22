@@ -28,7 +28,7 @@ private struct LumenAdvancedInputStyle: ViewModifier {
     var focused = false
     var readOnly = false
     /// A decorative catalog icon before the editor, such as the autocomplete search glyph.
-    var leadingIcon: LumenIconName? = nil
+    var leadingIcon: LumenIconSource? = nil
 
     func body(content: Content) -> some View {
         let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: error != nil,
@@ -120,7 +120,7 @@ public struct LumenPasswordField: View {
                     revealed.toggle()
                     focused = true
                 } label: {
-                    LumenIcon(name: shown ? .eyeOff : .eye, size: .sm)
+                    LumenIcon(shown ? .eyeOff : .eye, size: .sm)
                 }
                 .buttonStyle(LumenIconButtonStyle(intent: .quiet, size: .sm))
                 .disabled(!editable)
@@ -329,11 +329,11 @@ public struct LumenNumberField: View {
                                                       focused: focused?.wrappedValue ?? ownFocus, readOnly: readOnly))
                     .frame(maxWidth: .infinity)
                 if showStepper {
-                    LumenIconButton(name: .minus, label: LocalizedStringKey(decrementLabel), intent: .outline,
+                    LumenIconButton(.minus, label: .localized(LocalizedStringKey(decrementLabel)), intent: .outline,
                                     disabled: !canStep(-1)) {
                         if canStep(-1), let value = stepped(-1) { text = value }
                     }
-                    LumenIconButton(name: .plus, label: LocalizedStringKey(incrementLabel), intent: .outline,
+                    LumenIconButton(.plus, label: .localized(LocalizedStringKey(incrementLabel)), intent: .outline,
                                     disabled: !canStep(1)) {
                         if canStep(1), let value = stepped(1) { text = value }
                     }

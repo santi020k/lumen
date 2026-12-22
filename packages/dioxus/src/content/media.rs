@@ -12,6 +12,7 @@ use super::number_format::{
 use super::util::js_number;
 use crate::class::compose;
 use crate::hooks::{use_controllable, use_unique_id};
+use crate::motion::transition_attributes;
 use crate::{Button, ButtonVariant};
 
 /// Zoom and pan of a [`MediaViewport`]. `zoom` is relative to fit; `x` and `y` are fractions of
@@ -280,7 +281,7 @@ pub struct MediaViewportProps {
     /// the stage (Dioxus Native). The web and desktop measure it. Defaults to 640.
     #[props(default = 640.0)]
     pub drag_extent: f64,
-    /// BCP 47 locale of the zoom status; defaults to English.
+    /// BCP 47 locale of the zoom status. Without `locale-data`, this uses English.
     #[props(into)]
     pub locale: Option<String>,
     /// Extra classes appended after the Lumen class.
@@ -509,6 +510,9 @@ impl MediaThumbnailState {
 /// Props for [`MediaThumbnail`].
 #[derive(Props, Clone, PartialEq)]
 pub struct MediaThumbnailProps {
+    /// Shared-element name for a browser view transition. Keep it unique on the page.
+    #[props(into)]
+    pub transition_name: Option<String>,
     /// Visible name of the media.
     #[props(into)]
     pub label: String,
@@ -574,7 +578,8 @@ pub fn MediaThumbnail(props: MediaThumbnailProps) -> Element {
         attributes.push(Attribute::new("data-media-id", media_id, None, false));
     }
 
-    attributes.extend(props.attributes.iter().cloned());
+    attributes.extend(props.attributes);
+    let attributes = transition_attributes(attributes, props.transition_name.as_deref());
 
     rsx! {
         Button {
@@ -730,5 +735,7 @@ mod tests {
     fn zoom_reads_as_a_percentage() {
         assert_eq!(format_zoom(1.0, None), "100%");
         assert_eq!(format_zoom(2.25, Some("en")), "225%");
+        #[cfg(not(feature = "locale-data"))]
+        assert_eq!(format_zoom(2.25, Some("fr")), "225%");
     }
 }

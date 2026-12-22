@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-mcp",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "description": "Model Context Protocol server for the Lumen multi-framework primitive UI system. Lets AI agents list components, read real component source, and follow Lumen tokens and rules.",
   "keywords": [
     "lumen",
@@ -53,6 +53,7 @@
   "files": [
     "bin",
     "dist",
+    "!dist/**/*.d.ts.map",
     "data",
     "README.md",
     "LICENSE"
@@ -85,6 +86,7 @@
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {

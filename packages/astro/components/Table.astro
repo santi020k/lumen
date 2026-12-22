@@ -18,8 +18,7 @@ interface Props extends HTMLAttributes<'div'> {
    * mounted, a records Table restores the table, row group, row, header and cell roles the stacked
    * display drops, and labels each body cell with its column header's text. Roles, `data-label`
    * attributes and `.ui-table__label` children you write yourself are kept; write them for pages
-   * without the runtime. Add `ui-table__cell--wide` to a cell that spans the record and
-   * `ui-table__cell--actions` to the cell that holds row actions.
+   * without the runtime. Write cells with `TableCell`, whose `record` places a cell in the card.
    * @default "scroll"
    */
   layout?: 'condensed' | 'records' | 'scroll'

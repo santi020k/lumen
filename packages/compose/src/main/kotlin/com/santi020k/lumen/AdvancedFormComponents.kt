@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Text
@@ -134,7 +135,7 @@ fun LumenTimeField(
         // The select field chrome with a trailing clock, as a web time input shows its picker.
         LumenFieldTrigger(
             text = displayValue ?: placeholder,
-            trailingIcon = LumenIconName.Clock,
+            trailingIcon = LumenChromeIcons.Clock,
             placeholder = displayValue == null,
             expanded = visible && editable,
             enabled = enabled,
@@ -250,7 +251,7 @@ fun <T : Any> LumenAutocomplete(
             invalid = errorMessage != null,
             message = lumenFieldSupportingText(description, errorMessage),
             messageIsError = errorMessage != null,
-            leadingIcon = { LumenGlyph(LumenIconName.Search, LumenSearchIconSize, colors.inkMuted) }
+            leadingIcon = { LumenGlyph(LumenChromeIcons.Search, LumenSearchIconSize, colors.inkMuted) }
         )
         LumenOverlayScope {
             ExposedDropdownMenu(
@@ -438,7 +439,7 @@ fun LumenNumberField(
         Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalAlignment = Alignment.Top) {
             field(Modifier.weight(1f), false)
             LumenIconButton(
-                name = LumenIconName.Minus,
+                name = LumenChromeIcons.Minus,
                 size = LumenControlSize.Lg,
                 intent = LumenButtonIntent.Outline,
                 contentDescription = decrementLabel,
@@ -446,7 +447,7 @@ fun LumenNumberField(
                 onClick = { if (editable && decrease != null) onValueChange(formatLumenNumber(decrease, locale)) }
             )
             LumenIconButton(
-                name = LumenIconName.Plus,
+                name = LumenChromeIcons.Plus,
                 size = LumenControlSize.Lg,
                 intent = LumenButtonIntent.Outline,
                 contentDescription = incrementLabel,

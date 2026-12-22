@@ -11,7 +11,7 @@ const searchCases = JSON.parse(await readFile(new URL('../evaluations/search-cas
 const searchOnly = process.argv.includes('--search-only')
 const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
 const client = new Client({ name: 'lumen-mcp-evaluation', version: '1.0.0' })
-const server = createLumenServer()
+const server = createLumenServer({ structured: true })
 
 await Promise.all([server.connect(serverTransport), client.connect(clientTransport)])
 
@@ -66,7 +66,7 @@ try {
       for (const [name, args] of [
         ['lumen-build', { request: 'Build an accessible status surface.', target }],
         ['lumen-review', { scope: 'Review the status surface without editing.', target }],
-        ['lumen-migrate', { target, targetVersion: '6.0.0' }]
+        ['lumen-migrate', { target, targetVersion: '7.0.0' }]
       ]) {
         const prompt = await client.getPrompt({ arguments: args, name })
 
@@ -171,21 +171,21 @@ try {
       name: 'lumen_get_migration'
     })
 
-    assert.equal(migration.structuredContent?.targetVersion, data.migrationV6.targetVersion)
+    assert.equal(migration.structuredContent?.targetVersion, data.migrationV7.targetVersion)
 
-    assert.equal(migration.structuredContent?.contractSource, 'registry/lumen-6-contract.json')
+    assert.equal(migration.structuredContent?.contractSource, 'registry/lumen-7-contract.json')
 
     const previousMigration = await client.callTool({
-      arguments: { targetVersion: '5.0.0' },
+      arguments: { targetVersion: '6.0.0' },
       name: 'lumen_get_migration'
     })
 
-    assert.equal(previousMigration.structuredContent?.targetVersion, '5.0.0')
+    assert.equal(previousMigration.structuredContent?.targetVersion, '6.0.0')
 
-    assert.equal(previousMigration.structuredContent?.contractSource, 'registry/lumen-5-contract.json')
+    assert.equal(previousMigration.structuredContent?.contractSource, 'registry/lumen-6-contract.json')
 
     const retiredMigration = await client.callTool({
-      arguments: { targetVersion: '4.0.0' },
+      arguments: { targetVersion: '5.0.0' },
       name: 'lumen_get_migration'
     })
 

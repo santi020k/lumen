@@ -1,0 +1,226 @@
+---
+import {
+  Accordion,
+  ButtonLink,
+  Code,
+  Collapsible,
+  Container,
+  CopyButton,
+  Descriptions,
+  Link,
+  PageHeader,
+  SectionHeader,
+  Segmented,
+  Stack
+} from '@santi020k/lumen-astro'
+
+import ChallengeGallery from '../../components/ChallengeGallery.astro'
+import FestivalSchedule from '../../components/FestivalSchedule.astro'
+import source from '../../components/FestivalSchedule.astro?raw'
+import { challengePrompt, challenges, challengeUrl } from '../../data/design-challenges'
+import { getGuide } from '../../data/guides'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { siteTitleSuffix } from '../../lib/seo'
+
+const guide = getGuide('/guides/design-challenges')
+---
+
+<BaseLayout
+  article={{ author: guide.author, publishedAt: guide.publishedAt }}
+  breadcrumbs={[{ href: '/', label: 'Home' }, { href: '/guides', label: 'Guides' }, { href: guide.href, label: guide.title }]}
+  title={`${guide.title}${siteTitleSuffix}`}
+  description={guide.description}
+>
+  <Container as="main" class="challenges">
+    <Stack gap="xl">
+      <PageHeader
+        title={guide.title}
+        description="Explore eight ways to design with Lumen. Try a working site, copy its Astro source or start from its design brief."
+      >
+        <ButtonLink slot="actions" href="#briefs" variant="outline">Browse all eight briefs</ButtonLink>
+      </PageHeader>
+
+      <ChallengeGallery />
+
+      <div class="exercise" id="festival">
+        <SectionHeader title="Try the festival challenge" />
+        <div class="challenge">
+          <p>You arrive at <strong>18:30</strong>. Who plays next on the <strong>Yard</strong> stage?</p>
+          <Segmented
+            class="width"
+            name="festival-width"
+            aria-label="Preview width"
+            options={['Fit', 'Phone']}
+            value="Fit"
+          />
+        </div>
+        <div class="preview">
+          <FestivalSchedule />
+        </div>
+        <p class="note">
+          This fictional lineup uses local time. On a phone the poster becomes a banner and each stage
+          moves below its artist. Try the Pier at 21:00 to see how the schedule handles a late arrival.
+        </p>
+        <Collapsible>
+          <summary>Copy the festival schedule</summary>
+          <Stack gap="group">
+            <p class="note">
+              Save as <Code>FestivalSchedule.astro</Code> in a{' '}
+              <Link href="/docs/frameworks/astro">Lumen Astro project</Link>. Replace the sample sets
+              with one day of performances in start order, using 24-hour times. Match the stage and
+              arrival choices to your program. The complete list remains available without JavaScript.
+            </p>
+            <Code
+              code={source.trim()}
+              copy
+              copyLabel="Copy festival source"
+              recoveryLabel="Select and copy the festival source"
+              label="FestivalSchedule.astro"
+              language="astro"
+              variant="block"
+              wrap
+            />
+          </Stack>
+        </Collapsible>
+      </div>
+
+      <section id="briefs" aria-labelledby="briefs-title">
+        <SectionHeader>
+          <span slot="title" id="briefs-title">Choose a design challenge</span>
+          <Fragment slot="description">
+            Copy a prompt for your <Link href="/docs/ai-skill">coding agent</Link> or work through it yourself.
+            The playground links open a field journal so you can try the suggested typography and layout on a second subject.
+          </Fragment>
+        </SectionHeader>
+        <Accordion variant="hairline" icon="plus">
+          {challenges.map((brief, index) => (
+            <Collapsible open={index === 0}>
+              <summary>
+                <span class="number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <span class="name">{brief.title}</span>
+              </summary>
+              <div class="brief">
+                <div>
+                  <p class="task">{brief.task}</p>
+                  <p>{brief.decision}</p>
+                </div>
+                <Descriptions
+                  items={[
+                    { label: 'Phone', value: brief.phone },
+                    { label: 'Wide screen', value: brief.wide }
+                  ]}
+                />
+                <Stack direction="horizontal" align="center" gap="group" wrap>
+                  <CopyButton
+                    value={challengePrompt(brief)}
+                    label={`Copy prompt for ${brief.title}`}
+                    copiedLabel="Prompt copied"
+                    recoveryLabel="Select and copy the prompt"
+                  >Copy prompt</CopyButton>
+                  <Link href={challengeUrl(brief.slug)}>Open {brief.name}</Link>
+                  <Link href={`/guides/design-playground?direction=${brief.direction}`}>
+                    Try {brief.direction} in the playground
+                  </Link>
+                </Stack>
+              </div>
+            </Collapsible>
+          ))}
+        </Accordion>
+      </section>
+    </Stack>
+  </Container>
+</BaseLayout>
+
+<style>
+  :global(.challenges) {
+    padding-block: var(--ui-space-2xl) var(--ui-space-section);
+    overflow-wrap: anywhere;
+  }
+
+  .exercise,
+  #briefs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-group);
+    scroll-margin-top: 6rem;
+  }
+
+  .exercise {
+    border-block-start: 1px solid hsl(var(--line));
+    padding-block-start: var(--ui-space-2xl);
+    margin-block-start: var(--ui-space-group);
+  }
+
+  .challenge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--ui-space-group);
+    line-height: 1.5;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .exercise:has(:global([name="festival-width"][value="Phone"]:checked)) .preview {
+    width: min(100%, 390px);
+    margin-inline: auto;
+  }
+
+  .note {
+    max-width: 80ch;
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  #briefs {
+    padding-block-start: var(--ui-space-xl);
+  }
+
+  .number {
+    margin-inline-end: var(--ui-space-group);
+    color: hsl(var(--ink-soft));
+    font: 0.875rem var(--ui-font-mono);
+  }
+
+  .name {
+    font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+    letter-spacing: -0.025em;
+  }
+
+  .brief {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-xl);
+    padding-block-end: var(--ui-space-group);
+    line-height: 1.6;
+  }
+
+  .brief .task {
+    margin-block-end: var(--ui-space-related);
+    color: hsl(var(--ink));
+    font-size: 1.125rem;
+    font-weight: 550;
+  }
+
+  @media (width >= 48rem) {
+    .brief {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-inline-start: calc(2ch + var(--ui-space-group));
+    }
+
+    .brief :global(dl) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+
+  @media (width < 30rem) {
+    .challenge :global(.width) {
+      display: none;
+    }
+  }
+</style>

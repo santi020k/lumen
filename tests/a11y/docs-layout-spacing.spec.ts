@@ -144,44 +144,38 @@ for (const theme of ['lumen-light', 'lumen-dark']) {
           async () =>
             page.evaluate(() => {
               const header = document.querySelector('.docs-site-header')
-              const navigation = document.querySelector(
-                window.innerWidth < 1024 ? '.docs-mobile-navigation-bar' : '.docs-sidebar'
-              )
+              const pageBar = document.querySelector('.docs-mobile-navigation-bar')
+              const desktop = window.innerWidth >= 1024
+              const navigation = desktop ? document.querySelector('.docs-sidebar') : pageBar
 
-              if (!header || !navigation) throw new Error('Missing docs navigation')
+              if (!header || !navigation || !pageBar) throw new Error('Missing docs navigation')
 
-              const gap = navigation.getBoundingClientRect().top - header.getBoundingClientRect().bottom
+              // Read both moving edges in one frame as the phone header slides out of view.
+              const headerBottom = header.getBoundingClientRect().bottom
+              const gap = navigation.getBoundingClientRect().top - headerBottom
+              const errors = [Math.abs(gap - (desktop ? 16 : 0))]
 
-              return Math.abs(gap - (window.innerWidth < 1024 ? 0 : 16))
+              if (desktop && pageBar.getClientRects().length > 0) {
+                const box = pageBar.querySelector('.docs-mobile-navigation-bar__header')
+                if (!box) throw new Error('Missing desktop page bar box')
+
+                // The bar paints the gap above its box, which aligns with the sidebar.
+                errors.push(Math.abs(pageBar.getBoundingClientRect().top - headerBottom))
+                errors.push(Math.abs(box.getBoundingClientRect().top - headerBottom - 16))
+              }
+
+              return Math.max(...errors)
             }),
           `Sticky navigation spacing at ${width}px`
         )
         .toBeLessThanOrEqual(1)
 
-      const pageBar = page.locator('.docs-mobile-navigation-bar')
+      if (width < 1024) {
+        const bounds = await page.locator('.docs-mobile-navigation-bar').boundingBox()
 
-      if (await pageBar.isVisible()) {
-        const bounds = await pageBar.boundingBox()
-        const headerBounds = await page.locator('.docs-site-header').boundingBox()
-
-        if (!bounds || !headerBounds) throw new Error('Missing sticky page bar bounds')
-
-        // The page bar sticks flush under the header; on desktop its visible box sits 1rem lower,
-        // in line with the sidebar, and the bar paints the space above it.
-        expect(Math.abs(bounds.y - headerBounds.y - headerBounds.height)).toBeLessThanOrEqual(1)
-
-        if (width >= 1024) {
-          const box = await pageBar.locator('.docs-mobile-navigation-bar__header').boundingBox()
-
-          if (!box) throw new Error('Missing desktop page bar box')
-
-          expect(Math.abs(box.y - headerBounds.y - headerBounds.height - 16)).toBeLessThanOrEqual(1)
-        }
-
-        if (width < 1024) {
-          expect(Math.abs(bounds.x)).toBeLessThanOrEqual(1)
-          expect(Math.abs(bounds.width - width)).toBeLessThanOrEqual(1)
-        }
+        if (!bounds) throw new Error('Missing sticky page bar bounds')
+        expect(Math.abs(bounds.x)).toBeLessThanOrEqual(1)
+        expect(Math.abs(bounds.width - width)).toBeLessThanOrEqual(1)
       }
 
       const layout = await page.evaluate(() => {

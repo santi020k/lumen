@@ -24,7 +24,7 @@ const LumenSquareLetterJIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M14 8v5.5a1 1 0 01-5 0V13" />
+      <Path d="M14 8v5.5a1 1 0 0 1-5 0V13" />
       <Rect width="18" height="18" x="3" y="3" rx="2" />
   </Svg>
 )

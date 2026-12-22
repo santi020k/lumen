@@ -87,6 +87,7 @@ const NativeShareItem = ({ input, label, onShareResult, onShareStart }: NativeSh
     if (busyRef.current) return
 
     busyRef.current = true
+    button.focus({ preventScroll: true })
 
     setBusy(true)
 

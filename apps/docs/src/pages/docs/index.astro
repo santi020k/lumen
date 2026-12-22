@@ -4,6 +4,7 @@ import { Badge, Card, Icon, Link, Marker } from '@santi020k/lumen-astro'
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
 import { type DocsPlatformId, getPlatformGuide, productPlatformGuides } from '../../data/platforms'
+import { lumen7 } from '../../data/release-state'
 import { documentedComponentCount, primaryPageMetadata } from '../../data/site-metadata'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
@@ -94,17 +95,17 @@ const resources = [
       </div>
     </DocsPageHero>
 
-    <aside class="docs-v6-banner" aria-labelledby="docs-v6-banner-title">
-      <div class="docs-v6-banner__copy">
-        <Badge variant="secondary">Lumen 6</Badge>
+    <aside class="docs-release-banner" aria-labelledby="docs-release-banner-title">
+      <div class="docs-release-banner__copy">
+        <Badge variant="secondary">{lumen7.title}</Badge>
         <div>
-          <h2 id="docs-v6-banner-title">Explore what changes in Lumen 6.</h2>
-          <p>New components, product workflows, native improvements, and a refreshed default with Classic available.</p>
+          <h2 id="docs-release-banner-title">Explore Lumen 7.</h2>
+          <p>{lumen7.notice}</p>
         </div>
       </div>
-      <div class="docs-v6-banner__actions">
-        <DocsActionLink href="/docs/whats-new">What's new in v6</DocsActionLink>
-        <DocsActionLink href="/docs/migrations/v5-to-v6" variant="outline">Upgrade guide</DocsActionLink>
+      <div class="docs-release-banner__actions">
+        <DocsActionLink href="/docs/whats-new/v7">Read release notes</DocsActionLink>
+        <DocsActionLink href="/docs/migrations/v6-to-v7" variant="outline">v6 to v7 guide</DocsActionLink>
       </div>
     </aside>
 
@@ -218,7 +219,7 @@ const resources = [
 </script>
 
 <style>
-  .docs-v6-banner {
+  .docs-release-banner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -229,7 +230,7 @@ const resources = [
     background: hsl(var(--surface-muted));
   }
 
-  .docs-v6-banner__copy {
+  .docs-release-banner__copy {
     display: flex;
     min-width: 0;
     flex-wrap: wrap;
@@ -237,19 +238,19 @@ const resources = [
     gap: .75rem 1rem;
   }
 
-  .docs-v6-banner h2 {
+  .docs-release-banner h2 {
     margin: 0;
     font-size: 1.125rem;
     font-weight: 650;
     letter-spacing: -.01em;
   }
 
-  .docs-v6-banner p {
+  .docs-release-banner p {
     margin: .25rem 0 0;
     color: hsl(var(--ink-soft));
   }
 
-  .docs-v6-banner__actions {
+  .docs-release-banner__actions {
     display: flex;
     flex-wrap: wrap;
     gap: .5rem;

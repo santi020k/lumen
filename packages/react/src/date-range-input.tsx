@@ -5,7 +5,7 @@ import {
   parseLumenDate as parseCalendarDate,
   resolveLumenDateLabels as resolveDateControlLabels
 } from '@santi020k/lumen-core'
-import { Calendar, ChevronDown } from '@santi020k/lumen-core/icon-data'
+import { Calendar, ChevronDown } from '@santi020k/lumen-core/component-icons'
 import { type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 import { Button } from './components.js'

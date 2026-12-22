@@ -71,6 +71,31 @@ const getValidityFlags = (validity: ValidityState): ValidityStateFlags => ({
   valueMissing: validity.valueMissing
 })
 
+/**
+ * True on a scalar form control once it holds its native control, so a value written then is the
+ * current value. Until then it lists the callers waiting for that. Every copy of Lumen on the page
+ * shares the key. A clone doesn't copy the property, so a copied control child doesn't count: the
+ * clone takes the child only once it connects, and writes a value attribute until then.
+ */
+const controlState = Symbol.for('@santi020k/lumen-elements/scalar-form-control')
+
+const isWaiterList = (state: unknown): state is (() => void)[] => Array.isArray(state)
+
+/** Whether an element is a scalar form control from any copy of Lumen that holds its native control. */
+export const hasScalarFormControl = (element: Element): boolean => Reflect.get(element, controlState) === true
+
+/**
+ * Calls back once an element, upgraded now or later in any registry, takes its native control as a
+ * Lumen scalar form control, right as it does. It never calls back for any other element.
+ */
+export const onScalarFormControlReady = (element: Element, ready: () => void): void => {
+  const state: unknown = Reflect.get(element, controlState)
+
+  if (state === true) ready()
+  else if (isWaiterList(state)) state.push(ready)
+  else Reflect.set(element, controlState, [ready])
+}
+
 export class LumenScalarFormControlElement extends LumenElement {
   static formAssociated = true
   static nativeTagName: 'input' | 'select' | 'textarea' = 'input'
@@ -209,6 +234,14 @@ export class LumenScalarFormControlElement extends LumenElement {
     }
 
     this.#ensureControl()
+
+    if (this.control) {
+      const state: unknown = Reflect.get(this, controlState)
+
+      Reflect.set(this, controlState, true)
+
+      if (isWaiterList(state)) for (const resolve of state) resolve()
+    }
 
     if (this.control instanceof HTMLSelectElement && !this.hasAttribute('value'))
       this.defaultValueState = this.control.value

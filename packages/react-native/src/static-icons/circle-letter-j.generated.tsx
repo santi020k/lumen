@@ -24,7 +24,7 @@ const LumenCircleLetterJIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M14 8v5.5a1 1 0 01-5 0V13" />
+      <Path d="M14 8v5.5a1 1 0 0 1-5 0V13" />
       <Circle cx="12" cy="12" r="10" />
   </Svg>
 )

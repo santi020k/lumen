@@ -25,8 +25,10 @@ test('generates the default migration metadata without a codemod for a current p
       mkdir(resolve(temporaryRoot, 'packages', 'dioxus'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'gpui'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'gpui-ce'), { recursive: true }),
+      mkdir(resolve(temporaryRoot, 'packages', 'gpui-fonts'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'gpui-theme'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'packages', 'lumen'), { recursive: true }),
+      mkdir(resolve(temporaryRoot, 'packages', 'swift'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'registry'), { recursive: true }),
       mkdir(resolve(temporaryRoot, 'scripts'), { recursive: true })
     ])
@@ -51,13 +53,18 @@ test('generates the default migration metadata without a codemod for a current p
         '[package]\nname = "lumen-gpui-ce"\nversion = "6.0.3"\n\n[dependencies]\nlumen-gpui-theme = { version = "6.0", path = "../gpui-theme", features = ["icons"] }\n'
       ),
       writeFile(
+        resolve(temporaryRoot, 'packages', 'gpui-fonts', 'Cargo.toml'),
+        '[package]\nname = "lumen-gpui-fonts"\nversion = "6.0.4"\n'
+      ),
+      writeFile(
         resolve(temporaryRoot, 'packages', 'gpui-theme', 'Cargo.toml'),
         '[package]\nname = "lumen-gpui-theme"\nversion = "6.0.0"\n\n[dependencies]\nversion = "9.9.9"\n'
       ),
       writeJson(resolve(temporaryRoot, 'packages', 'lumen', 'package.json'), {
         name: '@santi020k/lumen',
-        version: '6.0.0'
+        version: '6.2.1'
       }),
+      writeJson(resolve(temporaryRoot, 'packages', 'swift', 'release.json'), { version: '6.1.0' }),
       writeJson(resolve(temporaryRoot, 'registry', 'lumen-6-contract.json'), {
         removedExports: ['@santi020k/lumen-core#lumenDarkColors', '@santi020k/lumen-core#lumenColors', 7]
       }),
@@ -87,13 +94,17 @@ test('generates the default migration metadata without a codemod for a current p
 
     assert.equal(packageManifest, registryManifest)
 
-    assert.equal(generated.release.version, '6.0.0')
+    assert.equal(generated.release.version, '6.2.1')
+
+    assert.equal(generated.release.swift.tag, 'v6.1.0')
 
     assert.deepEqual(generated.release.dioxus, { crate: 'lumen-dioxus', version: '1.2.0' })
 
     assert.deepEqual(generated.release.gpui, { crate: 'lumen-gpui', version: '6.0.1' })
 
     assert.deepEqual(generated.release.gpuiCe, { crate: 'lumen-gpui-ce', version: '6.0.3' })
+
+    assert.deepEqual(generated.release.gpuiFonts, { crate: 'lumen-gpui-fonts', version: '6.0.4' })
 
     assert.deepEqual(generated.release.gpuiTheme, { crate: 'lumen-gpui-theme', version: '6.0.0' })
 
@@ -102,6 +113,7 @@ test('generates the default migration metadata without a codemod for a current p
       'dioxus',
       'gpui',
       'gpuiCe',
+      'gpuiFonts',
       'gpuiTheme',
       'npm',
       'swift',

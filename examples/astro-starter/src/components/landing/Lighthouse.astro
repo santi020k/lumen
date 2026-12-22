@@ -1,0 +1,142 @@
+---
+/** The same print in every theme. The sky and water use the visitor's brand color. */
+const stars = [
+  [66, 70],
+  [130, 38],
+  [204, 94],
+  [236, 23],
+  [319, 63],
+  [342, 125],
+  [458, 51],
+  [546, 108],
+  [602, 43]
+]
+const trees = [
+  [503, 235, 0.38],
+  [518, 237, 0.64],
+  [546, 232, 0.85],
+  [563, 226, 0.56],
+  [580, 227, 1.04],
+  [606, 227, 1.36],
+  [632, 222, 0.96]
+]
+---
+
+<svg aria-hidden="true" class="starter-coast" viewBox="0 0 640 428" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="coast-sky" x2="0" y2="1">
+      <stop stop-color="var(--sky)" />
+      <stop offset="1" stop-color="var(--haze)" />
+    </linearGradient>
+    <linearGradient id="coast-sea" x2="0" y2="1">
+      <stop stop-color="var(--shallows)" />
+      <stop offset="1" stop-color="var(--ocean)" />
+    </linearGradient>
+    <linearGradient id="coast-beam">
+      <stop stop-color="var(--lamp)" stop-opacity="0" />
+      <stop offset="1" stop-color="var(--lamp)" stop-opacity=".54" />
+    </linearGradient>
+    <filter id="coast-grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".74" numOctaves="3" stitchTiles="stitch" />
+    </filter>
+    <path id="coast-pine" d="M0 0l-5-2 1-13-18 3 11-14-7 2 10-16-5 1 8-16-4 1 9-32 9 32-4-1 8 16-5-1 10 16-7-2 11 14-18-3 1 13z" />
+    <path id="coast-gull" d="M0 4q8-4 15 3Q21-2 31 1q-10 2-15 11Q9 5 0 4" />
+  </defs>
+  <path fill="url(#coast-sky)" d="M0 0h640v258H0z" />
+  <g class="starter-coast-day">
+    <circle cx="168" cy="141" r="69" fill="var(--lamp)" />
+    <path fill="var(--paper)" opacity=".56" d="M0 98h76l59 3-33 3H0zm53 63 88-6 37 5-54 4zm115 8 81-2 69 3-87 3zM492 89l109-7 39 1v7z" />
+    <g fill="var(--rock)">
+      <use href="#coast-gull" transform="translate(253 90) rotate(-9)" />
+      <use href="#coast-gull" transform="translate(298 72) scale(.7)" />
+      <use href="#coast-gull" transform="translate(315 105) scale(.58)" />
+    </g>
+  </g>
+  <g class="starter-coast-night" fill="var(--paper)">
+    {stars.map(([x, y]) => <circle cx={x} cy={y} r="1.6" />)}
+    <path d="M173 80a47 47 0 1 0 42 64 51 51 0 0 1-42-64" />
+    <path d="M425 111 98 42v120l327-46z" fill="url(#coast-beam)" />
+  </g>
+  <!-- Successive headlands and bands of reflected light. -->
+  <path fill="var(--shallows)" d="M0 202l61 10 47-6 37 11 65-20 34 6 57-23 22 4 45-17 77 24 49-7 34 9 112-31v95H0z" />
+  <path fill="var(--ocean)" opacity=".62" d="M0 174l40 9 38 20 37 6 36 20 52 15 16 10H0zm205 78 69-20 39-17 27 3 59-23 53 9 41-2 58 26v30z" />
+  <path fill="var(--rock)" opacity=".72" d="M0 207l68 16 23 15 40 4 23 11H0z" />
+  <path fill="url(#coast-sea)" d="M0 253h640v175H0z" />
+  <path fill="var(--lamp)" opacity=".9" d="M104 254h139l-115 5 64 2-81 3 4-2-46-2zm37 16 74-1-11 3-77 1zm13 9 48-1-33 4-42-1zm-62 12 64-1 18 3-58 2zm60 9 60 1-42 3-38-2z" />
+  <path stroke="var(--paper)" opacity=".62" stroke-width="2" d="M0 268h42m13 12h55m-84 26h53m-8 32h93m43-51h30m-51 33h90m-10-54h45M0 369h94m-53 23h134m92-35h90m-200 23h40m14 32h74" />
+  <!-- Sailboat and its reflection. -->
+  <path stroke="var(--rock)" stroke-width="2" d="M230 279v65" />
+  <path fill="var(--paper)" d="M226 285q-23 27-30 50h30zm8 9 18 40h-18z" />
+  <path fill="var(--rust)" d="M226 309v9h-22l6-9z" />
+  <path fill="var(--rock)" d="M189 340h71l-10 9h-53zM198 354l49-2-22 5-12 5 17 2-24 2 2-6z" />
+  <!-- Lighthouse and keeper's cottage. -->
+  <path fill="var(--paper)" d="M409 130h34l12 114h-59zM444 206h64v38h-64z" />
+  <path fill="var(--rust)" d="M405 161h41l4 32h-49zm33 45 14-22h39l20 22z" />
+  <path fill="var(--ocean)" opacity=".46" d="M430 130h13l12 114h-19zm47 76h31v38h-31z" />
+  <path fill="var(--rock)" d="M396 123h60l-6 10h-48zm15-21h30v23h-30zm-5 0 20-15 20 15zm18-24h4v13h-4zm-9 65h6v11h-6zm-4 28h6v12h-6zm-1 47a6 6 0 0 1 12 0v24h-12zm48-4h9v12h-9zm30 0h9v12h-9z" />
+  <path fill="var(--lamp)" d="M415 106h7v14h-7zm11 0h11v14h-11z" />
+  <path stroke="var(--rock)" stroke-width="2" d="M398 124v-10h13m30 0h13v10m-50-10v10m44-10v10" />
+  <g fill="var(--rock)">
+    {trees.map(([x, y, scale]) => <use href="#coast-pine" transform={`translate(${x} ${y}) scale(${scale})`} />)}
+  </g>
+  <!-- A winding path along the cliffs. -->
+  <path fill="var(--rock)" d="M640 207l-83 10-98 19-65-2-66 22-18 23-26 8-16 20 55 5 22 17 32 1 51 98h212z" />
+  <path fill="var(--ocean)" d="M640 211l-98 11-83 14-65-2-66 22-18 23 49-5 32 13 5 28 37 22 33 91h174z" />
+  <path fill="var(--shallows)" d="M640 245l-86 20-35 23-61 8-67-9-32-13-49 5 43-22 41-23 70 3 89-14 87-6z" />
+  <path fill="var(--haze)" d="M427 239c-134 31 157 2 84 47-57 35 43 36 129 67v-37c-185-22-36-36-117-55-29-7-161 0-96-22" />
+  <path fill="var(--rock)" d="M322 428l39-30 38-9 12-27 37-5 55-41 43 11 46-9 48-39v149zM0 428v-32l31-9 25 16 58 9 25 16z" />
+  <g fill="var(--ocean)">
+    <use href="#coast-pine" transform="translate(554 408) scale(1.14)" />
+    <use href="#coast-pine" transform="translate(603 397) scale(1.55)" />
+    <use href="#coast-pine" transform="translate(636 379) scale(1.02)" />
+  </g>
+  <path fill="var(--rock)" d="M482 428l76-40 82-19v59z" />
+  <path filter="url(#coast-grain)" opacity=".18" d="M0 0h640v428H0z" />
+</svg>
+
+<style>
+  .starter-coast {
+    --rock: hsl(var(--ink));
+    --paper: hsl(var(--surface));
+    --ocean: hsl(var(--brand));
+    --shallows: color-mix(in oklab, var(--ocean) 56%, var(--paper));
+    --sky: color-mix(in oklab, var(--ocean) 40%, var(--paper));
+    --lamp: hsl(var(--warning));
+    --haze: color-mix(in oklab, var(--lamp) 34%, var(--paper));
+    --rust: hsl(var(--accent));
+
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  @supports (color: hsl(from red h s l)) {
+    .starter-coast {
+      --lamp: hsl(from hsl(var(--warning)) h 96% 67%);
+      --rust: hsl(from hsl(var(--accent)) h s 49%);
+      --ocean: hsl(from hsl(var(--brand)) h s 31%);
+      --sky: hsl(from hsl(var(--brand)) calc(h + 9) 51% 71%);
+    }
+  }
+
+  :global([data-lumen-scheme="dark"]) .starter-coast {
+    --rock: hsl(var(--canvas));
+    --paper: hsl(var(--ink));
+    --ocean: color-mix(in oklab, hsl(var(--brand)) 28%, var(--rock));
+    --shallows: color-mix(in oklab, hsl(var(--brand)) 54%, var(--rock));
+    --sky: var(--rock);
+    --haze: color-mix(in oklab, hsl(var(--accent)) 45%, var(--ocean));
+    --lamp: hsl(var(--warning));
+    --rust: hsl(var(--accent));
+  }
+
+  .starter-coast-night,
+  :global([data-lumen-scheme="dark"]) .starter-coast-day {
+    display: none;
+  }
+
+  :global([data-lumen-scheme="dark"]) .starter-coast-night {
+    display: inline;
+  }
+</style>

@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -37,6 +37,7 @@
 - [Quick start](#quick-start)
 - [Data view state](#data-view-state)
 - [Schedule helpers](#schedule-helpers)
+- [Static site search](#static-site-search)
 - [Appearance presets](#appearance-presets)
 - [Language Helpers](#language-helpers)
 - [Date Helpers](#date-helpers)
@@ -150,15 +151,18 @@ pipeline. See the [font guide](https://lumen.santi020k.com/docs/fonts) and
 
 ## Install
 
-Install core directly when building framework-neutral tooling or a custom adapter:
+Install Core directly for tooling, a custom adapter or imports from `@santi020k/lumen-core`.
+Use Node.js 22.12 or newer and match your adapter's major version.
 
 ```bash
 pnpm add @santi020k/lumen-core
 ```
 
 Core provides data and helpers; it does not register elements, render components, or load CSS.
-Use documented subpath exports such as `/charts`, `/phone`, `/language`, `/native-input`, and
-`/icon-data` for focused imports. The chart entrypoint includes the shared bullet, comparison,
+Use documented subpath exports such as `/charts`, `/phone`, `/phone-flags`, `/language`,
+`/native-input`, and `/icon-data` for focused imports. Phone helpers are available only from
+`/phone`, and the synchronous map of every flag only from `/phone-flag-sources`, for server
+rendering and native apps. The chart entrypoint includes the shared bullet, comparison,
 heatmap, histogram, and waterfall helpers. `/native-input` provides decimal, numeric OTP, and time
 selection helpers without loading the root catalog.
 Image-comparison helpers use `/image-comparison`; DOM windowing uses
@@ -171,12 +175,16 @@ The DialogForm submit controller, its validation summary helpers, and the dialog
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
 parts and dependencies. Contributors edit `packages/lumen/styles.css` and `registry/web-css.json`,
 then run `pnpm run generate:component-css`; generated files are never edited directly.
+
+`lumenStylingContracts` lists the public slots of Hero, PageHeader and SectionHeader. Use
+`lumenStylingContracts.Hero.customProperties` to discover the title and spacing controls.
+See [header styling](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md#headers-and-hero-composition).
 
 ## Quick start
 
@@ -199,6 +207,18 @@ match built-in object properties, as ordinary own properties. Repeated filter pa
 the last value. `createDataViewRequestUrl` and `createDataViewServerRequest` append state to
 an endpoint's query before its fragment, preserving existing query parameters and fragment text.
 Import these helpers from the root or `@santi020k/lumen-core/data`.
+
+## Static site search
+
+`createLumenStaticSearchProvider('/search.json', { limit: 8 })` returns a `LumenSearchProvider` for
+SearchDialog. Publish an array of records with `title`, `href` and optional `description`, `text`
+and `keywords` (a string or an array of strings). All query words must match. Title matches rank
+first and ties keep index order. Results contain only the title, link and optional description.
+
+The provider fetches on the first nonblank query, honors its abort signal and caches a successful
+index. A failed load can be retried. Set `base` to an absolute URL outside the browser or to
+override the document base for the index and result links. Only HTTP and HTTPS links without
+credentials are accepted. Keep one provider per index.
 
 ## Schedule helpers
 
@@ -252,8 +272,8 @@ const pack = lumenPaletteToThemePack('Brand', palette)
 - Pass `brandGradient: { to, via?, angle? }` for a [brand gradient](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
   `brand` is the first stop, the middle stop is the Oklab midpoint unless `via` is given, and the angle defaults to
   135. The 17 colors don't change; the result gains `gradient` with `light` and `dark` stops, and
-  `exportLumenPaletteCss` writes `--ui-brand-fill`. `actions: 'ink'` with a gradient throws a `TypeError`, and theme
-  packs use the solid brand.
+  `exportLumenPaletteCss` writes `--ui-brand-fill`. `actions: 'ink'` with a gradient throws a `TypeError`.
+  `lumenPaletteToThemePack` copies the fitted pair into `pack.brandGradient`.
 - `lumenPaletteStarters` offers Field, Clay, KinJar and Studio seeds, which are starting points based on the
   retired Field, Clay and KinJar themes and the Lumen 5 Studio preset. For the dense Lumen 6 Studio
   look, use the Studio product theme instead.
@@ -266,6 +286,11 @@ and Elements language controls. `normalizeLumenLocales` trims labels and values,
 falls back to `lumenDefaultLocales`. `getLumenLocalePair` resolves the current locale and the next
 cyclic option, while `formatLumenLanguageLabel` fills the `{current}` and `{next}` placeholders in
 an accessible-label template.
+
+In Lumen 7, `resolveLumenLanguageLinks(locales, value, "segmented")` returns every safe destination
+and marks the current language. Omit the variant for the next translation. A result of
+`undefined` selects the in-place button. An empty array means the supplied options have no usable
+destination.
 
 ```ts
 import {
@@ -283,6 +308,16 @@ const locales: readonly LumenLocaleOption[] = normalizeLumenLocales([
 const { current, next } = getLumenLocalePair(locales, 'en')
 const label = formatLumenLanguageLabel('Change language from {current} to {next}', current, next)
 ```
+
+## Navigation and install commands in Lumen 7
+
+`resolveLumenSiteHeaderItems(items, currentPath)` accepts links and one level of labelled groups.
+It compares local paths without query strings, hashes or trailing slashes. The header controller
+maintains `--ui-site-header-offset` on the header’s parent and restores it on teardown.
+
+`formatLumenInstallCommand("ui", "npm", "dev")` returns `npm install -D ui`. Use
+`lumenPackageManagers` for the available choices. The web adapters share the page’s preference
+through `readLumenInstallManager`, `selectLumenInstallManager` and `subscribeLumenInstallManager`.
 
 ## Date Helpers
 
@@ -415,7 +450,8 @@ independently; unspecified edges fall back to `padding`.
 
 `@santi020k/lumen-core/phone` provides localized country metadata, supplementary flag labels,
 as-you-type formatting, validation, pasted international-number detection, and E.164 output for the
-web and React Native adapters.
+web and React Native adapters. It's built on libphonenumber-js and adds about 53 KB gzip to a
+bundle. Since Lumen 7 the root entry no longer re-exports it.
 Malformed locale tags retain ISO country-name fallbacks and use English collation for country lists.
 
 ```ts
@@ -427,8 +463,56 @@ if (!colombia) throw new Error('Missing Colombia metadata')
 const phone = resolveLumenPhoneNumber(colombia, '6015550123')
 ```
 
-It also exports the Lucide-backed icon map (`lumenIcons`, `lumenIconNames`) and helpers such as
-`renderLumenIconSvg` so framework adapters can render icons by name.
+In the browser, load the engine on demand instead. `@santi020k/lumen-core/phone-loader` exports
+`loadLumenPhoneEngine`, which bundlers split into its own chunk, and `getLoadedLumenPhoneEngine`,
+which returns the engine synchronously once it has loaded. It also exports the helpers that need no
+engine: `getLumenPhoneCountries`, `getLumenPhoneCountry`, `getLumenPhoneFlag`,
+`formatLumenPhoneNumber`, `createEmptyLumenPhoneNumber` and `sanitizeLumenPhoneInput`, about 3 KB
+gzip together. The React and Elements phone components use it.
+
+```ts
+import { getLumenPhoneCountry, loadLumenPhoneEngine } from '@santi020k/lumen-core/phone-loader'
+
+const colombia = getLumenPhoneCountry('CO', { locale: 'en-US' })
+const engine = await loadLumenPhoneEngine()
+
+if (colombia && engine) render(engine.resolveLumenPhoneNumber(colombia, '6015550123'))
+```
+
+Flag artwork is separate, and each flag is its own module of about a kilobyte.
+`@santi020k/lumen-core/phone-flags` loads one flag on demand, so a browser downloads only the flags
+it shows. Once a flag has loaded, `getLoadedLumenPhoneFlagSource` returns it synchronously, so a
+component can show it without waiting. `@santi020k/lumen-core/phone-flag-sources` returns every
+flag synchronously (about 200 KB gzip); use it only for server rendering and native apps.
+
+```ts
+import { getLoadedLumenPhoneFlagSource, loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'
+
+const source = getLoadedLumenPhoneFlagSource('CO') ?? (await loadLumenPhoneFlagSource('CO'))
+
+if (source) image.src = source
+else image.removeAttribute('src')
+```
+
+## Icons by name
+
+`@santi020k/lumen-core/icon-loader` loads one Lucide icon at a time, by any name `getLumenIcon`
+takes. Each icon is its own module of a few hundred bytes, so a browser downloads only the icons a
+page shows. The first icon also loads the map of icon modules. `getLoadedLumenIcon` returns
+an icon that has already loaded, and registered packs such as `brand:github` are available at once.
+
+```ts
+import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
+
+await loadLumenIcon('search')
+element.innerHTML = renderLoadedLumenIconSvg('search') ?? ''
+```
+
+`@santi020k/lumen-core/icons` holds the whole Lucide-backed map (`lumenIcons`, `lumenIconNames`)
+with `getLumenIcon`, `resolveLumenIconName` and `renderLumenIconSvg`. Use it on
+servers, in build scripts and on pages that list the catalog. Since Lumen 7 the root entry no longer
+re-exports them; it keeps `registerLumenIconPack`, `createLumenIconElement`, `renderLumenIconDataSvg`
+and the icon types.
 
 Client code that draws a few known icons can skip the full map: `createLumenIconElement` builds the
 same decorative `<svg>` with DOM APIs from one definition in `@santi020k/lumen-core/icon-data`.
@@ -550,8 +634,16 @@ unresolved color values, rule injection and external-resource values instead of 
 palette. JSON retains original CSS units and values. The CSS uses `data-lumen-theme-pack="light"`
 and `data-lumen-theme-pack="dark"` boundaries; the application selects the scheme.
 
+An optional `brandGradient` holds a `light` and a `dark` object. Each has an `angle` from 0 to 360
+degrees and exactly three opaque `H S% L%` strings in `stops`. The CSS sets `--ui-brand-fill` for each
+mode and clears any inherited gradient on a solid pack. The native exporters set
+`appearance.brandGradient` in React Native and `LumenBrandGradient` in SwiftUI and Compose.
+Keep `brand-solid` as the fallback and verify `on-brand` contrast after manually editing stops.
+
 Figma export includes two modes with matching semantic names, numeric `FLOAT` dimensions resolved
-using `rootFontSize`, and `STRING` variables for CSS-only values. A STRING shadow or font stack
+using `rootFontSize`, and `STRING` variables for CSS-only values. A gradient adds three `COLOR`
+variables under `color/brand-fill/` and the `FLOAT` angle `appearance/brand-fill/angle` in degrees.
+A STRING shadow or font stack
 still needs a design-tool mapping; it is not automatically a Figma effect or typography style.
 
 Import a reviewed collection with `importLumenThemePackFigma(JSON.parse(collectionJson))`. The
@@ -589,9 +681,15 @@ build time. This entrypoint has no runtime registry and allows unused definition
 import { Search, X } from '@santi020k/lumen-core/icon-data'
 ```
 
+Lumen generates the static exports and lazy loaders from the same pinned Lucide catalog. Applications
+can use either API without installing `@lucide/icons`. An unbundled dev server or server renderer
+that imports the static entrypoint loads every icon module. Lumen's own components import the
+few icons they draw from `@santi020k/lumen-core/component-icons` instead, a small copy generated
+from the same catalog.
+
 React consumers can import both the renderer and definitions from
-`@santi020k/lumen-react/icons`. Existing `getLumenIcon`, runtime names, and registered icon packs
-remain supported through the original API. The interface selection in `icons/lumen.icons.json`
+`@santi020k/lumen-react/icons`. Runtime names and registered icon packs load through
+`@santi020k/lumen-core/icon-loader`, and `getLumenIcon` remains in `@santi020k/lumen-core/icons`. The interface selection in `icons/lumen.icons.json`
 controls the generated exports; run `pnpm run generate:platform-icons` after catalog changes.
 See [consumer UI recipes](https://github.com/santi020k/lumen/blob/main/docs/consumer-ui-recipes.md#static-react-icons).
 
@@ -617,13 +715,21 @@ adapters. Currency policy and message state remain consumer-owned.
 `input[role="combobox"]` and a `[role="listbox"]` with `[role="option"]` children.
 It preserves editing focus, observes option changes and supports delegated selection. It returns
 `close()` and `destroy()`; call `destroy()` when the owner disconnects. Astro and Elements manage
-that lifecycle automatically. React uses its state-driven component with the same keyboard contract.
+that lifecycle automatically. If another controller has already taken over the field, use
+`destroy({ preserveDOM: true })` to stop listeners and observers without changing the new owner's
+input or list. React uses its state-driven component with the same keyboard contract.
 An accepted native form reset closes options, clears the active descendant, and refilters against
 the restored input value without emitting change events. Canceled resets preserve editing state;
 `destroy()` cancels pending reset work. Pointer selection cancels native option-button submission.
 Filtering preserves application-hidden options; cleanup restores options hidden by the filter.
 The controller respects disabled fieldset ancestors and uses the input's current form association
 when handling resets.
+
+A hidden `input[data-ui-combobox-value]` inside the root (`lumenComboboxValueSelector`) turns on
+select mode. The field shows the chosen option's label, a choice writes the option's value to the
+hidden input and dispatches `input` and `change` from it, typed text reverts when the list closes,
+and emptying the text clears the value. A reset restores the hidden input's first value.
+`resolveLumenComboboxMode(value)` maps any input to `'text'` or `'select'` for adapters.
 
 The mounted VirtualList controller supports roots and rows created in another document, including
 same-origin iframe documents.
@@ -899,3 +1005,22 @@ surfaces.
 to `'md'` independently of `resolveLumenHeadingLevel`. `resolveLumenTableNumeric(numeric, sort)`
 honors an explicit boolean and otherwise follows `sort === 'number'`. Adapters use its result for
 the public `data-numeric` cell marker without changing sorting behavior.
+
+## Sticky banner measurement
+
+Adapters call `connectLumenBanner(element)` once per sticky notice and run its cleanup on
+unmount. The document exposes `--ui-banner-height` for site navigation. Each notice receives
+`--ui-banner-offset` in document order.
+
+## Named theme packs and design styles
+
+```ts
+import { createLumenReadingThemePack, exportLumenThemePackFigma } from '@santi020k/lumen-core'
+
+const pack = createLumenReadingThemePack('aura')
+const { modes } = exportLumenThemePackFigma(pack)
+```
+
+Each mode carries editable variables and derived text, paint and effect styles. Use `mono` for
+square corners and JetBrains Mono. On the web, import `styles/themes/mono.css` and set
+`data-lumen-preset="mono"` for the complete component treatment, including compact density.

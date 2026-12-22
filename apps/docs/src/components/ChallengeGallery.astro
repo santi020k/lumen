@@ -1,0 +1,194 @@
+---
+import { Icon, Image, Link } from '@santi020k/lumen-astro'
+
+import { challenges, challengeUrl } from '../data/design-challenges'
+---
+
+<nav id="sites" aria-label="Example sites">
+  {challenges.map(site => (
+    <Link href={challengeUrl(site.slug)} variant="inherit" class="site">
+      <span class="poster" aria-hidden="true">
+        {site.slug === 'festival' && (
+          <svg viewBox="0 0 320 200" fill="#19191e">
+            <path fill="#e0fa64" d="M0 0H320V200H0Z" />
+            <g font-family="Arial, sans-serif" font-size="68" font-weight="900" letter-spacing="-6">
+              <text x="14" y="94">LOW</text>
+              <text x="14" y="147">TIDE</text>
+            </g>
+            <g stroke="#19191e" fill="none" stroke-width="1.5">
+              {Array.from({ length: 21 }, (_, i) => (
+                <ellipse cx={199 + i * 3.5} cy={100 + 30 * Math.sin(i * Math.PI / 10)} rx="37" ry="39" />
+              ))}
+            </g>
+          </svg>
+        )}
+        {site.slug === 'architecture' && (
+          <svg viewBox="0 0 320 200" fill="#20201e">
+            <path fill="#eeeae3" d="M0 0H320V200H0Z" />
+            <path fill="#c53824" d="M16 16H48V24H24V48H16ZM28 28H48V36H36V48H28ZM40 40H48V48H40Z" />
+            <text x="58" y="47" font-family="Arial,sans-serif" font-weight="700" font-size="39" letter-spacing="-2">Formwerk</text>
+            <path d="M0 70H320V200H0Z" fill="#c3d3cf" />
+            <circle cx="264" cy="95" r="18" fill="#fff8e4" />
+            <path d="M32 95H253V200H32Z" fill="#bc7055" />
+            {Array.from({ length: 18 }, (_, i) => (
+              <g transform={`translate(${40 + (i % 9) * 23.5} ${103 + Math.floor(i / 9) * 34})`}>
+                <rect width="16" height="25" fill="#324b48" />
+                <path d="M1 5H15L1 18Z" fill="#abbbb7" />
+                <path d="M-2 26H18M8 1V25" stroke="#efcda8" />
+              </g>
+            ))}
+            <path d="M29 94H256M32 134H253M32 168H253" stroke="#223633" stroke-width="3" />
+            <path d="M106 174H182V200H106Z" />
+            <path d="M92 174H193" stroke="#ec3d22" stroke-width="6" />
+            <path fill="#899779" d="M280 200V142C217 144 244 96 267 115C286 59 325 108 309 143L284 151V200Z" />
+          </svg>
+        )}
+        {site.slug === 'magazine' && (
+          <svg viewBox="0 0 320 200" fill="#103843">
+            <path fill="#f7efd9" d="M0 0H320V200H0Z" />
+            <text x="160" y="52" font-family="Georgia,serif" font-size="43" text-anchor="middle" letter-spacing="-2">
+              <tspan font-style="italic">The</tspan> Sounding
+            </text>
+            <path d="M15 66H305V187H15Z" fill="#efd7a7" />
+            <circle cx="193" cy="110" r="32" fill="#d34b2b" />
+            <path d="M15 94Q62 78 110 109T232 111T305 101V140H15Z" fill="#618780" />
+            <path d="M15 85Q52 83 80 112T130 135H15ZM305 89Q279 90 255 119T211 135H305Z" />
+            <path d="M15 135H305V187H15Z" fill="#417984" />
+            {Array.from({ length: 12 }, (_, i) => (
+              <path d={`M${180 - i + 7 * Math.sin(i)} ${137 + 4 * i}h${i * 2 + 24}`} stroke="#f9dc92" stroke-width="2" />
+            ))}
+            <path d="M80 158Q116 161 151 153L138 164H92Z" />
+            <circle cx="113" cy="151" r="5" />
+          </svg>
+        )}
+        {site.slug === 'furniture' && (
+          <Image src="/examples/rowan/oak.webp" alt="" width={1254} height={1254} radius="none" />
+        )}
+        {site.slug === 'restaurant' && (
+          <svg viewBox="0 0 320 200" fill="#81261c">
+            <path d="M0 0H320V200H0Z" fill="#fbf2d9" />
+            <path d="M10 10H310V190H10ZM13 13H307V187H13Z" stroke="#81261c" fill="none" />
+            <circle cx="160" cy="60" r="33" fill="#f3cc90" />
+            <g stroke="#81261c" fill="none" stroke-width="1.85">
+              <path d="M152 53C157 73 122 81 160 94C198 81 163 73 168 53ZM156 54Q142 89 160 94Q174 89 164 54ZM160 94V33" />
+              {[-44, 0, 44].map(r => (
+                <g transform={`rotate(${r} 160 60)`}>
+                  <path d="M160 60V35M148 28L160 37L172 28M155 25L160 37L165 25" />
+                </g>
+              ))}
+            </g>
+            <text x="160" y="154" font-family="Georgia,serif" font-style="italic" font-size="70" text-anchor="middle" letter-spacing="-4">Fennel</text>
+          </svg>
+        )}
+        {site.slug === 'travel' && (
+          <Image src="/demo-media/coast-morning.webp" alt="" width={1440} height={960} radius="none" />
+          <span class="cape">Cape Alder</span>
+        )}
+        {site.slug === 'terminal' && (
+          <svg viewBox="0 0 320 200" fill="#ffbe42">
+            <path d="M0 0H320V200H0Z" fill="#10151b" />
+            <path d="M21 46 30 22H36L27 46ZM31 46 40 22H46L37 46ZM41 46 47 30H53L47 46Z" />
+            <text x="62" y="46" font-family="monospace" font-size="32" font-weight="700">RELAY</text>
+            <path d="M20 70H300M20 105H300M20 140H300M20 175H300M76 70V175M132 70V175M188 70V175M244 70V175" stroke="#313a41" />
+            <path d="M20 154L32 147L41 152L58 131L81 137L99 119L116 139L134 129L158 137L175 98L197 117L217 90L239 103L266 82L280 95L300 74" fill="none" stroke="#70e3cc" stroke-width="3" />
+            <circle cx="300" cy="74" r="4" />
+          </svg>
+        )}
+        {site.slug === 'portfolio' && (
+          <svg viewBox="0 0 320 200" fill="#f6f1dd">
+            <path d="M0 0H320V200H0Z" fill="#1d3cdc" />
+            {Array.from({ length: 13 }, (_, i) => (
+              <ellipse cx="255" cy="92" rx="18" ry="106" transform={`rotate(${i * 180 / 13} 255 92)`} fill="#ff9472" />
+            ))}
+            <g font-family="Arial,sans-serif" font-size="74" font-weight="900" letter-spacing="-6">
+              <text x="14" y="93">Lola</text>
+              <text x="14" y="155">Paz</text>
+            </g>
+          </svg>
+        )}
+      </span>
+      <span class="caption">
+        <strong>{site.name}</strong>
+        <Icon name="arrow-up-right" size="sm" decorative />
+      </span>
+      <span class="category">{site.title}</span>
+    </Link>
+  ))}
+</nav>
+
+<style>
+  nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.5vw, 2rem) clamp(0.875rem, 2vw, 1.5rem);
+    scroll-margin-block-start: 6rem;
+  }
+
+  nav :global(.site) {
+    display: block;
+    min-width: 0;
+    text-decoration: none;
+    color: hsl(var(--ink));
+  }
+
+  .poster {
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    container-type: inline-size;
+    overflow: hidden;
+    background: hsl(var(--surface-muted));
+  }
+
+  .poster > svg,
+  .poster :global(img) {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: 50% 59%;
+  }
+
+  .cape {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-items: end;
+    padding: 0 6% 3%;
+    background: linear-gradient(to top, #0b292e 0%, transparent 72%);
+    color: #fcf8e5;
+    font: 400 17cqi/1.2 Georgia, serif;
+    letter-spacing: -0.055em;
+  }
+
+  .caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.25rem;
+    margin-block: 0.75rem 0.125rem;
+  }
+
+  .category {
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+  }
+
+  nav :global(.site:is(:hover, :focus-visible)) strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (width >= 55rem) {
+    nav {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (width < 22rem) {
+    nav {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -8,6 +8,7 @@ import DocsLayout from '../layouts/DocsLayout.astro'
 import { siteTitleSuffix } from '../lib/seo'
 
 import FoundationVisuals from './FoundationVisuals.astro'
+import InstallCommandList from './InstallCommandList.astro'
 import NativePlatformPreview from './NativePlatformPreview.astro'
 
 interface Props {
@@ -170,12 +171,16 @@ const nativeGuideLinks = [
         ))}
       </ol>
     )}
-    <CodeTabs
-      recoveryLabel="Select and copy the complete example"
-      ariaLabel={`${guide.label} setup examples`}
-      items={guide.codeExamples}
-      storageKey={`lumen-${guide.id}-setup`}
-    />
+    {guide.id === 'foundations' ? (
+      <InstallCommandList packageName={guide.packageName} />
+    ) : (
+      <CodeTabs
+        recoveryLabel="Select and copy the complete example"
+        ariaLabel={`${guide.label} setup examples`}
+        items={guide.codeExamples}
+        storageKey={`lumen-${guide.id}-setup`}
+      />
+    )}
   </section>
 
       <section class="docs-section" id="components" aria-labelledby="components-title">

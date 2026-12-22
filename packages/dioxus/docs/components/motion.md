@@ -7,12 +7,12 @@ decoration. Lumen's motion is CSS-driven: these components render the same class
 attributes, and custom properties as `@santi020k/lumen-react`, and the shared stylesheet animates
 them. Every example below compiles as a test and appears on the Lumen documentation site.
 
-Behavior that needs browser observers runs on the web and desktop (webview) renderers through
+Behavior that needs browser observers runs on the web and desktop and mobile webviews through
 Dioxus's `onvisible`, `onpointermove`, and `document::eval`. Dioxus Native (Blitz) runs no
 JavaScript and has no visibility, pointer, or mounted events yet, so those components settle in
 their static, fully visible state there, the same fallback lumen-react uses without
-`IntersectionObserver`. Reduced motion is read once after mount from `prefers-reduced-motion` on the
-web and desktop; on Native, Lumen's CSS applies the media query wherever Blitz evaluates it.
+`IntersectionObserver`. Reveals read `prefers-reduced-motion` after mount. List motion also
+responds to preference changes and to `data-ui-motion="reduce"` on the list or its ancestors.
 
 Durations shared by `ScrollReveal`, `RevealGroup`, `SplitText`, and `AnimatedNumber` use
 `MotionDuration`: `Fast`, `Standard`, `Slow` (default), `Entrance`, or `Scene`.
@@ -204,12 +204,14 @@ includes Dioxus Native today, and under reduced motion.
 
 ## MotionGroup
 
-A container whose keyed children (`data-ui-motion-key`) keep their identity across updates.
+A container that animates moves, entrances and exits. Give direct children a stable `key`
+and a unique `data-ui-motion-key`. Children with missing or duplicate motion keys skip
+ambiguous moves.
 
 | Prop         | Type                  | Default    | Description                                                    |
 | ------------ | --------------------- | ---------- | -------------------------------------------------------------- |
-| `duration`   | `MotionGroupDuration` | `Standard` | `Fast`, `Standard`, or `Slow` in lumen-react's browser runtime |
-| `enter_exit` | `bool`                | `true`     | Fades children in and out in lumen-react's browser runtime     |
+| `duration`   | `MotionGroupDuration` | `Standard` | `Fast`, `Standard`, or `Slow` using the scoped duration tokens |
+| `enter_exit` | `bool`                | `true`     | Fades entering and departing children                          |
 
 ```rust
 let mut releases = use_signal(|| vec!["v6.0", "v5.4", "v5.3"]);
@@ -224,10 +226,10 @@ rsx! {
 }
 ```
 
-Renderer notes: renders the same markup as lumen-react. The FLIP reorder, enter, and exit
-animation is a browser runtime built on `MutationObserver` and Web Animations that lumen-dioxus does
-not run on any renderer, so children move to their new places at once, as they do in React under
-reduced motion. `duration` and `enter_exit` are kept for API parity.
+Web and webview renderers measure list changes with `MutationObserver` and animate them with
+Web Animations. Dioxus owns the actual order and focus. An inert copy fades after removal,
+except for custom elements and active media. A new update during a move settles immediately.
+Dioxus Native, reduced motion and browsers without these APIs show the final state directly.
 
 ## TextRoll
 
@@ -236,7 +238,7 @@ hovered or focused. Assistive technology reads the label once.
 
 | Prop      | Type             | Default | Description                                                |
 | --------- | ---------------- | ------- | ---------------------------------------------------------- |
-| `text`    | `String`         |         | The label                                                  |
+| `text`    | `String`         |         | The label; leave it empty to roll `children` as one line   |
 | `mode`    | `TextRollMode`   | `Line`  | `Line` or `Chars` (per-character stagger)                  |
 | `stagger` | `Option<f64>`    | `18`    | Milliseconds between glyphs, rounded and clamped to 0..=60 |
 | `style`   | `Option<String>` |         | Inline style; the stagger is appended                      |

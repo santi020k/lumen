@@ -49,3 +49,5 @@ export const cleanupTimers = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initTimers, cleanup: cleanupTimers }

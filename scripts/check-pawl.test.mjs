@@ -20,6 +20,19 @@ import {
 const root = fileURLToPath(new URL('../', import.meta.url))
 const sampleFile = 'scripts/sample.mjs'
 
+test('scoped workflow lint builds the workspace declarations before running Pawl', async () => {
+  for (const [workflow, scope] of [
+    ['figma-plugin', 'apps/figma-plugin'],
+    ['deploy-mcp', 'packages/mcp']
+  ]) {
+    const contents = await readFile(join(root, '.github/workflows', `${workflow}.yml`), 'utf8')
+    const build = contents.indexOf("pnpm exec turbo run build --filter='./packages/*'")
+    const lint = contents.indexOf(`pnpm exec pawl check ${scope}`)
+
+    assert.ok(build >= 0 && lint > build, `${workflow} must build all package declarations before lint`)
+  }
+})
+
 const clean = () => ({
   findings: [],
   setup: [],
@@ -241,7 +254,12 @@ test('canonical validation and Quality run the Pawl gate', async () => {
 
   assert.equal(scripts['lint:fix'], 'NODE_OPTIONS=--max-old-space-size=12288 pawl fix')
 
-  assert.equal(scripts.validate, 'pnpm run check:pawl && pnpm run validate:repo')
+  // The stamp brackets both gates, so pushing a validated tree can reuse workspace validation.
+  assert.equal(
+    scripts.validate,
+    'node scripts/validation-stamp.mjs begin && pnpm run check:pawl && pnpm run validate:repo && ' +
+      'node scripts/validation-stamp.mjs record'
+  )
 
   assert.ok(scripts['validate:repo'].startsWith('pnpm run test:pawl && '))
 

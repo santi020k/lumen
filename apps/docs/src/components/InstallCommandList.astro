@@ -1,54 +1,93 @@
 ---
-import { InstallCommand } from '@santi020k/lumen-astro'
+import { Badge, Icon, InstallCommand, Link, VisuallyHidden } from '@santi020k/lumen-astro'
+
+import { getPackageGuide } from '../data/package-guides'
+import { lumen7 } from '../data/release-state'
 
 interface Props {
-  commands: readonly { command: string; label: string }[]
-  /** Names the package or framework in each copy button and region label. */
-  subject: string
+  packageName: string
+  subject?: string
 }
 
-const { commands, subject } = Astro.props
+const { packageName, subject } = Astro.props
+const pkg = getPackageGuide(packageName)
+const name = subject ?? pkg.name
+const preview = !lumen7.published && pkg.manager !== 'OHPM'
+const source = pkg.previewSource ?? pkg.manager
+const latest = source === 'npm' || source === 'crates.io'
+const actionLabels: Partial<Record<typeof pkg.manager, string>> = {
+  'Swift Package Manager': 'Xcode package URL',
+  'Maven Central': 'Gradle dependency'
+}
+const action = actionLabels[pkg.manager] ?? 'install command'
 ---
 
-<ul class="docs-install-list" aria-label={`${subject} install commands`}>
-  {commands.map(install => (
-    <li>
-      <span>{install.label}</span>
-      <InstallCommand
-        command={install.command}
-        copyLabel={`Copy the ${subject} ${install.label} command`}
-        label={`${subject} ${install.label} installation command`}
-        prompt=""
-      />
-    </li>
-  ))}
-</ul>
+<div class="docs-package-install">
+  <div class="docs-package-install__source">
+    <Link href={pkg.registry} newTab variant="inherit">
+      <Badge variant="outline">
+        <VisuallyHidden>{`${name} on `}</VisuallyHidden>{source}<VisuallyHidden>{' (opens in a new tab)'}</VisuallyHidden>
+        <Icon decorative name="arrow-up-right" size="sm" />
+      </Badge>
+    </Link>
+    {pkg.stable && <span>v{pkg.stable.version}</span>}
+    {!preview && <span>v{pkg.version}</span>}
+    {preview && latest && <span>Installs the latest release. v{pkg.version} is {lumen7.label === 'Preview' ? 'in preview' : 'pending'}.</span>}
+  </div>
+  {pkg.stable && (
+    <InstallCommand
+      command={pkg.stable.command}
+      label={`${name} v${pkg.stable.version} ${action}`}
+      prompt=""
+    />
+  )}
+  {preview && !latest && (
+    <span class="docs-package-install__preview">
+      <Badge variant="warning">{lumen7.label} · v{pkg.version}</Badge> Use after publication
+    </span>
+  )}
+  <InstallCommand
+    command={pkg.command}
+    managers={pkg.manager === 'npm'}
+    label={`${name} ${preview && !latest ? `v${pkg.version} ` : ''}${action}`}
+    prompt=""
+  />
+</div>
 
 <style>
-  .docs-install-list {
+  .docs-package-install {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    min-width: 0;
   }
 
-  .docs-install-list li {
-    display: grid;
-    grid-template-columns: 3.5rem minmax(0, 1fr);
+  .docs-package-install__source,
+  .docs-package-install__preview {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
   }
 
-  .docs-install-list :global(.ui-install-command) {
+  .docs-package-install__preview {
+    margin-top: 0.25rem;
+  }
+
+  .docs-package-install :global(.ui-install-command) {
     inline-size: 100%;
   }
 
-  .docs-install-list span {
-    color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  .docs-package-install :global([data-slot='install-command-scroll']) {
+    padding-inline-end: 0;
+    mask-image: none;
+    animation: none;
+  }
+
+  .docs-package-install :global(.ui-install-command__code) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 </style>

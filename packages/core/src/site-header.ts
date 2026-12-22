@@ -1,3 +1,50 @@
+import { type LumenSiteFooterLink, resolveLumenSiteFooterLinks } from './site-footer.js'
+
+/** A destination or one level of links under a native disclosure. */
+export type LumenSiteHeaderItem = LumenSiteFooterLink | { label: string; children: readonly LumenSiteFooterLink[] }
+
+const routePath = (href: string): string | undefined => {
+  if (typeof href !== 'string' || !href.startsWith('/') || href.startsWith('//')) return undefined
+
+  const path = href.split(/[?#]/u, 1)[0] ?? ''
+  let end = path.length
+
+  while (end > 1 && path[end - 1] === '/') end -= 1
+
+  return path.slice(0, end)
+}
+
+/** Match local pathnames only. Keep hashes, query parameters and trailing slashes out of the comparison. */
+export const resolveLumenSiteHeaderItems = (items: unknown, currentPath?: string | null) => {
+  const path = routePath(currentPath ?? '')
+  const resolveLinks = (links: unknown) =>
+    resolveLumenSiteFooterLinks(links).map(link => ({
+      ...link,
+      current: path !== undefined && routePath(link.href) === path
+    }))
+  const result: (
+    | { label: string; children: ReturnType<typeof resolveLinks> }
+    | ReturnType<typeof resolveLinks>[number]
+  )[] = []
+
+  if (!Array.isArray(items)) return result
+
+  for (const item of items) {
+    if (!item || typeof item !== 'object') continue
+    if (!('children' in item)) {
+      result.push(...resolveLinks([item]))
+      continue
+    }
+
+    const label: unknown = Reflect.get(item, 'label')
+    const children = resolveLinks(Reflect.get(item, 'children'))
+
+    if (typeof label === 'string' && label.trim() && children.length) result.push({ children, label: label.trim() })
+  }
+
+  return result
+}
+
 /** Scroll distance in pixels after which a site header reports `data-scrolled`. */
 export const lumenSiteHeaderScrollThreshold = 8
 
@@ -16,6 +63,46 @@ export const isLumenSiteHeaderScrolled = (
   scrollY: number,
   threshold: number = lumenSiteHeaderScrollThreshold
 ): boolean => Number.isFinite(scrollY) && scrollY > threshold
+
+/** Pixels the page must travel in one direction before a hide-on-scroll header changes state. */
+export const lumenSiteHeaderScrollHideTolerance = 6
+
+/** Where a hide-on-scroll header stands: hidden or shown, and the scroll position it last decided at. */
+export interface LumenSiteHeaderScrollHideState {
+  anchor: number
+  hidden: boolean
+}
+
+export interface LumenSiteHeaderScrollHideInput {
+  /** The header's height in pixels. It stays shown until the page scrolls past it. */
+  headerHeight: number
+  /** Keeps the header shown, as while it holds focus or its menu is open. */
+  pinned?: boolean
+  scrollY: number
+}
+
+/**
+ * Decides whether a sticky header that hides on scroll is hidden. Scrolling down past the header
+ * hides it, and any scroll back up shows it again. Travel shorter than the tolerance, measured from
+ * the last decision rather than the last event, keeps the current state, so small trackpad
+ * corrections don't make the header flicker.
+ */
+export const resolveLumenSiteHeaderScrollHide = (
+  state: LumenSiteHeaderScrollHideState,
+  { headerHeight, pinned = false, scrollY }: LumenSiteHeaderScrollHideInput
+): LumenSiteHeaderScrollHideState => {
+  if (!Number.isFinite(scrollY)) return { anchor: state.anchor, hidden: false }
+
+  const floor = Math.max(Number.isFinite(headerHeight) ? headerHeight : 0, lumenSiteHeaderScrollThreshold)
+
+  if (pinned || scrollY <= floor) return { anchor: scrollY, hidden: false }
+
+  const travel = scrollY - state.anchor
+
+  if (Math.abs(travel) < lumenSiteHeaderScrollHideTolerance) return state
+
+  return { anchor: scrollY, hidden: travel > 0 }
+}
 
 export interface LumenSiteHeaderController {
   /** Closes the collapsed menu. `restoreFocus` returns focus to the menu toggle. */
@@ -152,6 +239,10 @@ const bindPanel = (parts: SiteHeaderParts): SiteHeaderBehavior => {
   toggleButton.addEventListener(
     'click',
     () => {
+      // Safari can activate a button without focusing it. Keep Escape inside this header.
+      if (!expanded && toggleButton.ownerDocument.activeElement !== toggleButton) {
+        toggleButton.focus({ preventScroll: true })
+      }
       behavior.toggle()
     },
     { signal }
@@ -173,7 +264,8 @@ const bindPanel = (parts: SiteHeaderParts): SiteHeaderBehavior => {
   panel.addEventListener(
     'click',
     event => {
-      if (event.target instanceof Element && event.target.closest('a[href]')) behavior.close()
+      if (isPlainActivation(event) && event.target instanceof Element && event.target.closest('a[href]'))
+        behavior.close()
     },
     { signal }
   )
@@ -244,6 +336,16 @@ const bindSheet = (parts: SiteHeaderParts): SiteHeaderBehavior => {
 
   toggleButton.setAttribute('aria-controls', panel.id)
 
+  // WebKit may leave focus on a focusable ancestor on a pointer click. Set the
+  // invoker before the native popover saves its focus return target for Escape.
+  toggleButton.addEventListener(
+    'click',
+    event => {
+      if (!event.defaultPrevented && !isOpen()) toggleButton.focus({ preventScroll: true })
+    },
+    { signal }
+  )
+
   const render = (): void => {
     const open = isOpen()
 
@@ -253,6 +355,22 @@ const bindSheet = (parts: SiteHeaderParts): SiteHeaderBehavior => {
   }
 
   render()
+
+  // WebKit can move focus to an ancestor on mouse down, closing the sheet
+  // before a link or the native close button receives its click.
+  panel.addEventListener(
+    'mousedown',
+    event => {
+      if (event.button !== 0 || event.defaultPrevented || !isOpen() || !(event.target instanceof Element)) return
+
+      const control = event.target.closest<HTMLElement>('a[href], button:enabled, summary')
+
+      if (!control || !panel.contains(control)) return
+      event.preventDefault()
+      control.focus({ preventScroll: true })
+    },
+    { signal }
+  )
 
   panel.addEventListener(
     'toggle',
@@ -316,10 +434,114 @@ const bindSheet = (parts: SiteHeaderParts): SiteHeaderBehavior => {
     hide(false)
 
     // The close button hides with the sheet; the same links now sit inline in the header.
-    if (focusLost) panel.querySelector<HTMLElement>('a[href]')?.focus({ preventScroll: true })
+    if (focusLost) {
+      const first = panel.querySelector<HTMLElement>('[data-slot="site-header-nav"] :is(a[href], summary)')
+      const destination = first ?? panel.querySelector<HTMLElement>('a[href]')
+
+      destination?.focus({ preventScroll: true })
+    }
   })
 
   return behavior
+}
+
+// Page content next to the header can use this offset for sticky navigation and scroll padding.
+const headerOffsets = new WeakMap<HTMLElement, { original: string; heights: Map<HTMLElement, number> }>()
+
+const closeSubmenus = (root: HTMLElement, except?: Element): void => {
+  for (const menu of root.querySelectorAll<HTMLDetailsElement>('details[data-slot="site-header-submenu"][open]')) {
+    if (menu !== except && menu.closest('[data-ui-site-header]') === root) menu.open = false
+  }
+}
+
+const bindHeaderLayout = (parts: SiteHeaderParts, behavior: SiteHeaderBehavior): void => {
+  const { root, signal } = parts
+  const parent = root.parentElement
+
+  if (parent) {
+    const property = '--ui-site-header-offset'
+    const offsets = headerOffsets.get(parent) ?? {
+      heights: new Map<HTMLElement, number>(),
+      original: parent.style.getPropertyValue(property)
+    }
+
+    headerOffsets.set(parent, offsets)
+
+    const publish = (): void => {
+      const value = offsets.heights.size ? `${Math.max(...offsets.heights.values())}px` : offsets.original
+
+      if (parent.style.getPropertyValue(property) !== value) parent.style.setProperty(property, value)
+    }
+
+    const measure = (): void => {
+      if (signal.aborted) return
+      offsets.heights.set(root, root.offsetHeight)
+      publish()
+    }
+
+    observeWidth(parts, measure)
+    measure()
+    signal.addEventListener(
+      'abort',
+      () => {
+        offsets.heights.delete(root)
+        if (!offsets.heights.size) headerOffsets.delete(parent)
+        publish()
+      },
+      { once: true }
+    )
+  }
+
+  parts.panel?.addEventListener(
+    'toggle',
+    event => {
+      if (event.target === parts.panel && !behavior.isOpen) closeSubmenus(root)
+    },
+    { signal }
+  )
+
+  root.addEventListener(
+    'keydown',
+    event => {
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented || !(event.target instanceof Element))
+        return
+
+      const disclosure = event.target.closest<HTMLDetailsElement>('details[data-slot="site-header-submenu"][open]')
+
+      if (!disclosure) return
+      event.preventDefault()
+      disclosure.open = false
+      disclosure.querySelector('summary')?.focus({ preventScroll: true })
+    },
+    { capture: true, signal }
+  )
+
+  root.ownerDocument.addEventListener(
+    'click',
+    event => {
+      const target = event.target
+      if (!(target instanceof Element) || !isPlainActivation(event)) return
+
+      closeSubmenus(root, target.closest('a[href]') ? undefined : (target.closest('details') ?? undefined))
+    },
+    { signal }
+  )
+  root.ownerDocument.addEventListener(
+    'astro:before-swap',
+    () => {
+      closeSubmenus(root)
+      behavior.close()
+    },
+    { signal }
+  )
+  root.addEventListener(
+    'focusout',
+    event => {
+      if (event.relatedTarget instanceof Element)
+        closeSubmenus(root, event.relatedTarget.closest('details') ?? undefined)
+    },
+    { signal }
+  )
 }
 
 /**
@@ -349,26 +571,50 @@ export const createLumenSiteHeaderController = (root: HTMLElement): LumenSiteHea
   const behavior =
     resolveLumenSiteHeaderCollapse(root.dataset.collapse) === 'sheet' ? bindSheet(parts) : bindPanel(parts)
 
+  bindHeaderLayout(parts, behavior)
+
   if (view) {
+    // A header with data-hide-on-scroll slides away while the page scrolls down; it stays shown
+    // while it holds focus or its menu is open.
+    let scrollHide: LumenSiteHeaderScrollHideState = { anchor: view.scrollY, hidden: false }
+
     const updateScrolled = (): void => {
       root.toggleAttribute('data-scrolled', isLumenSiteHeaderScrolled(view.scrollY))
+
+      if (!root.hasAttribute('data-hide-on-scroll')) {
+        root.removeAttribute('data-scroll-hidden')
+
+        return
+      }
+
+      scrollHide = resolveLumenSiteHeaderScrollHide(scrollHide, {
+        headerHeight: root.offsetHeight,
+        pinned: behavior.isOpen || root.matches(':focus-within'),
+        scrollY: view.scrollY
+      })
+
+      root.toggleAttribute('data-scroll-hidden', scrollHide.hidden)
     }
 
     view.addEventListener('scroll', updateScrolled, { passive: true, signal: abort.signal })
+    root.addEventListener('focusin', updateScrolled, { signal: abort.signal })
 
     updateScrolled()
   }
 
   return {
     close: options => {
+      closeSubmenus(root)
       behavior.close(options)
     },
     destroy: () => {
       abort.abort()
+      closeSubmenus(root)
 
       delete root.dataset.state
 
       root.removeAttribute('data-scrolled')
+      root.removeAttribute('data-scroll-hidden')
 
       behavior.restore()
     },
@@ -379,6 +625,7 @@ export const createLumenSiteHeaderController = (root: HTMLElement): LumenSiteHea
       behavior.open()
     },
     toggle: () => {
+      if (behavior.isOpen) closeSubmenus(root)
       behavior.toggle()
     }
   }

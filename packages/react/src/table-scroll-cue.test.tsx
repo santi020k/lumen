@@ -165,6 +165,7 @@ describe('Table wrapper props', () => {
 
     expect(frame?.className).toBe('ui-table-scroll')
     expect(frame?.getAttribute('data-ui-scroll-cue')).toBe('')
+    expect(frame?.getAttribute('data-ui-owner')).toBe('react')
     expect(cue?.className).toBe('ui-scroll-cue')
     expect(cue?.hasAttribute('hidden')).toBe(true)
     expect(cue?.getAttribute('data-scroll-cue-message')).toBe('')

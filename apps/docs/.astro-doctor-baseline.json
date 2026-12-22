@@ -1,0 +1,115 @@
+{
+  "$schema": "https://doctor.santi020k.com/schema/baseline.json",
+  "version": 2,
+  "generatedAt": "2026-12-17T20:31:36.938Z",
+  "entries": [
+    {
+      "fingerprint": "src/components/BlogBlocks.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/components/NativeComponentDetail.astro\u0000astro-doctor/use-astro-image\u0000warning\u0000useAstroImage",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/blog/[slug].astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/blog/[slug].astro\u0000astro-doctor/prefer-content-collections\u0000warning\u0000preferContentCollections",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/changelog.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/docs/components/index.astro\u0000astro-doctor/use-astro-image\u0000warning\u0000useAstroImage",
+      "count": 2
+    },
+    {
+      "fingerprint": "src/pages/internal/anchor-activation.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/border-audit.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 2
+    },
+    {
+      "fingerprint": "src/pages/internal/code-recovery.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/content-flow-recipes/[framework].astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/content-flow.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/copy-button-recovery.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/dashboard-headers.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 2
+    },
+    {
+      "fingerprint": "src/pages/internal/editorial-prose.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 5
+    },
+    {
+      "fingerprint": "src/pages/internal/mixed-adapters.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/palette-colors.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/react-reveal.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/reading-primitives/[framework].astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/reading-tables.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/recipe-starters/[framework]/[recipe].astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 3
+    },
+    {
+      "fingerprint": "src/pages/internal/reveal-regressions/[framework].astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/shell-recipes/[framework]/[shell].astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 2
+    },
+    {
+      "fingerprint": "src/pages/internal/skip-link.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/sparkline-layout.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/success-feedback.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/theme-toggle-adapters.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 1
+    },
+    {
+      "fingerprint": "src/pages/internal/v6-dashboard-contracts.astro\u0000astro-doctor/no-set-html\u0000warning\u0000dangerousHtml",
+      "count": 3
+    }
+  ]
+}

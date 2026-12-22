@@ -1,0 +1,179 @@
+---
+import { Code, CopyButton, Icon, Link, SectionHeader, Stack, Textarea } from '@santi020k/lumen-astro'
+
+import { type ChallengeSlug, challengePrompt, challenges, challengeUrl, getChallenge } from '../data/design-challenges'
+import { siteTitleSuffix } from '../lib/seo'
+import BaseLayout from './BaseLayout.astro'
+
+interface Props {
+  slug: ChallengeSlug
+  source: string
+}
+
+const { slug, source } = Astro.props
+const site = getChallenge(slug)
+const position = challenges.findIndex(item => item.slug === slug)
+const next = challenges[position + 1] ?? challenges[0]
+const fileName = slug === 'festival' ? 'FestivalSchedule' : slug.charAt(0).toUpperCase() + slug.slice(1)
+const gallery = '/guides/design-challenges'
+const scheme = slug === 'terminal' || slug === 'travel' ? 'dark' : 'light'
+const sourceId = `challenge-source-${slug}`
+---
+
+<BaseLayout
+  title={`${site.name} · ${site.title} example${siteTitleSuffix}`}
+  description={site.description}
+  breadcrumbs={[
+    { href: '/', label: 'Home' },
+    { href: '/guides', label: 'Guides' },
+    { href: gallery, label: 'Design challenges' },
+    { href: challengeUrl(slug), label: site.name }
+  ]}
+>
+  <header slot="header" class="bar" aria-label="Example controls">
+    <Link href={`${gallery}#sites`} variant="inherit">
+      <Icon name="arrow-left" decorative size="sm" />
+      All sites
+    </Link>
+    <span>{position + 1} / {challenges.length} &nbsp; {site.title} · {site.direction}</span>
+    <Link href="#project-files" variant="inherit">Brief & files</Link>
+    <!-- Text content keeps the example's markup escaped; a data attribute would carry raw tags such as h1. -->
+    <Textarea aria-label={`${site.name} Astro source`} hidden id={sourceId} readonly>{source.trim()}</Textarea>
+    <CopyButton
+      target={`#${sourceId}`}
+      label="Copy Astro source"
+      size="sm"
+      copiedLabel="Source copied"
+      recoveryLabel="Select and copy the Astro source"
+    >
+      <Icon name="copy" size="sm" decorative /> Copy Astro
+      <Fragment slot="copied">Copied</Fragment>
+    </CopyButton>
+  </header>
+
+  <main data-challenge={slug} data-theme={`lumen-${scheme}`} data-lumen-preset="default" data-lumen-scheme={scheme}>
+    <slot />
+  </main>
+
+  <footer slot="footer" id="project-files" tabindex="-1">
+    <div class="resources">
+      <Stack gap="group">
+        <SectionHeader title={`Design brief · ${site.name}`} description={site.task} />
+        <p>{site.decision}</p>
+        <Stack direction="horizontal" gap="group" align="center" wrap>
+          <CopyButton
+            value={challengePrompt(site)}
+            label="Copy design brief"
+            recoveryLabel="Select and copy the design brief"
+            size="sm"
+          >
+            Copy design brief
+            <Fragment slot="copied">Brief copied</Fragment>
+          </CopyButton>
+          <Link href={`/guides/design-playground?direction=${site.direction}`}>Explore {site.direction}</Link>
+        </Stack>
+      </Stack>
+      <Stack gap="group">
+        <SectionHeader title="Use this example" />
+        <p>
+          Save the source as <Code>{fileName}.astro</Code> in a{' '}
+          <Link href="/docs/frameworks/astro">Lumen Astro project</Link>.
+          Replace the fictional content and sample data with your own.
+        </p>
+        {site.assets && (
+          <Stack gap="related">
+            <p>Download the AI-generated images to these paths under <Code>public/</Code> or change the image URLs.</p>
+            {site.assets.map(asset => (
+              <Link href={asset} download data-astro-reload>
+                <Icon name="download" size="sm" decorative /> {asset}
+              </Link>
+            ))}
+          </Stack>
+        )}
+        <Link href={challengeUrl(next.slug)} class="next">
+          Next site · {next.name} <Icon decorative name="arrow-right" size="sm" />
+        </Link>
+      </Stack>
+    </div>
+  </footer>
+</BaseLayout>
+
+<style>
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem clamp(0.5rem, 2vw, 1.5rem);
+    min-height: 2.75rem;
+    padding: 0.25rem clamp(0.5rem, 2vw, 2rem);
+    font-size: 0.8125rem;
+    background: hsl(var(--surface));
+    color: hsl(var(--ink));
+    border-block-end: 1px solid hsl(var(--line));
+  }
+
+  .bar :global(a) {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-height: 2.25rem;
+    text-decoration: none;
+  }
+
+  .bar :global(a:hover) {
+    text-decoration: underline;
+  }
+
+  .bar > span {
+    margin-inline-end: auto;
+    color: hsl(var(--ink-soft));
+  }
+
+  .bar :global(.ui-copy-button__recovery) {
+    flex-basis: 100%;
+  }
+
+  main {
+    background: hsl(var(--canvas));
+    color: hsl(var(--ink));
+    font-family: var(--ui-font);
+  }
+
+  footer {
+    border-block-start: 1px solid hsl(var(--line));
+    background: hsl(var(--surface));
+    overflow-wrap: anywhere;
+  }
+
+  .resources {
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(2rem, 6vw, 6rem);
+    max-width: 76rem;
+    padding: clamp(2rem, 6vw, 5rem) 1.25rem;
+  }
+
+  .resources p {
+    margin: 0;
+    line-height: 1.65;
+    color: hsl(var(--ink-soft));
+  }
+
+  .resources :global(.next) {
+    align-self: start;
+  }
+
+  @media (width < 44rem) {
+    .bar > span {
+      display: none;
+    }
+  }
+
+  @media (width < 23rem) {
+    .bar :global(svg) {
+      display: none;
+    }
+  }
+</style>

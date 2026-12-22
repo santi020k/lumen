@@ -1,9 +1,5 @@
-import {
-  getLumenIcon,
-  getRegisteredLumenIconNames,
-  renderLumenIconSvg,
-  resolveLumenIconName
-} from '@santi020k/lumen-core'
+import { getRegisteredLumenIconNames } from '@santi020k/lumen-core'
+import { getLumenIcon, renderLumenIconSvg, resolveLumenIconName } from '@santi020k/lumen-core/icons'
 import { describe, expect, test as it } from 'vitest'
 
 import { lumenBrandIconNames, lumenBrandIcons, registerLumenBrandIcons } from './index.js'

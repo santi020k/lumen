@@ -1,4 +1,8 @@
 import { appendLumenDataTableRecords, getLumenDataTableRecordRows } from './data-table-expansion.js'
+import { createLumenMotionGroupController, type LumenMotionGroupController } from './motion-workflows.js'
+
+/** A sort glides rows into their new places for tables up to this many visible records. */
+const lumenDataTableSortMotionLimit = 100
 
 export interface LumenDataTableSort {
   key: string
@@ -207,6 +211,9 @@ export const createLumenDataTableSortingController = (
   let sorting = normalize(root.getAttribute(sortingAttribute) ?? authoredSorting(headers))
   let serialized: string | undefined
   let destroyed = false
+  // The first sort restores the authored order at load, which never animates.
+  let settled = false
+  let motion: LumenMotionGroupController | undefined
   // Rows indexed by an earlier controller may still be in its sorted order.
   let previouslyIndexed = false
 
@@ -247,12 +254,34 @@ export const createLumenDataTableSortingController = (
     else delete root.dataset.uiDatatableSortColumn
   }
 
+  const reorderRows = (): void => {
+    const body = table.tBodies[0]
+    const records = getLumenDataTableRecordRows(table)
+
+    if (!settled || !body || records.filter(row => !row.hidden).length > lumenDataTableSortMotionLimit) {
+      sortRows(table, headers, sorting)
+
+      return
+    }
+
+    for (const row of records) {
+      if (row.dataset.uiMotionKey === undefined && row.dataset.uiDatatableIndex !== undefined)
+        row.dataset.uiMotionKey = `ui-datatable-row-${row.dataset.uiDatatableIndex}`
+    }
+
+    motion ??= createLumenMotionGroupController(body, { enterExit: false })
+
+    motion.update(() => {
+      sortRows(table, headers, sorting)
+    })
+  }
+
   const apply = (next: readonly LumenDataTableSort[], reorder = true): void => {
     sorting = normalize(next)
     serialized = JSON.stringify(sorting)
     if (root.getAttribute(sortingAttribute) !== serialized) root.setAttribute(sortingAttribute, serialized)
     refresh()
-    if (reorder && headers.length > 0 && !isManual(root)) sortRows(table, headers, sorting)
+    if (reorder && headers.length > 0 && !isManual(root)) reorderRows()
   }
 
   const activate = (header: HTMLTableCellElement, additive: boolean): void => {
@@ -341,6 +370,7 @@ export const createLumenDataTableSortingController = (
       destroyed = true
       abort.abort()
       observer.disconnect()
+      motion?.destroy()
       for (const header of headers) delete header.dataset.uiDatatableSortBound
       controllers.delete(table)
     }
@@ -348,6 +378,7 @@ export const createLumenDataTableSortingController = (
 
   controllers.set(table, controller)
   apply(sorting, sorting.length > 0 || previouslyIndexed)
+  settled = true
 
   return controller
 }

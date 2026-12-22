@@ -50,6 +50,7 @@ import {
   resolveLumenFontFamilyStyle,
   resolveLumenOverlayShadowStyle
 } from './recipes.js'
+import { useLumenSafeAreaInsets } from './safe-area.js'
 import { LumenShareIconGraphic } from './static-icons/share.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import type { LumenTheme } from './theme.js'
@@ -102,7 +103,6 @@ export interface LumenSafeAreaInsets {
 }
 
 const safeInset = (value: number | undefined): number => (Number.isFinite(value) ? Math.max(0, value ?? 0) : 0)
-const emptySafeAreaInsets: LumenSafeAreaInsets = Object.freeze({})
 
 const useOverlayReducedMotion = (visible: boolean): boolean => {
   const [reduced, setReduced] = useState(true)
@@ -182,10 +182,11 @@ export const LumenAlertDialog = ({
   description,
   onConfirm,
   onDismiss,
-  safeAreaInsets = emptySafeAreaInsets,
+  safeAreaInsets: insetOverrides,
   title,
   visible
 }: LumenAlertDialogProps): ReactElement => {
+  const safeAreaInsets = useLumenSafeAreaInsets(insetOverrides)
   const theme = useLumenTheme()
   const reducedMotion = useOverlayReducedMotion(visible)
 
@@ -550,7 +551,17 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
   const theme = useLumenTheme()
   const window = useWindowDimensions()
   const reducedMotion = useOverlayReducedMotion(props.visible)
-  const { actions, children, initialFocusRef, onDismiss, returnFocusRef, safeAreaInsets, visible, ...options } = props
+  const {
+    actions,
+    children,
+    initialFocusRef,
+    onDismiss,
+    returnFocusRef,
+    safeAreaInsets: insetOverrides,
+    visible,
+    ...options
+  } = props
+  const safeAreaInsets = useLumenSafeAreaInsets(insetOverrides)
   const onShow = useOverlayFocus(visible, initialFocusRef, returnFocusRef)
   const {
     avoidKeyboard = false,
@@ -757,9 +768,10 @@ const menuItemState = (item: LumenMenuItem, pressed: boolean) => ({
 export const LumenMenu = ({
   accessibilityLabel,
   items,
-  safeAreaInsets = emptySafeAreaInsets,
+  safeAreaInsets: insetOverrides,
   trigger
 }: LumenMenuProps): ReactElement => {
+  const safeAreaInsets = useLumenSafeAreaInsets(insetOverrides)
   const theme = useLumenTheme()
   const triggerRef = useRef<ComponentRef<typeof Pressable>>(null)
   const { height: windowHeight, width: windowWidth } = useWindowDimensions()

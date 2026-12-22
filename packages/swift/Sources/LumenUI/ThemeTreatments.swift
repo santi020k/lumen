@@ -9,23 +9,29 @@ import UIKit
 import AppKit
 #endif
 
-/// A named theme's bundled font family and heading treatment.
+/// A named theme's font family and heading treatment.
 ///
-/// `resource` names a TrueType file in LumenUI's resource bundle. Lumen registers it once for the
-/// process and falls back to the system font when the file is missing or cannot be registered.
+/// Themes draw text in `family` only once the family is enabled in `LumenFontRegistry`, for example
+/// by `LumenFonts.register()`. Until then they use the system font with the same heading weight.
 public struct LumenThemeTypography: Equatable, Sendable {
     public let family: String
-    public let resource: String
+    /// Optional title face. Missing or disabled families fall back to the body face.
+    public let headingFamily: String?
     /// A CSS-style weight from 100 to 900 for title text.
     public let headingWeight: Int
     /// Letter spacing for title text, in em.
     public let headingTracking: Double
 
-    public init(family: String, resource: String, headingWeight: Int = 700, headingTracking: Double = 0) {
-        precondition(!family.isEmpty && !resource.isEmpty)
+    public init(family: String, headingWeight: Int = 700, headingTracking: Double = 0) {
+        self.init(family: family, headingFamily: nil, headingWeight: headingWeight, headingTracking: headingTracking)
+    }
+
+    public init(family: String, headingFamily: String?, headingWeight: Int = 700, headingTracking: Double = 0) {
+        precondition(!family.isEmpty)
+        precondition(headingFamily?.isEmpty != true)
         precondition((1...1000).contains(headingWeight) && headingTracking.isFinite)
         self.family = family
-        self.resource = resource
+        self.headingFamily = headingFamily
         self.headingWeight = headingWeight
         self.headingTracking = headingTracking
     }
@@ -73,38 +79,36 @@ public enum LumenThemeDensity: Equatable, Sendable {
     case compact
 }
 
-enum LumenFontRegistry {
-    private static let registered = OSAllocatedUnfairLock<[String: Bool]>(initialState: [:])
+/// The font families Lumen themes may draw text in.
+///
+/// LumenUI ships no fonts. A theme that names a family, such as Inter for the foundation presets,
+/// uses the system font until that family is enabled here. `LumenFonts.register()` enables the
+/// bundled faces. To use a family your app ships, register it with Core Text or `UIAppFonts`, then
+/// enable it. Enable families at launch, before the first theme is built: a theme resolves its
+/// fonts once, when it is created.
+public enum LumenFontRegistry {
+    private static let enabled = OSAllocatedUnfairLock<Set<String>>(initialState: [])
 
-    /// Register a bundled font for the process once and report whether its family can be used.
+    /// Let themes draw text in `family`. Returns false, and changes nothing, when Core Text can't
+    /// find the family.
     @discardableResult
-    static func register(_ typography: LumenThemeTypography) -> Bool {
-        registered.withLock { cache in
-            if let available = cache[typography.resource] { return available }
-            if let url = fontURL(typography.resource) {
-                var error: Unmanaged<CFError>?
-                // Already registered or system-installed families still resolve below.
-                if !CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error) {
-                    _ = error?.takeRetainedValue()
-                }
-            }
-            let available = isAvailable(family: typography.family)
-            cache[typography.resource] = available
-            return available
-        }
+    public static func enable(family: String) -> Bool {
+        guard isInstalled(family: family) else { return false }
+        enabled.withLock { _ = $0.insert(family) }
+        return true
     }
 
-    static func isAvailable(family: String) -> Bool {
+    /// Whether themes draw text in `family` instead of the system font.
+    public static func isEnabled(family: String) -> Bool {
+        enabled.withLock { $0.contains(family) }
+    }
+
+    static func isInstalled(family: String) -> Bool {
         let descriptor = CTFontDescriptorCreateWithAttributes(
             [kCTFontFamilyNameAttribute: family] as CFDictionary
         )
         let mandatory = Set([kCTFontFamilyNameAttribute]) as CFSet
         return CTFontDescriptorCreateMatchingFontDescriptor(descriptor, mandatory) != nil
-    }
-
-    private static func fontURL(_ resource: String) -> URL? {
-        Bundle.module.url(forResource: resource, withExtension: "ttf")
-            ?? Bundle.module.url(forResource: resource, withExtension: "ttf", subdirectory: "Fonts")
     }
 }
 
@@ -147,36 +151,46 @@ func lumenBasePointSize(_ style: Font.TextStyle) -> CGFloat {
     #endif
 }
 
-/// A bundled family at an explicit weight that scales with Dynamic Type.
+/// A theme family at an explicit weight that scales with Dynamic Type.
 func lumenCustomFont(_ family: String, _ style: Font.TextStyle, weight: Font.Weight) -> Font {
     Font.custom(family, size: lumenBasePointSize(style), relativeTo: style).weight(weight)
 }
 
 extension LumenTextStyles {
-    /// Text styles that use a registered theme family, or system fonts with the heading weight.
-    static func resolve(_ typography: LumenThemeTypography, familyAvailable: Bool) -> LumenTextStyles {
+    /// Text styles that use an enabled theme family, or system fonts with the heading weight.
+    static func resolve(_ typography: LumenThemeTypography, familyAvailable: Bool,
+                        headingFamily: String? = nil) -> LumenTextStyles {
         let weight = typography.headingFontWeight
-        guard familyAvailable else { return LumenTextStyles(title: .title2.weight(weight)) }
+        let title = (headingFamily ?? (familyAvailable ? typography.family : nil))
+            .map { lumenCustomFont($0, .title2, weight: weight) } ?? .title2.weight(weight)
+        guard familyAvailable else { return LumenTextStyles(title: title) }
         let family = typography.family
         // Variable fonts default to their design-space origin (Manrope 200, Bricolage 800), so every
         // custom font names its weight explicitly.
         return LumenTextStyles(body: lumenCustomFont(family, .body, weight: .regular),
                                caption: lumenCustomFont(family, .caption, weight: .regular),
                                label: lumenCustomFont(family, .callout, weight: .semibold),
-                               title: lumenCustomFont(family, .title2, weight: weight))
+                               title: title)
     }
 }
 
 extension LumenTheme {
+    func family(for style: Font.TextStyle) -> String? {
+        switch style {
+        case .largeTitle, .title, .title2, .title3, .headline: headingFontFamily ?? fontFamily
+        default: fontFamily
+        }
+    }
+
     func font(_ style: Font.TextStyle, weight: Font.Weight) -> Font {
-        guard let fontFamily else { return Font.system(style).weight(weight) }
+        guard let fontFamily = family(for: style) else { return Font.system(style).weight(weight) }
         return lumenCustomFont(fontFamily, style, weight: weight)
     }
 
     /// The theme family at an explicit point size. Pass a `@ScaledMetric` size so the text still
     /// follows Dynamic Type.
-    func font(size: CGFloat, weight: Font.Weight) -> Font {
-        guard let fontFamily else { return Font.system(size: size, weight: weight) }
+    func font(size: CGFloat, weight: Font.Weight, relativeTo style: Font.TextStyle = .body) -> Font {
+        guard let fontFamily = family(for: style) else { return Font.system(size: size, weight: weight) }
         return Font.custom(fontFamily, fixedSize: size).weight(weight)
     }
 

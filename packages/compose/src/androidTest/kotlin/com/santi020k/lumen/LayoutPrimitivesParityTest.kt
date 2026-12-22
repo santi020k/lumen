@@ -2,6 +2,7 @@ package com.santi020k.lumen
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -44,8 +46,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -55,17 +60,57 @@ import org.junit.Test
 class LayoutPrimitivesParityTest {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
+    @Test fun narrowWorkspaceKeepsHelpAndActionsSeparateFromTheBody() {
+        var actions = 0
+        val topic = LumenHelpTopic("About delivery", "Messages are encrypted in transit.",
+            expandedLabel = "Details shown", collapsedLabel = "Details hidden")
+        rule.setContent {
+            LumenTheme {
+                LumenWorkspacePanel("Support", modifier = Modifier.width(320.dp), rail = true,
+                    actions = { LumenButton(onClick = { actions++ }) { LumenText("History") } }) {
+                    LumenSectionHeader("Message", help = topic, inlineHelp = true)
+                }
+            }
+        }
+        rule.onNodeWithText(topic.message).assertDoesNotExist()
+        rule.onNodeWithText(topic.label)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, topic.collapsedLabel))
+            .performClick()
+        rule.onNodeWithText(topic.label)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, topic.expandedLabel))
+        rule.onNodeWithText(topic.message).assertIsDisplayed()
+        assertEquals(0, actions)
+        rule.onNodeWithText("History").performClick()
+        assertEquals(1, actions)
+        rule.onNodeWithText(topic.label).performClick()
+        rule.onNodeWithText(topic.message).assertDoesNotExist()
+        rule.onNodeWithText(topic.label)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, topic.collapsedLabel))
+    }
+
+    @Test fun sectionHelpPopoverAnnouncesTheTopicsStateLabels() {
+        val topic = LumenHelpTopic("About delivery", "Messages are encrypted in transit.",
+            expandedLabel = "Details shown", collapsedLabel = "Details hidden")
+        rule.setContent { LumenTheme { LumenSectionHeader("Delivery", help = topic) } }
+        rule.onNodeWithText(topic.label)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, topic.collapsedLabel))
+            .performClick()
+        rule.onNodeWithText(topic.message).assertIsDisplayed()
+        rule.onNodeWithText(topic.label)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, topic.expandedLabel))
+    }
+
     @Test fun dividersFollowOrientationAndTheNamedBorderWidthWithoutSemantics() {
         rule.setContent { LumenThemeScope(LumenNamedThemes.Signal, darkTheme = false) {
             Column(Modifier.width(200.dp)) {
                 LumenDivider(Modifier.testTag("horizontal"))
                 Row(Modifier.height(IntrinsicSize.Min)) {
                     Box(Modifier.size(40.dp))
-                    LumenDivider(Modifier.testTag("vertical"), orientation = LumenDividerOrientation.Vertical)
+                    LumenDivider(Modifier.testTag("vertical"), orientation = Orientation.Vertical)
                     Box(Modifier.size(width = 40.dp, height = 56.dp))
                 }
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    LumenDivider(Modifier.testTag("unbounded"), orientation = LumenDividerOrientation.Vertical)
+                    LumenDivider(Modifier.testTag("unbounded"), orientation = Orientation.Vertical)
                 }
             }
         } }
@@ -74,12 +119,15 @@ class LayoutPrimitivesParityTest {
         rule.onNodeWithTag("vertical").assertWidthIsEqualTo(1.5.dp).assertHeightIsEqualTo(56.dp)
         // Without a bounded height, a vertical rule keeps the web separator's 1.5rem minimum.
         rule.onNodeWithTag("unbounded").assertHeightIsEqualTo(LumenDividerVerticalMinHeight)
-        // Only the test tag and the fill's shape: no text, description, role or action to announce.
-        val decorative = setOf(SemanticsProperties.TestTag, SemanticsProperties.Shape)
-        for (tag in listOf("horizontal", "vertical")) {
-            rule.onNodeWithTag(tag).assert(SemanticsMatcher("carries no accessibility semantics") { node ->
+        // Modifier.background exposes shape and color for inspection. Neither is announced.
+        val decorative = setOf(SemanticsProperties.TestTag, SemanticsProperties.Shape, SemanticsProperties.BackgroundColor)
+        for (tag in listOf("horizontal", "vertical", "unbounded")) {
+            val divider = rule.onNodeWithTag(tag)
+            divider.assert(SemanticsMatcher("carries no accessibility semantics") { node ->
                 node.config.all { it.key in decorative }
             })
+            val fill = divider.fetchSemanticsNode().config[SemanticsProperties.BackgroundColor]
+            assertEquals(LumenNamedThemes.Signal.light.line, fill())
         }
     }
 
@@ -197,6 +245,29 @@ class LayoutPrimitivesParityTest {
         assertTrue(abs((fillDay - fillFortnight).value) <= 1f)
         assertTrue(fillDay > hugFortnight)
         days[0].assertIsSelected()
+    }
+
+    @Test fun bothTextOverloadsRespectAlignmentAndLineLimits() {
+        rule.setContent { LumenTheme {
+            Column {
+                val long = "An intentionally long label that must fit on one line"
+                LumenText(
+                    long, Modifier.width(70.dp).testTag("bounded"),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End
+                )
+                LumenText(
+                    buildAnnotatedString { append(long) }, Modifier.width(70.dp).testTag("fitted"),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 16.sp)
+                )
+            }
+        } }
+        for (tag in listOf("bounded", "fitted")) {
+            val layout = textLayout(tag)
+            assertEquals(1, layout.lineCount)
+            assertEquals(TextAlign.End, layout.layoutInput.style.textAlign)
+            assertTrue(layout.isLineEllipsized(0))
+        }
     }
 
     private fun textLayout(tag: String): TextLayoutResult {

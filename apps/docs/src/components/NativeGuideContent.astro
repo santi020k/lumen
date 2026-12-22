@@ -3,9 +3,11 @@ import { Badge, ButtonLink, Card, CodeTabs, Icon, Link } from '@santi020k/lumen-
 
 import { type NativeGuideTopic, nativeAiPrompts } from '../data/native-guide-topics'
 import { getPlatformGuide } from '../data/platforms'
+import { lumen7 } from '../data/release-state'
 import DocsLayout from '../layouts/DocsLayout.astro'
 
 import CodeBlock from './CodeBlock.astro'
+import InstallCommandList from './InstallCommandList.astro'
 import NativeGuideNavigation from './NativeGuideNavigation.astro'
 
 interface Props {
@@ -14,6 +16,15 @@ interface Props {
 
 const { topic } = Astro.props
 const guide = getPlatformGuide(topic.platform)
+const appExamples = { apple: 'swift', android: 'compose', 'react-native': 'app' }
+const versionedExamples = new Set(['manifest', 'products', 'widget', 'install', 'wear'])
+const setupExamples = guide.codeExamples
+  .filter(example => !['pnpm', 'npm', 'xcode'].includes(example.value))
+  .map(example =>
+    !lumen7.published && versionedExamples.has(example.value)
+      ? { ...example, label: `${example.label} · ${lumen7.label}` }
+      : example
+  )
 const nativeAiPrompt = nativeAiPrompts[topic.platform]
 const topicLabels = { installation: 'Installation', theming: 'Theming', ai: 'Build with AI' }
 
@@ -44,6 +55,12 @@ const sectionLabels = {
       <h2 id="installation-title">Install and configure</h2>
       <p>{guide.installNote}</p>
     </div>
+    <InstallCommandList packageName={guide.packageName} />
+    {topic.platform === 'android' && (
+      <p>
+        <Link href="/docs/packages#packages-android">Copy dependencies for Wear OS, icons, phone fields, QR codes and fonts</Link>
+      </p>
+    )}
     {guide.prerequisites && (
       <Card as="section" class="platform-prerequisites" variant="muted" aria-labelledby="prerequisites-title">
         <div>
@@ -73,7 +90,8 @@ const sectionLabels = {
     <CodeTabs
       recoveryLabel="Select and copy the complete example"
       ariaLabel={`${guide.label} setup examples`}
-      items={guide.codeExamples}
+      initialValue={appExamples[topic.platform]}
+      items={setupExamples}
       storageKey={`lumen-${guide.id}-setup`}
     />
   </section>

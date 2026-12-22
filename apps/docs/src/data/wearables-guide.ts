@@ -1,5 +1,7 @@
 import releaseManifest from '../../../../registry/release-manifest.json' with { type: 'json' }
 
+import { swiftPackageIdentity, swiftPackageUrl, swiftPackageVersion } from './swift-package'
+
 interface WearableCodeExample {
   code: string
   label: string
@@ -8,7 +10,7 @@ interface WearableCodeExample {
 }
 
 export const wearableReleaseNote =
-  'These examples follow the Lumen 6 release plan. Confirm the matching Swift tag and Maven Central artifacts are published before pinning them. The source playgrounds can run from this checkout without a published package.'
+  'These examples use Lumen 7, including the separate icon products. Confirm the matching Swift tag and Maven Central artifacts are published before pinning them. The source playgrounds can run from this checkout without a published package.'
 
 export const wearableComponentLinks = [
   { name: 'Action', slug: 'wearable-action', summary: 'One essential action with a concise accessible name.' },
@@ -41,12 +43,13 @@ export const wearableSetupExamples: WearableCodeExample[] = [
   {
     code: `// Package.swift: dependency and product for your existing watch target.
 .package(
-    url: "https://github.com/santi020k/lumen",
-    exact: "${releaseManifest.release.swift.tag.slice(1)}"
+    url: "${swiftPackageUrl}",
+    exact: "${swiftPackageVersion}"
 )
 
-// In that target's dependencies:
-.product(name: "LumenUI", package: "lumen")`,
+// In that target's dependencies. Add LumenIcons for the catalog icons the screen below uses.
+.product(name: "LumenUI", package: "${swiftPackageIdentity}"),
+.product(name: "LumenIcons", package: "${swiftPackageIdentity}")`,
     label: 'Swift Package Manager',
     language: 'swift',
     value: 'swift'
@@ -61,6 +64,8 @@ android {
 
 dependencies {
     implementation("com.santi020k:lumen-compose-wear:${releaseManifest.release.compose.version}")
+    // Catalog icons such as LumenIcons.Plus.
+    implementation("com.santi020k:lumen-compose-icons:${releaseManifest.release.compose.version}")
     // Keep the application's Activity Compose dependency and Compose BOM.
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.runtime:runtime-saveable")
@@ -74,7 +79,8 @@ dependencies {
 
 export const wearableScreenExamples: WearableCodeExample[] = [
   {
-    code: String.raw`import LumenUI
+    code: String.raw`import LumenIcons
+import LumenUI
 import SwiftUI
 
 @main
@@ -145,7 +151,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIconSize
 import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenTextVariant
@@ -190,7 +196,7 @@ class RoundsActivity : ComponentActivity() {
                             dimension = 88.dp
                         ) {
                             LumenIcon(
-                                LumenIconName.Plus,
+                                LumenIcons.Plus,
                                 contentDescription = null,
                                 size = LumenIconSize.Lg
                             )

@@ -13,7 +13,7 @@
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--brand-soft));
     color: var(--ui-stat-tone-color, hsl(var(--brand)));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     line-height: 1;
   }
 }

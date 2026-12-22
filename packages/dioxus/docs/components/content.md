@@ -15,9 +15,9 @@ Shared renderer notes:
   returns whether it succeeded.
 - `dioxus::prelude` also exports a `Code` type (keyboard codes). When both preludes are glob
   imported, write the component as `lumen_dioxus::Code`.
-- `FormattedNumber`, `FormattedDate`, and the percentages in `ImageComparison` and `MediaViewport`
-  format with English (`en`) data compiled into the crate, because Dioxus Native has no `Intl`.
-  The output matches Node's `Intl` for `en`; other locales currently format as `en`.
+- `FormattedNumber` and percentages in `ImageComparison` and `MediaViewport` use the default
+  `locale-data` feature for localized readings on every renderer. Without it, numbers use English.
+  `FormattedDate` always uses English and UTC.
 - Dioxus Native delivers mouse, keyboard, and input events, but not `onmounted`, pointer, resize,
   or image load events. Drags use mouse events there and fall back to a fixed `drag_extent`, and
   focus moves only on the web and desktop.
@@ -174,7 +174,7 @@ rsx! {
         storage_key: "package-manager",
         items: vec![
             CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-            CodeTabsItem::new("toml", "lumen-dioxus = \"6.1\"").language("toml"),
+            CodeTabsItem::new("toml", "lumen-dioxus = \"7.0\"").language("toml"),
         ],
     }
 }
@@ -319,13 +319,15 @@ rsx! {
 Compact numbers, units, and ambiguous currency symbols add a screen-reader reading, such as
 "1.2 thousand US dollars" for "$1.2K". The reading is localized too, and currency ambiguity is
 determined from the symbol shown in that locale. Omitted, malformed, oversized, and unsupported
-language tags use English. ICU4X and generated CLDR unit patterns provide locale behavior on every
+language tags use English. Disabling the default `locale-data` feature keeps English for all
+locales. With it, ICU4X and generated CLDR unit patterns provide locale behavior on every
 renderer without requiring JavaScript. See the crate README's number-localization notes for
 the pinned dependency and generator policy.
 
 ## Image
 
-A responsive image with Lumen's fit, radius, and dark-mode treatments.
+A responsive image with Lumen's fit, radius, and dark-mode treatments. Set `transition_name`
+to the same unique value in both views to share the image during a browser view transition.
 
 ```rust
 rsx! {
@@ -383,7 +385,11 @@ pointer; Dioxus Native cannot measure the frame, so a drag moves it by the drag 
 
 ## InstallCommand
 
-A one-line command with a copy button.
+A one-line command with a copy button. Pass `managers: true` with package names or arguments
+in `command` to let readers choose pnpm, npm, yarn or bun. The default operation is
+`InstallOperation::Add`. Use `InstallOperation::Dev` for development dependencies and
+`InstallOperation::Exec` for a package runner. The selection is shared within the application
+and restored from browser storage where available.
 
 ```rust
 rsx! {
@@ -477,7 +483,9 @@ rsx! {
 
 ## MediaThumbnail
 
-A selectable thumbnail: a toggle button with a preview, label, order badge, and state.
+A selectable thumbnail with a preview, label, order badge, and state. Set `transition_name`
+on the thumbnail to share the entire button between browser views, or on its `Image` to
+share just the preview.
 
 ```rust
 rsx! {
@@ -769,7 +777,8 @@ Item quotes are plain text in a paragraph; use children for rich quotes.
 
 ## Typography
 
-Applies Lumen's type scale to plain HTML content.
+Applies Lumen's type scale to plain HTML content. Without a variant it styles article content:
+headings, paragraphs, and lists. With a `variant`, it applies one type role to its text.
 
 ```rust
 rsx! {
@@ -777,7 +786,16 @@ rsx! {
         h2 { "Getting started" }
         p { "Render LumenStyles once, then use the components." }
     }
+    Typography { variant: TextRole::Display, h1 { "Ship calm interfaces" } }
+    Typography { variant: TextRole::Lead, p { "One stylesheet, every renderer." } }
 }
 ```
 
-Takes `class`, global attributes, and children. Renders identically on every renderer.
+| Prop      | Type               | Default | Description                                                                                                   |
+| --------- | ------------------ | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `variant` | `Option<TextRole>` | `None`  | `Display`, `Headline`, `Title`, `TitleSm`, `Lead`, `Body`, `BodyMd`, `BodySm`, `Label`, `Caption`, or `Micro` |
+
+Heading roles (`Display` to `TitleSm`) use the theme's heading face, weight, and tracking. A single
+heading or paragraph inside a variant takes its size and drops its margin, so pick the element for
+the document outline and the variant for the look. Also takes `class`, global attributes, and
+children. Renders identically on every renderer.

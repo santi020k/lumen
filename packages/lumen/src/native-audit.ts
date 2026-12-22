@@ -343,18 +343,32 @@ const inspectSdkChecks = async (
 
   const installedPlatforms = await readdir(join(sdkRoot, 'platforms')).catch(() => [])
 
-  const hasPlatform = (api: number): boolean =>
-    installedPlatforms.some(name => name === `android-${api}` || name.startsWith(`android-${api}.`))
+  const hasPlatform = (api: number, requirement: 'minimum' | 'same-major'): boolean => {
+    const major = Math.trunc(api)
+    const minimumMinor = Number(String(api).split('.')[1] ?? 0)
+
+    return installedPlatforms.some(name => {
+      const version = /^android-(\d+)(?:\.(\d+))?$/u.exec(name)
+
+      if (!version) return false
+
+      const installedMajor = Number(version[1])
+
+      if (installedMajor !== major) return requirement === 'minimum' && installedMajor > major
+
+      return Number(version[2] ?? 0) >= minimumMinor
+    })
+  }
 
   const requiredPackages: { available: boolean; id: string; path: string; status: NativePreflightStatus }[] = [
     {
-      available: hasPlatform(toolchain.compileSdk),
+      available: hasPlatform(toolchain.compileSdk, 'minimum'),
       id: 'compile-sdk',
       path: join(sdkRoot, 'platforms', `android-${toolchain.compileSdk}`),
       status: 'failure'
     },
     {
-      available: hasPlatform(toolchain.instrumentationApi),
+      available: hasPlatform(toolchain.instrumentationApi, 'same-major'),
       id: 'instrumentation-sdk',
       path: join(sdkRoot, 'platforms', `android-${toolchain.instrumentationApi}`),
       status: 'warning'

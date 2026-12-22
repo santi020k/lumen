@@ -57,9 +57,11 @@ test('docs delivery accepts only the same revision and exact built archive', asy
 
 test('docs deployment caches dependencies only on main and always rebuilds the site', async () => {
   const workflow = await readFile(new URL('../workflows/deploy-docs.yml', import.meta.url), 'utf8')
-  const build = workflow.split('  build:\n')[1].split('  build-and-deploy:\n')[0]
+  const build = workflow.split('  build:\n')[1].split('  deploy:\n')[0]
 
   assert.match(build, /if: github.ref == 'refs\/heads\/main'/u)
+
+  assert.match(build, /cache-save: default-branch/u)
 
   assert.match(build, /task-cache-key: docs-dependencies-main/u)
 
@@ -67,9 +69,12 @@ test('docs deployment caches dependencies only on main and always rebuilds the s
 
   assert.match(build, /pnpm exec turbo run build --filter='@santi020k\/lumen-docs\^\.\.\.'/u)
 
-  assert.match(build, /pnpm --filter @santi020k\/lumen-docs run build/u)
+  const render = build.indexOf('\n        run: pnpm --filter @santi020k/lumen-docs exec astro build\n')
+  const archive = build.indexOf('docs-deployment-artifact.mjs record')
 
-  assert.ok(build.indexOf('Build fresh docs') < build.indexOf('Bind the built archive'))
+  assert.ok(render >= 0, 'Each deployment must render fresh docs with Astro')
 
-  assert.doesNotMatch(build, /if:.*cache-hit/u)
+  assert.ok(archive > render, 'The archive must be recorded after the fresh render')
+
+  assert.doesNotMatch(build, /cache-hit/u)
 })

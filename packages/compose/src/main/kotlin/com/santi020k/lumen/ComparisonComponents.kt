@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -107,7 +108,7 @@ fun LumenImageComparison(
                             .border(1.dp, colors.line, CircleShape)
                             .clearAndSetSemantics {},
                         contentAlignment = Alignment.Center
-                    ) { LumenGlyph(LumenIconName.ChevronsLeftRight, 16.dp, colors.ink) }
+                    ) { LumenGlyph(LumenChromeIcons.ChevronsLeftRight, 16.dp, colors.ink) }
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -151,8 +152,10 @@ private fun LumenComparisonSlider(position: Float, enabled: Boolean, label: Stri
     val colors = LocalLumenTheme.current.colors
     val interaction = remember { MutableInteractionSource() }
     val active = if (enabled) colors.brand else colors.inkMuted
+    val slider = remember { SliderState(position) }
+    slider.value = position
     Slider(
-        value = position,
+        state = slider,
         onValueChange = { if (enabled) onValueChange(it) },
         enabled = enabled,
         interactionSource = interaction,

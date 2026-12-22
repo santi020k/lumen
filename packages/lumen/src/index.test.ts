@@ -88,6 +88,8 @@ describe('@santi020k/lumen umbrella package', () => {
       'share',
       'code-example',
       'article-reading',
+      'legal-page',
+      'support-feedback',
       'site-search-dialog',
       'image-viewer',
       'page-header',
@@ -297,6 +299,34 @@ describe('@santi020k/lumen umbrella package', () => {
     }
   })
 
+  it('installs the shared captcha controller for Astro and Elements and the legal page with its CSS', async () => {
+    const cwd = await mkdtemp(join(tmpdir(), 'lumen-forms-'))
+
+    try {
+      for (const target of ['astro', 'elements'] as const) {
+        const captcha = await addLumenRegistryItem('captcha-field', { cwd, dryRun: true, target })
+
+        expect(captcha.files).toContain('src/lumen/captcha-controller.ts')
+        expect(captcha.files).toContain(`src/lumen/captcha-field.${target === 'astro' ? 'astro' : 'html'}`)
+        expect(captcha.files.includes('src/lumen/captcha-field.ts')).toBe(target === 'elements')
+      }
+
+      const feedback = await addLumenRegistryItem('support-feedback', { cwd, target: 'astro' })
+      expect(feedback.added).toEqual(['src/lumen/support-feedback.astro', 'src/lumen/support-feedback.css'])
+      const feedbackSource = await readFile(join(cwd, 'src/lumen/support-feedback.astro'), 'utf8')
+      expect(feedbackSource).toContain('action={action}')
+      expect(feedbackSource).toContain('name="message"')
+      expect(feedbackSource).toContain('<slot />')
+
+      const legal = await addLumenRegistryItem('legal-page', { cwd, target: 'astro' })
+
+      expect(legal.added).toEqual(['src/lumen/legal-page.astro', 'src/lumen/legal-page.css'])
+      expect(await readFile(join(cwd, 'src/lumen/legal-page.astro'), 'utf8')).toContain('<slot />')
+    } finally {
+      await rm(cwd, { recursive: true, force: true })
+    }
+  })
+
   it('installs content-flow compositions for all web adapters', async () => {
     const cwd = await mkdtemp(join(tmpdir(), 'lumen-content-flow-'))
 
@@ -381,7 +411,11 @@ describe('@santi020k/lumen umbrella package', () => {
           const stylesheet = await readFile(stylesheetPath, 'utf8')
 
           expect(result.added).toEqual(
-            ['src/lumen/lumen-template.css', `src/lumen/${templateName}.${extension}`].sort()
+            [
+              'src/lumen/lumen-template.css',
+              `src/lumen/${templateName}.${extension}`,
+              ...(templateName === 'auth-onboarding' ? ['src/lumen/auth-resend.ts'] : [])
+            ].sort()
           )
           expect(source).toContain(sourceMarkers[templateName])
           const loginMarkers =
@@ -389,6 +423,10 @@ describe('@santi020k/lumen umbrella package', () => {
               ? [
                   'Welcome back',
                   'Check your inbox',
+                  'data-auth-resend',
+                  target === 'elements' ? 'lumen-input-otp' : 'InputOTP',
+                  'captcha',
+                  'OAuth',
                   'Try another way',
                   'These visual examples do not send codes or sign you in.'
                 ]

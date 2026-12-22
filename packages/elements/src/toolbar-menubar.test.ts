@@ -10,7 +10,7 @@ interface ToggleIntentRecord {
 }
 
 beforeAll(() => {
-  defineLumenElements()
+  defineLumenElements(['Toolbar', 'Menubar', 'Button', 'ButtonLink', 'Link', 'Toggle', 'ToggleGroup'])
 })
 
 afterEach(() => {

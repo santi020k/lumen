@@ -26,7 +26,7 @@ Start with the [web theme authoring guide](docs/community-web-themes.md). A comm
 ## Local Setup
 
 For the full workspace, use Node.js 22.23.4+, 24.15.0+, or 26+ and the pnpm version pinned in
-`package.json` (currently 12.25.1). The installed Astro toolchain requires at least Node.js 22.23.4
+`package.json` (currently 12.30.1). The installed Astro toolchain requires at least Node.js 22.23.4
 for the docs app. This contributor requirement does not change the supported runtimes of published packages.
 
 ```bash
@@ -35,7 +35,8 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 2.0.0](https://github.com/santi020k/quality/releases/tag/v2.0.0) before running the hook installer.
+Install [Quality CLI 4.5.0](https://github.com/santi020k/quality/releases/tag/v4.5.0) before running the hook installer.
+`.quality-version` pins that release, and newer 4.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
 file before changing it.
@@ -46,46 +47,49 @@ file before changing it.
 2. Keep the change scoped to the affected package or docs area.
 3. Update tests or examples when behavior changes.
 4. Run the smallest useful validation command.
-5. Add a changeset for user-visible package changes.
+5. Add a change file with `pnpm changeset` for user-visible package changes.
 6. Use the pull request template and note any commands you could not run.
 
-Changesets skips private workspace packages. Do not mix a private package such as
-`@santi020k/lumen-templates` with public packages in one changeset; keep its notes separate.
-Run `pnpm exec changeset status` to confirm the pending release plan. The release-scope tests also
-check that the repository's pending changesets can be resolved.
+`pnpm changeset` runs `quality release add`, which writes a Markdown change file to `.changeset/`.
+Name public packages only: private workspace packages such as `@santi020k/lumen-templates` are not
+released, and Quality rejects a change file that names one. Run `quality release status` to confirm
+the pending release plan. The release-scope tests also check that the pending change files resolve.
 
 ## Recipe or component
 
-A composition of existing public components starts as a recipe: a documented example, a
-[consumer UI recipe](docs/consumer-ui-recipes.md), or a `lumen add` starter. Consumers own the copy
-and can bend it to their product. Promote a composition to a component only when all four hold:
+Lumen aims to be the most complete library its consumers could want, so when a composition saves
+them real work, ship it as a component. Prefer a component when any of these holds:
 
-1. **Repeated need.** At least three consumer projects build their own version. Record the count
-   and its source, such as a consumer survey, in the
-   [open backlog](docs/feature-roadmap.md#open-backlog) item.
-2. **Behavior across parts.** It coordinates something between its parts that every consumer would
-   otherwise wire by hand: shared state, focus handoff, a keyboard model, ARIA relationships, or a
-   change of form at a breakpoint. A composition that only arranges and styles its parts stays a
-   recipe.
-3. **A small API.** A few props plus slots or children describe it. If it needs configuration
-   objects, several render callbacks, or options that differ in every project, keep it a recipe.
-4. **One contract for every web adapter.** Astro, React and Elements can deliver it from a contract
-   in `packages/core`, and Dioxus can port it (`pnpm run check:dioxus-coverage` requires a port for
-   each registry component). Native adapters map it to their platform conventions, or the backlog
-   records the gap.
+1. **Two consumers or a clear need.** Two projects build their own version, or the surface is one
+   most products need (an About screen, a feedback form, a settings row). Record the consumers in
+   the [open backlog](docs/feature-roadmap.md#open-backlog) item when there is one.
+2. **Wiring consumers would repeat.** It coordinates state, focus, validation, confirmation,
+   accessibility relationships, or a change of form across its parts.
+3. **Polish consumers would skip.** It bakes in details that copies drift on: input limits,
+   loading and error states, Dynamic Type, reduced motion, localization hooks, test identifiers.
 
-When a composition qualifies:
+Keep it a recipe (a documented example, a [consumer UI recipe](docs/consumer-ui-recipes.md), or a
+`lumen add` starter) only when it carries product rules no other project shares, such as domain
+validation, review workbenches or imports, or when every project would configure it differently.
 
-- Add a mode to the component that already owns the surface, plus small companion parts, instead of
+A component can start on the platform that needs it. A native-only component is fine: name the
+platform in its README entry and record the missing adapters in the backlog, so parity is a plan
+rather than a blocker. When a web adapter ships it, Astro, React and Elements share a contract in
+`packages/core`, and Dioxus ports it (`pnpm run check:dioxus-coverage` requires a port for each
+registry component).
+
+Shape every component the same way:
+
+- Take labels, links and actions as parameters, so every product localizes and routes it in its
+  own way. Use Lumen's own types and tokens rather than any consumer's store or helpers.
+- Add a mode to the component that already owns the surface, plus small companion parts, before
   wrapping several components in a new one. Keep every part public and usable on its own.
-- Put shared behavior in a core controller and let each adapter own its lifecycle.
+- Put shared behavior in a core controller or a tested model, and let each adapter own its
+  lifecycle.
 - Prefer platform features such as popover, dialog and details, so the component keeps its basic
   behavior without JavaScript.
-- Migrate the recipes and starters that motivated it in the same release, so they don't drift from
-  the component, and remove the backlog item.
-
-Page layouts, flows that carry product rules (domain validation, review workbenches, imports), and
-compositions whose only shared logic is layout remain recipes.
+- Migrate the recipes, starters and consumer copies that motivated it in the same release, so they
+  don't drift from the component, and remove the backlog item.
 
 **Worked example: the responsive Sidebar.** The 2026-11-30 consumer survey found six projects
 building their own sidebar items and settings rows, and a sidebar that collapses on narrow screens
@@ -115,7 +119,47 @@ pnpm run validate
 
 Use `pnpm run check:affected` for the normal development loop. It compares the current branch with
 `origin/main`, runs build, typecheck, and tests only for changed packages and their downstream
-consumers, then lints and spell-checks the changed files. The pre-push hook uses the same command.
+consumers, then lints and spell-checks the changed files.
+
+### Before pushing
+
+Install the managed hooks with `quality hooks install` after cloning. Every push runs the steps in
+`quality.yml` in order and stops on failure. Use `quality ci plan` to inspect them, `quality ci local`
+or `pnpm run pre-push` to run them without pushing, and `quality ci local --step N` to reproduce a
+failed step. Keep this list aligned with the workflows when adding a check.
+
+The workspace step runs `pnpm run validate`. If it already passed on the same clean tree, this step
+restores the build outputs from the workspace cache where available. On a retry of the same
+single-branch fast-forward push, Quality verifies the base and head commits and the clean checkout.
+For four hours, the hook can reuse successful platform, browser and consumer checks in that worktree
+when the command and runtime match. A failed or interrupted step runs again. Manual runs always
+execute those checks and invalidate their previous results. New branches and pushes with multiple
+refs run the full set.
+
+Dependency setup, release checks, Rust advisory checks, visual baseline comparison, deployment
+preparation and performance budgets run on every push. GitHub still runs its full selected checks.
+
+- Install the pinned Quality and pnpm versions and the workspace dependencies. The hook installs
+  matching Playwright browsers and caches the pinned Rust audit utility in the user cache. It
+  checks Node 22 and 24, using the active runtime and a second runtime from nvm or pnpm.
+- Release branches resolve the packages pending publication. Feature branches check change files
+  against `origin/main`. A GitHub pull request label is unavailable to the local hook.
+- Install stable Rust with Clippy, rustfmt, the `wasm32-unknown-unknown` target and the crates'
+  minimum toolchains. Build products stay under the user cache outside the checkout.
+- On macOS install CocoaPods and full Xcode with the iOS and watchOS 27.2 simulator runtimes.
+  Set `DEVELOPER_DIR` to choose an Xcode. The hook prefers Xcode 27.2 when available and creates
+  disposable devices for the Watch, iPhone and iPad checks. Other installed Xcode versions can
+  run the local tests. Release approval still requires the verified CI toolchain. Other systems
+  leave Apple and Darwin screenshot checks to macOS CI.
+- For Android install JDK 21, SDK command-line tools, platform-tools, platforms 37.0 and 37.1,
+  build-tools 36.0.0, the React Native NDK, the emulator and the Android 35 Google APIs image
+  for the host architecture. Set `ANDROID_HOME` and `JAVA_HOME` for custom installations.
+  The device tests run in a separate emulator with a private data directory. Gradle builds
+  the test APKs. The hook runs each one through the private adb server and requires a
+  successful test count for every module with instrumentation tests.
+
+Run the gate from the revision you intend to push. Local checks do not sign, publish, change
+production data or replace CI approval of the exact revision.
 
 Set `TURBO_SCM_BASE` and, when needed, `TURBO_SCM_HEAD` to compare another range. Use the individual
 `build:affected`, `typecheck:affected`, `test:affected`, and `lint:affected` commands when iterating
@@ -178,7 +222,7 @@ dependencies, workflow tooling, and unmapped paths select the complete Apple sui
 named check remains present: unaffected modes verify the successful classification on Linux. Missing
 classification, invalid outputs, and incomplete selected capture shards fail the gate.
 
-Same-repository `release/` and `changeset-release/` pull requests and manual Apple workflow runs
+Same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple workflow runs
 continue to execute every Apple check on macOS. Signing additionally requires `Apple full qualification`,
 which succeeds only after every selected native and visual surface has run; unaffected PR check results
 cannot stand in for full release evidence. The complete release validation and exact-revision
@@ -204,7 +248,8 @@ run `pnpm exec pawl sync` after changing the policy and commit the result instea
 ```bash
 pnpm run lint            # pawl check on the whole repository
 pnpm run lint:fix        # pawl fix
-pnpm run lint:affected   # Pawl and cspell on changed files
+pnpm run lint:affected   # Pawl and Tilde on changed files, Astro Doctor on changed docs templates
+pnpm run lint:astro      # Astro Doctor on the docs app
 pnpm run check:pawl      # repository-level gate
 ```
 
@@ -216,10 +261,20 @@ import it; `test:pawl` fails if a repository file starts importing another works
 `pawl` task; `quality check --only pawl --require-checks` exercises that integration.
 `pnpm run test:pawl` covers its reporting.
 It rejects a Pawl baseline, warnings, and runs where Biome or ESLint didn't execute.
-The pre-commit hook runs `pawl fix`, `pawl check`, and cspell on staged files.
+The pre-commit hook runs `pawl fix` and Tilde on staged files. `pawl fix` fails on every finding
+it can't fix, with the same exit code as `pawl check`, so a second check would only repeat it.
 
 Warnings fail every check and no baseline is accepted. Fix the code instead of suppressing a rule;
 a necessary suppression needs a one-line reason beside it.
+
+[Astro Doctor](https://doctor.santi020k.com) checks the docs app's templates, and its warnings fail
+too. `apps/docs/.astro-doctor-baseline.json` records the 39 findings that predate it, mostly
+`set:html` on build-time markup in internal fixture pages. Remove an entry when you fix its finding
+and never add one for new code; `astro-doctor baseline prune` drops the entries that no longer match.
+
+The docs `postbuild` runs `santi-og audit`, which fails the build on social image and metadata
+errors. Quality's `og-audit` task reports the same audit by route after `validate:repo` builds the
+docs; after a docs build, `quality check --only og-audit` runs it alone.
 
 Generators pass their output through `scripts/format-generated.mjs`, so generated files match Biome
 and their `--check` modes compare formatted content.
@@ -229,10 +284,12 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v2.1.0 source revision
-`b456ccc07a80cac227cc314be16c8309557ea8e6`. The separate **Quality impact plan** workflow installs
-the checksum-verified 2.0.0 release binary with the v2.0.0 installer from
-`ff490e9efbd5fdfbdb1e6c404f1741d04c57f585`. It records a shadow plan
+All shared Quality workflows and setup actions are pinned to the published v4.5.0 source revision
+`3705db634bd082c1b08a7ab688730a638ff918d5`. Workflows that run the CLI itself use
+`santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
+pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
+outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate
+**Quality impact plan** workflow records a shadow plan
 for each pull request without installing the Lumen workspace or delaying the existing CI lanes.
 Same-repository release branches and manual runs request the full configured graph. Invalid policy
 fails; unknown/shared paths or unavailable comparison history select every configured surface.
@@ -243,7 +300,7 @@ or release approval gates. Its commands require their existing platform toolchai
 its batches automatically or narrow release qualification until repository contracts, browser suites,
 artifact ownership, and every required result have been mapped and qualified against full runs.
 Turbo still controls workspace task caching; Quality plans do not authorize reuse of arbitrary
-results or release artifacts. Reviewed Changesets remain the source of version intent and changelogs.
+results or release artifacts. Reviewed change files remain the source of version intent and changelogs.
 
 ```bash
 quality impact plan --base origin/main --head HEAD --format json
@@ -251,16 +308,28 @@ quality impact plan --full --format json
 node --test scripts/quality-impact.test.mjs
 ```
 
-The integration tests require the published 2.0.0 CLI on `PATH`, or its absolute path in `QUALITY_BIN`.
+The integration tests require the Quality release that `.quality-version` pins on `PATH`, or its
+absolute path in `QUALITY_BIN`.
 They cover consumers, shared foundations, unknown paths, renames, deletions, empty changes, full
 selection, and malformed policies. Restore the existing full workflow if a selection cannot be proven;
 an empty or failed plan must never stand in for passing validation.
 
-Docs deployment builds once, then uploads a seven-day archive with its source revision and SHA-256
+Docs deployment starts with `quality deploy plan`, which compares the docs with their last
+recorded deployment before anything is installed. The `deploy` section of `quality.yml` lists the
+docs package, its workspace dependencies, and the repository files the build reads, so a commit that
+changes none of them skips the build, and a failed deployment stays pending until a run delivers it.
+When a new build reads another repository file, add it to the target's `inputs`; `quality deploy plan`
+names changed files that no target uses. Dispatch the workflow with `force` after rotating a secret.
+
+The build job builds once, then uploads a seven-day archive with its source revision and SHA-256
 digest. Each build attempt has its own artifact name. The protected deployment job downloads the exact
 artifact ID returned by its build job, rechecks release approval, and verifies both the archive and the
-independently passed build-job digest before extraction. Production runs serialize without cancelling delivery. Rerun failed jobs to retry delivery or smoke checks
-without rebuilding. If the artifact expires, rerun the complete workflow at the intended revision.
+independently passed build-job digest before extraction. `quality deploy run` then writes
+`release.json` with the commit, deploys to Cloudflare Pages, checks that the public pages answer and
+serve that commit, and records a `production-docs` GitHub deployment. Quality's
+`inspect-metadata` Action then reads the social and search metadata of the live home page and the
+first pages of its sitemap with the OG version the catalog pins, and fails the job on errors and
+warnings. Production runs serialize without cancelling delivery. Rerun failed jobs to retry delivery or live checks without rebuilding. If the artifact expires, rerun the complete workflow at the intended revision.
 Every new workflow run builds fresh docs; clock, network, and Git metadata inputs are not assumed
 cache-safe. The main-only deployment job caches dependency builds in a dedicated Turbo cache
 namespace bound to the resolved Node, pnpm, OS, and architecture. It then runs the docs build directly,
@@ -292,26 +361,30 @@ the interaction suite instead of compiling routes during browser actions. Failed
 traces, screenshots, and reports for seven days.
 Linux browser setup uses the runner's existing canonical HTTPS Ubuntu fallback when Azure or EC2
 HTTP mirrors are present. It preserves other mirrors, package signatures, TLS verification, and
-bounded network retries. Browser-cache hits still install required operating-system dependencies.
+bounded network retries. Browser-cache hits still install the operating-system packages the browsers
+need. apt reuses the package files earlier runs fetched, cached per runner image with older entries
+as a fallback, and downloads only the files that are missing or out of date.
 Quality's pinned pnpm setup action restores Turbo task outputs, while Java setup caches Gradle
 dependencies. Cache hits accelerate work but never replace the required checks or release approval.
 GitHub shares a cache saved from `main` with every pull request, but keeps a cache saved by a pull
 request private to it. The `Seed CI caches` workflow therefore saves the pnpm store, Playwright
 browsers, Compose Gradle dependencies, and Swift build directories from `main` whenever their inputs
-change, using the keys the pull request jobs compute. Pull requests whose lockfile and Gradle files
+change, using the keys the pull request jobs compute. It also runs daily, because the browser system
+packages follow the runner image. Pull requests whose Playwright version, lockfile and Gradle files
 match `main` then only read those caches, and Apple pull request jobs never write Swift builds. Keep
 the keys in both places identical; `scripts/workflow-scope.test.mjs` enforces it. Run the workflow
 manually from `main` to reseed after GitHub evicts unused entries.
-The build matrix installs Chromium before affected package tests; Turbo passes the cached browser
-location to those tests without using the machine-specific path as a cache key. Motion browser
-tests depend on their own preview build as well as dependency package builds.
+Workspace package tests run without a browser. The motion app's browser suite is its `test:browser`
+script, which the motion lane of the browser contracts runs after building the preview, and the build
+matrix installs Chromium only for the accessibility suites on the 22.x line.
 The matrix limits concurrent Turbo tasks to half the runner's logical CPUs because each Vitest
 suite uses two workers. `LUMEN_VITEST_MAX_WORKERS` raises that bound for a run that owns its machine,
 as the CI coverage lane does. Parallel Playwright suites use two workers locally and up to four in
-CI; `LUMEN_PLAYWRIGHT_WORKERS` overrides both. Node 24 runs build and test only, while Node 22 runs
-the full task set. The native catalog check runs the Android and Apple capture scripts in
-sequence because both launch a subprocess for each fixture interaction. This keeps the capture
-checks within their individual timeouts under load.
+CI. The docs screenshot suite caps workers at two on GitHub's macOS runners to leave room for
+Chromium to capture full pages. `LUMEN_PLAYWRIGHT_WORKERS` overrides these defaults. Node 24 runs
+build and test only, while Node 22 runs the full task set. The native catalog check runs the Android
+and Apple capture scripts in sequence because both launch a subprocess for each fixture interaction.
+This keeps the capture checks within their individual timeouts under load.
 Run `pnpm run ci:preflight` locally for the same early feedback; `pnpm run validate` remains the
 complete release gate.
 Linux browser setup configures 30-second APT connection/data timeouts and two retries per failed
@@ -319,18 +392,39 @@ file before installing system dependencies. When the image's mirror list contain
 Ubuntu HTTPS archive, setup removes its repeatedly stalled Azure HTTP mirror entry and retains
 the configured fallback entries. Package signature checks and TLS verification remain enabled.
 
-The Swift API baseline builds only arm64 because its symbol extraction targets arm64 on every
-Apple SDK. It still checks all supported platforms and both public modules against the unchanged
-classified baselines. This avoids compiling architectures the API checker does not consume.
-Apple CI runs `pnpm run check:swift-package-candidate --check-api-baseline` to check those same
-baselines from the clean tagged consumer's compiled modules, avoiding duplicate library builds.
-Use `pnpm run check:swift-api-baseline` for a standalone source check; baseline updates always
-build repository sources. No compiled consumer products are restored from cache.
+The Swift API baselines cover `LumenUI`, `LumenTokens`, `LumenIcons`, `LumenPhone` and `LumenFonts`
+on macOS, iOS, tvOS, visionOS and watchOS, plus `LumenWidgetUI` on macOS, iOS and watchOS.
+Apple CI runs `pnpm run check:swift-package-candidate --check-api-baseline` to extract arm64 symbol
+graphs from the clean tagged consumer's compiled modules. It reuses that run's products across
+modules. No compiled consumer products are restored from cache.
+
+Use `pnpm run check:swift-api-baseline` for a standalone source check. Baseline updates always
+build repository sources. To regenerate one module, run
+`pnpm run generate:swift-api-baseline --module LumenIcons` with its module name. The icon baseline
+lists identical supported declarations once in `sharedSupported`. Each platform check includes
+those declarations and its own classifications.
 
 Run `pnpm run test:visual` for documentation screenshots. It builds the dependencies and docs through
 `prepare:visual` before starting Playwright, so the server-start budget covers only the preview
 server. `test:visual:update` uses the same preparation. Direct `pnpm exec playwright test` requires
 `pnpm run prepare:visual` first. Screenshot assertions and server-start limits remain unchanged.
+
+The screenshot baselines live in the
+[`santi020k/lumen-visual-baselines`](https://github.com/santi020k/lumen-visual-baselines)
+repository, not here, because each refresh of the full-page set would add hundreds of megabytes to
+Lumen's history. `tests/visual/baselines.json` pins the commit a Lumen revision was checked
+against. `test:visual` and `test:framework-visual` fetch only that commit, and only their suite's
+folder, into the ignored `.visual-baselines/` checkout before Playwright starts. To change
+screenshots:
+
+1. Run `pnpm run test:visual:update` or `pnpm run test:framework-visual:update`. Playwright writes
+   the new screenshots into `.visual-baselines/`.
+2. Run `pnpm run push:visual-baselines`. It commits them, pushes them to the baselines
+   repository and writes the new commit to `tests/visual/baselines.json`.
+3. Commit `tests/visual/baselines.json` with the change that moved the screenshots.
+
+The checkout keeps unpublished screenshots: a suite won't move it to another pin until you publish
+or discard them there.
 
 `pnpm run test:a11y` likewise runs `prepare:a11y` before Playwright starts its preview server.
 Preparation builds the docs dependencies, including the Expo web playground, through Turbo with
@@ -373,8 +467,8 @@ checks honor `LUMEN_RELEASE_PACKAGES`; core changes measure all adapters.
 
 ## Release Notes
 
-Add a changeset when a package consumer can observe the change: new components, changed props,
-styling changes, exports, runtime behavior, or package metadata. Skip changesets for internal-only
+Add a change file when a package consumer can observe the change: new components, changed props,
+styling changes, exports, runtime behavior, or package metadata. Skip change files for internal-only
 docs, tests, refactors, and CI maintenance.
 
 ## Documentation and Guides
@@ -434,10 +528,12 @@ so they are excluded from site-navigation validation. Run
 `pnpm --filter @santi020k/lumen-docs run audit:seo` against the current build when changing navigation
 or search data. The same audit checks sitemap coverage and excludes internal/noindex pages.
 
-Keep docs routes without a file extension or trailing slash (except `/`). The docs post-build step
-packages validated Astro output from `dist` into `cloudflare/dist`, using flat HTML files so
-Cloudflare Pages serves canonical URLs directly. Deploy that artifact; raw directory output redirects
-to trailing-slash URLs. Keep navigation, sitemap, structured data, and RSS links consistent.
+Keep docs routes without a file extension or trailing slash (except `/`). `pnpm run docs:build`
+packages validated Astro output from `dist` into `cloudflare/dist` with the docs
+`prepare:cloudflare` script, using flat HTML files so Cloudflare Pages serves canonical URLs
+directly. Turbo caches only `dist`: a second copy doubled the cached build, and the remote cache
+rejected the upload. Deploy that artifact; raw directory output redirects to trailing-slash URLs.
+Keep navigation, sitemap, structured data, and RSS links consistent.
 
 Do not publish generic announcements as guides. A guide should leave a developer able to build or
 verify something they could not confidently complete before reading it.
@@ -470,9 +566,27 @@ without downloading the extended subset for Latin-only pages. Keep `OFL.txt` alo
 
 ## Publishing
 
+The docs read the v7 candidate state from the contract. Approval alone leaves the candidate
+out of the latest release slot. After the package-family audit and publication of the stable
+GitHub release, add its exact tag to `verifiedTags` in
+[`release-state.ts`](apps/docs/src/data/release-state.ts) and review the package directory,
+changelog and migration pages together. Check each native registry independently.
+The draft also contains the 6.2.0 changelog. Record `v6.2.0` in the same set only after that
+release is verified. If it ships first, update `swiftApiBaseline` in the v7 contract to its
+Swift tag and review the resulting API differences before freezing v7.
+
+For a local trial of the four web packages, follow the
+[consumer staging instructions](docs/migrating-v6-to-v7.md#published-consumer-checks).
+Keep local archive results separate from published package evidence.
+
 Prepare every non-initial release in `release/v<semver>` and open its pull request into `main`.
 
-Changesets formatting is disabled because the commit hooks run Pawl on changelogs.
+[Quality](https://quality.santi020k.com/releases/) versions, tags and publishes the npm packages.
+The `release` section of `quality.yml` lists only what differs from its workspace defaults: after
+`quality release version` writes versions and changelogs, `scripts/version-packages.mjs` refreshes
+the lockfile, release manifest, Swift and Compose versions, MCP snapshot, native catalogs and plugin
+package; before publication, `scripts/prepare-publication.mjs` builds and validates the scope unless
+the release workflow already did.
 
 For the initial publication of a major release, approval in that major's contract
 (`registry/lumen-<major>-contract.json`) identifies the exact reviewed draft revision. After
@@ -486,21 +600,22 @@ The integrity check reads each generated mirror with a bounded 64 MiB subprocess
 the full MCP snapshot; oversized or unreadable mirrors fail publication. The MCP catalog hash
 tracks catalog content and migration rules, excluding publication status and approval metadata.
 
-1. Each user-visible change includes a Changeset. Use the installed generator to prepare package
-   versions and changelogs, including any generated `changeset-release/main` work in the selected
-   release branch. `pnpm run version-packages` also refreshes native playground catalogs when core
+1. Each user-visible change includes a change file. Run `pnpm run version-packages`
+   (`quality release version`) in the selected release branch to prepare package versions and
+   changelogs, including any generated `release/next` work. It also refreshes native playground catalogs when core
    changes and synchronizes the portable plugin's exact MCP pin and generated package when MCP
    changes. The plugin's own version follows the shared major; directory publication remains a separate
    decision.
 2. For a coordinated major release, fold stabilization notes into the prepared, unpublished
-   version. Consume its Changesets so publishing does not introduce another version bump.
+   version. Consume its change files so publishing does not introduce another version bump.
 3. Run the canonical validation and release gates, complete the independent pre-push review, and
    resolve every finding. Include migration guidance and a recovery plan in the release pull request.
 4. Obtain explicit release approval and merge the authorized `release/v<semver>` pull request after
    required checks and reviews pass. The workflow detects package manifest and release manifest
-   changes as well as pending Changesets, so a prepared release starts publication automatically.
-5. GitHub Actions publishes packages and creates immutable release tags and GitHub releases from the
-   merged commit. Public Apple builds and distribution run on standard GitHub macOS runners; private repositories use Xcode Cloud. Verify provenance, published
+   changes as well as pending change files, so a prepared release starts publication automatically.
+5. GitHub Actions runs `quality release publish`, which publishes the npm packages, waits until npm
+   serves them, and creates their immutable tags and GitHub Releases from the merged commit. A rerun
+   continues an interrupted publication. Public Apple builds and distribution run on standard GitHub macOS runners; private repositories use Xcode Cloud. Verify provenance, published
    consumers and deployed smoke checks before retiring the release branch.
    A Compose version with a successful publication workflow and verified Maven Central artifacts
    keeps its existing immutable tag and artifacts; an npm-only release does not republish it. Incomplete
@@ -509,29 +624,29 @@ tracks catalog content and migration rules, excluding publication status and app
    release must match that major's approved release commit. Docs may deploy while npm publication is underway; verify
    both the public docs and the published packages before announcing the release.
 
-The Changesets action can still create or update its version-preparation pull request when pending
-Changesets reach `main`. Integrate that generated preparation into the selected release branch;
-its automatic branch does not replace the reviewed release pull request. Never publish a subsequent
-release directly from a developer machine.
+`quality release pr` creates or updates the `release/next` pull request when pending change files
+reach `main`, and does nothing while another `release/*` pull request is open. Integrate that
+generated preparation into the selected release branch; its automatic branch does not replace the
+reviewed release pull request. Never publish a subsequent release directly from a developer machine.
+The release workflow uses the `RELEASE_TOKEN` secret, or the earlier `CHANGESETS_TOKEN`, so checks
+start on the release pull request without manual approval.
 
 Every initial major npm release from 2.0.0 onward verifies from the registry that the complete
 release-manifest family was published at exactly `X.0.0` before creating the repository release.
-The mixed-version 5.0.0 release predates the shared-major policy and instead verifies its immutable
-`npmPublicationVersions` set from `registry/lumen-5-contract.json` against
-the release manifest and registry, including updated companions and excluding unchanged packages. Every publication attempt includes
-this audit, including recovery after partial publication and retries with no newly published packages.
+Every publication attempt includes this audit, including recovery after partial publication and
+retries with no newly published packages.
 The audit installs every expected version and verifies its signed provenance against the merged
 commit, or the immutable existing version tag during recovery. Missing packages, mismatched versions,
 and incorrect source provenance stop release creation. Version-preparation pull requests are not
 publication attempts; ordinary releases continue auditing their newly published packages. After an
-initial major release, prepare a new umbrella patch or minor version before publishing further companion
-updates. The initial publication set stays immutable; new release manifests and provenance must belong
-to the new release revision even when companion packages keep their own minor or patch versions.
+initial major release, a companion can ship independently. Verify newly published packages
+against the commit that published them. Use the immutable major tag for retries of the original release.
 
 Ordinary pull requests run affected builds, type checks, lint, and tests. Release pull requests run
 those four tasks for the full workspace. Both retain the platform and integration gates selected
-from their changed paths. Release pull requests also resolve the exact Changesets package set for release builds and publish dry-runs. The
-publication run resolves that scope from pending Changesets or unpublished local versions and
+from their changed paths. Release pull requests also resolve the exact package set that
+`quality release status` plans for release builds and publish dry-runs. The publication run
+resolves that scope from pending change files or unpublished local versions and
 retains package-family, native, and MCP release gates only when that scope requires them.
 
 Persisted Turbo task hashes include `QUALITY_TASK_RUNTIME`, captured after setup
@@ -540,58 +655,101 @@ a broad cache restore from reusing outputs after a runtime patch changes, even
 when the declared Node selector remains unchanged. Local runs without that
 variable use a separate task identity.
 
+### Plugin distributions
+
+Prepare the Codex, Claude and Figma candidates together after building workspace dependencies
+and refreshing the MCP snapshot and generated plugin files. Run `pnpm run package:plugin-release`
+from the repository root. It checks release metadata, rebuilds the Figma exporter and writes a
+fresh directory under `dist/plugins/`. It makes no submissions. From the printed directory run
+`shasum -a 256 -c SHA256SUMS`. Keep the directory with its `candidate.json`, which records the
+source revision, working tree status, package versions, contract status and local catalog hash.
+Use dirty or draft builds only for review. Recreate the candidates from the approved merged
+revision before distribution.
+
+1. Before requesting approval, verify the three new library keys following the
+   [Figma source instructions](apps/figma-plugin/library-v7/README.md). Only the library owner
+   should run the one-time installer under `maintainers/`. Keep it out of every submission.
+   Record the observed keys, update the exporter mappings and rerun the Figma candidate workflow.
+2. Follow the [major release gates](#publishing). After **Release** publishes the pinned npm
+   artifacts, verify **Deploy MCP** completed and the live catalog matches the published MCP
+   snapshot. For an independent patch the published snapshot can predate the umbrella release.
+3. For [Codex](docs/openai-plugin-submission.md), run the opt-in agent checks with authorization.
+   Submit only `lumen-ui-<version>-codex.zip` after hosted verification. For
+   [Claude Code](docs/claude-code-plugin.md), use `lumen-ui-<version>-claude.zip` for fresh
+   install and upgrade checks. Validate `claude-directory/` separately with
+   `claude plugin validate claude-directory --strict --profile directory`. Confirm
+   **Sync Claude plugin** delivered the released tag before checking directory review.
+4. Confirm exact npm, Maven Central and Swift mirror availability for the Figma targets. Compare
+   `figma/release.json` with the approved **Figma plugin candidate** artifact, including its
+   revision, registered ID and runtime hashes. Use that Actions artifact for the
+   [Desktop walkthrough and Community submission](apps/figma-plugin/README.md#figma-community-publication)
+   with the copy and images in `figma-community/`.
+5. Record the source revision, checksums, workflow URLs, Desktop results and each directory's
+   approval and public install evidence in the release PR. Keep the previous working packages
+   available while a correction is reviewed. Never move a published tag.
+
 ### Shared major versions
 
 Every published Lumen package and every Lumen app listed below shares the major version of the
-umbrella package, `@santi020k/lumen` in `packages/lumen`. Minor and patch versions may differ
-between members, but a major release publishes every member at exactly `X.0.0`. The family is:
+umbrella package, `@santi020k/lumen` in `packages/lumen`. A major release publishes every member
+at exactly `X.0.0`. For minor and patch releases, version each changed package from its own last
+release. Include dependents when their published dependency ranges must change. For example,
+a minor feature in `lumen` and a patch in `lumen-mcp` can move from 6.1.0 to 6.2.0 and 6.1.1
+respectively while an unchanged `lumen-tokens` stays at 6.0.0.
+
+The shared major applies to the following members.
 
 - every `packages/*/package.json` named `@santi020k/lumen*` that isn't `"private": true`;
 - the Compose and Wear Maven artifacts, versioned by `lumenComposeVersion` in
   `packages/compose/gradle.properties`;
 - the `lumen-dioxus` crate, versioned in the `[package]` table of `packages/dioxus/Cargo.toml`;
+- the `lumen-gpui-fonts` crate, versioned in the `[package]` table of
+  `packages/gpui-fonts/Cargo.toml`;
 - the `lumen-gpui-theme` crate, versioned in the `[package]` table of
   `packages/gpui-theme/Cargo.toml`;
 - the `lumen-gpui` crate, versioned in the `[package]` table of `packages/gpui/Cargo.toml`;
 - the `lumen-gpui-ce` crate, versioned in the `[package]` table of `packages/gpui-ce/Cargo.toml`;
-- the Swift package, tagged from `release.swift.tag` in `registry/release-manifest.json`;
+- the Swift package, pinned in `packages/swift/release.json`. A new Swift release uses the
+  repository's `v<version>` tag. Keep the prior published tag when Swift is unchanged. The
+  generated manifest exposes the pin as `release.swift.tag`;
 - the Lumen for Figma plugin, versioned in `apps/figma-plugin/package.json`;
 - the Lumen UI Claude and Codex plugin, versioned in `plugins/lumen-ui/plugin.json`;
-- the iOS, macOS and Android store playground apps, versioned in `apps/playground-apple/release.json`
-  (the Android release workflow requires the same version name).
+- the iOS and macOS playground in `apps/playground-apple/release.json` and the Android playground
+  in `apps/playground-android/release.json`. Each store workflow uses the version from its own source.
 
 The apps joined at 6.0.0, after the Lumen 6.0.0 release; their earlier 1.x versions predate the
 policy. Other private packages and apps, such as the docs app, the Expo Go React Native playground, `@santi020k/lumen-templates` and the ArkUI
 pilot, are outside the policy. A private pilot joins at the current major when it first publishes.
 
-Three checks enforce the policy:
+The release tooling enforces this policy.
 
 - `pnpm run check:package-majors` fails when a member's major differs from the umbrella's, or when
-  pending Changesets give only part of the npm family a `major` bump. Every pull request CI run,
+  pending change files give only part of the npm family a `major` bump. Every pull request CI run,
   `validate:repo`, the release canary and the release workflow run it.
-- The npm members share one `linked` group in `.changeset/config.json`, so packages released
-  together converge on the same version.
+- Keep `fixed` and `linked` out of the `release` section of `quality.yml` so Quality applies each
+  package's own bump even when several ship together.
 - `scripts/check-published-package-family.mjs` verifies that every initial `X.0.0` release
   published the whole npm family at exactly that version.
 
 For a major release:
 
-1. Add a `major` changeset for every npm member. A package with no breaking change still takes the
+1. Add a `major` change file entry for every npm member. A package with no breaking change still takes the
    major; its changelog entry says it is version-aligned with no API changes.
 2. In the same change as `pnpm run version-packages`, bump `lumenComposeVersion` and the `version` of the
-   Dioxus, GPUI theme, `lumen-gpui`, and `lumen-gpui-ce` crates to `X.0.0` by hand. Bump them first, because
+   Dioxus and all four GPUI crates to `X.0.0` by hand. Bump them first, because
    `version-packages` regenerates the release manifest from those files. Then run
    `pnpm run sync:compose-version`, `node scripts/sync-dioxus-version.mjs`, and
    `node scripts/sync-gpui-version.mjs`.
-3. Leave the Swift tag to the tooling: `version-packages` regenerates the release manifest, whose tag
-   follows the umbrella version, and runs `sync:swift-version`.
+3. Set `packages/swift/release.json` to `X.0.0` before version preparation. `version-packages`
+   regenerates the release manifest and runs `sync:swift-version`.
 4. In the same change, move the apps to `X.0.0` by hand: `apps/figma-plugin/package.json`,
    `plugins/lumen-ui/plugin.json` (then run `pnpm run generate:plugin-package`), and the store
-   playground apps' `apps/playground-apple/release.json` and every `MARKETING_VERSION` in
+   playground apps' `apps/playground-android/release.json`, `apps/playground-apple/release.json`
+   and every `MARKETING_VERSION` in
    `apps/playground-apple/project.yml` (then run `xcodegen generate` in `apps/playground-apple`;
-   `node scripts/check-playground-apple-release.mjs` checks them). Merging a `release.json` change
+   `node scripts/check-playground-apple-release.mjs` checks them). Merging an Apple `release.json` change
    into `main` starts App Store delivery for iOS, which requires a current approved contract.
-   The Claude plugin mirror publishes the new version from the release tag.
+   The [plugin distributions](#plugin-distributions) follow the approved release and hosted catalog checks.
 
 ### Growing theme types in minor releases
 

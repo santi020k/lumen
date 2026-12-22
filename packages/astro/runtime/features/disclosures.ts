@@ -8,6 +8,7 @@ import {
 } from '../panels.js'
 import { getScopeActiveElement } from '../relationships.js'
 import { queryScope } from '../scope.js'
+import type { LumenRuntimeController } from '../types.js'
 
 import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
 
@@ -47,7 +48,7 @@ const getDisclosurePanel = (root: HTMLElement, trigger: HTMLElement): HTMLElemen
   return getPanel(trigger)
 }
 
-export const isBoundDisclosure = (root: HTMLElement): boolean => boundDisclosures.has(root)
+const isBoundDisclosure = (root: HTMLElement): boolean => boundDisclosures.has(root)
 
 export const isOpenDisclosure = (root: HTMLElement): boolean =>
   isBoundDisclosure(root) && resolveDisclosureTrigger(root)?.getAttribute('aria-expanded') === 'true'
@@ -287,4 +288,19 @@ const bindDisclosures = (root: HTMLElement): void => {
 
 export const initDisclosures = (scope: ParentNode): void => {
   for (const root of queryScope(scope, disclosureSelector)) bindDisclosures(root)
+}
+
+export const runtimeController: LumenRuntimeController = {
+  init: initDisclosures,
+  cleanup: cleanupHoverCardTimers,
+  outside: { selector: disclosureSelector, isOpen: isBoundDisclosure, close: closeDisclosure },
+  escape: {
+    selector: disclosureSelector,
+    isOpen: isOpenDisclosure,
+    close: root => {
+      closeDisclosure(root)
+
+      focusDisclosureTrigger(root)
+    }
+  }
 }

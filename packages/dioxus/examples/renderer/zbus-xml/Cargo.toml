@@ -1,0 +1,8 @@
+[package]
+name = "zbus_xml"
+version = "4.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+upstream = { package = "zbus_xml", version = "=5.2.1" }

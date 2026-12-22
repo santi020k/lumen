@@ -25,10 +25,10 @@ const LumenFaceAngryIconGraphic = ({
     width={size}
   >
       <Path d="M15 12v-1.584" />
-      <Path d="M17 10a5 5 0 00-3 1" />
-      <Path d="M7 10a5 5 0 013 1" />
+      <Path d="M17 10a5 5 0 0 0-3 1" />
+      <Path d="M7 10a5 5 0 0 1 3 1" />
       <Path d="M9 12v-1.584" />
-      <Path d="M9 17a5 5 0 016.001 0" />
+      <Path d="M9 17a5 5 0 0 1 6.001 0" />
       <Circle cx="12" cy="12" r="10" />
   </Svg>
 )

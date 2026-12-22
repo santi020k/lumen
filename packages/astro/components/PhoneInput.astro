@@ -4,16 +4,15 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/phone-input.css'
 
+import { type LumenControlVisualSize, resolveLumenAstroProps } from '@santi020k/lumen-core'
 import {
   getLumenPhoneCountries,
   getLumenPhoneCountry,
-  type LumenControlVisualSize,
   type LumenPhoneCountry,
   type LumenPhoneCountryOptions,
   type LumenPhoneNumber,
-  resolveLumenAstroProps,
   resolveLumenPhoneNumber
-} from '@santi020k/lumen-core'
+} from '@santi020k/lumen-core/phone'
 
 import CountryFlag from './CountryFlag.astro'
 

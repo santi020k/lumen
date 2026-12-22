@@ -25,7 +25,7 @@ const LumenSquareKanbanPlusIconGraphic = ({
     width={size}
   >
       <Path d="M12 7v4" />
-      <Path d="M12.354 21H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v7.354" />
+      <Path d="M12.354 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7.354" />
       <Path d="M15 18h6" />
       <Path d="M16 7v4.536" />
       <Path d="M18 21v-6" />

@@ -189,23 +189,23 @@ struct PlaygroundAppearanceTests {
     @Test("returning to System uses the system scheme after either explicit override")
     func returnToSystem() {
         for systemScheme in [ColorScheme.light, .dark] {
-            var preference = PlaygroundThemePreference.dark
-            #expect(preference.resolvedScheme(systemScheme: systemScheme) == .dark)
+            var preference = LumenColorScheme.dark
+            #expect(preference.resolved(for: systemScheme) == .dark)
             preference = .system
-            #expect(preference.resolvedScheme(systemScheme: systemScheme) == (systemScheme == .dark ? .dark : .light))
+            #expect(preference.resolved(for: systemScheme) == (systemScheme == .dark ? .dark : .light))
             preference = .light
-            #expect(preference.resolvedScheme(systemScheme: systemScheme) == .light)
+            #expect(preference.resolved(for: systemScheme) == .light)
             preference = .system
-            #expect(preference.resolvedScheme(systemScheme: systemScheme) == (systemScheme == .dark ? .dark : .light))
+            #expect(preference.resolved(for: systemScheme) == (systemScheme == .dark ? .dark : .light))
         }
     }
 
     @Test("system changes affect System and preserve explicit overrides for every preset")
     func systemChanges() {
         for preset in PlaygroundThemePreset.allCases {
-            for preference in PlaygroundThemePreference.allCases {
-                let light = preset.theme(for: preference.resolvedScheme(systemScheme: .light))
-                let dark = preset.theme(for: preference.resolvedScheme(systemScheme: .dark))
+            for preference in LumenColorScheme.allCases {
+                let light = preset.theme(for: preference.resolved(for: .light))
+                let dark = preset.theme(for: preference.resolved(for: .dark))
                 if preference == .system {
                     #expect(light.scheme == .light)
                     #expect(dark.scheme == .dark)

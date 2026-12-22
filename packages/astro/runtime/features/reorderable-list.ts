@@ -26,3 +26,5 @@ export const cleanupReorderableLists = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initReorderableLists, cleanup: cleanupReorderableLists }

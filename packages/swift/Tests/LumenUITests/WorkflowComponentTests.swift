@@ -11,7 +11,7 @@ import Testing
                                                   form: ["Check the form."])) { _ in }.body
     _ = LumenErrorSummary("Fix these fields", errors: LumenFormErrors(), focusOnAppear: false).body
     _ = LumenAttachment("report.pdf", meta: "2.4 MB").body
-    _ = LumenAttachment("photo.heic", meta: "Uploading", icon: .image, busy: true, action: {}) {
+    _ = LumenAttachment("photo.heic", meta: "Uploading", systemName: "photo", busy: true, action: {}) {
         Text(verbatim: "Remove")
     }.body
     _ = LumenAttachment("avatar.png", busyLabel: "Sending") {
@@ -21,7 +21,7 @@ import Testing
     }.body
     _ = LumenAttachmentList("Attachments") {
         LumenAttachment("brief.pdf")
-        LumenAttachment("notes.txt", icon: .fileText)
+        LumenAttachment("notes.txt", systemName: "doc.text")
     }.body
     _ = LumenFloatingBadge(count: 120, label: "120 unread messages") { Text(verbatim: "Inbox") }.body
     _ = LumenFloatingBadge(count: 0, max: 9, showZero: true) { Text(verbatim: "Inbox") }.body
@@ -42,15 +42,15 @@ import Testing
     _ = LumenInputGroup("Website", text: .constant(""), placeholder: "example", leadingText: "https://",
                         trailingText: ".com").body
     _ = LumenInputGroup("Search", text: .constant("lumen"), invalid: true, leading: {
-        LumenIcon(name: .search, size: .sm)
+        LumenIcon(systemName: "magnifyingglass", size: .sm)
     }).body
     _ = LumenInputGroup("Token", text: .constant("abc"), readOnly: true, trailing: {
-        LumenIconButton(name: .copy, label: "Copy") {}
+        LumenIconButton(systemName: "doc.on.doc", label: "Copy") {}
     }).body
     _ = LumenInputGroup("Amount", text: .constant("12"), leadingText: "$", disabled: true) {
-        LumenIcon(name: .search, size: .sm)
+        LumenIcon(systemName: "magnifyingglass", size: .sm)
     } trailing: {
-        LumenIconButton(name: .x, label: "Clear") {}
+        LumenIconButton(systemName: "xmark", label: "Clear") {}
     }.body
     _ = LumenFilterBar(filters: [LumenActiveFilter(id: "status", label: "Status", value: "Active")],
                        resultLabel: "24 results", onRemoveFilter: { _ in }, onReset: {}) {
@@ -63,7 +63,7 @@ import Testing
     }.body
     _ = LumenSelectionBar(count: 3, onClear: {}) { LumenButton("Archive") {} }.body
     _ = LumenSelectionBar(count: 0, label: { "\($0) files" }, announceDelay: 0.2).body
-    _ = LumenSpeedDial(actions: [LumenSpeedDialAction("Share", icon: .share)], onAction: { _ in }).body
+    _ = LumenSpeedDial(actions: [LumenSpeedDialAction("Share", systemName: "square.and.arrow.up")], onAction: { _ in }).body
     _ = LumenSpeedDial("Create", actions: [], direction: .left, isExpanded: .constant(true), onAction: { _ in }).body
 }
 
@@ -87,7 +87,7 @@ import Testing
 @Test func speedDialActionValuesDefaultToTheirLabels() {
     #expect(LumenSpeedDialAction("Share").value == "Share")
     #expect(LumenSpeedDialAction("Share").id == "Share")
-    #expect(LumenSpeedDialAction("Share", value: "share", icon: .share).value == "share")
+    #expect(LumenSpeedDialAction("Share", value: "share", systemName: "square.and.arrow.up").value == "share")
 }
 
 @Test func speedDialDirectionsMirrorLeftAndRightUnderRightToLeftLayout() {

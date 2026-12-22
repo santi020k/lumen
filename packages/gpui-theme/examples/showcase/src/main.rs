@@ -133,22 +133,16 @@ impl Render for LumenShowcase {
                             )
                             .child(Label::new("Lumen GPUI").font_semibold()),
                     )
-                    .child(
-                        Label::new("Presets")
-                            .text_xs()
-                            .text_color(muted_fg),
-                    )
+                    .child(Label::new("Presets").text_xs().text_color(muted_fg))
                     .children(LumenPreset::ALL.iter().map(|&preset| {
                         let is_active = preset == self.preset;
-                        let button = Button::new(SharedString::from(format!(
-                            "preset-{}",
-                            preset.slug()
-                        )))
-                        .small()
-                        .label(preset.display_name())
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.select_preset(preset, cx);
-                        }));
+                        let button =
+                            Button::new(SharedString::from(format!("preset-{}", preset.slug())))
+                                .small()
+                                .label(preset.display_name())
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.select_preset(preset, cx);
+                                }));
 
                         if is_active {
                             button.primary()
@@ -236,14 +230,14 @@ impl Render for LumenShowcase {
                                     "alert-info",
                                     "Loaded directly from lumen-gpui-theme embedded ThemeSet JSON.",
                                 )
-                                .title("Zero-dependency theme bridge"),
+                                .title("Embedded theme data"),
                             )
                             .child(
                                 Alert::success(
                                     "alert-success",
-                                    "All 16 Lumen preset/scheme pairs pass WCAG AA contrast checks.",
+                                    "Preview 18 light and dark themes across nine presets.",
                                 )
-                                .title("Accessible semantic tokens"),
+                                .title("Semantic tokens"),
                             ),
                     )
                     .child(
@@ -276,7 +270,11 @@ impl Render for LumenShowcase {
                                                 .border_color(border),
                                         )
                                         .child(
-                                            Label::new(format!("{label} {}", color.hex)).text_xs(),
+                                            Label::new(format!(
+                                                "{label} {}",
+                                                color.to_hex_string()
+                                            ))
+                                            .text_xs(),
                                         )
                                 }),
                             ))
@@ -306,7 +304,11 @@ impl Render for LumenShowcase {
                             .border_1()
                             .border_color(border)
                             .rounded(radius)
-                            .child(Label::new("Lumen Lucide AssetSource").text_sm().font_semibold())
+                            .child(
+                                Label::new("Lumen Lucide AssetSource")
+                                    .text_sm()
+                                    .font_semibold(),
+                            )
                             .children(icon_names.into_iter().map(|name| {
                                 div()
                                     .h_flex()
@@ -348,7 +350,7 @@ fn main() {
                 cx,
                 |_, cx| cx.new(LumenShowcase::new),
             )
-            .expect("Failed to open Lumen GPUI showcase window");
+            .detach_and_log_err(cx);
         });
 }
 

@@ -21,36 +21,137 @@ import DialogTitle from './DialogTitle.astro'
 import Label from './Label.astro'
 import SearchField from './SearchField.astro'
 
+type SearchDialogLabels = LumenSearchDialogLabelInput & {
+  clear?: string
+  commandResults?: string
+  commands?: string
+  emptyCommands?: string
+  listbox?: string
+  minimum?: string
+}
+
 interface Props extends Omit<HTMLAttributes<'dialog'>, 'id'> {
   class?: string | null
   className?: string
+  /** Show a clear button when the field has a value. */
+  clearable?: boolean
+  /** Request quick commands on focus with an empty query and for queries starting with /. */
+  commands?: boolean
   /** Dialog id. SearchDialogTrigger `target` and `bindLumenSearchDialog` use it. */
   id: string
-  /** Overrides any of the default title, field, status, close and retry labels. */
-  labels?: LumenSearchDialogLabelInput | undefined
-  /** Opens the dialog with Ctrl+K or Command+K outside text fields. */
-  shortcut?: boolean | undefined
+  /** Render a search landmark in place, with listbox navigation and no modal shortcut. */
+  inline?: boolean
+  /** Overrides the default labels and live status messages. */
+  labels?: SearchDialogLabels | undefined
+  /** Keep focus in the field while navigating results with the arrow keys. */
+  listbox?: boolean
+  /** Minimum trimmed query length before searching. Commands bypass the minimum. */
+  minQueryLength?: number
+  placeholder?: string
+  /** Open with Ctrl+K or Command+K outside text fields. Use toggle to close on the same shortcut. */
+  shortcut?: boolean | 'toggle' | undefined
 }
 
-const { class: classProp = '', className = '', id, labels: labelInput, shortcut = true, ...rest } = Astro.props
+const {
+  class: classProp = '',
+  className = '',
+  clearable = false,
+  commands = false,
+  id,
+  inline = false,
+  labels: labelInput,
+  listbox = false,
+  minQueryLength = 1,
+  placeholder,
+  shortcut = true,
+  ...rest
+} = Astro.props
 
 const labels = resolveLumenSearchDialogLabels(labelInput)
 const ids = resolveLumenSearchDialogIds(id)
-const attributes = resolveLumenSearchDialogAttributes(id, labels, shortcut)
+const attributes = resolveLumenSearchDialogAttributes(id, labels, !inline && Boolean(shortcut))
+const minimum = Number.isSafeInteger(minQueryLength) && minQueryLength > 1 ? minQueryLength : 1
+const useListbox = listbox || inline
+const Root = inline ? 'div' : Dialog
+const clear = labelInput?.clear?.trim() || 'Clear search'
+const iconClose = Astro.slots.has('close')
+const iconClear = Astro.slots.has('clear')
 ---
 
-<Dialog {...rest} {...attributes} class={composeClassName('ui-search-dialog', classProp, className)} id={id}>
-  <DialogHeader>
-    <DialogTitle id={ids.title}>{labels.title}</DialogTitle>
-    <DialogClose variant="outline">{labels.close}</DialogClose>
-  </DialogHeader>
+<Root
+  {...rest}
+  {...attributes}
+  class={composeClassName('ui-search-dialog', classProp, className)}
+  data-commands={commands ? '' : undefined}
+  data-command-results-label={commands ? labelInput?.commandResults?.trim() || 'Quick commands: {count}' : undefined}
+  data-empty-commands-label={commands ? labelInput?.emptyCommands?.trim() || 'No commands for “{query}”.' : undefined}
+  data-inline={inline ? '' : undefined}
+  data-min-query-length={minimum > 1 ? minimum : undefined}
+  data-minimum-label={minimum > 1 ? labelInput?.minimum?.trim() || 'Type at least {min} characters to search.' : undefined}
+  data-toggle-shortcut={!inline && shortcut === 'toggle' ? '' : undefined}
+  id={id}
+  role={inline ? 'search' : rest.role}
+>
+  {!inline && (
+    <DialogHeader>
+      <DialogTitle id={ids.title}>{labels.title}</DialogTitle>
+      <slot name="description" />
+      <DialogClose
+        aria-label={iconClose ? labels.close : undefined}
+        size={iconClose ? 'icon' : 'default'}
+        variant={iconClose ? 'ghost' : 'outline'}
+      >
+        <slot name="close">{labels.close}</slot>
+      </DialogClose>
+    </DialogHeader>
+  )}
   <DialogBody class="ui-search-dialog__body">
-    <Label for={ids.field}>{labels.field}</Label>
-    <SearchField autocomplete="off" autofocus data-slot="search-dialog-field" id={ids.field} />
-    <p class="ui-search-dialog__status" data-slot="search-dialog-status" role="status"></p>
+    <Label for={ids.field} id={inline ? ids.title : undefined}>{labels.field}</Label>
+    <div class="ui-search-dialog__control">
+      <slot name="prefix" />
+      <SearchField
+        aria-autocomplete={useListbox ? 'list' : undefined}
+        aria-controls={useListbox ? `${id}-results` : undefined}
+        aria-describedby={`${ids.field}-status`}
+        aria-expanded={useListbox ? 'false' : undefined}
+        autocomplete="off"
+        autofocus={!inline}
+        data-slot="search-dialog-field"
+        id={ids.field}
+        placeholder={placeholder}
+        role={useListbox ? 'combobox' : undefined}
+        type={useListbox ? 'text' : 'search'}
+      />
+      {clearable && (
+        <Button
+          aria-label={iconClear ? clear : undefined}
+          data-slot="search-dialog-clear"
+          hidden
+          size={iconClear ? 'icon' : 'sm'}
+          variant="ghost"
+        >
+          <slot name="clear">{clear}</slot>
+        </Button>
+      )}
+    </div>
+    <div class="ui-search-dialog__feedback">
+      {Astro.slots.has('empty') && <div data-slot="search-dialog-empty" hidden><slot name="empty" /></div>}
+      <p class="ui-search-dialog__status" data-slot="search-dialog-status" id={`${ids.field}-status`} role="status"></p>
+    </div>
     <Button class="ui-search-dialog__retry" data-slot="search-dialog-retry" hidden variant="outline">
       {labels.retry}
     </Button>
-    <ol class="ui-search-dialog__results" data-slot="search-dialog-results"></ol>
+    {commands && (
+      <p class="ui-search-dialog__commands" data-slot="search-dialog-commands" hidden id={`${id}-commands`}>
+        {labelInput?.commands?.trim() || 'Quick commands'}
+      </p>
+    )}
+    <ol
+      aria-label={useListbox ? labelInput?.listbox?.trim() || 'Search results' : undefined}
+      class="ui-search-dialog__results"
+      data-slot="search-dialog-results"
+      id={`${id}-results`}
+      role={useListbox ? 'listbox' : undefined}
+    ></ol>
   </DialogBody>
-</Dialog>
+</Root>

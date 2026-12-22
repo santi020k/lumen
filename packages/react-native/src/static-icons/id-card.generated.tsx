@@ -24,7 +24,7 @@ const LumenIdCardIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M13 19a4 4 0 00-8 0" />
+      <Path d="M13 19a4 4 0 0 0-8 0" />
       <Path d="M16 10h2" />
       <Path d="M16 14h2" />
       <Circle cx="9" cy="12" r="3" />

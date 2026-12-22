@@ -53,7 +53,7 @@ jobs:
           release_pattern='^release/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)))*))?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
 
           if [[ "$HEAD_REPOSITORY" == "$REPOSITORY" ]] &&
-            { [[ "$HEAD_REF" == changeset-release/* ]] || [[ "$HEAD_REF" =~ $release_pattern ]]; }; then
+            { [[ "$HEAD_REF" == release/next ]] || [[ "$HEAD_REF" =~ $release_pattern ]]; }; then
             is_release_pr=true
           fi
 
@@ -88,8 +88,9 @@ jobs:
   preflight:
     name: Fast repository checks
     needs: classify
-    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
     with:
+      cache-save: default-branch
       node-version: 22.x
       timeout-minutes: 10
       command: pnpm run ci:preflight
@@ -109,22 +110,21 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: 21
-          cache: gradle
-          cache-dependency-path: |
-            packages/compose/**/*.gradle*
-            packages/compose/gradle/wrapper/gradle-wrapper.properties
-            apps/playground-android/**/*.gradle*
+
+      - name: Restore the Compose Gradle cache
+        uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Install Android platform
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           "$android_sdk_root/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-37.0" \
+            "platforms;android-37.1" \
             "build-tools;36.0.0"
 
       - name: Build and test Compose library
@@ -144,12 +144,17 @@ jobs:
           assembleDebug :app:verifyLumenArtifactIsolation
 
   native-android-device:
-    name: Compose device checks
-    # Instrumentation and captures build from source, so they run beside the library gates.
+    name: Compose device checks (${{ matrix.suite }})
+    # Instrumentation and captures build from source, so they run beside the library gates. Each suite
+    # boots its own emulator: run one after the other, they took about 25 minutes.
     needs: [classify, preflight]
     if: needs.classify.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [instrumentation, captures]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -159,29 +164,30 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: 21
-          cache: gradle
-          cache-dependency-path: |
-            packages/compose/**/*.gradle*
-            packages/compose/gradle/wrapper/gradle-wrapper.properties
-            apps/playground-android/**/*.gradle*
+
+      - name: Restore the Compose Gradle cache
+        uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Install Android platform
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           "$android_sdk_root/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-37.0" \
+            "platforms;android-37.1" \
             "build-tools;36.0.0" \
             "platform-tools" \
             "emulator" \
             "system-images;android-35;google_apis;x86_64"
 
-      - name: Run Compose accessibility tests on Android
+      - name: Run Compose ${{ matrix.suite }} on Android
         working-directory: packages/compose
+        env:
+          SUITE: ${{ matrix.suite }}
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           adb="$android_sdk_root/platform-tools/adb"
@@ -254,22 +260,27 @@ jobs:
             echo "$label completed in $(( SECONDS - started )) seconds"
             echo "::endgroup::"
           }
-          run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest
-          run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug
-          run_phase 'Android component captures' ../../apps/playground-android/scripts/capture-component-screenshots.sh \
-            ../../apps/playground-android/build/screenshots
-          pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-            scripts/sync-native-component-captures.mjs \
-            --compare --platform=android --source=default --tolerance=0.12
+          if [[ "$SUITE" == instrumentation ]]; then
+            run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest
+          else
+            run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug
+            run_phase 'Android component captures' ../../apps/playground-android/scripts/capture-component-screenshots.sh \
+              ../../apps/playground-android/build/screenshots
+            pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
+              scripts/sync-native-component-captures.mjs \
+              --compare --platform=android --source=default --tolerance=0.12
+          fi
 
       - name: Preserve Compose Android test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: compose-android-test-reports
+          name: compose-android-test-reports-${{ matrix.suite }}
           path: |
             packages/compose/build/reports/androidTests/
             packages/compose/build/outputs/androidTest-results/
+            packages/compose/*/build/reports/androidTests/
+            packages/compose/*/build/outputs/androidTest-results/
             apps/playground-android/build/screenshots/
             ${{ runner.temp }}/lumen-emulator.log
             ${{ runner.temp }}/lumen-emulator-power.log
@@ -295,8 +306,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Bind task cache to the resolved runtime
@@ -322,7 +334,7 @@ jobs:
       - name: Check local motion previews
         if: matrix.lane == 'motion'
         # This lane starts cold; build the preview with its workspace dependencies first.
-        run: pnpm exec turbo run build --filter=@santi020k/lumen-motion --concurrency=2 && pnpm --filter @santi020k/lumen-motion test
+        run: pnpm exec turbo run build --filter=@santi020k/lumen-motion --concurrency=2 && pnpm --filter @santi020k/lumen-motion test && pnpm --filter @santi020k/lumen-motion test:browser
 
       - name: Verify primitive motion and reduced-motion behavior
         if: matrix.lane == 'motion'
@@ -365,8 +377,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Install Playwright Chromium
@@ -427,13 +440,26 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+      - name: Install the minimum MCP runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20.20.x
 
+      - name: Save the consumer runtime for the packed server
+        run: echo "MCP_NODE_20=$(node -p 'process.execPath')" >> "$GITHUB_ENV"
+
+      # pnpm and Vitest need a newer Node than the published server.
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+
       - name: Build and test the MCP package
         run: pnpm --filter @santi020k/lumen-mcp run build && pnpm --filter @santi020k/lumen-mcp run typecheck && pnpm --filter @santi020k/lumen-mcp run test
+
+      - name: Verify packed stdio and HTTP servers on Node 20
+        run: '"$MCP_NODE_20" packages/mcp/scripts/smoke-package.mjs'
 
   build:
     name: Build and validate
@@ -471,43 +497,45 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
 
+      # Turbo's remote cache serves the task outputs. A GitHub Actions copy of .turbo/cache saved here
+      # would belong to this pull request alone and push main's shared caches out of the 10 GB limit.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: ${{ matrix.node-version }}
-          task-cache-path: .turbo/cache
-          task-cache-key: ci-build
 
       - name: Bind task cache to the resolved runtime
         shell: bash
         run: |
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
+      - name: Set up Quality
+        uses: santi020k/quality/actions/setup-quality@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+
       - name: Resolve release pull request scope
         id: release-scope
         if: needs.classify.outputs.release-pr == 'true'
         run: node scripts/release-scope.mjs --github-output
 
-      - name: Require a changeset
+      - name: Require a change file
         if: >-
           ${{
             needs.classify.outputs.release-pr != 'true' &&
             matrix.node-version == '22.x' &&
             needs.classify.outputs.skip-changelog != 'true'
           }}
-        run: pnpm changeset status --since=origin/main
+        run: quality release status --since origin/main
 
       - name: Check shared major versions
         # Any branch can move a member's major, including the ones that need no changeset.
         if: ${{ matrix.node-version == '22.x' }}
         run: pnpm run check:package-majors
 
-      - name: Install Chromium for affected package tests
-        # Affected workspace tests include the motion app's browser suite.
-        # Browser binaries must exist before Turbo starts those package tests.
-        uses: ./.github/actions/setup-playwright
-        with:
-          browsers: chromium
+      - name: Check the santi020k tool stack
+        # Offline: fails on an outdated, incompatible or deprecated tool, or on missing setup.
+        if: ${{ matrix.node-version == '22.x' }}
+        run: quality stack check
 
       - name: Run CI checks
         # Each Vitest suite already uses two workers; avoid oversubscribing the runner.
@@ -533,8 +561,8 @@ jobs:
             pnpm run lint
           fi
 
-      - name: Validate portable AI plugin and migration artifacts
-        run: pnpm run check:plugin-package && pnpm run test:plugin-package && pnpm run check:v5-migration
+      - name: Validate portable AI plugin artifacts
+        run: pnpm run check:plugin-package && pnpm run test:plugin-package
       # The snapshot reads sources across the repository (component docs, the Dioxus crate, icon packs,
       # themes, and the lockfile), and an affected build may not regenerate it. The check regenerates
       # in memory and compares, in a few seconds, so it runs on every pull request.
@@ -554,6 +582,18 @@ jobs:
             matrix.node-version == '22.x'
           }}
         run: pnpm run check:mcp-evaluation
+
+      - name: Install Chromium for the accessibility checks
+        # Workspace package tests need no browser: the motion app's browser suite runs in the motion lane.
+        if: >-
+          ${{
+            needs.classify.outputs.release-pr != 'true' &&
+            needs.classify.outputs.playwright == 'true' &&
+            matrix.node-version == '22.x'
+          }}
+        uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
 
       - name: Run accessibility checks
         if: >-

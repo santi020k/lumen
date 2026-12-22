@@ -1,5 +1,7 @@
-import type { LumenFigmaVariable } from './figma.js'
+import { hslTokenToFigmaColor, type LumenFigmaVariable } from './figma.js'
 import { createFigmaColorCollection } from './figma-color-variables.js'
+import { figmaThemeStyles, type LumenFigmaThemeStyles } from './figma-theme-styles.js'
+import { readingThemePacks } from './reading-theme-packs.generated.js'
 import {
   exportThemeCss,
   type LumenThemeTokens,
@@ -7,6 +9,8 @@ import {
   lumenSemanticColorTokenNames,
   lumenTokenNames
 } from './theme.js'
+import { type BrandGradient, gradientCss, parseBrandGradient } from './theme-gradient.js'
+import { lumenSpacing } from './tokens.js'
 
 export interface LumenThemePack {
   schemaVersion: 1
@@ -14,12 +18,15 @@ export interface LumenThemePack {
   /** Explicit conversion basis for rem values in design and native output; web CSS retains rem. */
   rootFontSize: number
   modes: { light: LumenThemeTokens; dark: LumenThemeTokens }
+  /** Resolved stops per mode. The semantic brand-solid color remains the solid fallback. */
+  brandGradient?: BrandGradient
 }
 
 export interface LumenThemePackInput {
   name: string
   rootFontSize?: number
   modes: LumenThemePack['modes']
+  brandGradient?: BrandGradient
 }
 
 export type LumenThemePackFigmaVariable =
@@ -42,7 +49,7 @@ export type LumenThemePackFigmaVariable =
 export interface LumenThemePackFigmaCollection {
   collectionName: string
   rootFontSize: number
-  modes: { name: 'Light' | 'Dark'; variables: LumenThemePackFigmaVariable[] }[]
+  modes: (LumenFigmaThemeStyles & { name: 'Light' | 'Dark'; variables: LumenThemePackFigmaVariable[] })[]
 }
 
 const knownTokens = new Set<string>(lumenTokenNames)
@@ -89,6 +96,13 @@ const validColor = (value: string): boolean => {
   const alpha = pieces[1]?.trim()
 
   return pieces.length <= 2 && validChannels(channels) && validAlpha(alpha)
+}
+
+const gradientStop = (value: string): string | null => {
+  const channels = value.split(' ')
+  const hue = Number(channels[0])
+
+  return validChannels(channels) && hue >= 0 && hue <= 360 ? value : null
 }
 
 /** Numeric dimensions are exported as px; unsupported expressions are never guessed. */
@@ -173,6 +187,9 @@ export const parseLumenThemePack = (input: unknown): LumenThemePack => {
     schemaVersion: 1,
     name: input.name.trim(),
     rootFontSize: input.rootFontSize,
+    ...(input.brandGradient === undefined
+      ? {}
+      : { brandGradient: parseBrandGradient(input.brandGradient, gradientStop) }),
     modes: { light, dark }
   }
 }
@@ -184,6 +201,24 @@ export const createLumenThemePack = (input: LumenThemePackInput): LumenThemePack
     rootFontSize: input.rootFontSize ?? 16
   })
 
+export type LumenReadingTheme = keyof typeof readingThemePacks
+
+/** An editable copy of the named palette, type family, radii and optional gradient. */
+export const createLumenReadingThemePack = (name: LumenReadingTheme): LumenThemePack => {
+  if (!Object.hasOwn(readingThemePacks, name)) throw new TypeError('Unknown Lumen reading theme.')
+  const source = readingThemePacks[name]
+  const spacing = Object.fromEntries(
+    Object.entries(lumenSpacing).map(([step, value]) => [`ui-space-${step}`, `${value / 16}rem`])
+  )
+  return createLumenThemePack({
+    ...source,
+    modes: {
+      light: { ...spacing, ...source.modes.light },
+      dark: { ...spacing, ...source.modes.dark }
+    }
+  })
+}
+
 /** The JSON pack is the lossless interchange format; import using JSON.parse followed by validation. */
 export const serializeLumenThemePack = (pack: LumenThemePack): string =>
   `${JSON.stringify(parseLumenThemePack(pack), null, 2)}\n`
@@ -194,11 +229,16 @@ export const exportLumenThemePackCss = (input: LumenThemePack): string => {
   return (['light', 'dark'] as const)
     .map(scheme => {
       const selector = `[data-lumen-theme-pack="${scheme}"]`
+      const fill = pack.brandGradient ? gradientCss(pack.brandGradient[scheme]) : 'initial'
 
-      return `${selector} { color-scheme: ${scheme}; }\n${exportThemeCss(pack.modes[scheme], selector)}`
+      return `${selector} { color-scheme: ${scheme}; --ui-brand-fill: ${fill}; }\n${exportThemeCss(pack.modes[scheme], selector)}`
     })
     .join('\n\n')
 }
+
+// Figma COLOR variables describe the stops individually. An adapter binds them to a gradient paint.
+export const gradientStopVariables = ['color/brand-fill/start', 'color/brand-fill/mid', 'color/brand-fill/end'] as const
+export const gradientAngleVariable = 'appearance/brand-fill/angle'
 
 /** Both modes share variable names; dimensions use FLOAT while CSS-only values remain STRING. */
 export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePackFigmaCollection => {
@@ -219,6 +259,29 @@ export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePack
       const tokens = pack.modes[scheme]
       const colorMode = createFigmaColorCollection(tokens).modes[0]
       const variables: LumenThemePackFigmaVariable[] = [...(colorMode?.variables ?? [])]
+      const gradient = pack.brandGradient?.[scheme]
+
+      if (gradient) {
+        for (const index of [0, 1, 2] as const) {
+          const stop = gradient.stops[index]
+
+          variables.push({
+            cssValue: `hsl(${stop})`,
+            description: 'Opaque brand gradient stop.',
+            name: gradientStopVariables[index],
+            type: 'COLOR',
+            value: hslTokenToFigmaColor(stop)
+          })
+        }
+
+        variables.push({
+          cssValue: `${gradient.angle}deg`,
+          description: 'Brand gradient angle in CSS degrees.',
+          name: gradientAngleVariable,
+          type: 'FLOAT',
+          value: gradient.angle
+        })
+      }
 
       for (const token of lumenTokenNames) {
         const value = tokens[token]
@@ -237,7 +300,11 @@ export const exportLumenThemePackFigma = (input: LumenThemePack): LumenThemePack
         )
       }
 
-      return { name: scheme === 'light' ? 'Light' : 'Dark', variables }
+      return {
+        name: scheme === 'light' ? 'Light' : 'Dark',
+        variables,
+        ...figmaThemeStyles(tokens, pack.rootFontSize, scheme === 'dark', gradient, gradientStopVariables)
+      }
     })
   }
 }

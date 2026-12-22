@@ -5,6 +5,7 @@ import {
   bindLumenMotionGroup,
   createLumenMotionGroupController,
   getLumenWorkflowTiming,
+  isLumenWorkflowMotionReduced,
   resolveLumenMotionGroupStagger,
   runLumenViewTransition
 } from './motion-workflows.js'
@@ -147,6 +148,41 @@ test('observed child changes animate once and internal ghosts do not cancel thei
   root.replaceChildren()
   await Promise.resolve()
   expect(animations).toHaveLength(2)
+})
+
+test('workflow timing follows nested presets without rescaling explicit times', () => {
+  const root = fixture()
+  const item = root.firstElementChild
+  if (!item) throw new Error('Missing motion group item')
+
+  root.dataset.lumenPreset = 'aura'
+  expect(getLumenWorkflowTiming(item, 'fast').duration).toBe(144)
+  root.style.setProperty('--ui-duration', 'calc(160ms * 1.2)')
+  expect(getLumenWorkflowTiming(root).duration).toBe(192)
+  root.dataset.uiMotion = 'calm'
+  expect(getLumenWorkflowTiming(root).duration).toBe(120)
+  root.style.setProperty('--ui-duration', '0.25s')
+  expect(getLumenWorkflowTiming(root).duration).toBe(250)
+  root.style.setProperty('--ui-duration', '0ms')
+  expect(getLumenWorkflowTiming(root).duration).toBe(0)
+})
+
+test('shadow children and slotted controls inherit motion and respect reduction across hosts', () => {
+  const host = document.createElement('div')
+  host.dataset.lumenPreset = 'aura'
+  const shadow = host.attachShadow({ mode: 'open' })
+  const slot = document.createElement('slot')
+  shadow.append(slot)
+  const child = fixture()
+  host.append(child)
+  document.body.append(host)
+
+  expect(getLumenWorkflowTiming(slot).duration).toBe(192)
+  slot.dataset.uiMotion = 'calm'
+  expect(getLumenWorkflowTiming(child).duration).toBe(120)
+  expect(isLumenWorkflowMotionReduced(child)).toBe(false)
+  host.dataset.uiMotion = 'reduce'
+  expect(isLumenWorkflowMotionReduced(child)).toBe(true)
 })
 
 test('duration tokens accept milliseconds, seconds and zero while rejecting invalid values', () => {

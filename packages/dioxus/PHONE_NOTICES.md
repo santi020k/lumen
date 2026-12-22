@@ -1,6 +1,6 @@
 # Phone metadata notices
 
-The generated `src/pickers/phone_data.rs` comes from libphonenumber-js 1.13.17
+The generated `src/pickers/phone_data.rs` comes from libphonenumber-js 1.13.19
 (max metadata), pinned by the Lumen workspace lockfile.
 Source: https://github.com/catamphetamine/libphonenumber-js
 

@@ -17,7 +17,8 @@ public enum LumenTextContent {
         .localizedResource(resource)
     }
 
-    var text: Text {
+    /// A native Text preserving localization keys, resources and verbatim copy.
+    public var text: Text {
         switch self {
         case let .localizedKey(key):
             return Text(key)

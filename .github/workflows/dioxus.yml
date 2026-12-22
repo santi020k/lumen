@@ -3,6 +3,7 @@ name: Dioxus
 on:
   pull_request:
     branches: [main, "release/**"]
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - .github/workflows/dioxus.yml
       - .github/workflows/publish-dioxus.yml
@@ -17,6 +18,7 @@ on:
       - scripts/generate-dioxus-css.test.mjs
       - scripts/dioxus-catalog.test.mjs
       - scripts/lib/dioxus-catalog.mjs
+      - scripts/lib/dioxus-chart-paints.mjs
       - scripts/sync-dioxus-version.mjs
       - scripts/sync-dioxus-version.test.mjs
       - scripts/lib/css-source.mjs
@@ -41,6 +43,7 @@ on:
       - scripts/generate-dioxus-css.test.mjs
       - scripts/dioxus-catalog.test.mjs
       - scripts/lib/dioxus-catalog.mjs
+      - scripts/lib/dioxus-chart-paints.mjs
       - scripts/sync-dioxus-version.mjs
       - scripts/sync-dioxus-version.test.mjs
       - scripts/lib/css-source.mjs
@@ -78,6 +81,12 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy
           rustup default stable
 
+      - name: Resolve the Rust cache identity
+        id: rust-cache
+        shell: bash
+        # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
+        run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -85,12 +94,15 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             packages/dioxus/target
-          key: dioxus-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          key: dioxus-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          restore-keys: |
+            dioxus-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
 
       # The generators format their output with the workspace's pinned Biome.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 24
 
       - name: Check generated sources, catalog coverage, and documented version
@@ -101,7 +113,7 @@ jobs:
           node scripts/generate-dioxus-docs.mjs --check
           node scripts/generate-dioxus-motion-illustrations.mjs --check
           node scripts/generate-dioxus-data-world-map.mjs --check
-          node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs scripts/dioxus-catalog.test.mjs
+          node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs scripts/dioxus-catalog.test.mjs packages/dioxus/tests/table_scroll_cue.test.mjs
           node scripts/check-dioxus-coverage.mjs
           node scripts/sync-dioxus-version.mjs --check
 
@@ -111,24 +123,27 @@ jobs:
       - name: Lint
         run: |
           cargo clippy --all-targets --locked -- -D warnings
-          cargo clippy --all-targets --locked --features brand-icons -- -D warnings
+          cargo clippy --all-targets --locked --features brand-icons,fonts -- -D warnings
           cargo clippy --lib --locked --no-default-features -- -D warnings
 
       - name: Test
-        run: cargo test --locked --features brand-icons
+        run: |
+          cargo test --locked --features brand-icons
+          cargo test --locked --features fonts --test styles
+          cargo test --locked --no-default-features --lib
 
       - name: Build the API documentation
         env:
           RUSTDOCFLAGS: -D warnings
-        run: cargo doc --no-deps --locked --features brand-icons
+        run: cargo doc --no-deps --locked --features brand-icons,fonts
 
       - name: Verify the packaged crate
         run: cargo package --locked
 
   compatibility:
-    name: MSRV and WebAssembly
+    name: MSRV, WebAssembly and binary sizes
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: packages/dioxus
@@ -145,6 +160,12 @@ jobs:
           rustup default stable
           echo "LUMEN_DIOXUS_MSRV=$msrv" >> "$GITHUB_ENV"
 
+      - name: Resolve the Rust cache identity
+        id: rust-cache
+        shell: bash
+        # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
+        run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -152,20 +173,42 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             packages/dioxus/target
-          key: dioxus-compat-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          key: dioxus-compat-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          restore-keys: |
+            dioxus-compat-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
 
       - name: Check the minimum supported Rust version
-        run: cargo "+${LUMEN_DIOXUS_MSRV}" check --locked --lib --features brand-icons
+        run: cargo "+${LUMEN_DIOXUS_MSRV}" check --locked --lib --features brand-icons,fonts
 
       - name: Check the web target and the web gallery
         run: |
           cargo check --locked --lib --target wasm32-unknown-unknown
+          cargo check --locked --lib --target wasm32-unknown-unknown --no-default-features
           cargo check --locked --example web --features web-example --target wasm32-unknown-unknown
+
+      - name: Measure the stripped Linux SSR example with each feature set
+        env:
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+        run: |
+          echo '| lumen-dioxus features | Binary bytes |' >> "$GITHUB_STEP_SUMMARY"
+          echo '| --- | ---: |' >> "$GITHUB_STEP_SUMMARY"
+          for features in none icon-names locale-data default; do
+            flags=(--no-default-features)
+            if [[ "$features" != none ]]; then flags+=(--features "$features"); fi
+            cargo build --locked --release --example feature_size "${flags[@]}"
+            binary=target/release/examples/feature_size
+            "$binary"
+            echo "| $features | $(stat -c %s "$binary") |" >> "$GITHUB_STEP_SUMMARY"
+          done
 
   renderers:
     name: Native and desktop gallery
-    runs-on: macos-latest
+    # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    runs-on: xcode-27
     timeout-minutes: 40
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     defaults:
       run:
         working-directory: packages/dioxus
@@ -179,6 +222,12 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
 
+      - name: Resolve the Rust cache identity
+        id: rust-cache
+        shell: bash
+        # A new stable toolchain can't reuse the previous build, so the key names the exact rustc.
+        run: echo "rustc=$(rustc -vV | awk '/^commit-hash/ { print $2 }')" >> "$GITHUB_OUTPUT"
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -186,7 +235,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             packages/dioxus/target
-          key: dioxus-renderers-${{ runner.os }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          key: dioxus-renderers-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-${{ hashFiles('packages/dioxus/Cargo.lock') }}
+          restore-keys: |
+            dioxus-renderers-${{ runner.os }}-${{ steps.rust-cache.outputs.rustc }}-
 
       - name: Build the Dioxus Native gallery
         run: cargo check --locked --example gallery --features native-example

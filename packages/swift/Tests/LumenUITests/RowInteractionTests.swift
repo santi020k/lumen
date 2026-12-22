@@ -57,7 +57,7 @@ private func sampleRow(selected: Bool, action: (() -> Void)?, size: DynamicTypeS
 
 @MainActor
 @Test func listRowsAcceptActionsWithAndWithoutTrailingContent() {
-    _ = LumenListRow(action: {}) { LumenIcon(name: .folder) } content: { Text("Projects") }.body
+    _ = LumenListRow(action: {}) { LumenIcon(systemName: "folder") } content: { Text("Projects") }.body
     _ = LumenListRow(isSelected: true) { EmptyView() } content: { Text("Projects") }.body
     _ = LumenListRow(isSelected: true, action: {}) {
         EmptyView()
@@ -105,12 +105,12 @@ private func sampleRow(selected: Bool, action: (() -> Void)?, size: DynamicTypeS
 
 @MainActor
 @Test func navigationSettingsRowsAddOnlyTheTrailingChevron() {
-    let plain = fittingSize(of: LumenSettingsRow("Language", icon: .globe) { Text("English") })
-    let navigates = fittingSize(of: LumenSettingsRow("Language", icon: .globe, action: {}) { Text("English") })
+    let plain = fittingSize(of: LumenSettingsRow("Language", systemName: "globe") { Text("English") })
+    let navigates = fittingSize(of: LumenSettingsRow("Language", systemName: "globe", action: {}) { Text("English") })
 
     #expect(navigates.width > plain.width)
     #expect(navigates.height == plain.height)
-    _ = LumenSettingsRow("Documentation", description: "Guides and references", icon: .bookOpen, action: {}).body
+    _ = LumenSettingsRow("Documentation", description: "Guides and references", systemName: "book", action: {}).body
     _ = LumenSettingsRow("Documentation", systemName: "book", action: {}).body
 }
 #endif

@@ -12,7 +12,7 @@ package root. Load the normal Lumen stylesheet once, followed by the opt-in tabl
 ```tsx
 import '@santi020k/lumen-react/styles/data-table-view.css'
 
-import { Button, Table } from '@santi020k/lumen-react'
+import { Button, Table, TableCell } from '@santi020k/lumen-react'
 import { DataTableView } from '@santi020k/lumen-react/components/data-table-view'
 
 const records = [
@@ -45,37 +45,31 @@ export function LoansTable() {
           <table role="table" aria-label="Loans">
             <thead role="rowgroup">
               <tr role="row">
-                <th className="ui-table__cell--title" scope="col">
+                <TableCell header record="title">
                   Client
-                </th>
-                <th data-numeric="true" scope="col" hidden={!view.isColumnVisible('balance')}>
+                </TableCell>
+                <TableCell header numeric hidden={!view.isColumnVisible('balance')}>
                   <Button type="button" onClick={event => view.toggleSort('balance', event.shiftKey)}>
                     Balance
                   </Button>
-                </th>
-                <th scope="col" hidden={!view.isColumnVisible('status')}>
+                </TableCell>
+                <TableCell header hidden={!view.isColumnVisible('status')}>
                   Status
-                </th>
+                </TableCell>
               </tr>
             </thead>
             <tbody role="rowgroup">
               {view.rows.map(row => (
                 <tr role="row" key={row.id}>
-                  <td className="ui-table__cell--title" role="cell">
+                  <TableCell record="title" role="cell">
                     {row.client}
-                  </td>
-                  <td data-numeric="true" role="cell" hidden={!view.isColumnVisible('balance')}>
-                    <span className="ui-table__label" aria-hidden="true">
-                      Balance
-                    </span>
+                  </TableCell>
+                  <TableCell label="Balance" numeric role="cell" hidden={!view.isColumnVisible('balance')}>
                     {row.balance}
-                  </td>
-                  <td role="cell" hidden={!view.isColumnVisible('status')}>
-                    <span className="ui-table__label" aria-hidden="true">
-                      Status
-                    </span>
+                  </TableCell>
+                  <TableCell label="Status" role="cell" hidden={!view.isColumnVisible('status')}>
                     {row.status}
-                  </td>
+                  </TableCell>
                 </tr>
               ))}
             </tbody>
@@ -87,7 +81,7 @@ export function LoansTable() {
 }
 ```
 
-These native table children are the public `Table` compound-child contract. In a product, use
+These native table rows with `TableCell` cells are the public `Table` compound-child contract. In a product, use
 Lumen `Button` for sorting controls and expose the active ordering with `aria-sort` on the header.
 For multiple-column ordering, expose the priority in the button's accessible name and reserve
 `aria-sort` for the primary column. Provide an explicit control for adding priorities so keyboard

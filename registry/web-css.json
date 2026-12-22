@@ -24,7 +24,7 @@
     },
     "AmountField": {
       "parts": ["amount-field", "input"],
-      "dependencies": []
+      "dependencies": ["InputGroup"]
     },
     "Anchor": {
       "parts": ["anchor"],
@@ -86,6 +86,7 @@
       "parts": ["badge"],
       "dependencies": ["StatusDot"]
     },
+    "Banner": { "parts": ["banner"], "dependencies": [] },
     "BarChart": {
       "parts": ["bar-chart", "chart"],
       "dependencies": ["Chart", "ChartDatumActions"]
@@ -216,7 +217,7 @@
     },
     "Combobox": {
       "parts": ["combobox", "input", "label"],
-      "dependencies": []
+      "dependencies": ["Button"]
     },
     "Command": {
       "parts": ["command"],
@@ -315,7 +316,7 @@
       "dependencies": []
     },
     "DropdownMenu": {
-      "parts": ["menu"],
+      "parts": ["button", "menu"],
       "dependencies": []
     },
     "DropdownMenuContent": {
@@ -344,7 +345,7 @@
     },
     "ErrorState": {
       "parts": ["error-state"],
-      "dependencies": ["Illustration"]
+      "dependencies": ["ButtonLink", "Illustration"]
     },
     "ErrorSummary": {
       "parts": ["error-summary"],
@@ -572,7 +573,7 @@
     },
     "NumberField": {
       "parts": ["input", "number-field"],
-      "dependencies": []
+      "dependencies": ["Button"]
     },
     "PageHeader": {
       "parts": ["page-header"],
@@ -783,6 +784,10 @@
       "parts": ["site-footer"],
       "dependencies": []
     },
+    "SiteFooterGroup": {
+      "parts": ["site-footer"],
+      "dependencies": []
+    },
     "SiteHeader": {
       "parts": ["site-header"],
       "dependencies": []
@@ -882,6 +887,10 @@
     "Table": {
       "parts": ["table", "scroll-cue"],
       "dependencies": ["Icon"]
+    },
+    "TableCell": {
+      "parts": ["table"],
+      "dependencies": []
     },
     "Tabs": {
       "parts": ["tabs"],
@@ -1025,6 +1034,10 @@
     },
     "Watermark": {
       "parts": ["watermark"],
+      "dependencies": []
+    },
+    "WorkspacePanel": {
+      "parts": ["workspace-panel"],
       "dependencies": []
     },
     "WorldMap": {

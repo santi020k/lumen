@@ -31,7 +31,7 @@ import { useLumenAiPressed } from './ai-hooks.js'
 import { LumenControlContentContext } from './control-content-context.js'
 import { LumenText } from './foundation-primitives.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
-import { getLumenIconGraphic, type LumenIconName } from './icons.generated.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import {
   mixLumenColors,
@@ -151,8 +151,8 @@ export interface LumenAttachmentProps extends Omit<ViewProps, 'children' | 'styl
   name: string
   /** Supporting text such as the size and type. */
   meta?: string
-  /** The icon in the leading tile. Defaults to `file`. */
-  icon?: LumenIconName
+  /** The graphic in the leading tile, such as `LumenFileTextIconGraphic` from `/icons/file-text`. Defaults to `file`. */
+  icon?: LumenIconGraphic
   /** Replaces the icon tile, for an image preview, avatar or spinner. Size it to 40pt. */
   leading?: ReactNode
   /** Actions after the name, such as download or remove icon buttons. They keep their own names. */
@@ -213,7 +213,7 @@ export const LumenAttachment = ({
         >
           <LumenGlyphIcon
             color={theme.colors.inkSoft}
-            icon={icon ? getLumenIconGraphic(icon) : LumenFileIconGraphic}
+            icon={icon ?? LumenFileIconGraphic}
             size={attachmentMetrics.iconSize}
           />
         </View>

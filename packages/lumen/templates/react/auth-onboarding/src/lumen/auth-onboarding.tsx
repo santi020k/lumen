@@ -1,3 +1,5 @@
+'use client'
+
 import './lumen-template.css'
 
 import {
@@ -11,18 +13,48 @@ import {
   Grid,
   Icon,
   Input,
+  InputOTP,
   Label,
   RadioCard,
   RadioGroup,
   Separator,
   Stepper
 } from '@santi020k/lumen-react'
-import { useId } from 'react'
+import { type ReactNode, useEffect, useId, useRef } from 'react'
+
+import { bindAuthResend, type RequestCode } from './auth-resend.js'
 
 const setupSteps = ['Account', 'Workspace', 'Preferences', 'Invite']
 
-export const AuthOnboardingTemplate = () => {
+export interface AuthOnboardingProps {
+  captcha?: ReactNode
+  oauth?: ReactNode
+  onResend?: RequestCode
+  resendAt?: number
+}
+
+export const AuthOnboardingTemplate = ({ captcha, oauth, onResend, resendAt }: AuthOnboardingProps = {}) => {
   const updatesId = useId()
+  const resend = useRef<HTMLDivElement>(null)
+  const request = useRef(onResend)
+  const enabled = Boolean(onResend)
+
+  useEffect(() => {
+    request.current = onResend
+  }, [onResend])
+
+  useEffect(() => {
+    if (!resend.current || !enabled) return
+
+    return bindAuthResend(
+      resend.current,
+      signal => {
+        if (!request.current) return Promise.reject(new Error('Missing resend handler.'))
+        return request.current(signal)
+      },
+      resendAt
+    )
+  }, [enabled, resendAt])
 
   return (
     <main className="lumen-template lumen-template__form-shell">
@@ -105,16 +137,16 @@ export const AuthOnboardingTemplate = () => {
           <Card aria-labelledby="login-welcome-title" as="article" className="lumen-login-examples__card">
             <h3 id="login-welcome-title">Welcome back</h3>
             <p>Use a saved passkey or receive a code by email.</p>
-            {/* Sample controls stay inert: the fieldset is aria-disabled, not disabled, and no handler is attached. */}
-            <fieldset
-              aria-disabled="true"
-              aria-labelledby="login-welcome-title"
-              className="lumen-login-examples__controls"
-            >
-              <Button type="button">
+            <fieldset aria-labelledby="login-welcome-title" className="lumen-login-examples__controls">
+              <Button type="button" disabled>
                 <Icon decorative name="key-round" size="sm" />
                 Sign in with a passkey
               </Button>
+              {oauth ?? (
+                <Button type="button" variant="outline" disabled>
+                  Continue with OAuth
+                </Button>
+              )}
               <Separator />
               <Field>
                 <Label htmlFor="login-email">Email address</Label>
@@ -127,6 +159,7 @@ export const AuthOnboardingTemplate = () => {
                   value="member@example.com"
                 />
               </Field>
+              {captcha}
               <Button type="button" variant="secondary">
                 Send sign-in code
               </Button>
@@ -136,28 +169,30 @@ export const AuthOnboardingTemplate = () => {
           <Card aria-labelledby="login-inbox-title" as="article" className="lumen-login-examples__card">
             <h3 id="login-inbox-title">Check your inbox</h3>
             <p>If this address can sign in, a code will arrive shortly.</p>
-            <fieldset
-              aria-disabled="true"
-              aria-labelledby="login-inbox-title"
-              className="lumen-login-examples__controls"
-            >
+            <fieldset aria-labelledby="login-inbox-title" className="lumen-login-examples__controls">
               <Field>
                 <Label htmlFor="login-code">Email code</Label>
-                <Input
+                <InputOTP
+                  length={6}
                   aria-describedby="login-code-hint"
                   autoComplete="one-time-code"
                   id="login-code"
                   inputMode="numeric"
                   name="login-code"
-                  placeholder="Enter your code"
-                  readOnly
+                  pattern="[0-9]{6}"
+                  required
                 />
                 <p id="login-code-hint">Paste the complete code from your email.</p>
               </Field>
-              <Button type="button">Verify and continue</Button>
-              <Button type="button" variant="ghost">
-                Resend code
+              <Button type="button" disabled>
+                Verify and continue
               </Button>
+              <div data-auth-resend ref={resend}>
+                <Button type="button" variant="ghost" data-resend disabled>
+                  <span data-resend-label>Resend code</span>
+                </Button>
+                <p data-resend-status role="status" />
+              </div>
             </fieldset>
             <p>Entered the wrong address? Return to email sign-in.</p>
           </Card>

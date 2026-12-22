@@ -1,0 +1,19 @@
+---
+import { Badge, Link, Prose, Stack } from '@santi020k/lumen-astro'
+
+import { Content } from '../../../../../../docs/releases/v7.0.0.md'
+import { lumen7 } from '../../../data/release-state'
+import DocsLayout from '../../../layouts/DocsLayout.astro'
+---
+
+<DocsLayout
+  breadcrumbs={[{ href: '/docs/whats-new', label: "What's new" }]}
+  description="Explore Lumen 7.0.0. Review on-demand web assets, form controls, native resources, Rust adapters and changes to the CLI and MCP server."
+  title="Lumen 7 release notes - Lumen UI"
+>
+  <Stack gap="group">
+    <Link href="/docs/migrations/v6-to-v7">Plan the upgrade from Lumen 6</Link>
+    <Badge class="w-fit" variant="outline">{lumen7.title}</Badge>
+    <Prose appearance="editorial" class="migration-guide"><Content /></Prose>
+  </Stack>
+</DocsLayout>

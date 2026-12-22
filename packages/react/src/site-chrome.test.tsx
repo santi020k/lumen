@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
+
+import type { LumenHeadingLevel } from '@santi020k/lumen-core'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
-import { AppHeader, SiteFooter, SiteHeader } from './index.js'
+import { AppHeader, LanguageToggle, SiteFooter, SiteFooterGroup, SiteHeader } from './index.js'
+
+// Untyped callers can pass any number; the component clamps it like the other adapters.
+const invalidLevel = (value: number): LumenHeadingLevel => value as LumenHeadingLevel
 
 let container: HTMLDivElement
 let root: ReturnType<typeof createRoot>
@@ -68,6 +72,32 @@ const press = (target: HTMLElement, key: string): KeyboardEvent => {
 }
 
 describe('SiteHeader', () => {
+  it('renders translated routes and accessible disclosures before hydration', () => {
+    container.innerHTML = renderToStaticMarkup(
+      <SiteHeader
+        items={[{ label: 'Explore', children: [{ href: '/guide/', label: 'Guide' }] }]}
+        currentPath="/guide"
+        collapsed={<a href="/mobile">Menu</a>}
+        actions={
+          <LanguageToggle
+            variant="segmented"
+            value="es"
+            locales={[
+              { label: 'English', value: 'en', href: '/en' },
+              { label: 'Español', value: 'es', href: '/es' }
+            ]}
+          />
+        }
+      />
+    )
+    expect(query('summary').textContent).toBe('Explore')
+    expect(query('details a').getAttribute('aria-current')).toBe('page')
+    expect(query('[data-slot="site-header-collapsed"] a').textContent).toBe('Menu')
+    expect(query('a[hreflang="es"]').getAttribute('lang')).toBe('es')
+    expect(query('a[hreflang="es"]').getAttribute('aria-current')).toBe('page')
+    expect(container.querySelector('[data-ui-language-toggle]')).toBeNull()
+  })
+
   it('server markup keeps the navigation visible and the toggle hidden', () => {
     const markup = renderToStaticMarkup(
       <SiteHeader brand={<a href="/">Acme</a>} id="site">
@@ -480,6 +510,68 @@ describe('SiteFooter', () => {
 
     expect(markup).toBe(
       '<footer class="ui-site-footer extra" data-slot="site-footer"><div class="ui-site-footer__inner" data-slot="site-footer-inner"><div class="ui-site-footer__legal" data-slot="site-footer-legal">© Acme</div></div></footer>'
+    )
+  })
+
+  it('opens the bottom row with the colophon before the legal links', () => {
+    const markup = renderToStaticMarkup(
+      <SiteFooter colophon="© 2026 Acme. Built with Lumen." legal={<a href="/privacy">Privacy</a>} />
+    )
+
+    expect(markup).toContain(
+      '<div class="ui-site-footer__legal" data-slot="site-footer-legal"><div class="ui-site-footer__colophon" data-slot="site-footer-colophon">© 2026 Acme. Built with Lumen.</div><a href="/privacy">Privacy</a></div>'
+    )
+  })
+
+  it('renders the bottom row for a colophon alone', () => {
+    expect(renderToStaticMarkup(<SiteFooter colophon="© Acme" />)).toBe(
+      '<footer class="ui-site-footer" data-slot="site-footer"><div class="ui-site-footer__inner" data-slot="site-footer-inner"><div class="ui-site-footer__legal" data-slot="site-footer-legal"><div class="ui-site-footer__colophon" data-slot="site-footer-colophon">© Acme</div></div></div></footer>'
+    )
+  })
+})
+
+describe('SiteFooterGroup', () => {
+  it('renders a titled list of links', () => {
+    expect(
+      renderToStaticMarkup(
+        <SiteFooterGroup
+          className="extra"
+          links={[
+            { href: '/docs', label: 'Docs' },
+            { href: 'javascript:alert(1)', label: 'Unsafe' },
+            { href: '/pricing', label: ' ' }
+          ]}
+          title="Product"
+        />
+      )
+    ).toBe(
+      '<div class="ui-site-footer__group extra" data-slot="site-footer-group"><h2 class="ui-site-footer__group-title" data-slot="site-footer-group-title">Product</h2><ul class="ui-site-footer__group-list" data-slot="site-footer-group-list"><li><a href="/docs">Docs</a></li></ul></div>'
+    )
+  })
+
+  it('renders authored items and clamps the heading level', () => {
+    const markup = renderToStaticMarkup(
+      <SiteFooterGroup headingLevel={3} title="Company">
+        <li>
+          <a href="/about">About</a>
+        </li>
+      </SiteFooterGroup>
+    )
+
+    expect(markup).toContain('<h3 class="ui-site-footer__group-title" data-slot="site-footer-group-title">Company</h3>')
+    expect(markup).toContain('<li><a href="/about">About</a></li>')
+    expect(renderToStaticMarkup(<SiteFooterGroup headingLevel={invalidLevel(9)} title="Legal" />)).toContain('<h6')
+  })
+
+  it('sits in the footer navigation', () => {
+    const markup = renderToStaticMarkup(
+      <SiteFooter>
+        <SiteFooterGroup links={[{ href: '/docs', label: 'Docs' }]} title="Product" />
+      </SiteFooter>
+    )
+
+    expect(markup).toContain(
+      '<nav aria-label="Footer" class="ui-site-footer__nav" data-slot="site-footer-nav"><div class="ui-site-footer__group" data-slot="site-footer-group">'
     )
   })
 })

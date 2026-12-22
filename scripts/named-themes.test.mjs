@@ -99,6 +99,15 @@ test('resolves product-theme typography, shape, elevation, border and density fr
   assert.equal(themes.voltage.elevation, 'ring')
 
   assert.equal(themes.signal.elevation, 'offset')
+  assert.equal(themes.signal.motionIntensity, 'expressive')
+  assert.equal(themes.studio.motionIntensity, 'calm')
+  assert.deepEqual(themes.mono.radii, { sm: 0, md: 0, lg: 0 })
+  assert.equal(themes.mono.flatCards, true)
+  assert.equal(themes.mono.typography.family, 'JetBrains Mono')
+  assert.equal(themes.mono.motionIntensity, 'calm')
+  assert.equal(themes.mono.density, 'compact')
+  assert.equal(themes.aura.motionIntensity, 'expressive')
+  assert.equal(themes.luminous.motionIntensity, undefined)
 
   assert.equal(themes.signal.borderWidth, 1.5)
 
@@ -175,6 +184,12 @@ test('rejects unknown fonts and out-of-range product-theme treatments', () => {
         recipe.density = 'spacious'
       },
       /Invalid luminous density/u
+    ],
+    [
+      recipe => {
+        recipe.motionIntensity = 'reduce'
+      },
+      /Invalid luminous motion intensity/u
     ]
   ]
 
@@ -292,10 +307,9 @@ test('per-scheme named status overrides require both schemes and resolved colors
   assert.throws(() => resolveNamedThemes(changed, site, fonts), /classic onSuccess colors/u)
 })
 
-test('Classic and Studio alone opt into flat, fully bordered cards', () => {
-  assert.equal(themes.classic.flatCards, true)
+test('Classic, Studio and Mono opt into flat, fully bordered cards', () => {
   for (const [name, theme] of Object.entries(themes)) {
-    if (name !== 'classic' && name !== 'studio') assert.equal(theme.flatCards, undefined)
+    assert.equal(theme.flatCards, ['classic', 'studio', 'mono'].includes(name) ? true : undefined, name)
   }
   const changed = structuredClone(source)
   changed.$extensions['com.santi020k.lumen'].readingThemes.classic.flatCards = 'yes'

@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,9 +19,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,20 +65,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-enum class LumenButtonGroupOrientation {
-    Horizontal,
-    Vertical
-}
-
 @Composable
 fun LumenButtonGroup(
     modifier: Modifier = Modifier,
-    orientation: LumenButtonGroupOrientation = LumenButtonGroupOrientation.Horizontal,
+    orientation: Orientation = Orientation.Horizontal,
     content: @Composable () -> Unit
 ) {
     // Inside a toolbar a group is a tight run of compact controls, 2 dp apart.
     val gap = if (lumenInToolbar()) LumenToolbarMetrics.Gap else LumenSpacing.Sm
-    if (orientation == LumenButtonGroupOrientation.Horizontal && LocalDensity.current.fontScale < 2f) {
+    if (orientation == Orientation.Horizontal && !lumenUsesLargeText()) {
         FlowRow(
             modifier = modifier,
             horizontalArrangement = Arrangement.spacedBy(gap),
@@ -134,7 +138,11 @@ fun LumenTextarea(
     description: String? = null,
     errorMessage: String? = null,
     enabled: Boolean = true,
-    minLines: Int = 4
+    minLines: Int = 4,
+    maxLines: Int = Int.MAX_VALUE,
+    placeholder: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
     LumenStackedTextField(
         value = value,
@@ -150,7 +158,45 @@ fun LumenTextarea(
         message = lumenFieldSupportingText(description, errorMessage),
         messageIsError = errorMessage != null,
         singleLine = false,
-        minLines = minLines.coerceAtLeast(2)
+        minLines = minLines.coerceAtLeast(2),
+        maxLines = maxLines,
+        placeholder = placeholder,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions
+    )
+}
+
+/** State-based multiline input. Like the string overload, it fills its parent and starts at four lines. */
+@Composable
+fun LumenTextarea(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    errorMessage: String? = null,
+    enabled: Boolean = true,
+    readOnly: Boolean = false,
+    placeholder: String? = null,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
+    lineLimits: TextFieldLineLimits.MultiLine = TextFieldLineLimits.MultiLine(minHeightInLines = 4),
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null
+) {
+    LumenTextField(
+        state = state,
+        label = label,
+        modifier = modifier.fillMaxWidth(),
+        description = description,
+        errorMessage = errorMessage,
+        enabled = enabled,
+        readOnly = readOnly,
+        placeholder = placeholder,
+        inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
+        lineLimits = lineLimits,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction
     )
 }
 
@@ -228,7 +274,7 @@ private fun LumenChipRemoveButton(label: String, enabled: Boolean, onRemove: () 
                 .background(colors.ink.copy(alpha = LumenChipRemoveFillOpacity), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            LumenGlyph(LumenIconName.X, 12.dp, colors.inkSoft)
+            LumenGlyph(LumenChromeIcons.X, 12.dp, colors.inkSoft)
         }
     }
 }
@@ -336,7 +382,7 @@ fun <T> LumenPicker(
     Box(modifier = modifier.onSizeChanged { anchorWidth = it.width }) {
         LumenFieldTrigger(
             text = selectedLabel,
-            trailingIcon = LumenIconName.ChevronDown,
+            trailingIcon = LumenChromeIcons.ChevronDown,
             expanded = open,
             enabled = controlEnabled,
             onClick = { expanded = !expanded },
@@ -366,9 +412,9 @@ fun <T> LumenPicker(
 }
 
 /**
- * A labeled slider with a thin strong-surface track, a brand active segment and a brand thumb, as
- * the web range input with a brand accent. Step ticks show on the track only when there are ten
- * or fewer intervals.
+ * [tone] colors the active track and thumb. Include its meaning in [valueLabel].
+ * Use [showsLabel] to hide the heading when the host draws it. The adjustable control keeps
+ * its accessible label and value. Step ticks show for ten or fewer intervals.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -380,34 +426,41 @@ fun LumenSlider(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     valueLabel: String = value.toString(),
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    tone: LumenMetricTone = LumenMetricTone.Brand,
+    showsLabel: Boolean = true
 ) {
     val interaction = remember { MutableInteractionSource() }
     val stepCount = steps.coerceAtLeast(0)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            LumenFieldLabel(label, modifier = Modifier.weight(1f, fill = false))
-            Text(
-                valueLabel,
-                color = LocalLumenTheme.current.colors.inkMuted,
-                style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
-            )
+        if (showsLabel) {
+            Row(
+                modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                LumenFieldLabel(label, modifier = Modifier.weight(1f, fill = false))
+                Text(
+                    valueLabel,
+                    color = LocalLumenTheme.current.colors.inkMuted,
+                    style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
+                )
+            }
         }
+        val slider = remember(stepCount, valueRange) { SliderState(value, stepCount, valueRange) }
+        slider.value = value.coerceIn(valueRange.start, valueRange.endInclusive)
         Slider(
-            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+            state = slider,
             onValueChange = onValueChange,
             enabled = enabled,
-            valueRange = valueRange,
-            steps = stepCount,
             interactionSource = interaction,
-            modifier = Modifier.semantics { stateDescription = valueLabel },
-            thumb = { LumenSliderThumb(enabled) },
+            modifier = Modifier.semantics {
+                contentDescription = label
+                stateDescription = valueLabel
+            },
+            thumb = { LumenSliderThumb(enabled, tone = tone) },
             track = { state ->
-                LumenSliderTrack(0f, lumenSliderFraction(state.value, state.valueRange), stepCount, enabled)
+                LumenSliderTrack(0f, lumenSliderFraction(state.value, state.trackRange), stepCount, enabled, tone)
             }
         )
     }

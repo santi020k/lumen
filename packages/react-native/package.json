@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react-native",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Native React foundations and primitives for Lumen UI.",
   "keywords": [
     "accessible-ui",
@@ -48,9 +48,17 @@
       "types": "./dist/graphics.d.ts",
       "import": "./dist/graphics.js"
     },
+    "./phone": {
+      "types": "./dist/phone.d.ts",
+      "import": "./dist/phone.js"
+    },
     "./fonts": {
       "types": "./dist/fonts.d.ts",
       "import": "./dist/fonts.js"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js"
     },
     "./icons/*": {
       "types": "./dist/static-icons/*.generated.d.ts",
@@ -84,6 +92,10 @@
       "types": "./dist/themes/studio.d.ts",
       "import": "./dist/themes/studio.js"
     },
+    "./themes/mono": {
+      "types": "./dist/themes/mono.d.ts",
+      "import": "./dist/themes/mono.js"
+    },
     "./themes/aura": {
       "types": "./dist/themes/aura.d.ts",
       "import": "./dist/themes/aura.js"
@@ -94,6 +106,8 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/**/*.d.ts.map",
+    "!dist/static-icon-exports.generated.*",
     "fonts",
     "AGENTS.md",
     "README.md",
@@ -119,11 +133,12 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "react": "catalog:",
+    "react": "catalog:expo",
     "react-native": "catalog:",
     "react-native-svg": "catalog:expo",
     "test-renderer": "catalog:",
     "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {

@@ -2,7 +2,7 @@ name: Sync Claude plugin
 
 on:
   workflow_run:
-    workflows: [Release]
+    workflows: [Deploy MCP]
     branches: [main]
     types: [completed]
   workflow_dispatch: {}
@@ -23,8 +23,12 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
     outputs:
       tag: ${{ steps.source.outputs.tag }}
+      revision: ${{ steps.source.outputs.revision }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,18 +38,33 @@ jobs:
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_REVISION: ${{ github.event.workflow_run.head_sha }}
+          DEPLOY_REVISION: ${{ github.event.workflow_run.head_sha }}
         run: |
           tag="$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json tagName \
             --jq '.[] | .tagName | select(test("^v[0-9]+[.][0-9]+[.][0-9]+$"))' | sort -V | tail -n1)"
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 0
           revision="$(git rev-parse "refs/tags/${tag}^{commit}")"
           git merge-base --is-ancestor "$revision" HEAD
-          if [[ -n "$RELEASE_REVISION" && "$revision" != "$RELEASE_REVISION" ]]; then
-            echo "The completed workflow did not publish the latest stable Lumen release."
+          if [[ -n "$DEPLOY_REVISION" && "$revision" != "$DEPLOY_REVISION" ]]; then
+            echo "The deployment workflow did not run at the latest stable Lumen release."
             exit 0
           fi
+          # Releases before 6.2.0 have no directory listing to stage; the mirror keeps its revision.
+          if ! git cat-file -e "refs/tags/${tag}:plugins/claude-directory" 2>/dev/null; then
+            echo "::notice::$tag predates the Claude directory listing; skipping the mirror sync."
+            exit 0
+          fi
+          # A completed Deploy MCP run can have skipped jobs. Check the source release itself.
+          released="$(gh run list --workflow release.yml --branch main --commit "$revision" \
+            --status success --limit 1 --json databaseId --jq 'length')"
+          [[ "$released" == 1 ]] || { echo "No successful Release for $tag at $revision." >&2; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Verify the released MCP pin and live catalog
+        if: steps.source.outputs.tag != ''
+        env:
+          RELEASE_TAG: ${{ steps.source.outputs.tag }}
+        run: node scripts/check-claude-plugin-release.mjs "$RELEASE_TAG"
 
   sync:
     needs: release
@@ -63,7 +82,10 @@ jobs:
       - name: Prepare the Claude plugin
         env:
           RELEASE_TAG: ${{ needs.release.outputs.tag }}
-        run: bash .github/scripts/stage-claude-plugin.sh "$RELEASE_TAG" "$RUNNER_TEMP/claude-plugin"
+          RELEASE_REVISION: ${{ needs.release.outputs.revision }}
+        run: |
+          test "$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")" = "$RELEASE_REVISION"
+          bash .github/scripts/stage-claude-plugin.sh "$RELEASE_TAG" "$RUNNER_TEMP/claude-plugin"
       - name: Read the mirror deploy key
         uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
         with:

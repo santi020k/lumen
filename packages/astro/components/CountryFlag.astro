@@ -4,7 +4,8 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/country-flag.css'
 
-import { getLumenPhoneFlagSource } from '@santi020k/lumen-core'
+// Runs only on the server, so the eager artwork map never reaches the browser bundle.
+import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'
 
 interface Props extends HTMLAttributes<'span'> {
   regionCode: string

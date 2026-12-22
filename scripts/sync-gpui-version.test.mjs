@@ -110,11 +110,11 @@ test('rewrites the lumen-gpui-theme dependency in the lumen-gpui manifest', () =
     'version = "6.0.0"',
     '',
     '[dependencies]',
-    'gpui-kit = "0.12"',
+    'gpui-kit = "1.0"',
     'lumen-gpui-theme = { version = "5.2", path = "../gpui-theme" }',
     '',
     '[dev-dependencies]',
-    'gpui-kit = { version = "0.12", features = ["test-support"] }',
+    'gpui-kit = { version = "1.0", features = ["test-support"] }',
     '',
     '[features]',
     'fonts = ["lumen-gpui-theme/fonts"]',
@@ -246,7 +246,12 @@ test('configures every crate and its documentation', () => {
     [
       { manifestPath: 'packages/gpui-theme/Cargo.toml', name: 'lumen-gpui-theme', requirementPrefix: themePrefix },
       { manifestPath: 'packages/gpui/Cargo.toml', name: 'lumen-gpui', requirementPrefix: gpuiPrefix },
-      { manifestPath: 'packages/gpui-ce/Cargo.toml', name: 'lumen-gpui-ce', requirementPrefix: gpuiCePrefix }
+      { manifestPath: 'packages/gpui-ce/Cargo.toml', name: 'lumen-gpui-ce', requirementPrefix: gpuiCePrefix },
+      {
+        manifestPath: 'packages/gpui-fonts/Cargo.toml',
+        name: 'lumen-gpui-fonts',
+        requirementPrefix: 'lumen-gpui-fonts = '
+      }
     ]
   )
 
@@ -299,13 +304,15 @@ test('selects the crates a run covers', () => {
   assert.deepEqual(names({ check: false, crateName: undefined, print: false }), [
     'lumen-gpui-theme',
     'lumen-gpui',
-    'lumen-gpui-ce'
+    'lumen-gpui-ce',
+    'lumen-gpui-fonts'
   ])
 
   assert.deepEqual(names({ check: true, crateName: undefined, print: false }), [
     'lumen-gpui-theme',
     'lumen-gpui',
-    'lumen-gpui-ce'
+    'lumen-gpui-ce',
+    'lumen-gpui-fonts'
   ])
 
   assert.deepEqual(names({ check: false, crateName: 'lumen-gpui', print: true }), ['lumen-gpui'])
@@ -318,7 +325,7 @@ test('selects the crates a run covers', () => {
 
   assert.throws(
     () => selectCrates({ check: false, crateName: 'lumen-gpui-kit', print: true }),
-    /Unknown --crate "lumen-gpui-kit"\. Use one of: lumen-gpui-theme, lumen-gpui, lumen-gpui-ce\./u
+    /Unknown --crate "lumen-gpui-kit"\. Use one of: lumen-gpui-theme, lumen-gpui, lumen-gpui-ce, lumen-gpui-fonts\./u
   )
 
   assert.throws(
@@ -369,6 +376,8 @@ test('checks and syncs every crate across shared documentation', async () => {
     'README.md': 'lumen-gpui-theme = "5.0"\n',
     'docs/ai-usage.md': 'lumen-gpui-ce = "5.0"\n',
     'docs/gpui-release.md': 'lumen-gpui-theme = "6.0"\nlumen-gpui = "5.0"\nlumen-gpui-ce = "6.2"\n',
+    'packages/gpui-fonts/Cargo.toml': '[package]\nname = "lumen-gpui-fonts"\nversion = "6.0.0"\n',
+    'packages/gpui-fonts/README.md': 'lumen-gpui-fonts = "6.0"\n',
     'packages/gpui-theme/Cargo.toml': '[package]\nname = "lumen-gpui-theme"\nversion = "6.0.2"\n',
     'packages/gpui-theme/README.md': 'lumen-gpui-theme = { version = "6.0", features = ["fonts"] }\n',
     'packages/gpui/Cargo.toml':
@@ -435,7 +444,7 @@ test('checks and syncs every crate across shared documentation', async () => {
 
     assert.equal(
       synced.stdout,
-      'Synced lumen-gpui-theme 6.0, lumen-gpui 6.1, and lumen-gpui-ce 6.2 in the documentation.\n'
+      'Synced lumen-gpui-theme 6.0, lumen-gpui 6.1, lumen-gpui-ce 6.2, and lumen-gpui-fonts 6.0 in the documentation.\n'
     )
 
     assert.equal(await readFile(resolve(temporaryRoot, 'docs/ai-usage.md'), 'utf8'), 'lumen-gpui-ce = "6.2"\n')
@@ -471,7 +480,7 @@ test('checks and syncs every crate across shared documentation', async () => {
 
     assert.equal(
       checked.stdout,
-      'Checked lumen-gpui-theme 6.0, lumen-gpui 6.1, and lumen-gpui-ce 6.2 in the documentation.\n'
+      'Checked lumen-gpui-theme 6.0, lumen-gpui 6.1, lumen-gpui-ce 6.2, and lumen-gpui-fonts 6.0 in the documentation.\n'
     )
 
     const checkedGpuiCeOnly = runScript(fixtureScript, ['--check', '--crate', 'lumen-gpui-ce'])

@@ -2,6 +2,7 @@
 import bricolageGrotesqueAsset from '../fonts/BricolageGrotesque.ttf'
 import geistAsset from '../fonts/Geist.ttf'
 import interAsset from '../fonts/Inter.ttf'
+import jetBrainsMonoAsset from '../fonts/JetBrainsMono.ttf'
 import manropeAsset from '../fonts/Manrope.ttf'
 import montserratAsset from '../fonts/Montserrat.ttf'
 
@@ -30,6 +31,12 @@ export const lumenThemeFonts: Readonly<Record<LumenThemeFontId, LumenThemeFont>>
   },
   geist: { family: 'Geist', file: 'Geist.ttf', source: geistAsset, weights: [100, 900] },
   inter: { family: 'Inter', file: 'Inter.ttf', source: interAsset, weights: [100, 900] },
+  'jetbrains-mono': {
+    family: 'JetBrains Mono',
+    file: 'JetBrainsMono.ttf',
+    source: jetBrainsMonoAsset,
+    weights: [100, 800]
+  },
   manrope: { family: 'Manrope', file: 'Manrope.ttf', source: manropeAsset, weights: [200, 800] },
   montserrat: { family: 'Montserrat', file: 'Montserrat.ttf', source: montserratAsset, weights: [100, 900] }
 }

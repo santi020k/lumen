@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       revision:
-        description: Full Git revision shared by the immutable native release tags
+        description: Full Git revision of the Lumen release manifest to verify
         required: true
         type: string
       react-native-version:
@@ -36,6 +36,8 @@ jobs:
     name: Resolve immutable public artifacts
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      react-native-revision: ${{ steps.coordinates.outputs.react-native-revision }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,6 +49,7 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - name: Match versions, tags, registries, and revision
+        id: coordinates
         env:
           COMPOSE_VERSION: ${{ inputs.compose-version }}
           EXPECTED_REVISION: ${{ inputs.revision }}
@@ -66,13 +69,12 @@ jobs:
             exit 1
           fi
 
-          manifest_react_native="$(node -p "require('./packages/react-native/package.json').version")"
-          manifest_swift="$(node -p "require('./packages/lumen/package.json').version")"
-          manifest_compose="$(sed -n 's/^lumenComposeVersion=//p' packages/compose/gradle.properties)"
-
-          [[ "$manifest_react_native" == "$REACT_NATIVE_VERSION" ]]
-          [[ "$manifest_swift" == "$SWIFT_VERSION" ]]
-          [[ "$manifest_compose" == "$COMPOSE_VERSION" ]]
+          git merge-base --is-ancestor "$EXPECTED_REVISION" HEAD
+          git show "$EXPECTED_REVISION:registry/release-manifest.json" |
+            jq -e --arg rn "$REACT_NATIVE_VERSION" --arg swift "v$SWIFT_VERSION" --arg compose "$COMPOSE_VERSION" '
+              .release.npm.packages["@santi020k/lumen-react-native"].version == $rn and
+              .release.swift.tag == $swift and .release.compose.version == $compose
+            '
 
           resolve_tag_revision() {
             local tag="$1"
@@ -93,9 +95,19 @@ jobs:
 
           swift_revision="$(resolve_tag_revision "v$SWIFT_VERSION")"
           compose_revision="$(resolve_tag_revision "compose-v$COMPOSE_VERSION")"
+          react_native_revision="$(resolve_tag_revision "@santi020k/lumen-react-native@$REACT_NATIVE_VERSION")"
 
-          [[ "$swift_revision" == "$EXPECTED_REVISION" ]]
-          [[ "$compose_revision" == "$EXPECTED_REVISION" ]]
+          # Each unchanged adapter keeps its original immutable release and provenance.
+          for revision in "$swift_revision" "$compose_revision" "$react_native_revision"; do
+            git merge-base --is-ancestor "$revision" "$EXPECTED_REVISION"
+          done
+          git show "$react_native_revision:packages/react-native/package.json" |
+            jq -e --arg version "$REACT_NATIVE_VERSION" '.version == $version'
+          git show "$swift_revision:registry/release-manifest.json" |
+            jq -e --arg tag "v$SWIFT_VERSION" '.release.swift.tag == $tag'
+          git show "$compose_revision:packages/compose/gradle.properties" |
+            grep -Fx "lumenComposeVersion=$COMPOSE_VERSION"
+          echo "react-native-revision=$react_native_revision" >> "$GITHUB_OUTPUT"
 
           registry_react_native="$(npm view \
             "@santi020k/lumen-react-native@$REACT_NATIVE_VERSION" version)"
@@ -105,11 +117,11 @@ jobs:
             --version "$COMPOSE_VERSION"
 
           {
-            echo "Verifier tooling \`$(git rev-parse HEAD)\` confirmed all native release coordinates resolve from revision \`$EXPECTED_REVISION\`."
+            echo "Verified native release coordinates for manifest \`$EXPECTED_REVISION\`."
             echo
-            echo "- React Native: \`$REACT_NATIVE_VERSION\`"
-            echo "- Swift: \`v$SWIFT_VERSION\`"
-            echo "- Compose and Wear: \`$COMPOSE_VERSION\`"
+            echo "- React Native \`$REACT_NATIVE_VERSION\` at \`$react_native_revision\`"
+            echo "- Swift \`v$SWIFT_VERSION\` at \`$swift_revision\`"
+            echo "- Compose and Wear \`$COMPOSE_VERSION\` at \`$compose_revision\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
   react-native-android:
@@ -120,8 +132,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
           install: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -138,7 +151,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build the exact public npm artifact for Android
         env:
-          EXPECTED_REVISION: ${{ inputs.revision }}
+          EXPECTED_REVISION: ${{ needs.metadata.outputs.react-native-revision }}
           REACT_NATIVE_VERSION: ${{ inputs.react-native-version }}
         run: >-
           pnpm run check:react-native-native-release:android --
@@ -163,7 +176,7 @@ jobs:
       - name: Launch Xcode Cloud verification
         id: launch
         env:
-          EXPECTED_REVISION: ${{ inputs.revision }}
+          EXPECTED_REVISION: ${{ needs.metadata.outputs.react-native-revision }}
           REACT_NATIVE_VERSION: ${{ inputs.react-native-version }}
           SWIFT_VERSION: ${{ inputs.swift-version }}
         run: |
@@ -231,7 +244,7 @@ jobs:
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           "$android_sdk_root/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-37.0" \
+            "platforms;android-37.1" \
             "build-tools;36.0.0"
       - name: Build exact Maven Central phone and watch artifacts
         env:
@@ -248,20 +261,21 @@ jobs:
     name: Published Apple consumers
     if: github.event.repository.private == false
     needs: metadata
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_NATIVE_SETUP_READY: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+      - uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
       - run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - name: Verify exact public Apple artifacts
         env:
-          EXPECTED_REVISION: ${{ inputs.revision }}
+          EXPECTED_REVISION: ${{ needs.metadata.outputs.react-native-revision }}
           REACT_NATIVE_VERSION: ${{ inputs.react-native-version }}
           SWIFT_VERSION: ${{ inputs.swift-version }}
         run: apps/playground-apple/ci_scripts/run-native-checks.sh published "$REACT_NATIVE_VERSION" "$SWIFT_VERSION" "$EXPECTED_REVISION"

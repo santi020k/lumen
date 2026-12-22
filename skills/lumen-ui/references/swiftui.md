@@ -1,7 +1,9 @@
 # SwiftUI Setup
 
-Add `https://github.com/santi020k/lumen` with Swift Package Manager and link the `LumenUI`
-product to the application target. Preserve an existing version or revision pin for ordinary UI
+For Lumen 7, add `https://github.com/santi020k/lumen-swift` with Swift Package Manager and link the `LumenUI`
+product to the application target. Link `LumenIcons` for the shared icon catalog, `LumenPhone` for
+PhoneInput, and `LumenFonts` for the theme fonts only when the app uses them; `LumenUI` carries no
+resources. Preserve an existing version or revision pin for ordinary UI
 work. For initial adoption, verify that the selected release tag exists and supports the required
 Apple platforms before pinning it; keep `Package.resolved` aligned. Use a branch or candidate
 revision only for explicitly requested development evaluation, and identify that revision in the
@@ -11,23 +13,30 @@ Then import and theme near the root:
 
 ```swift
 import LumenUI
+import SwiftUI
 
 struct AppRoot: View {
+    let continueFlow: () -> Void
+
     var body: some View {
         LumenSurface {
             LumenText("Welcome", variant: .title)
             LumenButton("Continue", action: continueFlow)
         }
-        .lumenTheme(.light)
+        .lumenTheme(.system)
     }
 }
 ```
 
-Preserve SwiftUI navigation, bindings, environment values, Dynamic Type, VoiceOver, and SF Symbols.
-Do not reproduce DOM props or CSS concepts. Use `LumenIcon(name: .search)` for catalog icons and
-`LumenIcon(systemName:)` for an SF Symbol; check each component's icon parameters before passing app
-graphics. Confirm whether a component is shared across Apple platforms or limited to macOS before
-using it.
+The system setting follows the host appearance. Pass `enforceColorScheme: true` only when the
+theme should set the scene's appearance. Preserve SwiftUI navigation, bindings, environment
+values, Dynamic Type, VoiceOver, and SF Symbols.
+Do not reproduce DOM props or CSS concepts. Use `LumenIcon(systemName:)` for an SF Symbol, and
+`import LumenIcons` before `LumenIcon(name: .search)` or an `icon:` catalog argument; check each
+component's icon parameters before passing app graphics. Themes use the system font until the app
+calls `LumenFonts.register()` at launch. In v7, `LumenTheme(.mono, scheme: .system)` then uses
+JetBrains Mono for compact, square controls. Confirm whether a component is shared across Apple
+platforms or limited to macOS before using it.
 
 ## Target availability
 

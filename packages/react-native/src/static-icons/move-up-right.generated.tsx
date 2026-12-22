@@ -24,8 +24,8 @@ const LumenMoveUpRightIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M13 5H19V11" />
-      <Path d="M19 5L5 19" />
+      <Path d="M13 5h6v6" />
+      <Path d="M19 5 5 19" />
   </Svg>
 )
 

@@ -27,7 +27,7 @@ class CarouselInteractionTest {
     @Test fun controlsSwipeAndDisabledHostState() {
         val index = mutableStateOf(0)
         val disabled = mutableStateOf(false)
-        rule.setContent { LumenTheme { LumenCarousel("Slides", slides, index.value, { index.value = it }, disabled = disabled.value) { slide, _ ->
+        rule.setContent { LumenTheme { LumenCarousel("Slides", slides, index.value, { index.value = it }, enabled = !disabled.value) { slide, _ ->
             Box(Modifier.fillMaxSize().testTag("page-${slide.id}")) { LumenText(slide.label) }
         } } }
         rule.onNodeWithTag("page-a").performTouchInput { swipeLeft() }

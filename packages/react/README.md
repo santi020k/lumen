@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -90,24 +90,13 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 
 ## Install
 
-Upgrading from v5? Follow the [v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
-and run `lumen doctor`. Coming from v4, start with the
-[v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md). See the [selective installation guide](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
-for optional component CSS, imports and editable recipes.
-
-Requires React 19 or newer in the consuming application.
+Use Node.js 22.12 or newer and React 19 or newer. This command installs the
+published npm version. If it resolves v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/react#install)
+until Lumen 7 is available.
 
 ```bash
 pnpm add @santi020k/lumen-react
-```
-
-The adapter contains runtime code and styles. Install the optional CLI separately for discovery,
-editable recipes, and diagnostics:
-
-```bash
-pnpm add -D @santi020k/lumen
-pnpm exec lumen show Tabs
-pnpm exec lumen doctor
 ```
 
 Import the shared foundation once and component CSS where the component is used. Include styles for
@@ -116,10 +105,36 @@ conditional and runtime-inserted content as well as the initial render.
 ```tsx
 import '@santi020k/lumen-react/styles/foundation.css'
 import '@santi020k/lumen-react/styles/components/button.css'
-import '@santi020k/lumen-react/styles/components/dialog.css'
+import { Button } from '@santi020k/lumen-react'
+
+export function ContinueButton() {
+  return <Button>Continue</Button>
+}
 ```
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+### Optional CLI and upgrades
+
+For component discovery, editable recipes and diagnostics, install the CLI separately.
+
+```bash
+pnpm add -D @santi020k/lumen
+pnpm exec lumen show Tabs
+```
+
+For `pnpm exec lumen doctor` and other source checks, Lumen 7 also needs the
+[TypeScript compiler API](https://github.com/santi020k/lumen/tree/main/packages/lumen#install)
+from TypeScript 5.9 or 6.
+
+When upgrading, follow the guide for your current release
+([v6](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md),
+[v5](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md) or
+[v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)).
+See [selective installation](https://github.com/santi020k/lumen/blob/main/docs/selective-installation.md)
+for component imports, CSS and editable recipes.
+
+### Styles
+
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -182,6 +197,10 @@ props, import line and stylesheets; [AGENTS.md](AGENTS.md) describes them.
 
 ## Public styling parts
 
+Use `className` on Hero to scope `--ui-hero-title-size`, `--ui-hero-title-measure`,
+`--ui-hero-gap` and `--ui-hero-padding-block`. Hero, PageHeader and SectionHeader follow
+the preset's heading typography. See [header styling](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md#headers-and-hero-composition).
+
 Use the [shared styling contract](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md)
 for Timeline item tail/dot/content, ThemeToggle sun/moon icons, and WorldMap frame/zoom controls.
 ThemeToggle supports `--ui-theme-toggle-icon-size` independently of its control size, and
@@ -218,6 +237,42 @@ if (!colombia) throw new Error('Missing Colombia metadata')
 const [phone, setPhone] = useState(() => createEmptyLumenPhoneNumber(colombia))
 
 <PhoneInput value={phone} onValueChange={setPhone} locale="en-US" />
+```
+
+`PhoneInput` loads the phone engine, libphonenumber-js with its metadata, after it renders. Until
+then it accepts typing and country choices, keeps the number as typed and shows no validation error;
+once the engine loads, it formats and validates the number and calls `onValueChange` again.
+Streaming server rendering and hydration wait for the engine. With `renderToString` or
+`renderToStaticMarkup`, await `loadLumenPhoneEngine` from `@santi020k/lumen-core/phone-loader`
+before rendering to send the formatted number.
+
+## Additional React parts in v7
+
+`IconButton` uses the icon size of `Button` and requires a nonempty `aria-label`. Import it
+from the package root or the `/components/button` entry. `TabsContent` is an alias for `TabsPanel`.
+
+`DialogDescription` renders a paragraph. Each mounted description contributes its ID to the nearest
+dialog's `aria-describedby`. Pass a matching explicit ID and `aria-describedby` for server rendering.
+Both the root and `/components/dialog` export the part.
+
+`TableHeader`, `TableBody` and `TableRow` forward refs and native attributes to `thead`, `tbody`
+and `tr`. Keep the native table inside the scrolling wrapper.
+
+```tsx
+;<Table>
+  <table>
+    <TableHeader>
+      <TableRow>
+        <th scope="col">Project</th>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <td>Lumen</td>
+      </TableRow>
+    </TableBody>
+  </table>
+</Table>
 ```
 
 ## Dropdown menus
@@ -418,7 +473,7 @@ radio groups remain independent in the DOM and form submission.
 For controlled composites, install the optional adapter:
 
 ```bash
-pnpm add @santi020k/lumen-react-hook-form react-hook-form
+pnpm add @santi020k/lumen-react-hook-form react-hook-form@^7.76.0
 ```
 
 It exports adapters for `Select`, `DatePicker`, `InputOTP`, and `ListBox`. React Hook Form owns
@@ -464,6 +519,17 @@ diagnostics, or decide whether retrying is safe.
   description="Check your connection and try again."
   title="Could not load projects"
 />
+```
+
+For a missing page, set `kind="not-found"`. It shows the file-question-mark icon with the default
+title "Page not found" and a short description. `homeHref` adds a primary `ButtonLink` home before
+any other actions, named by `homeLabel` (default "Go to the home page"). Pass `title`,
+`description` and `homeLabel` to localize the copy, or `description=""` to show none.
+
+```tsx
+export default function NotFound() {
+  return <ErrorState headingLevel={1} homeHref="/" kind="not-found" layout="page" />
+}
 ```
 
 See the repository [React error-handling guide](https://github.com/santi020k/lumen/blob/main/docs/error-handling.md#react) for the complete
@@ -805,7 +871,62 @@ export function MarketingHeader() {
 
 Do not build a separate mobile menu from `Dialog`, `Sheet` or `Drawer` for a site header.
 
+## Translated pages and install commands in Lumen 7
+
+Add `href` to the locales for route navigation. Without destinations, the existing language
+button still cycles in place. The segmented variant marks the active translation with
+`aria-current="page"`.
+
+```tsx
+<LanguageToggle value="en" variant="segmented" locales={[
+  { label: 'English', value: 'en', href: '/en/' },
+  { label: 'Español', value: 'es', href: '/es/' }
+]} />
+<SiteHeader
+  currentPath="/docs"
+  items={[{ label: 'Learn', children: [{ label: 'Docs', href: '/docs' }] }]}
+  collapsed={<a href="/docs">Docs</a>}
+/>
+<InstallCommand managers command="@santi020k/lumen-react" />
+```
+
+The header publishes its measured height
+as `--ui-site-header-offset` on its parent. With `managers`, pass only package names or arguments.
+Use `operation="dev"` for development dependencies or `operation="exec"` for a package runner.
+The selected manager updates every opted-in command and its copy button on the page.
+
+## Site footer
+
+`SiteFooter` lays out a brand column, link groups inside a footer navigation landmark, and a bottom
+row. Add one `SiteFooterGroup` per group: `title` renders its heading (an `h2` unless you set
+`headingLevel`) and `links` renders the list, or pass `li` children instead. `colophon` holds the
+copyright and credit line, and `legal` holds legal links. Both components render on the server.
+
+```tsx
+import '@santi020k/lumen-react/styles/components/site-footer-group.css'
+
+import { SiteFooter, SiteFooterGroup } from '@santi020k/lumen-react'
+
+const productLinks = [
+  { href: '/docs', label: 'Docs' },
+  { href: '/pricing', label: 'Pricing' }
+]
+
+export function MarketingFooter() {
+  return (
+    <SiteFooter brand={<a href="/">Acme</a>} colophon={<p>© 2026 Acme</p>} legal={<a href="/privacy">Privacy</a>}>
+      <SiteFooterGroup links={productLinks} title="Product" />
+    </SiteFooter>
+  )
+}
+```
+
 ## Site search dialog
+
+For a [static JSON index](../core/README.md#static-site-search), import
+`createLumenStaticSearchProvider` from `@santi020k/lumen-react/components/search-dialog` and use
+`createLumenStaticSearchProvider('/search.json')` as the provider below. Create it once so the
+loaded index can serve later queries.
 
 `SearchDialog` is a modal site search, and `SearchDialogTrigger` is the header control that opens
 it. Pass the provider as `search`: it receives the trimmed query and an `AbortSignal`, and returns
@@ -930,11 +1051,26 @@ ARIA, keyboard, Escape, dismissal, context menu, form
 validation, calendar grids, OTP segmentation, date range syncing, rich text command, schedule
 drag/drop, controlled Kanban move requests, theme export and switching, resizable pane sizing, and
 toast controller semantics for React applications.
-`useThemeToggle({ lightTheme, darkTheme, storageKey, defaultTheme })` shares the theme contract of
-the Astro `ThemeToggle` and `lumen-theme-toggle`: it reads the theme from the document root, saves
-the visitor's choice under `lumen-theme`, and dispatches a bubbling `ui:theme-change`. On mount it
-only restores a saved choice, and it follows changes any other toggle makes. Pass `isDark` to the
-toggle's `aria-pressed`.
+`useThemeToggle({ lightTheme, darkTheme, storageKey, defaultTheme, system })` shares the theme
+contract of the Astro `ThemeToggle` and `lumen-theme-toggle`: it reads the theme from the document
+root, saves the visitor's choice under `lumen-theme`, and dispatches a bubbling `ui:theme-change`. On
+mount it only restores a saved choice, and it follows changes any other toggle makes. Pass `isDark`
+to the toggle's `aria-pressed`. With `system`, choosing the theme that matches the system preference
+forgets the saved choice, so the page follows the system again.
+Render `ThemeScript` from `@santi020k/lumen-react` or `@santi020k/lumen-react/server` in the
+document head to apply the saved or system theme before first paint. Give it the hook's theme names
+and storage key, and add `suppressHydrationWarning` to `<html>`, because the script sets its
+attributes before React hydrates:
+
+```tsx
+;<html lang="en" suppressHydrationWarning>
+  <head>
+    <ThemeScript storageKey="app-theme" themeColor={{ dark: '#101014', light: '#ffffff' }} />
+  </head>
+</html>
+```
+
+It takes the same options as `createLumenThemeScript` from `@santi020k/lumen-core`, plus `nonce`.
 Toast timeouts pause while hovered or focused and resume only after both interactions end;
 moving focus between a toast's controls preserves its remaining duration. Updating a closing toast
 reopens it with a fresh lifetime using its current duration.
@@ -1083,11 +1219,18 @@ import { Icon, Search } from '@santi020k/lumen-react/icons'
 ;<Icon icon={Search} label="Search" />
 ```
 
-The existing root `Icon name="search"` remains supported for runtime-selected names and icon packs.
+The root `Icon name="search"` still takes runtime-selected names and icon packs. Since Lumen 7 it
+loads a map with the first named icon and fetches each definition on demand. It shows its children
+until the icon arrives. The root `Icon` also takes `icon={Search}` to draw
+imported artwork at once. A server that should send named icons in its HTML loads them first with
+`loadLumenIcon` from `@santi020k/lumen-core/icon-loader`, or streams the page so React waits for them.
 `Table layout="records"` opts into the responsive record recipe; its semantic child markup and
-shared mobile labels are documented in the consumer recipe linked above. `layout="condensed"` keeps
-the row layout and hides `ui-table__cell--secondary` columns while the table is narrower than 48rem;
-repeat their values in the title cell inside `<span class="ui-table__meta ui-table__narrow">`.
+shared mobile labels are documented in the consumer recipe linked above. Write its cells with
+`TableCell`: `record` places a cell in a records card (`title`, `trailing`, `actions`, `meta` or
+`wide`), `secondary` hides it, `numeric` marks figures, and `header` renders a `th` with
+`scope="col"`. `layout="condensed"` keeps the row layout and hides `secondary` cells while the table
+is narrower than 48rem; repeat their values in the title cell inside
+`<span className="ui-table__meta ui-table__narrow">`.
 `stickyHeader` keeps the header row in view while rows scroll; set `--ui-table-max-height` through
 `style` to change the 32rem cap.
 
@@ -1228,7 +1371,13 @@ the supplied row order, even when a header is activated. Apply the requested sor
 to the complete dataset on the server before selecting the page, then supply the
 returned rows and controlled sort. Keep authentication, query validation, loading
 state, and network errors in the application. The default `sortMode="client"`
-sorts a copy of the supplied rows.
+sorts a copy of the supplied rows. Client sorts animate up to 100 visible records. Manual sorts,
+larger tables and reduced motion apply the new order immediately.
+
+### Removing tags
+
+Give each direct child of `TagGroup` a stable React `key` and `role="listitem"`. When you remove
+a tag from the list, the remaining tags glide into place unless reduced motion is active.
 
 ### Dialog dismissal and focus
 
@@ -1274,6 +1423,11 @@ editors portaled into a same-origin iframe.
 Phone inputs bundle the same offline flag artwork on every platform. The selected country shows
 its flag and calling code inside one continuous input border. Country names remain in the native
 picker and its accessible name; flags are supplementary. Unknown flag codes fall back to text.
+Since Lumen 7, `CountryFlag` loads its artwork after render, about a kilobyte per flag, instead of
+shipping every flag in the bundle. A flag that already loaded shows on the first render.
+Server-rendered HTML holds an empty 24 × 18 image slot until the flag loads in the browser, unless
+the server awaited `loadLumenPhoneFlagSource` from `@santi020k/lumen-core/phone-flags` for that
+country before rendering.
 
 Astro and React `PhoneInput` accept `disabled`, `readOnly`, `required`, `errorMessage`,
 `showValidationError`, and `inputProps`. Their `id` targets the number input in v4; React also
@@ -1294,15 +1448,59 @@ Artwork attribution is shipped with the core package in `PHONE_FLAG_LICENSE.txt`
 
 ## Combobox keyboard behavior
 
-Decoded Combobox options must be a dense string collection; invalid collections expose no options.
-In v4, Combobox retains input focus and exposes its active option through `aria-activedescendant`.
-Enter commits an active option; text editing and composition remain native. Escape dismisses one
-nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior-in-v4)
-for dynamic options, controlled inputs and migration guidance.
+Combobox `options` take strings, `{ value, label, disabled? }` objects (`ComboboxOption`), or a
+mix. The list shows each label, and typing filters by label or value, ignoring case. In the default
+text mode, choosing an option writes its `value` into the input and fires `onChange`. Disabled options
+carry `aria-disabled="true"`, Arrow keys skip them, and they can't be chosen. A decoded collection
+must be dense and well formed: one invalid entry exposes no options.
+
+Pass `clearLabel` to show an in-field clear button while an editable field has a value. It clears
+the text or selection, closes the list and returns focus to the input. Pass `emptyMessage` to
+replace the empty list with a polite status message when a typed query matches nothing. Localize
+both with the surrounding copy.
+
+```tsx
+;<Combobox
+  label="Country"
+  list="country-options"
+  options={[{ value: 'co', label: 'Colombia' }, { value: 'ca', label: 'Canada', disabled: true }, 'Chile']}
+  clearLabel="Clear country"
+  emptyMessage="No countries match"
+/>
+```
+
+Combobox retains input focus and exposes its active option through `aria-activedescendant`.
+Enter commits an active option. Text editing and composition remain native. Escape dismisses one
+nested control at a time. See the [shared keyboard contract](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md#combobox-keyboard-behavior)
+for dynamic options, controlled inputs and form values.
 
 Combobox also supports native form reset: resetting the owning form restores an uncontrolled
 `defaultValue`, closes the open option list, and clears the active selection without emitting
 `onChange`. A controlled `value` is left unchanged.
+
+Set `mode="select"` when the field must submit an option's value instead of the typed text. The
+field shows the chosen option's label. By default, a hidden input submits its value under `name`.
+Use [`nativeSelect`](#native-forms-and-sticky-notices) to delegate required validation to a select.
+Opening the list shows every option and typing filters them. Closing without a choice puts the
+label back, and emptying the text clears the choice. `value` and `defaultValue` hold the option
+value, `onValueChange` reports each new choice, and `onChange` reports only typing.
+
+```tsx
+const [country, setCountry] = useState('co')
+
+;<Combobox
+  label="Country"
+  list="country-options"
+  mode="select"
+  name="country"
+  options={[
+    { value: 'co', label: 'Colombia' },
+    { value: 'jp', label: 'Japan' }
+  ]}
+  value={country}
+  onValueChange={setCountry}
+/>
+```
 
 ## Content flow
 
@@ -1317,6 +1515,9 @@ and `role="list"`: Lumen removes the bullets and indent, and the role keeps the 
 ### Reading and complete compositions
 
 Prose and Typography trim outer child margins and separate headings from preceding text.
+Give one-off text a type role with `variant`, from `display` to `micro`:
+`<Typography variant="headline"><h1>Plan</h1></Typography>` sizes the heading the outline needs. Use `gap="page"` between page bands such as a hero and
+the section after it; it grows from 48px on phones to 96px.
 Container gutters grow from 16px to 32px with viewport width; override `--ui-container-gutter`
 when a product needs fixed gutters. Card allows interactive overflow; use AspectRatio to clip media.
 Install `content-flow-header`, `content-flow-settings`, `content-flow-list` or `content-flow-actions`
@@ -1470,7 +1671,8 @@ React DataTable adds `layout="records"`, rich `column.render`, and expandable `r
 card; without a `title` column the first non-secondary column without a slot is the title. `secondary: true` hides a column
 while a records or condensed table is narrower than 48rem and repeats its non-empty values under the
 title.
-`loading` marks the table busy, announces `loadingLabel` and, with no rows, shows `loadingRows`
+`loading` marks the generated table busy and announces `loadingLabel` in an adjacent status.
+When you supply children without columns, the wrapper carries `aria-busy`. With columns and no rows, it shows `loadingRows`
 placeholder rows (3 by default, at most 100). With no rows and no loading, `empty` (default
 “No records”) fills one full-width row. Placeholder and empty rows are never selectable or sorted.
 A header cycles ascending, descending, then the original order; with `multiSort` it toggles between
@@ -1644,7 +1846,7 @@ This component uses a client effect to maintain the scaled iframe viewport.
 `MotionGroup`, `ChartMotion`, `VisualEffect`, `PromptComposer`, `StreamMessage`, `SourceCitation`,
 `ToolActivity`, and `ApprovalCard` are exported by the main package. `Tabs` accepts `indicator` for
 an optional moving selection underline. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
-Install `motion@^14.0.0` only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
+Install `motion` 14 or 15 only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
 
 `Reasoning`, `MessageActions`, and `PromptSuggestions` complete the assistant surfaces and render the
@@ -1788,6 +1990,45 @@ renders the value as a heading, and `labels` localizes the buttons and the annou
 Persistence stays in the application: Lumen never awaits a request. Save optimistically, as above,
 or validate first and call `preventDefault()` to reject a value. The React component reports
 changes only through `onValueChange`; it doesn't dispatch the `ui:inline-edit-change` DOM event.
+
+## Workspace panels
+
+`WorkspacePanel` frames one area of an app view: a title that names the section, an optional
+description and controls, and the content they describe. Import its component stylesheet with the
+foundation. `layout="rail"` places the header beside the content once the panel itself is at least
+56rem wide. A rail panel measures its own width, so give it a width from its parent, such as a
+block, a grid track or a flex item that grows. The default `stack` layout keeps the header on top
+at every width. `padded` spaces a group of controls or cards inside the body. The rules sit in
+Lumen's component layer, so Tailwind utilities can override them.
+
+```tsx
+import '@santi020k/lumen-react/styles/components/workspace-panel.css'
+
+import { Button, WorkspacePanel } from '@santi020k/lumen-react'
+import type { ReactNode } from 'react'
+
+export function SchedulePanel({ children }: { children: ReactNode }) {
+  return (
+    <WorkspacePanel
+      actions={
+        <Button size="sm" variant="secondary">
+          New appointment
+        </Button>
+      }
+      description="Upcoming appointments for your team."
+      layout="rail"
+      padded
+      title="Schedule"
+    >
+      {children}
+    </WorkspacePanel>
+  )
+}
+```
+
+The panel generates the id that links its title to the section; pass `id` to choose it, and the
+title id becomes `{id}-title`. `@santi020k/lumen-react/styles/workspace-panel.css` from 6.2 still
+loads the same rules.
 
 ## Studio media workspace
 
@@ -2050,9 +2291,76 @@ marker to each numeric cell. Alignment follows the writing direction, including 
 records layout retains its start-aligned labels and values.
 
 ```tsx
-<SectionHeader title="Revenue" headingLevel={3} size="sm" />
+<SectionHeader title="Revenue" headingLevel={3} size="sm" help="Net of refunds." helpLabel="About revenue" helpMode="inline" />
 <DataTable
   columns={[{ key: 'amount', header: 'Amount', numeric: true }]}
   rows={[{ id: 'invoice-1', amount: 'COP 24,000' }]}
 />
+```
+
+## Native forms and sticky notices
+
+Use `nativeSelect` with `mode="select"` when the form needs a real select, its validity state
+or a ref. Keep the visible input id distinct from the select id. The select owns the form name,
+required constraint and native change event. A typed query remains a draft until a choice is
+committed. Pass `commitExact` to accept a single enabled exact label on Enter or blur, or provide
+a custom matching function and `filterOption` for locale-aware search.
+
+An empty option value clears the selection, regardless of its position in the list. If the
+current value is missing or disabled, the select submits an empty string and a required field
+fails validation. This also applies when the form resets to an unavailable default.
+With `nativeSelect`, the popup and select share one option per value. They keep the first
+enabled option for each value, or the first disabled option if all matches are disabled.
+
+```tsx
+import { Combobox } from '@santi020k/lumen-react'
+import { useRef } from 'react'
+
+function Region() {
+  const ref = useRef<HTMLSelectElement>(null)
+  return (
+    <Combobox
+      id="region-search"
+      label="Region"
+      list="regions"
+      mode="select"
+      name="region"
+      nativeSelect={{ id: 'region', ref }}
+      options={[{ label: 'Bogotá', value: 'bog' }]}
+      commitExact
+      clearLabel="Clear region"
+      required
+    />
+  )
+}
+```
+
+- `<AmountField currencyPrefix="COP" aria-label="Amount in COP" name="total" />` keeps the
+  currency outside the submitted decimal.
+- `<NumberField stepper={{ decrement: 'Remove', increment: 'Add' }} min={1} step={1} />`
+  follows the native input step and bounds. Omit the buttons for `step="any"`.
+- `<DatePicker editable name="due" aria-label="Due date" />` exposes the browser's editable
+  date segments alongside the calendar. The form receives an ISO date.
+- Put `DropdownMenuItem` children in `<DropdownMenuRowActions label="Actions for invoice 12">`
+  inside a scrollable table. It anchors at the logical end and uses the browser popover layer
+  where available.
+- Place `<Banner sticky aria-label="Archive">Archived version</Banner>` before `SiteHeader`.
+  Its contribution to `--ui-banner-height` updates on resize and is removed on unmount.
+
+For a single icon action, use the button's accessible name for the tooltip as well. A compact
+action can remain recognizable when its tooltip is closed.
+
+```tsx
+import { Button, Icon, Tooltip, TooltipContent } from '@santi020k/lumen-react'
+
+function EditAction({ edit }: { edit: () => void }) {
+  return (
+    <Tooltip>
+      <Button aria-label="Edit invoice" onClick={edit} size="icon" type="button" variant="ghost">
+        <Icon decorative name="pencil" />
+      </Button>
+      <TooltipContent>Edit invoice</TooltipContent>
+    </Tooltip>
+  )
+}
 ```

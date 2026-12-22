@@ -26,3 +26,5 @@ export const cleanupDialogForms = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initDialogForms, cleanup: cleanupDialogForms }

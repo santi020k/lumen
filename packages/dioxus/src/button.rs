@@ -122,6 +122,7 @@ pub struct ButtonProps {
 #[component]
 pub fn Button(props: ButtonProps) -> Element {
     let loading = props.loading;
+    crate::icons::use_button_foreground(props.variant, props.tone, props.disabled && !loading);
     let variant = format!("ui-button--{}", props.variant.as_str());
     let class = compose([
         Some("ui-button"),

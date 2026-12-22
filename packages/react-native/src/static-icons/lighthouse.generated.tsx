@@ -25,7 +25,7 @@ const LumenLighthouseIconGraphic = ({
     width={size}
   >
       <Path d="M12 3V2" />
-      <Path d="M16.066 16.865 7 22l2-11V6a3 3 0 016 0v5l2 11" />
+      <Path d="M16.066 16.865 7 22l2-11V6a3 3 0 0 1 6 0v5l2 11" />
       <Path d="m19.792 4.5.866-.5" />
       <Path d="m19.797 13.5.866.5" />
       <Path d="M21 9h1" />

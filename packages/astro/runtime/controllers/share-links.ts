@@ -7,35 +7,33 @@ import {
   restoreLumenShareFocus
 } from '@santi020k/lumen-core'
 
-import { queryScope } from '../scope.js'
+import { queryScope, shareButtonScope } from '../scope.js'
 
 const bindings = new Map<HTMLButtonElement, AbortController>()
+const stale = new WeakSet<HTMLButtonElement>()
 
-const reveal = (button: HTMLButtonElement): void => {
-  button.hidden = false
+const share = async (button: HTMLButtonElement, signal: AbortSignal) => {
+  if (!button.matches(shareButtonScope.selector) || button.ariaBusy === 'true') return
 
-  const item = button.closest<HTMLElement>('[data-slot="share-links-native"]')
-
-  if (item) item.hidden = false
-}
-
-const shareFrom = async (button: HTMLButtonElement, signal: AbortSignal): Promise<void> => {
-  if (button.getAttribute('aria-busy') === 'true') return
-
-  button.setAttribute('aria-busy', 'true')
+  button.focus({ preventScroll: true })
+  button.ariaBusy = 'true'
 
   button.dispatchEvent(new CustomEvent(lumenShareStartEventName, { bubbles: true }))
 
-  // requestLumenNativeShare resolves every outcome, so the busy state always clears.
   const result = await requestLumenNativeShare(button.ownerDocument.defaultView?.navigator, {
     text: button.dataset.shareText,
     title: button.dataset.shareTitle,
     url: button.dataset.shareUrl ?? ''
   })
 
-  button.removeAttribute('aria-busy')
+  if (!button.matches(shareButtonScope.selector)) {
+    stale.add(button)
+    return
+  }
 
-  if (signal.aborted) return
+  button.ariaBusy = null
+
+  if (signal.aborted || !button.isConnected) return
 
   restoreLumenShareFocus(button)
 
@@ -44,25 +42,32 @@ const shareFrom = async (button: HTMLButtonElement, signal: AbortSignal): Promis
   )
 }
 
-/** Reveals native share buttons only where navigator.share exists; they stay hidden otherwise. */
 export const initShareLinks = (scope: ParentNode): void => {
-  for (const button of queryScope(scope, '[data-ui-share-native]', 'button')) {
-    if (bindings.has(button)) continue
+  for (const [button, controller] of bindings) {
+    if (button.isConnected && button.matches(shareButtonScope.selector)) continue
 
-    if (!canLumenShareNatively(button.ownerDocument.defaultView?.navigator)) continue
+    controller.abort()
+    bindings.delete(button)
+  }
+
+  for (const button of queryScope(scope, shareButtonScope.selector, 'button')) {
+    if (stale.delete(button) && button.ariaBusy === 'true') button.ariaBusy = null
+    if (bindings.has(button) || !canLumenShareNatively(button.ownerDocument.defaultView?.navigator)) continue
 
     const controller = new AbortController()
+    const { signal } = controller
 
     bindings.set(button, controller)
 
-    reveal(button)
+    button.hidden = false
+    button.closest('[data-slot="share-links-native"]')?.removeAttribute('hidden')
 
     button.addEventListener(
       'click',
       () => {
-        shareFrom(button, controller.signal).catch(() => undefined)
+        share(button, signal).catch(() => undefined)
       },
-      { signal: controller.signal }
+      { signal }
     )
   }
 }
@@ -72,3 +77,5 @@ export const cleanupShareLinks = (): void => {
 
   bindings.clear()
 }
+
+export const runtimeController = { init: initShareLinks, cleanup: cleanupShareLinks }

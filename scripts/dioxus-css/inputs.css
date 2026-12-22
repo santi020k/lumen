@@ -215,3 +215,47 @@ button.ui-dioxus-radio {
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+/* Blitz 0.2 cannot draw the pseudo-elements used by the check controls. */
+button[data-ui-dioxus-native]::before {
+  display: none;
+}
+
+.ui-dioxus-check-mark {
+  display: block;
+  color: hsl(var(--on-brand));
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ui-dioxus-switch-thumb {
+  position: absolute;
+  top: 0.16rem;
+  inset-inline-start: 0.16rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: hsl(var(--surface));
+  pointer-events: none;
+}
+
+.ui-switch[aria-checked="true"] > .ui-dioxus-switch-thumb {
+  inset-inline-start: 1.26rem;
+  background: hsl(var(--on-brand));
+}
+
+/* Give the Native tab list a solid edge and avoid its fit-content calculation. */
+.ui-tabs [role="tablist"][data-ui-dioxus-native] {
+  display: flex;
+  width: auto;
+  border-color: hsl(var(--line));
+}
+
+button[data-ui-dioxus-native]:focus,
+.ui-tabs [data-ui-dioxus-native] [role="tab"]:focus {
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}

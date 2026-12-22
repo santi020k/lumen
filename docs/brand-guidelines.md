@@ -119,6 +119,20 @@ marketing, slides, and print, use the 1280 × 1408 transparent idle master in
 [`apps/docs/public/brand/`](../apps/docs/public/brand/README.md). It is AI-generated and carries
 C2PA provenance, so share it unchanged.
 
+### Type and rhythm
+
+Text uses eleven roles, largest first: `display`, `headline`, `title`, `title-sm`, `lead`, `body`,
+`body-md`, `body-sm`, `label`, `caption`, and `micro`. The four title roles carry the theme's
+heading face, weight, and tracking; the rest use the interface font. Give a page one `display` or
+`headline` and let the steps below it carry the hierarchy. Skipping roles reads as noise, and
+inventing sizes between them breaks the rhythm. In product code, use `Typography variant` or the
+`--ui-text-<role>` variables rather than literal font sizes.
+
+Spacing follows the same principle. Use `related` inside a group, `group` between groups,
+`section` between sections, and `page` between page bands such as a hero and what follows it.
+`page` grows with the viewport, so a landing page breathes on a wide screen without wasting a
+phone's height.
+
 ## Interface Principles
 
 - Establish a clear focal point: a page title, featured content, or the current task.
@@ -183,6 +197,13 @@ It should never compete with the content.
   `standard` for dialogs, toasts and lifting cards, and `slow` for sheets and drawers. Use
   `bouncy` only for a small indicator that should feel physical, such as the switch thumb. Color
   and opacity keep the cubic Bézier easings. Native adapters use the same physical springs.
+- Read the role variables, not a named spring: `--ui-spring-move` for movement and
+  `--ui-spring-press` with `--ui-press-scale` for press feedback. Motion intensity
+  (`data-ui-motion="calm|standard|expressive"`) retunes them together, so a product chooses its
+  character in one place. Use calm for dense tools and expressive for playful or marketing
+  surfaces; never mix intensities within one view.
+- Shared-element transitions (`transitionName`) carry one object between two views, such as a
+  card that opens into its page. Name the object, not its container, and keep one per navigation.
 - Prefer `ScrollReveal` for one content block and `RevealGroup` for a short staggered sequence.
 - Keep stagger intervals short and ordered. Do not stagger long reading surfaces.
 - Use `AnimatedNumber` only when the change in value is meaningful.

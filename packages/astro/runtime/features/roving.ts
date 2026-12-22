@@ -86,10 +86,12 @@ export const initRovingGroups = (scope: ParentNode): void => {
 
     root.dataset.uiBound = 'true'
 
-    // Retain an entry point when a disabled native group is re-enabled later.
+    // Retain an entry point when a disabled native group is re-enabled, or a hidden group is revealed,
+    // later. A hidden or inert item can't take focus, so its tab stop waits until it is shown.
     const initialItem =
       initialItems.find(isNavigableRovingItem) ??
-      initialItems.find(item => item.matches(':disabled') && !item.closest('[hidden], [inert]'))
+      initialItems.find(item => item.matches(':disabled') && !item.closest('[hidden], [inert]')) ??
+      initialItems[0]
 
     for (const item of initialItems) {
       item.tabIndex = item === initialItem ? 0 : -1

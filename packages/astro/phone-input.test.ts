@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { getLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flag-sources'
+import { loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { initPhoneInputControllers } from './runtime/controllers/phone-input.js'
@@ -24,7 +26,7 @@ const fixture = () => {
   return { input, select, root }
 }
 
-test('keeps flag, number, validity and accessible error synchronized', () => {
+test('keeps flag, number, validity and accessible error synchronized', async () => {
   const { input, select, root } = fixture()
   expect(input.validity.customError).toBe(true)
   expect(input.getAttribute('aria-errormessage')).toBe('phone-error')
@@ -32,7 +34,9 @@ test('keeps flag, number, validity and accessible error synchronized', () => {
   input.dispatchEvent(new Event('input', { bubbles: true }))
   expect(select.value).toBe('US')
   expect(root.querySelector('[data-ui-phone-code]')?.textContent).toBe('+1')
-  expect(root.querySelector('img')?.src).toMatch(/^data:image\/png;base64,/)
+  // The controller requested the flag first, so its handler has run once this shared request settles.
+  await loadLumenPhoneFlagSource('US')
+  expect(root.querySelector('img')?.src).toBe(getLumenPhoneFlagSource('US'))
   expect(input.validity.customError).toBe(false)
   expect(input.getAttribute('aria-errormessage')).toBeNull()
   expect(document.getElementById('phone-error')?.hidden).toBe(true)

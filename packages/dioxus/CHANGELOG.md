@@ -4,6 +4,95 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
+## 7.0.0
+
+### Added
+
+- Add Mono, contextual Native icon colors and custom SVG palette colors. Keep ICU4X display
+  formatting in the default `locale-data` feature. Apps that disable defaults can select
+  `locale-data` independently of `icon-names`.
+
+- `SectionHeader` supports a localized help action in a popover or inline.
+
+- All built-in SVG charts now embed theme colors on Dioxus Native, including heatmaps, annotations
+  and line dash patterns. Native checkboxes and switches draw their own indicators and respond to
+  keyboard activation. Repeated arrow presses in tabs advance from the selection on Blitz.
+
+- Added `LanguageToggleLocale::href`, segmented language links, header navigation groups and
+  `InstallCommand` manager selection. Add `href: None` to existing locale struct literals.
+
+- `SiteHeader` takes `hide_on_scroll`: a sticky header slides away while the page scrolls down and
+  returns on any scroll up, an open menu or focus inside it. `Skeleton` takes `loaded` with
+  `children` to wrap the real content and crossfade to it, and `TextRoll` rolls `children` as one
+  line when `text` is empty. The stylesheet adds motion intensity
+  (`data-ui-motion="calm|standard|expressive"`), press feedback on selection controls and settled
+  icon swaps. Markup matches `@santi020k/lumen-react`.
+- `WorkspacePanel` frames one area of an app view: a title that names the section, an optional
+  description and actions, and the content. `WorkspacePanelLayout::Rail` places the header beside
+  the content once the panel is 56rem wide, and `padded` spaces a group of cards. Its markup matches
+  `@santi020k/lumen-react`.
+- `Typography` takes `variant: Some(TextRole::Title)` to apply one role of the type scale, from
+  `TextRole::Display` to `TextRole::Micro`. `LUMEN_CSS` publishes each role as `--ui-text-<role>`
+  and `--ui-text-<role>-leading`, component text reads its size from them, and heading slots read
+  `--ui-font-heading`, which Paper sets to its serif. `GridGap`, and so `StackGap`, gains `Xl4`,
+  `Xl5` and `Page`, a gap that grows with the viewport from 48px to 96px. The theme builder emits
+  `ui-space-4xl` and `ui-space-5xl` and scales them with `spacing_scale`. Markup matches
+  `@santi020k/lumen-react`.
+- `Combobox` takes `mode: ComboboxMode::Select` for a searchable choice: the input shows the chosen
+  option's label, a hidden input submits its value under the new `name` prop, typed text reverts
+  when the list closes, and emptying the text clears the choice. `value`, `default_value` and
+  `on_value_change` then hold the option value. Its markup matches `@santi020k/lumen-react`.
+- `Combobox` takes `clear_label` for an in-field clear button, shown while an editable field has a
+  value, and `empty_message` for a polite status that replaces the list while a typed query matches
+  no option. Their markup matches `@santi020k/lumen-react`.
+- `ErrorState` takes `kind: ErrorStateKind::NotFound` for a missing page. It defaults the title to
+  "Page not found", the description to "This page does not exist or has moved." and the artwork to
+  the `file-question-mark` icon; `title`, `description` and `home_label` localize them. The new
+  `home_href` and `home_label` props add a primary link home before `actions` for any kind, and
+  unsafe URLs add nothing. `title` now has a default, so a not-found state needs none.
+- `SiteFooterGroup` renders a titled list of footer links from `links: Vec<SiteFooterLink>` or `li`
+  children, with `heading_level` for the title. `SiteFooter` takes a `colophon` for the copyright
+  and credit line, which opens the bottom row before `legal`. Their markup matches
+  `@santi020k/lumen-react`.
+
+### Changed
+
+- Include `native_svg_palette: None` in full `LumenThemeProps` struct literals unless supplying
+  a custom palette. RSX calls can omit the new field.
+
+- The theme fonts are opt-in. `LUMEN_CSS` no longer embeds their `@font-face` rules, and text
+  falls back to the system font. The new `fonts` feature adds them as `LUMEN_FONTS_CSS`, which
+  `LumenStyles` renders in a second `<style>` element. Dioxus Native needs it to draw Inter,
+  Manrope, Bricolage Grotesque, Montserrat and Geist. The stylesheet every app embeds falls from
+  1.70 MB in 6.2 to 0.68 MB. With `fonts` it is 1.36 MB, because each face is now declared once;
+  6.2 repeated the base Inter faces for Studio and Voltage.
+- The published crate leaves out `tests/` and `examples/`, about 1.9 MB uncompressed. Run the
+  gallery examples from a checkout of the repository.
+- A `DataTable` rendered from columns now sets `aria-busy` on its table, leaving the loading
+  announcement outside the busy region. Update selectors that inspected the wrapper.
+
+### Fixed
+
+- In browsers and webviews, `Table` remeasures its scroll cue when a child updates rows or
+  replaces the table. Disabling the cue stops observation.
+- Astro pages leave Dioxus comboboxes, amount fields and table scroll cues under Dioxus control.
+
+## 6.2.0
+
+### Added
+
+- `Hero`, `PageHeader` and `SectionHeader` titles take the active preset's typography, and their
+  stable `data-slot` hooks match the web adapters. `Hero` wraps long action labels and reads
+  `--ui-hero-title-size`, `--ui-hero-title-measure`, `--ui-hero-padding-block` and `--ui-hero-gap`
+  (`assets/lumen.css`).
+
+### Fixed
+
+- `Switch` mirrors its thumb in right-to-left layouts, including the checked state of the
+  `role="switch"` button that `lumen-dioxus` renders: the off position starts on the right and the
+  thumb moves left when checked.
+- Phone validation and formatting use the libphonenumber-js 1.13.18 metadata.
+
 ## 6.1.0
 
 ### Fixed

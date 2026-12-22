@@ -13,7 +13,17 @@ import {
   serializeLumenThemePack
 } from '@santi020k/lumen-core'
 
-export const paletteStyles = ['default', 'paper', 'luminous', 'voltage', 'studio', 'aura', 'signal', 'classic'] as const
+export const paletteStyles = [
+  'default',
+  'paper',
+  'luminous',
+  'voltage',
+  'studio',
+  'mono',
+  'aura',
+  'signal',
+  'classic'
+] as const
 
 export type PaletteStyle = (typeof paletteStyles)[number]
 

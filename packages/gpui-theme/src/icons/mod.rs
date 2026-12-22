@@ -1,12 +1,13 @@
 //! Optional Lucide SVG icon assets generated from `icons/lumen.icons.json`.
 //!
 //! Enable the `icons` feature in `Cargo.toml` to use static icon constants (such as
-//! [`lucide::SEARCH`]) or load SVG bytes by path from a GPUI `AssetSource` via
+//! [`lucide::CHECK`]) or load SVG bytes by path from a GPUI `AssetSource` via
 //! [`load_asset_path`].
 
 /// Generated Lucide interface icon constants (ISC license).
 #[rustfmt::skip]
 #[allow(missing_docs)]
+#[cfg_attr(not(feature = "icons"), path = "widget_lucide.rs")]
 pub mod lucide;
 
 /// Prefix used by [`IconSvg::asset_path`] and [`load_asset_path`].

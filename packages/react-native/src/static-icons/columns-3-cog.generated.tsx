@@ -24,7 +24,7 @@ const LumenColumns3CogIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M10.6 21H5a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v5.6" />
+      <Path d="M10.6 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5.6" />
       <Path d="m14.305 19.53.923-.382" />
       <Path d="M15 3v7.6" />
       <Path d="m15.229 16.852-.924-.383" />

@@ -4,7 +4,7 @@
  */
 
 import type { ReactElement } from 'react'
-import { Polygon, Svg } from 'react-native-svg'
+import { Path, Svg } from 'react-native-svg'
 
 import type { LumenIconGraphicProps } from '../icon-primitives.js'
 
@@ -24,7 +24,7 @@ const LumenNavigationIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Polygon points="3 11 22 2 13 21 11 13 3 11" />
+      <Path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" />
   </Svg>
 )
 

@@ -2,14 +2,14 @@ import SwiftUI
 
 /// Geometry of the shared option list surface, matching the web `.ui-select__list` and
 /// `.ui-list-box__list`: a padded card that stacks option rows without dividers.
-enum LumenOptionListMetrics {
+package enum LumenOptionListMetrics {
     /// Inner padding between the surface edge and its rows (`0.35rem`).
     static let surfacePadding: CGFloat = 6
     /// Option row padding (`0.65rem 0.75rem`).
     static let optionVerticalPadding: CGFloat = 10
     static let optionHorizontalPadding: CGFloat = 12
     /// The trailing check on selected options.
-    static let checkSize: CGFloat = 16
+    package static let checkSize: CGFloat = 16
     /// Section header letter spacing, in em.
     static let headerTracking: CGFloat = 0.04
     /// Lists longer than this scroll inside `maxHeight`; shorter lists hug their rows.

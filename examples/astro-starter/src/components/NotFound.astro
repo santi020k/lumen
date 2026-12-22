@@ -1,5 +1,8 @@
 ---
-import { ButtonLink, Container, Graphic, Hero, Icon } from '@santi020k/lumen-astro'
+import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Container from '@santi020k/lumen-astro/components/Container'
+import ErrorState from '@santi020k/lumen-astro/components/ErrorState'
+import Icon from '@santi020k/lumen-astro/components/Icon'
 
 import { starterHref, starterPages } from '../site'
 
@@ -8,24 +11,26 @@ interface Props {
 }
 
 const { basePath } = Astro.props
+const otherPages = starterPages.filter(page => page.id !== 'landing')
 ---
 
-<Container size="md" class="starter-not-found">
-  <Graphic class="starter-not-found-art" size="md" variant="orbit" />
-  <Hero
-    layout="centered"
-    eyebrow="Error 404"
-    title="This page wandered off."
-    description="The page you were looking for has moved or never existed. One of these templates might be what you need."
+<Container size="md">
+  <ErrorState
+    description="This page may have moved. Return to the start or open another template."
+    headingLevel={1}
+    homeHref={starterHref(basePath)}
+    homeLabel="Back to the start"
+    id="starter-not-found"
+    kind="not-found"
+    layout="page"
   >
-    <ButtonLink slot="actions" href={starterHref(basePath)} showArrow>Back to the start</ButtonLink>
-    <nav slot="footnote" aria-label="Templates" class="starter-not-found-links">
-      {starterPages.map(page => (
+    <nav slot="actions" aria-label="Templates" class="starter-not-found-links">
+      {otherPages.map(page => (
         <ButtonLink href={starterHref(basePath, page.path)} variant="ghost">
           {page.label}
-          <Icon name="arrow-right" size="sm" />
+          <Icon name="arrow-right" size="sm" decorative />
         </ButtonLink>
       ))}
     </nav>
-  </Hero>
+  </ErrorState>
 </Container>

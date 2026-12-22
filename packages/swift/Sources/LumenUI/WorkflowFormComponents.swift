@@ -127,13 +127,22 @@ public struct LumenErrorSummary: View {
     @Environment(\.lumenTheme) private var theme
     @AccessibilityFocusState private var headingFocused: Bool
 
-    private let heading: String
+    private let heading: LumenTextContent
     private let errors: LumenFormErrors
     private let focusOnAppear: Bool
     private let onSelectError: ((LumenFieldError) -> Void)?
 
     public init(
         _ heading: String = "There is a problem",
+        errors: LumenFormErrors,
+        focusOnAppear: Bool = true,
+        onSelectError: ((LumenFieldError) -> Void)? = nil
+    ) {
+        self.init(.verbatim(heading), errors: errors, focusOnAppear: focusOnAppear, onSelectError: onSelectError)
+    }
+
+    public init(
+        _ heading: LumenTextContent,
         errors: LumenFormErrors,
         focusOnAppear: Bool = true,
         onSelectError: ((LumenFieldError) -> Void)? = nil
@@ -157,7 +166,7 @@ public struct LumenErrorSummary: View {
                        color: theme.colors.danger)
                 .padding(.top, LumenErrorSummaryMetrics.iconTopInset)
             VStack(alignment: .leading, spacing: LumenErrorSummaryMetrics.rowGap) {
-                Text(verbatim: heading)
+                heading.text
                     .lumenFont(size: LumenErrorSummaryMetrics.headingSize, weight: .semibold, relativeTo: .subheadline)
                     .foregroundStyle(theme.colors.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -181,7 +190,7 @@ public struct LumenErrorSummary: View {
                                lineWidth: theme.appearance.borderWidth)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: heading))
+        .accessibilityLabel(heading.text)
         // The summary leaves while there are no errors and comes back with the next ones, which run
         // this task again. Clearing the flag as it leaves makes that return a fresh focus change.
         .task {

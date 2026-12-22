@@ -8,7 +8,7 @@
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: clamp(1.5rem, 3vw, 2.5rem);
-  padding-block: clamp(1rem, 4vw, 2.5rem) clamp(3.5rem, 8vw, 5rem);
+  padding-block: clamp(1rem, 4vw, 2.5rem) var(--ui-space-page);
 }
 
 /* Sidebar. Below 48rem, Lumen's collapse="sheet" turns it into an off-canvas sheet. */
@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  font-size: 0.9375rem;
+  font-size: var(--ui-text-body-md);
   font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -42,7 +42,7 @@
 .starter-workspace small {
   display: block;
   color: hsl(var(--ink-muted));
-  font-size: 0.75rem;
+  font-size: var(--ui-text-caption);
   font-weight: 450;
   letter-spacing: 0;
 }
@@ -56,7 +56,7 @@
   border-radius: var(--ui-radius-sm);
   background: hsl(var(--brand-solid));
   color: hsl(var(--on-brand));
-  font-size: 1rem;
+  font-size: var(--ui-text-body);
   font-weight: 700;
 }
 
@@ -68,8 +68,8 @@
   padding: 1rem 0.5rem 0.25rem;
   border-block-start: 1px solid hsl(var(--line));
   color: hsl(var(--ink-muted));
-  font-size: 0.8125rem;
-  line-height: 1.5;
+  font-size: var(--ui-text-label);
+  line-height: var(--ui-text-label-leading);
 }
 
 /* Content */
@@ -170,18 +170,8 @@
 
 .starter-order small {
   color: hsl(var(--ink-muted));
-  font-size: 0.75rem;
+  font-size: var(--ui-text-caption);
   font-weight: 450;
-}
-
-.starter-numeric {
-  font-variant-numeric: tabular-nums;
-}
-
-@media (min-width: 48.0625rem) {
-  .starter-numeric {
-    text-align: end;
-  }
 }
 
 /* Goals */
@@ -201,7 +191,7 @@
   justify-content: space-between;
   gap: 1rem;
   color: hsl(var(--ink-soft));
-  font-size: 0.875rem;
+  font-size: var(--ui-text-body-sm);
 }
 
 .starter-goal__head strong {
@@ -217,11 +207,12 @@
 
   .starter-dashboard-sidebar {
     --ui-sidebar-width: 13.5rem;
+    --starter-sidebar-top: calc(var(--ui-site-header-offset) + var(--ui-space-xl));
 
     position: sticky;
-    top: 5.5rem;
+    inset-block-start: var(--starter-sidebar-top);
     min-height: 0;
-    max-height: calc(100dvh - 7rem);
+    max-height: calc(100dvh - var(--starter-sidebar-top) - var(--ui-space-xl));
     overflow-y: auto;
   }
 

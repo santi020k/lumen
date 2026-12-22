@@ -50,8 +50,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="paper"],
   :root[data-lumen-preset="paper"],
-  :root[data-theme][data-lumen-preset="paper"],
-  [data-theme][data-lumen-preset="paper"] {
+  [data-theme][data-lumen-preset="paper"],
+  :root[data-theme][data-lumen-preset="paper"] {
     color-scheme: var(--_paper-scheme);
     --canvas: var(--_paper-canvas);
     --surface: var(--_paper-surface);
@@ -72,22 +72,36 @@
     --brand: var(--brand-solid);
     --ui-on-danger: var(--on-danger);
     --ui-font: system-ui, sans-serif;
+    --ui-font-heading: Georgia, "Times New Roman", serif;
     /* BEGIN:generated-radii */
     --ui-radius-sm: 0.2rem;
     --ui-radius: 0.22rem;
     --ui-radius-lg: 0.22rem;
     /* END:generated-radii */
   }
+
+  /* A nested preset starts again from its own heading face. */
+  :where([data-lumen-preset="paper"] [data-lumen-preset]:not([data-lumen-preset="paper"])) {
+    --ui-font-heading: initial;
+  }
 }
 
 @layer lumen.components {
   @scope ([data-lumen-preset="paper"]) to ([data-lumen-preset]) {
     :where(.ui-prose, .ui-typography) :is(h1, h2, h3, h4, h5, h6),
+    /* Scoped selectors only reach inside the root, so a header that carries the preset itself needs :scope. */
+      :where(:scope).ui-hero [data-slot="hero-title"],
+    .ui-hero [data-slot="hero-title"],
+    :where(:scope).ui-page-header [data-slot="page-header-title"],
+    .ui-page-header [data-slot="page-header-title"],
+    :where(:scope).ui-section-header [data-slot="section-header-title"],
+    .ui-section-header [data-slot="section-header-title"],
     .ui-card__title,
     .ui-dialog-title {
-      font-family: Georgia, "Times New Roman", serif;
-      font-weight: 500;
-      letter-spacing: -0.025em;
+      /* The serif face comes from --ui-font-heading. Paper's weight and tracking apply unless a page
+         sets the shared heading properties. */
+      font-weight: var(--ui-heading-weight, 500);
+      letter-spacing: var(--ui-heading-tracking, -0.025em);
       text-wrap: balance;
     }
 

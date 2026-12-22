@@ -25,7 +25,11 @@ assert.match(
 )
 
 for (const [index, artifactId] of artifactIds.entries()) {
-  assert.match(artifactId, /^lumen-compose(?:-wear)?$/u, `Unsupported Maven artifact: ${artifactId}`)
+  assert.match(
+    artifactId,
+    /^lumen-compose(?:-(?:fonts|icons|phone|qr|wear))?$/u,
+    `Unsupported Maven artifact: ${artifactId}`
+  )
 
   validateMavenPomMetadata({
     artifactId,

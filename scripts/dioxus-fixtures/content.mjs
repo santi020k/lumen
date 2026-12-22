@@ -159,6 +159,7 @@ export default ({ h, L }) => ({
     },
     h('span', null, 'Caption')
   ),
+  'install-command-managers': h(L.InstallCommand, { command: 'lumen', managers: true, operation: 'dev' }),
   'install-command-default': h(L.InstallCommand, { command: 'pnpm add @santi020k/lumen' }),
   'install-command-labelled': h(L.InstallCommand, {
     className: 'extra',
@@ -268,5 +269,6 @@ export default ({ h, L }) => ({
     { className: 'extra', layout: 'grid' },
     h(L.Testimonial, { author: 'Ada Lovelace' }, 'One')
   ),
-  typography: h(L.Typography, null, h('h2', null, 'Title'), h('p', null, 'Body'))
+  typography: h(L.Typography, null, h('h2', null, 'Title'), h('p', null, 'Body')),
+  'typography-variant': h(L.Typography, { className: 'extra', variant: 'title-sm' }, h('h3', null, 'Plan'))
 })

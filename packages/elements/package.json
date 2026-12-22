@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-elements",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "description": "Web Components for Lumen UI.",
   "keywords": [
     "accessible-ui",
@@ -42,6 +42,14 @@
     "./define": {
       "types": "./dist/define.d.ts",
       "import": "./dist/define.js"
+    },
+    "./charts": {
+      "types": "./dist/chart-elements.d.ts",
+      "import": "./dist/chart-elements.js"
+    },
+    "./phone": {
+      "types": "./dist/phone-elements.d.ts",
+      "import": "./dist/phone-elements.js"
     },
     "./components/badge": {
       "types": "./dist/components/badge.d.ts",
@@ -101,6 +109,7 @@
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/mono.css": "./styles/themes/mono.css",
     "./styles/themes/aura.css": "./styles/themes/aura.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
@@ -165,6 +174,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/**/*.d.ts.map",
     "layers.css",
     "styles.css",
     "styles",
@@ -190,7 +200,7 @@
     "axe-core": "catalog:",
     "esbuild": "catalog:",
     "jsdom": "catalog:",
-    "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {

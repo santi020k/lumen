@@ -1,5 +1,4 @@
 import {
-  alignLumenChartSeries,
   bindLumenCalendarPointerFocus,
   bindLumenFormBlurValidation,
   bindLumenRecordTable,
@@ -11,72 +10,36 @@ import {
   commitLumenTheme,
   connectLumenFloatingPanel,
   createLumenAttachmentPreviewController,
-  createLumenBarGeometry,
-  createLumenChartDatumActivation,
-  createLumenChartInteractionController,
   createLumenDataTableExpansionController,
   createLumenDataTableSortingController,
-  createLumenHeatmapDatumActivation,
-  createLumenHeatmapModel,
-  createLumenHistogramGeometry,
   createLumenKanbanFeedbackController,
   createLumenKanbanMoveDetail,
-  createLumenLineChartModel,
-  createLumenLineGeometry,
+  createLumenMotionGroupController,
   createLumenPaginationModel,
-  createLumenPieGeometry,
-  createLumenRangeDatumActivation,
-  createLumenRangeGeometry,
-  createLumenScatterGeometry,
-  createLumenWaterfallGeometry,
   createThemeBuilderTokens,
   executeLumenRichTextCommand,
   exportThemeBuilderValue,
-  formatLumenChartSummary,
-  formatLumenChartTicks,
   formatLumenDataTableCell,
   formatLumenLanguageLabel,
-  getLumenChartAxisDomain,
-  getLumenChartCategories,
-  getLumenChartCategoryLabel,
-  getLumenChartCategoryTicks,
-  getLumenChartMotionKey,
-  getLumenChartTicks,
   getLumenDataTableCellSortValue,
   getLumenDataTableColumnTitle,
   getLumenDataTableRecordRows,
   getLumenDirectionalKey,
-  getLumenHeatmapColor,
   getLumenLocalePair,
-  getLumenPhoneCountries,
-  getLumenPhoneCountry,
-  getLumenPhoneFlagSource,
   getLumenRichTextShortcut,
   getLumenTableCellClasses,
   getLumenTableHeaderClasses,
-  hasLumenChartData,
-  hasLumenPieData,
   isLumenDarkTheme,
   isLumenDateBoundsValid,
   isLumenFieldErrorShown,
   isLumenRichTextToggleCommand,
   type LumenAttachmentPreviewController,
-  type LumenBoxPlotDatum,
-  type LumenBoxPlotStatisticLabels,
-  type LumenBulletRange,
-  type LumenCalendarHeatmapDatum,
-  type LumenChartLabels,
-  type LumenChartSeries,
-  type LumenChartTone,
-  type LumenComboSeries,
-  type LumenComparisonDatum,
   type LumenComponentName,
   type LumenDataTableColumn,
   type LumenDataTableRow,
   type LumenDataTableSort,
   type LumenDataTableSortingController,
-  type LumenFunnelDatum,
-  type LumenHistogramBin,
+  type LumenIconData,
   type LumenIllustrationName,
   type LumenKanbanFeedbackController,
   type LumenKanbanMoveDetail,
@@ -85,17 +48,13 @@ import {
   type LumenPaginationModel,
   type LumenPaginationModelItem,
   type LumenPaginationStep,
-  type LumenPieGeometrySlice,
   type LumenRichTextChangeDetail,
   type LumenRichTextCommandDetail,
-  type LumenScatterReference,
   type LumenTableRecordSlot,
   type LumenTabsChangeDetail,
   type LumenThemeBuilderExportFormat,
   type LumenThemeBuilderScheme,
   type LumenThemeTokens,
-  type LumenWaterfallDatum,
-  lumenChartTones,
   lumenComponentNames,
   lumenDataTableDefaults,
   normalizeLumenAnimatedNumberVariant,
@@ -110,55 +69,40 @@ import {
   parseThemeCss,
   type ResolvedLumenThemeToggleOptions,
   readLumenRootTheme,
-  renderLumenIconSvg,
+  renderLumenIconDataSvg,
   renderLumenIllustrationSvg,
-  resolveLumenChartSize,
-  resolveLumenChartTone,
   resolveLumenDataTableRecordValue,
   resolveLumenDateLabels,
+  resolveLumenLanguageLinks,
   resolveLumenLocale,
   resolveLumenNextTheme,
   resolveLumenPaginationTemplateHref,
-  resolveLumenPhoneNumber,
   resolveLumenTableNumeric,
   resolveLumenTableRecordSlots,
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme,
-  scaleLumenChartValue,
   scoreThemeContrast,
   scrollLumenTabIntoView,
   splitLumenOdometer,
   tuneThemeContrast,
   widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CodeXml,
+  Copy,
+  Eye,
+  EyeOff,
+  Moon,
+  MoveHorizontal,
+  Sun
+} from '@santi020k/lumen-core/component-icons'
+import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'
-import { bulletChartHtml, bulletNumberAttribute, parseBulletRanges } from './bullet-chart-html.js'
-import { LumenDatumChartElement } from './chart-activation.js'
-import {
-  chartAnnotationHtml,
-  chartAxesHtml,
-  chartCaptionHtml,
-  chartDataTableHtml,
-  chartHeaderHtml,
-  chartInspectionHtml,
-  chartLabelsFor,
-  chartLegendHtml,
-  chartLocaleFor,
-  chartNumberAttribute,
-  escapeChartHtml,
-  heatmapDataTableHtml,
-  intervalChartHtml,
-  parseChartAnnotations,
-  parseHeatmapData,
-  parseHistogramBins,
-  parseRangeData,
-  parseWaterfallData,
-  rangeDataTableHtml,
-  scatterDataTableHtml,
-  scatterPlotHtml
-} from './chart-html.js'
-import { comparisonChartHtml, parseComparisonData } from './comparison-chart-html.js'
+import { isLumenChartElementName, type LumenChartElementName } from './chart-element-names.js'
 import {
   LumenApprovalCardElement as GranularLumenApprovalCardElement,
   LumenMessageActionsElement as GranularLumenMessageActionsElement,
@@ -178,6 +122,7 @@ import {
   lumenToolActivityElementConfig
 } from './components/ai-surfaces.js'
 import { LumenBadgeElement as GranularLumenBadgeElement, lumenBadgeElementConfig } from './components/badge.js'
+import { LumenBannerElement as GranularLumenBannerElement, lumenBannerElementConfig } from './components/banner.js'
 import { LumenButtonElement as GranularLumenButtonElement, lumenButtonElementConfig } from './components/button.js'
 import {
   LumenButtonLinkElement as GranularLumenButtonLinkElement,
@@ -342,9 +287,11 @@ import {
 import {
   LumenAppHeaderElement as GranularLumenAppHeaderElement,
   LumenSiteFooterElement as GranularLumenSiteFooterElement,
+  LumenSiteFooterGroupElement as GranularLumenSiteFooterGroupElement,
   LumenSiteHeaderElement as GranularLumenSiteHeaderElement,
   lumenAppHeaderElementConfig,
   lumenSiteFooterElementConfig,
+  lumenSiteFooterGroupElementConfig,
   lumenSiteHeaderElementConfig
 } from './components/site-chrome.js'
 import {
@@ -401,6 +348,10 @@ import {
   lumenVisualEffectElementConfig
 } from './components/visual-interactions.js'
 import {
+  LumenWorkspacePanelElement as GranularLumenWorkspacePanelElement,
+  lumenWorkspacePanelElementConfig
+} from './components/workspace-panel.js'
+import {
   LumenWorldMapElement as GranularLumenWorldMapElement,
   lumenWorldMapElementConfig
 } from './components/world-map.js'
@@ -410,6 +361,7 @@ import {
   getFocusable,
   getOwnedTarget,
   hasDocument,
+  hasScalarFormControl,
   LumenAnchorBehaviorElement,
   LumenAnchorElement,
   LumenCollapsibleElement,
@@ -441,22 +393,17 @@ import {
   lumenLinkElementConfig,
   lumenScrollProgressElementConfig,
   lumenSearchFieldElementConfig,
-  lumenSkipLinkElementConfig
+  lumenSkipLinkElementConfig,
+  onScalarFormControlReady
 } from './editorial-behaviors.js'
 import {
   createLumenElementClass as createStandaloneLumenElementClass,
+  glassAttributeClasses,
   LumenElement,
   type LumenElementConfig,
-  type LumenElementConstructor
+  type LumenElementConstructor,
+  setAttributeIfChanged
 } from './element-base.js'
-import {
-  boxPlotHtml,
-  calendarHeatmapHtml,
-  funnelChartHtml,
-  parseBoxPlotData,
-  parseCalendarHeatmapData,
-  parseFunnelData
-} from './expanded-chart-html.js'
 import { lumenMotionDurationClasses, lumenRevealDistanceClasses } from './motion-classes.js'
 import {
   observedAttributeNames,
@@ -464,6 +411,7 @@ import {
   validityMessageAttributes
 } from './observed-attributes.js'
 import { readLumenTextAttribute, whenLumenChildrenParsed } from './parse-ready.js'
+import { reportLumenError } from './report-error.js'
 
 export { LumenDialogElement } from './editorial-behaviors.js'
 export { LumenElement } from './element-base.js'
@@ -564,13 +512,18 @@ const toastTimers = new WeakMap<
   }
 >()
 
-const glassAttributeClasses = (className: string) => ({
-  glass: {
-    strong: `${className} ui-glass-strong`,
-    subtle: `${className} ui-glass-subtle`,
-    true: className
-  }
-})
+/** Components whose elements load from their own module the first time they're registered. */
+type LumenDeferredElementName = LumenChartElementName | 'PhoneInput'
+
+const isDeferredElementName = (componentName: string): componentName is LumenDeferredElementName =>
+  componentName === 'PhoneInput' || isLumenChartElementName(componentName)
+
+/** Components the define module registers itself. */
+type LumenCatalogElementName = Exclude<LumenComponentName, LumenDeferredElementName>
+
+const catalogElementNames = lumenComponentNames.filter(
+  (componentName): componentName is LumenCatalogElementName => !isDeferredElementName(componentName)
+)
 
 const elementConfigs = {
   ApprovalCard: lumenApprovalCardElementConfig,
@@ -664,16 +617,7 @@ const elementConfigs = {
     tagName: 'lumen-back-to-top'
   },
   Badge: lumenBadgeElementConfig,
-  BarChart: {
-    attributeClasses: {
-      ...glassAttributeClasses('ui-chart--glass'),
-      presentation: { bare: 'ui-chart--bare' }
-    },
-    baseClassName: 'ui-chart ui-bar-chart',
-    defaults: { layout: 'grouped', orientation: 'vertical' },
-    role: 'figure',
-    tagName: 'lumen-bar-chart'
-  },
+  Banner: lumenBannerElementConfig,
   Breadcrumb: {
     baseClassName: 'ui-breadcrumb',
     defaults: { 'aria-label': 'Breadcrumb' },
@@ -720,11 +664,6 @@ const elementConfigs = {
     },
     baseClassName: 'ui-chart',
     tagName: 'lumen-chart'
-  },
-  ComboChart: {
-    baseClassName: 'ui-chart ui-combo-chart',
-    role: 'figure',
-    tagName: 'lumen-combo-chart'
   },
   Checkbox: {
     baseClassName: 'ui-checkbox',
@@ -894,6 +833,7 @@ const elementConfigs = {
     attributeClasses: {
       kind: {
         error: 'ui-error-state--error',
+        'not-found': 'ui-error-state--not-found',
         offline: 'ui-error-state--offline'
       },
       layout: {
@@ -944,6 +884,7 @@ const elementConfigs = {
   FormattedNumber: lumenFormattedNumberElementConfig,
   Grid: lumenGridElementConfig,
   Hero: lumenHeroElementConfig,
+  WorkspacePanel: lumenWorkspacePanelElementConfig,
   HoverCard: {
     attributeClasses: {
       glass: {
@@ -955,59 +896,6 @@ const elementConfigs = {
     baseClassName: 'ui-hover-card',
     defaults: { 'data-ui-hover-card': '' },
     tagName: 'lumen-hover-card'
-  },
-  LollipopChart: {
-    baseClassName: 'ui-chart ui-comparison-chart ui-lollipop-chart',
-    role: 'figure',
-    tagName: 'lumen-lollipop-chart',
-    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }
-  },
-  DumbbellChart: {
-    baseClassName: 'ui-chart ui-comparison-chart ui-dumbbell-chart',
-    role: 'figure',
-    tagName: 'lumen-dumbbell-chart',
-    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }
-  },
-  CalendarHeatmap: {
-    baseClassName: 'ui-chart ui-calendar-heatmap',
-    role: 'figure',
-    tagName: 'lumen-calendar-heatmap',
-    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }
-  },
-  FunnelChart: {
-    baseClassName: 'ui-chart ui-funnel-chart',
-    role: 'figure',
-    tagName: 'lumen-funnel-chart',
-    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }
-  },
-  BoxPlot: {
-    baseClassName: 'ui-chart ui-box-plot',
-    role: 'figure',
-    tagName: 'lumen-box-plot',
-    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }
-  },
-  BulletChart: {
-    baseClassName: 'ui-chart ui-bullet-chart',
-    role: 'figure',
-    tagName: 'lumen-bullet-chart',
-    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }
-  },
-  Histogram: {
-    baseClassName: 'ui-chart ui-histogram',
-    role: 'figure',
-    tagName: 'lumen-histogram',
-    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }
-  },
-  WaterfallChart: {
-    baseClassName: 'ui-chart ui-waterfall-chart',
-    role: 'figure',
-    tagName: 'lumen-waterfall-chart',
-    attributeClasses: { presentation: { bare: 'ui-chart--bare' } }
-  },
-  Heatmap: {
-    baseClassName: 'ui-chart ui-heatmap',
-    role: 'figure',
-    tagName: 'lumen-heatmap'
   },
   Icon: {
     attributeClasses: {
@@ -1092,15 +980,6 @@ const elementConfigs = {
   Kbd: lumenKbdElementConfig,
   Label: lumenLabelElementConfig,
   Link: lumenLinkElementConfig,
-  LineChart: {
-    attributeClasses: {
-      ...glassAttributeClasses('ui-chart--glass'),
-      presentation: { bare: 'ui-chart--bare' }
-    },
-    baseClassName: 'ui-chart ui-line-chart',
-    role: 'figure',
-    tagName: 'lumen-line-chart'
-  },
   ListBox: {
     baseClassName: 'ui-list-box',
     defaults: { 'data-ui-list-box': '' },
@@ -1129,20 +1008,6 @@ const elementConfigs = {
     baseClassName: 'ui-menubar',
     defaults: { 'data-ui-menubar': '' },
     tagName: 'lumen-menubar'
-  },
-  PieChart: {
-    attributeClasses: {
-      ...glassAttributeClasses('ui-chart--glass'),
-      presentation: { bare: 'ui-chart--bare' },
-      variant: {
-        donut: 'ui-pie-chart--donut',
-        pie: 'ui-pie-chart--pie'
-      }
-    },
-    baseClassName: 'ui-chart ui-pie-chart',
-    defaults: { variant: 'donut' },
-    role: 'figure',
-    tagName: 'lumen-pie-chart'
   },
   Message: {
     attributeClasses: {
@@ -1191,10 +1056,6 @@ const elementConfigs = {
     baseClassName: 'ui-password-field',
     defaults: { 'data-ui-password-field': '' },
     tagName: 'lumen-password-field'
-  },
-  PhoneInput: {
-    baseClassName: 'ui-phone-field',
-    tagName: 'lumen-phone-input'
   },
   Pill: {
     attributeClasses: {
@@ -1245,11 +1106,6 @@ const elementConfigs = {
     baseClassName: 'ui-radio-group',
     defaults: { 'data-ui-radio-group': '' },
     tagName: 'lumen-radio-group'
-  },
-  RangeChart: {
-    baseClassName: 'ui-chart ui-range-chart',
-    role: 'figure',
-    tagName: 'lumen-range-chart'
   },
   ReorderableList: lumenReorderableListElementConfig,
   Resizable: {
@@ -1313,6 +1169,7 @@ const elementConfigs = {
   SidebarItem: lumenSidebarItemElementConfig,
   SidebarTrigger: lumenSidebarTriggerElementConfig,
   SiteFooter: lumenSiteFooterElementConfig,
+  SiteFooterGroup: lumenSiteFooterGroupElementConfig,
   SiteHeader: lumenSiteHeaderElementConfig,
   Skeleton: lumenSkeletonElementConfig,
   SkipLink: lumenSkipLinkElementConfig,
@@ -1321,7 +1178,6 @@ const elementConfigs = {
     defaults: { type: 'range' },
     tagName: 'lumen-slider'
   },
-  Sparkline: { baseClassName: 'ui-sparkline', tagName: 'lumen-sparkline' },
   Spinner: lumenSpinnerElementConfig,
   StatusDot: lumenStatusDotElementConfig,
   SwipeCard: lumenSwipeCardElementConfig,
@@ -1434,6 +1290,7 @@ const elementConfigs = {
   LanguageToggle: {
     baseClassName: 'ui-language-toggle',
     defaults: { 'data-ui-language-toggle': '', role: 'button', tabindex: '0' },
+    observedAttributes: ['default-value', 'label-template', 'locales', 'value', 'variant'],
     tagName: 'lumen-language-toggle'
   },
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
@@ -1489,11 +1346,6 @@ const elementConfigs = {
       threshold: '0.15'
     },
     tagName: 'lumen-scroll-reveal'
-  },
-  ScatterChart: {
-    baseClassName: 'ui-chart ui-scatter-chart',
-    role: 'figure',
-    tagName: 'lumen-scatter-chart'
   },
   Stat: lumenStatElementConfig,
   StatGroup: lumenStatGroupElementConfig,
@@ -1747,7 +1599,7 @@ const elementConfigs = {
     defaults: { 'data-ui-speed-dial': '', direction: 'up' },
     tagName: 'lumen-speed-dial'
   }
-} as const satisfies Record<(typeof lumenComponentNames)[number], LumenElementConfig>
+} as const satisfies Record<LumenCatalogElementName, LumenElementConfig>
 
 const parseMotionDuration = (value: string): number => {
   const parsedDuration = Number.parseFloat(value)
@@ -1777,18 +1629,6 @@ const isFirstInvalidControl = (select: HTMLSelectElement): boolean => {
 }
 
 const setOptionalAttribute = (element: HTMLElement, name: string, value: string | null): void => {
-  if (value === null) element.removeAttribute(name)
-  else element.setAttribute(name, value)
-}
-
-/**
- * Writes an attribute only when its value changes. Setting an unchanged value still queues
- * `attributeChangedCallback`, so a render that writes an attribute its element observes would
- * otherwise call itself until the stack overflows.
- */
-const setAttributeIfChanged = (element: Element, name: string, value: string | null): void => {
-  if (element.getAttribute(name) === value) return
-
   if (value === null) element.removeAttribute(name)
   else element.setAttribute(name, value)
 }
@@ -2229,8 +2069,8 @@ const initLumenForms = (scope: ParentNode): void => {
   }
 }
 
-const passwordToggleIconHtml = (state: 'hide' | 'show', icon: 'eye' | 'eye-off'): string =>
-  `<span aria-hidden="true" class="ui-password-field__icon" data-ui-password-icon="${state}">${renderLumenIconSvg(icon)}</span>`
+const passwordToggleIconHtml = (state: 'hide' | 'show', icon: LumenIconData): string =>
+  `<span aria-hidden="true" class="ui-password-field__icon" data-ui-password-icon="${state}">${renderLumenIconDataSvg(icon)}</span>`
 
 export const enhanceLumenPasswordFields = (scope: ParentNode = document): void => {
   for (const root of getScopedElements<HTMLElement>(scope, 'lumen-password-field, [data-ui-password-field]')) {
@@ -2284,7 +2124,7 @@ export const enhanceLumenPasswordFields = (scope: ParentNode = document): void =
 
       toggle.type = 'button'
 
-      const icons = passwordToggleIconHtml('show', 'eye') + passwordToggleIconHtml('hide', 'eye-off')
+      const icons = passwordToggleIconHtml('show', Eye) + passwordToggleIconHtml('hide', EyeOff)
 
       toggle.innerHTML = `<span class="ui-button__content">${icons}</span>`
 
@@ -3893,7 +3733,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     previous.setAttribute('aria-label', 'Previous month')
 
-    previous.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-left')}</span>`
+    previous.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconDataSvg(ChevronLeft)}</span>`
 
     label.className = 'ui-calendar__label'
 
@@ -3909,7 +3749,7 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
     next.setAttribute('aria-label', 'Next month')
 
-    next.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconSvg('chevron-right')}</span>`
+    next.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconDataSvg(ChevronRight)}</span>`
 
     header.append(previous, label, next)
 
@@ -4709,6 +4549,9 @@ const openContextMenuAt = (menu: HTMLElement, x: number, y: number): void => {
 
 const contextMenuTriggers = new WeakMap<HTMLElement, HTMLElement>()
 
+const activeItemIndex = (items: readonly Element[], active: Element | null) =>
+  active === null ? -1 : items.indexOf(active)
+
 const getScopeActiveElement = (node: Element): Element | null => {
   const root = node.getRootNode()
 
@@ -4804,7 +4647,7 @@ const initContextMenus = (scope: ParentNode): void => {
 
       event.preventDefault()
 
-      const currentIndex = items.findIndex(item => item === menu.ownerDocument.activeElement)
+      const currentIndex = activeItemIndex(items, menu.ownerDocument.activeElement)
 
       const nextIndex =
         currentIndex < 0 && event.key === 'ArrowUp'
@@ -5017,6 +4860,28 @@ const clearToastTimer = (toast: HTMLElement): void => {
   toastTimers.delete(toast)
 }
 
+// The stack glides into place when a toast arrives or leaves. Each toast's own CSS still runs its
+// entrance and exit, so the controller only moves the toasts that stay.
+const toastStackMotion = new WeakMap<HTMLElement, ReturnType<typeof createLumenMotionGroupController>>()
+
+const updateToastStack = (viewport: HTMLElement | null, change: () => void): void => {
+  if (!viewport?.hasAttribute('data-ui-toast-viewport')) {
+    change()
+
+    return
+  }
+
+  let motion = toastStackMotion.get(viewport)
+
+  if (!motion) {
+    motion = createLumenMotionGroupController(viewport, { enterExit: false })
+
+    toastStackMotion.set(viewport, motion)
+  }
+
+  motion.update(change)
+}
+
 const dismissToastElement = (toast: HTMLElement): void => {
   if (toast.dataset.state === 'closed' && toastTimers.has(toast)) return
 
@@ -5027,7 +4892,9 @@ const dismissToastElement = (toast: HTMLElement): void => {
   const timer = globalThis.setTimeout(() => {
     toastTimers.delete(toast)
 
-    toast.remove()
+    updateToastStack(toast.parentElement, () => {
+      toast.remove()
+    })
   }, toastCloseDelay)
 
   toastTimers.set(toast, { timer })
@@ -5236,9 +5103,13 @@ export const LumenToast: ToastApi = {
     if (existingToast instanceof HTMLElement && existingToast.hasAttribute('data-ui-toast')) {
       existingToast.dataset.state = 'open'
 
+      existingToast.dataset.uiMotionKey = id
+
       setToastContent(existingToast, detail)
 
-      viewport.append(existingToast)
+      updateToastStack(viewport, () => {
+        viewport.append(existingToast)
+      })
 
       scheduleToastDismiss(existingToast, duration)
 
@@ -5253,6 +5124,8 @@ export const LumenToast: ToastApi = {
 
     toast.dataset.state = 'open'
 
+    toast.dataset.uiMotionKey = id
+
     toast.addEventListener('keydown', event => {
       if (event.defaultPrevented || event.isComposing) return
 
@@ -5265,7 +5138,9 @@ export const LumenToast: ToastApi = {
 
     setToastContent(toast, detail)
 
-    viewport.append(toast)
+    updateToastStack(viewport, () => {
+      viewport.append(toast)
+    })
 
     scheduleToastDismiss(toast, duration)
 
@@ -5357,1491 +5232,6 @@ class LumenListBoxBehaviorElement extends LumenElement {
   }
 }
 
-const isChartSeriesRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-const parseChartSeriesCandidate = (candidate: unknown, seriesIndex: number): LumenChartSeries | undefined => {
-  if (!isChartSeriesRecord(candidate) || !Array.isArray(candidate.data)) return undefined
-
-  const points: unknown[] = Array.from(candidate.data)
-  const data = points.flatMap(point => {
-    if (!isChartSeriesRecord(point)) return []
-    if (
-      (typeof point.x !== 'string' && (typeof point.x !== 'number' || !Number.isFinite(point.x))) ||
-      (point.y !== null && (typeof point.y !== 'number' || !Number.isFinite(point.y)))
-    )
-      return []
-
-    const tone = lumenChartTones.find(value => value === point.tone)
-    return [
-      {
-        ...(typeof point.id === 'string' ? { id: point.id } : {}),
-        ...(typeof point.label === 'string' ? { label: point.label } : {}),
-        ...(typeof point.size === 'number' && Number.isFinite(point.size) ? { size: point.size } : {}),
-        ...(tone ? { tone } : {}),
-        x: point.x,
-        ...(typeof point.xLabel === 'string' ? { xLabel: point.xLabel } : {}),
-        y: point.y
-      }
-    ]
-  })
-  const tone = lumenChartTones.find(value => value === candidate.tone)
-  const dash =
-    candidate.dash === 'solid' || candidate.dash === 'dashed' || candidate.dash === 'dotted'
-      ? candidate.dash
-      : undefined
-
-  return {
-    data,
-    id: typeof candidate.id === 'string' ? candidate.id : `series-${seriesIndex + 1}`,
-    label: typeof candidate.label === 'string' ? candidate.label : `Series ${seriesIndex + 1}`,
-    ...(tone ? { tone } : {}),
-    ...(dash ? { dash } : {})
-  }
-}
-
-const parseChartSeries = (value: string | null): LumenChartSeries[] => {
-  if (!value) return []
-
-  try {
-    const parsed: unknown = JSON.parse(value)
-
-    if (!Array.isArray(parsed)) return []
-
-    return parsed.flatMap((candidate: unknown, seriesIndex) => {
-      const series = parseChartSeriesCandidate(candidate, seriesIndex)
-
-      return series ? [series] : []
-    })
-  } catch {
-    return []
-  }
-}
-
-const parseComboChartSeries = (value: string | null): LumenComboSeries[] => {
-  if (!value) return []
-
-  try {
-    const parsed: unknown = JSON.parse(value)
-
-    if (!Array.isArray(parsed)) return []
-
-    return parsed.flatMap((candidate: unknown, seriesIndex) => {
-      const item = parseChartSeriesCandidate(candidate, seriesIndex)
-
-      if (!item) return []
-
-      const mark =
-        typeof candidate === 'object' &&
-        candidate !== null &&
-        'mark' in candidate &&
-        (candidate.mark === 'area' || candidate.mark === 'bar' || candidate.mark === 'line')
-          ? candidate.mark
-          : 'line'
-
-      return { ...item, mark }
-    })
-  } catch {
-    return []
-  }
-}
-
-const chartBooleanAttribute = (element: HTMLElement, name: string, defaultValue: boolean): boolean => {
-  if (!element.hasAttribute(name)) return defaultValue
-
-  return element.getAttribute(name) !== 'false'
-}
-
-const chartPercentage = (percentage: number): string =>
-  new Intl.NumberFormat(undefined, {
-    maximumFractionDigits: percentage < 0.01 ? 1 : 0,
-    style: 'percent'
-  }).format(percentage)
-
-const chartSummaryHtml = (
-  element: HTMLElement,
-  series: readonly LumenChartSeries[],
-  labels: Readonly<LumenChartLabels>
-): string => {
-  const summary = element.getAttribute('summary') ?? formatLumenChartSummary(series, String, labels)
-
-  return `<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(summary)}</p>`
-}
-
-const chartEmptyStateHtml = (element: HTMLElement, label: string): string =>
-  [
-    chartHeaderHtml(element),
-    `<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(element.getAttribute('summary') ?? label)}</p>`,
-    `<p class="ui-chart__empty" role="status">${escapeChartHtml(label)}</p>`,
-    chartCaptionHtml(element)
-  ].join('')
-
-const chartDomainAttributes = (element: HTMLElement, minName = 'domain-min', maxName = 'domain-max') => {
-  const min = chartNumberAttribute(element, minName)
-  const max = chartNumberAttribute(element, maxName)
-
-  return { ...(min === undefined ? {} : { min }), ...(max === undefined ? {} : { max }) }
-}
-
-abstract class LumenDataChartBehaviorElement extends LumenDatumChartElement {
-  #categoryFormatter: ((category: number | string) => string) | undefined
-  #series: readonly LumenChartSeries[] | undefined
-  #valueFormatter: ((value: number) => string) | undefined
-
-  get categoryFormatter(): (category: number | string) => string {
-    return this.#categoryFormatter ?? String
-  }
-
-  set categoryFormatter(value: (category: number | string) => string) {
-    this.#categoryFormatter = value
-
-    this.renderChart()
-  }
-
-  protected get detailCategoryFormatter(): ((category: number | string) => string) | undefined {
-    return this.#categoryFormatter
-  }
-
-  get series(): readonly LumenChartSeries[] {
-    return this.#series ?? this.parseSeriesAttribute(this.getAttribute('series'))
-  }
-
-  set series(value: readonly LumenChartSeries[]) {
-    this.#series = value
-
-    this.renderChart()
-  }
-
-  get valueFormatter(): (value: number) => string {
-    return this.#valueFormatter ?? String
-  }
-
-  set valueFormatter(value: (value: number) => string) {
-    this.#valueFormatter = value
-
-    this.renderChart()
-  }
-
-  /** Only a consumer formatter replaces the core's grouped, locale-aware value-axis ticks. */
-  protected get customValueFormatter(): ((value: number) => string) | undefined {
-    return this.#valueFormatter
-  }
-
-  override connectedCallback() {
-    super.connectedCallback()
-
-    this.renderChart()
-  }
-
-  override attributeChangedCallback() {
-    super.attributeChangedCallback()
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  protected parseSeriesAttribute(value: string | null): readonly LumenChartSeries[] {
-    return parseChartSeries(value)
-  }
-
-  protected abstract override renderChart(): void
-}
-
-class LumenSparklineBehaviorElement extends LumenElement {
-  #toneClass: string | undefined
-  #values: readonly number[] | undefined
-
-  get values(): readonly number[] {
-    if (this.#values) return this.#values
-
-    const source = this.getAttribute('values')
-
-    if (!source) return []
-
-    try {
-      const parsed: unknown = JSON.parse(source)
-
-      if (Array.isArray(parsed)) return parsed.filter((value): value is number => Number.isFinite(value))
-    } catch {
-      return source
-        .split(',')
-        .map(value => Number(value.trim()))
-        .filter(Number.isFinite)
-    }
-
-    return []
-  }
-
-  set values(value: readonly number[]) {
-    this.#values = value
-
-    this.#renderSparkline()
-  }
-
-  override connectedCallback() {
-    super.connectedCallback()
-
-    this.#renderSparkline()
-  }
-
-  override attributeChangedCallback() {
-    super.attributeChangedCallback()
-
-    if (this.isConnected) this.#renderSparkline()
-  }
-
-  #renderSparkline() {
-    const values = this.values
-
-    if (values.length === 0) {
-      const label = this.getAttribute('label') ?? 'No trend data available.'
-
-      setAttributeIfChanged(this, 'aria-label', label)
-
-      setAttributeIfChanged(this, 'role', 'img')
-
-      this.innerHTML = `<span class="ui-sr-only">${escapeChartHtml(label)}</span>`
-
-      return
-    }
-
-    const label = this.getAttribute('label') ?? 'Trend'
-    const toneAttribute = this.getAttribute('tone')
-
-    const tone = resolveLumenChartTone(
-      toneAttribute && lumenChartTones.includes(toneAttribute as LumenChartTone)
-        ? (toneAttribute as LumenChartTone)
-        : undefined
-    )
-
-    const geometry = createLumenLineGeometry(
-      values.map((value, index) => ({ x: index, y: value })),
-      { height: 40, padding: 3, width: 120 }
-    )
-
-    const area = chartBooleanAttribute(this, 'area', false)
-    const showEndpoint = chartBooleanAttribute(this, 'show-endpoint', true)
-    const endpoint = geometry.points.at(-1)
-
-    if (this.#toneClass) this.classList.remove(this.#toneClass)
-
-    this.#toneClass = `ui-chart-tone--${tone}`
-
-    this.classList.add(this.#toneClass)
-
-    setAttributeIfChanged(this, 'aria-label', label)
-
-    setAttributeIfChanged(this, 'role', 'img')
-
-    this.innerHTML = `<svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 120 40">${area ? geometry.areaPaths.map(path => `<path class="ui-sparkline__area" d="${path}"></path>`).join('') : ''}<path class="ui-sparkline__line" d="${geometry.path}"></path></svg>${showEndpoint && endpoint ? `<span aria-hidden="true" class="ui-sparkline__endpoint" style="left:${(endpoint.xCoordinate / 120) * 100}%;top:${(endpoint.yCoordinate / 40) * 100}%"></span>` : ''}<span class="ui-sr-only">${escapeChartHtml(label)}</span>`
-  }
-}
-
-class LumenBarChartBehaviorElement extends LumenDataChartBehaviorElement {
-  protected renderChart() {
-    const categories = getLumenChartCategories(this.series)
-    const series = this.series.map(item => alignLumenChartSeries(item, categories))
-    const chartLabels = chartLabelsFor(this)
-
-    if (!hasLumenChartData(series)) {
-      const emptyLabel = this.getAttribute('empty-label') ?? chartLabels.empty
-
-      this.renderChartContent(chartEmptyStateHtml(this, emptyLabel))
-
-      return
-    }
-
-    const orientation = this.getAttribute('orientation') === 'horizontal' ? 'horizontal' : 'vertical'
-
-    const layout = this.getAttribute('layout') === 'stacked' ? 'stacked' : 'grouped'
-
-    const categoryWidthValue = Number(this.getAttribute('category-width'))
-
-    const categoryWidth = Number.isFinite(categoryWidthValue) && categoryWidthValue > 0 ? categoryWidthValue : undefined
-    const customValueFormatter = this.customValueFormatter
-    const locale = chartLocaleFor(this)
-
-    const geometry = createLumenBarGeometry(series, {
-      axisFontSize: 22,
-      ...resolveLumenChartSize({
-        width: chartNumberAttribute(this, 'width'),
-        height: chartNumberAttribute(this, 'height')
-      }),
-      categoryWidth: categoryWidth ?? 160,
-      formatCategory: this.categoryFormatter,
-      ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
-      ...(locale ? { locale } : {}),
-      layout,
-      orientation
-    })
-
-    const { tickLabels, ticks } = geometry
-    const margin = geometry.margin
-    const labelBounds = { end: geometry.width, start: 0 }
-
-    const categoryTicks = getLumenChartCategoryTicks(
-      geometry.categories.map(category => String(category.label)),
-      {
-        bounds: labelBounds,
-        end: geometry.width - margin.right,
-        positions: geometry.categories.map(category => category.x),
-        start: margin.left
-      }
-    )
-
-    const compactCategoryTicks = getLumenChartCategoryTicks(
-      geometry.categories.map(category => String(category.label)),
-      {
-        bounds: labelBounds,
-        end: geometry.width - margin.right,
-        fontSize: 22,
-        positions: geometry.categories.map(category => category.x),
-        start: margin.left
-      }
-    )
-
-    // Value labels are culled at the larger compact label size so no width needs a second pass.
-    const valueTicks = getLumenChartCategoryTicks([...tickLabels], {
-      bounds: labelBounds,
-      end: geometry.width - margin.right,
-      fontSize: 22,
-      positions: ticks.map(tick =>
-        scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
-      ),
-      start: margin.left
-    })
-
-    const grid = ticks
-      .map(tick => {
-        const x = scaleLumenChartValue(tick, geometry.domain, margin.left, geometry.width - margin.right)
-
-        return `<line x1="${x}" x2="${x}" y1="${margin.top}" y2="${geometry.height - margin.bottom}"></line>`
-      })
-      .join('')
-
-    const categoryLabels = geometry.categories
-      .map(category => {
-        const label =
-          getLumenChartCategoryTicks([String(category.label)], { end: margin.left - 16, start: 0 })[0]?.label ?? ''
-
-        return `<text dominant-baseline="middle" text-anchor="end" x="${category.x}" y="${category.y}">${escapeChartHtml(label)}</text>`
-      })
-      .join('')
-
-    const valueLabels = valueTicks
-      .map(
-        tick =>
-          `<text text-anchor="${tick.textAnchor}" x="${tick.position}" y="${geometry.height - 6}">${escapeChartHtml(tick.label)}</text>`
-      )
-      .join('')
-
-    const axes =
-      orientation === 'horizontal'
-        ? `<g class="ui-chart__grid">${grid}</g><g class="ui-chart__axis-labels">${categoryLabels}${valueLabels}</g>`
-        : chartAxesHtml(
-            {
-              categoryTicks,
-              height: geometry.height,
-              left: margin.left,
-              right: geometry.width - margin.right,
-              tickLabels,
-              ticks,
-              y: tick => scaleLumenChartValue(tick, geometry.domain, geometry.height - margin.bottom, margin.top)
-            },
-            20,
-            compactCategoryTicks
-          )
-
-    const marks = geometry.marks
-      .map(mark => {
-        const label = getLumenChartCategoryLabel(series, mark.category, this.detailCategoryFormatter, 'detail')
-        const title = `${label} · ${mark.seriesLabel}: ${this.valueFormatter(mark.value)}`
-        const datum = series.find(item => item.id === mark.seriesId)?.data.find(item => item.x === mark.category)
-
-        const attributes = this.datumAttributes(
-          datum ? createLumenChartDatumActivation(mark.seriesId, datum) : null,
-          title
-        )
-
-        const hit = attributes
-          ? `<rect class="ui-chart__datum-hit"${attributes} x="${mark.x}" y="${mark.y - (orientation === 'vertical' && mark.height === 0 ? 6 : 0)}" width="${Math.max(12, mark.width)}" height="${Math.max(12, mark.height)}"></rect>`
-          : ''
-
-        return [
-          `<rect data-ui-chart-motion-key="${escapeChartHtml(getLumenChartMotionKey(mark.seriesId, datum ?? { x: mark.category }))}" class="ui-chart-tone--${mark.tone}"${attributes} height="${mark.height}"`,
-          ` rx="4" width="${mark.width}" x="${mark.x}" y="${mark.y}">`,
-          `<title>${escapeChartHtml(title)}</title></rect>${hit}`
-        ].join('')
-      })
-      .join('')
-
-    const showLegend = chartBooleanAttribute(this, 'show-legend', series.length > 1)
-
-    const showTable = chartBooleanAttribute(this, 'show-table', true)
-
-    this.renderChartContent(
-      `${chartHeaderHtml(this)}${chartSummaryHtml(this, series, chartLabels)}${showLegend ? chartLegendHtml(series, chartLabels) : ''}<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" preserveAspectRatio="xMidYMid meet" style="--ui-chart-viewbox-width: ${geometry.width}" viewBox="0 0 ${geometry.width} ${geometry.height}">${axes}<g class="ui-bar-chart__marks">${marks}</g></svg></div>${showTable ? chartDataTableHtml(categories, series, this.detailCategoryFormatter, this.valueFormatter, chartLabels) : ''}${chartCaptionHtml(this)}`
-    )
-  }
-}
-
-class LumenLineChartBehaviorElement extends LumenDataChartBehaviorElement {
-  #interaction: ReturnType<typeof createLumenChartInteractionController> | undefined
-
-  override disconnectedCallback() {
-    this.#interaction?.destroy()
-
-    this.#interaction = undefined
-
-    super.disconnectedCallback()
-  }
-
-  protected renderChart() {
-    this.#interaction?.destroy()
-
-    this.#interaction = undefined
-
-    const chartLabels = chartLabelsFor(this)
-    const xScaleAttribute = this.getAttribute('x-scale')
-    const xScale = xScaleAttribute === 'linear' || xScaleAttribute === 'time' ? xScaleAttribute : 'categorical'
-    const referenceValue = chartNumberAttribute(this, 'reference-value')
-    const customValueFormatter = this.customValueFormatter
-    const locale = chartLocaleFor(this)
-
-    const model = createLumenLineChartModel(this.series, {
-      width: chartNumberAttribute(this, 'width'),
-      height: chartNumberAttribute(this, 'height'),
-      annotations: parseChartAnnotations(this.getAttribute('annotations')),
-      xScale,
-      domain: chartDomainAttributes(this),
-      xDomain: chartDomainAttributes(this, 'x-min', 'x-max'),
-      ...(referenceValue === undefined ? {} : { referenceValue }),
-      ...(this.detailCategoryFormatter ? { formatCategory: this.detailCategoryFormatter } : {}),
-      ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
-      ...(locale ? { locale } : {})
-    })
-
-    const {
-      categories,
-      series,
-      width,
-      height,
-      clip,
-      paddingBottom,
-      paddingLeft,
-      paddingRight,
-      paddingTop,
-      domain,
-      tickLabels,
-      ticks,
-      geometries,
-      categoryTicks
-    } = model
-    const plotBottom = height - paddingBottom
-    const plotRight = width - paddingRight
-    const interactive = chartBooleanAttribute(this, 'interactive', false)
-
-    this.dataset.uiChartSync = this.getAttribute('sync-group') ?? ''
-
-    if (!hasLumenChartData(series)) {
-      const emptyLabel = this.getAttribute('empty-label') ?? chartLabels.empty
-
-      this.renderChartContent(chartEmptyStateHtml(this, emptyLabel))
-
-      return
-    }
-
-    const axes = chartAxesHtml(
-      {
-        categoryTicks,
-        height,
-        left: paddingLeft,
-        right: plotRight,
-        tickLabels,
-        ticks,
-        y: tick => scaleLumenChartValue(tick, domain, plotBottom, paddingTop)
-      },
-      14
-    )
-
-    const area = chartBooleanAttribute(this, 'area', false)
-    const markersAttribute = this.getAttribute('markers') ?? 'auto'
-    const numericMarkerStep = Number(markersAttribute)
-    let markerStep = 1
-
-    if (markersAttribute === 'false' || markersAttribute === 'none') {
-      markerStep = Number.POSITIVE_INFINITY
-    } else if (Number.isFinite(numericMarkerStep) && numericMarkerStep > 0) {
-      markerStep = Math.max(1, Math.round(numericMarkerStep))
-    } else if (markersAttribute === 'auto') {
-      markerStep = Math.max(1, Math.ceil(categories.length / 24))
-    }
-
-    const paths = geometries
-      .map((geometry, index) => {
-        const item = series[index]
-
-        if (!item) return ''
-
-        const tone = resolveLumenChartTone(item.tone, index)
-
-        const areaPaths =
-          area && geometry.areaPaths.length > 0
-            ? `<path data-ui-chart-motion-key="${escapeChartHtml(JSON.stringify(['area', item.id]))}" class="ui-line-chart__area" d="${geometry.areaPaths.join(' ')}"></path>`
-            : ''
-
-        const points = Number.isFinite(markerStep)
-          ? geometry.points
-              .map((point, pointIndex) => {
-                if (pointIndex % markerStep !== 0) return ''
-
-                const label = getLumenChartCategoryLabel(series, point.x, this.detailCategoryFormatter, 'detail')
-                const title = `${label} · ${item.label}: ${this.valueFormatter(point.y ?? 0)}`
-
-                return [
-                  `<circle data-ui-chart-motion-key="${escapeChartHtml(getLumenChartMotionKey(item.id, point))}" class="ui-line-chart__point" cx="${point.xCoordinate}"`,
-                  ` cy="${point.yCoordinate}" r="3">`,
-                  `<title>${escapeChartHtml(title)}</title></circle>`
-                ].join('')
-              })
-              .join('')
-          : ''
-
-        const hits = geometry.points
-          .map(point => {
-            const context = `${getLumenChartCategoryLabel(series, point.x, this.detailCategoryFormatter, 'detail')} · ${item.label}: ${this.valueFormatter(point.y ?? 0)}`
-            const attributes = this.datumAttributes(createLumenChartDatumActivation(item.id, point), context)
-
-            return attributes
-              ? `<circle class="ui-chart__datum-hit"${attributes} cx="${point.xCoordinate}" cy="${point.yCoordinate}" r="10"></circle>`
-              : ''
-          })
-          .join('')
-
-        return [
-          `<g data-ui-chart-series="${escapeChartHtml(item.id)}" class="ui-line-chart__series ui-chart-tone--${tone}">${areaPaths}`,
-          `<path data-ui-chart-motion-key="${escapeChartHtml(JSON.stringify(['path', item.id]))}" class="ui-line-chart__line"${item.dash ? ` data-ui-chart-dash="${escapeChartHtml(item.dash)}"` : ''} d="${geometry.path}"></path>`,
-          `${points}${hits}</g>`
-        ].join('')
-      })
-      .join('')
-
-    const referenceY =
-      referenceValue === undefined ? undefined : scaleLumenChartValue(referenceValue, domain, plotBottom, paddingTop)
-
-    const reference =
-      referenceY === undefined
-        ? ''
-        : [
-            `<line class="ui-chart__reference" x1="${paddingLeft}" x2="${plotRight}"`,
-            ` y1="${referenceY}" y2="${referenceY}"></line>`
-          ].join('')
-
-    const showLegend = chartBooleanAttribute(this, 'show-legend', series.length > 1)
-
-    const showTable = chartBooleanAttribute(this, 'show-table', true)
-
-    this.renderChartContent(
-      [
-        chartHeaderHtml(this),
-        chartSummaryHtml(this, series, chartLabels),
-        showLegend ? chartLegendHtml(series, chartLabels, interactive) : '',
-        `<div ${interactive ? 'data-ui-chart-interaction-plot' : ''} class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true"`,
-        ` preserveAspectRatio="xMidYMid meet" style="--ui-chart-viewbox-width: ${width}" viewBox="0 0 ${width} ${height}">`,
-        axes,
-        `<svg x="${clip.x}" y="${clip.y}" width="${clip.width}" height="${clip.height}" viewBox="${clip.x} ${clip.y} ${clip.width} ${clip.height}" overflow="hidden">${reference}${paths}</svg>${chartAnnotationHtml(model)}${interactive ? `<line class="ui-chart__crosshair" data-ui-chart-crosshair style="display:none" y1="${paddingTop}" y2="${plotBottom}"></line>` : ''}</svg></div>`,
-        `<ul class="ui-sr-only">${model.annotationMarks.map(mark => `<li>${escapeChartHtml(mark.label)}: ${escapeChartHtml(mark.axis === 'x' ? this.categoryFormatter(mark.value) : this.valueFormatter(Number(mark.value)))}</li>`).join('')}</ul>`,
-        interactive ? chartInspectionHtml(model, chartLabels, this.valueFormatter, this.detailCategoryFormatter) : '',
-        showTable
-          ? chartDataTableHtml(categories, series, this.detailCategoryFormatter, this.valueFormatter, chartLabels)
-          : '',
-        chartCaptionHtml(this)
-      ].join('')
-    )
-
-    if (interactive) this.#interaction = createLumenChartInteractionController(this)
-  }
-}
-
-class LumenPieChartBehaviorElement extends LumenDataChartBehaviorElement {
-  protected renderChart() {
-    const series = this.series[0]
-    const chartLabels = chartLabelsFor(this)
-
-    if (!series || !hasLumenPieData(series.data)) {
-      this.renderChartContent(chartEmptyStateHtml(this, chartLabels.empty))
-
-      return
-    }
-
-    const variant = this.getAttribute('variant') === 'pie' ? 'pie' : 'donut'
-    const geometry = createLumenPieGeometry(series.data, { variant })
-
-    const renderedSeries = {
-      ...series,
-      data: series.data.filter(datum => datum.y !== null && Number.isFinite(datum.y) && datum.y > 0)
-    }
-
-    const showLegend = chartBooleanAttribute(this, 'show-legend', true)
-    const showTable = chartBooleanAttribute(this, 'show-table', true)
-
-    const legendItems = geometry.slices
-      .map(slice =>
-        [
-          `<li class="ui-chart-tone--${slice.tone}"><span aria-hidden="true"></span>`,
-          `${escapeChartHtml(slice.label)}</li>`
-        ].join('')
-      )
-      .join('')
-
-    const legend = showLegend
-      ? `<ul class="ui-chart__legend" aria-label="${escapeChartHtml(chartLabels.chartLegend)}">${legendItems}</ul>`
-      : ''
-
-    const slices = geometry.slices
-      .map(slice => {
-        const title = [
-          `${slice.label}: ${this.valueFormatter(slice.value)}`,
-          `(${chartPercentage(slice.percentage)})`
-        ].join(' ')
-
-        const datum = renderedSeries.data.find(item => item.x === slice.x)
-        const attributes = this.datumAttributes(datum ? createLumenChartDatumActivation(series.id, datum) : null, title)
-
-        return [
-          `<path class="ui-chart-tone--${slice.tone}"${attributes} d="${slice.path}"`,
-          ` fill-rule="evenodd"><title>${escapeChartHtml(title)}</title></path>`
-        ].join('')
-      })
-      .join('')
-
-    const centerLabel = this.getAttribute('center-label')
-    const centerValue = this.getAttribute('center-value')
-
-    const center =
-      variant === 'donut' && (centerLabel || centerValue)
-        ? `<div class="ui-pie-chart__center" aria-hidden="true">${centerValue ? `<strong>${escapeChartHtml(centerValue)}</strong>` : ''}${centerLabel ? `<span>${escapeChartHtml(centerLabel)}</span>` : ''}</div>`
-        : ''
-
-    const table = showTable ? this.#pieDataTable(geometry.slices, chartLabels) : ''
-
-    this.renderChartContent(
-      [
-        chartHeaderHtml(this),
-        chartSummaryHtml(this, [renderedSeries], chartLabels),
-        legend,
-        '<div class="ui-chart__plot ui-pie-chart__plot">',
-        '<svg aria-hidden="true" preserveAspectRatio="xMidYMid meet"',
-        ` viewBox="0 0 ${geometry.size} ${geometry.size}">`,
-        `<g class="ui-pie-chart__slices">${slices}</g></svg>${center}</div>`,
-        table,
-        chartCaptionHtml(this)
-      ].join('')
-    )
-  }
-
-  #pieDataTable(slices: readonly LumenPieGeometrySlice[], labels: Readonly<LumenChartLabels>): string {
-    const rows = slices
-      .map(slice =>
-        [
-          `<tr><th scope="row">${escapeChartHtml(slice.label)}</th>`,
-          `<td>${escapeChartHtml(this.valueFormatter(slice.value))}</td>`,
-          `<td>${escapeChartHtml(chartPercentage(slice.percentage))}</td></tr>`
-        ].join('')
-      )
-      .join('')
-
-    return [
-      `<details class="ui-chart__data"><summary>${escapeChartHtml(labels.viewData)}</summary>`,
-      `<div role="group" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><table><thead><tr><th scope="col">${escapeChartHtml(labels.category)}</th>`,
-      `<th scope="col">${escapeChartHtml(labels.value)}</th><th scope="col">Share</th></tr></thead>`,
-      `<tbody>${rows}</tbody></table></div></details>`
-    ].join('')
-  }
-}
-
-class LumenScatterChartBehaviorElement extends LumenDataChartBehaviorElement {
-  private referenceItems: readonly LumenScatterReference[] = []
-
-  get references(): readonly LumenScatterReference[] {
-    return this.referenceItems.map(item => ({ ...item }))
-  }
-
-  set references(value: readonly LumenScatterReference[]) {
-    this.referenceItems = value.map(item => ({ ...item }))
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  protected renderChart() {
-    const plotId = createId('scatter-plot')
-    const series = this.series
-    const chartLabels = chartLabelsFor(this)
-    const requestedScale = this.getAttribute('x-scale')
-    const xScale = requestedScale === 'log' || requestedScale === 'time' ? requestedScale : 'linear'
-
-    const geometry = createLumenScatterGeometry(series, {
-      axisFontSize: 22,
-      formatValue: this.valueFormatter,
-      paddingRight: 24,
-      paddingTop: 16,
-      xScale,
-      xDomain: chartDomainAttributes(this, 'x-min', 'x-max'),
-      domain: chartDomainAttributes(this)
-    })
-    const { plot } = geometry
-
-    const renderedSeries = series
-      .map(item => ({
-        ...item,
-        data: geometry.points.filter(point => point.seriesId === item.id)
-      }))
-      .filter(item => item.data.length > 0)
-
-    if (geometry.points.length === 0) {
-      this.renderChartContent(chartEmptyStateHtml(this, chartLabels.empty))
-
-      return
-    }
-
-    const marks = geometry.points
-      .map(point => {
-        const context = `${point.xLabel ?? this.categoryFormatter(point.x)} · ${point.seriesLabel}: ${point.label ?? this.valueFormatter(point.y ?? 0)}`
-        const attributes = this.datumAttributes(createLumenChartDatumActivation(point.seriesId, point), context)
-
-        if (
-          point.xCoordinate < plot.left ||
-          point.xCoordinate > plot.right ||
-          point.yCoordinate < plot.top ||
-          point.yCoordinate > plot.bottom
-        )
-          return ''
-
-        return attributes
-          ? `<circle class="ui-chart__datum-hit"${attributes} cx="${point.xCoordinate}" cy="${point.yCoordinate}" r="${Math.max(10, point.radius)}"></circle>`
-          : ''
-      })
-      .join('')
-
-    this.renderChartContent(
-      [
-        chartHeaderHtml(this),
-        chartSummaryHtml(this, renderedSeries, chartLabels),
-        chartBooleanAttribute(this, 'show-legend', series.length > 1) ? chartLegendHtml(series, chartLabels) : '',
-        scatterPlotHtml(
-          geometry,
-          this.referenceItems,
-          xScale,
-          plotId,
-          this.categoryFormatter,
-          this.valueFormatter,
-          chartLabels,
-          marks
-        ),
-        chartBooleanAttribute(this, 'show-table', true)
-          ? scatterDataTableHtml(geometry.points, this.categoryFormatter, this.valueFormatter, chartLabels)
-          : '',
-        chartCaptionHtml(this)
-      ].join('')
-    )
-  }
-}
-
-class LumenScatterChartRegisteredElement extends LumenScatterChartBehaviorElement {
-  static override config = { ...elementConfigs.ScatterChart, observedAttributes: observedAttributeNames }
-}
-
-class LumenComboChartBehaviorElement extends LumenDataChartBehaviorElement {
-  protected renderChart() {
-    const chartLabels = chartLabelsFor(this)
-
-    const series = this.series.map(item => {
-      const mark =
-        'mark' in item && (item.mark === 'area' || item.mark === 'bar' || item.mark === 'line') ? item.mark : 'line'
-
-      return { ...item, mark }
-    })
-
-    if (!hasLumenChartData(series)) {
-      this.renderChartContent(chartEmptyStateHtml(this, chartLabels.empty))
-
-      return
-    }
-
-    const { width, height } = resolveLumenChartSize(
-      { width: chartNumberAttribute(this, 'width'), height: chartNumberAttribute(this, 'height') },
-      { height: 320 }
-    )
-    const padding = 44
-    const categories = getLumenChartCategories(series)
-
-    const aligned = series.map(item => ({
-      ...item,
-      data: alignLumenChartSeries(item, categories).data
-    }))
-
-    const domain = getLumenChartAxisDomain(aligned.flatMap(item => item.data.map(datum => datum.y)))
-
-    const bars = aligned.filter(item => item.mark === 'bar')
-    const lines = aligned.filter(item => item.mark !== 'bar')
-    const axisLocale = chartLocaleFor(this)
-    const barGeometry = createLumenBarGeometry(bars.length > 0 ? bars : aligned, {
-      domain,
-      height,
-      width,
-      axisFontSize: 22,
-      ...(this.customValueFormatter ? { formatValue: this.customValueFormatter } : {}),
-      ...(axisLocale ? { locale: axisLocale } : {})
-    })
-
-    const categoryPositions = new Map(
-      barGeometry.categories.map(category => [`${typeof category.category}:${String(category.category)}`, category.x])
-    )
-
-    const drawableWidth = width - padding * 2
-
-    const alignComboLineDatum = (datum: LumenChartSeries['data'][number]) => {
-      if (bars.length === 0) return datum
-
-      return {
-        ...datum,
-        x: ((categoryPositions.get(`${typeof datum.x}:${String(datum.x)}`) ?? padding) - padding) / drawableWidth
-      }
-    }
-
-    const lineGeometryOptions = {
-      domain,
-      height,
-      padding,
-      width,
-      ...(bars.length === 0
-        ? {
-            paddingLeft: barGeometry.margin.left,
-            paddingRight: barGeometry.margin.right,
-            paddingTop: barGeometry.margin.top,
-            paddingBottom: barGeometry.margin.bottom
-          }
-        : {
-            paddingBottom: barGeometry.margin.bottom,
-            paddingTop: barGeometry.margin.top,
-            xDomain: { max: 1, min: 0 },
-            xScale: 'linear' as const
-          })
-    }
-
-    const margin = barGeometry.margin
-
-    const formatCategory = this.categoryFormatter
-    const ticks = getLumenChartTicks(domain)
-
-    const tickLabels = formatLumenChartTicks(ticks, {
-      formatValue: this.customValueFormatter,
-      locale: chartLocaleFor(this)
-    })
-
-    const axes = chartAxesHtml(
-      {
-        categoryTicks: getLumenChartCategoryTicks(
-          categories.map(category => getLumenChartCategoryLabel(series, category, formatCategory)),
-          {
-            bounds: { end: width, start: 0 },
-            maximumFontSize: 22,
-            start: margin.left,
-            end: width - margin.right,
-            ...(bars.length > 0 ? { positions: barGeometry.categories.map(category => category.x) } : {})
-          }
-        ),
-        height,
-        left: margin.left,
-        right: width - margin.right,
-        tickLabels,
-        ticks,
-        y: tick => scaleLumenChartValue(tick, domain, height - margin.bottom, margin.top)
-      },
-      12
-    )
-
-    const barMarks = barGeometry.marks
-      .filter(mark => bars.some(item => item.id === mark.seriesId))
-      .map(mark => {
-        const datum = aligned.find(item => item.id === mark.seriesId)?.data.find(item => item.x === mark.category)
-        const context = `${getLumenChartCategoryLabel(series, mark.category, this.detailCategoryFormatter, 'detail')} · ${mark.seriesLabel}: ${this.valueFormatter(mark.value)}`
-
-        const attributes = this.datumAttributes(
-          datum ? createLumenChartDatumActivation(mark.seriesId, datum) : null,
-          context
-        )
-
-        return [
-          attributes
-            ? `<rect class="ui-chart__datum-hit"${attributes} x="${mark.x}" y="${mark.y - (mark.height === 0 ? 6 : 0)}" width="${Math.max(12, mark.width)}" height="${Math.max(12, mark.height)}"></rect>`
-            : '',
-          `<rect class="ui-chart-tone--${mark.tone}"${attributes} height="${mark.height}"`,
-          ` rx="4" width="${mark.width}" x="${mark.x}" y="${mark.y}">`,
-          `<title>${escapeChartHtml(mark.seriesLabel)}: `,
-          `${escapeChartHtml(this.valueFormatter(mark.value))}</title></rect>`
-        ].join('')
-      })
-      .join('')
-
-    const lineMarks = lines
-      .map((item, index) => {
-        const geometry = createLumenLineGeometry(item.data.map(alignComboLineDatum), lineGeometryOptions)
-
-        const tone = resolveLumenChartTone(item.tone, index + bars.length)
-
-        const areas =
-          item.mark === 'area'
-            ? geometry.areaPaths.map(path => `<path class="ui-line-chart__area" d="${path}"></path>`).join('')
-            : ''
-
-        const points = geometry.points
-          .map(point => {
-            const datum = item.data.find(candidate => alignComboLineDatum(candidate).x === point.x)
-            const context = `${datum ? getLumenChartCategoryLabel(series, datum.x, this.detailCategoryFormatter, 'detail') : point.x} · ${item.label}: ${this.valueFormatter(point.y ?? 0)}`
-            const attributes = this.datumAttributes(
-              datum ? createLumenChartDatumActivation(item.id, datum) : null,
-              context
-            )
-            const hit = attributes
-              ? `<circle class="ui-chart__datum-hit"${attributes} cx="${point.xCoordinate}" cy="${point.yCoordinate}" r="10"></circle>`
-              : ''
-
-            return `<circle class="ui-line-chart__point" cx="${point.xCoordinate}" cy="${point.yCoordinate}" r="3.5"></circle>${hit}`
-          })
-          .join('')
-
-        return `<g class="ui-line-chart__series ui-chart-tone--${tone}">${areas}<path class="ui-line-chart__line"${item.dash ? ` data-ui-chart-dash="${escapeChartHtml(item.dash)}"` : ''} d="${geometry.path}"></path>${points}</g>`
-      })
-      .join('')
-
-    this.renderChartContent(
-      [
-        chartHeaderHtml(this),
-        chartSummaryHtml(this, series, chartLabels),
-        chartBooleanAttribute(this, 'show-legend', true) ? chartLegendHtml(series, chartLabels) : '',
-        `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: ${width}" viewBox="0 0 ${width} ${height}">`,
-        `${axes}<g class="ui-bar-chart__marks">${barMarks}</g>${lineMarks}</svg></div>`,
-        chartBooleanAttribute(this, 'show-table', true)
-          ? chartDataTableHtml(categories, series, this.categoryFormatter, this.valueFormatter, chartLabels)
-          : '',
-        chartCaptionHtml(this)
-      ].join('')
-    )
-  }
-
-  protected override parseSeriesAttribute(value: string | null): readonly LumenComboSeries[] {
-    return parseComboChartSeries(value)
-  }
-}
-
-abstract class LumenStructuredChartBehaviorElement extends LumenDatumChartElement {
-  #connected = false
-  #valueFormatter: ((value: number) => string) | undefined
-
-  get valueFormatter(): (value: number) => string {
-    return this.#valueFormatter ?? String
-  }
-
-  set valueFormatter(value: (value: number) => string) {
-    this.#valueFormatter = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  /** Only a consumer formatter replaces the core's grouped, locale-aware value-axis ticks. */
-  protected get customValueFormatter(): ((value: number) => string) | undefined {
-    return this.#valueFormatter
-  }
-
-  override connectedCallback() {
-    super.connectedCallback()
-
-    this.#connected = true
-
-    this.renderChart()
-  }
-
-  override attributeChangedCallback() {
-    super.attributeChangedCallback()
-
-    // Upgrade delivers initial attributes before connectedCallback, even when isConnected is true.
-    if (this.#connected && this.isConnected) this.renderChart()
-  }
-
-  override disconnectedCallback() {
-    this.#connected = false
-
-    super.disconnectedCallback()
-  }
-
-  protected abstract override renderChart(): void
-}
-
-class LumenHeatmapBehaviorElement extends LumenStructuredChartBehaviorElement {
-  protected renderChart() {
-    const labels = chartLabelsFor(this)
-    const colorScale = this.getAttribute('color-scale') === 'diverging' ? 'diverging' : 'sequential'
-    const midpoint = Number(this.getAttribute('midpoint') ?? 0)
-    const geometry = createLumenHeatmapModel(parseHeatmapData(this.getAttribute('data')), {
-      colorScale,
-      midpoint,
-      domain: chartDomainAttributes(this)
-    })
-    const available = geometry.cells.filter(cell => cell.value !== null && Number.isFinite(cell.value))
-
-    const axis =
-      geometry.xTicks
-        .map(
-          tick =>
-            `<text text-anchor="${tick.textAnchor}" x="${tick.position}" y="298">${escapeChartHtml(tick.label)}</text>`
-        )
-        .join('') +
-      geometry.yTicks
-        .map(
-          tick =>
-            `<text class="ui-heatmap__row-label" text-anchor="end" dominant-baseline="middle" x="108" y="${tick.position}">${escapeChartHtml(tick.label)}</text>`
-        )
-        .join('')
-
-    const cells = geometry.cells
-      .map(cell => {
-        const missing = cell.value === null || !Number.isFinite(cell.value)
-        const color = getLumenHeatmapColor(cell.value, geometry.domain, colorScale, geometry.midpoint)
-        const context = `${cell.xLabel ?? cell.x} · ${cell.yLabel ?? cell.y}: ${cell.label ?? (missing ? labels.notAvailable : this.valueFormatter(cell.value ?? 0))}`
-        const attributes = this.datumAttributes(createLumenHeatmapDatumActivation(cell), context)
-
-        return `<g><rect${attributes} height="${Math.max(0, cell.height - 2)}" width="${Math.max(0, cell.width - 2)}" x="${cell.xCoordinate + 1}" y="${cell.yCoordinate + 1}" style="fill:${color}"><title>${escapeChartHtml(cell.xLabel ?? cell.x)} · ${escapeChartHtml(cell.yLabel ?? cell.y)}: ${escapeChartHtml(missing ? labels.notAvailable : (cell.label ?? this.valueFormatter(cell.value ?? 0)))}</title></rect>${missing ? `<text class="ui-heatmap__missing" text-anchor="middle" dominant-baseline="middle" x="${cell.xCoordinate + cell.width / 2}" y="${cell.yCoordinate + cell.height / 2}">×</text>` : ''}</g>`
-      })
-      .join('')
-
-    const summary = this.getAttribute('summary') ?? labels.formatHeatmapSummary(available.length)
-    const empty =
-      available.length === 0 ? `<p class="ui-chart__empty" role="status">${escapeChartHtml(labels.empty)}</p>` : ''
-    const plot =
-      geometry.cells.length === 0
-        ? ''
-        : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(labels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: 640" viewBox="0 0 640 320"><g class="ui-chart__axis-labels">${axis}</g><g class="ui-heatmap__cells">${cells}</g></svg></div>`
-    const legend =
-      geometry.cells.length > 0 && chartBooleanAttribute(this, 'show-legend', true)
-        ? `<div class="ui-heatmap__legend" aria-label="${escapeChartHtml(labels.chartLegend)}"><span>${escapeChartHtml(this.valueFormatter(geometry.domain.min))}</span><span style="background:${geometry.legendBackground}" class="ui-heatmap__scale">${colorScale === 'diverging' ? `<span style="left:${geometry.midpointPercent}%">${escapeChartHtml(this.valueFormatter(geometry.midpoint))}</span>` : ''}</span><span>${escapeChartHtml(this.valueFormatter(geometry.domain.max))}</span><span><span aria-hidden="true">×</span> ${escapeChartHtml(labels.notAvailable)}</span></div>`
-        : ''
-    const table = chartBooleanAttribute(this, 'show-table', true)
-      ? heatmapDataTableHtml(geometry.cells, labels, this.valueFormatter)
-      : ''
-
-    this.renderChartContent(
-      `${chartHeaderHtml(this)}<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(summary)}</p>${empty}${plot}${legend}${table}${chartCaptionHtml(this)}`
-    )
-  }
-}
-
-class LumenWaterfallChartBehaviorElement extends LumenStructuredChartBehaviorElement {
-  #data: readonly LumenWaterfallDatum[] | undefined
-  get data(): readonly LumenWaterfallDatum[] {
-    return this.#data ?? parseWaterfallData(this.getAttribute('data'))
-  }
-
-  set data(value: readonly LumenWaterfallDatum[]) {
-    this.#data = value
-
-    this.renderChart()
-  }
-
-  protected renderChart() {
-    const labels = chartLabelsFor(this)
-    const customValueFormatter = this.customValueFormatter
-    const locale = chartLocaleFor(this)
-
-    const model = createLumenWaterfallGeometry(this.data, {
-      ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
-      ...(locale ? { locale } : {})
-    })
-
-    this.innerHTML =
-      chartHeaderHtml(this) +
-      intervalChartHtml(
-        model,
-        labels,
-        this.valueFormatter,
-        this.valueFormatter,
-        this.getAttribute('value-label') ?? labels.value,
-        chartBooleanAttribute(this, 'show-table', true),
-        this.getAttribute('summary')
-      ) +
-      chartCaptionHtml(this)
-  }
-}
-
-abstract class LumenExpandedChartElement extends LumenStructuredChartBehaviorElement {
-  #labels: Partial<LumenChartLabels> = {}
-  get labels(): Partial<LumenChartLabels> {
-    return this.#labels
-  }
-
-  set labels(value: Partial<LumenChartLabels>) {
-    this.#labels = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  protected get chartLabels(): Readonly<LumenChartLabels> {
-    return { ...chartLabelsFor(this), ...this.#labels }
-  }
-}
-
-export class LumenCalendarHeatmapElement extends LumenExpandedChartElement {
-  static override config = { ...elementConfigs.CalendarHeatmap, observedAttributes: observedAttributeNames }
-  #data: readonly LumenCalendarHeatmapDatum[] | undefined
-  #dateFormatter: (date: string) => string = String
-  #weekdayLabels: readonly string[] | undefined
-  get data(): readonly LumenCalendarHeatmapDatum[] {
-    return this.#data ?? parseCalendarHeatmapData(this.getAttribute('data'))
-  }
-
-  set data(value: readonly LumenCalendarHeatmapDatum[]) {
-    this.#data = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  get dateFormatter(): (date: string) => string {
-    return this.#dateFormatter
-  }
-
-  set dateFormatter(value: (date: string) => string) {
-    this.#dateFormatter = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  get weekdayLabels(): readonly string[] {
-    if (this.#weekdayLabels) return this.#weekdayLabels
-
-    try {
-      const parsed: unknown = JSON.parse(this.getAttribute('weekday-labels') ?? 'null')
-
-      if (Array.isArray(parsed) && parsed.length === 7 && parsed.every((label: unknown) => typeof label === 'string'))
-        return parsed
-    } catch {
-      /* Fall back to readable weekday labels. */
-    }
-
-    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-  }
-
-  set weekdayLabels(value: readonly string[]) {
-    this.#weekdayLabels = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  get startDate(): string {
-    return this.getAttribute('start-date') ?? ''
-  }
-
-  set startDate(value: string) {
-    this.setAttribute('start-date', value)
-  }
-
-  get endDate(): string {
-    return this.getAttribute('end-date') ?? ''
-  }
-
-  set endDate(value: string) {
-    this.setAttribute('end-date', value)
-  }
-
-  get weekStartsOn(): 0 | 1 {
-    return this.getAttribute('week-starts-on') === '1' ? 1 : 0
-  }
-
-  set weekStartsOn(value: 0 | 1) {
-    this.setAttribute('week-starts-on', String(value))
-  }
-
-  protected renderChart() {
-    this.innerHTML =
-      chartHeaderHtml(this) +
-      calendarHeatmapHtml(
-        this,
-        this.data,
-        this.chartLabels,
-        this.valueFormatter,
-        this.dateFormatter,
-        this.weekdayLabels
-      ) +
-      chartCaptionHtml(this)
-  }
-}
-export class LumenFunnelChartElement extends LumenExpandedChartElement {
-  static override config = { ...elementConfigs.FunnelChart, observedAttributes: observedAttributeNames }
-  #data: readonly LumenFunnelDatum[] | undefined
-  get data(): readonly LumenFunnelDatum[] {
-    return this.#data ?? parseFunnelData(this.getAttribute('data'))
-  }
-
-  set data(value: readonly LumenFunnelDatum[]) {
-    this.#data = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  protected renderChart() {
-    this.innerHTML =
-      chartHeaderHtml(this) +
-      funnelChartHtml(this, this.data, this.chartLabels, this.valueFormatter) +
-      chartCaptionHtml(this)
-  }
-}
-export class LumenBoxPlotElement extends LumenExpandedChartElement {
-  static override config = { ...elementConfigs.BoxPlot, observedAttributes: observedAttributeNames }
-  #data: readonly LumenBoxPlotDatum[] | undefined
-  #statisticLabels: Partial<LumenBoxPlotStatisticLabels> = {}
-  get data(): readonly LumenBoxPlotDatum[] {
-    return this.#data ?? parseBoxPlotData(this.getAttribute('data'))
-  }
-
-  set data(value: readonly LumenBoxPlotDatum[]) {
-    this.#data = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  get statisticLabels(): Partial<LumenBoxPlotStatisticLabels> {
-    return this.#statisticLabels
-  }
-
-  set statisticLabels(value: Partial<LumenBoxPlotStatisticLabels>) {
-    this.#statisticLabels = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  protected renderChart() {
-    const attributeLabels: Partial<LumenBoxPlotStatisticLabels> = {}
-
-    for (const key of ['min', 'q1', 'median', 'q3', 'max', 'outliers'] as const) {
-      const label = this.getAttribute(`${key}-label`)
-
-      if (label !== null) attributeLabels[key] = label
-    }
-
-    this.innerHTML =
-      chartHeaderHtml(this) +
-      boxPlotHtml(this, this.data, this.chartLabels, this.valueFormatter, {
-        ...attributeLabels,
-        ...this.#statisticLabels
-      }) +
-      chartCaptionHtml(this)
-  }
-}
-
-abstract class LumenComparisonChartElement extends LumenStructuredChartBehaviorElement {
-  #comparisonData: readonly LumenComparisonDatum[] | undefined
-  get data(): readonly LumenComparisonDatum[] {
-    return this.#comparisonData ?? parseComparisonData(this.getAttribute('data'))
-  }
-
-  set data(value: readonly LumenComparisonDatum[]) {
-    this.#comparisonData = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  protected renderChart() {
-    this.innerHTML =
-      chartHeaderHtml(this) +
-      comparisonChartHtml(
-        this,
-        this.data,
-        this.localName === 'lumen-dumbbell-chart',
-        chartLabelsFor(this),
-        this.valueFormatter
-      ) +
-      chartCaptionHtml(this)
-  }
-}
-
-export class LumenLollipopChartElement extends LumenComparisonChartElement {
-  static override config = { ...elementConfigs.LollipopChart, observedAttributes: observedAttributeNames }
-}
-export class LumenDumbbellChartElement extends LumenComparisonChartElement {
-  static override config = { ...elementConfigs.DumbbellChart, observedAttributes: observedAttributeNames }
-}
-
-export class LumenBulletChartElement extends LumenStructuredChartBehaviorElement {
-  static override config = { ...elementConfigs.BulletChart, observedAttributes: observedAttributeNames }
-
-  #ranges: readonly LumenBulletRange[] | undefined
-
-  get ranges(): readonly LumenBulletRange[] {
-    return this.#ranges ?? parseBulletRanges(this.getAttribute('ranges'))
-  }
-
-  set ranges(value: readonly LumenBulletRange[]) {
-    this.#ranges = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  get value(): number | null {
-    return this.hasAttribute('value') ? bulletNumberAttribute(this, 'value') : null
-  }
-
-  set value(value: number | null) {
-    if (value === null) this.removeAttribute('value')
-    else this.setAttribute('value', String(value))
-  }
-
-  get target(): number {
-    return bulletNumberAttribute(this, 'target')
-  }
-
-  set target(value: number) {
-    this.setAttribute('target', String(value))
-  }
-
-  protected renderChart() {
-    this.innerHTML =
-      chartHeaderHtml(this, false) +
-      bulletChartHtml(this, this.ranges, chartLabelsFor(this), this.valueFormatter) +
-      chartCaptionHtml(this)
-  }
-}
-
-class LumenHistogramBehaviorElement extends LumenStructuredChartBehaviorElement {
-  #boundaryFormatter: ((value: number) => string) | undefined
-  get boundaryFormatter(): (value: number) => string {
-    return this.#boundaryFormatter ?? String
-  }
-
-  set boundaryFormatter(value: (value: number) => string) {
-    this.#boundaryFormatter = value
-
-    if (this.isConnected) this.renderChart()
-  }
-
-  #bins: readonly LumenHistogramBin[] | undefined
-  get bins(): readonly LumenHistogramBin[] {
-    return this.#bins ?? parseHistogramBins(this.getAttribute('bins'))
-  }
-
-  set bins(value: readonly LumenHistogramBin[]) {
-    this.#bins = value
-
-    this.renderChart()
-  }
-
-  protected renderChart() {
-    const labels = chartLabelsFor(this)
-    const frequency = this.getAttribute('frequency') === 'density' ? 'density' : 'count'
-    const customBoundaryFormatter = this.#boundaryFormatter
-    const customValueFormatter = this.customValueFormatter
-    const locale = chartLocaleFor(this)
-
-    const model = createLumenHistogramGeometry(this.bins, {
-      frequency,
-      ...(customBoundaryFormatter ? { formatBoundary: customBoundaryFormatter } : {}),
-      ...(customValueFormatter ? { formatValue: customValueFormatter } : {}),
-      ...(locale ? { locale } : {}),
-      tone: lumenChartTones.find(tone => tone === this.getAttribute('tone')) ?? 'series-1'
-    })
-
-    this.innerHTML =
-      chartHeaderHtml(this) +
-      intervalChartHtml(
-        model,
-        labels,
-        this.valueFormatter,
-        model.formatBoundary,
-        this.getAttribute('value-label') ?? (frequency === 'density' ? labels.density : labels.count),
-        chartBooleanAttribute(this, 'show-table', true),
-        this.getAttribute('summary')
-      ) +
-      chartCaptionHtml(this)
-  }
-}
-
-class LumenRangeChartBehaviorElement extends LumenStructuredChartBehaviorElement {
-  protected renderChart() {
-    const chartLabels = chartLabelsFor(this)
-    const data = parseRangeData(this.getAttribute('data'))
-    const { width, height } = resolveLumenChartSize(
-      { width: chartNumberAttribute(this, 'width'), height: chartNumberAttribute(this, 'height') },
-      { height: 320 }
-    )
-    const axisLocale = chartLocaleFor(this)
-    const geometry = createLumenRangeGeometry(data, {
-      height,
-      padding: 44,
-      paddingRight: 24,
-      paddingTop: 16,
-      width,
-      axisFontSize: 22,
-      ...(this.customValueFormatter ? { formatValue: this.customValueFormatter } : {}),
-      ...(axisLocale ? { locale: axisLocale } : {})
-    })
-    const { plot, ticks } = geometry
-
-    const categoryTicks = getLumenChartCategoryTicks(
-      geometry.points.map(point => String(point.xLabel ?? point.x)),
-      {
-        bounds: { end: width, start: 0 },
-        maximumFontSize: 22,
-        start: plot.left,
-        end: plot.right,
-        positions: geometry.points.map(point => point.xCoordinate)
-      }
-    )
-
-    const axes = chartAxesHtml(
-      {
-        categoryTicks,
-        height,
-        left: plot.left,
-        right: plot.right,
-        tickLabels: formatLumenChartTicks(ticks, {
-          formatValue: this.customValueFormatter,
-          locale: chartLocaleFor(this)
-        }),
-        ticks,
-        y: tick => scaleLumenChartValue(tick, geometry.domain, plot.bottom, plot.top)
-      },
-      12
-    )
-
-    const intervals = geometry.points
-      .map(point => {
-        const context = `${point.xLabel ?? point.x}: ${point.label ?? `${point.low ?? 0}–${point.high ?? 0}`}`
-        const attributes = this.datumAttributes(createLumenRangeDatumActivation(point), context)
-
-        return [
-          attributes
-            ? `<rect class="ui-chart__datum-hit"${attributes} x="${point.xCoordinate - 10}" y="${point.highCoordinate - (point.highCoordinate === point.lowCoordinate ? 10 : 0)}" width="20" height="${Math.max(20, point.lowCoordinate - point.highCoordinate)}"></rect>`
-            : '',
-          `<line class="ui-range-chart__interval"${attributes} x1="${point.xCoordinate}"`,
-          ` x2="${point.xCoordinate}" y1="${point.highCoordinate}" y2="${point.lowCoordinate}">`,
-          `<title>${escapeChartHtml(point.xLabel ?? point.x)}: `,
-          `${escapeChartHtml(point.label ?? `${point.low ?? 0}–${point.high ?? 0}`)}</title></line>`
-        ].join('')
-      })
-      .join('')
-
-    const summary = this.getAttribute('summary') ?? chartLabels.formatRangeSummary(geometry.points.length)
-
-    const plotHtml =
-      geometry.points.length === 0
-        ? `<p class="ui-chart__empty" role="status">${escapeChartHtml(chartLabels.empty)}</p>`
-        : `<div class="ui-chart__plot" role="region" tabindex="0" aria-label="${escapeChartHtml(chartLabels.chartData)}"><svg aria-hidden="true" style="--ui-chart-viewbox-width: ${width}" viewBox="0 0 ${width} ${height}">${axes}<path class="ui-range-chart__area" d="${geometry.areaPath}"></path>${intervals}</svg></div>`
-
-    const table = chartBooleanAttribute(this, 'show-table', true) ? rangeDataTableHtml(data, chartLabels) : ''
-
-    this.renderChartContent(
-      `${chartHeaderHtml(this)}<p class="ui-sr-only" data-ui-chart-summary>${escapeChartHtml(summary)}</p>${plotHtml}${table}${chartCaptionHtml(this)}`
-    )
-  }
-}
-
 class LumenIconBehaviorElement extends LumenElement {
   override connectedCallback() {
     super.connectedCallback()
@@ -6849,10 +5239,33 @@ class LumenIconBehaviorElement extends LumenElement {
     this.#renderIcon()
   }
 
-  override attributeChangedCallback() {
-    super.attributeChangedCallback()
+  override attributeChangedCallback(name: string, previous: string | null, value: string | null) {
+    super.attributeChangedCallback(name, previous, value)
+
+    // Server artwork belongs to the first name, even if its request is still pending.
+    if (name === 'name' && previous && previous !== value) this.replaceChildren()
 
     this.#renderIcon()
+  }
+
+  #drawIcon(svg: string) {
+    if (svg !== this.innerHTML) {
+      this.innerHTML = svg
+    }
+  }
+
+  #showIcon(name: string) {
+    const svg = renderLoadedLumenIconSvg(name)
+
+    if (svg === null) this.#loadIcon(name).catch(() => undefined)
+    else this.#drawIcon(svg)
+  }
+
+  async #loadIcon(name: string) {
+    await loadLumenIcon(name)
+
+    // An unknown name, or an icon that can't load, leaves the element empty.
+    if (this.getAttribute('name') === name) this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
   }
 
   #renderIcon() {
@@ -6860,13 +5273,7 @@ class LumenIconBehaviorElement extends LumenElement {
     const label = this.getAttribute('label') ?? this.getAttribute('aria-label')
     const isDecorative = this.hasAttribute('decorative') || !label
 
-    if (name) {
-      const svg = renderLumenIconSvg(name)
-
-      if (svg !== this.innerHTML) {
-        this.innerHTML = svg
-      }
-    }
+    if (name) this.#showIcon(name)
 
     if (isDecorative) {
       setAttributeIfChanged(this, 'aria-hidden', 'true')
@@ -8190,6 +6597,7 @@ class LumenTableBehaviorElement extends LumenElement {
   #bound = false
   #cue: HTMLElement | undefined
   #cueLabel: HTMLSpanElement | undefined
+  #restoreAuthoredViewport: (() => void) | undefined
   #frame = 0
   readonly #moved = new Map<TableViewportAttribute, string>()
   readonly #stickyRegion = new Map<StickyRegionAttribute, string>()
@@ -8311,23 +6719,46 @@ class LumenTableBehaviorElement extends LumenElement {
 
   #wrap(): void {
     const ownerDocument = this.ownerDocument
-    const cue = ownerDocument.createElement('div')
+    // A framework can reserve both slots in its SSR markup. Keep its table and
+    // viewport in place, including during updates and when the cue is disabled.
+    const message = this.querySelector<HTMLElement>(':scope > div[data-scroll-cue-message]')
+    const frame = this.querySelector<HTMLElement>(':scope > div[data-scroll-cue-viewport]')
+    const authored = message && frame && message !== frame && !message.hasChildNodes() ? { message, frame } : undefined
+    const cue = authored?.message ?? ownerDocument.createElement('div')
     const cueLabel = ownerDocument.createElement('span')
-    const viewport = ownerDocument.createElement('div')
+    const viewport = authored?.frame ?? ownerDocument.createElement('div')
+    if (authored) {
+      const original = [cue, viewport].map(node => ({
+        node,
+        attributes: ['class', 'id', 'data-slot', 'hidden', ...tableViewportAttributes].map(
+          name => [name, node.getAttribute(name)] as const
+        )
+      }))
+      this.#restoreAuthoredViewport = () => {
+        cue.replaceChildren()
+        for (const { node, attributes } of original) {
+          for (const [name, value] of attributes) {
+            if (value === null) node.removeAttribute(name)
+            else node.setAttribute(name, value)
+          }
+        }
+      }
+    }
 
     cue.className = 'ui-scroll-cue'
     cue.dataset.scrollCueMessage = ''
     cue.dataset.slot = 'scroll-cue'
     cue.hidden = true
     cue.id = createId('ui-scroll-cue')
-    cue.innerHTML = renderLumenIconSvg('move-horizontal')
+    cue.innerHTML = renderLumenIconDataSvg(MoveHorizontal)
     cue.append(cueLabel)
 
     viewport.dataset.scrollCueViewport = ''
     viewport.dataset.slot = 'table'
-    viewport.append(...this.childNodes)
-
-    this.replaceChildren(cue, viewport)
+    if (!authored) {
+      viewport.append(...this.childNodes)
+      this.replaceChildren(cue, viewport)
+    }
     this.classList.add('ui-table-scroll')
     this.dataset.uiScrollCue = ''
 
@@ -8346,11 +6777,15 @@ class LumenTableBehaviorElement extends LumenElement {
 
     this.#unbind()
 
-    const nodes = [...viewport.childNodes]
-
-    this.#cue?.remove()
-    viewport.remove()
-    this.append(...nodes)
+    if (this.#restoreAuthoredViewport) {
+      this.#restoreAuthoredViewport()
+      this.#restoreAuthoredViewport = undefined
+    } else {
+      const nodes = [...viewport.childNodes]
+      this.#cue?.remove()
+      viewport.remove()
+      this.append(...nodes)
+    }
     this.classList.remove('ui-table-scroll')
     delete this.dataset.uiScrollCue
 
@@ -8435,7 +6870,11 @@ class LumenTableBehaviorElement extends LumenElement {
       this.#adoptChildren()
     })
 
-    this.#mutations.observe(this, { childList: true })
+    if (this.#restoreAuthoredViewport && this.#viewport) {
+      this.#mutations.observe(this.#viewport, { childList: true, subtree: true, characterData: true })
+    } else {
+      this.#mutations.observe(this, { childList: true })
+    }
 
     this.#measure()
   }
@@ -8486,6 +6925,12 @@ class LumenTableBehaviorElement extends LumenElement {
     const viewport = this.#viewport
 
     if (!viewport) return
+
+    if (this.#restoreAuthoredViewport) {
+      this.#observeContent()
+      this.#schedule()
+      return
+    }
 
     const nodes = [...this.childNodes].filter(node => node !== this.#cue && node !== viewport)
 
@@ -8587,10 +7032,11 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
   private abortController: AbortController | undefined
   private sortingController: LumenDataTableSortingController | undefined
-  #busy = false
+  #busyTarget: HTMLElement | null = null
   #columns: readonly LumenDataTableColumn[] | undefined
   #rows: readonly LumenDataTableRow[] | undefined
   #status: HTMLSpanElement | undefined
+  #statusPending = false
   readonly #stickyRegion = new Map<StickyRegionAttribute, string>()
   #syncingRegion = false
 
@@ -8757,29 +7203,50 @@ class LumenDataTableBehaviorElement extends LumenElement {
   }
 
   /**
-   * `loading` sets `aria-busy` and fills the visually hidden status before the table. The status
+   * `loading` sets `aria-busy` and fills the visually hidden status. The status
    * stays mounted while idle, because assistive technology may skip a live region inserted with
    * its text.
    */
-  #syncLoading(): void {
+  #syncLoading(connecting = false): void {
     const loading = isAttributeEnabled(this, 'loading')
 
-    if (loading) this.setAttribute('aria-busy', 'true')
-    else if (this.#busy) this.removeAttribute('aria-busy')
-
-    this.#busy = loading
+    // A busy ancestor can delay the status announcement until after its text is cleared.
+    // For authored children we retain the wrapper contract and leave their markup alone.
+    const table = this.#isDataDriven ? this.querySelector<HTMLTableElement>(':scope > table') : this
+    const target = loading ? table : null
+    if (this.#busyTarget && this.#busyTarget !== target) this.#busyTarget.removeAttribute('aria-busy')
+    if (target) setAttributeIfChanged(target, 'aria-busy', 'true')
+    this.#busyTarget = target
 
     const status = this.#status ?? this.ownerDocument.createElement('span')
-    const label = loading ? (readLumenTextAttribute(this, 'loading-label') ?? lumenDataTableDefaults.loadingLabel) : ''
+    const inserted = status.parentNode !== this
+    if (inserted) {
+      this.#status = status
+      status.className = 'ui-sr-only'
+      status.setAttribute('role', 'status')
+      // Keep authored child indices stable during hydration.
+      if (this.#isDataDriven) this.prepend(status)
+      else this.append(status)
+    }
 
-    status.className = 'ui-sr-only'
-    status.setAttribute('role', 'status')
+    // Coalesce row, label and loading changes made while the host is connecting.
+    // The first text mutation should describe only the load that is still active.
+    if (this.#statusPending) return
+    if (inserted || connecting) {
+      if (status.textContent) status.textContent = ''
+      this.#statusPending = true
+      queueMicrotask(() => {
+        this.#statusPending = false
+        if (this.isConnected && status.parentNode === this) this.#writeStatus(status)
+      })
+    } else this.#writeStatus(status)
+  }
 
+  #writeStatus(status: HTMLSpanElement): void {
+    const label = this.#busyTarget
+      ? (readLumenTextAttribute(this, 'loading-label') ?? lumenDataTableDefaults.loadingLabel)
+      : ''
     if (status.textContent !== label) status.textContent = label
-
-    this.#status = status
-
-    if (this.firstChild !== status) this.prepend(status)
   }
 
   get sorting(): LumenDataTableSort[] {
@@ -8803,7 +7270,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
     if (name === 'loading' || name === 'loading-label' || name === 'loading-rows' || name === 'empty-label') {
       // Only an empty data-driven table renders placeholder rows; otherwise the status is enough.
       if (this.#isDataDriven && this.rows.length === 0) this.#refreshData()
-      else if (this.isConnected) this.#syncLoading()
+      else if (this.isConnected && this.abortController) this.#syncLoading()
 
       return
     }
@@ -8829,7 +7296,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     this.abortController?.abort()
     this.#renderData()
-    this.#syncLoading()
+    this.#syncLoading(true)
     this.#syncStickyRegion()
 
     this.abortController = new AbortController()
@@ -9086,12 +7553,47 @@ class LumenDataTableBehaviorElement extends LumenElement {
   }
 }
 
+type ThemeBuilderOutput = HTMLTextAreaElement | HTMLOutputElement | LumenTextareaFormControlElement
+
+/**
+ * A Lumen Textarea takes a current value only once it holds its native control. A clone copies the
+ * control child but takes it only when it connects, so the child alone doesn't count. Copies of Lumen
+ * share the record of which Textareas hold their control.
+ */
+const textareaControlReady = (output: ThemeBuilderOutput): boolean => hasScalarFormControl(output)
+
+type DefinitionRegistry = Pick<CustomElementRegistry, 'whenDefined'>
+
+const isDefinitionRegistry = (value: unknown): value is DefinitionRegistry =>
+  typeof value === 'object' && value !== null && typeof Reflect.get(value, 'whenDefined') === 'function'
+
+/** The registry that upgrades an element: its scoped registry where the browser has them, else the global one. */
+const registryOf = (element: Element): DefinitionRegistry => {
+  const scoped: unknown = Reflect.get(element, 'customElementRegistry')
+
+  return isDefinitionRegistry(scoped) ? scoped : customElements
+}
+
+/** An upgraded Textarea from another copy of Lumen, which may be too old to report its control. */
+const otherCopyTextarea = (output: ThemeBuilderOutput): boolean =>
+  !(output instanceof LumenScalarFormControlElement) && Reflect.has(output, 'value')
+
+/**
+ * Whether a Textarea holds its control once every element connecting with the builder has connected.
+ * By then a Textarea from an older copy of Lumen has taken its control child, so the child shows it.
+ */
+const textareaControlShown = (output: ThemeBuilderOutput): boolean =>
+  textareaControlReady(output) ||
+  (otherCopyTextarea(output) && output.querySelector(':scope > [data-ui-element-control]') !== null)
+
 class LumenThemeBuilderBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
   private currentExportFormat: LumenThemeBuilderExportFormat = 'css'
   private currentExportValue = ''
   private currentScheme: LumenThemeBuilderScheme = 'light'
   private currentTokens: LumenThemeTokens | null = null
+  /** The output that receives the export once Textarea registers; the latest one wins. */
+  private pendingTextareaOutput: ThemeBuilderOutput | null = null
 
   override connectedCallback() {
     super.connectedCallback()
@@ -9130,7 +7632,7 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
 
     const exportButton = this.querySelector<HTMLButtonElement>('[data-ui-theme-export]')
 
-    const output = this.querySelector<HTMLTextAreaElement | HTMLOutputElement>('[data-ui-theme-output]')
+    const output = this.querySelector<ThemeBuilderOutput>('[data-ui-theme-output]')
 
     const exportFormatButtons = [...this.querySelectorAll<HTMLButtonElement>('[data-ui-theme-export-format]')]
 
@@ -9311,7 +7813,9 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
           update(false)
         }
 
-        const value = output?.value || this.currentExportValue
+        // Both paths above generate the export. A Textarea that isn't ready yet takes it later, so its
+        // field may still hold older text.
+        const value = this.currentExportValue
 
         try {
           navigator.clipboard.writeText(value).catch(() => null)
@@ -9525,14 +8029,62 @@ class LumenThemeBuilderBehaviorElement extends LumenElement {
     }
   }
 
-  #writeExport(output: HTMLTextAreaElement | HTMLOutputElement | null): void {
+  #writeExport(output: ThemeBuilderOutput | null): void {
     if (!this.currentTokens) return
 
     this.currentExportValue = exportThemeBuilderValue(this.currentTokens, this.currentScheme, this.currentExportFormat)
 
-    if (output) {
-      output.value = this.currentExportValue
+    if (output?.localName === 'lumen-textarea' && !textareaControlReady(output)) {
+      this.#writeExportOnUpgrade(output).catch(() => undefined)
+
+      return
     }
+
+    // The current output takes this export, so a former output still waiting for Textarea gets none.
+    this.pendingTextareaOutput = null
+
+    if (output) output.value = this.currentExportValue
+  }
+
+  /**
+   * Textarea may register after the builder, in any registry, or connect after it when both connect
+   * together. Before its control exists, a value lands in its value attribute, the authored reset
+   * default, so wait for the control and write the latest export as the current value instead.
+   */
+  async #writeExportOnUpgrade(output: ThemeBuilderOutput): Promise<void> {
+    // A replacement output, such as one found after the builder reconnects, takes the pending write.
+    this.pendingTextareaOutput = output
+
+    if (otherCopyTextarea(output)) {
+      // A Textarea from another copy of Lumen has already upgraded and connects with the builder, so
+      // check it once that has finished.
+      await Promise.resolve()
+    } else {
+      await new Promise<void>(resolve => {
+        // A Lumen Textarea reports when it takes its control, in any registry, so the write lands
+        // before anything awaiting its definition runs.
+        onScalarFormControlReady(output, resolve)
+
+        // An older copy of Lumen doesn't report it. A Textarea it defines, in the registry that
+        // holds the output, has taken its control once the definition settles.
+        const wakeForOlderCopy = async (): Promise<void> => {
+          await registryOf(output).whenDefined(output.localName)
+
+          if (otherCopyTextarea(output)) resolve()
+        }
+
+        wakeForOlderCopy().catch(() => undefined)
+      })
+    }
+
+    if (this.pendingTextareaOutput !== output) return
+
+    this.pendingTextareaOutput = null
+
+    // An output without its control yet, moved out of the builder, or disconnected with it, gets the
+    // next export instead: reconnecting runs setup again once the output holds its control.
+    if (textareaControlShown(output) && output.isConnected && this.contains(output))
+      output.value = this.currentExportValue
   }
 }
 
@@ -10151,7 +8703,7 @@ class LumenCodeBehaviorElement extends LumenElement {
 
         symbol.className = 'ui-code__symbol'
 
-        symbol.innerHTML = renderLumenIconSvg('code-xml')
+        symbol.innerHTML = renderLumenIconDataSvg(CodeXml)
 
         header.append(symbol, decoration, meta)
 
@@ -10169,8 +8721,8 @@ class LumenCodeBehaviorElement extends LumenElement {
       button.dataset.state = 'idle'
 
       button.innerHTML =
-        renderLumenIconSvg('copy', { className: 'ui-code__copy-icon' }) +
-        renderLumenIconSvg('check', { className: 'ui-code__check-icon' })
+        renderLumenIconDataSvg(Copy, { className: 'ui-code__copy-icon' }) +
+        renderLumenIconDataSvg(Check, { className: 'ui-code__check-icon' })
 
       header.append(button)
 
@@ -12308,15 +10860,16 @@ const parseLanguageLocales = (value: string | null): readonly LumenLocaleOption[
 
     if (!isUnknownArray(parsed)) return normalizeLumenLocales(undefined)
 
-    return normalizeLumenLocales(
-      parsed.flatMap(item => {
-        if (!item || typeof item !== 'object' || !('label' in item) || !('value' in item)) return []
+    return parsed.flatMap(item => {
+      if (!item || typeof item !== 'object' || !('label' in item) || !('value' in item)) return []
 
-        const { label, value: localeValue } = item
+      const { label, value: localeValue } = item
+      let href: string | undefined
 
-        return typeof label === 'string' && typeof localeValue === 'string' ? [{ label, value: localeValue }] : []
-      })
-    )
+      if ('href' in item) href = typeof item.href === 'string' ? item.href : ''
+
+      return typeof label === 'string' && typeof localeValue === 'string' ? [{ href, label, value: localeValue }] : []
+    })
   } catch {
     return normalizeLumenLocales(undefined)
   }
@@ -12324,8 +10877,11 @@ const parseLanguageLocales = (value: string | null): readonly LumenLocaleOption[
 
 class LumenLanguageToggleBehaviorElement extends LumenElement {
   private locales = normalizeLumenLocales(undefined)
+  private buttonContent: Node[] | undefined
 
   private readonly handleClick = () => {
+    if (this.buttonContent) return
+
     const { current, next } = getLumenLocalePair(this.locales, this.dataset.uiLanguageValue)
 
     if (!this.hasAttribute('value')) {
@@ -12394,12 +10950,58 @@ class LumenLanguageToggleBehaviorElement extends LumenElement {
   override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null) {
     super.attributeChangedCallback(name, previousValue, value)
 
-    if (this.isConnected && name && ['default-value', 'label-template', 'locales', 'value'].includes(name))
+    if (this.isConnected && name && ['default-value', 'label-template', 'locales', 'value', 'variant'].includes(name))
       this.#initialize(false)
   }
 
   #initialize(readStorage: boolean): void {
-    this.locales = parseLanguageLocales(this.getAttribute('locales'))
+    const options = parseLanguageLocales(this.getAttribute('locales'))
+    const variant = this.getAttribute('variant') === 'segmented' ? 'segmented' : 'default'
+    const requested =
+      this.getAttribute('value') ?? this.getAttribute('default-value') ?? this.ownerDocument.documentElement.lang
+    const links = resolveLumenLanguageLinks(options, requested, variant)
+
+    this.locales = normalizeLumenLocales(options)
+
+    if (links) {
+      this.buttonContent ??= Array.from(this.childNodes)
+      this.removeAttribute('role')
+      this.removeAttribute('tabindex')
+      this.removeAttribute('aria-label')
+      this.removeAttribute('data-ui-language-toggle')
+      this.dataset.slot = 'language-links'
+      this.dataset.variant = variant
+
+      const { current } = getLumenLocalePair(this.locales, requested)
+      const template = this.getAttribute('label-template') ?? 'Change language from {current} to {next}'
+
+      const fragment = this.ownerDocument.createDocumentFragment()
+      for (const link of links) {
+        const anchor = this.ownerDocument.createElement('a')
+
+        anchor.href = link.href
+        anchor.hreflang = link.value
+        anchor.lang = link.value
+        anchor.textContent = link.label
+        if (link.current) anchor.setAttribute('aria-current', 'page')
+        if (variant === 'default') anchor.setAttribute('aria-label', formatLumenLanguageLabel(template, current, link))
+
+        fragment.append(anchor)
+      }
+      this.replaceChildren(fragment)
+
+      return
+    }
+
+    if (this.buttonContent) {
+      this.replaceChildren(...this.buttonContent)
+      this.buttonContent = undefined
+      this.setAttribute('role', 'button')
+      this.tabIndex = 0
+      this.dataset.uiLanguageToggle = ''
+      delete this.dataset.slot
+      delete this.dataset.variant
+    }
 
     const controlled = this.hasAttribute('value')
     let storedValue: string | null = null
@@ -12794,7 +11396,10 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
     super.connectedCallback()
 
     if (!this.hasChildNodes()) {
-      for (const name of ['sun', 'moon'] as const) {
+      for (const [name, artwork] of [
+        ['sun', Sun],
+        ['moon', Moon]
+      ] as const) {
         const icon = this.ownerDocument.createElement('span')
 
         icon.className = `ui-icon ui-theme-toggle__${name}`
@@ -12803,7 +11408,7 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
 
         icon.setAttribute('aria-hidden', 'true')
 
-        icon.innerHTML = renderLumenIconSvg(name)
+        icon.innerHTML = renderLumenIconDataSvg(artwork)
 
         this.append(icon)
       }
@@ -12859,7 +11464,8 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
     return resolveLumenThemeToggleOptions({
       darkTheme: this.getAttribute('dark-theme') ?? undefined,
       lightTheme: this.getAttribute('light-theme') ?? undefined,
-      storageKey: this.getAttribute('storage-key') ?? undefined
+      storageKey: this.getAttribute('storage-key') ?? undefined,
+      system: this.hasAttribute('system')
     })
   }
 
@@ -13010,544 +11616,6 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
         timer = globalThis.setTimeout(cleanup, 750)
       })
     })
-  }
-}
-
-export class LumenCountryFlagElement extends LumenElement {
-  static override config = {
-    baseClassName: 'ui-country-flag',
-    tagName: 'lumen-country-flag',
-    observedAttributes: ['country', 'decorative', 'label']
-  }
-
-  override connectedCallback() {
-    super.connectedCallback()
-
-    this.#renderFlag()
-  }
-
-  override attributeChangedCallback(name: string, previous: string | null, value: string | null) {
-    super.attributeChangedCallback(name, previous, value)
-
-    if (previous !== value && this.isConnected) this.#renderFlag()
-  }
-
-  #renderFlag() {
-    const country = this.getAttribute('country') ?? ''
-    const source = getLumenPhoneFlagSource(country)
-    const decorative = this.hasAttribute('decorative')
-
-    this.setAttribute('aria-hidden', String(decorative))
-
-    this.setAttribute('role', 'img')
-
-    this.setAttribute('aria-label', this.getAttribute('label') ?? country.toUpperCase())
-
-    this.dataset.slot = 'country-flag'
-
-    if (!source) {
-      this.textContent = country.toUpperCase().slice(0, 2)
-
-      return
-    }
-
-    const image = document.createElement('img')
-
-    image.alt = ''
-
-    image.src = source
-
-    image.width = 24
-
-    image.height = 18
-
-    this.replaceChildren(image)
-  }
-}
-
-export class LumenPhoneNumberElement extends LumenElement {
-  static override config = {
-    baseClassName: 'ui-phone-number',
-    tagName: 'lumen-phone-number',
-    observedAttributes: ['country', 'value', 'link', 'locale']
-  }
-
-  override connectedCallback() {
-    super.connectedCallback()
-
-    this.#renderNumber()
-  }
-
-  override attributeChangedCallback(name: string, previous: string | null, value: string | null) {
-    super.attributeChangedCallback(name, previous, value)
-
-    if (previous !== value && this.isConnected) this.#renderNumber()
-  }
-
-  #renderNumber() {
-    const country = getLumenPhoneCountry(this.getAttribute('country') ?? 'US', {
-      locale: this.getAttribute('locale') ?? 'en'
-    })
-
-    if (!country) {
-      this.textContent = '—'
-
-      return
-    }
-
-    const number = resolveLumenPhoneNumber(country, this.getAttribute('value') ?? '')
-    const flag = document.createElement('lumen-country-flag')
-
-    flag.setAttribute('country', number.country.regionCode)
-
-    flag.setAttribute('decorative', '')
-
-    const text = document.createElement('span')
-
-    text.textContent = number.e164 ?? (number.nationalNumber || '—')
-
-    if (this.hasAttribute('link') && number.e164) {
-      const link = document.createElement('a')
-
-      link.href = `tel:${number.e164}`
-
-      link.className = 'ui-phone-number'
-
-      link.append(flag, text)
-
-      this.replaceChildren(link)
-    } else {
-      this.replaceChildren(flag, text)
-    }
-  }
-}
-
-class LumenPhoneInputBehaviorElement extends LumenElement {
-  private countrySelect: HTMLSelectElement | undefined
-  private eventController: AbortController | undefined
-  private initializedInput: HTMLInputElement | undefined
-  private numberInput: HTMLInputElement | undefined
-
-  get e164(): string | null {
-    return this.dataset.e164 || null
-  }
-
-  get valid(): boolean {
-    return this.dataset.valid === 'true'
-  }
-
-  get value(): string {
-    return this.numberInput?.value ?? this.getAttribute('value') ?? ''
-  }
-
-  set value(value: string) {
-    this.setAttribute('value', value)
-  }
-
-  override attributeChangedCallback(name: string, previousValue: string | null, value: string | null) {
-    super.attributeChangedCallback(name, previousValue, value)
-
-    if (previousValue === value || !this.numberInput || !this.countrySelect) return
-
-    this.#syncInputAttributes()
-
-    this.#syncCountrySubmission()
-
-    if (
-      ['disabled', 'readonly', 'required', 'error-message', 'show-validation-error', 'invalid-number-message'].includes(
-        name
-      )
-    )
-      this.#commit()
-
-    if (name === 'value') {
-      this.numberInput.value = value ?? ''
-
-      this.#commit()
-    }
-
-    if (name === 'country' && value) {
-      const countryOption = [...this.countrySelect.options].find(
-        option => option.value === value || option.textContent.includes(`(${value})`)
-      )
-
-      if (countryOption) {
-        this.countrySelect.value = countryOption.value
-
-        this.#commit()
-      }
-    }
-  }
-
-  override connectedCallback() {
-    super.connectedCallback()
-
-    if (!hasDocument()) return
-
-    this.#ensureControls()
-
-    this.#bindControls()
-
-    const controls = this.querySelector<HTMLElement>('.ui-phone-input')
-
-    if (controls) controls.dataset.phoneEnhanced = 'true'
-
-    this.#commit()
-  }
-
-  override disconnectedCallback() {
-    this.eventController?.abort()
-
-    this.eventController = undefined
-  }
-
-  #bindControls() {
-    if (!this.countrySelect || !this.numberInput) return
-
-    this.eventController?.abort()
-
-    this.eventController = new AbortController()
-
-    const options = { signal: this.eventController.signal }
-
-    this.countrySelect.addEventListener(
-      'change',
-      () => {
-        this.#commit()
-      },
-      options
-    )
-
-    this.numberInput.addEventListener(
-      'input',
-      () => {
-        this.#commit()
-      },
-      options
-    )
-
-    const input = this.numberInput
-    const form = input.form
-    const signal = this.eventController.signal
-
-    form?.addEventListener(
-      'reset',
-      event => {
-        queueMicrotask(() => {
-          const stale = signal.aborted || event.defaultPrevented || !this.isConnected
-
-          if (stale || this.numberInput !== input || input.form !== form) return
-
-          this.#commit()
-        })
-      },
-      options
-    )
-  }
-
-  #commit() {
-    if (!this.countrySelect || !this.numberInput) return
-
-    const selectedOption = this.countrySelect.selectedOptions[0]
-    const regionCode = selectedOption?.dataset.region ?? this.countrySelect.value
-    const country = getLumenPhoneCountry(regionCode, this.#phoneOptions)
-
-    if (!country) return
-
-    const detected = resolveLumenPhoneNumber(country, this.numberInput.value, this.#phoneOptions)
-    const allowed = [...this.countrySelect.options].some(option => option.value === detected.country.regionCode)
-    const phoneNumber = allowed
-      ? detected
-      : resolveLumenPhoneNumber(
-          country,
-          detected.nationalNumber.startsWith('+') ? detected.nationalNumber.slice(1) : detected.nationalNumber,
-          this.#phoneOptions
-        )
-    const hasInput = phoneNumber.nationalNumber.length > 0
-
-    const invalidMessage = this.getAttribute('invalid-number-message') ?? 'Enter a complete phone number.'
-
-    this.numberInput.value = phoneNumber.nationalNumber
-
-    this.countrySelect.value = phoneNumber.country.regionCode
-
-    const errorMessage =
-      this.getAttribute('error-message') ||
-      (this.getAttribute('show-validation-error') !== 'false' && hasInput && !phoneNumber.isValid ? invalidMessage : '')
-
-    this.numberInput.setCustomValidity(errorMessage)
-
-    this.numberInput.setAttribute('aria-invalid', String(Boolean(errorMessage)))
-
-    this.dataset.invalid = String(Boolean(errorMessage))
-
-    const controls = this.querySelector<HTMLElement>('.ui-phone-input')
-
-    if (controls) controls.dataset.invalid = String(Boolean(errorMessage))
-
-    const error = this.querySelector<HTMLElement>('.ui-phone-input__error')
-
-    if (error) {
-      error.textContent = errorMessage
-
-      error.hidden = !errorMessage
-
-      if (errorMessage) this.numberInput.setAttribute('aria-errormessage', error.id)
-      else this.numberInput.removeAttribute('aria-errormessage')
-
-      const descriptions = (this.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)
-      const describedBy = [...descriptions, ...(errorMessage ? [error.id] : [])].join(' ')
-
-      if (describedBy) this.numberInput.setAttribute('aria-describedby', describedBy)
-      else this.numberInput.removeAttribute('aria-describedby')
-    }
-
-    const flag = this.querySelector<HTMLImageElement>('[data-slot="country-flag"] img')
-    const source = getLumenPhoneFlagSource(phoneNumber.country.regionCode)
-
-    if (flag && source) flag.src = source
-
-    const code = this.querySelector('[data-ui-phone-code]')
-
-    if (code) code.textContent = phoneNumber.country.callingCode
-
-    this.#syncCountrySubmission()
-
-    this.dataset.e164 = phoneNumber.e164 ?? ''
-
-    this.dataset.valid = String(phoneNumber.isValid)
-
-    this.dispatchEvent(
-      new CustomEvent('ui:phone-change', {
-        bubbles: true,
-        detail: phoneNumber
-      })
-    )
-  }
-
-  #syncCountrySubmission() {
-    if (!this.numberInput || !this.countrySelect) return
-
-    const existing = this.querySelector<HTMLInputElement>('[data-ui-phone-country-value]')
-
-    if (!this.numberInput.readOnly || this.numberInput.disabled) {
-      existing?.remove()
-
-      return
-    }
-
-    const hidden = existing ?? document.createElement('input')
-
-    hidden.type = 'hidden'
-
-    hidden.dataset.uiPhoneCountryValue = ''
-
-    hidden.name = this.countrySelect.name
-
-    hidden.value = this.countrySelect.value
-
-    if (!existing) this.append(hidden)
-  }
-
-  #ensureControls() {
-    this.countrySelect = this.querySelector<HTMLSelectElement>('.ui-phone-input__country') ?? undefined
-
-    this.numberInput = this.querySelector<HTMLInputElement>('.ui-phone-input__number') ?? undefined
-
-    if (!this.countrySelect) {
-      this.countrySelect = document.createElement('select')
-
-      this.countrySelect.className = 'ui-select ui-phone-input__country'
-
-      this.append(this.countrySelect)
-    }
-
-    if (!this.numberInput) {
-      this.numberInput = document.createElement('input')
-
-      this.numberInput.className = 'ui-input ui-phone-input__number'
-
-      this.append(this.numberInput)
-    }
-
-    if (!this.querySelector('.ui-phone-input')) {
-      const controls = document.createElement('div')
-
-      controls.className = 'ui-phone-input ui-input-group'
-
-      controls.dataset.slot = 'phone-input'
-
-      this.prepend(controls)
-
-      controls.append(this.countrySelect, this.numberInput)
-    }
-
-    if (!this.countrySelect.parentElement?.classList.contains('ui-phone-input__picker')) {
-      const picker = document.createElement('span')
-
-      picker.className = 'ui-phone-input__picker'
-
-      picker.dataset.slot = 'phone-country'
-
-      this.countrySelect.before(picker)
-
-      picker.append(this.countrySelect)
-
-      const selection = document.createElement('span')
-
-      selection.className = 'ui-phone-input__selection'
-
-      selection.setAttribute('aria-hidden', 'true')
-
-      const flag = document.createElement('span')
-
-      flag.className = 'ui-country-flag'
-
-      flag.dataset.slot = 'country-flag'
-
-      const image = document.createElement('img')
-
-      image.alt = ''
-
-      image.width = 24
-
-      image.height = 18
-
-      flag.append(image)
-
-      const code = document.createElement('span')
-
-      code.dataset.uiPhoneCode = ''
-
-      const chevron = document.createElement('span')
-
-      chevron.className = 'ui-phone-input__chevron'
-
-      selection.append(flag, code, chevron)
-
-      picker.prepend(selection)
-    }
-
-    if (!this.querySelector('.ui-phone-input__error')) {
-      const error = document.createElement('span')
-
-      error.className = 'ui-phone-input__error'
-
-      error.id = createId('phone-error')
-
-      error.setAttribute('role', 'alert')
-
-      error.hidden = true
-
-      this.append(error)
-    }
-
-    this.#syncInputAttributes()
-
-    this.#populateCountries()
-
-    this.countrySelect.setAttribute('aria-label', this.getAttribute('country-label') ?? 'Country code')
-
-    this.countrySelect.name = this.getAttribute('country-name') ?? 'country'
-
-    this.numberInput.setAttribute('autocomplete', this.getAttribute('autocomplete') ?? 'tel-national')
-
-    this.numberInput.inputMode = 'tel'
-
-    this.numberInput.name = this.getAttribute('name') ?? 'phone'
-
-    this.numberInput.placeholder = this.getAttribute('placeholder') ?? 'Phone number'
-
-    this.numberInput.type = 'tel'
-
-    if (this.initializedInput !== this.numberInput) {
-      this.initializedInput = this.numberInput
-
-      this.numberInput.value = this.getAttribute('value') ?? this.numberInput.value
-    }
-  }
-
-  #syncInputAttributes() {
-    if (!this.numberInput || !this.countrySelect) return
-
-    this.numberInput.disabled = this.hasAttribute('disabled')
-
-    this.numberInput.readOnly = this.hasAttribute('readonly')
-
-    this.numberInput.required = this.hasAttribute('required')
-
-    this.countrySelect.disabled = this.numberInput.disabled || this.numberInput.readOnly
-
-    this.toggleAttribute('data-disabled', this.numberInput.disabled)
-
-    this.toggleAttribute('data-readonly', this.numberInput.readOnly)
-
-    const controls = this.querySelector<HTMLElement>('.ui-phone-input')
-
-    controls?.toggleAttribute('data-disabled', this.numberInput.disabled)
-
-    controls?.toggleAttribute('data-readonly', this.numberInput.readOnly)
-
-    if (controls) controls.dataset.size = this.getAttribute('visual-size') ?? 'default'
-
-    const visualSize = this.getAttribute('visual-size')
-
-    this.numberInput.classList.toggle('ui-input--sm', visualSize === 'sm')
-
-    this.numberInput.classList.toggle('ui-input--lg', visualSize === 'lg')
-
-    this.countrySelect.classList.toggle('ui-select--sm', visualSize === 'sm')
-
-    this.countrySelect.classList.toggle('ui-select--lg', visualSize === 'lg')
-
-    this.numberInput.id = this.getAttribute('input-id') ?? (this.numberInput.id || createId('phone-number'))
-
-    this.numberInput.setAttribute('aria-label', this.getAttribute('number-label') ?? 'Phone number')
-
-    this.countrySelect.setAttribute('aria-label', this.getAttribute('country-label') ?? 'Country code')
-
-    this.countrySelect.name = this.getAttribute('country-name') ?? 'country'
-
-    this.numberInput.name = this.getAttribute('name') ?? 'phone'
-
-    this.numberInput.placeholder = this.getAttribute('placeholder') ?? 'Phone number'
-
-    for (const attribute of ['minlength', 'maxlength', 'pattern', 'autocomplete']) {
-      const value = this.getAttribute(attribute)
-
-      if (value === null && attribute === 'autocomplete') this.numberInput.setAttribute(attribute, 'tel-national')
-      else if (value === null) this.numberInput.removeAttribute(attribute)
-      else this.numberInput.setAttribute(attribute, value)
-    }
-  }
-
-  get #phoneOptions() {
-    const locale = (this.getAttribute('locale') ?? this.lang) || document.documentElement.lang
-
-    return locale ? { locale } : {}
-  }
-
-  #populateCountries() {
-    if (!this.countrySelect || this.countrySelect.options.length > 0) return
-
-    const countries = getLumenPhoneCountries(this.#phoneOptions)
-    const requestedCountry = this.getAttribute('country') ?? 'US'
-
-    for (const country of countries) {
-      const option = document.createElement('option')
-
-      option.dataset.region = country.regionCode
-
-      option.textContent = `${country.displayName} (${country.callingCode})`
-
-      option.value = country.regionCode
-
-      option.defaultSelected = country.regionCode === requestedCountry || country.callingCode === requestedCountry
-
-      option.selected = option.defaultSelected
-
-      this.countrySelect.append(option)
-    }
   }
 }
 
@@ -13794,7 +11862,7 @@ class LumenSpeedDialBehaviorElement extends LumenElement {
     if (!items.length) return
 
     const active = getScopeActiveElement(this)
-    const currentIndex = items.findIndex(item => item === active)
+    const currentIndex = activeItemIndex(items, active)
     const targetIndex = getSpeedDialTargetIndex(event.key, currentIndex, items.length)
 
     event.preventDefault()
@@ -14520,32 +12588,23 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   Anchor: LumenAnchorBehaviorElement,
   AnimatedNumber: LumenAnimatedNumberBehaviorElement,
   BackToTop: LumenBackToTopBehaviorElement,
-  BarChart: LumenBarChartBehaviorElement,
   Breadcrumb: LumenBreadcrumbBehaviorElement,
   Cascader: LumenCascaderBehaviorElement,
   Checkbox: LumenScalarFormControlElement,
   Code: LumenCodeBehaviorElement,
   CodeTabs: LumenTabsBehaviorElement,
   ColorPicker: LumenScalarFormControlElement,
-  ComboChart: LumenComboChartBehaviorElement,
   CopyButton: LumenCopyButtonBehaviorElement,
   Dialog: LumenDialogBehaviorElement,
   Drawer: LumenDialogBehaviorElement,
   DropdownMenu: LumenDisclosureBehaviorElement,
   FileUpload: LumenFileUploadBehaviorElement,
   Graphic: LumenGraphicBehaviorElement,
-  CalendarHeatmap: LumenCalendarHeatmapElement,
-  FunnelChart: LumenFunnelChartElement,
-  BoxPlot: LumenBoxPlotElement,
-  Heatmap: LumenHeatmapBehaviorElement,
   HoverCard: LumenDisclosureBehaviorElement,
-  Histogram: LumenHistogramBehaviorElement,
-  WaterfallChart: LumenWaterfallChartBehaviorElement,
   Illustration: LumenIllustrationBehaviorElement,
   Icon: LumenIconBehaviorElement,
   KanbanBoard: LumenKanbanBoardBehaviorElement,
   LanguageToggle: LumenLanguageToggleBehaviorElement,
-  LineChart: LumenLineChartBehaviorElement,
   ListBox: LumenListBoxBehaviorElement,
   Menubar: LumenRovingGroupBehaviorElement,
   Mentions: LumenMentionsBehaviorElement,
@@ -14554,22 +12613,17 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   NumberField: LumenScalarFormControlElement,
   Pagination: LumenPaginationBehaviorElement,
   Particles: LumenParticlesBehaviorElement,
-  PieChart: LumenPieChartBehaviorElement,
-  PhoneInput: LumenPhoneInputBehaviorElement,
   Popover: LumenDisclosureBehaviorElement,
   Popconfirm: LumenDisclosureBehaviorElement,
   PasswordField: LumenPasswordFieldBehaviorElement,
   Rating: LumenRatingBehaviorElement,
-  RangeChart: LumenRangeChartBehaviorElement,
   RevealGroup: LumenRevealGroupBehaviorElement,
   ScrollProgress: LumenScrollProgressBehaviorElement,
   ScrollReveal: LumenScrollRevealBehaviorElement,
-  ScatterChart: LumenScatterChartBehaviorElement,
   SearchField: LumenScalarFormControlElement,
   Select: LumenSelectBehaviorElement,
   Sheet: LumenDialogBehaviorElement,
   Slider: LumenScalarFormControlElement,
-  Sparkline: LumenSparklineBehaviorElement,
   SpeedDial: LumenSpeedDialBehaviorElement,
   Switch: LumenScalarFormControlElement,
   Table: LumenTableBehaviorElement,
@@ -14597,12 +12651,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   ChangeSummary: GranularLumenChangeSummaryElement,
   FilterBar: GranularLumenFilterBarElement,
   Badge: GranularLumenBadgeElement,
-  CalendarHeatmap: LumenCalendarHeatmapElement,
-  FunnelChart: LumenFunnelChartElement,
-  BoxPlot: LumenBoxPlotElement,
-  BulletChart: LumenBulletChartElement,
-  LollipopChart: LumenLollipopChartElement,
-  DumbbellChart: LumenDumbbellChartElement,
+  Banner: GranularLumenBannerElement,
   Button: GranularLumenButtonElement,
   Card: GranularLumenCardElement,
   CheckboxCard: LumenCheckboxCardElement,
@@ -14645,10 +12694,10 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Grid: GranularLumenGridElement,
   FeatureGrid: GranularLumenFeatureGridElement,
   Hero: GranularLumenHeroElement,
+  WorkspacePanel: GranularLumenWorkspacePanelElement,
   PageHeader: GranularLumenPageHeaderElement,
   Steps: GranularLumenStepsElement,
   SectionHeader: GranularLumenSectionHeaderElement,
-  ScatterChart: LumenScatterChartRegisteredElement,
   DeviceFrame: GranularLumenDeviceFrameElement,
   SplitText: GranularLumenSplitTextElement,
 
@@ -14693,6 +12742,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   ApprovalCard: GranularLumenApprovalCardElement,
   AppHeader: GranularLumenAppHeaderElement,
   SiteFooter: GranularLumenSiteFooterElement,
+  SiteFooterGroup: GranularLumenSiteFooterGroupElement,
   SiteHeader: GranularLumenSiteHeaderElement,
   MessageActions: GranularLumenMessageActionsElement,
   PromptComposer: GranularLumenPromptComposerElement,
@@ -14704,7 +12754,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
 }
 
 const elementClasses = Object.fromEntries(
-  lumenComponentNames.map(componentName => {
+  catalogElementNames.map(componentName => {
     const granularClass = granularElementClasses[componentName]
 
     if (granularClass) return [componentName, granularClass]
@@ -14717,9 +12767,9 @@ const elementClasses = Object.fromEntries(
 
     return [componentName, createLumenElementClass(elementConfigs[componentName])]
   })
-) as Record<LumenComponentName, LumenElementConstructor>
+) as Record<LumenCatalogElementName, LumenElementConstructor>
 
-const elementDefinitions = lumenComponentNames.map(componentName => {
+const elementDefinitions = catalogElementNames.map(componentName => {
   const config = elementConfigs[componentName]
 
   return [config.tagName, elementClasses[componentName]] as const
@@ -14762,6 +12812,57 @@ const elementDependencies: Partial<Record<LumenComponentName, readonly LumenComp
   TestimonialGroup: ['Testimonial']
 }
 
+type DefineElementFamily<Name extends LumenDeferredElementName> = (
+  componentNames: readonly Name[],
+  registry: LumenCustomElementRegistry
+) => void
+
+/** Loads an element family's module once and registers the requested elements when it arrives. */
+const createElementFamilyLoader = <Name extends LumenDeferredElementName>(
+  load: () => Promise<DefineElementFamily<Name>>
+) => {
+  let request: Promise<DefineElementFamily<Name>> | undefined
+
+  const requestFamily = async (): Promise<DefineElementFamily<Name>> => {
+    try {
+      return await load()
+    } catch (error) {
+      // A later registration retries a module that failed to load.
+      request = undefined
+
+      throw error
+    }
+  }
+
+  return async (componentNames: readonly Name[], registry: LumenCustomElementRegistry): Promise<void> => {
+    request ??= requestFamily()
+
+    const defineFamily = await request
+
+    defineFamily(componentNames, registry)
+  }
+}
+
+// Charts are about a sixth of the catalog and phone inputs carry their own country data, so pages
+// load them only when they register one.
+const defineChartElementsWhenLoaded = createElementFamilyLoader<LumenChartElementName>(async () => {
+  const { defineLumenChartElements } = await import('./chart-elements.js')
+
+  return defineLumenChartElements
+})
+
+const definePhoneElementsWhenLoaded = createElementFamilyLoader<'PhoneInput'>(async () => {
+  const { defineLumenPhoneElements } = await import('./phone-elements.js')
+
+  return (_componentNames, registry) => {
+    defineLumenPhoneElements(registry)
+  }
+})
+
+const reportFailedRegistration = (error: unknown): void => {
+  if (typeof document !== 'undefined') reportLumenError(error, document)
+}
+
 const withElementDependencies = (names: readonly LumenComponentName[]): Set<LumenComponentName> => {
   const resolved = new Set<LumenComponentName>()
   const pending = [...names]
@@ -14789,7 +12890,22 @@ export const defineLumenElements = (
 
   if (!customElementsRegistry) return
 
+  const chartElementNames: LumenChartElementName[] = []
+  let registersPhoneInput = false
+
   for (const componentName of withElementDependencies(componentNames)) {
+    if (isLumenChartElementName(componentName)) {
+      chartElementNames.push(componentName)
+
+      continue
+    }
+
+    if (componentName === 'PhoneInput') {
+      registersPhoneInput = true
+
+      continue
+    }
+
     const config = (elementConfigs as Readonly<Record<string, LumenElementConfig>>)[componentName]
 
     const element = (elementClasses as Readonly<Record<string, LumenElementConstructor>>)[componentName]
@@ -14808,12 +12924,12 @@ export const defineLumenElements = (
     customElementsRegistry.define(elementConfigs.CopyButton.tagName, elementClasses.CopyButton)
   }
 
-  if (componentNames.includes('PhoneInput')) {
-    for (const presentation of [LumenCountryFlagElement, LumenPhoneNumberElement]) {
-      if (!customElementsRegistry.get(presentation.config.tagName)) {
-        customElementsRegistry.define(presentation.config.tagName, presentation)
-      }
-    }
+  if (chartElementNames.length > 0) {
+    defineChartElementsWhenLoaded(chartElementNames, customElementsRegistry).catch(reportFailedRegistration)
+  }
+
+  if (registersPhoneInput) {
+    definePhoneElementsWhenLoaded(['PhoneInput'], customElementsRegistry).catch(reportFailedRegistration)
   }
 
   installToastController()
@@ -14856,7 +12972,7 @@ export const LumenAttachmentElement = elementClasses.Attachment
 export const LumenAutocompleteElement = elementClasses.Autocomplete
 export const LumenAvatarElement = elementClasses.Avatar
 export const LumenBadgeElement = elementClasses.Badge
-export const LumenBarChartElement = elementClasses.BarChart
+export const LumenBannerElement = elementClasses.Banner
 export const LumenBreadcrumbElement = elementClasses.Breadcrumb
 export const LumenBubbleElement = elementClasses.Bubble
 export const LumenButtonElement = elementClasses.Button
@@ -14872,7 +12988,6 @@ export const LumenCarouselElement = elementClasses.Carousel
 export const LumenChartElement = elementClasses.Chart
 export const LumenCheckboxElement = elementClasses.Checkbox
 export { LumenCollapsibleElement } from './editorial-behaviors.js'
-export const LumenComboChartElement = elementClasses.ComboChart
 export const LumenCodeElement = elementClasses.Code
 export const LumenCodeTabsElement = elementClasses.CodeTabs
 export const LumenComboboxElement = elementClasses.Combobox
@@ -14898,9 +13013,6 @@ export const LumenErrorStateElement = elementClasses.ErrorState
 export const LumenFieldElement = elementClasses.Field
 export const LumenHoverCardElement = elementClasses.HoverCard
 export const LumenIconElement = elementClasses.Icon
-export const LumenHeatmapElement = elementClasses.Heatmap
-export const LumenHistogramElement = elementClasses.Histogram
-export const LumenWaterfallChartElement = elementClasses.WaterfallChart
 export const LumenInputElement = elementClasses.Input
 export const LumenInputGroupElement = elementClasses.InputGroup
 export const LumenInputOTPElement = elementClasses.InputOTP
@@ -14910,7 +13022,6 @@ export const LumenKanbanBoardElement = elementClasses.KanbanBoard
 export const LumenKanbanColumnElement = elementClasses.KanbanColumn
 export { LumenKbdElement } from './editorial-behaviors.js'
 export const LumenLabelElement = elementClasses.Label
-export const LumenLineChartElement = elementClasses.LineChart
 export const LumenMarkerElement = elementClasses.Marker
 export const LumenMenubarElement = elementClasses.Menubar
 export const LumenMessageElement = elementClasses.Message
@@ -14918,17 +13029,13 @@ export const LumenMessageScrollerElement = elementClasses.MessageScroller
 export const LumenNativeSelectElement = elementClasses.NativeSelect
 export const LumenNavigationMenuElement = elementClasses.NavigationMenu
 export const LumenPaginationElement = elementClasses.Pagination
-export const LumenPhoneInputElement = elementClasses.PhoneInput
-export const LumenPieChartElement = elementClasses.PieChart
 export const LumenPopoverElement = elementClasses.Popover
 export const LumenProgressElement = elementClasses.Progress
-export const LumenRangeChartElement = elementClasses.RangeChart
 export const LumenRadioGroupElement = elementClasses.RadioGroup
 export const LumenResizableElement = elementClasses.Resizable
 export const LumenRichTextEditorElement = elementClasses.RichTextEditor
 export const LumenScrollAreaElement = elementClasses.ScrollArea
 export { LumenScrollProgressElement } from './editorial-behaviors.js'
-export const LumenScatterChartElement = LumenScatterChartRegisteredElement
 export const LumenScheduleElement = elementClasses.Schedule
 export { LumenSearchFieldElement } from './editorial-behaviors.js'
 export const LumenSelectElement = elementClasses.Select
@@ -14936,7 +13043,6 @@ export const LumenSeparatorElement = elementClasses.Separator
 export const LumenSheetElement = elementClasses.Sheet
 export const LumenSkeletonElement = elementClasses.Skeleton
 export const LumenSliderElement = elementClasses.Slider
-export const LumenSparklineElement = elementClasses.Sparkline
 export const LumenSpinnerElement = elementClasses.Spinner
 export const LumenSwitchElement = elementClasses.Switch
 export const LumenTableElement = elementClasses.Table
@@ -15052,13 +13158,15 @@ export {
   GranularLumenSidebarItemElement as LumenSidebarItemElement,
   GranularLumenSidebarTriggerElement as LumenSidebarTriggerElement,
   GranularLumenSiteFooterElement as LumenSiteFooterElement,
+  GranularLumenSiteFooterGroupElement as LumenSiteFooterGroupElement,
   GranularLumenSiteHeaderElement as LumenSiteHeaderElement,
   GranularLumenStatGroupElement as LumenStatGroupElement,
   GranularLumenStatusDotElement as LumenStatusDotElement,
   GranularLumenStepsElement as LumenStepsElement,
   GranularLumenSwipeCardElement as LumenSwipeCardElement,
   GranularLumenTerminalElement as LumenTerminalElement,
-  GranularLumenTimerElement as LumenTimerElement
+  GranularLumenTimerElement as LumenTimerElement,
+  GranularLumenWorkspacePanelElement as LumenWorkspacePanelElement
 }
 export const LumenMarqueeElement = GranularLumenMarqueeElement
 export type { LumenMarqueeDirection, LumenMarqueeSpeed } from './components/marquee.js'

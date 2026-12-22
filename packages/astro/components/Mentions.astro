@@ -6,6 +6,8 @@ import '../styles/components/mentions.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import Textarea from './Textarea.astro'
+
 type MentionOption = string | { label: string; value: string }
 
 interface Props extends HTMLAttributes<'div'> {
@@ -36,12 +38,12 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-mentions'],
 ---
 
 <div class:list={classList} data-ui-mentions data-ui-mentions-trigger={trigger} {...passthrough}>
-  <textarea
+  <Textarea
     aria-autocomplete="list"
     aria-controls={listId}
     aria-expanded="false"
     aria-label={label}
-    class="ui-textarea ui-mentions__input"
+    class="ui-mentions__input"
     data-ui-mentions-input
     name={name}
     placeholder={placeholder}

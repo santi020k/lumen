@@ -4,7 +4,7 @@ import {
   resolveLumenPageNavLabels,
   resolveLumenPageNavLink
 } from '@santi020k/lumen-core'
-import { ArrowLeft, ArrowRight } from '@santi020k/lumen-core/icon-data'
+import { ArrowLeft, ArrowRight } from '@santi020k/lumen-core/component-icons'
 
 import {
   defineLumenElement,

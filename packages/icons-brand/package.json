@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-icons-brand",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "Optional brand icon pack for Lumen UI.",
   "keywords": [
     "brand-icons",
@@ -37,6 +37,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/**/*.d.ts.map",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
@@ -55,7 +56,7 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "catalog:",
-    "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {

@@ -4,13 +4,13 @@ import { queryScope } from '../scope.js'
 
 const enhanced = new Map<HTMLElement, LumenMessageScrollerController>()
 
-export const cleanupMessageFeeds = (): void => {
+const cleanupMessageFeeds = (): void => {
   for (const controller of enhanced.values()) controller.destroy()
 
   enhanced.clear()
 }
 
-export const initMessageFeeds = (scope: ParentNode): void => {
+const initMessageFeeds = (scope: ParentNode): void => {
   for (const [root, controller] of enhanced) {
     if (!root.isConnected) {
       controller.destroy()
@@ -28,3 +28,5 @@ export const initMessageFeeds = (scope: ParentNode): void => {
     )
   }
 }
+
+export const runtimeController = { init: initMessageFeeds, cleanup: cleanupMessageFeeds }

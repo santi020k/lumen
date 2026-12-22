@@ -49,6 +49,8 @@ pub enum LumenPreset {
     Default,
     /// Dense, quiet pro-tool look with compact spacing and hairline borders.
     Studio,
+    /// Compact, square-cornered tools with `JetBrains Mono`.
+    Mono,
     /// Warm editorial surfaces with serif heading preference.
     Paper,
     /// High-clarity surfaces with Manrope typography and pill controls.
@@ -71,6 +73,7 @@ impl LumenPreset {
     pub const ALL: &[Self] = &[
         Self::Default,
         Self::Studio,
+        Self::Mono,
         Self::Paper,
         Self::Luminous,
         Self::Voltage,
@@ -84,6 +87,7 @@ impl LumenPreset {
         match self {
             Self::Default => "default",
             Self::Studio => "studio",
+            Self::Mono => "mono",
             Self::Paper => "paper",
             Self::Luminous => "luminous",
             Self::Voltage => "voltage",
@@ -98,6 +102,7 @@ impl LumenPreset {
         match self {
             Self::Default => "Default",
             Self::Studio => "Studio",
+            Self::Mono => "Mono",
             Self::Paper => "Paper",
             Self::Luminous => "Luminous",
             Self::Voltage => "Voltage",
@@ -112,6 +117,7 @@ impl LumenPreset {
         match slug.trim().to_ascii_lowercase().as_str() {
             "default" => Some(Self::Default),
             "studio" => Some(Self::Studio),
+            "mono" => Some(Self::Mono),
             "paper" => Some(Self::Paper),
             "luminous" => Some(Self::Luminous),
             "voltage" => Some(Self::Voltage),

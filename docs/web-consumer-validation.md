@@ -1,5 +1,8 @@
 # Web consumer validation
 
+For Lumen 7, use the [auth, Fenix and site trials](migrating-v6-to-v7.md#published-consumer-checks).
+The ledger below records the historical Lumen 2 criteria.
+
 Lumen 2 web qualification uses active applications outside this repository. Package fixtures,
 documentation examples, `apps/next-smoke`, and the framework playground prove packaging or shared
 contracts, but they do not qualify as independent consumer evidence.

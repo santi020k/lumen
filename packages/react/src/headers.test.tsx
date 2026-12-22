@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-import type { LumenHeadingLevel, LumenHeroLayout } from '@santi020k/lumen-core'
+import type { LumenHeadingLevel, LumenHeroLayout, LumenWorkspacePanelLayout } from '@santi020k/lumen-core'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, test as it } from 'vitest'
+import { describe, expect, test as it, test } from 'vitest'
 
-import { InstallCommand } from './index.js'
-import { Hero, PageHeader, SectionHeader } from './server.js'
+import { Banner, InstallCommand } from './index.js'
+import { Hero, PageHeader, SectionHeader, WorkspacePanel } from './server.js'
 
 /** Simulates untyped JavaScript or MDX callers that bypass the TypeScript contract. */
 const invalidLevel = (value: number): LumenHeadingLevel => value as LumenHeadingLevel
@@ -192,4 +192,107 @@ describe('Hero', () => {
 
     expect(renderToStaticMarkup(<Hero layout={layout as LumenHeroLayout} title="A" />)).toContain('ui-hero--split')
   })
+})
+
+describe('WorkspacePanel', () => {
+  it('renders a section named by its heading, with a stacked layout and a body without padding', () => {
+    const markup = renderToStaticMarkup(
+      <WorkspacePanel id="usage" title="Usage">
+        <p>Chart</p>
+      </WorkspacePanel>
+    )
+
+    expect(markup).toBe(
+      '<section aria-labelledby="usage-title" class="ui-workspace-panel" data-layout="stack" data-slot="workspace-panel" id="usage">' +
+        '<header class="ui-workspace-panel__header" data-slot="workspace-panel-header">' +
+        '<div class="ui-workspace-panel__heading" data-slot="workspace-panel-heading">' +
+        '<h2 class="ui-workspace-panel__title" data-slot="workspace-panel-title" id="usage-title">Usage</h2>' +
+        '</div></header>' +
+        '<div class="ui-workspace-panel__body" data-slot="workspace-panel-body"><p>Chart</p></div>' +
+        '</section>'
+    )
+  })
+
+  it('generates a title id when the panel has none', () => {
+    const markup = renderToStaticMarkup(<WorkspacePanel title="Usage" />)
+    const labelledBy = /aria-labelledby="([^"]+)"/u.exec(markup)?.[1]
+
+    expect(labelledBy).toMatch(/-title$/u)
+    expect(markup).toContain(`id="${labelledBy ?? ''}"`)
+  })
+
+  it('renders the description, actions, rail layout and padded body', () => {
+    const markup = renderToStaticMarkup(
+      <WorkspacePanel
+        actions={<button type="button">Export</button>}
+        className="extra"
+        description="Requests in the last 30 days."
+        headingLevel={3}
+        layout="rail"
+        padded
+        title="Usage"
+      >
+        Cards
+      </WorkspacePanel>
+    )
+
+    expect(markup).toContain('class="ui-workspace-panel extra"')
+    expect(markup).toContain('data-layout="rail"')
+    expect(markup).toContain('<h3 class="ui-workspace-panel__title"')
+    expect(markup).toContain(
+      '<p class="ui-workspace-panel__description" data-slot="workspace-panel-description">Requests in the last 30 days.</p>'
+    )
+    expect(markup).toContain(
+      '<div class="ui-workspace-panel__actions" data-slot="workspace-panel-actions"><button type="button">Export</button></div>'
+    )
+    expect(markup).toContain(
+      '<div class="ui-workspace-panel__body ui-workspace-panel__body--padded" data-slot="workspace-panel-body">Cards</div>'
+    )
+  })
+
+  it('leaves out blank optional parts', () => {
+    const markup = renderToStaticMarkup(<WorkspacePanel actions="" description="  " title="Usage" />)
+
+    expect(markup).not.toContain('workspace-panel-description')
+    expect(markup).not.toContain('workspace-panel-actions')
+  })
+
+  it.each(['grid', '', 'RAIL'])('falls back to the stacked layout for %j', layout => {
+    expect(renderToStaticMarkup(<WorkspacePanel layout={layout as LumenWorkspacePanelLayout} title="A" />)).toContain(
+      'data-layout="stack"'
+    )
+  })
+})
+
+test('renders sticky notices with their accessible name before hydration', () => {
+  const html = renderToStaticMarkup(
+    <Banner sticky aria-label="Archive">
+      Read only
+    </Banner>
+  )
+  expect(html).toContain('ui-banner--sticky')
+  expect(html).toContain('aria-label="Archive"')
+  expect(html).toContain('Read only')
+  expect(renderToStaticMarkup(<Banner>News</Banner>)).not.toContain('ui-banner--sticky')
+})
+
+test('keeps section help out of the heading and binds each trigger to its own panel', () => {
+  const container = document.createElement('div')
+  container.innerHTML = renderToStaticMarkup(
+    <>
+      <SectionHeader help="One" helpLabel="Learn more" title="First" />
+      <SectionHeader help="Two" title="Second" />
+      <SectionHeader help="<b>Text</b>" helpMode="inline" title="Third" />
+      <SectionHeader help=" " title="Fourth" />
+    </>
+  )
+  const triggers = [...container.querySelectorAll('button')]
+  const ids = triggers.map(button => button.getAttribute('popovertarget'))
+  expect(ids).toHaveLength(2)
+  expect(new Set(ids).size).toBe(2)
+  expect(ids).toEqual([...container.querySelectorAll('[popover]')].map(panel => panel.id))
+  expect(triggers[0]?.textContent).toBe('Learn more')
+  expect(container.querySelector('h2')?.textContent).toBe('First')
+  expect(container.querySelector('details p')?.textContent).toBe('<b>Text</b>')
+  expect(container.querySelector('b')).toBeNull()
 })

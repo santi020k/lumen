@@ -17,8 +17,8 @@ public enum LumenDateFieldComponents: Sendable {
         }
     }
 
-    /// The field's trailing catalog icon: a calendar, or a clock for a time-only field.
-    var icon: LumenIconName {
+    /// The field's trailing icon: a calendar, or a clock for a time-only field.
+    var icon: LumenIconSource {
         self == .time ? .clock : .calendar
     }
 }
@@ -88,7 +88,7 @@ struct LumenFieldTrigger: View {
     @Environment(\.lumenTheme) private var theme
     let text: String
     let isPlaceholder: Bool
-    let icon: LumenIconName
+    let icon: LumenIconSource
     let chrome: LumenFieldChrome
 
     var body: some View {

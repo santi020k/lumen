@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test'
 
 import { astroThemesUrl, starterSetupCommands } from '../../examples/astro-starter/src/lib/setup.js'
-import { starterThemes } from '../../examples/astro-starter/src/scripts/themes.js'
+import { defaultStarterTheme, starterModeKey, starterThemes } from '../../examples/astro-starter/src/scripts/themes.js'
 
 const starterRoutes = [
   '',
@@ -38,26 +38,85 @@ test('starter offers npm and pnpm setup without requiring a ZIP download', async
   }
 })
 
+test.describe('static starter', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('renders its default theme and working template links without JavaScript', async ({ page }) => {
+    await page.goto('/starters/astro')
+    await expect(page.locator('html')).toHaveAttribute('data-starter-family', defaultStarterTheme.value)
+    await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
+    await expect(page.locator('[data-starter-step]:visible')).toHaveCount(0)
+    await expect(page.locator('main h1')).toBeVisible()
+    await expect(page.locator('main a[href="/starters/astro/dashboard"]').first()).toBeVisible()
+  })
+})
+
+test('cycling the illustrated preview wraps and updates the header and gallery', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/starters/astro')
+  const caption = page.locator('[data-starter-preview-caption]')
+  await expect(caption).toHaveText('Harbor · Light')
+  await page.getByRole('button', { name: 'Next theme' }).click()
+  await expect(caption).toHaveText('Lumen · Light')
+  await expect(page.locator('html')).not.toHaveAttribute('data-lumen-preset')
+  await expect(page.locator('#starter-theme-trigger')).toContainText('Lumen')
+  await expect(page.getByRole('radio', { name: 'Lumen', exact: true })).toBeChecked()
+  await page.getByRole('button', { name: 'Previous theme' }).click()
+  await expect(caption).toHaveText('Harbor · Light')
+})
+
+test('a family choice follows the OS until overridden and resumes when modes match', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.goto('/starters/astro')
+  const html = page.locator('html')
+  const storedMode = () => page.evaluate(key => localStorage.getItem(key), starterModeKey)
+  await page.getByRole('radio', { name: 'Santi020k Mono' }).check()
+  await expect(html).toHaveAttribute('data-theme', 'santi020k-mono-light')
+  expect(await storedMode()).toBeNull()
+
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(html).toHaveAttribute('data-theme', 'santi020k-mono-dark')
+  await expect(html).toHaveAttribute('data-lumen-scheme', 'dark')
+  await expect(page.locator('[data-starter-preview-caption]')).toHaveText('Santi020k Mono · Dark')
+  await expect(page.locator('[data-starter-theme-gallery] [data-starter-theme-root="santi020k"]')).toHaveAttribute(
+    'data-theme',
+    'santi020k-dark'
+  )
+  await page.getByRole('button', { name: 'Switch to light mode' }).click()
+  await expect(html).toHaveAttribute('data-theme', 'santi020k-mono-light')
+  expect(await storedMode()).toBe('light')
+  await page.reload()
+  await expect(html).toHaveAttribute('data-theme', 'santi020k-mono-light')
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await expect(html).toHaveAttribute('data-theme', 'santi020k-mono-dark')
+  expect(await storedMode()).toBeNull()
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expect(html).toHaveAttribute('data-theme', 'santi020k-mono-light')
+})
+
 test('starter keeps appearance across templates and supports keyboard theme selection', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/starters/astro')
   await expect(page.locator('#starter-theme-trigger')).toBeVisible()
   await page.locator('#starter-theme-trigger').focus()
   await page.keyboard.press('Enter')
-  await page.keyboard.press('End')
+  await page.keyboard.press('Home')
+  await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
-  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'classic')
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   await expect(page.getByRole('button', { name: 'Switch to light mode' })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('navigation', { name: 'Template previews' }).getByRole('link', { name: 'Dashboard' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'classic')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-dark')
-  await expect(page.locator('#starter-theme-trigger')).toContainText('Harbor')
+  await expect(page.locator('#starter-theme-trigger')).toContainText('Lumen Classic')
   await expect(page.getByRole('button', { name: 'Switch to light mode' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('theme picker previews preserve accessible names and keyboard typeahead', async ({ page }) => {
   await page.goto('/starters/astro')
+  await expect(page.locator('#starter-theme-trigger')).toBeVisible()
   await page.locator('#starter-theme-trigger').focus()
   await page.keyboard.press('Enter')
 
@@ -73,11 +132,11 @@ test('theme picker previews preserve accessible names and keyboard typeahead', a
     await expect(option).toHaveText(theme.label)
   }
 
-  await page.keyboard.press('h')
-  await expect(page.getByRole('option', { name: 'Harbor', exact: true })).toBeFocused()
+  await page.keyboard.press('p')
+  await expect(page.getByRole('option', { name: 'Paper', exact: true })).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
-  await expect(page.locator('#starter-theme-trigger')).toContainText('Harbor')
+  await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'paper')
+  await expect(page.locator('#starter-theme-trigger')).toContainText('Paper')
 })
 
 test('rapid theme and mode changes keep the last choice and clean up the transition', async ({ page }) => {
@@ -205,6 +264,8 @@ test('dashboard periods and portfolio categories update the visible content', as
   await page.getByRole('option', { name: 'Shipped', exact: true }).click()
   await expect(page.locator('[data-order-status]:visible')).toHaveCount(1)
   await expect(page.locator('[data-order-status="Shipped"]')).toBeVisible()
+  await expect(page.getByRole('columnheader', { name: 'Amount' })).toHaveAttribute('data-numeric', 'true')
+  await expect(page.locator('[data-order-status="Shipped"] td[data-numeric="true"]')).toBeVisible()
   await page.getByRole('navigation', { name: 'Template previews' }).getByRole('link', { name: 'Portfolio' }).click()
   const projectFilters = page.getByRole('group', { name: 'Filter projects' })
   await projectFilters.getByRole('radio', { name: 'Product', exact: true }).check()
@@ -236,6 +297,11 @@ test('starter blog lists posts, opens a post, and publishes a feed', async ({ pa
   await expect(page).toHaveURL(/\/starters\/astro\/blog\/start-with-the-page-you-need$/u)
   await expect(page.locator('main h1')).toHaveText('Start with the page you need')
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article')
+  const share = page.getByRole('group', { name: 'Share this post' })
+  await expect(share.getByRole('button', { name: 'Copy link' })).toBeVisible()
+  const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
+  const email = await share.getByRole('link', { name: 'Email' }).getAttribute('href')
+  expect(new URL(email ?? '').searchParams.get('body')).toBe(canonical)
   const feed = await request.get('/starters/astro/rss.xml')
   expect(feed.ok()).toBe(true)
   // The route answers with application/rss+xml, but a static build keeps only the body, so the static
@@ -362,6 +428,35 @@ test('brand palette applies across pages, survives a reload, and resets from the
   await expect(html).not.toHaveAttribute('data-lumen-palette', 'starter')
   await expect(page.locator('#starter-palette-style')).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('lumen-starter-palette'))).toBeNull()
+})
+
+test('gradient previews, saved colors and portable exports agree in both modes', async ({ page }) => {
+  await page.goto('/starters/astro')
+  const gradient = page.getByRole('switch', { name: 'Gradient buttons' })
+  const css = page.locator('[data-starter-palette-copy]')
+  const pack = page.locator('[data-starter-palette-copy-pack]')
+  await gradient.check()
+  await expect(css).toHaveAttribute('data-copy-value', /linear-gradient/u)
+  const json: unknown = JSON.parse((await pack.getAttribute('data-copy-value')) ?? 'null')
+  expect(json).toMatchObject({
+    brandGradient: {
+      light: { stops: [expect.any(String), expect.any(String), expect.any(String)] },
+      dark: { stops: [expect.any(String), expect.any(String), expect.any(String)] }
+    }
+  })
+  const panes = page.locator('[data-starter-palette-pane]')
+  await expect(panes).toHaveCount(2)
+  for (const pane of await panes.all()) await expect(pane).toHaveCSS('--ui-brand-fill', /linear-gradient/u)
+  await page.getByRole('button', { name: 'Apply to the starter' }).click()
+  await page.reload()
+  await expect(gradient).toBeChecked()
+  await expect(page.locator('html')).toHaveCSS('--ui-brand-fill', /linear-gradient/u)
+  await page.getByRole('switch', { name: 'Custom accent color' }).uncheck()
+  await expect(gradient).toBeDisabled()
+  await expect(gradient).not.toBeChecked()
+  await expect(css).not.toHaveAttribute('data-copy-value', /linear-gradient/u)
+  await expect(pack).not.toHaveAttribute('data-copy-value', /brandGradient/u)
+  for (const pane of await panes.all()) await expect(pane).not.toHaveCSS('--ui-brand-fill', /linear-gradient/u)
 })
 
 test('sample pricing switches between monthly and yearly prices', async ({ page }) => {

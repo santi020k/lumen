@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, test as it, test, vi } from 'vitest'
 
 import { defineLumenElements } from '../define.js'
 
@@ -159,4 +159,20 @@ describe('lumen-install-command', () => {
     expect(required(element.querySelector('code')).textContent).toBe('pnpm add late')
     expect(required(element.querySelector('lumen-copy-button')).getAttribute('value')).toBe('pnpm add late')
   })
+})
+
+test('keeps display and copy synchronized through changes and reconnects', () => {
+  const host = mount({ command: 'ui', managers: '', operation: 'dev' })
+
+  required(host.querySelectorAll('button').item(3)).click()
+  expect(host.querySelector('code')?.textContent).toBe('bun add -D ui')
+  expect(host.querySelector('lumen-copy-button')?.getAttribute('value')).toBe('bun add -D ui')
+  host.remove()
+  host.setAttribute('operation', 'exec')
+  document.body.append(host)
+  expect(host.querySelector('code')?.textContent).toBe('bunx ui')
+  expect(host.querySelectorAll('[aria-pressed]')).toHaveLength(4)
+  host.removeAttribute('managers')
+  expect(host.querySelectorAll('[aria-pressed]')).toHaveLength(0)
+  expect(host.querySelector('code')?.textContent).toBe('ui')
 })

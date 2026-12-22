@@ -42,8 +42,7 @@ const readPublishedPackages = source => {
 }
 
 // Every package shares the umbrella's major (see "Shared major versions" in CONTRIBUTING.md), so each
-// initial major release from 2.0.0 onward publishes the whole npm family at exactly `X.0.0`. The
-// mixed-version 5.0.0 release predates that policy and keeps its reviewed publication set below.
+// initial major release from 2.0.0 onward publishes the whole npm family at exactly `X.0.0`.
 const initialMajorRelease = /^([1-9]\d*)\.0\.0$/u.exec(version)
 
 if (!initialMajorRelease || Number(initialMajorRelease[1]) < 2) {
@@ -77,46 +76,19 @@ let expectedPackages = Object.entries(releaseManifest.release?.npm?.packages ?? 
 
 assert.ok(expectedPackages.length > 0, 'The release manifest must list the coordinated npm package family')
 
-if (version === '5.0.0') {
-  const contract = JSON.parse(
-    await readFile(
-      resolve(
-        repositoryRoot,
-        readArgument('--contract') ?? `registry/lumen-${Number.parseInt(version, 10)}-contract.json`
-      ),
-      'utf8'
-    )
-  )
-
-  assert.equal(contract.targetVersion, version, 'The publication contract must match the release version')
-
+// The workflow verifies that the major tag strictly precedes this companion release.
+if (process.argv.includes('--after-major-release')) {
   assert.ok(
-    contract.npmPublicationVersions &&
-      typeof contract.npmPublicationVersions === 'object' &&
-      !Array.isArray(contract.npmPublicationVersions),
-    'The v5 contract must define its publication set'
+    expectedPackages.some(entry => entry.version !== version),
+    'A major release needs the full family audit'
   )
 
-  expectedPackages = Object.entries(contract.npmPublicationVersions)
-    .map(([name, packageVersion]) => ({ name, version: packageVersion }))
-    .sort((left, right) => left.name.localeCompare(right.name))
-
-  assert.ok(expectedPackages.length > 0, 'The v5 publication set must not be empty')
-
-  assert.equal(
-    contract.npmPublicationVersions['@santi020k/lumen'],
-    version,
-    'The v5 publication set must include the umbrella release'
-  )
+  expectedPackages = readPublishedPackages(publishedPackagesSource || '[]')
 
   for (const entry of expectedPackages) {
-    assert.match(entry.version, /^\d+\.\d+\.\d+$/u, `${entry.name} requires an exact stable publication version`)
+    assert.notEqual(entry.version, version, 'An initial major publication needs the full family audit')
 
-    assert.equal(
-      releaseManifest.release.npm.packages[entry.name]?.version,
-      entry.version,
-      `${entry.name} must match the reviewed v5 publication version in the release manifest`
-    )
+    assert.equal(releaseManifest.release.npm.packages[entry.name]?.version, entry.version, entry.name)
   }
 } else {
   for (const entry of expectedPackages) {

@@ -1,6 +1,7 @@
 import { getFocusable, shouldRestorePanelFocus } from '../panels.js'
 import { getScopeActiveElement, getScopeTarget } from '../relationships.js'
 import { queryScope } from '../scope.js'
+import type { LumenRuntimeController } from '../types.js'
 
 import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
 
@@ -11,7 +12,7 @@ const isOwnedMenuEvent = (menu: HTMLElement, event: Event): boolean =>
 const getContextMenuItems = (menu: HTMLElement): HTMLElement[] =>
   getFocusable(menu).filter(item => item.closest('[data-ui-context-menu]') === menu)
 
-export const closeContextMenu = (menu: HTMLElement): void => {
+const closeContextMenu = (menu: HTMLElement): void => {
   if (menu.dataset.state !== 'open') return
 
   menu.dataset.state = 'closed'
@@ -147,4 +148,15 @@ const bindContextMenus = (target: HTMLElement): void => {
 
 export const initContextMenus = (scope: ParentNode): void => {
   for (const target of queryScope(scope, '[data-ui-context-menu-trigger]')) bindContextMenus(target)
+}
+
+const dismissal = {
+  selector: '[data-ui-context-menu][data-ui-context-menu-bound][data-state="open"]',
+  close: closeContextMenu
+}
+
+export const runtimeController: LumenRuntimeController = {
+  init: initContextMenus,
+  outside: dismissal,
+  escape: dismissal
 }

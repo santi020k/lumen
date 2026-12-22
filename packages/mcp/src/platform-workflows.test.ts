@@ -21,18 +21,21 @@ const setupFor = (args: LumenSetupArgs) => {
 const repoFile = (path: string) => readFile(new URL(`../../../${path}`, import.meta.url), 'utf8')
 
 describe('focused platform setup', () => {
-  it('installs the pinned ArkUI source module with ohpm', () => {
+  it('distinguishes the public ArkUI pilot from the pinned preview checkout', async () => {
     const setup = setupFor({
       components: ['Button', 'Tabs', 'Icon'],
       packageManager: 'npm',
       target: 'harmonyos',
       theme: 'default'
     })
+    const publishedCommand = 'ohpm install @santi020k/lumen-arkui@6.0.0'
 
     expect(setup.label).toContain('pilot')
     expect(setup.install.commands).toEqual(['ohpm install'])
     expect(setup.install.snippets[0]?.code).toContain('file:../path/to/lumen/packages/arkui')
-    expect(setup.install.notes.join(' ')).toContain('Pilot source module')
+    expect(await repoFile('packages/arkui/README.md')).toContain(publishedCommand)
+    expect(setup.install.notes.join(' ')).toContain(publishedCommand)
+    expect(setup.install.notes.join(' ')).toContain('pin a matching Lumen checkout')
     expect(setup.install.notes.join(' ')).toContain('npm does not distribute ArkUI')
     expect(setup.packages).toContainEqual(
       expect.objectContaining({ ecosystem: 'ohpm', name: '@santi020k/lumen-arkui' })
@@ -53,7 +56,9 @@ describe('focused platform setup', () => {
     const setup = setupFor({ components: ['Widget text', 'Widget icon'], target: 'widgetkit' })
 
     expect(setup.packages.map(entry => entry.name)).toEqual(['LumenWidgetUI'])
-    expect(setup.install.snippets[0]?.code).toContain('.product(name: "LumenWidgetUI",')
+    expect(setup.install.notes.join(' ')).toContain('widget extension target')
+    expect(setup.install.snippets[0]?.code).toContain('https://github.com/santi020k/lumen-swift')
+    expect(setup.install.snippets[0]?.code).toContain('.product(name: "LumenWidgetUI", package: "lumen-swift")')
     expect(setup.install.snippets[0]?.code).not.toContain('.product(name: "LumenUI",')
     expect(setup.components.every(component => component.packageName === 'LumenWidgetUI')).toBe(true)
     expect(setup.runtime.code?.code).toContain('import LumenWidgetUI')
@@ -72,6 +77,7 @@ describe('focused platform setup', () => {
     expect(setup.runtime.code?.code).toContain('LumenWearTheme {')
     expect(setup.runtime.steps.join(' ')).toContain('application-owned Wear Material theme')
     expect(setup.requirements).toContain('Wear OS minSdk 30')
+    expect(setup.requirements).toContain('Android compileSdk 37.1 or newer')
     expect(setup.cli).toBeNull()
 
     const code = setup.runtime.code?.code ?? ''
@@ -103,18 +109,38 @@ describe('focused platform setup', () => {
     expect(result.text).toContain('not available')
   })
 
-  it.each(['harmonyos', 'widgetkit'] as const)(
-    'limits %s to its real default appearance and native composition',
-    target => {
-      const setup = setupFor({ target, theme: 'default' })
+  it('limits WidgetKit to its default appearance and native composition', () => {
+    const target = 'widgetkit'
+    const setup = setupFor({ target, theme: 'default' })
 
-      expect(setup.availableThemes).toEqual(['default'])
-      expect(setup.theme?.code?.code).toBeTruthy()
-      expect(getSetup({ target, theme: 'glass' }).data.found).toBe(false)
-      expect(getSetup({ target, theme: 'paper' }).data.found).toBe(false)
-      expect(getSetup({ recipe: 'scheduler', target }).text).toContain('editable web starters')
+    expect(setup.availableThemes).toEqual(['default'])
+    expect(setup.theme?.code?.code).toBeTruthy()
+    expect(getSetup({ target, theme: 'glass' }).data.found).toBe(false)
+    expect(getSetup({ target, theme: 'paper' }).data.found).toBe(false)
+    expect(getSetup({ recipe: 'scheduler', target }).text).toContain('editable web starters')
+  })
+
+  it('matches HarmonyOS setup to the named themes exported by ArkUI', async () => {
+    const target = 'harmonyos'
+    const setup = setupFor({ target, theme: 'default' })
+    const source = await repoFile('packages/arkui/src/main/ets/theme/NamedThemes.generated.ts')
+    const names = ['Paper', 'Luminous', 'Voltage', 'Signal', 'Classic', 'Studio', 'Mono', 'Aura', 'Santi020k']
+
+    expect(setup.availableThemes.slice().sort()).toEqual(['default', ...names.map(name => name.toLowerCase())].sort())
+    expect(setup.theme?.code?.code).toBeTruthy()
+    expect(getSetup({ target, theme: 'glass' }).data.found).toBe(false)
+    expect(getSetup({ recipe: 'scheduler', target }).text).toContain('editable web starters')
+
+    for (const name of names) {
+      const selected = setupFor({ target, theme: name.toLowerCase() })
+
+      expect(source).toContain(`static readonly ${name}: LumenNamedTheme`)
+      expect(selected.theme?.code?.code).toContain(
+        "import { LumenTheme, LumenNamedThemes } from '@santi020k/lumen-arkui'"
+      )
+      expect(selected.theme?.code?.code).toContain(`LumenTheme({ namedTheme: LumenNamedThemes.${name} })`)
     }
-  )
+  })
 
   it('matches Wear theme availability to its documented public theme contract', async () => {
     const readme = await repoFile('packages/compose/wear/README.md')
@@ -237,7 +263,7 @@ describe('platform contracts and metadata', () => {
 
     expect(parsed.matches[0]?.usage.harmonyos).toContain('LumenIcon({ name: LumenIconName.Trash })')
     expect(parsed.matches[0]?.usage.widgetkit).toBeNull()
-    expect(parsed.matches[0]?.usage.wearos).toContain('LumenIconName.Trash')
+    expect(parsed.matches[0]?.usage.wearos).toContain('LumenIcons.Trash')
     expect(icons.text).toContain('SF Symbols')
     expect(icons.text).toContain('the pilot includes the shared Lucide and brand catalog')
 
@@ -272,7 +298,7 @@ describe('focused platform prompts', () => {
   })
 
   it.each([
-    ['harmonyos', 'harmonyos', 'pilot installed from a pinned source checkout'],
+    ['harmonyos', 'harmonyos', 'pilot on ohpm'],
     ['widgetkit', 'swiftui', 'LumenWidgetUI'],
     ['wearos', 'compose', 'com.santi020k:lumen-compose-wear']
   ] as const)('routes %s workflows through %s contracts', (target, platform, boundary) => {

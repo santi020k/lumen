@@ -10,7 +10,7 @@ export interface LumenAstroPropsResult {
 export const resolveLumenAstroProps = (
   rest: Record<string, unknown>,
   classList: LumenClassValue[],
-  classProp = '',
+  classProp: string | null = '',
   className = ''
 ): LumenAstroPropsResult => ({
   classList: [...classList, classProp, className],

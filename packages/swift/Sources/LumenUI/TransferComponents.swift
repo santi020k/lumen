@@ -117,8 +117,8 @@ public struct LumenTransfer: View {
             .accessibilityValue(checked ? checkedLabel : uncheckedLabel)
     }
 
-    private func moveButton(_ side: LumenTransferSide, icon: LumenIconName, label: String) -> some View {
-        LumenIconButton(name: icon, label: LocalizedStringKey(label), intent: .outline,
+    private func moveButton(_ side: LumenTransferSide, icon: LumenIconSource, label: String) -> some View {
+        LumenIconButton(icon, label: .localized(LocalizedStringKey(label)), intent: .outline,
                         disabled: locked || moveLumenTransferItems(items: items, value: value, to: side) == nil) {
             if !locked, let next = moveLumenTransferItems(items: items, value: value, to: side) { value = next }
         }

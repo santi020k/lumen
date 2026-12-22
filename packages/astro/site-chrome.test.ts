@@ -45,9 +45,11 @@ describe('SiteHeader', () => {
     // The default panel toggle stays hidden and collapsed until the runtime enhances it.
     expect(source).toContain("aria-expanded={sheet ? undefined : 'false'}")
     expect(source).toContain('hidden={!sheet}')
-    expect(source).toContain(
-      '<nav class="ui-site-header__nav" aria-label={resolveLumenOptionalText(navLabel) ?? \'Main\'} data-slot="site-header-nav">'
-    )
+    const navigation = /<nav\s[^>]*>/u.exec(source)?.[0]
+    expect(navigation).toContain('class="ui-site-header__nav"')
+    expect(navigation).toContain("aria-label={resolveLumenOptionalText(navLabel) ?? 'Main'}")
+    expect(navigation).toContain('data-slot="site-header-nav"')
+    expect(navigation).toContain("data-has-collapsed={hasCollapsed ? '' : undefined}")
     expect(source).toContain("navLabel = 'Main'")
     expect(source).toContain("menuLabel = 'Menu'")
     expect(source).toContain('sticky = true')
@@ -204,6 +206,7 @@ describe('SiteFooter and AppHeader', () => {
     ])
 
     expect(index).toContain("export { default as SiteFooter } from './components/SiteFooter.astro'")
+    expect(index).toContain("export { default as SiteFooterGroup } from './components/SiteFooterGroup.astro'")
     expect(index).toContain("export { default as SiteHeader } from './components/SiteHeader.astro'")
     expect(index).toContain("export { default as AppHeader } from './components/AppHeader.astro'")
     expect(footer).toContain("import '../styles/components/site-footer.css'")
@@ -222,7 +225,11 @@ describe('SiteFooter and AppHeader', () => {
     )
     expect(footer).toContain("navLabel = 'Footer'")
 
-    for (const slot of ['site-footer-brand', 'site-footer-legal']) expect(footer).toContain(`data-slot="${slot}"`)
+    for (const slot of ['site-footer-brand', 'site-footer-colophon', 'site-footer-legal']) {
+      expect(footer).toContain(`data-slot="${slot}"`)
+    }
+
+    expect(footer).toContain('<slot name="colophon" />')
 
     expect(appHeader).toContain('<header')
     expect(appHeader).toContain('sticky = false')

@@ -17,7 +17,7 @@ internal fun ColorPickerParityExample() {
     var disabled by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
         LumenColorPicker(if (spanish) "Color de acento" else "Accent color", value, { value = it }, allowAlpha = true,
-            disabled = disabled, readOnly = readOnly,
+            enabled = !disabled, readOnly = readOnly,
             palette = listOf(LumenColorSwatch("blue", if (spanish) "Azul" else "Blue", "#3366cc80"),
                 LumenColorSwatch("red", if (spanish) "Rojo" else "Red", "#cc3333ff")),
             labels = if (spanish) LumenColorPickerLabels("Color hexadecimal o RGBA", "Matiz", "Saturación", "Brillo", "Opacidad",

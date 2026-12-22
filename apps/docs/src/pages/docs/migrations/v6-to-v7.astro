@@ -1,0 +1,19 @@
+---
+import { Badge, Link, Prose, Stack } from '@santi020k/lumen-astro'
+
+import { Content } from '../../../../../../docs/migrating-v6-to-v7.md'
+import { lumen7 } from '../../../data/release-state'
+import DocsLayout from '../../../layouts/DocsLayout.astro'
+---
+
+<DocsLayout
+  breadcrumbs={[{ href: '/docs/migrations', label: 'Migration guides' }]}
+  description="Prepare a Lumen 6 app for Lumen 7. Find moved imports, choose native resources, update MCP clients and verify the upgrade or roll back."
+  title="Lumen 6 to Lumen 7 migration - Lumen UI"
+>
+  <Stack gap="group">
+    <Link href="/docs/migrations">All migration guides</Link>
+    <Badge class="w-fit" variant="outline">{lumen7.title}</Badge>
+    <Prose appearance="editorial" class="migration-guide"><Content /></Prose>
+  </Stack>
+</DocsLayout>

@@ -14,6 +14,7 @@ import { createLumenTheme } from './theme.js'
 import { auraTheme } from './themes/aura.js'
 import { classicTheme } from './themes/classic.js'
 import { luminousTheme } from './themes/luminous.js'
+import { monoTheme } from './themes/mono.js'
 import { paperTheme } from './themes/paper.js'
 import { santi020kTheme } from './themes/santi020k.js'
 import { signalTheme } from './themes/signal.js'
@@ -29,13 +30,29 @@ import {
 } from './tokens.generated.js'
 
 describe('native appearance presets', () => {
+  it.each(['light', 'dark'] as const)('uses named motion defaults and accepts explicit standard in %s', scheme => {
+    for (const definition of [auraTheme, signalTheme]) {
+      const theme = createLumenTheme(scheme, { definition })
+      expect(theme.motion).toMatchObject({ intensity: 'expressive', moveSpring: 'bouncy' })
+      expect(theme.durations.standard).toBe(192)
+      expect(createLumenTheme(scheme, { definition, motionIntensity: 'standard' }).durations.standard).toBe(160)
+    }
+    expect(createLumenTheme(scheme, { definition: studioTheme }).durations.standard).toBe(120)
+    expect(createLumenTheme(scheme, { definition: paperTheme }).durations.standard).toBe(160)
+  })
+
   it.each(['light', 'dark'] as const)('retains default foundations in %s', scheme => {
     const theme = createLumenTheme(scheme)
 
     expect(theme.colors).toEqual(lumenColorTokens[scheme])
     expect(theme.radii).toEqual(lumenRadii)
     expect(theme.spacing).toEqual(lumenSpacing)
-    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('Inter')
+    // The system font by default; Inter only once the app opts in to bundled fonts.
+    expect(theme.fonts).toBe('system')
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBeUndefined()
+    expect(resolveLumenTextStyle(createLumenTheme(scheme, { fonts: 'bundled' }), 'body', 'ios').fontFamily).toBe(
+      'Inter'
+    )
   })
 
   it.each(['light', 'dark'] as const)('uses glass foundations without changing semantic colors in %s', scheme => {
@@ -46,7 +63,32 @@ describe('native appearance presets', () => {
     expect(theme.elevation.raised).toBe(lumenElevation.raised)
     expect(theme.appearance?.material).toBe('glass')
     // Glass shares the foundation font, as on the web.
-    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('Inter')
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBeUndefined()
+    expect(
+      resolveLumenTextStyle(createLumenTheme(scheme, { fonts: 'bundled', preset: 'glass' }), 'body', 'ios').fontFamily
+    ).toBe('Inter')
+  })
+
+  it('pairs independent heading and body faces including Android and web fallbacks', () => {
+    const theme = createLumenTheme('light', {
+      definition: {
+        dark: {},
+        light: {},
+        typography: {
+          androidFamily: 'body_static',
+          androidHeadingFamily: 'display_static',
+          family: 'Body',
+          headingFamily: 'Display'
+        }
+      }
+    })
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('Body')
+    expect(resolveLumenTextStyle(theme, 'caption', 'android').fontFamily).toBe('body_static')
+    for (const variant of ['headline', 'title', 'titleSm', 'display'] as const) {
+      expect(resolveLumenTextStyle(theme, variant, 'ios').fontFamily).toBe('Display')
+      expect(resolveLumenTextStyle(theme, variant, 'android').fontFamily).toBe('display_static')
+      expect(resolveLumenTextStyle(theme, variant, 'web').fontFamily).toContain('"Display", "Body"')
+    }
   })
 
   it('customizes precise numeric scales and typography after selecting a preset', () => {
@@ -72,7 +114,7 @@ describe('native appearance presets', () => {
 
 describe('optional theme definitions', () => {
   it.each(['light', 'dark'] as const)('applies named colors and component treatments in %s', scheme => {
-    const theme = createLumenTheme(scheme, { definition: santi020kTheme })
+    const theme = createLumenTheme(scheme, { definition: santi020kTheme, fonts: 'bundled' })
     const primary = resolveLumenButtonColors(theme.colors, 'primary', theme.appearance)
     const danger = resolveLumenButtonColors(theme.colors, 'danger', theme.appearance)
 
@@ -110,7 +152,7 @@ describe('optional theme definitions', () => {
   })
 
   it('restores the Lumen 5 look through the Classic theme', () => {
-    const light = createLumenTheme('light', { definition: classicTheme })
+    const light = createLumenTheme('light', { definition: classicTheme, fonts: 'bundled' })
     const dark = createLumenTheme('dark', { definition: classicTheme })
 
     expect(light.colors.brand).toBe('#0E6077')
@@ -147,19 +189,23 @@ describe('product theme appearance', () => {
     { name: 'voltage', definition: voltageTheme },
     { name: 'signal', definition: signalTheme },
     { name: 'studio', definition: studioTheme },
+    { name: 'mono', definition: monoTheme },
     { name: 'aura', definition: auraTheme }
   ] as const
 
   it.each(['light', 'dark'] as const)(
-    'keeps default appearances rounded on the token shadow scale, with Inter on iOS, in %s',
+    'keeps default appearances rounded on the token shadow scale, with Inter on iOS once bundled, in %s',
     scheme => {
       const theme = createLumenTheme(scheme)
+      const bundled = createLumenTheme(scheme, { fonts: 'bundled' })
       const title = resolveLumenTextStyle(theme, 'title', 'ios')
 
-      expect(theme.appearance).toEqual({ borderWidth: 1, fontFamily: 'Inter', material: 'solid' })
-      expect(resolveLumenTextStyle(theme, 'body', 'ios')).toHaveProperty('fontFamily', 'Inter')
+      expect(theme.appearance).toEqual({ borderWidth: 1, material: 'solid' })
+      expect(resolveLumenTextStyle(theme, 'body', 'ios')).not.toHaveProperty('fontFamily')
+      expect(bundled.appearance).toEqual({ borderWidth: 1, fontFamily: 'Inter', material: 'solid' })
+      expect(resolveLumenTextStyle(bundled, 'body', 'ios')).toHaveProperty('fontFamily', 'Inter')
       // Android keeps the system font until the host registers static Inter weights.
-      expect(resolveLumenTextStyle(theme, 'body', 'android')).not.toHaveProperty('fontFamily')
+      expect(resolveLumenTextStyle(bundled, 'body', 'android')).not.toHaveProperty('fontFamily')
       expect(title).not.toHaveProperty('letterSpacing')
       expect(title.fontWeight).toBe(String(theme.fontWeights.bold))
       expect(resolveLumenControlRadius(theme)).toBe(theme.radii.sm)
@@ -175,13 +221,15 @@ describe('product theme appearance', () => {
           }
         ]
       })
-      expect(createLumenTheme(scheme, { definition: paperTheme }).appearance).not.toHaveProperty('fontFamily')
+      expect(createLumenTheme(scheme, { definition: paperTheme, fonts: 'bundled' }).appearance).not.toHaveProperty(
+        'fontFamily'
+      )
     }
   )
 
   describe.each(productThemes)('$name', ({ definition }) => {
     it.each(['light', 'dark'] as const)('resolves palette, radii and appearance in %s', scheme => {
-      const theme = createLumenTheme(scheme, { definition })
+      const theme = createLumenTheme(scheme, { definition, fonts: 'bundled' })
 
       expect(theme.colors).toEqual({ ...lumenColorTokens[scheme], ...definition[scheme] })
       expect(theme.radii).toMatchObject(definition.radii)
@@ -198,8 +246,19 @@ describe('product theme appearance', () => {
       })
     })
 
-    it('applies the family to every text variant and em tracking to titles', () => {
+    it('keeps the system font and heading treatment until the app opts in to bundled fonts', () => {
       const theme = createLumenTheme('light', { definition })
+
+      expect(theme.appearance).not.toHaveProperty('fontFamily')
+      expect(theme.appearance).not.toHaveProperty('headingWeight')
+      expect(theme.appearance).not.toHaveProperty('headingTracking')
+      expect(resolveLumenTextStyle(theme, 'body', 'ios')).not.toHaveProperty('fontFamily')
+      // The rest of the theme's look stays.
+      expect(theme.appearance).toMatchObject({ controlShape: definition.controlShape, density: definition.density })
+    })
+
+    it('applies the family to every text variant and em tracking to titles', () => {
+      const theme = createLumenTheme('light', { definition, fonts: 'bundled' })
       const title = resolveLumenTextStyle(theme, 'title', 'ios')
 
       for (const variant of ['body', 'caption', 'label', 'title'] as const) {
@@ -256,6 +315,15 @@ describe('product theme appearance', () => {
     ])
   })
 
+  it('applies typography the app registers itself without opting in to bundled fonts', () => {
+    const theme = createLumenTheme('light', {
+      definition: { ...luminousTheme, typography: { family: 'App Sans', headingWeight: 650 } }
+    })
+
+    expect(resolveLumenTextStyle(theme, 'body', 'ios').fontFamily).toBe('App Sans')
+    expect(theme.appearance?.headingWeight).toBe(650)
+  })
+
   it('lets applications keep system fonts and override appearance after a named theme', () => {
     const systemTyped = createLumenTheme('light', { definition: { ...signalTheme, typography: null } })
     const overridden = createLumenTheme('light', {
@@ -274,9 +342,10 @@ describe('product theme appearance', () => {
   })
 
   it('keeps the Android system font unless the app registers static weights', () => {
-    const variable = createLumenTheme('light', { definition: luminousTheme })
+    const variable = createLumenTheme('light', { definition: luminousTheme, fonts: 'bundled' })
     const registered = createLumenTheme('light', {
-      definition: { ...luminousTheme, typography: { ...luminousTheme.typography, androidFamily: 'manrope_static' } }
+      definition: { ...luminousTheme, typography: { ...luminousTheme.typography, androidFamily: 'manrope_static' } },
+      fonts: 'bundled'
     })
 
     expect(resolveLumenTextStyle(variable, 'body', 'android')).not.toHaveProperty('fontFamily')
@@ -318,7 +387,7 @@ describe('product theme appearance', () => {
 
 describe('Lumen Classic', () => {
   it.each(['light', 'dark'] as const)('preserves teal actions and Montserrat in %s', scheme => {
-    const theme = createLumenTheme(scheme, { definition: classicTheme })
+    const theme = createLumenTheme(scheme, { definition: classicTheme, fonts: 'bundled' })
     expect(theme.colors).toEqual(classicTheme[scheme])
     expect(theme.radii.md).toBe(10)
     expect(theme.radii.sm).toBe(6)
@@ -405,7 +474,7 @@ describe('Lumen Studio', () => {
   })
 
   it('renders Inter with 600 headings and shares the bundled Inter file with Voltage', () => {
-    const theme = createLumenTheme('light', { definition: studioTheme })
+    const theme = createLumenTheme('light', { definition: studioTheme, fonts: 'bundled' })
     const title = resolveLumenTextStyle(theme, 'title', 'ios')
 
     expect(title).toMatchObject({ fontFamily: 'Inter', fontWeight: '600' })
@@ -440,7 +509,7 @@ describe('Lumen Aura', () => {
   } as const
 
   it.each(['light', 'dark'] as const)('resolves Geist, glow depth and the %s brand gradient', scheme => {
-    const theme = createLumenTheme(scheme, { definition: auraTheme })
+    const theme = createLumenTheme(scheme, { definition: auraTheme, fonts: 'bundled' })
 
     expect(theme.colors).toEqual(auraTheme[scheme])
     expect(theme.radii).toMatchObject({ sm: 8, md: 12, lg: 20 })
@@ -519,7 +588,11 @@ describe('Lumen Aura', () => {
     const gradient = { angle: 135, stops: auraTheme.brandGradient.light }
     const custom = { angle: 90, stops: ['#0A7F5A', '#0B5E8C'] }
 
-    const brand = createLumenTheme('light', { colors: { brandSolid: '#0A7F5A' }, definition: auraTheme })
+    const brand = createLumenTheme('light', {
+      colors: { brandSolid: '#0A7F5A' },
+      definition: auraTheme,
+      fonts: 'bundled'
+    })
     const label = createLumenTheme('dark', { colors: { onBrand: '#000000' }, definition: auraTheme })
 
     expect(brand.colors.brandSolid).toBe('#0A7F5A')
@@ -576,7 +649,7 @@ describe('Lumen Aura', () => {
   })
 
   it('renders Geist with 600 headings and bundles its variable font', () => {
-    const theme = createLumenTheme('light', { definition: auraTheme })
+    const theme = createLumenTheme('light', { definition: auraTheme, fonts: 'bundled' })
     const title = resolveLumenTextStyle(theme, 'title', 'ios')
 
     expect(title).toMatchObject({ fontFamily: 'Geist', fontWeight: '600' })
@@ -585,5 +658,12 @@ describe('Lumen Aura', () => {
     expect(lumenThemeFonts.geist).toMatchObject({ family: 'Geist', file: 'Geist.ttf', weights: [100, 900] })
     expect(lumenThemeFontSources(auraTheme)).toEqual({ Geist: lumenThemeFonts.geist.source })
     expect(Object.keys(lumenThemeFontSources(auraTheme, studioTheme)).sort()).toEqual(['Geist', 'Inter'])
+  })
+})
+
+describe('Mono', () => {
+  it('uses a bundled monospace face, square cards and compact spacing', () => {
+    expect(lumenThemeFontSources(monoTheme)).toEqual({ 'JetBrains Mono': lumenThemeFonts['jetbrains-mono'].source })
+    expect(monoTheme).toMatchObject({ density: 'compact', flatCards: true, radii: { sm: 0, md: 0, lg: 0 } })
   })
 })

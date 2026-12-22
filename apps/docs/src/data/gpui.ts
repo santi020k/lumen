@@ -32,9 +32,7 @@ export const gpuiCrate = {
 } as const
 
 export const gpuiSummary =
-  'Zero-dependency Rust crate delivering Lumen’s 8 presets (16 themes), 100+ gpui-component color tokens, Zed-compatible syntax highlighting, pure-Rust custom palettes, bundled OFL variable fonts, and Lucide SVG assets for GPUI desktop apps.'
-
-export const gpuiInstallCommand = `cargo add ${gpuiCrate.name}`
+  'Lumen’s nine presets (18 themes) for Rust apps with 100+ gpui-component color tokens, Zed-compatible syntax highlighting, pure-Rust custom palettes, bundled OFL variable fonts, and Lucide SVG assets for GPUI desktop apps.'
 
 export const gpuiCargoToml = `[dependencies]
 ${gpuiCrate.name} = "${gpuiCrate.requirement}"`
@@ -143,14 +141,14 @@ export const gpuiCeExampleCommand =
   'CARGO_TARGET_DIR=/tmp/lumen-gpui-ce-target cargo run --manifest-path packages/gpui-theme/examples/gpui-ce/Cargo.toml'
 
 export const gpuiFlavors: readonly GpuiFlavorRow[] = [
-  { flavor: 'gpui-kit / gpui-component 0.12 (gpui-pre)', themeSet: 'Yes', tokens: 'Yes', widgets: 'lumen-gpui' },
+  { flavor: 'gpui-kit / gpui-component 1.0 (gpui 0.3)', themeSet: 'Yes', tokens: 'Yes', widgets: 'lumen-gpui' },
   {
     flavor: 'Zed gpui',
     themeSet: 'Through gpui-component only',
     tokens: 'Yes',
     widgets: 'Through lumen-gpui on gpui-kit only'
   },
-  { flavor: 'gpui-ce 0.3', themeSet: 'No: gpui-component pins gpui-pre', tokens: 'Yes', widgets: 'lumen-gpui-ce' }
+  { flavor: 'gpui-ce 0.3', themeSet: 'No, requires Zed’s gpui', tokens: 'Yes', widgets: 'lumen-gpui-ce' }
 ]
 
 export interface LumenGpuiWidgetRow {
@@ -162,10 +160,19 @@ export interface LumenGpuiWidgetRow {
 const lumenGpuiRequirement = releaseManifest.release.gpui.version.split('.').slice(0, 2).join('.')
 
 export const lumenGpuiCargoToml = `[dependencies]
-gpui-kit = "0.12"
+gpui-kit = "1.0"
 lumen-gpui = "${lumenGpuiRequirement}"`
 
-export const lumenGpuiInitSnippet = `use lumen_gpui::prelude::*;
+export const lumenGpuiInitSnippet = `use gpui_kit::{AppContext as _, Context, IntoElement, Render, TaskExt as _, Window, WindowOptions};
+use lumen_gpui::prelude::*;
+
+struct Home;
+
+impl Render for Home {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        LumenThemePicker::new("theme")
+    }
+}
 
 fn main() {
     gpui_kit::application()
@@ -173,7 +180,8 @@ fn main() {
         .run(|cx| {
             // Sets up gpui-kit, registers Lumen's fonts, and installs Studio in the system scheme.
             lumen_gpui::init_with(LumenGpuiOptions::new(LumenPreset::Studio), cx);
-            // Open windows with gpui_kit::open_window, then render LumenThemePicker::new("theme").
+            gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| Home))
+                .detach_and_log_err(cx);
         });
 }`
 
@@ -183,6 +191,9 @@ export const lumenGpuiExampleCommand =
 export const lumenGpuiWidgets: readonly LumenGpuiWidgetRow[] = [
   { emits: 'Submit, Stop, and Change events', kind: 'View (Entity)', widget: 'PromptComposer' },
   { emits: 'Nothing; shows status, actions, and sources', kind: 'Element', widget: 'StreamMessage' },
+  { emits: 'on_action for copy, regenerate or feedback', kind: 'Element', widget: 'MessageActions' },
+  { emits: 'on_select with the index, label and prompt', kind: 'Element', widget: 'PromptSuggestions' },
+  { emits: 'on_open with the title and source', kind: 'Element', widget: 'SourceCitation' },
   { emits: 'on_toggle, driven by ReasoningDisclosure', kind: 'Element', widget: 'Reasoning' },
   { emits: 'on_toggle for its body', kind: 'Element', widget: 'ToolActivity' },
   { emits: 'on_response with the request id and decision', kind: 'Element', widget: 'ApprovalCard' },
@@ -240,13 +251,13 @@ export const gpuiFeatures: readonly GpuiFeatureRow[] = [
     defaultEnabled: 'Default (zero deps)',
     feature: '(core)',
     purpose:
-      'Typed tokens, all 8 presets (16 themes), 100+ gpui-component colors + syntax highlighting, and runtime custom palette generator.'
+      'Typed tokens, all nine presets (18 themes), 100+ gpui-component colors + syntax highlighting, and runtime custom palette generator.'
   },
   {
     defaultEnabled: 'Optional',
     feature: 'fonts',
     purpose:
-      'Embeds Inter, Manrope, Bricolage Grotesque, Montserrat, and Geist variable TTF fonts (OFL 1.1) for cx.text_system().add_fonts(...).'
+      'Adds the optional lumen-gpui-fonts crate with Inter, Manrope, Bricolage Grotesque, Montserrat, Geist, and JetBrains Mono (OFL 1.1).'
   },
   {
     defaultEnabled: 'Optional',
@@ -263,7 +274,13 @@ export const gpuiPresets: readonly GpuiPresetRow[] = [
     preset: 'LumenPreset::Studio'
   },
   {
-    character: 'Lumen 6 balanced foundation with crisp contrast and soft elevation.',
+    character: 'Compact controls and square corners for technical workspaces.',
+    file: 'themes/lumen-mono.json',
+    font: 'JetBrains Mono',
+    preset: 'LumenPreset::Mono'
+  },
+  {
+    character: 'Balanced foundation with crisp contrast and soft elevation.',
     file: 'themes/lumen-default.json',
     font: 'Inter',
     preset: 'LumenPreset::Default'

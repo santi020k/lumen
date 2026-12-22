@@ -21,7 +21,8 @@ import {
   StatLabel,
   StatTrend,
   StatValue,
-  Table
+  Table,
+  TableCell
 } from '@santi020k/lumen-astro'
 
 interface Metric {
@@ -175,40 +176,37 @@ const initials = (name: string): string =>
         <table role="table">
           <thead role="rowgroup">
             <tr role="row">
-              <th class="ui-table__cell--title" role="columnheader" scope="col">Member</th>
-              <th role="columnheader" scope="col">Manager</th>
-              <th role="columnheader" scope="col">Status</th>
-              <th role="columnheader" scope="col">Role</th>
-              <th role="columnheader" scope="col">Actions</th>
+              <TableCell header record="title" role="columnheader">Member</TableCell>
+              <TableCell header role="columnheader">Manager</TableCell>
+              <TableCell header role="columnheader">Status</TableCell>
+              <TableCell header role="columnheader">Role</TableCell>
+              <TableCell header role="columnheader">Actions</TableCell>
             </tr>
           </thead>
           <tbody role="rowgroup">
             {members.map(member => (
               <tr role="row">
-                <td class="ui-table__cell--title" role="cell">
+                <TableCell record="title" role="cell">
                   {member.name}
                   <span class="ui-table__meta">{member.id} · {member.team}</span>
-                </td>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Manager</span>
+                </TableCell>
+                <TableCell label="Manager" role="cell">
                   <span class="lumen-template__person">
                     <Avatar aria-hidden="true" fallback={initials(member.manager)} />
                     {member.manager}
                   </span>
-                </td>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Status</span>
+                </TableCell>
+                <TableCell label="Status" role="cell">
                   <Badge variant={member.status === 'Active' ? 'success' : 'warning'}>{member.status}</Badge>
-                </td>
-                <td role="cell">
-                  <span class="ui-table__label" aria-hidden="true">Role</span>
+                </TableCell>
+                <TableCell label="Role" role="cell">
                   {member.role}
-                </td>
-                <td class="ui-table__cell--actions" role="cell">
+                </TableCell>
+                <TableCell record="actions" role="cell">
                   <Button aria-label={`Open actions for ${member.name}`} size="icon" variant="ghost">
                     <Icon decorative name="ellipsis" />
                   </Button>
-                </td>
+                </TableCell>
               </tr>
             ))}
           </tbody>

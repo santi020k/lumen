@@ -1,4 +1,5 @@
 import { ambiguousComponentCandidates, resolveComponentAlias } from './aliases.js'
+import { type BatchIcon, batchIconSummary, type ExampleIcon, readExampleIcons } from './batch-icons.js'
 import {
   hasComponentFramework,
   type LumenCatalogManifest,
@@ -18,13 +19,17 @@ import {
   type LumenRecipeSnapshot,
   type LumenThemeNativeSnapshot,
   type LumenThemeSnapshot,
+  type LumenTypeRoleSnapshot,
   loadLumenData,
   lumenComponentFrameworks,
   lumenNativePlatforms
 } from './data.js'
 import { mergeImportStatements, resolveImportStatements } from './imports.js'
+import { nativeIconSetup } from './native-icons.js'
 import { normalize } from './normalize.js'
 import { type LumenThemeSummary, resolveTheme, themeSummary } from './themes.js'
+import { scanMarkup } from './validation-scan.js'
+import { webBatchSetup } from './web-setup.js'
 
 export interface CatalogChanges {
   added: string[]
@@ -521,6 +526,9 @@ const spacingValue = (tokens: LumenData['tokens'], token: string): number => {
   return value
 }
 
+const typeRoleSize = (style: LumenTypeRoleSnapshot): string =>
+  `${style.fontSize}px${style.maxFontSize === undefined ? '' : ` growing to ${style.maxFontSize}px`}, line height ${style.lineHeight}${style.heading ? ', heading face' : ''}`
+
 const collectReferenceSearchResults = (terms: string[], data: LumenData): SearchResult[] => {
   const results: SearchResult[] = []
 
@@ -559,6 +567,17 @@ const collectReferenceSearchResults = (terms: string[], data: LumenData): Search
       { description, kind: 'token', name: role },
       terms,
       `${description} layout gap padding rhythm`
+    )
+  }
+
+  for (const [role, style] of Object.entries(data.tokens.typeScale)) {
+    const description = `Type role ${role}: ${typeRoleSize(style)}; CSS --ui-text-${role}, Typography variant="${role}". ${style.use}`
+
+    appendSearchResult(
+      results,
+      { description, kind: 'token', name: role },
+      terms,
+      `${description} typography font size text style heading`
     )
   }
 
@@ -1496,6 +1515,13 @@ export const getComponent = (args: ComponentLookupArgs, data: LumenData = loadLu
 /** Most names one lumen_get_components call reads. */
 export const maxBatchComponents = 30
 
+/**
+ * Most names one lumen_get_components request may carry. A screen often needs a few more than
+ * `maxBatchComponents`; rejecting the request costs the agent a retry, so names past the first
+ * `maxBatchComponents` come back in `deferred` instead.
+ */
+export const maxRequestedComponents = 60
+
 export type BatchDetailLevel = Exclude<ComponentDetailLevel, 'source'>
 
 /** A recipe that already composes several of the requested components for the selected framework. */
@@ -1507,12 +1533,21 @@ export interface BatchRecipeSuggestion {
 }
 
 /**
- * Most characters of component entries, hooks, shared notes, related parts and types one
- * lumen_get_components result carries. MCP clients cap a tool result (Claude Code at 25,000 tokens
- * by default); components past the budget are named in `deferred` for a second call instead of
- * overflowing the result.
+ * Most characters of component entries, icons, hooks, related parts and types one lumen_get_components
+ * result carries: web entries count the text the model reads, Dioxus entries their JSON. MCP clients
+ * cap a tool result (Claude Code at 25,000 tokens by default); components past the budget are named
+ * in `deferred` for a second call instead of overflowing the result.
  */
 export const maxBatchCharacters = 40_000
+
+/**
+ * Ordinary web batches count the text instead, which carries about twice as many
+ * contracts per character as JSON. A deferred name costs the agent another request that sends its
+ * whole context again, so a screen's worth of contracts (about 30) fits in one result, still well under
+ * the 25,000-token cap. Structured results keep `maxBatchCharacters` of JSON. Combined setup and
+ * usage requests use that smaller budget for concise text.
+ */
+export const maxWebBatchCharacters = 60_000
 
 type ApiReferenceRow = LumenComponentSnapshot['apiReference'][number]
 type FrameworkBehavior = NonNullable<LumenFrameworkSnapshot['behavior']>
@@ -1814,6 +1849,8 @@ const batchNameFilter =
   (module: string, name: string): boolean => {
     if (![...packages].some(packageName => module === packageName || module.startsWith(`${packageName}/`))) return true
 
+    // Registration is shared by all custom elements, regardless of the requested tag names.
+    if (module === '@santi020k/lumen-elements/define' && name === 'defineLumenElements') return true
     if (hooks.has(name)) return true
 
     const bare = name.startsWith('use') ? name.slice('use'.length) : name
@@ -1861,8 +1898,10 @@ interface BatchSummary {
   deferred: string[]
   groups?: LumenDioxusGroup[]
   hooks?: Record<string, BatchHook>
+  icons?: BatchIcon[]
   imports: string[]
   missing: { message: string; name: string; suggestions?: string[] }[]
+  optionalIconImports?: string[]
   /** React: related catalog parts of a listed component that were not requested, such as DialogTitle. */
   parts?: WebPart[]
   recipes: BatchRecipeSuggestion[]
@@ -1917,56 +1956,157 @@ const batchReactAdditions = (
   }
 }
 
-const formatBatchProp = (prop: BatchProp): string =>
+/** Longest description a batch line keeps; contracts for one component keep the full text. */
+const maxBatchDescription = 120
+
+/**
+ * The first sentence of a description, cut at a word near `max` characters. A linear scan: the
+ * text comes from the catalog, but nothing here may backtrack on long input.
+ */
+export const briefText = (text: string, max = maxBatchDescription): string => {
+  const trimmed = text.trim()
+  let end = trimmed.length
+
+  for (let index = 0; index < trimmed.length - 1; index++) {
+    const char = trimmed.charAt(index)
+
+    if ((char === '.' || char === '!' || char === '?') && trimmed.charAt(index + 1) === ' ') {
+      end = index + 1
+
+      break
+    }
+  }
+
+  const sentence = trimmed.slice(0, end)
+
+  if (sentence.length <= max) return sentence
+
+  const space = sentence.lastIndexOf(' ', max - 1)
+
+  return `${sentence.slice(0, space > max / 2 ? space : max - 1)}…`
+}
+
+// A named type such as LumenGlassProp says something its literal values don't; a literal union adds nothing.
+const isNamedType = (type: string): boolean => {
+  for (const char of type) {
+    if (char === '|' || char === "'" || char === '"' || char === ' ') return false
+  }
+
+  return type.length > 0
+}
+
+const formatBatchProp = (prop: BatchProp, concise: boolean): string =>
   [
     `- ${prop.name}${prop.optional ? '?' : ''}: ${prop.values ?? prop.type}`,
-    prop.values ? ` (${prop.type})` : '',
+    prop.values && isNamedType(prop.type) ? ` (${prop.type})` : '',
     prop.defaultValue ? ` = ${prop.defaultValue}` : '',
-    prop.description ? ` — ${prop.description}` : ''
+    prop.description && !concise ? ` — ${briefText(prop.description)}` : ''
   ].join('')
 
-const formatBatchProps = (entry: BatchWebComponent): string => {
+const formatBatchAttribute = (row: ApiReferenceRow, concise: boolean): string => {
+  const description = concise ? '' : briefText(row.description)
+  const fallback = concise && row.defaultValue !== '-' ? ` = ${row.defaultValue}` : ''
+
+  return `- \`${row.attribute}\` ${row.values}${fallback}${description ? ` — ${description}` : ''}`
+}
+
+const formatBatchProps = (entry: BatchWebComponent, concise: boolean): string => {
   if (entry.attributes) return formatProps({ attributes: entry.attributes, props: [], propsExtends: null })
 
   const props = entry.props ?? []
 
-  if (props.length === 0) return formatProps({ props: [], propsExtends: entry.propsExtends ?? null })
+  if (props.length === 0) {
+    return entry.propsExtends ? `Props: those of ${entry.propsExtends}` : 'Props: none of its own'
+  }
 
-  const header = entry.propsExtends ? `Props (extends ${entry.propsExtends}):` : 'Props:'
+  const header = entry.propsExtends ? `Props (also ${entry.propsExtends}):` : 'Props:'
 
-  return [header, ...props.map(formatBatchProp)].join('\n')
+  return [header, ...props.map(prop => formatBatchProp(prop, concise))].join('\n')
 }
 
-const formatBatchWebComponent = (entry: BatchWebComponent, language: string): string => {
+/** One line per part: its props inline, its stylesheet already in the merged imports. */
+const formatBatchParts = (parts: readonly WebPart[], concise: boolean): string[] =>
+  parts.map(part => {
+    const props = part.props.map(prop => `${prop.name}${prop.optional ? '?' : ''}: ${prop.type}`)
+    const extended = part.propsExtends ? [`…${part.propsExtends}`] : []
+    const signature = [...props, ...extended].join('; ')
+
+    const description = part.description && !concise ? ` — ${briefText(part.description)}` : ''
+
+    return `- ${part.name}${description}${signature ? ` { ${signature} }` : ''}`
+  })
+
+/** The keys of a row such as "Enter, Space on the trigger": the text before " on ", split at commas. */
+const rowKeys = (key: string): string[] => {
+  const target = key.indexOf(' on ')
+
+  return (target === -1 ? key : key.slice(0, target))
+    .split(',')
+    .map(part => part.trim())
+    .filter(Boolean)
+}
+
+/** Keys only: a component handles its own keyboard support, and lumen_get_component has each key's action. */
+const keyboardLine = (rows: readonly { key: string }[] | undefined): string =>
+  rows && rows.length > 0
+    ? `Keyboard (built in): ${[...new Set(rows.flatMap(row => rowKeys(row.key)))].join(', ')}`
+    : ''
+
+/** Whether an example drives the component through its hook, so the hook's options matter. */
+const exampleUsesHook = (example: string | undefined, hook: string): boolean => example?.includes(`${hook}(`) ?? false
+
+// In a combined setup and usage call the agent has chosen these components. Omit selection
+// guidance and repeated descriptions, keeping examples, signatures, defaults and interaction details.
+const formatBatchWebComponent = (entry: BatchWebComponent, language: string, concise: boolean): string => {
   const sections = [
     `# ${entry.name}`,
-    entry.description,
+    concise ? '' : entry.description,
     entry.tagName ? `Custom element: <${entry.tagName}>` : '',
-    typesFileLine(entry.typesFile),
-    entry.hook ? `Hook: ${entry.hook} (options and controller under Hooks)` : '',
-    entry.relatedComponents ? `Related components: ${entry.relatedComponents.join(', ')}` : ''
+    entry.relatedComponents && !concise ? `Parts and companions: ${entry.relatedComponents.join(', ')}` : ''
   ].filter(Boolean)
 
   if (entry.example !== undefined) {
-    sections.push('', formatBatchProps(entry))
+    sections.push(formatBatchProps(entry, concise))
 
-    if (entry.parts) sections.push('', '## Parts', ...formatParts({ parts: entry.parts }))
+    if (entry.parts) sections.push('Parts:', ...formatBatchParts(entry.parts, concise))
 
-    sections.push('', '## Example', `\`\`\`${language}`, entry.example, '```')
+    sections.push(`\`\`\`${language}`, entry.example, '```')
   }
 
-  appendBehaviorSections(sections, entry.behavior)
+  if (entry.hook && exampleUsesHook(entry.example, entry.hook)) sections.push(`Hook: ${entry.hook} (under Hooks)`)
 
-  appendGuidanceSections(sections, {
-    apiReference: entry.apiReference ?? [],
-    guidance: entry.guidance,
-    keyboardInteractions: entry.keyboardInteractions ?? [],
-    runtimeEvents: entry.runtimeEvents ?? []
-  })
-
-  if (entry.sharedAttributes) {
-    sections.push(`Shared attributes: ${entry.sharedAttributes.join(', ')} (rows under Shared attributes)`)
+  // Setup that every component shares is listed once under Behavior; options and controllers stay here.
+  if (entry.behavior?.options || entry.behavior?.controller) {
+    sections.push(
+      ...behaviorDetailLines({
+        ...(entry.behavior.controller ? { controller: entry.behavior.controller } : {}),
+        ...(entry.behavior.options ? { options: entry.behavior.options } : {}),
+        setup: ''
+      }).filter(Boolean)
+    )
   }
+
+  if (entry.guidance && !concise) sections.push(`Use: ${entry.guidance.when}`)
+
+  const keyboard = keyboardLine(entry.keyboardInteractions)
+
+  if (keyboard) sections.push(keyboard)
+
+  if (entry.apiReference) {
+    sections.push(
+      language === 'tsx' ? 'More props:' : 'Attributes:',
+      ...entry.apiReference.map(row => formatBatchAttribute(row, concise))
+    )
+  }
+
+  // React passes callbacks instead of listening for runtime events.
+  if (entry.runtimeEvents && language !== 'tsx') {
+    sections.push(
+      `Events: ${entry.runtimeEvents.map(event => `${event.name} (${briefText(event.when, 80)})`).join('; ')}`
+    )
+  }
+
+  if (entry.sharedAttributes) sections.push(`Shared attributes: ${entry.sharedAttributes.join(', ')}`)
 
   return sections.join('\n')
 }
@@ -2006,20 +2146,67 @@ const formatBatchDioxusComponent = (entry: BatchDioxusComponent): string => {
   return sections.join('\n')
 }
 
-const formatBatchShared = (summary: BatchSummary): string[] => [
-  ...(summary.setup ? ['', '## Setup', summary.setup] : []),
-  ...Object.entries(summary.hooks ?? {}).flatMap(([name, hook], index) => [
-    ...(index === 0 ? ['', '## Hooks'] : []),
+/** What the shared sections need to know about the listed web components. */
+interface BatchTextContext {
+  concise: boolean
+  /** Behavior setup sentences, each once, such as "Mount UIPrimitives once in the layout". */
+  behaviorSetups: string[]
+  /** Hooks an example calls; other hooks are named in one line, since the components need no hook. */
+  usedHooks: ReadonlySet<string>
+}
+
+const formatBatchHooks = (hooks: Readonly<Record<string, BatchHook>>, used: ReadonlySet<string>): string[] => {
+  const entries = Object.entries(hooks)
+
+  if (entries.length === 0) return []
+
+  const detailed = entries.filter(([name]) => used.has(name))
+  const unused = entries.filter(([name]) => !used.has(name)).map(([name]) => name)
+
+  return [
     '',
-    `### ${name}`,
-    ...behaviorDetailLines(hook)
-  ]),
+    '## Hooks',
+    ...detailed.flatMap(([name, hook]) => [
+      '',
+      `### ${name}`,
+      ...behaviorDetailLines({ ...hook, setup: briefText(hook.setup) })
+    ]),
+    ...(unused.length > 0
+      ? [
+          '',
+          `Optional headless hooks, not needed with the components: ${unused.join(', ')}. lumen_get_component lists their options.`
+        ]
+      : [])
+  ]
+}
+
+const formatBatchIcon = (icon: BatchIcon): string => `- ${icon.name}: \`${icon.code}\``
+
+const formatBatchIcons = ({ icons, optionalIconImports }: BatchSummary): string[] => {
+  if (!icons) return []
+
+  const examples = icons.filter(icon => !icon.optional)
+  const triggers = icons.filter(icon => icon.optional)
+
+  return [
+    ...(examples.length > 0 ? ['', '## Icons in examples', ...examples.map(formatBatchIcon)] : []),
+    ...(triggers.length > 0
+      ? [
+          '',
+          '## Optional trigger icons',
+          ...(optionalIconImports ? ['```ts', ...optionalIconImports, '```'] : []),
+          ...triggers.map(formatBatchIcon)
+        ]
+      : [])
+  ]
+}
+
+const formatBatchShared = (summary: BatchSummary, context: BatchTextContext): string[] => [
+  ...(summary.setup ? ['', '## Setup', summary.setup] : []),
+  ...(context.behaviorSetups.length > 0 ? ['', '## Behavior', ...context.behaviorSetups] : []),
+  ...formatBatchHooks(summary.hooks ?? {}, context.usedHooks),
   ...(summary.sharedApiReference
-    ? [
-        '',
-        '## Shared attributes',
-        ...summary.sharedApiReference.map(row => `- \`${row.attribute}\` ${row.values} — ${row.description}`)
-      ]
+    ? ['', '## Shared attributes', ...summary.sharedApiReference.map(row => formatBatchAttribute(row, context.concise))]
     : []),
   ...(summary.groups ?? []).flatMap((group, index) => [
     ...(index === 0 ? ['', '## Group notes'] : []),
@@ -2030,7 +2217,32 @@ const formatBatchShared = (summary: BatchSummary): string[] => [
   ])
 ]
 
-const formatBatchText = (framework: ComponentFrameworkFilter, summary: BatchSummary, texts: readonly string[]) =>
+const batchTextContext = (
+  entries: readonly BatchWebComponent[],
+  hooks: Readonly<Record<string, BatchHook>>,
+  sharedSetup: string | undefined
+) => ({
+  behaviorSetups: [
+    ...new Set(
+      entries
+        .map(entry => {
+          const setup = entry.behavior?.setup ?? ''
+
+          return sharedSetup && setup.startsWith(sharedSetup) ? setup.slice(sharedSetup.length).trim() : setup
+        })
+        .filter(Boolean)
+    )
+  ],
+  concise: sharedSetup !== undefined,
+  usedHooks: new Set(Object.keys(hooks).filter(name => entries.some(entry => exampleUsesHook(entry.example, name))))
+})
+
+const formatBatchText = (
+  framework: ComponentFrameworkFilter,
+  summary: BatchSummary,
+  texts: readonly string[],
+  context: BatchTextContext
+) =>
   [
     `# ${texts.length} Lumen component contract(s) for ${framework}`,
     '',
@@ -2040,6 +2252,7 @@ const formatBatchText = (framework: ComponentFrameworkFilter, summary: BatchSumm
     ...summary.styles,
     '```',
     ...(summary.styleNote ? [summary.styleNote] : []),
+    ...formatBatchIcons(summary),
     ...(summary.recipes.length > 0
       ? [
           '',
@@ -2055,12 +2268,12 @@ const formatBatchText = (framework: ComponentFrameworkFilter, summary: BatchSumm
       ? [
           '',
           '## Deferred',
-          `These did not fit in one result. Call lumen_get_components again with: ${summary.deferred.join(', ')}.`
+          `These did not fit in one result. Call lumen_get_components again with: ${summary.deferred.join(', ')}, at the same detail: a summary leaves out the props.`
         ]
       : []),
-    ...formatBatchShared(summary),
-    ...texts.flatMap(text => ['', '---', '', text]),
-    ...(summary.parts ? ['', '---', '', '## Related parts', ...formatParts({ parts: summary.parts })] : []),
+    ...formatBatchShared(summary, context),
+    ...texts.flatMap(text => ['', text]),
+    ...(summary.parts ? ['', '## Related parts', ...formatBatchParts(summary.parts, context.concise)] : []),
     ...formatTypes(summary.types)
   ].join('\n')
 
@@ -2077,12 +2290,16 @@ export const getComponents = (
   args: {
     detail?: BatchDetailLevel | undefined
     framework?: ComponentFrameworkFilter | undefined
+    includeSetup?: boolean | undefined
     names: readonly string[]
   },
-  data: LumenData = loadLumenData()
+  data: LumenData = loadLumenData(),
+  options: { structured?: boolean | undefined } = {}
 ): LumenToolResult<BatchSummary & { components: BatchComponent[]; framework: ComponentFrameworkFilter }> => {
   const framework = args.framework ?? 'astro'
   const detail = args.detail ?? 'usage'
+  const combined = framework !== 'dioxus' && args.includeSetup === true
+  const concise = combined && detail === 'usage'
   const missing: { message: string; name: string; suggestions?: string[] }[] = []
   const deferred: string[] = []
   const resolved = new Set<string>()
@@ -2094,20 +2311,30 @@ export const getComponents = (
   const groups = new Map<string, LumenDioxusGroup>()
   const importLines: string[] = []
   const styleImports: string[] = []
+  const exampleIcons = new Map<string, ExampleIcon>()
+  let rendersIcon = false
+  let namedIcon = false
   const importHooks = new Set<string>()
   const packages = new Set<string>()
   const parts = new Map<string, WebPart>()
   const types = new Map<string, string>()
-  const names = args.names.slice(0, maxBatchComponents)
+  // Repeated names and aliases share a contract. Resolve each spelling once before
+  // allocating slots so duplicates cannot push a requested component into another call.
+  const distinct = new Map<string, { name: string; found: FoundComponent | undefined }>()
+  for (const name of new Set(args.names.slice(0, maxRequestedComponents))) {
+    const found = findComponent(name, data)
+    const key = found?.component.name ?? name
+    if (!distinct.has(key)) distinct.set(key, { name, found })
+  }
+  const batch = [...distinct.values()].slice(0, maxBatchComponents)
+  const overflow = [...distinct.keys()].slice(maxBatchComponents)
+  const budget = framework !== 'dioxus' && !options.structured && !concise ? maxWebBatchCharacters : maxBatchCharacters
   // Requested components keep their own entries, so they are never listed again as related parts.
-  const requested = new Set(names.flatMap(name => findComponent(name, data)?.component.name ?? []))
+  const requested = new Set(batch.flatMap(({ found }) => found?.component.name ?? []))
   let used = 0
 
-  for (const name of names) {
-    const found = findComponent(name, data)
+  for (const { name, found } of batch) {
     const component = found?.component
-
-    if (component && resolved.has(component.name)) continue
 
     if (!component || !hasComponentFramework(component, framework)) {
       const { message, suggestions } = getComponent({ detail: 'summary', framework, name }, data).data
@@ -2134,6 +2361,13 @@ export const getComponents = (
 
     if (!entry) continue
 
+    const scanned =
+      framework !== 'dioxus' && web?.entry.example ? readExampleIcons(web.entry.example, framework, data) : undefined
+
+    if (web && scanned) web.entry.example = scanned.example
+
+    const newIcons = [...(scanned?.icons.values() ?? [])].filter(icon => !exampleIcons.has(icon.name))
+
     const hook = web?.hook && !hooks.has(web.hook.name) ? web.hook : undefined
     const group = dioxusEntry?.group && !groups.has(dioxusEntry.group.name) ? dioxusEntry.group : undefined
 
@@ -2142,21 +2376,42 @@ export const getComponents = (
         ? batchReactAdditions(component, requested, { parts, types }, data)
         : { parts: [], styleImports: [], types: [] }
 
+    // Text results are measured as the text the model reads; structured results and Dioxus entries by their JSON.
     const size =
-      jsonLength(entry) +
-      (hook ? jsonLength(hook.value) : 0) +
-      (group ? jsonLength(group) : 0) +
-      (additions.parts.length > 0 ? jsonLength(additions.parts) + jsonLength(additions.styleImports) : 0) +
-      (additions.types.length > 0 ? jsonLength(Object.fromEntries(additions.types)) : 0)
+      web && !options.structured
+        ? formatBatchWebComponent(web.entry, batchLanguages[framework], concise).length +
+          (hook && (!concise || exampleUsesHook(web.entry.example, hook.name))
+            ? behaviorDetailLines(hook.value).join('\n').length
+            : 0) +
+          formatBatchParts(additions.parts, concise).join('\n').length +
+          additions.types.reduce((total, [, text]) => total + text.length + 1, 0)
+        : jsonLength(entry) +
+          (hook ? jsonLength(hook.value) : 0) +
+          (group ? jsonLength(group) : 0) +
+          (additions.parts.length > 0 ? jsonLength(additions.parts) + jsonLength(additions.styleImports) : 0) +
+          (additions.types.length > 0 ? jsonLength(Object.fromEntries(additions.types)) : 0)
 
-    if (included.size > 0 && used + size > maxBatchCharacters) {
+    const iconSize = newIcons.reduce(
+      (total, icon) => total + (options.structured ? jsonLength(icon) : formatBatchIcon(icon).length + 1),
+      0
+    )
+
+    if (included.size > 0 && used + size + iconSize > budget) {
       deferred.push(component.name)
 
       continue
     }
 
-    used += size
+    used += size + iconSize
     included.add(component.name)
+
+    if (scanned) {
+      if (scanned.rendersIcon) rendersIcon = true
+      if (scanned.named) namedIcon = true
+      for (const [key, icon] of scanned.icons) {
+        if (!exampleIcons.has(key) || icon.specifier) exampleIcons.set(key, icon)
+      }
+    }
 
     if (web) webEntries.push(web.entry)
 
@@ -2183,11 +2438,25 @@ export const getComponents = (
     if ('packageName' in contract) packages.add(contract.packageName)
   }
 
-  const shared = hoistSharedAttributes(webEntries)
-  const setup = dioxusEntries[0]?.setup
+  deferred.push(...overflow)
 
+  const staticIcon =
+    framework === 'react' && rendersIcon && !namedIcon ? webEntries.find(entry => entry.name === 'Icon') : undefined
+
+  if (staticIcon) {
+    // The static renderer has the same span, sizing and accessibility props, but no runtime lookup.
+    staticIcon.typesFile = 'node_modules/@santi020k/lumen-react/dist/icons.d.ts'
+    if (staticIcon.props) staticIcon.props = staticIcon.props.filter(prop => prop.name !== 'name')
+    if (staticIcon.apiReference)
+      staticIcon.apiReference = staticIcon.apiReference.filter(row => row.attribute !== 'name')
+  }
+
+  const shared = hoistSharedAttributes(webEntries)
+  const existingSetup = staticIcon
+    ? 'The static Icon takes the icon prop. For a name chosen at runtime, import Icon from @santi020k/lumen-react.'
+    : dioxusEntries[0]?.setup
   const dioxusComponents = dioxusEntries.map(entry => {
-    if (entry.setup !== setup) return entry
+    if (entry.setup !== existingSetup) return entry
 
     const { setup: _setup, ...rest } = entry
 
@@ -2196,15 +2465,64 @@ export const getComponents = (
 
   const components: BatchComponent[] = framework === 'dioxus' ? dioxusComponents : shared.components
 
+  const importNames = new Set([...included, ...parts.keys()])
+  // Elements examples render additional tags, such as DialogTitle. Selective registration and
+  // styles must cover those children as well as the component the user asked for.
+  if (concise && framework === 'elements') {
+    const tags = new Set(webEntries.flatMap(entry => scanMarkup(entry.example ?? '').tags.map(tag => tag.name)))
+
+    for (const component of data.components) {
+      const { available, tagName } = component.frameworkDetails.elements
+      if (!available || !tagName || !tags.has(tagName) || importNames.has(component.name)) continue
+
+      importNames.add(component.name)
+      const style = webFrameworkDetail(component, framework, data).styleImport
+      if (style) styleImports.push(style)
+    }
+  }
+
+  const iconSummary =
+    framework !== 'dioxus' && detail === 'usage'
+      ? batchIconSummary(framework, included, exampleIcons, rendersIcon, namedIcon, data)
+      : undefined
+
+  if (iconSummary && framework !== 'dioxus' && (rendersIcon || iconSummary.icons.length > 0)) {
+    if (rendersIcon) {
+      if (framework === 'react' && !namedIcon) importNames.delete('Icon')
+      else importNames.add('Icon')
+    }
+
+    const icon = resolveComponent('Icon', data)
+    const style = icon && webFrameworkDetail(icon, framework, data).styleImport
+
+    if (style && rendersIcon) styleImports.push(style)
+    else if (style && iconSummary.icons.some(item => item.optional)) iconSummary.optionalImports.push(style)
+
+    // Trigger suggestions should never cause a requested contract to be deferred.
+    const triggers = iconSummary.icons.filter(icon => icon.optional)
+
+    if (triggers.length > 0 && used + jsonLength(triggers) + jsonLength(iconSummary.optionalImports) > budget) {
+      iconSummary.icons = iconSummary.icons.filter(icon => !icon.optional)
+      iconSummary.optionalImports = []
+    }
+  }
+
+  const merged = mergeImportStatements(importLines, batchNameFilter(importNames, importHooks, packages))
+  const setup =
+    combined && included.size > 0
+      ? [webBatchSetup(framework, framework === 'elements' ? importNames : included, data), existingSetup]
+          .filter(Boolean)
+          .join('\n')
+      : existingSetup
+
   const summary: BatchSummary = {
     deferred,
     ...(groups.size > 0 ? { groups: [...groups.values()] } : {}),
     ...(hooks.size > 0 ? { hooks: Object.fromEntries(hooks) } : {}),
-    imports: mergeImportStatements(
-      importLines,
-      batchNameFilter(new Set([...included, ...parts.keys()]), importHooks, packages)
-    ),
+    ...(iconSummary?.icons.length ? { icons: iconSummary.icons } : {}),
+    imports: [...merged, ...(iconSummary?.imports ?? [])],
     missing,
+    ...(iconSummary?.optionalImports.length ? { optionalIconImports: iconSummary.optionalImports } : {}),
     ...(parts.size > 0 ? { parts: [...parts.values()] } : {}),
     recipes: suggestRecipes(resolved, framework, data),
     ...(renamed.length > 0 ? { resolved: renamed } : {}),
@@ -2217,12 +2535,18 @@ export const getComponents = (
   const texts =
     framework === 'dioxus'
       ? dioxusComponents.map(formatBatchDioxusComponent)
-      : shared.components.map(entry => formatBatchWebComponent(entry, batchLanguages[framework]))
+      : shared.components.map(entry => formatBatchWebComponent(entry, batchLanguages[framework], concise))
+
+  const context = batchTextContext(
+    shared.components,
+    summary.hooks ?? {},
+    concise ? data.setup.targets[framework].runtime.summary : undefined
+  )
 
   return {
     data: { components, framework, ...summary },
     ...(components.length === 0 ? { isError: true } : {}),
-    text: formatBatchText(framework, summary, texts)
+    text: formatBatchText(framework, summary, texts, context)
   }
 }
 
@@ -2331,7 +2655,7 @@ const nativeComponentDetail = (
   const common = {
     ...nativeComponentSummary(component),
     contract: component.contract,
-    guidance: component.guidance,
+    guidance: [component.guidance, ...nativeIconSetup(implementation)].join(' '),
     platform
   }
 
@@ -2422,7 +2746,8 @@ const formatNativeComponent = (
     component.contract,
     '',
     '## Guidance',
-    component.guidance
+    component.guidance,
+    ...nativeIconSetup(implementation)
   ]
 
   if (detail === 'summary') return sections.join('\n')
@@ -2534,7 +2859,7 @@ const nativeBatchComponent = (
     accessibility: component.accessibility,
     contract: component.contract,
     ...(implementation.exportName === implementation.symbol ? {} : { exportName: implementation.exportName }),
-    guidance: component.guidance,
+    guidance: [component.guidance, ...nativeIconSetup(implementation)].join(' '),
     name: component.name,
     packageName: implementation.packageName,
     summary: component.summary,
@@ -3265,7 +3590,18 @@ export const getTokens = (
       .map(([role, token]) => `- ${role}: ${token} (${spacingValue(data.tokens, token)}px); --ui-space-${role}`)
       .join('\n'),
     'Stack and Grid own sibling gaps; surfaces own padding; Field owns control feedback spacing.',
-    'Use related, group or section for Stack/Grid gap. Use inset for surface padding, not a gap prop.',
+    'Use related, group, section or page for Stack/Grid gap. Use inset for surface padding, not a gap prop.',
+    'On the web, page grows with the viewport up to 5xl; native platforms use its fixed value.',
+    '',
+    '## Type roles (px at the default 16px root; CSS uses rem)',
+    Object.entries(tokens.typeScale)
+      .map(
+        ([role, style]) =>
+          `- ${role}: ${typeRoleSize(style)}; --ui-text-${role}, --ui-text-${role}-leading. ${style.use}`
+      )
+      .join('\n'),
+    'Size text with a role: Typography variant="<role>" around the element the outline needs, or var(--ui-text-<role>) in CSS. Never set a literal font-size.',
+    'Heading roles and component titles use --ui-font-heading when a theme or page sets it.',
     '',
     '## Semantic token names (use as `text-ink`, `bg-surface`, `border-line`, etc.)',
     tokens.semantic.map(token => `- ${token}`).join('\n'),

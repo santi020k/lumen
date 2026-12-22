@@ -90,8 +90,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="studio"],
   :root[data-lumen-preset="studio"],
-  :root[data-theme][data-lumen-preset="studio"],
-  [data-theme][data-lumen-preset="studio"] {
+  [data-theme][data-lumen-preset="studio"],
+  :root[data-theme][data-lumen-preset="studio"] {
     color-scheme: var(--_studio-scheme);
     --canvas: var(--_studio-canvas);
     --surface: var(--_studio-surface);
@@ -135,6 +135,16 @@
     --ui-shadow-md: 0 0 0 1px hsl(var(--ink) / 0.07), 0 6px 16px -6px hsl(0 0% 0% / 0.2);
     --ui-shadow-lg: 0 0 0 1px hsl(var(--ink) / 0.08), 0 20px 48px -16px hsl(0 0% 0% / 0.36);
     /* END:generated-appearance */
+  }
+
+  :where([data-lumen-preset="studio"]):not([data-ui-motion]) {
+    --_ui-motion-scale: 0.75;
+    --ui-press-scale: 0.985;
+    --ui-hover-lift: 0px;
+    --ui-spring-move: var(--ui-spring-fast);
+    --ui-spring-move-duration: var(--ui-spring-fast-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
   }
 }
 

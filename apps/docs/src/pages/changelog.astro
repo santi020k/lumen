@@ -7,11 +7,12 @@ import { Content as Lumen42Highlights } from '../../../../docs/releases/v4.2.0.m
 import changelogSource from '../../../../packages/lumen/CHANGELOG.md?raw'
 import DocsActionLink from '../components/DocsActionLink.astro'
 import DocsPageHero from '../components/DocsPageHero.astro'
+import { lumen7, lumen62Published } from '../data/release-state'
 import DocsLayout from '../layouts/DocsLayout.astro'
-import { parseChangelog, renderChangelogEntry } from '../lib/changelog'
+import { getChangelogHighlights, parseChangelog, renderChangelogEntry } from '../lib/changelog'
 
 const releases = parseChangelog(changelogSource)
-const latestRelease = releases[0]
+const { latestRelease, latestReleaseHref, releaseLabel } = getChangelogHighlights(releases, lumen7, lumen62Published)
 
 const entryCount = releases.reduce(
   (total, release) =>
@@ -24,22 +25,24 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
 ---
 
 <DocsLayout
-  description="Release notes for every Lumen version from the Changesets history: new components, improvements, and fixes for Astro, React, Web Components, and native."
+  description="Release notes for every Lumen version: new components, improvements, and fixes for Astro, React, Web Components, and native platforms."
   title="Changelog: Releases, New Components and Fixes - Lumen UI"
 >
   <div class="changelog-page">
     <DocsPageHero
-      description="Every product-facing change to Lumen, collected from the same Changesets release history that publishes the packages."
+      description="Every product-facing change to Lumen, collected from the same release history that publishes the packages."
       eyebrow="Release notes"
       stats={[
         { label: latestRelease ? `In v${latestRelease.version}` : 'Latest', value: latestEntryCount },
-        { label: 'Releases', value: releases.length },
+        { label: 'Versions', value: releases.length },
         { label: 'All changes', value: entryCount }
       ]}
       title="What changed in Lumen."
     >
       <Fragment slot="actions">
-        <DocsActionLink href="#release-highlights">Read the latest release</DocsActionLink>
+        <DocsActionLink href={latestReleaseHref}>
+          {latestRelease ? 'Read the latest release' : 'Read release highlights'}
+        </DocsActionLink>
         <DocsActionLink
           href={changelogUrl}
           rel="noopener noreferrer"
@@ -73,6 +76,12 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
     </div>
 
     <Prose id="release-highlights">
+      <h2>{lumen7.title}</h2>
+      <p>
+        {lumen7.notice} The <Link href="/docs/whats-new/v7">release notes</Link>{' '}
+        cover on-demand assets, new form controls and native resource choices. Use the{' '}
+        <Link href="/docs/migrations/v6-to-v7">v6 to v7 guide</Link> to plan an upgrade.
+      </p>
       <h2>Lumen 6 highlights</h2>
       <p>
         A sharper default design reaches web and native: cool neutral surfaces, graphite primary
@@ -91,7 +100,7 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
         for behavior changes that need an application-level check.
       </p>
       <p>
-        <Link href="/docs/whats-new">Explore all v6 highlights and new components</Link>
+        <Link href="/docs/whats-new#lumen-6">Explore all v6 highlights and new components</Link>
         <span aria-hidden="true"> · </span>
         <Link href="/docs/migrations/v5-to-v6">Read the v5 to v6 upgrade guide</Link>
         <span aria-hidden="true"> · </span>
@@ -118,7 +127,7 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
     </Prose>
 
     <div class="changelog-releases" id="releases">
-      {releases.map((release, releaseIndex) => (
+      {releases.map(release => (
         <Card
           as="article"
           class="changelog-release"
@@ -126,8 +135,8 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
         >
           <header class="changelog-release__header">
             <div>
-              <Badge variant={releaseIndex === 0 ? 'default' : 'outline'}>
-                {releaseIndex === 0 ? 'Latest release' : 'Release'}
+              <Badge variant={release === latestRelease ? 'default' : 'outline'}>
+                {releaseLabel(release.version)}
               </Badge>
               <h2>Version {release.version}</h2>
             </div>

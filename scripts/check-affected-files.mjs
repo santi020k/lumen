@@ -4,8 +4,11 @@ import { existsSync } from 'node:fs'
 const runGit = args => {
   const result = spawnSync('git', args, {
     encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe']
   })
+
+  if (result.error) throw result.error
 
   if (result.status !== 0) {
     throw new Error(result.stderr.trim() || `git ${args.join(' ')} failed`)
@@ -88,6 +91,9 @@ if (files.length === 0) {
 
 const workspaceFile = /^(?:apps|packages)\//u
 const repositoryFiles = files.filter(file => !workspaceFile.test(file))
+// A release can exceed the system argument limit even after Git returns the complete list.
+// Leave room for the environment and run the full checks instead of truncating file names.
+const largeChange = files.reduce((bytes, file) => bytes + Buffer.byteLength(file) + 1, 0) > 256 * 1024
 // A change to the lint policy, an engine config, TypeScript settings or the dependency graph can change findings in
 // files nobody touched, so it lints the whole repository.
 const sharedLintInput =
@@ -112,7 +118,7 @@ const affectedWorkspaces = () => {
 
 // Pawl skips files no engine reads, and its policy sets the zero-warning limit. The lint script runs `pawl check`
 // with the heap one ESLint run over every workspace project needs; Node's default heap aborts it.
-if (files.some(file => sharedLintInput.test(file))) run('pnpm', ['run', 'lint'])
+if (largeChange || files.some(file => sharedLintInput.test(file))) run('pnpm', ['run', 'lint'])
 else {
   const workspaces = files.some(file => workspaceFile.test(file)) ? affectedWorkspaces() : []
 
@@ -123,4 +129,10 @@ if (repositoryFiles.some(file => file.startsWith('figma/') || /^tsconfig[^/]*\.j
   run('pnpm', ['run', 'typecheck:figma'])
 }
 
-run('pnpm', ['exec', 'cspell', '--no-must-find-files', ...files])
+if (largeChange) run('pnpm', ['run', 'lint:spell'])
+else run('pnpm', ['exec', 'tilde', 'check', ...files])
+
+// Astro Doctor reads the docs app's templates and its own settings. Its baseline holds the findings that predate it.
+const docsDoctorInput = /^apps\/docs\/(?:.+\.astro|astro\.config\.ts|package\.json|\.astro-doctor-baseline\.json)$/u
+
+if (files.some(file => docsDoctorInput.test(file))) run('pnpm', ['run', 'lint:astro'])

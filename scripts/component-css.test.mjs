@@ -162,6 +162,7 @@ test('all web packages resolve the public appearance styles', async () => {
       'themes/signal',
       'themes/classic',
       'themes/studio',
+      'themes/mono',
       'themes/aura'
     ]) {
       const path = resolve(`${name}/styles/${entry}.css`)
@@ -177,6 +178,7 @@ test('all web packages resolve the public appearance styles', async () => {
             'themes/signal',
             'themes/classic',
             'themes/studio',
+            'themes/mono',
             'themes/aura'
           ].includes(entry))
       )
@@ -260,6 +262,7 @@ test('every independent CSS chunk establishes the complete public order before T
     'packages/lumen/styles/world-map.css',
     'packages/lumen/styles/motion.css',
     'packages/lumen/styles/route-motion.css',
+    'packages/lumen/styles/page-transitions.css',
     ...['lumen', 'astro', 'react', 'elements'].map(adapter => `packages/${adapter}/styles/foundation.css`)
   ]) {
     assert.equal(readCssNodes(await read(path))[0]?.header, canonical, path)
@@ -431,11 +434,9 @@ test('scroll-linked keyframes and the progress registration travel with their co
 
   assert.match(await read('packages/core/styles/parts/view-progress.css'), /@property --ui-view-progress/u)
 
-  // The foundation's theme-font rule names the .ui-parallax and .ui-view-progress roots on purpose; only their
-  // keyframes, progress property and animation rules belong to the component parts.
   const foundation = await read('packages/core/styles/foundation.css')
 
-  assert.doesNotMatch(foundation, /--ui-view-progress|@keyframes ui-(?:parallax|view-progress)|animation: ui-parallax/u)
+  assert.doesNotMatch(foundation, /ui-parallax|ui-view-progress/u)
 })
 
 test('component keyframes and property registrations stay out of the shared foundation', async () => {
@@ -542,6 +543,25 @@ test('collapsed tree branches hide the group they own in every web stylesheet', 
 
     // Both rules have the same specificity, so the collapsed rule must come later to win.
     assert.ok(css.indexOf(hidden) > shown, `${path} hides collapsed tree groups`)
+  }
+})
+
+test('components follow the shared type scale and retain control size floors', async () => {
+  const rules = styleRules(await read('packages/lumen/styles.css'))
+
+  for (const [selector, size] of [
+    ['.ui-workspace-panel__header .ui-workspace-panel__title', 'var(--ui-text-title)'],
+    ['.ui-error-state__title', 'var(--ui-text-title)'],
+    ['.ui-prose.ui-prose--editorial > :where(h2)', 'var(--ui-text-headline)'],
+    [':where(h3.ui-heading-anchor__heading)', 'var(--ui-text-title-sm)'],
+    ['.ui-input-otp__segment', 'max(1rem, var(--ui-text-title-sm))'],
+    ['.ui-rating__star', 'calc(var(--ui-text-body) * 1.25)'],
+    ['.ui-calendar__nav', 'calc(var(--ui-text-body) * 1.25)']
+  ]) {
+    assert.ok(
+      rules.some(rule => rule.selectors.includes(selector) && rule.body.includes(`font-size: ${size};`)),
+      `${selector} should use ${size}`
+    )
   }
 })
 
@@ -853,7 +873,7 @@ test('starter templates and docs read only custom properties that Lumen or the p
 
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
-    for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio', 'aura']) {
+    for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura']) {
       const path = new URL(`../packages/${pkg}/styles/themes/${theme}.css`, import.meta.url)
       const css = await readFile(path, 'utf8')
       const urls = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(match => match[1])
@@ -888,19 +908,20 @@ test('standalone foundation ships the default font with resolvable package URLs'
 })
 
 /** Read the zero-specificity base rule that gives component roots the theme font. */
-const themeFontRoots = css => {
+const themeFontRoots = (css, layer = 'lumen.base') => {
   const base = readCssNodes(css)
-    .filter(node => node.header === '@layer lumen.base' && node.body !== null)
+    .filter(node => node.header === `@layer ${layer}` && node.body !== null)
     .flatMap(node => readCssNodes(node.body))
 
-  const rule = base.find(node => node.body !== null && /font-family: var\(--ui-font\);/u.test(node.body))
+  return base
+    .filter(node => node.body?.includes('font-family: var(--ui-font);'))
+    .flatMap(rule => {
+      // :where() keeps the rule at zero specificity so consumer classes still win.
+      assert.match(rule.header, /^:where\(/u)
+      assert.match(rule.body, /box-sizing: border-box;/u)
 
-  assert.ok(rule, 'the base layer gives component roots the theme font')
-
-  // :where() keeps the rule at zero specificity, so mono parts, presets and consumer classes still win.
-  assert.match(rule.header, /^:where\(/u)
-
-  return splitCssSelectors(rule.header.slice(rule.header.indexOf('(') + 1, rule.header.lastIndexOf(')')))
+      return splitCssSelectors(rule.header.slice(rule.header.indexOf('(') + 1, rule.header.lastIndexOf(')')))
+    })
 }
 
 const componentClassName = name =>
@@ -952,12 +973,14 @@ const themeFontParts = {
   KanbanColumn: 'KanbanBoard',
   PopoverPanel: 'Popover',
   PopoverTrigger: 'Popover',
+  SiteFooterGroup: 'SiteFooter',
   StatDescription: 'Stat',
   StatIcon: 'Stat',
   StatLabel: 'Stat',
   StatTrend: 'Stat',
   StatValue: 'Stat',
   StepsItem: 'Steps',
+  TableCell: 'Table',
   TabsList: 'Tabs',
   TabsPanel: 'Tabs',
   TabsTrigger: 'Tabs',
@@ -1003,14 +1026,33 @@ test('every component root sets the theme font instead of falling back to the pa
   assert.deepEqual(missing, [], 'add these roots to the theme-font rule in packages/lumen/styles.css')
 })
 
-test('generated stylesheets carry the same theme-font roots as the canonical CSS', async () => {
+test('selective styles ship each theme-font root with its owning component', async () => {
   const expected = themeFontRoots(await read('packages/lumen/styles.css'))
+  const manifest = JSON.parse(await read('packages/core/styles/manifest.json'))
+  const parts = new Set(Object.values(manifest).flatMap(entry => entry.parts))
+  const roots = new Map()
 
   // Stat is the benchmark case: its tiles fell back to the browser font in apps without a body font.
   assert.ok(expected.includes('.ui-stat'))
+  assert.deepEqual(themeFontRoots(await read('packages/core/styles/lumen.css')), expected)
+  assert.deepEqual(themeFontRoots(await read('packages/core/styles/foundation.css')), [])
 
-  for (const path of ['packages/core/styles/foundation.css', 'packages/core/styles/lumen.css'])
-    assert.deepEqual(themeFontRoots(await read(path)), expected, path)
+  for (const part of parts) {
+    roots.set(part, themeFontRoots(await read(`packages/core/styles/parts/${part}.css`), 'lumen.base.roots'))
+  }
+
+  assert.deepEqual([...roots.values()].flat().sort(), expected.toSorted())
+
+  for (const [name, entry] of Object.entries(manifest)) {
+    if (themeFontInheritors.has(name) || themeFontParts[name]) continue
+
+    const selector = `.${themeFontRootClasses[name] ?? componentClassName(name)}`
+
+    assert.ok(
+      entry.parts.some(part => roots.get(part).includes(selector)),
+      `${name} needs ${selector}`
+    )
+  }
 })
 
 test('compound dialogs reset child spacing without a page-wide :has() subject', async () => {
@@ -1104,8 +1146,18 @@ test('buttons and fields share one default height outside density scopes', async
 
   assert.match(
     css,
-    /\.ui-command > :is\(input, \.ui-input\):first-child \{[^}]*font-size: var\(--ui-density-input-font-size, var\(--_ui-input-font-size, 0\.875rem\)\);/u
+    /\.ui-command > :is\(input, \.ui-input\):first-child,\s*\.ui-command > :where\(lumen-input\):first-child > :is\(input, \.ui-input\) \{[^}]*font-size: var\(--ui-density-input-font-size, var\(--_ui-input-font-size, 0\.875rem\)\);/u
   )
+
+  // The default preset's scoped field rules outweigh the Command header, so they skip its search
+  // field, whether it is the panel's first child or the native input of a first lumen-input.
+  const scopedInputs = [...css.matchAll(/\.ui-input:not\(\s*\.ui-phone-input__number,(?:[^()]|\([^()]*\))*\)/gu)]
+
+  assert.equal(scopedInputs.length, 4)
+
+  for (const [selector] of scopedInputs) {
+    assert.match(selector, /\.ui-command > :first-child,\s*\.ui-command > :where\(lumen-input\):first-child > \*/u)
+  }
 
   // Fields used to fall back to 2.75rem while buttons fell back to 2.5rem, so a row misaligned.
   assert.doesNotMatch(css, /var\(--ui-density-control-height, 2\.75rem\)/u)
@@ -1458,4 +1510,13 @@ test('Code reads its documented header and copy background variables', async () 
   // The v6 defaults stay transparent, so only an explicit override changes the look.
   assert.match(body('.ui-code'), /--ui-code-header-bg: transparent;/u)
   assert.match(body('.ui-code'), /--ui-code-copy-bg: transparent;/u)
+})
+
+test('Paper header titles keep page heading overrides and fall back to the serif weight', async () => {
+  const paper = await read('packages/lumen/styles/themes/paper.css')
+
+  assert.match(
+    paper,
+    /\.ui-section-header \[data-slot="section-header-title"\],[^{]*\{[^}]*font-weight: var\(--ui-heading-weight, 500\);[^}]*letter-spacing: var\(--ui-heading-tracking, -0\.025em\);/u
+  )
 })

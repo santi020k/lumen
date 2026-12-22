@@ -10,16 +10,16 @@ const script = resolve(import.meta.dirname, '../apps/playground-apple/scripts/bu
 const localIdentifier = 'com.santi020k.lumen.playground.local'
 
 for (const [name, appIdentifier, resourceIdentifier, succeeds] of [
-  ['distinct resource bundle', localIdentifier, 'org.swift.LumenUI.resources', true],
+  ['distinct resource bundle', localIdentifier, 'org.swift.LumenIcons.resources', true],
   ['colliding resource bundle', localIdentifier, localIdentifier, false],
-  ['incorrect app identity', 'com.santi020k.lumen.playground.apple', 'org.swift.LumenUI.resources', false]
+  ['incorrect app identity', 'com.santi020k.lumen.playground.apple', 'org.swift.LumenIcons.resources', false]
 ]) {
   test(`local Mac build checks ${name} before signing`, { skip: process.platform !== 'darwin' }, async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-mac-build-test-'))
     const bin = join(root, 'bin')
     const build = join(root, 'build')
     const contents = join(build, 'Build/Products/Debug/Lumen Playground.app/Contents')
-    const resource = join(contents, 'Resources/LumenUI_LumenUI.bundle/Contents')
+    const resource = join(contents, 'Resources/LumenUI_LumenIcons.bundle/Contents')
     const log = join(root, 'signing.log')
     const plist = identifier =>
       `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>${identifier}</string></dict></plist>`

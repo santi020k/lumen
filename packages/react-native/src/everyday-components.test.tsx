@@ -31,6 +31,8 @@ import {
 import { LumenPopover } from './popover-components.js'
 import { LumenProvider } from './provider.js'
 import { resolveLumenCardBorderColor } from './recipes.js'
+import { LumenHeadphonesIconGraphic } from './static-icons/headphones.generated.js'
+import { LumenSectionHeader } from './structured-components.js'
 import { createLumenTheme } from './theme.js'
 import { LumenThemeContext, useLumenTheme } from './theme-context.js'
 
@@ -307,7 +309,7 @@ describe('everyday selection', () => {
         <LumenCheckboxCard
           label="Support"
           description="Next business day"
-          icon="headphones"
+          icon={LumenHeadphonesIconGraphic}
           checked={false}
           onCheckedChange={() => undefined}
         />
@@ -321,7 +323,7 @@ describe('everyday selection', () => {
     const indicator = nodes(root, 'View').find(node => property(node, 'accessibilityElementsHidden') === true)
     if (!indicator) throw new Error('Missing selection indicator')
     expect(property(indicator, 'style')).toMatchObject({ width: 18, height: 18, marginTop: (firstLine - 18) / 2 })
-    const icon = nodes(root, 'Icon').find(node => property(node, 'name') === 'headphones')
+    const icon = nodes(root, 'Icon').find(node => property(node, 'icon') === LumenHeadphonesIconGraphic)
     if (!icon) throw new Error('Missing selection card icon')
     expect(property(icon, 'style')).toEqual({ marginTop: (firstLine - 20) / 2 })
   })
@@ -742,6 +744,18 @@ const modal = (root: Root): TestInstance => {
   if (!instance) throw new Error('Missing native modal')
   return instance
 }
+
+test('section help defaults to a named popover and restores focus to its trigger', () => {
+  const root = render(<LumenSectionHeader title="Feedback" help={{ label: 'Help', message: 'Omit passwords.' }} />)
+  const trigger = control(root, 'Help')
+  expect(property(trigger, 'aria-expanded')).toBe(false)
+  invoke(trigger, 'onPress')
+  expect(contents(modal(root))).toContain('Omit passwords.')
+  expect(property(modal(root), 'accessibilityLabel')).toBe('Help')
+  invoke(modal(root), 'onRequestClose')
+  expect(nodes(root, 'Modal')).toHaveLength(0)
+  expect(native.focus).toHaveBeenCalledWith('Help')
+})
 
 test('popover uses a named native modal, exposes expanded state, and returns focus after close', () => {
   const changed = vi.fn()

@@ -65,6 +65,10 @@ test('critical Skeleton styles stop looping under reduced motion without the ful
   for (const output of outputs) {
     const styles = await readFile(path.join(root, output), 'utf8')
 
-    assert.match(styles, /@media \(prefers-reduced-motion: reduce\) \{\s*\.ui-skeleton \{\s*animation: none;/u)
+    // The rule may list the loading overlay beside the skeleton itself.
+    assert.match(
+      styles,
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.ui-skeleton(?:,[^{]+)? \{\s*animation: none;/u
+    )
   }
 })

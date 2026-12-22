@@ -4,6 +4,8 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
+use dioxus::core::Task;
+use dioxus::document::{Document, Eval};
 use dioxus::prelude::*;
 
 use crate::class::{Glass, compose};
@@ -268,6 +270,75 @@ fn table_overflows(client_width: f64, scroll_width: f64) -> bool {
     client_width > 0.0 && scroll_width > client_width + 1.0
 }
 
+// A child can update its own rows without rendering Table or resizing the viewport. Follow the
+// current table across replacements and batch notifications. Rust owns the cue and its ARIA state.
+const TABLE_CONTENT_SCRIPT: &str = r"
+const id = await dioxus.recv();
+// A desktop webview can still be committing the renderer's batched edits.
+if (!document.getElementById(id)) await new Promise(requestAnimationFrame);
+const viewport = document.getElementById(id)?.nextElementSibling;
+if (!viewport?.matches('[data-scroll-cue-viewport]')) return;
+let frame;
+let table;
+const schedule = () => {
+  frame ??= requestAnimationFrame(() => {
+    frame = undefined;
+    if (viewport.isConnected) dioxus.send(true);
+  });
+};
+const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
+const refresh = () => {
+  const next = viewport.querySelector('table');
+  if (next !== table) {
+    if (table) resize?.unobserve(table);
+    if (next) resize?.observe(next);
+    table = next;
+  }
+  schedule();
+};
+const changes = typeof MutationObserver === 'function' ? new MutationObserver(refresh) : null;
+try {
+  changes?.observe(viewport, { childList: true, subtree: true, characterData: true });
+  refresh();
+  await dioxus.recv();
+} finally {
+  changes?.disconnect();
+  resize?.disconnect();
+  if (frame !== undefined) cancelAnimationFrame(frame);
+}
+";
+
+/// Keep one observer per enabled cue, using the existing message id without changing SSR markup.
+fn use_table_content(message_id: Option<&str>, measure: impl Fn() + Copy + 'static) {
+    let document = try_use_context::<Rc<dyn Document>>();
+    let message_id = message_id.map(str::to_owned);
+    let mut watcher = use_hook(|| CopyValue::new(None::<(Eval, Task)>));
+    let mut stop = move || {
+        if let Some((eval, receiver)) = watcher.write().take() {
+            let _ = eval.send("stop");
+            receiver.cancel();
+        }
+    };
+
+    use_effect(use_reactive((&message_id,), move |(id,)| {
+        stop();
+        let (Some(document), Some(id)) = (&document, id) else {
+            return;
+        };
+        let mut eval = document.eval(TABLE_CONTENT_SCRIPT.to_owned());
+        if eval.send(id).is_err() {
+            return;
+        }
+        let receiver = spawn(async move {
+            while let Ok(true) = eval.recv::<bool>().await {
+                measure();
+            }
+        });
+        watcher.set(Some((eval, receiver)));
+    }));
+    use_drop(stop);
+}
+
 /// Measures whether the mounted scroll-cue viewport overflows, and stores the answer when it
 /// changed. The width is the last `onresize` content width, or the viewport's own rectangle
 /// before one arrives.
@@ -275,13 +346,18 @@ fn measure_scroll_cue(
     viewport: Signal<Option<Rc<MountedData>>>,
     viewport_width: Signal<f64>,
     mut overflowing: Signal<bool>,
+    mut pending: CopyValue<Option<Task>>,
 ) {
+    // A slow webview response must not overwrite a more recent measurement.
+    if let Some(task) = pending.write().take() {
+        task.cancel();
+    }
     let Some(node) = viewport.peek().clone() else {
         return;
     };
     let measured = *viewport_width.peek();
 
-    spawn(async move {
+    let task = spawn(async move {
         let width = if measured > 0.0 {
             measured
         } else {
@@ -298,6 +374,7 @@ fn measure_scroll_cue(
             overflowing.set(next);
         }
     });
+    pending.set(Some(task));
 }
 
 /// Props for [`Table`].
@@ -341,8 +418,8 @@ pub struct TableProps {
 /// With `scroll_cue` or `sticky_header`, the frame becomes a focusable, named `region` (`Table`
 /// unless you pass `aria_label` or `aria_labelledby`; your `role` and `tabindex` win too). The cue
 /// appears while the table overflows. It measures when the frame mounts or resizes and after
-/// every render, so rows or columns that arrive through props update it. Renderers that report
-/// element sizes (`onresize`) show it; elsewhere it stays hidden.
+/// every render. Browsers and webviews also track rows, columns and text updated by child
+/// components. The cue stays hidden on renderers that cannot measure element sizes.
 #[component]
 pub fn Table(mut props: TableProps) -> Element {
     let message_id = use_unique_id();
@@ -366,7 +443,10 @@ pub fn Table(mut props: TableProps) -> Element {
         .scrolls()
         .then(|| props.scroll_cue.label().map(str::to_string))
         .flatten();
-    let measure = move || measure_scroll_cue(viewport, viewport_width, overflowing);
+    let mut pending = use_hook(|| CopyValue::new(None::<Task>));
+    let measure = move || measure_scroll_cue(viewport, viewport_width, overflowing, pending);
+    let active = cue.is_some();
+    use_table_content(active.then_some(message_id.as_str()), measure);
 
     // New rows or columns can widen, narrow, or replace the table without resizing the viewport,
     // so measure again after every render, once its markup is in place. Like `MessageScroller`, a
@@ -374,13 +454,15 @@ pub fn Table(mut props: TableProps) -> Element {
     let renders = use_hook(|| Rc::new(Cell::new(0_u64)));
     renders.set(renders.get() + 1);
     let render = renders.get();
-    let active = cue.is_some();
     use_effect(use_reactive((&render, &active), move |(_, active)| {
         if active {
             measure();
         } else if viewport.peek().is_some() {
             // The viewport unmounted with the cue. Forget it and its size, so a returning cue
             // starts hidden and measures only its own new viewport.
+            if let Some(task) = pending.write().take() {
+                task.cancel();
+            }
             viewport.set(None);
             viewport_width.set(0.0);
             overflowing.set(false);
@@ -411,7 +493,7 @@ pub fn Table(mut props: TableProps) -> Element {
         .flatten();
 
     rsx! {
-        div { class: "ui-table-scroll", "data-ui-scroll-cue": "",
+        div { class: "ui-table-scroll", "data-ui-scroll-cue": "", "data-ui-owner": "dioxus",
             div {
                 class: "ui-scroll-cue",
                 "data-scroll-cue-message": "",

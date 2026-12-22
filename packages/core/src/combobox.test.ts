@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, test as it, test, vi } from 'vitest'
 
-import { createLumenComboboxController } from './combobox.js'
+import { createLumenComboboxController, resolveLumenComboboxMode } from './combobox.js'
 
 const cleanups: (() => void)[] = []
 const fixture = (form?: HTMLFormElement) => {
@@ -576,4 +576,426 @@ test('combobox keyboard selection skips effectively disabled fieldset options', 
   expect(input.value).toBe('react')
 
   expect(root.querySelector('[aria-selected="true"]')).toBeNull()
+})
+
+const selectFixture = (value = '', form?: HTMLFormElement) => {
+  const root = document.createElement('div')
+
+  root.innerHTML = `<label>Country<input role="combobox"></label>
+    <input type="hidden" data-ui-combobox-value name="country" value="${value}">
+    <div role="listbox">
+      <button role="option" data-value="co">Colombia</button>
+      <button role="option" data-value="jp">Japan</button>
+      <button role="option" data-value="pe" disabled>Peru</button>
+    </div>`
+  if (form) {
+    document.body.append(form)
+    form.append(root)
+  } else {
+    document.body.append(root)
+  }
+  const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const hidden = root.querySelector<HTMLInputElement>('input[type="hidden"]')
+  const list = root.querySelector<HTMLElement>('[role="listbox"]')
+
+  if (!input || !hidden || !list) throw new Error('Missing select-mode Combobox fixture')
+  const controller = createLumenComboboxController(root)
+
+  cleanups.push(controller.destroy)
+  return { root, input, hidden, list, controller }
+}
+
+const visibleLabels = (list: HTMLElement) =>
+  [...list.querySelectorAll<HTMLElement>('[role="option"]')]
+    .filter(option => !option.hidden)
+    .map(option => option.textContent)
+
+describe('Combobox select mode', () => {
+  it('resolves only select as select mode', () => {
+    expect(resolveLumenComboboxMode('select')).toBe('select')
+    expect(resolveLumenComboboxMode('text')).toBe('text')
+    expect(resolveLumenComboboxMode('Select')).toBe('text')
+    expect(resolveLumenComboboxMode(undefined)).toBe('text')
+  })
+
+  it('shows the label of the initial value and submits the value', () => {
+    const form = document.createElement('form')
+    const { input } = selectFixture('jp', form)
+
+    expect(input.value).toBe('Japan')
+    expect(new FormData(form).get('country')).toBe('jp')
+  })
+
+  it('writes the chosen value to the hidden input, shows its label and reports the change there', () => {
+    const { input, hidden } = selectFixture()
+    const fieldChange = vi.fn()
+    const valueChange = vi.fn()
+
+    input.addEventListener('change', fieldChange)
+    hidden.addEventListener('change', valueChange)
+    input.focus()
+    type(input, 'jap')
+    press(input, 'ArrowDown')
+    press(input, 'Enter')
+
+    expect(hidden.value).toBe('jp')
+    expect(input.value).toBe('Japan')
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+    expect(valueChange).toHaveBeenCalledTimes(1)
+    expect(fieldChange).not.toHaveBeenCalled()
+  })
+
+  it('reverts typed text when the list closes without a choice', () => {
+    const { input, hidden } = selectFixture('co')
+
+    input.focus()
+    type(input, 'zzz')
+    press(input, 'Escape')
+
+    expect(input.value).toBe('Colombia')
+    expect(hidden.value).toBe('co')
+
+    type(input, 'jap')
+    input.blur()
+
+    expect(input.value).toBe('Colombia')
+  })
+
+  it('clears the value when the text is emptied, and only then', () => {
+    const { input, hidden } = selectFixture('co')
+    const valueChange = vi.fn()
+
+    hidden.addEventListener('change', valueChange)
+    input.focus()
+    type(input, '  ')
+    input.blur()
+
+    expect(hidden.value).toBe('')
+    expect(input.value).toBe('')
+    expect(valueChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows every option again after a filtered list closes', () => {
+    const { input, list } = selectFixture('co')
+
+    input.focus()
+    type(input, 'jap')
+
+    expect(visibleLabels(list)).toEqual(['Japan'])
+
+    press(input, 'Escape')
+    input.blur()
+    input.focus()
+
+    expect(visibleLabels(list)).toEqual(['Colombia', 'Japan', 'Peru'])
+  })
+
+  it('reverts on Enter without an active option and lets the form submit the shown choice', () => {
+    const { input } = selectFixture('co')
+
+    input.focus()
+    type(input, 'zzz')
+    const enter = press(input, 'Enter')
+
+    expect(enter.defaultPrevented).toBe(false)
+    expect(input.value).toBe('Colombia')
+  })
+
+  it('refuses disabled options', () => {
+    const { input, hidden, list } = selectFixture('co')
+    const peru = list.querySelector<HTMLElement>('[data-value="pe"]')
+
+    input.focus()
+    peru?.click()
+
+    expect(hidden.value).toBe('co')
+  })
+
+  it('restores the first value on reset without change events', () => {
+    vi.useFakeTimers()
+    const form = document.createElement('form')
+    const { input, hidden } = selectFixture('co', form)
+    const valueChange = vi.fn()
+
+    input.focus()
+    type(input, 'jap')
+    press(input, 'ArrowDown')
+    press(input, 'Enter')
+    hidden.addEventListener('change', valueChange)
+    form.reset()
+    vi.runAllTimers()
+
+    expect(hidden.value).toBe('co')
+    expect(input.value).toBe('Colombia')
+    expect(valueChange).not.toHaveBeenCalled()
+  })
+
+  it('shows the label of a value set by the application', async () => {
+    const { input, hidden } = selectFixture()
+
+    hidden.value = 'jp'
+    await Promise.resolve()
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(input.value).toBe('Japan')
+  })
+
+  it('tracks the choice and late labels while focused without overwriting a query', async () => {
+    const { input, hidden, list } = selectFixture('co')
+
+    input.focus()
+    hidden.value = 'br'
+    await Promise.resolve()
+    expect(input.value).toBe('br')
+
+    list.insertAdjacentHTML('beforeend', '<button type="button" role="option" data-value="br">Brazil</button>')
+    await Promise.resolve()
+    expect(input.value).toBe('Brazil')
+    expect(list.hidden).toBe(false)
+
+    type(input, 'col')
+    hidden.value = 'jp'
+    await Promise.resolve()
+    expect(input.value).toBe('col')
+    expect(visibleLabels(list)).toEqual(['Colombia'])
+
+    press(input, 'Escape')
+    expect(input.value).toBe('Japan')
+  })
+
+  it('preserves composing text when the application updates the choice', async () => {
+    const { input, hidden } = selectFixture('co')
+
+    input.focus()
+    input.dispatchEvent(new CompositionEvent('compositionstart'))
+    type(input, 'に')
+    hidden.value = 'jp'
+    await Promise.resolve()
+    expect(input.value).toBe('に')
+
+    input.dispatchEvent(new CompositionEvent('compositionend'))
+    input.blur()
+    expect(input.value).toBe('Japan')
+  })
+
+  it('keeps a separately disabled submission control disabled when the field is enabled again', async () => {
+    const form = document.createElement('form')
+    const { input, hidden } = selectFixture('co', form)
+
+    hidden.disabled = true
+    input.disabled = true
+    await Promise.resolve()
+    input.disabled = false
+    await Promise.resolve()
+
+    expect(hidden.disabled).toBe(true)
+    expect(new FormData(form).has('country')).toBe(false)
+  })
+
+  it('shows a value that no option carries as text', () => {
+    const { input } = selectFixture('br')
+
+    expect(input.value).toBe('br')
+  })
+})
+
+const partsFixture = ({ mode = 'text', value = '' }: { mode?: 'select' | 'text'; value?: string } = {}) => {
+  const root = document.createElement('div')
+  const field =
+    mode === 'select'
+      ? `<input role="combobox"><input type="hidden" data-ui-combobox-value name="country" value="${value}">`
+      : `<input role="combobox" name="country" value="${value}">`
+
+  root.innerHTML = `${field}
+    <button aria-label="Clear country" data-ui-combobox-clear hidden type="button">x</button>
+    <div role="listbox">
+      <button role="option" data-value="co">Colombia</button>
+      <button role="option" data-value="jp">Japan</button>
+    </div>
+    <div data-message="No countries match" data-state="closed" data-ui-combobox-empty role="status"></div>`
+  document.body.append(root)
+  const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
+  const clear = root.querySelector<HTMLButtonElement>('[data-ui-combobox-clear]')
+  const status = root.querySelector<HTMLElement>('[data-ui-combobox-empty]')
+  const list = root.querySelector<HTMLElement>('[role="listbox"]')
+
+  if (!input || !clear || !status || !list) throw new Error('Missing Combobox parts fixture')
+  const controller = createLumenComboboxController(root)
+
+  cleanups.push(controller.destroy)
+  return { root, input, clear, status, list, controller }
+}
+
+describe('Combobox clear button and no-match status', () => {
+  it('shows the clear button only while an editable field has text', async () => {
+    const { input, clear } = partsFixture()
+
+    expect(clear.hidden).toBe(true)
+
+    input.focus()
+    type(input, 'col')
+
+    expect(clear.hidden).toBe(false)
+
+    type(input, '')
+
+    expect(clear.hidden).toBe(true)
+
+    type(input, 'col')
+    input.readOnly = true
+    await Promise.resolve()
+
+    expect(clear.hidden).toBe(true)
+  })
+
+  it('clears free text with input and change events, closes the list and keeps focus', () => {
+    const { input, clear, list } = partsFixture({ value: 'Colombia' })
+    const change = vi.fn()
+
+    expect(clear.hidden).toBe(false)
+
+    input.addEventListener('change', change)
+    input.focus()
+    clear.click()
+
+    expect(input.value).toBe('')
+    expect(change).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(input)
+    expect(list.hidden).toBe(true)
+    expect(clear.hidden).toBe(true)
+  })
+
+  it('keeps focus in the input when the clear button is pressed', () => {
+    const { clear } = partsFixture({ value: 'Colombia' })
+    const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+
+    clear.dispatchEvent(press)
+
+    expect(press.defaultPrevented).toBe(true)
+  })
+
+  it('dismisses the popup with Escape from the clear button before an enclosing control', () => {
+    const { input, clear, list } = partsFixture({ mode: 'select', value: 'co' })
+
+    input.focus()
+    type(input, 'jap')
+    clear.focus()
+    expect(list.hidden).toBe(false)
+    expect(press(clear, 'Escape', { isComposing: true }).defaultPrevented).toBe(false)
+    expect(press(clear, 'Escape').defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(input)
+    expect(input.value).toBe('Colombia')
+    expect(list.hidden).toBe(true)
+    expect(press(input, 'Escape').defaultPrevented).toBe(false)
+  })
+
+  it('clears the choice in select mode', () => {
+    const form = document.createElement('form')
+    const { input, clear, root } = partsFixture({ mode: 'select', value: 'jp' })
+    const hidden = root.querySelector<HTMLInputElement>('input[type="hidden"]')
+    const valueChange = vi.fn()
+
+    document.body.append(form)
+    form.append(root)
+    hidden?.addEventListener('change', valueChange)
+
+    expect(input.value).toBe('Japan')
+    expect(clear.hidden).toBe(false)
+
+    clear.click()
+
+    expect(hidden?.value).toBe('')
+    expect(input.value).toBe('')
+    expect(new FormData(form).get('country')).toBe('')
+    expect(valueChange).toHaveBeenCalledTimes(1)
+    expect(clear.hidden).toBe(true)
+  })
+
+  it('leaves a click the application cancelled alone', () => {
+    const { input, clear, root } = partsFixture({ value: 'Colombia' })
+
+    root.addEventListener(
+      'click',
+      event => {
+        event.preventDefault()
+      },
+      { capture: true }
+    )
+    clear.click()
+
+    expect(input.value).toBe('Colombia')
+  })
+
+  it('swaps the list for the status message while a typed query matches nothing', () => {
+    const { input, list, status } = partsFixture()
+
+    input.focus()
+
+    expect(status.textContent).toBe('')
+    expect(status.dataset.state).toBe('closed')
+
+    type(input, 'zzz')
+
+    expect(status.textContent).toBe('No countries match')
+    expect(status.dataset.state).toBe('open')
+    expect(list.hidden).toBe(true)
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+
+    type(input, 'ja')
+
+    expect(status.textContent).toBe('')
+    expect(list.hidden).toBe(false)
+    expect(input.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('closes the status with Escape and leaves Enter to the form', () => {
+    const { input, status } = partsFixture()
+
+    input.focus()
+    type(input, 'zzz')
+
+    expect(press(input, 'Enter').defaultPrevented).toBe(false)
+
+    const escapeEvent = press(input, 'Escape')
+
+    expect(escapeEvent.defaultPrevented).toBe(true)
+    expect(status.textContent).toBe('')
+    expect(status.dataset.state).toBe('closed')
+  })
+
+  it('reverts select-mode text and empties the status when the list closes', () => {
+    const { input, status } = partsFixture({ mode: 'select', value: 'co' })
+
+    input.focus()
+    type(input, 'zzz')
+
+    expect(status.textContent).toBe('No countries match')
+
+    input.blur()
+
+    expect(input.value).toBe('Colombia')
+    expect(status.textContent).toBe('')
+  })
+
+  it('keeps the empty list without a message', () => {
+    const { input, list, status } = partsFixture()
+
+    status.removeAttribute('data-message')
+    input.focus()
+    type(input, 'zzz')
+
+    expect(status.textContent).toBe('')
+    expect(list.hidden).toBe(false)
+  })
+
+  it('hides the clear button and empties the status on destroy', () => {
+    const { input, clear, status, controller } = partsFixture({ value: 'zz' })
+
+    input.focus()
+    type(input, 'zzz')
+    controller.destroy()
+
+    expect(clear.hidden).toBe(true)
+    expect(status.textContent).toBe('')
+  })
 })

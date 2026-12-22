@@ -1,0 +1,10 @@
+.lumen-support-feedback {
+  display: grid;
+  gap: var(--ui-space-lg, 1rem);
+  width: min(100%, 38rem);
+  color: hsl(var(--ink));
+}
+
+.lumen-support-feedback > :last-child {
+  justify-self: start;
+}

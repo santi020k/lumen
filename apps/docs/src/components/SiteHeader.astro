@@ -49,7 +49,7 @@ const componentCount = documentedComponentCount
         <span class="docs-header-github__label">GitHub</span>
       </Link>
 
-      <div class="docs-theme-controls" aria-label="Theme controls">
+      <div class="docs-theme-controls" role="group" aria-label="Theme controls">
         <div class="docs-theme-picker">
           <ThemePicker id="site-color-theme" />
         </div>
@@ -77,16 +77,49 @@ const componentCount = documentedComponentCount
 
     siteHeaderScrollController = new AbortController()
 
+    const { signal } = siteHeaderScrollController
+    const root = document.documentElement
+    // Phones: hide the header while reading downward and restore it on any upward scroll, so the
+    // wrapped header and navigation never cover a fixed share of a small screen.
+    const compact = window.matchMedia('(max-width: 840px)')
+    let lastY = window.scrollY
+
+    delete root.dataset.docsHeaderHidden
+
+    const syncVisibility = (): void => {
+      const y = window.scrollY
+      const delta = y - lastY
+
+      if (!compact.matches || y < 160 || document.querySelector('.docs-site-header :focus-within, dialog[open]')) {
+        delete root.dataset.docsHeaderHidden
+      } else if (delta > 6) {
+        root.dataset.docsHeaderHidden = 'true'
+      } else if (delta < -6) {
+        delete root.dataset.docsHeaderHidden
+      }
+
+      if (Math.abs(delta) > 6 || y < 160) lastY = y
+    }
+
     const onScroll = () => {
       header.dataset.scrolled = String(window.scrollY > 8)
+
+      syncVisibility()
     }
 
     onScroll()
 
-    window.addEventListener('scroll', onScroll, {
-      passive: true,
-      signal: siteHeaderScrollController.signal
-    })
+    window.addEventListener('scroll', onScroll, { passive: true, signal })
+
+    compact.addEventListener('change', syncVisibility, { signal })
+
+    header.addEventListener(
+      'focusin',
+      () => {
+        delete root.dataset.docsHeaderHidden
+      },
+      { signal }
+    )
   }
 
   initSiteHeader()

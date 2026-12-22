@@ -172,6 +172,7 @@ export const dioxusThemePresets = [
   'Voltage',
   'Signal',
   'Studio',
+  'Mono',
   'Aura'
 ] as const
 
@@ -196,9 +197,9 @@ fn App() -> Element {
 }`
 
 export const dioxusIconExample = `rsx! {
-    // A constant keeps only the icons you use in the binary.
+    // Constants work with or without the icon-names feature.
     Icon { icon: &icons::lucide::TRASH, label: "Delete" }
-    // A name resolves at runtime from the full Lucide catalog.
+    // Runtime names require the default icon-names feature.
     Icon { name: "trash", size: IconSize::Lg }
     // Brand icons need the brand-icons feature.
     Icon { name: "brand:github", label: "GitHub" }
@@ -210,17 +211,17 @@ ${dioxusCrate.name} = { version = "${dioxusCrate.requirement}", features = ["bra
 export const dioxusRendererNotes: DioxusRendererNote[] = [
   {
     description:
-      'Dioxus Native reports click, mouse, keyboard, and input events, but no pointer, hover, scroll, wheel, resize, double-click, submit, or mounted events yet. Hover cards and tooltips open on click, focus, or a controlled open prop; drags use mouse events; scroll-linked components take controlled values; and roving focus updates the tab stop without moving DOM focus.',
+      'Dioxus Native reports clicks, mouse movement, keyboard input, and text edits. Hover cards can open on click. Use a controlled open prop for tooltips and controlled values for scroll-linked components. In Tabs, arrow keys move the selection while DOM focus stays on the original trigger.',
     title: 'Events and focus'
   },
   {
     description:
-      'Blitz draws inline SVG as an image, so Lumen CSS does not reach it: icons and chart marks keep their default colors and cannot be clicked. Chart legends, data tables, and the HTML-based charts work fully.',
+      'Charts and icons use colors from the nearest LumenTheme. For custom colors, pass the same ThemeBuilderTokens to native_svg_palette and theme_builder_style. CSS alone cannot reach isolated SVG images. Use action menus, legends, and data tables to explore values because SVG marks cannot receive clicks.',
     title: 'SVG icons and charts'
   },
   {
     description:
-      'Checkbox and Switch render as <button role="checkbox"> and <button role="switch"> with aria-checked on every renderer, because Blitz ignores appearance: none on native inputs. A named, checked control also renders a hidden input, so forms still submit its value.',
+      'Checkbox and Switch render as buttons with their respective ARIA roles and aria-checked state. Native draws the check marks and switch thumbs as child elements. A named, checked control also renders a hidden input so forms submit its value.',
     title: 'Checkbox and Switch'
   },
   {

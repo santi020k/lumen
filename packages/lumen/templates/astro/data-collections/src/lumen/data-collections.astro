@@ -1,24 +1,24 @@
 ---
-import { Command, DataTable, Pagination, Tree, TreeGrid, VirtualList } from '@santi020k/lumen-astro'
+import { Command, DataTable, Input, Pagination, TableCell, Tree, TreeGrid, VirtualList } from '@santi020k/lumen-astro'
 ---
 
 <section class="lumen-recipe lumen-recipe--data-collections">
   <Command>
-    <input type="search" placeholder="Filter records" />
+    <Input aria-label="Filter records" type="search" placeholder="Filter records" />
     <button data-ui-command-item type="button">Open docs</button>
   </Command>
   <DataTable>
     <table>
       <thead>
         <tr>
-          <th class="ui-table__cell--title" scope="col">Name</th>
-          <th scope="col">Status</th>
+          <TableCell header record="title">Name</TableCell>
+          <TableCell header>Status</TableCell>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="ui-table__cell--title">Docs</td>
-          <td>Ready</td>
+          <TableCell record="title">Docs</TableCell>
+          <TableCell>Ready</TableCell>
         </tr>
       </tbody>
     </table>

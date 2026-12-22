@@ -7,7 +7,7 @@ export struct ArkUISectionHeaderExample {
   @Builder addProject() { LumenButton({label:'Add project',onPress:()=>{this.count++}}) }
   build() {
     Column({ space: 16 }) {
-      LumenSectionHeader({title:'Projects',subtitle:'Work your team is shaping',count:String(this.count),actions:this.addProject})
+      LumenSectionHeader({title:'Projects',subtitle:'Work your team is shaping',count:String(this.count),helpLabel:'Which projects?',helpMessage:'Includes projects shared with your team.',inlineHelp:true,actions:this.addProject})
     }.width('100%')
   }
 }

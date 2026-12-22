@@ -1,0 +1,16 @@
+---
+/**
+ * Puts the visitor's stored or system theme on `<html>` before first paint. Render it early in
+ * `<head>` and give it the `storageKey` your `ThemeToggle` uses.
+ */
+import { createLumenThemeScript, type LumenThemeScriptOptions } from '@santi020k/lumen-core'
+
+interface Props extends LumenThemeScriptOptions {
+  /** Nonce for a Content Security Policy that allows inline scripts by nonce. */
+  nonce?: string | undefined
+}
+
+const { nonce, ...options } = Astro.props
+---
+
+<script is:inline nonce={nonce} set:html={createLumenThemeScript(options)} />

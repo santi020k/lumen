@@ -1,7 +1,7 @@
 //! `FormattedDate` and `FormattedNumber`.
 //!
-//! Number formatting uses Unicode ICU/CLDR data on every renderer, including Dioxus Native,
-//! without a JavaScript runtime. The default English contract retains its existing rounding.
+//! With `locale-data`, Unicode ICU/CLDR data works on every renderer, including Dioxus Native.
+//! The English formatter remains available with no default features.
 
 use dioxus::prelude::*;
 
@@ -99,7 +99,7 @@ pub struct FormattedNumberProps {
     /// Maximum fraction digits, clamped to 0 through 20 and never below the minimum.
     pub maximum_fraction_digits: Option<f64>,
     /// BCP 47 locale, including a Unicode numbering-system extension. Defaults to English;
-    /// malformed or unsupported language tags also use English.
+    /// malformed or unsupported tags and builds without `locale-data` use English.
     #[props(into)]
     pub locale: Option<String>,
     /// Text shown when `value` is not a finite number.
@@ -162,7 +162,25 @@ pub fn FormattedNumber(props: FormattedNumberProps) -> Element {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(feature = "locale-data")))]
+#[test]
+fn english_fallback_keeps_machine_values_and_long_readings() {
+    let html = dioxus_ssr::render_element(rsx! {
+        FormattedNumber {
+            value: 1234.5,
+            locale: "de-DE",
+            format: FormattedNumberFormat::Unit,
+            unit: "kilometer",
+        }
+        FormattedNumber { value: "invalid", locale: "fr", fallback: "Unavailable" }
+    });
+    assert!(html.contains(r#"value="1234.5""#), "{html}");
+    assert!(html.contains("1,234.5 km"), "{html}");
+    assert!(html.contains("1,234.5 kilometers"), "{html}");
+    assert!(html.contains("Unavailable"), "{html}");
+}
+
+#[cfg(all(test, feature = "locale-data"))]
 mod tests {
     use super::*;
     use crate::inputs::number_field_host::set_scripting_for_tests;

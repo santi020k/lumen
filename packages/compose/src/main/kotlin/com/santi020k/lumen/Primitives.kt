@@ -3,6 +3,7 @@ package com.santi020k.lumen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,6 +59,8 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +70,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -90,14 +102,31 @@ enum class LumenTextVariant {
     Title
 }
 
+/** Shared accessibility breakpoint for controls and layouts that need room for enlarged labels. */
+@Composable
+fun lumenUsesLargeText(): Boolean = LocalDensity.current.fontScale >= 2f
+
 @Composable
 fun LumenText(
     text: String,
     modifier: Modifier = Modifier,
     variant: LumenTextVariant = LumenTextVariant.Body,
-    tone: LumenTextTone = LumenTextTone.Default
+    tone: LumenTextTone = LumenTextTone.Default,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
+    textAlign: TextAlign? = null,
+    autoSize: TextAutoSize? = null
 ) {
-    Text(text = text, modifier = modifier, color = lumenTextToneColor(tone), style = lumenTextVariantStyle(variant))
+    Text(
+        text = text,
+        modifier = modifier,
+        color = lumenTextToneColor(tone),
+        style = lumenTextVariantStyle(variant),
+        maxLines = maxLines.coerceAtLeast(1),
+        overflow = overflow,
+        textAlign = textAlign,
+        autoSize = autoSize
+    )
 }
 
 /**
@@ -110,9 +139,22 @@ fun LumenText(
     text: AnnotatedString,
     modifier: Modifier = Modifier,
     variant: LumenTextVariant = LumenTextVariant.Body,
-    tone: LumenTextTone = LumenTextTone.Default
+    tone: LumenTextTone = LumenTextTone.Default,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
+    textAlign: TextAlign? = null,
+    autoSize: TextAutoSize? = null
 ) {
-    Text(text = text, modifier = modifier, color = lumenTextToneColor(tone), style = lumenTextVariantStyle(variant))
+    Text(
+        text = text,
+        modifier = modifier,
+        color = lumenTextToneColor(tone),
+        style = lumenTextVariantStyle(variant),
+        maxLines = maxLines.coerceAtLeast(1),
+        overflow = overflow,
+        textAlign = textAlign,
+        autoSize = autoSize
+    )
 }
 
 /** A [LumenText] tone's color; the default tone inherits a control's content color inside one. */
@@ -248,7 +290,7 @@ fun LumenIcon(
 
 @Composable
 fun LumenIcon(
-    name: LumenIconName,
+    name: LumenIconResource,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     size: LumenIconSize = LumenIconSize.Md,
@@ -263,15 +305,15 @@ fun LumenIcon(
 }
 
 /**
- * The painter for a Lumen catalog icon, for slots that take a [Painter], such as [LumenImage] or a
+ * The painter for a Lumen icon, for slots that take a [Painter], such as [LumenImage] or a
  * Material `Icon`. The artwork is drawn in black; tint it where it is shown.
  */
 @Composable
-fun lumenIconPainter(name: LumenIconName): Painter = painterResource(name.resourceId)
+fun lumenIconPainter(name: LumenIconResource): Painter = painterResource(name.id)
 
-/** A catalog icon as an [ImageVector], for models that hold vectors, such as navigation items. */
+/** An icon as an [ImageVector], for models that hold vectors, such as navigation items. */
 @Composable
-internal fun lumenIconVector(name: LumenIconName): ImageVector = ImageVector.vectorResource(name.resourceId)
+internal fun lumenIconVector(name: LumenIconResource): ImageVector = ImageVector.vectorResource(name.id)
 
 @Immutable
 data class LumenIconButtonMetrics(
@@ -355,7 +397,7 @@ fun LumenIconButton(
 
 @Composable
 fun LumenIconButton(
-    name: LumenIconName,
+    name: LumenIconResource,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -732,16 +774,19 @@ fun LumenTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     placeholder: String? = null,
     description: String? = null,
-    readOnly: Boolean = false
+    readOnly: Boolean = false,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default
 ) {
     val metrics = LumenButtonMetrics.resolve(size)
     val isInvalid = resolveLumenFieldError(error, errorMessage)
+    val invalidLabel = errorMessage ?: stringResource(R.string.lumen_invalid_value)
 
     LumenStackedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.semantics {
-            if (isInvalid) error(errorMessage ?: "Invalid value")
+            if (isInvalid) error(invalidLabel)
         },
         label = label,
         enabled = enabled,
@@ -751,7 +796,52 @@ fun LumenTextField(
         messageIsError = errorMessage != null,
         placeholder = placeholder,
         minHeight = metrics.minHeight,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         visualTransformation = visualTransformation
+    )
+}
+
+/**
+ * State-based input. The caller owns selection, composition and restoration via [state].
+ * [inputTransformation] filters user edits and [outputTransformation] formats only the display.
+ */
+@Composable
+fun LumenTextField(
+    state: TextFieldState,
+    label: String,
+    modifier: Modifier = Modifier,
+    size: LumenControlSize = LumenControlSize.Md,
+    error: Boolean = false,
+    errorMessage: String? = null,
+    enabled: Boolean = true,
+    placeholder: String? = null,
+    description: String? = null,
+    readOnly: Boolean = false,
+    inputTransformation: InputTransformation? = null,
+    outputTransformation: OutputTransformation? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onKeyboardAction: KeyboardActionHandler? = null
+) {
+    val invalid = resolveLumenFieldError(error, errorMessage)
+    val invalidLabel = errorMessage ?: stringResource(R.string.lumen_invalid_value)
+    LumenStackedTextField(
+        state = state,
+        modifier = modifier.semantics { if (invalid) error(invalidLabel) },
+        label = label,
+        enabled = enabled,
+        readOnly = readOnly,
+        invalid = invalid,
+        message = lumenFieldSupportingText(description, errorMessage),
+        messageIsError = errorMessage != null,
+        placeholder = placeholder,
+        minHeight = LumenButtonMetrics.resolve(size).minHeight,
+        inputTransformation = inputTransformation,
+        outputTransformation = outputTransformation,
+        lineLimits = lineLimits,
+        keyboardOptions = keyboardOptions,
+        onKeyboardAction = onKeyboardAction
     )
 }
 
@@ -877,11 +967,6 @@ fun LumenBadge(
     }
 }
 
-enum class LumenDividerOrientation {
-    Horizontal,
-    Vertical
-}
-
 /** The web separator's shortest vertical rule, 1.5rem. */
 internal val LumenDividerVerticalMinHeight: Dp = 24.dp
 
@@ -898,7 +983,7 @@ internal fun lumenDividerThickness(theme: LumenNamedTheme?): Dp = lumenStructura
 @Composable
 fun LumenDivider(
     modifier: Modifier = Modifier,
-    orientation: LumenDividerOrientation = LumenDividerOrientation.Horizontal
+    orientation: Orientation = Orientation.Horizontal
 ) {
     // Inside a toolbar a divider separates groups across the toolbar's direction.
     val toolbar = LocalLumenToolbar.current
@@ -909,8 +994,8 @@ fun LumenDivider(
     val colors = LocalLumenTheme.current.colors
     val thickness = lumenDividerThickness(LocalLumenNamedTheme.current)
     val size = when (orientation) {
-        LumenDividerOrientation.Horizontal -> Modifier.fillMaxWidth().height(thickness)
-        LumenDividerOrientation.Vertical -> Modifier
+        Orientation.Horizontal -> Modifier.fillMaxWidth().height(thickness)
+        Orientation.Vertical -> Modifier
             .heightIn(min = LumenDividerVerticalMinHeight)
             .fillMaxHeight()
             .width(thickness)

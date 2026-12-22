@@ -24,10 +24,10 @@ const LumenDoorStairwellIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M12 17v-3a1 1 0 011-1h6" />
-      <Path d="M19 17h-9a1 1 0 00-1 1v3" />
-      <Path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
-      <Path d="M19 9h-3a1 1 0 00-1 1v3" />
+      <Path d="M12 17v-3a1 1 0 0 1 1-1h6" />
+      <Path d="M19 17h-9a1 1 0 0 0-1 1v3" />
+      <Path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16" />
+      <Path d="M19 9h-3a1 1 0 0 0-1 1v3" />
       <Path d="M22 21H2" />
   </Svg>
 )

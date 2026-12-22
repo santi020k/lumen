@@ -53,6 +53,30 @@ internal data class LumenTooltipStyle(val fill: Color, val text: Color)
 internal fun lumenTooltipStyle(colors: LumenColorPalette): LumenTooltipStyle =
     LumenTooltipStyle(fill = colors.ink, text = colors.canvas)
 
+/** Localized help shared by a section's help action and a tooltip on another control. */
+@Immutable
+data class LumenHelpTopic(
+    val label: String,
+    val message: String,
+    val expandedLabel: String = "Expanded",
+    val collapsedLabel: String = "Collapsed"
+) {
+    init {
+        require(label.isNotBlank() && message.isNotBlank())
+        require(expandedLabel.isNotBlank() && collapsedLabel.isNotBlank())
+    }
+}
+
+/** The anchor supplies its own accessible name. The tooltip displays the topic's explanation. */
+@Composable
+fun LumenTooltip(
+    topic: LumenHelpTopic,
+    modifier: Modifier = Modifier,
+    state: LumenTooltipState = rememberLumenTooltipState(),
+    enabled: Boolean = true,
+    content: @Composable () -> Unit
+) = LumenTooltip(topic.message, modifier, state, enabled, content)
+
 /**
  * Native long-press, pointer, and focus help in a compact inverted bubble: 12 sp medium canvas
  * text on ink, the small radius, and at most [LumenTooltipMaxWidth] wide. The anchor still needs

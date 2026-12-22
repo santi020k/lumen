@@ -24,8 +24,8 @@ const LumenDiagramFlowHorizontalIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M8 12h.5a3.5 3.5 0 013.5 3.5 3.5 3.5 0 003.5 3.5h.5" />
-      <Path d="M8.5 12A3.5 3.5 0 0012 8.5 3.5 3.5 0 0115.5 5h.5" />
+      <Path d="M8 12h.5a3.5 3.5 0 0 1 3.5 3.5 3.5 3.5 0 0 0 3.5 3.5h.5" />
+      <Path d="M8.5 12A3.5 3.5 0 0 0 12 8.5 3.5 3.5 0 0 1 15.5 5h.5" />
       <Rect x="16" y="16" width="6" height="6" rx="1" />
       <Rect x="16" y="2" width="6" height="6" rx="1" />
       <Rect x="2" y="9" width="6" height="6" rx="1" />

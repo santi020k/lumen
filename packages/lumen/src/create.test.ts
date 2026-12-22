@@ -102,9 +102,9 @@ describe('Lumen Create file plans', () => {
   })
 
   it.each([
-    { framework: 'astro', dependency: 'astro', version: '^7.4.13' },
-    { framework: 'react', dependency: 'vite', version: '^8.4.0' },
-    { framework: 'elements', dependency: 'vite', version: '^8.4.0' }
+    { framework: 'astro', dependency: 'astro', version: '^7.5.2' },
+    { framework: 'react', dependency: 'vite', version: '^8.4.4' },
+    { framework: 'elements', dependency: 'vite', version: '^8.4.4' }
   ] as const)(
     'uses the validated $dependency toolchain for $framework starters',
     async ({ framework, dependency, version }) => {
@@ -115,13 +115,23 @@ describe('Lumen Create file plans', () => {
     }
   )
 
-  it('uses independently published React and React DOM type versions', async () => {
+  it('matches React to React DOM on the web and uses their published type versions', async () => {
     const plan = await planLumenProject(createLumenConfig({ framework: 'react' }))
     const manifest = plan.files.find(file => file.path === 'package.json')
 
-    expect(manifest?.source).toContain('"@types/react": "19.3.3"')
+    expect(manifest?.source).toContain('"react": "19.3.1"')
+
+    expect(manifest?.source).toContain('"react-dom": "19.3.1"')
+
+    expect(manifest?.source).toContain('"@types/react": "19.3.4"')
 
     expect(manifest?.source).toContain('"@types/react-dom": "19.3.0"')
+  })
+
+  it('reports the minimum compile SDK when adding Lumen to a Compose app', async () => {
+    const plan = await planLumenProject(createLumenConfig({ framework: 'compose' }))
+
+    expect(plan.instructions.join(' ')).toContain('compile SDK 37.1 or newer')
   })
 
   it('pins native dependencies to their release manifest versions', async () => {
@@ -134,9 +144,15 @@ describe('Lumen Create file plans', () => {
 
     expect(file?.source).toContain('"react-native-svg": "15.16.0"')
 
-    expect(file?.source).toContain('"expo": "58.1.0"')
+    expect(file?.source).toContain('"expo": "58.1.4"')
 
-    expect(file?.source).toContain('"@types/react": "19.3.3"')
+    expect(file?.source).toContain('"react": "19.3.0"')
+
+    expect(file?.source).toContain('"react-native": "0.88.2"')
+
+    expect(file?.source).toContain('"typescript": "~6.0.3"')
+
+    expect(file?.source).toContain('"@types/react": "19.3.4"')
 
     expect(file?.source).not.toContain('datetimepicker')
   })

@@ -42,58 +42,66 @@ grid. Records and condensed tables set `container-type: inline-size`, so a table
 shrink-to-fit parent, such as an `inline-grid` or a `width: max-content` box, needs a definite
 width.
 
-Write an ordinary table. Table restores the semantics the stacked display drops: it adds `table`,
+Write an ordinary table, with `TableCell` for its cells in Astro and React. Table restores the
+semantics the stacked display drops: it adds `table`,
 `rowgroup`, `row`, `columnheader`, `rowheader` and `cell` roles where none is written, and copies each
 column header's text into its body cells' `data-label`, which the records CSS shows as the cell's
 label. React and Elements apply this when the table mounts and keep it current as rows change; Astro
 applies it through the `UIPrimitives` runtime.
 
-```html
-<table>
-  <caption>Upcoming collections</caption>
-  <thead>
-    <tr>
-      <th class="ui-table__cell--title" scope="col">Client</th>
-      <th scope="col">Due</th>
-      <th data-numeric="true" scope="col">Amount</th>
-      <th scope="col"><span class="ui-sr-only">Actions</span></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td class="ui-table__cell--title">
-        <a class="ui-table__row-link" href="/collections/42">Example studio</a>
-        <span class="ui-table__meta">Invoice 42</span>
-      </td>
-      <td>Dec 4</td>
-      <td class="ui-table__cell--trailing" data-numeric="true">$1,240.00</td>
-      <td class="ui-table__cell--actions"><!-- icon button or menu trigger --></td>
-    </tr>
-  </tbody>
-</table>
+```astro
+<Table layout="records">
+  <table>
+    <caption>Upcoming collections</caption>
+    <thead>
+      <tr>
+        <TableCell header record="title">Client</TableCell>
+        <TableCell header>Due</TableCell>
+        <TableCell header numeric>Amount</TableCell>
+        <TableCell header><VisuallyHidden>Actions</VisuallyHidden></TableCell>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <TableCell record="title">
+          <a class="ui-table__row-link" href="/collections/42">Example studio</a>
+          <span class="ui-table__meta">Invoice 42</span>
+        </TableCell>
+        <TableCell>Dec 4</TableCell>
+        <TableCell numeric record="trailing">$1,240.00</TableCell>
+        <TableCell record="actions"><!-- icon button or menu trigger --></TableCell>
+      </tr>
+    </tbody>
+  </table>
+</Table>
 ```
 
+`TableCell` renders the native `td`, or a `th` with `header`, and writes the record classes below.
+Elements and Dioxus write them on native cells: `record="title"` is `class="ui-table__cell--title"`,
+`numeric` is `data-numeric="true"`, and a header is `<th scope="col">`.
+
 Roles, `data-label` attributes and `ui-table__label` children you write yourself are kept, so pages
-that render without the runtime can still write them; the complete typed React composition is
+that render without the runtime can still write them, with `TableCell label`; the complete typed React composition is
 [record-table.tsx](../apps/next-smoke/app/consumer-recipes/record-table.tsx). `data-label=""` hides a
 cell's label. The roles keep each value paired with its column header for assistive technology, and
 the generated labels carry empty alternative text so it doesn't hear them twice. Each record card
 reads like a list row:
 
-- `ui-table__cell--title` leads the first line. Without it, a `th` in the row, or else the first
-  plain cell of a row with trailing or action cells, takes that place.
-- `ui-table__cell--trailing` holds the key figure, such as an amount, at the end of that line.
-- `ui-table__cell--actions` hugs the row's buttons or menu trigger at the end of the first line,
-  without a label.
-- `ui-table__cell--meta` takes a full-width muted line under the first line, and
-  `ui-table__cell--wide` a full-width line among the labeled cells.
+- `record="title"` (`ui-table__cell--title`) leads the first line. Without it, a `th` in the row, or
+  else the first plain cell of a row with trailing or action cells, takes that place.
+- `record="trailing"` (`ui-table__cell--trailing`) holds the key figure, such as an amount, at the
+  end of that line.
+- `record="actions"` (`ui-table__cell--actions`) hugs the row's buttons or menu trigger at the end
+  of the first line, without a label.
+- `record="meta"` (`ui-table__cell--meta`) takes a full-width muted line under the first line, and
+  `record="wide"` (`ui-table__cell--wide`) a full-width line among the labeled cells.
 - Every other cell shows its column label. Labels on title, trailing, actions and meta cells are
   hidden.
 
 Put a secondary line inside a cell with `ui-table__meta`. Link the record's title with
 `ui-table__row-link`: its hit area covers the row, so the row opens without a click handler, while
 buttons and links in other cells stay on top and keep working. Set `data-numeric="true"` on number
-cells and their headers for end alignment and tabular figures. Cells flow in a wrapping row, so a
+cells and their headers (`TableCell numeric`) for end alignment and tabular figures. Cells flow in a wrapping row, so a
 value too long to share a line, such as an email address, takes its own line; values wrap without
 truncation and keep whole words where they fit.
 
@@ -108,7 +116,7 @@ CSS-generated strings.
 
 Use this layout for operational records. Keep spreadsheet previews, multi-level headers, row and
 column spans, and tables that depend on side-by-side numeric comparison in the default scroll
-layout, or use `layout="condensed"` to keep the grid and hide `ui-table__cell--secondary` columns
+layout, or use `layout="condensed"` to keep the grid and hide `secondary` cells
 while the table is narrow, as records does too; repeat their values in the title cell inside
 `ui-table__meta ui-table__narrow`. Pagination is composed outside the table. The layout does not add
 sorting, filtering, or virtualization; sorting and selection remain DataTable contracts, and
@@ -182,6 +190,47 @@ from horizontal to vertical. Use LumenButton, LumenSlider, and other public cont
 Keep crop geometry, undo history, photo rendering, draft ownership, and export coordination in the
 application. Do not copy fixed preview sizes between products. Verify minimum-height windows,
 landscape, split view, large text, and long localized action labels in the consuming editor.
+
+## Searchable icon picker for macOS
+
+Copy [SearchableIconPicker.swift](../packages/lumen/templates/swiftui/SearchableIconPicker.swift)
+from the Lumen package into your macOS target. The picker is a template, not part of the Swift
+package, and is marked `@available(macOS 14, *)`: gate it with `if #available(macOS 14, *)` when
+the target still supports macOS 13. It opens a single-selection popover with focus in the search
+field. Supply identifiable options, a selection
+binding, a display name and an icon view. An optional `detail` closure adds a second line to each result.
+Typing filters the names and preserves the order of the supplied options. Up and Down highlight a
+match while focus stays in the search field, so they work with macOS Keyboard navigation off, and
+VoiceOver announces each highlighted match. Up from the first match keeps it highlighted. Return
+chooses the highlighted match, or else the first one, which VoiceOver then announces. With Keyboard navigation on, Tab also reaches the
+result buttons, which Return and Space activate. Escape closes the popover.
+
+## macOS desktop shell and menu-bar panel
+
+In the Apple Playground for macOS, choose **Examples → Open Desktop Recipes**. The
+[SwiftUI example](../apps/playground-apple/Sources/LumenApplePlayground/PlaygroundExamplesView.swift)
+uses a native `NavigationSplitView` with a branded header, a `LumenSearchField`, and
+`LumenListRow` navigation grouped by `LumenSectionHeader`. Keep search and the status footer
+outside the sidebar's `ScrollView`. The window owns the selected destination and the search
+query, so filtering the sidebar leaves the current detail open.
+
+In the recipe window, enable **Preferences → Show in menu bar** to try the activity panel.
+Host the panel in a native `MenuBarExtra` with `.menuBarExtraStyle(.window)`, and apply the
+Lumen theme at the scene root. Give the panel a stable frame, scroll the activity body inside
+it, and put the **Open Desktop Recipes** action below the scroll view so it stays visible.
+Size the frame for your app's content and verify that longer lists can scroll without resizing
+the menu-bar window.
+
+In **Preferences → Activity history**, the info icon opens contextual help through
+`LumenTooltip`. The adjacent choice button hosts a `LumenListBox` in a `.lumenPopover`.
+Supply an accessible name for the info icon and keep the selected value in a binding.
+`autoFocus: true` moves keyboard focus to the list and highlights the current choice when
+the popover opens. The selection updates the **Activity** view, and **Done** dismisses the popover.
+
+The **Templates** destination shows a searchable grid built with `LumenSearchField`,
+actionable `LumenCard` tiles, and `LumenEmptyState`. Search matches names and categories.
+Each card has one action, and the selected template remains selected when it is filtered
+out of the grid.
 
 ## Executable consumer workflows
 
@@ -465,7 +514,8 @@ const actions: DataTableColumn = {
 <DataTable columns={[...columns, actions]} rows={invoices} getRowLabel={invoiceLabel} selectable />
 ```
 
-In Astro and Elements, place the DropdownMenu inside an `ui-table__cell--actions` cell. Each control
+In Astro, place the DropdownMenu inside a `TableCell record="actions"`; in Elements, inside a
+`ui-table__cell--actions` cell. Each control
 in a record is a separate Tab stop. DataTable adds no row click handler, so menu, selection and
 disclosure activation never compete. To make a whole row open its record, give the record's title
 link `ui-table__row-link` instead of adding a click handler: the link stays the single keyboard stop
@@ -805,7 +855,8 @@ collapse the header menu, and show `BackToTop`; the sheet itself opens and close
   `Prose`, `PageNav`, and an "On this page" outline from 80rem. Below 48rem the sidebar collapses
   and **Browse documentation** opens it as a sheet.
 - `marketing-shell`: a `SiteHeader` that collapses its links behind its own menu, an example `Hero`
-  and feature cards, a `SiteFooter`, and `BackToTop`.
+  and feature cards, a `SiteFooter` with `SiteFooterGroup` link groups and a colophon, and
+  `BackToTop`.
 
 Each shell renders its navigation once. The collapsing sidebar and its trigger share Lumen's fixed
 48rem breakpoint, so the shell stylesheets switch their grid at the same width; keep them in step if

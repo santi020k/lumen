@@ -99,8 +99,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="aura"],
   :root[data-lumen-preset="aura"],
-  :root[data-theme][data-lumen-preset="aura"],
-  [data-theme][data-lumen-preset="aura"] {
+  [data-theme][data-lumen-preset="aura"],
+  :root[data-theme][data-lumen-preset="aura"] {
     color-scheme: var(--_aura-scheme);
     --canvas: var(--_aura-canvas);
     --surface: var(--_aura-surface);
@@ -140,6 +140,16 @@
       var(--_aura-glow-lg-light) hsl(var(--brand-solid) / var(--_aura-glow-lg-alpha));
     --ui-brand-fill: var(--_aura-brand-fill);
     /* END:generated-appearance */
+  }
+
+  :where([data-lumen-preset="aura"]):not([data-ui-motion]) {
+    --_ui-motion-scale: 1.2;
+    --ui-press-scale: 0.95;
+    --ui-hover-lift: -4px;
+    --ui-spring-move: var(--ui-spring-bouncy);
+    --ui-spring-move-duration: var(--ui-spring-bouncy-duration);
+    --ui-spring-press: var(--ui-spring-bouncy);
+    --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
   }
 }
 

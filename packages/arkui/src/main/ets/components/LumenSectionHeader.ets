@@ -1,6 +1,11 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 import { LumenBadge } from './LumenBadge'
+import { LumenButton } from './LumenButton'
+import { LumenPopover } from './LumenPopover'
+import { LumenText } from './LumenText'
+import { LumenButtonIntent, LumenTextTone } from './Styles'
+import { lumenSectionHasHelp } from './Display'
 
 /** Readable section identity with independently accessible trailing actions. */
 @Component
@@ -8,6 +13,14 @@ export struct LumenSectionHeader {
   @Require @Prop title: string = ''
   @Prop subtitle: string = ''
   @Prop count: string = ''
+  @Prop helpLabel: string = ''
+  @Prop helpMessage: string = ''
+  @Prop inlineHelp: boolean = false
+  @Prop expandedLabel: string = 'Expanded'
+  @Prop collapsedLabel: string = 'Collapsed'
+  @Prop closeLabel: string = 'Close'
+  @State private helpOpen: boolean = false
+  @State private needsInline: boolean = false
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
   @Builder emptyContent() {}
   @BuilderParam actions: () => void = this.emptyContent
@@ -15,7 +28,7 @@ export struct LumenSectionHeader {
   build() {
     Row({ space: LumenSpacing.lg }) {
       Column({ space: LumenSpacing.xs }) {
-        Text(this.title).fontFamily(this.lumenTheme.fontFamily)
+        Text(this.title).fontFamily(this.lumenTheme.headingFamily)
           .fontSize(LumenTypography.xlSize).fontWeight(LumenTypography.semiboldWeight)
           .fontColor(this.lumenTheme.colors.ink)
         if (this.count.length > 0) {
@@ -24,6 +37,23 @@ export struct LumenSectionHeader {
         if (this.subtitle.length > 0) {
           Text(this.subtitle).fontFamily(this.lumenTheme.fontFamily)
             .fontSize(LumenTypography.smSize).fontColor(this.lumenTheme.colors.inkMuted)
+        }
+        if (lumenSectionHasHelp(this.helpLabel, this.helpMessage)) {
+          if (this.inlineHelp || this.needsInline) {
+            LumenButton({ label: this.helpLabel, intent: LumenButtonIntent.Quiet,
+              onPress: () => { this.helpOpen = !this.helpOpen } })
+              .accessibilityDescription(this.helpOpen ? this.expandedLabel : this.collapsedLabel)
+            if (this.helpOpen) {
+              LumenText({ text: this.helpMessage, tone: LumenTextTone.Soft })
+            }
+          } else {
+            LumenPopover({ label: this.helpLabel, open: this.helpOpen, closeLabel: this.closeLabel,
+              expandedLabel: this.expandedLabel, collapsedLabel: this.collapsedLabel,
+              onOpenChange: (open: boolean) => { this.helpOpen = open },
+              onPresentationError: () => { this.needsInline = true } }) {
+              LumenText({ text: this.helpMessage, tone: LumenTextTone.Soft })
+            }
+          }
         }
       }
       .alignItems(HorizontalAlign.Start)

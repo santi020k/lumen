@@ -2,6 +2,7 @@
 //! dialogs, search dialogs, menus, popovers, tooltips, tours, and confirmation popovers. Open
 //! states and `RouteProgress` are checked in `overlays_behavior.rs`, and the enhanced search dialog
 //! in `overlays_search_dialog.rs`. See `tests/support/mod.rs` for the normalization rules.
+// cspell:words encontrada
 
 mod support;
 
@@ -332,6 +333,30 @@ fn cases() -> Vec<(&'static str, Element)> {
                     p { "Changes are saved locally." }
                 }
             },
+        ),
+        (
+            "error-state-not-found",
+            rsx! {
+                ErrorState { home_href: "/", kind: ErrorStateKind::NotFound, layout: ErrorStateLayout::Page }
+            },
+        ),
+        (
+            "error-state-not-found-localized",
+            rsx! {
+                ErrorState {
+                    actions: rsx! { Button { "Buscar" } },
+                    description: "",
+                    heading_level: 1,
+                    home_href: "https://example.com",
+                    home_label: "Ir al inicio",
+                    kind: ErrorStateKind::NotFound,
+                    title: "Página no encontrada",
+                }
+            },
+        ),
+        (
+            "error-state-unsafe-home",
+            rsx! { ErrorState { home_href: "javascript:alert(1)", title: "Something went wrong" } },
         ),
         (
             "error-state-polite-page",

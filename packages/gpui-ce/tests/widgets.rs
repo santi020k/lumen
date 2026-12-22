@@ -317,6 +317,16 @@ impl Render for Agent {
                     .status_label("Writing a reply")
                     .child("The release branch is green."),
             )
+            .child(
+                MessageActions::new("response-actions")
+                    .feedback(Some(MessageFeedback::Positive))
+                    .on_action(|_, _, _| {}),
+            )
+            .child(
+                PromptSuggestions::new("starters", [PromptSuggestion::new("Summarize")])
+                    .on_select(|_, _, _| {}),
+            )
+            .child(SourceCitation::new("reference", "Build log", "log:42").on_open(|_, _, _| {}))
             .child(Stat::new("Pass rate", "98.4%").trend("+2.1%", StatTrendTone::Success))
             .child(Badge::new("Beta").tone(BadgeTone::Brand))
     }
@@ -329,6 +339,22 @@ fn agent(app: &mut TestApp) -> TestAppWindow<Agent> {
         approval: ApprovalCardStatus::Pending,
         responses: Vec::new(),
     })
+}
+
+#[test]
+fn response_controls_expose_names_and_feedback_state() {
+    let mut app = app(LumenPreset::Default, LumenScheme::Light);
+    let mut window = agent(&mut app);
+    assert_eq!(find(&mut window, "Build log").1.role(), Role::Button);
+    assert_eq!(find(&mut window, "Summarize").1.role(), Role::Button);
+    assert_eq!(
+        find(&mut window, "Helpful").1.toggled(),
+        Some(Toggled::True)
+    );
+    assert_eq!(
+        find(&mut window, "Unhelpful").1.toggled(),
+        Some(Toggled::False)
+    );
 }
 
 #[test]

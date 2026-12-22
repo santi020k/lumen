@@ -4,24 +4,34 @@
     "reactNative": {
       "package": "@santi020k/lumen-react-native",
       "sourceDirectory": "packages/react-native/src",
-      "publicEntrypoints": ["index.ts", "datetime.ts"]
+      "publicEntrypoints": ["index.ts", "datetime.ts", "phone.ts"]
     },
     "swiftUI": {
       "package": "LumenUI",
       "sourceDirectory": "packages/swift/Sources/LumenUI",
-      "additionalSourceDirectories": ["packages/swift-widget/Sources/LumenWidgetUI"]
+      "additionalSourceDirectories": [
+        "packages/swift/Sources/LumenTokens",
+        "packages/swift/Sources/LumenIcons",
+        "packages/swift/Sources/LumenPhone",
+        "packages/swift/Sources/LumenFonts",
+        "packages/swift-widget/Sources/LumenWidgetUI"
+      ]
     },
     "compose": {
       "package": "com.santi020k:lumen-compose",
       "sourceDirectory": "packages/compose/src/main/kotlin/com/santi020k/lumen",
-      "additionalSourceDirectories": ["packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear"],
+      "additionalSourceDirectories": [
+        "packages/compose/phone/src/main/kotlin/com/santi020k/lumen",
+        "packages/compose/qr/src/main/kotlin/com/santi020k/lumen",
+        "packages/compose/wear/src/main/kotlin/com/santi020k/lumen/wear"
+      ],
       "toolchain": {
-        "androidGradlePlugin": "9.5.0",
-        "compileSdk": 37,
-        "gradle": "9.8.0",
+        "androidGradlePlugin": "9.5.3",
+        "compileSdk": 37.1,
+        "gradle": "9.9.4",
         "instrumentationApi": 35,
         "jdk": 21,
-        "kotlin": "2.4.21",
+        "kotlin": "2.5.0",
         "minSdk": 23
       }
     },
@@ -1795,6 +1805,38 @@
       "contract": "Token-aware URL action backed by SwiftUI native link opening",
       "accessibility": "Preserves the native link role, visible label, focus behavior, and disabled state",
       "symbol": "LumenLink"
+    },
+    {
+      "id": "about-header",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "visionOS"],
+      "contract": "App mark, short story, and version line at the top of an About screen",
+      "accessibility": "Centers readable text that wraps at every Dynamic Type size and lets the version be selected",
+      "symbol": "LumenAboutHeader"
+    },
+    {
+      "id": "external-link-row",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "visionOS"],
+      "contract": "Settings row that opens a website, terms, or privacy page with an external indicator",
+      "accessibility": "Reads as one link with the row title as its label; the indicator is decorative",
+      "symbol": "LumenExternalLinkRow"
+    },
+    {
+      "id": "diagnostics-controls",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "visionOS"],
+      "contract": "Diagnostic report export through the share sheet and destructive clearing behind a confirmation, with a failure alert",
+      "accessibility": "Labels both actions, disables clearing when nothing is stored, and confirms the destructive action",
+      "symbol": "LumenDiagnosticsControls"
+    },
+    {
+      "id": "feedback-form",
+      "adapter": "swiftUI",
+      "platforms": ["iOS", "macOS", "visionOS"],
+      "contract": "Bug or idea form with subject, details and optional email limits, validation, loading submit, and success and failure alerts",
+      "accessibility": "Labels every field, keeps submit disabled until the draft is valid, and announces loading and the result",
+      "symbol": "LumenFeedbackForm"
     },
     {
       "id": "tab-bar-minimization",

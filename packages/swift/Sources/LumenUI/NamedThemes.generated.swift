@@ -90,7 +90,7 @@ public extension LumenNamedTheme {
         lightChartBrand: nil, darkChartBrand: nil,
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Manrope", resource: "Manrope", headingWeight: 700, headingTracking: -0.03),
+        typography: .init(family: "Manrope", headingWeight: 700, headingTracking: -0.03),
         controlShape: .pill,
         elevation: .soft,
         borderWidth: 1,
@@ -140,7 +140,7 @@ public extension LumenNamedTheme {
         lightChartBrand: nil, darkChartBrand: nil,
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.025),
+        typography: .init(family: "Inter", headingWeight: 600, headingTracking: -0.025),
         controlShape: .rounded,
         elevation: .ring,
         borderWidth: 1,
@@ -190,12 +190,12 @@ public extension LumenNamedTheme {
         lightChartBrand: nil, darkChartBrand: nil,
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Bricolage Grotesque", resource: "BricolageGrotesque", headingWeight: 800, headingTracking: -0.035),
+        typography: .init(family: "Bricolage Grotesque", headingWeight: 800, headingTracking: -0.035),
         controlShape: .rounded,
         elevation: .offset,
         borderWidth: 1.5,
         density: .comfortable
-    )
+    ).withMotionIntensity(.expressive)
 
     static let classic = LumenNamedTheme(
         light: LumenColorPalette(
@@ -240,7 +240,7 @@ public extension LumenNamedTheme {
         lightChartBrand: Color(red: 0.054902, green: 0.376471, blue: 0.466667), darkChartBrand: Color(red: 0.564706, green: 0.850980, blue: 0.878431),
         lightOnSuccess: Color(red: 1.000000, green: 1.000000, blue: 1.000000), darkOnSuccess: Color(red: 0.070588, green: 0.086275, blue: 0.090196),
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Montserrat", resource: "Montserrat", headingWeight: 700, headingTracking: 0),
+        typography: .init(family: "Montserrat", headingWeight: 700, headingTracking: 0),
         flatCards: true
     )
 
@@ -287,13 +287,64 @@ public extension LumenNamedTheme {
         lightChartBrand: Color(red: 0.066667, green: 0.372549, blue: 0.772549), darkChartBrand: Color(red: 0.419608, green: 0.670588, blue: 0.980392),
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Inter", resource: "Inter", headingWeight: 600, headingTracking: -0.02),
+        typography: .init(family: "Inter", headingWeight: 600, headingTracking: -0.02),
         controlShape: .rounded,
         elevation: .ring,
         borderWidth: 1,
         density: .compact,
         flatCards: true
-    )
+    ).withMotionIntensity(.calm)
+
+    static let mono = LumenNamedTheme(
+        light: LumenColorPalette(
+            canvas: Color(red: 0.980392, green: 0.980392, blue: 0.980392),
+            surface: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+            surfaceMuted: Color(red: 0.960784, green: 0.960784, blue: 0.960784),
+            surfaceStrong: Color(red: 0.909804, green: 0.909804, blue: 0.909804),
+            line: Color(red: 0.800000, green: 0.800000, blue: 0.800000),
+            ink: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
+            inkSoft: Color(red: 0.301961, green: 0.301961, blue: 0.301961),
+            inkMuted: Color(red: 0.400000, green: 0.400000, blue: 0.400000),
+            brand: Color(red: 0.035294, green: 0.447059, blue: 0.392157),
+            brandSolid: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
+            brandSoft: Color(red: 0.905882, green: 0.976471, blue: 0.960784),
+            onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+            accent: Color(red: 0.270588, green: 0.176471, blue: 0.745098),
+            success: Color(red: 0.074510, green: 0.447059, blue: 0.211765),
+            warning: Color(red: 0.623529, green: 0.321569, blue: 0.015686),
+            danger: Color(red: 0.756863, green: 0.121569, blue: 0.121569),
+            onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
+        ),
+        dark: LumenColorPalette(
+            canvas: Color(red: 0.039216, green: 0.039216, blue: 0.039216),
+            surface: Color(red: 0.070588, green: 0.070588, blue: 0.070588),
+            surfaceMuted: Color(red: 0.101961, green: 0.101961, blue: 0.101961),
+            surfaceStrong: Color(red: 0.149020, green: 0.149020, blue: 0.149020),
+            line: Color(red: 0.258824, green: 0.258824, blue: 0.258824),
+            ink: Color(red: 0.949020, green: 0.949020, blue: 0.949020),
+            inkSoft: Color(red: 0.760784, green: 0.760784, blue: 0.760784),
+            inkMuted: Color(red: 0.639216, green: 0.639216, blue: 0.639216),
+            brand: Color(red: 0.396078, green: 0.886275, blue: 0.760784),
+            brandSolid: Color(red: 0.949020, green: 0.949020, blue: 0.949020),
+            brandSoft: Color(red: 0.050980, green: 0.207843, blue: 0.176471),
+            onBrand: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
+            accent: Color(red: 0.698039, green: 0.611765, blue: 0.988235),
+            success: Color(red: 0.231373, green: 0.807843, blue: 0.443137),
+            warning: Color(red: 0.964706, green: 0.682353, blue: 0.192157),
+            danger: Color(red: 0.956863, green: 0.443137, blue: 0.443137),
+            onDanger: Color(red: 0.090196, green: 0.090196, blue: 0.090196)
+        ),
+        radii: .init(sm: 0, md: 0, lg: 0), serifHeadings: false, inkActions: false,
+        lightChartBrand: Color(red: 0.035294, green: 0.447059, blue: 0.392157), darkChartBrand: Color(red: 0.396078, green: 0.886275, blue: 0.760784),
+        lightOnSuccess: nil, darkOnSuccess: nil,
+        lightStatusText: nil, darkStatusText: nil,
+        typography: .init(family: "JetBrains Mono", headingWeight: 700, headingTracking: 0),
+        controlShape: .rounded,
+        elevation: .ring,
+        borderWidth: 1,
+        density: .compact,
+        flatCards: true
+    ).withMotionIntensity(.calm)
 
     static let aura = LumenNamedTheme(
         light: LumenColorPalette(
@@ -338,57 +389,57 @@ public extension LumenNamedTheme {
         lightChartBrand: nil, darkChartBrand: nil,
         lightOnSuccess: nil, darkOnSuccess: nil,
         lightStatusText: nil, darkStatusText: nil,
-        typography: .init(family: "Geist", resource: "Geist", headingWeight: 600, headingTracking: -0.03),
+        typography: .init(family: "Geist", headingWeight: 600, headingTracking: -0.03),
         controlShape: .rounded,
         elevation: .glow,
         borderWidth: 1,
         density: .comfortable,
         brandGradient: LumenBrandGradient(angle: 135, light: [Color(red: 0.427451, green: 0.172549, blue: 0.866667), Color(red: 0.298039, green: 0.247059, blue: 0.850980), Color(red: 0.082353, green: 0.309804, blue: 0.835294)], dark: [Color(red: 0.701961, green: 0.549020, blue: 0.972549), Color(red: 0.576471, green: 0.568627, blue: 0.968627), Color(red: 0.431373, green: 0.592157, blue: 0.968627)])
-    )
+    ).withMotionIntensity(.expressive)
 
     static let santi020k = LumenNamedTheme(
         light: LumenColorPalette(
-            canvas: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-            surface: Color(red: 0.960784, green: 0.960784, blue: 0.960784),
-            surfaceMuted: Color(red: 0.949020, green: 0.949020, blue: 0.949020),
-            surfaceStrong: Color(red: 0.929412, green: 0.929412, blue: 0.929412),
-            line: Color(red: 0.890196, green: 0.890196, blue: 0.890196),
-            ink: Color(red: 0.090196, green: 0.090196, blue: 0.090196),
-            inkSoft: Color(red: 0.149020, green: 0.149020, blue: 0.149020),
-            inkMuted: Color(red: 0.149020, green: 0.149020, blue: 0.149020),
-            brand: Color(red: 0.388235, green: 0.098039, blue: 0.745098),
-            brandSolid: Color(red: 0.349020, green: 0.074510, blue: 0.682353),
-            brandSoft: Color(red: 0.949020, green: 0.949020, blue: 0.949020),
+            canvas: Color(red: 0.980392, green: 0.980392, blue: 0.980392),
+            surface: Color(red: 0.949020, green: 0.949020, blue: 0.949020),
+            surfaceMuted: Color(red: 0.921569, green: 0.921569, blue: 0.921569),
+            surfaceStrong: Color(red: 0.909804, green: 0.909804, blue: 0.909804),
+            line: Color(red: 0.870588, green: 0.870588, blue: 0.870588),
+            ink: Color(red: 0.219608, green: 0.219608, blue: 0.219608),
+            inkSoft: Color(red: 0.321569, green: 0.321569, blue: 0.321569),
+            inkMuted: Color(red: 0.321569, green: 0.321569, blue: 0.321569),
+            brand: Color(red: 0.419608, green: 0.274510, blue: 0.627451),
+            brandSolid: Color(red: 0.360784, green: 0.223529, blue: 0.556863),
+            brandSoft: Color(red: 0.921569, green: 0.921569, blue: 0.921569),
             onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-            accent: Color(red: 0.439216, green: 0.188235, blue: 0.690196),
-            success: Color(red: 0.160784, green: 0.658824, blue: 0.278431),
-            warning: Color(red: 0.756863, green: 0.478431, blue: 0.062745),
-            danger: Color(red: 0.749020, green: 0.227451, blue: 0.168627),
+            accent: Color(red: 0.400000, green: 0.258824, blue: 0.603922),
+            success: Color(red: 0.188235, green: 0.411765, blue: 0.286275),
+            warning: Color(red: 0.509804, green: 0.337255, blue: 0.109804),
+            danger: Color(red: 0.627451, green: 0.258824, blue: 0.250980),
             onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
         ),
         dark: LumenColorPalette(
-            canvas: Color(red: 0.039216, green: 0.039216, blue: 0.039216),
-            surface: Color(red: 0.078431, green: 0.078431, blue: 0.078431),
-            surfaceMuted: Color(red: 0.101961, green: 0.101961, blue: 0.101961),
-            surfaceStrong: Color(red: 0.141176, green: 0.141176, blue: 0.141176),
-            line: Color(red: 0.200000, green: 0.200000, blue: 0.200000),
-            ink: Color(red: 0.850980, green: 0.850980, blue: 0.850980),
-            inkSoft: Color(red: 0.670588, green: 0.670588, blue: 0.670588),
-            inkMuted: Color(red: 0.670588, green: 0.670588, blue: 0.670588),
-            brand: Color(red: 0.705882, green: 0.552941, blue: 0.968627),
-            brandSolid: Color(red: 0.352941, green: 0.058824, blue: 0.858824),
-            brandSoft: Color(red: 0.109804, green: 0.109804, blue: 0.109804),
+            canvas: Color(red: 0.078431, green: 0.078431, blue: 0.078431),
+            surface: Color(red: 0.121569, green: 0.121569, blue: 0.121569),
+            surfaceMuted: Color(red: 0.141176, green: 0.141176, blue: 0.141176),
+            surfaceStrong: Color(red: 0.168627, green: 0.168627, blue: 0.168627),
+            line: Color(red: 0.219608, green: 0.219608, blue: 0.219608),
+            ink: Color(red: 0.780392, green: 0.780392, blue: 0.780392),
+            inkSoft: Color(red: 0.690196, green: 0.690196, blue: 0.690196),
+            inkMuted: Color(red: 0.690196, green: 0.690196, blue: 0.690196),
+            brand: Color(red: 0.737255, green: 0.627451, blue: 0.952941),
+            brandSolid: Color(red: 0.411765, green: 0.278431, blue: 0.619608),
+            brandSoft: Color(red: 0.141176, green: 0.141176, blue: 0.141176),
             onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
-            accent: Color(red: 0.705882, green: 0.552941, blue: 0.968627),
-            success: Color(red: 0.494118, green: 0.682353, blue: 0.643137),
-            warning: Color(red: 0.909804, green: 0.701961, blue: 0.290196),
-            danger: Color(red: 0.917647, green: 0.411765, blue: 0.384314),
-            onDanger: Color(red: 0.039216, green: 0.039216, blue: 0.039216)
+            accent: Color(red: 0.737255, green: 0.627451, blue: 0.952941),
+            success: Color(red: 0.529412, green: 0.709804, blue: 0.611765),
+            warning: Color(red: 0.827451, green: 0.678431, blue: 0.450980),
+            danger: Color(red: 0.870588, green: 0.545098, blue: 0.529412),
+            onDanger: Color(red: 0.078431, green: 0.078431, blue: 0.078431)
         ),
         radii: nil, serifHeadings: false, inkActions: true,
-        lightChartBrand: Color(red: 0.388235, green: 0.098039, blue: 0.745098), darkChartBrand: Color(red: 0.580392, green: 0.364706, blue: 0.956863),
-        lightOnSuccess: Color(red: 0.000000, green: 0.000000, blue: 0.000000), darkOnSuccess: Color(red: 0.039216, green: 0.039216, blue: 0.039216),
-        lightStatusText: Color(red: 0.090196, green: 0.090196, blue: 0.090196), darkStatusText: nil,
-        typography: .init(family: "Inter", resource: "Inter")
+        lightChartBrand: Color(red: 0.419608, green: 0.274510, blue: 0.627451), darkChartBrand: Color(red: 0.701961, green: 0.600000, blue: 0.901961),
+        lightOnSuccess: Color(red: 1.000000, green: 1.000000, blue: 1.000000), darkOnSuccess: Color(red: 0.078431, green: 0.078431, blue: 0.078431),
+        lightStatusText: Color(red: 0.219608, green: 0.219608, blue: 0.219608), darkStatusText: nil,
+        typography: .init(family: "Inter")
     )
 }

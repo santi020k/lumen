@@ -11,7 +11,32 @@ use dioxus::prelude::*;
 use super::SelectOption;
 use crate::class::compose;
 use crate::hooks::{Controllable, use_controllable};
+use crate::icons::{icon_svg, lucide};
 use crate::overlay::{DismissLayer, focus_element, wrap_index};
+use crate::{Button, ButtonSize, ButtonVariant};
+
+/// What a [`Combobox`] field holds, like lumen-react's `mode`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ComboboxMode {
+    /// Free text: the input submits what it shows, and choosing an option writes its value.
+    #[default]
+    Text,
+    /// A searchable choice: the input shows the chosen option's label, a hidden input submits its
+    /// value under `name`, typed text reverts when the list closes, and emptying the text clears
+    /// the choice.
+    Select,
+}
+
+impl ComboboxMode {
+    /// The `data-mode` value: `select`, or `None` for text mode.
+    pub fn data_mode(self) -> Option<&'static str> {
+        match self {
+            Self::Text => None,
+            Self::Select => Some("select"),
+        }
+    }
+}
 
 /// Props for [`Combobox`].
 #[derive(Props, Clone, PartialEq)]
@@ -28,14 +53,32 @@ pub struct ComboboxProps {
     /// are skipped by the arrow keys and ignore clicks.
     #[props(default)]
     pub options: Vec<SelectOption>,
-    /// Controlled text. Leave unset to let the combobox keep its own text.
+    /// Text mode or select mode. Defaults to [`ComboboxMode::Text`].
+    #[props(default)]
+    pub mode: ComboboxMode,
+    /// Controlled value: the text in text mode, the chosen option's value in select mode. Leave
+    /// unset to let the combobox keep its own value.
     #[props(into)]
     pub value: Option<String>,
-    /// Initial text when uncontrolled.
+    /// Initial value when uncontrolled.
     #[props(default, into)]
     pub default_value: String,
-    /// Called with the new text on every edit and when an option is chosen.
+    /// Called with the new value: in text mode on every edit and when an option is chosen, in
+    /// select mode when the choice changes.
     pub on_value_change: Option<EventHandler<String>>,
+    /// Form field name. Text mode puts it on the input; select mode puts it on the hidden input
+    /// that submits the chosen value.
+    #[props(into)]
+    pub name: Option<String>,
+    /// Accessible name of an in-field clear button, shown while an editable field has a value. It
+    /// empties the text, or the choice in select mode, and returns focus to the input. Leave unset,
+    /// or blank, for no button.
+    #[props(into)]
+    pub clear_label: Option<String>,
+    /// Shown in place of the list, and announced politely, while a typed query matches no option.
+    /// Leave unset to keep the empty list.
+    #[props(into)]
+    pub empty_message: Option<String>,
     /// Id of the input. Defaults to `{list}-input`.
     #[props(into)]
     pub id: Option<String>,
@@ -92,6 +135,19 @@ pub(crate) fn combobox_matches(option: &SelectOption, query: &str) -> bool {
     query.is_empty()
         || option.label.to_lowercase().contains(query)
         || option.value.to_lowercase().contains(query)
+}
+
+/// The label shown for a chosen value in select mode: the option's label, the value itself when
+/// no option carries it, or nothing for an empty value.
+pub(crate) fn combobox_label_for(options: &[SelectOption], value: &str) -> String {
+    if value.is_empty() {
+        return String::new();
+    }
+
+    options
+        .iter()
+        .find(|option| option.value == value)
+        .map_or_else(|| value.to_string(), |option| option.label.clone())
 }
 
 /// The options that stay visible for the typed text, in order.
@@ -154,6 +210,10 @@ fn has_shortcut_modifier(event: &KeyboardEvent) -> bool {
 #[derive(Clone, Copy)]
 struct ComboboxState {
     value: Controllable<String>,
+    /// Select mode: the text typed since the list last closed, or `None` while the input shows the
+    /// chosen label.
+    draft: Signal<Option<String>>,
+    selecting: bool,
     open: Signal<bool>,
     active: Signal<Option<String>>,
     composing: Signal<bool>,
@@ -170,6 +230,21 @@ impl ComboboxState {
         if self.active.peek().is_some() {
             self.active.set(None);
         }
+
+        if !self.selecting {
+            return;
+        }
+
+        // Select mode: emptied text clears the choice; any other typed text reverts to the label.
+        let Some(draft) = self.draft.peek().clone() else {
+            return;
+        };
+
+        self.draft.set(None);
+
+        if js_trim(&draft).is_empty() {
+            self.value.set(String::new());
+        }
     }
 
     fn open_list(mut self) {
@@ -184,6 +259,30 @@ impl ComboboxState {
         }
 
         self.value.set(option.value.clone());
+
+        if self.selecting && self.draft.peek().is_some() {
+            let mut draft = self.draft;
+            draft.set(None);
+        }
+
+        focus_element(self.input.peek().clone());
+        self.close();
+    }
+
+    /// Empties the text in text mode, or the choice in select mode, like lumen-react's clear
+    /// button.
+    fn clear(self) {
+        if self.locked {
+            return;
+        }
+
+        self.value.set(String::new());
+
+        if self.selecting && self.draft.peek().is_some() {
+            let mut draft = self.draft;
+            draft.set(None);
+        }
+
         focus_element(self.input.peek().clone());
         self.close();
     }
@@ -199,6 +298,8 @@ impl ComboboxState {
 ///
 /// The input submits its text with a form when you pass `name`. The open list renders in place,
 /// without the `popover` attribute, after a [`DismissLayer`] that closes it on an outside click.
+/// `clear_label` adds an in-field clear button while an editable field has a value, and
+/// `empty_message` replaces the list with a polite status while a typed query matches nothing.
 #[component]
 pub fn Combobox(props: ComboboxProps) -> Element {
     let value = use_controllable(
@@ -206,6 +307,8 @@ pub fn Combobox(props: ComboboxProps) -> Element {
         || props.default_value.clone(),
         props.on_value_change,
     );
+    let draft = use_signal(|| None::<String>);
+    let selecting = props.mode == ComboboxMode::Select;
     let open = use_signal(|| false);
     let active = use_signal(|| None::<String>);
     let composing = use_signal(|| false);
@@ -214,6 +317,8 @@ pub fn Combobox(props: ComboboxProps) -> Element {
     let locked = props.disabled || props.readonly;
     let state = ComboboxState {
         value,
+        draft,
+        selecting,
         open,
         active,
         composing,
@@ -225,8 +330,36 @@ pub fn Combobox(props: ComboboxProps) -> Element {
     let input_id = props.id.clone().unwrap_or_else(|| format!("{list}-input"));
     let label = props.label.clone().filter(|label| !label.is_empty());
     let current = value.get();
-    let visible = combobox_visible(&props.options, &current);
+    // Select mode filters by the typed text only, so opening the list shows every option.
+    let query_text = if selecting {
+        draft.read().clone().unwrap_or_default()
+    } else {
+        current.clone()
+    };
+    let shown = if selecting {
+        draft
+            .read()
+            .clone()
+            .unwrap_or_else(|| combobox_label_for(&props.options, &current))
+    } else {
+        current.clone()
+    };
+    let visible = combobox_visible(&props.options, &query_text);
     let expanded = *open.read() && !locked;
+    let empty_message = props
+        .empty_message
+        .clone()
+        .filter(|message| !message.is_empty());
+    // With a message, a typed query that matches nothing swaps the list for a status popup.
+    let show_empty = empty_message.is_some()
+        && expanded
+        && !combobox_query(&query_text).is_empty()
+        && visible.is_empty();
+    let list_open = expanded && !show_empty;
+    let clear_label = props
+        .clear_label
+        .clone()
+        .filter(|label| !js_trim(label).is_empty() && !shown.is_empty() && !locked);
     let active_index = combobox_active_index(&visible, active.read().as_deref());
     // The active option only counts while the list is open, like lumen-react's `activeId`.
     let selected = active_index.filter(|_| expanded);
@@ -261,7 +394,11 @@ pub fn Combobox(props: ComboboxProps) -> Element {
     let wrapper_class = compose([Some("ui-combobox"), props.wrapper_class.as_deref()]);
 
     rsx! {
-        div { class: wrapper_class, "data-ui-combobox": "true",
+        div {
+            class: wrapper_class,
+            "data-mode": props.mode.data_mode(),
+            "data-ui-combobox": "true",
+            "data-ui-owner": "dioxus",
             if expanded {
                 DismissLayer { on_dismiss: move |()| state.close() }
             }
@@ -277,21 +414,29 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                 aria_activedescendant: active_id,
                 aria_autocomplete: "list",
                 aria_controls: list.clone(),
-                aria_expanded: if expanded { "true" } else { "false" },
+                aria_expanded: if list_open { "true" } else { "false" },
                 aria_label: props.aria_label.clone(),
                 aria_labelledby: props.aria_labelledby.clone(),
+                autocomplete: selecting.then_some("off"),
                 class: input_class,
                 disabled: props.disabled,
                 id: input_id.clone(),
+                name: if selecting { None } else { props.name.clone() },
                 readonly: props.readonly,
                 role: "combobox",
                 r#type: props.r#type.clone(),
-                value: current,
+                value: shown,
                 oninput: move |event: FormEvent| {
                     let mut active = state.active;
                     let mut open = state.open;
 
-                    state.value.set(event.value());
+                    if state.selecting {
+                        let mut draft = state.draft;
+                        draft.set(Some(event.value()));
+                    } else {
+                        state.value.set(event.value());
+                    }
+
                     active.set(None);
                     open.set(true);
                 },
@@ -332,7 +477,11 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                         return;
                     }
 
-                    let text = state.value.peek();
+                    let text = if state.selecting {
+                        state.draft.peek().clone().unwrap_or_default()
+                    } else {
+                        state.value.peek()
+                    };
                     let visible = combobox_visible(&options, &text);
                     let expanded = *state.open.peek();
                     let current = combobox_active_index(&visible, state.active.peek().as_deref())
@@ -364,6 +513,10 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                             if let Some(index) = current {
                                 event.prevent_default();
                                 state.select(visible[index]);
+                            } else if expanded && state.selecting {
+                                // Reverts typed text and keeps Enter's default action, like
+                                // lumen-react.
+                                state.close();
                             }
                         }
                         // Dioxus Native has no blur events; leaving with Tab closes the list.
@@ -377,11 +530,35 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                 },
                 ..props.attributes,
             }
+            if let Some(clear_label) = clear_label {
+                Button {
+                    aria_label: clear_label,
+                    class: "ui-combobox__clear",
+                    "data-ui-combobox-clear": "true",
+                    size: ButtonSize::Icon,
+                    variant: ButtonVariant::Ghost,
+                    onclick: move |event: MouseEvent| {
+                        // Keeps focus in the input on Dioxus Native, like the options.
+                        event.prevent_default();
+                        state.clear();
+                    },
+                    {icon_svg(&lucide::X, "ui-combobox__clear-icon")}
+                }
+            }
+            if selecting {
+                input {
+                    "data-ui-combobox-value": "true",
+                    disabled: props.disabled,
+                    name: props.name.clone(),
+                    r#type: "hidden",
+                    value: current.clone(),
+                }
+            }
             div {
                 aria_label: props.aria_label.clone(),
                 aria_labelledby: list_labelledby,
                 class: "ui-combobox__list",
-                hidden: !expanded,
+                hidden: !list_open,
                 id: list.clone(),
                 role: "listbox",
                 for (index, option) in visible.into_iter().enumerate() {
@@ -413,6 +590,16 @@ pub fn Combobox(props: ComboboxProps) -> Element {
                     }
                 }
             }
+            if let Some(message) = empty_message {
+                div {
+                    class: "ui-combobox__empty",
+                    "data-state": if show_empty { "open" } else { "closed" },
+                    role: "status",
+                    if show_empty {
+                        "{message}"
+                    }
+                }
+            }
         }
     }
 }
@@ -420,8 +607,8 @@ pub fn Combobox(props: ComboboxProps) -> Element {
 #[cfg(test)]
 mod tests {
     use super::{
-        SelectOption, combobox_active_index, combobox_matches, combobox_query, combobox_step,
-        combobox_visible, js_trim,
+        ComboboxMode, SelectOption, combobox_active_index, combobox_label_for, combobox_matches,
+        combobox_query, combobox_step, combobox_visible, js_trim,
     };
 
     fn options() -> Vec<SelectOption> {
@@ -498,6 +685,19 @@ mod tests {
         let filtered = combobox_visible(&options, "sv");
         assert_eq!(combobox_active_index(&filtered, Some("Svelte")), Some(0));
         assert_eq!(combobox_active_index(&filtered, Some("react")), None);
+    }
+
+    #[test]
+    fn select_mode_shows_the_label_of_the_chosen_value() {
+        let options = options();
+
+        assert_eq!(combobox_label_for(&options, "react"), "React");
+        assert_eq!(combobox_label_for(&options, "Astro"), "Astro");
+        assert_eq!(combobox_label_for(&options, "missing"), "missing");
+        assert_eq!(combobox_label_for(&options, ""), "");
+        assert_eq!(ComboboxMode::default(), ComboboxMode::Text);
+        assert_eq!(ComboboxMode::Select.data_mode(), Some("select"));
+        assert_eq!(ComboboxMode::Text.data_mode(), None);
     }
 
     #[test]

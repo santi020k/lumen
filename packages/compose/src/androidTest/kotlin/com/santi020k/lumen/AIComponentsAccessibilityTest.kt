@@ -235,7 +235,7 @@ class AIComponentsAccessibilityTest {
         val selected = mutableListOf<String>()
         rule.setContent {
             LumenTheme {
-                LumenPromptSuggestions(suggestions.value, { selected += it }, disabled = disabled.value)
+                LumenPromptSuggestions(suggestions.value, { selected += it }, enabled = !disabled.value)
             }
         }
 

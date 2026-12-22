@@ -4,13 +4,13 @@ import { queryScope } from '../scope.js'
 
 const enhanced = new Map<HTMLElement, LumenAttachmentPreviewController>()
 
-export const cleanupAttachmentPreviewControllers = (): void => {
+const cleanupAttachmentPreviewControllers = (): void => {
   for (const controller of enhanced.values()) controller.destroy()
 
   enhanced.clear()
 }
 
-export const initAttachmentPreviewControllers = (scope: ParentNode): void => {
+const initAttachmentPreviewControllers = (scope: ParentNode): void => {
   for (const [root, controller] of enhanced) {
     if (!root.isConnected) {
       controller.destroy()
@@ -24,4 +24,9 @@ export const initAttachmentPreviewControllers = (scope: ParentNode): void => {
 
     enhanced.set(root, createLumenAttachmentPreviewController(root))
   }
+}
+
+export const runtimeController = {
+  init: initAttachmentPreviewControllers,
+  cleanup: cleanupAttachmentPreviewControllers
 }

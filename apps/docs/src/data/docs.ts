@@ -1,4 +1,9 @@
-import type { LumenComponentName } from '@santi020k/lumen-core'
+import {
+  formatLumenInstallCommand,
+  type LumenComponentName,
+  type LumenPackageManager,
+  lumenPackageManagers
+} from '@santi020k/lumen-core'
 
 export interface ComponentDoc {
   adapterNotes?: readonly FrameworkUsageNote[]
@@ -48,7 +53,7 @@ type ComponentDocTuple = readonly [name: string, category: ComponentDoc['categor
 
 interface InstallCommand {
   command: string
-  label: 'npm' | 'pnpm' | 'yarn'
+  label: LumenPackageManager
 }
 
 export interface FrameworkSetup {
@@ -82,21 +87,8 @@ export interface ThemeSetup {
   lang: 'css' | 'html' | 'ts'
 }
 
-const packageManagerCommands = [
-  ['pnpm', 'pnpm add'],
-  ['npm', 'npm install'],
-  ['yarn', 'yarn add']
-] as const
-
-const buildInstallCommand =
-  (packages: string[]) =>
-  ([label, command]: (typeof packageManagerCommands)[number]): InstallCommand => ({
-    command: `${command} ${packages.join(' ')}`,
-    label
-  })
-
 const buildInstallCommands = (...packages: string[]): InstallCommand[] =>
-  packageManagerCommands.map(buildInstallCommand(packages))
+  lumenPackageManagers.map(label => ({ command: formatLumenInstallCommand(packages.join(' '), label), label }))
 
 const installCommands = buildInstallCommands('@santi020k/lumen-astro')
 
@@ -311,6 +303,7 @@ const figmaNodeIdByComponent = {
   BackToTop: '274:15',
   Backdrop: '610:1609',
   Badge: '14:14',
+  Banner: undefined,
   BarChart: '492:73',
   BoxPlot: '610:5966',
   Breadcrumb: '67:67',
@@ -473,6 +466,7 @@ const figmaNodeIdByComponent = {
   SidebarItem: undefined,
   SidebarTrigger: undefined,
   SiteFooter: undefined,
+  SiteFooterGroup: undefined,
   SiteHeader: undefined,
   Skeleton: '69:36',
   SkipLink: '276:13',
@@ -528,6 +522,7 @@ const figmaNodeIdByComponent = {
   VisuallyHidden: '513:374',
   WaterfallChart: '610:6492',
   Watermark: '287:19',
+  WorkspacePanel: undefined,
   WorldMap: '611:389'
 } as const satisfies Record<LumenComponentName, string | undefined>
 
@@ -622,7 +617,7 @@ export const componentCollections: ComponentCollection[] = [
   {
     title: 'Status and messaging',
     description: 'Separate persistent guidance, inline status, empty states, and transient notifications.',
-    names: ['Alert', 'Callout', 'Note', 'Empty', 'Message', 'StatusDot', 'ScrollProgress', 'Toast']
+    names: ['Alert', 'Banner', 'Callout', 'Note', 'Empty', 'Message', 'StatusDot', 'ScrollProgress', 'Toast']
   },
   {
     title: 'Structured data',
@@ -690,6 +685,7 @@ export const componentCollections: ComponentCollection[] = [
     names: [
       'SiteHeader',
       'SiteFooter',
+      'SiteFooterGroup',
       'AppHeader',
       'Sidebar',
       'SidebarItem',
@@ -697,6 +693,7 @@ export const componentCollections: ComponentCollection[] = [
       'PageHeader',
       'SectionHeader',
       'Hero',
+      'WorkspacePanel',
       'SettingsRow'
     ]
   },
@@ -932,6 +929,14 @@ const glassApiRow = apiRow(
   'Applies the tokenized liquid-glass surface treatment with backdrop-filter fallbacks; "subtle" and "strong" adjust the fill intensity.'
 )
 
+const transitionNameApiRow = apiRow(
+  'transitionName',
+  'string',
+  '-',
+  'Names the element for shared-element view transitions: the element with the same name on the next page or view morphs from this one with the motion move spring. Names must be unique on a page; characters outside letters, digits, - and _ become -. Cross-document navigation needs styles/page-transitions.css. In Elements, set view-transition-name and view-transition-class: ui-shared in the style attribute.',
+  ['astro', 'react']
+)
+
 const disclosureTriggerApiRow = apiRow(
   'data-ui-trigger',
   'boolean attribute',
@@ -1054,14 +1059,14 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
   SearchDialog: keyboardRows(
     [
       'Ctrl+K, Command+K',
-      'With shortcut on (the default), open the dialog unless focus is in a text field or another dialog is open. While it is open, move focus back to the search field.'
+      'Open the dialog outside text fields and other dialogs. Press again to focus its field, or to close it with shortcut="toggle" in Astro.'
     ],
     ['Type in the search field', 'Search for the query. A newer query cancels the previous request.'],
     [
       'ArrowDown, ArrowUp',
-      'From the field, focus the first or last result. On a result, focus the next or previous one, wrapping at the ends.'
+      'Move between results, wrapping at the ends. Astro listbox mode keeps focus in the field while changing the active option.'
     ],
-    ['Enter in the field', 'Follow the first result.'],
+    ['Enter in the field', 'Follow the active option in listbox mode or the first link otherwise.'],
     ['Enter on a result', 'Follow the link and close the dialog.'],
     ['Escape', 'Close the dialog and return focus to the trigger, or to where it was before the shortcut.']
   ),
@@ -1096,8 +1101,13 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']
   ),
   WorldMap: keyboardRows(
-    ['Tab', 'Focus the native country chooser.'],
-    ['Arrow keys', 'Choose a country using the native select.']
+    ['Tab', 'Focus the country picker.'],
+    [
+      'ArrowDown, ArrowUp',
+      'Move through countries. Astro opens its themed picker; the native select in React and Web Components changes the country.'
+    ],
+    ['Enter, Space', 'In Astro, choose the focused country and close the picker.'],
+    ['Escape', 'In Astro, close the picker and return focus to its trigger.']
   ),
   MediaViewport: keyboardRows(
     ['+ / -', 'Zoom in or out while the viewport is focused.'],
@@ -1444,10 +1454,11 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after pointer or keyboard activation changes the selected tab.'
   },
   {
-    detail: '{ previousTheme?: string, storageKey: string, theme: string }',
+    detail: '{ followsSystem?: boolean, previousTheme?: string, storageKey: string, theme: string }',
     name: 'ui:theme-change',
-    target: 'ThemeToggle control ([data-ui-theme-toggle] or lumen-theme-toggle), or the root for React setTheme',
-    when: 'Fires after a ThemeToggle in any adapter applies and saves a theme the visitor picked. It bubbles to window; restoring a saved theme on load does not fire it.'
+    target:
+      'ThemeToggle control ([data-ui-theme-toggle] or lumen-theme-toggle), or the root for React setTheme and ThemeScript',
+    when: 'Fires after a ThemeToggle in any adapter applies and saves a theme the visitor picked, and after ThemeScript follows a system preference change. followsSystem is true when the page follows the system instead of a saved choice. It bubbles to window; restoring a saved theme on load does not fire it.'
   },
   {
     detail:
@@ -1532,7 +1543,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
       name: 'ui:world-map-select',
       target: 'WorldMap root',
       detail: '{ countryId: string, highlighted: boolean, label: string }',
-      when: 'A different country is selected by pointer or native chooser.'
+      when: 'A different country is selected by pointer or country picker.'
     }
   ],
   MediaViewport: runtimeEvents.filter(event => event.name === 'ui:media-viewport-change'),
@@ -1797,6 +1808,7 @@ const apiReferenceByComponent = {
     apiRow('type', 'HTML input type', '"search"', 'Sets the native input type.')
   ],
   Avatar: [
+    transitionNameApiRow,
     apiRow('src', 'string', '-', 'Shows an image when present.'),
     apiRow('alt', 'string', '""', 'Accessible text for the image.'),
     apiRow('fallback', 'string', '-', 'Fallback text shown when no image source is provided.'),
@@ -1907,6 +1919,14 @@ const apiReferenceByComponent = {
       'boolean',
       'false',
       "Leads the label with a decorative status dot in the badge's tone. The dot is hidden from assistive technology, so the label carries the meaning."
+    )
+  ],
+  Banner: [
+    apiRow(
+      'sticky',
+      'boolean',
+      'false',
+      'Keep the notice above sticky SiteHeader navigation. Include the Astro runtime to measure wrapped text.'
     )
   ],
   BarChart: [
@@ -2025,6 +2045,7 @@ const apiReferenceByComponent = {
     apiRow('newTab', 'boolean', 'false', 'Opens the link in a new tab with safe rel attributes.', ['astro'])
   ],
   Card: [
+    transitionNameApiRow,
     apiRow(
       'density',
       '"compact" | "comfortable" | "spacious"',
@@ -2081,6 +2102,7 @@ const apiReferenceByComponent = {
     )
   ],
   CardTitle: [
+    transitionNameApiRow,
     apiRow(
       'as',
       '"div" | "h2" | "h3" | "h4"',
@@ -2410,6 +2432,28 @@ const apiReferenceByComponent = {
   ],
   Combobox: [
     apiRow(
+      'nativeSelect',
+      'select props',
+      '-',
+      'Delegate submission and validation to a native select. Set name and required on Combobox. Empty, disabled and missing choices leave the required field invalid.',
+      ['react']
+    ),
+    apiRow(
+      'commitExact',
+      'boolean | matcher',
+      'false',
+      'In select mode, accept one enabled exact match on Enter or blur. Supply a matcher for localized comparison.',
+      ['react']
+    ),
+    apiRow(
+      'filterOption',
+      '(option, query) => boolean',
+      '-',
+      'React calls this predicate for each option when a query is present.',
+      ['react']
+    ),
+    apiRow('noOptionsMessage', 'ReactNode', '-', 'Show separate copy for an empty catalog.', ['react']),
+    apiRow(
       'list',
       'string',
       'required',
@@ -2420,7 +2464,32 @@ const apiReferenceByComponent = {
       'options',
       'Array<string | { label, value, disabled? }>',
       '[]',
-      'Creates selectable listbox options from strings or value/label objects.'
+      'Creates selectable listbox options from strings or value/label objects. Choosing one writes its value into the input; disabled options are skipped. React exports the object type as ComboboxOption.'
+    ),
+    apiRow(
+      'mode',
+      '"text" | "select"',
+      '"text"',
+      'Text mode submits the typed text. Select mode shows the label and submits its value through a hidden input or React’s nativeSelect. The value and defaultValue props hold the option value. Closing reverts unmatched text. Emptying the field clears the choice.'
+    ),
+    apiRow(
+      'onValueChange',
+      '(value: string) => void',
+      '-',
+      'Reports the new text in text mode and the chosen value in select mode. In select mode onChange reports only typing.',
+      ['react']
+    ),
+    apiRow(
+      'clearLabel',
+      'string',
+      '-',
+      'Names the clear button and returns focus to the input after clearing. React reports a cleared choice through onValueChange in select mode and a cleared input through onChange in text mode. Astro shows the button once the client runtime runs.'
+    ),
+    apiRow(
+      'emptyMessage',
+      'string (ReactNode in React)',
+      '-',
+      'Replaces the list with a polite status while a typed query matches no option.'
     ),
     apiRow('type', 'HTML input type', '"text"', 'Sets the native input type.')
   ],
@@ -2496,7 +2565,7 @@ const apiReferenceByComponent = {
       'loading, loadingLabel, loadingRows',
       'boolean, string, number',
       'false, "Loading rows", 3',
-      "Sets aria-busy and announces loadingLabel through a visually hidden status. With no rows yet, loadingRows placeholder rows hold the table's shape; rows already shown stay and dim. Elements uses loading, loading-label and loading-rows attributes."
+      "Sets aria-busy on the generated table and announces loadingLabel through an adjacent status. With no rows yet, loadingRows placeholder rows hold the table's shape. Existing rows stay and dim. Elements uses loading, loading-label and loading-rows attributes."
     ),
     apiRow(
       'emptyLabel, empty slot',
@@ -2665,6 +2734,13 @@ const apiReferenceByComponent = {
   ],
   DatePicker: [
     apiRow(
+      'editable',
+      'boolean',
+      'false',
+      'React keeps the native date input visible for keyboard entry next to the calendar button. Submitted values use YYYY-MM-DD.',
+      ['react']
+    ),
+    apiRow(
       'aria-invalid, aria-describedby, aria-errormessage',
       'native input ARIA attributes',
       '-',
@@ -2812,6 +2888,13 @@ const apiReferenceByComponent = {
   Direction: [apiRow('dir', '"ltr" | "rtl" | "auto"', '"ltr"', 'Sets text and layout direction for the subtree.')],
   Drawer: [...dialogTriggerApiRows('drawer')],
   DropdownMenu: [
+    apiRow(
+      'DropdownMenuRowActions',
+      'React composition',
+      '-',
+      'Provide a row-specific label and menu items. The menu anchors at the end of the trigger and uses the browser top layer when available.',
+      ['react']
+    ),
     disclosureTriggerApiRow,
     apiRow('[role="menu"]', 'child panel', '-', 'Marks the dropdown panel that contains role="menuitem" actions.')
   ],
@@ -2830,13 +2913,30 @@ const apiReferenceByComponent = {
     )
   ],
   ErrorState: [
-    apiRow('title', 'string', 'required', 'Names the content failure in user-safe language.'),
-    apiRow('description', 'string', '-', 'Explains the problem and the safest next step.'),
+    apiRow(
+      'title',
+      'string',
+      'required ("Page not found" for not-found)',
+      'Names the content failure in user-safe language. A not-found state supplies a default; pass your own to localize it.'
+    ),
+    apiRow(
+      'description',
+      'string',
+      '- ("This page does not exist or has moved." for not-found)',
+      'Explains the problem and the safest next step. Pass an empty string to show none in a not-found state.'
+    ),
     apiRow(
       'kind',
-      '"error" | "offline"',
+      '"error" | "offline" | "not-found"',
       '"error"',
-      'Selects the known failure context and matching semantic illustration.'
+      'Selects the known failure context and matching semantic artwork. not-found is the missing-page state: default copy and the file-question-mark icon. Elements styles the kind; author its content.'
+    ),
+    apiRow(
+      'homeHref, homeLabel',
+      'string',
+      '- / "Go to the home page"',
+      'Adds a primary link home before the other actions, in any kind. Unsafe URLs add nothing. In Elements, author the link in the actions instead.',
+      ['astro', 'react']
     ),
     apiRow(
       'layout',
@@ -3203,7 +3303,7 @@ const apiReferenceByComponent = {
       'labels / listLabel',
       'Record<string, string> / string',
       'country names / "Choose a country"',
-      'Localizes country names and the native chooser. Elements uses labels JSON and list-label.'
+      'Localizes country names and the country picker. Elements uses labels JSON and list-label.'
     ),
     apiRow(
       'selectedCountry',
@@ -3238,6 +3338,7 @@ const apiReferenceByComponent = {
     )
   ],
   MediaThumbnail: [
+    transitionNameApiRow,
     apiRow(
       'label / children',
       'string / media content',
@@ -3376,6 +3477,7 @@ const apiReferenceByComponent = {
     )
   ],
   Image: [
+    transitionNameApiRow,
     apiRow(
       'src',
       'ImageMetadata | string',
@@ -3657,7 +3759,13 @@ const apiReferenceByComponent = {
       'locales',
       'LumenLocaleOption[]',
       'English and Spanish',
-      'Defines the ordered locale values and human-readable labels to cycle through.'
+      'Pass label and value to change language in place. Add href to navigate to translated pages with lang and hreflang. Unsafe destinations are omitted.'
+    ),
+    apiRow(
+      'variant',
+      '"default" | "segmented"',
+      '"default"',
+      'In link mode, show the next translation or all translations with aria-current on the active one.'
     ),
     apiRow('defaultValue', 'string', 'first locale', 'Sets the initial locale for uncontrolled usage.'),
     apiRow(
@@ -4129,6 +4237,13 @@ const apiReferenceByComponent = {
   ],
   AmountField: [
     apiRow(
+      'currencyPrefix',
+      'string',
+      '-',
+      'Astro and React show the currency inside the field. Name the currency in the accessible label as well. The submitted amount stays a decimal string.',
+      ['astro', 'react']
+    ),
+    apiRow(
       'value / defaultValue',
       'string',
       'empty',
@@ -4175,7 +4290,16 @@ const apiReferenceByComponent = {
       'Validates the visible input natively and is mirrored on the submitted hidden input.'
     )
   ],
-  NumberField: [apiRow('type', 'HTML input type', '"number"', 'Sets the native input type.')],
+  NumberField: [
+    apiRow('type', 'HTML input type', '"number"', 'Sets the native input type.'),
+    apiRow(
+      'stepper',
+      '{ decrement: string, increment: string }',
+      '-',
+      'React adds native step buttons with these accessible names. The native min, max and step attributes control each move.',
+      ['react']
+    )
+  ],
   PageHeader: [
     apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the page in the heading element.'),
     apiRow('description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
@@ -4652,7 +4776,23 @@ const apiReferenceByComponent = {
     )
   ],
   SectionHeader: [
-    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the section in the heading element.'),
+    apiRow('size', '"sm" | "md"', '"md"', 'Changes the visual hierarchy while preserving the heading level.'),
+    apiRow('help', 'string', '-', 'Adds plain-text help below the description. Blank text hides the action.'),
+    apiRow('helpLabel', 'string', '"Help"', 'Names the trigger.', ['astro', 'react']),
+    apiRow('help-label', 'string', '"Help"', 'Names the trigger in Elements.', ['elements']),
+    apiRow('helpMode', '"inline" | "popover"', '"popover"', 'Use inline to expand in the page.', ['astro', 'react']),
+    apiRow('help-mode', '"inline" | "popover"', '"popover"', 'Sets the disclosure mode in Elements.', ['elements']),
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the section in the heading element.', [
+      'astro',
+      'react'
+    ]),
+    apiRow(
+      'heading',
+      'string',
+      'required',
+      'Names the section in Elements. Omit when supplying a child with data-slot="section-header-title".',
+      ['elements']
+    ),
     apiRow(
       'count',
       'number | string',
@@ -4664,8 +4804,10 @@ const apiReferenceByComponent = {
       'headingLevel',
       '1 | 2 | 3 | 4 | 5 | 6',
       '2',
-      'Chooses the heading element. Values outside 1 to 6 are clamped.'
+      'Chooses the heading element. Values outside 1 to 6 are clamped.',
+      ['astro', 'react']
     ),
+    apiRow('heading-level', '1 | 2 | 3 | 4 | 5 | 6', '2', 'Chooses the generated heading in Elements.', ['elements']),
     apiRow(
       'eyebrow',
       'string | ReactNode / eyebrow slot',
@@ -4676,15 +4818,23 @@ const apiReferenceByComponent = {
       'actions',
       'ReactNode / actions slot',
       '-',
-      'Places buttons or links at the end on wide containers and under the text on narrow ones.'
+      'Places buttons or links at the end on wide containers and under the text on narrow ones.',
+      ['astro', 'react']
     ),
-    apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.'),
-    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.'),
+    apiRow('leading', 'ReactNode / leading slot', '-', 'Adds an icon or avatar tile before the text.', [
+      'astro',
+      'react'
+    ]),
+    apiRow('children', 'default slot', '-', 'Adds a full-width row under the header, such as a meta row or tabs.', [
+      'astro',
+      'react'
+    ]),
     apiRow(
-      'heading, eyebrow, description, count, heading-level (Elements)',
-      'attributes',
+      'data-slot',
+      '"section-header-actions" | "section-header-leading" | "section-header-body"',
       '-',
-      'lumen-section-header generates the title, count, eyebrow, and description parts from these attributes when you do not author them as data-slot children.'
+      'In Elements, put this on a direct child that wraps the actions, leading content or extra row.',
+      ['elements']
     )
   ],
   Select: [
@@ -4747,7 +4897,7 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'LumenSearchResult',
-      '{ href: string, title: string, description?: string }',
+      '{ href: string, title: string, description?: string, meta?: string }',
       '-',
       'One result link. Relative links resolve against the page. Only http and https links without credentials render, results without a title are skipped, and a later result with an href already listed is dropped.'
     ),
@@ -4755,7 +4905,7 @@ const apiReferenceByComponent = {
       'labels',
       'Partial<LumenSearchDialogLabels>',
       'English defaults',
-      'Localizes title, field, close, loading, results, empty, failure, and retry. Keep the {count} placeholder in results ("Results found: {count}"). A blank label keeps its default.',
+      'Localizes title, field, close, loading, results, empty, failure, and retry. Use {count} in results and {query} in empty or failure. Astro also accepts clear, listbox, minimum, commands, commandResults and emptyCommands.',
       ['astro', 'react']
     ),
     apiRow(
@@ -4765,14 +4915,37 @@ const apiReferenceByComponent = {
       'Localize the same copy as labels in Astro and React.',
       ['elements']
     ),
+    apiRow('inline', 'boolean', 'false', 'Astro renders a search landmark with listbox navigation and no trigger.', [
+      'astro'
+    ]),
+    apiRow('listbox', 'boolean', 'false', 'Keep focus in the field and announce the active result.', ['astro']),
+    apiRow('clearable', 'boolean', 'false', 'Show a clear button for a nonempty query.', ['astro']),
+    apiRow('placeholder', 'string', '-', 'Set the placeholder text for the search field.', ['astro']),
+    apiRow(
+      'minQueryLength',
+      'number',
+      '1',
+      'Wait for this many trimmed characters. Use {min} and {remaining} in labels.minimum.',
+      ['astro']
+    ),
+    apiRow(
+      'commands',
+      'boolean',
+      'false',
+      'Send the provider empty and slash-prefixed queries even below the minimum. Return command links with the slash command in meta.',
+      ['astro']
+    ),
     apiRow(
       'shortcut',
-      'boolean',
+      'boolean | "toggle" (Astro)',
       'true',
-      'Opens the dialog with Ctrl+K or Command+K and shows the hint on its triggers. Set it to false when the page already uses the shortcut or has another SearchDialog. In Elements, set shortcut="false".'
+      'Ctrl+K or Command+K opens the dialog. In Astro, "toggle" also closes it. Disable this shortcut for additional dialogs. In Elements, set shortcut="false".'
     )
   ],
   SearchDialogTrigger: [
+    apiRow('iconOnly', 'boolean', 'false', 'Show only the slotted icon and use label as its accessible name.', [
+      'astro'
+    ]),
     apiRow(
       'target',
       'string',
@@ -4950,13 +5123,19 @@ const apiReferenceByComponent = {
       'children / default slot',
       'navigation groups',
       '-',
-      'Each group is an element with data-slot="site-footer-group" holding a heading followed by a list of links. The groups render inside a nav landmark.'
+      'One SiteFooterGroup per group, or an element with data-slot="site-footer-group" holding a heading followed by a list of links. The groups render inside a nav landmark.'
+    ),
+    apiRow(
+      'colophon',
+      'Astro slot | ReactNode | data-slot="site-footer-colophon"',
+      '-',
+      'The copyright and credit line, such as "© 2026 Acme. Built with Lumen." It opens the bottom row, before the legal links.'
     ),
     apiRow(
       'legal',
       'Astro slot | ReactNode | data-slot="site-footer-legal"',
       '-',
-      'Bottom row for the copyright notice and attribution links.'
+      'Legal links and notices at the end of the bottom row.'
     ),
     apiRow('navLabel', 'string', '"Footer"', 'Names the footer navigation landmark. Elements use nav-label.'),
     apiRow(
@@ -4966,7 +5145,51 @@ const apiReferenceByComponent = {
       'Like a native footer, lumen-site-footer is a contentinfo landmark only when it is not inside article, aside, main, nav, or section. An authored role wins.'
     )
   ],
+  SiteFooterGroup: [
+    apiRow(
+      'title',
+      'string | ReactNode',
+      'required',
+      'The group heading, such as Product. Elements use the heading attribute.'
+    ),
+    apiRow(
+      'links',
+      'readonly { href: string; label: string }[]',
+      '-',
+      'Renders each link as a list item in place of the children. Blank labels and unsafe URLs are left out.'
+    ),
+    apiRow(
+      'children / default slot',
+      'li elements',
+      '-',
+      'List items for links that need more than an href and a label. Elements also wraps bare links in list items.'
+    ),
+    apiRow(
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '2',
+      'Chooses the heading element. Values outside 1 to 6 are clamped. Elements use heading-level.'
+    )
+  ],
   SiteHeader: [
+    apiRow(
+      'items',
+      'LumenSiteHeaderItem[]',
+      '[]',
+      'Pass links or groups with a label and children. Elements takes JSON. Groups open as native disclosures.'
+    ),
+    apiRow(
+      'currentPath',
+      'string',
+      'Astro.url.pathname in Astro',
+      'Marks local links in items with aria-current. Query, hash and trailing slash are ignored. Use current-path in Elements.'
+    ),
+    apiRow(
+      'collapsed',
+      'Astro slot | ReactNode | data-slot="site-header-collapsed"',
+      '-',
+      'Replaces the navigation on narrow screens. Actions remain available.'
+    ),
     apiRow(
       'brand',
       'Astro slot | ReactNode | data-slot="site-header-brand"',
@@ -5004,6 +5227,12 @@ const apiReferenceByComponent = {
       'boolean',
       'true',
       'Pins the header to the top of the viewport. Once the page scrolls past 8px every header gets data-scrolled, which adds a border; a sticky header also shrinks.'
+    ),
+    apiRow(
+      'hideOnScroll',
+      'boolean',
+      'false',
+      'Slides a sticky header out of view while the page scrolls down past it and back on any scroll up, with the motion move spring. It stays in view while it holds focus or its menu is open. Elements use hide-on-scroll.'
     ),
     apiRow(
       'role (Elements)',
@@ -5045,6 +5274,12 @@ const apiReferenceByComponent = {
       'Pulse fades instead of sweeping; none is static. Reduced motion stops either animation.'
     ),
     apiRow(
+      'loaded',
+      'boolean',
+      '-',
+      'Set when the Skeleton wraps the real content. false hides the content and sizes the placeholder from it; true fades the placeholder out as the content fades in, and drops the placeholder semantics. Leave it unset for a plain placeholder. Elements use the loaded attribute, with loaded="false" while loading.'
+    ),
+    apiRow(
       'aria-label, aria-labelledby',
       'string',
       '-',
@@ -5068,10 +5303,22 @@ const apiReferenceByComponent = {
   ],
   InstallCommand: [
     apiRow(
+      'managers',
+      'boolean',
+      'false',
+      'Show pnpm, npm, yarn and bun. Pass package names or arguments as command. Each switch updates the command and copy action across the page.'
+    ),
+    apiRow(
+      'operation',
+      '"add" | "dev" | "exec"',
+      '"add"',
+      'Choose the manager command for a dependency, a development dependency or a package runner.'
+    ),
+    apiRow(
       'command',
       'string',
       'required',
-      'The exact text that is shown and copied. An empty command shows no copy button. Elements also reads the authored text when command is omitted.'
+      'The exact text shown and copied, or the arguments when managers is enabled. An empty command shows no copy button. Elements also reads the authored text when command is omitted.'
     ),
     apiRow(
       'prompt',
@@ -5241,7 +5488,13 @@ const apiReferenceByComponent = {
   Switch: [
     apiRow('checked, defaultChecked', 'boolean', '-', 'Uses the native checkbox checked state.'),
     apiRow('role', 'ARIA role', '"switch"', 'Sets the switch role on the checkbox input.'),
-    apiRow('type', '"checkbox"', '"checkbox"', 'Fixed by the component.')
+    apiRow('type', '"checkbox"', '"checkbox"', 'Fixed by the component.'),
+    apiRow(
+      'dir',
+      '"ltr" | "rtl"',
+      'inherited',
+      'Follows the surrounding text direction. In right-to-left layouts the thumb starts on the right and moves left when checked.'
+    )
   ],
   Table: [
     apiRow(
@@ -5275,10 +5528,22 @@ const apiReferenceByComponent = {
       'With the scroll and condensed layouts, shows "Scroll horizontally to compare" above the table while it overflows sideways, and makes the wrapper a focusable region named "Table" unless you name it. A string replaces the hint.'
     ),
     apiRow(
+      'TableCell record',
+      '"title" | "trailing" | "actions" | "meta" | "wide"',
+      '-',
+      'Astro and React. Renders a td, or a th with header, that writes the ui-table__cell--* class for its place in a stacked records card. Column headers keep only title; a row header (scope="row") takes every record slot.'
+    ),
+    apiRow(
+      'TableCell header / secondary / numeric / label',
+      'boolean / boolean / boolean / string',
+      'false / false / false / -',
+      'header renders a th with scope="col" unless you pass scope. secondary writes ui-table__cell--secondary, numeric writes data-numeric="true", and label writes the ui-table__label span for records pages without the runtime.'
+    ),
+    apiRow(
       'ui-table__cell--title, --trailing, --actions, --meta, --wide',
       'class on th or td',
       '-',
-      'Places a column in a stacked records card. title names the record on the first line; without one, a row header is the title. trailing ends that line with an emphasized value, actions holds row controls at its end, meta becomes a muted full-width line under it, and wide takes a full line with its label. Title, trailing, actions and meta cells show no label. In a wide table, title cells read in ink and actions hug the row end.'
+      'What TableCell record writes; Elements and Dioxus write it on native cells. Places a column in a stacked records card. title names the record on the first line; without one, a row header is the title. trailing ends that line with an emphasized value, actions holds row controls at its end, meta becomes a muted full-width line under it, and wide takes a full line with its label. Title, trailing, actions and meta cells show no label. In a wide table, title cells read in ink and actions hug the row end.'
     ),
     apiRow(
       'ui-table__cell--secondary, ui-table__narrow',
@@ -5526,6 +5791,12 @@ const apiReferenceByComponent = {
       'semantic HTML',
       'required',
       'Styles descendant headings, paragraphs, lists, blockquotes, and links without changing their HTML semantics.'
+    ),
+    apiRow(
+      'variant',
+      '"display" | "headline" | "title" | "title-sm" | "lead" | "body" | "body-md" | "body-sm" | "label" | "caption" | "micro"',
+      'none',
+      'Applies one type role. Heading roles use the theme heading face, weight, and tracking; a single heading or paragraph inside takes the role and drops its margin.'
     )
   ],
   VirtualList: [
@@ -6204,7 +6475,7 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'gap',
-      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "related" | "group" | "section"',
+      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "related" | "group" | "section" | "page"',
       '"group"',
       'Controls spacing between items.'
     ),
@@ -6342,7 +6613,7 @@ const apiReferenceByComponent = {
     apiRow('direction', '"horizontal" | "vertical"', '"vertical"', 'Controls the primary layout axis.'),
     apiRow(
       'gap',
-      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "related" | "group" | "section"',
+      '"none" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "related" | "group" | "section" | "page"',
       '"group"',
       'Controls spacing between children.'
     ),
@@ -6736,8 +7007,14 @@ const apiReferenceByComponent = {
     apiRow(
       'text',
       'string',
-      'required',
-      'The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs.'
+      '-',
+      'The label. Rendered as plain text; chars mode adds one visually hidden readable copy and hides the decorative glyphs. Chars mode needs it.'
+    ),
+    apiRow(
+      'children / default slot',
+      'text or inline content',
+      '-',
+      'Rich label content, used when text is unset. It always rolls as one line: text and styled inline text get the incoming copy, while icons move with the line without one.'
     ),
     apiRow(
       'mode',
@@ -7023,6 +7300,41 @@ const apiReferenceByComponent = {
       'Reveals the content on focus for keyboard-accessible skip or helper controls.'
     ),
     apiRow('children', 'phrasing content', 'required', 'Provides content for assistive technology.')
+  ],
+  WorkspacePanel: [
+    apiRow(
+      'title',
+      'string | ReactNode / title slot',
+      'required',
+      'Names the panel. The section is labelled by this heading.'
+    ),
+    apiRow('description', 'string | ReactNode / description slot', '-', 'Adds a supporting sentence under the title.'),
+    apiRow(
+      'actions',
+      'ReactNode / actions slot',
+      '-',
+      'Places controls, such as a filter or a primary action, at the end of the header.'
+    ),
+    apiRow(
+      'layout',
+      '"stack" | "rail"',
+      '"stack"',
+      'rail puts the header beside the body once the panel itself is 56rem wide, so give it a width from its parent. stack keeps the header on top.'
+    ),
+    apiRow('padded', 'boolean', 'false', 'Spaces a group of controls or cards inside the body.'),
+    apiRow(
+      'headingLevel',
+      '1 | 2 | 3 | 4 | 5 | 6',
+      '2',
+      'Chooses the heading element. Values outside 1 to 6 are clamped.'
+    ),
+    apiRow('children', 'default slot', '-', 'The panel content.'),
+    apiRow(
+      'heading, description, heading-level (Elements)',
+      'attributes',
+      '-',
+      'lumen-workspace-panel generates the header text from these attributes when you do not author the title as a data-slot child. Author the header to add actions.'
+    )
   ]
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
@@ -7100,7 +7412,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   Card: {
     when: 'Use for a distinct content surface. Card owns its inset and the gap between its visible parts; choose compact, comfortable or spacious density.',
     distinction:
-      'Use Stack for unframed content groups. Use CardHeader, CardContent and CardFooter without extra external margins; nest Stack inside the body and let footer actions wrap. Card permits interactive overflow; use AspectRatio for media clipping. In v6, use glass, glass="subtle" or glass="strong" instead of the removed variant="glass".'
+      'Use Stack for unframed content groups. Use CardHeader, CardContent and CardFooter without extra external margins; nest Stack inside the body and let footer actions wrap. Card permits interactive overflow; use AspectRatio for media clipping. Use glass, glass="subtle" or glass="strong" instead of the removed variant="glass".'
   },
   Stack: {
     when: 'Use for a sequence of related content or controls. The parent owns sibling spacing; choose related, group or section gaps by content relationship.',
@@ -7134,6 +7446,10 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use FloatingBadge for an overlaid notification count, Pill for a label with an attached count, or Marker for dot-led status text without a badge surface.'
   },
+  Banner: {
+    when: 'Show an announcement or archive notice across a page.',
+    distinction: 'Use Callout for guidance inside an article and Alert for feedback about an action.'
+  },
   BarChart: {
     when: 'Use to compare categories, rankings, or discrete periods from already-aggregated values.',
     distinction: 'Use LineChart for continuous ordered trends and Sparkline for a compact trend attached to one metric.'
@@ -7145,7 +7461,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   Button: {
     when: 'Use for an action that changes application state or submits a form. Choose variant for prominence, then add tone="danger" or tone="success" when the action has semantic meaning.',
     distinction:
-      'Use ButtonLink for navigation. In v6, tone works independently of variant: variant="ghost" tone="danger" gives a quiet destructive action. The destructive variant remains supported; styling does not add confirmation or authorization.'
+      'Use ButtonLink for navigation. Tone works independently of variant. variant="ghost" tone="danger" gives a quiet destructive action. The destructive variant remains supported; styling does not add confirmation or authorization.'
   },
   ButtonLink: {
     when: 'Use for navigation that needs button-level visual emphasis while preserving link behavior.',
@@ -7160,7 +7476,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Accordion when several related disclosures need shared structure.'
   },
   Combobox: {
-    when: 'Use when people need to search and choose from a controlled list of options. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
+    when: 'Use when people need to search and choose from a controlled list of options. Set mode="select" when the field must submit an option’s value rather than the typed text. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
     distinction: 'Use Select for selection without text search or Autocomplete when free-form values are allowed.'
   },
   ContextNavigation: {
@@ -7174,9 +7490,9 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'DataTable does not filter or search. Pair it with FilterBar and filter the rows in your application, or use React DataTableView for search, filters and pagination. Use Table for authored rows and columns, and TreeGrid for hierarchical rows.'
   },
   Dialog: {
-    when: 'Use for a focused task or decision that temporarily interrupts the page. The default stays centered. In v6, opt into layout="responsive" for a centered desktop panel that becomes a bottom drawer at 40rem and below, or layout="fullscreen" for a viewport-filling task.',
+    when: 'Use for a task or decision that interrupts the page. Dialog centers by default. The layout="responsive" option switches to a bottom drawer at 40rem or less. Use layout="fullscreen" to fill the viewport.',
     distinction:
-      'Use AlertDialog for dangerous confirmations, Sheet or Drawer for edge-aligned supporting work, and Popover for lightweight contextual content. The dialog opens in the top layer and scrolls its own content; DropdownMenu, Popover and DatePicker panels inside it also open in the top layer, while a Select or Combobox list stays inside the dialog’s scroll area.'
+      'Use AlertDialog for risky decisions, Sheet or Drawer for side panels, and Popover for hints. Dialog scrolls in the top layer. Nested DropdownMenu, Popover and DatePicker panels also use that layer. Select and Combobox lists scroll with Dialog.'
   },
   DialogForm: {
     when: 'Use for a short form inside Dialog or AlertDialog, such as renaming or creating a record. It blocks every way to close the dialog while the request runs, fills the ErrorSummary, focuses the first error, and closes on success.',
@@ -7189,7 +7505,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use Sheet for a secondary detail workflow and Dialog for a centered, blocking task. For app navigation that is a Sidebar on wide screens, use Sidebar collapse="sheet" instead.'
   },
   ErrorState: {
-    when: 'Use when a page or region cannot show its primary content and needs a visible recovery path.',
+    when: 'Use when a page or region cannot show its primary content and needs a visible recovery path. Set kind="not-found" with homeHref for a 404 page.',
     distinction:
       'Use FieldError or ErrorSummary for validation, Alert when content remains available, Toast for brief non-blocking feedback, and Empty for a successful result with no data. In React, use ErrorBoundary instead of a hand-written class boundary to show it for render errors.'
   },
@@ -7214,7 +7530,8 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Hero: {
     when: 'Use once at the top of a landing or marketing page to state the offer and its main call to action.',
-    distinction: 'Use PageHeader for the top of an app or docs view. Hero is a labelled region, not a header landmark.'
+    distinction:
+      'Use PageHeader for the top of an app or docs view. Hero is a labelled region, not a header landmark. Set --ui-hero-title-size and --ui-hero-title-measure on the root to tune the headline. Use --ui-hero-padding-block for vertical padding and --ui-hero-gap for space between copy and media.'
   },
   HoverCard: {
     when: 'Use to preview richer information about a person, link, or object on hover and keyboard focus.',
@@ -7305,6 +7622,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use SectionHeader inside the page and Hero for a landing page. In Astro and React PageHeader renders a header element with one heading; lumen-page-header has no landmark role, so wrap it in a header when it heads the page.'
   },
+  WorkspacePanel: {
+    when: 'Use to frame one area of an app view, such as a chart, a settings group, or a set of cards, with a title, a description, and its own controls.',
+    distinction:
+      'Use SectionHeader when the content needs a heading but no frame, and Card for a single item in a list. A rail panel moves its header beside the body from its own width, not the viewport.'
+  },
   SectionHeader: {
     when: 'Use above a group of content inside a page, such as a list, table, or settings group, with an optional count and actions.',
     distinction:
@@ -7316,7 +7638,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use RadioGroup for form choices, Select when space is limited, or ToggleGroup when multiple options may be active.'
   },
   Select: {
-    when: 'Use for choosing one value from a controlled list with Lumen’s enhanced presentation. Name it like a native select, with a label whose for matches its id or with aria-label; the enhanced trigger and list reuse that name. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
+    when: 'Choose one value from a controlled list. Match the label’s for to the field’s id or set aria-label so the enhanced trigger and list reuse that name. The list opens below the field in the nearest scroll container. It extends a Dialog’s scroll area. An ancestor with overflow: hidden clips it.',
     distinction: 'Use NativeSelect for platform-native behavior and Combobox when the option list needs text search.'
   },
   SettingsRow: {
@@ -7356,7 +7678,13 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   SiteFooter: {
     when: 'Use as the footer of a public website or documentation site, with link groups, a brand column, and a copyright row.',
-    distinction: 'Pure layout with no script. Use Separator and plain text for a short page footer inside an app.'
+    distinction:
+      'Pure layout with no script. Put the copyright and credit line in colophon and legal links in legal. Use Separator and plain text for a short page footer inside an app.'
+  },
+  SiteFooterGroup: {
+    when: 'Use for each titled column of links in a SiteFooter, such as Product, Company, or Resources.',
+    distinction:
+      'Pass links for plain destinations and li children for anything richer. Use SidebarItem or NavigationMenu for application navigation.'
   },
   SiteHeader: {
     when: 'Use as the top header of a public website or documentation site, with a logo, primary links, and actions such as ThemeToggle. Set collapse="sheet" to open the narrow-screen menu as an off-canvas sheet instead of below the brand.',
@@ -7395,12 +7723,12 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   InstallCommand: {
     when: 'Use for a single install or setup command on a landing page, README-style section, or getting-started step.',
     distinction:
-      'Use CodeTabs when the command differs per package manager, Terminal for several commands with output, and Code for source code.'
+      'Use managers for standard package commands, CodeTabs for custom command sequences, Terminal for output, and Code for source files.'
   },
   Terminal: {
     when: 'Use to show a short shell session: commands, their output, and comments, in a terminal window.',
     distinction:
-      'Use InstallCommand for one copyable command, CodeTabs for package-manager variants, and Code for source files. Color never carries meaning alone; keep the status in the line text.'
+      'Use InstallCommand for one command or its package-manager variants and Code for source files. Color never carries meaning alone; keep the status in the line text.'
   },
   SwipeCard: {
     when: 'Use to triage one item at a time with two choices, such as skip or save, in a deck or a review queue.',
@@ -7664,7 +7992,15 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   Combobox: [
     {
       framework: 'React',
-      text: 'React options are strings. For separate labels and submitted values, use Select or compose the behavior hook instead.'
+      text: 'Read the value from onValueChange: it reports the text in text mode and the chosen option’s value in select mode. In select mode, onChange reports only typing.'
+    },
+    {
+      framework: 'Elements',
+      text: 'For select mode, add <input type="hidden" data-ui-combobox-value name="…" value="…"> inside lumen-combobox and leave the visible input without a name. The element shows the chosen label and writes choices to the hidden input.'
+    },
+    {
+      framework: 'Elements',
+      text: 'For a clear button, add a hidden lumen-button with data-ui-combobox-clear, class="ui-combobox__clear" and an aria-label after the input; the element shows it while the field has text. For a no-match message, add <div class="ui-combobox__empty" data-message="…" data-ui-combobox-empty role="status"></div> after the list.'
     }
   ],
   CoverImage: [
@@ -7936,6 +8272,12 @@ export const componentDocs: ComponentDoc[] = (
       '<Badge variant="secondary">Astro</Badge>'
     ],
     [
+      'Banner',
+      'Feedback',
+      'Displays a page-wide notice and reserves space above sticky navigation.',
+      '<Banner aria-label="Archive">You are reading an archived version.</Banner>'
+    ],
+    [
       'BarChart',
       'Data display',
       'Compares categorical or discrete-period values with grouped and stacked bars.',
@@ -8155,7 +8497,7 @@ export const componentDocs: ComponentDoc[] = (
       'DialogFooter',
       'Overlays',
       'Keeps dialog actions outside the scrolling body.',
-      '<DialogFooter><DialogClose>Cancel</DialogClose><Button type="submit" form="record-form">Save</Button></DialogFooter>'
+      '<DialogFooter><DialogClose variant="outline">Cancel</DialogClose><Button type="submit" form="record-form">Save</Button></DialogFooter>'
     ],
     [
       'DialogClose',
@@ -8196,7 +8538,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'ErrorState',
       'Feedback',
-      'Explains why primary content is unavailable and provides an application-owned recovery path.',
+      'Explains why primary content is unavailable, including a missing page, and provides an application-owned recovery path.',
       '<ErrorState id="projects-error" title="Could not load projects" description="Check your connection and try again." reference="REQ-4F82"><Button slot="actions">Try again</Button></ErrorState>'
     ],
     [
@@ -8354,7 +8696,7 @@ export const componentDocs: ComponentDoc[] = (
       'InstallCommand',
       'Data display',
       'Shows a one-line install or setup command with a copy action that copies the command without its prompt.',
-      '<InstallCommand command="pnpm add @santi020k/lumen-astro" label="Install Lumen for Astro" />'
+      '<InstallCommand managers command="@santi020k/lumen-astro" label="Install Lumen for Astro" />'
     ],
     [
       'Item',
@@ -8647,8 +8989,14 @@ export const componentDocs: ComponentDoc[] = (
     [
       'SiteFooter',
       'Navigation',
-      'Lays out a website footer with brand, navigation groups, and a legal row.',
-      '<SiteFooter><a slot="brand" href="/">Acme</a><div data-slot="site-footer-group"><h2>Product</h2><ul><li><a href="/docs">Docs</a></li></ul></div><p slot="legal">© 2026 Acme</p></SiteFooter>'
+      'Lays out a website footer with brand, navigation groups, and a bottom row for the colophon and legal links.',
+      '<SiteFooter><a slot="brand" href="/">Acme</a><SiteFooterGroup title="Product" links={[{ href: "/docs", label: "Docs" }]} /><p slot="colophon">© 2026 Acme</p><a slot="legal" href="/privacy">Privacy</a></SiteFooter>'
+    ],
+    [
+      'SiteFooterGroup',
+      'Navigation',
+      'Titles one group of website footer links and lists them, from link data or list items.',
+      '<SiteFooterGroup title="Company" links={[{ href: "/about", label: "About" }, { href: "/careers", label: "Careers" }]} />'
     ],
     [
       'SiteHeader',
@@ -9276,6 +9624,12 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Offers starter prompts that fill a PromptComposer, so an empty conversation has a clear first step.',
       '<PromptSuggestions suggestions={[{ label: "Summarize the release" }, { label: "Find breaking changes" }]} target="composer" />'
+    ],
+    [
+      'WorkspacePanel',
+      'Layout',
+      'Groups a titled header, optional controls, and the content they describe in a named panel.',
+      '<WorkspacePanel title="Usage" description="Requests in the last 30 days." padded><Stat><StatLabel>Requests</StatLabel><StatValue>1,284</StatValue></Stat></WorkspacePanel>'
     ]
   ] as const satisfies readonly ComponentDocTuple[]
 ).map(([name, category, summary, example]) => ({
@@ -10420,7 +10774,7 @@ export const elementsApiReference: ElementsApiDoc[] = [
     name: 'defineLumenElements',
     type: 'registration',
     description:
-      'Registers every Lumen web component (each entry in lumenElementDefinitions) in the custom element registry. Call once before using any <lumen-*> tags. Optionally pass a custom registry for scoped usage.',
+      'Registers every Lumen web component in the custom element registry. Call once before using any <lumen-*> tags. Chart elements and the phone input load as separate chunks the first time they are registered and upgrade when they arrive. Optionally pass a custom registry for scoped usage.',
     rows: [
       elementsRow(
         'registry',

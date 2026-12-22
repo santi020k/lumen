@@ -26,3 +26,5 @@ export const cleanupHeadingAnchors = (): void => {
 
   cleanups.clear()
 }
+
+export const runtimeController = { init: initHeadingAnchors, cleanup: cleanupHeadingAnchors }

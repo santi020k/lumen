@@ -105,10 +105,9 @@ private func watchRelativeLuminance(_ color: Color) throws -> Double {
 }
 
 #if os(watchOS)
-@Test @MainActor func watchStatusAcceptsCatalogAndSystemIcons() {
-    _ = LumenWatchStatus("Phone connected", icon: .check, tone: .success).body
-    _ = LumenWatchStatus("Phone unavailable", icon: .unplug, tone: .warning).body
+@Test @MainActor func watchStatusAcceptsSystemIcons() {
     _ = LumenWatchStatus("Phone connected", systemName: "checkmark", tone: .success).body
+    _ = LumenWatchStatus("Phone unavailable", systemName: "bolt.slash", tone: .warning).body
     _ = LumenWatchStatus("Ready").body
 }
 #endif

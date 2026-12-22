@@ -1,4 +1,5 @@
-import { LumenCard, LumenIcon, LumenText, type LumenTheme, useLumenTheme } from '@santi020k/lumen-react-native'
+import { LumenCard, LumenText, type LumenTheme, useLumenTheme } from '@santi020k/lumen-react-native'
+import { LumenIcon } from '@santi020k/lumen-react-native/icons'
 import { type ReactElement, use, useMemo } from 'react'
 import { Platform, ScrollView, StyleSheet, type TextStyle, View } from 'react-native'
 

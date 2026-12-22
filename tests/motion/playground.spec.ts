@@ -2,6 +2,8 @@ import { createRequire } from 'node:module'
 
 import { expect, test } from '@playwright/test'
 
+import { chooseMotionOption } from './playground-controls.js'
+
 const route = '/docs/motion-playground'
 const axePath = createRequire(new URL('../../packages/elements/package.json', import.meta.url)).resolve(
   'axe-core/axe.min.js'
@@ -10,8 +12,8 @@ const axePath = createRequire(new URL('../../packages/elements/package.json', im
 test('presets animate real components and lists retain focus and state', async ({ page }) => {
   await page.goto(route)
   await expect(page.locator('[data-motion-playground]')).toHaveAttribute('data-ui-motion', /^(system|reduce)$/)
-  await page.getByLabel('Presence preset').selectOption('slide-up')
-  await page.getByLabel('Duration', { exact: true }).selectOption('slow')
+  await chooseMotionOption(page, 'Presence preset', 'Slide up')
+  await chooseMotionOption(page, 'Duration', 'Slow · 300 ms')
   await page.getByRole('button', { name: 'Replay entrance' }).click()
   await expect(page.locator('[data-motion-sample]')).toBeVisible()
   await page.getByRole('button', { name: 'Add item', exact: true }).click()
@@ -24,7 +26,54 @@ test('presets animate real components and lists retain focus and state', async (
   await expect(page.getByRole('button', { name: 'Remove last item' })).toBeDisabled()
 })
 
+test('motion intensity scales replay and follows live theme changes in automatic mode', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto(route)
+  const root = page.locator('[data-motion-playground]')
+  const status = root.locator('[data-motion-preference-status]')
+  const replayDuration = () =>
+    root.evaluate(element => {
+      // Read the effect in the same frame so fast animations cannot finish between assertions.
+      element.querySelector<HTMLButtonElement>('[data-motion-replay]')?.click()
+      const animation = element.querySelector('[data-motion-sample]')?.getAnimations()[0]
+      const duration = animation?.effect?.getTiming().duration
+
+      animation?.finish()
+      return duration
+    })
+
+  await expect(root).toHaveAttribute('data-ui-motion', 'system')
+  await chooseMotionOption(page, 'Duration', 'Scene · 1000 ms')
+  for (const [label, milliseconds] of [
+    ['Calm', 750],
+    ['Standard', 1000],
+    ['Expressive', 1200]
+  ] as const) {
+    await chooseMotionOption(page, 'Motion preference', label)
+    await expect(root).toHaveAttribute('data-ui-motion', label.toLowerCase())
+    await expect(status).toContainText(`${milliseconds} ms`)
+    expect(await replayDuration()).toBe(milliseconds)
+  }
+
+  await page.locator('html').evaluate(element => {
+    element.setAttribute('data-lumen-preset', 'studio')
+  })
+  expect(await replayDuration()).toBe(1200)
+  await chooseMotionOption(page, 'Motion preference', 'Follow system')
+  await expect(root).toHaveAttribute('data-ui-motion', 'system')
+  await expect(status).toContainText('calm motion')
+  expect(await replayDuration()).toBe(750)
+
+  await page.locator('html').evaluate(element => {
+    element.setAttribute('data-lumen-preset', 'aura')
+  })
+  await expect(status).toContainText('expressive motion')
+  expect(await replayDuration()).toBe(1200)
+})
+
 test('the playground reinitializes after client navigation', async ({ page }) => {
+  // Two view transitions may each take up to 15 seconds, plus the page loads and checks around them.
+  test.setTimeout(60_000)
   await page.goto(route)
   await expect(page.locator('[data-motion-playground]')).toHaveAttribute('data-ui-motion', /^(system|reduce)$/)
   await page.evaluate(() => {
@@ -39,11 +88,20 @@ test('the playground reinitializes after client navigation', async ({ page }) =>
   await expect(page).toHaveURL(/\/docs\/components\/scroll-reveal$/)
   // The URL changes during the DOM swap, before scripts and the page-load event finish.
   // Complete the forward navigation before testing history restoration.
-  await expect(page.locator('html')).toHaveAttribute('data-motion-test-loaded-path', '/docs/components/scroll-reveal')
+  // Software-rendered WebKit on CI can take longer than the default wait to finish a view transition.
+  const transition = { timeout: 15_000 }
+
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-motion-test-loaded-path',
+    '/docs/components/scroll-reveal',
+    transition
+  )
   await page.goBack()
   await expect(page).toHaveURL(new RegExp(`${route}$`))
-  await expect(page.locator('html')).toHaveAttribute('data-motion-test-loaded-path', route)
+  await expect(page.locator('html')).toHaveAttribute('data-motion-test-loaded-path', route, transition)
   await expect(page.locator('[data-motion-playground]')).toHaveAttribute('data-ui-motion', /^(system|reduce)$/)
+  await chooseMotionOption(page, 'Motion preference', 'Reduce motion')
+  await expect(page.locator('[data-motion-playground]')).toHaveAttribute('data-ui-motion', 'reduce')
   await page.getByRole('button', { name: 'Add item', exact: true }).click()
   await expect(page.locator('[data-motion-list] [role="listitem"]')).toHaveCount(2)
 })
@@ -88,6 +146,9 @@ test('system and local reduced motion skip presence and disclosure animation', a
   await page.goto(route)
   const root = page.locator('[data-motion-playground]')
   await expect(root).toHaveAttribute('data-ui-motion', 'reduce')
+  await chooseMotionOption(page, 'Motion preference', 'Expressive')
+  await expect(root).toHaveAttribute('data-ui-motion', 'reduce')
+  await expect(root.locator('[data-motion-preference-status]')).toContainText('Your system requests reduced motion')
   await page.getByRole('button', { name: 'Replay entrance' }).click()
   expect(await page.locator('[data-motion-sample]').evaluate(element => element.getAnimations().length)).toBe(0)
   await page.locator('[data-motion-playground] [data-ui-collapsible] > summary').click()
@@ -97,7 +158,9 @@ test('system and local reduced motion skip presence and disclosure animation', a
       .evaluate(element => element.getAnimations({ subtree: true }).length)
   ).toBe(0)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.getByLabel('Motion preference').selectOption('reduce')
+  await expect(root).toHaveAttribute('data-ui-motion', 'expressive')
+  await expect(root.locator('[data-motion-preference-status]')).toContainText('192 ms')
+  await chooseMotionOption(page, 'Motion preference', 'Reduce motion')
   await expect(root).toHaveAttribute('data-ui-motion', 'reduce')
   await page.getByRole('button', { name: 'Replay entrance' }).click()
   expect(await page.locator('[data-motion-sample]').evaluate(element => element.getAnimations().length)).toBe(0)
@@ -110,6 +173,8 @@ test('overlay panels and backdrops respect system and local reduced motion', asy
   // Isolate the base stylesheet's system preference from the optional local reduction scope.
   await root.evaluate(element => {
     element.removeAttribute('data-ui-motion')
+    element.style.removeProperty('--ui-duration')
+    element.style.removeProperty('--ui-duration-slow')
   })
   for (const kind of ['dialog', 'drawer', 'sheet']) {
     const trigger = page.getByRole('button', { name: `Open ${kind}`, exact: true })
@@ -128,7 +193,7 @@ test('overlay panels and backdrops respect system and local reduced motion', asy
     await expect(trigger).toBeFocused()
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.getByLabel('Motion preference').selectOption('reduce')
+  await chooseMotionOption(page, 'Motion preference', 'Reduce motion')
   await page.getByRole('button', { name: 'Open drawer', exact: true }).click()
   const local = await page
     .locator('#motion-drawer')
@@ -180,10 +245,14 @@ test('grid layout preserves a drawer centered in the viewport', async ({ page })
   expect(centered).toBe(true)
 })
 
-test('native disclosure content remains usable without JavaScript', async ({ browser }) => {
+test('native preferences and disclosure content remain usable without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
   await page.goto(route)
+  const preference = page.getByLabel('Motion preference', { exact: true })
+  await expect(preference).toHaveValue('system')
+  await preference.selectOption('calm')
+  await expect(preference).toHaveValue('calm')
   const summary = page.locator('[data-motion-playground] [data-ui-collapsible] > summary')
   await summary.click()
   await expect(page.locator('[data-motion-playground] [data-ui-collapsible]')).toHaveAttribute('open', '')

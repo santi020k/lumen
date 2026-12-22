@@ -140,7 +140,7 @@ fun LumenCalendar(
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = headerPadding), verticalAlignment = Alignment.CenterVertically) {
                     LumenGhostIconButton(
-                        name = LumenIconName.ChevronLeft, contentDescription = previousMonthLabel,
+                        name = LumenChromeIcons.ChevronLeft, contentDescription = previousMonthLabel,
                         onClick = { destination(-1)?.let(onVisibleMonthChange) },
                         enabled = enabled && !readOnly && destination(-1) != null, autoMirror = true
                     )
@@ -152,7 +152,7 @@ fun LumenCalendar(
                         style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight)
                     )
                     LumenGhostIconButton(
-                        name = LumenIconName.ChevronRight, contentDescription = nextMonthLabel,
+                        name = LumenChromeIcons.ChevronRight, contentDescription = nextMonthLabel,
                         onClick = { destination(1)?.let(onVisibleMonthChange) },
                         enabled = enabled && !readOnly && destination(1) != null, autoMirror = true
                     )

@@ -139,7 +139,7 @@ fun App() { com.santi020k.lumen.LumenTheme {} }
     try {
       await Promise.all([
         mkdir(join(root, 'app'), { recursive: true }),
-        mkdir(join(sdkRoot, 'platforms', 'android-37'), { recursive: true }),
+        mkdir(join(sdkRoot, 'platforms', 'android-37.1'), { recursive: true }),
         mkdir(join(sdkRoot, 'platforms', 'android-35'), { recursive: true }),
         mkdir(join(sdkRoot, 'platform-tools'), { recursive: true }),
         mkdir(join(sdkRoot, 'build-tools'), { recursive: true }),
@@ -150,7 +150,7 @@ fun App() { com.santi020k.lumen.LumenTheme {} }
       await writeFile(
         join(root, 'app', 'build.gradle.kts'),
         `
-android { compileSdk = 37 }
+android { compileSdk { version = release(37) { minorApiLevel = 1 } } }
 dependencies { implementation("com.santi020k:lumen-compose:0.3.0") }
 `
       )
@@ -188,6 +188,36 @@ fun App() = LumenTheme {
     }
   })
 
+  it.each([
+    ['android-37', 'failure'],
+    ['android-37.0', 'failure'],
+    ['android-37.2-beta3', 'failure'],
+    ['android-37.2', 'pass'],
+    ['android-38', 'pass']
+  ])('checks the Compose compile SDK requirement against %s', async (platform, status) => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-compose-sdk-'))
+    const manifestPath = join(root, 'release-manifest.json')
+    const sdkRoot = join(root, 'android-sdk')
+
+    try {
+      await mkdir(join(sdkRoot, 'platforms', platform), { recursive: true })
+      await writeFile(manifestPath, `${JSON.stringify(releaseManifest)}\n`)
+      await writeFile(
+        join(root, 'build.gradle.kts'),
+        'dependencies { implementation("com.santi020k:lumen-compose:0.3.0") }'
+      )
+
+      const report = await inspectNativeAdoption(root, manifestPath, undefined, { ANDROID_HOME: sdkRoot, PATH: '' })
+
+      expect(report.androidPreflight?.checks).toContainEqual(expect.objectContaining({ id: 'compile-sdk', status }))
+      expect(report.androidPreflight?.checks).toContainEqual(
+        expect.objectContaining({ id: 'instrumentation-sdk', status: 'warning' })
+      )
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  })
+
   it('reports a required but missing NDK as a preflight failure', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-compose-ndk-preflight-'))
     const manifestPath = join(root, 'release-manifest.json')
@@ -196,7 +226,7 @@ fun App() = LumenTheme {
 
     try {
       await Promise.all([
-        mkdir(join(sdkRoot, 'platforms', 'android-37'), { recursive: true }),
+        mkdir(join(sdkRoot, 'platforms', 'android-37.1'), { recursive: true }),
         mkdir(join(sdkRoot, 'platforms', 'android-35'), { recursive: true }),
         mkdir(join(sdkRoot, 'platform-tools'), { recursive: true }),
         mkdir(join(sdkRoot, 'build-tools'), { recursive: true }),

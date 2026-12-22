@@ -24,7 +24,7 @@ const LumenPlayingCardIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M12.832 8.445a1 1 0 00-1.589-.098l-2.075 3.098a1 1 0 000 1.11l2 3a1 1 0 001.664 0l2-3a1 1 0 000-1.11z" />
+      <Path d="M12.832 8.445a1 1 0 0 0-1.589-.098l-2.075 3.098a1 1 0 0 0 0 1.11l2 3a1 1 0 0 0 1.664 0l2-3a1 1 0 0 0 0-1.11z" />
       <Rect x="5" y="2" width="14" height="20" rx="2" />
   </Svg>
 )

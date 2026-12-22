@@ -22,7 +22,9 @@ Use the complete stylesheet for the chart catalog.
 Astro renders comparison charts and native data disclosures without JavaScript. Mount
 `UIPrimitives` from `@santi020k/lumen-astro/runtime` once for interactive LineChart and Lumen tabs.
 React owns its interaction. Elements requires `defineLumenElements` in a browser entry processed by
-your bundler; register only the components you use. In React Server Components apps, keep formatter
+your bundler; register only the components you use. Chart elements load as a separate chunk the
+first time you register one, so a chart's tag upgrades a moment after the call. To define them at
+once, call `defineLumenChartElements` from `@santi020k/lumen-elements/charts`. In React Server Components apps, keep formatter
 functions in a client component rather than passing functions across the server/client boundary.
 
 ## Starter
@@ -448,12 +450,13 @@ export function DeliveryTarget() {
 }
 ```
 
-For Elements, register the element before assigning its typed data and formatter properties:
+For Elements, register chart elements from `@santi020k/lumen-elements/charts` before assigning their
+typed data and formatter properties:
 
 ```ts
-import { defineLumenElements, LumenDumbbellChartElement } from '@santi020k/lumen-elements'
+import { defineLumenChartElements, LumenDumbbellChartElement } from '@santi020k/lumen-elements/charts'
 
-defineLumenElements(['DumbbellChart'])
+defineLumenChartElements(['DumbbellChart'])
 
 const chart = document.querySelector('lumen-dumbbell-chart')
 if (chart instanceof LumenDumbbellChartElement) {
@@ -541,7 +544,7 @@ Every row shares a numeric domain enclosing all statistics and outliers. Explici
 truncate observations fail closed. Equal statistics remain visible, and numeric extremes produce
 finite positions. The box shows the middle two quartiles, a contrasting median, capped whiskers,
 and outlined outlier dots. Format every statistic with the same unit. `statisticLabels` customizes
-whisker, quartile, median and outlier names; SwiftUI uses `LumenBoxPlotLabels`.
+whisker, quartile, median and outlier names; SwiftUI uses `LumenBoxPlotStatisticLabels`.
 
 Applications own sample selection, quartile algorithms, whisker policy and outlier detection.
 Lumen renders the supplied summaries without changing their statistical meaning.

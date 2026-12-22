@@ -3,7 +3,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { afterEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { InstallCommand } from './index.js'
 
@@ -122,5 +122,37 @@ describe('InstallCommand', () => {
     act(() => {
       root.unmount()
     })
+  })
+})
+
+test('updates all managers and copies the command for the selected runner', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  vi.stubGlobal('navigator', { clipboard: { writeText } })
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+
+  await act(async () => {
+    root.render(
+      <>
+        <InstallCommand command="ui" managers />
+        <InstallCommand command="ui init" managers operation="exec" />
+      </>
+    )
+  })
+  await act(async () => {
+    container.querySelectorAll<HTMLButtonElement>('.ui-install-command__managers button')[1]?.click()
+  })
+  expect(Array.from(container.querySelectorAll('code'), code => code.textContent)).toEqual([
+    'npm install ui',
+    'npx ui init'
+  ])
+  await act(async () => {
+    container.querySelectorAll<HTMLButtonElement>('.ui-install-command__copy')[1]?.click()
+  })
+  expect(writeText).toHaveBeenCalledWith('npx ui init')
+  act(() => {
+    root.unmount()
   })
 })

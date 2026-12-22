@@ -245,9 +245,43 @@ pub fn Terminal(props: TerminalProps) -> Element {
     }
 }
 
+/// How the selected package manager should use the supplied arguments.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum InstallOperation {
+    /// Add dependencies.
+    #[default]
+    Add,
+    /// Add development dependencies.
+    Dev,
+    /// Execute a package.
+    Exec,
+}
+
+const MANAGERS: [&str; 4] = ["pnpm", "npm", "yarn", "bun"];
+static MANAGER: GlobalSignal<Option<usize>> = Signal::global(|| None);
+
+fn install_command(args: &str, selection: usize, operation: InstallOperation) -> String {
+    let args = args.trim();
+    if args.is_empty() {
+        return String::new();
+    }
+    let prefix = match operation {
+        InstallOperation::Add => ["pnpm add", "npm install", "yarn add", "bun add"],
+        InstallOperation::Dev => ["pnpm add -D", "npm install -D", "yarn add -D", "bun add -D"],
+        InstallOperation::Exec => ["pnpm dlx", "npx", "yarn dlx", "bunx"],
+    };
+    format!("{} {args}", prefix[selection])
+}
+
 /// Props for [`InstallCommand`].
 #[derive(Props, Clone, PartialEq)]
 pub struct InstallCommandProps {
+    /// Treat command as arguments and show the shared package manager controls.
+    #[props(default)]
+    pub managers: bool,
+    /// Which command form to use in manager mode.
+    #[props(default)]
+    pub operation: InstallOperation,
     /// The exact text that is shown and copied.
     #[props(into)]
     pub command: String,
@@ -290,6 +324,29 @@ pub fn InstallCommand(props: InstallCommandProps) -> Element {
         )
     });
     let class = compose([Some("ui-install-command"), props.class.as_deref()]);
+    let managers = props.managers && !props.command.trim().is_empty();
+    use_effect(use_reactive((&managers,), |(enabled,)| {
+        if enabled && MANAGER.peek().is_none() {
+            spawn(async {
+                let stored = document::eval("try { return localStorage.getItem('lumen-package-manager'); } catch { return null; }")
+                    .join::<Option<String>>().await.ok().flatten();
+                let choice = MANAGERS
+                    .iter()
+                    .position(|name| Some(*name) == stored.as_deref());
+                MANAGER.write().get_or_insert(choice.unwrap_or_default());
+            });
+        }
+    }));
+    let selected = if managers {
+        (*MANAGER.read()).unwrap_or_default()
+    } else {
+        0
+    };
+    let command = if managers {
+        install_command(&props.command, selected, props.operation)
+    } else {
+        props.command
+    };
 
     rsx! {
         div {
@@ -298,6 +355,22 @@ pub fn InstallCommand(props: InstallCommandProps) -> Element {
             "data-slot": "install-command",
             role: "group",
             ..props.attributes,
+            if managers {
+                span { class: "ui-install-command__managers",
+                    for (index, manager) in MANAGERS.into_iter().enumerate() {
+                        button {
+                            r#type: "button",
+                            aria_pressed: if index == selected { "true" } else { "false" },
+                            onclick: move |_| {
+                                *MANAGER.write() = Some(index);
+                                let eval = document::eval("const name = await dioxus.recv(); try { localStorage.setItem('lumen-package-manager', name); } catch {}");
+                                let _ = eval.send(manager);
+                            },
+                            "{manager}"
+                        }
+                    }
+                }
+            }
             span {
                 aria_label: group_label,
                 class: "ui-install-command__scroll",
@@ -307,12 +380,12 @@ pub fn InstallCommand(props: InstallCommandProps) -> Element {
                 if !props.prompt.is_empty() {
                     span { aria_hidden: "true", class: "ui-install-command__prompt", {props.prompt.clone()} }
                 }
-                code { class: "ui-install-command__code", {props.command.clone()} }
+                code { class: "ui-install-command__code", {command.clone()} }
             }
-            if optional_text(Some(&props.command)).is_some() {
+            if optional_text(Some(&command)).is_some() {
                 span { class: "ui-install-command__actions", "data-slot": "install-command-actions",
                     CopyAction {
-                        value: props.command.clone(),
+                        value: command.clone(),
                         label: copy_label,
                         copied_label: optional_text(props.copied_label.as_deref())
                             .unwrap_or_else(|| "Command copied to clipboard".into()),

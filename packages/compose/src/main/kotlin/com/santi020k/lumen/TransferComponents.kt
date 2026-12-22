@@ -44,8 +44,8 @@ fun LumenTransfer(label: String, items: List<LumenTransferItem>, value: LumenTra
             // single-column layout turns its chevrons.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.CenterHorizontally)) {
                 listOf(
-                    Triple(LumenTransferSide.Target, moveToTargetLabel, LumenIconName.ChevronDown),
-                    Triple(LumenTransferSide.Source, moveToSourceLabel, LumenIconName.ChevronUp)
+                    Triple(LumenTransferSide.Target, moveToTargetLabel, LumenChromeIcons.ChevronDown),
+                    Triple(LumenTransferSide.Source, moveToSourceLabel, LumenChromeIcons.ChevronUp)
                 ).forEach { (side, title, icon) ->
                     LumenIconButton(
                         name = icon,

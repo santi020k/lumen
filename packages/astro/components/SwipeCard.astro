@@ -11,6 +11,8 @@ import {
   resolveLumenSwipeCardTone
 } from '@santi020k/lumen-core'
 
+import Button from './Button.astro'
+
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
@@ -70,14 +72,14 @@ const actions = [
   </div>
   <div class="ui-swipe-card__actions" data-slot="swipe-card-actions">
     {actions.map(([direction, action]) => (
-      <button
+      <Button
         type="button"
-        class="ui-button ui-button--outline ui-swipe-card__action"
+        class="ui-swipe-card__action" variant="outline"
         data-slot="swipe-card-action"
         data-ui-swipe-card-action={direction}
         data-tone={resolveLumenSwipeCardTone(direction, action.tone)}
         data-announcement={action.announcement}
-      >{action.label}</button>
+      >{action.label}</Button>
     ))}
   </div>
   <span class="ui-sr-only" id={hintId} data-slot="swipe-card-hint">{hint}</span>

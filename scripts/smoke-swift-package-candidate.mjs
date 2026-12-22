@@ -1,9 +1,13 @@
+// cspell:words ARCHS
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+
+import { copySwiftPackage, mirrorPackageUrl } from './stage-swift-package.mjs'
+import { assertSwiftResourceBundles, createSwiftApiProducts } from './swift-api-products.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 
@@ -71,7 +75,11 @@ const resolveRemoteRevision = (url, version) => {
 }
 
 const temporaryRoot = await mkdtemp(join(tmpdir(), 'lumen-swift-candidate-'))
-const candidateDirectory = join(temporaryRoot, 'lumen')
+// SwiftPM derives the package identity and checkout name from the last URL segment.
+const packageIdentity = basename(releaseUrl ?? mirrorPackageUrl)
+  .replace(/\.git$/u, '')
+  .toLowerCase()
+const candidateDirectory = join(temporaryRoot, packageIdentity)
 const consumerDirectory = join(temporaryRoot, 'consumer')
 
 try {
@@ -99,19 +107,8 @@ try {
 
     candidateVersion = candidateLabel.slice(1)
 
-    await Promise.all([
-      cp(join(repositoryRoot, 'packages', 'swift'), join(candidateDirectory, 'packages', 'swift'), {
-        filter: source => !source.split('/').includes('.build'),
-        recursive: true
-      }),
-      cp(join(repositoryRoot, 'packages', 'swift-widget'), join(candidateDirectory, 'packages', 'swift-widget'), {
-        filter: source => !source.split('/').includes('.build'),
-        recursive: true
-      }),
-      cp(join(repositoryRoot, 'Package.swift'), join(candidateDirectory, 'Package.swift')),
-      cp(join(repositoryRoot, 'LICENSE'), join(candidateDirectory, 'LICENSE')),
-      cp(join(repositoryRoot, 'THIRD_PARTY_NOTICES.md'), join(candidateDirectory, 'THIRD_PARTY_NOTICES.md'))
-    ])
+    // The candidate holds what the Swift package mirror publishes.
+    await copySwiftPackage(repositoryRoot, candidateDirectory)
 
     run('git', ['init', '--initial-branch=main'], candidateDirectory)
 
@@ -156,13 +153,16 @@ let package = Package(
         .executableTarget(
             name: "SwiftTaggedConsumer",
             dependencies: [
-                .product(name: "LumenUI", package: "lumen")
+                .product(name: "LumenUI", package: "${packageIdentity}"),
+                .product(name: "LumenIcons", package: "${packageIdentity}"),
+                .product(name: "LumenPhone", package: "${packageIdentity}"),
+                .product(name: "LumenFonts", package: "${packageIdentity}")
             ]
         ),
         .executableTarget(
             name: "SwiftWidgetTaggedConsumer",
             dependencies: [
-                .product(name: "LumenWidgetUI", package: "lumen")
+                .product(name: "LumenWidgetUI", package: "${packageIdentity}")
             ]
         )
     ]
@@ -193,15 +193,27 @@ struct SwiftWidgetTaggedConsumer: App {
 
   await writeFile(
     join(consumerDirectory, 'Sources', 'SwiftTaggedConsumer', 'SwiftTaggedConsumer.swift'),
-    `import LumenUI
+    `import LumenFonts
+import LumenIcons
+import LumenPhone
+import LumenUI
 import SwiftUI
 
 @main
 struct SwiftTaggedConsumer: App {
+    init() {
+        LumenFonts.register()
+    }
+
     var body: some Scene {
         WindowGroup {
             LumenSurface {
                 LumenText("Tagged Lumen consumer", variant: .title)
+                LumenIcon(name: .house, label: "Home")
+                LumenIcon(systemName: "house", label: "Home")
+                #if os(iOS) || os(macOS) || os(visionOS)
+                LumenCountryFlag(regionCode: "CO")
+                #endif
             }
             .lumenTheme(.light)
         }
@@ -214,7 +226,7 @@ struct SwiftTaggedConsumer: App {
 
   const resolved = JSON.parse(await readFile(join(consumerDirectory, 'Package.resolved'), 'utf8'))
 
-  const candidatePins = resolved.pins.filter(pin => pin.identity === 'lumen')
+  const candidatePins = resolved.pins.filter(pin => pin.identity === packageIdentity)
 
   assert.equal(candidatePins.length, 1, 'Expected one resolved Lumen package')
 
@@ -226,9 +238,9 @@ struct SwiftTaggedConsumer: App {
 
   const checkouts = await readdir(join(consumerDirectory, '.build', 'checkouts'))
 
-  assert.ok(checkouts.includes('lumen'), 'Expected the Lumen checkout')
+  assert.ok(checkouts.includes(packageIdentity), 'Expected the Lumen checkout')
 
-  const checkoutDirectory = join(consumerDirectory, '.build', 'checkouts', 'lumen')
+  const checkoutDirectory = join(consumerDirectory, '.build', 'checkouts', packageIdentity)
 
   await Promise.all([
     access(join(checkoutDirectory, 'LICENSE')),
@@ -237,28 +249,42 @@ struct SwiftTaggedConsumer: App {
     access(join(checkoutDirectory, 'packages', 'swift', 'THIRD_PARTY_NOTICES.md')),
     access(join(checkoutDirectory, 'packages', 'swift-widget', 'README.md')),
     access(join(checkoutDirectory, 'packages', 'swift-widget', 'Sources', 'LumenWidgetUI', 'WidgetComponents.swift')),
+    access(join(checkoutDirectory, 'packages', 'swift', 'Sources', 'LumenTokens', 'Tokens.generated.swift')),
     access(
       join(
         checkoutDirectory,
         'packages',
         'swift',
         'Sources',
-        'LumenUI',
+        'LumenIcons',
         'Resources',
         'LumenIcons.xcassets',
         'Contents.json'
       )
-    )
+    ),
+    access(
+      join(
+        checkoutDirectory,
+        'packages',
+        'swift',
+        'Sources',
+        'LumenPhone',
+        'Resources',
+        'LumenFlags.xcassets',
+        'Contents.json'
+      )
+    ),
+    access(join(checkoutDirectory, 'packages', 'swift', 'Sources', 'LumenFonts', 'Resources', 'FONT_NOTICES.md'))
   ])
 
   run('swift', ['build'], consumerDirectory)
 
   const macProducts = run('swift', ['build', '--show-bin-path'], consumerDirectory).trim()
 
-  const apiProducts = {
-    LumenUI: { macOS: macProducts },
-    LumenWidgetUI: { macOS: macProducts }
-  }
+  assertSwiftResourceBundles(macProducts)
+
+  const appProducts = { macOS: macProducts }
+  const widgetProducts = { macOS: macProducts }
 
   const destinations = [
     ['iOS', 'generic/platform=iOS Simulator'],
@@ -267,74 +293,62 @@ struct SwiftTaggedConsumer: App {
     ['watchOS', 'generic/platform=watchOS Simulator']
   ]
 
+  const widgetPlatforms = new Set(['iOS', 'watchOS'])
+
+  const buildConsumer = (scheme, destination, derivedData) =>
+    run(
+      'xcodebuild',
+      [
+        '-scheme',
+        scheme,
+        '-destination',
+        destination,
+        '-derivedDataPath',
+        derivedData,
+        // A generic simulator destination otherwise builds every simulator architecture. The API
+        // baseline reads arm64 symbol graphs only, as its own builds do.
+        'ARCHS=arm64',
+        'ONLY_ACTIVE_ARCH=YES',
+        'CODE_SIGNING_ALLOWED=NO',
+        'build'
+      ],
+      consumerDirectory
+    )
+
   for (const [platform, destination] of destinations) {
+    // Both consumers of a platform share its derived data, so the second build reuses the resolved
+    // package graph instead of fetching and planning it again.
     const derivedData = join(temporaryRoot, `DerivedData-${platform}`)
 
-    run(
-      'xcodebuild',
-      [
-        '-scheme',
-        'SwiftTaggedConsumer',
-        '-destination',
-        destination,
-        '-derivedDataPath',
-        derivedData,
-        'CODE_SIGNING_ALLOWED=NO',
-        'build'
-      ],
-      consumerDirectory
-    )
+    buildConsumer('SwiftTaggedConsumer', destination, derivedData)
 
-    apiProducts.LumenUI[platform] = join(derivedData, 'Build/Products')
-  }
+    appProducts[platform] = join(derivedData, 'Build/Products')
 
-  const widgetDestinations = [
-    ['iOS', 'generic/platform=iOS Simulator'],
-    ['watchOS', 'generic/platform=watchOS Simulator']
-  ]
+    if (widgetPlatforms.has(platform)) {
+      buildConsumer('SwiftWidgetTaggedConsumer', destination, derivedData)
 
-  for (const [platform, destination] of widgetDestinations) {
-    const derivedData = join(temporaryRoot, `DerivedData-Widget-${platform}`)
-
-    run(
-      'xcodebuild',
-      [
-        '-scheme',
-        'SwiftWidgetTaggedConsumer',
-        '-destination',
-        destination,
-        '-derivedDataPath',
-        derivedData,
-        'CODE_SIGNING_ALLOWED=NO',
-        'build'
-      ],
-      consumerDirectory
-    )
-
-    apiProducts.LumenWidgetUI[platform] = join(derivedData, 'Build/Products')
+      widgetProducts[platform] = join(derivedData, 'Build/Products')
+    }
   }
 
   if (checkApiBaseline) {
     const productsManifest = join(temporaryRoot, 'api-products.json')
 
-    await writeFile(productsManifest, JSON.stringify(apiProducts))
+    await writeFile(productsManifest, JSON.stringify(createSwiftApiProducts(appProducts, widgetProducts)))
 
-    for (const moduleName of ['LumenUI', 'LumenWidgetUI']) {
-      process.stdout.write(
-        run(process.execPath, [
-          join(repositoryRoot, 'scripts/check-swift-api-baseline.mjs'),
-          '--module',
-          moduleName,
-          '--products-manifest',
-          productsManifest
-        ])
-      )
-    }
+    process.stdout.write(
+      run(process.execPath, [
+        join(repositoryRoot, 'scripts/check-swift-api-baseline.mjs'),
+        '--products-manifest',
+        productsManifest
+      ])
+    )
   }
 
   process.stdout.write(
     `Resolved Swift candidate ${candidateLabel} at ${candidateRevision.slice(0, 12)} and ` +
-      'built LumenUI for macOS, iOS, tvOS, visionOS, and watchOS plus LumenWidgetUI for ' +
+      'built LumenUI, LumenTokens, LumenIcons, LumenPhone and LumenFonts for macOS, iOS, tvOS, visionOS ' +
+      'and watchOS plus LumenWidgetUI for ' +
       'macOS, iOS, and watchOS with notices and resources.\n'
   )
 } finally {

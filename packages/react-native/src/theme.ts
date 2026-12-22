@@ -1,4 +1,11 @@
 import {
+  type LumenMotionIntensity,
+  type LumenMotionIntensityModel,
+  lumenMotionIntensityModels,
+  normalizeLumenMotionIntensity
+} from '@santi020k/lumen-core/motion-intensity'
+
+import {
   type LumenSurfaceMaterial,
   type LumenThemePreset,
   lumenThemePresetDefinitions
@@ -16,7 +23,13 @@ import {
   lumenSpacing
 } from './tokens.generated.js'
 
+export type { LumenMotionIntensity } from '@santi020k/lumen-core/motion-intensity'
 export type { LumenSurfaceMaterial, LumenThemePreset } from './theme-presets.generated.js'
+
+/** The resolved motion intensity: its name plus the scales and springs components read. */
+export interface LumenThemeMotion extends LumenMotionIntensityModel {
+  intensity: LumenMotionIntensity
+}
 
 type NumberTokens<T> = { [Name in keyof T]: number }
 
@@ -33,15 +46,28 @@ export type LumenThemeElevation = 'glow' | 'offset' | 'ring' | 'soft'
 export type LumenThemeDensity = 'comfortable' | 'compact'
 
 /** A font bundled with `@santi020k/lumen-react-native/fonts`. */
-export type LumenThemeFontId = 'bricolage-grotesque' | 'geist' | 'inter' | 'manrope' | 'montserrat'
+export type LumenThemeFontId = 'bricolage-grotesque' | 'geist' | 'inter' | 'jetbrains-mono' | 'manrope' | 'montserrat'
+
+/**
+ * Where themed text gets its font. `system`, the default, renders the platform font, so text shows on
+ * the first frame and the app registers no font. `bundled` renders the font a theme names, Inter for
+ * the default theme, which the app registers first with `lumenThemeFontSources` from
+ * `@santi020k/lumen-react-native/fonts`.
+ */
+export type LumenThemeFonts = 'bundled' | 'system'
 
 /**
  * Named-theme typography. `family` is the `fontFamily` the app registers, for example with
- * `useFonts(lumenThemeFontSources(definition))`. Unregistered families fall back to the system font,
- * and to the token sans stack on the web renderer.
+ * `useFonts(lumenThemeFontSources(definition))`. Typography that names a bundled `font` applies only
+ * with `fonts: 'bundled'`; typography without one is the app's own font and always applies.
+ * Unregistered families fall back to the system font, and to the token sans stack on the web renderer.
  */
 export interface LumenThemeTypography {
   family: string
+  /** App-registered heading face. Omit to use the body face. */
+  headingFamily?: string
+  /** Android heading face registered with static weights. */
+  androidHeadingFamily?: string
   /**
    * Family to render on Android. React Native Android cannot select weights from one variable
    * TrueType file, so Android keeps the system font unless the app registers static weights,
@@ -95,6 +121,8 @@ export interface LumenAppearance {
   fontFamily?: string
   /** Font family for Android; without it Android renders the system font. */
   androidFontFamily?: string
+  headingFamily?: string
+  androidHeadingFamily?: string
   /** Outline width for buttons, icon buttons, text fields and badges. Defaults to 1. */
   controlBorderWidth?: number
   headingTracking?: number
@@ -113,9 +141,14 @@ export interface LumenTheme {
   appearance?: LumenAppearance
   chartColors: LumenChartColorPalette
   colors: LumenColorPalette
-  durations: typeof lumenDurations
+  /** Duration tokens in milliseconds, already scaled by the motion intensity. */
+  durations: NumberTokens<typeof lumenDurations>
+  /** The motion intensity; a theme without one moves at standard intensity. */
+  motion?: LumenThemeMotion
   elevation: NumberTokens<typeof lumenElevation>
   fontFamilies: { [Name in keyof typeof lumenFontFamilies]: readonly string[] }
+  /** The font choice the theme was created with. `LumenThemeScope` passes it on. */
+  fonts?: LumenThemeFonts
   fontSizes: NumberTokens<typeof lumenFontSizes>
   fontWeights: NumberTokens<typeof lumenFontWeights>
   radii: NumberTokens<typeof lumenRadii>
@@ -144,6 +177,8 @@ export interface LumenThemeDefinition {
   elevation?: LumenThemeElevation
   borderWidth?: number
   density?: LumenThemeDensity
+  /** Default motion for this named appearance, unless the provider chooses an intensity. */
+  motionIntensity?: LumenMotionIntensity
   /**
    * Fills primary actions and other large brand surfaces with a gradient. Needs at least two stops in
    * a scheme; set to `null` to keep the solid `brandSolid` fill.
@@ -153,6 +188,10 @@ export interface LumenThemeDefinition {
 
 export interface LumenThemeOptions {
   definition?: LumenThemeDefinition
+  /** Renders the bundled font a theme names instead of the system font. Defaults to `system`. */
+  fonts?: LumenThemeFonts
+  /** Overrides the definition's motion intensity. */
+  motionIntensity?: LumenMotionIntensity
   chartColors?: Partial<LumenChartColorPalette>
   preset?: LumenThemePreset
   colors?: Partial<LumenColorPalette>
@@ -189,15 +228,19 @@ const definitionStructureAppearance = (definition: LumenThemeDefinition): Partia
 }
 
 const definitionTypographyAppearance = (
-  typography: LumenThemeTypography | null | undefined
+  typography: LumenThemeTypography | null | undefined,
+  fonts: LumenThemeFonts
 ): Partial<LumenAppearance> => {
-  if (!typography) return {}
+  // A bundled font needs the app to register it, so it applies only when the app opts in.
+  if (!typography || (typography.font !== undefined && fonts !== 'bundled')) return {}
 
-  const { androidFamily, family, headingTracking, headingWeight } = typography
+  const { androidFamily, androidHeadingFamily, family, headingFamily, headingTracking, headingWeight } = typography
 
   return {
     fontFamily: family,
     ...(androidFamily !== undefined && { androidFontFamily: androidFamily }),
+    ...(headingFamily && { headingFamily }),
+    ...(androidHeadingFamily && { androidHeadingFamily }),
     ...(headingWeight !== undefined && { headingWeight }),
     ...(headingTracking !== undefined && { headingTracking })
   }
@@ -216,7 +259,7 @@ const definitionGradientAppearance = (
 const definitionAppearance = (
   definition: LumenThemeDefinition | undefined,
   scheme: LumenColorScheme,
-  { recolored }: { recolored: boolean }
+  { fonts, recolored }: { fonts: LumenThemeFonts; recolored: boolean }
 ): Partial<LumenAppearance> => {
   if (!definition) return {}
 
@@ -225,7 +268,7 @@ const definitionAppearance = (
     serifHeadings: definition.serifHeadings ?? false,
     ...definitionStatusAppearance(definition, scheme),
     ...definitionStructureAppearance(definition),
-    ...definitionTypographyAppearance(definition.typography),
+    ...definitionTypographyAppearance(definition.typography, fonts),
     ...(recolored ? {} : definitionGradientAppearance(definition.brandGradient, scheme))
   }
 }
@@ -240,15 +283,30 @@ const recolorsBrandFill = (base: LumenColorPalette, overrides: Partial<LumenColo
   (overrides?.brandSolid !== undefined && !sameColor(overrides.brandSolid, base.brandSolid)) ||
   (overrides?.onBrand !== undefined && !sameColor(overrides.onBrand, base.onBrand))
 
-// Every foundation preset (default and Glass) uses Inter, as on the web; a definition brings its own typography.
+// With bundled fonts, every foundation preset (default and Glass) uses Inter, as on the web; a
+// definition brings its own typography.
 const defaultFontAppearance = (options: LumenThemeOptions): Pick<LumenAppearance, 'fontFamily'> => {
-  if (options.definition) return {}
+  if (options.definition || options.fonts !== 'bundled') return {}
 
   return { fontFamily: 'Inter' }
 }
 
+const scaleLumenDurations = (scale: number): LumenTheme['durations'] => ({
+  entrance: Math.round(lumenDurations.entrance * scale),
+  fast: Math.round(lumenDurations.fast * scale),
+  scene: Math.round(lumenDurations.scene * scale),
+  slow: Math.round(lumenDurations.slow * scale),
+  standard: Math.round(lumenDurations.standard * scale)
+})
+
+/** Reads a theme's motion; themes built before motion intensity move at standard intensity. */
+export const resolveLumenThemeMotion = (theme: Pick<LumenTheme, 'motion'>): LumenThemeMotion =>
+  theme.motion ?? { intensity: 'standard', ...lumenMotionIntensityModels.standard }
+
 export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOptions = {}): LumenTheme => {
   const preset = lumenThemePresetDefinitions[options.preset ?? 'default']
+  const intensity = normalizeLumenMotionIntensity(options.motionIntensity ?? options.definition?.motionIntensity)
+  const motion: LumenThemeMotion = { intensity, ...lumenMotionIntensityModels[intensity] }
   const radius = preset.radiusScale
   const spacing = preset.spacingScale
   const elevation = preset.elevationScale
@@ -257,6 +315,7 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
   const colors = { ...baseColors, ...options.colors }
   const recolored = recolorsBrandFill(baseColors, options.colors)
   const chartBrand = definition?.chartBrand?.[scheme]
+  const fonts = options.fonts ?? 'system'
 
   const chartColors = chartBrand
     ? {
@@ -275,13 +334,14 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
       borderWidth: preset.borderWidth,
       material: preset.material,
       ...defaultFontAppearance(options),
-      ...definitionAppearance(definition, scheme, { recolored }),
+      ...definitionAppearance(definition, scheme, { fonts, recolored }),
       // An explicit `appearance.brandGradient` survives a recolor.
       ...options.appearance
     },
     chartColors: { ...lumenChartColorTokens[scheme], ...chartColors, ...options.chartColors },
     colors,
-    durations: lumenDurations,
+    durations: scaleLumenDurations(motion.durationScale),
+    motion,
     elevation: {
       resting: lumenElevation.resting * elevation,
       raised: lumenElevation.raised * elevation,
@@ -289,6 +349,7 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
       ...options.elevation
     },
     fontFamilies: { ...lumenFontFamilies, ...options.fontFamilies },
+    fonts,
     fontSizes: { ...lumenFontSizes, ...options.fontSizes },
     fontWeights: { ...lumenFontWeights, ...options.fontWeights },
     radii: {
@@ -312,6 +373,8 @@ export const createLumenTheme = (scheme: LumenColorScheme, options: LumenThemeOp
       xl: lumenSpacing.xl * spacing,
       '2xl': lumenSpacing['2xl'] * spacing,
       '3xl': lumenSpacing['3xl'] * spacing,
+      '4xl': lumenSpacing['4xl'] * spacing,
+      '5xl': lumenSpacing['5xl'] * spacing,
       ...options.spacing
     }
   }

@@ -558,7 +558,7 @@ internal fun LumenChartDataDisclosure(title: String, content: @Composable () -> 
                     color = foreground,
                     style = lumenTextStyle(13.sp, LumenTypography.MediumWeight, 19.5.sp)
                 )
-                LumenGlyph(LumenIconName.ChevronDown, 14.dp, foreground, rotation = rotation)
+                LumenGlyph(LumenChromeIcons.ChevronDown, 14.dp, foreground, rotation = rotation)
             }
         }
         if (expanded) content()

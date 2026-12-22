@@ -83,8 +83,8 @@
   /* Full CSS can set a base scheme on the same element as the preset. */
   [data-lumen-preset="signal"],
   :root[data-lumen-preset="signal"],
-  :root[data-theme][data-lumen-preset="signal"],
-  [data-theme][data-lumen-preset="signal"] {
+  [data-theme][data-lumen-preset="signal"],
+  :root[data-theme][data-lumen-preset="signal"] {
     color-scheme: var(--_signal-scheme);
     --canvas: var(--_signal-canvas);
     --surface: var(--_signal-surface);
@@ -118,6 +118,16 @@
     --ui-shadow-md: 4px 4px 0 hsl(var(--line));
     --ui-shadow-lg: 6px 6px 0 hsl(var(--line));
     /* END:generated-appearance */
+  }
+
+  :where([data-lumen-preset="signal"]):not([data-ui-motion]) {
+    --_ui-motion-scale: 1.2;
+    --ui-press-scale: 0.95;
+    --ui-hover-lift: -4px;
+    --ui-spring-move: var(--ui-spring-bouncy);
+    --ui-spring-move-duration: var(--ui-spring-bouncy-duration);
+    --ui-spring-press: var(--ui-spring-bouncy);
+    --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
   }
 }
 
@@ -185,14 +195,14 @@
     }
 
     .ui-button:not(
-        .ui-button--ghost,
-        .ui-button--link,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):active {
+      .ui-button--ghost,
+      .ui-button--link,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):active {
       box-shadow: none;
     }
 
@@ -206,14 +216,14 @@
   @media (prefers-reduced-motion: no-preference) {
     @scope ([data-lumen-preset="signal"]) to ([data-lumen-preset]) {
       .ui-button:not(
-          .ui-button--ghost,
-          .ui-button--link,
-          :disabled,
-          [aria-disabled="true"],
-          [aria-busy="true"],
-          .ui-button--disabled,
-          .ui-button--loading
-        ):active {
+        .ui-button--ghost,
+        .ui-button--link,
+        :disabled,
+        [aria-disabled="true"],
+        [aria-busy="true"],
+        .ui-button--disabled,
+        .ui-button--loading
+      ):active {
         transform: none;
         translate: 2px 2px;
       }

@@ -22,8 +22,9 @@ import {
   loadLumenRegistry,
   lumenRegistry
 } from './registry.js'
+import { describeRetiredLumenMigration } from './retired-migrations.js'
+import { printableReport, terminalLine } from './terminal-output.js'
 import { auditLumenTokenCss, type LumenTokenAuditFinding } from './token-audit.js'
-import { assertLumenMigrationVersion, formatLumenVersionMigration, migrateLumenVersion } from './version-migration.js'
 
 const args = process.argv.slice(2)
 const command = args[0] ?? 'help'
@@ -48,7 +49,7 @@ const getFramework = (value: string | undefined): LumenAddTarget => {
 
 const formatList = (registry: LumenRegistry = lumenRegistry) =>
   getLumenRegistryEntries(registry)
-    .map(item => `${item.name} (${item.type})`)
+    .map(item => terminalLine(`${item.name} (${item.type})`))
     .join('\n')
 
 const getRegistryFilePath = (file: NonNullable<LumenRegistryEntry['files']>[number]): string =>
@@ -112,7 +113,7 @@ const formatItem = (itemName: string, registry: LumenRegistry = lumenRegistry) =
   if (!item) {
     process.exitCode = 1
 
-    return `Unknown Lumen registry item: ${itemName}`
+    return `Unknown Lumen registry item: ${terminalLine(itemName)}`
   }
 
   const lines = [
@@ -130,7 +131,10 @@ const formatItem = (itemName: string, registry: LumenRegistry = lumenRegistry) =
     lines.push(`files: ${files}`)
   }
 
-  return lines.filter((line): line is string => Boolean(line)).join('\n')
+  return lines
+    .filter((line): line is string => Boolean(line))
+    .map(terminalLine)
+    .join('\n')
 }
 
 const formatAddResult = async (registry: LumenRegistry, options: ParsedCliOptions) => {
@@ -216,20 +220,21 @@ const help = [
   '  lumen install          Print install commands',
   '  lumen audit-tokens     Report incompatible semantic color custom properties',
   '  lumen audit-theme <json>  Check named semantic palettes and text contrast',
-  '  lumen audit-rendered <url>  Audit an explicit local route with the project Playwright tool',
-  '  lumen audit-consumer   Review versions, v6 upgrade behavior, patches and CSS overrides',
+  '  lumen audit-rendered <url>  Audit a local route with the project Playwright tool: overflow, errors,',
+  '                         mid-word breaks, text contrast and consistency in light and dark themes',
+  '  lumen audit-consumer   Review versions, patches, CSS coverage and moved imports',
+  '                         Includes v6 behavior reviews when upgrading from earlier adapters',
   '  lumen context [path]   Summarize an app before adding a page or sibling app (needs @santi020k/lumen-mcp)',
   '  lumen doctor           Inspect styles, adapters, runtime mounts, and selector usage',
   '  lumen doctor-native    Inspect native versions, package pins, and theme placement',
   '  lumen init             Print canonical framework setup without changing files',
   '  lumen create           Create a web app, Expo app, Swift package, or Compose screen',
   '  lumen rollout [version] [repositories...]  Inventory or upgrade pnpm consumers',
-  '  lumen migrate v5       Preview the v5 upgrade review and manual review findings',
-  '  --dependencies         Include coordinated pnpm upgrades for the v5 migration',
-  '                         Lumen 6 has no migrate v6: run lumen doctor and audit-consumer --version 6.0.0',
+  '  lumen codemod react-native-icons  Preview static name to icon prop changes for Lumen 7',
+  '  lumen migrate          Retired in Lumen 7. Run lumen doctor and audit-consumer --version 7.0.0',
   '',
   'Options:',
-  '  --cwd <path>           Target directory for lumen add, context and the audits',
+  '  --cwd <path>           Target directory for lumen add, codemod, context and the audits',
   '  --dry-run              Print files and setup steps without writing files',
   '  --fail-on-conflict     Exit if a target recipe file already exists',
   '  --force                Overwrite existing recipe files',
@@ -238,15 +243,16 @@ const help = [
   '  --registry-token <key> Use a bearer token for private remote registries',
   '  --target <framework>   Generate wrappers or recipe starters for astro, react, or elements',
   '  --framework <name>     Select astro, react, or elements; create also supports react-native, swiftui, compose',
-  '  --theme <name>         Create: default, glass, paper, santi020k, or custom (web)',
+  '  --theme <name>         Create: default, glass, paper, santi020k, or custom (web); audit-rendered: light or dark',
+  '  --skip <checks>        audit-rendered: turn off words, contrast or consistency (comma-separated)',
   '  --template <name>      Create: blank, analytics-dashboard, saas-admin, or auth-onboarding (web)',
   '  --scheme <name>        Create: light or dark; --hue and --accent-hue customize web colors',
   '  --config <file>        Create: read a downloaded lumen-create.json configuration',
   '  --tailwind             Include the verified Tailwind cascade setup in lumen init',
-  '  --json                 Print JSON for add, list, show, create, context, doctor, migrate and audits',
+  '  --json                 Print JSON for add, list, show, create, codemod, context, doctor and audits',
   '  --version <semver>     Explicit target for audit-consumer (default bundled release)',
   '  --manifest <path>      Use a specific cross-platform release manifest',
-  '  --apply                Apply a rollout or supported migration (migrations default to dry-run)',
+  '  --apply                Apply a rollout or codemod',
   '  --allow-dirty          Allow rollout after recording an uncommitted baseline',
   '  --exclude <path>       Exclude a repository (repeatable)',
   '  --no-verify            Skip downstream check, typecheck, build, and browser scripts',
@@ -271,9 +277,8 @@ const run = async () => {
 
   const {
     allowDirty,
-    applyRollout,
+    apply,
     cwd,
-    dependencies,
     dryRun,
     excludeValues,
     frameworkValue,
@@ -300,7 +305,7 @@ const run = async () => {
       const repository = cwd ?? name ?? process.cwd()
       const report = await inspectLumenConsumerUpgrade(repository, versionValue, manifestPath)
 
-      output = json ? JSON.stringify(report, undefined, 2) : formatLumenConsumerUpgradeAudit(report)
+      output = printableReport(report, json, formatLumenConsumerUpgradeAudit)
 
       break
     }
@@ -370,7 +375,7 @@ const run = async () => {
     case 'doctor': {
       const report = await inspectLumenIntegration(cwd ?? process.cwd())
 
-      output = json ? JSON.stringify(report, undefined, 2) : formatLumenDiagnostics(report)
+      output = printableReport(report, json, formatLumenDiagnostics)
 
       if (!report.healthy) process.exitCode = 1
 
@@ -427,38 +432,23 @@ const run = async () => {
       break
     }
 
-    case 'migrate': {
-      if (name === 'v6') {
-        throw new Error(
-          'Lumen 6 has no source migration. Upgrade the packages, then run lumen doctor and lumen audit-consumer . --version 6.0.0, and follow https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md.'
-        )
-      }
+    case 'codemod': {
+      const { formatIconCodemod, runIconCodemod } = await import('./react-native-icon-codemod.js')
+      const report = await runIconCodemod(cwd ?? process.cwd(), apply)
 
-      if (!name) throw new Error('Missing migration. Use lumen migrate v5.')
-
-      assertLumenMigrationVersion(name)
-
-      if (applyRollout && dryRun) throw new Error('Choose either --dry-run or --apply for lumen migrate.')
-
-      const report = await migrateLumenVersion({
-        allowDirty,
-        apply: applyRollout,
-        ...(cwd ? { cwd } : {}),
-        dependencies,
-        version: name
-      })
-
-      output = json ? JSON.stringify(report, undefined, 2) : formatLumenVersionMigration(report)
-
-      if (report.dependencies && !consumerRolloutSucceeded(report.dependencies)) process.exitCode = 1
+      output = json ? JSON.stringify(report, undefined, 2) : formatIconCodemod(report)
 
       break
+    }
+
+    case 'migrate': {
+      throw new Error(describeRetiredLumenMigration(name))
     }
 
     case 'rollout': {
       const report = await runConsumerRollout({
         allowDirty,
-        apply: applyRollout,
+        apply,
         exclude: excludeValues,
         ...(manifestPath ? { manifestPath } : {}),
         ...(reportPath ? { report: reportPath } : {}),
@@ -491,5 +481,5 @@ const run = async () => {
 run().catch((error: unknown) => {
   process.exitCode = 1
 
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+  process.stderr.write(`${terminalLine(error instanceof Error ? error.message : String(error))}\n`)
 })

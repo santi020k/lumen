@@ -22,6 +22,38 @@
   --color-warning: hsl(var(--warning));
   --color-danger: hsl(var(--danger));
   --color-on-danger: hsl(var(--on-danger));
+  /* shadcn utility aliases follow the nearest Lumen palette. */
+  --color-background: hsl(var(--canvas));
+  --color-foreground: hsl(var(--ink));
+  --color-card: hsl(var(--surface));
+  --color-card-foreground: hsl(var(--ink));
+  --color-popover: hsl(var(--surface));
+  --color-popover-foreground: hsl(var(--ink));
+  --color-primary: hsl(var(--brand-solid));
+  --color-primary-foreground: hsl(var(--on-brand));
+  --color-secondary: hsl(var(--surface-muted));
+  --color-secondary-foreground: hsl(var(--ink));
+  --color-muted: hsl(var(--surface-muted));
+  --color-muted-foreground: hsl(var(--ink-soft));
+  --color-accent-foreground: hsl(var(--ink));
+  --color-destructive: hsl(var(--danger));
+  --color-destructive-foreground: hsl(var(--on-danger));
+  --color-border: hsl(var(--line));
+  --color-input: hsl(var(--line));
+  --color-ring: hsl(var(--brand));
+  --color-sidebar: hsl(var(--surface));
+  --color-sidebar-foreground: hsl(var(--ink));
+  --color-sidebar-primary: hsl(var(--brand-solid));
+  --color-sidebar-primary-foreground: hsl(var(--on-brand));
+  --color-sidebar-accent: hsl(var(--brand-soft));
+  --color-sidebar-accent-foreground: hsl(var(--ink));
+  --color-sidebar-border: hsl(var(--line));
+  --color-sidebar-ring: hsl(var(--brand));
+  --color-chart-1: hsl(var(--chart-series-1));
+  --color-chart-2: hsl(var(--chart-series-2));
+  --color-chart-3: hsl(var(--chart-series-3));
+  --color-chart-4: hsl(var(--chart-series-4));
+  --color-chart-5: hsl(var(--chart-series-5));
   /* Motion easings become ease-ui-* utilities. Tailwind has no duration namespace, so use
    * duration-(--ui-duration-entrance) and the other --ui-duration-* tokens directly. */
   --ease-ui: var(--ui-ease);

@@ -5,6 +5,7 @@
 //! A headless `VirtualDom` gives every element that gains an `onmounted` listener a test node that
 //! reports the client and scroll widths the test sets, the way a renderer would. Events go in
 //! through `Runtime::handle_event`, and the markup is read back with SSR.
+// cspell:words Unsync
 
 mod support;
 
@@ -13,8 +14,10 @@ use std::cell::{Cell, RefCell};
 use std::future::{Future, ready};
 use std::pin::Pin;
 use std::rc::Rc;
+use std::task::{Context, Poll, Waker};
 
 use dioxus::core::{ElementId, Event, Mutation, Mutations, VirtualDom};
+use dioxus::document::{Document, Eval, EvalError, Evaluator};
 use dioxus::html::geometry::{PixelsRect, PixelsSize, euclid::Point2D};
 use dioxus::html::{
     AnimationData, CancelData, ClipboardData, CompositionData, DragData, FocusData, FormData,
@@ -25,6 +28,7 @@ use dioxus::html::{
 };
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
+use serde_json::Value;
 use support::{attribute, opening_tags};
 
 // ---------------------------------------------------------------------------------------------
@@ -366,4 +370,113 @@ fn a_returning_cue_measures_only_its_new_viewport() {
         "{:?}",
         measured()
     );
+}
+
+// A browser delivers one notification per frame after content changes. The companion
+// table_scroll_cue.test.mjs runs the actual observer in a DOM.
+#[derive(Default)]
+struct Channel {
+    commands: Vec<Value>,
+    changed: bool,
+    waker: Option<Waker>,
+}
+
+thread_local! {
+    static CHANNEL: RefCell<Channel> = RefCell::default();
+    static CHILD_COLUMNS: Cell<Option<Signal<usize>>> = const { Cell::new(None) };
+}
+
+struct Browser(Owner<UnsyncStorage>);
+struct Observer;
+
+impl Document for Browser {
+    fn eval(&self, script: String) -> Eval {
+        assert!(script.contains("data-scroll-cue-viewport"));
+        let evaluator: Box<dyn Evaluator> = Box::new(Observer);
+        Eval::new(self.0.insert(evaluator))
+    }
+}
+
+impl Evaluator for Observer {
+    fn send(&self, value: Value) -> Result<(), EvalError> {
+        CHANNEL.with_borrow_mut(|channel| channel.commands.push(value));
+        Ok(())
+    }
+
+    fn poll_recv(&mut self, cx: &mut Context<'_>) -> Poll<Result<Value, EvalError>> {
+        CHANNEL.with_borrow_mut(|channel| {
+            if std::mem::take(&mut channel.changed) {
+                Poll::Ready(Ok(Value::Bool(true)))
+            } else {
+                channel.waker = Some(cx.waker().clone());
+                Poll::Pending
+            }
+        })
+    }
+
+    fn poll_join(&mut self, _: &mut Context<'_>) -> Poll<Result<Value, EvalError>> {
+        Poll::Pending
+    }
+}
+
+#[component]
+fn InvoiceRow() -> Element {
+    let columns = use_signal(|| 1_usize);
+    CHILD_COLUMNS.set(Some(columns));
+    rsx! {
+        tr {
+            for index in 0..columns() {
+                td { key: "{index}", "Column {index}" }
+            }
+        }
+    }
+}
+
+fn watched_table() -> Element {
+    use_context_provider(|| Rc::new(Browser(UnsyncStorage::owner())) as Rc<dyn Document>);
+    let tables = use_signal(|| 1_usize);
+    let cue = use_signal(|| true);
+    APP.set(Some((tables, cue)));
+    rsx! {
+        if tables() > 0 {
+            Table { scroll_cue: cue(), table { tbody { InvoiceRow {} } } }
+        }
+    }
+}
+
+#[test]
+fn child_columns_trigger_measurement_and_observers_stop_on_disable_and_unmount() {
+    CHANNEL.set(Channel::default());
+    set_widths(320.0, 320.0);
+    let mut harness = Harness::new(watched_table);
+    let mut columns = CHILD_COLUMNS.get().expect("the child mounted");
+    let commands = || CHANNEL.with_borrow(|channel| channel.commands.clone());
+    let id = commands()[0].clone();
+    let html = dioxus_ssr::render(&harness.dom);
+    assert!(html.contains(&format!("id={id}")), "{html}");
+    assert!(!harness.cue_visible());
+
+    for (count, width, visible) in [(6, 960.0, true), (1, 320.0, false)] {
+        let before = measured().len();
+        set_widths(320.0, width);
+        harness.dom.in_runtime(|| columns.set(count));
+        harness.settle();
+        // Only the child rendered. Neither a parent render nor a resize forced a read.
+        assert_eq!(measured().len(), before);
+        let waker = CHANNEL.with_borrow_mut(|channel| {
+            channel.changed = true;
+            channel.waker.take().expect("the observer is listening")
+        });
+        waker.wake();
+        harness.settle();
+        assert!(measured().len() > before);
+        assert_eq!(harness.cue_visible(), visible);
+    }
+
+    let stop = Value::String("stop".to_owned());
+    harness.update(1, false);
+    assert_eq!(commands(), [id.clone(), stop.clone()]);
+    harness.update(1, true);
+    harness.update(0, true);
+    assert_eq!(commands(), [id.clone(), stop.clone(), id, stop]);
 }

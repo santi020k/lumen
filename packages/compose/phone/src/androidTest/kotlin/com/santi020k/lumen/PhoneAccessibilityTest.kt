@@ -1,0 +1,93 @@
+package com.santi020k.lumen
+
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import org.junit.Rule
+import org.junit.Test
+
+class PhoneAccessibilityTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun unsupportedCountryFlagsHonorDecorativeAndCustomDescriptions() {
+        composeRule.setContent {
+            LumenTheme {
+                Column {
+                    LumenCountryFlag("ZZ", Modifier.testTag("decorative-flag"), contentDescription = null)
+                    LumenCountryFlag("ZZ", Modifier.testTag("named-flag"), contentDescription = "Custom region")
+                }
+            }
+        }
+        composeRule.onNodeWithTag("decorative-flag").assert(
+            SemanticsMatcher("Decorative flag has no accessible text or description") {
+                !it.config.contains(SemanticsProperties.Text) && !it.config.contains(SemanticsProperties.ContentDescription)
+            }
+        )
+        composeRule.onNodeWithTag("named-flag").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Custom region"))
+        ).assert(SemanticsMatcher("Fallback region text is not announced separately") {
+            !it.config.contains(SemanticsProperties.Text)
+        })
+    }
+
+    @Test
+    fun phoneInputExposesValidationContextOnTheEditableNode() {
+        val country = LumenPhoneCountry("US", "+1", "United States")
+
+        composeRule.setContent {
+            LumenTheme {
+                LumenPhoneInput(
+                    value = LumenPhoneNumber.empty(country),
+                    onValueChange = {},
+                    label = "Contact number",
+                    countries = listOf(country),
+                    errorMessage = "Contact number is invalid"
+                )
+            }
+        }
+
+        composeRule.onNode(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.Error,
+                "Contact number is invalid"
+            ) and SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
+        ).assertExists()
+    }
+
+    @Test
+    fun disablingAnOpenPhoneCountryPickerDismissesItsSheetWithoutReopening() {
+        val country = LumenPhoneCountry("US", "+1", "United States")
+        val enabled = mutableStateOf(true)
+
+        composeRule.setContent {
+            LumenTheme {
+                LumenPhoneInput(
+                    value = LumenPhoneNumber.empty(country),
+                    onValueChange = {},
+                    label = "Contact number",
+                    countries = listOf(country),
+                    enabled = enabled.value
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Country code, United States, +1").performClick()
+        composeRule.onNodeWithText("Select country").assertExists()
+        composeRule.runOnIdle { enabled.value = false }
+        composeRule.onNodeWithText("Select country").assertDoesNotExist()
+        composeRule.runOnIdle { enabled.value = true }
+        composeRule.onNodeWithText("Select country").assertDoesNotExist()
+    }
+}

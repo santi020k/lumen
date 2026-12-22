@@ -30,8 +30,8 @@ await sharp(resolve(root, '../../apps/store-assets/lumen-playground-mark.svg'))
   .png()
   .toFile(resolve(publicRoot, 'icon-maskable-512.png'))
 
-await copyFile(resolve(publicRoot, 'favicon-32x32.png'), resolve(pluginAssets, 'icon.png'))
+await copyFile(resolve(publicRoot, 'icon-512.png'), resolve(pluginAssets, 'icon.png'))
 
-await copyFile(resolve(publicRoot, 'logo.svg'), resolve(pluginAssets, 'logo.svg'))
+await copyFile(icon, resolve(pluginAssets, 'logo.svg'))
 
 process.stdout.write('Generated Lumen favicon assets, web app icons, and plugin branding.\n')

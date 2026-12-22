@@ -26,6 +26,7 @@ private struct ConsumerSettingsFixture: View {
                     LumenTextField("Profile name", text: $name)
                 }
                 LumenButton("Retry synthetic synchronization", action: {})
+                    .lumenButtonHorizontalInset(0)
             }
         }
     }
@@ -46,5 +47,23 @@ private struct ConsumerSettingsFixture: View {
                 .lumenTheme(.dark)
         }
     }
+}
+@MainActor
+@Test func settingsRowsPreserveNativeDestinationsAndSmallButtonMetrics() throws {
+    let destination = try #require(URL(string: "https://example.com"))
+    let screen = LumenScreen {
+        LumenSettingsSection("Help", description: "About this app", footer: "More details") {
+            LumenSettingsLink("Docs", destination: destination)
+            LumenSettingsNavigationLink("About") { LumenTextContent.verbatim("Version 7").text }
+        }
+    }
+    _ = screen.body
+    let small = LumenButtonMetrics.resolve(.sm, density: .compact)
+    #expect(small.minHeight == 28)
+    #if os(macOS)
+        #expect(small.minimumTouchHeight == small.minHeight)
+    #else
+        #expect(small.minimumTouchHeight == 44)
+    #endif
 }
 #endif

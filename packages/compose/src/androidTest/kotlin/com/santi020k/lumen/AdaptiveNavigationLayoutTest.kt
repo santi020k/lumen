@@ -33,7 +33,7 @@ class AdaptiveNavigationLayoutTest {
                 var selected by rememberSaveable { mutableStateOf(0) }
                 Box(Modifier.height(240.dp)) {
                     LumenAdaptiveNavigationScaffold(
-                        items = (0..7).map { lumenNavigationItem(it, "Destination $it", LumenIconName.House) },
+                        items = (0..7).map { lumenNavigationItem(it, "Destination $it", LumenChromeIcons.Globe) },
                         selectedValue = selected,
                         onValueChange = { selected = it },
                         layout = layout.value

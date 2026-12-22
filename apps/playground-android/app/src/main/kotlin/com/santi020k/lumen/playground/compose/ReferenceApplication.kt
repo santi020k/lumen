@@ -49,7 +49,8 @@ import com.santi020k.lumen.LumenColors
 import com.santi020k.lumen.LumenDivider
 import com.santi020k.lumen.LumenEmptyState
 import com.santi020k.lumen.LumenIcon
-import com.santi020k.lumen.LumenIconName
+import com.santi020k.lumen.LumenIconResource
+import com.santi020k.lumen.LumenIcons
 import com.santi020k.lumen.LumenIllustration
 import com.santi020k.lumen.LumenIllustrationSize
 import com.santi020k.lumen.LumenIllustrationVariant
@@ -122,10 +123,10 @@ internal fun LumenReferenceApplication(
     val destinationState = rememberSaveableStateHolder()
     // Catalog icons load from resources, so the items are built during composition.
     val navigationItems = listOf(
-        lumenNavigationItem(PlaygroundDestination.Home, "Home", LumenIconName.House),
-        lumenNavigationItem(PlaygroundDestination.Examples, "Examples", LumenIconName.Layers),
-        lumenNavigationItem(PlaygroundDestination.Components, "Components", LumenIconName.Blocks),
-        lumenNavigationItem(PlaygroundDestination.Settings, "Settings", LumenIconName.Settings)
+        lumenNavigationItem(PlaygroundDestination.Home, "Home", LumenIcons.House),
+        lumenNavigationItem(PlaygroundDestination.Examples, "Examples", LumenIcons.Layers),
+        lumenNavigationItem(PlaygroundDestination.Components, "Components", LumenIcons.Blocks),
+        lumenNavigationItem(PlaygroundDestination.Settings, "Settings", LumenIcons.Settings)
     )
     BoxWithConstraints(Modifier.fillMaxSize()) {
         LumenAdaptiveNavigationScaffold(
@@ -191,7 +192,7 @@ private fun ExamplesScreen(
                 modifier = Modifier.padding(horizontal = LumenSpacing.Md),
                 intent = LumenButtonIntent.Quiet
             ) {
-                LumenIcon(LumenIconName.ArrowLeft, contentDescription = null)
+                LumenIcon(LumenIcons.ArrowLeft, contentDescription = null)
                 Spacer(Modifier.width(LumenSpacing.Sm))
                 Text("Back to examples")
             }
@@ -719,7 +720,7 @@ private fun HarborPreview(
                 LumenTextField(draft, onDraftChange, label = "Draft")
                 LumenPicker(
                     label = "App appearance", value = scheme,
-                    options = PlaygroundScheme.entries.map { LumenPickerOption(it, it.label) },
+                    options = PlaygroundScheme.entries.map { LumenPickerOption(it, it.name) },
                     onValueChange = onSchemeChange
                 )
             }
@@ -767,19 +768,19 @@ private fun AppearanceSettings(
         PlaygroundGroupBlock {
             LumenSegmentedControl(
                 label = "Color scheme",
-                options = PlaygroundScheme.pickerOrder.map { LumenSelectionOption(it.name, it.label) },
+                options = schemePickerOrder.map { LumenSelectionOption(it.name, it.name) },
                 value = scheme.name,
                 onValueChange = { value ->
                     val selected = PlaygroundScheme.valueOf(value)
                     onSchemeChange(selected)
-                    onStatus("${selected.label} color scheme applied")
+                    onStatus("${selected.name} color scheme applied")
                 }
             )
         }
         LumenDivider()
         PlaygroundGroupBlock { harborPreview() }
         LumenDivider()
-        PlaygroundGroupRow("Reduce decorative motion", "Keep transitions quiet and functional", LumenIconName.ZapOff) {
+        PlaygroundGroupRow("Reduce decorative motion", "Keep transitions quiet and functional", LumenIcons.ZapOff) {
             LumenToggle(
                 label = "Reduce decorative motion",
                 checked = reduceMotion,
@@ -788,7 +789,7 @@ private fun AppearanceSettings(
             )
         }
         LumenDivider()
-        PlaygroundGroupRow("Text and display size", "Managed by Android settings", LumenIconName.ALargeSmall) {
+        PlaygroundGroupRow("Text and display size", "Managed by Android settings", LumenIcons.ALargeSmall) {
             LumenBadge("System", tone = LumenBadgeTone.Neutral)
         }
     }
@@ -797,7 +798,7 @@ private fun AppearanceSettings(
 @Composable
 private fun AccessibilitySettings(showHints: Boolean, onHintsChange: (Boolean) -> Unit) {
     SettingsGroup("Accessibility", "TalkBack, contrast, focus, and scaling") {
-        PlaygroundGroupRow("Review guidance", "Show inclusive design reminders", LumenIconName.Ear) {
+        PlaygroundGroupRow("Review guidance", "Show inclusive design reminders", LumenIcons.Ear) {
             LumenToggle(
                 label = "Accessibility guidance",
                 checked = showHints,
@@ -874,15 +875,15 @@ private fun RuntimeLocalizationSettings(
 @Composable
 private fun ApplicationSettings() {
     SettingsGroup("App and platform", "Platform, build, and privacy") {
-        PlaygroundGroupRow("Platform", "Android · Jetpack Compose", LumenIconName.Smartphone) {
+        PlaygroundGroupRow("Platform", "Android · Jetpack Compose", LumenIcons.Smartphone) {
             LumenBadge("Native", tone = LumenBadgeTone.Success)
         }
         LumenDivider()
-        PlaygroundGroupRow("Version", BuildConfig.VERSION_NAME, LumenIconName.Hash) {
+        PlaygroundGroupRow("Version", BuildConfig.VERSION_NAME, LumenIcons.Hash) {
             LumenBadge("${BuildConfig.VERSION_CODE}", tone = LumenBadgeTone.Neutral)
         }
         LumenDivider()
-        PlaygroundGroupRow("Data collection", "No account, analytics, or remote storage", LumenIconName.ShieldCheck) {
+        PlaygroundGroupRow("Data collection", "No account, analytics, or remote storage", LumenIcons.ShieldCheck) {
             LumenBadge("None", tone = LumenBadgeTone.Success)
         }
     }
@@ -891,19 +892,19 @@ private fun ApplicationSettings() {
 @Composable
 private fun ResourceSettings(uriHandler: UriHandler) {
     SettingsGroup("Privacy and resources", "Documentation, privacy, and support") {
-        ResourceRow("Android documentation", "lumen.santi020k.com/docs/android", LumenIconName.BookOpen) {
+        ResourceRow("Android documentation", "lumen.santi020k.com/docs/android", LumenIcons.BookOpen) {
             uriHandler.openUri("https://lumen.santi020k.com/docs/android")
         }
         LumenDivider()
-        ResourceRow("Privacy", "No data leaves this device", LumenIconName.ShieldCheck) {
+        ResourceRow("Privacy", "No data leaves this device", LumenIcons.ShieldCheck) {
             uriHandler.openUri("https://lumen.santi020k.com/privacy")
         }
         LumenDivider()
-        ResourceRow("Feedback & support", "Questions, ideas and bug reports", LumenIconName.LifeBuoy) {
+        ResourceRow("Feedback & support", "Questions, ideas and bug reports", LumenIcons.LifeBuoy) {
             uriHandler.openUri("https://lumen.santi020k.com/support")
         }
         LumenDivider()
-        ResourceRow("santi020k", "Made by Santiago Molina", LumenIconName.Globe) {
+        ResourceRow("santi020k", "Made by Santiago Molina", LumenIcons.Globe) {
             uriHandler.openUri("https://santi020k.com")
         }
     }
@@ -917,6 +918,6 @@ private fun SettingsGroup(title: String, description: String, content: @Composab
 }
 
 @Composable
-private fun ResourceRow(title: String, description: String, icon: LumenIconName, onClick: () -> Unit) {
+private fun ResourceRow(title: String, description: String, icon: LumenIconResource, onClick: () -> Unit) {
     PlaygroundLinkRow(title = title, description = description, icon = icon, onClick = onClick, external = true)
 }

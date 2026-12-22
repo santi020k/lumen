@@ -38,8 +38,8 @@ public struct LumenKanbanColumn<CardContent: View>: View {
     }
     private var interactive: Bool { enabled && !readOnly && !column.disabled && !loading && error == nil }
     private var model: LumenKanbanModel { LumenKanbanModel(columns: [column]) }
-    private func move(_ id: String, index: Int) -> Bool {
-        guard interactive, let result = model.movingWithDetail(id, toColumnId: column.id, toIndex: index),
+    private func move(_ id: String, index: Int, input: LumenKanbanMoveInput) -> Bool {
+        guard interactive, let result = model.movingWithDetail(id, toColumnId: column.id, toIndex: index, input: input),
               let next = result.columns.first else { return false }
         column = next
         onMove?(result.detail)
@@ -64,7 +64,7 @@ public struct LumenKanbanColumn<CardContent: View>: View {
                     }.dropDestination(for: String.self) { ids, _ in
                         guard ids.count == 1, let id = ids.first else { return false }
                         let current = column.cards.firstIndex(where: { $0.id == id })
-                        return move(id, index: current.map { $0 < index ? index - 1 : index } ?? index)
+                        return move(id, index: current.map { $0 < index ? index - 1 : index } ?? index, input: .pointer)
                     }
                 }
                 if let onAdd {
@@ -83,7 +83,7 @@ public struct LumenKanbanColumn<CardContent: View>: View {
         .accessibilityElement(children: .contain).accessibilityLabel(Text(column.label))
         .dropDestination(for: String.self) { ids, _ in
             guard ids.count == 1, let id = ids.first else { return false }
-            return move(id, index: column.cards.filter { $0.id != id }.count)
+            return move(id, index: column.cards.filter { $0.id != id }.count, input: .pointer)
         }
     }
     /// The open action stays a labelled quiet button; moves become quiet chevrons with their names.
@@ -99,7 +99,7 @@ public struct LumenKanbanColumn<CardContent: View>: View {
                 LumenGhostIconButton(icon: LumenKanbanMoveIcon.resolve(sourceColumn: 0, targetColumn: 0,
                                                                        sourceIndex: index, position: position),
                                      label: moveLabel) {
-                    _ = move(card.id, index: position)
+                    _ = move(card.id, index: position, input: .keyboard)
                 }
                 .disabled(!interactive || model.moving(card.id, toColumnId: column.id, toIndex: position) == nil)
                 .lumenPointerHelp(moveLabel)
@@ -162,7 +162,7 @@ struct LumenKanbanChrome: Equatable {
 /// column, and doubled chevrons toward columns further away. Callers mirror left and right glyphs in
 /// right-to-left layouts, where the board's columns also reverse.
 enum LumenKanbanMoveIcon {
-    static func resolve(sourceColumn: Int, targetColumn: Int, sourceIndex: Int, position: Int) -> LumenIconName {
+    static func resolve(sourceColumn: Int, targetColumn: Int, sourceIndex: Int, position: Int) -> LumenIconSource {
         guard targetColumn != sourceColumn else { return position < sourceIndex ? .chevronUp : .chevronDown }
         switch targetColumn - sourceColumn {
         case ..<(-1): return .chevronsLeft

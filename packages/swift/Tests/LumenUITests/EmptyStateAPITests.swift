@@ -12,13 +12,13 @@ import Testing
     let runtimeDescription = LumenTextContent.verbatim("[Application-resolved description]")
 
     _ = LumenEmptyState(title, systemName: "tray", description: description).body
-    _ = LumenEmptyState(title, icon: .inbox, description: description).body
+    _ = LumenEmptyState(title, systemName: "tray", description: description).body
     _ = LumenEmptyState(runtimeTitle, systemName: "tray", description: runtimeDescription).body
-    _ = LumenEmptyState(runtimeTitle, icon: .inbox, description: runtimeDescription).body
+    _ = LumenEmptyState(runtimeTitle, systemName: "tray", description: runtimeDescription).body
     _ = LumenEmptyState(title, systemName: "tray", description: description) { Text("Create") }.body
-    _ = LumenEmptyState(title, icon: .inbox, description: description) { Text("Create") }.body
+    _ = LumenEmptyState(title, systemName: "tray", description: description) { Text("Create") }.body
     _ = LumenEmptyState(runtimeTitle, systemName: "tray", description: runtimeDescription) { Text("Create") }.body
-    _ = LumenEmptyState(runtimeTitle, icon: .inbox, description: runtimeDescription) { Text("Create") }.body
+    _ = LumenEmptyState(runtimeTitle, systemName: "tray", description: runtimeDescription) { Text("Create") }.body
 }
 
 #if os(iOS) || os(macOS) || os(visionOS)
@@ -31,19 +31,19 @@ import Testing
 
     for illustration: LumenIllustrationVariant? in [nil, .empty, .error, .offline, .success] {
         _ = LumenEmptyState(title, systemName: "tray", description: description, illustration: illustration).body
-        _ = LumenEmptyState(title, icon: .inbox, description: description, illustration: illustration).body
+        _ = LumenEmptyState(title, systemName: "tray", description: description, illustration: illustration).body
         _ = LumenEmptyState(runtimeTitle, systemName: "tray", description: runtimeDescription, illustration: illustration).body
-        _ = LumenEmptyState(runtimeTitle, icon: .inbox, description: runtimeDescription, illustration: illustration).body
+        _ = LumenEmptyState(runtimeTitle, systemName: "tray", description: runtimeDescription, illustration: illustration).body
         _ = LumenEmptyState(title, systemName: "tray", description: description, illustration: illustration) {
             Text("Create")
         }.body
-        _ = LumenEmptyState(title, icon: .inbox, description: description, illustration: illustration) {
+        _ = LumenEmptyState(title, systemName: "tray", description: description, illustration: illustration) {
             Text("Create")
         }.body
         _ = LumenEmptyState(runtimeTitle, systemName: "tray", description: runtimeDescription, illustration: illustration) {
             Text("Create")
         }.body
-        _ = LumenEmptyState(runtimeTitle, icon: .inbox, description: runtimeDescription, illustration: illustration) {
+        _ = LumenEmptyState(runtimeTitle, systemName: "tray", description: runtimeDescription, illustration: illustration) {
             Text("Create")
         }.body
     }

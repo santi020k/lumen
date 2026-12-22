@@ -1,0 +1,24 @@
+---
+import { Button, Grid, Stat, StatDescription, StatLabel, StatValue, WorkspacePanel } from '@santi020k/lumen-astro'
+---
+
+<WorkspacePanel
+  description="Requests and errors across every project in the last 30 days."
+  headingLevel={3}
+  padded
+  title="Usage"
+>
+  <Button slot="actions" size="sm" variant="secondary">Export</Button>
+  <Grid gap="md" minItemWidth="12rem">
+    <Stat as="article">
+      <StatLabel>Requests</StatLabel>
+      <StatValue>1,284</StatValue>
+      <StatDescription>Illustrative data</StatDescription>
+    </Stat>
+    <Stat as="article">
+      <StatLabel>Errors</StatLabel>
+      <StatValue>12</StatValue>
+      <StatDescription>Illustrative data</StatDescription>
+    </Stat>
+  </Grid>
+</WorkspacePanel>

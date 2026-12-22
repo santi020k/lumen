@@ -1,4 +1,4 @@
-# Rust Desktop: Tauri v2 and GPUI Pilot
+# Rust desktop with Tauri v2 and GPUI
 
 Use this guide when building a Rust-backed desktop application with Lumen UI.
 
@@ -25,6 +25,7 @@ rendering Lumen's full web catalog in Tauri v2's system webview:
 ## GPUI (`lumen-gpui-theme`)
 
 For native GPU-rendered Rust desktop tools using Zed's GPUI or `gpui-kit` / `gpui-component`,
-see [gpui.md](gpui.md) for the zero-dependency `lumen-gpui-theme` crate (`6.0`): 100+ color keys,
-Zed-compatible syntax highlighting, pure-Rust custom palettes, optional bundled variable fonts
-(`fonts` feature), and Lucide SVG assets (`icons` feature).
+see [gpui.md](gpui.md). The v7 theme crate has no required dependencies. Its `fonts` feature
+enables `lumen-gpui-fonts`, including JetBrains Mono for the Mono preset. Enable `icons` for
+Lucide SVGs. Use `lumen-gpui` with `gpui-kit` or `lumen-gpui-ce` with Community Edition for the
+theme picker, live switching, and AI widgets.

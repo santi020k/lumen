@@ -1,0 +1,403 @@
+---
+import { Badge, Button, ButtonLink, Form, Grid, Link, SectionHeader, Segmented } from '@santi020k/lumen-astro'
+
+interface Dish {
+  name: string
+  detail: string
+  price: number
+  soldOut?: boolean
+}
+
+const courses: { title: string; dishes: Dish[] }[] = [
+  {
+    title: 'To start',
+    dishes: [
+      { name: 'Fennel & blood orange', detail: 'Black olives, mint, toasted almonds', price: 12 },
+      { name: 'Salt cod fritters', detail: 'Roast garlic, pickled peppers', price: 14 },
+      { name: 'Burrata on grilled sourdough', detail: 'Crushed broad beans, lemon oil', price: 15 }
+    ]
+  },
+  {
+    title: 'From the hearth',
+    dishes: [
+      { name: 'Brown butter ravioli', detail: 'Sheep’s milk cheese, sage, walnuts', price: 24 },
+      { name: 'Whole sea bass with braised fennel', detail: 'New potatoes, capers, parsley', price: 32, soldOut: true },
+      { name: 'Lamb shoulder for two', detail: 'Slow roast tomatoes, rosemary, white beans', price: 52 }
+    ]
+  },
+  {
+    title: 'On the side',
+    dishes: [
+      { name: 'Little gem hearts', detail: 'Anchovy dressing, crisp breadcrumbs', price: 8 },
+      { name: 'Charred courgettes', detail: 'Ricotta, chilli, garden herbs', price: 9 }
+    ]
+  },
+  {
+    title: 'Something sweet',
+    dishes: [
+      { name: 'Olive oil cake', detail: 'Poached apricot, thick cream', price: 10 },
+      { name: 'Lemon ice', detail: 'Basil sugar, candied peel', price: 7 }
+    ]
+  }
+]
+---
+
+<div class="fennel" id="dinner-menu">
+  <div class="paper">
+    <header class="masthead">
+      <div class="name">
+        <p class="print">14 Rose Lane</p>
+        <h1>Fennel</h1>
+        <p class="print">Seasonal supper house</p>
+      </div>
+
+      <svg class="woodcut" viewBox="0 0 240 260" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+        <circle cx="120" cy="122" r="96" fill="hsl(var(--accent))" stroke="none" />
+        <g stroke-width="3">
+          <path d="M105 175Q99 76 46 45M112 170Q95 88 122 30M129 182Q125 108 183 58M121 162Q129 61 151 50" />
+        </g>
+        {['translate(46 45) rotate(-32)', 'translate(122 30) rotate(9)', 'translate(183 58) rotate(30)'].map(transform => (
+          <g transform={transform}>
+            {Array.from({ length: 9 }, (_, i) => (
+              <g transform={`rotate(${i * 16 - 64})`}>
+                <path d="M0 0L0 -21" />
+                <path d="M-2 -22l2 2 2 -2" stroke-width="3" />
+              </g>
+            ))}
+          </g>
+        ))}
+        {['translate(102 152) rotate(-52)', 'translate(119 155) rotate(8)', 'translate(139 137) rotate(66)'].map(transform => (
+          <g transform={transform} stroke-width="1.8">
+            <path d="M0 0Q-8 -39 0 -90" />
+            {Array.from({ length: 10 }, (_, i) => (
+              <path transform={`translate(-3 ${-i * 7}) scale(${1 - i * 0.065})`} d="M0 0Q-26 -16 -28 -34M0 0Q22 -17 25 -37M-6 -5L-31 -23M7 -7L28 -26" />
+            ))}
+          </g>
+        ))}
+        <g stroke-width="2.5" fill="hsl(var(--canvas))">
+          <path d="M85 126C93 160 34 176 68 220Q84 239 119 236Q184 230 176 189C171 165 148 171 153 128L136 135L116 122L101 132Z" />
+          <path d="M114 235C31 206 112 170 100 131M115 235C95 213 139 163 116 122M117 236C169 190 129 168 136 135M117 236C196 201 139 177 153 128" />
+        </g>
+        <g stroke-width="1.6">
+          {Array.from({ length: 5 }, (_, i) => (
+            <path transform={`translate(${i * 2} 0)`} d="M90 161Q34 210 104 231M102 174Q71 210 110 231M121 164Q97 211 112 232M147 171Q169 204 125 231" />
+          ))}
+          <path d="M104 236Q103 246 97 248M113 237L109 251M118 236L125 249M126 236Q128 246 138 250" />
+        </g>
+      </svg>
+
+      <div class="service">
+        <div>
+          <p class="print">Dinner tonight</p>
+          <p class="hours">17:30 – 22:30</p>
+          <p>Last seating at 21:00</p>
+        </div>
+        <ButtonLink href="#fennel-tables">Find a table</ButtonLink>
+      </div>
+    </header>
+
+    <div class="menu">
+      {courses.map(course => (
+        <section>
+          <SectionHeader title={course.title} />
+          <Grid as="ul" role="list" columns={1} gap="group">
+            {course.dishes.map(dish => (
+              <li>
+                <div class="dish">
+                  <strong>{dish.name}</strong>
+                  <span class="price">£{dish.price}</span>
+                </div>
+                <p>{dish.detail}</p>
+                {dish.soldOut && <Badge variant="outline">Sold out</Badge>}
+              </li>
+            ))}
+          </Grid>
+        </section>
+      ))}
+    </div>
+
+    <section id="fennel-tables" aria-label="Find a table" tabindex="-1">
+      <div>
+        <SectionHeader title="A table for tonight" />
+        <p>Fennel, 14 Rose Lane. This booking demo uses sample availability and makes no reservation.</p>
+      </div>
+      <Form enhance={false} hidden>
+        <div>
+          <span>Guests</span>
+          <Segmented aria-label="Guests" name="guests" options={['1', '2', '3', '4']} value="2" />
+        </div>
+        <div>
+          <span>Seating time</span>
+          <Segmented aria-label="Seating time" name="seating" options={['17:30', '19:00', '21:00']} value="19:00" />
+        </div>
+        <Button type="submit">Check availability</Button>
+        <p role="status"></p>
+      </Form>
+      <noscript>Sample tables seat up to four at 17:30 and 19:00. The last seating at 21:00 is for one or two.</noscript>
+    </section>
+
+    <footer>
+      <p class="print">Fennel · 14 Rose Lane</p>
+      <Link href="#dinner-menu">Back to the menu</Link>
+    </footer>
+  </div>
+</div>
+
+<script>
+  const mountDinner = () => {
+    const form = document.querySelector<HTMLFormElement>('#fennel-tables form')
+    const result = form?.querySelector('[role="status"]')
+    if (!form?.hidden || !result) return
+
+    form.addEventListener('change', () => {
+      result.textContent = ''
+    })
+    form.addEventListener('submit', event => {
+      event.preventDefault()
+      const request = new FormData(form)
+      const guests = Number(request.get('guests'))
+      const time = request.get('seating')
+      if (typeof time !== 'string') return
+      result.textContent = time === '21:00' && guests > 2
+        ? 'The last seating only fits two. Try 19:00 for a larger table.'
+        : `A table for ${guests} is available at ${time} in the ${guests > 2 ? 'garden room' : 'window alcove'}. Preview only.`
+    })
+    form.hidden = false
+  }
+
+  mountDinner()
+  document.addEventListener('astro:page-load', mountDinner)
+</script>
+
+<style>
+  .fennel {
+    --canvas: 45 63% 93%;
+    --surface: 45 80% 97%;
+    --surface-muted: 43 52% 89%;
+    --surface-strong: 42 46% 86%;
+    --ink: 18 33% 15%;
+    --ink-soft: 21 22% 29%;
+    --ink-muted: 21 18% 35%;
+    --brand: 6 68% 30%;
+    --brand-solid: var(--brand);
+    --on-brand: var(--surface);
+    --brand-soft: 19 51% 86%;
+    --accent: 39 76% 78%;
+    --line: 28 26% 62%;
+    --ui-button-link-radius: 0;
+    --serif: Georgia, "Times New Roman", serif;
+    min-height: 100vh;
+    padding: clamp(0.75rem, 2.5vw, 2.5rem);
+    background: hsl(var(--surface-strong));
+    color: hsl(var(--ink));
+    color-scheme: light;
+    overflow-wrap: anywhere;
+    scroll-margin-top: 3rem;
+    line-height: 1.5;
+  }
+
+  .paper {
+    width: min(100%, 74rem);
+    margin: auto;
+    padding: clamp(1.125rem, 4.5vw, 4rem);
+    padding-block: clamp(1.25rem, 2.5vw, 2.5rem);
+    border: 1px solid hsl(var(--brand));
+    outline: 1px solid hsl(var(--brand));
+    outline-offset: -0.425rem;
+    background: hsl(var(--canvas));
+  }
+
+  p,
+  h1 {
+    margin: 0;
+  }
+
+  .masthead {
+    display: grid;
+    grid-template-columns: 1.9fr 1fr 1.35fr;
+    align-items: center;
+    gap: var(--ui-space-group);
+    padding-bottom: var(--ui-space-xl);
+    color: hsl(var(--brand));
+    text-align: center;
+    border-bottom: 4px double;
+  }
+
+  .print {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    font-weight: 650;
+    text-transform: uppercase;
+  }
+
+  .name {
+    container-type: inline-size;
+  }
+
+  h1 {
+    font: italic 400 min(36cqi, 11.75rem)/1 var(--serif);
+    letter-spacing: -0.075em;
+    padding: 0 0.1em 0.08em 0;
+  }
+
+  .woodcut {
+    width: 100%;
+    max-width: 14rem;
+    justify-self: center;
+  }
+
+  .service {
+    display: grid;
+    justify-items: center;
+    gap: var(--ui-space-group);
+    font-size: 0.9375rem;
+  }
+
+  .hours {
+    font: 400 clamp(1.375rem, 2.75vw, 2.375rem)/1.35 var(--serif);
+  }
+
+  .fennel :global([data-slot="button"]),
+  .fennel :global([data-slot="button-link"]) {
+    --ui-button-radius: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ui-space-2xl) clamp(2rem, 6vw, 5rem);
+    padding-block: var(--ui-space-2xl);
+  }
+
+  .fennel :global([data-slot="section-header-title"]) {
+    color: hsl(var(--brand));
+    font: italic 400 clamp(1.75rem, 3vw, 2.5rem)/1.15 var(--serif);
+    letter-spacing: -0.045em;
+  }
+
+  .menu :global([data-slot="section-header"]) {
+    padding-bottom: var(--ui-space-related);
+    margin-bottom: var(--ui-space-group);
+    border-bottom: 1px solid hsl(var(--line));
+  }
+
+  .dish {
+    display: flex;
+    gap: var(--ui-space-related);
+    align-items: baseline;
+    font: 400 clamp(1.1875rem, 2vw, 1.5rem)/1.2 var(--serif);
+    letter-spacing: -0.02em;
+  }
+
+  .dish strong {
+    font-weight: 400;
+  }
+
+  .dish::after {
+    content: "";
+    flex: 1 0 1rem;
+    border-bottom: 1px dotted hsl(var(--line));
+  }
+
+  .price {
+    order: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: hsl(var(--brand));
+  }
+
+  li p,
+  #fennel-tables p {
+    color: hsl(var(--ink-soft));
+    margin-top: var(--ui-space-xs);
+    font-size: 0.9375rem;
+  }
+
+  li :global([data-slot="badge"]) {
+    margin-top: var(--ui-space-related);
+    color: hsl(var(--brand));
+    border-color: currentColor;
+    border-radius: 0;
+  }
+
+  #fennel-tables {
+    scroll-margin-top: 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: var(--ui-space-xl);
+    padding-block: var(--ui-space-xl);
+    border-top: 4px double hsl(var(--brand));
+    border-bottom: 1px solid hsl(var(--line));
+  }
+
+  #fennel-tables :global(form:not([hidden])) {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+  }
+
+  #fennel-tables :global(form[hidden]) {
+    display: none;
+  }
+
+  #fennel-tables :global([role="group"]) {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: var(--ui-space-xs);
+  }
+
+  #fennel-tables :global(form) > div {
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  #fennel-tables p[role="status"] {
+    flex-basis: 100%;
+    margin: 0;
+    color: hsl(var(--brand));
+    font-weight: 600;
+  }
+
+  footer {
+    padding-top: var(--ui-space-xl);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--ui-space-group);
+    font-size: 0.9375rem;
+    color: hsl(var(--brand));
+  }
+
+  @media (width < 52rem) {
+    .masthead {
+      grid-template-columns: 1.9fr 1fr;
+    }
+
+    .service {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    #fennel-tables {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 42rem) {
+    .menu {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .print {
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+    }
+  }
+</style>

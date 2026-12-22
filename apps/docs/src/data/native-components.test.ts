@@ -109,6 +109,12 @@ describe('native component documentation coverage', () => {
   })
 
   it.each([
+    ['apple', 'divider', 'orientation', 'Axis', '.horizontal'],
+    ['android', 'divider', 'orientation', 'Orientation', 'Orientation.Horizontal'],
+    ['apple', 'slider', 'tone', 'LumenMetricTone', '.brand'],
+    ['android', 'slider', 'tone', 'LumenMetricTone', 'LumenMetricTone.Brand'],
+    ['apple', 'slider', 'showsLabel', 'Bool', 'true'],
+    ['android', 'slider', 'showsLabel', 'Boolean', 'true'],
     ['android', 'wearable-action', 'onClick', '() -> Unit', 'Required'],
     ['apple', 'wearable-action', 'action', '() -> Void', 'Required'],
     ['android', 'wearable-action', 'dimension', 'Dp', '120.dp'],
@@ -133,6 +139,12 @@ describe('native component documentation coverage', () => {
       ?.implementations[platform]
 
     expect(implementation?.api.find(row => row.name === name)).toMatchObject({ values, defaultValue })
+  })
+
+  it('keeps platform-specific slider options off the React Native reference', () => {
+    const slider = getNativeComponentsForPlatform('react-native').find(component => component.slug === 'slider')
+    const names = slider?.implementations['react-native']?.api.map(row => row.name)
+    expect(names).toEqual(['value', 'min / max', 'step', 'valueLabel'])
   })
 
   it('distinguishes optional Wear list slots from the two SwiftUI initializers', () => {

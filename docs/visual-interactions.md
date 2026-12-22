@@ -21,6 +21,61 @@ Import the framework stylesheet once. Astro applications mount `UIPrimitives` on
 React components own their effects; Elements applications register the components once with
 `defineLumenElements`. No animation SDK is required for the standard components.
 
+### Motion intensity
+
+Set `data-ui-motion="calm"`, `"standard"` or `"expressive"` on the document root or any subtree to
+choose how much components move. It sits beside `data-ui-motion="reduce"`, which still wins.
+
+| Intensity    | Durations | Press scale | Card hover lift | Moves and press feedback    |
+| ------------ | --------- | ----------- | --------------- | --------------------------- |
+| `calm`       | × 0.75    | 0.985       | none            | fast spring                 |
+| `standard`   | × 1       | 0.975       | 2px             | standard spring, fast press |
+| `expressive` | × 1.2     | 0.95        | 4px             | bouncy spring for both      |
+
+The scale applies to every `--ui-duration*` token, so `MotionGroup` and other script-driven motion
+follow it too. Moves such as dialogs, toasts, the toast stack and shared-element morphs read
+`--ui-spring-move`; press feedback reads `--ui-spring-press` and `--ui-press-scale`; interactive cards
+read `--ui-hover-lift`. Without the attribute, the Aura and Signal presets default to expressive and
+Studio to calm. `readLumenMotionIntensity(element)` and `lumenMotionIntensityModels` from
+`@santi020k/lumen-core/motion-intensity` give scripts the same model. Try the three intensities and
+reduced motion in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
+
+SwiftUI, Compose and React Native use the same defaults for named themes. Each scope follows its
+own preset until you override it with `.lumenMotionIntensity(_:)`, `LocalLumenMotionIntensity` or
+the `motionIntensity` prop on `LumenProvider`. An explicit standard setting also overrides a preset.
+ArkUI hosts can pass their preset name to `lumenMotionIntensityValues(undefined, 'studio')`.
+
+Buttons, toggles, toggle groups, segmented controls, selection cards and tab triggers press in
+under the pointer. The menu toggle of `SiteHeader` folds into a cross with the move spring, and the
+check that answers a copy in `Code`, `SecretValue`, `MessageActions` and `ShareLinks`, like the
+revealed eye of `PasswordField`, settles in instead of swapping. `hideOnScroll` on a sticky
+`SiteHeader` slides it away while the page scrolls down and brings it back on any scroll up.
+
+The toast stack and client-sorted `DataTable` rows glide into place in Astro, React and Elements.
+Tables over 100 visible rows reorder immediately. Removing a `TagGroup` item moves the remaining
+tags in Astro and React. Give each direct React tag a stable `key` and `role="listitem"`.
+Wrap application-owned lists such as `Kanban` columns in `MotionGroup` with stable
+`data-ui-motion-key` values for the same effect.
+
+In Dioxus, browsers and webviews animate `ToastViewport`, sorted tables with up to 100 visible
+records, tag removals and keyed `MotionGroup` children. Dioxus Native and reduced motion apply
+the new order immediately.
+
+### Shared elements and loading
+
+Give `Card`, `CardTitle`, `Image`, `MediaThumbnail` or `Avatar` a `transitionName` in Astro or React
+or `transition_name` in Dioxus to make it a shared element. The same name on the next page, or after an update inside
+`runLumenViewTransition`, morphs the element from its old place and size with the move spring.
+Import `@santi020k/lumen/styles/page-transitions.css` once to turn on cross-document transitions for
+same-origin navigations. Names must be unique on a page; `normalizeLumenTransitionName` turns any
+string into a valid name. In Elements, set `view-transition-name` and `view-transition-class: ui-shared`
+in the style attribute.
+
+`Skeleton` with `loaded` wraps the real content: `loaded={false}` hides it and lets the placeholder
+take its size, and `loaded={true}` fades the placeholder out as the content fades in. `TextRoll`
+without `text` rolls its children or default slot as one line, so a label can carry styled inline
+text; chars mode still needs `text`.
+
 `MotionGroup` animates direct children with unique `data-ui-motion-key` identities. Applications own
 DOM order and list state. Keep a key stable when an item changes; missing and duplicate keys skip
 ambiguous animation. Use `duration="fast"`, `"standard"`, or `"slow"` and the existing
@@ -181,7 +236,7 @@ completion when a consumer must finish a request before showing its own success/
 
 ## Optional Motion integration
 
-Install `motion@^14.0.0` only in React applications that need spring, layout, or gesture composition.
+Install `motion` 14 or 15 only in React applications that need spring, layout, or gesture composition.
 Import `LumenMotionConfig`, `MotionButton`, `MotionCard`, and `MotionStack` from
 `@santi020k/lumen-react/motion`. The optional entry point wraps public Lumen components and preserves
 native semantics and tokens. The configuration fixes `reducedMotion="user"`; MotionButton removes
@@ -198,7 +253,8 @@ import { LumenMotionConfig, MotionButton } from '@santi020k/lumen-react/motion'
 </LumenMotionConfig>
 ```
 
-The integration uses Motion 14's public API, checked against the installed types. See the official
+The integration uses the public API that Motion 14 and 15 share, checked against the installed
+Motion 15 types. See the official
 [Motion component documentation](https://motion.dev/docs/react-motion-component) and
 [release notes](https://motion.dev/changelog). SDK code is not imported by the ordinary Lumen entry.
 

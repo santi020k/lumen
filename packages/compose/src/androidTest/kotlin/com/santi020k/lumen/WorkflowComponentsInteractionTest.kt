@@ -71,7 +71,7 @@ class WorkflowComponentsInteractionTest {
         rule.setContent { LumenTheme {
             LumenInputGroup(value.value, { value.value = it }, label = "Website", leadingText = "https://", trailingText = ".com",
                 invalid = true, invalidLabel = "Enter a domain",
-                trailing = { LumenIconButton(LumenIconName.Copy, "Copy address", onClick = {}, size = LumenControlSize.Sm) })
+                trailing = { LumenIconButton(LumenChromeIcons.Copy, "Copy address", onClick = {}, size = LumenControlSize.Sm) })
         } }
         val field = rule.onNode(hasSetTextAction())
         field.assertTextContains("Website").assertTextContains("https://").assertTextContains(".com")
@@ -197,7 +197,7 @@ class WorkflowComponentsInteractionTest {
         rule.setContent { LumenTheme {
             LumenAttachmentList("Uploads") {
                 LumenAttachment("Quarterly report.pdf", meta = "2.4 MB · PDF", busy = busy.value, onClick = { opened.intValue += 1 },
-                    trailing = { LumenIconButton(LumenIconName.X, "Remove Quarterly report.pdf", onClick = {}, size = LumenControlSize.Sm) })
+                    trailing = { LumenIconButton(LumenChromeIcons.X, "Remove Quarterly report.pdf", onClick = {}, size = LumenControlSize.Sm) })
                 LumenAttachment("Notes.txt", meta = "4 KB")
             }
         } }
@@ -215,7 +215,7 @@ class WorkflowComponentsInteractionTest {
         rule.setContent { LumenTheme {
             CompositionLocalProvider(LocalLayoutDirection provides if (rtl.value) LayoutDirection.Rtl else LayoutDirection.Ltr) {
                 Column(Modifier.padding(24.dp)) {
-                    LumenFloatingBadge(5) { LumenIconButton(LumenIconName.Bell, "Notifications, 5 unread", onClick = {}) }
+                    LumenFloatingBadge(5) { LumenIconButton(LumenChromeIcons.Circle, "Notifications, 5 unread", onClick = {}) }
                     LumenFloatingBadge(120, Modifier.padding(top = 24.dp), label = "120 messages") { Box(Modifier.size(40.dp).testTag("anchor")) }
                 }
             }
@@ -272,8 +272,8 @@ class WorkflowComponentsInteractionTest {
     @Test fun speedDialOpensClosesOnBackAndActionAndMovesKeyboardFocus() {
         // A repeated value keeps its first action instead of failing the screen.
         val actions = listOf(
-            LumenSpeedDialAction("New note", LumenIconName.Pencil), LumenSpeedDialAction("Upload file", LumenIconName.Upload, "upload"),
-            LumenSpeedDialAction("Upload again", LumenIconName.Upload, "upload")
+            LumenSpeedDialAction("New note", LumenChromeIcons.Copy), LumenSpeedDialAction("Upload file", LumenChromeIcons.ArrowUp, "upload"),
+            LumenSpeedDialAction("Upload again", LumenChromeIcons.ArrowUp, "upload")
         )
         val chosen = mutableStateOf(emptyList<String>())
         rule.setContent { LumenTheme {

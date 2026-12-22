@@ -1,4 +1,5 @@
 // cspell:words Inspeccionar fotografía Acercar Alejar Ajustar izquierda derecha arriba Fotografías Compensación exposición ilustrativa paisaje ilustrativo seleccionada Lago atardecer Costa amanecer Sendero montaña disponible Mover antes después seleccionadas Vista previa
+import LumenIcons
 import LumenUI
 import SwiftUI
 

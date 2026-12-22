@@ -28,8 +28,17 @@ test('ships a standalone source project with every route, its content, and insta
     'src/content.config.ts',
     'src/site.ts',
     'src/lib/setup.ts',
+    'src/layouts/StarterLayout.astro',
+    'src/components/NotFound.astro',
+    'src/components/landing/BrandPalette.astro',
+    'src/components/landing/HeroPreview.astro',
+    'src/components/landing/Lighthouse.astro',
+    'src/scripts/landing.ts',
+    'src/scripts/palette.ts',
     'src/scripts/theme.ts',
+    'src/scripts/themes.ts',
     'src/scripts/route-motion.ts',
+    'src/styles/harbor.css',
     'src/styles/route-motion.css',
     'src/styles/theme-picker.css'
   ]) {
@@ -40,7 +49,18 @@ test('ships a standalone source project with every route, its content, and insta
   expect(manifest).toBeDefined()
   if (!manifest) throw new Error('The starter manifest is missing from its download.')
   // Plain version ranges let npm and Bun install the download as well as pnpm.
-  expect(strFromU8(manifest)).not.toMatch(/(?:workspace|catalog):/u)
+  const source = strFromU8(manifest)
+  expect(source).not.toMatch(/(?:workspace|catalog|file|link):/u)
+  const metadata: unknown = JSON.parse(source)
+  for (const name of ['@santi020k/lumen-astro', '@santi020k/lumen-core']) {
+    expect(metadata).toHaveProperty(['dependencies', name], expect.stringMatching(/^\^7\./u))
+  }
+  const barrelImports = Object.entries(archive)
+    .filter(
+      ([path, content]) => path.endsWith('.astro') && strFromU8(content).includes("from '@santi020k/lumen-astro'")
+    )
+    .map(([path]) => path)
+  expect(barrelImports).toEqual([])
   expect(Object.keys(archive).some(path => path.startsWith(`${prefix}src/content/blog/`) && path.endsWith('.md'))).toBe(
     true
   )

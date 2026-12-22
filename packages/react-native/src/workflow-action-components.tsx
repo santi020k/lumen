@@ -21,7 +21,7 @@ import {
 import { LumenAiLiveRegion } from './ai-shared.js'
 import { LumenButton, LumenText } from './foundation-primitives.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
-import { getLumenIconGraphic, type LumenIconName } from './icons.generated.js'
+import type { LumenIconGraphic } from './icon-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenOverlayModal } from './overlay-modal.js'
 import { resolveLumenKeyName } from './radio-keyboard.js'
@@ -156,7 +156,8 @@ export interface LumenSpeedDialAction {
   label: string
   /** Passed to `onAction`. Defaults to the label; an action repeating an earlier value is left out. */
   value?: string
-  icon?: LumenIconName
+  /** A graphic such as `LumenFileTextIconGraphic` from `@santi020k/lumen-react-native/icons/file-text`. */
+  icon?: LumenIconGraphic
 }
 
 export interface LumenSpeedDialProps extends Omit<ViewProps, 'children'> {
@@ -341,11 +342,7 @@ const SpeedDialActionItem = ({
                   width: speedDialMetrics.iconDisc
                 }}
               >
-                <LumenGlyphIcon
-                  color={theme.colors.brand}
-                  icon={getLumenIconGraphic(action.icon)}
-                  size={speedDialMetrics.iconGlyph}
-                />
+                <LumenGlyphIcon color={theme.colors.brand} icon={action.icon} size={speedDialMetrics.iconGlyph} />
               </View>
             ) : null}
             <LumenText

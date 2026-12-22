@@ -69,7 +69,7 @@ internal fun StreamMessageParityExample() {
                     retry = true,
                     feedback = feedback,
                     onFeedback = { _, next -> feedback = next },
-                    disabled = status == LumenStreamStatus.Streaming
+                    enabled = status != LumenStreamStatus.Streaming
                 )
             },
             sources = {
@@ -105,13 +105,13 @@ internal fun PromptComposerParityExample() {
             onSubmit = { text -> last = "Sent: $text"; value = ""; pending = true },
             label = "Ask Lumen",
             pending = pending,
-            disabled = disabled,
+            enabled = !disabled,
             submitOnEnter = submitOnEnter,
             maxLength = 200,
             onStop = { pending = false; last = "Stopped the reply" },
             actions = {
                 LumenIconButton(
-                    name = LumenIconName.Paperclip,
+                    name = LumenIcons.Paperclip,
                     contentDescription = "Attach a file",
                     onClick = { last = "Attach requested" },
                     size = LumenControlSize.Sm,
@@ -169,7 +169,7 @@ internal fun MessageActionsParityExample() {
                     null -> "Rating cleared"
                 }
             },
-            disabled = disabled
+            enabled = !disabled
         )
         LumenText(last, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
         LumenCheckbox("Disabled while streaming", disabled, { disabled = it })
@@ -189,7 +189,7 @@ internal fun PromptSuggestionsParityExample() {
                 LumenPromptSuggestion("Find related issues")
             ),
             onSuggestionSelect = { selected = "Selected: $it" },
-            disabled = disabled
+            enabled = !disabled
         )
         LumenText(selected, variant = LumenTextVariant.Caption, tone = LumenTextTone.Muted)
         LumenCheckbox("Disabled", disabled, { disabled = it })
@@ -236,7 +236,7 @@ internal fun ApprovalCardParityExample() {
             requestId = "request-42",
             statusLabel = statusLabel,
             status = status,
-            disabled = disabled,
+            enabled = !disabled,
             onResponse = { _, response ->
                 status = if (response == LumenApprovalResponse.Approve) LumenApprovalStatus.Approved else LumenApprovalStatus.Rejected
             }

@@ -24,7 +24,7 @@ const LumenCreditCardXIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M12.5 19H4a2 2 0 01-2-2V7a2 2 0 012-2h16a2 2 0 012 2v3.5" />
+      <Path d="M12.5 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3.5" />
       <Path d="M2 10h20" />
       <Path d="M6 14h2" />
       <Path d="m16.5 14.5 5 5" />

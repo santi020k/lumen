@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-astro",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "description": "Astro components and progressive-enhancement runtime for Lumen UI.",
   "keywords": [
     "astro",
@@ -49,12 +49,17 @@
       "types": "./route-motion.ts",
       "import": "./route-motion.ts"
     },
+    "./markdown": {
+      "types": "./markdown.ts",
+      "import": "./markdown.ts"
+    },
     "./search-dialog": {
       "types": "./search-dialog.ts",
       "import": "./search-dialog.ts"
     },
     "./components/*": "./components/*.astro",
     "./runtime": "./runtime/UIPrimitives.astro",
+    "./theme-script": "./runtime/ThemeScript.astro",
     "./layers.css": "./styles/layers.css",
     "./styles.css": "./styles/lumen.css",
     "./styles/critical.css": "./styles/critical.css",
@@ -65,6 +70,7 @@
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/mono.css": "./styles/themes/mono.css",
     "./styles/themes/aura.css": "./styles/themes/aura.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
@@ -82,6 +88,7 @@
     "forms.ts",
     "route-motion.ts",
     "search-dialog.ts",
+    "markdown.ts",
     "AGENTS.md",
     "README.md",
     "LICENSE"
@@ -103,12 +110,13 @@
     "astro": "catalog:",
     "jsdom": "catalog:",
     "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
     "astro": ">=5"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=22.12.0"
   },

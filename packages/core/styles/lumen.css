@@ -14,6 +14,7 @@
 @import "./themes/signal.css";
 @import "./themes/classic.css";
 @import "./themes/studio.css";
+@import "./themes/mono.css";
 @import "./themes/aura.css";
 
 /* The default face is self-hosted; it loads only when an interface uses it. */
@@ -94,11 +95,38 @@
     --ui-space-xl: 1.5rem;
     --ui-space-2xl: 2rem;
     --ui-space-3xl: 3rem;
+    --ui-space-4xl: 4rem;
+    --ui-space-5xl: 6rem;
     --ui-space-related: var(--ui-space-sm);
     --ui-space-group: var(--ui-space-lg);
     --ui-space-section: var(--ui-space-2xl);
     --ui-space-inset: var(--ui-space-xl);
+    --ui-space-page: clamp(var(--ui-space-3xl), 6vw, var(--ui-space-5xl));
     /* END:generated-spacing */
+    /* BEGIN:generated-type-scale */
+    --ui-text-display: clamp(2.25rem, 1.5rem + 4cqi, 4rem);
+    --ui-text-display-leading: 1.05;
+    --ui-text-headline: clamp(1.5rem, 1.25rem + 1.5cqi, 2.25rem);
+    --ui-text-headline-leading: 1.15;
+    --ui-text-title: clamp(1.125rem, 1rem + 0.75cqi, 1.375rem);
+    --ui-text-title-leading: 1.25;
+    --ui-text-title-sm: 1.125rem;
+    --ui-text-title-sm-leading: 1.3;
+    --ui-text-lead: clamp(1.0625rem, 1rem + 0.5cqi, 1.25rem);
+    --ui-text-lead-leading: 1.6;
+    --ui-text-body: 1rem;
+    --ui-text-body-leading: 1.6;
+    --ui-text-body-md: 0.9375rem;
+    --ui-text-body-md-leading: 1.55;
+    --ui-text-body-sm: 0.875rem;
+    --ui-text-body-sm-leading: 1.5;
+    --ui-text-label: 0.8125rem;
+    --ui-text-label-leading: 1.45;
+    --ui-text-caption: 0.75rem;
+    --ui-text-caption-leading: 1.4;
+    --ui-text-micro: 0.6875rem;
+    --ui-text-micro-leading: 1.35;
+    /* END:generated-type-scale */
     --ui-container-gutter: clamp(var(--ui-space-group), 4vw, var(--ui-space-section));
     --ui-border-width: 1px;
     --ui-radius: 0.625rem;
@@ -205,43 +233,43 @@
 /* Optional santi020k website appearance. */
 @layer lumen.tokens {
   /* BEGIN:generated-santi020k-site-colors */
-  /* Generated from @santi020k/theme/site.css v4.0.0. */
+  /* Generated from @santi020k/theme/site.css v5.0.1. */
   [data-theme="santi020k-light"] {
-    --canvas: 0 0% 100%;
-    --surface: 0 0% 96%;
-    --surface-muted: 0 0% 95%;
-    --surface-strong: 0 0% 93%;
-    --line: 0 0% 89%;
-    --ink: 0 0% 9%;
-    --ink-soft: 0 0% 15%;
-    --ink-muted: 0 0% 15%;
-    --brand: 267 77% 42%;
-    --brand-solid: 267 80% 38%;
-    --brand-soft: 0 0% 95%;
-    --accent: 270 57% 44%;
-    --success: 134 61% 41%;
-    --warning: 36 85% 41%;
-    --danger: 6 63% 46%;
-    --ui-website-brand: 267 77% 42%;
+    --canvas: 0 0% 98%;
+    --surface: 0 0% 95%;
+    --surface-muted: 0 0% 92%;
+    --surface-strong: 0 0% 91%;
+    --line: 0 0% 87%;
+    --ink: 0 0% 22%;
+    --ink-soft: 0 0% 32%;
+    --ink-muted: 0 0% 32%;
+    --brand: 265 39% 45%;
+    --brand-solid: 265 43% 39%;
+    --brand-soft: 0 0% 92%;
+    --accent: 265 40% 43%;
+    --success: 146 37% 30%;
+    --warning: 34 64% 31%;
+    --danger: 1 43% 44%;
+    --ui-website-brand: 265 39% 45%;
   }
 
   [data-theme="santi020k-dark"] {
-    --canvas: 0 0% 4%;
-    --surface: 0 0% 8%;
-    --surface-muted: 0 0% 10%;
-    --surface-strong: 0 0% 14%;
-    --line: 0 0% 20%;
-    --ink: 0 0% 85%;
-    --ink-soft: 0 0% 67%;
-    --ink-muted: 0 0% 67%;
-    --brand: 262 87% 76%;
-    --brand-solid: 262 87% 46%;
-    --brand-soft: 0 0% 11%;
-    --accent: 262 87% 76%;
-    --success: 167 23% 59%;
-    --warning: 40 77% 60%;
-    --danger: 3 76% 65%;
-    --ui-website-brand: 262 87% 66%;
+    --canvas: 0 0% 8%;
+    --surface: 0 0% 12%;
+    --surface-muted: 0 0% 14%;
+    --surface-strong: 0 0% 17%;
+    --line: 0 0% 22%;
+    --ink: 0 0% 78%;
+    --ink-soft: 0 0% 69%;
+    --ink-muted: 0 0% 69%;
+    --brand: 260 77% 79%;
+    --brand-solid: 263 38% 45%;
+    --brand-soft: 0 0% 14%;
+    --accent: 260 77% 79%;
+    --success: 147 24% 62%;
+    --warning: 36 52% 64%;
+    --danger: 3 57% 70%;
+    --ui-website-brand: 260 60% 75%;
   }
   /* END:generated-santi020k-site-colors */
 
@@ -305,9 +333,9 @@
     --warning: 33 88% 30%;
     --danger: 3 70% 44%;
     --on-danger: 0 0% 100%;
-    --ui-website-brand: 267 77% 42%;
-    --chart-sequential-mid: 267 52% 66%;
-    --chart-sequential-low: 267 60% 94%;
+    --ui-website-brand: 265 39% 45%;
+    --chart-sequential-mid: 265 26% 66%;
+    --chart-sequential-low: 265 30% 94%;
     --ui-shadow-sm: 0 1px 2px hsl(0 0% 4% / 0.05);
     --ui-shadow-md: 0 4px 12px -3px hsl(0 0% 4% / 0.12);
     --ui-shadow-lg: 0 16px 40px -10px hsl(0 0% 4% / 0.18);
@@ -332,9 +360,9 @@
     --success: 142 69% 45%;
     --warning: 38 92% 55%;
     --danger: 0 84% 65%;
-    --ui-website-brand: 262 87% 66%;
-    --chart-sequential-mid: 262 52% 44%;
-    --chart-sequential-low: 262 45% 18%;
+    --ui-website-brand: 260 60% 75%;
+    --chart-sequential-mid: 260 36% 44%;
+    --chart-sequential-low: 260 31% 18%;
     --chart-series-3: 52 94% 58%;
     --chart-series-4: 188 86% 54%;
     --chart-series-5: 342 88% 68%;
@@ -490,6 +518,16 @@
     }
   }
 
+  /* An icon that answers a completed action, such as a check after copying, settles in. It plays
+     only where that state is never the initial one, so nothing moves on page load. */
+  @keyframes ui-icon-swap-in {
+    from {
+      opacity: 0;
+      scale: 0.5;
+      rotate: -25deg;
+    }
+  }
+
   @keyframes ui-status-dot-pulse {
     0% {
       opacity: 0.7;
@@ -591,6 +629,7 @@
     .ui-back-to-top,
     .ui-backdrop,
     .ui-badge,
+    .ui-banner,
     .ui-bar-chart,
     .ui-box-plot,
     .ui-breadcrumb,
@@ -783,10 +822,38 @@
     .ui-visually-hidden,
     .ui-waterfall-chart,
     .ui-watermark,
+    .ui-workspace-panel,
     .ui-world-map
   ) {
     box-sizing: border-box;
     font-family: var(--ui-font);
+  }
+
+  /* Heading slots use the theme's heading face (--ui-font-heading). Unset, they keep the face they
+     inherit: the interface font inside components, the page's font inside Typography. */
+  :where(
+    .ui-hero__title,
+    .ui-hero [data-slot="hero-title"],
+    .ui-page-header__title,
+    .ui-page-header [data-slot="page-header-title"],
+    .ui-section-header__title,
+    .ui-section-header [data-slot="section-header-title"],
+    .ui-card__title,
+    .ui-dialog-title,
+    .ui-workspace-panel [data-slot="workspace-panel-title"],
+    .ui-error-state__title,
+    .ui-error-state [data-slot="error-state-title"],
+    .ui-empty > :is(h2, h3, h4),
+    .ui-prose :is(h1, h2, h3, h4, h5, h6),
+    .ui-typography :is(h1, h2, h3, h4, h5, h6),
+    .ui-typography:is(
+      .ui-typography--display,
+      .ui-typography--headline,
+      .ui-typography--title,
+      .ui-typography--title-sm
+    )
+  ) {
+    font-family: var(--ui-font-heading, inherit);
   }
 
   :where(
@@ -985,7 +1052,7 @@
 
   .ui-animated-portrait__label {
     color: hsl(var(--ink-muted));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
     font-weight: 600;
     letter-spacing: 0.08em;
     line-height: 1rem;
@@ -1015,7 +1082,7 @@
 
   .ui-animated-portrait__location {
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.5rem;
     white-space: nowrap;
   }
@@ -1136,7 +1203,8 @@
     transition:
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard);
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard));
   }
 
   /* Elevation signals available interaction; reading surfaces stay still. */
@@ -1157,7 +1225,7 @@
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .card-interactive:hover,
     .ui-card--interactive:hover {
-      transform: translateY(-2px);
+      transform: translateY(var(--ui-hover-lift, -2px));
     }
   }
 
@@ -1190,15 +1258,15 @@
   }
   .ui-card__title {
     color: hsl(var(--ink));
-    font-size: 1.125rem;
+    font-size: var(--ui-text-title-sm);
     font-weight: var(--ui-heading-weight, 700);
     letter-spacing: var(--ui-heading-tracking, -0.015em);
-    line-height: 1.3;
+    line-height: var(--ui-text-title-sm-leading);
     text-wrap: balance;
   }
   .ui-card__description {
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.55;
   }
   .ui-card__content {
@@ -1318,8 +1386,8 @@
   }
   .ui-selection-card [data-slot="selection-card-description"] {
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
   .ui-selection-card [data-slot="selection-card-icon"] {
     color: hsl(var(--ink-soft));
@@ -1329,7 +1397,7 @@
   }
   .ui-selection-card [data-slot="selection-card-addon"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
     margin-block-start: var(--ui-space-xs);
   }
@@ -1364,7 +1432,14 @@
       transition:
         background-color var(--ui-duration-fast) var(--ui-ease),
         border-color var(--ui-duration-fast) var(--ui-ease),
-        box-shadow var(--ui-duration-fast) var(--ui-ease);
+        box-shadow var(--ui-duration-fast) var(--ui-ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    /* A card is a large target, so it gives half the press travel of a compact control. */
+    .ui-selection-card:has(> label > input:enabled) > label:active {
+      scale: calc((1 + var(--ui-press-scale, 0.975)) / 2);
     }
   }
   @media (forced-colors: active) {
@@ -1407,7 +1482,8 @@
       border-color var(--ui-duration-fast) var(--ui-ease),
       box-shadow var(--ui-duration-fast) var(--ui-ease),
       color var(--ui-duration-fast) var(--ui-ease),
-      transform var(--ui-spring-fast-duration) var(--ui-spring-fast);
+      transform var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
     user-select: none;
   }
 
@@ -1438,14 +1514,14 @@
   /* Feedback follows an intentional press; pointer hover never shifts an action target. */
   @media (prefers-reduced-motion: no-preference) {
     .ui-button:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading,
-        .ui-button--link
-      ):active {
-      transform: scale(0.975);
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading,
+      .ui-button--link
+    ):active {
+      transform: scale(var(--ui-press-scale, 0.975));
     }
   }
 
@@ -1577,6 +1653,11 @@
     --_ui-button-on-tone: var(--ui-button-success-foreground, var(--on-danger));
   }
 
+  /* Buttons inside a group tray nest their corners inside the tray's: inner radius = outer - inset. */
+  .ui-button-group > .ui-button {
+    --ui-button-radius: max(0.25rem, calc(var(--ui-radius) - 0.25rem));
+  }
+
   .ui-button:is(.ui-button--tone-danger, .ui-button--tone-success):is(
     :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
     .ui-button--loading
@@ -1619,29 +1700,29 @@
 
   @media (hover: hover) {
     .ui-button:is(.ui-button--tone-danger, .ui-button--tone-success):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):is(.ui-button--secondary, .ui-button--outline, .ui-button--ghost):hover {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):is(.ui-button--secondary, .ui-button--outline, .ui-button--ghost):hover {
       background: color-mix(in srgb, hsl(var(--_ui-button-tone)) 12%, hsl(var(--surface)));
     }
   }
 
   @media (forced-colors: active) {
     .ui-button:is(.ui-button--tone-danger, .ui-button--tone-success):is(
-        :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-        .ui-button--loading
-      ):is(
-        .ui-button--default,
-        .ui-button--primary,
-        .ui-button--destructive,
-        .ui-button--secondary,
-        .ui-button--outline,
-        .ui-button--ghost,
-        .ui-button--link
-      ) {
+      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
+      .ui-button--loading
+    ):is(
+      .ui-button--default,
+      .ui-button--primary,
+      .ui-button--destructive,
+      .ui-button--secondary,
+      .ui-button--outline,
+      .ui-button--ghost,
+      .ui-button--link
+    ) {
       border-color: ButtonBorder;
       color: ButtonText;
     }
@@ -1650,7 +1731,7 @@
   .ui-button--sm {
     min-height: max(2.25rem, var(--ui-density-target-min, 0rem));
     padding: 0.4rem 0.75rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   .ui-button--default-size {
@@ -1661,7 +1742,7 @@
   .ui-button--lg {
     min-height: max(3rem, var(--ui-density-target-min, 0rem));
     padding: 0.65rem 1.25rem;
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
   }
 
   .ui-button--icon {
@@ -1681,7 +1762,7 @@
     color: hsl(var(--ink));
     cursor: pointer;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
     transition:
       background-color 160ms ease,
@@ -1698,6 +1779,39 @@
     min-width: 2.5rem;
     gap: 0.375rem;
     padding: 0.5rem 0.75rem;
+  }
+
+  .ui-language-toggle[data-slot="language-links"] {
+    padding: 0;
+    gap: 0;
+  }
+
+  .ui-language-toggle[data-slot="language-links"]:empty {
+    display: none;
+  }
+
+  .ui-language-toggle:where([data-slot="language-links"]) > :where(a) {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    border-radius: inherit;
+    padding: 0.5rem 0.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ui-language-toggle:where([data-slot="language-links"]) > :where(a):hover {
+    background: hsl(var(--surface-muted));
+  }
+
+  .ui-language-toggle:where([data-slot="language-links"]) > :where(a)[aria-current="page"] {
+    background: hsl(var(--brand-solid));
+    color: hsl(var(--on-brand));
+  }
+
+  .ui-language-toggle:where([data-slot="language-links"]) > :where(a):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
   }
 
   /* The default label gets a translate mark; custom slotted content keeps full control. */
@@ -1739,7 +1853,7 @@
     border-radius: var(--ui-radius);
     background: hsl(var(--brand-soft) / 0.52);
     color: hsl(var(--ink-soft));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     line-height: 1.6;
   }
 
@@ -1782,7 +1896,7 @@
   .ui-eyebrow {
     margin: 0;
     color: hsl(var(--brand));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1805,6 +1919,70 @@
   .ui-section-header {
     container: ui-section-header / inline-size;
     gap: 0.75rem 1rem;
+  }
+
+  .ui-section-header__help {
+    margin-block-start: 0.25rem;
+    font-size: var(--ui-text-body-sm);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-section-header__help > button,
+  .ui-section-header__help > :where(details) > summary {
+    width: fit-content;
+    max-width: 100%;
+    min-height: 2rem;
+    padding: 0.25rem 0;
+    border: 0;
+    background: transparent;
+    color: hsl(var(--brand));
+    font: inherit;
+    font-weight: 600;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .ui-section-header__help :is(button, summary):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-section-header__help > p,
+  .ui-section-header__help > :where(details) > p {
+    max-width: 65ch;
+    margin: 0.25rem 0 0;
+  }
+
+  .ui-section-header__help [popover] {
+    box-sizing: border-box;
+    max-width: min(26rem, 100% - 2rem);
+    max-height: 70vh;
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--radius-md, 0.5rem);
+    background: hsl(var(--surface));
+    color: hsl(var(--ink));
+    overflow-wrap: anywhere;
+  }
+
+  @supports (position-area: bottom) {
+    .ui-section-header__help [popover] {
+      position-area: bottom;
+      position-try-fallbacks: flip-block;
+      inset: auto;
+      margin: 0.5rem;
+      max-width: min(26rem, 100vw - 2rem);
+    }
+  }
+
+  @supports not selector(:popover-open) {
+    .ui-section-header__help button[popovertarget] {
+      display: none;
+    }
   }
 
   .ui-page-header__leading,
@@ -1849,6 +2027,7 @@
   .ui-section-header [data-slot="section-header-title"],
   .ui-section-header [data-slot="section-header-description"] {
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .ui-page-header__title,
@@ -1856,27 +2035,26 @@
   .ui-section-header__title,
   .ui-section-header [data-slot="section-header-title"] {
     color: hsl(var(--ink));
-    font-weight: 700;
-    overflow-wrap: anywhere;
+    font-weight: var(--ui-heading-weight, 700);
     text-wrap: balance;
   }
 
   .ui-page-header__title,
   .ui-page-header [data-slot="page-header-title"] {
-    font-size: clamp(1.5rem, 1.25rem + 1.5cqi, 2.25rem);
-    letter-spacing: -0.02em;
-    line-height: 1.15;
+    font-size: var(--ui-text-headline);
+    letter-spacing: var(--ui-heading-tracking, -0.02em);
+    line-height: var(--ui-text-headline-leading);
   }
 
   .ui-section-header__title,
   .ui-section-header [data-slot="section-header-title"] {
-    font-size: clamp(1.125rem, 1rem + 0.75cqi, 1.375rem);
-    letter-spacing: -0.01em;
-    line-height: 1.25;
+    font-size: var(--ui-text-title);
+    letter-spacing: var(--ui-heading-tracking, -0.01em);
+    line-height: var(--ui-text-title-leading);
   }
 
   .ui-section-header--sm :is(.ui-section-header__title, [data-slot="section-header-title"]) {
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     line-height: 1.375;
   }
 
@@ -1891,7 +2069,7 @@
     margin-inline-start: 0.5rem;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     letter-spacing: 0;
@@ -1909,15 +2087,15 @@
 
   .ui-page-header__description,
   .ui-page-header [data-slot="page-header-description"] {
-    font-size: 1rem;
-    line-height: 1.6;
+    font-size: var(--ui-text-body);
+    line-height: var(--ui-text-body-leading);
   }
 
   .ui-section-header__description,
   .ui-section-header [data-slot="section-header-description"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 
   .ui-page-header__actions,
@@ -1933,10 +2111,23 @@
   }
 
   /* Header actions sit in a narrow row at small widths and large text; let long labels wrap. */
+  .ui-hero__actions > :is(.ui-button, .ui-button-link),
   .ui-page-header__actions > :is(.ui-button, .ui-button-link),
   .ui-section-header__actions > :is(.ui-button, .ui-button-link),
+  .ui-hero [data-slot="hero-actions"] > :is(.ui-button, .ui-button-link),
   .ui-page-header > [data-slot="page-header-actions"] > :is(.ui-button, .ui-button-link),
-  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link) {
+  .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link),
+  /* The Elements host uses display: contents, so its anchor carries the button classes. */
+    :is(
+      .ui-hero__actions,
+      .ui-page-header__actions,
+      .ui-section-header__actions,
+      .ui-hero [data-slot="hero-actions"],
+      .ui-page-header > [data-slot="page-header-actions"],
+      .ui-section-header > [data-slot="section-header-actions"]
+    )
+    > lumen-button-link
+    > .ui-button-link {
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -2018,7 +2209,7 @@
   .ui-settings-row__label,
   .ui-settings-row [data-slot="settings-row-label"] {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -2031,8 +2222,8 @@
   .ui-settings-row__description,
   .ui-settings-row [data-slot="settings-row-description"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
-    line-height: 1.45;
+    font-size: var(--ui-text-label);
+    line-height: var(--ui-text-label-leading);
   }
 
   .ui-settings-row__control,
@@ -2061,14 +2252,15 @@
     min-width: 0;
     flex-wrap: wrap;
     align-items: center;
-    padding-block: clamp(2.5rem, 6vw, 6rem);
+    padding-block: var(--ui-hero-padding-block, var(--ui-space-page));
     color: hsl(var(--ink-soft));
-    gap: clamp(2rem, 4vw, 4rem);
+    gap: var(--ui-hero-gap, clamp(var(--ui-space-2xl), 4vw, var(--ui-space-4xl)));
   }
 
   .ui-hero__content,
   .ui-hero > [data-slot="hero-content"] {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     flex: 1 1 100%;
     align-content: start;
@@ -2085,31 +2277,33 @@
   .ui-hero [data-slot="hero-description"],
   .ui-hero [data-slot="hero-footnote"] {
     margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .ui-hero__title,
   .ui-hero [data-slot="hero-title"] {
-    max-width: 20ch;
+    max-width: var(--ui-hero-title-measure, 20ch);
     color: hsl(var(--ink));
-    font-size: clamp(2.25rem, 1.5rem + 4cqi, 4rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-    overflow-wrap: anywhere;
+    font-size: var(--ui-hero-title-size, var(--ui-text-display));
+    font-weight: var(--ui-heading-weight, 800);
+    letter-spacing: var(--ui-heading-tracking, -0.03em);
+    line-height: var(--ui-text-display-leading);
     text-wrap: balance;
   }
 
   .ui-hero__description,
   .ui-hero [data-slot="hero-description"] {
     max-width: 60ch;
-    font-size: clamp(1.0625rem, 1rem + 0.5cqi, 1.25rem);
-    line-height: 1.6;
+    font-size: var(--ui-text-lead);
+    line-height: var(--ui-text-lead-leading);
     text-wrap: pretty;
   }
 
   .ui-hero__actions,
   .ui-hero [data-slot="hero-actions"] {
     display: flex;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: wrap;
     align-items: center;
     margin-block-start: 0.5rem;
@@ -2119,8 +2313,8 @@
   .ui-hero__footnote,
   .ui-hero [data-slot="hero-footnote"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 
   .ui-hero__body,
@@ -2172,7 +2366,7 @@
 
   .ui-hero--centered .ui-hero__title,
   .ui-hero--centered [data-slot="hero-title"] {
-    max-width: 22ch;
+    max-width: var(--ui-hero-title-measure, 22ch);
   }
 
   .ui-hero--centered .ui-hero__actions,
@@ -2183,6 +2377,120 @@
   .ui-hero--centered > .ui-hero__aside,
   .ui-hero--centered > [data-slot="hero-aside"] {
     width: 100%;
+  }
+
+  /* Workspace panels group a heading, optional controls and the content they describe. Each part
+     matches its class or its data-slot, so Web Components authors can write only the data-slot. */
+  .ui-workspace-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    min-width: 0;
+    gap: 0.45rem;
+    padding: 0.45rem;
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: 1.5rem;
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+
+  .ui-workspace-panel > [data-slot="workspace-panel-header"],
+  .ui-workspace-panel > .ui-workspace-panel__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 2rem);
+    border: 0;
+    border-radius: 1.1rem;
+    background: hsl(var(--surface));
+  }
+
+  /* The header's text wrapper and controls shrink so long words wrap inside a narrow panel. */
+  .ui-workspace-panel > [data-slot="workspace-panel-header"] > :where(*),
+  .ui-workspace-panel > .ui-workspace-panel__header > :where(*) {
+    min-width: 0;
+  }
+
+  .ui-workspace-panel [data-slot="workspace-panel-title"],
+  .ui-workspace-panel__header .ui-workspace-panel__title {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-title);
+    font-weight: var(--ui-heading-weight, 700);
+    line-height: var(--ui-text-title-leading);
+    letter-spacing: var(--ui-heading-tracking, -0.035em);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .ui-workspace-panel [data-slot="workspace-panel-description"],
+  .ui-workspace-panel__header .ui-workspace-panel__description {
+    margin: 0.5rem 0 0;
+    max-width: 65ch;
+    color: hsl(var(--ink-soft));
+    font-size: var(--ui-text-body-sm);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-workspace-panel [data-slot="workspace-panel-actions"],
+  .ui-workspace-panel__header > .ui-workspace-panel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ui-workspace-panel > [data-slot="workspace-panel-body"],
+  .ui-workspace-panel > .ui-workspace-panel__body {
+    min-width: 0;
+    border-radius: 1.1rem;
+    background: hsl(var(--canvas));
+  }
+
+  .ui-workspace-panel[data-padded] > [data-slot="workspace-panel-body"],
+  .ui-workspace-panel__body--padded {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  /* A rail panel measures its own width, so a narrow panel in a wide viewport stays stacked. */
+  .ui-workspace-panel[data-layout="rail"] {
+    container-type: inline-size;
+    /* No minimum widths: stacked children span both tracks and the gap, which must fit a narrow panel. */
+    grid-template-columns: minmax(0, 0.32fr) minmax(0, 1fr);
+  }
+
+  .ui-workspace-panel[data-layout="rail"] > :where(*) {
+    grid-column: 1 / -1;
+  }
+
+  @container (min-width: 56rem) {
+    .ui-workspace-panel[data-layout="rail"] > [data-slot="workspace-panel-header"],
+    .ui-workspace-panel[data-layout="rail"] > .ui-workspace-panel__header {
+      grid-column: 1;
+      flex-flow: column nowrap;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 1.5rem;
+    }
+
+    .ui-workspace-panel[data-layout="rail"] > [data-slot="workspace-panel-body"],
+    .ui-workspace-panel[data-layout="rail"] > .ui-workspace-panel__body {
+      grid-column: 2;
+    }
+
+    .ui-workspace-panel[data-layout="rail"] [data-slot="workspace-panel-title"],
+    .ui-workspace-panel[data-layout="rail"] .ui-workspace-panel__title {
+      font-size: var(--ui-text-headline);
+      line-height: var(--ui-text-headline-leading);
+      letter-spacing: var(--ui-heading-tracking, -0.04em);
+    }
   }
 
   /* Steps: numbered documentation steps. Numbers are a CSS counter so `start` works without JavaScript. */
@@ -2223,7 +2531,7 @@
     border-radius: 999px;
     background: hsl(var(--surface));
     color: hsl(var(--brand));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     grid-column: 1;
@@ -2258,7 +2566,7 @@
   .ui-steps [data-slot="steps-title"] {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 650;
     line-height: 1.5rem;
     overflow-wrap: anywhere;
@@ -2269,7 +2577,7 @@
   .ui-steps [data-slot="steps-body"] {
     display: grid;
     min-width: 0;
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     gap: 0.75rem;
     line-height: 1.6;
   }
@@ -2384,20 +2692,20 @@
   .ui-feature-grid__index,
   .ui-feature-grid [data-slot="feature-grid-index"] {
     color: hsl(var(--brand));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-numeric: tabular-nums;
     font-weight: 700;
     letter-spacing: 0.04em;
-    line-height: 1.5;
+    line-height: var(--ui-text-body-sm-leading);
   }
 
   .ui-feature-grid__title,
   .ui-feature-grid [data-slot="feature-grid-title"] {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1.0625rem;
+    font-size: var(--ui-text-title-sm);
     font-weight: 650;
-    line-height: 1.4;
+    line-height: var(--ui-text-title-sm-leading);
     overflow-wrap: anywhere;
     text-wrap: balance;
   }
@@ -2405,7 +2713,7 @@
   .ui-feature-grid__description,
   .ui-feature-grid [data-slot="feature-grid-description"] {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     line-height: 1.6;
     text-wrap: pretty;
   }
@@ -2487,7 +2795,7 @@
     border-radius: 999px;
     background: hsl(var(--danger));
     color: hsl(var(--ui-on-danger));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
     font-weight: 800;
     line-height: 1;
     box-shadow: var(--ui-shadow-sm);
@@ -2733,7 +3041,7 @@
     margin-block: 2.5rem 1rem;
     border-block-end: 1px solid hsl(var(--line));
     padding-block-end: 0.75rem;
-    font-size: clamp(1.375rem, 3cqi, 1.875rem);
+    font-size: var(--ui-text-headline);
     font-weight: 600;
     line-height: 1.35;
     letter-spacing: -0.02em;
@@ -2742,7 +3050,7 @@
   .ui-prose.ui-prose--editorial > :where(h3),
   .ui-prose.ui-prose--editorial > :where(section) > :where(h3) {
     margin-block: 2rem 0.75rem;
-    font-size: clamp(1.125rem, 2.5cqi, 1.375rem);
+    font-size: var(--ui-text-title);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -2755,7 +3063,7 @@
     padding-block: 0.25rem;
     padding-inline: 1.25rem 0;
     color: hsl(var(--ink));
-    font-size: clamp(1rem, 2.5cqi, 1.125rem);
+    font-size: clamp(var(--ui-text-body), 2.5cqi, var(--ui-text-title-sm));
     line-height: 1.8;
     overflow-wrap: anywhere;
   }
@@ -2763,7 +3071,7 @@
   .ui-prose.ui-prose--editorial :where(blockquote footer) {
     margin-block-start: 0.875rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.6;
   }
 
@@ -2858,7 +3166,7 @@
     border-block-start: 1px solid var(--_ui-surface-line);
     padding: 0.875rem 1.25rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.65;
     overflow-wrap: anywhere;
   }
@@ -2991,7 +3299,7 @@
     justify-content: space-between;
     gap: 1rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
   .ui-image-comparison__caption,
   .ui-image-comparison__control {
@@ -3001,7 +3309,7 @@
   }
   .ui-image-comparison__control {
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
   }
   .ui-image-comparison__range {
@@ -3841,7 +4149,7 @@
     border-radius: var(--ui-radius);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.55;
     box-shadow: var(--ui-shadow-sm);
   }
@@ -3877,7 +4185,7 @@
     color: hsl(var(--ink-muted));
     cursor: pointer;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.2;
     padding: 0.15rem;
   }
@@ -3950,6 +4258,10 @@
 
   .ui-alert {
     padding: 0.875rem 1rem;
+  }
+
+  .ui-alert > :where(*) {
+    margin: 0;
   }
 
   .ui-alert > :first-child,
@@ -4102,7 +4414,7 @@
     border: 1px solid transparent;
     border-radius: 999px;
     padding: 0.2rem 0.6rem;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 650;
     line-height: 1;
     white-space: nowrap;
@@ -4297,6 +4609,11 @@
     rotate: var(--ui-swipe-card-rotate, 0deg);
   }
 
+  .ui-swipe-card__card:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+
   .ui-swipe-card[data-enhanced] .ui-swipe-card__card {
     cursor: grab;
   }
@@ -4309,11 +4626,6 @@
   .ui-swipe-card[data-state="swiped"] .ui-swipe-card__card {
     opacity: 0;
     pointer-events: none;
-  }
-
-  .ui-swipe-card__card:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 3px;
   }
 
   .ui-swipe-card__content {
@@ -4331,7 +4643,7 @@
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--surface));
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 700;
     letter-spacing: 0.04em;
     pointer-events: none;
@@ -4399,7 +4711,7 @@
   .ui-swipe-card__content > :where(h2, h3, h4) {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -4407,7 +4719,7 @@
   .ui-swipe-card__content > :where(p) {
     margin: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.55;
   }
 
@@ -4478,6 +4790,50 @@
     color: hsl(var(--ink-muted));
   }
 
+  .ui-select {
+    appearance: none;
+    padding-inline-end: 2.4rem;
+    /* Two thin strokes form a line chevron that matches the stroked icon set. */
+    background-image:
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      ),
+      linear-gradient(
+        135deg,
+        transparent calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% - 0.75px),
+        hsl(var(--ink-muted)) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      );
+    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-size:
+      0.3rem 0.3rem,
+      0.3rem 0.3rem;
+    background-repeat: no-repeat;
+  }
+
+  .ui-input:disabled,
+  .ui-textarea:disabled,
+  .ui-select:disabled,
+  .ui-input-otp:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .ui-combobox__list[popover],
+  .ui-combobox__empty[popover] {
+    width: var(--ui-floating-trigger-width, 100%);
+    color: hsl(var(--ink));
+  }
+
+  .ui-combobox > .ui-input {
+    width: 100%;
+  }
+
   /* Hover stays neutral; brand color marks focus and selection. Open pickers keep their ring. */
   .ui-input:not(
     :disabled,
@@ -4513,40 +4869,6 @@
     :focus-visible
   ):hover {
     border-color: color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%);
-  }
-
-  .ui-input:disabled,
-  .ui-textarea:disabled,
-  .ui-select:disabled,
-  .ui-input-otp:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-  }
-
-  .ui-select {
-    appearance: none;
-    padding-inline-end: 2.4rem;
-    /* Two thin strokes form a line chevron that matches the stroked icon set. */
-    background-image:
-      linear-gradient(
-        45deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
-      ),
-      linear-gradient(
-        135deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
-      );
-    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
-    background-size:
-      0.3rem 0.3rem,
-      0.3rem 0.3rem;
-    background-repeat: no-repeat;
   }
 
   /* A combobox reads as a picker: it reuses the Select chevron (token-colored, RTL-aware). */
@@ -4589,7 +4911,7 @@
 
   .ui-label {
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -4608,12 +4930,39 @@
     width: min(100%, 34rem);
   }
 
-  lumen-date-picker.ui-date-picker-field {
-    display: block;
+  .ui-autocomplete,
+  .ui-number-field,
+  .ui-search-field,
+  .ui-time-field {
+    min-width: 0;
   }
 
-  .ui-combobox > .ui-input {
-    width: 100%;
+  .ui-number-field__stepper,
+  .ui-date-picker-field--editable {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .ui-amount-field__group > .ui-amount-field,
+  .ui-number-field__stepper > .ui-number-field,
+  .ui-date-picker-field--editable > .ui-date-picker__native {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ui-amount-field__prefix {
+    color: hsl(var(--ink-soft));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-date-picker-field--editable .ui-date-picker__native::-webkit-calendar-picker-indicator,
+  .ui-number-field__stepper .ui-number-field::-webkit-inner-spin-button {
+    display: none;
+  }
+
+  lumen-date-picker.ui-date-picker-field {
+    display: block;
   }
 
   .ui-date-picker__control,
@@ -4627,6 +4976,7 @@
     display: none;
   }
 
+  .ui-combobox__native,
   .ui-date-picker__native[data-ui-enhanced="true"],
   .ui-select__native[data-ui-enhanced="true"] {
     position: absolute;
@@ -4654,6 +5004,11 @@
     );
     gap: 0.75rem;
     padding-inline: 0.9rem 0.75rem;
+  }
+
+  .ui-date-picker-field--editable .ui-date-picker__control,
+  .ui-date-picker-field--editable .ui-date-picker__trigger {
+    width: auto;
   }
 
   .ui-date-picker-field[data-placeholder="true"] .ui-date-picker__trigger {
@@ -4764,21 +5119,27 @@
     text-align: start;
   }
 
+  .ui-select__list [role="option"] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .ui-combobox__list [role="option"]:is(:disabled, [aria-disabled="true"]),
   .ui-select__list [role="option"]:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
     opacity: 0.55;
   }
 
-  .ui-select__list [role="option"] {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
   .ui-select__list [role="option"].ui-select__empty {
     color: hsl(var(--ink-muted));
     cursor: default;
     opacity: 1;
+  }
+
+  .ui-combobox__list [role="option"]:focus-visible,
+  .ui-select__list [role="option"]:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: -2px;
   }
 
   /* Pointer and keyboard highlight is neutral, as in menus; violet marks only the selected value. */
@@ -4794,17 +5155,64 @@
     color: hsl(var(--brand));
   }
 
-  .ui-combobox__list [role="option"]:focus-visible,
-  .ui-select__list [role="option"]:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: -2px;
+  /* A clear action sits inside the field, before the chevron, so the value must stop short of it. */
+  .ui-combobox:has(> .ui-combobox__clear) > input[role="combobox"] {
+    padding-inline-end: calc(2rem + max(1.75rem, var(--ui-density-target-min, 0rem)));
+  }
+
+  /* The input is the last in-flow child, so the action centers on it from the wrapper's end edge. */
+  .ui-combobox > .ui-combobox__clear {
+    --_ui-combobox-clear-size: max(1.75rem, var(--ui-density-target-min, 0rem));
+    --_ui-combobox-field-height: max(
+      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+      var(--ui-density-target-min, 0rem)
+    );
+
+    position: absolute;
+    z-index: 1;
+    inset-block-end: calc((var(--_ui-combobox-field-height) - var(--_ui-combobox-clear-size)) / 2);
+    inset-inline-end: 1.75rem;
+    inline-size: var(--_ui-combobox-clear-size);
+    min-inline-size: 0;
+    block-size: var(--_ui-combobox-clear-size);
+    min-block-size: 0;
+    padding: 0;
+    color: hsl(var(--ink-muted));
+  }
+
+  .ui-combobox > .ui-combobox__clear:hover {
+    color: hsl(var(--ink));
+  }
+
+  .ui-combobox__clear-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .ui-combobox__empty {
+    position: absolute;
+    z-index: 50;
+    top: calc(100% + 0.35rem);
+    left: 0;
+    width: 100%;
+  }
+
+  /* The no-match status stays mounted as a polite live region and draws the popup only while shown. */
+  .ui-combobox__empty[data-state="open"] {
+    border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-md);
+    color: hsl(var(--ink-muted));
+    font-size: var(--ui-text-body-sm);
+    padding: var(--ui-density-menu-padding, 0.65rem 0.75rem);
   }
 
   .ui-field > p,
   .ui-field > small {
     margin: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 
@@ -4812,7 +5220,7 @@
   .ui-character-count {
     margin: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
   }
@@ -4847,7 +5255,7 @@
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-input-group:focus-within {
@@ -4883,6 +5291,7 @@
     margin-inline-start: 0.75rem;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: shared field hover rule above; no cascade-safe reorder */
   .ui-input-group > .ui-input {
     min-height: calc(
       max(var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)), var(--ui-density-target-min, 0rem)) -
@@ -4898,10 +5307,13 @@
     border-radius: 0;
     box-shadow: none;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: shared field hover rule above; no cascade-safe reorder */
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Button tone rule above; no cascade-safe reorder */
   .ui-input-group > .ui-button {
     margin-inline-end: 0.25rem;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Button tone rule above; no cascade-safe reorder */
 
   .ui-country-flag {
     display: inline-flex;
@@ -4984,7 +5396,7 @@
     gap: var(--ui-phone-country-gap);
     padding-inline: var(--ui-phone-padding);
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-numeric: tabular-nums;
     pointer-events: none;
   }
@@ -5005,11 +5417,11 @@
     opacity: 0;
     cursor: pointer;
   }
-  .ui-phone-input:not([data-disabled]):not([data-readonly]) > .ui-phone-input__picker:hover {
-    background: hsl(var(--surface-muted));
-  }
   .ui-phone-input > .ui-phone-input__picker:has(select:focus-visible) {
     background: hsl(var(--brand-soft));
+  }
+  .ui-phone-input:not([data-disabled]):not([data-readonly]) > .ui-phone-input__picker:hover {
+    background: hsl(var(--surface-muted));
   }
   .ui-phone-input > input.ui-phone-input__number {
     flex: 1 1 0;
@@ -5022,7 +5434,7 @@
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    font-size: 1rem;
+    font-size: max(1rem, var(--ui-text-body));
     opacity: 1;
   }
   .ui-phone-input > .ui-phone-input__number:focus {
@@ -5056,7 +5468,7 @@
     display: block;
     margin-block-start: 0.375rem;
     color: color-mix(in srgb, hsl(var(--danger)) 65%, hsl(var(--ink)));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
   .ui-phone-input__error[hidden] {
     display: none;
@@ -5142,7 +5554,7 @@
     margin-block-end: 0.375rem;
     padding: 0;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
   }
 
@@ -5157,7 +5569,7 @@
     align-items: center;
     gap: 0.625rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-radio-group input[type="radio"] {
@@ -5181,12 +5593,6 @@
     box-shadow: inset 0 0 0 0.25rem hsl(var(--brand-solid));
   }
 
-  /* Inside a selected card the dot shares the card's violet, so the selection is one color. */
-  .ui-selection-card > label > input[type="radio"]:checked {
-    border-color: hsl(var(--brand));
-    box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
-  }
-
   .ui-radio-group input[type="radio"]:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
@@ -5195,6 +5601,12 @@
   .ui-radio-group input[type="radio"]:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+  /* Inside a selected card the dot shares the card's violet, so the selection is one color. */
+  .ui-selection-card > label > input[type="radio"]:checked {
+    border-color: hsl(var(--brand));
+    box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
   }
 
   @media (forced-colors: active) {
@@ -5246,6 +5658,15 @@
     transform: translateX(1.1rem);
   }
 
+  .ui-switch:dir(rtl)::before {
+    right: 0.16rem;
+    left: auto;
+  }
+
+  .ui-switch:dir(rtl):checked::before {
+    transform: translateX(-1.1rem);
+  }
+
   .ui-slider {
     width: 100%;
     accent-color: hsl(var(--brand));
@@ -5294,7 +5715,7 @@
     flex: none;
     min-width: 4ch;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-variant-numeric: tabular-nums;
     line-height: 1.25rem;
     text-align: end;
@@ -5387,9 +5808,75 @@
     animation: none;
   }
 
+  /* A Skeleton with `loaded` holds real content. While loading, the content stays hidden and the
+     placeholder takes its size; once loaded, the placeholder fades as the content fades in. The
+     sweep moves to an overlay so it can fade on its own. */
+  .ui-skeleton[data-state] {
+    position: relative;
+    height: var(--ui-skeleton-height, auto);
+    background: none;
+    animation: none;
+  }
+
+  .ui-skeleton[data-state]::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      hsl(var(--surface-muted)),
+      hsl(var(--surface-strong)),
+      hsl(var(--surface-muted))
+    );
+    background-size: 200% 100%;
+    animation: ui-shimmer 2.2s linear infinite;
+    content: "";
+    pointer-events: none;
+  }
+
+  .ui-skeleton--pulse[data-state]::before {
+    background: hsl(var(--surface-strong));
+    animation: ui-skeleton-pulse 1.6s ease-in-out infinite;
+  }
+
+  .ui-skeleton--static[data-state]::before {
+    animation: none;
+  }
+
+  .ui-skeleton[data-state="loading"] {
+    color: transparent;
+  }
+
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated reveal-group child rules above; no cascade-safe reorder */
+  .ui-skeleton[data-state="loading"] > * {
+    opacity: 0;
+    visibility: hidden;
+  }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated reveal-group child rules above; no cascade-safe reorder */
+
+  .ui-skeleton[data-state="loaded"]::before {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-skeleton[data-state] {
+      transition: color var(--ui-duration-slow) var(--ui-ease);
+    }
+
+    .ui-skeleton[data-state] > *,
+    .ui-skeleton[data-state]::before {
+      transition:
+        opacity var(--ui-duration-slow) var(--ui-ease),
+        visibility var(--ui-duration-slow);
+    }
+  }
+
   /* Critical CSS omits the universal reduction below, so Skeleton stops its own loop. */
   @media (prefers-reduced-motion: reduce) {
-    .ui-skeleton {
+    .ui-skeleton,
+    .ui-skeleton[data-state]::before {
       animation: none;
     }
   }
@@ -5539,6 +6026,29 @@
     background: hsl(var(--surface-muted));
   }
 
+  .ui-accordion summary:focus-visible,
+  .ui-collapsible summary:focus-visible {
+    border-radius: calc(var(--ui-radius-lg) - 1px);
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: -3px;
+  }
+
+  .ui-accordion--flush summary:hover {
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface-muted) / 0.72);
+    box-shadow: 0 0 0 0.625rem hsl(var(--surface-muted) / 0.72);
+  }
+
+  .ui-accordion--hairline summary:hover {
+    background: transparent;
+    color: hsl(var(--brand));
+  }
+
+  .ui-accordion--hairline summary:focus-visible {
+    border-radius: var(--ui-radius-sm);
+    outline-offset: 2px;
+  }
+
   .ui-collapsible[open] > summary,
   .ui-accordion details[open] > summary,
   .ui-collapsible:not(details) > details[open] > summary {
@@ -5684,22 +6194,17 @@
     );
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Collapsible open indicator rule above; no cascade-safe reorder */
   .ui-accordion summary:hover::after,
   .ui-collapsible summary:hover::after {
     color: var(--ui-disclosure-icon-color-hover, hsl(var(--ink)));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Collapsible open indicator rule above; no cascade-safe reorder */
 
   .ui-collapsible[open] > summary:hover::after,
   .ui-accordion details[open] > summary:hover::after,
   .ui-collapsible:not(details) > details[open] > summary:hover::after {
     color: var(--ui-disclosure-icon-color-open, hsl(var(--ink)));
-  }
-
-  .ui-accordion summary:focus-visible,
-  .ui-collapsible summary:focus-visible {
-    border-radius: calc(var(--ui-radius-lg) - 1px);
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: -3px;
   }
 
   .ui-accordion--flush details[open] {
@@ -5712,12 +6217,6 @@
     padding-block: var(--ui-space-lg);
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
-
-  .ui-accordion--flush summary:hover {
-    border-radius: var(--ui-radius);
-    background: hsl(var(--surface-muted) / 0.72);
-    box-shadow: 0 0 0 0.625rem hsl(var(--surface-muted) / 0.72);
-  }
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-accordion--flush details[open] > summary {
@@ -5801,21 +6300,11 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
-  .ui-accordion--hairline summary:hover {
-    background: transparent;
-    color: hsl(var(--brand));
-  }
-
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-accordion--hairline details[open] > summary {
     margin-block-end: 0;
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
-
-  .ui-accordion--hairline summary:focus-visible {
-    border-radius: var(--ui-radius-sm);
-    outline-offset: 2px;
-  }
 
   .ui-accordion p,
   .ui-collapsible p {
@@ -5933,7 +6422,7 @@
   .ui-sheet > :where(h2:first-child, h3:first-child, h4:first-child) {
     margin-block: 0;
     color: hsl(var(--ink));
-    font-size: 1.125rem;
+    font-size: var(--ui-text-title-sm);
     font-weight: 600;
     line-height: 1.4;
     text-wrap: balance;
@@ -5944,7 +6433,7 @@
   .ui-sheet > :where(h2:first-child, h3:first-child, h4:first-child) + p {
     margin-block: 0.375rem 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.55;
   }
 
@@ -6017,14 +6506,14 @@
   .ui-dialog-header > :where(p) {
     margin: 0.375rem 0 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.55;
   }
 
   .ui-dialog-title {
     display: block;
     margin: 0;
-    font-size: 1.125rem;
+    font-size: var(--ui-text-title-sm);
     font-weight: 600;
     line-height: 1.4;
     text-wrap: balance;
@@ -6150,7 +6639,7 @@
   }
 
   /* SearchDialog sits near the top of the viewport, so the field stays put while results load. */
-  .ui-search-dialog[data-ui-search-dialog] {
+  .ui-search-dialog[data-ui-search-dialog]:not([data-inline]) {
     top: min(12dvh, 6rem);
     width: min(100% - 2rem, 40rem);
     max-width: 40rem;
@@ -6165,11 +6654,36 @@
     gap: 0.5rem;
   }
 
+  .ui-search-dialog[data-inline] > .ui-search-dialog__body {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .ui-search-dialog__control,
+  .ui-search-dialog__feedback {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ui-search-dialog__control > .ui-search-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ui-search-dialog__commands,
+  .ui-search-dialog__result-meta {
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: var(--ui-text-body-sm);
+    font-weight: 600;
+  }
+
   .ui-search-dialog__status {
     margin: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 
   .ui-search-dialog__retry {
@@ -6188,6 +6702,12 @@
     display: none;
   }
 
+  .ui-search-dialog__results[role="listbox"] {
+    max-height: min(25rem, 50dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .ui-search-dialog__result {
     display: grid;
     align-content: center;
@@ -6204,6 +6724,12 @@
     background: hsl(var(--surface-muted));
   }
 
+  .ui-search-dialog__result[aria-selected="true"] {
+    background: hsl(var(--brand-soft));
+    outline: 1px solid hsl(var(--brand));
+    outline-offset: -1px;
+  }
+
   .ui-search-dialog__result:focus-visible {
     background: hsl(var(--surface-muted));
     outline: 2px solid hsl(var(--brand));
@@ -6216,7 +6742,7 @@
 
   .ui-search-dialog__result-description {
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   lumen-search-dialog {
@@ -6302,8 +6828,8 @@
     color: hsl(var(--ink-soft));
     box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
     padding: 1rem;
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 
   .ui-hover-card > :where(div, section, article, [role="tooltip"]) {
@@ -6340,7 +6866,7 @@
     color: hsl(var(--canvas));
     box-shadow: var(--ui-shadow-md);
     padding: 0.375rem 0.5rem;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     line-height: 1.35;
     text-wrap: balance;
@@ -6377,7 +6903,7 @@
     box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
     padding: 0.25rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-menu[data-ui-dropdown-menu] {
@@ -6465,7 +6991,7 @@
 
   .ui-menu__item-status {
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
   }
 
@@ -6543,11 +7069,6 @@
     gap: var(--ui-navigation-menu-gap);
   }
 
-  /* Buttons inside a group tray nest their corners inside the tray's: inner radius = outer - inset. */
-  .ui-button-group > .ui-button {
-    --ui-button-radius: max(0.25rem, calc(var(--ui-radius) - 0.25rem));
-  }
-
   /* Menubar shares the navigation item contract, so it needs the same spacing tokens;
    without them its items collapsed to zero padding and read as one run-on label. */
   .ui-menubar {
@@ -6562,7 +7083,7 @@
     color: hsl(var(--ink-soft));
     cursor: pointer;
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
     line-height: 1.25rem;
     padding: var(--ui-navigation-menu-item-padding, 0.5rem 0.7rem);
@@ -6604,8 +7125,8 @@
 
   .ui-breadcrumb {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 
   .ui-breadcrumb ol {
@@ -6682,7 +7203,7 @@
     background: transparent;
     color: hsl(var(--ink-soft));
     padding: 0.35rem 0.65rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
     text-decoration: none;
   }
@@ -6715,13 +7236,15 @@
     background: transparent;
     color: hsl(var(--ink-soft));
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
     padding: 0.45rem 0.75rem;
     transition:
-      background-color 160ms ease,
-      border-color 160ms ease,
-      color 160ms ease;
+      background-color var(--ui-duration) var(--ui-ease),
+      border-color var(--ui-duration) var(--ui-ease),
+      color var(--ui-duration) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
   }
 
   .ui-toggle:hover,
@@ -6729,6 +7252,13 @@
     border-color: hsl(var(--brand) / 0.28);
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
+  }
+
+  /* A press answers with the shared press scale; the pressed state never relies on it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-toggle:not(:disabled, [aria-disabled="true"]):active {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 
   .ui-tabs {
@@ -6766,14 +7296,22 @@
     color: hsl(var(--ink-soft));
     cursor: pointer;
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 650;
     min-height: max(2.25rem, var(--ui-density-target-min, 0rem));
     padding: 0.45rem 0.75rem;
     transition:
       background-color var(--ui-duration-fast) var(--ui-ease),
       color var(--ui-duration-fast) var(--ui-ease),
-      box-shadow var(--ui-duration-fast) var(--ui-ease);
+      box-shadow var(--ui-duration-fast) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-tabs [role="tab"]:not(:disabled, [aria-disabled="true"]):active {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 
   .ui-tabs [role="tab"]:focus-visible {
@@ -6868,7 +7406,7 @@
     margin: 0;
     overflow: hidden;
     color: var(--ui-terminal-muted);
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 600;
     text-align: center;
     text-overflow: ellipsis;
@@ -6891,7 +7429,7 @@
     background: transparent;
     color: var(--ui-terminal-muted);
     font-family: inherit;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     padding: 0.25rem 0.625rem;
   }
@@ -6922,7 +7460,7 @@
     padding: 1rem 1.25rem;
     color: inherit;
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-ligatures: none;
     line-height: 1.65;
     tab-size: 2;
@@ -7017,6 +7555,41 @@
     padding-inline: 0.875rem 0.25rem;
     color: hsl(var(--ink));
     font-family: var(--ui-font-mono);
+  }
+
+  .ui-install-command:has(> .ui-install-command__managers:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ui-install-command__managers:not(:empty) {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-block: 0.25rem;
+  }
+
+  .ui-install-command__managers > :where(button) {
+    min-height: 2.5rem;
+    background: transparent;
+    color: hsl(var(--ink-soft));
+    font: inherit;
+    cursor: pointer;
+    padding-inline: 0.5rem;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+  }
+
+  .ui-install-command__managers > :where(button)[aria-pressed="true"] {
+    background: hsl(var(--surface));
+    color: hsl(var(--brand));
+    box-shadow: var(--ui-shadow-sm);
+  }
+
+  .ui-install-command__managers > :where(button):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
   }
 
   /* A clipped command fades at the cut edge instead of slicing through a glyph. The end padding keeps a
@@ -7126,7 +7699,7 @@
     background: none;
     color: inherit;
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-ligatures: none;
     white-space: pre;
   }
@@ -7251,7 +7824,7 @@
     background: transparent;
     color: hsl(var(--ink-soft));
     font-family: var(--ui-font-mono);
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
     padding: var(--ui-code-tabs-tab-padding);
     transition:
@@ -7345,7 +7918,7 @@
   .ui-data-table table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.25rem;
   }
 
@@ -7356,7 +7929,7 @@
     padding: var(--ui-table-cell-padding);
     border-top: var(--ui-border-width, 1px) solid hsl(var(--line) / 0.72);
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     text-align: start;
   }
 
@@ -7428,19 +8001,32 @@
     --ui-table-pinned-edge: var(--ui-border-width, 1px);
   }
 
-  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
+  /* Row headers stay medium weight: emphasis comes from ink, not a bold column. */
+  .ui-table-wrap th,
+  .ui-data-table th {
+    border-bottom: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    color: hsl(var(--ink));
+    font-weight: 500;
+    padding: var(--ui-table-cell-padding);
+    text-align: start;
+  }
+
+  /* Column headers are short 600-weight labels on a subtle tint; the hairline below them separates
+     the body. */
+  .ui-table-wrap :where(thead) th,
+  .ui-data-table :where(thead) th {
     background: var(--_ui-table-head-fill);
+    color: hsl(var(--ink-soft));
+    font-size: var(--ui-text-label);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   /* Pinned body cells stay above controls lifted over a row link (z-index 1) as the row scrolls
      under them; the stuck header's pinned corner (z-index 3) still covers them. */
   .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tbody tr > :is(th, td):first-child {
     z-index: 2;
-  }
-
-  /* The pinned header cell stays above both the stuck header row and the pinned column. */
-  .ui-table-wrap--sticky-header.ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
-    z-index: 3;
   }
 
   /* Where scroll timelines exist, the pinned edge appears only once rows slide under it. */
@@ -7566,7 +8152,7 @@
   .ui-table__meta {
     display: block;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 400;
   }
 
@@ -7661,7 +8247,7 @@
       display: block;
       margin-bottom: 0.125rem;
       color: hsl(var(--ink-soft));
-      font-size: 0.75rem;
+      font-size: var(--ui-text-caption);
       font-weight: 600;
     }
 
@@ -7674,7 +8260,7 @@
       display: block;
       margin-bottom: 0.25rem;
       color: hsl(var(--ink-soft));
-      font-size: 0.75rem;
+      font-size: var(--ui-text-caption);
       font-weight: 600;
     }
 
@@ -7767,7 +8353,7 @@
       order: -1;
       padding-top: 0;
       color: hsl(var(--ink-muted));
-      font-size: 0.8125rem;
+      font-size: var(--ui-text-label);
     }
 
     /* Title-line and meta cells explain themselves, so their labels stay hidden. */
@@ -7834,33 +8420,6 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
-  /* Row headers stay medium weight: emphasis comes from ink, not a bold column. */
-  .ui-table-wrap th,
-  .ui-data-table th {
-    border-bottom: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    color: hsl(var(--ink));
-    font-weight: 500;
-    padding: var(--ui-table-cell-padding);
-    text-align: start;
-  }
-
-  /* Column headers are short 600-weight labels on a subtle tint; the hairline below them separates
-     the body. */
-  .ui-table-wrap :where(thead) th,
-  .ui-data-table :where(thead) th {
-    background: var(--_ui-table-head-fill);
-    color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-transform: none;
-  }
-
-  /* A plain table that marks its sorted column (aria-sort) shows the direction beside the label. */
-  .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort)) {
-    color: hsl(var(--ink));
-  }
-
   .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort))::after {
     display: inline-block;
     width: 0.875rem;
@@ -7908,11 +8467,6 @@
     color: hsl(var(--ink));
   }
 
-  /* The active sort column reads in full ink beside its brand chevron. */
-  .ui-data-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
-    color: hsl(var(--ink));
-  }
-
   .ui-data-table__sort:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: -2px;
@@ -7956,15 +8510,6 @@
     padding: var(--ui-table-cell-padding);
   }
 
-  /* A data table's first column labels its record, so it carries ink at medium weight. */
-  .ui-data-table
-    tbody
-    tr:where(:not([data-ui-datatable-detail], :has(> .ui-table__cell--title)))
-    > td:where(:first-child:not(.ui-data-table__selection), .ui-data-table__selection + td) {
-    color: hsl(var(--ink));
-    font-weight: 500;
-  }
-
   /*
  * Numeric columns (`sort: 'number'`) align to the end so digits line up under their header.
  * Body cells take the alignment through a custom property, so the stacked records layout keeps
@@ -7972,6 +8517,15 @@
  */
   .ui-data-table td {
     text-align: var(--ui-table-cell-align, start);
+  }
+
+  /* A data table's first column labels its record, so it carries ink at medium weight. */
+  .ui-data-table
+    tbody
+    tr:where(:not([data-ui-datatable-detail], :has(> .ui-table__cell--title)))
+    > td:where(:first-child:not(.ui-data-table__selection), .ui-data-table__selection + td) {
+    color: hsl(var(--ink));
+    font-weight: 500;
   }
 
   .ui-data-table th[data-numeric="true"] .ui-data-table__sort {
@@ -7985,58 +8539,6 @@
   /* The sort chevron leads a numeric label so the label's end lines up with the figures. */
   .ui-data-table th[data-ui-datatable-sort-type="number"]:not([data-numeric]) .ui-data-table__sort {
     flex-direction: row-reverse;
-  }
-
-  .ui-data-table:has(thead th:nth-child(1)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(1):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(2)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(2):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(3)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(3):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(4)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(4):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(5)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(5):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(6)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(6):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(7)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(7):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(8)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(8):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(9)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(9):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(10)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(10):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(11)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(11):not([data-numeric]),
-  .ui-data-table:has(thead th:nth-child(12)[data-ui-datatable-sort-type="number"])
-    tbody
-    > tr:not([data-ui-datatable-detail])
-    > td:nth-child(12):not([data-numeric]) {
-    --ui-table-cell-align: end;
-    font-variant-numeric: tabular-nums;
   }
 
   /* Public Table cell contract. Logical alignment also works in RTL; records keep their
@@ -8095,16 +8597,17 @@
     width: min(100%, 4.5rem);
   }
 
-  /* Rows already shown dim while newer ones load. */
-  .ui-table-wrap[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row),
-  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
-    opacity: 0.6;
-  }
-
   /* A row link in the title cell covers its row; the row's other controls stay above it. */
   .ui-table-wrap tbody tr:has(.ui-table__row-link),
   .ui-data-table tbody tr:has(.ui-table__row-link) {
     position: relative;
+  }
+
+  /* Rows already shown dim while newer ones load. */
+  .ui-table-wrap[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row),
+  .ui-data-table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row),
+  .ui-data-table > table[aria-busy="true"] tbody tr:not(.ui-table__skeleton-row) {
+    opacity: 0.6;
   }
 
   .ui-table__row-link {
@@ -8155,7 +8658,7 @@
     border-radius: 999px;
     background: hsl(var(--surface-strong));
     color: hsl(var(--ink));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
@@ -8189,8 +8692,8 @@
     transition: transform var(--ui-duration-fast) var(--ui-ease);
   }
 
-  .ui-data-table__expand[aria-expanded="true"] .ui-icon:only-child {
-    transform: rotate(90deg);
+  .ui-app-header__leading > .ui-button--icon .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
+    --ui-icon-size: 1rem;
   }
 
   /* An open record and its details read as one block: no divider between them. */
@@ -8431,12 +8934,14 @@
     padding: var(--ui-sidebar-padding);
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated Breadcrumb link hover rule above; no cascade-safe reorder */
   .ui-sidebar a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)) {
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink-soft));
     padding: 0.55rem 0.7rem;
     text-decoration: none;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated Breadcrumb link hover rule above; no cascade-safe reorder */
 
   .ui-sidebar a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)):hover,
   .ui-sidebar a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *))[aria-current="page"] {
@@ -8448,11 +8953,13 @@
     all: revert-layer;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated Breadcrumb link hover rule above; no cascade-safe reorder */
   .ui-sidebar--unstyled a,
   .ui-sidebar--unstyled a:hover,
   .ui-sidebar--unstyled a[aria-current="page"] {
     all: revert-layer;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated Breadcrumb link hover rule above; no cascade-safe reorder */
 
   /* A collapse="sheet" sidebar is a native popover. From 48rem it stays in the page flow, so these
      declarations undo the browser's popover box; below 48rem it opens off-canvas from its trigger.
@@ -8649,7 +9156,7 @@
     gap: 0.625rem;
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.3;
     padding: 0.5rem 0.7rem;
     text-decoration: none;
@@ -8683,7 +9190,7 @@
   .ui-sidebar-item__description,
   .ui-sidebar-item [data-slot="sidebar-item-description"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
@@ -8696,7 +9203,7 @@
     border-radius: 999px;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     line-height: 1.25rem;
@@ -8750,6 +9257,26 @@
     }
   }
 
+  .ui-banner {
+    display: block;
+    padding: 0.625rem clamp(1rem, 4vw, 2rem);
+    background: hsl(var(--brand-soft));
+    border-block-end: var(--ui-border-width, 1px) solid hsl(var(--line));
+    color: hsl(var(--ink));
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-banner[hidden] {
+    display: none;
+  }
+
+  .ui-banner--sticky {
+    position: sticky;
+    inset-block-start: var(--ui-banner-offset, 0px);
+    z-index: 41;
+  }
+
   .ui-site-header {
     --ui-site-header-height: 4rem;
     --ui-site-header-scrolled-height: 3.5rem;
@@ -8769,12 +9296,17 @@
 
   .ui-site-header--sticky {
     position: sticky;
-    inset-block-start: 0;
+    inset-block-start: var(--ui-banner-height, 0px);
   }
 
   .ui-site-header[data-scrolled] {
     border-block-end-color: var(--_ui-surface-line);
     box-shadow: var(--ui-shadow-sm);
+  }
+
+  /* A sticky header with hideOnScroll slides away while the page scrolls down, and back on the way up. */
+  .ui-site-header--sticky[data-scroll-hidden] {
+    translate: 0 -100%;
   }
 
   .ui-site-header__inner {
@@ -8826,18 +9358,62 @@
     gap: 0.25rem;
   }
 
+  .ui-site-header__collapsed {
+    display: none;
+  }
+
+  .ui-site-header__submenu {
+    position: relative;
+  }
+
+  .ui-site-header__submenu > :where(summary) {
+    display: list-item;
+    align-content: center;
+    list-style-position: inside;
+    cursor: pointer;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--ui-radius-sm);
+    font-size: var(--ui-text-body-md);
+    font-weight: 600;
+  }
+
+  .ui-site-header__submenu > :where(summary):focus-visible,
+  .ui-site-header__collapsed :where(a):focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-site-header__submenu > div {
+    display: grid;
+    position: absolute;
+    inset-inline-end: 0;
+    min-width: min(13rem, 80vw);
+    max-height: 65dvh;
+    overflow-y: auto;
+    border: var(--ui-border-width, 1px) solid hsl(var(--line));
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface));
+    padding: 0.25rem;
+    box-shadow: var(--ui-shadow-lg);
+  }
+
+  .ui-site-header__collapsed :where(a),
   .ui-site-header__nav :where(a) {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink-soft));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     padding-inline: 0.75rem;
     text-decoration: none;
   }
 
+  .ui-site-header__submenu[open] > :where(summary),
+  .ui-site-header__collapsed :where(a):hover,
+  .ui-site-header__collapsed :where(a)[aria-current="page"],
   .ui-site-header__nav :where(a):hover,
   .ui-site-header__nav :where(a)[aria-current="page"] {
     background: hsl(var(--surface-muted));
@@ -8872,15 +9448,15 @@
     display: none;
   }
 
+  /* Only a collapse="sheet" panel shows its close button, and only while it is a sheet. */
+  .ui-site-header__close {
+    display: none;
+  }
+
   .ui-site-header__toggle:hover,
   .ui-site-header__close:hover {
     border-color: hsl(var(--brand) / 0.52);
     color: hsl(var(--brand));
-  }
-
-  /* Only a collapse="sheet" panel shows its close button, and only while it is a sheet. */
-  .ui-site-header__close {
-    display: none;
   }
 
   .ui-site-header__toggle-icon,
@@ -8905,11 +9481,11 @@
   }
 
   .ui-site-header__toggle-icon::before {
-    transform: translateY(-0.375rem);
+    transform: translateY(-0.375rem) rotate(0deg);
   }
 
   .ui-site-header__toggle-icon::after {
-    transform: translateY(0.375rem);
+    transform: translateY(0.375rem) rotate(0deg);
   }
 
   .ui-site-header[data-state="open"] .ui-site-header__toggle-icon {
@@ -8917,11 +9493,11 @@
   }
 
   .ui-site-header[data-state="open"] .ui-site-header__toggle-icon::before {
-    transform: rotate(45deg);
+    transform: translateY(0) rotate(45deg);
   }
 
   .ui-site-header[data-state="open"] .ui-site-header__toggle-icon::after {
-    transform: rotate(-45deg);
+    transform: translateY(0) rotate(-45deg);
   }
 
   /* The close button draws a cross from the same three bars. */
@@ -8958,12 +9534,28 @@
   }
 
   @container ui-site-header (width < 40rem) {
+    .ui-site-header .ui-site-header__panel .ui-site-header__nav[data-has-collapsed] {
+      display: none;
+    }
+
+    .ui-site-header__collapsed:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .ui-site-header__submenu > div {
+      position: static;
+      box-shadow: none;
+      min-width: 0;
+    }
+
     .ui-site-header__panel {
       flex-basis: 100%;
     }
 
     .ui-site-header[data-collapsible] .ui-site-header__panel {
-      max-height: calc(100dvh - var(--ui-site-header-height));
+      max-height: calc(100dvh - var(--ui-site-header-height) - var(--ui-banner-height, 0px));
       flex-direction: column;
       align-items: stretch;
       overflow-y: auto;
@@ -9120,19 +9712,23 @@
     .ui-site-header {
       transition:
         border-color 160ms ease,
-        box-shadow 160ms ease;
+        box-shadow 160ms ease,
+        translate var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+        var(--ui-spring-move, var(--ui-spring-standard));
     }
 
     .ui-site-header__inner {
       transition: min-height 160ms ease;
     }
 
+    /* The outer bars meet in the middle as they turn into the cross. */
     .ui-site-header__toggle-icon,
     .ui-site-header__toggle-icon::before,
     .ui-site-header__toggle-icon::after {
       transition:
         background-color 160ms ease,
-        transform 160ms ease;
+        transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+        var(--ui-spring-move, var(--ui-spring-standard));
     }
   }
 
@@ -9168,7 +9764,7 @@
     border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
   }
 
   .ui-site-footer__inner {
@@ -9194,7 +9790,7 @@
   }
 
   .ui-site-footer__brand > :where(a, strong, span):first-child {
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -9203,7 +9799,7 @@
     max-width: 36ch;
     margin: 0;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-site-footer__nav {
@@ -9212,20 +9808,23 @@
     gap: 1.5rem 2rem;
   }
 
-  .ui-site-footer [data-slot="site-footer-group"] {
+  .ui-site-footer [data-slot="site-footer-group"],
+  .ui-site-footer__group {
     display: grid;
     align-content: start;
     gap: 0.375rem;
   }
 
-  .ui-site-footer [data-slot="site-footer-group"] > :where(h2, h3, h4, p):first-child {
+  .ui-site-footer [data-slot="site-footer-group"] > :where(h2, h3, h4, p):first-child,
+  .ui-site-footer__group-title {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
   }
 
-  .ui-site-footer [data-slot="site-footer-group"] :where(ul, ol) {
+  .ui-site-footer [data-slot="site-footer-group"] :where(ul, ol),
+  .ui-site-footer__group-list {
     display: grid;
     gap: 0;
     margin: 0;
@@ -9240,12 +9839,13 @@
     text-underline-offset: 0.2em;
   }
 
-  .ui-site-footer [data-slot="site-footer-group"] :where(li > a) {
+  .ui-site-footer [data-slot="site-footer-group"] :where(li > a),
+  .ui-site-footer__group-list :where(li > a) {
     display: inline-flex;
     min-height: max(2rem, var(--ui-density-target-min, 0rem));
     align-items: center;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-site-footer :where(a):hover {
@@ -9266,12 +9866,22 @@
     gap: 0.5rem 1.5rem;
     border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     padding-block-start: 1.5rem;
   }
 
   .ui-site-footer__legal :where(p) {
     margin: 0;
+  }
+
+  /* The copyright and credit line opens the bottom row and keeps the legal links together at its end. */
+  .ui-site-footer [data-slot="site-footer-colophon"],
+  .ui-site-footer__colophon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    margin-inline-end: auto;
   }
 
   @container ui-site-footer (width >= 48rem) {
@@ -9315,7 +9925,7 @@
     align-items: center;
     gap: 0.5rem;
     overflow: hidden;
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 650;
   }
 
@@ -9334,7 +9944,7 @@
     align-items: center;
     gap: 0.5rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   .ui-app-header__actions {
@@ -9346,10 +9956,6 @@
   .ui-app-header__leading > .ui-button--icon,
   .ui-app-header__leading > lumen-sidebar-trigger > .ui-button--icon {
     --ui-button-min-height: 2rem;
-  }
-
-  .ui-app-header__leading > .ui-button--icon .ui-icon:where(:not(.ui-icon--sm, .ui-icon--lg, .ui-icon--xl)) {
-    --ui-icon-size: 1rem;
   }
 
   @container ui-app-header (width < 40rem) {
@@ -9375,7 +9981,7 @@
     gap: 0.35rem;
     border-radius: var(--ui-radius);
     padding: 0.75rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
@@ -9387,7 +9993,7 @@
   /* The first heading is the empty state's title; the paragraph after it is a short, muted hint. */
   .ui-empty > :where(h2, h3, h4) {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -9396,8 +10002,8 @@
     max-inline-size: 40ch;
     margin-block-start: -0.375rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 
   .ui-error-state {
@@ -9417,6 +10023,10 @@
 
   .ui-error-state--offline {
     --ui-error-state-tone: var(--ink-muted);
+  }
+
+  .ui-error-state--not-found {
+    --ui-error-state-tone: var(--brand);
   }
 
   .ui-error-state--compact {
@@ -9450,10 +10060,10 @@
   .ui-error-state [data-slot="error-state-title"] {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    font-size: var(--ui-text-title);
     font-weight: 600;
     letter-spacing: -0.01em;
-    line-height: 1.25;
+    line-height: var(--ui-text-title-leading);
   }
 
   .ui-error-state__description,
@@ -9473,13 +10083,13 @@
   .ui-error-state__details,
   .ui-error-state [data-slot="error-state-details"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-error-state__reference,
   .ui-error-state [data-slot="error-state-reference"] {
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
   }
 
   .ui-error-state__reference code,
@@ -9500,6 +10110,28 @@
 
   .ui-error-state--compact .ui-illustration {
     --ui-illustration-size: 5rem;
+  }
+
+  /* A not-found state draws a catalog icon on a wash the size of the illustration's. */
+  .ui-error-state__icon,
+  .ui-error-state [data-slot="error-state-icon"] {
+    display: grid;
+    width: var(--ui-error-state-icon-size, 6.4rem);
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: hsl(var(--ui-error-state-tone) / 0.1);
+    font-size: calc(var(--ui-error-state-icon-size, 6.4rem) * 0.5);
+  }
+
+  .ui-error-state__icon svg,
+  .ui-error-state :where([data-slot="error-state-icon"]) svg {
+    stroke-width: 1.5;
+  }
+
+  .ui-error-state--compact .ui-error-state__icon,
+  .ui-error-state--compact [data-slot="error-state-icon"] {
+    --ui-error-state-icon-size: 4rem;
   }
 
   .ui-kanban {
@@ -9548,7 +10180,7 @@
     margin: 0 0 0.25rem;
     padding-inline: 0.25rem;
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     letter-spacing: 0;
     line-height: 1.25rem;
@@ -9559,7 +10191,7 @@
     --ui-card-padding: 0.75rem 0.875rem;
 
     box-shadow: var(--ui-shadow-sm);
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.25rem;
   }
 
@@ -9645,7 +10277,7 @@
     display: block;
     margin-block-start: 0.125rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-reorderable-list__handle,
@@ -9670,6 +10302,18 @@
     user-select: none;
   }
 
+  .ui-reorderable-list__handle:hover,
+  .ui-reorderable-list__move:hover {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+
+  .ui-reorderable-list__handle:focus-visible,
+  .ui-reorderable-list__move:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
   .ui-reorderable-list[data-state="dragging"],
   .ui-reorderable-list[data-state="dragging"] .ui-reorderable-list__handle {
     cursor: grabbing;
@@ -9684,29 +10328,19 @@
     display: none;
   }
 
-  .ui-reorderable-list__handle:hover,
-  .ui-reorderable-list__move:hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-
-  .ui-reorderable-list__handle:focus-visible,
-  .ui-reorderable-list__move:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
-  }
-
   .ui-reorderable-list__handle[aria-pressed="true"] {
     background: hsl(var(--brand));
     color: hsl(var(--on-brand));
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: ReorderableList dragging rule above; no cascade-safe reorder */
   .ui-reorderable-list__handle:disabled,
   .ui-reorderable-list__move[aria-disabled="true"] {
     color: hsl(var(--ink-muted));
     cursor: not-allowed;
     opacity: 0.5;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: ReorderableList dragging rule above; no cascade-safe reorder */
 
   .ui-reorderable-list__handle svg,
   .ui-reorderable-list__move svg {
@@ -9821,7 +10455,7 @@
 
   .ui-selection-bar__count {
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     white-space: nowrap;
@@ -9871,7 +10505,7 @@
   .ui-page-nav__position {
     margin: 0;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     text-align: center;
   }
 
@@ -9908,7 +10542,7 @@
     align-items: center;
     gap: 0.375rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   .ui-page-nav__icon {
@@ -9922,12 +10556,12 @@
     stroke-width: 2;
   }
 
-  .ui-page-nav__link[data-direction="next"] .ui-page-nav__icon {
-    order: 1;
-  }
-
   .ui-page-nav__icon:dir(rtl) {
     transform: scaleX(-1);
+  }
+
+  .ui-page-nav__link[data-direction="next"] .ui-page-nav__icon {
+    order: 1;
   }
 
   .ui-page-nav__title {
@@ -9992,27 +10626,27 @@
     color: hsl(var(--ink));
     font-weight: var(--ui-heading-weight, 650);
     letter-spacing: var(--ui-heading-tracking, -0.02em);
-    line-height: 1.25;
+    line-height: var(--ui-text-title-leading);
     text-wrap: balance;
   }
 
   :where(h1.ui-heading-anchor__heading) {
-    font-size: 2rem;
+    font-size: var(--ui-text-headline);
   }
   :where(h2.ui-heading-anchor__heading) {
-    font-size: 1.5rem;
+    font-size: max(var(--ui-text-title), calc(var(--ui-text-title-sm) + 0.125rem));
   }
   :where(h3.ui-heading-anchor__heading) {
-    font-size: 1.25rem;
+    font-size: var(--ui-text-title-sm);
   }
   :where(h4.ui-heading-anchor__heading) {
-    font-size: 1.125rem;
+    font-size: var(--ui-text-body);
   }
   :where(h5.ui-heading-anchor__heading) {
-    font-size: 1rem;
+    font-size: var(--ui-text-body-md);
   }
   :where(h6.ui-heading-anchor__heading) {
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-heading-anchor__actions {
@@ -10043,7 +10677,7 @@
     padding: 0;
     border-radius: var(--ui-radius);
     color: hsl(var(--ink-muted));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     font-weight: 600;
     line-height: 1;
     place-items: center;
@@ -10218,7 +10852,7 @@
     max-width: 40rem;
     margin: 0;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     overflow-wrap: anywhere;
   }
 
@@ -10278,7 +10912,7 @@
 
   .ui-item :where(small) {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   /* A trailing badge or action sits on the end edge, as in a results row. */
@@ -10462,7 +11096,7 @@
     align-items: center;
     gap: 0.5rem;
     color: var(--ui-code-muted);
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
@@ -10474,7 +11108,7 @@
     overflow-wrap: anywhere;
     flex: 0 1 auto;
     color: var(--ui-code-muted);
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -10483,7 +11117,7 @@
   .ui-code__label {
     min-width: 0;
     color: var(--ui-code-fg);
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     overflow-wrap: anywhere;
     white-space: normal;
   }
@@ -10517,7 +11151,7 @@
     gap: var(--ui-space-sm);
     margin: var(--ui-space-md);
     color: var(--ui-code-muted, hsl(var(--ink-soft)));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     overflow-wrap: anywhere;
   }
   .ui-code__recovery > textarea,
@@ -10590,7 +11224,7 @@
 
   .ui-code--editorial .ui-code__label {
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.5;
   }
@@ -10601,7 +11235,7 @@
     background: transparent;
     padding: 0;
     color: hsl(var(--brand));
-    font-size: 0.625rem;
+    font-size: var(--ui-text-micro);
     font-weight: 650;
     letter-spacing: 0.08em;
     line-height: 1.4;
@@ -10694,6 +11328,13 @@
     display: block;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-code__copy--copied .ui-code__check-icon {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
+
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-code--block :where(pre) {
     margin: 0;
@@ -10716,7 +11357,7 @@
     background: transparent;
     color: var(--shiki-light, var(--ui-code-fg));
     font-family: inherit;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-ligatures: none;
     line-height: 1.65;
     white-space: pre;
@@ -10794,7 +11435,7 @@
     box-shadow: 0 1px 0 hsl(var(--line));
     color: hsl(var(--ink-soft));
     font-family: var(--ui-font);
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     line-height: 1;
     padding: 0 0.3125rem;
@@ -10806,7 +11447,7 @@
     align-items: center;
     gap: 0.4rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
   }
 
@@ -10913,7 +11554,7 @@
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
     padding: 0.625rem 0.75rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.4;
     overflow-wrap: anywhere;
     text-decoration: none;
@@ -10961,7 +11602,7 @@
     grid-row: 3;
     margin: 0.125rem 0 0;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
   }
 
   .ui-attachment > :where(.ui-icon:not(:first-child)) {
@@ -11029,6 +11670,14 @@
     padding: 0.75rem;
   }
 
+  .ui-attachment-list .ui-attachment:where(a):hover {
+    background: hsl(var(--surface-muted));
+  }
+
+  .ui-attachment-list .ui-attachment:where(a):focus-visible {
+    outline-offset: -2px;
+  }
+
   .ui-attachment-list > li:first-child .ui-attachment {
     border-start-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
     border-start-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
@@ -11037,14 +11686,6 @@
   .ui-attachment-list > li:last-child .ui-attachment {
     border-end-start-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
     border-end-end-radius: calc(var(--ui-radius) - var(--ui-border-width, 1px));
-  }
-
-  .ui-attachment-list .ui-attachment:where(a):hover {
-    background: hsl(var(--surface-muted));
-  }
-
-  .ui-attachment-list .ui-attachment:where(a):focus-visible {
-    outline-offset: -2px;
   }
 
   /* In a narrow list, actions grouped after the name (a Stack or role="group") wrap under the text
@@ -11120,7 +11761,7 @@
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-muted));
     padding: var(--ui-space-lg);
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     text-align: center;
   }
 
@@ -11144,7 +11785,7 @@
     grid-column: 1;
     padding: var(--ui-space-xs) var(--ui-space-sm);
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
     line-height: 1.4;
   }
@@ -11175,8 +11816,8 @@
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
     padding: 0.5rem 0.875rem;
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
     overflow-wrap: break-word;
   }
 
@@ -11203,8 +11844,8 @@
     align-items: flex-start;
     gap: 0.5rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 
   /* Without a Bubble or an Avatar child, the Message is the bubble. */
@@ -11238,7 +11879,7 @@
     border-color: transparent;
     background: hsl(var(--surface-strong));
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
   }
 
@@ -11374,8 +12015,8 @@
     align-items: center;
     gap: 0.375rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
-    line-height: 1.4;
+    font-size: var(--ui-text-caption);
+    line-height: var(--ui-text-caption-leading);
   }
 
   /* A border-drawn dot stays visible in forced-colors mode. */
@@ -11426,7 +12067,10 @@
     padding: 0.375rem;
   }
 
-  .ui-command > :is(input, .ui-input):first-child {
+  /* The Elements input host uses display: contents, so its native input takes the header styling
+     at the same specificity as a direct input. */
+  .ui-command > :is(input, .ui-input):first-child,
+  .ui-command > :where(lumen-input):first-child > :is(input, .ui-input) {
     inline-size: calc(100% + 0.75rem);
     min-block-size: 2.75rem;
     margin: -0.375rem -0.375rem 0.25rem;
@@ -11439,9 +12083,27 @@
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
   }
 
-  .ui-command > :is(input, .ui-input):first-child:focus-visible {
-    outline: none;
+  /* Forced colors drop the underline shadow but draw the transparent outline in a system color.
+     The outline sits inside the input so the panel's overflow doesn't clip it. */
+  .ui-command > :is(input, .ui-input):first-child:focus-visible,
+  .ui-command > :where(lumen-input):first-child > :is(input, .ui-input):focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
     box-shadow: inset 0 -2px 0 hsl(var(--brand));
+  }
+
+  /* An invalid search keeps the shared danger treatment on the header's underline. */
+  .ui-command > :is(input, .ui-input):first-child:is([aria-invalid="true"], :user-invalid),
+  .ui-command > :where(lumen-input):first-child > :is(input, .ui-input):is([aria-invalid="true"], :user-invalid) {
+    border-block-end-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+  }
+
+  .ui-command > :is(input, .ui-input):first-child:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-command
+    > :where(lumen-input):first-child
+    > :is(input, .ui-input):is([aria-invalid="true"], :user-invalid):focus-visible {
+    border-block-end-color: hsl(var(--danger));
+    box-shadow: inset 0 -2px 0 hsl(var(--danger));
   }
 
   .ui-command :where(button, [data-ui-command-item], [role="option"]) {
@@ -11455,7 +12117,7 @@
     color: hsl(var(--ink));
     cursor: pointer;
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     padding: 0.375rem 0.625rem;
     text-align: start;
   }
@@ -11502,7 +12164,7 @@
 
   .ui-calendar__label {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     letter-spacing: -0.005em;
     text-align: center;
@@ -11520,16 +12182,11 @@
     color: hsl(var(--ink-soft));
     cursor: pointer;
     font: inherit;
-    font-size: 1.25rem;
+    font-size: calc(var(--ui-text-body) * 1.25);
     line-height: 1;
     transition:
       background-color var(--ui-duration-fast, 120ms) ease,
       color var(--ui-duration-fast, 120ms) ease;
-  }
-
-  .ui-calendar__nav:hover:not(:disabled) {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
   }
 
   .ui-calendar__nav:focus-visible {
@@ -11542,9 +12199,18 @@
     opacity: 0.5;
   }
 
+  .ui-calendar__nav:hover:not(:disabled) {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+
   /* Previous and next chevrons point along the reading direction. */
   .ui-calendar__nav .ui-icon:dir(rtl) {
     transform: scaleX(-1);
+  }
+
+  .ui-data-table__expand[aria-expanded="true"] .ui-icon:only-child {
+    transform: rotate(90deg);
   }
 
   /* Explicit resets keep generic table rules (user agent, preflight, and layered app styles) out of the date grid.
@@ -11563,9 +12229,11 @@
     vertical-align: middle;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated DataTable busy row rule above; no cascade-safe reorder */
   .ui-calendar__grid tr:is(:hover, :nth-child(odd), :nth-child(even)) {
     background: transparent;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated DataTable busy row rule above; no cascade-safe reorder */
 
   /* Separate borders leave a hairline gap so adjacent hover and selected days read as distinct pills. */
   .ui-calendar table {
@@ -11579,7 +12247,7 @@
   .ui-calendar th {
     height: 2rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     padding: 0;
   }
@@ -11591,7 +12259,7 @@
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink));
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-numeric: tabular-nums;
     padding: 0;
     transition:
@@ -11600,13 +12268,15 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated DataTable detail-row cell rule above; no cascade-safe reorder */
 
-  .ui-calendar td:hover:not([aria-disabled="true"], [aria-selected="true"]) {
-    background: hsl(var(--surface-muted));
-  }
-
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated DataTable detail-row cell rule above; no cascade-safe reorder */
   .ui-calendar td:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
+  }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated DataTable detail-row cell rule above; no cascade-safe reorder */
+
+  .ui-calendar td:hover:not([aria-disabled="true"], [aria-selected="true"]) {
+    background: hsl(var(--surface-muted));
   }
 
   .ui-calendar td[data-outside="true"] {
@@ -11689,11 +12359,13 @@
     min-width: 0;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: shared field hover rule above; no cascade-safe reorder */
   .ui-input-otp {
     max-width: 16rem;
     font-family: var(--ui-font-mono);
     text-align: center;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: shared field hover rule above; no cascade-safe reorder */
 
   /* A 1px-wide text field makes Chromium apply maxlength to the old value when input replaces a selection. */
   .ui-input-otp__native[data-ui-enhanced="true"] {
@@ -11742,11 +12414,6 @@
     background: hsl(var(--ink-muted) / 0.6);
   }
 
-  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segment:nth-child(n + 4),
-  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segment:nth-child(n + 5) {
-    order: 2;
-  }
-
   .ui-input-otp__segment {
     display: inline-grid;
     width: 100%;
@@ -11760,7 +12427,7 @@
     box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
     cursor: text;
     font-family: inherit;
-    font-size: 1.125rem;
+    font-size: max(1rem, var(--ui-text-title-sm));
     font-variant-numeric: tabular-nums;
     font-weight: 500;
     line-height: 1;
@@ -11770,11 +12437,6 @@
       box-shadow 160ms ease;
   }
 
-  .ui-input-otp-field:focus-within .ui-input-otp__segment[data-active="true"] {
-    border-color: hsl(var(--brand));
-    box-shadow: 0 0 0 3px hsl(var(--brand) / 0.18);
-  }
-
   .ui-input-otp-field[data-disabled="true"] .ui-input-otp__segment {
     cursor: not-allowed;
     opacity: 0.55;
@@ -11782,6 +12444,16 @@
 
   .ui-input-otp-field[data-invalid="true"] .ui-input-otp__segment {
     border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+  }
+
+  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segment:nth-child(n + 4),
+  .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segment:nth-child(n + 5) {
+    order: 2;
+  }
+
+  .ui-input-otp-field:focus-within .ui-input-otp__segment[data-active="true"] {
+    border-color: hsl(var(--brand));
+    box-shadow: 0 0 0 3px hsl(var(--brand) / 0.18);
   }
 
   /* The carousel draws no outer frame: slides are the only bordered layer, so the strip never nests
@@ -11826,8 +12498,8 @@
   :where(.ui-carousel [data-ui-carousel-viewport] > *) :where(p) {
     margin: 0.25rem 0 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
@@ -11880,14 +12552,14 @@
   }
 
   .ui-chart__heading h3 {
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 650;
     letter-spacing: -0.025em;
   }
 
   .ui-chart__heading p {
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.6;
   }
 
@@ -11901,7 +12573,7 @@
      with or without the .ui-chart__heading wrapper. */
   .ui-chart > header :where(h2, h3) {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 650;
     letter-spacing: -0.025em;
   }
@@ -11909,7 +12581,7 @@
   .ui-chart > header :where(h2, h3) + :where(p) {
     margin-block-start: 0.25rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.6;
   }
 
@@ -11952,14 +12624,14 @@
     border-radius: var(--ui-radius-sm);
   }
 
-  /* The engine reserves its own plot padding, so the container gap above the plot is tighter. */
-  .ui-chart > :is(header, .ui-chart__legend, .ui-chart__axis-title) + .ui-chart__plot {
-    margin-block-start: -0.5rem;
-  }
-
   .ui-chart__plot:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: -2px;
+  }
+
+  /* The engine reserves its own plot padding, so the container gap above the plot is tighter. */
+  .ui-chart > :is(header, .ui-chart__legend, .ui-chart__axis-title) + .ui-chart__plot {
+    margin-block-start: -0.5rem;
   }
 
   .ui-chart__empty {
@@ -11981,7 +12653,7 @@
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-chart figcaption {
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
@@ -11994,7 +12666,7 @@
     margin: 0;
     padding: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     list-style: none;
   }
 
@@ -12016,7 +12688,7 @@
   .ui-chart__annotation text,
   .ui-heatmap__missing {
     fill: hsl(var(--chart-axis));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
   }
 
   /*
@@ -12112,6 +12784,7 @@
     list-style: none;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Button tone rule above; no cascade-safe reorder */
   .ui-chart__actions .ui-button {
     height: auto;
     min-height: 44px;
@@ -12119,6 +12792,7 @@
     white-space: normal;
     text-align: start;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Button tone rule above; no cascade-safe reorder */
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
   .ui-chart__actions .ui-button__content {
@@ -12137,7 +12811,7 @@
     margin-block-start: auto;
     border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     padding-block-start: 0.5rem;
   }
 
@@ -12246,8 +12920,62 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: DataTable detail-row cell rule above owns other properties; no cascade-safe reorder */
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated Calendar day hover rule above; no cascade-safe reorder */
   .ui-data-table tbody tr[data-state="selected"] td {
     color: hsl(var(--ink));
+  }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated Calendar day hover rule above; no cascade-safe reorder */
+
+  .ui-data-table:has(thead th:nth-child(1)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(1):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(2)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(2):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(3)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(3):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(4)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(4):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(5)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(5):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(6)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(6):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(7)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(7):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(8)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(8):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(9)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(9):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(10)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(10):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(11)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(11):not([data-numeric]),
+  .ui-data-table:has(thead th:nth-child(12)[data-ui-datatable-sort-type="number"])
+    tbody
+    > tr:not([data-ui-datatable-detail])
+    > td:nth-child(12):not([data-numeric]) {
+    --ui-table-cell-align: end;
+    font-variant-numeric: tabular-nums;
   }
 
   .ui-chart__data thead th {
@@ -12256,12 +12984,33 @@
     top: 0;
     background: hsl(var(--surface-muted));
   }
+
+  /* The active sort column reads in full ink beside its brand chevron. */
+  .ui-data-table thead th:is([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
+    color: hsl(var(--ink));
+  }
+
+  /* A plain table that marks its sorted column (aria-sort) shows the direction beside the label. */
+  .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort)) {
+    color: hsl(var(--ink));
+  }
+
+  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
+    background: var(--_ui-table-head-fill);
+  }
+
   /* A totals row draws its own top divider, so a row header above it drops its line too. */
   .ui-table-wrap tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th,
   .ui-data-table tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th {
     border-bottom: 0;
   }
 
+  /* The pinned header cell stays above both the stuck header row and the pinned column. */
+  .ui-table-wrap--sticky-header.ui-table-wrap--sticky-column:not(.ui-table-wrap--records) thead tr > th:first-child {
+    z-index: 3;
+  }
+
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated DataTable busy row rule above; no cascade-safe reorder */
   .ui-chart__data tbody tr:nth-child(even) {
     background: hsl(var(--surface-muted) / 0.4);
   }
@@ -12269,6 +13018,7 @@
   .ui-chart__data tbody tr:hover {
     background: hsl(var(--brand-soft));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated DataTable busy row rule above; no cascade-safe reorder */
 
   .ui-bullet-chart__values,
   .ui-bullet-chart__ticks {
@@ -12289,7 +13039,7 @@
   .ui-bullet-chart__ticks,
   .ui-bullet-chart__ranges {
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
   }
   .ui-bullet-chart__values p {
     display: flex;
@@ -12297,7 +13047,7 @@
     align-items: center;
     gap: 0.5rem;
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
   .ui-bullet-chart__values strong,
   .ui-bullet-chart__ticks,
@@ -12407,7 +13157,7 @@
   }
   .ui-comparison-chart__legend {
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
   }
   .ui-comparison-chart__rows {
     display: grid;
@@ -12417,13 +13167,15 @@
     padding: 0.5rem;
   }
   .ui-comparison-chart__label {
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     overflow-wrap: anywhere;
   }
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
   .ui-comparison-chart__label > span:last-child {
     font-variant-numeric: tabular-nums;
     color: hsl(var(--ink-soft));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
   .ui-comparison-chart__label strong {
     color: hsl(var(--ink));
   }
@@ -12561,7 +13313,7 @@
     border-radius: 999px;
     background: hsl(var(--surface));
     padding: 0.25rem 0.625rem;
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
   }
 
   .ui-chart__legend button::before {
@@ -12588,7 +13340,7 @@
     background: hsl(var(--surface));
     box-shadow: 0 8px 24px hsl(var(--ink) / 0.12);
     padding: 0.875rem;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     pointer-events: none;
   }
 
@@ -12599,7 +13351,7 @@
 
   .ui-chart__inspection strong {
     color: hsl(var(--ink-soft));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
     font-weight: 500;
   }
 
@@ -12637,17 +13389,19 @@
     border-radius: 999px;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
   .ui-heatmap__scale span {
     position: absolute;
     top: 0.75rem;
     transform: translateX(-50%);
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
 
   .ui-heatmap__legend {
     align-items: center;
     gap: 0.5rem;
     padding-block-end: 1rem;
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
   }
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
@@ -12658,7 +13412,7 @@
 
   .ui-chart__axis-title {
     color: hsl(var(--ink-soft));
-    font-size: 0.6875rem;
+    font-size: var(--ui-text-micro);
   }
 
   .ui-chart__category-labels--compact {
@@ -12675,13 +13429,13 @@
     .ui-chart__grid text,
     .ui-chart__axis-labels text,
     .ui-chart__annotation text {
-      font-size: 0.875rem;
+      font-size: var(--ui-text-body-sm);
     }
     .ui-bar-chart :is(.ui-chart__grid, .ui-chart__axis-labels) text {
       font-size: 1.375rem;
     }
     .ui-heatmap__missing {
-      font-size: 0.875rem;
+      font-size: var(--ui-text-body-sm);
     }
 
     :is(
@@ -12779,9 +13533,10 @@
     letter-spacing: -0.04em;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
   .ui-pie-chart__center span {
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.25;
   }
 
@@ -12791,6 +13546,7 @@
     border-radius: 0.15rem;
     background: var(--ui-chart-color);
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated BulletChart range label rule above; no cascade-safe reorder */
 
   .ui-line-chart__line,
   .ui-sparkline__line {
@@ -12940,6 +13696,7 @@
     right: 1rem;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Toast action layout rule above; no cascade-safe reorder */
   .ui-toast {
     padding: 1rem;
   }
@@ -12948,6 +13705,7 @@
     pointer-events: auto;
     box-shadow: var(--ui-shadow-lg);
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Toast action layout rule above; no cascade-safe reorder */
 
   .ui-typography {
     overflow-wrap: anywhere;
@@ -13009,6 +13767,101 @@
   .ui-typography :where(a) {
     color: hsl(var(--brand));
     text-underline-offset: 0.25rem;
+  }
+
+  /* A variant applies one type role to the wrapper and to a lone heading or paragraph inside it. */
+  .ui-typography--display {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-display);
+    font-weight: var(--ui-heading-weight, 800);
+    letter-spacing: var(--ui-heading-tracking, -0.03em);
+    line-height: var(--ui-text-display-leading);
+    text-wrap: balance;
+  }
+
+  .ui-typography--headline {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-headline);
+    font-weight: var(--ui-heading-weight, 700);
+    letter-spacing: var(--ui-heading-tracking, -0.02em);
+    line-height: var(--ui-text-headline-leading);
+    text-wrap: balance;
+  }
+
+  .ui-typography--title {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-title);
+    font-weight: var(--ui-heading-weight, 700);
+    letter-spacing: var(--ui-heading-tracking, -0.01em);
+    line-height: var(--ui-text-title-leading);
+    text-wrap: balance;
+  }
+
+  .ui-typography--title-sm {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-title-sm);
+    font-weight: var(--ui-heading-weight, 700);
+    letter-spacing: var(--ui-heading-tracking, -0.015em);
+    line-height: var(--ui-text-title-sm-leading);
+    text-wrap: balance;
+  }
+
+  .ui-typography--lead {
+    font-size: var(--ui-text-lead);
+    line-height: var(--ui-text-lead-leading);
+  }
+
+  .ui-typography--body {
+    font-size: var(--ui-text-body);
+    line-height: var(--ui-text-body-leading);
+  }
+
+  .ui-typography--body-md {
+    font-size: var(--ui-text-body-md);
+    line-height: var(--ui-text-body-md-leading);
+  }
+
+  .ui-typography--body-sm {
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
+  }
+
+  .ui-typography--label {
+    font-size: var(--ui-text-label);
+    font-weight: 500;
+    line-height: var(--ui-text-label-leading);
+  }
+
+  .ui-typography--caption {
+    font-size: var(--ui-text-caption);
+    line-height: var(--ui-text-caption-leading);
+  }
+
+  .ui-typography--micro {
+    font-size: var(--ui-text-micro);
+    font-weight: 500;
+    line-height: var(--ui-text-micro-leading);
+  }
+
+  .ui-typography:is(
+      .ui-typography--display,
+      .ui-typography--headline,
+      .ui-typography--title,
+      .ui-typography--title-sm,
+      .ui-typography--lead,
+      .ui-typography--body,
+      .ui-typography--body-md,
+      .ui-typography--body-sm,
+      .ui-typography--label,
+      .ui-typography--caption,
+      .ui-typography--micro
+    )
+    > :where(h1, h2, h3, h4, h5, h6, p) {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-wrap: inherit;
   }
 
   .ui-agenda,
@@ -13344,7 +14197,7 @@
   .ui-schedule > :where(header, [data-ui-schedule-header]) :where(h1, h2, h3, h4, h5, h6) {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     letter-spacing: -0.005em;
     line-height: 1.4;
@@ -13354,7 +14207,7 @@
   .ui-schedule > :where(header, [data-ui-schedule-header]) :where(p, small, time) {
     margin: 0;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 400;
     line-height: 1.4;
   }
@@ -13377,7 +14230,7 @@
     border-radius: 0;
     background: transparent;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.45;
     padding: 0.625rem 0;
   }
@@ -13399,7 +14252,7 @@
   .ui-agenda :where(li, [data-ui-agenda-item]) > :where(time, small, span:not([class])) {
     flex-shrink: 0;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   .ui-schedule :where([data-ui-schedule-slot]) {
@@ -13426,7 +14279,7 @@
     ) {
     margin: 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -13435,7 +14288,7 @@
     justify-content: flex-start;
     gap: 0.375rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   .ui-schedule:where([data-ui-dragging="true"]) :where([data-ui-schedule-slot]) {
@@ -13455,7 +14308,7 @@
     border-radius: calc(var(--ui-radius-sm) / 2);
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -13465,7 +14318,7 @@
   .ui-schedule :where(li, [data-ui-schedule-event]) > :where(time, small) {
     display: block;
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 400;
   }
 
@@ -13608,14 +14461,9 @@
     border-radius: calc(var(--ui-radius-sm) - 0.1875rem);
   }
 
-  .ui-autocomplete,
-  .ui-number-field,
-  .ui-search-field,
-  .ui-time-field {
-    min-width: 0;
-  }
-
   .ui-tag-group {
+    /* Removed tags fade out in place, positioned against the group. */
+    position: relative;
     display: flex;
     flex-wrap: wrap;
   }
@@ -13630,7 +14478,7 @@
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
     padding: 0.25rem 0.55rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
   }
 
@@ -13844,7 +14692,7 @@
     gap: 0;
     max-height: var(--ui-list-height, 22rem);
     overflow: auto;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-variant-numeric: tabular-nums;
   }
 
@@ -13896,7 +14744,7 @@
 
   .ui-tree-grid :where([role="columnheader"]) {
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     letter-spacing: 0.01em;
     line-height: 1.25;
@@ -13936,7 +14784,6 @@
   }
 
   /* Hierarchical rows reserve the disclosure slot, so branch and leaf labels share one edge. */
-  /* biome-ignore lint/style/noDescendingSpecificity: unrelated editorial prose rule above; no cascade-safe reorder */
   .ui-tree-grid :where([role="row"][aria-level], [role="row"][aria-expanded]) > :first-child {
     position: relative;
     padding-inline-start: calc(
@@ -14057,7 +14904,7 @@
     max-height: var(--ui-list-height, 22rem);
     overflow: auto;
     padding: 0.375rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   /* Leaves reserve the disclosure slot (0.5rem inset + 0.875rem chevron + 0.375rem gap) so every
@@ -14075,7 +14922,7 @@
     color: hsl(var(--ink-soft));
     padding: 0.25rem 0.5rem;
     padding-inline-start: 1.75rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 400;
     line-height: 1.25;
     transition:
@@ -14106,6 +14953,7 @@
     padding-inline-start: 1.25rem;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
   .ui-tree :where([role="group"])::before {
     content: "";
     position: absolute;
@@ -14114,6 +14962,7 @@
     width: 1px;
     background: hsl(var(--line));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
   /* A collapsed branch hides the group it owns, whether the group follows the item (Lumen's
    markup) or nests inside it (the WAI-ARIA pattern). Keying on aria-expanded keeps server and
@@ -14132,6 +14981,7 @@
     font-weight: 500;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
   .ui-tree :where([role="treeitem"][aria-expanded])::before {
     content: "";
     width: 0.875rem;
@@ -14155,6 +15005,7 @@
   .ui-tree:dir(rtl) :where([role="treeitem"][aria-expanded="false"])::before {
     rotate: 180deg;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
   .ui-tree :where([aria-selected="true"], [data-selected="true"]) {
     background: hsl(var(--brand-soft));
@@ -14167,6 +15018,7 @@
     cursor: not-allowed;
   }
 
+  /* biome-ignore-start lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
   .ui-tree
     :where(
       [role="treeitem"][aria-expanded][aria-selected="true"],
@@ -14174,6 +15026,7 @@
     )::before {
     background-color: hsl(var(--brand));
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: TreeGrid RTL expander rule above; no cascade-safe reorder */
 
   @media (forced-colors: active) {
     .ui-virtual-list {
@@ -14186,10 +15039,12 @@
       forced-color-adjust: none;
     }
 
+    /* biome-ignore-start lint/style/noDescendingSpecificity: shared Tree expander rule above; no cascade-safe reorder */
     .ui-tree :where([role="group"])::before {
       background: GrayText;
       forced-color-adjust: none;
     }
+    /* biome-ignore-end lint/style/noDescendingSpecificity: shared Tree expander rule above; no cascade-safe reorder */
 
     .ui-tree :where([aria-selected="true"], [data-selected="true"]) {
       background: Highlight;
@@ -14197,6 +15052,7 @@
       forced-color-adjust: none;
     }
 
+    /* biome-ignore-start lint/style/noDescendingSpecificity: shared Tree expander rule above; no cascade-safe reorder */
     .ui-tree
       :where(
         [role="treeitem"][aria-expanded][aria-selected="true"],
@@ -14204,6 +15060,7 @@
       )::before {
       background-color: HighlightText;
     }
+    /* biome-ignore-end lint/style/noDescendingSpecificity: shared Tree expander rule above; no cascade-safe reorder */
 
     .ui-tree-grid :where([role="row"][aria-selected="true"], [role="row"][data-selected="true"]) {
       outline: 2px solid Highlight;
@@ -14580,9 +15437,10 @@
   .ui-alert-dialog {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
-      overlay var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete,
-      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard)),
+      overlay var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete,
+      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 
   lumen-dialog.ui-dialog[hidden],
@@ -14615,7 +15473,7 @@
     }
   }
 
-  .ui-search-dialog[data-ui-search-dialog]:not([open]) {
+  .ui-search-dialog[data-ui-search-dialog]:not([data-inline], [open]) {
     transform: translate(-50%, 0.5rem) scale(0.98);
   }
 
@@ -14763,8 +15621,9 @@
   .ui-tvp .ui-toast {
     transition:
       opacity var(--ui-duration) var(--ui-ease),
-      transform var(--ui-spring-standard-duration) var(--ui-spring-standard),
-      display var(--ui-spring-standard-duration) var(--ui-ease) allow-discrete;
+      transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
+      var(--ui-spring-move, var(--ui-spring-standard)),
+      display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 
   .ui-tvp .ui-toast[data-state="closed"] {
@@ -14813,6 +15672,15 @@
     box-shadow: none;
   }
 
+  /* One invalid treatment for every field: a danger border at rest, and the focus ring in danger.
+     A ring at rest made textareas and phone inputs look focused while idle. */
+  .ui-input:is([aria-invalid="true"], :user-invalid),
+  .ui-textarea:is([aria-invalid="true"], :user-invalid),
+  .ui-select:is([aria-invalid="true"], :user-invalid),
+  .ui-input-otp:is([aria-invalid="true"], :user-invalid) {
+    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+  }
+
   /* Focused fields draw a 2px brand edge (border plus a 1px ring) with a soft halo, attached to the
      field instead of floating outside it. The transparent outline appears in forced-colors mode,
      where shadows are dropped. Fields inside an input group leave the ring to the group. Each
@@ -14828,15 +15696,6 @@
     box-shadow:
       0 0 0 1px hsl(var(--_ui-field-ring)),
       0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
-  }
-
-  /* One invalid treatment for every field: a danger border at rest, and the focus ring in danger.
-     A ring at rest made textareas and phone inputs look focused while idle. */
-  .ui-input:is([aria-invalid="true"], :user-invalid),
-  .ui-textarea:is([aria-invalid="true"], :user-invalid),
-  .ui-select:is([aria-invalid="true"], :user-invalid),
-  .ui-input-otp:is([aria-invalid="true"], :user-invalid) {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
   }
 
   .ui-input:is([aria-invalid="true"], :user-invalid):focus-visible,
@@ -14878,7 +15737,7 @@
   .ui-field__error {
     margin: 0;
     color: color-mix(in srgb, hsl(var(--danger)) 65%, hsl(var(--ink)));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 
@@ -14918,7 +15777,7 @@
   .ui-select--lg {
     min-height: 3.25rem;
     height: 3.25rem;
-    font-size: 1rem;
+    font-size: max(1rem, var(--ui-text-body));
   }
 }
 
@@ -14932,13 +15791,13 @@
   @container ui-sidebar (max-width: 13rem) {
     a:where(:not(.ui-sidebar-item, .ui-sidebar-item > *)) {
       padding: 0.45rem 0.5rem;
-      font-size: 0.8125rem;
+      font-size: var(--ui-text-label);
     }
 
     .ui-sidebar-item:where(a),
     .ui-sidebar-item > [data-slot="sidebar-item-link"] {
       gap: 0.5rem;
-      font-size: 0.8125rem;
+      font-size: var(--ui-text-label);
       padding-inline: 0.5rem;
     }
   }
@@ -15228,7 +16087,7 @@
 
   .ui-stat-label {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
     line-height: 1.25rem;
   }
@@ -15241,7 +16100,7 @@
 
   .ui-stat-value {
     color: var(--ui-stat-tone-color, hsl(var(--ink)));
-    font-size: 1.75rem;
+    font-size: min(var(--ui-text-headline), 1.75rem);
     font-weight: var(--ui-heading-weight, 600);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--ui-heading-tracking, -0.02em);
@@ -15255,7 +16114,7 @@
 
   .ui-stat-description {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.25rem;
     text-wrap: pretty;
   }
@@ -15279,7 +16138,7 @@
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--brand-soft));
     color: var(--ui-stat-tone-color, hsl(var(--brand)));
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     line-height: 1;
   }
 
@@ -15313,7 +16172,7 @@
     border: var(--ui-border-width, 1px) solid transparent;
     border-radius: 999px;
     background: color-mix(in srgb, currentColor 10%, transparent);
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     line-height: 1rem;
@@ -15416,7 +16275,7 @@
     border-radius: var(--ui-radius-sm);
     background: transparent;
     color: hsl(var(--line));
-    font-size: 1.25rem;
+    font-size: calc(var(--ui-text-body) * 1.25);
     line-height: 1;
     cursor: pointer;
     transition:
@@ -15497,7 +16356,7 @@
     border-radius: var(--ui-radius);
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.55;
     padding: 0.875rem 1rem 0.875rem 1.125rem;
   }
@@ -15724,8 +16583,8 @@
   .ui-timeline-item__content {
     margin-inline-start: 1.5rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
   }
 
   .ui-timeline-item__content > :where(strong, b) {
@@ -15736,7 +16595,7 @@
   .ui-timeline-item__content > :where(time) {
     display: block;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-variant-numeric: tabular-nums;
   }
 
@@ -15780,7 +16639,7 @@
     padding: 0.3rem 0.75rem;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
     line-height: 1.25;
     white-space: normal;
@@ -15804,7 +16663,7 @@
     margin-left: 0.5rem;
     padding-left: 0.5rem;
     border-left: var(--ui-border-width, 1px) solid hsl(var(--line));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1;
     color: inherit;
     font-variant-numeric: tabular-nums;
@@ -15975,7 +16834,7 @@
     border-radius: 9999px;
     border: 2px solid hsl(var(--line));
     background: hsl(var(--surface));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 700;
     line-height: 1;
     transition:
@@ -15993,12 +16852,12 @@
   }
   .ui-stepper__title {
     color: hsl(var(--ink-muted));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.5rem;
   }
   .ui-stepper__description {
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.25rem;
     color: hsl(var(--ink-muted));
   }
@@ -16167,23 +17026,20 @@
     background: hsl(var(--surface));
   }
   .ui-file-upload__prompt {
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
     color: hsl(var(--ink));
   }
   .ui-file-upload__hint {
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.4;
-  }
-  .ui-file-upload__files:empty {
-    display: none;
   }
   .ui-file-upload__files {
     max-width: min(100%, 28rem);
     padding: 0.3125rem 0.625rem;
     overflow: hidden;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.4;
     text-overflow: ellipsis;
@@ -16191,6 +17047,9 @@
     border-radius: 999px;
     background: hsl(var(--surface-strong));
     color: hsl(var(--ink));
+  }
+  .ui-file-upload__files:empty {
+    display: none;
   }
   @media (prefers-reduced-motion: reduce) {
     .ui-file-upload,
@@ -16224,8 +17083,8 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     box-shadow: var(--ui-shadow-sm), var(--ui-shadow-lg);
     color: hsl(var(--ink));
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
     transition:
       opacity var(--ui-duration) var(--ui-ease),
       translate var(--ui-duration) var(--ui-ease-emphasized);
@@ -16241,7 +17100,7 @@
     }
   }
   .ui-tour__title {
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
     margin: 0 0 0.25rem;
@@ -16277,7 +17136,7 @@
     border-left: 2px solid transparent;
     color: hsl(var(--ink-soft));
     text-decoration: none;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
   .ui-anchor__content {
     display: grid;
@@ -16286,7 +17145,7 @@
   .ui-anchor__index,
   .ui-anchor__description {
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
   }
   .ui-anchor__index {
     min-width: 2ch;
@@ -16294,13 +17153,13 @@
   }
   .ui-anchor a[data-depth="3"] {
     padding-inline-start: 1.5rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
   .ui-anchor a[data-depth="4"],
   .ui-anchor a[data-depth="5"],
   .ui-anchor a[data-depth="6"] {
     padding-inline-start: 2.25rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
   .ui-anchor a:hover {
     color: hsl(var(--ink));
@@ -16335,22 +17194,26 @@
     cursor: pointer;
   }
   .ui-segmented__label {
+    /* Keep the full radio hit area active when the press animation transforms the label. */
+    pointer-events: none;
     padding: 0.375rem 0.875rem;
     border-radius: 0.375rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
     color: hsl(var(--ink-soft));
     transition:
-      background 0.15s ease,
-      color 0.15s ease;
+      background var(--ui-duration) var(--ui-ease),
+      color var(--ui-duration) var(--ui-ease),
+      scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+      var(--ui-spring-press, var(--ui-spring-fast));
   }
   .ui-segmented--sm .ui-segmented__label {
     padding: 0.25rem 0.625rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
   .ui-segmented--lg .ui-segmented__label {
     padding: 0.5rem 1.125rem;
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
   }
   .ui-segmented__input:checked + .ui-segmented__label {
     background: hsl(var(--surface));
@@ -16361,9 +17224,16 @@
     outline: 2px solid hsl(var(--brand));
     outline-offset: 1px;
   }
+  .ui-segmented__input:disabled {
+    cursor: not-allowed;
+  }
   .ui-segmented__input:disabled + .ui-segmented__label {
     opacity: 0.5;
-    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-segmented__input:enabled:active + .ui-segmented__label {
+      scale: var(--ui-press-scale, 0.975);
+    }
   }
 }
 
@@ -16455,7 +17325,7 @@
     min-height: var(--_ui-toolbar-control-size, 2rem);
     padding-block: 0;
     padding-inline: calc(0.5rem - var(--ui-border-width, 1px));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   :where(.ui-toolbar, .ui-rich-text-editor [role="toolbar"], .ui-rich-text-editor [data-ui-editor-toolbar])
@@ -16475,7 +17345,7 @@
     min-height: var(--_ui-toolbar-control-size, 2rem);
     padding-block: 0;
     padding-inline: calc(0.5rem - var(--ui-border-width, 1px));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
   }
 
@@ -16503,7 +17373,7 @@
     color: hsl(var(--ink-soft));
     cursor: pointer;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
     line-height: 1.2;
     padding-block: 0;
@@ -16648,7 +17518,7 @@
   }
   .ui-descriptions__term {
     display: block;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     color: hsl(var(--ink-soft));
   }
   .ui-descriptions__detail {
@@ -16684,9 +17554,9 @@
   .ui-popconfirm__message {
     margin: 0 0 1rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
-    line-height: 1.5;
+    line-height: var(--ui-text-body-sm-leading);
   }
   .ui-popconfirm__actions {
     display: flex;
@@ -16727,7 +17597,7 @@
     margin: 0;
     padding: 0.75rem 0.875rem 0.625rem;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.25;
   }
@@ -16741,7 +17611,7 @@
     content: counter(ui-transfer-total);
     /* biome-ignore lint/suspicious/noDuplicateProperties: the first content value is the fallback for engines without alternative text */
     content: counter(ui-transfer-total) / "";
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-variant-numeric: tabular-nums;
     font-weight: 500;
     line-height: 1.25;
@@ -16771,7 +17641,7 @@
     margin: 0;
     padding: 1rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.25;
     text-align: center;
   }
@@ -16793,7 +17663,7 @@
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink));
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.25;
     transition: background-color 120ms ease;
   }
@@ -16891,13 +17761,13 @@
     text-align: left;
     cursor: pointer;
   }
-  .ui-cascader__option:not(:disabled):not([aria-disabled="true"]):hover,
-  .ui-cascader__option[data-active="true"] {
-    background: hsl(var(--surface-muted));
-  }
   .ui-cascader__option:is(:disabled, [aria-disabled="true"]) {
     color: hsl(var(--ink-muted));
     cursor: not-allowed;
+  }
+  .ui-cascader__option:not(:disabled):not([aria-disabled="true"]):hover,
+  .ui-cascader__option[data-active="true"] {
+    background: hsl(var(--surface-muted));
   }
   /* The chevron points toward the next column in either reading direction. */
   .ui-cascader__option > .ui-icon:dir(rtl) {
@@ -16968,7 +17838,7 @@
     object-fit: contain;
   }
   .ui-qr-code__value {
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     color: hsl(var(--ink-muted));
     font-variant-numeric: tabular-nums;
   }
@@ -17043,11 +17913,6 @@
   }
   .ui-speed-dial__trigger:active {
     transform: translateY(0) scale(0.97);
-  }
-  .ui-speed-dial__trigger:focus-visible,
-  .ui-speed-dial__action:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 3px;
   }
   .ui-speed-dial__icon {
     position: relative;
@@ -17165,7 +18030,7 @@
     border: var(--ui-border-width, 1px) solid hsl(var(--line));
     background: hsl(var(--surface) / 0.96);
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 650;
     white-space: nowrap;
     cursor: pointer;
@@ -17177,6 +18042,12 @@
       border-color var(--ui-duration) var(--ui-ease),
       color var(--ui-duration) var(--ui-ease),
       transform var(--ui-duration) var(--ui-ease);
+  }
+
+  .ui-speed-dial__trigger:focus-visible,
+  .ui-speed-dial__action:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
   }
   .ui-speed-dial__action:hover {
     border-color: hsl(var(--brand) / 0.38);
@@ -17235,13 +18106,13 @@
     text-align: left;
     cursor: pointer;
   }
-  .ui-tree-select__option:not(:disabled):not([aria-disabled="true"]):hover,
-  .ui-tree-select__option[data-active="true"] {
-    background: hsl(var(--surface-muted));
-  }
   .ui-tree-select__option:is(:disabled, [aria-disabled="true"]) {
     color: hsl(var(--ink-muted));
     cursor: not-allowed;
+  }
+  .ui-tree-select__option:not(:disabled):not([aria-disabled="true"]):hover,
+  .ui-tree-select__option[data-active="true"] {
+    background: hsl(var(--surface-muted));
   }
 }
 
@@ -17262,7 +18133,7 @@
   .ui-field-error {
     margin: 0;
     color: hsl(var(--danger));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 
@@ -17315,7 +18186,7 @@
      which left the title lighter than the linked errors below it. */
   .ui-error-summary > :where(h2, h3) {
     margin: 0;
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -17326,7 +18197,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-error-summary a {
@@ -17363,7 +18234,7 @@
     padding: 0;
     margin-block-end: 0.25rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 650;
   }
 
@@ -17397,13 +18268,27 @@
     color: hsl(var(--ink-muted));
   }
 
+  /* Reveal and copy are compact icon buttons inside the field's inline end. Their labels stay in the
+   markup as the accessible names; the reveal glyph follows the value's state. */
+  .ui-secret-value__actions .ui-button {
+    width: max(2rem, var(--ui-density-target-min, 0rem));
+    min-width: 0;
+    height: max(2rem, var(--ui-density-target-min, 0rem));
+    min-height: 0;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    color: hsl(var(--ink-muted));
+  }
+
   .ui-password-field__control > .ui-button:hover {
     color: hsl(var(--ink));
   }
 
   .ui-password-field__icon {
     display: inline-flex;
-    font-size: 1rem;
+    font-size: var(--ui-text-body);
     line-height: 0;
   }
 
@@ -17412,6 +18297,16 @@
     .ui-password-field__icon[data-ui-password-icon="hide"],
   .ui-password-field__control > .ui-button[aria-pressed="true"] .ui-password-field__icon[data-ui-password-icon="show"] {
     display: none;
+  }
+
+  /* Revealing is the action; the field starts masked, so the eye never moves on load. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-password-field__control
+      > .ui-button[aria-pressed="true"]
+      .ui-password-field__icon[data-ui-password-icon="hide"] {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
   }
 
   .ui-secret-value {
@@ -17437,7 +18332,7 @@
   .ui-secret-value__label {
     grid-column: 1 / -1;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 650;
   }
 
@@ -17482,20 +18377,6 @@
     align-items: center;
     gap: 0.125rem;
     padding-inline-end: 0.375rem;
-  }
-
-  /* Reveal and copy are compact icon buttons inside the field's inline end. Their labels stay in the
-   markup as the accessible names; the reveal glyph follows the value's state. */
-  .ui-secret-value__actions .ui-button {
-    width: max(2rem, var(--ui-density-target-min, 0rem));
-    min-width: 0;
-    height: max(2rem, var(--ui-density-target-min, 0rem));
-    min-height: 0;
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
-    color: hsl(var(--ink-muted));
   }
 
   .ui-secret-value__actions .ui-button:hover {
@@ -17558,6 +18439,13 @@
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-secret-value__actions .ui-copy-button[data-state="copied"]::before {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
+
   .ui-secret-value__actions .ui-copy-button[data-state="error"]::before {
     /* Lucide x */
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
@@ -17582,7 +18470,7 @@
     align-items: center;
     gap: 0.5rem;
     color: hsl(var(--danger));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   /* InlineEdit swaps a value and its Edit button for a labelled Field in the same place. */
@@ -17654,7 +18542,7 @@
   .ui-list-box__section {
     padding: 0.5rem 0.625rem 0.25rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -17664,7 +18552,7 @@
   .ui-list-box__status {
     padding: 0.75rem 0.625rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-list-box__option,
@@ -17676,7 +18564,7 @@
     border-radius: var(--ui-radius-sm);
     color: hsl(var(--ink));
     cursor: default;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
 
   .ui-list-box__option--active,
@@ -17797,6 +18685,16 @@
     --ui-stack-gap: var(--ui-space-3xl);
     --ui-grid-gap: var(--ui-space-3xl);
   }
+  .ui-stack--gap-4xl,
+  .ui-grid--gap-4xl {
+    --ui-stack-gap: var(--ui-space-4xl);
+    --ui-grid-gap: var(--ui-space-4xl);
+  }
+  .ui-stack--gap-5xl,
+  .ui-grid--gap-5xl {
+    --ui-stack-gap: var(--ui-space-5xl);
+    --ui-grid-gap: var(--ui-space-5xl);
+  }
   .ui-stack--gap-related,
   .ui-grid--gap-related {
     --ui-stack-gap: var(--ui-space-related);
@@ -17811,6 +18709,11 @@
   .ui-grid--gap-section {
     --ui-stack-gap: var(--ui-space-section);
     --ui-grid-gap: var(--ui-space-section);
+  }
+  .ui-stack--gap-page,
+  .ui-grid--gap-page {
+    --ui-stack-gap: var(--ui-space-page);
+    --ui-grid-gap: var(--ui-space-page);
   }
   .ui-stack > :where(:not(dialog, .ui-drawer, .ui-sheet)),
   .ui-grid > :where(:not(dialog, .ui-drawer, .ui-sheet)) {
@@ -17913,7 +18816,7 @@
     gap: 1rem;
     color: hsl(var(--ink));
     font-family: var(--ui-font);
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
   .ui-range-calendar:not(:has(> .ui-range-calendar__presets)) {
     grid-template-columns: minmax(0, 1fr);
@@ -17959,11 +18862,11 @@
     background: transparent;
   }
   .ui-range-calendar__endpoint span {
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     color: hsl(var(--ink-soft));
   }
   .ui-range-calendar__endpoint strong {
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
@@ -17979,7 +18882,7 @@
     margin-bottom: 0.5rem;
   }
   .ui-range-calendar .ui-calendar__header strong {
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 650;
   }
   .ui-range-calendar .ui-calendar__header button {
@@ -17996,7 +18899,7 @@
   }
   .ui-range-calendar .ui-calendar__grid th {
     height: 2rem;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
   }
   .ui-range-calendar .ui-calendar__grid td {
@@ -18005,7 +18908,7 @@
     text-align: center;
     border: 0;
     border-radius: 0;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 400;
   }
   .ui-range-calendar .ui-calendar__grid td[data-in-range="true"] {
@@ -18074,7 +18977,7 @@
     justify-content: space-between;
     gap: 0.75rem;
     padding-inline: 0.875rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
     color: hsl(var(--ink));
   }
@@ -18142,12 +19045,12 @@
   }
   .ui-range-input__panel .ui-range-input__actions .ui-button {
     min-height: 44px;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
   .ui-range-input__panel .ui-range-input__summary {
     margin: 0.75rem 0 0;
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     line-height: 1.5;
   }
@@ -18215,13 +19118,13 @@
    recede, and the state is a small pill instead of a tinted row. */
   .ui-change-summary__heading {
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
   }
   .ui-change-summary__summary {
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
   }
   .ui-change-summary__heading + .ui-change-summary__summary {
     margin-block-start: calc(0.125rem - var(--ui-space-related));
@@ -18240,7 +19143,7 @@
     gap: 0.25rem 1rem;
     padding: 0.75rem 1rem;
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.25rem;
   }
   .ui-change-summary__item + .ui-change-summary__item {
@@ -18274,7 +19177,7 @@
     border-radius: 999px;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     line-height: 1.125rem;
   }
@@ -18288,7 +19191,7 @@
     inline-size: 100%;
     margin-block-end: 0.125rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 400;
   }
   /* A filter toolbar: the disclosure is a compact chevron control on the header line with the result
@@ -18311,7 +19214,7 @@
     padding-block: 0;
     color: hsl(var(--ink));
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
     list-style: none;
     padding-inline: 0.5rem 0.375rem;
@@ -18364,7 +19267,7 @@
     align-items: center;
     align-self: start;
     justify-self: end;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-variant-numeric: tabular-nums;
     text-align: end;
   }
@@ -18387,7 +19290,7 @@
     gap: 0.25rem;
     padding-block: 0;
     padding-inline: 0.625rem;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
   }
   .ui-filter-bar__active > .ui-button--outline {
@@ -18409,7 +19312,7 @@
     border-radius: 999px;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 500;
     padding-inline: 0.625rem;
   }
@@ -18572,6 +19475,76 @@
 }
 /* END:generated-springs */
 
+/* Motion intensity tunes a subtree the way data-ui-density tunes sizing. data-ui-motion="calm"
+   shortens durations and settles without overshoot for dense tools; "expressive" lengthens them,
+   lets spatial movement overshoot and deepens press and hover feedback; "standard" returns a nested
+   boundary to the defaults. Aura and Signal default to expressive and Studio and Mono to calm; data-ui-motion
+   on the same element wins, and a nested preset without a default returns to standard. Intensity
+   scales the base durations below, which match the motion tokens, so the scale never reads its own
+   inherited value. Components spring through the move and press roles, never a fixed curve, so an
+   intensity can swap the curve. data-ui-motion="reduce" removes press and hover travel; the system
+   reduced-motion preference keeps every intensity still. */
+@layer lumen.tokens {
+  :where(:root) {
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+
+  :is(
+    [data-ui-motion="standard"],
+    [data-ui-motion="calm"],
+    [data-ui-motion="expressive"],
+    [data-lumen-preset]:not([data-ui-motion])
+  ) {
+    --ui-duration-fast: calc(120ms * var(--_ui-motion-scale, 1));
+    --ui-duration: calc(160ms * var(--_ui-motion-scale, 1));
+    --ui-duration-slow: calc(300ms * var(--_ui-motion-scale, 1));
+    --ui-duration-entrance: calc(700ms * var(--_ui-motion-scale, 1));
+    --ui-duration-scene: calc(1000ms * var(--_ui-motion-scale, 1));
+  }
+
+  :where([data-ui-motion="standard"], [data-lumen-preset]:not([data-ui-motion])) {
+    --_ui-motion-scale: 1;
+    --ui-press-scale: 0.975;
+    --ui-hover-lift: -2px;
+    --ui-spring-move: var(--ui-spring-standard);
+    --ui-spring-move-duration: var(--ui-spring-standard-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+
+  [data-ui-motion="calm"] {
+    --_ui-motion-scale: 0.75;
+    --ui-press-scale: 0.985;
+    --ui-hover-lift: 0px;
+    --ui-spring-move: var(--ui-spring-fast);
+    --ui-spring-move-duration: var(--ui-spring-fast-duration);
+    --ui-spring-press: var(--ui-spring-fast);
+    --ui-spring-press-duration: var(--ui-spring-fast-duration);
+  }
+
+  [data-ui-motion="expressive"] {
+    --_ui-motion-scale: 1.2;
+    --ui-press-scale: 0.95;
+    --ui-hover-lift: -4px;
+    --ui-spring-move: var(--ui-spring-bouncy);
+    --ui-spring-move-duration: var(--ui-spring-bouncy-duration);
+    --ui-spring-press: var(--ui-spring-bouncy);
+    --ui-spring-press-duration: var(--ui-spring-bouncy-duration);
+  }
+
+  /* A nested preset or intensity sets its own travel, so repeat the reset at each boundary. */
+  [data-ui-motion="reduce"],
+  [data-ui-motion="reduce"] :is([data-lumen-preset], [data-ui-motion]) {
+    --ui-press-scale: 1;
+    --ui-hover-lift: 0px;
+  }
+}
+
 /* BEGIN:generated-color-aliases */
 @layer lumen.tokens {
   :root,
@@ -18697,6 +19670,8 @@
     --ui-space-xl: 1.5rem;
     --ui-space-2xl: 2rem;
     --ui-space-3xl: 3rem;
+    --ui-space-4xl: 4rem;
+    --ui-space-5xl: 6rem;
     --ui-radius-sm: 0.375rem;
     --ui-radius: 0.625rem;
     --ui-radius-lg: 0.75rem;
@@ -18821,6 +19796,8 @@
     --ui-space-xl: 1.5rem;
     --ui-space-2xl: 2rem;
     --ui-space-3xl: 3rem;
+    --ui-space-4xl: 4rem;
+    --ui-space-5xl: 6rem;
     --ui-radius-sm: 0.5249999999999999rem;
     --ui-radius: 0.875rem;
     --ui-radius-lg: 1.0499999999999998rem;
@@ -18884,7 +19861,7 @@
 @layer lumen.components {
   .ui-calendar-heatmap__range {
     color: hsl(var(--ink-soft));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     margin: 0;
   }
   .ui-calendar-heatmap__plot {
@@ -18924,7 +19901,7 @@
     align-items: center;
     gap: 0.5rem;
     flex-wrap: wrap;
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     color: hsl(var(--ink-soft));
     font-variant-numeric: tabular-nums;
   }
@@ -18962,7 +19939,7 @@
     align-items: baseline;
     gap: 0.5rem 1rem;
     flex-wrap: wrap;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     overflow-wrap: anywhere;
   }
   .ui-funnel-chart__label strong,
@@ -19434,10 +20411,6 @@
     border-radius: 0;
   }
   .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
-    .ui-device-frame__glass:has(> .ui-device-frame__screen > :is(img, picture, .ui-image)) {
-    padding: 0;
-  }
-  .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
     .ui-device-frame__glass::after {
     content: "";
     position: absolute;
@@ -19667,8 +20640,14 @@
     border-radius: 3.55cqi;
     background: var(--ui-device-shell);
   }
+
   .ui-device-frame[data-device="tablet"][data-orientation="landscape"] .ui-device-frame__glass {
     padding: 3.5% 7%;
+  }
+
+  .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
+    .ui-device-frame__glass:has(> .ui-device-frame__screen > :is(img, picture, .ui-image)) {
+    padding: 0;
   }
   .ui-device-frame[data-device="ipad-pro"] .ui-device-frame__screen {
     border-radius: 1.9cqi;
@@ -19789,7 +20768,7 @@
     min-width: 0;
     max-width: min(44rem, 100%);
     color: hsl(var(--ink-muted));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     line-height: 1.6;
   }
   .ui-reasoning > summary {
@@ -19941,6 +20920,12 @@
   .ui-message-actions > :is(.ui-copy-button)[data-state="copied"] {
     color: hsl(var(--success));
     --_ui-message-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-message-actions > .ui-copy-button[data-state="copied"]::before {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
   }
   .ui-message-actions > [data-ui-message-action="retry"] {
     --_ui-message-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E");
@@ -20136,7 +21121,7 @@
     border-radius: 999px;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
     line-height: 1.25rem;
     overflow-wrap: anywhere;
@@ -20343,7 +21328,7 @@
     box-shadow: var(--ui-shadow-sm);
     color: hsl(var(--ink-soft));
     font-family: var(--ui-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-variant-numeric: tabular-nums;
     line-height: 1.5;
     padding: 0.0625rem 0.5rem;
@@ -20391,16 +21376,16 @@
     padding-inline: calc((var(--_ui-media-viewport-control) - 1rem) / 2 - var(--ui-border-width, 1px));
     pointer-events: auto;
   }
-  .ui-media-viewport__actions [data-ui-media-viewport-action]:not(:disabled):hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
   /* Disabled ghost controls only dim; Button's disabled fill and border would box them in. */
   .ui-media-viewport__actions [data-ui-media-viewport-action]:disabled {
     border-color: transparent;
     background: transparent;
     color: hsl(var(--ink-muted) / 0.6);
     pointer-events: none;
+  }
+  .ui-media-viewport__actions [data-ui-media-viewport-action]:not(:disabled):hover {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
   }
   .ui-media-viewport__actions .ui-button__content {
     position: absolute;
@@ -20503,12 +21488,6 @@
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
   }
-  /* Loading and failed tiles keep the image as their surface instead of Button's disabled fill. */
-  .ui-media-thumbnail:is(.ui-button:disabled, .ui-button[aria-disabled="true"], .ui-button--disabled) {
-    border-color: transparent;
-    background: transparent;
-    color: hsl(var(--ink));
-  }
   .ui-media-thumbnail .ui-button__content {
     display: grid;
     min-width: 0;
@@ -20535,7 +21514,7 @@
   .ui-media-thumbnail__label {
     overflow: hidden;
     padding-inline: 0.125rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 500;
     line-height: 1.25rem;
     text-overflow: ellipsis;
@@ -20544,7 +21523,7 @@
   .ui-media-thumbnail__state {
     padding-inline: 0.125rem;
     color: hsl(var(--ink-muted));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-weight: 400;
     line-height: 1rem;
     overflow-wrap: anywhere;
@@ -20562,7 +21541,7 @@
     background: hsl(var(--surface) / 0.92);
     box-shadow: var(--ui-shadow-sm);
     color: hsl(var(--ink));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     line-height: 1;
@@ -20633,12 +21612,12 @@
     justify-content: space-between;
     gap: var(--ui-space-sm);
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 600;
   }
   .ui-media-filmstrip__heading > [data-ui-media-filmstrip-selection] {
     color: hsl(var(--ink-muted));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-variant-numeric: tabular-nums;
     font-weight: 400;
   }
@@ -20671,19 +21650,22 @@
   lumen-media-thumbnail > .ui-media-thumbnail {
     width: 100%;
   }
+
   .ui-media-filmstrip__items .ui-media-thumbnail {
     width: 100%;
   }
+
+  /* Loading and failed tiles keep the image as their surface instead of Button's disabled fill. */
+  .ui-media-thumbnail:is(.ui-button:disabled, .ui-button[aria-disabled="true"], .ui-button--disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: hsl(var(--ink));
+  }
 }
 
-/* The portfolio reserves violet for emphasis. Print and page layout stay with the app. */
+/* The portfolio reserves violet for emphasis. Print and page layout stay with the app.
+   Success actions keep the on-danger label, which meets 4.5:1 on both site greens. */
 @layer lumen.components {
-  @scope ([data-theme="santi020k-light"]) to ([data-theme], [data-lumen-preset], [data-ui-theme-preview]) {
-    .ui-button--tone-success {
-      --ui-button-success-foreground: 0 0% 0%;
-    }
-  }
-
   @scope (
     :root:is(
       [data-theme="santi020k-light"],
@@ -20748,7 +21730,7 @@
     }
 
     .ui-card__description {
-      font-size: 0.9375rem;
+      font-size: var(--ui-text-body-md);
       line-height: 1.85;
     }
 
@@ -20874,7 +21856,7 @@
     border-radius: 999px;
     background: hsl(var(--surface));
     color: hsl(var(--ink));
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
     line-height: 1.25;
     white-space: nowrap;
@@ -21068,10 +22050,12 @@
   }
 
   /* Focus inside the loop always pauses it, whatever pauseOnHover says. */
+  /* biome-ignore-start lint/style/noDescendingSpecificity: Marquee pause-on-hover rule above; no cascade-safe reorder */
   .ui-marquee .ui-marquee__track:focus-within,
   .ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set {
     animation-play-state: paused;
   }
+  /* biome-ignore-end lint/style/noDescendingSpecificity: Marquee pause-on-hover rule above; no cascade-safe reorder */
 
   @keyframes ui-marquee-scroll-y {
     from {
@@ -21115,6 +22099,10 @@
       block-size: auto;
     }
 
+    .ui-marquee__track:has(> .ui-marquee__list) {
+      inline-size: auto;
+    }
+
     .ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__track {
       flex: none;
       overflow: visible;
@@ -21123,10 +22111,6 @@
     .ui-marquee:is([data-direction="up"], [data-direction="down"]) .ui-marquee__set {
       animation: none;
       will-change: auto;
-    }
-
-    .ui-marquee__track:has(> .ui-marquee__list) {
-      inline-size: auto;
     }
 
     .ui-marquee__list {
@@ -21178,7 +22162,7 @@
   .ui-share-links__item > .ui-button {
     gap: 0.375rem;
     padding-inline: 0.75rem;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   .ui-share-links__native[aria-busy="true"] {
@@ -21201,7 +22185,7 @@
     background: hsl(var(--surface) / 0.76);
     color: hsl(var(--ink));
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
@@ -21240,6 +22224,13 @@
     /* Lucide check */
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-share-links__item[data-slot="share-links-copy"] > .ui-copy-button[data-state="copied"]::before {
+      animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
   }
 
   .ui-share-links__item[data-slot="share-links-copy"] > .ui-copy-button[data-state="error"]::before {
@@ -21364,7 +22355,7 @@
   .ui-testimonial__quote {
     margin: 0;
     color: hsl(var(--ink));
-    font-size: 1.0625rem;
+    font-size: var(--ui-text-lead);
     line-height: 1.7;
     letter-spacing: -0.012em;
     text-wrap: pretty;
@@ -21404,7 +22395,7 @@
     border-color: transparent;
     background: hsl(var(--brand-soft));
     color: hsl(var(--ink));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
   }
 
   .ui-testimonial__identity {
@@ -21415,14 +22406,14 @@
   .ui-testimonial__author {
     display: block;
     color: hsl(var(--ink));
-    font-size: 0.9375rem;
+    font-size: var(--ui-text-body-md);
     font-weight: 600;
     line-height: 1.4;
   }
   .ui-testimonial__role {
     display: block;
     color: hsl(var(--ink-soft));
-    font-size: 0.8125rem;
+    font-size: var(--ui-text-label);
     line-height: 1.5;
   }
 
@@ -21431,9 +22422,13 @@
     max-width: 12rem;
     justify-self: end;
     color: hsl(var(--ink-soft));
-    font-size: 0.75rem;
+    font-size: var(--ui-text-caption);
     line-height: 1.5;
     text-align: end;
+  }
+
+  .ui-testimonial-group > .ui-testimonial {
+    height: 100%;
   }
 
   .ui-testimonial[data-featured="true"],
@@ -21451,7 +22446,7 @@
 
   .ui-testimonial[data-featured="true"] .ui-testimonial__quote,
   .ui-testimonial-group[data-layout="spotlight"] > .ui-testimonial:first-child .ui-testimonial__quote {
-    font-size: clamp(1.25rem, 1rem + 1.2vw, 1.625rem);
+    font-size: var(--ui-text-title);
     line-height: 1.5;
     letter-spacing: -0.022em;
   }
@@ -21470,7 +22465,7 @@
       text-align: start;
     }
     .ui-testimonial__quote {
-      font-size: 1rem;
+      font-size: var(--ui-text-body);
     }
   }
 
@@ -21512,10 +22507,6 @@
 
   .ui-testimonial-group[data-layout="spotlight"] > :first-child {
     grid-row: span var(--ui-testimonial-rows, var(--ui-testimonial-fallback-rows, 1));
-  }
-
-  .ui-testimonial-group > .ui-testimonial {
-    height: 100%;
   }
   .ui-testimonial-group[data-layout="spotlight"] > .ui-testimonial:first-child {
     height: auto;
@@ -21655,7 +22646,7 @@
     background: hsl(var(--surface));
     color: hsl(var(--ink-soft));
     padding: 0.35rem 0.75rem;
-    font-size: 0.875rem;
+    font-size: var(--ui-text-body-sm);
     font-weight: 500;
     line-height: 1;
     text-decoration: none;
@@ -21736,67 +22727,73 @@
     }
 
     .ui-button:is(.ui-button--default, .ui-button--primary):not(
-        :disabled,
-        [aria-disabled="true"],
-        .ui-button--disabled
-      ) {
+      :disabled,
+      [aria-disabled="true"],
+      .ui-button--disabled
+    ) {
       box-shadow: var(--ui-button-edge), var(--ui-shadow-sm);
       font-weight: 550;
     }
     .ui-button:is(.ui-button--default, .ui-button--primary):not(
-        .ui-button--tone-danger,
-        .ui-button--tone-success,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):hover:not(:active) {
+      .ui-button--tone-danger,
+      .ui-button--tone-success,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):hover:not(:active) {
       background-color: hsl(var(--brand-solid));
       border-color: transparent;
       box-shadow: var(--ui-button-edge), var(--ui-shadow-md);
     }
     .ui-button--secondary:not(.ui-button--tone-danger, .ui-button--tone-success):is(
-        :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-        .ui-button--loading
-      ) {
+      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
+      .ui-button--loading
+    ) {
       background: hsl(var(--brand-soft));
       color: hsl(var(--brand));
     }
     .ui-button--secondary:not(
-        .ui-button--tone-danger,
-        .ui-button--tone-success,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):hover {
+      .ui-button--tone-danger,
+      .ui-button--tone-success,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):hover {
       background: color-mix(in srgb, hsl(var(--brand)) 12%, hsl(var(--surface)));
     }
     .ui-button--destructive:not(.ui-button--tone-danger, .ui-button--tone-success):is(
-        :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
-        .ui-button--loading
-      ) {
+      :not(:disabled, [aria-disabled="true"], .ui-button--disabled),
+      .ui-button--loading
+    ) {
       background: color-mix(in srgb, hsl(var(--danger)) 8%, hsl(var(--surface)));
       border-color: transparent;
       color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--ink)));
     }
     .ui-button--destructive:not(
-        .ui-button--tone-danger,
-        .ui-button--tone-success,
-        :disabled,
-        [aria-disabled="true"],
-        [aria-busy="true"],
-        .ui-button--disabled,
-        .ui-button--loading
-      ):hover {
+      .ui-button--tone-danger,
+      .ui-button--tone-success,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      .ui-button--disabled,
+      .ui-button--loading
+    ):hover {
       background: color-mix(in srgb, hsl(var(--danger)) 13%, hsl(var(--surface)));
     }
 
     /* Fields keep the shared soft shadow; a scoped shadow here would also hide the focus ring
-       on invalid fields. */
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input),
+       on invalid fields. A Command's search field keeps the panel's header row, so these field
+       rules skip it, as they skip fields inside an InputGroup or PhoneInput. */
+    .ui-input:not(
+      .ui-phone-input__number,
+      .ui-input-group .ui-input,
+      .ui-command > :first-child,
+      .ui-command > :where(lumen-input):first-child > *
+    ),
     .ui-textarea,
     .ui-select:not(.ui-phone-input__country),
     .ui-input-otp {
@@ -21806,113 +22803,117 @@
     /* Each selector names one field so the stylesheet generator keeps Input, Textarea, Select and
        InputOTP in separate parts. The repeated classes keep the weight a shared :is() list gave every
        field: that of the Input selector, (0,3,0) before the state filters. */
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ),
+    .ui-input:not(
+      .ui-phone-input__number,
+      .ui-input-group .ui-input,
+      .ui-command > :first-child,
+      .ui-command > :where(lumen-input):first-child > *
+    ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid, [aria-expanded="true"]),
     .ui-textarea.ui-textarea.ui-textarea:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ),
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      [aria-expanded="true"]
+    ),
     .ui-select.ui-select:not(.ui-phone-input__country):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ),
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      [aria-expanded="true"]
+    ),
     .ui-input-otp.ui-input-otp.ui-input-otp:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid,
-        [aria-expanded="true"]
-      ) {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid,
+      [aria-expanded="true"]
+    ) {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
-        :disabled,
-        [aria-disabled="true"],
-        [readonly],
-        [aria-invalid="true"],
-        :user-invalid,
-        :focus-visible,
-        [aria-expanded="true"]
-      ):hover,
+    .ui-input:not(
+      .ui-phone-input__number,
+      .ui-input-group .ui-input,
+      .ui-command > :first-child,
+      .ui-command > :where(lumen-input):first-child > *
+    ):not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
     .ui-textarea.ui-textarea.ui-textarea:not(
-        :disabled,
-        [aria-disabled="true"],
-        [readonly],
-        [aria-invalid="true"],
-        :user-invalid,
-        :focus-visible,
-        [aria-expanded="true"]
-      ):hover,
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
     .ui-select.ui-select:not(.ui-phone-input__country):not(
-        :disabled,
-        [aria-disabled="true"],
-        [readonly],
-        [aria-invalid="true"],
-        :user-invalid,
-        :focus-visible,
-        [aria-expanded="true"]
-      ):hover,
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover,
     .ui-input-otp.ui-input-otp.ui-input-otp:not(
-        :disabled,
-        [aria-disabled="true"],
-        [readonly],
-        [aria-invalid="true"],
-        :user-invalid,
-        :focus-visible,
-        [aria-expanded="true"]
-      ):hover {
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible,
+      [aria-expanded="true"]
+    ):hover {
       border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
     }
     /* Focused fields and open pickers share the ring. The picker selectors add aria-haspopup to match
        the specificity of the resting border rule above while naming one component each, so the
        stylesheet generator keeps Select and DatePicker in separate parts. */
-    .ui-input:not(.ui-phone-input__number, .ui-input-group .ui-input):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible,
+    .ui-input:not(
+      .ui-phone-input__number,
+      .ui-input-group .ui-input,
+      .ui-command > :first-child,
+      .ui-command > :where(lumen-input):first-child > *
+    ):not(:disabled, [aria-disabled="true"], [aria-invalid="true"], :user-invalid):focus-visible,
     .ui-textarea.ui-textarea.ui-textarea:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    ):focus-visible,
     .ui-select.ui-select:not(.ui-phone-input__country):not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    ):focus-visible,
     .ui-input-otp.ui-input-otp.ui-input-otp:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      ):focus-visible,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    ):focus-visible,
     .ui-select__trigger[aria-haspopup]:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      )[aria-expanded="true"],
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    )[aria-expanded="true"],
     .ui-date-picker__trigger[aria-haspopup]:not(
-        :disabled,
-        [aria-disabled="true"],
-        [aria-invalid="true"],
-        :user-invalid
-      )[aria-expanded="true"] {
+      :disabled,
+      [aria-disabled="true"],
+      [aria-invalid="true"],
+      :user-invalid
+    )[aria-expanded="true"] {
       --_ui-field-ring: var(--brand);
       border-color: hsl(var(--_ui-field-ring));
       outline: 2px solid transparent;
@@ -21940,11 +22941,12 @@
       box-shadow: inset 0 0 0 1px hsl(var(--line));
     }
 
-    .ui-checkbox:not(:checked, :indeterminate, :disabled) {
-      border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
-    }
     .ui-checkbox {
       border-radius: 0.3rem;
+    }
+
+    .ui-checkbox:not(:checked, :indeterminate, :disabled) {
+      border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     }
     .ui-switch {
       border-color: hsl(var(--ink-muted));

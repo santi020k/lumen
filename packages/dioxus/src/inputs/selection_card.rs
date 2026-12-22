@@ -11,10 +11,12 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 use super::checkbox_group::use_checkbox_group_disabled;
+use super::number_field_host::use_scripting;
 use super::radio_group::{
     RadioGroupContext, is_space, use_radio_group_context, use_radio_registration,
 };
 use crate::class::compose;
+use crate::form::native_check_indicator;
 use crate::hooks::{use_controllable, use_id_or};
 use crate::overlay::focus_element;
 
@@ -128,8 +130,10 @@ fn selection_card(kind: SelectionKind, props: CheckboxCardProps) -> Element {
     let order = use_radio_registration(group.as_ref(), &props.value, props.disabled);
     let mut mounted = use_hook(|| CopyValue::new(None::<Rc<MountedData>>));
     let checkbox_group_disabled = use_checkbox_group_disabled();
+    let native = use_scripting() == Some(false);
 
     let checked = group.map_or_else(|| state.get(), |group| group.is_selected(&props.value));
+    let aria_checked = if checked { "true" } else { "false" };
     let disabled =
         props.disabled || checkbox_group_disabled || group.is_some_and(|group| group.is_disabled());
     let tab_stop = group.map(|group| group.is_tab_stop(order, &props.value, props.disabled));
@@ -204,7 +208,8 @@ fn selection_card(kind: SelectionKind, props: CheckboxCardProps) -> Element {
                     }
                 },
                 button {
-                    aria_checked: if checked { "true" } else { "false" },
+                    aria_checked,
+                    "data-ui-dioxus-native": native.then_some("true"),
                     aria_describedby: described_by,
                     aria_invalid: props.invalid.then_some("true"),
                     aria_label,
@@ -253,6 +258,9 @@ fn selection_card(kind: SelectionKind, props: CheckboxCardProps) -> Element {
                         mounted.set(Some(data));
                     },
                     ..props.attributes,
+                    if native && kind == SelectionKind::Checkbox {
+                        {native_check_indicator(role, aria_checked)}
+                    }
                 }
                 if let Some(icon) = props.icon {
                     span { aria_hidden: "true", "data-slot": "selection-card-icon", {icon} }

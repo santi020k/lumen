@@ -2,7 +2,7 @@ import * as path from 'node:path'
 
 import { describe, expect, test as it } from 'vitest'
 
-import { lumenSetupTargets } from './data.js'
+import { loadLumenData, lumenSetupTargets } from './data.js'
 import {
   detectLumenScope,
   parseScopeTargets,
@@ -12,10 +12,15 @@ import {
   scopeFromSearchParams,
   scopeInstructions,
   scopePlatforms,
+  structuredOption,
   targetOption
 } from './scope.js'
 
 const project = '/work/app'
+const currentMajor = Number.parseInt(loadLumenData().meta.serverVersion, 10)
+const currentVersion = `${currentMajor}.0.0`
+const currentRange = `^${currentVersion}`
+const previousRange = `^${currentMajor - 1}.0.0`
 
 /** A project directory held in memory: paths relative to the project to contents. */
 const filesOf = (files: Record<string, string>): ScopeFileSystem => ({
@@ -26,11 +31,11 @@ const filesOf = (files: Record<string, string>): ScopeFileSystem => ({
 const packageJson = (dependencies: Record<string, string>, devDependencies: Record<string, string> = {}) =>
   JSON.stringify({ dependencies, devDependencies, name: 'app' })
 
-const detect = (files: Record<string, string>) => detectLumenScope(project, 6, filesOf(files))
+const detect = (files: Record<string, string>) => detectLumenScope(project, currentMajor, filesOf(files))
 
 describe('detectLumenScope', () => {
   it('scopes a project to the Lumen adapters it installs', () => {
-    const scope = detect({ 'package.json': packageJson({ '@santi020k/lumen-react': '^6.0.0', react: '^19.0.0' }) })
+    const scope = detect({ 'package.json': packageJson({ '@santi020k/lumen-react': currentRange, react: '^19.0.0' }) })
 
     expect(scope).toEqual({ migration: false, source: 'detected', targets: ['react'] })
     expect(scope && scopeFrameworks(scope)).toEqual(['react'])
@@ -46,7 +51,8 @@ describe('detectLumenScope', () => {
   })
 
   it('reads Rust, Swift, Gradle and ArkUI manifests', () => {
-    expect(detect({ 'Cargo.toml': '[dependencies]\nlumen-dioxus = "6"\ndioxus = "0.7"' })?.targets).toEqual(['dioxus'])
+    const cargo = `[dependencies]\nlumen-dioxus = "${currentMajor}"\ndioxus = "0.7"`
+    expect(detect({ 'Cargo.toml': cargo })?.targets).toEqual(['dioxus'])
     expect(detect({ 'App.xcodeproj': '' })?.targets).toEqual(['swiftui'])
     expect(detect({ 'Package.swift': '// swift-tools-version: 6.0' })?.targets).toEqual(['swiftui'])
     expect(detect({ 'build.gradle.kts': 'buildFeatures { compose = true }' })?.targets).toEqual(['compose'])
@@ -64,10 +70,10 @@ describe('detectLumenScope', () => {
     const scopeFor = (range: string) =>
       detect({ 'package.json': packageJson({ '@santi020k/lumen-react': range, react: '^19.0.0' }) })
 
-    expect(scopeFor('^5.4.0')?.migration).toBe(true)
+    expect(scopeFor(previousRange)?.migration).toBe(true)
     expect(scopeFor('workspace:*')?.migration).toBe(true)
     expect(scopeFor('catalog:')?.migration).toBe(true)
-    expect(scopeFor('~6.1.0')?.migration).toBe(false)
+    expect(scopeFor(`~${currentMajor}.1.0`)?.migration).toBe(false)
     expect(detect({ 'package.json': packageJson({ react: '^19.0.0' }) })?.migration).toBe(false)
     expect(detect({ 'Package.swift': '' })?.migration).toBe(true)
   })
@@ -79,9 +85,10 @@ describe('detectLumenScope', () => {
         ...(installed === undefined ? {} : { 'node_modules/@santi020k/lumen-react/package.json': installed })
       })?.migration
 
-    expect(scopeWith('workspace:*', JSON.stringify({ version: '6.0.0' }))).toBe(false)
-    expect(scopeWith('file:../lumen-react-6.0.0.tgz', JSON.stringify({ version: '6.2.1' }))).toBe(false)
-    expect(scopeWith('catalog:', JSON.stringify({ version: '5.9.0' }))).toBe(true)
+    expect(scopeWith('workspace:*', JSON.stringify({ version: currentVersion }))).toBe(false)
+    const tarball = `file:../lumen-react-${currentMajor - 1}.0.0.tgz`
+    expect(scopeWith(tarball, JSON.stringify({ version: `${currentMajor}.2.1` }))).toBe(false)
+    expect(scopeWith('catalog:', JSON.stringify({ version: `${currentMajor - 1}.9.0` }))).toBe(true)
     expect(scopeWith('catalog:', '{ not json')).toBe(true)
     expect(scopeWith('catalog:', JSON.stringify({ name: 'no-version' }))).toBe(true)
   })
@@ -122,9 +129,9 @@ describe('parseScopeTargets and resolveLumenScope', () => {
   })
 
   it('prefers --target, then the environment, then the manifests', () => {
-    const files = filesOf({ 'package.json': packageJson({ '@santi020k/lumen-react': '^6.0.0' }) })
+    const files = filesOf({ 'package.json': packageJson({ '@santi020k/lumen-react': currentRange }) })
     const resolve = (argv: string[], envTarget?: string) =>
-      resolveLumenScope({ argv, currentMajor: 6, cwd: project, envTarget, files })
+      resolveLumenScope({ argv, currentMajor, cwd: project, envTarget, files })
 
     expect(resolve(['--target', 'astro'], 'elements')?.targets).toEqual(['astro'])
     expect(resolve([], 'elements')?.targets).toEqual(['elements'])
@@ -136,20 +143,20 @@ describe('parseScopeTargets and resolveLumenScope', () => {
     const resolveIn = (manifest: Record<string, string>) =>
       resolveLumenScope({
         argv: ['--target', 'react'],
-        currentMajor: 6,
+        currentMajor,
         cwd: project,
         files: filesOf({ 'package.json': packageJson(manifest) })
       })?.migration
 
-    expect(resolveIn({ '@santi020k/lumen-react': '^6.0.0' })).toBe(false)
-    expect(resolveIn({ '@santi020k/lumen-react': '^5.4.0' })).toBe(true)
+    expect(resolveIn({ '@santi020k/lumen-react': currentRange })).toBe(false)
+    expect(resolveIn({ '@santi020k/lumen-react': previousRange })).toBe(true)
     expect(
-      resolveLumenScope({ argv: ['--target', 'react'], currentMajor: 6, cwd: project, files: filesOf({}) })?.migration
+      resolveLumenScope({ argv: ['--target', 'react'], currentMajor, cwd: project, files: filesOf({}) })?.migration
     ).toBe(true)
   })
 
   it('names the scope and how to widen it', () => {
-    const detected = detect({ 'package.json': packageJson({ '@santi020k/lumen-react': '^6.0.0' }) })
+    const detected = detect({ 'package.json': packageJson({ '@santi020k/lumen-react': currentRange }) })
 
     expect(detected && scopeInstructions(detected)).toBe(
       'This server is scoped to react (detected from the project manifests); framework defaults to react. ' +
@@ -202,5 +209,16 @@ describe('scopeFromSearchParams', () => {
       'This server is scoped to react (set by ?target= in the server URL); framework defaults to react. ' +
         'Remove ?target= from the server URL for every tool.'
     )
+  })
+})
+
+describe('structuredOption', () => {
+  it('reads the flag, the environment and the URL', () => {
+    expect(structuredOption({})).toBe(false)
+    expect(structuredOption({ argv: ['--target', 'react', '--structured'] })).toBe(true)
+    expect(structuredOption({ env: 'TRUE' })).toBe(true)
+    expect(structuredOption({ env: '0' })).toBe(false)
+    expect(structuredOption({ searchParams: new URLSearchParams('target=react&structured=1') })).toBe(true)
+    expect(structuredOption({ searchParams: new URLSearchParams('structured=no') })).toBe(false)
   })
 })

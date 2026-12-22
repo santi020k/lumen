@@ -26,6 +26,7 @@ const measurements = [
   // 7ac2ff6f7 formatting and lint comments (+600 raw bytes) and the b90ac3742 reveal mask fix (+508, with a changeset).
   { file: 'packages/lumen/styles/motion.css', gzip: 1_150, packageName: '@santi020k/lumen', raw: 4_900 },
   { file: 'packages/lumen/styles/route-motion.css', gzip: 1_600, packageName: '@santi020k/lumen', raw: 7_500 },
+  { file: 'packages/lumen/styles/page-transitions.css', gzip: 700, packageName: '@santi020k/lumen', raw: 1_800 },
   {
     file: 'packages/elements/dist/consumer-behaviors.js',
     gzip: 1_100,
@@ -43,15 +44,38 @@ const measurements = [
   { file: 'packages/core/dist/virtual-window.js', gzip: 2_200, packageName: '@santi020k/lumen-core', raw: 7_000 },
   { file: 'packages/core/dist/virtual-collection.js', gzip: 2_500, packageName: '@santi020k/lumen-core', raw: 9_000 },
   { file: 'packages/react/dist/virtual-list-data.js', gzip: 2_000, packageName: '@santi020k/lumen-react', raw: 6_000 },
+  // Lumen 7 splits the flag artwork into one module per region, which browsers load on demand. The
+  // loader map and the largest flag (Diego Garcia, 3,772 raw bytes) bound what a phone input fetches.
+  // About half of the loader's raw size is documentation comments, which bundlers strip.
+  { file: 'packages/core/dist/phone-flags.js', gzip: 800, packageName: '@santi020k/lumen-core', raw: 2_000 },
   {
-    file: 'packages/core/dist/phone-flags.generated.js',
-    gzip: 205_000,
+    file: 'packages/core/dist/phone-flag-loaders.generated.js',
+    gzip: 2_000,
     packageName: '@santi020k/lumen-core',
-    raw: 305_000
+    raw: 15_000
+  },
+  {
+    file: 'packages/core/dist/phone-flags/dg.generated.js',
+    gzip: 3_300,
+    packageName: '@santi020k/lumen-core',
+    raw: 4_200
+  },
+  // Lumen 7 also loads the phone engine, libphonenumber-js with its metadata (about 53 KB gzip), on
+  // demand. A browser phone field loads these first: the loader, country helpers and calling codes.
+  { file: 'packages/core/dist/phone-loader.js', gzip: 700, packageName: '@santi020k/lumen-core', raw: 1_400 },
+  { file: 'packages/core/dist/phone-countries.js', gzip: 1_400, packageName: '@santi020k/lumen-core', raw: 3_600 },
+  {
+    file: 'packages/core/dist/phone-countries.generated.js',
+    gzip: 1_600,
+    packageName: '@santi020k/lumen-core',
+    raw: 4_200
   },
 
-  { file: 'packages/react/dist/combobox.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
-  { file: 'packages/core/dist/combobox.js', gzip: 2_400, packageName: '@santi020k/lumen-core', raw: 9_000 },
+  // Option objects, the clear button and no-match message (805514802, df01d5993) and select mode
+  // (3e0214748) took React to 12,757 raw and 3,602 gzip bytes and core to 15,289 raw and 3,866 gzip
+  // bytes; the budgets keep about 5% headroom.
+  { file: 'packages/react/dist/combobox.js', gzip: 3_800, packageName: '@santi020k/lumen-react', raw: 13_400 },
+  { file: 'packages/core/dist/combobox.js', gzip: 4_100, packageName: '@santi020k/lumen-core', raw: 16_100 },
   { file: 'packages/core/dist/virtual-list.js', gzip: 2_200, packageName: '@santi020k/lumen-core', raw: 7_000 },
   { file: 'packages/react/dist/virtual-list.js', gzip: 1_000, packageName: '@santi020k/lumen-react', raw: 3_000 },
   { file: 'packages/react/dist/rich-text-editor.js', gzip: 2_500, packageName: '@santi020k/lumen-react', raw: 10_000 },
@@ -64,6 +88,19 @@ const measurements = [
   { file: 'packages/react/dist/dashboard.js', gzip: 800, packageName: '@santi020k/lumen-react', raw: 2_200 },
   { file: 'packages/react/dist/change-summary.js', gzip: 550, packageName: '@santi020k/lumen-react', raw: 1_500 },
   { file: 'packages/elements/dist/chart-html.js', gzip: 4_300, packageName: '@santi020k/lumen-elements', raw: 20_000 },
+  // defineLumenElements loads these on demand: 11,042 and 3,946 gzip bytes in December 2026.
+  {
+    file: 'packages/elements/dist/chart-elements.js',
+    gzip: 12_000,
+    packageName: '@santi020k/lumen-elements',
+    raw: 68_000
+  },
+  {
+    file: 'packages/elements/dist/phone-elements.js',
+    gzip: 4_400,
+    packageName: '@santi020k/lumen-elements',
+    raw: 21_000
+  },
   {
     file: 'packages/astro/runtime/controllers/data-table.ts',
     gzip: 1_450,

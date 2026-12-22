@@ -3,7 +3,9 @@ name: Seed CI caches
 # Caches saved by a pull request are visible to that pull request only, so every pull
 # request used to store its own multi-gigabyte copies. Caches saved from main are visible
 # to all of them. This workflow saves the shared ones from main with the exact keys the
-# pull request jobs compute, which turns those jobs into cache readers.
+# pull request jobs compute, which turns those jobs into cache readers. The browser system
+# package cache follows the packages the runner image ships, which GitHub updates about once
+# a week, so a daily run reseeds it soon after each image rollout.
 
 on:
   push:
@@ -11,12 +13,15 @@ on:
     paths:
       - ".github/actions/setup-playwright/**"
       - ".github/workflows/ci-caches.yml"
+      - ".github/actions/compose-gradle-cache/**"
       - "Package.swift"
       - "apps/playground-android/**/*.gradle*"
       - "apps/playground-apple/Package.swift"
       - "packages/compose/**/*.gradle*"
       - "packages/compose/gradle/wrapper/gradle-wrapper.properties"
       - "pnpm-lock.yaml"
+  schedule:
+    - cron: "41 5 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -38,16 +43,19 @@ jobs:
         browsers: [chromium, chromium webkit, chromium firefox webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+      - uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
       - uses: ./.github/actions/setup-playwright
         with:
           browsers: ${{ matrix.browsers }}
+          save-cache: "true"
 
   gradle:
     name: Compose Gradle dependencies
-    if: github.ref == 'refs/heads/main'
+    # The daily run only follows runner image updates, which change no Gradle cache key.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -57,46 +65,60 @@ jobs:
           problem-matcher: true
           distribution: temurin
           java-version: 21
-          cache: gradle
-          cache-dependency-path: |
-            packages/compose/**/*.gradle*
-            packages/compose/gradle/wrapper/gradle-wrapper.properties
-            apps/playground-android/**/*.gradle*
+      - name: Look up the Compose Gradle cache
+        id: gradle
+        uses: ./.github/actions/compose-gradle-cache
+        with:
+          lookup-only: "true"
       - name: Install Android platform
+        if: steps.gradle.outputs.cache-hit != 'true'
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           "$android_sdk_root/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-37.0" \
+            "platforms;android-37.1" \
             "build-tools;36.0.0"
       - name: Resolve the dependencies of the pull request Compose jobs
+        if: steps.gradle.outputs.cache-hit != 'true'
         working-directory: packages/compose
         run: |
           ./gradlew test lint apiCheck assembleDebugAndroidTest verifyMavenPublication
           ./gradlew -p ../../apps/playground-android :app:assembleDebug
+          # A running daemon holds cache files open; stop it so the saved copy is consistent.
+          ./gradlew --stop
+      - name: Save the Compose Gradle cache
+        if: steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle.outputs.key }}
 
   apple:
     name: Apple dependencies and Swift builds
-    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
-    runs-on: macos-26
+    if: github.ref == 'refs/heads/main' && github.event_name != 'schedule' && github.event.repository.private == false
+    runs-on: xcode-27
     timeout-minutes: 30
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Verify stable Apple toolchain
         run: apps/playground-apple/scripts/check-app-store-toolchain.sh
-      - uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+      - uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
       - uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
+          save-cache: "true"
       - name: Look up the Swift build cache
         id: swift
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift') }}
+          key: swift-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift') }}
           lookup-only: true
       - name: Build the Swift package and its tests
         if: steps.swift.outputs.cache-hit != 'true'
@@ -106,13 +128,13 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift') }}
+          key: swift-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift') }}
       - name: Look up the playground Swift build cache
         id: playground
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
           lookup-only: true
       - name: Build the playground Swift package
         if: steps.playground.outputs.cache-hit != 'true'
@@ -122,4 +144,4 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-26.5-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}

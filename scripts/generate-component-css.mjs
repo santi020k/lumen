@@ -78,7 +78,7 @@ outputs.set(
   banner + canonical.replaceAll('@import "./styles/', '@import "./').replaceAll('url("./fonts/', 'url("../fonts/')
 )
 
-for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'aura']) {
+for (const theme of ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura']) {
   const path = `styles/themes/${theme}.css`
 
   outputs.set(`packages/core/${path}`, banner + (await read(`packages/lumen/${path}`)))
@@ -94,6 +94,7 @@ for (const [source, target] of [
   ['packages/lumen/styles/critical.css', 'critical.css'],
   ['packages/lumen/styles/motion.css', 'motion.css'],
   ['packages/lumen/styles/route-motion.css', 'route-motion.css'],
+  ['packages/lumen/styles/page-transitions.css', 'page-transitions.css'],
   ['packages/lumen/layers.css', 'layers.css'],
   ['packages/lumen/tailwind.css', 'tailwind.css']
 ])

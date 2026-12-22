@@ -45,16 +45,25 @@ import AppKit
         LumenButton(.verbatim("Comment"), intent: .quiet) {}
     }.body
     _ = LumenToolbar("Formatting", orientation: .vertical) {
-        LumenToggleButton("Italic", isPressed: .constant(true), icon: .italic, iconOnly: true)
+        LumenToggleButton("Italic", isPressed: .constant(true), systemName: "italic", iconOnly: true)
         LumenDivider()
-        LumenIconButton(name: .link, label: .verbatim("Link")) {}
+        LumenIconButton(systemName: "link", label: .verbatim("Link")) {}
     }.body
-    _ = LumenListBox("Assignee", selection: .constant(Optional("amina")), options: ["amina", "bruno"]).body
+    _ = LumenListBox("Assignee", selection: .constant(Optional("amina")), options: ["amina", "bruno"],
+                     autoFocus: true).body
     _ = LumenListBox("Reviewers", selection: .constant(Set(["amina"])), options: [
         LumenListBoxOption("Amina", value: "amina", section: "Design", description: "Lead"),
         LumenListBoxOption("Bruno", value: "bruno", disabled: true)
     ], showsLabel: false, disabled: true, loading: true, required: true, requiredLabel: "Obligatorio",
        emptyMessage: "Nobody", loadingMessage: "Loading people", maxHeight: 200).body
+    _ = LumenListBox("Reviewers", selection: .constant(Set<String>()), options: ["amina"], autoFocus: false).body
+    // The 6.1 initializer names stay available as references.
+    let single: (String, Binding<String?>, [LumenListBoxOption], Bool, Bool, Bool, Bool, String, String, String,
+                 CGFloat) -> LumenListBox = LumenListBox.init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)
+    let multiple: (String, Binding<Set<String>>, [LumenListBoxOption], Bool, Bool, Bool, Bool, String, String, String,
+                   CGFloat) -> LumenListBox = LumenListBox.init(_:selection:options:showsLabel:disabled:loading:required:requiredLabel:emptyMessage:loadingMessage:maxHeight:)
+    _ = single("Assignee", .constant(nil), ["amina"], true, false, false, false, "Required", "None", "Loading", 200).body
+    _ = multiple("Reviewers", .constant([]), ["amina"], true, false, false, false, "Required", "None", "Loading", 200).body
 }
 #endif
 
@@ -140,10 +149,10 @@ private func renderedHeight(_ view: some View) throws -> Int {
     let button = try heights(LumenButton(.verbatim("Comment"), intent: .quiet, size: .lg) {})
     #expect(button.inside == compact)
     #expect(button.outside == Int(LumenControlMetrics.lgHeight))
-    let icon = try heights(LumenIconButton(name: .link, label: .verbatim("Link"), intent: .quiet, size: .lg) {})
+    let icon = try heights(LumenIconButton(systemName: "link", label: .verbatim("Link"), intent: .quiet, size: .lg) {})
     #expect(icon.inside == compact)
     #expect(icon.outside == Int(LumenIconButtonMetrics.resolve(.lg, density: .regular).touchTarget))
-    let toggle = try heights(LumenToggleButton("Italic", isPressed: .constant(true), icon: .italic, iconOnly: true))
+    let toggle = try heights(LumenToggleButton("Italic", isPressed: .constant(true), systemName: "italic", iconOnly: true))
     #expect(toggle.inside == compact)
     #expect(toggle.outside == Int(LumenQuietControlMetrics.hitTarget))
 }

@@ -374,10 +374,6 @@
     border-radius: 0;
   }
   .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
-    .ui-device-frame__glass:has(> .ui-device-frame__screen > img) {
-    padding: 0;
-  }
-  .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
     .ui-device-frame__glass::after {
     content: "";
     position: absolute;
@@ -607,8 +603,14 @@
     border-radius: 3.55cqi;
     background: var(--ui-device-shell);
   }
+
   .ui-device-frame[data-device="tablet"][data-orientation="landscape"] .ui-device-frame__glass {
     padding: 3.5% 7%;
+  }
+
+  .ui-device-frame:is([data-device="iphone"], [data-device="android"], [data-device="pixel"])
+    .ui-device-frame__glass:has(> .ui-device-frame__screen > img) {
+    padding: 0;
   }
   .ui-device-frame[data-device="ipad-pro"] .ui-device-frame__screen {
     border-radius: 1.9cqi;

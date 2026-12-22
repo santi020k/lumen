@@ -30,20 +30,19 @@ jobs:
           fetch-depth: 0
           # Publication checks read tags and commit history, not old file contents.
           filter: blob:none
-          # The publication guard only reads the umbrella version and Git tags.
-          sparse-checkout: packages/lumen
+          sparse-checkout: packages/mcp
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Check publication tag before deployment approval
         id: publication
         run: |
-          version="$(node -p "require('./packages/lumen/package.json').version")"
-          released_revision="$(git rev-parse "refs/tags/v${version}^{commit}" 2>/dev/null || true)"
+          version="$(node -p "require('./packages/mcp/package.json').version")"
+          released_revision="$(git rev-parse --verify "refs/tags/@santi020k/lumen-mcp@${version}^{commit}" 2>/dev/null || true)"
           if [[ "$released_revision" == "$(git rev-parse HEAD)" ]]; then
             echo "published=true" >> "$GITHUB_OUTPUT"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
-            echo "No repository publication at this revision; skipping MCP deployment."
+            echo "No MCP package publication at this revision. Skipping MCP deployment."
           fi
 
   deploy:
@@ -62,8 +61,9 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@b456ccc07a80cac227cc314be16c8309557ea8e6 # v2.1.0
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
         with:
+          cache-save: default-branch
           node-version: 22.x
 
       - name: Verify approval and immutable release revision
@@ -71,8 +71,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
           node scripts/check-release-contract.mjs --require-approved
           node scripts/check-approved-release-revision.mjs
-          version="$(node -p "require('./packages/lumen/package.json').version")"
-          test "$(git rev-parse "v${version}^{commit}")" = "$(git rev-parse HEAD)"
+          version="$(node -p "require('./packages/mcp/package.json').version")"
+          test "$(git rev-parse --verify "refs/tags/@santi020k/lumen-mcp@${version}^{commit}")" = "$(git rev-parse HEAD)"
 
       - name: Verify the catalog package is published
         run: node scripts/check-hosted-mcp.mjs --published-only
@@ -80,10 +80,11 @@ jobs:
       - name: Validate and build the MCP catalog
         run: |
           pnpm run check:mcp-snapshot
+          # Build the catalog and the workspace declarations Pawl needs.
+          pnpm exec turbo run build --filter='./packages/*'
           pnpm --filter @santi020k/lumen-mcp run typecheck
           pnpm exec pawl check packages/mcp
           pnpm --filter @santi020k/lumen-mcp test
-          pnpm --filter @santi020k/lumen-mcp run build
           node packages/mcp/scripts/evaluate.mjs
 
       - name: Deploy the approved catalog

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -77,9 +77,11 @@ test('packages only runtime files and verifiable source metadata, with repeatabl
     `${createHash('sha256').update(contents).digest('hex')}  ${first.archiveName}\n`
   )
 
-  await packagePlugin(root, source)
+  const second = await packagePlugin(root, source)
 
-  assert.deepEqual(await readFile(archive), contents)
+  assert.notEqual(first.output, second.output)
+
+  assert.deepEqual(await readFile(join(second.output, second.archiveName)), contents)
 })
 
 test('preserves the registered ID and distinguishes dirty local candidates', async t => {
@@ -92,12 +94,15 @@ test('preserves the registered ID and distinguishes dirty local candidates', asy
 
   assert.ok(result.archiveName.endsWith('-dirty.zip'))
 
-  await packagePlugin(root, source)
+  const archive = join(result.output, result.archiveName)
+  const original = await readFile(archive)
+  const clean = await packagePlugin(root, source, join(root, 'candidate'))
 
-  assert.equal(
-    (await readdir(result.output)).some(name => name.includes('-dirty')),
-    false
-  )
+  assert.equal(clean.metadata.dirty, false)
+
+  assert.deepEqual(await readFile(archive), original)
+
+  await assert.rejects(packagePlugin(root, source, result.output), { code: 'EEXIST' })
 })
 
 test('rejects stale manifests, missing output, unsafe names, and invalid source identities', async t => {

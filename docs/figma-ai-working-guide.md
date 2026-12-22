@@ -647,7 +647,7 @@ the MCP snapshot during implementation:
 pnpm --filter @santi020k/lumen-mcp run generate
 ```
 
-Documentation-only changes do not need a changeset. User-visible package changes normally do.
+Documentation-only changes do not need a change file. User-visible package changes normally do.
 
 ## Change checklist
 

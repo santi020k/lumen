@@ -2,7 +2,7 @@
 
 `LumenQRCode` encodes controlled `value` text locally with no network, permissions,
 remote image service or embedded scanner. React Native uses the existing `uqr`
-engine; SwiftUI uses Core Image; Compose uses ZXing core 3.5.4. Public renderers
+engine; SwiftUI uses Core Image; Compose uses ZXing core 3.6.0. Public renderers
 accept a required accessible `label`, `size` (default 160), `quietZone` (default
 four modules, valid range 4–32), error correction (default M), localized
 `errorLabel`, and `showValue` (default true). Swift uses `.low`, `.medium`,
@@ -36,7 +36,7 @@ Unicode matrix fixture produced by the React Native uqr engine.
 
 ZXing release and dependency evidence:
 [official releases](https://github.com/zxing/zxing/releases),
-[Maven Central 3.5.4](https://repo1.maven.org/maven2/com/google/zxing/core/3.5.4/).
+[Maven Central 3.6.0](https://repo1.maven.org/maven2/com/google/zxing/core/3.6.0/).
 The noncompact UTF-8 `Encoder.encode` path uses charset APIs available on API 19
 and avoids newer scanner and compaction APIs. Android minSdk remains 23.
 

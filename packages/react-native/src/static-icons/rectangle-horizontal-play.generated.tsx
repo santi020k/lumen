@@ -24,7 +24,7 @@ const LumenRectangleHorizontalPlayIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M15.033 11.44a.65.65 0 010 1.12l-4.065 2.352a.65.65 0 01-.968-.56V9.648a.65.65 0 01.967-.56z" />
+      <Path d="M15.033 11.44a.65.65 0 0 1 0 1.12l-4.065 2.352a.65.65 0 0 1-.968-.56V9.648a.65.65 0 0 1 .967-.56z" />
       <Rect x="2" y="5" width="20" height="14" rx="2" />
   </Svg>
 )

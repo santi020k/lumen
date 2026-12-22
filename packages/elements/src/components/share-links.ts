@@ -283,6 +283,7 @@ export class LumenShareLinksElement extends LumenElement {
 
     this.busy = true
 
+    this.nativeButton()?.focus({ preventScroll: true })
     this.setNativeBusy(true)
 
     this.dispatchEvent(new CustomEvent(lumenShareStartEventName, { bubbles: true }))

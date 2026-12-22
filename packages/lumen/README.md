@@ -2,7 +2,7 @@
   <a href="https://lumen.santi020k.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-dark.svg">
-      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200" height="184">
+      <img src="https://raw.githubusercontent.com/santi020k/lumen/main/docs/assets/readme/package-light.svg" alt="Lumen UI — Web. Native. Thoughtfully connected." width="1200">
     </picture>
   </a>
 </p>
@@ -55,18 +55,47 @@ Shared foundation and umbrella package for Lumen UI.
 
 ## Install
 
-Install the framework package directly:
+Use Node.js 22.12 or newer. To render components, install your
+[framework adapter](https://lumen.santi020k.com/docs/packages) directly. The web adapters
+include their own styles. Install the CLI separately for component discovery and diagnostics.
 
-- `@santi020k/lumen-astro`
-- `@santi020k/lumen-react`
-- `@santi020k/lumen-elements`
+```bash
+pnpm add -D @santi020k/lumen
+pnpm exec lumen show Button
+```
 
-Each adapter includes the shared foundation, exposes its own stylesheet entry, and makes the
-`lumen` CLI available to the consuming project. Install this umbrella package directly when you
-also want to import its framework-neutral registry or diagnostics APIs:
+Use a regular dependency if your application imports the registry, styles or diagnostics APIs.
 
 ```bash
 pnpm add @santi020k/lumen
+```
+
+These commands install the published npm release. Match the CLI major to your adapter.
+See [upgrading from Lumen 6](#upgrading-from-lumen-6-to-7) for Lumen 7 changes.
+
+### TypeScript for source checks
+
+In Lumen 7, `typescript` is an optional peer dependency. `lumen doctor`, `add`, `audit-consumer`,
+`rollout`, `codemod` and the diagnostics APIs load the project's TypeScript compiler API on
+the first source parse. Keep an existing `^5.9.0 || ^6.0.0` installation. For a project
+without TypeScript, install the compiler API and run a first check.
+
+```bash
+pnpm add -D typescript@6
+pnpm exec lumen doctor
+```
+
+The TypeScript 7 package entry point lacks `createSourceFile`, which these commands need.
+Projects using `tsc` 7 can keep both versions. With the following development dependencies,
+`tsc` comes from TypeScript 7 and tools that load `typescript` get the TypeScript 6 API.
+
+```json
+{
+  "devDependencies": {
+    "typescript": "npm:@typescript/typescript6@~6.0.2",
+    "typescript-7": "npm:typescript@^7.0.0"
+  }
+}
 ```
 
 Set direction with the `dir` attribute on `html` or a containing element. Select and NativeSelect
@@ -156,6 +185,10 @@ monospace; override `--ui-font-mono` to use a code font you have loaded. See the
 [font guide](https://lumen.santi020k.com/docs/fonts) for selection, overrides, and native setup.
 Bundled fonts use the SIL Open Font License 1.1; see [FONT_NOTICES.md](FONT_NOTICES.md).
 
+Hero, PageHeader and SectionHeader follow the active preset's heading typography. To tune one
+Hero, set its title size, line length, gap and vertical padding through the
+[public CSS properties](https://github.com/santi020k/lumen/blob/main/docs/styling-contract.md#headers-and-hero-composition).
+
 ## Web density and control states
 
 Set `data-ui-density="compact"`, `"comfortable"`, or `"spacious"` on a container to coordinate
@@ -195,14 +228,15 @@ lumen context --cwd ./apps/web
 lumen init --framework astro --tailwind
 lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
 lumen create --framework react-native --theme glass --cwd ./my-native-app --dry-run
-lumen migrate v5 --dry-run
+lumen audit-consumer . --version 7.0.0
 ```
 
 Use [Lumen Create](https://lumen.santi020k.com/create) to connect framework, theme, template, preview,
 and local setup. Remove `--dry-run` after reviewing its files. Creation never overwrites existing
 files or installs dependencies. A downloaded configuration works with
 `lumen create --config ./lumen-create.json --cwd ./my-app --dry-run`. SwiftUI outputs an editable
-screen package; Compose outputs a screen and dependency snippet for an existing Android project.
+screen package. Compose outputs a screen and dependency snippet for an existing Android project
+using compile SDK 37.1 or newer.
 See the [Create guide](../../docs/create.md) for supported combinations and validation.
 
 `lumen context [path]` (or `--cwd <path>`) prints what a new page or sibling app has to match in an
@@ -216,6 +250,9 @@ install, never from the scanned path, so summarizing a cloned repository doesn't
 Install `@santi020k/lumen-mcp` as a development dependency there, or run
 `npx -p @santi020k/lumen -p @santi020k/lumen-mcp lumen context`. Without it the command exits 1 and
 prints the install command. The scanned path needs a `package.json` at its root.
+The v7 scanner limits the text report and compact JSON to 32,000 characters each. A partial
+summary includes a note and sets `scan.truncated`. Point the command at a smaller app directory
+for more detail.
 
 `lumen list recipes` prints each recipe with a one-line description and its components; add
 `--target react` (or `astro`, `elements`) to keep only recipes with starters for that target.
@@ -306,6 +343,37 @@ states, and application-owned callbacks. Preview them in the
 
 ## Version migrations
 
+### Upgrading from Lumen 6 to 7
+
+After upgrading, run `lumen doctor --json` to find imports and re-exports that moved or were
+removed. `lumen audit-consumer . --version 7.0.0 --json` includes these findings in its review
+of package versions, patches and CSS. Lumen 7 has no `migrate v7` command.
+
+| Doctor id                   | Finds                                                                             |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| `retired-migration-export`  | Retired v5 migration functions and types from `@santi020k/lumen`                  |
+| `moved-phone-export`        | Phone helpers and types imported from `@santi020k/lumen-core`                     |
+| `moved-phone-flag-source`   | `getLumenPhoneFlagSource` imported from `@santi020k/lumen-core` or `/phone`       |
+| `moved-icon-catalog-export` | Icon catalog helpers imported from `@santi020k/lumen-core`                        |
+| `moved-elements-export`     | Chart and phone element constructors imported from the Elements root or `/define` |
+| `moved-react-native-export` | Icon catalog and phone names imported from the React Native root entry            |
+
+For React Native, install the Lumen 7 adapter and preview the icon changes before applying them.
+
+```bash
+lumen codemod react-native-icons --cwd ./mobile --dry-run --json
+lumen codemod react-native-icons --cwd ./mobile --apply
+```
+
+The command previews changes by default. It scans `.tsx`, `.jsx` and `.js` files under `--cwd`
+(the current directory by default). It rewrites literal `name` props on the root `LumenIcon` and
+`LumenIconButton`, including aliased and namespace imports. It resolves each graphic from the
+installed adapter's per-icon declaration. Review skipped names, spreads and conflicting props
+manually. Components from `@santi020k/lumen-react-native/icons` keep their runtime names.
+
+See the
+[v6-to-v7 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v6-to-v7.md).
+
 ### Upgrading from Lumen 5 to 6
 
 Lumen 6 has no `migrate v6` command. After upgrading, run `lumen doctor --json`, which reports each
@@ -328,37 +396,25 @@ The Lumen 1.x and 2.x checks `deprecated-surface-glass`, `deprecated-datatable-e
 [v5-to-v6 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v5-to-v6.md)
 for every replacement, including native icon renames.
 
-### Upgrading from Lumen 4 to 5
-
-`lumen migrate v5` previews by default and accepts `--cwd`, `--json`, and `--apply`. Add
-`--dependencies` to include the coordinated pnpm rollout. Dependency apply retains rollout's exact
-package-manager and dirty-worktree guards; `--allow-dirty` is explicit. Source-only review works
-without a package manifest or package-manager requirement. Native Swift/Maven pins remain
-application-owned.
-
-Run `lumen migrate v5` to review the v4-to-v5 contract without automatic source rewrites. With
-`--dependencies`, the v5 contract supplies each npm package's own 5.0.0 release version; companion
-packages and tokens can retain their v4 versions. Catalogs, package-manager update arguments,
-release-age exceptions, lockfile verification, and the consumer audit use that same map. An explicit
-v5 target must be 5.0.0; native Swift/Maven pins remain application-owned. Projects already on
-Lumen 5 skip this step and upgrade straight to Lumen 6.
-See the [v4-to-v5 migration guide](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md)
-for the upgrade sequence, asynchronous Astro initialization, optional selective delivery and recovery.
-
-Dependency inventory recognizes root and nested manifests using platform-native paths.
-Review the actual application at mobile and desktop widths after applying a migration.
-
 ### Earlier migrations
 
-Lumen 6 removed the `lumen migrate v2`, `lumen migrate v3` and `lumen migrate v4` automated
-migrations, along with the v4 `.lumen/migrations-v4.json` ledger. To upgrade a project that is still
-on Lumen 1.x, 2.x or 3.x, run those migrations with the Lumen 5 CLI first, for example
-`npx @santi020k/lumen@5 migrate v2 --dry-run`, `npx @santi020k/lumen@5 migrate v3 --dry-run` or
-`npx @santi020k/lumen@5 migrate v4 --dry-run`, then continue with `lumen migrate v5`. The
-[v1-to-v2](https://github.com/santi020k/lumen/blob/main/docs/migrating-v1-to-v2.md),
-[v2-to-v3](https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md) and
-[v3-to-v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v3-to-v4.md) guides remain
-available as manual references.
+`lumen migrate` runs no migration in Lumen 7. Lumen 7 removed `lumen migrate v5`, its bundled v5
+contract and its `--dependencies` rollout, and Lumen 6 removed `lumen migrate v2`, `v3` and `v4`.
+Run each one with the last CLI that ships it:
+
+| From      | Command                                                         |
+| --------- | --------------------------------------------------------------- |
+| Lumen 4.x | `npx @santi020k/lumen@6 migrate v5 --dry-run`                   |
+| Lumen 3.x | `npx @santi020k/lumen@5 migrate v4 --dry-run`, then the 4.x row |
+| Lumen 2.x | `npx @santi020k/lumen@5 migrate v3 --dry-run`, then the 3.x row |
+| Lumen 1.x | `npx @santi020k/lumen@5 migrate v2 --dry-run`, then the 2.x row |
+
+The [v1-to-v2](https://github.com/santi020k/lumen/blob/main/docs/migrating-v1-to-v2.md),
+[v2-to-v3](https://github.com/santi020k/lumen/blob/main/docs/migrating-v2-to-v3.md),
+[v3-to-v4](https://github.com/santi020k/lumen/blob/main/docs/migrating-v3-to-v4.md) and
+[v4-to-v5](https://github.com/santi020k/lumen/blob/main/docs/migrating-v4-to-v5.md) guides remain
+available as manual references. Review the application at mobile and desktop widths after each
+step.
 
 ## Coordinated consumer rollout
 
@@ -379,8 +435,11 @@ After committing an intentional baseline in each consumer, apply the upgrade ser
 lumen rollout 0.2.0 ../site ../dashboard --apply --report ./lumen-rollout.json
 ```
 
-For v5, rollout always uses the CLI's bundled npm package targets. For a pre-v5 release, supply
-its manifest to use the historical package map and report Swift and Compose separately:
+For the bundled release, pass its exact umbrella version. Rollout reads each npm package's
+target from `release-manifest.json`, so companions can have their own minor and patch versions.
+Apply stops before running pnpm if a declared minimum or locked resolution exceeds its target.
+Use the Lumen 6 CLI for a 5.x target. For a pre-v5 release, supply its manifest to use the
+historical package map and report Swift and Compose separately.
 
 ```bash
 git show v4.2.0:registry/release-manifest.json > /tmp/lumen-4.2-release.json
@@ -408,24 +467,39 @@ baseline and lockfile before retrying when recovery is needed.
 
 ```bash
 lumen audit-consumer ../my-app --json
-lumen audit-consumer ../my-app --version 6.0.0
+lumen audit-consumer ../my-app --version 7.0.0 --json
 lumen audit-theme ./semantic-theme-scopes.json --json
 lumen add validated-form --target react
 lumen add operational-records --target react
 ```
 
-The audit defaults to the bundled release manifest. Pass `--version 4.0.0` for an explicit historical
-review. MCP migration discovery follows the same default and accepts an explicit target.
+For the v7 preview, use the v7 CLI and review the
+[v6 to v7 guide](https://lumen.santi020k.com/docs/migrations/v6-to-v7). The audit reads the
+bundled release manifest by default. For MCP migration guidance, specify `targetVersion: "7.0.0"`
+on a compatible server or `"6.0.0"` for the previous major.
+
+The CLI limits the printed `doctor` and `audit-consumer` reports to 100 findings and a
+32,000-character budget. Blocking findings take priority. A partial JSON report includes
+`omittedFindings`. If the report metadata itself exceeds the limit, the CLI returns a short
+summary with `omittedMetadata: true`. Run against a smaller application directory for details.
+The programmatic reports and the doctor's exit status still use the complete findings.
 
 The consumer audit reports declared and resolved versions, patch configuration and `ui-*` CSS
 review signals without rewriting files. Selectors are advisory customization review signals.
 It defaults to the bundled release. Use `--version <version> --manifest <path>` for a historical
-release map. A stale transitive umbrella can require a pnpm resolution update even when direct
-adapter versions already match. Version migration previews report source and customization review.
-Use `rollout` to review adoption of a specific release.
+release map. The audit reads `pnpm-lock.yaml` or npm's `package-lock.json` (versions 2 and 3),
+including nested installations. It suggests a targeted update if a transitive umbrella is stale
+even when direct adapter versions already match. Applying a `rollout` still requires pnpm.
+A Lumen 5 target needs the Lumen 6 CLI, which still bundles the Lumen 5 publication graph.
+
+The audit follows local CSS imports to `styles/critical.css` and reports uncovered components.
+Importing a component stylesheet separately counts toward coverage. The audit also examines
+authored SCSS and Less, and skips recognizable Lumen stylesheet copies and generated bundles.
 
 For v6 targets, the audit also includes doctor findings for removed imports, props and themes, plus
 behavior reviews for imported React Select, DataTable and Popconfirm components and web charts/stats.
+For v7 targets, it includes moved phone, icon, Elements and React Native imports, and the v6 behavior reviews when the
+installed web adapter is older than Lumen 6.
 Each behavior advisory includes a replacement example, a verification step and a migration-guide
 link. Named aliases and selective component imports are recognized; an import is a review signal,
 not proof of a broken flow. The audit never rewrites source or evaluates application callbacks.
@@ -486,6 +560,9 @@ For the santi020k website’s editorial cards and ink-colored actions, import
 Add `--text-scale 200` to check root-relative enlarged text and clipped controls.
 Use `lumen audit-rendered <local-url> --cwd <project> --json` for explicit loopback layout,
 console, and asset-request inspection through the target project's existing Playwright tool.
+Each route is also checked in light and dark themes for words broken mid-word, text below WCAG
+contrast, and a summary of the colors, font sizes, radii and control heights it uses, including
+values that match no Lumen token. Pick themes with `--theme` and leave checks out with `--skip`.
 Supply exact asset expectations to classify known Lumen files. See the
 [rendered audit guide](../../docs/rendered-audit.md) for setup, redirect policy, and exit codes.
 
@@ -507,9 +584,14 @@ Tailwind setup, website data, or private package. See the copied `EDITORIAL.md` 
 [editorial guide](https://github.com/santi020k/lumen/blob/main/docs/editorial-recipes.md) for props,
 slots, unique heading IDs, media ownership, and runtime setup. React and Elements ports are not included.
 
-For interactive pages, install `article-reading`, `site-search-dialog`, or `image-viewer`
-with `--target astro`. The [interactive editorial recipe guide](../../docs/interactive-editorial-recipes.md)
-covers search providers, chapter IDs, and media slots.
+For a vendor-neutral captcha slot, install `captcha-field` for Astro, React or Elements.
+The [form recipes](../../docs/form-recipes.md#captcha-slot) show how to mount and dispose a widget
+and pass the token to your application.
+
+Install `article-reading`, `legal-page`, `site-search-dialog`, or `image-viewer` with
+`--target astro`, `--target react` or `--target elements`. The
+[editorial recipe guide](../../docs/interactive-editorial-recipes.md) covers policy layouts,
+search providers, chapter IDs and media slots.
 
 ## Dashboard header recipes
 
@@ -544,6 +626,13 @@ Import `@santi020k/lumen/styles/route-motion.css` as well to give page view tran
 presets. They act only while the document root carries `data-ui-route-motion`, which
 `runLumenViewTransition(document, update, { routeMove })` or the Astro `bindLumenRouteMotion` hook
 sets from `resolveLumenRouteMove`. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
+
+Import `@santi020k/lumen/styles/page-transitions.css` to turn on cross-document view transitions
+for same-origin navigations. Elements with the same `transitionName` on both pages morph between
+them with the motion move spring; reduced motion turns the transitions off.
+
+Set `data-ui-motion="calm"`, `"standard"` or `"expressive"` on the root or a subtree to choose how
+much components move. Aura and Signal default to expressive and Studio to calm.
 
 ## Studio media workspace
 
@@ -633,3 +722,20 @@ Treat provider data as untrusted at your application's input boundary; links rej
 schemes and content is rendered as text. `allHref` optionally links the notification bell to your
 full inbox. Release headings have stable self-links and releases display newest first without
 mutating the input array.
+
+## Shared utility colors
+
+The optional Tailwind v4 bridge also maps shadcn utilities such as `bg-background`, `text-foreground`,
+`bg-card`, `bg-primary`, `text-primary-foreground`, `text-muted-foreground`, `border-input`,
+`ring-ring`, `bg-sidebar-accent` and `fill-chart-1` through `fill-chart-5` to Lumen tokens.
+Import `@santi020k/lumen/tailwind.css` after Tailwind and Lumen. Keep product-specific overrides
+after the bridge. The aliases resolve against the current palette, including nested themes.
+
+The `auth-onboarding` recipe includes InputOTP and a resend helper. See the
+[form recipes](../../docs/form-recipes.md#sign-in-codes-and-provider-slots) for OAuth and captcha slots.
+
+## Support feedback
+
+Install `lumen add support-feedback --target astro` or choose `react` or `elements`.
+Supply your endpoint, validate the message on the server and return the draft on failure.
+The [form recipe](../../docs/form-recipes.md#support-feedback) describes the request and error handling.

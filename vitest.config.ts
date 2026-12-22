@@ -12,6 +12,11 @@ const alias = {
   '@santi020k/lumen-core/reveal': fileURLToPath(new URL('./packages/core/src/reveal.ts', import.meta.url)),
   '@santi020k/lumen-core/charts': fileURLToPath(new URL('./packages/core/src/charts.ts', import.meta.url)),
   '@santi020k/lumen-core/phone': fileURLToPath(new URL('./packages/core/src/phone.ts', import.meta.url)),
+  '@santi020k/lumen-core/phone-loader': fileURLToPath(new URL('./packages/core/src/phone-loader.ts', import.meta.url)),
+  '@santi020k/lumen-core/phone-flags': fileURLToPath(new URL('./packages/core/src/phone-flags.ts', import.meta.url)),
+  '@santi020k/lumen-core/phone-flag-sources': fileURLToPath(
+    new URL('./packages/core/src/phone-flag-sources.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/language': fileURLToPath(new URL('./packages/core/src/language.ts', import.meta.url)),
   '@santi020k/lumen-core/native-input': fileURLToPath(new URL('./packages/core/src/native-input.ts', import.meta.url)),
   '@santi020k/lumen-core/loading': fileURLToPath(new URL('./packages/core/src/loading.ts', import.meta.url)),
@@ -50,6 +55,11 @@ const alias = {
   '@santi020k/lumen-core/virtual-window': fileURLToPath(
     new URL('./packages/core/src/virtual-window.ts', import.meta.url)
   ),
+  '@santi020k/lumen-core/icons': fileURLToPath(new URL('./packages/core/src/icons.ts', import.meta.url)),
+  '@santi020k/lumen-core/icon-loader': fileURLToPath(new URL('./packages/core/src/icon-loader.ts', import.meta.url)),
+  '@santi020k/lumen-core/component-icons': fileURLToPath(
+    new URL('./packages/core/src/component-icons.generated.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/icon-data': fileURLToPath(
     new URL('./packages/core/src/icon-data.generated.ts', import.meta.url)
   ),
@@ -60,8 +70,20 @@ const alias = {
     new URL('./packages/core/src/world-map-data.generated.ts', import.meta.url)
   ),
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
+  '@santi020k/lumen-core/motion-intensity': fileURLToPath(
+    new URL('./packages/core/src/motion-intensity.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-core/shared-transition': fileURLToPath(
+    new URL('./packages/core/src/shared-transition.ts', import.meta.url)
+  ),
   '@santi020k/lumen': fileURLToPath(new URL('./packages/lumen/src/index.ts', import.meta.url)),
   '@santi020k/lumen-core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
+  '@santi020k/lumen-elements/charts': fileURLToPath(
+    new URL('./packages/elements/src/chart-elements.ts', import.meta.url)
+  ),
+  '@santi020k/lumen-elements/phone': fileURLToPath(
+    new URL('./packages/elements/src/phone-elements.ts', import.meta.url)
+  ),
   '@santi020k/lumen-elements': fileURLToPath(new URL('./packages/elements/src/index.ts', import.meta.url)),
   '@santi020k/lumen-icons-brand': fileURLToPath(new URL('./packages/icons-brand/src/index.ts', import.meta.url)),
   '@santi020k/lumen-react': fileURLToPath(new URL('./packages/react/src/index.ts', import.meta.url)),
@@ -138,7 +160,7 @@ export default defineConfig({
       project('react-hook-form', 'packages/react-hook-form', {
         include: ['src/**/*.test.ts', 'src/**/*.test.tsx']
       }),
-      project('elements', 'packages/elements', { environment: 'jsdom' }),
+      project('elements', 'packages/elements', { environment: 'jsdom', setupFiles: ['./vitest.setup.ts'] }),
       project('icons-brand', 'packages/icons-brand'),
       project('astro', 'packages/astro', { include: ['*.test.ts'] }),
       project('templates', 'packages/templates'),

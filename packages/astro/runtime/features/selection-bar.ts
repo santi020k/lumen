@@ -26,3 +26,5 @@ export const cleanupSelectionBars = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initSelectionBars, cleanup: cleanupSelectionBars }

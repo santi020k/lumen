@@ -1,0 +1,193 @@
+name: Publish GPUI fonts to crates.io
+
+# Publishes lumen-gpui-fonts from an immutable gpui-fonts-v<version> tag on main. The Release
+# workflow creates the tag on the approved release commit and dispatches this workflow; the first
+# crates.io publication of a new crate name is the documented manual bootstrap in
+# docs/gpui-release.md, because crates.io Trusted Publishing only works for crates that already
+# exist.
+on:
+  push:
+    tags:
+      - gpui-fonts-v*
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-gpui-fonts-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify lumen-gpui-fonts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # No OIDC permission here: build and test code runs before any registry credential exists.
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve and validate version
+        id: version
+        run: |
+          LUMEN_GPUI_FONTS_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-fonts)"
+          if [[ ! "$LUMEN_GPUI_FONTS_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid crate version: $LUMEN_GPUI_FONTS_VERSION" >&2
+            exit 1
+          fi
+
+          if [[ "$GITHUB_REF" != "refs/tags/gpui-fonts-v$LUMEN_GPUI_FONTS_VERSION" ]]; then
+            echo "Run GPUI fonts publication from the immutable gpui-fonts-v$LUMEN_GPUI_FONTS_VERSION tag." >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "The GPUI fonts release tag must point to a commit on main." >&2
+            exit 1
+          fi
+
+          echo "version=$LUMEN_GPUI_FONTS_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify approved release candidate
+        run: |
+          # lumen-gpui-fonts shares the Lumen major, so an initial umbrella major (for example 7.0.0)
+          # must also prove the approved umbrella contract for the shared release commit.
+          umbrella_version="$(node -p "require('./packages/lumen/package.json').version")"
+          if [[ "$umbrella_version" =~ ^[1-9][0-9]*\.0\.0$ ]]; then
+            test "$(git rev-parse "refs/tags/v${umbrella_version}^{commit}")" = "$GITHUB_SHA"
+            node scripts/check-approved-release-revision.mjs \
+              --require-current-approval --candidate-ref "$GITHUB_SHA"
+          fi
+
+      - name: Validate release contracts
+        run: node scripts/check-release-contract.mjs --require-approved
+
+      # Generated sources are formatted with the workspace's Biome and checked by the GPUI PR workflow.
+      - name: Validate documented version
+        run: node scripts/sync-gpui-version.mjs --check
+
+      - name: Install the stable Rust toolchain
+        run: |
+          # Pinned to the toolchain that validated this release: a newer stable can add lints that
+          # would fail a rerun from the immutable release tag.
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.100.0
+
+      - name: Check, lint, test, and package the crate
+        working-directory: packages/gpui-fonts
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --all-features --locked -- -D warnings
+          cargo test --all-features --locked
+          cargo package --locked
+
+  publish:
+    name: Publish lumen-gpui-fonts
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      LUMEN_GPUI_FONTS_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Check for an existing crates.io release
+        id: registry
+        run: |
+          status="$(curl --silent --max-time 30 --output /dev/null --write-out '%{http_code}' \
+            --user-agent 'lumen-release (https://github.com/santi020k/lumen)' \
+            "https://crates.io/api/v1/crates/lumen-gpui-fonts/${LUMEN_GPUI_FONTS_VERSION}" || true)"
+          case "$status" in
+            200)
+              echo "published=true" >> "$GITHUB_OUTPUT"
+              echo "lumen-gpui-fonts ${LUMEN_GPUI_FONTS_VERSION} is already on crates.io; keeping the immutable release." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            404)
+              echo "published=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "crates.io answered HTTP $status; retry the workflow once the registry is reachable." >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Authenticate with crates.io Trusted Publishing
+        if: steps.registry.outputs.published == 'false'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish to crates.io
+        if: steps.registry.outputs.published == 'false'
+        working-directory: packages/gpui-fonts
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        # The verify job already packaged and built this commit; skipping the verify build keeps
+        # compilation out of the job that holds the registry token.
+        run: |
+          cargo publish --locked --no-verify
+          echo "Published lumen-gpui-fonts ${LUMEN_GPUI_FONTS_VERSION} to crates.io." >> "$GITHUB_STEP_SUMMARY"
+
+  smoke:
+    name: Smoke-test the published crate
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      LUMEN_GPUI_FONTS_VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - name: Install the stable Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Smoke-test the published crate
+        run: |
+          consumer="$(mktemp -d)"
+          cd "$consumer"
+          cargo new --quiet --bin lumen-gpui-fonts-smoke
+          cd lumen-gpui-fonts-smoke
+          cat > src/main.rs <<'RUST'
+          use lumen_gpui_fonts::{ALL, JETBRAINS_MONO, all_font_bytes};
+
+          fn main() {
+              assert_eq!(ALL.len(), 6);
+              assert_eq!(JETBRAINS_MONO.family, "JetBrains Mono");
+              assert_eq!(all_font_bytes().len(), ALL.len());
+              for face in ALL {
+                  assert!(face.bytes.starts_with(&[0, 1, 0, 0]), "invalid face {}", face.id);
+              }
+          }
+          RUST
+
+          # crates.io indexes new versions within seconds to a few minutes.
+          for attempt in {1..30}; do
+            if cargo add "lumen-gpui-fonts@=${LUMEN_GPUI_FONTS_VERSION}" >/dev/null 2>&1; then
+              break
+            fi
+            if [[ "$attempt" == "30" ]]; then
+              echo "lumen-gpui-fonts ${LUMEN_GPUI_FONTS_VERSION} did not resolve from crates.io." >&2
+              exit 1
+            fi
+            sleep 10
+          done
+
+          cargo run --quiet
+          echo "A fresh consumer resolved and ran lumen-gpui-fonts ${LUMEN_GPUI_FONTS_VERSION}." >> "$GITHUB_STEP_SUMMARY"

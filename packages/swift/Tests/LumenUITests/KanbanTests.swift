@@ -31,11 +31,19 @@ import Testing
 @Test func kanbanMoveDetailsDescribeValidatedFinalPositions() {
     let columns: [LumenKanbanColumnData] = [.init(id: "todo", label: "Todo", cards: [.init(id: "a", label: "A"), .init(id: "b", label: "B")]), .init(id: "done", label: "Done", cards: [], capacity: 1)]
     let model = LumenKanbanModel(columns: columns)
-    let moved = model.movingWithDetail("b", toColumnId: "done", toIndex: 0)
-    #expect(moved?.detail == .init(card: .init(id: "b", label: "B"), fromColumnId: "todo", toColumnId: "done", fromIndex: 1, toIndex: 0))
+    let moved = model.movingWithDetail("b", toColumnId: "done", toIndex: 0, input: .pointer)
+    #expect(moved?.detail == .init(itemId: "b", fromColumn: "todo", toColumn: "done", input: .pointer))
     #expect(moved?.columns[1].cards.map(\.id) == ["b"])
-    #expect(model.movingWithDetail("a", toColumnId: "todo", toIndex: 1)?.detail.toIndex == 1)
-    #expect(model.movingWithDetail("a", toColumnId: "todo", toIndex: 0) == nil)
-    #expect(model.movingWithDetail("a", toColumnId: "done", toIndex: 2) == nil)
+    // `beforeId` names the card that now follows the moved one, as the core detail does.
+    let reordered = model.movingWithDetail("b", toColumnId: "todo", toIndex: 0, input: .keyboard)?.detail
+    #expect(reordered == .init(itemId: "b", fromColumn: "todo", toColumn: "todo", beforeId: "a", input: .keyboard))
+    #expect(model.movingWithDetail("a", toColumnId: "todo", toIndex: 1, input: .keyboard)?.detail.beforeId == nil)
+    #expect(model.movingWithDetail("a", toColumnId: "todo", toIndex: 0, input: .keyboard) == nil)
+    #expect(model.movingWithDetail("a", toColumnId: "done", toIndex: 2, input: .pointer) == nil)
     #expect(columns[0].cards.map(\.id) == ["a", "b"])
+}
+
+@Test func kanbanMoveInputsMatchTheCoreValues() {
+    #expect(LumenKanbanMoveInput.keyboard.rawValue == "keyboard")
+    #expect(LumenKanbanMoveInput.pointer.rawValue == "pointer")
 }

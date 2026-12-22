@@ -9,7 +9,7 @@
     "audit:seo": "santi-og audit",
     "prebuild": "pnpm run prepare:native-live-previews",
     "build": "astro build && pnpm run generate:og",
-    "postbuild": "santi-og audit && node scripts/prepare-cloudflare-pages.mjs",
+    "postbuild": "santi-og audit",
     "capture:template-previews": "node --experimental-strip-types scripts/capture-template-previews.mjs",
     "check": "astro check",
     "check:inline-whitespace": "node ../../scripts/check-inline-whitespace.mjs src",
@@ -18,11 +18,13 @@
     "clean": "rm -rf dist cloudflare/dist .astro coverage",
     "predev": "pnpm --filter @santi020k/lumen... --filter @santi020k/lumen-react... run build && pnpm --filter @santi020k/lumen-playground-react-native run build && pnpm run prepare:native-live-previews",
     "dev": "astro dev",
+    "doctor": "astro-doctor --require-files --no-telemetry --fail-on warning --baseline .astro-doctor-baseline.json",
     "fix:inline-whitespace": "node ../../scripts/check-inline-whitespace.mjs --fix src",
     "generate:brand-assets": "node scripts/generate-brand-assets.mjs",
     "generate:component-thumbnails": "node --experimental-strip-types scripts/generate-component-thumbnails.mjs",
     "generate:og": "santi-og generate --config scripts/generate-og-images.mjs && node scripts/sync-og-images.mjs",
     "generate:og:force": "santi-og generate --config scripts/generate-og-images.mjs --force && node scripts/sync-og-images.mjs",
+    "prepare:cloudflare": "node scripts/prepare-cloudflare-pages.mjs",
     "prepare:native-live-previews": "node scripts/prepare-native-live-previews.mjs",
     "preview": "astro preview",
     "sync:native-captures": "node --experimental-strip-types scripts/sync-native-component-captures.mjs",
@@ -51,8 +53,10 @@
     "@astrojs/markdown-satteri": "catalog:",
     "@astrojs/ts-plugin": "catalog:",
     "@playwright/test": "catalog:",
+    "@santi020k/astro-doctor": "catalog:",
     "@santi020k/lumen-playground-react-native": "workspace:*",
     "@santi020k/og": "catalog:",
+    "@santi020k/site": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "fflate": "catalog:",
@@ -62,7 +66,7 @@
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=22.18.0"
   }

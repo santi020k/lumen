@@ -1,25 +1,7 @@
-import {
-  createSourceFile,
-  forEachChild,
-  isCallExpression,
-  isExportDeclaration,
-  isIdentifier,
-  isImportDeclaration,
-  isJsxAttribute,
-  isJsxExpression,
-  isJsxOpeningElement,
-  isJsxSelfClosingElement,
-  isNamedImports,
-  isNoSubstitutionTemplateLiteral,
-  isStringLiteral,
-  type Node,
-  ScriptKind,
-  ScriptTarget,
-  type SourceFile,
-  SyntaxKind
-} from 'typescript'
+import type { Node, SourceFile } from 'typescript'
 
 import { findMarkupTagEnd, getMarkupStart, getTagNameEnd, parseMarkupAttributes } from './source-parsing.js'
+import { ts } from './typescript-runtime.js'
 
 type RetiredTheme = 'field' | 'clay' | 'kinjar' | 'studio'
 
@@ -47,9 +29,9 @@ const themeImport = (moduleName: string): Lumen6ThemeRemoval[] => {
 const staticString = (node: Node | undefined): string | undefined => {
   if (!node) return undefined
 
-  if (isStringLiteral(node) || isNoSubstitutionTemplateLiteral(node)) return node.text
+  if (ts().isStringLiteral(node) || ts().isNoSubstitutionTemplateLiteral(node)) return node.text
 
-  return isJsxExpression(node) ? staticString(node.expression) : undefined
+  return ts().isJsxExpression(node) ? staticString(node.expression) : undefined
 }
 
 const presetRemoval = (
@@ -72,7 +54,7 @@ const scriptRemovals = (source: string): Lumen6ThemeRemoval[] => {
   let parsed: SourceFile
 
   try {
-    parsed = createSourceFile('consumer.tsx', source, ScriptTarget.Latest, false, ScriptKind.TSX)
+    parsed = ts().createSourceFile('consumer.tsx', source, ts().ScriptTarget.Latest, false, ts().ScriptKind.TSX)
   } catch (error: unknown) {
     if (!(error instanceof RangeError)) throw error
 
@@ -84,13 +66,13 @@ const scriptRemovals = (source: string): Lumen6ThemeRemoval[] => {
   const removals: Lumen6ThemeRemoval[] = []
 
   for (const statement of parsed.statements) {
-    if (!isImportDeclaration(statement) || !isStringLiteral(statement.moduleSpecifier)) continue
+    if (!ts().isImportDeclaration(statement) || !ts().isStringLiteral(statement.moduleSpecifier)) continue
 
     const moduleName = statement.moduleSpecifier.text
     const clause = statement.importClause
     const bindings = clause?.namedBindings
 
-    if (clause?.phaseModifier === SyntaxKind.TypeKeyword || !bindings || !isNamedImports(bindings)) continue
+    if (clause?.phaseModifier === ts().SyntaxKind.TypeKeyword || !bindings || !ts().isNamedImports(bindings)) continue
 
     for (const binding of bindings.elements) {
       if (binding.isTypeOnly) continue
@@ -115,23 +97,23 @@ const scriptRemovals = (source: string): Lumen6ThemeRemoval[] => {
 
     if (!node) continue
 
-    if ((isImportDeclaration(node) || isExportDeclaration(node)) && node.moduleSpecifier) {
+    if ((ts().isImportDeclaration(node) || ts().isExportDeclaration(node)) && node.moduleSpecifier) {
       const moduleName = staticString(node.moduleSpecifier)
 
       if (moduleName) removals.push(...themeImport(moduleName))
-    } else if (isCallExpression(node)) {
+    } else if (ts().isCallExpression(node)) {
       const first = staticString(node.arguments[0])
 
-      if (node.expression.kind === SyntaxKind.ImportKeyword && first) removals.push(...themeImport(first))
+      if (node.expression.kind === ts().SyntaxKind.ImportKeyword && first) removals.push(...themeImport(first))
 
-      if (isIdentifier(node.expression) && factories.has(node.expression.text) && first === 'studio') {
+      if (ts().isIdentifier(node.expression) && factories.has(node.expression.text) && first === 'studio') {
         removals.push(...presetRemoval(first, `${node.expression.text}('studio')`, 'factory'))
       }
-    } else if (isJsxOpeningElement(node) || isJsxSelfClosingElement(node)) {
-      const native = isIdentifier(node.tagName) && providers.has(node.tagName.text)
+    } else if (ts().isJsxOpeningElement(node) || ts().isJsxSelfClosingElement(node)) {
+      const native = ts().isIdentifier(node.tagName) && providers.has(node.tagName.text)
 
       for (const attribute of node.attributes.properties) {
-        if (!isJsxAttribute(attribute) || !isIdentifier(attribute.name)) continue
+        if (!ts().isJsxAttribute(attribute) || !ts().isIdentifier(attribute.name)) continue
 
         const name = attribute.name.text
 
@@ -145,7 +127,7 @@ const scriptRemovals = (source: string): Lumen6ThemeRemoval[] => {
 
     const children: Node[] = []
 
-    forEachChild(node, child => {
+    ts().forEachChild(node, child => {
       children.push(child)
     })
 

@@ -302,3 +302,22 @@ test('changes section size without replacing or demoting its heading', () => {
   section.setAttribute('size', 'unknown')
   expect(section.classList.contains('ui-section-header--sm')).toBe(false)
 })
+
+test('updates section help without discarding an open disclosure or overriding authored help', () => {
+  const section = mount('<lumen-section-header heading="Team" help="Names" help-mode="inline"></lumen-section-header>')
+  const details = section.querySelector('details')
+  expect(details).toBeTruthy()
+  details?.setAttribute('open', '')
+  section.setAttribute('help', '<b>Untrusted</b>')
+  expect(section.querySelector('details[open]')).toBe(details)
+  expect(section.querySelector('p')?.textContent).toBe('<b>Untrusted</b>')
+  expect(section.querySelector('b')).toBeNull()
+  section.removeAttribute('help-mode')
+  expect(section.querySelector('button')?.getAttribute('popovertarget')).toBe(section.querySelector('[popover]')?.id)
+  section.removeAttribute('help')
+  expect(section.querySelector('[data-slot="section-header-help"]')).toBeNull()
+  const authored = mount(
+    '<lumen-section-header help="Hint"><div data-slot="section-header-help">Own</div></lumen-section-header>'
+  )
+  expect(authored.textContent).toBe('Own')
+})

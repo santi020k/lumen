@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-core",
-  "version": "6.1.0",
+  "version": "7.0.0",
   "description": "Shared tokens, metadata, and behavior helpers for Lumen UI packages.",
   "keywords": [
     "accessible-ui",
@@ -62,9 +62,25 @@
       "types": "./dist/icons.d.ts",
       "import": "./dist/icons.js"
     },
+    "./icon-loader": {
+      "types": "./dist/icon-loader.d.ts",
+      "import": "./dist/icon-loader.js"
+    },
     "./phone": {
       "types": "./dist/phone.d.ts",
       "import": "./dist/phone.js"
+    },
+    "./phone-loader": {
+      "types": "./dist/phone-loader.d.ts",
+      "import": "./dist/phone-loader.js"
+    },
+    "./phone-flags": {
+      "types": "./dist/phone-flags.d.ts",
+      "import": "./dist/phone-flags.js"
+    },
+    "./phone-flag-sources": {
+      "types": "./dist/phone-flag-sources.d.ts",
+      "import": "./dist/phone-flag-sources.js"
     },
     "./rich-text": {
       "types": "./dist/rich-text.d.ts",
@@ -88,6 +104,10 @@
     "./icon-data": {
       "types": "./dist/icon-data.generated.d.ts",
       "import": "./dist/icon-data.generated.js"
+    },
+    "./component-icons": {
+      "types": "./dist/component-icons.generated.d.ts",
+      "import": "./dist/component-icons.generated.js"
     },
     "./image-comparison": {
       "types": "./dist/image-comparison.d.ts",
@@ -137,6 +157,14 @@
       "types": "./dist/timer.d.ts",
       "import": "./dist/timer.js"
     },
+    "./motion-intensity": {
+      "types": "./dist/motion-intensity.d.ts",
+      "import": "./dist/motion-intensity.js"
+    },
+    "./shared-transition": {
+      "types": "./dist/shared-transition.d.ts",
+      "import": "./dist/shared-transition.js"
+    },
     "./character-count": {
       "types": "./dist/character-count.d.ts",
       "import": "./dist/character-count.js"
@@ -178,6 +206,7 @@
     "./styles/themes/luminous.css": "./styles/themes/luminous.css",
     "./styles/themes/voltage.css": "./styles/themes/voltage.css",
     "./styles/themes/studio.css": "./styles/themes/studio.css",
+    "./styles/themes/mono.css": "./styles/themes/mono.css",
     "./styles/themes/aura.css": "./styles/themes/aura.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
@@ -189,6 +218,7 @@
     "./styles/critical.css": "./styles/critical.css",
     "./styles/motion.css": "./styles/motion.css",
     "./styles/route-motion.css": "./styles/route-motion.css",
+    "./styles/page-transitions.css": "./styles/page-transitions.css",
     "./styles/world-map.css": "./styles/world-map.css",
     "./layers.css": "./styles/layers.css",
     "./tailwind.css": "./styles/tailwind.css",
@@ -222,6 +252,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/**/*.d.ts.map",
     "README.md",
     "LICENSE",
     "PHONE_FLAG_LICENSE.txt",
@@ -239,14 +270,14 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@lucide/icons": "catalog:",
     "libphonenumber-js": "catalog:"
   },
   "devDependencies": {
+    "@lucide/icons": "catalog:",
     "@rive-app/canvas": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "catalog:",
-    "typescript": "catalog:",
+    "typescript-7": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {

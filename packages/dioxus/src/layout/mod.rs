@@ -1,6 +1,6 @@
 //! Layout and structure: `Accordion`, `AspectRatio`, `Collapsible`, `Container`, `Direction`,
 //! `FeatureGrid`, `Hero`, `PageHeader`, `Prose`, `SectionHeader`, `Stack`, `Grid`, `Steps`,
-//! `Toolbar`, `VisuallyHidden`, `Watermark`, `Affix`, `ScrollArea`, `Resizable`,
+//! `Toolbar`, `VisuallyHidden`, `Watermark`, `WorkspacePanel`, `Affix`, `ScrollArea`, `Resizable`,
 //! `GradientDivider`, `Carousel`, `KanbanBoard`, `KanbanColumn`, and `MessageScroller`, with their
 //! compound parts.
 
@@ -26,7 +26,8 @@ pub use disclosure::{
 pub use headers::{
     FeatureGrid, FeatureGridItem, FeatureGridItemProps, FeatureGridProps, FeatureGridVariant, Hero,
     HeroLayout, HeroProps, PageHeader, PageHeaderProps, SectionHeader, SectionHeaderProps,
-    SectionHeaderSize, Steps, StepsItem, StepsItemProps, StepsLayout, StepsProps,
+    SectionHeaderSize, Steps, StepsItem, StepsItemProps, StepsLayout, StepsProps, WorkspacePanel,
+    WorkspacePanelLayout, WorkspacePanelProps,
 };
 pub use kanban::{
     KanbanBoard, KanbanBoardProps, KanbanColumn, KanbanColumnProps, KanbanHandle,

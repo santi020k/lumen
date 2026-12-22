@@ -24,9 +24,9 @@ const LumenCheckLineIconGraphic = ({
     viewBox="0 0 24 24"
     width={size}
   >
-      <Path d="M20 4L9 15" />
-      <Path d="M21 19L3 19" />
-      <Path d="M9 15L4 10" />
+      <Path d="M20 4 9 15" />
+      <Path d="M21 19H3" />
+      <Path d="m9 15-5-5" />
   </Svg>
 )
 

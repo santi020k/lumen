@@ -1,0 +1,1357 @@
+{
+  "schemaVersion": 1,
+  "targetVersion": "7.0.0",
+  "status": "approved",
+  "approval": {
+    "approver": "Santiago Molina (santi020k, release owner)",
+    "date": "2026-12-21",
+    "decision": "Approve the revised Lumen 7.0.0 draft for publication after all required checks pass and pull request 146 merges into main. This includes the npm packages, Swift package tag, Compose and Wear artifacts, and the lumen-dioxus, lumen-gpui-fonts, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates. Defer Figma library changes and Community publication to a separate follow-up.",
+    "reviewedRevision": "762bd14cc9979b72bd7dda265ae3545f70d417ed",
+    "evidence": [
+      "https://github.com/santi020k/lumen/pull/146",
+      "https://github.com/santi020k/lumen/commit/762bd14cc9979b72bd7dda265ae3545f70d417ed"
+    ]
+  },
+  "publication": "unverified",
+  "swiftApiBaseline": "v6.1.0",
+  "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
+  "versionStrategy": "Every published package, including the npm companions, the Compose and Wear artifacts, the Swift package, the lumen-dioxus crate and the lumen-gpui-fonts, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, releases at 7.0.0 and shares the Lumen major. The npm packages use the Quality release plan from their change files; packages without a breaking change are version-aligned with no API changes. If Lumen 6.2.0 publishes first, move swiftApiBaseline to its Swift tag.",
+  "changes": [
+    {
+      "id": "swift-package-url",
+      "kind": "breaking",
+      "area": "Swift packages",
+      "currentContract": "Lumen 6 publishes the Swift package from the monorepo, https://github.com/santi020k/lumen. SwiftPM clones the whole repository at a package URL, so every consumer downloads about 7 GB of history, mostly test screenshots, and the package identity is lumen.",
+      "replacement": "Lumen 7 publishes the Swift package from https://github.com/santi020k/lumen-swift, a mirror that each stable release updates with Package.swift, the root notices and the package folders the manifest names, tagged with the same version. The package identity is lumen-swift. SwiftPM uses the manifest name LumenUI for the LumenUI_<Target>.bundle resource bundles.",
+      "migration": "Replace the package URL with https://github.com/santi020k/lumen-swift and every package: \"lumen\" product reference with package: \"lumen-swift\". In Xcode, remove the lumen package dependency and add the new URL. XcodeGen projects rename the package key and url. An app that copies resources manually needs LumenUI_LumenIcons.bundle, LumenUI_LumenPhone.bundle or LumenUI_LumenFonts.bundle for the products it links.",
+      "packages": ["LumenUI", "LumenWidgetUI"],
+      "evidence": [
+        ".github/workflows/sync-swift-package.yml",
+        ".github/scripts/stage-swift-package.sh",
+        ".github/scripts/sync-swift-package.sh",
+        "scripts/stage-swift-package.mjs",
+        "scripts/stage-swift-package.test.mjs",
+        "scripts/smoke-swift-package-candidate.mjs",
+        "packages/lumen/src/create-native.ts"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "docs/native-release-runbook.md",
+        "packages/swift/README.md",
+        "packages/swift-widget/README.md"
+      ]
+    },
+    {
+      "id": "swift-resource-products",
+      "kind": "breaking",
+      "area": "Swift packages",
+      "currentContract": "Lumen 6 LumenUI bundles about 26 MB of resources: the icon catalog assets, the phone flags and metadata, and five font files. LumenIcon, LumenIconButton, Image(lumenIcon:), LumenNavigationItem and the icon: initializers of LumenEmptyState, LumenBanner, LumenStat, LumenGauge, LumenStatusBar, LumenSettingsRow, LumenMenuItem, LumenAttachment, LumenToggleButton, LumenCheckboxCard, LumenSelectionCardOption, LumenSpeedDialAction, LumenTooltip, LumenTooltipTopic and LumenWatchStatus take LumenIconName from LumenUI, its chrome draws catalog icons, and LumenPhoneInput and the phone types ship in LumenUI.",
+      "replacement": "Lumen 7 LumenUI carries no resources. Its chrome uses SF Symbols, and every component that shows an icon takes systemName:. The LumenIcons product holds LumenIconName, its assets and the name: and icon: initializers. The LumenPhone product holds LumenPhoneInput, LumenPhoneNumberView, LumenCountryFlag, the phone types, the flags and the metadata, with one image per distinct flag. The LumenFonts product holds the font files. The icon, selectedIcon and LumenSpeedDialAction and LumenTooltipTopic icon properties are no longer public. LumenAttachment defaults to the doc symbol and an icon LumenTooltip to info.circle.",
+      "migration": "Link LumenIcons and import it where code passes a catalog name: or icon:, or switch the call to systemName:. Link LumenPhone and import it where code uses the phone field or phone types. Link LumenFonts when the app uses theme fonts; see swift-fonts-opt-in.",
+      "packages": ["LumenUI"],
+      "evidence": [
+        "Package.swift",
+        "packages/swift/Sources/LumenIcons/LumenIcons.swift",
+        "packages/swift/Sources/LumenIcons/ComponentIcons.swift",
+        "packages/swift/Sources/LumenUI/ChromeIcons.swift",
+        "packages/swift/Sources/LumenPhone/PhoneFlags.generated.swift",
+        "packages/swift/Tests/LumenIconsTests/CatalogIconTests.swift",
+        "packages/swift/Tests/LumenPhoneTests/PhoneComponentsTests.swift",
+        "scripts/smoke-swift-package-candidate.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"],
+      "swiftApiBreakages": [
+        "accessor LumenNavigationItem.icon.Get() has return type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "accessor LumenNavigationItem.selectedIcon.Get() has return type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "accessor LumenSelectionCardOption.icon.Get() has return type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "accessor LumenSpeedDialAction.icon.Get() has return type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "constructor Image.init(lumenIcon:) has been removed",
+        "constructor LumenAttachment.init(_:meta:icon:busy:busyLabel:action:) has been removed",
+        "constructor LumenAttachment.init(_:meta:icon:busy:busyLabel:action:trailing:) has been removed",
+        "constructor LumenBanner.init(_:description:icon:variant:onDismiss:) has been removed",
+        "constructor LumenBanner.init(_:description:icon:variant:onDismiss:actions:) has been removed",
+        "constructor LumenCheckboxCard.init(_:isOn:description:icon:variant:invalid:disabled:) has been removed",
+        "constructor LumenCheckboxCard.init(_:isOn:description:icon:variant:invalid:disabled:addon:) has been removed",
+        "constructor LumenEmptyState.init(_:icon:description:layout:) has been removed",
+        "constructor LumenEmptyState.init(_:icon:description:layout:actions:) has been removed",
+        "constructor LumenEmptyState.init(_:icon:description:layout:illustration:) has been removed",
+        "constructor LumenEmptyState.init(_:icon:description:layout:illustration:actions:) has been removed",
+        "constructor LumenGauge.init(_:value:max:valueLabel:icon:tone:segments:) has been removed",
+        "constructor LumenIcon.init(name:size:color:label:) has been removed",
+        "constructor LumenIconButton.init(name:label:intent:tone:size:role:loading:loadingAccessibilityValue:disabled:action:) has been removed",
+        "constructor LumenMenuItem.init(_:icon:role:disabled:action:) has been removed",
+        "constructor LumenNavigationItem.init(_:value:icon:selectedIcon:badge:disabled:) has been removed",
+        "constructor LumenSelectionCardOption.init(id:label:description:icon:isDisabled:) has been removed",
+        "constructor LumenSettingsRow.init(_:description:icon:action:) has been removed",
+        "constructor LumenSettingsRow.init(_:description:icon:action:control:) has been removed",
+        "constructor LumenSpeedDialAction.init(_:value:icon:) has been removed",
+        "constructor LumenStat.init(_:value:detail:density:icon:tone:trend:) has been removed",
+        "constructor LumenStatusBar.init(_:tone:icon:) has been removed",
+        "constructor LumenStatusBar.init(_:tone:icon:trailing:) has been removed",
+        "constructor LumenToggleButton.init(_:isPressed:icon:iconOnly:disabled:) has been removed",
+        "enum LumenIconName has been removed",
+        "enum LumenPhoneCountries has been removed",
+        "func resolveLumenPhoneNumber(country:input:locale:) has been removed",
+        "func sanitizeLumenPhoneInput(_:) has been removed",
+        "struct LumenCountryFlag has been removed",
+        "struct LumenPhoneCountry has been removed",
+        "struct LumenPhoneInput has been removed",
+        "struct LumenPhoneNumber has been removed",
+        "struct LumenPhoneNumberView has been removed",
+        "var LumenNavigationItem.icon has declared type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "var LumenNavigationItem.selectedIcon has declared type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "var LumenSelectionCardOption.icon has declared type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?",
+        "var LumenSpeedDialAction.icon has declared type change from LumenUI.LumenIconName? to LumenUI.LumenIconSource?"
+      ]
+    },
+    {
+      "id": "swift-shared-tokens",
+      "kind": "breaking",
+      "area": "Swift widget tokens",
+      "currentContract": "Lumen 6 LumenWidgetUI generates its own LumenWidgetColors, LumenWidgetColorPalette, LumenWidgetSpacing and LumenWidgetRadius, copies of the LumenUI tokens under other names.",
+      "replacement": "Lumen 7 generates the tokens once, in a resource-free LumenTokens module that LumenUI and LumenWidgetUI both re-export. LumenColors, LumenColorPalette, LumenSpacing, LumenRadius and the other token types are the same types in an app and its widget, with unchanged values.",
+      "migration": "In widget code, replace LumenWidgetColors with LumenColors, LumenWidgetColorPalette with LumenColorPalette, LumenWidgetSpacing with LumenSpacing and LumenWidgetRadius with LumenRadius. Code that names a token type through its module, such as LumenUI.LumenColors, names LumenTokens instead; unqualified names resolve through the re-export.",
+      "packages": ["LumenUI", "LumenWidgetUI"],
+      "evidence": [
+        "Package.swift",
+        "packages/swift/Sources/LumenTokens/Tokens.generated.swift",
+        "packages/swift-widget/Sources/LumenWidgetUI/Exports.swift",
+        "packages/swift-widget/Tests/LumenWidgetUITests/WidgetComponentTests.swift",
+        "scripts/generate-platform-tokens.mjs"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/swift/README.md",
+        "packages/swift-widget/README.md"
+      ],
+      "swiftApiBreakages": [
+        "accessor LumenMotion.standardDuration.Get() has been removed",
+        "constructor LumenColorPalette.init(canvas:surface:surfaceMuted:surfaceStrong:line:ink:inkSoft:inkMuted:brand:brandSolid:brandSoft:onBrand:accent:success:warning:danger:onDanger:) has been removed",
+        "enum LumenChartColors has been removed",
+        "enum LumenChartMetrics has been removed",
+        "enum LumenColorMix has been removed",
+        "enum LumenColors has been removed",
+        "enum LumenControlMetrics has been removed",
+        "enum LumenElevation has been removed",
+        "enum LumenGraphics has been removed",
+        "enum LumenMotion has been renamed to enum LumenMotionIntensity",
+        "enum LumenRadius has been removed",
+        "enum LumenShadows has been removed",
+        "enum LumenSpacing has been removed",
+        "enum LumenTypography has been removed",
+        "enumelement LumenMotionIntensity.calm has been added as a new enum case",
+        "enumelement LumenMotionIntensity.expressive has been added as a new enum case",
+        "struct LumenChartColorPalette has been removed",
+        "struct LumenCubicBezier has been removed",
+        "struct LumenShadowScale has been removed",
+        "struct LumenShadowToken has been removed",
+        "struct LumenSpring has been removed",
+        "var LumenColorPalette.accent has been removed",
+        "var LumenColorPalette.brand has been removed",
+        "var LumenColorPalette.brandSoft has been removed",
+        "var LumenColorPalette.brandSolid has been removed",
+        "var LumenColorPalette.canvas has been removed",
+        "var LumenColorPalette.danger has been removed",
+        "var LumenColorPalette.ink has been removed",
+        "var LumenColorPalette.inkMuted has been removed",
+        "var LumenColorPalette.inkSoft has been removed",
+        "var LumenColorPalette.line has been removed",
+        "var LumenColorPalette.onBrand has been removed",
+        "var LumenColorPalette.onDanger has been removed",
+        "var LumenColorPalette.success has been removed",
+        "var LumenColorPalette.surface has been removed",
+        "var LumenColorPalette.surfaceMuted has been removed",
+        "var LumenColorPalette.surfaceStrong has been removed",
+        "var LumenColorPalette.warning has been removed",
+        "var LumenMotion.accelerateEasing has been removed",
+        "var LumenMotion.bouncySpring has been removed",
+        "var LumenMotion.emphasizedEasing has been removed",
+        "var LumenMotion.entranceDuration has been removed",
+        "var LumenMotion.fastDuration has been removed",
+        "var LumenMotion.fastSpring has been removed",
+        "var LumenMotion.inOutEasing has been removed",
+        "var LumenMotion.sceneDuration has been removed",
+        "var LumenMotion.slowDuration has been removed",
+        "var LumenMotion.slowSpring has been removed",
+        "var LumenMotion.standardDuration has been renamed to var standard",
+        "var LumenMotion.standardDuration has declared type change from Swift.Double to (LumenUI.LumenMotionIntensity.Type) -> LumenUI.LumenMotionIntensity",
+        "var LumenMotion.standardDuration is now not static",
+        "var LumenMotion.standardEasing has been removed",
+        "var LumenMotion.standardSpring has been removed"
+      ]
+    },
+    {
+      "id": "swift-fonts-opt-in",
+      "kind": "breaking",
+      "area": "Swift theme fonts",
+      "currentContract": "Lumen 6 LumenUI registers its bundled Inter, Geist, Manrope, Montserrat and Bricolage Grotesque files on first use, so the default, Glass, santi020k, Luminous, Voltage, Signal, Classic, Studio and Aura themes draw text in those faces. LumenThemeTypography takes the bundled file name in resource:.",
+      "replacement": "Lumen 7 themes draw text in the system font until their family is enabled. LumenFonts.register() registers and enables all six bundled families, including JetBrains Mono. LumenFontRegistry.enable(family:) enables a face the app registers itself. LumenThemeTypography drops resource and takes init(family:headingWeight:headingTracking:). LumenTheme.light and .dark resolve their fonts when read.",
+      "migration": "Link LumenFonts and call LumenFonts.register() once at launch, before the first theme is built, to keep the Lumen 6 type. Remove resource: from LumenThemeTypography; for an app-owned face, register it with Core Text and call LumenFontRegistry.enable(family:).",
+      "packages": ["LumenUI"],
+      "evidence": [
+        "packages/swift/Sources/LumenFonts/LumenFonts.swift",
+        "packages/swift/Sources/LumenUI/ThemeTreatments.swift",
+        "packages/swift/Sources/LumenUI/LumenTheme.swift",
+        "packages/swift/Tests/LumenFontsTests/LumenFontsTests.swift",
+        "packages/swift/Tests/LumenUITests/NamedThemeTreatmentTests.swift",
+        "scripts/lib/named-themes.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"],
+      "swiftApiBreakages": [
+        "constructor LumenThemeTypography.init(family:resource:headingWeight:headingTracking:) has been removed",
+        "var LumenThemeTypography.resource has been removed"
+      ]
+    },
+    {
+      "id": "swift-theme-color-scheme-default",
+      "kind": "breaking",
+      "area": "Swift theme appearance",
+      "currentContract": "Lumen 6 LumenColorScheme has light and dark cases. lumenTheme(_:enforceColorScheme:applyTint:) defaults enforceColorScheme to true, so a theme sets its scene's appearance unless the call passes false.",
+      "replacement": "Lumen 7 defaults enforceColorScheme to false. Explicit palettes still apply. LumenColorScheme.system follows the local SwiftUI appearance and never sets a window preference. LumenColorScheme remains Hashable. With String raw values, Swift supplies hash(into:) and hashValue through RawRepresentable instead of synthesizing them on the enum.",
+      "migration": "Handle the new LumenColorScheme.system case in exhaustive switches. Use .lumenTheme(.system) to follow the host or pass enforceColorScheme: true for a pinned appearance. Calls that pass false can drop the argument.",
+      "packages": ["LumenUI"],
+      "evidence": [
+        "packages/swift/Sources/LumenUI/LumenTheme.swift",
+        "packages/swift/Tests/LumenUITests/ColorSchemeCompatibilityTests.swift",
+        "packages/swift/Tests/LumenUITests/ThemeAppearanceTests.swift"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"],
+      "swiftApiBreakages": [
+        "enumelement LumenColorScheme.system has been added as a new enum case",
+        "func LumenColorScheme.hash(into:) has been removed",
+        "var LumenColorScheme.hashValue has been removed"
+      ]
+    },
+    {
+      "id": "swift-native-names",
+      "kind": "breaking",
+      "area": "Swift names",
+      "currentContract": "Lumen 6 SwiftUI names LumenTableColumnAlignment, LumenBoxPlotLabels, LumenSelectionOrientation and LumenButtonGroupOrientation, and LumenKanbanMoveDetail reports card, fromColumnId, toColumnId, fromIndex and toIndex.",
+      "replacement": "Lumen 7 uses LumenTableCellAlignment and LumenBoxPlotStatisticLabels, SwiftUI Axis for checkbox group, radio card group and button group orientation, and the core move detail shape: LumenKanbanMoveDetail reports itemId, fromColumn, toColumn, beforeId and input, a LumenKanbanMoveInput of keyboard or pointer.",
+      "migration": "Rename LumenTableColumnAlignment to LumenTableCellAlignment and LumenBoxPlotLabels to LumenBoxPlotStatisticLabels. Replace LumenSelectionOrientation and LumenButtonGroupOrientation with Axis; .horizontal and .vertical call sites compile unchanged. In onMove, read itemId, fromColumn and toColumn, and use beforeId in place of toIndex; look the card up by itemId where the label is needed.",
+      "packages": ["LumenUI"],
+      "evidence": [
+        "packages/swift/Sources/LumenUI/KanbanModels.swift",
+        "packages/swift/Sources/LumenUI/TableModels.swift",
+        "packages/swift/Sources/LumenUI/ExpandedChartComponents.swift",
+        "packages/swift/Sources/LumenUI/EverydaySelectionComponents.swift",
+        "packages/swift/Sources/LumenUI/AdditionalComponents.swift",
+        "packages/swift/Tests/LumenUITests/KanbanTests.swift"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/swift/README.md"],
+      "swiftApiBreakages": [
+        "accessor LumenTableColumn.align.Get() has return type change from LumenUI.LumenTableColumnAlignment to LumenUI.LumenTableCellAlignment",
+        "constructor LumenBoxPlot.init(data:label:domain:heading:description:labels:statisticLabels:showData:) has parameter 6 type change from LumenUI.LumenBoxPlotLabels to LumenUI.LumenBoxPlotStatisticLabels",
+        "constructor LumenButtonGroup.init(orientation:content:) has parameter 0 type change from LumenUI.LumenButtonGroupOrientation to SwiftUI.Axis",
+        "constructor LumenCheckboxGroup.init(_:selection:options:description:errorMessage:orientation:disabled:required:requiredLabel:) has parameter 5 type change from LumenUI.LumenSelectionOrientation to SwiftUI.Axis",
+        "constructor LumenRadioCardGroup.init(_:selection:options:variant:orientation:errorMessage:disabled:) has parameter 4 type change from LumenUI.LumenSelectionOrientation to SwiftUI.Axis",
+        "constructor LumenTableColumn.init(key:label:sortable:align:) has parameter 3 type change from LumenUI.LumenTableColumnAlignment to LumenUI.LumenTableCellAlignment",
+        "enum LumenButtonGroupOrientation has been removed",
+        "enum LumenSelectionOrientation has been removed",
+        "enum LumenTableColumnAlignment has been removed",
+        "struct LumenBoxPlotLabels has been removed",
+        "var LumenKanbanMoveDetail.card has been removed",
+        "var LumenKanbanMoveDetail.fromColumnId has been renamed to var fromColumn",
+        "var LumenKanbanMoveDetail.fromIndex has been removed",
+        "var LumenKanbanMoveDetail.toColumnId has been renamed to var toColumn",
+        "var LumenKanbanMoveDetail.toIndex has been removed",
+        "var LumenTableColumn.align has declared type change from LumenUI.LumenTableColumnAlignment to LumenUI.LumenTableCellAlignment"
+      ]
+    },
+    {
+      "id": "core-phone-subpath",
+      "kind": "breaking",
+      "area": "core exports",
+      "currentContract": "Lumen 6 re-exports createEmptyLumenPhoneNumber, formatLumenPhoneNumber, getLumenPhoneCountries, getLumenPhoneCountry, getLumenPhoneFlag, getLumenPhoneFlagSource, resolveLumenPhoneNumber, sanitizeLumenPhoneInput and the LumenPhoneCountry, LumenPhoneCountryOptions and LumenPhoneNumber types from the @santi020k/lumen-core root entry, which loads libphonenumber-js and every flag wherever the root entry is evaluated without tree shaking.",
+      "replacement": "Lumen 7 exports the phone helpers and types only from the existing @santi020k/lumen-core/phone subpath.",
+      "migration": "Import the phone helpers and types from @santi020k/lumen-core/phone. lumen doctor reports moved-phone-export for each root import.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-core"],
+      "evidence": [
+        "packages/core/src/index.ts",
+        "packages/core/src/phone.test.ts",
+        "packages/lumen/src/v7-removals.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/core/README.md"]
+    },
+    {
+      "id": "phone-flags-on-demand",
+      "kind": "breaking",
+      "area": "phone flags",
+      "currentContract": "Lumen 6 getLumenPhoneFlagSource, exported from @santi020k/lumen-core and @santi020k/lumen-core/phone, returns flags synchronously from one generated map of every flag, about 200 KB gzip, so any browser bundle that shows a flag ships all of them.",
+      "replacement": "Lumen 7 generates one module per flag. @santi020k/lumen-core/phone-flags exports loadLumenPhoneFlagSource, which loads one flag on demand, getLoadedLumenPhoneFlagSource, which returns a loaded flag synchronously, and hasLumenPhoneFlag. @santi020k/lumen-core/phone-flag-sources exports the synchronous getLumenPhoneFlagSource for servers and native apps. React, Elements and the Astro browser runtime load flags on demand and leave the image empty, never showing another country's flag, until the flag arrives. React server rendering includes only flags loaded before rendering; Astro server rendering keeps the eager map. React Native loads each flag on demand, even when Metro includes all flag modules in the native bundle.",
+      "migration": "In browser code, await loadLumenPhoneFlagSource from @santi020k/lumen-core/phone-flags. On a server or in a native app, import getLumenPhoneFlagSource from @santi020k/lumen-core/phone-flag-sources. Tests that read a React or Elements flag src right after render must wait for it. lumen doctor reports moved-phone-flag-source.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": [
+        "apps/docs/scripts/generate-phone-flags.mjs",
+        "packages/core/src/phone-flags.ts",
+        "packages/core/src/phone-flag-sources.ts",
+        "packages/react/src/phone-input.test.ts",
+        "packages/elements/src/phone-input.test.ts",
+        "packages/astro/phone-input.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "flags/README.md", "packages/core/README.md"]
+    },
+    {
+      "id": "icons-on-demand",
+      "kind": "breaking",
+      "area": "icons",
+      "currentContract": "Lumen 6 re-exports getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from the @santi020k/lumen-core root entry, and React Icon and SpeedDial and the Elements lumen-icon resolve icon names from that map, so any browser bundle that names an icon ships the whole Lucide catalog, about 170 KB gzip.",
+      "replacement": "Lumen 7 exports the catalog helpers only from @santi020k/lumen-core/icons. @santi020k/lumen-core/icon-loader exports loadLumenIcon, which loads one icon on demand, getLoadedLumenIcon, which returns a loaded or registered pack icon synchronously, and renderLoadedLumenIconSvg. The first icon loads the map of generated icon modules. Core no longer installs @lucide/icons in consumer apps. Static SVG attribute values are typed as string | number. React Icon renders its children until a named icon loads, inside its own Suspense boundary, and takes an icon prop for imported artwork. The Elements lumen-icon keeps its first content until the icon loads and never shows a previous icon. React server rendering includes named icons loaded before rendering, and streaming renders wait for them; Astro renders icons on the server from the catalog.",
+      "migration": "On a server, in build scripts and on catalog pages, import getLumenIcon, lumenIconNames, lumenIcons, renderLumenIconSvg and resolveLumenIconName from @santi020k/lumen-core/icons. In browser code, await loadLumenIcon from @santi020k/lumen-core/icon-loader, or import known artwork from @santi020k/lumen-core/icon-data. Tests that read a React Icon or lumen-icon svg right after render must wait for it. lumen doctor reports moved-icon-catalog-export. When reading attributes on a static icon, narrow the value to a string before calling string methods.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/core/src/icon-loader.ts",
+        "packages/core/src/icon-loader.test.ts",
+        "packages/core/src/icon-modules.ts",
+        "packages/core/src/icon-packs.ts",
+        "packages/core/src/icon-data.test.ts",
+        "scripts/generate-web-icons.mjs",
+        "packages/react/src/named-icon.test.ts",
+        "packages/elements/src/icon-loading.test.ts",
+        "packages/lumen/src/v7-removals.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/core/README.md", "packages/react/README.md"]
+    },
+    {
+      "id": "phone-engine-on-demand",
+      "kind": "breaking",
+      "area": "phone input",
+      "currentContract": "Lumen 6 React PhoneInput and the Elements lumen-phone-input and lumen-phone-number import libphonenumber-js with its full metadata, about 53 KB gzip, so every bundle that registers the Elements catalog or renders a React PhoneInput ships the phone engine, and each validates a number as soon as it is rendered or typed.",
+      "replacement": "Lumen 7 loads the phone engine on demand. @santi020k/lumen-core/phone-loader exports loadLumenPhoneEngine, getLoadedLumenPhoneEngine and the phone helpers that need no engine: getLumenPhoneCountries, getLumenPhoneCountry, getLumenPhoneFlag, formatLumenPhoneNumber, createEmptyLumenPhoneNumber and sanitizeLumenPhoneInput. @santi020k/lumen-core/phone keeps every helper synchronous for servers and native apps. A browser phone input accepts typing and country choices at once, keeps the number as typed and reports no validation error until the engine loads, then formats and validates the number and reports it through onValueChange or ui:phone-change. Streaming React server rendering and hydration wait for the engine; renderToString and renderToStaticMarkup send the number as typed unless the server loaded the engine first. lumen-phone-number shows the number as written until the engine loads. Astro renders phone input on the server with the engine, and its browser controller already loads separately.",
+      "migration": "Tests and code that read a React or Elements phone input's validity, e164 or formatted number right after rendering or typing must await loadLumenPhoneEngine from @santi020k/lumen-core/phone-loader first, or wait for the next change report. A React server that renders with renderToString or renderToStaticMarkup should await loadLumenPhoneEngine before rendering. In browser code, import country helpers from @santi020k/lumen-core/phone-loader rather than @santi020k/lumen-core/phone.",
+      "packages": ["@santi020k/lumen-core", "@santi020k/lumen-elements", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/core/src/phone-loader.ts",
+        "packages/core/src/phone-loader.test.ts",
+        "packages/core/src/phone-countries.ts",
+        "packages/react/src/phone-engine-loading.test.ts",
+        "packages/react/src/phone-engine-server.test.ts",
+        "packages/elements/src/phone-engine-loading.test.ts"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "packages/core/README.md",
+        "packages/react/README.md",
+        "packages/elements/README.md"
+      ]
+    },
+    {
+      "id": "elements-families-on-demand",
+      "kind": "breaking",
+      "area": "elements registration",
+      "currentContract": "Lumen 6 @santi020k/lumen-elements and @santi020k/lumen-elements/define export every element constructor, and defineLumenElements defines every requested element before it returns, so registering any component, even one, loads the chart and phone element code with the rest of the catalog.",
+      "replacement": "Lumen 7 moves the sixteen chart elements to @santi020k/lumen-elements/charts, which exports their constructors, defineLumenChartElements, lumenChartElementNames and lumenChartElementDefinitions, and the phone input with lumen-country-flag and lumen-phone-number to @santi020k/lumen-elements/phone, which exports their constructors and defineLumenPhoneElements. defineLumenElements keeps its signature and still accepts every catalog name: it defines the other elements at once and loads the chart or phone module the first time it registers one of them, defining those tags when the module arrives. A module that fails to load is reported through reportError and requested again by the next registration. Every element passes properties set before it was defined to its setters once it upgrades. lumenElementDefinitions lists only the elements the define module registers itself.",
+      "migration": "Import chart and phone element constructors from @santi020k/lumen-elements/charts and @santi020k/lumen-elements/phone instead of the Elements root or /define entry; lumen doctor reports each as moved-elements-export. Code that checks instanceof or reads a chart or phone element right after registering should register it with defineLumenChartElements or defineLumenPhoneElements, which define their elements at once, or await customElements.whenDefined for the tag. Combine lumenElementDefinitions with lumenChartElementDefinitions and LumenPhoneInputElement where code lists the full catalog.",
+      "packages": ["@santi020k/lumen-elements", "@santi020k/lumen"],
+      "evidence": [
+        "packages/elements/src/chart-elements.ts",
+        "packages/elements/src/phone-elements.ts",
+        "packages/elements/src/deferred-elements.test.ts",
+        "packages/elements/src/index.test.ts",
+        "packages/lumen/src/v7-removals.ts",
+        "packages/lumen/src/integration-diagnostics.test.ts"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "packages/elements/README.md",
+        "docs/data-visualization.md",
+        "packages/lumen/README.md"
+      ]
+    },
+    {
+      "id": "theme-script",
+      "kind": "adoption",
+      "area": "theme bootstrap",
+      "currentContract": "Lumen 6 documents a pre-paint theme script in docs/ai-usage.md for each app to copy, and ThemeToggle always saves the visitor's choice, so a page can't return to following the system preference.",
+      "replacement": "Lumen 7 adds createLumenThemeScript to @santi020k/lumen-core, ThemeScript at @santi020k/lumen-astro/theme-script and in @santi020k/lumen-react and its /server entry, and a system option on ThemeToggle, useThemeToggle and lumen-theme-toggle. The script applies the saved or system theme before first paint, follows the system until the visitor chooses, maps legacy saved values, keeps theme-color in step and themes pages during Astro view transitions. ui:theme-change details gain followsSystem, and ResolvedLumenThemeToggleOptions gains system.",
+      "migration": "Replace a copied pre-paint script with ThemeScript, or with the createLumenThemeScript string in Elements pages, using the storage key and theme names of the page's ThemeToggle. Code that builds a ResolvedLumenThemeToggleOptions object adds system.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react"
+      ],
+      "evidence": [
+        "packages/core/src/theme-script.ts",
+        "packages/core/src/theme-script.test.ts",
+        "packages/core/src/theme-toggle.test.ts",
+        "packages/astro/runtime/ThemeScript.astro",
+        "packages/react/src/theme-script.tsx"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md"
+      ]
+    },
+    {
+      "id": "data-table-loading",
+      "kind": "breaking",
+      "area": "DataTable loading state",
+      "currentContract": "Lumen 6 sets aria-busy on the DataTable wrapper while rows load, including when the component renders the table from columns.",
+      "replacement": "For generated rows, Lumen 7 marks the table itself busy so the adjacent status can announce the loading label immediately. Wrappers around authored children keep their original behavior.",
+      "migration": "Keep using loading. If tests or custom CSS inspect the wrapper, target .ui-data-table > table[aria-busy=true] for generated tables. Check the status text separately.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
+      ],
+      "evidence": [
+        "packages/astro/table-markup.test.ts",
+        "packages/elements/src/table-polish.test.ts",
+        "packages/react/src/data-table-states.test.tsx",
+        "packages/dioxus/tests/data_table_states.rs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md"]
+    },
+    {
+      "id": "table-cell-part",
+      "kind": "adoption",
+      "area": "Table cells",
+      "currentContract": "Lumen 6 asks Table consumers to write ui-table__cell--title, --trailing, --actions, --meta, --wide and --secondary classes, data-numeric attributes and ui-table__label spans on native cells.",
+      "replacement": "Lumen 7 adds TableCell to @santi020k/lumen-astro and @santi020k/lumen-react, and resolveLumenTableCellClasses with LumenTableCellOptions to @santi020k/lumen-core. TableCell renders the native td, or a th with header, and writes those classes and attributes from its record, secondary, numeric and label props. A column header keeps only title and secondary; a row header takes every record slot. Elements and Dioxus keep the classes on native cells, because a custom element can't sit in a table row.",
+      "migration": "In Astro and React, replace td and th cells that carry ui-table__cell--* classes, data-numeric or a ui-table__label span with TableCell and its record, secondary, numeric, label and header props. The classes keep working, so the change can land one table at a time.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-astro", "@santi020k/lumen-core", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/core/src/table.ts",
+        "packages/core/src/table.test.ts",
+        "packages/astro/components/TableCell.astro",
+        "packages/astro/table-markup.test.ts",
+        "packages/react/src/table-cell.tsx",
+        "packages/react/src/table-cell.test.ts"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/consumer-ui-recipes.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/react/README.md"
+      ]
+    },
+    {
+      "id": "react-combobox-options",
+      "kind": "adoption",
+      "area": "React Combobox",
+      "currentContract": "Lumen 6 React Combobox accepts only string options, while Astro accepts { value, label, disabled } objects, and neither offers a clear action or a no-match message.",
+      "replacement": "Lumen 7 React Combobox takes strings or ComboboxOption objects. The list shows labels, typing filters by label or value, choosing an option writes its value, and disabled options are skipped. clearLabel adds an in-field clear button and emptyMessage a polite no-match status. ComboboxProps.options widens to readonly (ComboboxOption | string)[], and the Combobox styles now depend on Button.",
+      "migration": "No change is needed for string options. Replace a hand-built value and label combobox with ComboboxOption objects, and add clearLabel and emptyMessage where the control needs them. Code that reads ComboboxProps['options'] as string[] handles option objects.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/react/src/combobox.tsx",
+        "packages/react/src/combobox.test.ts",
+        "packages/react/src/combobox-options.test.tsx"
+      ],
+      "docs": ["docs/ai-usage.md", "docs/releases/v7.0.0.md", "packages/react/README.md"]
+    },
+    {
+      "id": "combobox-select-mode",
+      "kind": "adoption",
+      "area": "Combobox select mode",
+      "currentContract": "Lumen 6 Combobox always submits the typed text, so a searchable choice that submits an option value, shows its label and reverts stray text has to be rebuilt by each application.",
+      "replacement": "Lumen 7 Combobox mode=\"select\" (Astro, React, Dioxus) or a hidden input[data-ui-combobox-value] (Elements and the core controller) shows the chosen option's label, submits its value from a hidden input under name, reverts typed text when the list closes, and clears the choice when the text is emptied. React adds onValueChange, and core exports resolveLumenComboboxMode, lumenComboboxModes and lumenComboboxValueSelector.",
+      "migration": "No change is needed for text mode, which stays the default. Replace a hand-built searchable select with mode=\"select\", move its name to the Combobox, and pass option values as value or defaultValue. In React, read choices from onValueChange instead of onChange.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
+      ],
+      "evidence": [
+        "packages/core/src/combobox.ts",
+        "packages/core/src/combobox.test.ts",
+        "packages/astro/components/Combobox.astro",
+        "packages/astro/combobox.test.ts",
+        "packages/react/src/combobox.tsx",
+        "packages/react/src/combobox-options.test.tsx",
+        "packages/elements/src/components/combobox.ts",
+        "packages/elements/src/granular.test.ts"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/core/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md"
+      ]
+    },
+    {
+      "id": "combobox-clear-and-empty-message",
+      "kind": "adoption",
+      "area": "Combobox clear button and no-match message",
+      "currentContract": "Lumen 6 Combobox offers no clear action or no-match message, so Astro, Elements and Dioxus applications build them by hand.",
+      "replacement": "Lumen 7 Astro Combobox takes clearLabel and emptyMessage, and lumen-dioxus takes clear_label and empty_message, as React does. The core controller behind Astro and Elements reads an authored [data-ui-combobox-clear] button and a [data-ui-combobox-empty] status that carries data-message. The button shows while an editable field has text and empties the text, or the choice in select mode; the status replaces the list while a typed query matches no option.",
+      "migration": "No change is needed. Replace a hand-built clear button or no-match message with clearLabel and emptyMessage, or in Elements with the documented markup.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "lumen-dioxus"
+      ],
+      "evidence": [
+        "packages/core/src/combobox.ts",
+        "packages/core/src/combobox.test.ts",
+        "packages/astro/components/Combobox.astro",
+        "packages/astro/combobox.test.ts",
+        "packages/elements/src/components/combobox.ts",
+        "packages/elements/src/granular.test.ts",
+        "packages/dioxus/src/inputs/combobox.rs",
+        "packages/dioxus/tests/inputs_combobox_behavior.rs"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/dioxus/docs/components/inputs.md",
+        "packages/elements/README.md"
+      ]
+    },
+    {
+      "id": "workspace-panel-component",
+      "kind": "adoption",
+      "area": "Workspace panels",
+      "currentContract": "In Lumen 6, consumers pair CSS with hand-written workspace markup. The 6.2 React source includes styles/workspace-panel.css and documents an application-owned heading ID.",
+      "replacement": "Lumen 7 adds WorkspacePanel to @santi020k/lumen-astro, @santi020k/lumen-react and lumen-dioxus, lumen-workspace-panel to @santi020k/lumen-elements, and resolveLumenWorkspacePanelLayout with getLumenWorkspacePanelBodyClasses to @santi020k/lumen-core. The panel is a section named by its title, with description, actions, padded, headingLevel and layout=\"rail\" props. The rules ship as the workspace-panel component stylesheet in every web adapter, and they match data-slot parts as well as classes. SwiftUI, Compose, React Native and the ArkUI pilot expose LumenWorkspacePanel with a responsive side heading. Native navigation can also use a vertical rail.",
+      "migration": "Move heading text to title, supporting copy to description and controls to actions. Web consumers import styles/components/workspace-panel.css. The legacy React stylesheet path remains available. Use layout=\"rail\" in React Native or the rail option in SwiftUI, Compose and ArkUI. Keep the same selected destination across bar and rail layouts.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus",
+        "@santi020k/lumen-react-native",
+        "LumenUI",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-arkui"
+      ],
+      "evidence": [
+        "packages/core/src/headers.ts",
+        "packages/core/src/headers.test.ts",
+        "packages/astro/components/WorkspacePanel.astro",
+        "packages/astro/headers.test.ts",
+        "packages/react/src/server-components.tsx",
+        "packages/react/src/headers.test.tsx",
+        "packages/react/src/workspace-panel-styles.test.ts",
+        "packages/elements/src/components/workspace-panel.ts",
+        "packages/elements/src/components/workspace-panel.test.ts",
+        "packages/dioxus/src/layout/headers.rs",
+        "packages/dioxus/tests/parity_layout.rs",
+        "packages/react-native/src/workspace-panel.tsx",
+        "packages/swift/Sources/LumenUI/WorkspacePanel.swift",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/Settings.kt",
+        "packages/arkui/src/main/ets/components/LumenWorkspacePanel.ets"
+      ],
+      "docs": [
+        "docs/ai-usage.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md",
+        "packages/react-native/README.md",
+        "packages/swift/README.md",
+        "packages/compose/README.md",
+        "packages/arkui/README.md"
+      ]
+    },
+    {
+      "id": "section-header-help",
+      "kind": "adoption",
+      "area": "Section headers",
+      "currentContract": "Applications supply their own help controls alongside a section heading.",
+      "replacement": "SectionHeader offers a localized help trigger and either a popover or an inline disclosure. Dioxus Native uses an inline disclosure.",
+      "migration": "Supply help and helpLabel in Astro and React, help and help-label in Elements, or help and help_label in Dioxus. Use .sectionHelp in SwiftUI, LumenHelpTopic in Compose, a help object in React Native and helpLabel with helpMessage in ArkUI.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus",
+        "@santi020k/lumen-react-native",
+        "LumenUI",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-arkui"
+      ],
+      "evidence": [
+        "packages/core/src/headers.ts",
+        "packages/astro/components/SectionHeader.astro",
+        "packages/react/src/server-components.tsx",
+        "packages/elements/src/components/headers.ts",
+        "packages/dioxus/src/layout/headers.rs",
+        "packages/swift/Sources/LumenUI/StructuredComponents.swift",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/StructuredComponents.kt",
+        "packages/react-native/src/structured-components.tsx",
+        "packages/arkui/src/main/ets/components/LumenSectionHeader.ets",
+        "tests/a11y/component-interactions.spec.ts"
+      ],
+      "docs": [
+        "docs/releases/v7.0.0.md",
+        "packages/react-native/README.md",
+        "packages/swift/README.md",
+        "packages/compose/README.md",
+        "packages/arkui/README.md"
+      ]
+    },
+    {
+      "id": "support-feedback-recipe",
+      "kind": "adoption",
+      "area": "Feedback forms",
+      "currentContract": "Consumers build a feedback form from individual fields and buttons.",
+      "replacement": "The CLI installs editable Astro, React and Elements forms. The native adapter guides show how to retain a failed draft and display an error.",
+      "migration": "Run lumen add support-feedback with --target astro, react or elements. Supply the application endpoint, validate message on the server and retain the draft on failure. In native applications keep request and retry state in the screen.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-react-native",
+        "LumenUI",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-arkui"
+      ],
+      "evidence": [
+        "packages/lumen/templates/astro/support-feedback/src/lumen/support-feedback.astro",
+        "packages/lumen/templates/react/support-feedback/src/lumen/support-feedback.tsx",
+        "packages/lumen/templates/elements/support-feedback/src/lumen/support-feedback.html",
+        "packages/lumen/templates/elements/support-feedback/src/lumen/support-feedback.ts",
+        "apps/docs/src/lib/snippets-elements.test.ts",
+        "packages/lumen/src/portable-editorial.test.ts"
+      ],
+      "docs": [
+        "docs/form-recipes.md",
+        "packages/react-native/README.md",
+        "packages/swift/README.md",
+        "packages/compose/README.md",
+        "packages/arkui/README.md"
+      ]
+    },
+    {
+      "id": "error-state-not-found",
+      "kind": "adoption",
+      "area": "Error states",
+      "currentContract": "Lumen 6 ErrorState has error and offline kinds, requires a title, and has no link home, so missing pages are hand-built from Empty, headings and links.",
+      "replacement": "Lumen 7 adds kind=\"not-found\" to ErrorState in @santi020k/lumen-astro, @santi020k/lumen-react and lumen-dioxus, and the ui-error-state--not-found class to lumen-error-state in @santi020k/lumen-elements. Astro, React and Dioxus default the title to \"Page not found\" and add a description and the file-question-mark icon. homeHref and homeLabel add a primary link home before the other actions in any kind, and unsafe URLs add nothing. @santi020k/lumen-core exports resolveLumenErrorStateCopy and the not-found defaults. The other kinds keep their props and defaults.",
+      "migration": "Replace a hand-built 404 page with <ErrorState kind=\"not-found\" homeHref=\"/\" layout=\"page\" headingLevel={1} />. Pass title, description and homeLabel to localize the copy, or description=\"\" to show none. In Elements, set kind=\"not-found\" and author the copy and the link.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
+      ],
+      "evidence": [
+        "packages/core/src/error-state.ts",
+        "packages/core/src/error-state.test.ts",
+        "packages/astro/components/ErrorState.astro",
+        "packages/astro/index.test.ts",
+        "packages/react/src/components.tsx",
+        "packages/react/src/components.test.ts",
+        "packages/elements/src/define.ts",
+        "packages/elements/src/index.test.ts",
+        "packages/dioxus/src/overlays/states.rs",
+        "packages/dioxus/tests/parity_overlays.rs"
+      ],
+      "docs": [
+        "docs/error-handling.md",
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md"
+      ]
+    },
+    {
+      "id": "site-footer-group-colophon",
+      "kind": "adoption",
+      "area": "Site footer",
+      "currentContract": "Lumen 6 SiteFooter documents footer groups as hand-written data-slot=\"site-footer-group\" elements with their own heading and list, and puts the copyright line in the legal row next to legal links.",
+      "replacement": "Lumen 7 adds SiteFooterGroup to @santi020k/lumen-astro, @santi020k/lumen-react and lumen-dioxus, and lumen-site-footer-group to @santi020k/lumen-elements. It renders a titled heading, h2 by default or headingLevel, and a list from links or li children, leaving out blank labels and unsafe URLs. SiteFooter adds a colophon slot or prop, and a site-footer-colophon part in Elements, that opens the bottom row before the legal links. @santi020k/lumen-core exports resolveLumenSiteFooterLinks. Footers without a colophon render the same markup as before.",
+      "migration": "Replace each data-slot=\"site-footer-group\" element with SiteFooterGroup, moving the heading text to title and the links to links or li children, and move the copyright line from legal to colophon. Hand-written groups keep their styles, so the change can land one footer at a time.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "lumen-dioxus"
+      ],
+      "evidence": [
+        "packages/core/src/site-footer.ts",
+        "packages/core/src/site-footer.test.ts",
+        "packages/astro/components/SiteFooter.astro",
+        "packages/astro/components/SiteFooterGroup.astro",
+        "packages/astro/site-chrome.test.ts",
+        "packages/react/src/server-components.tsx",
+        "packages/react/src/site-chrome.test.tsx",
+        "packages/elements/src/components/site-chrome.ts",
+        "packages/elements/src/components/site-chrome.test.ts",
+        "packages/dioxus/src/navigation/chrome.rs",
+        "packages/dioxus/tests/parity_navigation.rs"
+      ],
+      "docs": [
+        "docs/releases/v7.0.0.md",
+        "packages/astro/README.md",
+        "packages/elements/README.md",
+        "packages/react/README.md"
+      ]
+    },
+    {
+      "id": "type-roles-page-rhythm",
+      "kind": "adoption",
+      "area": "Typography and spacing",
+      "currentContract": "Lumen 6 has no type roles: component CSS sets about 250 literal font sizes, Typography has no variants, headings change face only through Paper's own rules, and spacing stops at 3xl with no role for the space between page bands.",
+      "replacement": "Lumen 7 adds typography.text-style to the canonical tokens, with eleven roles that the web exposes as --ui-text-<role> and --ui-text-<role>-leading and that every component reads. Typography takes a variant in Astro, React, Elements and Dioxus. Heading slots use --ui-font-heading, which Paper sets to its serif. Spacing gains 4xl, 5xl and a fluid page role, Stack and Grid take those gaps, and Hero's block padding uses page. Core exports lumenTextRoles, lumenTextStyles and normalizeLumenTextRole, and the native adapters gain text size, line height and spacing constants. SwiftUI, Compose, React Native and ArkUI can set headingFamily independently. It follows the body family by default.",
+      "migration": "No code change is required. Replace literal font sizes in application CSS with the role variables or Typography variant, and update screenshot baselines for Paper pages and phone-width heroes.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-react-native",
+        "@santi020k/lumen-tokens",
+        "lumen-dioxus",
+        "LumenUI",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-arkui"
+      ],
+      "evidence": [
+        "tokens/lumen.tokens.json",
+        "scripts/lib/type-scale.mjs",
+        "scripts/type-scale.test.mjs",
+        "scripts/spacing-tokens.test.mjs",
+        "packages/core/src/tokens.ts",
+        "packages/react/src/server.test.ts",
+        "packages/elements/src/content-flow.test.ts",
+        "packages/dioxus/src/content/text.rs"
+      ],
+      "docs": [
+        "docs/styling-contract.md",
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/react-native/README.md",
+        "packages/swift/README.md",
+        "packages/compose/README.md",
+        "packages/arkui/README.md"
+      ]
+    },
+    {
+      "id": "dioxus-fonts-opt-in",
+      "kind": "breaking",
+      "area": "Dioxus fonts",
+      "currentContract": "Lumen 6 lumen-dioxus embeds the theme fonts, Inter, Manrope, Bricolage Grotesque, Montserrat and Geist, in LUMEN_CSS as WOFF2 data URLs, so every app that renders LumenStyles compiles in a 1.70 MB stylesheet, whatever fonts its theme uses.",
+      "replacement": "Lumen 7 leaves font faces out of LUMEN_CSS. The optional fonts feature provides six families in LUMEN_FONTS_CSS, with each face declared once. LumenStyles renders the second stylesheet when the feature is enabled.",
+      "migration": "To keep the Lumen 6 look, enable the fonts feature: lumen-dioxus = { version = \"7.0\", features = [\"fonts\"] }. An app that loads LUMEN_CSS itself also loads LUMEN_FONTS_CSS. Dioxus Native has no font loader, so it draws the theme faces only with the feature; web, desktop and mobile apps can load the fonts another way.",
+      "packages": ["lumen-dioxus"],
+      "evidence": [
+        "scripts/generate-dioxus-css.mjs",
+        "scripts/generate-dioxus-css.test.mjs",
+        "packages/dioxus/src/lib.rs",
+        "packages/dioxus/tests/styles.rs"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/dioxus/README.md",
+        "packages/dioxus/CHANGELOG.md"
+      ]
+    },
+    {
+      "id": "gpui-palette-types",
+      "kind": "breaking",
+      "area": "GPUI palette types",
+      "currentContract": "Lumen 6 uses LumenColor for generated colors and LumenOwnedColor for runtime colors. LumenColor stores a hex string and takes it as the first argument to rgb and rgba.",
+      "replacement": "The same LumenColor and LumenPalette types work with preset and custom themes. LumenOwnedColor and LumenOwnedPalette remain as aliases.",
+      "migration": "Drop the hex argument from LumenColor::rgb and LumenColor::rgba. Replace color.hex with color.to_hex_string() and remove conversions between owned and preset types.",
+      "packages": ["lumen-gpui-theme", "lumen-gpui", "lumen-gpui-ce"],
+      "evidence": [
+        "packages/gpui-theme/src/color.rs",
+        "packages/gpui-theme/src/palette.rs",
+        "packages/gpui-theme/tests/themes.rs",
+        "packages/gpui-ce/src/theme.rs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/gpui-theme/README.md"]
+    },
+    {
+      "id": "gpui-ce-icon-feature",
+      "kind": "breaking",
+      "area": "GPUI CE icon assets",
+      "currentContract": "Disabling the default features of lumen-gpui-ce still includes the complete Lucide catalog in Lumen 6.",
+      "replacement": "Lumen 7 enables fonts and icons by default. Without icons, CE bundles the subset used by its widgets.",
+      "migration": "If your application disables default features and uses other Lucide glyphs, explicitly enable the icons feature. Chain local assets with LumenAssets::with_fallback.",
+      "packages": ["lumen-gpui-ce", "lumen-gpui-theme"],
+      "evidence": [
+        "packages/gpui-ce/Cargo.toml",
+        "packages/gpui-theme/src/icons/mod.rs",
+        "scripts/generate-gpui-icons.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/gpui-ce/README.md"]
+    },
+    {
+      "id": "dioxus-locale-routes",
+      "kind": "breaking",
+      "area": "Dioxus language routes",
+      "currentContract": "LanguageToggleLocale struct literals in Lumen 6 have label and value fields.",
+      "replacement": "The optional href field supplies a translation URL. The constructor continues to default to in-place changes.",
+      "migration": "Use LanguageToggleLocale::new(label, value) or add href: None to struct literals. Add .href(url) to link translations and segmented: true to show every language.",
+      "packages": ["lumen-dioxus"],
+      "evidence": ["packages/dioxus/src/navigation/theme.rs", "packages/dioxus/tests/parity_navigation.rs"],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/dioxus/docs/components/navigation.md"]
+    },
+    {
+      "id": "gpui-kit-1",
+      "kind": "breaking",
+      "area": "GPUI application setup",
+      "currentContract": "Lumen 6 uses gpui-kit 0.12 and gpui-pre. Opening a window returns a result immediately.",
+      "replacement": "Lumen 7 pairs lumen-gpui with gpui-kit 1.0, which uses gpui 0.3. The Linux backend requires Rust 1.95 or newer. The window builder must be 'static and open_window returns a task.",
+      "migration": "Upgrade gpui-kit and lumen-gpui together. Import GPUI types from gpui_kit and move owned values into the window builder. Await the task to use the handle, or import gpui_kit::TaskExt and call .detach_and_log_err(cx) to let the window open in the background.",
+      "packages": ["lumen-gpui"],
+      "evidence": [
+        "packages/gpui/Cargo.toml",
+        "packages/gpui/examples/workbench.rs",
+        "packages/gpui/tests/components.rs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/gpui/README.md"]
+    },
+    {
+      "id": "gpui-desktop-controls",
+      "kind": "adoption",
+      "area": "GPUI desktop controls",
+      "currentContract": "Lumen 6 provides themes, a picker and AI widgets for gpui-kit. Desktop apps build their own form controls and toolbar menus or import them from gpui-component.",
+      "replacement": "Lumen 7 exports 21 core controls from lumen_gpui and its prelude, including Tree, Button, Input, Segmented and DropdownMenu. The controls use the active gpui-kit theme.",
+      "migration": "Use explicit imports or aliases when both preludes name a control. Pass compact(true) to Segmented for a narrow toolbar and keep the same SelectOption values and on_value_change handler. Existing gpui-kit controls can stay in place.",
+      "packages": ["lumen-gpui"],
+      "evidence": [
+        "packages/gpui/src/lib.rs",
+        "packages/gpui/src/components/tree.rs",
+        "packages/gpui/src/components/segmented.rs",
+        "packages/gpui/src/components/dropdown_menu.rs",
+        "packages/gpui/tests/components.rs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/gpui/README.md"]
+    },
+    {
+      "id": "react-hook-form-peer",
+      "kind": "breaking",
+      "area": "React Hook Form",
+      "currentContract": "The Lumen 6 React Hook Form adapter accepts Lumen React 4, 5 and 6.",
+      "replacement": "The Lumen 7 adapter requires @santi020k/lumen-react ^7.0.0.",
+      "migration": "Upgrade @santi020k/lumen-react-hook-form and @santi020k/lumen-react together. Keep the adapter on major 6 while the application uses Lumen React 4, 5 or 6.",
+      "packages": ["@santi020k/lumen-react-hook-form", "@santi020k/lumen-react"],
+      "evidence": [
+        "packages/react-hook-form/package.json",
+        "scripts/react-hook-form-consumer.mjs",
+        "scripts/smoke-consumer-packages.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/react-hook-form/README.md"]
+    },
+    {
+      "id": "cli-typescript-peer",
+      "kind": "breaking",
+      "area": "cli dependencies",
+      "currentContract": "Lumen 6 @santi020k/lumen depends on typescript and imports it when the root entry or CLI loads, so every install of the umbrella package pulls in TypeScript.",
+      "replacement": "Lumen 7 lists typescript ^5.9.0 || ^6.0.0 as an optional peer dependency of @santi020k/lumen and loads it on the first source parse. Importing the package or running a command that parses no source doesn't load it.",
+      "migration": "Install typescript@6 or keep a supported TypeScript 5.9 compiler API. Projects using tsc 7 need a compatible compiler API under the typescript package name. lumen doctor, add, audit-consumer and rollout, and the diagnostics APIs behind them, stop with an install hint when it is missing.",
+      "packages": ["@santi020k/lumen"],
+      "evidence": [
+        "packages/lumen/package.json",
+        "packages/lumen/src/typescript-runtime.ts",
+        "packages/lumen/src/typescript-runtime.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/lumen/README.md"]
+    },
+    {
+      "id": "retired-v5-migration",
+      "kind": "breaking",
+      "area": "cli migrations",
+      "currentContract": "The Lumen 6 CLI runs lumen migrate v5 with its --dependencies rollout from the bundled v5-migration.json contract, @santi020k/lumen exports migrateLumenVersion and formatLumenVersionMigration with their types, lumen rollout and audit-consumer accept a 5.0.0 target from the bundled v5 publication graph, and the MCP migration tool serves 5.0.0 and 6.0.0 contracts.",
+      "replacement": "Lumen 7 lumen migrate runs no migration and names the CLI that still ships each one: v2 to v4 in Lumen 5, v5 in Lumen 6. The programmatic exports, the --dependencies option, v5-migration.json and registry/lumen-5-contract.json are removed; a 5.x rollout or audit target points to the Lumen 6 CLI. The MCP migration tool serves 6.0.0 and 7.0.0, with 7.0.0 as the default. lumen audit-consumer --version 7.0.0 adds the moved phone import findings and, for consumers below Lumen 6, the v6 behavior reviews.",
+      "migration": "Finish the v5 migration with npx @santi020k/lumen@6 migrate v5 before upgrading a Lumen 4 consumer. Replace migrateLumenVersion calls with the Lumen 6 CLI. For Lumen 6 and 7, run lumen doctor and lumen audit-consumer . --version 7.0.0.",
+      "packages": ["@santi020k/lumen", "@santi020k/lumen-mcp"],
+      "evidence": [
+        "packages/lumen/src/retired-migrations.ts",
+        "packages/lumen/src/retired-migrations.test.ts",
+        "packages/lumen/src/consumer-upgrade-audit.test.ts",
+        "packages/mcp/src/migration.ts",
+        "packages/mcp/src/migration.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/lumen/README.md", "packages/mcp/README.md"]
+    },
+    {
+      "id": "react-native-icon-catalog-subpath",
+      "kind": "breaking",
+      "area": "react native icons",
+      "currentContract": "Lumen 6 @santi020k/lumen-react-native exports lumenIcons, lumenIconNames, getLumenIconGraphic and LumenIconName from its root entry. The root LumenIcon and LumenIconButton take a catalog name or a graphic, and LumenToggleButton, LumenToggleGroup items, LumenCheckboxCard, LumenRadioCardGroup options, LumenSpeedDial actions and LumenAttachment take icon names, LumenNavigationBar items take iconName and selectedIconName, and LumenStatusBar takes iconName. Metro doesn't tree-shake, so any app that imports the root entry bundles all 2,723 icons.",
+      "replacement": "Lumen 7 serves the catalog, and LumenIcon and LumenIconButton that draw by name, from @santi020k/lumen-react-native/icons. The root LumenIcon and LumenIconButton take an icon graphic only, as /graphics does, and every root component icon prop takes a LumenIconGraphic: LumenNavigationBar items keep icon and selectedIcon, and LumenStatusBar takes icon. Root components import only the icons they draw.",
+      "migration": "Use the react-native-icons codemod to preview static name props on LumenIcon and LumenIconButton. Pass per-icon graphics such as LumenSearchIconGraphic from @santi020k/lumen-react-native/icons/search to icon props. Code that picks icons by name at runtime imports LumenIcon, lumenIcons or getLumenIconGraphic from @santi020k/lumen-react-native/icons. TypeScript reports each name left at the root, and lumen doctor reports moved-react-native-export for each moved import.",
+      "packages": ["@santi020k/lumen-react-native", "@santi020k/lumen"],
+      "evidence": [
+        "packages/react-native/src/icons.ts",
+        "packages/react-native/src/icon-catalog.tsx",
+        "packages/react-native/src/primitives.tsx",
+        "packages/react-native/src/root-entry-graph.test.ts",
+        "packages/react-native/src/icon-usage.test.tsx",
+        "packages/lumen/src/react-native-icon-codemod.ts",
+        "packages/lumen/src/react-native-icon-codemod.test.ts",
+        "packages/lumen/src/v7-removals.ts",
+        "packages/lumen/src/integration-diagnostics.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/react-native/README.md", "packages/lumen/README.md"]
+    },
+    {
+      "id": "react-native-phone-subpath",
+      "kind": "breaking",
+      "area": "react native phone",
+      "currentContract": "Lumen 6 @santi020k/lumen-react-native exports LumenPhoneInput, LumenPhoneInputProps, LumenCountryFlag, LumenPhoneNumberView, createEmptyLumenPhoneNumber, getLumenPhoneCountries, getLumenPhoneCountry, resolveLumenPhoneNumber and the LumenPhoneCountry, LumenPhoneCountryOptions and LumenPhoneNumber types from its root entry, which bundles libphonenumber-js and every flag into any app. The phone field reads every flag and the phone engine synchronously.",
+      "replacement": "Lumen 7 serves the phone field, flags and country helpers from @santi020k/lumen-react-native/phone, with loadLumenPhoneEngine, getLoadedLumenPhoneEngine and the LumenPhoneEngine and LumenCountryFlagProps types. React Native web is browser code, so each flag loads with loadLumenPhoneFlagSource and the engine with loadLumenPhoneEngine. Until the engine loads, LumenPhoneInput keeps the number as typed, reports isValid false and e164 null, and shows no validation error; once it loads it formats the number and reports it again. The flag slot stays empty until its flag loads.",
+      "migration": "Import the phone field, flags, country helpers and types from @santi020k/lumen-react-native/phone. Native code that calls resolveLumenPhoneNumber imports it from @santi020k/lumen-core/phone; code that also runs on the web awaits loadLumenPhoneEngine. Tests that read validity, e164 or a flag right after rendering wait for the engine or the flag. lumen doctor reports moved-react-native-export for each moved import.",
+      "packages": ["@santi020k/lumen-react-native", "@santi020k/lumen"],
+      "evidence": [
+        "packages/react-native/src/phone.ts",
+        "packages/react-native/src/phone-components.tsx",
+        "packages/react-native/src/phone-recipes.test.ts",
+        "packages/react-native/src/root-entry-graph.test.ts",
+        "packages/lumen/src/v7-removals.ts",
+        "packages/lumen/src/integration-diagnostics.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/react-native/README.md", "packages/lumen/README.md"]
+    },
+    {
+      "id": "react-native-fonts-opt-in",
+      "kind": "breaking",
+      "area": "react native typography",
+      "currentContract": "Lumen 6 React Native themes name a bundled font: the default and Glass presets and santi020kTheme render Inter, and Classic, Luminous, Voltage, Signal, Studio and Aura render their own family with its heading weight and tracking. Apps that don't register the font show system text on iOS, and Expo can warn.",
+      "replacement": "Lumen 7 createLumenTheme takes fonts: 'system' | 'bundled', and LumenProvider a fonts prop, defaulting to 'system'. With 'system', text renders the platform font and typography that names a bundled font is ignored, with its heading weight and tracking; typography without a bundled font, the app's own family, still applies. 'bundled' restores the Lumen 6 fonts. LumenThemeScope follows the provider, and LumenTheme records the choice in fonts. No root module references a font asset.",
+      "migration": "Apps that register the bundled fonts with lumenThemeFontSources pass fonts=\"bundled\" to LumenProvider, or fonts: 'bundled' to createLumenTheme. Apps that set typography: null or never registered the fonts need no change.",
+      "packages": ["@santi020k/lumen-react-native"],
+      "evidence": [
+        "packages/react-native/src/theme.ts",
+        "packages/react-native/src/provider.tsx",
+        "packages/react-native/src/theme.test.ts",
+        "packages/react-native/src/theme-appearance.test.tsx",
+        "packages/react-native/src/root-entry-graph.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/react-native/README.md"]
+    },
+    {
+      "id": "react-native-kanban-move-detail",
+      "kind": "breaking",
+      "area": "react native kanban",
+      "currentContract": "Lumen 6 React Native LumenKanbanBoard and LumenKanbanColumn call onMove with { card, fromColumnId, toColumnId, fromIndex, toIndex }, and LumenKanbanModel.movingWithDetail takes the card, column and index.",
+      "replacement": "Lumen 7 reports the core LumenKanbanMoveDetail that web Kanban uses: { itemId, fromColumn, toColumn, beforeId?, input }. beforeId names the card the moved card lands before and is left out when it lands last; input is pointer for a drag and keyboard for the move buttons. movingWithDetail takes the input as a fourth argument, and the root entry exports LumenKanbanMoveInput.",
+      "migration": "Read the card from the controlled columns by itemId, and use beforeId instead of toIndex to place it. Pass the input to direct movingWithDetail calls.",
+      "packages": ["@santi020k/lumen-react-native"],
+      "evidence": [
+        "packages/react-native/src/kanban-recipes.ts",
+        "packages/react-native/src/kanban-recipes.test.ts",
+        "packages/react-native/src/kanban-board-components.test.tsx",
+        "packages/react-native/src/kanban-column-components.test.tsx",
+        "packages/core/src/kanban.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/react-native/README.md"]
+    },
+    {
+      "id": "compose-compile-sdk",
+      "kind": "breaking",
+      "area": "compose build requirements",
+      "currentContract": "Lumen 6 Compose and Wear OS apps can compile with Android SDK 37.0.",
+      "replacement": "Lumen 7 uses Compose BOM 2026.12.00 and requires compile SDK 37.1 or newer. The minimum device versions remain API 23 for Android and API 30 for Wear OS.",
+      "migration": "Install platforms;android-37.1 and use compileSdk { version = release(37) { minorApiLevel = 1 } } in each module using Lumen, or keep a newer compile SDK. Keep the existing minSdk and targetSdk.",
+      "packages": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-fonts",
+        "com.santi020k:lumen-compose-icons",
+        "com.santi020k:lumen-compose-phone",
+        "com.santi020k:lumen-compose-qr",
+        "com.santi020k:lumen-compose-wear"
+      ],
+      "evidence": [
+        "packages/compose/build.gradle.kts",
+        "packages/compose/wear/build.gradle.kts",
+        "registry/native-components.json"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/native-compatibility.md", "docs/releases/v7.0.0.md"]
+    },
+    {
+      "id": "compose-artifact-split",
+      "kind": "breaking",
+      "area": "compose artifacts",
+      "currentContract": "com.santi020k:lumen-compose ships the theme and components together with every catalog icon drawable, the phone field with libphonenumber and 259 flag images, the QR code view with zxing, and five bundled variable fonts. com.santi020k:lumen-compose-wear depends on all of it.",
+      "replacement": "Lumen 7 publishes six Maven artifacts at one version. com.santi020k:lumen-compose keeps the theme, tokens and components. com.santi020k:lumen-compose-icons holds the icon catalog, com.santi020k:lumen-compose-phone holds LumenPhoneInput, LumenCountryFlag and the phone helpers, com.santi020k:lumen-compose-qr holds LumenQRCode and encodeLumenQRCode, and com.santi020k:lumen-compose-fonts holds the bundled fonts. Each add-on exposes the foundation. lumen-compose-wear depends on the foundation only. The Kotlin package stays com.santi020k.lumen, so imports do not change.",
+      "migration": "Add com.santi020k:lumen-compose-phone, lumen-compose-qr, lumen-compose-icons or lumen-compose-fonts at the same version for each surface the app uses. An app that uses none of them keeps the single lumen-compose dependency.",
+      "packages": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-fonts",
+        "com.santi020k:lumen-compose-icons",
+        "com.santi020k:lumen-compose-phone",
+        "com.santi020k:lumen-compose-qr",
+        "com.santi020k:lumen-compose-wear"
+      ],
+      "evidence": [
+        "packages/compose/settings.gradle.kts",
+        "packages/compose/build.gradle.kts",
+        "packages/compose/icons/build.gradle.kts",
+        "packages/compose/phone/build.gradle.kts",
+        "packages/compose/qr/build.gradle.kts",
+        "packages/compose/fonts/build.gradle.kts",
+        "packages/compose/wear/build.gradle.kts",
+        "apps/playground-android/app/build.gradle.kts",
+        "scripts/check-maven-release-artifacts.mjs"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/compose/README.md",
+        "packages/compose/wear/README.md"
+      ]
+    },
+    {
+      "id": "compose-icon-resources",
+      "kind": "breaking",
+      "area": "compose icons",
+      "currentContract": "Compose components take LumenIconName, a value class over the icon name. LumenIconName.entries lists all 2,723 names, and drawing one looks its drawable up by name, so R8 keeps every catalog drawable in an app that draws any icon.",
+      "replacement": "Compose components take LumenIconResource, a value class over a drawable resource id. lumen-compose-icons exposes each catalog icon as a direct reference, such as LumenIcons.Search, so R8 keeps only the icons an app references. LumenIconResource(R.drawable.x) wraps an app drawable. The name lookup moves to LumenIconCatalog in lumen-compose-icons and needs an explicit @OptIn(LumenIconCatalogApi::class), because it keeps every icon. Components draw their own chrome from a small internal set. Icon parameter names do not change.",
+      "migration": "Add com.santi020k:lumen-compose-icons, replace LumenIconName.X with LumenIcons.X and the LumenIconName type with LumenIconResource. Replace LumenIconName.entries and name lookups with LumenIconCatalog.names and LumenIconCatalog.resource(name) under @OptIn(LumenIconCatalogApi::class).",
+      "packages": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-icons",
+        "com.santi020k:lumen-compose-wear"
+      ],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/LumenIconResource.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/LumenChromeIcons.generated.kt",
+        "packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIcons.generated.kt",
+        "packages/compose/icons/src/main/kotlin/com/santi020k/lumen/LumenIconCatalog.generated.kt",
+        "packages/compose/icons/src/test/kotlin/com/santi020k/lumen/LumenIconsTest.kt",
+        "packages/compose/src/test/kotlin/com/santi020k/lumen/ChromeIconSetTest.kt",
+        "scripts/generate-platform-icons.mjs"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "compose-system-font",
+      "kind": "breaking",
+      "area": "compose typography",
+      "currentContract": "lumen-compose bundles Inter, Manrope, Bricolage Grotesque, Montserrat and Geist. LumenThemeTypography carries a fontResource, and every named theme draws its bundled family on Android 8.0 and later.",
+      "replacement": "Themes draw the system font by default. LumenThemeTypography replaces fontResource with optional fontFamily and headingFamily values. Headings follow the body family by default. lumen-compose-fonts bundles six families, including JetBrains Mono, and adds LumenFonts.fontFamily, LumenThemeTypography.withBundledFont(), LumenNamedTheme.withBundledFont() and lumenBundledTypography().",
+      "migration": "Keep the system font, or add com.santi020k:lumen-compose-fonts and pass theme.withBundledFont() to LumenTheme. Replace LumenThemeTypography(family, weight, tracking, fontResource) with LumenThemeTypography(family, weight, tracking, fontFamily).",
+      "packages": [
+        "com.santi020k:lumen-compose",
+        "com.santi020k:lumen-compose-fonts",
+        "com.santi020k:lumen-compose-wear"
+      ],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/LumenTheme.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/NamedThemes.generated.kt",
+        "packages/compose/fonts/src/main/kotlin/com/santi020k/lumen/LumenFonts.kt",
+        "packages/compose/fonts/src/test/kotlin/com/santi020k/lumen/LumenFontsTest.kt",
+        "packages/compose/src/test/kotlin/com/santi020k/lumen/NamedThemeTest.kt",
+        "scripts/generate-platform-fonts.mjs"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/compose/README.md",
+        "packages/compose/wear/README.md"
+      ]
+    },
+    {
+      "id": "compose-enabled-parameters",
+      "kind": "breaking",
+      "area": "compose parameters",
+      "currentContract": "Most Compose composables take enabled: Boolean = true, while LumenPromptComposer, LumenMessageActions, LumenPromptSuggestions, LumenApprovalCard, LumenCarousel, LumenColorPicker, LumenToggleButton, LumenToggleGroup, LumenCheckboxGroup, LumenCheckboxCard, LumenRadioCardGroup, LumenMentions, LumenThemeToggle, LumenLanguageToggle and LumenListBox take disabled: Boolean = false.",
+      "replacement": "Those 15 composables take enabled: Boolean = true, like Material 3 and the rest of Lumen. Option models such as LumenToggleOption keep their disabled property.",
+      "migration": "Replace disabled = value with enabled = !value on those composables.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/AIComponents.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/UtilityFormComponents.kt",
+        "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/AIComponentsAccessibilityTest.kt",
+        "packages/compose/api/lumen-compose.api"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "compose-slider",
+      "kind": "breaking",
+      "area": "compose slider",
+      "currentContract": "LumenSlider uses brand for its active track and thumb. A visible row carries the label and the slider exposes its formatted value.",
+      "replacement": "LumenSlider adds tone and showsLabel with defaults. The slider owns its accessible name and value, including when its heading is hidden.",
+      "migration": "Recompile libraries that call LumenSlider for its new JVM signature. Remove duplicate container descriptions. Use showsLabel = false for a custom heading and set tone to a LumenMetricTone if needed.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/AdditionalComponents.kt",
+        "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/AccessibilityTest.kt",
+        "packages/compose/api/lumen-compose.api"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "compose-orientation",
+      "kind": "breaking",
+      "area": "compose layout",
+      "currentContract": "LumenButtonGroup, LumenCheckboxGroup, LumenRadioCardGroup, LumenDivider and LumenToolbar take one of four Lumen enums: LumenButtonGroupOrientation, LumenChoiceOrientation, LumenDividerOrientation and LumenToolbarOrientation.",
+      "replacement": "They take androidx.compose.foundation.gestures.Orientation, and the four enums are removed. The default orientation of each composable does not change.",
+      "migration": "Replace LumenButtonGroupOrientation, LumenChoiceOrientation, LumenDividerOrientation and LumenToolbarOrientation with Orientation and import androidx.compose.foundation.gestures.Orientation.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/Primitives.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/UtilityComponents.kt",
+        "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/LayoutPrimitivesParityTest.kt",
+        "packages/compose/api/lumen-compose.api"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "compose-kanban-move-detail",
+      "kind": "breaking",
+      "area": "compose kanban",
+      "currentContract": "LumenKanbanBoard reports LumenKanbanMoveDetail(card, fromColumnId, toColumnId, fromIndex, toIndex), a shape no other Lumen platform uses.",
+      "replacement": "LumenKanbanMoveDetail matches the core shape: itemId, fromColumn, toColumn, beforeId and input. beforeId names the card the moved card now precedes, or is null at the end of the column. The new LumenKanbanMoveInput reports Keyboard for move buttons and Pointer for drags.",
+      "migration": "Read itemId, fromColumn and toColumn instead of card.id, fromColumnId and toColumnId. Use beforeId, or the columns passed to onColumnsChange, instead of fromIndex and toIndex.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/KanbanModels.kt",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/KanbanBoardComponents.kt",
+        "packages/compose/src/test/kotlin/com/santi020k/lumen/KanbanTest.kt",
+        "packages/compose/src/androidTest/kotlin/com/santi020k/lumen/KanbanBoardInteractionTest.kt",
+        "packages/core/src/kanban.ts"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/compose/README.md",
+        "docs/native-components.md"
+      ]
+    },
+    {
+      "id": "mcp-text-results",
+      "kind": "breaking",
+      "area": "mcp results",
+      "currentContract": "Lumen 6 MCP tools declare an output schema and return validated structuredContent beside the text. Clients such as Claude Code give the model the structured JSON instead of the text.",
+      "replacement": "Lumen 7 MCP tools return only the text, written for the model, unless the server runs with --structured, LUMEN_MCP_STRUCTURED=1, or an HTTP URL with structured=1. With that option each tool declares its output schema and returns the same structuredContent as Lumen 6.",
+      "migration": "A client that parses structuredContent adds --structured to the server arguments, sets LUMEN_MCP_STRUCTURED=1, or adds structured=1 to the hosted or HTTP URL. Clients that read the text need no change.",
+      "packages": ["@santi020k/lumen-mcp"],
+      "evidence": [
+        "packages/mcp/src/server.ts",
+        "packages/mcp/src/scope.ts",
+        "packages/mcp/src/server.test.ts",
+        "packages/mcp/src/scope.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/mcp/README.md"]
+    },
+    {
+      "id": "react-compound-parts",
+      "kind": "adoption",
+      "area": "React composition",
+      "currentContract": "Lumen 6 uses TabsPanel, an icon-size Button, explicit dialog description IDs and native table sections.",
+      "replacement": "Lumen 7 also exports TabsContent, IconButton, DialogDescription, TableHeader, TableBody and TableRow. MCP recognizes these React parts.",
+      "migration": "Keep existing markup or import the parts from the React root. Keep the native table, label IconButton and use explicit description IDs for server rendering.",
+      "packages": ["@santi020k/lumen-react", "@santi020k/lumen-mcp"],
+      "evidence": [
+        "packages/react/src/compound-parts.test.ts",
+        "packages/react/src/dialog.test.ts",
+        "packages/mcp/src/translations.test.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/react/README.md"]
+    },
+    {
+      "id": "search-dialog-modes",
+      "kind": "adoption",
+      "area": "Web search",
+      "currentContract": "Applications compose custom search fields for inline results and command shortcuts.",
+      "replacement": "Astro SearchDialog supports listbox, inline, commands, minimum query length, metadata, a clear action and a toggle shortcut.",
+      "migration": "Keep the existing modal or use inline for a search landmark. Set listbox for active descendant navigation and commands for quick actions.",
+      "packages": ["@santi020k/lumen-astro", "@santi020k/lumen-core"],
+      "evidence": ["packages/astro/components/SearchDialog.astro", "packages/core/src/search-dialog.ts"],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/astro/README.md"]
+    },
+    {
+      "id": "native-search-and-edit",
+      "kind": "adoption",
+      "area": "Native search and editing",
+      "currentContract": "Host applications compose remote search, guarded form submission and inline draft editing from lower-level controls.",
+      "replacement": "SwiftUI, React Native and Compose add LumenSearchDialog, LumenDialogForm and LumenInlineEdit. React Native web entrances render visible content during hydration.",
+      "migration": "Use the native components with a cancellable provider. Supply local labels or use the shared catalog. Leave the host responsible for application state and persistence.",
+      "packages": [
+        "LumenUI",
+        "@santi020k/lumen-react-native",
+        "com.santi020k:lumen-compose",
+        "@santi020k/lumen-tokens"
+      ],
+      "evidence": [
+        "packages/swift/Sources/LumenUI/SearchDialog.swift",
+        "packages/swift/Sources/LumenUI/DialogForm.swift",
+        "packages/swift/Sources/LumenUI/InlineEdit.swift",
+        "packages/react-native/src/form-workflows.tsx",
+        "packages/react-native/src/entrance-components.tsx",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/EditingComponents.kt",
+        "tokens/lumen.strings.json"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/swift/Recipes.md",
+        "packages/react-native/README.md",
+        "packages/compose/README.md"
+      ]
+    },
+    {
+      "id": "compose-text-and-fields",
+      "kind": "breaking",
+      "area": "Compose text and fields",
+      "currentContract": "Compiled consumers call the former text, field and selection signatures.",
+      "replacement": "LumenText supports sizing, overflow and alignment. Field overloads accept TextFieldState, transformations and line limits. Large text can stack segmented options.",
+      "migration": "Recompile consumers of LumenText, LumenTextField, LumenTextarea, LumenRadioGroup and LumenSegmentedControl. Use named parameters for ambiguous calls and set adaptive = false to retain a track.",
+      "packages": ["com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/compose/api/lumen-compose.api",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/Primitives.kt"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/compose/README.md"]
+    },
+    {
+      "id": "mono-reading-theme",
+      "kind": "adoption",
+      "area": "Named themes and design export",
+      "currentContract": "Lumen 6 offers the santi020k Mono color themes and exports paired Figma variables.",
+      "replacement": "Mono adds square corners, JetBrains Mono, compact controls and flat cards. Named palette packs export text styles, gradient paints and glow effect descriptors alongside variables.",
+      "migration": "Import styles/themes/mono.css and apply data-lumen-preset=\"mono\" for the new web style. Keep the existing santi020k-mono color themes when only colors should change. Use createLumenReadingThemePack to prepare named Figma modes.",
+      "packages": [
+        "@santi020k/lumen",
+        "@santi020k/lumen-core",
+        "@santi020k/lumen-astro",
+        "@santi020k/lumen-react",
+        "@santi020k/lumen-elements",
+        "@santi020k/lumen-react-native",
+        "@santi020k/lumen-arkui",
+        "@santi020k/lumen-tokens",
+        "LumenUI",
+        "com.santi020k:lumen-compose"
+      ],
+      "evidence": [
+        "fonts/lumen.fonts.json",
+        "packages/lumen/styles/themes/mono.css",
+        "packages/core/src/figma-theme-styles.ts",
+        "packages/core/src/theme-pack.test.ts",
+        "packages/arkui/src/main/ets/theme/NamedThemes.generated.ts"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "docs/appearance-presets.md", "docs/figma.md"]
+    },
+    {
+      "id": "dioxus-locale-data",
+      "kind": "breaking",
+      "area": "Dioxus display formatting",
+      "currentContract": "Lumen 6 links localized display formatting even with default features disabled.",
+      "replacement": "Lumen 7 enables locale-data and icon-names by default. Without locale-data, FormattedNumber, ImageComparison and MediaViewport use English display formatting.",
+      "migration": "When using default-features = false, add locale-data to retain localized display numbers. Keep icon-names for runtime icon lookup.",
+      "packages": ["lumen-dioxus"],
+      "evidence": ["packages/dioxus/Cargo.toml", "packages/dioxus/src/content/number_format.rs"],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/dioxus/README.md"]
+    },
+    {
+      "id": "rust-mono-preset",
+      "kind": "adoption",
+      "area": "Rust theme presets",
+      "currentContract": "Lumen 6 preset enums are non-exhaustive and lack a Mono variant. GPUI distributes its font files inside the theme crate.",
+      "replacement": "LumenPreset adds Mono. The GPUI fonts feature installs a separate optional lumen-gpui-fonts crate. Dioxus Native can use custom SVG palette colors.",
+      "migration": "Handle Mono explicitly where you customize preset behavior and retain the fallback arm. Retain the fonts feature for GPUI font registration and include lumen-gpui-fonts when vendoring.",
+      "packages": ["lumen-dioxus", "lumen-gpui-theme", "lumen-gpui-fonts", "lumen-gpui", "lumen-gpui-ce"],
+      "evidence": [
+        "packages/dioxus/src/theme.rs",
+        "packages/dioxus/src/charts/native_paints.rs",
+        "packages/gpui-theme/src/theme.rs",
+        "packages/gpui-fonts/Cargo.toml"
+      ],
+      "docs": [
+        "docs/migrating-v6-to-v7.md",
+        "docs/releases/v7.0.0.md",
+        "packages/dioxus/README.md",
+        "docs/gpui-release.md"
+      ]
+    },
+    {
+      "id": "dioxus-native-svg-palette",
+      "kind": "breaking",
+      "area": "Dioxus theme properties",
+      "currentContract": "In Lumen 6 a complete LumenThemeProps struct literal has no custom SVG palette field.",
+      "replacement": "Lumen 7 adds native_svg_palette for isolated SVG paints on Native. The field is optional in RSX.",
+      "migration": "In a full LumenThemeProps literal add native_svg_palette: None, or pass Some(tokens) with the ThemeBuilderTokens used for the subtree. Existing RSX calls may omit the prop.",
+      "packages": ["lumen-dioxus"],
+      "evidence": ["packages/dioxus/src/theme.rs", "packages/dioxus/src/charts/native_paints.rs"],
+      "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/dioxus/README.md"]
+    }
+  ],
+  "removedExports": [
+    "@santi020k/lumen#LumenMigrationVersion",
+    "@santi020k/lumen#LumenVersionMigrationFinding",
+    "@santi020k/lumen#LumenVersionMigrationOptions",
+    "@santi020k/lumen#LumenVersionMigrationReport",
+    "@santi020k/lumen#LumenVersionSourceMigration",
+    "@santi020k/lumen#formatLumenVersionMigration",
+    "@santi020k/lumen#migrateLumenVersion",
+    "@santi020k/lumen-core#createEmptyLumenPhoneNumber",
+    "@santi020k/lumen-core#formatLumenPhoneNumber",
+    "@santi020k/lumen-core#getLumenIcon",
+    "@santi020k/lumen-core#getLumenPhoneCountries",
+    "@santi020k/lumen-core#getLumenPhoneCountry",
+    "@santi020k/lumen-core#getLumenPhoneFlag",
+    "@santi020k/lumen-core#getLumenPhoneFlagSource",
+    "@santi020k/lumen-core#lumenIconNames",
+    "@santi020k/lumen-core#lumenIcons",
+    "@santi020k/lumen-core#renderLumenIconSvg",
+    "@santi020k/lumen-core#resolveLumenIconName",
+    "@santi020k/lumen-core#resolveLumenPhoneNumber",
+    "@santi020k/lumen-core#sanitizeLumenPhoneInput",
+    "@santi020k/lumen-core/phone#getLumenPhoneFlagSource",
+    "@santi020k/lumen-elements#LumenBarChartElement",
+    "@santi020k/lumen-elements#LumenBoxPlotElement",
+    "@santi020k/lumen-elements#LumenBulletChartElement",
+    "@santi020k/lumen-elements#LumenCalendarHeatmapElement",
+    "@santi020k/lumen-elements#LumenComboChartElement",
+    "@santi020k/lumen-elements#LumenCountryFlagElement",
+    "@santi020k/lumen-elements#LumenDumbbellChartElement",
+    "@santi020k/lumen-elements#LumenFunnelChartElement",
+    "@santi020k/lumen-elements#LumenHeatmapElement",
+    "@santi020k/lumen-elements#LumenHistogramElement",
+    "@santi020k/lumen-elements#LumenLineChartElement",
+    "@santi020k/lumen-elements#LumenLollipopChartElement",
+    "@santi020k/lumen-elements#LumenPhoneInputElement",
+    "@santi020k/lumen-elements#LumenPhoneNumberElement",
+    "@santi020k/lumen-elements#LumenPieChartElement",
+    "@santi020k/lumen-elements#LumenRangeChartElement",
+    "@santi020k/lumen-elements#LumenScatterChartElement",
+    "@santi020k/lumen-elements#LumenSparklineElement",
+    "@santi020k/lumen-elements#LumenWaterfallChartElement",
+    "@santi020k/lumen-react-native#LumenCountryFlag",
+    "@santi020k/lumen-react-native#LumenPhoneInput",
+    "@santi020k/lumen-react-native#LumenPhoneNumberView",
+    "@santi020k/lumen-react-native#createEmptyLumenPhoneNumber",
+    "@santi020k/lumen-react-native#getLumenIconGraphic",
+    "@santi020k/lumen-react-native#getLumenPhoneCountries",
+    "@santi020k/lumen-react-native#getLumenPhoneCountry",
+    "@santi020k/lumen-react-native#lumenIconNames",
+    "@santi020k/lumen-react-native#lumenIcons",
+    "@santi020k/lumen-react-native#resolveLumenPhoneNumber"
+  ],
+  "documentation": ["docs/releases/v7.0.0.md", "docs/migrating-v6-to-v7.md", "CONTRIBUTING.md"],
+  "validation": "Run the canonical validation gate, affected rendered and native checks, and independent review on the final revision before publication approval.",
+  "recovery": "Keep published tags and package artifacts immutable. Correct failures through a reviewed follow-up release; consumers may pin their previous working package versions."
+}

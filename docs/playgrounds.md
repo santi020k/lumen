@@ -75,7 +75,7 @@ With the React Native web preview running, verify keyboard selection, retained i
 layouts with `pnpm --filter @santi020k/lumen-playground-react-native test:appearance:web`.
 Set `LUMEN_REACT_NATIVE_URL` when the preview uses a different port.
 
-## Lumen 6 workspace
+## Lumen 7 preview workspace
 
 The repository playground consumes the current local Lumen adapter; it does not depend on
 a published adapter artifact. The Components header displays the adapter release version generated
@@ -98,7 +98,7 @@ browser preview for a quick evaluation or install a native gallery to explore de
 | React Native and Expo        | [Browser preview](https://lumen.santi020k.com/docs/react-native/playground#preview)                 | [Local Expo guide](https://lumen.santi020k.com/docs/react-native/playground#run) and [app source](../apps/playground-react-native)  |
 
 The web playground opens with a live release workspace. Switch between Astro, React, and Web
-Components, choose any of the seven scoped Lumen 6 appearances and a light or dark scheme for the
+Components, choose a scoped Lumen appearance and a light or dark scheme for the
 preview, advance the readiness state, and try keyboard navigation in the detail tabs. The preview
 applies the theme with `data-lumen-preset` and `data-lumen-scheme`, the same attributes an
 application uses on any container. The illustrated cards below lead to component examples, theme
@@ -130,7 +130,7 @@ pnpm install
 
 Use the Node.js and pnpm versions in the [workspace setup requirements](../CONTRIBUTING.md#local-setup).
 The Apple playground additionally needs macOS and Xcode. The Android
-playground needs Android Studio, Android SDK 37, and JDK 21. The packed React Native Android smoke
+playground needs Android Studio, Android SDK 37.1, and JDK 21. The packed React Native Android smoke
 test also supports Android Studio's newer bundled JDK by enabling the native access required by
 Expo's CMake configuration step.
 
@@ -215,8 +215,8 @@ CLI version without installing it into the Expo app. Authenticate and connect th
 
 ```bash
 cd apps/playground-react-native
-pnpm dlx eas-cli@27.5.0 login
-pnpm dlx eas-cli@27.5.0 init
+pnpm dlx eas-cli@28.5.0 login
+pnpm dlx eas-cli@28.5.0 init
 ```
 
 After `eas init`, keep the generated EAS project identifier in `app.json`. Build a directly
@@ -246,12 +246,15 @@ verification status.
 
 ## Apple and SwiftUI
 
+For v6 projects, keep the original `santi020k/lumen` repository. The instructions below use the
+[v7 Swift package](migrating-v6-to-v7.md#swiftui-package-url). Confirm the tag is available first.
+
 ### Install LumenUI in another Xcode project
 
 1. In Xcode, choose File → Add Package Dependencies.
-2. Paste `https://github.com/santi020k/lumen` into the search field.
-3. Choose Exact Version and enter `6.1.0`. Use Up to Next Major Version from `6.1.0` only when the
-   application intentionally accepts compatible updates; reserve `main` for local evaluation.
+2. Paste `https://github.com/santi020k/lumen-swift` into the search field.
+3. Choose Exact Version and enter `7.0.0`. Use Up to Next Major Version from `7.0.0` only when the
+   application intentionally accepts compatible updates.
 4. Select the `LumenUI` product and add it to your application target.
 5. Add `import LumenUI` to the SwiftUI view that uses Lumen components.
 6. Apply `.lumenTheme(.light)`, `.lumenTheme(.dark)`, or your chosen theme near the root view.
@@ -360,9 +363,9 @@ The playgrounds consume local workspace packages. Applications outside this repo
 link the platform package differently:
 
 - React Native installs `@santi020k/lumen-react-native` from npm and mounts one `LumenProvider`.
-- Apple applications add `https://github.com/santi020k/lumen` through Swift Package Manager and
+- Apple applications add `https://github.com/santi020k/lumen-swift` through Swift Package Manager and
   select the `LumenUI` product.
-- Android applications install `com.santi020k:lumen-compose:6.1.0` from Maven Central. The repository
+- Android applications install `com.santi020k:lumen-compose:7.0.0` from Maven Central. The repository
   playground intentionally references the local module so it can exercise unreleased changes.
 
 See the corresponding React Native, Apple, or Android documentation page for complete application

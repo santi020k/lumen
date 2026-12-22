@@ -1,10 +1,37 @@
 # Lumen Design System
 
-## Character
+## Choose a web composition
 
-Aim for calm, precise, product-focused interfaces. Favor legibility, clear hierarchy, restrained
-surfaces, and predictable interaction over ornamental effects. Make the product feel authored by
-its content and workflow, not by adding generic dashboard decoration.
+Start with the content people came for. Follow the brief, supplied references and existing
+product language. When the design is open, sketch contrasting reading orders in a few words.
+Choose one before implementation. Keep the same data, actions and palette while comparing.
+
+For a new visual direction, [study the site and write a brief](design-brief.md) when useful.
+The [design playground](https://lumen.santi020k.com/guides/design-playground) lets you compare
+seven directions and export a Markdown brief. Adapt the hierarchy to the task. Keep the choice
+of theme, palette and density independent.
+
+The [layout guide](https://lumen.santi020k.com/guides/design-with-lumen) uses the same three
+photographs, times and titles for three tasks.
+
+| Reader's task          | Wide layout                                       | Narrow layout                               |
+| ---------------------- | ------------------------------------------------- | ------------------------------------------- |
+| Follow a field journal | One lead photo with two smaller entries alongside | Lead photo first, then two compact entries  |
+| Compare photographs    | Equal frames in a Grid with aligned captions      | Keep each full frame with its caption       |
+| Find a shot by time    | Ruled rows with aligned times and linked titles   | Put time above the title beside a thumbnail |
+
+Change what leads, what gets space and how repeated items line up. If two options still look
+identical with color removed, try a different grouping or scale. For a festival, for example,
+an opening act can lead a poster while start times lead a schedule. In an order workspace,
+packing staff may need a queue grouped by dispatch time. A support agent needs the same orders
+organized around customer lookup and the selected order's history. Keep the navigation and
+controls familiar in both views.
+
+Use Hero for a single introduction, PageHeader for a working view and SectionHeader for groups.
+An equal grid helps comparison. A continuous list makes scanning easier. Use a Card when the
+object needs its own boundary. Keep layout CSS local to the composition, using public parts and
+custom properties from the installed version. Keep DOM and focus order meaningful as columns fold.
+Choose preset typography and density after the hierarchy reads clearly, then tune semantic colors.
 
 ## Semantic Color Contract
 
@@ -34,19 +61,20 @@ individually. Keep foreground/background contrast valid in both light and dark m
 
 ## Composition Principles
 
-- The v5 selective foundation provides Lumen light and dark. From your web adapter, import
+- The selective foundation provides Lumen light and dark. From your web adapter, import
   `styles/themes/paper.css` for the optional web reading palette,
   `styles/themes/luminous.css`, `styles/themes/voltage.css` or `styles/themes/signal.css` for the
   Luminous, dense Voltage or expressive Signal product themes, which self-host their fonts,
   `styles/themes/classic.css` for the opt-in Classic theme that keeps the Lumen 5 default look with
   Montserrat, `styles/themes/studio.css` for the dense, quiet Studio theme for pro tools (pure grays,
   ink actions, one blue for selection, flat bordered surfaces and 32px controls on fine pointers),
+  `styles/themes/mono.css` for v7's square controls, flat cards and JetBrains Mono,
   `styles/themes/aura.css` for the bright Aura theme for AI products, developer tools and launch pages
   (Geist, `glow` elevation and a violet-to-blue gradient on filled brand surfaces),
   `styles/themes/santi020k.css` for the docs palette and branded Code, or
   `styles/effects/glass.css` for glass surfaces. Full `styles.css` includes every appearance.
 
-- For product colors in Lumen 6, generate a palette with `createLumenPalette` from
+- For product colors in Lumen 6 or 7, generate a palette with `createLumenPalette` from
   `@santi020k/lumen-core`, emit it with `exportLumenPaletteCss`, and apply it with
   `data-lumen-palette` on top of any preset. Lumen 6 removed the Field, Clay and KinJar themes and the color-only Studio preset; Studio returns as a product theme and Santi020k Mono remains available. Start from `lumenPaletteStarters` (`field`, `clay`, `kinjar`, `studio`)
   instead of recreating their colors by hand.
@@ -60,7 +88,8 @@ individually. Keep foreground/background contrast valid in both light and dark m
   whole gradient.
 
 - From v4, choose `default` or `glass` through `data-lumen-preset` on a web theme boundary. Lumen 4
-  and 5 also offered a color-only `studio` preset; in Lumen 6, `studio` selects the Studio product theme. Keep the light/dark scheme independent with `data-lumen-scheme`.
+  and 5 also offered a color-only `studio` preset. Since Lumen 6, `studio` selects the Studio product
+  theme. Keep the light/dark scheme independent with `data-lumen-scheme`.
   Preset changes preserve application state. Retrieve the matching installed contract before using
   these attributes; native adapters use their documented theme APIs.
 
@@ -87,9 +116,14 @@ individually. Keep foreground/background contrast valid in both light and dark m
   its `theme` unless you are applying one.
 - Stack and Grid own sibling gaps; surfaces own padding; Field owns label/control/feedback spacing.
   Do not add child margins on top of a gap. Use related for closely related controls, group for
-  separate groups and section for major sections. The default is group (16px).
-- Size gaps follow the canonical scale: xs=4, sm=8, md=12, lg=16, xl=24, 2xl=32, 3xl=48.
-  Web variables use rem. The inset role is a padding token, not a gap prop.
+  separate groups, section for major sections and page between page bands such as a hero and the
+  section after it. The default is group (16px); page grows from 48px to 96px on the web.
+- Size gaps follow the canonical scale: xs=4, sm=8, md=12, lg=16, xl=24, 2xl=32, 3xl=48, 4xl=64,
+  5xl=96. Web variables use rem. The inset role is a padding token, not a gap prop.
+- Size text with type roles, never literal font sizes: display, headline, title, title-sm, lead,
+  body, body-md, body-sm, label, caption and micro. Use `Typography variant="<role>"` around the
+  heading or paragraph the outline needs, or `var(--ui-text-<role>)` in CSS. Use one display or
+  headline per page; `--ui-font-heading` sets the heading face.
 - Use Card parts and nested Stack for body groups. Card owns part spacing, omits empty/hidden
   parts from layout and wraps footer actions. Choose compact, comfortable or spacious density.
 - Root `data-ui-density` is separate: unset is the default, and its "comfortable" is a step larger

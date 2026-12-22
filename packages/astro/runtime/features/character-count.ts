@@ -40,3 +40,5 @@ export const cleanupCharacterCounts = (): void => {
 
   controllers.clear()
 }
+
+export const runtimeController = { init: initCharacterCounts, cleanup: cleanupCharacterCounts }

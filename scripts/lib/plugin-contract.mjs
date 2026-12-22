@@ -8,12 +8,37 @@ const readSchema = async name => JSON.parse(await readFile(new URL(`../schemas/$
 const validateManifest = validator.compile(await readSchema('agent-plugin.schema'))
 const validateMcp = validator.compile(await readSchema('agent-mcp.schema'))
 
-export const validatePluginContracts = ({ portable, portableMcp, openai, claude, legacyMcp, mcpVersion }) => {
+export const validatePluginContracts = ({
+  portable,
+  portableMcp,
+  openai,
+  claude,
+  legacyMcp,
+  mcpVersion,
+  buildSkill
+}) => {
   assert.ok(validateManifest(portable), validator.errorsText(validateManifest.errors))
 
   assert.ok(validateMcp(portableMcp), validator.errorsText(validateMcp.errors))
 
   assert.match(portable.version, /^[1-9]\d*\.\d+\.\d+$/u)
+
+  const major = portable.version.split('.')[0]
+  const guidance = frontMatterLines(buildSkill, 'lumen-ui').find(line => line.startsWith('  guidance-version:'))
+
+  assert.equal(major, mcpVersion.split('.')[0], 'Plugin and MCP majors differ.')
+
+  assert.equal(
+    guidance?.match(/^ {2}guidance-version: (["']?)(\d+)\.\d+\.\d+\1$/u)?.[2],
+    major,
+    'The lumen-ui skill must target the plugin major.'
+  )
+
+  for (const prompt of portable.extensions['com.openai'].interface.defaultPrompt) {
+    const target = /migration to Lumen (\d+)/iu.exec(prompt)
+
+    if (target) assert.equal(target[1], major, 'The migration starter must target the plugin major.')
+  }
 
   for (const fallback of [openai, claude]) {
     assert.equal(fallback.name, portable.name, 'Plugin identities differ.')

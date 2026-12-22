@@ -33,6 +33,7 @@ import {
 } from './data-table-selection-model.js'
 import { assertViewState, isRecord } from './data-table-state.js'
 import { DataTableViewTableContext, type DataTableViewTableDefaults } from './data-table-view-context.js'
+import { TableStatusText } from './use-table-status.js'
 
 export type { DataTableViewRange } from './data-table-range-model.js'
 export type { DataTableViewSelection, DataTableViewSelectionResult } from './data-table-selection-model.js'
@@ -157,6 +158,15 @@ const defaultView = (initial: Partial<DataTableViewState> = {}): DataTableViewSt
 
 const textValue = (value: unknown): string =>
   typeof value === 'string' || typeof value === 'number' ? String(value) : ''
+
+// A new search can return the same empty message. Replace only its text, leaving
+// the live region mounted and silent on unrelated updates such as density changes.
+const emptyQueryKey = ({ search, filters, ranges }: DataTableViewState): string =>
+  JSON.stringify([
+    search,
+    filters.map(({ id, value }) => [id, value]),
+    (ranges ?? []).map(({ id, from, to }) => [id, from, to])
+  ])
 
 const stableRows = <T extends { id: string }>(rows: readonly T[], getRowId: (row: T) => string): T[] => {
   const data = Array.from(rows)
@@ -510,7 +520,9 @@ export const DataTableView = <T extends { id: string }>(props: DataTableViewProp
           }
         })}
       </DataTableViewTableContext>
-      {count === 0 && <p role="status">{text.empty}</p>}
+      <p className={count === 0 ? undefined : 'ui-sr-only'} role="status">
+        {count === 0 && <TableStatusText key={emptyQueryKey(state)} text={text.empty} />}
+      </p>
       <div className="ui-data-table-view__pagination">
         <Field controlId={`${id}-size`}>
           <Label htmlFor={`${id}-size`}>{text.pageSize}</Label>

@@ -1,34 +1,50 @@
 import SwiftUI
 
-/// A catalog icon at an explicit point size that scales with Dynamic Type.
+/// An icon at an explicit point size that scales with Dynamic Type.
 ///
-/// A nil `color` inherits the surrounding foreground style. `rotation` is applied before the
-/// right-to-left mirror, so a rotated disclosure chevron still points down after mirroring.
-struct LumenGlyph: View {
+/// LumenUI's own chrome passes SF Symbols from `ChromeIcons.swift`; catalog icons from `LumenIcons`
+/// arrive as asset sources. A nil `color` inherits the surrounding foreground style. `rotation` is
+/// applied before the right-to-left mirror, so a rotated disclosure chevron still points down after
+/// mirroring.
+package struct LumenGlyph: View {
+    /// SF Symbols fill more of their frame than the 24-point catalog artwork, which keeps a 2-point
+    /// inset, so a symbol draws at this share of the glyph size to match the catalog's optical size.
+    static let symbolScale: CGFloat = 0.8
+
     @ScaledMetric private var size: CGFloat
-    private let name: LumenIconName
+    private let source: LumenIconSource
     private let color: Color?
     private let rotation: Angle
     private let mirrorsInRightToLeft: Bool
 
-    init(_ name: LumenIconName, size: CGFloat, relativeTo style: Font.TextStyle = .body, color: Color? = nil,
-         rotation: Angle = .zero, mirrorsInRightToLeft: Bool = false) {
-        self.name = name
+    package init(_ source: LumenIconSource, size: CGFloat, relativeTo style: Font.TextStyle = .body,
+                 color: Color? = nil, rotation: Angle = .zero, mirrorsInRightToLeft: Bool = false) {
+        self.source = source
         _size = ScaledMetric(wrappedValue: size, relativeTo: style)
         self.color = color
         self.rotation = rotation
         self.mirrorsInRightToLeft = mirrorsInRightToLeft
     }
 
-    var body: some View {
-        Image(lumenIcon: name)
-            .resizable()
-            .scaledToFit()
+    package var body: some View {
+        glyph
             .frame(width: size, height: size)
             .foregroundStyle(Self.fill(color))
             .rotationEffect(rotation)
             .flipsForRightToLeftLayoutDirection(mirrorsInRightToLeft)
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var glyph: some View {
+        switch source {
+        case let .asset(name, bundle):
+            Image(name, bundle: bundle)
+                .resizable()
+                .scaledToFit()
+        case let .system(name):
+            Image(systemName: name)
+                .font(.system(size: size * Self.symbolScale, weight: .medium))
+        }
     }
 
     /// The glyph's fill: the explicit color, or the first level of the inherited foreground style.
@@ -98,10 +114,10 @@ private struct LumenGhostIconButtonBody: View {
     }
 }
 
-/// A ghost icon button from the shared catalog with a host-localized accessible name.
-/// `visualSize` shrinks the pressed square inside a control shorter than the default square.
+/// A ghost icon button with a host-localized accessible name. `visualSize` shrinks the pressed square
+/// inside a control shorter than the default square.
 struct LumenGhostIconButton: View {
-    let icon: LumenIconName
+    let icon: LumenIconSource
     let label: String
     var mirrorsInRightToLeft = false
     var visualSize: CGFloat = LumenQuietControlMetrics.ghostIconSize
@@ -273,16 +289,18 @@ struct LumenScaledFont: ViewModifier {
     private let weight: Font.Weight
     private let tracking: CGFloat
     private let monospacedDigits: Bool
+    private let style: Font.TextStyle
 
     init(size: CGFloat, weight: Font.Weight, relativeTo style: Font.TextStyle, tracking: CGFloat, monospacedDigits: Bool) {
         _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        self.style = style
         self.weight = weight
         self.tracking = tracking
         self.monospacedDigits = monospacedDigits
     }
 
     func body(content: Content) -> some View {
-        let font = theme.font(size: size, weight: weight)
+        let font = theme.font(size: size, weight: weight, relativeTo: style)
         content
             .font(monospacedDigits ? font.monospacedDigit() : font)
             .tracking(tracking * size)
@@ -328,7 +346,7 @@ struct LumenScrim: Equatable {
 
     static func resolve(scheme: LumenColorScheme, reduceTransparency: Bool) -> Self {
         switch scheme {
-        case .light: Self(color: lightTint, opacity: reduceTransparency ? denseOpacity : lightOpacity)
+        case .light, .system: Self(color: lightTint, opacity: reduceTransparency ? denseOpacity : lightOpacity)
         case .dark: Self(color: darkTint, opacity: denseOpacity)
         }
     }

@@ -14,7 +14,7 @@ public struct LumenTableCell: Equatable, Sendable {
 }
 /// The inline alignment of a table column. End-aligned columns also use monospaced digits, so
 /// numbers line up by place value.
-public enum LumenTableColumnAlignment: String, Equatable, Sendable {
+public enum LumenTableCellAlignment: String, Equatable, Sendable {
     case start, end
 }
 public struct LumenTableColumn: Identifiable, Equatable, Sendable {
@@ -22,8 +22,8 @@ public struct LumenTableColumn: Identifiable, Equatable, Sendable {
     public let key: String
     public let label: String
     public let sortable: Bool
-    public let align: LumenTableColumnAlignment
-    public init(key: String, label: String, sortable: Bool = false, align: LumenTableColumnAlignment = .start) {
+    public let align: LumenTableCellAlignment
+    public init(key: String, label: String, sortable: Bool = false, align: LumenTableCellAlignment = .start) {
         self.key = key
         self.label = label
         self.sortable = sortable

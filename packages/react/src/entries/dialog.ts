@@ -6,6 +6,8 @@ export {
   type DialogBodyProps,
   DialogClose,
   type DialogCloseProps,
+  DialogDescription,
+  type DialogDescriptionProps,
   DialogFooter,
   type DialogFooterProps,
   DialogForm,

@@ -1,0 +1,40 @@
+public final class com/santi020k/lumen/LumenQRCodeCorrection : java/lang/Enum {
+	public static final field High Lcom/santi020k/lumen/LumenQRCodeCorrection;
+	public static final field Low Lcom/santi020k/lumen/LumenQRCodeCorrection;
+	public static final field Medium Lcom/santi020k/lumen/LumenQRCodeCorrection;
+	public static final field Quartile Lcom/santi020k/lumen/LumenQRCodeCorrection;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenQRCodeCorrection;
+	public static fun values ()[Lcom/santi020k/lumen/LumenQRCodeCorrection;
+}
+
+public abstract interface class com/santi020k/lumen/LumenQRCodeResult {
+}
+
+public final class com/santi020k/lumen/LumenQRCodeResult$Error : java/lang/Enum, com/santi020k/lumen/LumenQRCodeResult {
+	public static final field Capacity Lcom/santi020k/lumen/LumenQRCodeResult$Error;
+	public static final field Empty Lcom/santi020k/lumen/LumenQRCodeResult$Error;
+	public static final field Options Lcom/santi020k/lumen/LumenQRCodeResult$Error;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenQRCodeResult$Error;
+	public static fun values ()[Lcom/santi020k/lumen/LumenQRCodeResult$Error;
+}
+
+public final class com/santi020k/lumen/LumenQRCodeResult$Ready : com/santi020k/lumen/LumenQRCodeResult {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/santi020k/lumen/LumenQRCodeResult$Ready;
+	public static synthetic fun copy$default (Lcom/santi020k/lumen/LumenQRCodeResult$Ready;Ljava/util/List;ILjava/lang/Object;)Lcom/santi020k/lumen/LumenQRCodeResult$Ready;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getModules ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/QRCodeComponentsKt {
+	public static final fun LumenQRCode-aA_HZ9I (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;FLcom/santi020k/lumen/LumenQRCodeCorrection;ILjava/lang/String;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun encodeLumenQRCode (Ljava/lang/String;Lcom/santi020k/lumen/LumenQRCodeCorrection;I)Lcom/santi020k/lumen/LumenQRCodeResult;
+	public static synthetic fun encodeLumenQRCode$default (Ljava/lang/String;Lcom/santi020k/lumen/LumenQRCodeCorrection;IILjava/lang/Object;)Lcom/santi020k/lumen/LumenQRCodeResult;
+}
+

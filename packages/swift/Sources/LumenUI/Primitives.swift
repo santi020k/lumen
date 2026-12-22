@@ -381,79 +381,75 @@ public struct LumenIcon: View {
     @Environment(\.lumenControlContentColor) private var contentColor
 
     private let color: Color?
+    private let tone: LumenMetricTone?
     private let label: LocalizedStringKey?
-    private let name: LumenIconName?
     private let size: LumenIconSize
-    private let systemName: String?
+    private let source: LumenIconSource
 
-    public init(
-        name: LumenIconName,
-        size: LumenIconSize = .md,
-        color: Color? = nil,
-        label: LocalizedStringKey? = nil
-    ) {
-        self.name = name
-        self.systemName = nil
-        self.size = size
-        self.color = color
-        self.label = label
-    }
-
+    /// An SF Symbol. Link `LumenIcons` for `init(name:size:color:label:)` with the shared catalog.
     public init(
         systemName: String,
         size: LumenIconSize = .md,
         color: Color? = nil,
         label: LocalizedStringKey? = nil
     ) {
-        self.name = nil
-        self.systemName = systemName
+        self.init(.system(systemName), size: size, color: color, label: label)
+    }
+
+    /// A status symbol tinted by the surrounding theme. Supply the status in words too.
+    public init(
+        systemName: String,
+        size: LumenIconSize = .md,
+        tone: LumenMetricTone,
+        label: LocalizedStringKey? = nil
+    ) {
+        self.init(.system(systemName), size: size, tone: tone, label: label)
+    }
+
+    package init(_ source: LumenIconSource, size: LumenIconSize = .md, color: Color? = nil, tone: LumenMetricTone? = nil,
+                 label: LocalizedStringKey? = nil) {
+        self.source = source
         self.size = size
         self.color = color
+        self.tone = tone
         self.label = label
     }
 
     public var body: some View {
         iconImage
-            .foregroundStyle(color ?? contentColor ?? theme.colors.ink)
+            .foregroundStyle(color ?? tone.map { metricColor($0, theme: theme) } ?? contentColor ?? theme.colors.ink)
             .frame(width: size.dimension, height: size.dimension)
             .accessibilityHidden(label == nil)
             .accessibilityLabel(label ?? "")
     }
 
     @ViewBuilder private var iconImage: some View {
-        if let name {
-            Image(lumenIcon: name)
+        switch source {
+        case let .asset(name, bundle):
+            Image(name, bundle: bundle)
                 .resizable()
                 .scaledToFit()
-        } else if let systemName {
+        case let .system(systemName):
             Image(systemName: systemName)
                 .font(.system(size: size.dimension, weight: .medium))
         }
     }
 }
 
-/// Where a component's icon comes from: the shared Lumen catalog or an SF Symbol name. Components
-/// that offer both `icon:` and `systemName:` initializers store one source and keep one body.
-enum LumenIconSource: Equatable, Sendable {
-    case catalog(LumenIconName)
+/// Where an icon comes from: an SF Symbol, or a template image in a package asset catalog.
+///
+/// LumenUI draws its own chrome with SF Symbols, so it ships no images. `LumenIcons` turns a
+/// `LumenIconName` into an `.asset` source from its own bundle.
+package enum LumenIconSource: Hashable, Sendable {
     case system(String)
-}
+    case asset(String, bundle: Bundle)
 
-extension LumenIcon {
-    init(_ source: LumenIconSource, size: LumenIconSize = .md, color: Color? = nil, label: LocalizedStringKey? = nil) {
-        switch source {
-        case let .catalog(name): self.init(name: name, size: size, color: color, label: label)
-        case let .system(systemName): self.init(systemName: systemName, size: size, color: color, label: label)
+    /// The icon as an `Image`, for native containers such as `Label` and `Menu`.
+    package var image: Image {
+        switch self {
+        case let .system(name): Image(systemName: name)
+        case let .asset(name, bundle): Image(name, bundle: bundle)
         }
-    }
-}
-
-public extension Image {
-    /// A shared catalog icon for native containers such as `tabItem`, `Menu`, `Label` and toolbars
-    /// that take an `Image`. The asset catalog marks every icon as a template, so it follows the
-    /// surrounding tint or foreground style.
-    init(lumenIcon name: LumenIconName) {
-        self.init(name.assetName, bundle: .module)
     }
 }
 
@@ -621,53 +617,11 @@ public struct LumenIconButton: View {
     private let label: LumenTextContent
     private let loading: Bool
     private let loadingAccessibilityValue: LumenTextContent
-    private let name: LumenIconName?
     private let role: ButtonRole?
     private let size: LumenControlSize
-    private let systemName: String?
+    private let source: LumenIconSource
 
-    public init(
-        name: LumenIconName,
-        label: LocalizedStringKey,
-        intent: LumenButtonIntent = .quiet,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        role: ButtonRole? = nil,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.init(name: name, label: .localized(label), intent: intent, tone: tone, size: size,
-                  role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
-                  disabled: disabled, action: action)
-    }
-
-    public init(
-        name: LumenIconName,
-        label: LumenTextContent,
-        intent: LumenButtonIntent = .quiet,
-        tone: LumenButtonTone? = nil,
-        size: LumenControlSize = .md,
-        role: ButtonRole? = nil,
-        loading: Bool = false,
-        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
-        disabled: Bool = false,
-        action: @escaping () -> Void
-    ) {
-        self.name = name
-        self.systemName = nil
-        self.label = label
-        self.intent = intent
-        self.tone = tone
-        self.size = size
-        self.role = role
-        self.loading = loading
-        self.loadingAccessibilityValue = loadingAccessibilityValue
-        self.disabled = disabled
-        self.action = action
-    }
-
+    /// An SF Symbol button. Link `LumenIcons` for the `name:` initializers with the shared catalog.
     public init(
         systemName: String,
         label: LocalizedStringKey,
@@ -680,7 +634,7 @@ public struct LumenIconButton: View {
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
-        self.init(systemName: systemName, label: .localized(label), intent: intent, tone: tone, size: size,
+        self.init(.system(systemName), label: .localized(label), intent: intent, tone: tone, size: size,
                   role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
                   disabled: disabled, action: action)
     }
@@ -697,8 +651,24 @@ public struct LumenIconButton: View {
         disabled: Bool = false,
         action: @escaping () -> Void
     ) {
-        self.name = nil
-        self.systemName = systemName
+        self.init(.system(systemName), label: label, intent: intent, tone: tone, size: size,
+                  role: role, loading: loading, loadingAccessibilityValue: loadingAccessibilityValue,
+                  disabled: disabled, action: action)
+    }
+
+    package init(
+        _ source: LumenIconSource,
+        label: LumenTextContent,
+        intent: LumenButtonIntent = .quiet,
+        tone: LumenButtonTone? = nil,
+        size: LumenControlSize = .md,
+        role: ButtonRole? = nil,
+        loading: Bool = false,
+        loadingAccessibilityValue: LumenTextContent = .localizedKey("Loading"),
+        disabled: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.source = source
         self.label = label
         self.intent = intent
         self.tone = tone
@@ -713,10 +683,14 @@ public struct LumenIconButton: View {
     public var body: some View {
         let metrics = LumenIconButtonMetrics.resolve(size, density: density)
         let iconSize: LumenIconSize = toolbar == nil ? metrics.iconSize : .sm
+        let target = toolbar == nil ? metrics.touchTarget : LumenToolbarMetrics.controlSize
 
         Button(role: role, action: action) {
             buttonContent(size: iconSize)
                 .frame(width: iconSize.dimension, height: iconSize.dimension)
+                // Expose the button's target to accessibility even when the glyph becomes a spinner.
+                .frame(width: target, height: target)
+                .contentShape(Rectangle())
         }
         .buttonStyle(LumenIconButtonStyle(intent: intent, tone: tone, size: size))
         .disabled(disabled || loading)
@@ -745,12 +719,8 @@ public struct LumenIconButton: View {
         }
     }
 
-    @ViewBuilder private func icon(size: LumenIconSize) -> some View {
-        if let name {
-            LumenIcon(name: name, size: size)
-        } else if let systemName {
-            LumenIcon(systemName: systemName, size: size)
-        }
+    private func icon(size: LumenIconSize) -> some View {
+        LumenIcon(source, size: size)
     }
 
     private var foregroundColor: Color {
@@ -783,6 +753,34 @@ public struct LumenButtonMetrics: Equatable, Sendable {
     }
 }
 
+private struct LumenButtonInsetKey: EnvironmentKey {
+    static let defaultValue: CGFloat? = nil
+}
+
+private extension EnvironmentValues {
+    var lumenButtonInset: CGFloat? {
+        get { self[LumenButtonInsetKey.self] }
+        set { self[LumenButtonInsetKey.self] = newValue }
+    }
+}
+
+public extension View {
+    /// Override horizontal label insets for Lumen buttons, including zero for flush quiet actions.
+    func lumenButtonHorizontalInset(_ points: CGFloat?) -> some View {
+        environment(\.lumenButtonInset, points.map { $0.isFinite ? max(0, $0) : 0 })
+    }
+}
+
+extension LumenButtonMetrics {
+    var minimumTouchHeight: CGFloat {
+        #if os(iOS) || os(visionOS) || os(watchOS)
+        max(44, minHeight)
+        #else
+        minHeight
+        #endif
+    }
+}
+
 public struct LumenButtonStyle: ButtonStyle {
     private let intent: LumenButtonIntent
     private let tone: LumenButtonTone?
@@ -804,6 +802,7 @@ public struct LumenButtonStyle: ButtonStyle {
 }
 
 private struct LumenButtonBody: View {
+    @Environment(\.lumenButtonInset) private var inset
     @Environment(\.lumenButtonLoading) private var loading
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.isEnabled) private var isEnabled
@@ -835,7 +834,7 @@ private struct LumenButtonBody: View {
             .frame(minHeight: compact ? LumenToolbarMetrics.controlSize : theme.visibleControlHeight(metrics.minHeight))
             .padding(.horizontal, compact
                 ? LumenToolbarMetrics.horizontalPadding(borderWidth: theme.controlBorderWidth)
-                : metrics.horizontalPadding)
+                : (inset ?? metrics.horizontalPadding))
             .frame(minWidth: compact ? LumenToolbarMetrics.controlSize : nil,
                    maxWidth: toolbar?.vertical == true ? .infinity : nil)
             .background { LumenBrandFill(shape: Rectangle(), solid: palette.background, gradient: palette.gradient) }
@@ -856,7 +855,7 @@ private struct LumenButtonBody: View {
             .modifier(LumenOffsetActionShadow(active: outlined, lifted: isEnabled && !configuration.isPressed,
                                               color: theme.colors.line))
             // Compact themes tighten the chrome while the hit target keeps its full height.
-            .frame(minHeight: compact ? nil : metrics.minHeight)
+            .frame(minHeight: compact ? nil : metrics.minimumTouchHeight)
             .contentShape(shape)
             .modifier(LumenToolbarHitTarget(scope: toolbar))
             .opacity(state.opacity)
@@ -886,6 +885,8 @@ public struct LumenButton<Label: View>: View {
     private let tone: LumenButtonTone?
     private let label: Label
     private let loading: Bool
+    private var showsLoadingSpinner = true
+    private var disablesWhileLoading = true
     private let loadingAccessibilityValue: LumenTextContent
     private let role: ButtonRole?
     private let size: LumenControlSize
@@ -912,11 +913,20 @@ public struct LumenButton<Label: View>: View {
         self.size = size
     }
 
+    /// Keep the loading announcement even when the host supplies its own indicator or
+    /// the action remains available. Explicit and inherited disabled states still win.
+    public func loadingPresentation(showsSpinner: Bool = true, disablesInteraction: Bool = true) -> Self {
+        var copy = self
+        copy.showsLoadingSpinner = showsSpinner
+        copy.disablesWhileLoading = disablesInteraction
+        return copy
+    }
+
     public var body: some View {
         Button(role: role, action: action) {
             // Loading keeps the visible label and adds a leading spinner, as web `.ui-button--loading`.
             HStack(spacing: LumenSpacing.sm) {
-                if loading {
+                if loading && showsLoadingSpinner {
 #if os(tvOS)
                     ProgressView()
                         .environment(\.isEnabled, true)
@@ -934,7 +944,7 @@ public struct LumenButton<Label: View>: View {
             }
         }
         .buttonStyle(LumenButtonStyle(intent: intent, tone: tone, size: size))
-        .disabled(disabled || loading)
+        .disabled(disabled || (loading && disablesWhileLoading))
         .environment(\.lumenButtonLoading, loading && !disabled && isEnabled)
         .accessibilityValue(loading ? loadingAccessibilityValue.text : Text(""))
     }
@@ -1114,6 +1124,14 @@ public struct LumenBadge: View {
     private let content: LumenTextContent
     private let tone: LumenBadgeTone
     private let variant: LumenBadgeVariant
+    private var accessory: AnyView?
+
+    /// Decorative leading content shares the badge foreground. The text remains its name.
+    public func accessory<Accessory: View>(@ViewBuilder _ accessory: () -> Accessory) -> Self {
+        var copy = self
+        copy.accessory = AnyView(accessory())
+        return copy
+    }
 
     public init(
         _ content: LocalizedStringKey,
@@ -1138,13 +1156,19 @@ public struct LumenBadge: View {
     public var body: some View {
         let palette = LumenBadgePalette.resolve(theme: theme, tone: tone, variant: variant)
 
-        content.text
-            .font(theme.font(.caption, weight: .semibold))
-            .foregroundStyle(palette.foreground)
-            .padding(.horizontal, LumenSpacing.sm)
-            .padding(.vertical, LumenSpacing.xs)
-            .background { LumenBrandFill(shape: Capsule(), solid: palette.fill, gradient: palette.gradient) }
-            .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
+        HStack(spacing: LumenSpacing.xs) {
+            if let accessory {
+                accessory.environment(\.lumenControlContentColor, palette.foreground)
+                    .accessibilityHidden(true)
+            }
+            content.text
+        }
+        .font(theme.font(.caption, weight: .semibold))
+        .foregroundStyle(palette.foreground)
+        .padding(.horizontal, LumenSpacing.sm)
+        .padding(.vertical, LumenSpacing.xs)
+        .background { LumenBrandFill(shape: Capsule(), solid: palette.fill, gradient: palette.gradient) }
+        .overlay(Capsule().strokeBorder(palette.border, lineWidth: 1))
     }
 }
 
@@ -1242,6 +1266,7 @@ public struct LumenDivider: View {
 
 public struct LumenSpinner: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.lumenControlContentColor) private var contentColor
 
     private let label: LumenTextContent
     private let tint: Color?
@@ -1258,7 +1283,7 @@ public struct LumenSpinner: View {
 
     public var body: some View {
         ProgressView()
-            .modifier(LumenProgressTint(color: tint ?? theme.colors.brand))
+            .modifier(LumenProgressTint(color: tint ?? contentColor ?? theme.colors.brand))
             .accessibilityLabel(label.text)
     }
 }

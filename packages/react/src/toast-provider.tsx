@@ -1,6 +1,6 @@
 'use client'
 
-import { composeClassName } from '@santi020k/lumen-core'
+import { bindLumenMotionGroup, composeClassName } from '@santi020k/lumen-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { ToastApi, ToastDetail, ToastPlacement, ToastProviderProps, ToastRecord } from './hooks.js'
@@ -128,6 +128,7 @@ const ToastItem = ({ onDismiss, toast }: ToastItemProps) => {
       data-description={description}
       data-state={toast.open ? 'open' : 'closed'}
       data-title={toast.title}
+      data-ui-motion-key={toast.id}
       data-ui-toast
       data-variant={toast.variant}
       id={toast.id}
@@ -202,23 +203,34 @@ interface ToastViewportProps {
   toasts: ToastRecord[]
 }
 
-const ToastViewport = ({ maxCount, placement, removeToast, toasts }: ToastViewportProps) => (
-  // biome-ignore lint/a11y/useSemanticElements: a named notification region; the div keeps the HTMLDivElement contract of the public viewport.
-  <div
-    aria-atomic="false"
-    aria-label="Notifications"
-    aria-live="off"
-    className="ui-tvp"
-    data-placement={placement}
-    data-ui-toast-viewport
-    data-ui-toast-max={maxCount}
-    role="region"
-  >
-    {toasts.map(toast => (
-      <ToastItem key={toast.id} onDismiss={removeToast} toast={toast} />
-    ))}
-  </div>
-)
+const ToastViewport = ({ maxCount, placement, removeToast, toasts }: ToastViewportProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+
+  // The stack glides into place when a toast arrives or leaves; each toast's CSS still runs its own
+  // entrance and exit.
+  useEffect(() => {
+    if (ref.current) return bindLumenMotionGroup(ref.current, { enterExit: false })
+  }, [])
+
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a named notification region; the div keeps the HTMLDivElement contract of the public viewport.
+    <div
+      aria-atomic="false"
+      aria-label="Notifications"
+      aria-live="off"
+      className="ui-tvp"
+      data-placement={placement}
+      data-ui-toast-viewport
+      data-ui-toast-max={maxCount}
+      ref={ref}
+      role="region"
+    >
+      {toasts.map(toast => (
+        <ToastItem key={toast.id} onDismiss={removeToast} toast={toast} />
+      ))}
+    </div>
+  )
+}
 
 export const ToastProvider = ({
   children,

@@ -1,6 +1,12 @@
 import { hslTokenToFigmaColor, type LumenFigmaColorValue } from './figma.js'
 import { type LumenThemeTokenName, lumenColorTokenNames, lumenTokenNames } from './theme.js'
-import { type LumenThemePack, parseLumenThemePack, themePackDimensionToPixels } from './theme-pack.js'
+import {
+  gradientAngleVariable,
+  gradientStopVariables,
+  type LumenThemePack,
+  parseLumenThemePack,
+  themePackDimensionToPixels
+} from './theme-pack.js'
 
 export interface LumenThemePackFigmaImportOptions {
   name?: string
@@ -8,8 +14,11 @@ export interface LumenThemePackFigmaImportOptions {
   rootFontSize?: number
 }
 
+const gradientNames = [...gradientStopVariables, gradientAngleVariable] as const
+type VariableToken = LumenThemeTokenName | (typeof gradientNames)[number]
+
 type ImportedVariable = {
-  token: LumenThemeTokenName
+  token: VariableToken
   cssValue: string
 } & (
   | { type: 'COLOR'; value: LumenFigmaColorValue }
@@ -20,11 +29,13 @@ type ImportedVariable = {
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const array = (value: unknown): value is unknown[] => Array.isArray(value)
-const colors = new Set<string>(lumenColorTokenNames)
+const colors = new Set<string>([...lumenColorTokenNames, ...gradientStopVariables])
 
-const variableTokens = new Map(
+const variableTokens = new Map<string, VariableToken>(
   lumenTokenNames.map(token => [`${colors.has(token) ? 'color' : 'appearance'}/${token.replaceAll('-', '/')}`, token])
 )
+
+for (const name of gradientNames) variableTokens.set(name, name)
 
 const channel = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1
@@ -36,12 +47,7 @@ const parseColor = (value: unknown): LumenFigmaColorValue => {
   return { r: value.r, g: value.g, b: value.b, a: value.a }
 }
 
-const parseAppearance = (
-  token: LumenThemeTokenName,
-  cssValue: string,
-  type: unknown,
-  value: unknown
-): ImportedVariable => {
+const parseAppearance = (token: VariableToken, cssValue: string, type: unknown, value: unknown): ImportedVariable => {
   if (type === 'STRING' && typeof value === 'string' && value.length <= 2048) return { token, cssValue, type, value }
 
   if (type === 'FLOAT' && typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1_000_000)
@@ -65,6 +71,18 @@ const parseVariable = (input: unknown): ImportedVariable => {
 
   const { cssValue, type, value } = input
 
+  if (token === gradientAngleVariable) {
+    if (
+      type !== 'FLOAT' ||
+      typeof value !== 'number' ||
+      cssValue.length > 64 ||
+      !/^\d+(?:\.\d+)?(?:e-\d+)?deg$/u.test(cssValue)
+    )
+      throw new TypeError('Brand gradient angles require FLOAT values and degrees in cssValue.')
+
+    return { token, cssValue, type, value }
+  }
+
   if (colors.has(token)) {
     if (type !== 'COLOR' || !cssValue.startsWith('hsl(') || !cssValue.endsWith(')'))
       throw new TypeError('Semantic color variables require COLOR values and HSL cssValue metadata.')
@@ -75,18 +93,21 @@ const parseVariable = (input: unknown): ImportedVariable => {
   return parseAppearance(token, cssValue, type, value)
 }
 
-const parseMode = (
-  input: unknown
-): { name: 'Light' | 'Dark'; variables: Map<LumenThemeTokenName, ImportedVariable> } => {
+interface ImportedMode {
+  name: 'Light' | 'Dark'
+  variables: Map<VariableToken, ImportedVariable>
+}
+
+const parseMode = (input: unknown): ImportedMode => {
   if (
     !record(input) ||
     (input.name !== 'Light' && input.name !== 'Dark') ||
     !array(input.variables) ||
-    input.variables.length > lumenTokenNames.length
+    input.variables.length > variableTokens.size
   )
     throw new TypeError('Expected bounded Light and Dark Figma variable modes.')
 
-  const variables = new Map<LumenThemeTokenName, ImportedVariable>()
+  const variables = new Map<VariableToken, ImportedVariable>()
 
   for (const entry of input.variables) {
     const variable = parseVariable(entry)
@@ -163,6 +184,42 @@ const parseModePair = (input: unknown) => {
   return { light, dark }
 }
 
+/** Read the retained CSS first, then the edited values. Both passes go through pack validation. */
+const readMode = ({ variables }: ImportedMode, rootFontSize?: number) => {
+  const tokens: Record<string, string> = {}
+  const stops = new Map<string, string>()
+  let angle: number | undefined
+
+  for (const [token, variable] of variables) {
+    if (token === gradientAngleVariable && variable.type === 'FLOAT') {
+      angle = rootFontSize === undefined ? Number(variable.cssValue.slice(0, -3)) : variable.value
+      continue
+    }
+
+    const value = rootFontSize === undefined ? variable.cssValue : editedCss(variable, rootFontSize)
+
+    if (gradientStopVariables.some(name => name === token)) stops.set(token, value)
+    else tokens[token] = value
+  }
+
+  const gradient =
+    angle === undefined && stops.size === 0
+      ? undefined
+      : { angle, stops: gradientStopVariables.map(name => stops.get(name)) }
+
+  return { tokens, gradient }
+}
+
+const readModes = (lightMode: ImportedMode, darkMode: ImportedMode, rootFontSize?: number) => {
+  const light = readMode(lightMode, rootFontSize)
+  const dark = readMode(darkMode, rootFontSize)
+
+  return {
+    modes: { light: light.tokens, dark: dark.tokens },
+    ...(light.gradient || dark.gradient ? { brandGradient: { light: light.gradient, dark: dark.gradient } } : {})
+  }
+}
+
 /** Import the paired collection format; edited design values take precedence over retained CSS metadata. */
 export const importLumenThemePackFigma = (
   input: unknown,
@@ -176,10 +233,7 @@ export const importLumenThemePackFigma = (
     schemaVersion: 1,
     name: options.name ?? input.collectionName,
     rootFontSize: options.rootFontSize ?? input.rootFontSize,
-    modes: {
-      light: Object.fromEntries([...light.variables].map(([token, variable]) => [token, variable.cssValue])),
-      dark: Object.fromEntries([...dark.variables].map(([token, variable]) => [token, variable.cssValue]))
-    }
+    ...readModes(light, dark)
   })
 
   for (const [token, variable] of light.variables) {
@@ -189,13 +243,6 @@ export const importLumenThemePackFigma = (
 
   return parseLumenThemePack({
     ...original,
-    modes: {
-      light: Object.fromEntries(
-        [...light.variables].map(([token, variable]) => [token, editedCss(variable, original.rootFontSize)])
-      ),
-      dark: Object.fromEntries(
-        [...dark.variables].map(([token, variable]) => [token, editedCss(variable, original.rootFontSize)])
-      )
-    }
+    ...readModes(light, dark, original.rootFontSize)
   })
 }

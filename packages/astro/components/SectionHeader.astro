@@ -9,8 +9,11 @@ import {
   type LumenSectionHeaderSize,
   resolveLumenAstroProps,
   resolveLumenHeadingLevel,
-  resolveLumenSectionHeaderSize
+  resolveLumenSectionHeaderSize,
+  resolveLumenSectionHelp
 } from '@santi020k/lumen-core'
+
+import { createLumenAstroRenderId } from '../internal/render-id'
 
 interface Props extends Omit<HTMLAttributes<'header'>, 'title'> {
   class?: string | null
@@ -25,6 +28,11 @@ interface Props extends Omit<HTMLAttributes<'header'>, 'title'> {
   eyebrow?: string
   /** Heading element for the title. Defaults to 2; other values clamp to 1-6. */
   headingLevel?: LumenHeadingLevel
+  /** Contextual help. Blank text omits the disclosure. */
+  help?: string
+  /** Localized trigger text, such as "About members". */
+  helpLabel?: string
+  helpMode?: 'inline' | 'popover'
   /** Section title. Required unless you fill the `title` slot. */
   title?: string
 }
@@ -36,11 +44,16 @@ const {
   description,
   eyebrow,
   headingLevel,
+  help,
+  helpLabel,
+  helpMode,
   size,
   title,
   ...rest
 } = Astro.props
 
+const hint = resolveLumenSectionHelp(help, helpLabel, helpMode)
+const hintId = hint && !hint.inline ? createLumenAstroRenderId(Astro.request, 'ui-section-help') : undefined
 const Heading = `h${resolveLumenHeadingLevel(headingLevel, 2)}` as const
 const countText = count === undefined || count === null ? '' : String(count).trim()
 const hasEyebrow = Boolean(eyebrow?.trim()) || Astro.slots.has('eyebrow')
@@ -78,6 +91,18 @@ const { classList, passthrough } = resolveLumenAstroProps(
     </Heading>
     {hasDescription && (
       <p class="ui-section-header__description" data-slot="section-header-description"><slot name="description">{description}</slot></p>
+    )}
+    {hint && (
+      <div class="ui-section-header__help" data-slot="section-header-help">
+        {hint.inline ? (
+          <details><summary>{hint.label}</summary><p>{hint.text}</p></details>
+        ) : (
+          <Fragment>
+            <button type="button" popovertarget={hintId}>{hint.label}</button>
+            <div id={hintId} popover="auto">{hint.text}</div>
+          </Fragment>
+        )}
+      </div>
     )}
   </div>
   {Astro.slots.has('actions') && (

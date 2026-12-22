@@ -4,6 +4,44 @@ import SwiftUI
 import Testing
 @testable import LumenUI
 
+// MARK: - Motion intensity
+
+@Test func motionIntensityMatchesTheWebModel() {
+    #expect(LumenMotionIntensity.allCases.map(\.rawValue) == ["calm", "standard", "expressive"])
+    #expect(LumenMotionIntensity.standard.seconds(.standard) == LumenMotion.standardDuration)
+    #expect(abs(LumenMotionIntensity.calm.seconds(.fast) - 0.09) < 0.000_001)
+    #expect(abs(LumenMotionIntensity.expressive.seconds(.scene) - 1.2) < 0.000_001)
+    #expect(LumenMotionIntensity.calm.moveSpring == LumenMotion.fastSpring)
+    #expect(LumenMotionIntensity.standard.moveSpring == LumenMotion.standardSpring)
+    #expect(LumenMotionIntensity.expressive.moveSpring == LumenMotion.bouncySpring)
+    #expect(LumenMotionIntensity.standard.pressSpring == LumenMotion.fastSpring)
+    #expect(LumenMotionIntensity.expressive.pressScale < LumenMotionIntensity.standard.pressScale)
+    #expect(LumenMotionIntensity.calm.hoverLift == 0)
+}
+
+@Test func motionIntensityDefaultsToStandardInTheEnvironment() {
+    var environment = EnvironmentValues()
+    #expect(environment.lumenMotionIntensity == .standard)
+    environment.lumenMotionIntensity = .calm
+    #expect(environment.lumenMotionIntensity == .calm)
+}
+
+@Test func motionIntensityFollowsTheLocalThemeUntilExplicitlySet() {
+    var environment = EnvironmentValues()
+    environment.lumenTheme = LumenTheme(.aura.overridingBrandGradient(nil), scheme: .light)
+    #expect(environment.lumenMotionIntensity == .expressive)
+    environment.lumenTheme = LumenTheme(.studio, scheme: .dark)
+    #expect(environment.lumenMotionIntensity == .calm)
+    environment.lumenTheme = LumenTheme(.paper, scheme: .light)
+    #expect(environment.lumenMotionIntensity == .standard)
+    environment.lumenTheme = LumenTheme(.signal, scheme: .light)
+    #expect(environment.lumenMotionIntensity == .expressive)
+    environment.lumenMotionIntensity = .standard
+    #expect(environment.lumenMotionIntensity == .standard)
+    environment.lumenTheme = LumenTheme(.studio, scheme: .dark)
+    #expect(environment.lumenMotionIntensity == .standard)
+}
+
 // MARK: - Animated number
 
 @Test func animatedNumberFormatClampsDecimalsAndRoundsHalfAwayFromZero() {
@@ -636,6 +674,15 @@ import Testing
     #expect(LumenListBoxRules.resolvedActive(options, active: 0, selection: ["Dana"]) == 3)
     #expect(LumenListBoxRules.resolvedActive(options, active: 1, selection: ["Dana"]) == 1)
     #expect(LumenListBoxRules.resolvedActive(options, active: nil, selection: []) == 1)
+}
+
+@Test func listBoxHighlightFollowsFocusOrAutoFocusWhereTheListCannotFocus() {
+    #expect(LumenListBoxRules.showsHighlight(focused: true, autoFocused: false, focusable: true, interactive: true))
+    #expect(!LumenListBoxRules.showsHighlight(focused: false, autoFocused: true, focusable: true, interactive: true))
+    // iOS 16 can't focus the list, so autoFocus alone keeps the highlight while the list is interactive.
+    #expect(LumenListBoxRules.showsHighlight(focused: false, autoFocused: true, focusable: false, interactive: true))
+    #expect(!LumenListBoxRules.showsHighlight(focused: false, autoFocused: true, focusable: false, interactive: false))
+    #expect(!LumenListBoxRules.showsHighlight(focused: false, autoFocused: false, focusable: false, interactive: true))
 }
 
 @Test func listBoxTypeaheadMatchesEnabledLabelPrefixes() {

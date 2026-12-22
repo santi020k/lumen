@@ -1,3 +1,5 @@
+'use client'
+
 import { Button, Field, FieldError, Label, Spinner } from '@santi020k/lumen-react'
 import { useEffect, useId, useRef, useState } from 'react'
 

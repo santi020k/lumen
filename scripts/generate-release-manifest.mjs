@@ -43,6 +43,12 @@ const umbrellaVersion = packages['@santi020k/lumen']?.version
 
 if (!umbrellaVersion) throw new Error('Unable to resolve the @santi020k/lumen release version.')
 
+const swift = await readJson(join(repositoryRoot, 'packages', 'swift', 'release.json'))
+
+if (typeof swift.version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(swift.version)) {
+  throw new Error('packages/swift/release.json must contain the Swift package version.')
+}
+
 // The release contract for the umbrella major lists the public exports it removes, as module#name.
 const releaseContract = await readJson(
   join(repositoryRoot, 'registry', `lumen-${umbrellaVersion.split('.')[0]}-contract.json`)
@@ -82,6 +88,11 @@ const gpuiCeVersion = readGpuiCrateVersion(
   'packages/gpui-ce/Cargo.toml'
 )
 
+const gpuiFontsVersion = readGpuiCrateVersion(
+  await readFile(join(repositoryRoot, 'packages', 'gpui-fonts', 'Cargo.toml'), 'utf8'),
+  'packages/gpui-fonts/Cargo.toml'
+)
+
 const gpuiThemeVersion = readGpuiCrateVersion(
   await readFile(join(repositoryRoot, 'packages', 'gpui-theme', 'Cargo.toml'), 'utf8'),
   'packages/gpui-theme/Cargo.toml'
@@ -91,7 +102,14 @@ const manifest = {
   schemaVersion: 1,
   release: {
     compose: {
-      artifacts: ['com.santi020k:lumen-compose', 'com.santi020k:lumen-compose-wear'],
+      artifacts: [
+        'com.santi020k:lumen-compose',
+        'com.santi020k:lumen-compose-fonts',
+        'com.santi020k:lumen-compose-icons',
+        'com.santi020k:lumen-compose-phone',
+        'com.santi020k:lumen-compose-qr',
+        'com.santi020k:lumen-compose-wear'
+      ],
       version: composeVersion
     },
     dioxus: {
@@ -106,6 +124,10 @@ const manifest = {
       crate: 'lumen-gpui-ce',
       version: gpuiCeVersion
     },
+    gpuiFonts: {
+      crate: 'lumen-gpui-fonts',
+      version: gpuiFontsVersion
+    },
     gpuiTheme: {
       crate: 'lumen-gpui-theme',
       version: gpuiThemeVersion
@@ -114,9 +136,9 @@ const manifest = {
       packages
     },
     swift: {
-      package: 'https://github.com/santi020k/lumen.git',
+      package: 'https://github.com/santi020k/lumen-swift.git',
       revision: null,
-      tag: `v${umbrellaVersion}`
+      tag: `v${swift.version}`
     },
     version: umbrellaVersion
   },
