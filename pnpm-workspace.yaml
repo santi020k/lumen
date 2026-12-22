@@ -7,7 +7,7 @@ allowBuilds:
   workerd: false
 catalog:
   # Pawl 1.0 requires this exact Biome peer version.
-  "@biomejs/biome": 2.6.10
+  "@biomejs/biome": 2.6.11
   "@astrojs/check": ^0.9.12
   "@astrojs/compiler": ^4.0.0
   "@astrojs/markdown-satteri": 0.5.0
@@ -28,7 +28,7 @@ catalog:
   "@next/eslint-plugin-next": ^16.5.3
   "@playwright/test": 1.66.1
   # Expo SDK 58 requires 9.2.1; newer native releases fail expo install --check.
-  "@react-native-community/datetimepicker": 9.2.1
+  "@react-native-community/datetimepicker": 9.3.1
   "@rive-app/canvas": 2.61.0
   "@santi020k/astro-doctor": 2.0.0
   "@santi020k/commitprompt": ^2.1.0
@@ -92,7 +92,7 @@ catalog:
   react-dom: 19.3.1
   react-hook-form: ^7.94.0
   react-native: 0.88.2
-  react-native-web: ^0.21.4
+  react-native-web: ^0.22.0
   semver: ^7.8.6
   sharp: ^0.35.6
   tailwindcss: ^4.3.5
@@ -117,8 +117,8 @@ catalogs:
     react: 19.3.0
     react-dom: 19.3.0
     react-native: 0.88.2
-    react-native-safe-area-context: ~5.11.1
-    react-native-svg: 15.16.0
+    react-native-safe-area-context: 5.11.1
+    react-native-svg: 15.16.2
     # Expo checks the real TypeScript 6 package; `tsc` still comes from `typescript-7`.
     typescript: ~6.0.3
   # React Native for OpenHarmony (RNOH). RNOH 0.86.2 is a release candidate; keep this group on the
@@ -134,8 +134,8 @@ catalogs:
     "@react-native-ohos/datetimepicker": 9.0.0-beta.1
     "@react-native-ohos/react-native-safe-area-context": 5.6.5
     "@react-native-ohos/react-native-svg": 15.14.0-beta.4
-    "@react-native/babel-preset": 0.86.3
-    "@react-native/metro-config": 0.86.3
+    "@react-native/babel-preset": 0.89.1
+    "@react-native/metro-config": 0.89.1
     react-native: 0.86.3
     react-native-safe-area-context: 5.8.0
     react-native-svg: 15.15.5
