@@ -1511,6 +1511,13 @@ test('published native consumers verify each package at its own immutable revisi
 
   assert.match(publishedNativeWorkflow, /apple-public:[\s\S]*private == false[\s\S]*runs-on: xcode-27/u)
 
+  const publicAppleJob = publishedNativeWorkflow.split('  apple-public:\n')[1]
+  assert.doesNotMatch(publicAppleJob, /^\s*SWIFT_VERSION\s*:/mu, 'Xcode owns the Swift language version')
+  assertOrderedCommands(publicAppleJob, 'published Apple package versions', [
+    `LUMEN_SWIFT_PACKAGE_VERSION: \${{ inputs.swift-version }}`,
+    'run-native-checks.sh published "$REACT_NATIVE_VERSION" "$LUMEN_SWIFT_PACKAGE_VERSION" "$EXPECTED_REVISION"'
+  ])
+
   assertOrderedCommands(xcodeCloudChecks, 'published Apple checks', [
     'published)',
     'check:react-native-native-release:ios',

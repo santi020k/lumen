@@ -277,5 +277,6 @@ jobs:
         env:
           EXPECTED_REVISION: ${{ needs.metadata.outputs.react-native-revision }}
           REACT_NATIVE_VERSION: ${{ inputs.react-native-version }}
-          SWIFT_VERSION: ${{ inputs.swift-version }}
-        run: apps/playground-apple/ci_scripts/run-native-checks.sh published "$REACT_NATIVE_VERSION" "$SWIFT_VERSION" "$EXPECTED_REVISION"
+          # Xcode reserves SWIFT_VERSION for the Swift language mode.
+          LUMEN_SWIFT_PACKAGE_VERSION: ${{ inputs.swift-version }}
+        run: apps/playground-apple/ci_scripts/run-native-checks.sh published "$REACT_NATIVE_VERSION" "$LUMEN_SWIFT_PACKAGE_VERSION" "$EXPECTED_REVISION"

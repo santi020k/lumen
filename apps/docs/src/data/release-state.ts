@@ -2,7 +2,7 @@ import contract from '../../../../registry/lumen-7-contract.json' with { type: '
 
 // Record the stable tag here only after the package-family audit and GitHub release.
 // The version in the manifest and the approval of a candidate both precede publication.
-const verifiedTags = new Set<string>()
+const verifiedTags = new Set<string>(['v7.0.0'])
 
 // The 7.0 branch includes the 6.2 changelog while that release is still in review.
 export const lumen62Published = verifiedTags.has('v6.2.0')
