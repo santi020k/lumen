@@ -1,4 +1,9 @@
-import { type ComponentCategory, componentCategories, componentNames } from './playground-catalog.generated'
+import {
+  type ComponentCategory,
+  componentCategories,
+  componentNames,
+  playgroundLumenVersion
+} from './playground-catalog.generated'
 
 export type AppDestination = 'components' | 'examples' | 'home' | 'settings'
 
@@ -7,12 +12,9 @@ export type ExamplePattern = 'health' | 'motion' | 'profile' | 'release' | 'work
 /** How the Components destination opens: the searchable catalog or the curated embed showcase. */
 export type ComponentsView = 'catalog' | 'showcase'
 
-export {
-  type ComponentCategory,
-  componentCategories,
-  componentNames,
-  playgroundLumenVersion
-} from './playground-catalog.generated'
+export { type ComponentCategory, componentCategories, componentNames, playgroundLumenVersion }
+
+export const playgroundGeneration = `Lumen ${Number.parseInt(playgroundLumenVersion, 10)}`
 
 export const getComponentCategory = (name: string): ComponentCategory | undefined =>
   componentCategories.find(category => category.names.includes(name))?.value

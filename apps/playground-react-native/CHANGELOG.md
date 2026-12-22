@@ -1,5 +1,9 @@
 # @santi020k/lumen-playground-react-native
 
+## 7.0.0
+
+- Align the Expo Go and web playground with Lumen 7 and show the adapter version on the home screen and embedded showcase.
+
 ## 0.0.4
 
 ### Patch Changes

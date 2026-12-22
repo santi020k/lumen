@@ -23,7 +23,7 @@
     "id": "descriptions",
     "imports": ["LumenDescriptions"],
     "state": [],
-    "body": "LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'6.0.0'},{label:'Status',value:'In review'}]})"
+    "body": "LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'7.0.0'},{label:'Status',value:'In review'}]})"
   },
   {
     "id": "status-dot",

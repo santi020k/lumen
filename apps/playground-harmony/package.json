@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-playground-harmony",
-  "version": "0.0.0",
+  "version": "7.0.0",
   "private": true,
   "description": "HarmonyOS NEXT preview host for the Lumen React Native playground through React Native for OpenHarmony.",
   "main": "index.ts",

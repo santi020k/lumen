@@ -400,7 +400,7 @@
       "Checkbox card": "c68d94896cef42cbb41f1429cdb96fbd293b47dc6b2304de92ac2b48d9f95b15",
       "Radio card": "887a9e6531c2986200726a399c57b1c89de0c17881a9f6a360292dc4ecf8caeb",
       "Tag group": "e5631e06eb6c9a100825f4b45079217046df7907b17017759d814f8eef86435d",
-      "Descriptions": "1d02e02ee196c4c3a55e81c0618f0f46d1b57d01cb744839d10e8349eaef3667",
+      "Descriptions": "949ba8623fc396425b727e96da5870f83a1566bc6268fee46cf517b9d83d42e0",
       "Status dot": "4a70912607588a165df398a6553701055a1e4bc4c44242ca9638388b6782bd62",
       "Input group": "11e6092cc62ec3aa63048f33f79b6cdd41d7a481e3330c627b3129eeb591ca72",
       "Character count": "28fa6055ee8f1e68e46a538275b68f6154bc09748efad9f150ea9b94075238c2",
@@ -82353,7 +82353,7 @@
     }
   },
   "meta": {
-    "catalogHash": "a9c5279c77422766d60355032fdb7ed827e49a2ddab3fdd9ab6fe90eb56845e0",
+    "catalogHash": "9fcaea66550462a8db6f332097b2744c2e20f77eb0d9bc68606203fa432122a1",
     "componentCount": 242,
     "nativeComponentCount": 176,
     "packages": [
@@ -83390,17 +83390,7 @@
   "migrationV7": {
     "schemaVersion": 1,
     "targetVersion": "7.0.0",
-    "status": "approved",
-    "approval": {
-      "approver": "Santiago Molina (santi020k, release owner)",
-      "date": "2026-12-21",
-      "decision": "Approve the revised Lumen 7.0.0 draft for publication after all required checks pass and pull request 146 merges into main. This includes the npm packages, Swift package tag, Compose and Wear artifacts, and the lumen-dioxus, lumen-gpui-fonts, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates. Defer Figma library changes and Community publication to a separate follow-up.",
-      "reviewedRevision": "762bd14cc9979b72bd7dda265ae3545f70d417ed",
-      "evidence": [
-        "https://github.com/santi020k/lumen/pull/146",
-        "https://github.com/santi020k/lumen/commit/762bd14cc9979b72bd7dda265ae3545f70d417ed"
-      ]
-    },
+    "status": "draft",
     "publication": "unverified",
     "swiftApiBaseline": "v6.1.0",
     "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
@@ -113364,10 +113354,10 @@
               "description": "Native component input. See the usage example and package contract."
             }
           ],
-          "example": "import { LumenDescriptions } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDescriptionsExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'6.0.0'},{label:'Status',value:'In review'}]})\n    }.width('100%')\n  }\n}\n",
+          "example": "import { LumenDescriptions } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDescriptionsExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'7.0.0'},{label:'Status',value:'In review'}]})\n    }.width('100%')\n  }\n}\n",
           "examples": [
             {
-              "code": "import { LumenDescriptions } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDescriptionsExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'6.0.0'},{label:'Status',value:'In review'}]})\n    }.width('100%')\n  }\n}\n",
+              "code": "import { LumenDescriptions } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDescriptionsExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'7.0.0'},{label:'Status',value:'In review'}]})\n    }.width('100%')\n  }\n}\n",
               "id": "basic",
               "label": "Basic"
             }

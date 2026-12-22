@@ -17,7 +17,7 @@ import {
 import { type ReactElement, type ReactNode, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 
-import { componentNames } from './playground-model'
+import { componentNames, playgroundGeneration } from './playground-model'
 import type { PlaygroundColorScheme, ThemePreset } from './playground-theme'
 import { ScreenHeader, StatGroup } from './playground-ui'
 import { ThemeSwatchPicker } from './ThemeSwatchPicker'
@@ -97,7 +97,7 @@ export const EmbeddedShowcase = ({
       >
         <ScreenHeader
           description="Real components with live state. Pick a theme to restyle every one of them."
-          title="Lumen 6 in React Native"
+          title={`${playgroundGeneration} in React Native`}
         />
 
         <View style={styles.section}>

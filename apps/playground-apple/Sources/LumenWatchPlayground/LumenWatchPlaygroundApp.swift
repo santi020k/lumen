@@ -97,6 +97,11 @@ private struct WatchPlaygroundRoot: View {
     @State private var appearance: WatchAppearance
     @State private var dark: Bool
 
+    private var localExamplesLabel: String {
+        guard let version = LumenAppVersion()?.version.split(separator: ".").first else { return "Local examples" }
+        return "Lumen \(version) · Local examples"
+    }
+
     /// A `--theme` argument wins for this launch. Otherwise the gallery restores the saved choice;
     /// component captures ignore it so every fixture renders the same way on every watch.
     init(component: String?, launchAppearance: WatchAppearance?) {
@@ -140,7 +145,7 @@ private struct WatchPlaygroundRoot: View {
                                 WatchCatalogRow(title: "Appearance", subtitle: appearance.rawValue, icon: .palette)
                             }
                             .buttonStyle(.plain)
-                            LumenText("Lumen 6 · Local examples", variant: .caption, tone: .muted)
+                            LumenText(.verbatim(localExamplesLabel), variant: .caption, tone: .muted)
                                 .padding(.top, LumenSpacing.sm)
                         }
                         .padding(.horizontal, LumenSpacing.sm)

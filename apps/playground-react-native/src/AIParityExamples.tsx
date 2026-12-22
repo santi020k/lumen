@@ -56,8 +56,8 @@ export const StreamMessageParityExample = (): ReactElement => {
         status="complete"
         statusLabel="Done"
       >
-        Lumen 6 ships nine AI surfaces across web and native. Each one reads its state from the application, so the
-        model, the conversation and every decision stay in your code.
+        Lumen provides AI components across web and native. Each one reads its state from the application, so the model,
+        the conversation and every decision stay in your code.
       </LumenStreamMessage>
       <LumenStreamMessage status="streaming" statusLabel="Writing…">
         Checking the release calendar for the next available window

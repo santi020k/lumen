@@ -2,7 +2,7 @@
 
 <!-- cspell:words Pandroid -->
 
-A watch-sized explorer for the Lumen 6 Wear package. The default overview combines a session
+A watch-sized explorer for the Lumen Wear package. The default overview combines a session
 example with a component directory. It uses public Lumen components and the shared native theme.
 This app is for local testing and captures only; it is not included in Google Play publishing.
 The existing phone playground offers **Components → Wearables** for compact interactive previews

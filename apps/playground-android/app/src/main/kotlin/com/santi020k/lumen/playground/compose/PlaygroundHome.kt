@@ -153,7 +153,7 @@ private fun HomeHeader() {
     ) {
         PlaygroundMark(size = 32.dp)
         LumenText("Lumen Playground", modifier = Modifier.weight(1f), variant = LumenTextVariant.Label)
-        LumenBadge("Lumen 6", tone = LumenBadgeTone.Neutral)
+        LumenBadge("Lumen ${playgroundLumenVersion.substringBefore('.')}", tone = LumenBadgeTone.Neutral)
     }
 }
 

@@ -92,8 +92,8 @@ you compare the same state. Existing `component` intent routes remain available 
 `darkTheme` and `theme` extras select their appearance. Session state is local and does not schedule
 background work.
 
-> **Local candidate:** This checkout prepares Lumen 6 using the local Compose adapter. The catalog
-> header displays its manifest version. Search accepts component IDs and supports filter reset. See the [v6 playground guide](../../docs/playgrounds.md#lumen-6-workspace)
+> This checkout uses the local Lumen 7 Compose adapter. The catalog
+> header displays its manifest version. Search accepts component IDs and supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#lumen-7-preview-workspace)
 > for release-version display and capture behavior.
 
 ## Run locally
@@ -232,7 +232,7 @@ Production delivery uses the **Release Android playground beta** GitHub workflow
 dispatches from other branches are skipped. Store delivery uses `--require-current-approval`, so
 publishing a library tag does not exempt later uploads from exact-source approval. A source change
 requires a fresh matching approval before delivery. Local signed builds are development preflight only.
-Playground 6.0.0 requires Android 7.0 (API 24) for Google Play automatic protection. The Compose
+Lumen Playground requires Android 7.0 (API 24) for Google Play automatic protection. The Compose
 library still supports Android 6.0 (API 23).
 Google Play automatically submits committed changes for review. Prepare the listing before dispatch
 and keep managed publishing enabled to hold approved changes for the intended rollout.

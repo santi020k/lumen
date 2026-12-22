@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 
 import { chromium, expect } from '@playwright/test'
 
+import appConfig from '../app.json' with { type: 'json' }
+
 const baseURL = process.env.LUMEN_REACT_NATIVE_URL ?? 'http://127.0.0.1:8081/'
 
 if (process.env.LUMEN_REQUIRE_PACKED === '1') {
@@ -22,8 +24,11 @@ const page = await browser.newPage({ viewport: { height: 844, width: 390 } })
 
 try {
   const url = new URL(baseURL)
+  const generation = `Lumen ${appConfig.expo.version.split('.')[0]}`
 
   await page.goto(url.href, { waitUntil: 'load' })
+
+  await expect(page.getByTestId('home-screen').getByText(generation, { exact: true })).toBeVisible()
 
   await page.getByRole('textbox', { name: 'Project name' }).fill('A focused preview')
 
@@ -173,6 +178,14 @@ try {
   )
 
   await page.setViewportSize({ height: 844, width: 390 })
+
+  const showcase = new URL(baseURL)
+
+  showcase.searchParams.set('embed', 'true')
+
+  await page.goto(showcase.href, { waitUntil: 'load' })
+
+  await expect(page.getByTestId('component-showcase').getByText(`${generation} in React Native`)).toBeVisible()
 
   url.searchParams.set('component', 'Image')
 

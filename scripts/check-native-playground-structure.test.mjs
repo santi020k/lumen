@@ -146,3 +146,26 @@ test('native playground headers display their adapter release coordinates', asyn
     )
   }
 })
+
+test('playground distribution manifests follow the current Lumen major', async () => {
+  const readSource = path => readFile(new URL(path, import.meta.url), 'utf8')
+  const { version } = JSON.parse(await readSource('../packages/lumen/package.json'))
+  const major = version.split('.')[0]
+
+  for (const platform of ['apple', 'android']) {
+    const release = JSON.parse(await readSource(`../apps/playground-${platform}/release.json`))
+
+    assert.equal(release.version.split('.')[0], major, platform)
+  }
+
+  const { expo } = JSON.parse(await readSource('../apps/playground-react-native/app.json'))
+
+  assert.equal(expo.version.split('.')[0], major, 'Expo Go')
+
+  for (const platform of ['arkui', 'harmony']) {
+    const manifest = await readSource(`../apps/playground-${platform}/harmony/AppScope/app.json5`)
+    const versionName = /"versionName"\s*:\s*"(\d+)\.\d+\.\d+"/u.exec(manifest)
+
+    assert.equal(versionName?.[1], major, platform)
+  }
+})
