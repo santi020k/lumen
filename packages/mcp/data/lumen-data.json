@@ -83390,7 +83390,17 @@
   "migrationV7": {
     "schemaVersion": 1,
     "targetVersion": "7.0.0",
-    "status": "draft",
+    "status": "approved",
+    "approval": {
+      "approver": "Santiago Molina (santi020k, release owner)",
+      "date": "2026-12-22",
+      "decision": "Approve this exact Lumen 7.0.0 distribution draft for launch after all required checks pass and the follow-up pull request merges into main. This includes the Astro starter, Expo Go, Android build 10 and corrected iOS and macOS builds for store testing, review and release. Keep the published package versions and tags unchanged.",
+      "reviewedRevision": "844e2ab7b86c6ab5c752243d53801d8cb3964567",
+      "evidence": [
+        "https://github.com/santi020k/lumen/pull/146",
+        "https://github.com/santi020k/lumen/commit/844e2ab7b86c6ab5c752243d53801d8cb3964567"
+      ]
+    },
     "publication": "unverified",
     "swiftApiBaseline": "v6.1.0",
     "policy": "Publication requires explicit approval of the exact reviewed draft revision. No approval is implied by local integration or validation.",
