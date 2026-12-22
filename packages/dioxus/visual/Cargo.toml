@@ -6,7 +6,7 @@ rust-version = "1.88"
 version = "0.0.0"
 
 [dependencies]
-anyrender = "=0.6.2"
+anyrender = "=0.16.0"
 anyrender_vello = "=0.6.2"
 blitz-dom = { version = "=0.2.4", default-features = false }
 blitz-paint = { version = "=0.2.1", features = ["svg"] }
