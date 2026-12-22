@@ -75,6 +75,32 @@ const listTree = async directory =>
     })
     .sort()
 
+test('Astro can still inline SVG styles through SVGO’s selector adapter', () => {
+  const docs = createRequire(resolve(root, 'apps/docs/package.json'))
+  const astro = consumerDependencyRequire(docs, 'astro')
+  const { optimize } = astro('svgo')
+  const svg = '<svg><style>g > .accent { fill: red }</style><g><path class="accent"/></g><path/></svg>'
+  const { data } = optimize(svg, { plugins: ['inlineStyles'] })
+
+  assert.match(data, /<g><path style="fill:red"\/><\/g><path\/>/u)
+})
+
+test('Expo and Harmony SVG consumers can load the same selector API through require and import', async () => {
+  for (const app of ['playground-react-native', 'playground-harmony']) {
+    const consumer = createRequire(resolve(root, 'apps', app, 'package.json'))
+    const svg = consumerDependencyRequire(consumer, 'react-native-svg')
+    const selector = createRequire(svg.resolve('css-select'))
+    const { Element } = selector('domhandler')
+    const { default: select, selectOne } = await import(pathToFileURL(svg.resolve('css-select')).href)
+    const path = new Element('path', { class: 'accent' })
+    const group = new Element('g', {}, [new Element('circle', {}), path])
+
+    assert.equal(svg('css-select').default, select)
+    assert.deepEqual(select('path.accent', group, { xmlMode: true }), [path])
+    assert.equal(selectOne('.accent', group), path)
+  }
+})
+
 test('Expo’s Xcode dependency reads XML property lists through simple-plist', async context => {
   const playground = createRequire(resolve(root, 'apps/playground-react-native/package.json'))
   const expo = consumerDependencyRequire(playground, 'expo')
