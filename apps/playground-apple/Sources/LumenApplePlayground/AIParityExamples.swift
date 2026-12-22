@@ -8,9 +8,9 @@ import SwiftUI
 struct MessageParityExample: View {
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            LumenMessage("Can you summarize what changed in the 6.0 release?", from: .user)
+            LumenMessage("What changed in \(PlaygroundLinks.lumenRelease) for SwiftUI?", from: .user)
             LumenMessage(from: .assistant) {
-                Text(verbatim: "Lumen 6 adds AI surfaces, a palette generator and native parity for every shared component.")
+                Text(verbatim: "You can now add icons, fonts, and phone support separately. Your app only bundles what it uses.")
             } avatar: {
                 LumenAvatar(fallback: "AI", size: .sm)
             }
@@ -80,7 +80,8 @@ struct ApprovalCardParityExample: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            LumenApprovalCard("Deploy release 6.0.0", requestId: "deploy-6-0-0", status: status, statusLabel: statusLabel,
+            LumenApprovalCard("Deploy release \(PlaygroundCatalog.lumenVersion)",
+                              requestId: "deploy-\(PlaygroundCatalog.lumenVersion)", status: status, statusLabel: statusLabel,
                               disabled: disabled, onResponse: { _, response in
                 status = response == .approve ? .approved : .rejected
             }) {

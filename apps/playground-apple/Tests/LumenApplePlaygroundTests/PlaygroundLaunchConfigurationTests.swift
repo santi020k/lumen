@@ -11,6 +11,7 @@ func themePresets() {
     let lumenLight = PlaygroundThemePreset.lumen.theme(for: .light)
     let lumenDark = PlaygroundThemePreset.lumen.theme(for: .dark)
 
+    #expect(PlaygroundThemePreset.lumen.summary.contains(PlaygroundLinks.lumenRelease))
     #expect(PlaygroundThemePreset.allCases.map(\.title) == ["Lumen", "Classic", "Glass", "Paper", "Luminous", "Voltage", "Signal", "Studio", "Aura", "santi020k"])
     #expect(lumenLight.scheme == .light)
     #expect(lumenLight.colors.brand == LumenColors.light.brand)

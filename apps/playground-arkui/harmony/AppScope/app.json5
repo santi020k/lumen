@@ -3,8 +3,8 @@
   "app": {
     "bundleName": "com.santi020k.lumen.arkuiplayground",
     "vendor": "santi020k",
-    "versionCode": 1,
-    "versionName": "1.0.0",
+    "versionCode": 7000000,
+    "versionName": "7.0.0",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

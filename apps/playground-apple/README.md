@@ -55,8 +55,8 @@ primary destinations are Home, Examples, Components, and Settings:
   from the sheet. The draft persists while the playground is running. The settings also cover
   accessibility, runtime localization, app information and privacy resources.
 
-> **Local candidate:** This checkout uses the local Lumen 6 adapter. Search accepts component IDs and
-> supports filter reset. See the [v6 playground guide](../../docs/playgrounds.md#lumen-6-workspace)
+> This checkout uses the local Lumen 7 adapter. Search accepts component IDs and
+> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#lumen-7-preview-workspace)
 > for release-version display and capture behavior.
 
 ## Run locally

@@ -3,7 +3,7 @@
     "name": "Lumen React Native Playground",
     "slug": "lumen-react-native-playground",
     "description": "Explore Lumen UI's accessible React Native components, themes, charts, forms, and native interaction patterns without creating an account.",
-    "version": "1.0.0",
+    "version": "7.0.0",
     "icon": "./assets/icon.png",
     "scheme": "lumen-playground",
     "orientation": "default",

@@ -1,1 +1,1 @@
-Explore the new Desktop Recipes window and try Lumen Activity in the menu bar. Browse the component catalog offline and use the searchable icon picker to find an icon for your project.
+Explore the Lumen 7 SwiftUI catalog on your Mac. Open Desktop Recipes, try Lumen Activity in the menu bar, and search for icons in the new picker. The catalog also includes examples of feedback forms, diagnostics controls, and About screens.

@@ -1,4 +1,6 @@
-// cspell:words keyboardqualification performancequalification
+// cspell:words keyboardqualification performancequalification Slurper
+import groovy.json.JsonSlurper
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -19,9 +21,13 @@ val releaseVersionCode = providers
         value.toIntOrNull()?.takeIf { it in 1..2_100_000_000 }
             ?: error("LUMEN_PLAYGROUND_VERSION_CODE must be an integer from 1 through 2100000000.")
     }
+val storeVersion = providers.fileContents(rootProject.layout.projectDirectory.file("release.json")).asText.map { source ->
+    val release = JsonSlurper().parseText(source) as? Map<*, *>
+    release?.get("version") as? String ?: error("Missing Android playground version in release.json.")
+}
 val releaseVersionName = providers
     .environmentVariable("LUMEN_PLAYGROUND_VERSION_NAME")
-    .orElse("1.0.0")
+    .orElse(storeVersion)
     .map { value ->
         value.takeIf { it.matches(Regex("^[0-9]+(\\.[0-9]+){1,2}$")) }
             ?: error("LUMEN_PLAYGROUND_VERSION_NAME must use a version such as 1.0 or 1.0.0.")

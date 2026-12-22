@@ -13,6 +13,7 @@ test('ships a standalone source project with every route, its content, and insta
     'README.md',
     'package.json',
     'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
     'astro.config.mjs',
     'src/env.d.ts',
     'src/Starter.astro',
@@ -52,8 +53,17 @@ test('ships a standalone source project with every route, its content, and insta
   const source = strFromU8(manifest)
   expect(source).not.toMatch(/(?:workspace|catalog|file|link):/u)
   const metadata: unknown = JSON.parse(source)
+  const lockfile = archive[`${prefix}pnpm-lock.yaml`]
+
+  if (!lockfile) throw new Error('The starter lockfile is missing from its download.')
+
+  const lock = strFromU8(lockfile)
+
   for (const name of ['@santi020k/lumen-astro', '@santi020k/lumen-core']) {
-    expect(metadata).toHaveProperty(['dependencies', name], expect.stringMatching(/^\^7\./u))
+    const specifier = lock.split(`      '${name}':\n        specifier: `)[1]?.split('\n')[0]
+
+    expect(specifier).toMatch(/^\^7\./u)
+    expect(metadata).toHaveProperty(['dependencies', name], specifier)
   }
   const barrelImports = Object.entries(archive)
     .filter(

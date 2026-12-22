@@ -4,12 +4,12 @@
   "status": "approved",
   "approval": {
     "approver": "Santiago Molina (santi020k, release owner)",
-    "date": "2026-12-21",
-    "decision": "Approve the revised Lumen 7.0.0 draft for publication after all required checks pass and pull request 146 merges into main. This includes the npm packages, Swift package tag, Compose and Wear artifacts, and the lumen-dioxus, lumen-gpui-fonts, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates. Defer Figma library changes and Community publication to a separate follow-up.",
-    "reviewedRevision": "762bd14cc9979b72bd7dda265ae3545f70d417ed",
+    "date": "2026-12-22",
+    "decision": "Approve this exact Lumen 7.0.0 distribution draft for launch after all required checks pass and the follow-up pull request merges into main. This includes the Astro starter, Expo Go, Android build 10 and corrected iOS and macOS builds for store testing, review and release. Keep the published package versions and tags unchanged.",
+    "reviewedRevision": "844e2ab7b86c6ab5c752243d53801d8cb3964567",
     "evidence": [
       "https://github.com/santi020k/lumen/pull/146",
-      "https://github.com/santi020k/lumen/commit/762bd14cc9979b72bd7dda265ae3545f70d417ed"
+      "https://github.com/santi020k/lumen/commit/844e2ab7b86c6ab5c752243d53801d8cb3964567"
     ]
   },
   "publication": "unverified",

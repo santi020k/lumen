@@ -98,7 +98,7 @@ Keep the adapter labeled pilot until the native verification and publication req
 
 The [manual workflow](../../.github/workflows/publish-arkui.yml) covers an initial major release
 on its protected umbrella tag, such as `v7.0.0`. It checks the tag against the checkout, the
-approved release contract and the history of `main`. The Lumen 7 contract is still a draft.
+approved release contract and the history of `main`. The Lumen 7 contract was approved for the tagged source.
 Runner licensing, provisioning, the Lumen 7 build, physical phone review and delivery are pending.
 The [public registry](https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui) returned 6.0.0 on
 December 20, 2026. The 1,789,117-byte download matched its published SHA-512 integrity value.

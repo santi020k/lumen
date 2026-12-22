@@ -74,7 +74,7 @@ struct Index {
         LumenSurface({ tone: LumenSurfaceTone.Canvas, fillsWidth: true }) {
           Scroll() {
             Column({ space: 16 }) {
-              LumenText({ text: 'Lumen ArkUI', variant: LumenTextVariant.Title })
+              LumenText({ text: 'Lumen 7 for ArkUI', variant: LumenTextVariant.Title })
               LumenText({ text: 'Native component verification', tone: LumenTextTone.Muted })
               LumenBadge({ label: 'Pilot', tone: LumenBadgeTone.Warning })
               LumenPicker({ label: 'Font family', value: this.fontFamily || 'system', options: this.fontOptions, onValueChange: (value: string) => { this.fontFamily = value === 'system' ? LumenFontFamily.System : value } })

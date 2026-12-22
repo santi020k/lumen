@@ -2013,7 +2013,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
   },
   "descriptions": {
     "exportName": "LumenDescriptions",
-    "code": "import { LumenDescriptions } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDescriptionsExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'6.0.0'},{label:'Status',value:'In review'}]})\n    }.width('100%')\n  }\n}\n",
+    "code": "import { LumenDescriptions } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDescriptionsExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'7.0.0'},{label:'Status',value:'In review'}]})\n    }.width('100%')\n  }\n}\n",
     "api": [
       {
         "name": "label",

@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import com.santi020k.lumen.*
 
 private const val ExampleAnswer =
-    "Lumen 6 adds AI building blocks for chat: messages, a prompt composer, reasoning, tool activity, and approvals."
+    "Lumen includes chat messages, a prompt composer, reasoning, tool activity, and approvals."
 
 @Composable
 private fun AIExampleColumn(content: @Composable () -> Unit) {
@@ -39,7 +39,7 @@ internal fun MessageParityExample() {
             Text("Hi! I can summarize documents, draft replies, and explain code.")
         }
         LumenMessage(from = LumenMessageSender.User, avatar = { LumenAvatar(fallback = "SM", size = LumenAvatarSize.Sm) }) {
-            Text("Summarize the Lumen 6 release notes in two sentences.")
+            Text("Summarize the Lumen ${playgroundLumenVersion} release notes in two sentences.")
         }
         LumenMessage { Text(ExampleAnswer) }
         LumenMessage(from = LumenMessageSender.User) { Text("Thanks!") }
@@ -211,7 +211,7 @@ internal fun ToolActivityParityExample() {
             Text("Query: \"prompt composer accessibility\"")
         }
         LumenToolActivity(label = "Read release notes", statusLabel = "Done", status = LumenToolStatus.Success) {
-            Text("Read 2,400 words from the Lumen 6 release notes.")
+            Text("Read 2,400 words from the Lumen ${playgroundLumenVersion} release notes.")
         }
         AIExampleControls {
             LumenButton(onClick = { running = !running }, intent = LumenButtonIntent.Secondary, size = LumenControlSize.Sm) {

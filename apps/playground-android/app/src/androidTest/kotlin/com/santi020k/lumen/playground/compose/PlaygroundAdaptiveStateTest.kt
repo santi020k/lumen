@@ -50,6 +50,7 @@ class PlaygroundAdaptiveStateTest {
                 LumenAndroidPlayground("", PlaygroundScheme.Light, PlaygroundThemePreset.Lumen, PlaygroundDestination.Home, {})
             }
         }
+        rule.onNodeWithText("Lumen ${BuildConfig.VERSION_NAME.substringBefore('.')}").assertIsDisplayed()
         rule.onNodeWithText("Weekend project").performScrollTo().performTextReplacement("Tablet draft")
         rule.onNodeWithText("Ready for a first look").performScrollTo().performClick()
         for (width in listOf(800, 1280, 600)) {

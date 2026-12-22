@@ -123,7 +123,7 @@ struct EverydayParityExamples: View {
             PlaygroundSection("Descriptions", description: "Term and detail pairs in a responsive framed grid.") {
                 LumenDescriptions(items: [
                     .init("Project", value: "Lumen UI"), .init("Owner", value: "Design systems"),
-                    .init("Release", value: "6.0.0"), .init("Status", value: "In review")
+                    .init("Release", value: PlaygroundCatalog.lumenVersion), .init("Status", value: "Released")
                 ], columns: 2, label: "Project details")
             }
         }

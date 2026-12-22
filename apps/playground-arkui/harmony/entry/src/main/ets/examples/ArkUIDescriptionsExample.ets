@@ -6,7 +6,7 @@ export struct ArkUIDescriptionsExample {
 
   build() {
     Column({ space: 16 }) {
-      LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'6.0.0'},{label:'Status',value:'In review'}]})
+      LumenDescriptions({label:'Project details',columns:2,items:[{label:'Project',value:'Lumen UI'},{label:'Platform',value:'HarmonyOS'},{label:'Version',value:'7.0.0'},{label:'Status',value:'In review'}]})
     }.width('100%')
   }
 }

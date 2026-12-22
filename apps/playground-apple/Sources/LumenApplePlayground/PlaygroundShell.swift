@@ -56,7 +56,7 @@ enum PlaygroundDestination: String, CaseIterable, Identifiable {
     }
 }
 
-/// Every Lumen 6 appearance the SwiftUI adapter ships, in the shared playground order.
+/// Every appearance the SwiftUI adapter ships, in the shared playground order.
 /// Raw values are the stable `--theme` launch-argument ids.
 enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
     case lumen
@@ -90,7 +90,7 @@ enum PlaygroundThemePreset: String, CaseIterable, Identifiable {
     /// One line from the SwiftUI adapter's appearance documentation.
     var summary: String {
         switch self {
-        case .lumen: "Lumen 6 default: cool neutrals, ink actions, violet focus, Inter."
+        case .lumen: "\(PlaygroundLinks.lumenRelease) uses cool neutrals, ink actions, violet focus, and Inter."
         case .classic: "Lumen 5 look: warm paper, teal actions, Montserrat, full borders, and flat cards."
         case .glass: "Rounded translucent surfaces with accessible fallbacks."
         case .paper: "Ivory surfaces, burgundy actions, and serif titles."
@@ -809,7 +809,7 @@ enum PlaygroundLinks {
         URL(string: value) ?? URL(fileURLWithPath: "/")
     }
 
-    /// The marketing major, such as "Lumen 6", from the generated catalog version.
+    /// The marketing major from the generated catalog version.
     static var lumenRelease: String {
         let version = PlaygroundCatalog.lumenVersion
         return "Lumen " + (version.split(separator: ".").first.map(String.init) ?? version)

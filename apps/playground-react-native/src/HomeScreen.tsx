@@ -18,14 +18,19 @@ import { LumenIcon, type LumenIconName } from '@santi020k/lumen-react-native/ico
 import { type ReactElement, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 
-import { type ComponentCategory, componentCategories, componentNames, type ExamplePattern } from './playground-model'
+import {
+  type ComponentCategory,
+  componentCategories,
+  componentNames,
+  type ExamplePattern,
+  playgroundGeneration
+} from './playground-model'
 import { type PlaygroundColorScheme, type ThemePreset, themePresetOptions } from './playground-theme'
 import { AppBar, IconTile, ScreenHeader } from './playground-ui'
 import { useWideLayout } from './playground-ui.internal'
 import { ThemeSwatchPicker } from './ThemeSwatchPicker'
 
 const playgroundPackageName = '@santi020k/lumen-react-native'
-const playgroundGeneration = 'Lumen 6'
 
 export interface ExamplePatternOption {
   description: string

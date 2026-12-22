@@ -12,7 +12,7 @@ internal typealias PlaygroundScheme = LumenColorScheme
 internal val schemePickerOrder = listOf(PlaygroundScheme.Light, PlaygroundScheme.Dark, PlaygroundScheme.System)
 
 /**
- * The Lumen 6 appearance catalog exposed by the playground, in display order.
+ * The Lumen appearance catalog exposed by the playground, in display order.
  *
  * [id] is the stable lowercase value accepted by the `theme` launch extra. The shared presets
  * change appearance dimensions; named themes bring their own palettes, radii and typography.

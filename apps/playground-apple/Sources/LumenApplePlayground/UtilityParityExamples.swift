@@ -34,7 +34,7 @@ struct UtilityParityExamples: View {
             PlaygroundSection("About header", description: "The brand, a short story and the version an About screen opens with.") {
                 LumenAboutHeader(
                     story: .verbatim("An offline catalog of native SwiftUI components, with no account or tracking."),
-                    version: .verbatim(LumenAppVersion(version: "2.4.0", build: "318").formatted("Version %@ (%@)"))
+                    version: .verbatim(LumenAppVersion()?.formatted() ?? "Version \(PlaygroundCatalog.lumenVersion)")
                 ) {
                     LumenText("Lumen Playground", variant: .title)
                 }

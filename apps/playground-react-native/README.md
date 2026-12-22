@@ -48,8 +48,8 @@ composed section.
 Exact component links still open directly. Settings includes eleven themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
 localization, app details, privacy, and resources.
 
-> **Local candidate:** This checkout uses the current workspace adapter. Search accepts component IDs and
-> supports filter reset. See the [Lumen 6 playground guide](../../docs/playgrounds.md#lumen-6-workspace)
+> This checkout uses the local Lumen 7 React Native adapter. Search accepts component IDs and
+> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#lumen-7-preview-workspace)
 > for release-version display and capture behavior.
 
 ## Run locally
