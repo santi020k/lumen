@@ -1,4 +1,4 @@
-// cspell:words jscodeshift
+// cspell:words jscodeshift plist
 
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -74,6 +74,24 @@ const listTree = async directory =>
       return `${entryKind(entry)} ${path.replaceAll('\\', '/')}`
     })
     .sort()
+
+test('Expo’s Xcode dependency reads XML property lists through simple-plist', async context => {
+  const playground = createRequire(resolve(root, 'apps/playground-react-native/package.json'))
+  const expo = consumerDependencyRequire(playground, 'expo')
+  const plugins = consumerDependencyRequire(expo, '@expo/config-plugins')
+  const xcode = consumerDependencyRequire(plugins, 'xcode')
+  const plist = xcode('simple-plist')
+  const directory = await mkdtemp(resolve(tmpdir(), 'lumen-xcode-'))
+
+  context.after(() => rm(directory, { recursive: true, force: true }))
+
+  const file = resolve(directory, 'Info.plist')
+  const info = { CFBundleDisplayName: 'Lumen & Friends', UIRequiresFullScreen: true }
+
+  await writeFile(file, plist.stringify(info))
+
+  assert.deepEqual(plist.readFileSync(file), info)
+})
 
 test('Harmony archive extraction preserves its CommonJS consumer contract', async context => {
   const { directory, tar, unpack } = await harmonyArchiveFixture(context, 'lumen-harmony-archive-')
