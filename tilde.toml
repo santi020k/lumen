@@ -715,6 +715,8 @@ words = [
     "navigations",
     "retunes",
     "focusin",
+    "domhandler",
+    "domutils",
 ]
 
 [files]
