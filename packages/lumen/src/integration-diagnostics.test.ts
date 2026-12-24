@@ -160,6 +160,81 @@ describe('Lumen integration diagnostics', () => {
     }
   })
 
+  describe('with SiteDocument from @santi020k/site', () => {
+    const shellImport = "import SiteDocument from '@santi020k/site/astro/components/SiteDocument.astro'\n"
+    const runtimeImport = "import UIPrimitives from '@santi020k/lumen-astro/runtime'\n"
+    const shell = '<SiteDocument page={page} site={site}><slot /></SiteDocument>'
+
+    const inspectSite = async (files: Record<string, string>): Promise<LumenDiagnosticFinding[]> => {
+      const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-site-document-'))
+
+      try {
+        await mkdir(join(root, 'src', 'layouts'), { recursive: true })
+        await mkdir(join(root, 'src', 'pages'), { recursive: true })
+        await writeFile(join(root, 'src', 'global.css'), '@import "@santi020k/lumen-astro/styles.css";\n')
+        await writeFile(
+          join(root, 'src', 'pages', 'index.astro'),
+          "---\nimport { Dialog } from '@santi020k/lumen-astro'\nimport BaseLayout from '../layouts/BaseLayout.astro'\n---\n<BaseLayout><Dialog /></BaseLayout>\n"
+        )
+
+        for (const [name, source] of Object.entries(files)) await writeFile(join(root, 'src', name), source)
+
+        return (await inspectLumenIntegration(root)).findings
+      } finally {
+        await rm(root, { force: true, recursive: true })
+      }
+    }
+
+    it('counts the runtime the document shell mounts', async () => {
+      expect(await inspectSite({ 'layouts/BaseLayout.astro': `---\n${shellImport}---\n${shell}\n` })).toEqual([])
+    })
+
+    it('follows a renamed import and accepts two separate documents', async () => {
+      const renamed = shellImport.replace('import SiteDocument', 'import Shell')
+
+      expect(
+        await inspectSite({
+          'layouts/BaseLayout.astro': `---\n${renamed}---\n<Shell page={page}><slot /></Shell>\n`,
+          'pages/legal.astro': `---\n${shellImport}---\n${shell}\n`
+        })
+      ).toEqual([])
+    })
+
+    it('still reports a missing runtime when the shell is only imported or comes from elsewhere', async () => {
+      const missing = [expect.objectContaining({ rule: 'astro-runtime-missing' })]
+
+      expect(await inspectSite({ 'layouts/BaseLayout.astro': `---\n${shellImport}---\n<slot />\n` })).toEqual(missing)
+      expect(
+        await inspectSite({
+          'layouts/BaseLayout.astro': `---\nimport SiteDocument from './SiteDocument.astro'\n---\n${shell}\n`
+        })
+      ).toEqual(missing)
+    })
+
+    it('reports a second mount beside the shell or in a route under it', async () => {
+      expect(
+        await inspectSite({
+          'layouts/BaseLayout.astro': `---\n${shellImport}${runtimeImport}---\n<SiteDocument><UIPrimitives /></SiteDocument>\n`
+        })
+      ).toEqual([
+        expect.objectContaining({
+          file: join('src', 'layouts', 'BaseLayout.astro'),
+          message: 'UIPrimitives is mounted in a file that renders SiteDocument, which mounts it already.',
+          rule: 'astro-runtime-duplicate'
+        })
+      ])
+
+      expect(
+        await inspectSite({
+          'layouts/BaseLayout.astro': `---\n${shellImport}---\n${shell}\n`,
+          'pages/about.astro': `---\n${runtimeImport}---\n<UIPrimitives />\n`
+        })
+      ).toEqual([
+        expect.objectContaining({ file: join('src', 'pages', 'about.astro'), rule: 'astro-runtime-duplicate' })
+      ])
+    })
+  })
+
   it('does not count type-only runtime bindings or similarly prefixed tags', async () => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-alias-boundary-'))
 

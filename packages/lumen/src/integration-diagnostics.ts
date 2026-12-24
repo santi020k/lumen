@@ -778,15 +778,20 @@ const getGlobalRuntimeBehaviors = (sources: SourceEntry[]): string[] =>
     )
     .map(behavior => behavior.name)
 
-const isRuntimeImport = (statement: Statement): statement is ImportDeclaration =>
+const runtimeSpecifier = '@santi020k/lumen-astro/runtime'
+
+/** Renders the whole document, `<html>` to the closing tag, with UIPrimitives already mounted in it. */
+const documentShellSpecifier = '@santi020k/site/astro/components/SiteDocument.astro'
+
+const isImportFrom = (statement: Statement, specifier: string): statement is ImportDeclaration =>
   ts().isImportDeclaration(statement) &&
   ts().isStringLiteral(statement.moduleSpecifier) &&
-  statement.moduleSpecifier.text === '@santi020k/lumen-astro/runtime'
+  statement.moduleSpecifier.text === specifier
 
-const getDefaultRuntimeName = (binding: ImportSpecifier): string[] =>
+const getDefaultImportName = (binding: ImportSpecifier): string[] =>
   !binding.isTypeOnly && (binding.propertyName?.text ?? binding.name.text) === 'default' ? [binding.name.text] : []
 
-const getImportRuntimeNames = (statement: ImportDeclaration): string[] => {
+const getDefaultImportNames = (statement: ImportDeclaration): string[] => {
   const clause = statement.importClause
 
   if (!clause || clause.phaseModifier === ts().SyntaxKind.TypeKeyword) return []
@@ -796,24 +801,34 @@ const getImportRuntimeNames = (statement: ImportDeclaration): string[] => {
 
   if (!bindings || !ts().isNamedImports(bindings)) return names
 
-  return [...names, ...bindings.elements.flatMap(getDefaultRuntimeName)]
+  return [...names, ...bindings.elements.flatMap(getDefaultImportName)]
 }
 
-const getRuntimeBindingNames = ({ file, source }: SourceEntry): Set<string> => {
-  if (!source.includes('@santi020k/lumen-astro/runtime')) return new Set(['UIPrimitives'])
+/** The local names of a module's default export, or undefined when the file does not import the module. */
+const getDefaultBindingNames = ({ file, source }: SourceEntry, specifier: string): Set<string> | undefined => {
+  if (!source.includes(specifier)) return undefined
 
   try {
     const parsed = ts().createSourceFile(file, source, ts().ScriptTarget.Latest, false, ts().ScriptKind.TS)
-    const imports = parsed.statements.filter(isRuntimeImport)
 
-    // Preserve canonical-name detection for legacy imports and wrapper components.
-    return imports.length > 0 ? new Set(imports.flatMap(getImportRuntimeNames)) : new Set(['UIPrimitives'])
+    const imports = parsed.statements.filter((statement): statement is ImportDeclaration =>
+      isImportFrom(statement, specifier)
+    )
+
+    return imports.length > 0 ? new Set(imports.flatMap(getDefaultImportNames)) : undefined
   } catch (error: unknown) {
     if (!(error instanceof RangeError)) throw error
 
     return new Set()
   }
 }
+
+// Preserve canonical-name detection for legacy imports and wrapper components.
+const getRuntimeBindingNames = (entry: SourceEntry): Set<string> =>
+  getDefaultBindingNames(entry, runtimeSpecifier) ?? new Set(['UIPrimitives'])
+
+const getDocumentShellNames = (entry: SourceEntry): Set<string> =>
+  getDefaultBindingNames(entry, documentShellSpecifier) ?? new Set()
 
 const runtimeTagDelimiter = /[\s/>]/u
 
@@ -1011,8 +1026,9 @@ const skipRuntimeMarkupTrivia = (source: string, start: number): number => {
   return /[A-Za-z_$/]/u.test(source[start + 1] ?? '') ? start : start + 1
 }
 
-const countRuntimeMounts = (entry: SourceEntry): number => {
-  const names = getRuntimeBindingNames(entry)
+const countMarkupTags = (entry: SourceEntry, names: Set<string>): number => {
+  if (names.size === 0) return 0
+
   let count = 0
   let depth = 0
   let start = getMarkupStart(entry.source, entry.file)
@@ -1074,13 +1090,19 @@ const collectRuntimeFindings = (
     ...new Set([...runtimeImports.map(item => item.name), ...getGlobalRuntimeBehaviors(boundary.sources)])
   ]
 
-  const mountSources = boundary.sources
-    .map(item => ({ ...item, mountCount: countRuntimeMounts(item) }))
-    .filter(item => item.mountCount > 0)
+  const runtimeSources = boundary.sources
+    .map(item => ({
+      ...item,
+      mountCount: countMarkupTags(item, getRuntimeBindingNames(item)),
+      shellCount: countMarkupTags(item, getDocumentShellNames(item))
+    }))
+    .filter(item => item.mountCount > 0 || item.shellCount > 0)
 
+  // Two files that each render a document shell are two documents, so only explicit mounts can be duplicates.
+  const mountSources = runtimeSources.filter(item => item.mountCount > 0)
   const findings: LumenDiagnosticFinding[] = []
 
-  if (runtimeComponents.length > 0 && mountSources.length === 0) {
+  if (runtimeComponents.length > 0 && runtimeSources.length === 0) {
     const firstRuntimeImport = runtimeImports[0]
 
     findings.push(
@@ -1105,10 +1127,19 @@ const collectRuntimeFindings = (
           'Keep one mount in the application root layout.'
         )
       )
+    } else if (mount.shellCount > 0) {
+      findings.push(
+        finding(
+          relative(repositoryRoot, mount.file),
+          'astro-runtime-duplicate',
+          'UIPrimitives is mounted in a file that renders SiteDocument, which mounts it already.',
+          'Remove <UIPrimitives /> and its import; SiteDocument from @santi020k/site keeps the one mount.'
+        )
+      )
     }
   }
 
-  const layoutMounts = mountSources.filter(item => layoutFilePattern.test(item.file))
+  const layoutMounts = runtimeSources.filter(item => layoutFilePattern.test(item.file))
 
   if (layoutMounts.length > 0) {
     for (const mount of mountSources.filter(item => !layoutMounts.includes(item))) {
