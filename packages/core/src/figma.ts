@@ -41,13 +41,7 @@ export interface LumenFigmaVariableExportOptions {
 }
 
 export type LumenDesignTokenType =
-  | 'color'
-  | 'cubicBezier'
-  | 'dimension'
-  | 'duration'
-  | 'fontFamily'
-  | 'number'
-  | 'shadow'
+  'color' | 'cubicBezier' | 'dimension' | 'duration' | 'fontFamily' | 'number' | 'shadow'
 
 export interface LumenDesignToken {
   $description: string

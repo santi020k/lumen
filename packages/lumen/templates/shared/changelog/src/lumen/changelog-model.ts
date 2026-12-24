@@ -5,9 +5,7 @@ export interface ChangelogRelease {
 }
 
 export type ChangelogSnapshot =
-  | { state: 'loading' }
-  | { state: 'error'; message: string }
-  | { state: 'ready'; releases: readonly ChangelogRelease[] }
+  { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; releases: readonly ChangelogRelease[] }
 
 export interface ChangelogOptions {
   /** Unique within the document; prefixes stable release links. */

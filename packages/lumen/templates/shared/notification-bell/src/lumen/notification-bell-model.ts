@@ -7,9 +7,7 @@ export interface NotificationItem {
 }
 
 export type NotificationSnapshot =
-  | { state: 'loading' }
-  | { state: 'error'; message: string }
-  | { state: 'ready'; items: readonly NotificationItem[] }
+  { state: 'loading' } | { state: 'error'; message: string } | { state: 'ready'; items: readonly NotificationItem[] }
 
 export interface NotificationBellOptions {
   /** Unique within the document; keep stable across updates. */

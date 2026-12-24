@@ -52,8 +52,7 @@ import {
 const stages = ['Setup', 'Review', 'Handoff']
 
 type InspectorStep =
-  | { page: 'setup'; result: PluginResult | null }
-  | { page: 'review' | 'handoff'; result: PluginResult }
+  { page: 'setup'; result: PluginResult | null } | { page: 'review' | 'handoff'; result: PluginResult }
 
 const initialStep: InspectorStep = { page: 'setup', result: null }
 const stepIndex = { setup: 0, review: 1, handoff: 2 }

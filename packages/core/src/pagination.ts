@@ -2,8 +2,7 @@ import { hasUnsafeUrlCharacter } from './url-safety.js'
 
 /** A rendered pagination entry: a page target or a collapsed run of hidden pages. */
 export type LumenPaginationItem =
-  | { type: 'page'; page: number; current: boolean }
-  | { type: 'ellipsis'; key: 'ellipsis-start' | 'ellipsis-end' }
+  { type: 'page'; page: number; current: boolean } | { type: 'ellipsis'; key: 'ellipsis-start' | 'ellipsis-end' }
 
 export interface LumenPaginationOptions {
   /** Pages pinned at each end of the range. Defaults to 1; clamped to 0–100. */

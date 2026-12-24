@@ -10,8 +10,7 @@ export interface LumenCollectionMove {
 }
 
 export type LumenCollectionMoveResult<T> =
-  | { accepted: true; items: T[] }
-  | { accepted: false; reason: 'missing' | 'cycle' | 'invalid' }
+  { accepted: true; items: T[] } | { accepted: false; reason: 'missing' | 'cycle' | 'invalid' }
 
 const isNode = (value: unknown): value is LumenCollectionNode =>
   typeof value === 'object' &&

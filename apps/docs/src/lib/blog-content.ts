@@ -86,8 +86,7 @@ export const extractCodeFences = (markdown: string): BlogCodeFence[] => {
 }
 
 export type BlogBlock =
-  | { html: string; kind: 'html' }
-  | { code: string; html: string; kind: 'code'; label: string; language: string }
+  { html: string; kind: 'html' } | { code: string; html: string; kind: 'code'; label: string; language: string }
 
 const languageLabels: Readonly<Record<string, string>> = {
   astro: 'Astro',

@@ -1,14 +1,5 @@
 export type LumenDeviceFrameDevice =
-  | 'laptop'
-  | 'desktop'
-  | 'iphone'
-  | 'android'
-  | 'tablet'
-  | 'macbook-pro'
-  | 'macbook-air'
-  | 'imac'
-  | 'pixel'
-  | 'ipad-pro'
+  'laptop' | 'desktop' | 'iphone' | 'android' | 'tablet' | 'macbook-pro' | 'macbook-air' | 'imac' | 'pixel' | 'ipad-pro'
 export type LumenDeviceFrameOrientation = 'portrait' | 'landscape'
 export type LumenDeviceFrameTone = 'light' | 'dark'
 export type LumenDeviceFrameColor = 'white' | 'black' | `#${string}`

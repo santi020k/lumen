@@ -14,8 +14,7 @@ export interface LumenSplitTextItem {
  * outside every mask so wrapping, justification and copied text are unaffected.
  */
 export type LumenSplitTextPart =
-  | { kind: 'space'; value: string }
-  | { items: LumenSplitTextItem[]; kind: 'word'; value: string }
+  { kind: 'space'; value: string } | { items: LumenSplitTextItem[]; kind: 'word'; value: string }
 
 export interface LumenSplitTextOptions {
   by?: LumenSplitTextBy | undefined

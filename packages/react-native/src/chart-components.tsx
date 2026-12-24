@@ -1871,8 +1871,7 @@ export interface LumenHistogramProps extends LumenIntervalChartProps {
 }
 
 type LumenNativeIntervalModel =
-  | ReturnType<typeof createLumenWaterfallGeometry>
-  | ReturnType<typeof createLumenHistogramGeometry>
+  ReturnType<typeof createLumenWaterfallGeometry> | ReturnType<typeof createLumenHistogramGeometry>
 
 const nativeIntervalValueLabel = (model: LumenNativeIntervalModel, text: Readonly<LumenChartLabels>): string => {
   if (!('frequency' in model)) return text.value

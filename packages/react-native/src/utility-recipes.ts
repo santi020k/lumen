@@ -375,12 +375,7 @@ export const formatLumenChangeSummaryRow = (
  * ---------------------------------------------------------------------------------------------- */
 
 export type LumenToastPlacement =
-  | 'bottom-center'
-  | 'bottom-left'
-  | 'bottom-right'
-  | 'top-center'
-  | 'top-left'
-  | 'top-right'
+  'bottom-center' | 'bottom-left' | 'bottom-right' | 'top-center' | 'top-left' | 'top-right'
 
 export const lumenToastViewportDefaults = {
   dismissLabel: 'Dismiss notification',
