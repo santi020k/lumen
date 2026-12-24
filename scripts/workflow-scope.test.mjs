@@ -910,6 +910,71 @@ test('the required build context fails instead of skipping after failed prefligh
   assert.ok(build.indexOf('Require successful preflight') < build.indexOf('actions/checkout@'))
 })
 
+test('the required build check reports the workspace builds and the accessibility shards', () => {
+  const gate = ci.split('  build-result:\n')[1]
+
+  assert.ok(gate)
+
+  assert.match(
+    gate,
+    /name: Build and validate \(22\.x\)\n {4}needs: \[classify, build, accessibility\]\n {4}if: always\(\)/u
+  )
+
+  // GitHub matches required checks by name, so no other job may report this one.
+  assert.equal(ci.match(/name: Build and validate/gu).length, 1)
+
+  const script = gate.split('        run: |\n')[1].replace(/^ {10}/gmu, '')
+  const results = ['success', 'failure', 'cancelled', 'skipped', '']
+
+  for (const classification of results) {
+    for (const build of results) {
+      for (const accessibility of results) {
+        for (const [release, playwright, expected] of [
+          ['false', 'true', 'success'],
+          ['false', 'false', 'skipped'],
+          ['true', 'true', 'skipped'],
+          ['true', 'false', 'skipped'],
+          ['', '', undefined]
+        ]) {
+          // Only a passing build needs a shell to judge the accessibility result.
+          if ((classification !== 'success' || build !== 'success') && accessibility !== 'success') continue
+
+          const result = spawnSync('bash', ['-euo', 'pipefail', '-c', script], {
+            encoding: 'utf8',
+            env: {
+              ...process.env,
+              ACCESSIBILITY_RESULT: accessibility,
+              BUILD_RESULT: build,
+              CLASSIFICATION_RESULT: classification,
+              PLAYWRIGHT_SELECTED: playwright,
+              RELEASE_PR: release
+            }
+          })
+
+          assert.equal(
+            result.status === 0,
+            classification === 'success' && build === 'success' && accessibility === expected,
+            JSON.stringify({ accessibility, build, classification, playwright, release })
+          )
+        }
+      }
+    }
+  }
+})
+
+test('canaries skip the accessibility suite only when CI shards it for the same revision', () => {
+  const browser = canary.split('  browser:\n')[1]
+  const step = browser.split('- name: Verify release-candidate accessibility\n')[1].split('      - name:')[0]
+
+  assert.match(step, /outputs\.browser == 'true' && needs\.classify\.outputs\.ci-accessibility != 'true'\n/u)
+
+  assert.match(canary, /ci-accessibility: \$\{\{ steps\.paths\.outputs\.ci-accessibility \}\}/u)
+
+  assert.match(canary, /HEAD_REF: \$\{\{ github\.head_ref \}\}/u)
+
+  assert.match(canary, /HEAD_REPOSITORY: \$\{\{ github\.event\.pull_request\.head\.repo\.full_name \}\}/u)
+})
+
 test('browser setup bounds Linux mirror waits and propagates configuration failures', async () => {
   const root = await mkdtemp(join(tmpdir(), 'lumen-apt-test-'))
   const bin = join(root, 'bin')
@@ -1204,11 +1269,18 @@ test('docs deployment runs only when Quality plans a change since the last recor
 
   assert.match(plan, /deployments: read/u)
 
-  assert.match(plan, /uses: santi020k\/quality\/\.github\/workflows\/reusable-deploy-plan\.yml@[a-f0-9]{40}/u)
+  assert.match(plan, /uses: santi020k\/quality\/actions\/setup-quality@[a-f0-9]{40}/u)
 
-  assert.match(plan, /target: docs/u)
+  assert.match(plan, /args=\(--target=docs --github-output\)/u)
 
-  assert.match(plan, /force: \$\{\{ inputs\.force \|\| false \}\}/u)
+  assert.match(plan, /quality deploy plan "\$\{args\[@\]\}"/u)
+
+  assert.match(plan, /FORCE: \$\{\{ inputs\.force \|\| false \}\}/u)
+
+  assert.match(plan, /deploy: \$\{\{ steps\.plan\.outputs\.any \}\}/u)
+
+  // The history holds gigabytes of old images and generated files that the plan never reads.
+  assert.match(plan, /fetch-depth: 0\n\s+filter: blob:none\n/u)
 
   assert.doesNotMatch(plan, /setup-pnpm|secrets\./u, 'the plan must finish before any install or secret')
 
@@ -1476,12 +1548,33 @@ test('docs performance reuses cached builds while deployments always build fresh
 
   assert.match(deployBuild, /pnpm --filter @santi020k\/lumen-docs exec astro build/u)
 
-  assert.match(deployBuild, /path: apps\/docs\/\.og-cache\.json/u)
+  // Every deployment saves the index it wrote, so the next one never compares against an older index.
+  assert.match(deployBuild, /path: apps\/docs\/\.og-cache\.json\n/u)
 
   assert.match(
     deployBuild,
-    /hashFiles\('apps\/docs\/public\/og\/\*\*', 'apps\/docs\/scripts\/\*\*', 'pnpm-lock\.yaml'\)/u
+    /key: docs-og-v2-[^\n]*\$\{\{ steps\.card-renderer\.outputs\.digest \}\}-\$\{\{ github\.sha \}\}\n/u
   )
+
+  assert.match(
+    deployBuild,
+    /restore-keys: docs-og-v2-[^\n]*\$\{\{ steps\.card-renderer\.outputs\.digest \}\}-\n/u,
+    'an index may only be reused with the same renderer'
+  )
+
+  const renderer = spawnSync(process.execPath, ['apps/docs/scripts/social-card-renderer-versions.mjs'], {
+    cwd: repositoryRoot,
+    encoding: 'utf8'
+  })
+
+  assert.equal(renderer.status, 0, renderer.stderr)
+
+  for (const name of ['@santi020k/og', '@resvg/resvg-js', 'satori', 'sharp']) {
+    assert.ok(
+      renderer.stdout.split('\n').some(line => line.startsWith(`${name}@`)),
+      `the card cache key must include the version of ${name}`
+    )
+  }
 
   assert.doesNotMatch(deployBuild, /path: apps\/docs\/dist\/?\s*$/mu)
 
@@ -1726,6 +1819,17 @@ test('main seeds the shared caches with the exact keys pull request jobs read', 
 
     assert.doesNotMatch(job, /cache: gradle|lookup-only/u)
   }
+
+  // The Figma exports run on main too, so main saves their Gradle cache and pull requests only read it.
+  const figma = await readRepositoryFile('.github/workflows/figma-plugin.yml')
+
+  assert.match(
+    figma,
+    /cache: gradle\n(?:\s+#[^\n]*\n)*\s+cache-read-only: \$\{\{ github\.ref != 'refs\/heads\/main' \}\}\n/u
+  )
+
+  // No main run would save a cache for the packed React Native consumer.
+  assert.doesNotMatch(canary, /cache: gradle/u)
 
   // Browsers follow the same rule: the action restores them, and only the seeding jobs ask it to save.
   const playwright = await readRepositoryFile('.github/actions/setup-playwright/action.yml')

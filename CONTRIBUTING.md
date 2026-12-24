@@ -217,9 +217,11 @@ qualification run is required.
 
 Apple CI also classifies ordinary pull requests before allocating macOS runners. Web component
 changes retain the docs and framework visual checks without compiling unrelated Swift or React
-Native consumers. Native sources and capture baselines select their owning checks; shared foundations,
-dependencies, workflow tooling, and unmapped paths select the complete Apple suite. Every existing
-named check remains present: unaffected modes verify the successful classification on Linux. Missing
+Native consumers. Native sources and capture baselines select their owning checks. The pnpm lockfile and
+workspace file select the React Native consumer and the screenshots, not the Swift and capture jobs,
+which use no npm package; a regression test fails when a Swift script imports one. Rust crates select only
+the docs screenshots. Shared foundations, workflow tooling, and unmapped paths select the complete Apple
+suite. Every existing named check remains present: unaffected modes verify the successful classification on Linux. Missing
 classification, invalid outputs, and incomplete selected capture shards fail the gate.
 
 Same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple workflow runs
@@ -333,7 +335,9 @@ warnings. Production runs serialize without cancelling delivery. Rerun failed jo
 Every new workflow run builds fresh docs; clock, network, and Git metadata inputs are not assumed
 cache-safe. The main-only deployment job caches dependency builds in a dedicated Turbo cache
 namespace bound to the resolved Node, pnpm, OS, and architecture. It then runs the docs build directly,
-so cached dependency outputs never substitute for fresh pages, OG images, or the deployment archive. The docs performance workflow reuses browser binaries while refreshing system dependencies,
+so cached dependency outputs never substitute for fresh pages or the deployment archive. Social cards are the
+exception: with the same renderer versions, the job restores the index of the last deployment's cards, and the
+generator redraws each tracked card whose data, sources, configuration or bytes no longer match it. The docs performance workflow reuses browser binaries while refreshing system dependencies,
 and reads the Turbo remote cache that CI populates; only the deployment build is always fresh.
 
 CI runs repository lint, workflow contracts, and dependency security before expensive builds.
@@ -364,19 +368,22 @@ HTTP mirrors are present. It preserves other mirrors, package signatures, TLS ve
 bounded network retries. Browser-cache hits still install the operating-system packages the browsers
 need. apt reuses the package files earlier runs fetched, cached per runner image with older entries
 as a fallback, and downloads only the files that are missing or out of date.
-Quality's pinned pnpm setup action restores Turbo task outputs, while Java setup caches Gradle
-dependencies. Cache hits accelerate work but never replace the required checks or release approval.
+Quality's pinned pnpm setup action restores Turbo task outputs, while the Compose Gradle action and Java
+setup restore Gradle dependencies. Cache hits accelerate work but never replace the required checks or release approval.
 GitHub shares a cache saved from `main` with every pull request, but keeps a cache saved by a pull
 request private to it. The `Seed CI caches` workflow therefore saves the pnpm store, Playwright
 browsers, Compose Gradle dependencies, and Swift build directories from `main` whenever their inputs
 change, using the keys the pull request jobs compute. It also runs daily, because the browser system
 packages follow the runner image. Pull requests whose Playwright version, lockfile and Gradle files
-match `main` then only read those caches, and Apple pull request jobs never write Swift builds. Keep
+match `main` then only read those caches, and Apple pull request jobs never write Swift builds. The Figma
+exports save their Gradle cache from `main` for the same reason. Keep
 the keys in both places identical; `scripts/workflow-scope.test.mjs` enforces it. Run the workflow
 manually from `main` to reseed after GitHub evicts unused entries.
 Workspace package tests run without a browser. The motion app's browser suite is its `test:browser`
-script, which the motion lane of the browser contracts runs after building the preview, and the build
-matrix installs Chromium only for the accessibility suites on the 22.x line.
+script, which the motion lane of the browser contracts runs after building the preview. The accessibility
+suite runs in two shards beside the build matrix, and the release canaries skip it when CI runs it for the
+same revision. Release pull requests leave it to the canaries. The required `Build and validate (22.x)`
+check passes only when the workspace builds and the selected accessibility shards pass.
 The matrix limits concurrent Turbo tasks to half the runner's logical CPUs because each Vitest
 suite uses two workers. `LUMEN_VITEST_MAX_WORKERS` raises that bound for a run that owns its machine,
 as the CI coverage lane does. Parallel Playwright suites use two workers locally and up to four in
