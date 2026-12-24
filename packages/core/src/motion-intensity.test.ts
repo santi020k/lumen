@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, test as it } from 'vitest'
 
+import { lumenDurations as motionDurations } from './durations.generated.js'
 import { lumenDurations } from './foundations.generated.js'
 import {
   lumenMotionIntensities,
@@ -26,6 +27,10 @@ describe('motion intensity model', () => {
     expect(resolveLumenMotionIntensity({ preset: 'toString' })).toBe('standard')
     expect(resolveLumenMotionIntensity({ intensity: 'calm', preset: 'aura' })).toBe('calm')
     expect(resolveLumenMotionIntensity()).toBe('standard')
+  })
+
+  it('shares duration tokens with the full foundation entry', () => {
+    expect(motionDurations).toBe(lumenDurations)
   })
 
   it('scales duration tokens', () => {
