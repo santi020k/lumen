@@ -8,6 +8,8 @@ import { gzipSync } from 'node:zlib'
 
 import { chromium } from '@playwright/test'
 
+import { lcpLimits, measurePageSizes } from './lib/docs-performance.mjs'
+
 const root = fileURLToPath(new URL('../', import.meta.url))
 const directory = path.join(root, 'apps/docs/cloudflare/dist')
 const reports = path.join(root, 'apps/docs/.astro/lighthouse')
@@ -25,6 +27,15 @@ const mime = {
 await stat(path.join(directory, 'index.html'))
 
 await mkdir(reports, { recursive: true })
+
+const pages = await measurePageSizes(directory)
+const regressions = pages.filter(page => page.bytes >= page.limit)
+let failed = regressions.length > 0
+
+process.stdout.write(`Checked ${pages.length} pages against v6.1 gzip budgets.\n`)
+for (const { route, bytes, limit } of regressions) {
+  process.stderr.write(`FAIL ${route} HTML and linked CSS total ${bytes} gzip bytes, expected below ${limit}.\n`)
+}
 
 /**
  * @param {import('node:http').IncomingMessage} request
@@ -70,9 +81,6 @@ const address = server.address()
 
 if (!address || typeof address === 'string') throw new Error('Cannot resolve performance server address.')
 
-const routes = ['/', '/docs/icons', '/docs/components/button', '/guides/build-ui-with-ai']
-let failed = false
-
 /**
  * @param {unknown} value
  * @param {string[]} keys
@@ -97,7 +105,7 @@ const readMetric = (value, keys) => {
 }
 
 try {
-  for (const route of routes) {
+  for (const [route, lcpLimit] of lcpLimits) {
     const reportPath = path.join(reports, `${route === '/' ? 'home' : route.slice(1).replaceAll('/', '-')}.json`)
 
     const args = [
@@ -137,16 +145,15 @@ try {
       tbt: readMetric(report, ['audits', 'total-blocking-time', 'numericValue'])
     }
 
-    // CI ceilings allow lab variance; they are not a claim about field Core Web Vitals.
     const healthy =
       metrics.performance >= 0.9 &&
       metrics.accessibility === 1 &&
       metrics.seo === 1 &&
-      metrics.lcp <= 3500 &&
+      metrics.lcp <= lcpLimit &&
       metrics.tbt <= 200 &&
       metrics.cls <= 0.1
 
-    process.stdout.write(`${healthy ? 'PASS' : 'FAIL'} ${route} ${JSON.stringify(metrics)}\n`)
+    process.stdout.write(`${healthy ? 'PASS' : 'FAIL'} ${route} ${JSON.stringify({ ...metrics, lcpLimit })}\n`)
 
     if (!healthy) failed = true
   }

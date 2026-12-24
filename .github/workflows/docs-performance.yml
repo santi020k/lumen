@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "apps/docs/**"
+      - "examples/astro-starter/**"
       - "packages/astro/**"
       - "packages/core/**"
       - "packages/lumen/styles.css"
       - "scripts/check-docs-performance.mjs"
+      - "scripts/lib/docs-performance.mjs"
       - ".github/workflows/docs-performance.yml"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"

@@ -28,6 +28,7 @@ test('ships a standalone source project with every route, its content, and insta
     'src/pages/robots.txt.ts',
     'src/content.config.ts',
     'src/site.ts',
+    'src/lib/lumen-styles.ts',
     'src/lib/setup.ts',
     'src/layouts/StarterLayout.astro',
     'src/components/NotFound.astro',

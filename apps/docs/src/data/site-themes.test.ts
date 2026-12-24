@@ -36,6 +36,19 @@ describe('site themes', () => {
 })
 
 describe('theme catalog coverage', () => {
+  it('loads every switchable theme without importing the full component catalog', () => {
+    const css = readFileSync(new URL('../styles/global.css', import.meta.url), 'utf8')
+    const themes = tokenDocument.$extensions['com.santi020k.lumen'].readingThemes
+
+    for (const name of [...Object.keys(themes), 'santi020k']) {
+      expect(css).toContain(`@santi020k/lumen-astro/styles/themes/${name}.css`)
+    }
+
+    expect(css).toContain('@santi020k/lumen-astro/styles/effects/glass.css')
+    expect(css).toContain('examples/themes/harbor.css')
+    expect(css).not.toMatch(/@santi020k\/lumen(?:-\w+)?\/styles\.css/u)
+  })
+
   it('offers every canonical preset and named theme plus the web-only themes', () => {
     const foundation = tokenDocument.$extensions['com.santi020k.lumen']
     const expected = [

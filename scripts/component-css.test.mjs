@@ -495,6 +495,15 @@ test('field focus and border rules name one field each so their parts stay separ
   }
 })
 
+test('the phone country picker keeps its inset size when Select CSS loads last', async () => {
+  const phone = styleRules(await read('packages/core/styles/parts/phone-input.css'))
+  const picker = phone.find(rule => rule.selectors.includes('.ui-phone-input .ui-phone-input__country'))
+
+  assert.ok(picker)
+  assert.ok(picker.body.includes('height: calc(var(--ui-phone-height) - 2px)'))
+  assert.ok(picker.body.includes('border: 0'))
+})
+
 test('prompt composer rules ship with PromptComposer, not with every Form', async () => {
   const shared = partitionComponentCss([await read('packages/lumen/styles.css')])
 

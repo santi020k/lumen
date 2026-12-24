@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -83,6 +84,14 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
             backLabel = text("Back", "Volver"),
             modifier = Modifier.fillMaxSize(),
             listPane = {
+                val visible = remember(names, query, state) {
+                    val filter = query.trim()
+                    when {
+                        state != "success" -> emptyList()
+                        filter.isEmpty() -> names.indices.toList()
+                        else -> names.indices.filter { names[it].contains(filter, ignoreCase = true) }
+                    }
+                }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = LumenSpacing.Md)) {
                     item {
                         Column(
@@ -114,7 +123,6 @@ internal fun WorkspaceExample(onBack: () -> Unit) {
                             )
                         }
                     }
-                    val visible = if (state == "success") names.indices.filter { names[it].contains(query.trim(), ignoreCase = true) } else emptyList()
                     items(visible, key = { it }) { index ->
                         // Two-pane layouts keep the list beside the detail, so the open record stays highlighted.
                         LumenListRow(

@@ -37,14 +37,17 @@ class WorkspaceRuntimePerformanceTest {
         }
         element("Examples").click()
         element("Workspace").click()
+        // The outgoing Examples screen also has a scrollable node during the transition.
+        element("Lumen 001")
         device.waitForIdle()
-        val list = requireNotNull(device.wait(Until.findObject(By.pkg(target).scrollable(true)), timeoutMs)) {
-            "Missing workspace scrolling container"
-        }
         val before = recordRange()
         println("Lumen runtime records before: $before")
         device.executeShellCommand("dumpsys gfxinfo $target reset")
         repeat(6) { iteration ->
+            val records = By.pkg(target).scrollable(true).hasDescendant(By.textStartsWith("Lumen "))
+            val list = requireNotNull(device.wait(Until.findObject(records), timeoutMs)) {
+                "Missing workspace scrolling container"
+            }
             list.scroll(Direction.DOWN, 0.8f)
             device.waitForIdle()
             capture("dumpsys gfxinfo $target framestats", "$output/frames-$iteration.txt")

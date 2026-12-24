@@ -1,8 +1,8 @@
 // cspell:words Cronología ejemplo Eventos detalles Aprobación diseño Revisión compilación Preparación lanzamiento Sin eventos Marcador personalizado Invertir Deshabilitar acciones Restaurar
 // cspell:words Acción elegida sintética extenso controles tiene conector
 
-import { LumenButton, LumenText, LumenTimeline, LumenTimelineItem } from '@santi020k/lumen-react-native'
-import { LumenIcon } from '@santi020k/lumen-react-native/icons'
+import { LumenButton, LumenIcon, LumenText, LumenTimeline, LumenTimelineItem } from '@santi020k/lumen-react-native'
+import { LumenCheckIconGraphic } from '@santi020k/lumen-react-native/icons/check'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
@@ -70,7 +70,7 @@ export const TimelineParityExample = (): ReactElement => {
             key={event.id}
             testID={`timeline-event-${event.id}`}
             isLast={index === visible.length - 1}
-            dot={custom ? <LumenIcon decorative name="check" size="sm" /> : undefined}
+            dot={custom ? <LumenIcon decorative icon={LumenCheckIconGraphic} size="sm" /> : undefined}
           >
             <View style={{ alignItems: 'flex-start', gap: 4 }}>
               <LumenText variant="label">{text.titles[event.slot]}</LumenText>

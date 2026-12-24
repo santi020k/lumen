@@ -7083,7 +7083,7 @@ lumen-date-picker.ui-date-picker-field {
     display: none;
   }
 
-.ui-phone-input__country {
+.ui-phone-input .ui-phone-input__country {
     width: 100%;
     height: calc(var(--ui-phone-height) - 2px);
     min-height: calc(var(--ui-phone-height) - 2px);

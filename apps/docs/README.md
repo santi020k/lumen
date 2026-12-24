@@ -55,12 +55,17 @@ copyable example. Update navigation and search metadata with new routes; follow 
 
 ## Page stylesheets
 
-Astro gives a route the CSS of every component its module graph reaches, so a page that could reach
-every Lumen component would load all of their stylesheets. Two build steps keep each page to the
-components it renders:
+Astro components bring their own styles and the shared foundation. Keep the theme picker’s
+presets and effects in `src/styles/global.css` so a saved choice works on the first paint.
+Importing `@santi020k/lumen/styles.css` there would duplicate those component rules and
+force the browser to load the rest of the catalog before rendering any page.
+
+Three build steps keep each page’s component CSS scoped to its examples.
 
 - `src/lib/lumen-astro-imports.ts` rewrites named imports from `@santi020k/lumen-astro` to each
   component's own module, after Astro compiles a file.
+- The starter’s `src/lib/lumen-styles.ts` plugin gives Vite a single import for each shared
+  CSS part in production. Button, CopyButton and ShareLinks can then reuse the same button rules.
 - `src/lib/example-routes.ts` writes one route per component and React hook page to
   `.astro/example-routes/`, and each route imports only the live examples its page renders: the
   main example, its variants from `src/data/component-example-variants.ts`, and its glass example.
@@ -68,6 +73,11 @@ components it renders:
 
 `src/lib/examples.ts` only serves example sources. A page that renders a live example imports it
 directly.
+
+When preparing the Cloudflare Pages artifact, `scripts/prepare-cloudflare-pages.mjs` adds
+preload hints for each page’s blocking Astro stylesheets just after the viewport metadata.
+This lets browsers start those requests before reading the inline CSS. The original
+stylesheet order stays intact.
 
 ## Code examples
 

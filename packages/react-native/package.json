@@ -137,7 +137,7 @@
     "react-native": "catalog:",
     "react-native-svg": "catalog:expo",
     "test-renderer": "catalog:",
-    "typescript": "catalog:",
+    "typescript": "catalog:expo",
     "typescript-7": "catalog:",
     "vitest": "catalog:"
   },

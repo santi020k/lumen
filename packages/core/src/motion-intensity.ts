@@ -1,4 +1,5 @@
-import { type LumenSpringName, lumenDurations } from './foundations.generated.js'
+import { lumenDurations } from './durations.generated.js'
+import type { LumenSpringName } from './foundations.generated.js'
 import { lumenPresetMotionIntensities } from './motion-presets.generated.js'
 import { motionParent } from './motion-scope.js'
 

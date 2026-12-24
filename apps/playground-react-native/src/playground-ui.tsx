@@ -1,13 +1,16 @@
 import {
   LumenCard,
   LumenDivider,
+  LumenIcon,
+  type LumenIconGraphic,
   LumenImage,
   LumenListRow,
   LumenStat,
   LumenText,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
-import { LumenIcon, type LumenIconName } from '@santi020k/lumen-react-native/icons'
+import { LumenChevronRightIconGraphic } from '@santi020k/lumen-react-native/icons/chevron-right'
+import { LumenExternalLinkIconGraphic } from '@santi020k/lumen-react-native/icons/external-link'
 import type { ComponentRef, ReactElement, ReactNode, Ref } from 'react'
 import { type AccessibilityRole, StyleSheet, View } from 'react-native'
 
@@ -118,12 +121,12 @@ export const StatGroup = ({ items }: { items: readonly StatGroupItem[] }): React
 )
 
 /** A small tonal tile that carries one decorative row icon at the shared leading-icon size. */
-export const IconTile = ({ name }: { name: LumenIconName }): ReactElement => {
+export const IconTile = ({ icon }: { icon: LumenIconGraphic }): ReactElement => {
   const theme = useLumenTheme()
 
   return (
     <View style={[styles.iconTile, { backgroundColor: theme.colors.brandSoft, borderRadius: theme.radii.sm }]}>
-      <LumenIcon color={theme.colors.brand} decorative name={name} size="md" />
+      <LumenIcon color={theme.colors.brand} decorative icon={icon} size="md" />
     </View>
   )
 }
@@ -131,7 +134,7 @@ export const IconTile = ({ name }: { name: LumenIconName }): ReactElement => {
 export interface GroupedRowProps {
   accessibilityRole?: AccessibilityRole
   focusRef?: Ref<ComponentRef<typeof View>>
-  icon?: LumenIconName
+  icon?: LumenIconGraphic
   onPress?: () => void
   subtitle?: string
   title: string
@@ -161,7 +164,7 @@ const GroupedRow = ({
       <LumenIcon
         color={theme.colors.inkMuted}
         decorative
-        name={affordance === 'chevron' ? 'chevron-right' : 'external-link'}
+        icon={affordance === 'chevron' ? LumenChevronRightIconGraphic : LumenExternalLinkIconGraphic}
         size="sm"
       />
     )
@@ -170,7 +173,7 @@ const GroupedRow = ({
     <LumenListRow
       ref={focusRef}
       {...(onPress && { accessibilityHint: subtitle, accessibilityLabel: title, accessibilityRole })}
-      leading={icon ? <IconTile name={icon} /> : undefined}
+      leading={icon ? <IconTile icon={icon} /> : undefined}
       onPress={onPress}
       style={styles.groupedRow}
       trailing={

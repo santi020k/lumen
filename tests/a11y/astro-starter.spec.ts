@@ -42,13 +42,25 @@ test.describe('static starter', () => {
   test.use({ javaScriptEnabled: false })
 
   test('renders its default theme and working template links without JavaScript', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/starters/astro')
+    await expect(page.getByRole('navigation', { name: 'Template previews' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('data-starter-family', defaultStarterTheme.value)
     await expect(page.locator('html')).toHaveAttribute('data-lumen-preset', 'example-harbor')
     await expect(page.locator('[data-starter-step]:visible')).toHaveCount(0)
     await expect(page.locator('main h1')).toBeVisible()
     await expect(page.locator('main a[href="/starters/astro/dashboard"]').first()).toBeVisible()
   })
+})
+
+test('the mobile header reserves its collapsed height and recovers if scripts fail', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/*.js', route => route.abort())
+  await page.goto('/starters/astro', { waitUntil: 'domcontentloaded' })
+
+  const navigation = page.getByRole('navigation', { name: 'Template previews', includeHidden: true })
+  await expect(navigation).toBeHidden()
+  await expect(navigation).toBeVisible()
 })
 
 test('cycling the illustrated preview wraps and updates the header and gallery', async ({ page }) => {

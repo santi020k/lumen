@@ -1,5 +1,5 @@
-import { LumenCard, LumenText, type LumenTheme, useLumenTheme } from '@santi020k/lumen-react-native'
-import { LumenIcon } from '@santi020k/lumen-react-native/icons'
+import { LumenCard, LumenIcon, LumenText, type LumenTheme, useLumenTheme } from '@santi020k/lumen-react-native'
+import { LumenCheckIconGraphic } from '@santi020k/lumen-react-native/icons/check'
 import { type ReactElement, use, useMemo } from 'react'
 import { Platform, ScrollView, StyleSheet, type TextStyle, View } from 'react-native'
 
@@ -142,7 +142,7 @@ const ThemeSwatch = ({ checked, onPress, option, sample, wide }: ThemeSwatchProp
         <LumenText numberOfLines={1} style={{ flexShrink: 1 }} variant="label">
           {option.label}
         </LumenText>
-        {checked ? <LumenIcon color={theme.colors.brand} decorative name="check" size="sm" /> : null}
+        {checked ? <LumenIcon color={theme.colors.brand} decorative icon={LumenCheckIconGraphic} size="sm" /> : null}
       </View>
     </LumenCard>
   )

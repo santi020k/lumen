@@ -1,5 +1,6 @@
-import { LumenButton, LumenSurface, LumenText, useLumenTheme } from '@santi020k/lumen-react-native'
-import { LumenIconButton } from '@santi020k/lumen-react-native/icons'
+import { LumenButton, LumenIconButton, LumenSurface, LumenText, useLumenTheme } from '@santi020k/lumen-react-native'
+import { LumenPlusIconGraphic } from '@santi020k/lumen-react-native/icons/plus'
+import { LumenTrashIconGraphic } from '@santi020k/lumen-react-native/icons/trash'
 import { type ReactElement, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -50,7 +51,7 @@ export const ButtonToneAudit = ({ state }: { state: ButtonToneAuditState }): Rea
                         disabled={state !== 'ready'}
                         intent={intent}
                         label={label}
-                        name={tone === 'danger' ? 'trash' : 'plus'}
+                        icon={tone === 'danger' ? LumenTrashIconGraphic : LumenPlusIconGraphic}
                         onPress={activate}
                         tone={tone}
                       />
