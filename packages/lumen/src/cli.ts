@@ -25,6 +25,7 @@ import {
 import { describeRetiredLumenMigration } from './retired-migrations.js'
 import { printableReport, terminalLine } from './terminal-output.js'
 import { auditLumenTokenCss, type LumenTokenAuditFinding } from './token-audit.js'
+import { setTypeScriptProject } from './typescript-runtime.js'
 
 const args = process.argv.slice(2)
 const command = args[0] ?? 'help'
@@ -294,6 +295,8 @@ const run = async () => {
     versionValue
   } = options
 
+  setTypeScriptProject(cwd ?? process.cwd())
+
   let output = help
 
   const registry = registrySource
@@ -303,6 +306,9 @@ const run = async () => {
   switch (command) {
     case 'audit-consumer': {
       const repository = cwd ?? name ?? process.cwd()
+
+      setTypeScriptProject(repository)
+
       const report = await inspectLumenConsumerUpgrade(repository, versionValue, manifestPath)
 
       output = printableReport(report, json, formatLumenConsumerUpgradeAudit)

@@ -465,6 +465,9 @@ projects already have TypeScript; otherwise add it:
 pnpm add -D typescript@6
 ```
 
+For a single run in a project without TypeScript, add the compiler to the command:
+`npx -p @santi020k/lumen -p typescript@6 lumen doctor`.
+
 Projects that run `tsc` 7 can use separate development dependencies. Map `typescript` to
 `npm:@typescript/typescript6@~6.0.2` for the compiler API and `typescript-7` to
 `npm:typescript@^7.0.0` for the compiler. Without a compatible API the commands stop at the

@@ -85,6 +85,13 @@ pnpm add -D typescript@6
 pnpm exec lumen doctor
 ```
 
+Run through `npx`, the CLI uses the TypeScript of the project it checks. In a project without
+one, add the compiler to the command for that run.
+
+```bash
+npx -p @santi020k/lumen -p typescript@6 lumen doctor
+```
+
 The TypeScript 7 package entry point lacks `createSourceFile`, which these commands need.
 Projects using `tsc` 7 can keep both versions. With the following development dependencies,
 `tsc` comes from TypeScript 7 and tools that load `typescript` get the TypeScript 6 API.
