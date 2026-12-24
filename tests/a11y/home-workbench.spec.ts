@@ -1,5 +1,47 @@
 import { expect, test } from '@playwright/test'
 
+test('the Atlas film loads on request and keeps the selected cut until the dialog closes', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+
+  const trigger = page.getByRole('button', { name: 'Watch 15s demo' })
+  const dialog = page.getByRole('dialog', { name: 'Atlas launch' })
+  const video = page.locator('#atlas-film video')
+
+  await expect(trigger).toBeVisible()
+  await expect(video).toHaveAttribute('preload', 'none')
+  await expect(video).not.toHaveAttribute('src')
+  await trigger.press('Enter')
+  await expect(dialog).toBeVisible()
+  await expect(video).toHaveAttribute('src', '/launch/atlas-launch.mp4')
+  await expect(video).toHaveJSProperty('controls', true)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(video).toHaveAttribute('src', '/launch/atlas-launch.mp4')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(video).toHaveJSProperty('paused', true)
+  await expect(trigger).toBeFocused()
+
+  await trigger.click()
+  await expect(video).toHaveAttribute('src', '/launch/atlas-launch-vertical.mp4')
+  await dialog.getByRole('button', { name: 'Close demo' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(video).toHaveJSProperty('paused', true)
+})
+
+test.describe('Atlas film without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('links directly to the video', async ({ page }) => {
+    await page.goto('/')
+    const link = page.getByRole('link', { name: 'Watch 15s demo' })
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute('href', '/launch/atlas-launch.mp4')
+  })
+})
+
 for (const [pageTheme, example] of [
   ['lumen-light', 'lumen-dark'],
   ['lumen-dark', 'lumen-light'],
