@@ -35,7 +35,7 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 4.5.0](https://github.com/santi020k/quality/releases/tag/v4.5.0) before running the hook installer.
+Install [Quality CLI 4.5.1](https://github.com/santi020k/quality/releases/tag/v4.5.1) before running the hook installer.
 `.quality-version` pins that release, and newer 4.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
@@ -284,8 +284,8 @@ code samples like that in TypeScript modules under `apps/docs/src/data/snippets/
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v4.5.0 source revision
-`3705db634bd082c1b08a7ab688730a638ff918d5`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v4.5.1 source revision
+`92057e0741feb659d2e6b7fc7adea1a91fbea2fb`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate

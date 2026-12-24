@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22.x
       - name: Install the pinned Quality CLI
-        uses: santi020k/quality/actions/setup-quality@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
       - name: Verify impact policy regressions with the published binary
         run: node --test scripts/quality-impact.test.mjs
       - name: Record committed source selection
