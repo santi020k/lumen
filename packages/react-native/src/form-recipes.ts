@@ -12,10 +12,10 @@ export interface LumenSwitchColors {
 }
 
 /**
- * Switch colors shared with web `.ui-switch`: the checked track fills with brand-solid and carries an
- * on-brand knob that stays visible in dark mode. The unchecked track sits on surface-strong; the
- * default Lumen theme draws its edge in ink-muted with a flat knob, named themes keep the line edge
- * and the raised knob.
+ * Switch colors. The checked track fills with brand-solid and carries an on-brand knob that stays
+ * visible in dark mode, as web `.ui-switch` does. The unchecked track sits on surface-strong with its
+ * edge and knob in ink-muted, so both stand out at 3:1 or more in every theme (WCAG 1.4.11); named
+ * themes also raise the knob.
  */
 export const resolveLumenSwitchColors = (theme: LumenTheme, checked: boolean): LumenSwitchColors => {
   const { colors } = theme
@@ -24,13 +24,11 @@ export const resolveLumenSwitchColors = (theme: LumenTheme, checked: boolean): L
     return { knob: colors.onBrand, knobShadow: false, track: colors.brandSolid, trackBorder: colors.brandSolid }
   }
 
-  const defaultAppearance = isLumenDefaultAppearance(theme)
-
   return {
-    knob: colors.surface,
-    knobShadow: !defaultAppearance,
+    knob: colors.inkMuted,
+    knobShadow: !isLumenDefaultAppearance(theme),
     track: colors.surfaceStrong,
-    trackBorder: defaultAppearance ? colors.inkMuted : colors.line
+    trackBorder: colors.inkMuted
   }
 }
 

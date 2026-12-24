@@ -161,17 +161,31 @@ describe('switch', () => {
     expect(resolveLumenSwitchColors(dark, true).knob).not.toBe(resolveLumenSwitchColors(dark, true).track)
   })
 
-  it('edges the unchecked default track in ink-muted with a flat knob and keeps named themes on the line', () => {
-    expect(resolveLumenSwitchColors(light, false)).toEqual({
-      knob: light.colors.surface,
-      knobShadow: false,
-      track: light.colors.surfaceStrong,
-      trackBorder: light.colors.inkMuted
-    })
-
+  it('draws the unchecked edge and knob in ink-muted, flat by default and raised in named themes', () => {
     const named = createLumenTheme('light', { definition: luminousTheme })
 
-    expect(resolveLumenSwitchColors(named, false)).toMatchObject({ knobShadow: true, trackBorder: named.colors.line })
+    for (const [theme, knobShadow] of [
+      [light, false],
+      [named, true]
+    ] as const) {
+      expect(resolveLumenSwitchColors(theme, false)).toEqual({
+        knob: theme.colors.inkMuted,
+        knobShadow,
+        track: theme.colors.surfaceStrong,
+        trackBorder: theme.colors.inkMuted
+      })
+    }
+  })
+
+  it('gives the system switch the same knob and track', () => {
+    for (const value of [false, true]) {
+      const root = render(<LumenToggle label="Updates" onValueChange={vi.fn()} value={value} />)
+      const host = root.container.queryAll(instance => instance.type === 'Switch')[0]
+      const { knob, track } = resolveLumenSwitchColors(light, value)
+
+      expect(host?.props.thumbColor).toBe(knob)
+      expect(host?.props.trackColor).toMatchObject({ [String(value)]: track })
+    }
   })
 
   it('draws the web switch itself with the knob inside the track', () => {

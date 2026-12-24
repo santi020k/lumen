@@ -145,7 +145,7 @@ export const LumenToggle = ({
           ? { height: '100%', left: 0, opacity: 0, position: 'absolute', top: 0, width: '100%' }
           : [{ opacity: disabled ? lumenControlMetrics.disabledOpacity : 1 }, style]
       }
-      thumbColor={value ? theme.colors.onBrand : theme.colors.surface}
+      thumbColor={resolveLumenSwitchColors(theme, value).knob}
       trackColor={{ false: theme.colors.surfaceStrong, true: theme.colors.brandSolid }}
       value={value}
     />

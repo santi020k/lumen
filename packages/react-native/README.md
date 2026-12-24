@@ -374,6 +374,9 @@ Native `accessibilityLabelledBy` accepts one or more consumer-owned label IDs wi
 `aria-labelledby` overriding those references.
 Checkbox and Toggle expose their visible `description` as an accessibility hint unless the consumer
 supplies `accessibilityHint`, including an intentionally empty hint.
+While off, Toggle draws its thumb in `inkMuted` over a `surfaceStrong` track, which keeps at least
+3:1 contrast in every packaged theme. The web renderer adds an `inkMuted` edge; the iOS and Android
+system switches draw none.
 Cards accept semantic `padding` and `radius` roles while preserving the extra-large/large defaults.
 Status bars use a distinct decorative icon for every tone and accept an `icon` graphic, such as
 `LumenWifiOffIconGraphic` from `/icons/wifi-off`, when a product needs a more specific symbol, so

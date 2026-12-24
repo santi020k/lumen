@@ -1709,9 +1709,11 @@ On iOS, macOS, and visionOS, `LumenEmptyState` accepts an explicit optional `ill
 `.empty`, replacing its decorative icon with the matching Lumen illustration. Passing `nil` keeps
 the icon. The original icon-based overloads remain available on all five Apple platforms, including
 tvOS and watchOS. Alerts include their tone's catalog icon; toned alerts
-use a flat fill. Switch knobs use on-brand over brand-solid in both appearances. Sliders use the
-brand track and thumb, with step ticks only when ten or fewer intervals fit. Field labels share
-the semibold treatment; date and time triggers retain the system picker behind a bordered field.
+use a flat fill. Switch knobs use on-brand over brand-solid while on, and ink-muted over
+surface-strong with an ink-muted edge while off, so both states keep at least 3:1 contrast in every
+packaged theme. Sliders use the brand track and thumb, with step ticks only when ten or fewer
+intervals fit. Field labels share the semibold treatment; date and time triggers retain the system
+picker behind a bordered field.
 
 `LumenCheckbox` accepts `isIndeterminate: true` for a mixed selection. Activation requests a checked
 value; the host clears its controlled indeterminate flag when updating the selection. `LumenTextField`

@@ -330,6 +330,11 @@ The tables below describe the React Native, SwiftUI, and Compose adapters;
 | Wearable toggle        | —                       | `LumenWatchToggle`       | `LumenWearToggle`       | Controlled boolean setting with native toggle semantics                                    |
 | Wearable value stepper | —                       | `LumenWatchValueStepper` | `LumenWearValueStepper` | Bounded integer adjustment with named controls and safe arithmetic                         |
 
+An off `LumenToggle` draws its thumb in `inkMuted` over a `surfaceStrong` track, with an `inkMuted`
+edge where the platform switch has one. Both keep at least 3:1 contrast in every packaged theme, and
+the thumb position tells on from off without color. HarmonyOS switches have no edge and fill the off
+track with `inkMuted` instead.
+
 The web-only Card variants `glass` and `unstyled` are deliberately not shared. Blur, material, and
 unstyled layout behavior do not have a stable cross-platform meaning. Native Card interaction is
 enabled by an action or press callback instead of a visual-only `interactive` variant.

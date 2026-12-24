@@ -734,6 +734,10 @@ actions, themes with ink actions, and every other surface keep the solid `brandS
 Material controls, such as the `LumenToggle` track and the `LumenDateRangeField` picker, stay solid
 too. Only Aura sets a gradient; every other named theme leaves it `null`.
 
+While off, `LumenToggle` draws its thumb and edge in `inkMuted` over a `surfaceStrong` track, which
+keeps at least 3:1 contrast in every packaged theme. The off thumb is also smaller than the on
+thumb, so the two states differ by more than color.
+
 When Android asks for more contrast, every gradient surface draws the solid `brandSolid` fill
 instead, as the web does under `prefers-contrast: more` and forced colors. A `LumenThemeScope`
 whose theme has a gradient follows High contrast text on every release and the system contrast

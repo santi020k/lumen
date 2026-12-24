@@ -50,9 +50,9 @@ enum LumenSwitchMetrics {
 
 /// Switch colors from the web `.ui-switch`. A checked switch fills its track with brand-solid and
 /// carries an on-brand knob, so the knob stays visible in dark mode where brand-solid is near white.
-/// An unchecked switch rests on surface-strong: the default theme draws its edge in muted ink with a
-/// flat knob, while named themes keep the line edge and the raised knob. A theme's brand gradient
-/// fills the checked track edge to edge.
+/// An unchecked switch rests on surface-strong with its edge and knob in muted ink, so both stand out
+/// at 3:1 or more in every theme (WCAG 1.4.11); named themes also raise the knob. A theme's brand
+/// gradient fills the checked track edge to edge.
 struct LumenSwitchPalette: Equatable {
     let track: Color
     let border: Color
@@ -67,11 +67,8 @@ struct LumenSwitchPalette: Equatable {
             return Self(track: colors.brandSolid, border: gradient == nil ? colors.brandSolid : .clear,
                         knob: colors.onBrand, knobShadow: nil, gradient: gradient)
         }
-        let defaultTreatment = theme.usesDefaultActionTreatment
-        return Self(track: colors.surfaceStrong,
-                    border: defaultTreatment ? colors.inkMuted : colors.line,
-                    knob: colors.surface,
-                    knobShadow: defaultTreatment ? nil : theme.depthShadow(.sm))
+        return Self(track: colors.surfaceStrong, border: colors.inkMuted, knob: colors.inkMuted,
+                    knobShadow: theme.usesDefaultActionTreatment ? nil : theme.depthShadow(.sm))
     }
 }
 
