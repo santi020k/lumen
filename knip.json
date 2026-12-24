@@ -21,7 +21,24 @@
         "examples/astro-starter/src/pages/**/*.{astro,ts}"
       ],
       "ignoreBinaries": ["codex", "infisical", "pod", "quality", "swift"],
-      "ignoreDependencies": ["figma", "react"],
+      "ignoreDependencies": [
+        "@eslint/js",
+        "@eslint/markdown",
+        "@next/eslint-plugin-next",
+        "@vitest/eslint-plugin",
+        "eslint-plugin-astro",
+        "eslint-plugin-better-tailwindcss",
+        "eslint-plugin-jsonc",
+        "eslint-plugin-n",
+        "eslint-plugin-pnpm",
+        "eslint-plugin-promise",
+        "eslint-plugin-react-hooks",
+        "eslint-plugin-yml",
+        "figma",
+        "react",
+        "tailwindcss",
+        "typescript-eslint"
+      ],
       "project": [
         "*.{js,css}",
         "scripts/*.mjs",
