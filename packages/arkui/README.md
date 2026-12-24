@@ -373,7 +373,9 @@ as its description and ignores activation. An interactive `LumenCard` is a nativ
 Warning alerts retain their semantic fill and border while using readable text. Standalone warning
 text falls back to `ink` when the warning token fails 4.5:1 contrast against an opaque hex canvas
 or surface; custom color notations remain application-owned. Checkbox and radio boundaries and
-inactive switch tracks use `inkMuted`, keeping enabled controls visible in both default schemes.
+inactive switch tracks use `inkMuted`, keeping enabled controls visible in both default schemes. An
+inactive switch thumb uses `surface`, which keeps at least 3:1 contrast on that track in every
+packaged theme.
 Replacement palettes still need application-level contrast verification.
 
 ### Icons and icon actions

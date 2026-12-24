@@ -333,7 +333,7 @@ The tables below describe the React Native, SwiftUI, and Compose adapters;
 An off `LumenToggle` draws its thumb in `inkMuted` over a `surfaceStrong` track, with an `inkMuted`
 edge where the platform switch has one. Both keep at least 3:1 contrast in every packaged theme, and
 the thumb position tells on from off without color. HarmonyOS switches have no edge and fill the off
-track with `inkMuted` instead.
+track with `inkMuted` instead, under a `surface` thumb.
 
 The web-only Card variants `glass` and `unstyled` are deliberately not shared. Blur, material, and
 unstyled layout behavior do not have a stable cross-platform meaning. Native Card interaction is
