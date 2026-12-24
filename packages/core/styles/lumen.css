@@ -1893,6 +1893,12 @@
     margin: 0;
   }
 
+  /* The padding already closes the note, so Prose and Typography must not add their paragraph
+   rhythm under its last block. Two classes keep this independent of stylesheet order. */
+  .ui-callout > :last-child {
+    margin-block-end: 0;
+  }
+
   .ui-eyebrow {
     margin: 0;
     color: hsl(var(--brand));
@@ -2980,7 +2986,7 @@
   :where(.ui-prose) :where(img:not(.ui-image), video:not(.ui-image)) {
     border-radius: var(--ui-radius-sm);
   }
-  .ui-prose :where(code:not(.ui-code, .ui-code code)) {
+  .ui-prose :where(code:not(.ui-code, :is(.ui-code, .ui-terminal) code)) {
     border-radius: 0.25rem;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -2989,7 +2995,8 @@
     font-size: 0.875em;
     overflow-wrap: anywhere;
   }
-  .ui-prose :where(pre:not(.ui-code pre)) {
+  /* Bare code blocks only: Code and Terminal draw their own frame around the pre inside them. */
+  .ui-prose :where(pre:not(:is(.ui-code, .ui-terminal) pre)) {
     max-width: 100%;
     overflow-x: auto;
     padding: 1rem;
@@ -2997,7 +3004,7 @@
     border-radius: var(--ui-radius-sm);
     background: hsl(var(--surface-muted));
   }
-  .ui-prose :where(pre:not(.ui-code pre) code) {
+  .ui-prose :where(pre:not(:is(.ui-code, .ui-terminal) pre) code) {
     background: transparent;
     padding: 0;
     overflow-wrap: normal;
@@ -10604,10 +10611,10 @@
     }
   }
 
+  /* No wrapping: a long title breaks its own lines and keeps the actions beside it on narrow screens. */
   .ui-heading-anchor {
     display: flex;
     min-width: 0;
-    flex-wrap: wrap;
     align-items: baseline;
     column-gap: 0.25rem;
     margin-block: 1.75em 0.5em;
@@ -22590,6 +22597,23 @@
   }
 
   /* back-to-top + pagination data mode */
+  /* A revealed button floats over the page, so it never leaves an empty strip where it was written.
+   Zero specificity: any position the page sets wins. Without a reveal distance it stays in the flow. */
+  :where(.ui-back-to-top[data-ui-back-to-top-reveal]) {
+    position: fixed;
+    z-index: 30;
+    inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
+    inset-inline-end: max(1.25rem, env(safe-area-inset-right));
+    width: fit-content;
+  }
+
+  /* A fixed button would repeat on every printed page. */
+  @media print {
+    .ui-back-to-top[data-ui-back-to-top-reveal] {
+      display: none;
+    }
+  }
+
   .ui-back-to-top[data-ui-back-to-top-reveal] {
     transition:
       border-color 160ms ease,

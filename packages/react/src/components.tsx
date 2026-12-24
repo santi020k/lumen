@@ -7134,7 +7134,10 @@ export type BackToTopProps = ComponentPropsWithoutRef<'button'> & {
    * Setting it, or `revealAfter`, makes the button scroll the page to the top when activated.
    */
   focusTarget?: string
-  /** Scroll distance in pixels after which the button appears. Omit to keep it always visible. */
+  /**
+   * Scroll distance in pixels after which the button appears, fixed to the bottom end corner unless
+   * your styles place it elsewhere. Omit to keep it always visible where you write it.
+   */
   revealAfter?: number
 }
 

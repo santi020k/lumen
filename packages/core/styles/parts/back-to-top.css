@@ -43,6 +43,24 @@
 }
 
 @layer lumen.components {
+  :where(.ui-back-to-top[data-ui-back-to-top-reveal]) {
+    position: fixed;
+    z-index: 30;
+    inset-block-end: max(1.25rem, env(safe-area-inset-bottom));
+    inset-inline-end: max(1.25rem, env(safe-area-inset-right));
+    width: fit-content;
+  }
+}
+
+@layer lumen.components {
+  @media print {
+    .ui-back-to-top[data-ui-back-to-top-reveal] {
+      display: none;
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-back-to-top[data-ui-back-to-top-reveal] {
     transition:
       border-color 160ms ease,

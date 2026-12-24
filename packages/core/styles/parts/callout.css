@@ -67,3 +67,9 @@
     margin: 0;
   }
 }
+
+@layer lumen.components {
+  .ui-callout > :last-child {
+    margin-block-end: 0;
+  }
+}

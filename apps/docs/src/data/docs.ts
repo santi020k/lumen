@@ -1891,7 +1891,7 @@ const apiReferenceByComponent = {
       'revealAfter / reveal-after',
       'number (px)',
       '-',
-      'Starts hidden and inert, then appears once the page scrolls past this distance; the scroll listener is passive and frame-throttled.'
+      'Starts hidden and inert, then appears in the bottom end corner once the page scrolls past this distance. Set position, inset or z-index on the button to place it elsewhere. Without it the button is always visible where you write it.'
     ),
     apiRow(
       'focusTarget / focus-target',

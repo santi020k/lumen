@@ -33,7 +33,8 @@ fn js_number(value: f64) -> String {
 /// Props for [`BackToTop`].
 #[derive(Props, Clone, PartialEq)]
 pub struct BackToTopProps {
-    /// Scroll distance in pixels after which the button appears. Omit to keep it visible.
+    /// Scroll distance in pixels after which the button appears, fixed to the bottom end corner
+    /// unless your styles place it elsewhere. Omit to keep it visible where you write it.
     pub reveal_after: Option<f64>,
     /// CSS selector focused after activation (for example `#main`). Web and desktop only.
     #[props(into)]

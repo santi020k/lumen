@@ -109,7 +109,7 @@
 }
 
 @layer lumen.components {
-  .ui-prose :where(code:not(.ui-code, .ui-code code)) {
+  .ui-prose :where(code:not(.ui-code, :is(.ui-code, .ui-terminal) code)) {
     border-radius: 0.25rem;
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -121,7 +121,7 @@
 }
 
 @layer lumen.components {
-  .ui-prose :where(pre:not(.ui-code pre)) {
+  .ui-prose :where(pre:not(:is(.ui-code, .ui-terminal) pre)) {
     max-width: 100%;
     overflow-x: auto;
     padding: 1rem;
@@ -132,7 +132,7 @@
 }
 
 @layer lumen.components {
-  .ui-prose :where(pre:not(.ui-code pre) code) {
+  .ui-prose :where(pre:not(:is(.ui-code, .ui-terminal) pre) code) {
     background: transparent;
     padding: 0;
     overflow-wrap: normal;

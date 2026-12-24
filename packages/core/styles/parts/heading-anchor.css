@@ -11,7 +11,6 @@
   .ui-heading-anchor {
     display: flex;
     min-width: 0;
-    flex-wrap: wrap;
     align-items: baseline;
     column-gap: 0.25rem;
     margin-block: 1.75em 0.5em;
