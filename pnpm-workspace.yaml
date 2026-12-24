@@ -7,7 +7,7 @@ allowBuilds:
   workerd: false
 catalog:
   # Pawl 1.1 requires this exact Biome peer version.
-  "@biomejs/biome": 2.6.11
+  "@biomejs/biome": 2.6.12
   "@astrojs/check": ^0.9.12
   "@astrojs/compiler": ^4.0.0
   "@astrojs/markdown-satteri": 0.5.1
@@ -33,8 +33,8 @@ catalog:
   "@santi020k/astro-doctor": 2.0.0
   "@santi020k/commitprompt": ^2.1.0
   "@santi020k/og": 2.0.1
-  "@santi020k/pawl": 1.1.0
-  "@santi020k/site": 1.0.0
+  "@santi020k/pawl": 1.2.0
+  "@santi020k/site": 1.1.0
   "@santi020k/theme": 5.0.1
   "@santi020k/tilde": 1.1.0
   "@tailwindcss/vite": ^4.3.5
@@ -148,13 +148,12 @@ minimumReleaseAgeExclude:
   # First-party developer tools, released together with this repository's tooling updates.
   - "@santi020k/commitprompt"
   - "@santi020k/og"
-  - "@santi020k/site@1.0.0"
+  - "@santi020k/pawl@1.2.0"
+  - "@santi020k/site@1.1.0"
   - "@santi020k/tilde"
   - "@santi020k/tilde-*"
 minimumReleaseAgeStrict: true
 overrides:
-  # Only Site's optional document shells use Lumen 6. Docs imports the independent Astro helpers.
-  "@santi020k/site@1.0.0>@santi020k/lumen-astro:peer": ">=6.0.0 <7 || 7.0.0"
   # The Figma export fixtures verify exact releases; keep each pinned adapter on the core it shipped with.
   # Lumen Elements 5.0.0 cannot start with core 5.3, whose component list is longer than its own.
   "@santi020k/lumen-astro@5.0.0>@santi020k/lumen-core": 5.0.0
