@@ -42,6 +42,46 @@ updates:
         update-types:
           - minor
           - patch
+    # Ignoring update types keeps security updates on for these packages.
+    ignore:
+      # Pawl requires one exact Biome version, so Biome moves in the change that updates Pawl.
+      - dependency-name: "@biomejs/biome"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      # Expo SDK and React Native for OpenHarmony each support one set of React Native packages.
+      # Raise these by hand with the SDK, and run the playground bundles.
+      - dependency-name: "@react-native/*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "@react-native-community/*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "@react-native-oh/*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "@react-native-ohos/*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "react-native"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "react-native-*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
 
   # Each Rust crate and example keeps its own Cargo.lock.
   - package-ecosystem: cargo
