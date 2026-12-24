@@ -238,8 +238,8 @@ internal fun LumenAndroidPlayground(
                 onThemePresetChange = { themePreset = it },
                 scheme = scheme,
                 onSchemeChange = { scheme = it },
-                catalog = playgroundSections.map { section ->
-                    CatalogCategorySummary(section.title, section.names.size)
+                catalog = remember {
+                    playgroundSections.map { section -> CatalogCategorySummary(section.title, section.names.size) }
                 },
                 components = { category ->
                     PlaygroundComponentSections(

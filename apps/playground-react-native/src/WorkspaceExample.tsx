@@ -6,6 +6,7 @@ import {
   LumenEmptyState,
   LumenErrorState,
   LumenFieldGroup,
+  LumenIcon,
   LumenSearchField,
   LumenSegmentedControl,
   LumenSheet,
@@ -16,7 +17,9 @@ import {
   LumenTextField,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
-import { LumenIcon } from '@santi020k/lumen-react-native/icons'
+import { LumenChevronRightIconGraphic } from '@santi020k/lumen-react-native/icons/chevron-right'
+import { LumenInboxIconGraphic } from '@santi020k/lumen-react-native/icons/inbox'
+import { LumenSearchXIconGraphic } from '@santi020k/lumen-react-native/icons/search-x'
 import { type ComponentRef, type ReactElement, useEffect, useRef, useState } from 'react'
 import { BackHandler, FlatList, Platform, ScrollView, type TextInput, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -146,7 +149,9 @@ const WorkspacePlaceholder = ({
   // A ready list with no rows means the search matched nothing; the empty state has no records at all.
   return (
     <LumenEmptyState
-      graphic={<LumenIcon decorative name={state === 'success' ? 'search-x' : 'inbox'} size="lg" />}
+      graphic={
+        <LumenIcon decorative icon={state === 'success' ? LumenSearchXIconGraphic : LumenInboxIconGraphic} size="lg" />
+      }
       title={text.empty}
     />
   )
@@ -181,7 +186,9 @@ const WorkspaceRecordRow = ({
       variant={selected ? 'accent' : 'default'}
     >
       <LumenText variant="label">{record.name}</LumenText>
-      {showChevron ? <LumenIcon color={theme.colors.inkMuted} decorative name="chevron-right" size="sm" /> : null}
+      {showChevron ? (
+        <LumenIcon color={theme.colors.inkMuted} decorative icon={LumenChevronRightIconGraphic} size="sm" />
+      ) : null}
     </LumenCard>
   )
 }
