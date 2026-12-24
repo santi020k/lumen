@@ -46,6 +46,49 @@ test.describe('fixed accessibility primitives under host CSS', () => {
   }
 })
 
+test.describe('SkipLink colors under global link rules', () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    it(`keeps its text readable in ${colorScheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme })
+      await page.goto('/internal/skip-link')
+      await expect(page.locator('lumen-skip-link')).toHaveClass('ui-skip-link')
+
+      const links = page.locator('#astro-shortcut, #react-shortcut, #elements-shortcut a')
+      const readColors = () => links.evaluateAll(elements => elements.map(element => getComputedStyle(element).color))
+      const original = await readColors()
+
+      expect(original).toHaveLength(3)
+
+      for (const rule of ['a { color: inherit }', 'a, a:focus { color: rgb(1, 2, 3) }']) {
+        await page.addStyleTag({ content: rule })
+
+        expect(await readColors()).toEqual(original)
+      }
+    })
+  }
+
+  it('lets a site choose the text color', async ({ page }) => {
+    await page.goto('/internal/skip-link')
+    await expect(page.locator('lumen-skip-link')).toHaveClass('ui-skip-link')
+    await page.addStyleTag({
+      content: `
+        a { color: inherit }
+        :root { --ui-skip-link-color: rgb(1, 2, 3) }
+        .site-shortcut { color: rgb(4, 5, 6) }
+      `
+    })
+
+    for (const selector of ['#astro-shortcut', '#react-shortcut', '#elements-shortcut a']) {
+      await expect(page.locator(selector)).toHaveCSS('color', 'rgb(1, 2, 3)')
+    }
+
+    await page.locator('#astro-shortcut').evaluate(element => {
+      element.classList.add('site-shortcut')
+    })
+    await expect(page.locator('#astro-shortcut')).toHaveCSS('color', 'rgb(4, 5, 6)')
+  })
+})
+
 test.describe('compound components after late primitive CSS', () => {
   for (const width of [390, 1280]) {
     it(`ThemeBuilder keeps readable code output at ${width}px`, async ({ page }) => {

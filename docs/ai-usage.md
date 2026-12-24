@@ -652,6 +652,21 @@ provides semantic color utilities such as `bg-surface`, `text-ink`, and `border-
 inline aliases that follow nested themes. Keep class names literal and scan consumer code only;
 Lumen ships its component CSS. See the [Tailwind guide](https://lumen.santi020k.com/docs/web/tailwind).
 
+Put global element rules in the `base` layer, with or without Tailwind. CSS outside a layer beats every
+normal Lumen rule, so an unlayered `a { color: inherit }` can hide the text of a primary `ButtonLink`,
+a linked `Badge` or the current `LanguageToggle` link.
+
+```css
+@layer base {
+  a {
+    color: inherit;
+  }
+}
+```
+
+`SkipLink` keeps its text color under such a rule unless you give it a class of its own. To change that
+color, set `--ui-skip-link-color` to one that contrasts with the `ink` background in light and dark.
+
 Astro apps should mount `UIPrimitives` once in the root layout when using interactive primitives
 such as dialogs, menus, popovers, tabs, carousels, command lists, toggles, validated forms, or
 toasts. Do not place `UIPrimitives` in each component example or next to each primitive instance;

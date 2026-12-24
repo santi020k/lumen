@@ -155,6 +155,7 @@ data-tailwind-theme={theme}
         <li><strong>Utilities are absent:</strong> keep complete class names in source. Use a map of literal classes instead of building names such as <code>{'`bg-${color}`'}</code>. In a monorepo, configure <code>@source</code> for your own shared UI files.</li>
         <li><strong>Should I scan Lumen's package?</strong> No. Lumen ships its component CSS. Tailwind only needs to scan the consumer files where you write utilities.</li>
         <li><strong>An override still loses:</strong> inline styles, unlayered app CSS, and important declarations can take precedence. Inspect the computed style and use a documented hook where the component owns that value.</li>
+        <li><strong>Link buttons lose their text color:</strong> move global rules such as <code>{'a { color: inherit }'}</code> into <code>@layer base</code>. Outside a layer, they override the text color of every Lumen link.</li>
         <li><strong>Using Tailwind v3?</strong> This bridge uses v4's <code>@theme</code> directive. Keep standalone Lumen CSS and your existing v3 setup, or migrate Tailwind before adopting the bridge.</li>
       </ul>
       <p class="text-ink-soft">See <Link href="https://tailwindcss.com/docs/theme#referencing-other-variables">Tailwind theme aliases</Link> and <Link href="https://tailwindcss.com/docs/detecting-classes-in-source-files">source detection</Link> for the underlying build behavior.</p>

@@ -5299,6 +5299,12 @@ const apiReferenceByComponent = {
       'fragment URL',
       'required',
       'Points to the content ID that receives focus. Give a non-interactive target tabindex="-1" so it can receive native fragment focus.'
+    ),
+    apiRow(
+      '--ui-skip-link-color',
+      'CSS color',
+      'canvas color',
+      'Changes the text color. Pick one that contrasts with the ink background in light and dark. Global link rules cannot override it unless the link has a class of its own.'
     )
   ],
   InstallCommand: [
