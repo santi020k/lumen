@@ -431,6 +431,52 @@ jobs:
             ${{ runner.temp }}/lumen-expo.log
           if-no-files-found: error
 
+  # The accessibility suite holds about 3,000 tests, 16 minutes in one job. Release pull requests leave it
+  # to the release canaries, which skip it whenever this job runs for the same revision.
+  accessibility:
+    name: Accessibility checks (${{ matrix.shard }}/2)
+    needs: [classify, preflight]
+    if: needs.classify.outputs.release-pr != 'true' && needs.classify.outputs.playwright == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@3705db634bd082c1b08a7ab688730a638ff918d5 # v4.5.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+
+      - name: Bind task cache to the resolved runtime
+        shell: bash
+        run: |
+          echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
+
+      - name: Install Chromium for the accessibility checks
+        uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+
+      - name: Run accessibility checks
+        run: pnpm run test:a11y --shard=${{ matrix.shard }}/2
+
+      # These four suites take about a minute together, so one shard runs them whole.
+      - name: Run recipe and rendered audit checks
+        if: matrix.shard == 1
+        run: |
+          pnpm run test:editorial --project=chromium
+          pnpm run test:product-workflows --project=chromium
+          pnpm run test:portable-editorial --project=chromium
+          pnpm run test:rendered-audit --project=chromium
+
   mcp-node-20:
     name: MCP compatibility (Node 20)
     needs: [classify, preflight]
@@ -462,13 +508,13 @@ jobs:
         run: '"$MCP_NODE_20" packages/mcp/scripts/smoke-package.mjs'
 
   build:
-    name: Build and validate
+    # The required "Build and validate (22.x)" check at the end of this file reports this job.
+    name: Build workspace
     needs: [classify, preflight]
     if: always()
     runs-on: ubuntu-latest
     # Release pull requests build, type-check, test and lint the whole workspace, often from a cold cache.
-    # The full Playwright accessibility and editorial suites alone take about 17 minutes.
-    timeout-minutes: ${{ needs.classify.outputs.release-pr == 'true' && 45 || needs.classify.outputs.playwright == 'true' && 35 || 20 }}
+    timeout-minutes: ${{ needs.classify.outputs.release-pr == 'true' && 45 || 30 }}
     strategy:
       matrix:
         node-version: '${{ fromJSON(needs.classify.outputs.compatibility != ''true'' && ''["22.x"]'' || ''["22.x","24.x"]'') }}'
@@ -583,32 +629,6 @@ jobs:
           }}
         run: pnpm run check:mcp-evaluation
 
-      - name: Install Chromium for the accessibility checks
-        # Workspace package tests need no browser: the motion app's browser suite runs in the motion lane.
-        if: >-
-          ${{
-            needs.classify.outputs.release-pr != 'true' &&
-            needs.classify.outputs.playwright == 'true' &&
-            matrix.node-version == '22.x'
-          }}
-        uses: ./.github/actions/setup-playwright
-        with:
-          browsers: chromium
-
-      - name: Run accessibility checks
-        if: >-
-          ${{
-            needs.classify.outputs.release-pr != 'true' &&
-            needs.classify.outputs.playwright == 'true' &&
-            matrix.node-version == '22.x'
-          }}
-        run: |
-          pnpm run test:a11y
-          pnpm run test:editorial --project=chromium
-          pnpm run test:product-workflows --project=chromium
-          pnpm run test:portable-editorial --project=chromium
-          pnpm run test:rendered-audit --project=chromium
-
       - name: Repository checks
         if: needs.classify.outputs.release-pr != 'true' && matrix.node-version == '22.x'
         run: |
@@ -657,3 +677,28 @@ jobs:
         run: >-
           pnpm run build:release-scope &&
           pnpm run check:publish-dry-run
+
+  # The branch ruleset requires this name. It passes only when every workspace build passed, and the
+  # accessibility checks passed or this pull request does not select them.
+  build-result:
+    name: Build and validate (22.x)
+    needs: [classify, build, accessibility]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require the workspace build and accessibility results
+        env:
+          ACCESSIBILITY_RESULT: ${{ needs.accessibility.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          CLASSIFICATION_RESULT: ${{ needs.classify.result }}
+          PLAYWRIGHT_SELECTED: ${{ needs.classify.outputs.playwright }}
+          RELEASE_PR: ${{ needs.classify.outputs.release-pr }}
+        run: |
+          test "$CLASSIFICATION_RESULT" = success
+          test "$BUILD_RESULT" = success
+          case "$RELEASE_PR/$PLAYWRIGHT_SELECTED" in
+            false/true) test "$ACCESSIBILITY_RESULT" = success ;;
+            false/false | true/true | true/false) test "$ACCESSIBILITY_RESULT" = skipped ;;
+            *) echo "Missing or invalid accessibility scope." >&2; exit 1 ;;
+          esac

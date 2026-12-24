@@ -29,12 +29,28 @@ const matchesAny = (paths, patterns) => paths.some(path => patterns.some(pattern
 const appleChecks = ['swift', 'react-native', 'captures', 'visual', 'framework-visual']
 const webAppleChecks = ['visual', 'framework-visual']
 
-// Keep the first rollout conservative: shared tooling, dependency changes and
-// unknown paths qualify every Apple surface. Only explicitly owned paths narrow it.
+/**
+ * Inputs no Apple gate reads: the spelling configuration, and tests of repository scripts. Tests of the
+ * workflow tooling, and tests whose name says that they cover Apple, native, release or screenshot code,
+ * still select their gates.
+ * @param {string} path
+ */
+const isOutsideAppleChecks = path =>
+  path === 'tilde.toml' ||
+  (/^scripts\/(?:[^/]+\/)*[^/]+\.test\.mjs$/u.test(path) &&
+    !/apple|swift|xcode|app-store|playground|native|phone|capture|visual|release|workflow/u.test(path))
+
+// Shared tooling and unknown paths qualify every Apple surface. Only explicitly owned paths narrow it.
 const appleScopeRules = [
   {
+    // The Swift scripts import no npm package and the capture jobs install none, so locked npm
+    // dependencies reach only the React Native consumer and the browser screenshots.
+    pattern: /^pnpm-(?:lock|workspace)\.yaml$/u,
+    checks: ['react-native', ...webAppleChecks]
+  },
+  {
     pattern:
-      /^(?:package\.json|pnpm-(?:lock|workspace)\.yaml|turbo\.json|quality\.yml|tsconfig[^/]*\.json|eslint\.config\.js|pawl\.config\.ts|biome\.json|vitest\.config\.ts)$/u,
+      /^(?:package\.json|turbo\.json|quality\.yml|tsconfig[^/]*\.json|eslint\.config\.js|pawl\.config\.ts|biome\.json|vitest\.config\.ts)$/u,
     checks: appleChecks
   },
   { pattern: /^(?:\.github|scripts|registry|tokens|icons|flags|maps)\//u, checks: appleChecks },
@@ -61,7 +77,11 @@ const appleScopeRules = [
       /^(?:apps\/(?:figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u,
     checks: webAppleChecks
   },
-  { pattern: /^(?:packages\/compose\/|apps\/playground-android\/)/u, checks: ['visual'] },
+  // The docs show the Compose and Rust packages; no Apple build compiles them.
+  {
+    pattern: /^(?:packages\/(?:compose|dioxus|gpui|gpui-ce|gpui-fonts|gpui-theme)\/|apps\/playground-android\/)/u,
+    checks: ['visual']
+  },
   {
     pattern: /^(?:packages\/mcp\/|skills\/|plugins\/|\.claude-plugin\/|\.changeset\/[^/]+\.md$|llms\.txt$|LICENSE$)/u,
     checks: []
@@ -70,7 +90,9 @@ const appleScopeRules = [
 
 /** @param {readonly string[]} paths @param {{ full?: boolean, deferred?: boolean }} options */
 export const classifyApplePaths = (paths, { full = false, deferred = false } = {}) => {
-  const matches = paths.map(path => appleScopeRules.filter(rule => rule.pattern.test(path)))
+  const matches = paths
+    .filter(path => !isOutsideAppleChecks(path))
+    .map(path => appleScopeRules.filter(rule => rule.pattern.test(path)))
   const unknown = matches.some(rules => rules.length === 0)
   let selected = new Set(full || unknown ? appleChecks : matches.flat().flatMap(rule => rule.checks))
   let reason = 'owned-inputs'
@@ -110,6 +132,16 @@ export const defersAppleChecks = context =>
 // Mirrors the CI workflow trigger: every pull request that targets main.
 /** @param {{ eventName?: string, baseRef?: string }} context */
 export const isCiPullRequest = ({ eventName, baseRef }) => eventName === 'pull_request' && baseRef === 'main'
+
+/**
+ * CI shards the accessibility suite for every pull request except a release, which leaves it to the
+ * canaries. Without a known head branch, or on any same-repository `release/` branch, the canaries keep it.
+ * @param {{ baseRef?: string, eventName?: string, headRef?: string, headRepository?: string, repository?: string }} context
+ */
+export const ciRunsAccessibility = context =>
+  isCiPullRequest(context) &&
+  Boolean(context.headRef && context.headRepository && context.repository) &&
+  !requiresFullAppleChecks(context)
 
 export const changedPaths = (base, head, cwd = process.cwd()) => {
   const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
@@ -293,12 +325,13 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
  * so each shared gate executes once per revision instead of once per workflow.
  *
  * @param {readonly string[]} paths
- * @param {{ manual?: boolean, ciPullRequest?: boolean }} options
+ * @param {{ manual?: boolean, ciPullRequest?: boolean, ciAccessibility?: boolean }} options
  */
-export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = false } = {}) => {
+export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = false, ciAccessibility = false } = {}) => {
   if (manual) {
     return {
       browser: true,
+      'ci-accessibility': false,
       'ci-browser': false,
       'ci-compose': false,
       'ci-preflight': false,
@@ -408,6 +441,7 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
 
   return {
     browser,
+    'ci-accessibility': ciPullRequest && ciAccessibility && ci.playwright,
     'ci-browser': ciPullRequest && ci.playwright,
     'ci-compose': ciPullRequest && ci.android,
     'ci-preflight': ciPullRequest,
@@ -471,8 +505,17 @@ const runCli = async () => {
   } else if (workflow === 'ci') {
     classification = classifyCiPaths(paths, { releasePullRequest: process.env.IS_RELEASE_PR === 'true' })
   } else {
+    const context = {
+      baseRef: process.env.BASE_REF,
+      eventName: process.env.GITHUB_EVENT_NAME,
+      headRef: process.env.HEAD_REF,
+      headRepository: process.env.HEAD_REPOSITORY,
+      repository: process.env.GITHUB_REPOSITORY
+    }
+
     classification = classifyCanaryPaths(paths, {
-      ciPullRequest: isCiPullRequest({ baseRef: process.env.BASE_REF, eventName: process.env.GITHUB_EVENT_NAME }),
+      ciAccessibility: ciRunsAccessibility(context),
+      ciPullRequest: isCiPullRequest(context),
       manual
     })
   }

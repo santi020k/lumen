@@ -100,6 +100,8 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
+          # Pull requests restore the cache that main saves. Their own copies fill the 10 GB limit.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Install Android platform
         run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0"'
       - name: Build Core for the export generator
