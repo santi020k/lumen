@@ -13,7 +13,7 @@
       "Autocomplete": "9dcf8a3ae266d6f1325376a7b1296a48f3b754d7cb26bd619177b5fe2f0cfea2",
       "Avatar": "1aa6c95a0d4fcc104953b77d04f1c2a3c3252d14cefe2a6ac72488057378bec7",
       "Backdrop": "c4c8fe80342f0e3f0f320927db8a9dea80dfad4e5f4507e9d06014be154003c5",
-      "BackToTop": "61f297bcd87100d7afe8a8166d7d617c158864e8f0f0e2f82fbae17083c7f9e7",
+      "BackToTop": "0473f620121067abf2dd6b9e151764ea3f217ffc7f9e2de2e65b1581fa9f630c",
       "Badge": "3f2b7dbe232572472d4c2c2bf4589802854e7ab5d884a83475c5fa68581f0166",
       "Banner": "672be7614a6c77695439cc668175e4c693dc3ebb449e636fcb4891d804fa86bd",
       "BarChart": "3d3545c9c5272fcd8c6022aec3b3e0db55890f97ae22406d9beed44f7d75dfde",
@@ -3590,7 +3590,7 @@
         {
           "attribute": "revealAfter / reveal-after",
           "defaultValue": "-",
-          "description": "Starts hidden and inert, then appears in the bottom end corner once the page scrolls past this distance. Set position, inset or z-index on the button to place it elsewhere. Without it the button is always visible where you write it.",
+          "description": "Starts hidden and inert, then appears in the bottom end corner past this scroll distance. Set position and inset to move it.",
           "values": "number (px)"
         },
         {
@@ -82353,7 +82353,7 @@
     }
   },
   "meta": {
-    "catalogHash": "016e788554ffb3bc0160613326b744a66cf4119b62a085c7363977df8f6b93f7",
+    "catalogHash": "a365bace562e5b40c203cd15c78498c535d969259a2040b2952f2a9d528e46f8",
     "componentCount": 242,
     "nativeComponentCount": 176,
     "packages": [
