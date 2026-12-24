@@ -543,12 +543,15 @@ verify something they could not confidently complete before reading it.
 ## Docs performance
 
 After building docs, run `pnpm run check:docs-performance` with Playwright Chromium installed
-(`pnpm exec playwright install chromium`). The dedicated Docs Performance workflow measures
-mobile Lighthouse on the homepage, icons, Button documentation, and AI guide, and retains JSON
-reports. Budgets require performance at least 90, accessibility and SEO at 100, LCP at most
-3.5 seconds, TBT at most 200 ms, and CLS at most 0.1. The LCP ceiling accommodates CI variation;
-the user-experience target remains 2.5 seconds. These lab checks do not establish field Core Web
-Vitals. Reports, browser traces, and DevTools logs are generated under
+(`pnpm exec playwright install chromium`). The Docs Performance workflow checks the gzip size of
+each public page’s HTML and linked Astro stylesheets against v6.1. The smallest v6.1 docs page
+sets the shared limit. The changelog, large maps, and starter pages have individual limits.
+
+Mobile Lighthouse covers the homepage, icons, Button documentation, AI guide, five starter
+layouts, and a blog post. Each route must meet its v6.1 LCP in milliseconds, rounded up. See
+`scripts/lib/docs-performance.mjs` for the measurements. Performance must reach 90, accessibility
+and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. These lab
+checks do not establish field Core Web Vitals. Reports, browser traces, and DevTools logs are generated under
 `apps/docs/.astro/lighthouse` and stay out of commits. The Docs Performance workflow uploads them
 for diagnosing slow hosted runs without changing the budgets.
 

@@ -113,13 +113,15 @@ src/
   components/             One component per template, plus their parts
   content/blog/           Markdown posts
   content.config.ts       Blog schema
-  lib/                    Post queries, RSS feed
+  lib/                    Post queries, RSS feed, and shared style imports
   pages/                  Routes, 404 page, rss.xml, robots.txt
   scripts/                Theme, cart, and other small client scripts
   styles/                 starter.css for the shell, one stylesheet per template
 ```
 
-Lumen components style themselves. The stylesheets in `src/styles/` only place them and draw the
+Lumen components style themselves. During a production build, the Vite plugin in
+`src/lib/lumen-styles.ts` shares common CSS across components that use the same styles.
+The stylesheets in `src/styles/` only place them and draw the
 original artwork, and each template prefixes its classes (`starter-landing-`, `starter-folio-`, and
 so on). Every color is a semantic Lumen token such as `hsl(var(--brand))`, so your additions follow
 every theme.
