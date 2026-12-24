@@ -82,9 +82,8 @@ including options inside a disabled `optgroup`, for pointer selection and keyboa
 ## Install
 
 Use Node.js 22.12 or newer and Astro 5 or newer. This command installs the
-published npm version. If it resolves v6, use the
-[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/astro#install)
-until Lumen 7 is available.
+latest npm version, Lumen 7. For an app that stays on v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/astro#install).
 
 ```bash
 pnpm add @santi020k/lumen-astro

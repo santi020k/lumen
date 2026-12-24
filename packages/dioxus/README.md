@@ -33,7 +33,7 @@ In a Dioxus 0.7 project, install the published crate from crates.io.
 cargo add lumen-dioxus
 ```
 
-The `Cargo.toml` example below targets Lumen 7. If Cargo resolves v6, use the
+The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use the
 [v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/dioxus#install).
 
 ```toml

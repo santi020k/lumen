@@ -5,8 +5,8 @@ another agent how to use the library.
 
 ## Choose the right version
 
-This checkout documents the **Lumen 7 preview**. The [release manifest](../registry/release-manifest.json)
-lists build targets. Check publication and the app's resolved versions before using those APIs.
+This checkout documents **Lumen 7**. The [release manifest](../registry/release-manifest.json)
+lists the version of each package. Check the app's resolved versions before using v7 APIs.
 
 1. Read the app's dependency lockfiles and installed public types. Keep the existing major unless
    the user requested an upgrade.
@@ -359,8 +359,8 @@ the application owns requests, streaming, cancellation, storage, and authorizati
 ## Pick the Right Package
 
 Use the requested framework. The [package directory](https://lumen.santi020k.com/docs/packages)
-has copyable commands and registry links for each platform. The v7 versions below are preview targets.
-Keep existing apps on their published versions until the upgrade is approved and available.
+has copyable commands and registry links for each platform. The versions below are the published v7
+packages, except for the ArkUI pilot. Keep an existing app on its major until its upgrade is approved.
 
 | App Target                 | Install                                                                     | Import Components From                       | Style setup                                      |
 | -------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------ |
@@ -1454,8 +1454,7 @@ metadata or native lock files. A manifest range is not an installed version. Whe
 inspect installed public types and README or use a matching MCP package. Do not silently upgrade.
 Search supports English and Spanish queries with framework and platform filters.
 
-For a v7 upgrade, request `lumen_get_migration` with `targetVersion: "7.0.0"` on a catalog that
-offers the preview. There is no `lumen migrate v7` command. With the v7 CLI, run
+For a v7 upgrade, request `lumen_get_migration` with `targetVersion: "7.0.0"` on a v7 catalog. There is no `lumen migrate v7` command. With the v7 CLI, run
 `lumen doctor --json` and `lumen audit-consumer . --version 7.0.0 --json`. Review moved phone,
 icon, Elements and React Native imports. After updating the React Native adapter, preview
 `lumen codemod react-native-icons --dry-run` and review skipped names before using `--apply`.

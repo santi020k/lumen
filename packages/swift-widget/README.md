@@ -42,8 +42,8 @@ Use Swift Package Manager with Swift 6. If your app already uses Lumen, select i
 package and add the **LumenWidgetUI** product to the widget extension target.
 
 In Xcode, choose **File → Add Package Dependencies**. For Lumen 7, use
-`https://github.com/santi020k/lumen-swift` once the release appears in the
-[Swift mirror tags](https://github.com/santi020k/lumen-swift/tags) and select `LumenWidgetUI`
+`https://github.com/santi020k/lumen-swift` at one of its
+[tags](https://github.com/santi020k/lumen-swift/tags) and select `LumenWidgetUI`
 for the extension. For [v6.1.0](https://github.com/santi020k/lumen/releases/tag/v6.1.0),
 use `https://github.com/santi020k/lumen` at **Exact Version** `6.1.0`.
 

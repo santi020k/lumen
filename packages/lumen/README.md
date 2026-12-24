@@ -480,7 +480,7 @@ lumen add validated-form --target react
 lumen add operational-records --target react
 ```
 
-For the v7 preview, use the v7 CLI and review the
+To upgrade to Lumen 7, use the v7 CLI and review the
 [v6 to v7 guide](https://lumen.santi020k.com/docs/migrations/v6-to-v7). The audit reads the
 bundled release manifest by default. For MCP migration guidance, specify `targetVersion: "7.0.0"`
 on a compatible server or `"6.0.0"` for the previous major.

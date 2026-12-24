@@ -2,7 +2,7 @@
 
 ArkUI has source implementations for all 120 phone/tablet components in the Lumen 6 native
 catalog. [Install the published pilot with ohpm](../README.md#install) or use a pinned source
-checkout for the Lumen 7 preview. It remains a pilot until the final release revision passes native
+checkout for Lumen 7. It remains a pilot until the final release revision passes native
 builds plus phone rendering and accessibility verification, and later releases ship through an
 automated ohpm workflow. Wearable components are outside this adapter's declared scope.
 

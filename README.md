@@ -48,10 +48,10 @@ platform's own authoring conventions. Astro is the reference implementation.
 
 _Real Lumen components with illustrative data. [Open the web playground →](https://lumen.santi020k.com/docs/web/playground)_
 
-## Lumen 7 preview
+## New in Lumen 7
 
-**7.0.0 is in development.** The install commands below use the published release line.
-Keep existing apps on their current versions while you [plan the upgrade from v6](docs/migrating-v6-to-v7.md).
+**Lumen 7 is published** on npm, crates.io, Maven Central and Swift Package Manager. It loads large
+catalogs only when a page or app needs them.
 
 - **Web** — Load phone data and icons on demand, link translated routes in the site header,
   and submit searchable choices through a native select.
@@ -61,7 +61,7 @@ Keep existing apps on their current versions while you [plan the upgrade from v6
   dependency and the MCP server's text responses.
 
 See the [v7 release notes](docs/releases/v7.0.0.md) for examples and the
-[draft release contract](registry/lumen-7-contract.json) for the list of breaking changes.
+[v6 to v7 guide](docs/migrating-v6-to-v7.md) for every breaking change.
 
 ## Start building
 
@@ -103,8 +103,9 @@ Each framework guide covers supported toolchains and a first example.
 For a Tauri desktop app, follow the [Tauri v2 guide](https://lumen.santi020k.com/docs/frameworks/tauri)
 and the [AI workbench example](examples/tauri-ai-workbench/README.md).
 
-For the v6 release line, see [what changed in Lumen 6](https://lumen.santi020k.com/docs/whats-new#lumen-6),
-[upgrading from v5](docs/migrating-v5-to-v6.md) and [selective installation](docs/selective-installation.md).
+Load only the styles your components need with [selective installation](docs/selective-installation.md).
+For the v6 release line, see [what changed in Lumen 6](https://lumen.santi020k.com/docs/whats-new#lumen-6)
+and [upgrading from v5](docs/migrating-v5-to-v6.md).
 
 ## Explore the system
 

@@ -56,7 +56,7 @@ primary destinations are Home, Examples, Components, and Settings:
   accessibility, runtime localization, app information and privacy resources.
 
 > This checkout uses the local Lumen 7 adapter. Search accepts component IDs and
-> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#lumen-7-preview-workspace)
+> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#repository-playground)
 > for release-version display and capture behavior.
 
 ## Run locally

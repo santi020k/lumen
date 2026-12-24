@@ -10,19 +10,6 @@ The MIT license covers personal and commercial projects.
 [Walkthrough](https://lumen.santi020k.com/guides/build-an-astro-starter) ·
 [Lumen Astro docs](https://lumen.santi020k.com/docs/frameworks/astro)
 
-## Preview this revision
-
-The v7 source needs both `@santi020k/lumen-astro` and `@santi020k/lumen-core` at 7.0.0 or later
-in the same major. If this copy includes a `vendor/` directory, the local preview archives are
-already wired into the manifest. Run `pnpm install` and `pnpm dev` in the extracted folder.
-
-In a Lumen checkout with workspace dependencies installed, run
-`pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open
-`/starters/astro` on the printed address. This uses the checkout's Lumen packages.
-
-The repository's standalone lockfile still records the previous public release until the v7
-packages ship. The preview with `vendor/` has a separate lockfile for its local packages.
-
 ## Create a project
 
 Use Node.js 22.23.4 or newer. Create a project with the official Astro generator and npm:
@@ -45,8 +32,12 @@ pnpm dev
 when prompted. If dependency installation is skipped, run `npm install` (or `pnpm install`)
 inside the generated project before starting the dev server.
 
-The generator fetches the starter from the remote repository's `main` branch. The commands above
-pick up this revision once it reaches `main` and both Lumen 7 packages are available on npm.
+The generator fetches the starter from the `main` branch of the Lumen repository. It installs
+`@santi020k/lumen-astro` and `@santi020k/lumen-core` 7 from npm.
+
+To preview the starter inside a Lumen checkout with its workspace dependencies installed, run
+`pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open
+`/starters/astro` on the printed address. This uses the checkout's Lumen packages.
 
 The starter pins pnpm 12.30.1 in `packageManager`, but uses plain dependency version ranges:
 npm works without installing pnpm. Use the npm instructions if the native pnpm 12 executable

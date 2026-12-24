@@ -49,7 +49,7 @@ Exact component links still open directly. Settings includes eleven themes, a lo
 localization, app details, privacy, and resources.
 
 > This checkout uses the local Lumen 7 React Native adapter. Search accepts component IDs and
-> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#lumen-7-preview-workspace)
+> supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#repository-playground)
 > for release-version display and capture behavior.
 
 ## Run locally

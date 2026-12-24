@@ -57,8 +57,8 @@ The TypeScript palette resolver covers this contract; `.ets` rendering still req
 
 ## Status
 
-**Pilot.** Install the published package with ohpm or use a pinned checkout for the Lumen 7
-preview. The API can change in any release.
+**Pilot.** Install the published 6.0.0 package with ohpm or use a pinned checkout for Lumen 7.
+The API can change in any release.
 
 The full non-wearable native registry now has source implementations, including Tour, Mentions,
 complex forms, charts, data views, media, and AI surfaces. Inter, Manrope, Bricolage Grotesque,
@@ -92,11 +92,11 @@ Use the [6.0.0 examples](https://github.com/santi020k/lumen/tree/v6.0.0/packages
 with that release. Check the [registry](https://ohpm.openharmony.cn/ohpm/@santi020k/lumen-arkui)
 before changing the version to `7.0.0`.
 
-### Lumen 7 preview from source
+### Lumen 7 from source
 
-Until 7.0.0 is available on ohpm, pin a checkout of this repository to the preview revision you
-want. Set the dependency in the consuming module's `oh-package.json5` to the path of that
-checkout's `packages/arkui` directory, relative to the manifest.
+Until 7.0.0 is available on ohpm, pin a checkout of this repository to the `v7.0.0` tag. Set the
+dependency in the consuming module's `oh-package.json5` to the path of that checkout's
+`packages/arkui` directory, relative to the manifest.
 
 ```json5
 {

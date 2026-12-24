@@ -290,8 +290,8 @@ level-one heading that violates this repository's Markdown rules. Maintain this 
   `plugins/claude-directory/` with selected skill sections. Keep local setup instructions out of it.
 - Prepare the [plugin distributions](CONTRIBUTING.md#plugin-distributions) with
   `pnpm run package:plugin-release`. Keep the library maintenance installer out of submissions.
-- Release CI selects the contract for the umbrella package's major. On `release/v7.0.0`,
-  `registry/lumen-7-contract.json` describes the draft release. A version bump alone does not
+- Release CI selects the contract for the umbrella package's major, now
+  `registry/lumen-7-contract.json`. A version bump alone does not
   establish publication. The MCP migration tool also serves `registry/lumen-6-contract.json`.
   Regenerate the MCP snapshot after changing either contract. Document each v7 breaking change
   in the v7 contract and [the migration guide](docs/migrating-v6-to-v7.md).

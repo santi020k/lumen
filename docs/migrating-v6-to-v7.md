@@ -1,8 +1,8 @@
 # Migrating from Lumen 6 to 7
 
-> **Upgrading to 7.0.0** — Review your app before changing dependency ranges. Check the
-> registries for matching packages. Read the [release notes](releases/v7.0.0.md) and
-> [versioned contract](../registry/lumen-7-contract.json) for the planned changes.
+> **Upgrading to 7.0.0** — Review your app before changing dependency ranges. Read the
+> [release notes](releases/v7.0.0.md) for what is new and the
+> [versioned contract](../registry/lumen-7-contract.json) for the breaking changes.
 
 Lumen 7 moves large catalogs, phone utilities and native resources out of the default install
 or initial load. Start with the parts your app uses.
@@ -56,7 +56,7 @@ the source and [verify the result](#6-verify-the-upgrade). If you are on v5, com
 target and run the app's usual checks on v6. Capture a few representative screens for comparison,
 including forms, navigation and any custom theme.
 
-**After 7.0.0 is published**, update the packages your app already uses in the same change.
+**To upgrade**, update every Lumen package your app already uses in the same change.
 For example, an Astro app using the CLI can run the following commands.
 
 ```bash
@@ -935,10 +935,9 @@ the v6 baseline before retrying the upgrade.
 
 ## Published consumer checks
 
-These checks are for maintainers testing the sibling projects. Keep the current dependency
-ranges until an exact Lumen 7 candidate is available from npm.
+These checks are for maintainers testing the sibling projects before changing their dependency ranges.
 
-When all four packages are available and the sibling checkouts are next to Lumen, run
+With the sibling checkouts next to Lumen, run
 `node scripts/stage-v7-consumers.mjs 7.0.0` from Lumen. It verifies the registry metadata,
 exports each committed consumer revision into a temporary directory, pins the Lumen versions
 and removes the obsolete Fenix patch in that copy. In Fenix, the script also moves the known

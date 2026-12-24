@@ -75,7 +75,7 @@ With the React Native web preview running, verify keyboard selection, retained i
 layouts with `pnpm --filter @santi020k/lumen-playground-react-native test:appearance:web`.
 Set `LUMEN_REACT_NATIVE_URL` when the preview uses a different port.
 
-## Lumen 7 preview workspace
+## Repository playground
 
 The repository playground consumes the current local Lumen adapter; it does not depend on
 a published adapter artifact. The Components header displays the adapter release version generated

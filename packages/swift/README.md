@@ -113,16 +113,16 @@ indicators use the resolved foreground, and disabled/loading semantics and targe
 
 ## Install
 
-Use Swift Package Manager with Swift 6. For the [published v6 release](https://github.com/santi020k/lumen/releases/tag/v6.1.0),
-add `https://github.com/santi020k/lumen` at **Exact Version** `6.1.0` in Xcode and select
-`LumenUI`. The [v6 guide](https://github.com/santi020k/lumen/blob/v6.1.0/packages/swift/README.md#install)
-has the matching manifest and product names.
+Use Swift Package Manager with Swift 6. Lumen 7 installs from
+`https://github.com/santi020k/lumen-swift`. An app that stays on Lumen 6 keeps
+`https://github.com/santi020k/lumen` at **Exact Version** `6.1.0`; the
+[v6 guide](https://github.com/santi020k/lumen/blob/v6.1.0/packages/swift/README.md#install) has the
+matching manifest and product names.
 
 ### Lumen 7 in Xcode
 
-During the v7 preview, check the [Swift mirror tags](https://github.com/santi020k/lumen-swift/tags)
-before using these steps. Each stable release from v7 onward copies only the Swift package into
-this smaller repository. When upgrading, [replace the old dependency](https://lumen.santi020k.com/docs/migrations/v6-to-v7#5-update-swiftui-apps)
+Each stable release from v7 onward copies only the Swift package into this smaller repository.
+Its [tags](https://github.com/santi020k/lumen-swift/tags) list the published versions. When upgrading, [replace the old dependency](https://lumen.santi020k.com/docs/migrations/v6-to-v7#5-update-swiftui-apps)
 so the app and its extensions use the same package.
 
 ```text
@@ -130,7 +130,7 @@ https://github.com/santi020k/lumen-swift
 ```
 
 In Xcode, choose **File → Add Package Dependencies** and paste
-`https://github.com/santi020k/lumen-swift`. Once the tag is available, choose **Exact Version**
+`https://github.com/santi020k/lumen-swift`. Choose **Exact Version**
 `7.0.0` for reproducible builds or **Up to Next Major Version** from `7.0.0` to accept compatible
 updates. Add `LumenUI` to your application target and use `import LumenUI` in your view. No npm
 package, CocoaPod, or copied source is required.

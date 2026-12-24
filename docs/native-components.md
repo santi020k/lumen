@@ -7,8 +7,8 @@ each platform's rendering, image, focus, and accessibility systems. This referen
 the supported component surface, platform mappings, and the checks required for a component to be
 considered supported.
 
-> **Lumen 7 preview** — Check the [release manifest](../registry/release-manifest.json) and the
-> package registry for each target. The [v6 to v7 guide](migrating-v6-to-v7.md) covers changes to
+> **Lumen 7** — The [release manifest](../registry/release-manifest.json) lists the version of each
+> package. The [v6 to v7 guide](migrating-v6-to-v7.md) covers changes to
 > icons, phone fields, fonts and native resource dependencies.
 
 ## Install and consume
@@ -47,8 +47,7 @@ the font files and opts in with `fonts="bundled"`.
 
 ### SwiftUI
 
-These examples target the Lumen 7 preview. Check the tag before installing. For v6, keep the
-original `santi020k/lumen` repository. See the [SwiftUI migration](migrating-v6-to-v7.md#5-update-swiftui-apps)
+These examples target Lumen 7. For v6, keep the original `santi020k/lumen` repository. See the [SwiftUI migration](migrating-v6-to-v7.md#5-update-swiftui-apps)
 for the new repository, product names and font registration.
 
 In Xcode, choose **File → Add Package Dependencies**, paste

@@ -293,8 +293,8 @@ Add Maven Central with `mavenCentral()` alongside `google()` in the
 `dependencyResolutionManagement` repositories in `settings.gradle.kts`. Put the dependency
 in your application module's `build.gradle.kts` and sync Gradle.
 
-The example targets Lumen 7. Until it appears on [Maven Central](https://central.sonatype.com/artifact/com.santi020k/lumen-compose),
-use version `6.1.0` for the foundation and skip the separate add-ons.
+The example uses Lumen 7 from [Maven Central](https://central.sonatype.com/artifact/com.santi020k/lumen-compose).
+An app that stays on v6 uses version `6.1.0` for the foundation, which includes what v7 splits into add-ons.
 
 ```kotlin
 dependencies {

@@ -91,9 +91,8 @@ its native meaning. See the [v4 migration guide](https://github.com/santi020k/lu
 ## Install
 
 Use Node.js 22.12 or newer and React 19 or newer. This command installs the
-published npm version. If it resolves v6, use the
-[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/react#install)
-until Lumen 7 is available.
+latest npm version, Lumen 7. For an app that stays on v6, use the
+[v6 examples](https://github.com/santi020k/lumen/tree/v6.1.0/packages/react#install).
 
 ```bash
 pnpm add @santi020k/lumen-react

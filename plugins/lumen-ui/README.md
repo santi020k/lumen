@@ -57,7 +57,7 @@ The Lumen 7 catalog and skills cover the following targets.
 | WidgetKit                    | `widgetkit`                  | Separate `LumenWidgetUI` presentation product for iOS, macOS, and watchOS      |
 | Jetpack Compose              | `compose`                    | Android phone/tablet components                                                |
 | Wear OS                      | `wearos`                     | Separate `lumen-compose-wear` artifact and focused wearable contracts          |
-| HarmonyOS ArkUI              | `harmonyos`                  | Phone/tablet pilot on ohpm, with pinned source for the Lumen 7 preview         |
+| HarmonyOS ArkUI              | `harmonyos`                  | Phone/tablet pilot: 6.0.0 on ohpm, Lumen 7 from pinned source                  |
 
 Native lookup uses `swiftui` for WidgetKit, `compose` for Wear OS, and `harmonyos` for ArkUI;
 React Native on HarmonyOS keeps the `react-native` platform. Inspect `supportedPlatforms` and the

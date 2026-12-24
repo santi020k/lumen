@@ -93,7 +93,7 @@ you compare the same state. Existing `component` intent routes remain available 
 background work.
 
 > This checkout uses the local Lumen 7 Compose adapter. The catalog
-> header displays its manifest version. Search accepts component IDs and supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#lumen-7-preview-workspace)
+> header displays its manifest version. Search accepts component IDs and supports filter reset. See the [Lumen 7 playground guide](../../docs/playgrounds.md#repository-playground)
 > for release-version display and capture behavior.
 
 ## Run locally

@@ -545,7 +545,7 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Releases',
-    description: 'Preview the v7 release notes for web, React Native, SwiftUI, Compose, Dioxus, GPUI and MCP.',
+    description: 'Read the v7 release notes for web, React Native, SwiftUI, Compose, Dioxus, GPUI and MCP.',
     href: '/docs/whats-new/v7',
     keywords: normalizeKeywords(
       'whats new v7 lumen 7 version 7 release notes changes highlights language toggle site header search'
