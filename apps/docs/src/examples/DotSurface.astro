@@ -1,0 +1,52 @@
+---
+import { Button, DotSurface } from '@santi020k/lumen-astro'
+---
+
+<div style="display: grid; gap: 1rem; justify-items: center;">
+  <DotSurface
+    id="demo-dot-surface"
+    label="Adding your card"
+    style="width: min(100%, 20rem); border-radius: 1rem;"
+  >
+    <div
+      style="display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 1.586; padding: 1.25rem; border-radius: 1rem; color: white; background: linear-gradient(135deg, #4c2ad8, #7a2fc0 55%, #b13d9f);"
+    >
+      <strong>Lumen Pay</strong>
+      <span>•••• 4821</span>
+    </div>
+  </DotSurface>
+  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+    <Button data-dot-surface-status="ready" data-dot-surface-label="Card added" size="sm">Finish</Button>
+    <Button
+      data-dot-surface-status="error"
+      data-dot-surface-label="The card could not be added"
+      size="sm"
+      variant="secondary"
+    >
+      Fail
+    </Button>
+    <Button
+      data-dot-surface-status="pending"
+      data-dot-surface-label="Adding your card"
+      size="sm"
+      variant="ghost"
+    >
+      Start again
+    </Button>
+  </div>
+</div>
+
+<script>
+  const surface = document.getElementById('demo-dot-surface')
+  const status = surface?.querySelector('[data-slot="dot-surface-status"]')
+
+  for (const button of document.querySelectorAll<HTMLElement>('[data-dot-surface-status]')) {
+    button.addEventListener('click', () => {
+      if (!surface || !status) return
+
+      surface.dataset.status = button.dataset.dotSurfaceStatus
+
+      status.textContent = button.dataset.dotSurfaceLabel ?? ''
+    })
+  }
+</script>

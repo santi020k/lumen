@@ -79,6 +79,17 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
         ' on a header shows the order you applied.'
       ]
     }
+  ],
+  WorldMap: [
+    {
+      example: 'WorldMapAssemble',
+      id: 'world-map-assemble',
+      title: 'Assemble the map',
+      description: [
+        { code: 'animated="assemble"' },
+        ' gathers dots into the countries the first time a dotted map is seen, then sends a ripple from each country people choose. The map is complete without JavaScript and with reduced motion.'
+      ]
+    }
   ]
 }
 

@@ -34,7 +34,7 @@ describe('per-page example routes', () => {
 
   it('gives a component page its main, variant, map and glass examples', () => {
     expect(componentPageExamples({ name: 'Button' })).toEqual(['Button'])
-    expect(componentPageExamples({ name: 'WorldMap' })).toEqual(['WorldMap', 'WorldMapSolid'])
+    expect(componentPageExamples({ name: 'WorldMap' })).toEqual(['WorldMap', 'WorldMapSolid', 'WorldMapAssemble'])
     expect(componentPageExamples({ name: 'Card', glass: true })).toEqual(['Card', 'glass/Card'])
     expect(componentPageExamples({ name: 'DataTable' })).toEqual([
       'DataTable',

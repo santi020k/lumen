@@ -4,7 +4,7 @@ import type { LumenComponentName } from '@santi020k/lumen-core'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
-import { lumen7, lumen62Published } from '../../data/release-state'
+import { lumen7, lumen62Published, lumen71Published } from '../../data/release-state'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 import { toSlug } from '../../lib/routes'
 
@@ -82,7 +82,7 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
     >
       <Fragment slot="actions">
         <DocsActionLink href="/docs/whats-new/v7">{lumen7.title}</DocsActionLink>
-        <DocsActionLink href="#lumen-6" variant="outline">Explore Lumen 6</DocsActionLink>
+        <DocsActionLink href="#lumen-7-1" variant="outline">See Lumen 7.1</DocsActionLink>
       </Fragment>
     </DocsPageHero>
 
@@ -109,6 +109,35 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
           Explore <Link href="/docs/whats-new/v7#forms-publishing-and-native-layouts">Markdown publishing,
           sign-in controls and native layouts</Link>, or review the{' '}
           <Link href="/docs/whats-new/v7#gpui-desktop-controls">GPUI changes</Link>.
+        </li>
+      </ul>
+      <h3 id="lumen-7-1">Lumen 7.1{!lumen71Published && ' · Preview'}</h3>
+      <p>Lumen 7.1 draws pending work as loose dots that settle when it's done.</p>
+      <ul>
+        <li>
+          Wrap content that arrives after a wait in{' '}
+          <Link href="/docs/components/dot-surface">DotSurface</Link>. Its dots settle into the
+          content's own shape and colors.
+        </li>
+        <li>
+          Show a small loader that turns into a check or a cross with{' '}
+          <Link href="/docs/components/dot-status">DotStatus</Link>, or draw a number, a word or a
+          mark with <Link href="/docs/components/dot-shape">DotShape</Link>.
+        </li>
+        <li>
+          Put <Link href="/docs/components/dot-field">DotField</Link> behind a hero. It replaces{' '}
+          <Link href="/docs/components/particles">Particles</Link>, which is deprecated and keeps
+          working in Lumen 7.
+        </li>
+        <li>
+          Gather a <Link href="/docs/components/world-map">WorldMap</Link> from loose dots with{' '}
+          <code>animated="assemble"</code>. The prop is now typed{' '}
+          <code>{"boolean | 'assemble'"}</code>, so a TypeScript wrapper that reads it as{' '}
+          <code>boolean</code> needs the wider type.
+        </li>
+        <li>
+          Let visitors pause motion on every page with{' '}
+          <Link href="/docs/components/motion-toggle">MotionToggle</Link>.
         </li>
       </ul>
       <h2 id="lumen-6">Lumen 6</h2>

@@ -911,6 +911,36 @@ export function Example() {
   )
 }
 `,
+  DotSurface: `'use client'
+
+import { useState } from 'react'
+import { Button, Card, DotSurface, type DotSurfaceProps } from '@santi020k/lumen-react'
+
+const labels = { error: 'The card could not be added', pending: 'Adding your card', ready: 'Card added' }
+
+export function Example() {
+  const [status, setStatus] = useState<NonNullable<DotSurfaceProps['status']>>('pending')
+
+  // Set the status from your own request instead of these buttons.
+  return (
+    <>
+      <DotSurface label={labels[status]} status={status}>
+        <Card>Lumen Pay •••• 4821</Card>
+      </DotSurface>
+      <Button onClick={() => setStatus('ready')}>Finish</Button>
+      <Button onClick={() => setStatus('error')} variant="secondary">Fail</Button>
+      <Button onClick={() => setStatus('pending')} variant="ghost">Start again</Button>
+    </>
+  )
+}
+`,
+  WorldMapAssemble: `import { WorldMap } from '@santi020k/lumen-react'
+import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
+
+const Example = () => (
+  <WorldMap animated="assemble" countries={lumenWorldMapCountries} label="Sample destinations"
+    highlightedCountries={['CO', 'JP', 'PT']} />
+)`,
   LoadMore: `'use client'
 
 import { useEffect, useState } from 'react'
@@ -1906,6 +1936,23 @@ const elementsOverrides: Record<string, string> = {
   bar?.addEventListener('ui:selection-clear', clearSelection)
 </script>
 `,
+  DotSurface: `${elementsHeader}
+
+<lumen-dot-surface id="new-card" label="Adding your card" status="pending">
+  <lumen-card>Lumen Pay •••• 4821</lumen-card>
+</lumen-dot-surface>
+<lumen-button id="finish-card">Finish</lumen-button>
+
+<script type="module">
+  const surface = document.getElementById('new-card')
+
+  // Set the status from your own request instead of this button.
+  document.getElementById('finish-card')?.addEventListener('click', () => {
+    surface?.setAttribute('label', 'Card added')
+    surface?.setAttribute('status', 'ready')
+  })
+</script>
+`,
   LoadMore: `${elementsHeader}
 
 <ul id="posts-feed"><li>Post 1</li><li>Post 2</li><li>Post 3</li></ul>
@@ -2737,6 +2784,11 @@ elementsOverrides.WorldMapRegions = elementsOverrides.WorldMapSolid.replaceAll(
 )
   .replaceAll('["CO", "JP", "PT"]', '["PT", "ES", "CH", "DE", "IT"]')
   .replaceAll('Sample destinations with a solid map style', 'Sample European destinations')
+
+elementsOverrides.WorldMapAssemble = (elementsOverrides.WorldMap ?? '').replaceAll(
+  '<lumen-world-map label="Sample destinations"',
+  '<lumen-world-map animated="assemble" label="Sample destinations"'
+)
 
 const toDioxusSnippets = (name: string, options: BuildSnippetsOptions): FrameworkSnippet[] => {
   const code = options.dioxus === false ? undefined : getDioxusExample(name)

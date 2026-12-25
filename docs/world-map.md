@@ -47,6 +47,25 @@ preferences always disable animation. Highlighted country names remain visible w
 in Astro, and markers have a screen-reader list outside the SVG image. The Astro chooser becomes
 available when `UIPrimitives` enhances the page.
 
+## Assembling dots
+
+Set `animated="assemble"` on a dotted map to gather its dots from loose positions when it first
+scrolls into view. Highlighted countries keep their color, and selecting a country sends one
+ripple out from it. The dots land exactly on the SVG pattern, which stays in place without JavaScript,
+in forced colors and under reduced motion. A solid map treats `assemble` as `true`. In Dioxus, set
+`entrance: WorldMapEntrance::Assemble`.
+
+```astro
+<WorldMap
+  animated="assemble"
+  countries={lumenWorldMapCountries}
+  highlightedCountries={['CO', 'JP', 'PT']}
+  label="Countries I have visited"
+/>
+```
+
+## Colors and localization
+
 Customize colors on the map or an ancestor:
 
 ```css

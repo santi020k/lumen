@@ -7,6 +7,9 @@ const verifiedTags = new Set<string>(['v7.0.0'])
 // The 7.0 branch includes the 6.2 changelog while that release is still in review.
 export const lumen62Published = verifiedTags.has('v6.2.0')
 
+// The 7.1 documentation is reviewed on its release branch before the packages are published.
+export const lumen71Published = verifiedTags.has('v7.1.0')
+
 export const resolveReleaseState = (
   candidate: { status: string; targetVersion: string },
   publishedTags: ReadonlySet<string>

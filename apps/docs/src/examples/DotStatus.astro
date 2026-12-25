@@ -1,0 +1,15 @@
+---
+import { Button, DotStatus } from '@santi020k/lumen-astro'
+---
+
+<div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center;">
+  <DotStatus label="Syncing photos" pattern="ripple" />
+  <DotStatus label="Connecting" pattern="orbit" />
+  <DotStatus label="Scanning the document" pattern="scan" size="lg" />
+  <DotStatus label="Upload complete" status="success" />
+  <DotStatus label="Upload failed" status="error" />
+  <Button aria-disabled="true">
+    <DotStatus size="sm" tone="inherit" />
+    Saving
+  </Button>
+</div>
