@@ -526,6 +526,12 @@ const useCases = showcaseProjects.slice(0, 3)
     font-size: .75rem;
   }
 
+  /* Forced colors paint a backdrop behind the large number, which would cover the label above it. */
+  .home-proof :global(.home-proof__count .ui-stat-label) {
+    position: relative;
+    z-index: 1;
+  }
+
   /* The plain number and its dots share one box, so nothing moves when the dots take over. */
   .home-proof :global(.home-proof__number) {
     --ui-dot-shape-size: clamp(6.5rem, 17vw, 13rem);
