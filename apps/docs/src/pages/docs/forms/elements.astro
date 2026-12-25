@@ -146,6 +146,20 @@ const controls = [
             the browser Constraint Validation API.
           </p>
         </Card>
+        <Card variant="muted">
+          <h3 class="font-bold text-ink">Server errors</h3>
+          <p class="mt-2 text-sm/6 text-ink-soft">
+            Validation clears only the errors it added. A message your server rendered in
+            lumen-field-error stays after blur and reset, until the field fails a native check.
+          </p>
+        </Card>
+        <Card variant="muted">
+          <h3 class="font-bold text-ink">Shadow roots</h3>
+          <p class="mt-2 text-sm/6 text-ink-soft">
+            Registration reaches forms in the document. For a form inside your own shadow root, call
+            enhanceLumenForms(shadowRoot) after rendering it.
+          </p>
+        </Card>
       </div>
     </section>
 

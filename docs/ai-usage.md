@@ -949,7 +949,7 @@ The shared catalog includes:
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
 `Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `SeatMap`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
-`PasswordField`, `PieChart`, `Popover`, `Progress`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
+`PasswordField`, `PieChart`, `Popover`, `Progress`, `QRCode`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
 `ScrollArea`, `Schedule`, `SearchDialog`, `SearchDialogTrigger`, `SearchField`, `SecretValue`,
 `Select`, `Separator`, `Sheet`, `Sidebar`, `SidebarTrigger`, `Skeleton`,
 `Slider`, `Sparkline`, `Spinner`, `Stack`, `Switch`, `Table`, `Tabs`, `TagGroup`, `Textarea`, `ThemeBuilder`,
@@ -1012,6 +1012,15 @@ The shared catalog includes:
   from `Timeline`, `Badge`, and `FormattedDate`, and a notification bell from `Popover`, a bell
   `Icon`, and an `aria-hidden` `FloatingBadge` with the unread count in the button name; see the
   changelog and notification bell sections of `docs/consumer-ui-recipes.md`.
+- Use `QRCode` to open a link, network or contact from another screen or from print. Set `label` to
+  the outcome, such as "Join the guest Wi-Fi"; the default name reads the encoded value. Build Wi-Fi,
+  contact, email, phone, message and location values with `createLumenQRCodeValue` from
+  `@santi020k/lumen-core/qr-code` instead of writing them by hand. A Wi-Fi value holds the password,
+  so set `label` and `caption` too. Style it with `shape`, `corners`, hex colors and `logo`, not CSS.
+  Keep dark modules on a light background in dark themes, and keep values under about 120 characters
+  with a logo. For downloads and print, use `svg` from `createLumenQRCode`. These designs exist on
+  the web and in Dioxus; the native adapters
+  [draw plain squares](native-parity/qrcode.md#differences-from-the-web-component).
 - Use `Icon name="search"` or any Lucide icon name for standard interface pictograms. Kebab-case
   names work; Lumen 6 removed the old Lucide alias names, so look names up with
   `lumen_search_icons` or the icon catalog. In React, import icons known at build time from
@@ -1128,6 +1137,11 @@ The shared catalog includes:
   `ui:invalid` or `ui:valid` on the form for submission state. Astro `UIPrimitives` and registered
   Web Components bind `data-ui-form` directly; React apps can use `useFormValidation` with `Field`
   to get the same control props, CustomEvents, and error slot updates.
+  Validation clears only the errors it added, so render server errors straight into `FieldError`:
+  they survive blur and reset until the field fails a native check. In React, call
+  `formProps.onReset` from a custom `onReset`. Inside a shadow root, call `enhanceLumenForms(root)`;
+  registration only reaches the document. See
+  [field errors and server messages](form-controls.md#field-errors-and-server-messages).
 - Use `InlineEdit` to change one value where people read it, such as a project name or description
   on a details page. Use a `Form` instead when several fields are saved together, need a review
   step, or must work without JavaScript: without the runtime, InlineEdit shows only the value. Give

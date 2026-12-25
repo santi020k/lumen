@@ -48,6 +48,7 @@
 - [Data visualization](#data-visualization)
 - [Code tabs](#code-tabs)
 - [Optimized images](#optimized-images)
+- [QR codes](#qr-codes)
 - [Kanban boards](#kanban-boards)
 - [Motion](#motion)
 - [Scroll-linked motion](#scroll-linked-motion)
@@ -450,6 +451,10 @@ With `UIPrimitives` mounted, an invalid submit fills each `FieldError` and focus
 `ErrorSummary` or the first invalid control. The browser's own validation bubble appears only for a
 control whose `FieldError` shows no message, so the two never repeat each other.
 
+Validation clears only the errors it added. A message your server rendered in `FieldError` stays when
+its valid field loses focus and after a reset; if the field fails a native check, the new message
+replaces it. An accepted reset clears the added errors, and a canceled one changes nothing.
+
 Astro Actions remain application-owned. Use `accept: 'form'`, read the result with
 `Astro.getActionResult()`, and pass `ActionInputError` to `normalizeAstroActionErrors()` so field
 errors receive stable control IDs.
@@ -770,6 +775,47 @@ For a choreographed logo, set `animation="sequence"` and mark individual SVG lay
 with `--ui-logo-delay`.
 
 The package ships the complete Astro primitive catalog plus a small progressive-enhancement runtime for dialogs, popovers, tabs, menus, command filtering, carousels, and toasts.
+
+## QR codes
+
+`QRCode` encodes `value` itself, with no request to an image service.
+
+```astro
+---
+import { QRCode } from '@santi020k/lumen-astro'
+---
+
+<QRCode
+  caption="Scan to join"
+  color="#4c1d95"
+  gradientColor="#be185d"
+  label="Join the workspace"
+  logo="/icon.svg"
+  shape="fluid"
+  value="https://example.com/join"
+/>
+```
+
+Set `label` to say what the code does. Without it, the accessible name repeats the encoded value.
+`caption` replaces the value under the code, and `showValue={false}` hides it.
+
+- `shape` draws the modules as `square`, `rounded`, `dots`, `fluid`, `bars` or `leaf`. `corners`
+  draws the position markers as `square`, `rounded`, `circle` or `leaf`, and matches `shape` by
+  default.
+- `color`, `cornerColor`, `gradientColor` and `background` take hex values, dark on light. A color
+  below 3:1 against the background falls back to black, and a background too dark to scan falls back
+  to white.
+- `logo` shows a square image in the center and raises error correction to `H`. Keep the value under
+  about 120 characters and scan the code at its final size.
+- A value too long for a QR code shows `errorLabel`, or the default slot, instead of throwing.
+
+Codes use spare room for stronger error correction, so the pattern for a value can differ from Lumen
+7.0.0. It still opens the same content.
+
+For Wi-Fi, contacts, email, calls, messages and places, build the value with `createLumenQRCodeValue`
+from `@santi020k/lumen-core/qr-code`. A Wi-Fi value holds the password, so set both `label` and
+`caption`. `createLumenQRCode` returns the same drawing as an SVG file for downloads and print. See the
+[QRCode examples](https://lumen.santi020k.com/docs/components/qrcode).
 
 ## Kanban boards
 

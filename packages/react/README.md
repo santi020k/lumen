@@ -52,6 +52,7 @@
 - [Compatibility wrappers](#compatibility-wrappers)
 - [Context navigation](#context-navigation)
 - [Optimized images](#optimized-images)
+- [QR codes](#qr-codes)
 - [Kanban boards](#kanban-boards)
 - [Motion](#motion)
 - [Glass surfaces](#glass-surfaces)
@@ -459,9 +460,10 @@ submitted DOM controls and work directly with React Hook Form's `register()`.
 control. The browser's own validation bubble appears only when that control's `FieldError` shows no
 message, so the two never repeat each other.
 
-Validation clears only the errors it added, so a message your server rendered stays until you remove
-it. An accepted reset clears the added errors too. If you pass your own `onReset` after spreading
-`formProps`, call `formProps.onReset` from it.
+Validation clears only the errors it added. A message your server rendered stays when its valid field
+loses focus and after a reset; if the field fails a native check, the new message replaces it. An
+accepted reset clears the added errors, and a canceled one changes nothing. If you pass your own
+`onReset` after spreading `formProps`, call `formProps.onReset` from it.
 
 Native form resets defer past the browser's default action and honor a cancelled `reset` event:
 `DatePicker`, `DateRangeInput`, `PhoneInput`, `InputOTP`, `SeatMap`, and `Combobox` only restore uncontrolled defaults when
@@ -1098,6 +1100,47 @@ also exports `LumenTabsChangeDetail` and `LumenTabsChangeEvent` for integrations
 shared `ui:tabs-change` contract.
 
 Keyboard navigation stays within the current tab group when tabs are nested and skips disabled triggers.
+
+## QR codes
+
+`QRCode` encodes `value` itself, with no request to an image service.
+
+```tsx
+import { QRCode } from '@santi020k/lumen-react'
+
+export const JoinCode = () => (
+  <QRCode
+    caption="Scan to join"
+    color="#4c1d95"
+    gradientColor="#be185d"
+    label="Join the workspace"
+    logo="/icon.svg"
+    shape="fluid"
+    value="https://example.com/join"
+  />
+)
+```
+
+Set `label` to say what the code does. Without it, the accessible name repeats the encoded value.
+`caption` replaces the value under the code, and `showValue={false}` hides it.
+
+- `shape` draws the modules as `square`, `rounded`, `dots`, `fluid`, `bars` or `leaf`. `corners`
+  draws the position markers as `square`, `rounded`, `circle` or `leaf`, and matches `shape` by
+  default.
+- `color`, `cornerColor`, `gradientColor` and `background` take hex values, dark on light. A color
+  below 3:1 against the background falls back to black, and a background too dark to scan falls back
+  to white.
+- `logo` shows a square image in the center and raises error correction to `H`. Keep the value under
+  about 120 characters and scan the code at its final size.
+- A value too long for a QR code shows `errorLabel`, or `children`, instead of throwing.
+
+Codes use spare room for stronger error correction, so the pattern for a value can differ from Lumen
+7.0.0. It still opens the same content.
+
+For Wi-Fi, contacts, email, calls, messages and places, build the value with `createLumenQRCodeValue`
+from `@santi020k/lumen-core/qr-code`. A Wi-Fi value holds the password, so set both `label` and
+`caption`. `createLumenQRCode` returns the same drawing as an SVG file for downloads and print. See the
+[QRCode examples](https://lumen.santi020k.com/docs/components/qrcode).
 
 ## Kanban boards
 
