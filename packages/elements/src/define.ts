@@ -1855,11 +1855,21 @@ const getClosestScopedElement = (scope: ParentNode, selector: string): Element |
 const isNativeFormControl = (element: EventTarget | null): element is NativeFormControl =>
   element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement
 
+const getElementByIdInRoot = (node: Node, id: string): HTMLElement | null => {
+  const root = node.getRootNode()
+
+  if (root instanceof Document || root instanceof ShadowRoot) {
+    return root.getElementById(id)
+  }
+
+  return hasDocument() ? document.getElementById(id) : null
+}
+
 const getFieldControl = (root: HTMLElement): HTMLElement | null => {
   const controlId = root.dataset.uiFieldControl
 
-  if (controlId && hasDocument()) {
-    const control = document.getElementById(controlId)
+  if (controlId) {
+    const control = getElementByIdInRoot(root, controlId)
 
     if (control instanceof HTMLElement) return control
   }
@@ -1943,7 +1953,7 @@ const initLumenForms = (scope: ParentNode): void => {
       const link = target.closest<HTMLAnchorElement>('[data-ui-error-summary] a[href^="#"]')
 
       const controlId = link?.hash.slice(1)
-      const control = controlId ? document.getElementById(controlId) : null
+      const control = controlId ? getElementByIdInRoot(form, controlId) : null
 
       const belongsToForm = isNativeFormControl(control)
         ? control.form === form
@@ -4459,7 +4469,14 @@ const installDatePickerController = (): void => {
   })
 }
 
+// Document queries can't see into a shadow root, so remember the open menu itself.
+let openContextMenu: HTMLElement | undefined
+
+const contextMenuPresses = new WeakSet<Event>()
+
 const closeContextMenu = (menu: HTMLElement): void => {
+  if (openContextMenu === menu) openContextMenu = undefined
+
   if (menu.dataset.state !== 'open') return
 
   menu.dataset.state = 'closed'
@@ -4470,6 +4487,8 @@ const closeContextMenu = (menu: HTMLElement): void => {
 const closeOpenContextMenus = (except?: HTMLElement): void => {
   if (!hasDocument()) return
 
+  if (openContextMenu && openContextMenu !== except) closeContextMenu(openContextMenu)
+
   for (const menu of document.querySelectorAll<HTMLElement>(`${contextMenuSelector}[data-state="open"]`)) {
     if (menu !== except) {
       closeContextMenu(menu)
@@ -4479,6 +4498,8 @@ const closeOpenContextMenus = (except?: HTMLElement): void => {
 
 const openContextMenuAt = (menu: HTMLElement, x: number, y: number): void => {
   closeOpenContextMenus(menu)
+
+  openContextMenu = menu
 
   menu.hidden = false
 
@@ -4540,7 +4561,9 @@ const initContextMenus = (scope: ParentNode): void => {
 
     const menuId = trigger.getAttribute('data-ui-context-menu-trigger')
 
-    const menu = menuId && hasDocument() ? document.getElementById(menuId) : null
+    // A trigger in a shadow root can still open a menu that lives in the document.
+    const menu =
+      menuId && hasDocument() ? (getElementByIdInRoot(trigger, menuId) ?? document.getElementById(menuId)) : null
 
     if (!(menu instanceof HTMLElement)) continue
 
@@ -4578,6 +4601,11 @@ const initContextMenus = (scope: ParentNode): void => {
 
     menu.dataset.uiContextMenuMenuBound = 'true'
 
+    // Outside a shadow root the event is retargeted to the host, so note here that it began in the menu.
+    menu.addEventListener('pointerdown', event => {
+      contextMenuPresses.add(event)
+    })
+
     menu.addEventListener('keydown', event => {
       if (shouldIgnoreKeydown(event)) return
 
@@ -4599,7 +4627,7 @@ const initContextMenus = (scope: ParentNode): void => {
 
       event.preventDefault()
 
-      const currentIndex = activeItemIndex(items, menu.ownerDocument.activeElement)
+      const currentIndex = activeItemIndex(items, getScopeActiveElement(menu))
 
       const nextIndex =
         currentIndex < 0 && event.key === 'ArrowUp'
@@ -4644,6 +4672,8 @@ const installContextMenuController = (): void => {
     const target = getOwnedTarget(event)
 
     if (!target) return
+
+    if (openContextMenu && !contextMenuPresses.has(event)) closeContextMenu(openContextMenu)
 
     for (const menu of document.querySelectorAll<HTMLElement>(`${contextMenuSelector}[data-state="open"]`)) {
       if (!menu.contains(target)) {
@@ -4690,16 +4720,6 @@ const getDataTableRows = (table: HTMLTableElement): HTMLTableRowElement[] => get
 
 const getDataTableRowValue = (row: HTMLTableRowElement, index: number): string =>
   row.dataset.value || row.id || String(index)
-
-const getElementByIdInRoot = (node: Node, id: string): HTMLElement | null => {
-  const root = node.getRootNode()
-
-  if (root instanceof Document || root instanceof ShadowRoot) {
-    return root.getElementById(id)
-  }
-
-  return hasDocument() ? document.getElementById(id) : null
-}
 
 const getControlledPanel = (trigger: HTMLElement): HTMLElement | null => {
   const controls = trigger.getAttribute('aria-controls')
