@@ -400,7 +400,7 @@ describe('dot layers', () => {
 
     const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
     const cleanup = bindLumenDots(root)
-    const drawnDots = (): unknown => {
+    const drawnDots = (): number[][] => {
       const path: unknown = context.fill.mock.calls.at(-1)?.[0]
 
       if (!(path instanceof FakePath)) throw new Error('Nothing was drawn.')
@@ -412,14 +412,63 @@ describe('dot layers', () => {
 
     show(true)
 
-    run(0.04)
+    // The dots appear one after another, so only some of them are on their way by now.
+    run(0.4)
 
     const loose = drawnDots()
 
     run(3)
 
-    expect(loose).not.toEqual(drawnDots())
+    const landed = drawnDots()
+
+    expect(landed).toHaveLength(120)
+    expect(loose.length).toBeLessThan(landed.length)
+    expect(landed).not.toEqual(expect.arrayContaining(loose))
     expect(frames).toHaveLength(0)
+
+    cleanup()
+
+    Reflect.deleteProperty(document, 'fonts')
+  })
+
+  it('keeps dots that already appeared when a shape is laid out again in its first flight', async () => {
+    let ready = (): void => undefined
+
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: {
+        ready: new Promise<void>(resolve => {
+          ready = resolve
+        })
+      }
+    })
+
+    const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
+    const cleanup = bindLumenDots(root)
+    const dotsInNextFrame = (): number => {
+      context.fill.mockClear()
+
+      run(0.04)
+
+      return context.fill.mock.calls.reduce(
+        (sum, [path]) => sum + (path instanceof FakePath ? path.arc.mock.calls.length : 0),
+        0
+      )
+    }
+
+    show(true)
+
+    run(1)
+
+    const before = dotsInNextFrame()
+
+    expect(before).toBeGreaterThan(60)
+
+    ready()
+
+    await Promise.resolve()
+
+    expect(dotsInNextFrame()).toBeGreaterThanOrEqual(before)
 
     cleanup()
 

@@ -13,6 +13,8 @@ const maxShapeDots = 5000
 /** Seconds until the last dot of a change has landed. */
 const flightSeconds = 0.95
 const longestDelay = 0.8
+/** Seconds an arriving dot takes to appear, so the first frame isn't a full box of loose dots. */
+const appearSeconds = 0.35
 const pushReach = 96
 
 export interface DotPoint {
@@ -168,6 +170,7 @@ interface ShapeDot {
   fromY: number
   homeX: number
   homeY: number
+  opacity: number
   pushX: number
   pushY: number
   x: number
@@ -279,6 +282,7 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
         fromY,
         homeX: point.x,
         homeY: point.y,
+        opacity: origin?.opacity ?? 0,
         pushX: 0,
         pushY: 0,
         x: fromX,
@@ -318,7 +322,10 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
 
         if (Math.abs(dot.pushX) + Math.abs(dot.pushY) > 0.1) moving = true
 
-        batch.add(tone, 1, dot.x + dot.pushX, dot.y + dot.pushY, radius)
+        // A dot appears as it sets off, and then stays: another layout never hides it again.
+        dot.opacity = Math.max(dot.opacity, clampDot((age - dot.delay) / appearSeconds))
+
+        batch.add(tone, dot.opacity, dot.x + dot.pushX, dot.y + dot.pushY, radius)
       }
 
       return moving || age < flightSeconds + longestDelay ? 'move' : 'rest'
