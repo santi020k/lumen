@@ -421,6 +421,7 @@ export const LumenCardFooterElement = cardFooter.element
 export const LumenCardHeaderElement = cardHeader.element
 export const LumenCardTitleElement = cardTitle.element
 export const LumenContainerElement = container.element
+/** @deprecated Set the `dir` attribute on the element that needs it. */
 export const LumenDirectionElement = direction.element
 export const LumenGridElement = grid.element
 export const LumenLabelElement = label.element

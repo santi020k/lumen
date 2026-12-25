@@ -22,6 +22,7 @@ const ILLUSTRATIONS: [(IllustrationVariant, &str); 4] = [
 const ROW: &str = "display: flex; flex-wrap: wrap; gap: 12px; align-items: center;";
 
 /// Every motion component in its common states.
+#[allow(deprecated)]
 #[component]
 pub fn MotionSection() -> Element {
     let mut revenue = use_signal(|| 12_480.0);

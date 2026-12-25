@@ -1,5 +1,5 @@
 ---
-import { Breadcrumb, Link, Note } from '@santi020k/lumen-astro'
+import { Breadcrumb, Callout, Link } from '@santi020k/lumen-astro'
 
 import DocsPageHero from '../../../../../components/DocsPageHero.astro'
 import ReactHooksCatalog from '../../../../../components/ReactHooksCatalog.astro'
@@ -35,9 +35,9 @@ const breadcrumbs = [
       stats={[{ label: 'Hooks', value: reactHookGuides.length }, { label: 'Groups', value: reactHookGroups.length }, { label: 'Runtime', value: 'React' }]}
       title="Behavior, one hook at a time."
     />
-    <Note>
+    <Callout>
       <p>Start with <Link href="/docs/frameworks/react">React installation and setup</Link>. In an application with React Server Components, call these hooks from a client component. React Native has <Link href="/docs/react-native/hooks">its own native controllers</Link>.</p>
-    </Note>
+    </Callout>
     <ReactHooksCatalog />
   </div>
 </DocsLayout>

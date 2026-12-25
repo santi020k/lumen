@@ -4,6 +4,19 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
+## Unreleased
+
+### Added
+
+- `Callout` takes a `label`, shown above its content.
+- `FloatingBadge` takes a `placement` that pins it over a corner of its positioned parent. Without
+  one, your layout still places the badge.
+
+### Deprecated
+
+- `Affix`, `AnimatedPortrait`, `Marker` and `Note` keep working for the rest of Lumen 7. Use
+  `position: sticky`, `Image` with `Badge`, `Badge` with `dot` or `StatusDot`, and `Callout` instead.
+
 ## 7.0.0
 
 ### Added

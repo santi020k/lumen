@@ -110,8 +110,10 @@ export const Container = ({ as = 'div', className, size = 'lg', ...props }: Cont
     ...props
   })
 
+/** @deprecated Set the `dir` attribute on the element that needs it. */
 export type DirectionProps = ComponentPropsWithoutRef<'div'>
 
+/** @deprecated Set the `dir` attribute on the element that needs it. */
 export const Direction = ({ className, dir = 'ltr', ...props }: DirectionProps) => (
   <div className={composeClassName('ui-direction', className)} dir={dir} {...props} />
 )

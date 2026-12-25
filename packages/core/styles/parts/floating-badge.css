@@ -24,3 +24,83 @@
     box-shadow: var(--ui-shadow-sm);
   }
 }
+
+@layer lumen.components {
+  .ui-floating-badge--top-start {
+    position: absolute;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--top-end {
+    position: absolute;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--bottom-start {
+    position: absolute;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--bottom-end {
+    position: absolute;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--top-start {
+    inset-block-start: -0.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--top-end {
+    inset-block-start: -0.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--bottom-start {
+    inset-block-end: -0.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--bottom-end {
+    inset-block-end: -0.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--top-start {
+    inset-inline-start: -0.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--bottom-start {
+    inset-inline-start: -0.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--top-end {
+    inset-inline-end: -0.5rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-floating-badge--bottom-end {
+    inset-inline-end: -0.5rem;
+  }
+}

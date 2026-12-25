@@ -429,6 +429,18 @@ crate and dependency auditing.
 - After the first approved mirror sync publishes `v7.0.0` to `santi020k/lumen-swift`,
   [submit the mirror](native-release-runbook.md#swift-package-index) and add badges once listed.
 
+### Components deprecated in Lumen 7.1
+
+A survey of the sibling projects on 2026-12-25 found one live use of `Note` and none of
+`AnimatedPortrait`, `Affix`, `Direction` or `Marker`. `Callout` gained a `label` to replace `Note`.
+
+- **P2: Remove the deprecated components in the next major.** Drop their adapters, stylesheets and
+  Dioxus ports, and turn the `deprecated-component` doctor notice into an error. Keep the Dioxus
+  `Direction`: Carousel, Resizable and KanbanBoard read it through `use_direction`. The Figma
+  library still holds all five, and its plugin exports `Note` layers as `Note`, so update those first.
+- **P3: Pin `FloatingBadge` by default in the next major.** `placement` is opt-in in Lumen 7 because
+  existing pages position the badge themselves. The native adapters already pin it to the top end.
+
 ### Web delivery
 
 - Continue moving independent Astro behaviors behind selector-gated controller chunks while

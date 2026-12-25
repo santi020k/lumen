@@ -8,7 +8,6 @@ import {
   Icon,
   Input,
   Label,
-  Marker,
   Progress,
   Separator,
   Switch,
@@ -24,7 +23,7 @@ import LumenLogo from './LumenLogo.astro'
 
 type HeadingLevel = 'h2' | 'h3'
 
-type MarkerVariant = 'default' | 'success' | 'warning' | 'danger'
+type StatusVariant = 'default' | 'success' | 'warning' | 'destructive'
 
 type SwatchMode = 'all' | 'featured'
 
@@ -34,7 +33,7 @@ interface Props extends HTMLAttributes<'div'> {
   description?: string
   eyebrow?: string
   headingLevel?: HeadingLevel
-  markerVariant?: MarkerVariant
+  statusVariant?: StatusVariant
   status?: string
   swatchMode?: SwatchMode
   title?: string
@@ -46,7 +45,7 @@ const {
   description = 'Compose a workspace from accessible primitives, scoped tokens, and framework-neutral classes.',
   eyebrow = 'Everything below is Lumen',
   headingLevel = 'h2',
-  markerVariant = 'success',
+  statusVariant = 'success',
   status = 'Live',
   swatchMode = 'featured',
   title = 'Launch console',
@@ -70,7 +69,7 @@ const rootClass = ['primitive-showcase', classProp, className].filter(Boolean).j
         <HeadingTag>{title}</HeadingTag>
       </div>
     </div>
-    <Marker variant={markerVariant}>{status}</Marker>
+    <Badge dot variant={statusVariant}>{status}</Badge>
   </div>
 
   <p class="primitive-showcase__description">{description}</p>

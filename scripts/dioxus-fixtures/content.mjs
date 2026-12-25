@@ -100,6 +100,7 @@ export default ({ h, L }) => ({
   ),
   eyebrow: h(L.Eyebrow, null, 'New release'),
   'floating-badge': h(L.FloatingBadge, { className: 'extra' }, '3'),
+  'floating-badge-placement': h(L.FloatingBadge, { placement: 'top-end' }, '3'),
   'formatted-date': h(L.FormattedDate, { dateTime: '2026-12-01' }, 'Dec 1, 2026'),
   'formatted-number-decimal': h(L.FormattedNumber, { value: 1234.5 }),
   'formatted-number-compact-currency': h(L.FormattedNumber, {

@@ -1,5 +1,5 @@
 ---
-import { Alert, Badge, ButtonLink, Card, CodeTabs, Icon, Marker } from '@santi020k/lumen-astro'
+import { Alert, Badge, ButtonLink, Card, CodeTabs, Icon } from '@santi020k/lumen-astro'
 
 import { getGuide } from '../../data/guides'
 import { astroScreenExample } from '../../data/snippets/ship-a-settings-screen'
@@ -124,7 +124,7 @@ const verification = [
 
       <article class="tutorial-content">
         <section id="install">
-          <Marker>Step 1</Marker>
+          <Badge dot>Step 1</Badge>
           <h2>Install the package for the application you already have.</h2>
           <p>
             Keep the current framework and architecture. Lumen provides a native adapter for each
@@ -142,7 +142,7 @@ const verification = [
         </section>
 
         <section id="compose">
-          <Marker>Step 2</Marker>
+          <Badge dot>Step 2</Badge>
           <h2>Compose the smallest useful settings surface.</h2>
           <p>
             Start from structure and behavior. The product owns persistence and request state;
@@ -156,7 +156,7 @@ const verification = [
         </section>
 
         <section id="states">
-          <Marker>Step 3</Marker>
+          <Badge dot>Step 3</Badge>
           <h2>Connect the states your users will actually encounter.</h2>
           <div class="tutorial-state-grid">
             <Card as="article" variant="muted">
@@ -178,7 +178,7 @@ const verification = [
         </section>
 
         <section id="verify">
-          <Marker variant="success">Step 4</Marker>
+          <Badge dot variant="success">Step 4</Badge>
           <h2>Verify behavior, not just appearance.</h2>
           <ol class="tutorial-checklist">
             {verification.map(([title, description]) => (

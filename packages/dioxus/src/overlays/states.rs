@@ -11,6 +11,9 @@ use crate::navigation::util::resolve_safe_href;
 /// Props for [`Callout`].
 #[derive(Props, Clone, PartialEq)]
 pub struct CalloutProps {
+    /// Optional emphasized label shown above the content.
+    #[props(into)]
+    pub label: Option<String>,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -25,9 +28,17 @@ pub struct CalloutProps {
 #[component]
 pub fn Callout(props: CalloutProps) -> Element {
     let class = compose([Some("ui-callout"), props.class.as_deref()]);
+    let label = props.label.filter(|label| !label.is_empty());
 
     rsx! {
-        aside { class, ..props.attributes, {props.children} }
+        aside { class, ..props.attributes,
+            if let Some(label) = label {
+                p { class: "ui-callout__label", {label} }
+                div { class: "ui-callout__content", {props.children} }
+            } else {
+                {props.children}
+            }
+        }
     }
 }
 

@@ -1615,7 +1615,8 @@ export const lumenRegistry = {
     {
       name: 'Callout',
       type: 'component',
-      description: 'Important notice or callout.',
+      description:
+        'Highlights an important explanation, caveat, or instruction within page content, with an optional label.',
       category: 'Feedback',
       files: ['packages/astro/components/Callout.astro', 'packages/astro/styles/lumen.css'],
       dependencies: ['styles']
@@ -1983,7 +1984,7 @@ export const lumenRegistry = {
     {
       name: 'Direction',
       type: 'component',
-      description: 'Controls directional layout and text flow.',
+      description: 'Deprecated on the web: set the dir attribute instead. Sets the text direction of a subtree.',
       category: 'Layout',
       files: ['packages/astro/components/Direction.astro', 'packages/astro/styles/lumen.css'],
       dependencies: ['styles']
@@ -2091,7 +2092,8 @@ export const lumenRegistry = {
     {
       name: 'FloatingBadge',
       type: 'component',
-      description: 'A badge that floats above its container.',
+      description:
+        'Pins a notification count or short label over a corner of its positioned parent, such as an icon button or avatar.',
       category: 'Data display',
       files: ['packages/astro/components/FloatingBadge.astro', 'packages/astro/styles/lumen.css'],
       dependencies: ['styles']
@@ -2188,7 +2190,8 @@ export const lumenRegistry = {
     {
       name: 'Image',
       type: 'component',
-      description: 'Displays an image.',
+      description:
+        'Displays a responsive image with a chosen fit and corner radius, using Astro, Next.js or browser-native optimization.',
       category: 'Data display',
       files: ['packages/astro/components/Image.astro', 'packages/astro/styles/lumen.css'],
       dependencies: ['styles']
@@ -2442,7 +2445,7 @@ export const lumenRegistry = {
     {
       name: 'Link',
       type: 'component',
-      description: 'A standard link.',
+      description: 'Styles inline text navigation as a native anchor, with an optional new-tab treatment.',
       category: 'Navigation',
       files: ['packages/astro/components/Link.astro', 'packages/astro/styles/lumen.css'],
       dependencies: ['styles']
@@ -2492,7 +2495,8 @@ export const lumenRegistry = {
     {
       name: 'Marker',
       type: 'component',
-      description: 'Highlights status, position, or annotations.',
+      description:
+        'Deprecated: use Badge with dot, or StatusDot beside plain text. Shows a colored dot before a short status.',
       category: 'Data display',
       files: ['packages/astro/components/Marker.astro', 'packages/astro/styles/lumen.css'],
       dependencies: ['styles']
@@ -3233,7 +3237,7 @@ export const lumenRegistry = {
       name: 'LanguageToggle',
       type: 'component',
       category: 'Actions',
-      description: 'A Language Toggle component.',
+      description: 'Switches the page language from a compact button or a segmented list of translated routes.',
       files: ['packages/astro/components/LanguageToggle.astro', 'packages/react/src/components.tsx']
     },
     {
@@ -3419,7 +3423,8 @@ export const lumenRegistry = {
       name: 'Stat',
       type: 'component',
       category: 'Data display',
-      description: 'A stat component.',
+      description:
+        'Pairs one prominent metric with a short label, or frames composed StatLabel, StatValue and StatTrend parts.',
       contract: {
         imports: {
           astro: "import { Stat, StatLabel, StatValue } from '@santi020k/lumen-astro'",
@@ -3526,21 +3531,22 @@ export const lumenRegistry = {
       name: 'Note',
       type: 'component',
       category: 'Data display',
-      description: 'A note component.',
+      description:
+        'Deprecated: use Callout, which takes the same label. Keeps supplementary information beside nearby content.',
       files: ['packages/astro/components/Note.astro', 'packages/react/src/components.tsx']
     },
     {
       name: 'Rating',
       type: 'component',
       category: 'Data display',
-      description: 'A rating component.',
+      description: 'Collects or shows a star score within a maximum, with a read-only mode.',
       files: ['packages/astro/components/Rating.astro', 'packages/react/src/components.tsx']
     },
     {
       name: 'Timeline',
       type: 'component',
       category: 'Data display',
-      description: 'A timeline component.',
+      description: 'Orders milestones or activity events along a chronological track.',
       files: ['packages/astro/components/Timeline.astro', 'packages/react/src/components.tsx']
     },
     {
@@ -3566,7 +3572,8 @@ export const lumenRegistry = {
       name: 'AnimatedPortrait',
       type: 'component',
       category: 'Brand',
-      description: 'An animated portrait component.',
+      description:
+        'Deprecated: compose Image with Badge. Frames one portrait with a fixed ratio and two profile facts.',
       files: ['packages/astro/components/AnimatedPortrait.astro', 'packages/react/src/components.tsx']
     },
     {
@@ -3580,14 +3587,14 @@ export const lumenRegistry = {
       name: 'CoverImage',
       type: 'component',
       category: 'Data display',
-      description: 'A cover image component.',
+      description: 'Presents editorial artwork for a card or article header, with optional hover lift and gradient.',
       files: ['packages/astro/components/CoverImage.astro', 'packages/react/src/components.tsx']
     },
     {
       name: 'GradientDivider',
       type: 'component',
       category: 'Layout',
-      description: 'A gradient divider component.',
+      description: 'Separates page sections with a decorative brand-colored gradient line.',
       files: ['packages/astro/components/GradientDivider.astro', 'packages/react/src/components.tsx']
     },
     {
@@ -3716,7 +3723,7 @@ export const lumenRegistry = {
       name: 'QRCode',
       type: 'component',
       category: 'Data display',
-      description: 'A frame for a rendered QR code image.',
+      description: 'Renders a scannable QR code from a URL or other short value, or frames a code image you supply.',
       files: ['packages/astro/components/QRCode.astro', 'packages/react/src/components.tsx']
     },
     {
@@ -3730,7 +3737,8 @@ export const lumenRegistry = {
       name: 'Affix',
       type: 'component',
       category: 'Layout',
-      description: 'Sticks an element to a fixed position when scrolled past.',
+      description:
+        'Deprecated: use position: sticky in your own CSS. Sticks content to the top or bottom edge while it scrolls.',
       files: ['packages/astro/components/Affix.astro', 'packages/react/src/components.tsx']
     },
     {

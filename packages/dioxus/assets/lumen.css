@@ -3640,6 +3640,20 @@ lumen-button-link {
     margin-block-end: 0;
   }
 
+.ui-callout > .ui-callout__label {
+    margin-block: 0;
+    color: hsl(var(--ink));
+    font-weight: 600;
+  }
+
+.ui-callout > .ui-callout__content > :where(p, ul, ol, pre, blockquote) {
+    margin-block: 0;
+  }
+
+.ui-callout > .ui-callout__content > * + :where(p, ul, ol, pre, blockquote) {
+    margin-block-start: 0.25rem;
+  }
+
 .ui-eyebrow {
     margin: 0;
     color: hsl(var(--brand));
@@ -4535,6 +4549,35 @@ lumen-button-link {
     font-weight: 800;
     line-height: 1;
     box-shadow: var(--ui-shadow-sm);
+  }
+
+.ui-floating-badge--top-start,
+  .ui-floating-badge--top-end,
+  .ui-floating-badge--bottom-start,
+  .ui-floating-badge--bottom-end {
+    position: absolute;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+.ui-floating-badge--top-start,
+  .ui-floating-badge--top-end {
+    inset-block-start: -0.5rem;
+  }
+
+.ui-floating-badge--bottom-start,
+  .ui-floating-badge--bottom-end {
+    inset-block-end: -0.5rem;
+  }
+
+.ui-floating-badge--top-start,
+  .ui-floating-badge--bottom-start {
+    inset-inline-start: -0.5rem;
+  }
+
+.ui-floating-badge--top-end,
+  .ui-floating-badge--bottom-end {
+    inset-inline-end: -0.5rem;
   }
 
 .ui-formatted-date {

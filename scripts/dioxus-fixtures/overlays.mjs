@@ -81,6 +81,7 @@ export default ({ h, L }) => {
     'alert-dialog-glass': h(L.AlertDialog, { className: 'extra', glass: 'strong' }, 'Confirm'),
     'callout-default': h(L.Callout, null, 'Read the migration guide first.'),
     'callout-labelled': h(L.Callout, { 'aria-label': 'Tip', className: 'extra' }, 'Tip'),
+    'callout-with-label': h(L.Callout, { label: 'Compatibility' }, 'Requires Safari 16.4 or newer.'),
     'context-menu-controlled': h(ContextMenuCase),
     'context-menu-glass': h(
       L.ContextMenu,

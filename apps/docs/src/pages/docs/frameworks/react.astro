@@ -1,5 +1,5 @@
 ---
-import { Breadcrumb, Icon, Link, Note } from '@santi020k/lumen-astro'
+import { Breadcrumb, Callout, Icon, Link } from '@santi020k/lumen-astro'
 
 import releaseManifest from '../../../../../../registry/release-manifest.json'
 import CodeBlock from '../../../components/CodeBlock.astro'
@@ -104,9 +104,9 @@ if (!guide || !setup) {
       </ul>
     </section>
 
-    <Note>
+    <Callout>
       <p>In an application with React Server Components, add <code>'use client'</code> to modules that call Lumen hooks. Load the foundation once and the CSS for selected components, or retain full styles.css. React hooks own interactive behavior; the Astro <code>UIPrimitives</code> runtime is for Astro markup.</p>
-    </Note>
+    </Callout>
 
     <section class="docs-section space-y-4" aria-labelledby="error-boundary-title">
       <div class="docs-section-heading">

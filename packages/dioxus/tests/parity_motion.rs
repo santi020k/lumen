@@ -14,7 +14,7 @@ fn dioxus_markup_matches_lumen_react() {
     support::assert_group(FIXTURES, cases());
 }
 
-#[allow(clippy::too_many_lines)]
+#[allow(clippy::too_many_lines, deprecated)]
 fn cases() -> Vec<(&'static str, Element)> {
     vec![
         (

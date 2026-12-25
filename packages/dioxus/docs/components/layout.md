@@ -425,6 +425,8 @@ support keeps the header above the body.
 
 ## Affix
 
+**Deprecated since 7.1.** Use `position: sticky` in your own CSS. Affix works for the rest of Lumen 7.
+
 Keeps content stuck to an edge of its scroll container with `position: sticky`.
 
 | Prop            | Type                    | Default | Description                                    |

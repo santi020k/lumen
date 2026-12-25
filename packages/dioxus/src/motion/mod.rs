@@ -26,11 +26,14 @@ pub(crate) use list::{ListMotion, use_list_motion};
 pub(crate) use transition::transition_attributes;
 
 pub use animated_number::{AnimatedNumber, AnimatedNumberProps};
+// `AnimatedPortrait` stays available for the rest of Lumen 7.
+#[allow(deprecated)]
+pub use decoration::AnimatedPortrait;
 pub use decoration::{
-    AnimatedLogo, AnimatedLogoAnimation, AnimatedLogoProps, AnimatedPortrait,
-    AnimatedPortraitProps, Backdrop, BackdropIntensity, BackdropProps, BackdropTone,
-    BackdropVariant, Graphic, GraphicProps, GraphicSize, GraphicTone, GraphicVariant, Illustration,
-    IllustrationProps, IllustrationSize, IllustrationTone,
+    AnimatedLogo, AnimatedLogoAnimation, AnimatedLogoProps, AnimatedPortraitProps, Backdrop,
+    BackdropIntensity, BackdropProps, BackdropTone, BackdropVariant, Graphic, GraphicProps,
+    GraphicSize, GraphicTone, GraphicVariant, Illustration, IllustrationProps, IllustrationSize,
+    IllustrationTone,
 };
 pub use effects::{
     MotionGroup, MotionGroupDuration, MotionGroupProps, VisualEffect, VisualEffectProps,

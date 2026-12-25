@@ -17,7 +17,7 @@ import '@santi020k/lumen-react/styles/components/link.css'
 import '@santi020k/lumen-react/styles/components/scroll-area.css'
 import '@santi020k/lumen-react/styles/components/radio-group.css'
 import '@santi020k/lumen-react/styles/components/stepper.css'
-import '@santi020k/lumen-react/styles/components/note.css'
+import '@santi020k/lumen-react/styles/components/callout.css'
 import './styles.css'
 
 import { Button, Card, Eyebrow, Image, Link, Stepper } from '@santi020k/lumen-react'

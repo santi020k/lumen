@@ -1,5 +1,5 @@
 ---
-import { Breadcrumb, Card, Link, Note, Table } from '@santi020k/lumen-astro'
+import { Breadcrumb, Callout, Card, Link, Table } from '@santi020k/lumen-astro'
 
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
@@ -83,7 +83,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       </Fragment>
     </DocsPageHero>
 
-    <Note>
+    <Callout>
       <p>
         <code>lumen-gpui-theme</code> ships <strong>zero required runtime dependencies</strong> so
         your desktop app stays insulated from pre-1.0 upstream <code>gpui</code> / <code>gpui-kit</code>{' '}
@@ -97,7 +97,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         The <Link href="/docs/whats-new/v7#gpui-desktop-controls">new desktop controls</Link>{' '}
         use callbacks so your app handles message actions, prompt suggestions and source links.
       </p>
-    </Note>
+    </Callout>
 
     <section class="docs-section space-y-4" aria-labelledby="playground-title">
       <div class="docs-section-heading">

@@ -2120,6 +2120,7 @@ const apiReferenceByComponent = {
     apiRow('value', 'YYYY-MM-DD string', '""', 'Sets the selected date and hidden input value.')
   ],
   Callout: [
+    apiRow('label', 'string', '-', 'Adds an emphasized label above the content.', ['astro', 'react']),
     apiRow(
       'children',
       'phrasing or flow content',
@@ -3034,6 +3035,12 @@ const apiReferenceByComponent = {
     )
   ],
   FloatingBadge: [
+    apiRow(
+      'placement',
+      '"top-start" | "top-end" | "bottom-start" | "bottom-end"',
+      '-',
+      'Pins the badge over a corner of its nearest positioned ancestor. Without it, your own layout places the badge.'
+    ),
     apiRow('children', 'number | short text', 'required', 'Provides the compact overlaid notification value.')
   ],
   FormattedDate: [
@@ -7475,7 +7482,8 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   },
   Callout: {
     when: 'Use to pull an important explanation, caveat, or instruction out of surrounding prose.',
-    distinction: 'Use Alert for a system status or outcome and Note for quieter supplementary information.'
+    distinction:
+      'Use Alert for a system status or outcome. Add a label to name a compatibility, scope or related-reading aside.'
   },
   Collapsible: {
     when: 'Use for one optional region such as advanced settings, details, or filters.',
@@ -7532,7 +7540,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   FloatingBadge: {
     when: 'Use for a high-emphasis count or notification positioned over an icon, avatar, or control.',
     distinction:
-      'Unlike Badge, it has notification styling and is intended for overlay placement; the parent layout controls its position.'
+      'Unlike Badge, it has notification styling and sits over another control. Give the parent position: relative and set placement to pin the badge to a corner.'
   },
   Hero: {
     when: 'Use once at the top of a landing or marketing page to state the offer and its main call to action.',
@@ -7560,8 +7568,8 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use BarChart for categorical magnitude comparisons and Sparkline when axes and exact values are unnecessary.'
   },
   Marker: {
-    when: 'Use for compact operational status where a colored dot should carry the visual signal.',
-    distinction: 'Use Badge for a filled metadata label and Pill for a label paired with a count.'
+    when: 'Keep it only where a Lumen 7 page already uses it. It is deprecated, and it still works for the rest of Lumen 7.',
+    distinction: 'Use Badge with dot for a status label, or StatusDot beside plain text.'
   },
   Meter: {
     when: 'Use to show a measurement within a known range, such as storage, signal, or score.',
@@ -7573,8 +7581,8 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Select for Lumen’s enhanced custom control or Combobox when people need to search the options.'
   },
   Note: {
-    when: 'Use for supplementary information that should stay attached to nearby content.',
-    distinction: 'Use Callout for stronger editorial emphasis and Alert for status that requires attention.'
+    when: 'Keep it only where a Lumen 7 page already uses it. It is deprecated, and it still works for the rest of Lumen 7.',
+    distinction: 'Use Callout, which takes the same label, and Alert for status that requires attention.'
   },
   PieChart: {
     when: 'Use for a part-to-whole breakdown with one series, non-negative values, and a small number of meaningful categories.',
@@ -7977,6 +7985,12 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'Elements',
       text: 'Wrap an <a href> in <lumen-search-dialog-trigger target="site-search"> so the link works before the element upgrades, or set href and label on the host and let it create the link.'
+    }
+  ],
+  Callout: [
+    {
+      framework: 'Elements',
+      text: 'lumen-callout has no label attribute. Start it with <p class="ui-callout__label">, then add the content in its own paragraph.'
     }
   ],
   AnimatedPortrait: [
@@ -8520,7 +8534,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Direction',
       'Layout',
-      'Controls directional layout and text flow.',
+      'Deprecated on the web in favor of the dir attribute. Sets the text direction of a subtree.',
       '<Direction dir="rtl"><p>Localized content</p></Direction>'
     ],
     [
@@ -8581,7 +8595,7 @@ export const componentDocs: ComponentDoc[] = (
       'FloatingBadge',
       'Data display',
       'Shows a high-emphasis notification count over an icon, avatar, or control.',
-      '<span style="position: relative"><Button aria-label="Inbox">Inbox</Button><FloatingBadge style="position: absolute; right: -0.5rem; top: -0.5rem">12</FloatingBadge></span>'
+      '<span style="display: inline-flex; position: relative"><Button aria-label="Inbox">Inbox</Button><FloatingBadge placement="top-end">12</FloatingBadge></span>'
     ],
     [
       'Form',
@@ -8761,7 +8775,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Marker',
       'Data display',
-      'Highlights status, position, or annotations.',
+      'Deprecated in favor of Badge with dot and StatusDot. Shows a colored dot before a short status.',
       '<Marker variant="success">Live</Marker>'
     ],
     [
@@ -9243,7 +9257,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Note',
       'Data display',
-      'Keeps supplementary information visually attached to nearby content.',
+      'Deprecated in favor of Callout. Keeps supplementary information visually attached to nearby content.',
       '<Note label="Compatibility">Requires Safari 16.4 or newer.</Note>'
     ],
     [
@@ -9273,7 +9287,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'AnimatedPortrait',
       'Brand',
-      'Presents a portrait with optional motion and floating profile facts.',
+      'Deprecated in favor of Image and Badge. Presents a portrait with optional motion and floating profile facts.',
       '<AnimatedPortrait src="/portrait.jpg" alt="Portrait of Ana" showFloatingBadges />'
     ],
     [
@@ -9405,7 +9419,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Affix',
       'Layout',
-      'Keeps important controls visible after their original position scrolls out of view.',
+      'Deprecated in favor of position: sticky in your own CSS. Keeps controls visible after their original position scrolls out of view.',
       '<Affix offset={64}><Button>Save draft</Button></Affix>'
     ],
     [

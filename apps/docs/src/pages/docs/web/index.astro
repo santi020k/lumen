@@ -15,7 +15,6 @@ import {
   Input,
   Label,
   Link,
-  Marker,
   Progress,
   Stack,
   Switch,
@@ -126,7 +125,7 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
             <p>Glass system</p>
             <strong>Built from Lumen primitives</strong>
           </div>
-          <Marker variant="success">Live</Marker>
+          <Badge dot variant="success">Live</Badge>
         </div>
         <ToggleGroup aria-label="Framework target">
           <Toggle pressed>Astro</Toggle>
@@ -635,7 +634,7 @@ const websiteThemeSetup = themeSetups.find(setup => setup.label === 'santi020k w
   }
 
   .docs-intro-hero :global(.docs-hero__surface .ui-toggle),
-  .docs-intro-hero :global(.docs-hero__showcase-head .ui-marker) {
+  .docs-intro-hero :global(.docs-hero__showcase-head .ui-badge) {
     white-space: nowrap;
   }
 

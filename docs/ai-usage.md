@@ -920,6 +920,11 @@ dark colors after `init_with`.
 
 ## Component Selection
 
+Lumen 7.1 deprecates `AnimatedPortrait`, `Affix`, `Direction`, `Marker` and `Note` on the web. Existing
+uses keep working in Lumen 7, but don't add new ones: use `Image` with `Badge`, `position: sticky`,
+the `dir` attribute, `Badge` with `dot`, and `Callout` with a `label`. Pin a `FloatingBadge` with
+`placement` inside a parent that has `position: relative`.
+
 The shared catalog includes:
 
 `Accordion`, `Alert`, `AlertDialog`, `Agenda`, `AspectRatio`, `Attachment`, `Autocomplete`,

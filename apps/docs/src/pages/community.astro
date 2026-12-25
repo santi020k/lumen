@@ -1,5 +1,5 @@
 ---
-import { Badge, ButtonLink, Card, Icon, Image, Link, Marker, VisuallyHidden } from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, Card, Icon, Image, Link, VisuallyHidden } from '@santi020k/lumen-astro'
 
 import NewsletterSignup from '../components/NewsletterSignup.astro'
 import { communityLinks } from '../data/community'
@@ -109,7 +109,7 @@ const waysToJoin = [
     <section class="community-section" id="showcase" aria-labelledby="community-showcase-title">
       <header class="community-section__heading">
         <div>
-          <Marker variant="success">Community showcase</Marker>
+          <Badge dot variant="success">Community showcase</Badge>
           <h2 id="community-showcase-title">Made with Lumen 6</h2>
         </div>
         <p>
@@ -177,7 +177,7 @@ const waysToJoin = [
     <section class="community-participate" aria-labelledby="community-join-title">
       <header>
         <div>
-          <Marker>Shape what comes next</Marker>
+          <Badge dot>Shape what comes next</Badge>
           <h2 id="community-join-title">Pick your way in.</h2>
         </div>
         <p>

@@ -664,7 +664,7 @@ because the panel holds links rather than menu items.
 <Popover>
   <PopoverTrigger aria-haspopup="dialog" aria-label="Notifications, 2 unread" style="position: relative;">
     <Icon name="bell" decorative />
-    <FloatingBadge aria-hidden="true" style="position: absolute; inset-block-start: -0.5rem; inset-inline-end: -0.5rem;">2</FloatingBadge>
+    <FloatingBadge aria-hidden="true" placement="top-end">2</FloatingBadge>
   </PopoverTrigger>
   <PopoverPanel aria-labelledby="notifications-title" role="dialog">
     <h3 id="notifications-title">Notifications</h3>

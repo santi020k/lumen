@@ -399,6 +399,8 @@ so nothing is lost on Dioxus; Rust cannot run Rive files, so pass a static SVG m
 
 ## AnimatedPortrait
 
+**Deprecated since 7.1.** Compose `Image` with `Badge`. AnimatedPortrait works for the rest of Lumen 7.
+
 The animated portrait frame used on profile and hero sections.
 
 ```rust

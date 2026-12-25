@@ -2,7 +2,7 @@
 //! Every documented component example compiles and renders with Dioxus SSR.
 
 #[rustfmt::skip]
-#[allow(unused_mut, unused_variables, clippy::all, clippy::pedantic)]
+#[allow(deprecated, unused_mut, unused_variables, clippy::all, clippy::pedantic)]
 mod examples {
     mod charts_chart {
         use dioxus::prelude::*;
@@ -719,7 +719,7 @@ mod examples {
             rsx! {
                 span { style: "position: relative; display: inline-flex;",
                     Avatar { fallback: "SM" }
-                    FloatingBadge { "3" }
+                    FloatingBadge { placement: FloatingBadgePlacement::TopEnd, "3" }
                 }
             }
         }
@@ -4930,8 +4930,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                Callout {
-                    strong { "Heads up. " }
+                Callout { label: "Heads up",
                     "Billing moves to the new plan on the first of next month."
                 }
             }

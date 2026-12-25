@@ -169,6 +169,7 @@ import {
   LumenCardHeaderElement as GranularLumenCardHeaderElement,
   LumenCardTitleElement as GranularLumenCardTitleElement,
   LumenContainerElement as GranularLumenContainerElement,
+  // biome-ignore lint/suspicious/noDeprecatedImports: the full catalog registers Direction for the rest of Lumen 7.
   LumenDirectionElement as GranularLumenDirectionElement,
   LumenGridElement as GranularLumenGridElement,
   LumenLabelElement as GranularLumenLabelElement,
@@ -873,6 +874,14 @@ const elementConfigs = {
   },
   FeatureGrid: lumenFeatureGridElementConfig,
   FloatingBadge: {
+    attributeClasses: {
+      placement: {
+        'bottom-end': 'ui-floating-badge--bottom-end',
+        'bottom-start': 'ui-floating-badge--bottom-start',
+        'top-end': 'ui-floating-badge--top-end',
+        'top-start': 'ui-floating-badge--top-start'
+      }
+    },
     baseClassName: 'ui-floating-badge',
     tagName: 'lumen-floating-badge'
   },
@@ -12977,6 +12986,7 @@ export {
   LumenDialogHeaderElement,
   LumenDialogTitleElement
 } from './editorial-behaviors.js'
+/** @deprecated Set the `dir` attribute on the element that needs it. */
 export const LumenDirectionElement = elementClasses.Direction
 export const LumenDrawerElement = elementClasses.Drawer
 export const LumenDropdownMenuElement = elementClasses.DropdownMenu
@@ -12994,6 +13004,7 @@ export const LumenKanbanBoardElement = elementClasses.KanbanBoard
 export const LumenKanbanColumnElement = elementClasses.KanbanColumn
 export { LumenKbdElement } from './editorial-behaviors.js'
 export const LumenLabelElement = elementClasses.Label
+/** @deprecated Use `<lumen-badge dot>`, or `<lumen-status-dot>` beside plain text. */
 export const LumenMarkerElement = elementClasses.Marker
 export const LumenMenubarElement = elementClasses.Menubar
 export const LumenMessageElement = elementClasses.Message
@@ -13044,10 +13055,12 @@ export const LumenStatLabelElement = elementClasses.StatLabel
 export const LumenStatTrendElement = elementClasses.StatTrend
 export const LumenStatValueElement = elementClasses.StatValue
 export const LumenMeterElement = elementClasses.Meter
+/** @deprecated Use `<lumen-callout>`. */
 export const LumenNoteElement = elementClasses.Note
 export const LumenRatingElement = elementClasses.Rating
 export const LumenTimelineElement = elementClasses.Timeline
 export const LumenAnimatedLogoElement = elementClasses.AnimatedLogo
+/** @deprecated Compose `<lumen-image>` with `<lumen-badge>` for the facts around it. */
 export const LumenAnimatedPortraitElement = elementClasses.AnimatedPortrait
 export const LumenButtonLinkElement = elementClasses.ButtonLink
 export const LumenCoverImageElement = elementClasses.CoverImage
@@ -13092,6 +13105,7 @@ export const LumenTreeSelectElement = elementClasses.TreeSelect
 export const LumenMentionsElement = elementClasses.Mentions
 export const LumenQRCodeElement = elementClasses.QRCode
 export const LumenWatermarkElement = elementClasses.Watermark
+/** @deprecated Use `position: sticky` with an inset in your own CSS. */
 export const LumenAffixElement = elementClasses.Affix
 export const LumenSpeedDialElement = elementClasses.SpeedDial
 export const LumenDescriptionItemElement = elementClasses.DescriptionItem

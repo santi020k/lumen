@@ -49,6 +49,7 @@ pub fn ContentSection() -> Element {
 }
 
 /// Eyebrow, Typography, Kbd, Marker, Pill, `FloatingBadge`, Item, and Note.
+#[allow(deprecated)]
 #[component]
 fn TextParts() -> Element {
     let mut filter = use_signal(|| "all");
