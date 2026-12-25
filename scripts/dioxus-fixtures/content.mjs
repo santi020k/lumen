@@ -220,6 +220,38 @@ export default ({ h, L }) => ({
   'pill-brand-count': h(L.Pill, { count: 3, variant: 'brand' }, 'Inbox'),
   'pill-link-outline': h(L.Pill, { className: 'extra', count: '12', href: '/tags/rust', variant: 'outline' }, 'Rust'),
   'qr-code-value': h(L.QRCode, { size: 120, value: 'https://lumen.santi020k.com' }),
+  'qr-code-bars-radial': h(L.QRCode, {
+    caption: 'Scan to join',
+    color: '#0f766e',
+    corners: 'circle',
+    gradient: 'radial',
+    gradientColor: '#1d4ed8',
+    label: 'Join the workspace',
+    quietZone: 3,
+    shape: 'bars',
+    value: 'HTTPS://LUMEN.SANTI020K.COM/JOIN'
+  }),
+  'qr-code-dots-logo': h(L.QRCode, { logo: '/logo.svg', logoSize: 0.15, shape: 'dots', value: '日本語 Lumen' }),
+  'qr-code-error': h(L.QRCode, { showValue: false, value: '9'.repeat(8000) }),
+  'qr-code-fluid-logo': h(L.QRCode, {
+    background: '#faf5ff',
+    color: '#4c1d95',
+    gradientColor: '#be185d',
+    logo: '/logo.svg?a=1&b=2',
+    shape: 'fluid',
+    // Version 14 and up has several alignment marks around the logo.
+    value: 'https://lumen.santi020k.com/'.repeat(8)
+  }),
+  'qr-code-leaf-colors': h(L.QRCode, {
+    background: '#123',
+    color: '#9a3412',
+    cornerColor: '#fde68a',
+    correction: 'Q',
+    shape: 'leaf',
+    showValue: false,
+    value: '0123456789'
+  }),
+  'qr-code-rounded': h(L.QRCode, { corners: 'square', shape: 'rounded', value: 'https://lumen.santi020k.com' }),
   'qr-code-src': h(L.QRCode, { className: 'extra', size: 100, src: '/qr.png' }),
   'qr-code-children': h(L.QRCode, null, h('span', null, 'No code')),
   'schedule-default': h(L.Schedule, { 'aria-label': 'Week' }, h('div', { 'data-ui-schedule-grid': '' }, 'Grid')),

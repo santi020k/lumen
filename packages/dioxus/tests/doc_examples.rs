@@ -1044,7 +1044,14 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                QRCode { value: "https://lumen.santi020k.com", size: 140 }
+                QRCode {
+                    value: "https://lumen.santi020k.com",
+                    label: "Open the Lumen website",
+                    shape: QRCodeShape::Fluid,
+                    color: "#4c1d95",
+                    gradient_color: "#be185d",
+                    size: 140,
+                }
             }
         }
 

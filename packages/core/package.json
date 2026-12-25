@@ -82,6 +82,10 @@
       "types": "./dist/phone-flag-sources.d.ts",
       "import": "./dist/phone-flag-sources.js"
     },
+    "./qr-code": {
+      "types": "./dist/qr-code.d.ts",
+      "import": "./dist/qr-code.js"
+    },
     "./rich-text": {
       "types": "./dist/rich-text.d.ts",
       "import": "./dist/rich-text.js"
@@ -274,7 +278,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "libphonenumber-js": "catalog:"
+    "libphonenumber-js": "catalog:",
+    "uqr": "catalog:"
   },
   "devDependencies": {
     "@lucide/icons": "catalog:",

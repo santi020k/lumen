@@ -33,6 +33,46 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       ]
     }
   ],
+  QRCode: [
+    {
+      example: 'QRCodeDesigns',
+      id: 'qr-code-designs',
+      title: 'Designs',
+      description: [
+        { code: 'shape' },
+        ' draws the data modules as squares, rounded squares, dots, fluid blobs, bars or leaves. The three position markers follow it until you set ',
+        { code: 'corners' },
+        '. Each design keeps its modules large enough to scan.'
+      ]
+    },
+    {
+      example: 'QRCodeBrand',
+      id: 'qr-code-brand',
+      title: 'Colors and logo',
+      description: [
+        'Colors are hex values, dark on light. A color below 3:1 against the background falls back to black so scanners can still read the code. ',
+        { code: 'logo' },
+        ' takes a square image and switches to the strongest error correction. With a logo, keep the value under about 120 characters and test the printed size.'
+      ]
+    },
+    {
+      example: 'QRCodeWifi',
+      id: 'qr-code-wifi',
+      title: 'Wi-Fi, contacts and downloads',
+      description: [
+        { code: 'createLumenQRCodeValue' },
+        ' from ',
+        { code: '@santi020k/lumen-core/qr-code' },
+        ' writes the text phones expect for Wi-Fi, contacts, email, calls, messages and places. Set ',
+        { code: 'label' },
+        ' and ',
+        { code: 'caption' },
+        ' for Wi-Fi so the password stays out of the text on the page. ',
+        { code: 'createLumenQRCode' },
+        ' returns the same drawing as an SVG file, logo included.'
+      ]
+    }
+  ],
   SectionHeader: [
     {
       example: 'SectionHeaderInline',

@@ -21,6 +21,7 @@ mod number_format_data;
 #[rustfmt::skip]
 mod unit_locales_data;
 mod qr_code;
+mod qr_design;
 mod qr_encoder;
 mod schedule;
 mod secret_value;
@@ -42,6 +43,7 @@ pub use number_format::{
     FormattedNumberSignDisplay, FormattedNumberUnitDisplay, FormattedNumberValue,
 };
 pub use qr_code::*;
+pub use qr_design::{QRCodeCorners, QRCodeCorrection, QRCodeGradient, QRCodeShape};
 pub use schedule::*;
 pub use secret_value::*;
 pub use terminal::*;

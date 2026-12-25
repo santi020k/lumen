@@ -2132,6 +2132,33 @@ const elementsOverrides: Record<string, string> = {
   </div>
 </lumen-section-header>
 `,
+  QRCodeWifi: `<script type="module">
+  import { createLumenQRCode, createLumenQRCodeValue } from '@santi020k/lumen-core/qr-code'
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+
+  const wifi = createLumenQRCodeValue({ type: 'wifi', ssid: 'Harbor Guest', password: 'see-you-soon' })
+  const file = createLumenQRCode(wifi, { shape: 'rounded' })
+
+  document.getElementById('guest-wifi').setAttribute('value', wifi)
+
+  if (file.status === 'ready') {
+    document.getElementById('guest-wifi-file').href = 'data:image/svg+xml,' + encodeURIComponent(file.svg)
+  }
+</script>
+
+<lumen-qr-code
+  id="guest-wifi"
+  caption="Harbor Guest"
+  label="Join the Harbor Guest Wi-Fi"
+  shape="rounded"
+  size="180"
+></lumen-qr-code>
+<lumen-button-link variant="secondary">
+  <a id="guest-wifi-file" download="harbor-guest-wifi.svg">Download SVG</a>
+</lumen-button-link>
+`,
   SectionHeaderInline: `${elementsHeader}
 
 <lumen-section-header

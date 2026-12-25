@@ -8503,15 +8503,15 @@
     },
     "/docs/components/qrcode": {
       "alt": "QRCode Component for Astro, React & Web Components — Web components social preview from Lumen UI",
-      "description": "QRCode: Renders a scannable QR code for a URL or other short value. Examples for Astro, React, and Web Components.",
+      "description": "QRCode: Renders a scannable QR code for a URL or other short value, with module shapes, colors and a logo. Examples for Astro, React, and Web Components.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--components--qrcode.webp",
           "primary": true,
-          "url": "/og/pages/docs--components--qrcode.webp?v=79a98d02ac2a",
-          "version": "79a98d02ac2a",
+          "url": "/og/pages/docs--components--qrcode.webp?v=314486597c6d",
+          "version": "314486597c6d",
           "width": 1200
         }
       ],

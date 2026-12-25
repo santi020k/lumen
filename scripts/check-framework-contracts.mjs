@@ -127,6 +127,7 @@ const [
       'install-command-line',
       'install-managers',
       'terminal',
+      'qr-code',
       'reorderable-list',
       'selection-bar',
       'swipe-card',
