@@ -60,6 +60,36 @@ fn qr_code_falls_back_to_children_when_the_value_does_not_fit() {
 }
 
 #[test]
+fn qr_code_explains_a_value_that_does_not_fit_without_children() {
+    let html = render(|| {
+        rsx! { QRCode { value: "9".repeat(8000), show_value: false } }
+    });
+
+    assert!(html.contains("Unable to generate QR code"), "{html}");
+    assert!(!html.contains("figcaption"), "{html}");
+}
+
+#[test]
+fn qr_code_keeps_a_private_value_out_of_the_text() {
+    let html = render(|| {
+        rsx! {
+            QRCode {
+                value: "WIFI:T:WPA;S:Guest;P:secret-pass;;",
+                label: "Join the guest Wi-Fi",
+                caption: "Guest Wi-Fi",
+            }
+        }
+    });
+
+    assert_eq!(
+        attribute(&opening_tags(&html, "img")[0], "alt").as_deref(),
+        Some("Join the guest Wi-Fi")
+    );
+    assert!(html.contains(">Guest Wi-Fi</figcaption>"), "{html}");
+    assert!(!html.contains("secret-pass"), "{html}");
+}
+
+#[test]
 fn secret_value_keeps_the_value_out_of_the_hidden_markup() {
     let html = render(|| rsx! { SecretValue { label: "API key", value: "sk_live_secret" } });
 

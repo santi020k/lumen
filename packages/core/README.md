@@ -173,6 +173,24 @@ Bounded metric normalization and segmented-meter rules use `/status-display`.
 The DialogForm submit controller, its validation summary helpers, and the dialog dismissal lock use
 `/dialog-form`; `/text` trims optional author text such as labels and titles.
 
+`/qr-code` draws the QR codes behind the `QRCode` components. `createLumenQRCode` returns a standalone
+SVG for downloads and print, and `createLumenQRCodeValue` writes Wi-Fi, contact, email, phone, message
+and location values:
+
+```ts
+import { createLumenQRCode, createLumenQRCodeValue } from '@santi020k/lumen-core/qr-code'
+
+const value = createLumenQRCodeValue({ type: 'wifi', ssid: 'Harbor Guest', password: 'see-you-soon' })
+const code = createLumenQRCode(value, { shape: 'fluid', color: '#4c1d95', gradientColor: '#be185d' })
+
+if (code.status === 'ready') await writeFile('guest-wifi.svg', code.svg)
+```
+
+A value that is empty or too long returns `status: 'error'` with a `reason` instead of throwing. The
+quiet zone defaults to the standard four modules here. The components use one, because their frame adds
+padding. With a `logo`, keep values under about 120 characters: denser codes stop scanning on some
+phones.
+
 ## Shared web styles
 
 The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).

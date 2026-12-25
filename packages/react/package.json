@@ -243,8 +243,7 @@
   },
   "dependencies": {
     "@santi020k/lumen-core": "workspace:^",
-    "@tanstack/react-table": "catalog:",
-    "uqr": "catalog:"
+    "@tanstack/react-table": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",

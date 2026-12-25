@@ -1120,9 +1120,6 @@ importers:
       '@santi020k/lumen-core':
         specifier: workspace:^
         version: link:../core
-      uqr:
-        specifier: 'catalog:'
-        version: 0.1.3
     devDependencies:
       '@astrojs/ts-plugin':
         specifier: 'catalog:'
@@ -1148,6 +1145,9 @@ importers:
       libphonenumber-js:
         specifier: 'catalog:'
         version: 1.13.19
+      uqr:
+        specifier: 'catalog:'
+        version: 0.1.3
     devDependencies:
       '@lucide/icons':
         specifier: 'catalog:'
@@ -1321,9 +1321,6 @@ importers:
       '@tanstack/react-table':
         specifier: 'catalog:'
         version: 9.3.7(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      uqr:
-        specifier: 'catalog:'
-        version: 0.1.3
     devDependencies:
       '@types/react':
         specifier: 'catalog:'

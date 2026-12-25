@@ -718,6 +718,10 @@ words = [
     "focusin",
     "domhandler",
     "domutils",
+    "VCARD",
+    "SMSTO",
+    "nopass",
+    "figcaption",
 ]
 
 [files]

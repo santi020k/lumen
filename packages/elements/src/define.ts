@@ -249,6 +249,7 @@ import {
   lumenMotionToggleElementConfig
 } from './components/motion-toggle.js'
 import { LumenPageNavElement as GranularLumenPageNavElement, lumenPageNavElementConfig } from './components/page-nav.js'
+import { LumenQRCodeElement as GranularLumenQRCodeElement, lumenQRCodeElementConfig } from './components/qr-code.js'
 import {
   LumenReorderableListElement as GranularLumenReorderableListElement,
   lumenReorderableListElementConfig
@@ -1597,7 +1598,7 @@ const elementConfigs = {
     defaults: { 'data-ui-mentions': '' },
     tagName: 'lumen-mentions'
   },
-  QRCode: { baseClassName: 'ui-qr-code', tagName: 'lumen-qr-code' },
+  QRCode: lumenQRCodeElementConfig,
   Watermark: {
     baseClassName: 'ui-watermark',
     defaults: { 'data-ui-watermark': '' },
@@ -12679,6 +12680,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   SearchDialog: GranularLumenSearchDialogElement,
   SearchDialogTrigger: GranularLumenSearchDialogTriggerElement,
   SearchField: LumenSearchFieldElement,
+  QRCode: GranularLumenQRCodeElement,
   SecretValue: GranularLumenSecretValueElement,
   ReorderableList: GranularLumenReorderableListElement,
   SelectionBar: GranularLumenSelectionBarElement,
@@ -13127,7 +13129,6 @@ export const LumenTransferElement = elementClasses.Transfer
 export const LumenCascaderElement = elementClasses.Cascader
 export const LumenTreeSelectElement = elementClasses.TreeSelect
 export const LumenMentionsElement = elementClasses.Mentions
-export const LumenQRCodeElement = elementClasses.QRCode
 export const LumenWatermarkElement = elementClasses.Watermark
 export const LumenAffixElement = elementClasses.Affix
 export const LumenSpeedDialElement = elementClasses.SpeedDial
@@ -13155,6 +13156,7 @@ export {
   GranularLumenLoadMoreElement as LumenLoadMoreElement,
   GranularLumenPageHeaderElement as LumenPageHeaderElement,
   GranularLumenPageNavElement as LumenPageNavElement,
+  GranularLumenQRCodeElement as LumenQRCodeElement,
   GranularLumenReorderableListElement as LumenReorderableListElement,
   GranularLumenRouteProgressElement as LumenRouteProgressElement,
   GranularLumenSearchDialogElement as LumenSearchDialogElement,
