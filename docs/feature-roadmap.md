@@ -189,9 +189,9 @@ catalog, six bundled font families, paired named palettes, and generated example
 - **P2: Publish the scheduled blog drafts.** Four posts in `apps/docs/src/data/blog.ts` are drafts
   planned for 2026-12-10, 2027-01-14, 2027-02-11, and 2027-03-11. Before removing each `draft`
   flag, confirm the Lumen 6 packages, Figma library, and plugin claims match what has shipped, and
-  that every linked route is live. Known gaps: "Six themes, one set of roles" leaves out Aura,
-  the seventh named theme, and its cover and `coverAlt` still show the retired Field and Clay
-  themes. "From Figma to code without a second palette" lists Field, Clay and Kinjar as Figma modes.
+  that every linked route is live. Known gap: the light cover of
+  `six-themes-one-set-of-roles` still says "Six themes" and shows the retired Field and Clay themes,
+  while the post now covers eight. Redraw the cover, check the dark one, then update `coverAlt`.
 
 ### Rust and Dioxus
 
@@ -222,6 +222,11 @@ Renderer-independent number localization is included in the
 
 Carried from the [native consumer backlog](archive/native-consumer-backlog-v4.md). Items marked
 Recipe need examples and interaction tests, not a new primitive.
+
+- **P2: Localize the Compose carousel labels.** `LumenCarouselLabels` keeps English defaults because a
+  plain data class can't read string resources. Give `LumenCarousel` localized defaults without
+  breaking the published constructor. Tooltip, TreeSelect, Cascader, Popover, Accordion, Workflow,
+  Chart and Content also hard-code "Expanded" and "Collapsed".
 
 #### Final native acceptance for 7.0.0
 

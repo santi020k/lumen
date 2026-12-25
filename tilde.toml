@@ -875,7 +875,30 @@ files = [
     "packages/react-native/src/native-labels.generated.ts",
     "packages/swift/Localization/Localizable.xcstrings",
 ]
-words = ["Compartir", "Copiar", "Descartar", "Guardando"]
+words = [
+    "Aprobar",
+    "Asistente",
+    "Buena",
+    "Compartir",
+    "Contraído",
+    "Copiado",
+    "Copiar",
+    "Descartar",
+    "Detener",
+    "Elemento",
+    "Enviar",
+    "Expandido",
+    "Finalizar",
+    "Guardando",
+    "Mala",
+    "Mensaje",
+    "Mensajes",
+    "Paso",
+    "Rechazar",
+    "recorrido",
+    "respuesta",
+    "sugeridos",
+]
 
 [[overrides]]
 files = ["packages/astro/search-dialog*.test.ts"]

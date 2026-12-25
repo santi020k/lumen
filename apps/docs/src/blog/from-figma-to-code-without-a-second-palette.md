@@ -12,7 +12,7 @@ The canonical values live in the repository, in `tokens/lumen.tokens.json`. Web 
 
 The mirror is checked where a check is possible. `registry/figma-theme-tokens.json` records the values the Figma **Color** collection should hold for the default Light and Dark modes and the two pinned santi020k modes, and `pnpm run check:figma-tokens` compares them with the resolved CSS in `packages/lumen/styles.css`. Named themes aren't in that contract; maintainers compare them with the token document by hand, and the documentation says so.
 
-Appearances map to modes. The **Theme** collection holds ten: Lumen, Studio, Paper, Field, santi020k, Glass, Classic, Clay, Luminous and Voltage. The workspace that hosts the library allows ten modes per collection, so Signal and Kinjar live in a second **Theme extension** collection whose default, Inherit, forwards the main choice. [Six themes, one set of roles](/blog/six-themes-one-set-of-roles) describes how those themes are built in code. **Color** selects Light or Dark independently. A Themes page lays out twelve appearances in both schemes with linked Button and Card instances, so a designer can check a nested override before relying on it.
+Appearances map to modes. The **Theme** collection covers eight: Lumen, Studio, Paper, santi020k, Glass, Classic, Luminous and Voltage. The workspace that hosts the library allows ten modes per collection, so Signal, santi020k Mono and Aura live in a second **Theme extension** collection whose default, Inherit, forwards the main choice. [Eight themes, one set of roles](/blog/six-themes-one-set-of-roles) describes how those themes are built in code. **Color** selects Light or Dark independently. A Themes page lays out eleven appearances in both schemes with linked Button and Card instances, so a designer can check a nested override before relying on it.
 
 Some differences are documented rather than hidden. Paper's reading headings use a serif stack on the web; Figma uses Tinos as a stand-in.
 
@@ -62,7 +62,7 @@ Code Connect templates for Button, Input, Field, Card, Tabs and Dialog live in t
 
 ## The plugin's review step
 
-Lumen for Figma turns a selected frame or instance into a starter for Astro, React, Web Components, React Native, Jetpack Compose or SwiftUI on iPhone and Mac. Its flow has three steps: **Setup**, **Design review** and **Handoff**. In Setup you choose the target, the Lumen release your project uses and, for web targets, a project appearance. The default is Lumen 6.0.0, with 5.0.0 and 4.4.0 retained for web. **Use project appearance** keeps your own palette.
+Lumen for Figma turns a selected frame or instance into a starter for Astro, React, Web Components, React Native, Jetpack Compose or SwiftUI on iPhone and Mac. Its flow has three steps: **Setup**, **Design review** and **Handoff**. In Setup you choose the target, the Lumen release your project uses and, for web targets, a project appearance. The default is Lumen 7.0.0, with 6.2.0, 6.0.0, 5.0.0 and 4.4.0 retained for web. **Use project appearance** keeps your own palette.
 
 Design review is where a second palette gets caught. The plugin matches components by their library keys, never by layer name alone, so a renamed instance still matches and a detached copy is flagged for review. It reports every visible solid paint that isn't bound to a variable, and every color variable it doesn't recognize, across the whole selection. Custom layers stay in the handoff and are explicitly left out of the starter. Image and gradient fills don't need a solid-color binding.
 

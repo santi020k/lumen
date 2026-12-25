@@ -19,6 +19,7 @@ import androidx.compose.ui.input.key.*
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
@@ -35,9 +36,11 @@ private object TourPopupPosition : PopupPositionProvider {
 fun LumenTour(label: String, steps: List<LumenTourStep>, anchors: Map<String, LumenTourRect>, open: Boolean, onOpenChange: (Boolean) -> Unit,
     index: Int, onIndexChange: (Int) -> Unit, onFinish: (LumenTourStep) -> Unit, modifier: Modifier = Modifier,
     enabled: Boolean = true, readOnly: Boolean = false, loading: Boolean = false, error: String? = null,
-    closeLabel: String = "Close tour", previousLabel: String = "Previous", nextLabel: String = "Next", finishLabel: String = "Finish",
-    emptyLabel: String = "No tour steps", invalidLabel: String = "Invalid tour step", disabledLabel: String = "Tour step unavailable",
-    loadingLabel: String = "Loading tour", unavailableLabel: String = "Target unavailable", formatProgress: (Int, Int) -> String = { current, count -> "${current + 1} / $count" },
+    closeLabel: String = stringResource(R.string.lumen_close_tour), previousLabel: String = stringResource(R.string.lumen_previous),
+    nextLabel: String = stringResource(R.string.lumen_next), finishLabel: String = stringResource(R.string.lumen_finish),
+    emptyLabel: String = stringResource(R.string.lumen_no_tour_steps), invalidLabel: String = stringResource(R.string.lumen_invalid_tour_step),
+    disabledLabel: String = stringResource(R.string.lumen_tour_step_unavailable), loadingLabel: String = stringResource(R.string.lumen_loading_tour),
+    unavailableLabel: String = stringResource(R.string.lumen_target_unavailable), formatProgress: (Int, Int) -> String = { current, count -> "${current + 1} / $count" },
     content: @Composable () -> Unit
 ) {
     val density = LocalDensity.current

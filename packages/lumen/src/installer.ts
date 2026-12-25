@@ -333,12 +333,16 @@ const validateInstallFiles = async (
     previous = path
   }
 
+  const existing: string[] = []
+
   for (const file of files) {
     assertSafeRegistryFilePath(file.path)
 
-    if ((await inspectInstallPath(cwd, file.path, conflict)) && conflict === 'error') {
-      throw new Error(`Refusing to overwrite existing file: ${file.path}`)
-    }
+    if ((await inspectInstallPath(cwd, file.path, conflict)) && conflict === 'error') existing.push(file.path)
+  }
+
+  if (existing.length > 0) {
+    throw new Error(`Refusing to overwrite existing file${existing.length === 1 ? '' : 's'}: ${existing.join(', ')}`)
   }
 }
 

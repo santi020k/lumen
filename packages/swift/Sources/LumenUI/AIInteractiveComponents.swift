@@ -697,6 +697,11 @@ public struct LumenMessageActions<Extra: View>: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: label))
+        // A toolbar can stay in place while its message changes; both states belong to one message.
+        .lumenOnValueChange(of: messageId) { _ in
+            copyFeedback.state = .idle
+            internalFeedback = nil
+        }
         .task(id: copyFeedback) {
             guard copyFeedback.state != .idle else { return }
             try? await Task.sleep(nanoseconds: LumenMessageActionMetrics.feedbackDuration)
