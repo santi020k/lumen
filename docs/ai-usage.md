@@ -465,6 +465,16 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   of at least 1 + 2 × the largest offset (`from={-3} to={3} zoom={1.08}`). `ViewProgress` runs
   `--ui-view-progress` from 0 to 1 on its root; read it with `calc()` in a class on that root and
   make 1 the static appearance.
+- Use `DotSurface` around content that arrives after a wait, such as a card being added: set `status`
+  (`pending`, `ready`, `error`) from the real request and update `label` with it. Keep `Skeleton` for
+  page loading and `Progress` for a known share. Use `DotStatus` as a small loader that settles into a
+  check or a cross, `DotShape` once per page for a number, word or SVG mark, and `DotField backdrop`
+  for a quiet lattice behind a hero. Don't stack several fields or write a canvas for this look; see
+  [dots](visual-interactions.md#dots). `Particles` is deprecated since
+  Lumen 7.1; use `DotField` in new work.
+- Add one `MotionToggle` to the header or footer of a page that keeps moving for more than five
+  seconds, and pass `motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before
+  first paint. Don't write `data-ui-motion` by hand for a pause button.
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
 - Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal
@@ -504,6 +514,7 @@ from `createLumenThemeScript` in `@santi020k/lumen-core`.
 - The script follows `prefers-color-scheme` until the visitor chooses. `system` on the toggle lets a
   visitor return to the system preference.
 - Map values an earlier version saved with `aliases` instead of reading two keys.
+- Pass `motionStorageKey` when the page has a `MotionToggle`, so a saved pause applies before first paint.
 - Listen for `ui:theme-change` to react to any theme change, including system changes, where the
   detail has `followsSystem: true`. Do not write toggle attributes by hand.
 

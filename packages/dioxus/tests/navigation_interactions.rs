@@ -417,6 +417,39 @@ fn controlled_toggles_only_report() {
 }
 
 #[test]
+fn motion_toggles_share_one_pause_and_respect_a_prevented_click() {
+    fn app() -> Element {
+        let motion = use_motion_toggle(None);
+
+        rsx! {
+            MotionToggle {}
+            MotionToggle { storage_key: "site", onclick: |event: MouseEvent| event.prevent_default() }
+            div { "data-ui-motion": motion.paused().then_some("reduce") }
+        }
+    }
+
+    // Without a document, as on Dioxus Native, the shared state is all there is.
+    let mut app = Harness::new(app);
+    app.click(1);
+    assert_eq!(
+        app.attributes("button", "aria-pressed"),
+        some(&["false", "false"])
+    );
+    app.click(0);
+    assert_eq!(
+        app.attributes("button", "aria-pressed"),
+        some(&["true", "true"])
+    );
+    assert_eq!(app.attributes("div", "data-ui-motion"), some(&["reduce"]));
+    app.click(0);
+    assert_eq!(
+        app.attributes("button", "aria-pressed"),
+        some(&["false", "false"])
+    );
+    assert_eq!(app.attributes("div", "data-ui-motion"), vec![None]);
+}
+
+#[test]
 fn toggle_group_arrows_move_the_tab_stop_past_disabled_toggles() {
     let mut app = Harness::new(|| {
         rsx! {

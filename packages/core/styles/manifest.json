@@ -389,6 +389,26 @@
     "parts": ["direction"],
     "dependencies": []
   },
+  "DotField": {
+    "stylesheet": "styles/components/dot-field.css",
+    "parts": ["dot-field"],
+    "dependencies": []
+  },
+  "DotShape": {
+    "stylesheet": "styles/components/dot-shape.css",
+    "parts": ["dot-shape"],
+    "dependencies": []
+  },
+  "DotStatus": {
+    "stylesheet": "styles/components/dot-status.css",
+    "parts": ["dot-status"],
+    "dependencies": []
+  },
+  "DotSurface": {
+    "stylesheet": "styles/components/dot-surface.css",
+    "parts": ["dot-surface"],
+    "dependencies": []
+  },
   "Drawer": {
     "stylesheet": "styles/components/drawer.css",
     "parts": ["dialog"],
@@ -698,6 +718,11 @@
     "stylesheet": "styles/components/motion-group.css",
     "parts": ["motion-group"],
     "dependencies": []
+  },
+  "MotionToggle": {
+    "stylesheet": "styles/components/motion-toggle.css",
+    "parts": ["motion-toggle", "icon"],
+    "dependencies": ["Icon"]
   },
   "NativeSelect": {
     "stylesheet": "styles/components/native-select.css",

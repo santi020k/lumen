@@ -17,6 +17,7 @@ use dioxus::prelude::*;
 use crate::class::compose;
 use crate::hooks::{use_controllable, use_unique_id};
 use crate::icons::lucide;
+use crate::motion::{DotCanvas, use_dot_canvas};
 use crate::{Button, ButtonSize, ButtonVariant, Icon};
 
 /// Copy for the [`WorldMap`] zoom controls.
@@ -101,6 +102,9 @@ pub struct WorldMapProps {
     /// Plays the entrance and marker animations (reduced motion turns them off).
     #[props(default = true)]
     pub animated: bool,
+    /// How the map arrives while `animated` is set.
+    #[props(default)]
+    pub entrance: WorldMapEntrance,
     /// Controlled selected country id.
     #[props(into)]
     pub selected_country: Option<String>,
@@ -152,6 +156,15 @@ struct Drag {
 #[component]
 #[allow(clippy::too_many_lines)]
 pub fn WorldMap(props: WorldMapProps) -> Element {
+    let assembles = props.animated && props.entrance == WorldMapEntrance::Assemble;
+    let animated = if assembles {
+        "assemble"
+    } else if props.animated {
+        "true"
+    } else {
+        "false"
+    };
+    let canvas = use_dot_canvas(assembles.then_some(DotCanvas::Map));
     let unique = use_unique_id();
     let neutral_pattern = format!("{unique}-dot-neutral");
     let highlight_pattern = format!("{unique}-dot-highlight");
@@ -239,10 +252,11 @@ pub fn WorldMap(props: WorldMapProps) -> Element {
     rsx! {
         figure {
             class,
-            "data-animated": "{props.animated}",
+            "data-animated": animated,
             "data-initial-view": initial_view.map(WorldMapInitialView::as_str),
             "data-interactive": "{interactive}",
             "data-slot": "world-map",
+            "data-ui-dots-root": canvas,
             "data-variant": variant.as_str(),
             ..props.attributes,
             if props.heading.is_some() || props.description.is_some() {

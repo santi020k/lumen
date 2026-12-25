@@ -9,6 +9,8 @@ const checkedPaths = [
   '/docs',
   '/docs/components',
   '/docs/components/button',
+  '/docs/components/dot-field',
+  '/docs/components/dot-status',
   '/docs/components/field',
   '/docs/components/particles',
   '/docs/components/scroll-reveal',

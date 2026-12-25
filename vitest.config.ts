@@ -70,6 +70,7 @@ const alias = {
     new URL('./packages/core/src/world-map-data.generated.ts', import.meta.url)
   ),
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
+  '@santi020k/lumen-core/dots': fileURLToPath(new URL('./packages/core/src/dots.ts', import.meta.url)),
   '@santi020k/lumen-core/motion-intensity': fileURLToPath(
     new URL('./packages/core/src/motion-intensity.ts', import.meta.url)
   ),

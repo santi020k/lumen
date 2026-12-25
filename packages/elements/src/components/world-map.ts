@@ -19,6 +19,7 @@ import {
   LumenElement,
   type LumenElementConfig
 } from '../element-base.js'
+import { startLumenDots } from './dots.js'
 
 export const lumenWorldMapElementConfig = {
   baseClassName: 'ui-world-map',
@@ -114,6 +115,7 @@ export class LumenWorldMapElement extends LumenElement {
   private markerData: readonly LumenWorldMapMarker[] | undefined
   private labelData: Readonly<Record<string, string>> | undefined
   private abortController: AbortController | undefined
+  private stopDots: (() => void) | undefined
   private instanceId = `ui-world-map-${crypto.randomUUID()}`
 
   get countries(): readonly LumenWorldMapCountryGeometry[] {
@@ -175,6 +177,8 @@ export class LumenWorldMapElement extends LumenElement {
 
   override disconnectedCallback(): void {
     this.abortController?.abort()
+
+    this.stopDots?.()
   }
 
   adoptedCallback(): void {
@@ -237,11 +241,15 @@ export class LumenWorldMapElement extends LumenElement {
 
     this.abortController = new AbortController()
 
+    this.stopDots?.()
+
     this.dataset.slot = 'world-map'
 
-    ;['animated', 'interactive'].forEach(name => {
-      this.dataset[name] = String(this.getAttribute(name) !== 'false')
-    })
+    this.dataset.interactive = String(this.getAttribute('interactive') !== 'false')
+
+    const animated = this.getAttribute('animated')
+
+    this.dataset.animated = animated === 'assemble' ? animated : String(animated !== 'false')
 
     this.dataset.variant = this.getAttribute('variant') === 'solid' ? 'solid' : 'dotted'
 
@@ -295,6 +303,8 @@ export class LumenWorldMapElement extends LumenElement {
     initLumenWorldMapZoom(this, this.abortController.signal)
 
     this.updateSelection()
+
+    if (animated === 'assemble') this.stopDots = startLumenDots(this, 'bindLumenWorldMapDots')
   }
 
   private get zoomText() {

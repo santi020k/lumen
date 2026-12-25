@@ -129,12 +129,110 @@ provides an additional static preview; it never overrides a system preference to
 `VisualEffect` supports `mesh`, `aurora`, `spotlight`, `grain`, `border`, `draw`, and `depth`.
 Its colors use semantic tokens; `intensity` is bounded to 0–1. Effects sit behind readable content
 and do not handle application clicks. `animated` defaults to false. Enable it deliberately and
-provide a pause control for continuing movement. Aurora movement is a CSS loop; drawing is finite;
+provide a [pause control](#pause-motion) for continuing movement. Aurora movement is a CSS loop; drawing is finite;
 depth uses a native scroll timeline when available. Unsupported features retain a static treatment.
 
 For drawing, supply an ordinary SVG path with `pathLength="1"`. The library does not rewrite artwork.
 Spotlight pointer tracking skips touch and reduced motion, batches work into one animation frame,
 and resets on pointer leave. Forced colors hide decoration while retaining the content.
+
+## Dots
+
+Four web components share one visual line: loose dots mean work is pending, settled dots mean it's
+done. Three of them draw on a canvas that loads after the page, stops off screen and in hidden
+tabs, and takes its colors from the theme. Without JavaScript, and in forced colors, each one
+shows a CSS lattice, its text or its content instead. `DotStatus` needs no canvas.
+
+Astro runs them through `UIPrimitives`. React and Elements load the drawing code on demand from
+`@santi020k/lumen-core/dots`. Use one large field or surface per view. They exist for the web and
+Dioxus; native apps keep their platform progress indicators.
+
+Set `--ui-dot-tone` to an HSL channel triple, such as `262 83% 58%`, to use a color outside the
+`brand`, `accent` and `neutral` tones.
+
+### Dot field
+
+`DotField` is a lattice behind content. `density` sets the space between dots. `calm`, on by
+default, thins the dots behind the text so it stays easy to read. `interactive`, also on, moves
+dots away from the pointer and sends a ripple from each press. `backdrop` fills the parent and
+stays behind its content.
+
+```astro
+<section class="hero">
+  <DotField backdrop density="low" tone="accent" />
+  <h1>Where I have been</h1>
+</section>
+```
+
+`DotField` replaces `Particles`, which is deprecated since Lumen 7.1 and keeps working for the rest
+of Lumen 7. To move over:
+
+1. Rename the import and the tag. `density` accepts the same values. In Elements, use
+   `<lumen-dot-field density="low">` instead of `data-ui-particles="low"` on `<lumen-particles>`.
+2. Replace classes that stretch the field behind a section with `backdrop`.
+3. In React and Elements, import `styles/components/dot-field.css` instead of `particles.css`.
+4. Check the content inside the field. `Particles` hid it from screen readers, and `DotField`
+   lets them read it.
+
+`lumen doctor` lists what is left as `deprecated-particles`.
+
+### Dot surface
+
+`DotSurface` wraps content that arrives after a wait, such as a card being added to a wallet. The
+dots take the size and corners of the content, then settle into its colors.
+
+```tsx
+;<DotSurface label={added ? 'Card added' : 'Adding your card'} status={added ? 'ready' : 'pending'}>
+  <PaymentCard last4="4242" />
+</DotSurface>
+```
+
+- `status` is `pending`, `ready` or `error`. Set it from the real request, never from a timer.
+- `label` is announced when it changes. Update it together with `status`.
+- Content that isn't ready can't be seen, focused or read, so render it with its final size.
+- On `error`, the dots hold their shape in the danger color. Put the reason and a retry button
+  beside the surface.
+
+Keep `Skeleton` for ordinary page loading, and `Progress` when you know how much is done.
+
+### Dot status
+
+`DotStatus` is a small square of dots that moves while `status` is `pending` and settles into a
+check or a cross on `success` or `error`. It needs no script. Choose a `ripple`, `orbit` or `scan`
+pattern, and `tone="inherit"` inside a button. It's decoration next to a visible label. Set
+`label` when no other text gives the status.
+
+### Dot shape
+
+`DotShape` gathers dots into a short `text` or one inline SVG, and flows from one text to the next
+when `text` changes. `count` fixes the number of dots, up to 5,000. An SVG needs a `label` unless
+it's decoration; `text` is already readable.
+
+```astro
+<DotShape text="320" />
+<DotShape label="Star"><svg viewBox="0 0 24 24"><path d="…" /></svg></DotShape>
+```
+
+## Pause motion
+
+Give a page that keeps moving for more than five seconds a way to stop. Place one `MotionToggle`
+in the header or the footer. It sets `data-ui-motion="reduce"` on the page, saves the choice in
+`localStorage` under `lumen-motion`, and puts back the earlier intensity when motion resumes.
+
+```astro
+<head>
+  <ThemeScript motionStorageKey="lumen-motion" storageKey="application-theme" />
+</head>
+<footer>
+  <MotionToggle />
+</footer>
+```
+
+`ThemeScript motionStorageKey` applies a saved pause before the first paint. Every toggle on the
+page stays in step, and each change emits `ui:motion-change` with `{ paused, storageKey }`. In
+React, `useMotionToggle()` returns `paused` and `setPaused` for your own control. The button keeps
+the name "Pause motion" and reports its state with `aria-pressed`. When the system already asks
+for reduced motion, the toggle is hidden, because there is nothing left to pause.
 
 ## Charts
 

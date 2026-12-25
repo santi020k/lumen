@@ -1,0 +1,64 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-status.css'
+
+import {
+  createLumenDotStatusModel,
+  type LumenDotStatus,
+  type LumenDotStatusPattern,
+  type LumenDotStatusSize,
+  type LumenDotStatusTone,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'span'> {
+  class?: string | null
+  className?: string
+  /** Announced text for the current status. Without it the indicator is decorative. */
+  label?: string
+  pattern?: LumenDotStatusPattern
+  size?: LumenDotStatusSize
+  status?: LumenDotStatus
+  /** `inherit` uses the text color, for buttons and other colored surfaces. */
+  tone?: LumenDotStatusTone
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  label,
+  pattern = 'ripple',
+  size = 'md',
+  status = 'pending',
+  tone = 'semantic',
+  ...rest
+} = Astro.props
+
+const { grid, groups, steps } = createLumenDotStatusModel({ pattern, size })
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-status'], classProp, className)
+---
+
+<span
+  class:list={classList}
+  data-pattern={pattern}
+  data-size={size}
+  data-slot="dot-status"
+  data-status={status}
+  data-tone={tone}
+  {...passthrough}
+>
+  <svg aria-hidden="true" focusable="false" style={{ '--ui-dot-steps': steps }} viewBox={`0 0 ${grid} ${grid}`}>
+    {groups.map(group => (
+      <path
+        d={group.d}
+        data-error={group.error ? '' : undefined}
+        data-rest={group.step < 0 ? '' : undefined}
+        data-success={group.success ? '' : undefined}
+        style={{ '--ui-dot-step': group.step }}
+      />
+    ))}
+  </svg>
+  {label !== undefined && <span class="ui-sr-only" role="status">{label}</span>}
+</span>

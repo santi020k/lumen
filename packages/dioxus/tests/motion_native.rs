@@ -2,13 +2,16 @@
 //!
 //! These tests run the components' effects and tasks with a document that cannot evaluate
 //! JavaScript, the same answer Dioxus Native gives, and check the settled markup: reveals show
-//! without animation, particles appear, and counters keep their final value.
+//! without animation, particles appear, dots keep their fallback, and counters keep their final
+//! value.
 
 mod support;
 
+use std::rc::Rc;
 use std::time::Duration;
 
 use dioxus::core::NoOpMutations;
+use dioxus::document::{Document, NoOpDocument};
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
 use support::{attribute, opening_tags};
@@ -69,6 +72,7 @@ fn split_text_reveals_only_for_the_visible_trigger() {
 }
 
 #[test]
+#[allow(deprecated)]
 fn particles_appear_after_mount() {
     let first = dioxus_ssr::render_element(rsx! { Particles { density: ParticlesDensity::Low } });
     let html = settled(|| rsx! { Particles { density: ParticlesDensity::Low } });
@@ -88,6 +92,45 @@ fn particles_appear_after_mount() {
         assert!(
             attribute(&particle, "style").is_some_and(|style| style.contains("--ui-particle-size"))
         );
+    }
+}
+
+#[test]
+fn dots_keep_their_fallback_without_a_script() {
+    fn app() -> Element {
+        rsx! {
+            DotField {
+                h2 { "Hero" }
+            }
+            DotSurface { status: DotSurfaceStatus::Ready, "Card" }
+            DotShape { text: "Lumen" }
+            WorldMap {
+                entrance: WorldMapEntrance::Assemble,
+                countries: world_map_countries()[..2].to_vec(),
+                label: "Travel",
+            }
+        }
+    }
+
+    // Dioxus Native provides a document that answers no script.
+    let mut dom = VirtualDom::new(app);
+    dom.provide_root_context(Rc::new(NoOpDocument) as Rc<dyn Document>);
+    dom.rebuild_in_place();
+
+    // Each pass flushes the effects of one scope, so render past the last one like a real loop.
+    for _ in 0..64 {
+        dom.render_immediate(&mut NoOpMutations);
+    }
+
+    let html = dioxus_ssr::render(&dom);
+
+    // Nothing waits for a canvas: no root is bound and none claims to draw dots.
+    assert!(!html.contains("data-ui-dots-root"), "{html}");
+    assert!(!html.contains("data-dots="), "{html}");
+    assert!(html.contains(r#"class="ui-dot-field__dots""#));
+
+    for text in ["Hero", "Card", "Lumen", r#"data-animated="assemble""#] {
+        assert!(html.contains(text), "{text} is missing from {html}");
     }
 }
 

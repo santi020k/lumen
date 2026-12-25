@@ -25,6 +25,7 @@ import { type ComponentPropsWithoutRef, type ReactNode, useEffect, useId, useMem
 
 import { Button } from './components.js'
 import { IconView } from './icon-view.js'
+import { useDots } from './use-dots.js'
 
 const ZoomControls = ({ enabled, labels }: { enabled: boolean; labels: LumenWorldMapZoomLabels }) =>
   enabled && (
@@ -242,7 +243,8 @@ export interface WorldMapProps extends Omit<ComponentPropsWithoutRef<'figure'>, 
   initialView?: 'world' | 'highlighted'
   zoomable?: boolean
   zoomLabels?: Partial<LumenWorldMapZoomLabels>
-  animated?: boolean
+  /** `assemble` gathers dots into the countries once and sends a ripple from each chosen country. */
+  animated?: boolean | 'assemble'
   caption?: string
   countries: readonly LumenWorldMapCountryGeometry[]
   defaultSelectedCountry?: string
@@ -286,6 +288,8 @@ export const WorldMap = ({
   const zoomable = zoomEnabled !== false
   const rootRef = useRef<HTMLElement>(null)
   const zoomText = { ...lumenWorldMapZoomLabels, ...zoomLabels }
+
+  useDots(rootRef, 'bindLumenWorldMapDots', animated === 'assemble')
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: zoom reads these settings from the rendered map, so it is set up again when they change.
   useEffect(() => {

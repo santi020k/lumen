@@ -7492,6 +7492,7 @@ const LanguageButton = ({
   )
 }
 
+/** @deprecated Use `DotFieldProps` with `DotField`. */
 export interface ParticlesProps extends ComponentPropsWithoutRef<'div'> {
   density?: 'low' | 'medium' | 'high'
 }
@@ -7524,6 +7525,7 @@ const createParticles = (density: NonNullable<ParticlesProps['density']>): Parti
     }
   })
 
+/** @deprecated Use `DotField`. It keeps its content readable and follows the page theme. */
 export const Particles = ({ children, className, density = 'medium', ...props }: ParticlesProps) => {
   const [particles, setParticles] = useState<ParticleItem[]>([])
 

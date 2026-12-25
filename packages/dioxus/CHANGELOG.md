@@ -4,6 +4,23 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
+## Unreleased
+
+### Added
+
+- Added `DotField`, `DotSurface`, `DotStatus` and `DotShape`. `DotSurface` shows its content as loose
+  dots while work is pending and settles into it when it's ready, `DotStatus` is a small loader that
+  settles into a check or a cross, `DotShape` draws a short text or an SVG mark, and `DotField` is a
+  lattice for heroes. Dioxus Native shows their CSS, text or finished content.
+- Added `MotionToggle` and `use_motion_toggle`, which pause every Lumen animation on the page and
+  remember the choice.
+- `WorldMap` takes `entrance: WorldMapEntrance::Assemble` to gather the dotted map from loose dots.
+
+### Deprecated
+
+- `Particles` keeps working and is deprecated in favor of `DotField`, which takes the same densities
+  through `DotDensity`.
+
 ## 7.0.0
 
 ### Added

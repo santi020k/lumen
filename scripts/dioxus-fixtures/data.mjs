@@ -235,6 +235,12 @@ export default ({ h, L }) => ({
     overscan: 2,
     renderItem: item => h('span', null, item)
   }),
+  'world-map-assemble': h(L.WorldMap, {
+    animated: 'assemble',
+    countries: mapCountries,
+    highlightedCountries: ['CO'],
+    label: 'Travel map'
+  }),
   'world-map-dotted': h(L.WorldMap, {
     countries: mapCountries,
     defaultSelectedCountry: 'co',
@@ -250,5 +256,6 @@ export default ({ h, L }) => ({
     label: 'Static map',
     variant: 'solid',
     zoomable: false
-  })
+  }),
+  'world-map-still': h(L.WorldMap, { animated: false, countries: mapCountries, label: 'Still map' })
 })

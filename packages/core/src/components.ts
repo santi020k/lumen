@@ -165,6 +165,11 @@ export const lumenComponentNames = [
   'VirtualList',
   'LanguageToggle',
   'Particles',
+  'DotField',
+  'DotShape',
+  'DotStatus',
+  'DotSurface',
+  'MotionToggle',
   'AnimatedNumber',
   'RevealGroup',
   'ScrollReveal',
@@ -414,6 +419,11 @@ export const lumenComponentBehavior = {
   Pagination: { astro: 'none', elements: 'registered-element', react: 'component' },
   Parallax: { astro: 'none', elements: 'registered-element', react: 'component' },
   Particles: { astro: 'none', elements: 'registered-element', react: 'component' },
+  DotField: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  DotShape: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  DotStatus: { astro: 'none', elements: 'registered-element', react: 'component' },
+  DotSurface: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  MotionToggle: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   PasswordField: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   PhoneInput: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   PieChart: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
@@ -698,6 +708,36 @@ export const lumenStylingContracts = {
     customProperties: ['--ui-table-cell-padding'],
     parts: ['scroll-cue'],
     rootSlot: 'table',
+    stability: 'stable'
+  },
+  DotField: {
+    customProperties: ['--ui-dot-field-gap'],
+    parts: ['dot-field-dots'],
+    rootSlot: 'dot-field',
+    stability: 'stable'
+  },
+  DotShape: {
+    customProperties: ['--ui-dot-shape-size'],
+    parts: ['dot-shape-text'],
+    rootSlot: 'dot-shape',
+    stability: 'stable'
+  },
+  DotStatus: {
+    customProperties: ['--ui-dot-status-size', '--ui-dot-status-duration'],
+    parts: [],
+    rootSlot: 'dot-status',
+    stability: 'stable'
+  },
+  DotSurface: {
+    customProperties: [],
+    parts: ['dot-surface-content', 'dot-surface-status'],
+    rootSlot: 'dot-surface',
+    stability: 'stable'
+  },
+  MotionToggle: {
+    customProperties: ['--ui-motion-toggle-size', '--ui-motion-toggle-icon-size'],
+    parts: ['motion-toggle-pause', 'motion-toggle-play'],
+    rootSlot: 'motion-toggle',
     stability: 'stable'
   },
   ThemeToggle: {

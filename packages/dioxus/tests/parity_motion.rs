@@ -1,5 +1,5 @@
-//! Markup parity with `@santi020k/lumen-react` for the motion group: particles, reveals, effects,
-//! marquee, scroll motion, text motion, animated numbers, and brand decoration. See
+//! Markup parity with `@santi020k/lumen-react` for the motion group: dots, the motion toggle,
+//! reveals, effects, marquee, scroll motion, text motion, animated numbers, and brand decoration. See
 //! `tests/support/mod.rs` for the normalization rules.
 
 mod support;
@@ -11,10 +11,117 @@ const FIXTURES: &str = include_str!("fixtures/motion.json");
 
 #[test]
 fn dioxus_markup_matches_lumen_react() {
-    support::assert_group(FIXTURES, cases());
+    let mut all = cases();
+    all.extend(dot_cases());
+    all.extend(dot_status_cases());
+    support::assert_group(FIXTURES, all);
 }
 
-#[allow(clippy::too_many_lines)]
+fn dot_cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "dot-field-backdrop",
+            rsx! { DotField { backdrop: true, calm: false, density: DotDensity::Low, interactive: false } },
+        ),
+        ("dot-field-default", rsx! { DotField {} }),
+        (
+            "dot-field-options",
+            rsx! {
+                DotField { class: "extra", density: DotDensity::High, id: "hero", tone: DotTone::Accent,
+                    h2 { "Hero" }
+                }
+            },
+        ),
+        (
+            "dot-shape-count",
+            rsx! { DotShape { count: 12, text: "248" } },
+        ),
+        (
+            "dot-shape-count-high",
+            rsx! { DotShape { count: 9000, text: "9,000", tone: DotTone::Neutral } },
+        ),
+        (
+            "dot-shape-count-zero",
+            rsx! { DotShape { count: 0, text: "0" } },
+        ),
+        (
+            "dot-shape-svg",
+            rsx! {
+                DotShape { class: "extra", interactive: false, label: "Lumen", tone: DotTone::Accent,
+                    svg { "viewBox": "0 0 24 24",
+                        path { d: "M4 4h16v16H4z" }
+                    }
+                }
+            },
+        ),
+        ("dot-shape-text", rsx! { DotShape { text: "Lumen" } }),
+        (
+            "dot-surface-default",
+            rsx! {
+                DotSurface {
+                    p { "Card" }
+                }
+            },
+        ),
+        (
+            "dot-surface-error",
+            rsx! {
+                DotSurface {
+                    class: "extra",
+                    label: "Card declined",
+                    status: DotSurfaceStatus::Error,
+                    tone: DotTone::Neutral,
+                }
+            },
+        ),
+        (
+            "dot-surface-ready",
+            rsx! {
+                DotSurface { label: "Card added", status: DotSurfaceStatus::Ready, tone: DotTone::Accent, "Card" }
+            },
+        ),
+        ("motion-toggle-default", rsx! { MotionToggle {} }),
+        (
+            "motion-toggle-options",
+            rsx! { MotionToggle { class: "extra", id: "motion", label: "Stop the dots", storage_key: "site" } },
+        ),
+    ]
+}
+
+/// Every pattern and size, so the ported lattice is compared dot by dot.
+fn dot_status_cases() -> Vec<(&'static str, Element)> {
+    use DotStatusPattern::{Orbit, Ripple, Scan};
+    use DotStatusSize::{Lg, Md, Sm};
+
+    let lattices = [
+        ("dot-status-ripple-sm", Ripple, Sm),
+        ("dot-status-ripple-md", Ripple, Md),
+        ("dot-status-ripple-lg", Ripple, Lg),
+        ("dot-status-orbit-sm", Orbit, Sm),
+        ("dot-status-orbit-md", Orbit, Md),
+        ("dot-status-orbit-lg", Orbit, Lg),
+        ("dot-status-scan-sm", Scan, Sm),
+        ("dot-status-scan-md", Scan, Md),
+        ("dot-status-scan-lg", Scan, Lg),
+    ];
+    let mut cases = vec![
+        ("dot-status-default", rsx! { DotStatus {} }),
+        (
+            "dot-status-error",
+            rsx! { DotStatus { class: "extra", label: "Card declined", status: DotStatusState::Error } },
+        ),
+        (
+            "dot-status-success",
+            rsx! { DotStatus { label: "", status: DotStatusState::Success, tone: DotStatusTone::Inherit } },
+        ),
+    ];
+
+    cases
+        .extend(lattices.map(|(name, pattern, size)| (name, rsx! { DotStatus { pattern, size } })));
+    cases
+}
+
+#[allow(deprecated, clippy::too_many_lines)]
 fn cases() -> Vec<(&'static str, Element)> {
     vec![
         (

@@ -109,6 +109,31 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### Lumen 7.1 dots
+
+Lumen 7.1 adds `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle` and
+`WorldMap animated="assemble"` on the web and in Dioxus, and deprecates `Particles`. See
+[dots](visual-interactions.md#dots).
+
+- **P1: Finish the 7.1 docs assets.** Build the docs to refresh the social images, and record visual
+  baselines for the five new component pages.
+- **P1: Measure the dots on phones.** Record frame times for `DotField density="high"`, a
+  full-width `DotSurface` and an assembling map on a mid-range Android phone and an older iPhone.
+  Lower the dot limits if a frame takes longer than 8 ms.
+- **P1: Check the status announcements.** With VoiceOver, NVDA and TalkBack, confirm that a
+  `DotSurface` says each `label` once and that its pending content can't be reached.
+- **P2: Migrate the first consumers.** Two sibling sites stretch `Particles` behind a hero with
+  classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
+- **P2: Figma designs.** Add `DotField`, `DotSurface`, `DotStatus`, `DotShape` and `MotionToggle`
+  to the Lumen UI Library, record their keys and mark the Particles asset as deprecated.
+- **P2: More dot components.** `DotProgress` for a known share, `DotImage` for a photo that resolves
+  from dots, and `DotChart` for unit charts. Each needs a consumer that would use it, under the
+  [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component).
+- **P3: Native dots.** Port `DotStatus` and `DotSurface` to SwiftUI, Compose and React Native once
+  a native app needs them. Share the lattice from `packages/core/src/dot-status.ts`.
+- **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its
+  stylesheets and the Dioxus port, and turn the `deprecated-particles` doctor notice into an error.
+
 ### V6 rendered design follow-up
 
 The composition passes and default-foundation redesign implement curated visual directions, role-based materials, independent

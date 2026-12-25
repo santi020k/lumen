@@ -157,6 +157,10 @@
       "types": "./dist/timer.d.ts",
       "import": "./dist/timer.js"
     },
+    "./dots": {
+      "types": "./dist/dots.d.ts",
+      "import": "./dist/dots.js"
+    },
     "./motion-intensity": {
       "types": "./dist/motion-intensity.d.ts",
       "import": "./dist/motion-intensity.js"

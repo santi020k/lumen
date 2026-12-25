@@ -115,7 +115,7 @@ describe('documentation discovery', () => {
   })
 
   it('finds every React hook at its focused page rather than an old framework-page anchor', () => {
-    expect(reactHookGuides).toHaveLength(19)
+    expect(reactHookGuides).toHaveLength(20)
 
     for (const hook of reactHookGuides) {
       expect(searchDestinations(hook.name)[0]).toBe(hook.href)

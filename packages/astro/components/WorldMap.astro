@@ -28,7 +28,8 @@ interface Props extends HTMLAttributes<'figure'> {
   initialView?: 'world' | 'highlighted'
   zoomable?: boolean
   zoomLabels?: Partial<LumenWorldMapZoomLabels>
-  animated?: boolean
+  /** `assemble` gathers dots into the countries once and sends a ripple from each chosen country. */
+  animated?: boolean | 'assemble'
   caption?: string
   class?: string | null
   className?: string
@@ -85,6 +86,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-world-map']
   data-animated={String(animated)}
   data-interactive={String(interactive)}
   data-slot="world-map"
+  data-ui-dots={animated === 'assemble' ? 'map' : undefined}
   data-ui-world-map
   data-initial-view={initialView}
   data-variant={variant}

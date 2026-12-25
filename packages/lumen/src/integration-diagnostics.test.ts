@@ -1487,6 +1487,66 @@ describe('Lumen 7 retired and moved exports', () => {
   })
 })
 
+describe('Lumen 7.1 deprecated Particles', () => {
+  const inspectFile = async (name: string, source: string) => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-particles-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      const report = await inspectLumenIntegration(root)
+
+      return report.findings.filter(item => item.rule === 'deprecated-particles')
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it.each([
+    ['@santi020k/lumen-astro', 'Particles'],
+    ['@santi020k/lumen-elements', 'LumenParticlesElement'],
+    ['@santi020k/lumen-elements/define', 'LumenParticlesElement'],
+    ['@santi020k/lumen-react', 'Particles'],
+    ['@santi020k/lumen-react', 'ParticlesProps'],
+    ['@santi020k/lumen-react/server', 'Particles']
+  ])('suggests DotField for an aliased %s %s import without failing the check', async (moduleName, name) => {
+    const findings = await inspectFile('page.ts', `import { ${name} as Dust } from '${moduleName}'\n`)
+
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.severity).toBe('advisory')
+    expect(findings[0]?.message).toContain('still works')
+    expect(findings[0]?.remediation).toContain('DotField')
+  })
+
+  it('finds the direct Astro import, the element and the stylesheet', async () => {
+    const astro = "---\nimport Dust from '@santi020k/lumen-astro/components/Particles.astro'\n---\n<Dust />\n"
+
+    expect(await inspectFile('page.astro', astro)).toHaveLength(1)
+
+    const elements = await inspectFile('page.html', '<lumen-particles density="low"></lumen-particles>')
+
+    expect(elements).toMatchObject([{ file: 'page.html' }])
+    expect(elements[0]?.remediation).toContain('lumen-dot-field')
+
+    const sheets = await inspectFile('app.css', "@import '@santi020k/lumen-react/styles/components/particles.css';")
+
+    expect(sheets).toHaveLength(1)
+    expect(sheets[0]?.remediation).toContain('dot-field.css')
+  })
+
+  it('leaves the replacement and other particle libraries alone', async () => {
+    const source = [
+      "import { DotField } from '@santi020k/lumen-react'",
+      "import { Particles } from '@tsparticles/react'",
+      "import './styles/components/particles.css'",
+      'export const Hero = () => <lumen-particles-hero />'
+    ].join('\n')
+
+    expect(await inspectFile('hero.tsx', source)).toEqual([])
+  })
+})
+
 describe('Lumen 7 moved Elements imports', () => {
   const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
     const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-v7-elements-'))

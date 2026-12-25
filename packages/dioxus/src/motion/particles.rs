@@ -1,4 +1,4 @@
-//! Decorative floating particles.
+//! Decorative floating particles, deprecated in favor of `DotField`.
 // cspell:words splitmix
 
 use std::collections::hash_map::RandomState;
@@ -122,6 +122,10 @@ pub struct ParticlesProps {
 /// Like lumen-react, the first render has no particles; they are generated after mount with
 /// fresh positions. They are skipped when a browser reports reduced motion, and Lumen's CSS hides
 /// them under `prefers-reduced-motion` wherever the renderer evaluates that query.
+#[deprecated(
+    since = "7.1.0",
+    note = "use `DotField`, which keeps its content readable"
+)]
 #[component]
 pub fn Particles(props: ParticlesProps) -> Element {
     let support = use_motion_support();

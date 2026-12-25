@@ -1,0 +1,11 @@
+---
+import { WorldMap } from '@santi020k/lumen-astro'
+import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
+---
+
+<WorldMap
+  animated="assemble"
+  countries={lumenWorldMapCountries}
+  highlightedCountries={['CO', 'JP', 'PT', 'ES', 'US', 'BR', 'AU']}
+  label="World map that assembles from dots, showing sample destinations"
+/>

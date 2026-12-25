@@ -1074,6 +1074,7 @@ attributes before React hydrates:
 ```
 
 It takes the same options as `createLumenThemeScript` from `@santi020k/lumen-core`, plus `nonce`.
+Add `motionStorageKey="lumen-motion"` when the page renders a `MotionToggle`.
 Toast timeouts pause while hovered or focused and resume only after both interactions end;
 moving focus between a toast's controls preserves its remaining duration. Updating a closing toast
 reopens it with a fresh lifetime using its current duration.
@@ -1852,6 +1853,18 @@ an optional moving selection underline. See [visual interactions](https://github
 Install `motion` 14 or 15 only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
 
+`DotField`, `DotSurface`, `DotStatus` and `DotShape` draw in dots, and `MotionToggle` pauses motion on
+the whole page. Import `styles/components/dot-field.css` and the matching file for each component you
+use. `DotField`, `DotSurface` and `DotShape` load their drawing code after they mount. See
+[dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
+[pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
+
+```tsx
+;<DotSurface label={added ? 'Card added' : 'Adding your card'} status={added ? 'ready' : 'pending'}>
+  <PaymentCard last4="4242" />
+</DotSurface>
+```
+
 `Reasoning`, `MessageActions`, and `PromptSuggestions` complete the assistant surfaces and render the
 same markup as their Astro counterparts. `Reasoning` opens while `status="streaming"` and closes once
 when streaming ends, unless the person opened or closed it; `defaultOpen` sets the initial state and
@@ -1906,7 +1919,7 @@ small client binder, so a band without `velocity` still renders on the server.
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the

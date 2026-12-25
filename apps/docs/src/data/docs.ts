@@ -358,6 +358,10 @@ const figmaNodeIdByComponent = {
   DialogHeader: '610:3078',
   DialogTitle: '610:3087',
   Direction: '51:127',
+  DotField: undefined,
+  DotShape: undefined,
+  DotStatus: undefined,
+  DotSurface: undefined,
   Drawer: '45:34',
   DropdownMenu: '45:82',
   DumbbellChart: '610:6237',
@@ -415,6 +419,7 @@ const figmaNodeIdByComponent = {
   MessageScroller: '51:56',
   Meter: '267:28',
   MotionGroup: '610:6696',
+  MotionToggle: undefined,
   NativeSelect: '40:36',
   NavigationMenu: '45:109',
   Note: '282:23',
@@ -724,6 +729,12 @@ export const componentCollections: ComponentCollection[] = [
       'Parallax',
       'ViewProgress'
     ]
+  },
+  {
+    title: 'Dots',
+    description:
+      'Use one dot style for backgrounds, waiting, results and small marks, with a control that pauses the page’s motion.',
+    names: ['DotField', 'DotSurface', 'DotStatus', 'DotShape', 'MotionToggle']
   },
   {
     title: 'Assistant conversations',
@@ -1100,6 +1111,7 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Enter, Space', 'Request more items, or retry after an error. Focus stays on the button while loading.'],
     ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']
   ),
+  MotionToggle: keyboardRows(['Enter, Space', 'Pause or resume every Lumen animation on the page.']),
   WorldMap: keyboardRows(
     ['Tab', 'Focus the country picker.'],
     [
@@ -1454,6 +1466,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after pointer or keyboard activation changes the selected tab.'
   },
   {
+    detail: '{ paused: boolean, storageKey: string }',
+    name: 'ui:motion-change',
+    target: 'MotionToggle control ([data-ui-motion-toggle] or lumen-motion-toggle), or the button in React',
+    when: 'Fires after a visitor pauses or resumes motion and the choice is saved. It bubbles to window; restoring a saved pause on load does not fire it.'
+  },
+  {
     detail: '{ followsSystem?: boolean, previousTheme?: string, storageKey: string, theme: string }',
     name: 'ui:theme-change',
     target:
@@ -1538,6 +1556,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   Heatmap: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   RangeChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   AttachmentPreview: runtimeEvents.filter(event => event.name === 'ui:attachment-preview-change'),
+  MotionToggle: runtimeEvents.filter(event => event.name === 'ui:motion-change'),
   WorldMap: [
     {
       name: 'ui:world-map-select',
@@ -3311,11 +3330,12 @@ const apiReferenceByComponent = {
       '-',
       'Initial selection in Astro, reflected selected-country in Elements, controlled selection in React; React also supports defaultSelectedCountry.'
     ),
+    apiRow('interactive', 'boolean', 'true', 'Enables country selection by pointer and with the country picker.'),
     apiRow(
-      'interactive / animated',
-      'boolean',
+      'animated',
+      'boolean | "assemble"',
       'true',
-      'Enable country selection and motion separately. Reduced motion disables animation automatically.'
+      'Enables motion. "assemble" gathers dots into the countries the first time a dotted map is seen and sends a ripple from each chosen country. Reduced motion shows the finished map.'
     ),
     apiRow(
       'onCountrySelect',
@@ -5847,6 +5867,124 @@ const apiReferenceByComponent = {
     )
   ],
   Particles: [apiRow('density', '"low" | "medium" | "high"', '"medium"', 'Controls the density of the particles.')],
+  DotField: [
+    apiRow(
+      'children / default slot',
+      'content',
+      '-',
+      'Content the lattice wraps, such as a hero heading and its actions.'
+    ),
+    apiRow(
+      'backdrop',
+      'boolean',
+      'false',
+      'Fills the parent and stays behind its content, for a section you already have. The parent becomes the positioning context automatically.'
+    ),
+    apiRow(
+      'calm',
+      'boolean',
+      'true',
+      'Keeps dots away from text, pictures and controls so content stays readable. Turn it off only when nothing needs reading. Elements uses calm="false".'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Lets the pointer push dots apart and lets a press on an empty spot send a ripple. Elements uses interactive="false".'
+    ),
+    apiRow('density', '"low" | "medium" | "high"', '"medium"', 'Sets the distance between dots.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotSurface: [
+    apiRow(
+      'children / default slot',
+      'content',
+      'required',
+      'The finished content. It keeps its size while pending, stays out of the accessibility tree and tab order until it is ready, and gives the dots their colors.'
+    ),
+    apiRow(
+      'status',
+      '"pending" | "ready" | "error"',
+      '"pending"',
+      'pending scatters the surface into dots, ready settles them into the content, and error settles them in the danger color. In Astro, set data-status on the root to change it later.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      '-',
+      'Announces the current status, such as "Adding your card". Change it with the status. In Astro, update the text of [data-slot="dot-surface-status"].'
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotStatus: [
+    apiRow(
+      'status',
+      '"pending" | "success" | "error"',
+      '"pending"',
+      'Runs the loading pattern, or draws a check or a cross. In Astro, set data-status on the root to change it later.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      '-',
+      'Announces the status. Leave it out when nearby text, such as a button label, already says it.'
+    ),
+    apiRow('pattern', '"ripple" | "orbit" | "scan"', '"ripple"', 'Chooses how the dots move while pending.'),
+    apiRow(
+      'size',
+      '"sm" | "md" | "lg"',
+      '"md"',
+      'sm draws a 5 × 5 grid for buttons and table rows; md and lg draw 9 × 9.'
+    ),
+    apiRow(
+      'tone',
+      '"semantic" | "inherit"',
+      '"semantic"',
+      'semantic uses the brand, success and danger colors; inherit uses the text color, for buttons and colored surfaces.'
+    )
+  ],
+  DotShape: [
+    apiRow(
+      'text',
+      'string',
+      '-',
+      'Short text or a number to draw. It stays real text for assistive technology, and its font and size set the shape.'
+    ),
+    apiRow(
+      'children / default slot',
+      'one inline svg',
+      '-',
+      'A mark to draw when text is unset. Filled paths work best; size the root to set the size.'
+    ),
+    apiRow('label', 'string', '-', 'Names the shape as an image. An svg needs it unless it is decorative.'),
+    apiRow(
+      'count',
+      'number',
+      'from the size',
+      'Draws an exact number of dots, from 40 to 5,000, for example one per member.'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Lets the pointer push the dots apart. Elements uses interactive="false".'
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  MotionToggle: [
+    apiRow(
+      'label',
+      'string',
+      '"Pause motion"',
+      'Sets the accessible name. Keep it the same in both states, because aria-pressed carries the change.'
+    ),
+    apiRow(
+      'storageKey',
+      'string',
+      '"lumen-motion"',
+      'Sets the local-storage key for the saved pause. Give ThemeScript the same key as motionStorageKey to apply it before the first paint.'
+    )
+  ],
   AnimatedNumber: [
     apiRow(
       'value',
@@ -7345,6 +7483,36 @@ const apiReferenceByComponent = {
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
+  Particles: {
+    when: 'Keep it only where a Lumen 7 page already uses it. It is deprecated, and it still works for the rest of Lumen 7.',
+    distinction:
+      'Use DotField for new work. It replaces the drifting particles, keeps its content readable by assistive technology and follows the page theme.'
+  },
+  DotField: {
+    when: 'Use behind a hero, an empty state or a closing section that needs texture without competing with its text. One field per screen is enough.',
+    distinction:
+      'It is decoration, so it says nothing to assistive technology. Use VisualEffect for gradients, grain and borders, and DotSurface when the dots stand for something that is loading.'
+  },
+  DotSurface: {
+    when: 'Use when one object takes a moment to appear or be confirmed, such as adding a payment card, importing a file or issuing a ticket.',
+    distinction:
+      'Use Skeleton for page content that loads in ordinary requests, Progress when you can measure the task, and DotStatus for a small indicator. Always pass a label, because the dots alone say nothing to a screen reader.'
+  },
+  DotStatus: {
+    when: 'Use for a short task that ends in success or failure, such as saving, syncing or verifying, inside a button, a row or a card.',
+    distinction:
+      'Use Spinner for a plain wait with no result, StatusDot for a lasting state and Progress for a measured task. Pair the check or cross with text when the result matters.'
+  },
+  DotShape: {
+    when: 'Use for a milestone number, a version or a simple mark that deserves a moment, such as a member count or a launch page.',
+    distinction:
+      'Use AnimatedNumber for figures inside a dashboard and AnimatedLogo for a brand mark. Keep the text to a few characters; long text is easier to read as text.'
+  },
+  MotionToggle: {
+    when: 'Use on any page with motion that starts on its own and lasts more than five seconds, such as a DotField, a Marquee or an animated map.',
+    distinction:
+      'It covers people who have not turned on reduced motion in their system; that setting always wins and hides the toggle. Marquee’s own pause control stops one band.'
+  },
   CopyButton: {
     when: 'Use for copying links, commands, identifiers, or arbitrary text. Prefer this over a Button with a custom clipboard handler so success, failure, announcements, and manual recovery stay consistent.',
     distinction:
@@ -8089,6 +8257,26 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'Use defaultValue for initial text and readOnly for a read-only field. Astro supplies initial text through the component slot.'
+    }
+  ],
+  DotSurface: [
+    {
+      framework: 'React',
+      text: 'Drive status and label from your request state. The surface animates from one status to the next without an effect.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Set the status and label attributes on lumen-dot-surface as your request changes. Its children stay in place.'
+    }
+  ],
+  MotionToggle: [
+    {
+      framework: 'React',
+      text: 'MotionToggle works on its own. Use useMotionToggle for a custom control or to pause your own animation with the same choice.'
+    },
+    {
+      framework: 'Elements',
+      text: 'lumen-motion-toggle takes label and storage-key attributes and shares its choice with every other adapter on the page.'
     }
   ],
   ThemeToggle: [
@@ -9159,8 +9347,38 @@ export const componentDocs: ComponentDoc[] = (
     [
       'Particles',
       'Layout',
-      'Adds a density-controlled decorative particle field behind foreground content.',
+      'Deprecated in favor of DotField. Adds a density-controlled decorative particle field behind foreground content.',
       '<div style="position: relative"><Particles density="medium" /><h2>Launch faster</h2></div>'
+    ],
+    [
+      'DotField',
+      'Layout',
+      'Fills a hero or an empty area with a lattice of dots that keeps clear of its content and follows the pointer.',
+      '<DotField><h1>Every trip, on one map</h1><Button>Start a trip</Button></DotField>'
+    ],
+    [
+      'DotShape',
+      'Data display',
+      'Draws short text, a number or an inline SVG mark in dots.',
+      '<DotShape text="100" />'
+    ],
+    [
+      'DotStatus',
+      'Feedback',
+      'Shows progress with dots that turn into a check or a cross, without JavaScript.',
+      '<DotStatus status="pending" label="Saving" />'
+    ],
+    [
+      'DotSurface',
+      'Feedback',
+      'Scatters a card or panel into dots while it is pending and settles them into the finished content.',
+      '<DotSurface status="pending" label="Adding your card"><Card>Lumen Pay •••• 4821</Card></DotSurface>'
+    ],
+    [
+      'MotionToggle',
+      'Actions',
+      'Pauses every Lumen animation on the page and remembers the choice.',
+      '<MotionToggle />'
     ],
     [
       'AnimatedNumber',
@@ -10702,6 +10920,33 @@ export function CustomThemeBuilder() {
         </Card>
       </div>
     </ThemeBuilder>
+  )
+}`
+  },
+  {
+    name: 'useMotionToggle',
+    description:
+      'Reads and changes the page-wide motion pause that every MotionToggle shares. It restores a saved pause on mount, and the value updates when another toggle changes it.',
+    options: [hookApiRow('storageKey', 'string', '"lumen-motion"', 'Local-storage key for the saved pause.')],
+    controller: [
+      hookApiRow('paused', 'boolean', '-', 'Whether motion is paused. It is false during server rendering.'),
+      hookApiRow(
+        'setPaused',
+        '(paused: boolean, source?: EventTarget) => void',
+        '-',
+        'Applies the choice to the page, saves it and dispatches ui:motion-change from the source or from the root.'
+      )
+    ],
+    code: `import { Switch, useMotionToggle } from '@santi020k/lumen-react'
+
+export function MotionPreference() {
+  const { paused, setPaused } = useMotionToggle()
+
+  return (
+    <label>
+      <Switch checked={paused} onChange={event => setPaused(event.currentTarget.checked)} />
+      Pause motion
+    </label>
   )
 }`
   },

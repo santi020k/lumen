@@ -511,6 +511,16 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'dots',
+    selector: '[data-ui-dots]',
+    load: () => import('./controllers/dots.js').then(m => m.runtimeController)
+  },
+  {
+    name: 'motion-toggle',
+    selector: '[data-ui-motion-toggle]',
+    load: () => import('./controllers/motion-toggle.js').then(m => m.runtimeController)
+  },
+  {
     name: 'marquee-velocity',
     selector: '[data-ui-marquee-velocity]',
     load: () => import('./controllers/marquee.js').then(m => m.runtimeController)

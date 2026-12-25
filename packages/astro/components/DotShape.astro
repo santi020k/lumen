@@ -1,0 +1,47 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-shape.css'
+
+import { type LumenDotTone, normalizeLumenDotCount, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'span'> {
+  class?: string | null
+  className?: string
+  /** Exact number of dots, for example to show a count of people. Defaults to what the size needs. */
+  count?: number
+  /** Lets the pointer push the dots apart. */
+  interactive?: boolean
+  /** Names the shape. Needed for an SVG; text already names itself. */
+  label?: string
+  /** Text to draw in dots. Omit it and place one inline `<svg>` in the slot to draw a mark. */
+  text?: string
+  tone?: LumenDotTone
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  count,
+  interactive = true,
+  label,
+  text,
+  tone = 'brand',
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-shape'], classProp, className)
+---
+
+<span
+  aria-label={label}
+  class:list={classList}
+  data-count={normalizeLumenDotCount(count)}
+  data-interactive={interactive ? '' : undefined}
+  data-slot="dot-shape"
+  data-tone={tone}
+  data-ui-dots="shape"
+  role={label === undefined ? undefined : 'img'}
+  {...passthrough}
+>{text === undefined ? <slot /> : <span class="ui-dot-shape__text" data-slot="dot-shape-text">{text}</span>}</span>

@@ -1,0 +1,44 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/motion-toggle.css'
+
+import { lumenMotionStorageKey, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+import Icon from './Icon.astro'
+
+interface Props extends HTMLAttributes<'button'> {
+  class?: string | null
+  className?: string
+  /** Accessible name. It stays the same in both states, because the pressed state carries the change. */
+  label?: string
+  /** localStorage key for the visitor's choice. */
+  storageKey?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  label = 'Pause motion',
+  storageKey = lumenMotionStorageKey,
+  type = 'button',
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-motion-toggle'], classProp, className)
+---
+
+<button
+  aria-pressed="false"
+  class:list={classList}
+  data-slot="motion-toggle"
+  data-storage-key={storageKey}
+  data-ui-motion-toggle
+  type={type}
+  {...passthrough}
+>
+  <span class="ui-sr-only">{label}</span>
+  <Icon aria-hidden="true" class="ui-motion-toggle__pause" data-slot="motion-toggle-pause" name="pause" />
+  <Icon aria-hidden="true" class="ui-motion-toggle__play" data-slot="motion-toggle-play" name="play" />
+</button>

@@ -647,20 +647,23 @@ An interactive dotted or solid world map with highlighted countries, markers, co
 zoom, and pan. Country data from Natural Earth is bundled and returned by
 `world_map_countries()`.
 
-| Prop                                            | Type                                 | Default  | Description                                        |
-| ----------------------------------------------- | ------------------------------------ | -------- | -------------------------------------------------- |
-| `label`                                         | `String`                             | required | Accessible name                                    |
-| `countries`                                     | `Vec<WorldMapCountry>`               | required | Geometry, usually `world_map_countries().to_vec()` |
-| `highlighted_countries`                         | `Vec<String>`                        | `[]`     | Highlighted ids, case-insensitive                  |
-| `markers`                                       | `Vec<WorldMapMarker>`                | `[]`     | Points of interest                                 |
-| `variant`                                       | `WorldMapVariant`                    | `Dotted` | `Dotted` or `Solid`                                |
-| `interactive` / `zoomable`                      | `bool`                               | `true`   | Selection and zoom                                 |
-| `selected_country` / `default_selected_country` | `Option<String>`                     | `None`   | Selection                                          |
-| `on_country_select`                             | `EventHandler<WorldMapSelectDetail>` |          | A new selection                                    |
+| Prop                                            | Type                                 | Default    | Description                                        |
+| ----------------------------------------------- | ------------------------------------ | ---------- | -------------------------------------------------- |
+| `label`                                         | `String`                             | required   | Accessible name                                    |
+| `countries`                                     | `Vec<WorldMapCountry>`               | required   | Geometry, usually `world_map_countries().to_vec()` |
+| `highlighted_countries`                         | `Vec<String>`                        | `[]`       | Highlighted ids, case-insensitive                  |
+| `markers`                                       | `Vec<WorldMapMarker>`                | `[]`       | Points of interest                                 |
+| `variant`                                       | `WorldMapVariant`                    | `Dotted`   | `Dotted` or `Solid`                                |
+| `interactive` / `zoomable`                      | `bool`                               | `true`     | Selection and zoom                                 |
+| `animated`                                      | `bool`                               | `true`     | Entrance and marker motion                         |
+| `entrance`                                      | `WorldMapEntrance`                   | `Standard` | `Standard` fades in; `Assemble` gathers dots       |
+| `selected_country` / `default_selected_country` | `Option<String>`                     | `None`     | Selection                                          |
+| `on_country_select`                             | `EventHandler<WorldMapSelectDetail>` |            | A new selection                                    |
 
 ```rust
 rsx! {
     WorldMap {
+        entrance: WorldMapEntrance::Assemble,
         countries: world_map_countries().to_vec(),
         highlighted_countries: vec!["CO".to_string(), "BR".to_string()],
         label: "Offices",
@@ -673,7 +676,9 @@ Renderer notes: zoom and pan change the SVG `viewBox` instead of scrolling a sca
 buttons and the keyboard (`+`, `-`, `0`, and arrows on the focused viewport) work everywhere.
 Ctrl or Cmd with the wheel zooms and dragging pans on the web and desktop; Dioxus Native reports
 neither wheel events nor hover, so it relies on the buttons and keys. Like lumen-react, the zoom
-buttons stay disabled until the map is mounted.
+buttons stay disabled until the map is mounted. `WorldMapEntrance::Assemble` needs
+`animated`, the `Dotted` variant, and a browser or webview, and also sends a ripple from each chosen
+country. With reduced motion the finished map shows right away.
 
 ## ApprovalCard
 
