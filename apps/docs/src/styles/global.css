@@ -589,6 +589,13 @@ body {
   gap: 0.75rem;
 }
 
+/* Pausing needs a script, so don't offer a button that can't do it. */
+@media (scripting: none) {
+  .docs-site-footer .ui-motion-toggle {
+    display: none;
+  }
+}
+
 .docs-site-footer__inner > .ui-separator {
   background: hsl(var(--line));
 }

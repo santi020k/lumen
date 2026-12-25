@@ -20,6 +20,7 @@ import {
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
 import HomeParityShowcase from '../components/HomeParityShowcase.astro'
+import HomePlaygroundDots from '../components/HomePlaygroundDots.astro'
 import HomeThemes from '../components/HomeThemes.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
 import { figmaCommunityFiles } from '../data/community'
@@ -233,6 +234,7 @@ const useCases = showcaseProjects.slice(0, 3)
 
     <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
       <div class="home-playgrounds__experience">
+        <HomePlaygroundDots />
         <ScrollReveal animation="slide-up" class="home-playgrounds__copy">
           <Eyebrow>The Lumen playgrounds</Eyebrow>
           <h2 id="playgrounds-title">Great UI.<br /><span>In your hands.</span></h2>
@@ -275,7 +277,6 @@ const useCases = showcaseProjects.slice(0, 3)
           </p>
         </ScrollReveal>
         <ScrollReveal animation="scale" class="home-playgrounds__showcase" delay={100}>
-          <div class="home-playgrounds__halo" aria-hidden="true"></div>
           <div class="home-playgrounds__phone home-playgrounds__phone--android">
             <Image
               alt="Lumen Playground on Android, showing the component catalog in dark mode"
@@ -841,7 +842,9 @@ const useCases = showcaseProjects.slice(0, 3)
   }
 
   .home-playgrounds__experience {
+    position: relative;
     display: grid;
+    isolation: isolate;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     align-items: center;
     gap: clamp(2rem, 4vw, 4rem);
@@ -907,23 +910,6 @@ const useCases = showcaseProjects.slice(0, 3)
     isolation: isolate;
     min-width: 0;
     height: clamp(29rem, 43vw, 37rem);
-  }
-
-  .home-playgrounds__halo {
-    position: absolute;
-    inset: 9% 0 4%;
-    z-index: -1;
-    border: 1px solid hsl(var(--brand) / .12);
-    border-radius: 50%;
-    background: radial-gradient(ellipse at 40% 45%, hsl(var(--brand) / .2), hsl(var(--accent) / .08) 55%, transparent 72%);
-  }
-
-  .home-playgrounds__halo::after {
-    position: absolute;
-    inset: 10%;
-    border: 1px solid hsl(var(--brand) / .12);
-    border-radius: inherit;
-    content: "";
   }
 
   .home-playgrounds__phone {

@@ -38,6 +38,7 @@ test('rejects malformed and duplicate entries and active SVG content', () => {
 const mount = () => {
   document.body.innerHTML = `<section data-icon-catalog data-icon-source="/icons.json">
     <input data-icon-search disabled><p data-icon-status>Showing 48 of 110 icons</p>
+    <span data-icon-activity data-status="pending" hidden></span>
     <p data-icon-empty hidden>No matches</p><div data-icon-grid></div>
     <template data-icon-template><button><span data-icon-art></span><span data-icon-label></span></button></template>
     <button data-icon-more hidden>Show more icons</button></section>`
@@ -91,6 +92,40 @@ test('loads on demand, shares pending requests, searches beyond the first page, 
   })
   expect(document.querySelector('[data-icon-empty]')?.hasAttribute('hidden')).toBe(false)
 }, 15000)
+
+test('shows dots only while a request or a copy has something to report', async () => {
+  const fetcher = vi
+    .fn()
+    .mockRejectedValueOnce(new Error('Offline'))
+    .mockResolvedValueOnce(new Response(JSON.stringify(entries)))
+
+  vi.stubGlobal('fetch', fetcher)
+
+  const { more, search } = mount()
+  const activity = document.querySelector<HTMLElement>('[data-icon-activity]')
+  const shown = () => (activity?.hidden ? undefined : activity?.dataset.status)
+
+  expect(shown()).toBeUndefined()
+  more.click()
+  expect(shown()).toBe('pending')
+  await vi.waitFor(() => {
+    expect(shown()).toBe('error')
+  })
+  more.click()
+  expect(shown()).toBe('pending')
+  await vi.waitFor(() => {
+    expect(shown()).toBe('success')
+  })
+
+  // The catalog is already here, so filtering it has nothing to wait for.
+  search.value = 'alias-109'
+  search.dispatchEvent(new Event('input'))
+  expect(shown()).toBeUndefined()
+  await vi.waitFor(() => {
+    expect(document.querySelectorAll('[data-icon-name]')).toHaveLength(1)
+  })
+  expect(shown()).toBeUndefined()
+})
 
 test('recovers from network failures and reports blocked clipboard access', async () => {
   const fetcher = vi
