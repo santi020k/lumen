@@ -1,19 +1,23 @@
-//! Motion, brand, and decoration: `Particles`, `RevealGroup`, `ScrollReveal`, `VisualEffect`,
-//! `Marquee`, `Parallax`, `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`,
-//! `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`, `AnimatedPortrait`, and
-//! `Illustration`.
+//! Motion, brand, and decoration: `DotField`, `DotSurface`, `DotStatus`, `DotShape`,
+//! `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
+//! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`,
+//! `Graphic`, `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
 //!
 //! These components share classes, data attributes, and CSS properties with
 //! `@santi020k/lumen-react`. Behavior that needs browser observers (scroll reveals, counting
-//! numbers and list motion) runs on web and webviews. Dioxus Native shows the final state.
+//! numbers, list motion and dot canvases) runs on web and webviews. Dioxus Native shows the final state.
 
 mod animated_number;
 mod decoration;
+mod dot_canvas;
+mod dot_status;
+mod dots;
 mod effects;
 #[rustfmt::skip]
 mod illustration_data;
 mod list;
 mod marquee;
+mod motion_toggle;
 mod particles;
 mod reveal;
 mod scroll;
@@ -22,6 +26,7 @@ mod split_text;
 mod text_roll;
 mod transition;
 
+pub(crate) use dot_canvas::{DotCanvas, use_dot_canvas};
 pub(crate) use list::{ListMotion, use_list_motion};
 pub(crate) use transition::transition_attributes;
 
@@ -32,6 +37,13 @@ pub use decoration::{
     BackdropVariant, Graphic, GraphicProps, GraphicSize, GraphicTone, GraphicVariant, Illustration,
     IllustrationProps, IllustrationSize, IllustrationTone,
 };
+pub use dot_status::{
+    DotStatus, DotStatusPattern, DotStatusProps, DotStatusSize, DotStatusState, DotStatusTone,
+};
+pub use dots::{
+    DotDensity, DotField, DotFieldProps, DotShape, DotShapeProps, DotSurface, DotSurfaceProps,
+    DotSurfaceStatus, DotTone,
+};
 pub use effects::{
     MotionGroup, MotionGroupDuration, MotionGroupProps, VisualEffect, VisualEffectProps,
     VisualEffectVariant,
@@ -40,6 +52,11 @@ pub use illustration_data::IllustrationVariant;
 pub use marquee::{
     Marquee, MarqueeDirection, MarqueeGap, MarqueeOutline, MarqueeProps, MarqueeSpeed,
 };
+pub use motion_toggle::{
+    MotionToggle, MotionToggleController, MotionToggleProps, use_motion_toggle,
+};
+// `Particles` stays available for the rest of Lumen 7.
+#[allow(deprecated)]
 pub use particles::{Particles, ParticlesDensity, ParticlesProps};
 pub use reveal::{
     RevealAnimation, RevealDistance, RevealGroup, RevealGroupProps, ScrollReveal, ScrollRevealProps,

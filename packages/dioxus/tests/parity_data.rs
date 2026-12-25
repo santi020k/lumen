@@ -59,6 +59,23 @@ fn map_cases() -> Vec<(&'static str, Element)> {
             rsx! { ThemeBuilder { glass: Glass::Strong, "Glass" } },
         ),
         (
+            "world-map-assemble",
+            rsx! {
+                WorldMap {
+                    entrance: WorldMapEntrance::Assemble,
+                    countries: map_countries(),
+                    highlighted_countries: vec!["CO".to_string()],
+                    label: "Travel map",
+                }
+            },
+        ),
+        (
+            "world-map-still",
+            rsx! {
+                WorldMap { animated: false, entrance: WorldMapEntrance::Assemble, countries: map_countries(), label: "Still map" }
+            },
+        ),
+        (
             "world-map-dotted",
             rsx! {
                 WorldMap {

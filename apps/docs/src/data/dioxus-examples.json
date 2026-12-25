@@ -296,7 +296,7 @@
     "group": "data"
   },
   "WorldMap": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        WorldMap {\n            countries: world_map_countries().to_vec(),\n            highlighted_countries: vec![\"CO\".to_string(), \"BR\".to_string()],\n            label: \"Offices\",\n            markers: vec![WorldMapMarker { id: \"bog\".into(), label: \"Bogotá\".into(), latitude: 4.7, longitude: -74.1 }],\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        WorldMap {\n            entrance: WorldMapEntrance::Assemble,\n            countries: world_map_countries().to_vec(),\n            highlighted_countries: vec![\"CO\".to_string(), \"BR\".to_string()],\n            label: \"Offices\",\n            markers: vec![WorldMapMarker { id: \"bog\".into(), label: \"Bogotá\".into(), latitude: 4.7, longitude: -74.1 }],\n        }\n    }\n}",
     "group": "data"
   },
   "ApprovalCard": {
@@ -618,6 +618,26 @@
   "MessageScroller": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut messages = use_signal(|| vec![\"Hello\".to_string()]);\n\n    rsx! {\n        MessageScroller { aria_label: \"Conversation\", auto_scroll: true, style: \"max-height: 12rem;\",\n            for (index, message) in messages.read().iter().enumerate() {\n                p { key: \"{index}\", \"{message}\" }\n            }\n            MessageScrollerJump {}\n        }\n        Button { onclick: move |_| messages.write().push(\"New message\".to_string()), \"Send\" }\n    }\n}",
     "group": "layout"
+  },
+  "DotField": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotField { density: DotDensity::High, style: \"padding: 48px;\",\n            h2 { \"Launch week\" }\n            p { \"Five days of releases.\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "DotSurface": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(DotSurfaceStatus::default);\n\n    rsx! {\n        DotSurface {\n            label: if status() == DotSurfaceStatus::Ready { \"Card added\" } else { \"Adding card\" },\n            status: status(),\n            Card { CardContent { \"Visa ending in 4242\" } }\n        }\n        Button { onclick: move |_| status.set(DotSurfaceStatus::Ready), \"Finish\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotStatus": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(DotStatusState::default);\n\n    rsx! {\n        DotStatus {\n            label: match status() {\n                DotStatusState::Success => \"Published\",\n                _ => \"Publishing\",\n            },\n            pattern: DotStatusPattern::Orbit,\n            status: status(),\n        }\n        Button { onclick: move |_| status.set(DotStatusState::Success), \"Finish\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotShape": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut attendees = use_signal(|| 248);\n\n    rsx! {\n        DotShape { style: \"font-size: 96px; font-weight: 800;\", text: attendees().to_string() }\n        Button { onclick: move |_| attendees += 1, \"Add an attendee\" }\n    }\n}",
+    "group": "motion"
+  },
+  "MotionToggle": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let motion = use_motion_toggle(None);\n\n    rsx! {\n        div { \"data-ui-motion\": motion.paused().then_some(\"reduce\"),\n            MotionToggle {}\n            DotStatus { label: \"Publishing\" }\n        }\n    }\n}",
+    "group": "motion"
   },
   "Particles": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Particles { density: ParticlesDensity::Low,\n            div { style: \"padding: 24px;\", \"Launch week\" }\n        }\n    }\n}",

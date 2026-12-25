@@ -24,6 +24,7 @@ on:
       - scripts/lib/css-source.mjs
       - registry/lumen.registry.json
       - graphics/**
+      - packages/core/src/dot*.ts
       - packages/core/src/world-map-data.generated.ts
       - scripts/format-generated.mjs
       - biome.json
@@ -49,6 +50,7 @@ on:
       - scripts/lib/css-source.mjs
       - registry/lumen.registry.json
       - graphics/**
+      - packages/core/src/dot*.ts
       - packages/core/src/world-map-data.generated.ts
       - scripts/format-generated.mjs
       - biome.json
@@ -111,9 +113,10 @@ jobs:
           node scripts/generate-dioxus-css.mjs --check
           node scripts/generate-dioxus-icons.mjs --check
           node scripts/generate-dioxus-docs.mjs --check
+          node scripts/generate-dioxus-dots.mjs --check
           node scripts/generate-dioxus-motion-illustrations.mjs --check
           node scripts/generate-dioxus-data-world-map.mjs --check
-          node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs scripts/dioxus-catalog.test.mjs packages/dioxus/tests/table_scroll_cue.test.mjs
+          node --test scripts/generate-dioxus-css.test.mjs scripts/sync-dioxus-version.test.mjs scripts/dioxus-catalog.test.mjs packages/dioxus/tests/dot_scripts.test.mjs packages/dioxus/tests/table_scroll_cue.test.mjs
           node scripts/check-dioxus-coverage.mjs
           node scripts/sync-dioxus-version.mjs --check
 

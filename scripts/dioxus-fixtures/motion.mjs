@@ -1,7 +1,10 @@
-// Parity cases for the lumen-dioxus motion group: particles, reveals, effects, marquee, scroll
-// motion, text motion, animated numbers, and brand decoration. Rendered by
+// Parity cases for the lumen-dioxus motion group: dots, the motion toggle, reveals, effects, marquee,
+// scroll motion, text motion, animated numbers, and brand decoration. Rendered by
 // scripts/generate-dioxus-fixtures.mjs into packages/dioxus/tests/fixtures/motion.json and checked
 // by tests/parity_motion.rs.
+const dotStatusPatterns = ['ripple', 'orbit', 'scan']
+const dotStatusSizes = ['sm', 'md', 'lg']
+
 export default ({ h, L }) => ({
   'animated-logo-default': h(L.AnimatedLogo, null, h('svg', { 'aria-hidden': true, viewBox: '0 0 24 24' })),
   'animated-logo-sequence': h(L.AnimatedLogo, { animation: 'sequence', className: 'extra' }, 'Lumen'),
@@ -24,6 +27,38 @@ export default ({ h, L }) => ({
     { className: 'extra', intensity: 'strong', tone: 'neutral', variant: 'rays' },
     'Rays'
   ),
+  'dot-field-backdrop': h(L.DotField, { backdrop: true, calm: false, density: 'low', interactive: false }),
+  'dot-field-default': h(L.DotField),
+  'dot-field-options': h(
+    L.DotField,
+    { className: 'extra', density: 'high', id: 'hero', tone: 'accent' },
+    h('h2', null, 'Hero')
+  ),
+  'dot-shape-count': h(L.DotShape, { count: 12, text: '248' }),
+  'dot-shape-count-high': h(L.DotShape, { count: 9000, text: '9,000', tone: 'neutral' }),
+  'dot-shape-count-zero': h(L.DotShape, { count: 0, text: '0' }),
+  'dot-shape-svg': h(
+    L.DotShape,
+    { className: 'extra', interactive: false, label: 'Lumen', tone: 'accent' },
+    h('svg', { viewBox: '0 0 24 24' }, h('path', { d: 'M4 4h16v16H4z' }))
+  ),
+  'dot-shape-text': h(L.DotShape, { text: 'Lumen' }),
+  ...Object.fromEntries(
+    dotStatusPatterns.flatMap(pattern =>
+      dotStatusSizes.map(size => [`dot-status-${pattern}-${size}`, h(L.DotStatus, { pattern, size })])
+    )
+  ),
+  'dot-status-default': h(L.DotStatus),
+  'dot-status-error': h(L.DotStatus, { className: 'extra', label: 'Card declined', status: 'error' }),
+  'dot-status-success': h(L.DotStatus, { label: '', status: 'success', tone: 'inherit' }),
+  'dot-surface-default': h(L.DotSurface, null, h('p', null, 'Card')),
+  'dot-surface-error': h(L.DotSurface, {
+    className: 'extra',
+    label: 'Card declined',
+    status: 'error',
+    tone: 'neutral'
+  }),
+  'dot-surface-ready': h(L.DotSurface, { label: 'Card added', status: 'ready', tone: 'accent' }, 'Card'),
   'graphic-default': h(L.Graphic, null, 'G'),
   'graphic-labelled': h(L.Graphic, { label: 'Logo', size: 'lg', tone: 'accent', variant: 'grid' }, 'G'),
   'illustration-default': h(L.Illustration),
@@ -58,6 +93,13 @@ export default ({ h, L }) => ({
   }),
   'motion-group': h(L.MotionGroup, { className: 'list' }, h('div', { 'data-ui-motion-key': 'a' }, 'A')),
   'motion-group-options': h(L.MotionGroup, { duration: 'slow', enterExit: false }, 'B'),
+  'motion-toggle-default': h(L.MotionToggle),
+  'motion-toggle-options': h(L.MotionToggle, {
+    className: 'extra',
+    id: 'motion',
+    label: 'Stop the dots',
+    storageKey: 'site'
+  }),
   'parallax-clip-zoom': h(
     L.Parallax,
     { clip: true, from: -80, style: { color: 'red' }, to: 12.345, zoom: 1.2 },

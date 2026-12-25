@@ -203,7 +203,8 @@ pub(crate) fn use_button_foreground(
     }
 }
 
-fn native_foreground() -> Option<String> {
+/// The channels of a color role in the nearest `LumenTheme`, on Dioxus Native only.
+fn native_channels(role: &str) -> Option<[f64; 3]> {
     let context = try_consume_context::<ThemeContext>()?;
     let theme = context.0.read();
     if !theme.native {
@@ -212,15 +213,23 @@ fn native_foreground() -> Option<String> {
     let defaults = ICON_COLORS.iter().find(|record| {
         record.scheme == theme.scheme.as_str() && record.preset == theme.preset.as_str()
     })?;
-    let color = |role: &str| {
-        theme.colors.get(role).copied().or_else(|| {
-            defaults
-                .colors
-                .iter()
-                .find(|(key, _)| *key == role)
-                .map(|(_, channels)| channels.map(f64::from))
-        })
-    };
+    theme.colors.get(role).copied().or_else(|| {
+        defaults
+            .colors
+            .iter()
+            .find(|(key, _)| *key == role)
+            .map(|(_, channels)| channels.map(f64::from))
+    })
+}
+
+/// A literal paint for a color role on Dioxus Native, whose SVG images do not follow the page.
+pub(crate) fn native_role_color(role: &str) -> Option<String> {
+    native_channels(role).map(|[r, g, b]| format!("rgb({r},{g},{b})"))
+}
+
+/// The paint of the enclosing button, or the theme ink, on Dioxus Native.
+pub(crate) fn native_foreground() -> Option<String> {
+    let color = native_channels;
     let (variant, tone, disabled) = try_consume_context::<ButtonForeground>()
         .map_or((ButtonVariant::Secondary, None, false), |ctx| *ctx.0.read());
     let [r, g, b] = match (variant, tone) {

@@ -300,6 +300,7 @@ pub fn DataSection() -> Element {
             }
 
             WorldMap {
+                entrance: WorldMapEntrance::Assemble,
                 caption: "Selected: {country}",
                 countries: world_map_countries().to_vec(),
                 heading: "Offices",

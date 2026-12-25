@@ -1,6 +1,7 @@
-//! Gallery section: motion, brand, and decoration: `Particles`, `RevealGroup`, `ScrollReveal`,
-//! `VisualEffect`, `Marquee`, `Parallax`, `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`,
-//! `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`, `AnimatedPortrait`, and `Illustration`.
+//! Gallery section: motion, brand, and decoration: `DotField`, `DotSurface`, `DotStatus`,
+//! `DotShape`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
+//! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`,
+//! `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
 
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -21,7 +22,58 @@ const ILLUSTRATIONS: [(IllustrationVariant, &str); 4] = [
 
 const ROW: &str = "display: flex; flex-wrap: wrap; gap: 12px; align-items: center;";
 
+/// The dot components, with one status driving the loader and the surface.
+#[component]
+fn Dots() -> Element {
+    let mut step = use_signal(|| 0usize);
+    let mut attendees = use_signal(|| 248);
+    let (status, surface, label) = match step() % 3 {
+        0 => (
+            DotStatusState::Pending,
+            DotSurfaceStatus::Pending,
+            "Adding card",
+        ),
+        1 => (
+            DotStatusState::Success,
+            DotSurfaceStatus::Ready,
+            "Card added",
+        ),
+        _ => (
+            DotStatusState::Error,
+            DotSurfaceStatus::Error,
+            "Card declined",
+        ),
+    };
+
+    rsx! {
+        DotField { style: "padding: 32px; border-radius: 16px;",
+            div { style: ROW,
+                strong { "Dots flow around this content." }
+                MotionToggle {}
+            }
+        }
+
+        div { style: ROW,
+            DotSurface { label, status: surface, style: "width: 260px;",
+                Card {
+                    CardContent { "Visa ending in 4242" }
+                }
+            }
+            for pattern in [DotStatusPattern::Ripple, DotStatusPattern::Orbit, DotStatusPattern::Scan] {
+                DotStatus { key: "{pattern.as_str()}", pattern, status }
+            }
+            Button { onclick: move |_| step += 1, "Next status" }
+        }
+
+        div { style: ROW,
+            DotShape { style: "font-size: 72px; font-weight: 800;", text: attendees().to_string() }
+            Button { onclick: move |_| attendees += 1, "Add an attendee" }
+        }
+    }
+}
+
 /// Every motion component in its common states.
+#[allow(deprecated)]
 #[component]
 pub fn MotionSection() -> Element {
     let mut revenue = use_signal(|| 12_480.0);
@@ -110,6 +162,8 @@ pub fn MotionSection() -> Element {
                     }
                 }
             }
+
+            Dots {}
 
             Particles { density: ParticlesDensity::Low,
                 div { style: "padding: 24px;", "Particles drift behind this content." }

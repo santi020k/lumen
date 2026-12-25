@@ -2,7 +2,7 @@
 //! Every documented component example compiles and renders with Dioxus SSR.
 
 #[rustfmt::skip]
-#[allow(unused_mut, unused_variables, clippy::all, clippy::pedantic)]
+#[allow(deprecated, unused_mut, unused_variables, clippy::all, clippy::pedantic)]
 mod examples {
     mod charts_chart {
         use dioxus::prelude::*;
@@ -1777,6 +1777,7 @@ mod examples {
         fn Example() -> Element {
             rsx! {
                 WorldMap {
+                    entrance: WorldMapEntrance::Assemble,
                     countries: world_map_countries().to_vec(),
                     highlighted_countries: vec!["CO".to_string(), "BR".to_string()],
                     label: "Offices",
@@ -3779,6 +3780,129 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the MessageScroller example rendered nothing");
+        }
+    }
+
+    mod motion_dot_field {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotField { density: DotDensity::High, style: "padding: 48px;",
+                    h2 { "Launch week" }
+                    p { "Five days of releases." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotField example rendered nothing");
+        }
+    }
+
+    mod motion_dot_surface {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut status = use_signal(DotSurfaceStatus::default);
+
+            rsx! {
+                DotSurface {
+                    label: if status() == DotSurfaceStatus::Ready { "Card added" } else { "Adding card" },
+                    status: status(),
+                    Card { CardContent { "Visa ending in 4242" } }
+                }
+                Button { onclick: move |_| status.set(DotSurfaceStatus::Ready), "Finish" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotSurface example rendered nothing");
+        }
+    }
+
+    mod motion_dot_status {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut status = use_signal(DotStatusState::default);
+
+            rsx! {
+                DotStatus {
+                    label: match status() {
+                        DotStatusState::Success => "Published",
+                        _ => "Publishing",
+                    },
+                    pattern: DotStatusPattern::Orbit,
+                    status: status(),
+                }
+                Button { onclick: move |_| status.set(DotStatusState::Success), "Finish" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotStatus example rendered nothing");
+        }
+    }
+
+    mod motion_dot_shape {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut attendees = use_signal(|| 248);
+
+            rsx! {
+                DotShape { style: "font-size: 96px; font-weight: 800;", text: attendees().to_string() }
+                Button { onclick: move |_| attendees += 1, "Add an attendee" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotShape example rendered nothing");
+        }
+    }
+
+    mod motion_motion_toggle {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let motion = use_motion_toggle(None);
+
+            rsx! {
+                div { "data-ui-motion": motion.paused().then_some("reduce"),
+                    MotionToggle {}
+                    DotStatus { label: "Publishing" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the MotionToggle example rendered nothing");
         }
     }
 

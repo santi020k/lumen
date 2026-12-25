@@ -2,10 +2,11 @@
 
 <!-- cspell:words onvisible -->
 
-Particles, reveals, effects, marquee, scroll motion, text motion, animated numbers, and brand
-decoration. Lumen's motion is CSS-driven: these components render the same classes, data
-attributes, and custom properties as `@santi020k/lumen-react`, and the shared stylesheet animates
-them. Every example below compiles as a test and appears on the Lumen documentation site.
+Dots, a motion toggle, reveals, effects, marquee, scroll motion, text motion, animated numbers, and
+brand decoration. Most of Lumen's motion is CSS-driven: these components render the same classes,
+data attributes, and custom properties as `@santi020k/lumen-react`, and the shared stylesheet
+animates them. `DotField`, `DotSurface`, and `DotShape` draw on a canvas with the same code as the
+other Lumen adapters, which the crate embeds. Every example below compiles as a test and appears on the Lumen documentation site.
 
 Behavior that needs browser observers runs on the web and desktop and mobile webviews through
 Dioxus's `onvisible`, `onpointermove`, and `document::eval`. Dioxus Native (Blitz) runs no
@@ -17,9 +18,156 @@ responds to preference changes and to `data-ui-motion="reduce"` on the list or i
 Durations shared by `ScrollReveal`, `RevealGroup`, `SplitText`, and `AnimatedNumber` use
 `MotionDuration`: `Fast`, `Standard`, `Slow` (default), `Entrance`, or `Scene`.
 
+## DotField
+
+A lattice of dots with a slow wave through it, for heroes and empty areas. The dots are decorative
+and hidden from assistive technology.
+
+| Prop          | Type         | Default  | Description                                                     |
+| ------------- | ------------ | -------- | --------------------------------------------------------------- |
+| `backdrop`    | `bool`       | `false`  | Fills the parent behind its content instead of wrapping its own |
+| `calm`        | `bool`       | `true`   | Keeps dots away from text and pictures                          |
+| `density`     | `DotDensity` | `Medium` | `Low`, `Medium`, or `High`                                      |
+| `interactive` | `bool`       | `true`   | The pointer pushes dots, and a click sends a ripple             |
+| `tone`        | `DotTone`    | `Brand`  | `Brand`, `Accent`, or `Neutral`                                 |
+| `children`    | `Element`    |          | Content placed over the dots                                    |
+
+```rust
+rsx! {
+    DotField { density: DotDensity::High, style: "padding: 48px;",
+        h2 { "Launch week" }
+        p { "Five days of releases." }
+    }
+}
+```
+
+Renderer notes: browsers and webviews draw the wave on a canvas after mount, and pause it while it
+is off screen. Reduced motion shows one still frame. Dioxus Native and server-rendered pages show
+the CSS lattice. Blitz skips a repeated gradient with more than 500 tiles, so on Native a field over
+about 128,000 square pixels at `Medium` density shows its content without the lattice.
+
+## DotSurface
+
+A surface that comes apart into dots while it is pending and settles into its content. The content
+keeps its size from the start, but it can't be seen, focused, or read until the status is `Ready`.
+
+| Prop       | Type               | Default   | Description                                          |
+| ---------- | ------------------ | --------- | ---------------------------------------------------- |
+| `status`   | `DotSurfaceStatus` | `Pending` | `Pending`, `Ready`, or `Error`                       |
+| `label`    | `Option<String>`   |           | Announced text for the status, such as "Adding card" |
+| `tone`     | `DotTone`          | `Brand`   | Color of the loose dots                              |
+| `children` | `Element`          |           | The finished content                                 |
+
+```rust
+let mut status = use_signal(DotSurfaceStatus::default);
+
+rsx! {
+    DotSurface {
+        label: if status() == DotSurfaceStatus::Ready { "Card added" } else { "Adding card" },
+        status: status(),
+        Card { CardContent { "Visa ending in 4242" } }
+    }
+    Button { onclick: move |_| status.set(DotSurfaceStatus::Ready), "Finish" }
+}
+```
+
+`Error` keeps the content hidden, so show the reason and a way to retry next to the surface.
+
+Renderer notes: the dots need a browser or webview. On Dioxus Native the surface shows a CSS lattice
+until it is ready, then its content. Blitz skips that lattice on surfaces over about 40,000 square
+pixels, so put a `DotStatus` next to a large one.
+
+## DotStatus
+
+A loader whose dots become the check or the cross, so a result replaces the loader without moving
+anything. Without a `label` it is decorative.
+
+| Prop      | Type               | Default    | Description                                                    |
+| --------- | ------------------ | ---------- | -------------------------------------------------------------- |
+| `status`  | `DotStatusState`   | `Pending`  | `Pending`, `Success`, or `Error`                               |
+| `pattern` | `DotStatusPattern` | `Ripple`   | Movement while pending: `Ripple`, `Orbit`, or `Scan`           |
+| `size`    | `DotStatusSize`    | `Md`       | `Sm` (5 dots a side), `Md`, or `Lg` (9 dots a side)            |
+| `tone`    | `DotStatusTone`    | `Semantic` | `Semantic` colors, or `Inherit` the text color, as in a button |
+| `label`   | `Option<String>`   |            | Announced text for the current status                          |
+
+```rust
+let mut status = use_signal(DotStatusState::default);
+
+rsx! {
+    DotStatus {
+        label: match status() {
+            DotStatusState::Success => "Published",
+            _ => "Publishing",
+        },
+        pattern: DotStatusPattern::Orbit,
+        status: status(),
+    }
+    Button { onclick: move |_| status.set(DotStatusState::Success), "Finish" }
+}
+```
+
+Renderer notes: CSS animates it, so it needs no script. Reduced motion and Dioxus Native show the
+pattern as dots of different sizes. On Native its colors follow the nearest `LumenTheme`.
+
+## DotShape
+
+Text or an inline SVG drawn in dots. A new value sends the same dots to the new shape. The text or
+SVG stays in the page for assistive technology, search, and copying.
+
+| Prop          | Type             | Default | Description                                                    |
+| ------------- | ---------------- | ------- | -------------------------------------------------------------- |
+| `text`        | `Option<String>` |         | Text to draw                                                   |
+| `children`    | `Element`        |         | One inline `svg`, used when `text` is unset                    |
+| `label`       | `Option<String>` |         | Names the shape. An SVG needs it; text names itself            |
+| `count`       | `Option<u32>`    |         | Exact number of dots, clamped to 40..=5000. 0 uses the default |
+| `interactive` | `bool`           | `true`  | The pointer pushes the dots apart                              |
+| `tone`        | `DotTone`        | `Brand` | `Brand`, `Accent`, or `Neutral`                                |
+
+```rust
+let mut attendees = use_signal(|| 248);
+
+rsx! {
+    DotShape { style: "font-size: 96px; font-weight: 800;", text: attendees().to_string() }
+    Button { onclick: move |_| attendees += 1, "Add an attendee" }
+}
+```
+
+Renderer notes: the dots need a browser or webview. Dioxus Native and server-rendered pages show the
+text or SVG as it is.
+
+## MotionToggle
+
+A button that pauses every Lumen animation on the page and remembers the choice. Offer one on pages
+where motion runs for more than five seconds.
+
+| Prop          | Type                               | Default          | Description                                                   |
+| ------------- | ---------------------------------- | ---------------- | ------------------------------------------------------------- |
+| `label`       | `String`                           | `"Pause motion"` | Accessible name. It stays the same, as `aria-pressed` changes |
+| `storage_key` | `Option<String>`                   | `lumen-motion`   | localStorage key, shared with the other Lumen adapters        |
+| `onclick`     | `Option<EventHandler<MouseEvent>>` |                  | Runs first; `prevent_default` keeps the current state         |
+
+```rust
+let motion = use_motion_toggle(None);
+
+rsx! {
+    div { "data-ui-motion": motion.paused().then_some("reduce"),
+        MotionToggle {}
+        DotStatus { label: "Publishing" }
+    }
+}
+```
+
+Renderer notes: in browsers and webviews the toggle restores a saved pause after mount, sets
+`data-ui-motion="reduce"` on the document root, and dispatches `ui:motion-change` from it. Lumen
+hides it when the system already asks for reduced motion. Dioxus Native has no document root or
+storage, so apply the pause yourself, as in the example: `use_motion_toggle` returns the state that
+every toggle shares, with `paused()` and `set_paused(bool)` for a control of your own.
+
 ## Particles
 
-A decorative field of drifting particles, hidden from assistive technology.
+A decorative field of drifting particles, hidden from assistive technology. Deprecated since 7.1:
+use [`DotField`](#dotfield), which takes the same densities as `DotDensity` and keeps its content
+readable. `Particles` keeps working for the rest of Lumen 7.
 
 | Prop       | Type               | Default  | Description                                         |
 | ---------- | ------------------ | -------- | --------------------------------------------------- |

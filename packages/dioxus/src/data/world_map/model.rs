@@ -69,6 +69,18 @@ impl WorldMapVariant {
     }
 }
 
+/// How an animated map arrives.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum WorldMapEntrance {
+    /// The countries fade in while the markers pulse twice.
+    #[default]
+    Standard,
+    /// Dots gather into the countries once, and choosing a country sends a ripple from it. It
+    /// needs the dotted variant and a browser or webview; elsewhere the map is simply there.
+    Assemble,
+}
+
 /// A point in `viewBox` units.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct WorldMapPoint {
