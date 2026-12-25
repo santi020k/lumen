@@ -1,9 +1,22 @@
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { defineLumenElements, enhanceLumenContextMenus, enhanceLumenForms } from './define.js'
 
+const nativeCheckVisibility = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'checkVisibility')
+
+// jsdom has no layout, so every menu item would otherwise count as invisible and never take focus.
+beforeEach(() => {
+  Object.defineProperty(HTMLElement.prototype, 'checkVisibility', { configurable: true, value: () => true })
+})
+
 afterEach(() => {
   document.body.replaceChildren()
+
+  if (nativeCheckVisibility) {
+    Object.defineProperty(HTMLElement.prototype, 'checkVisibility', nativeCheckVisibility)
+  } else {
+    Reflect.deleteProperty(HTMLElement.prototype, 'checkVisibility')
+  }
 })
 
 const attach = (markup: string, mode: ShadowRootMode = 'open'): ShadowRoot => {
