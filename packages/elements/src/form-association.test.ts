@@ -121,3 +121,51 @@ test('reports validity through the browser while the field error sits in a hidde
   expect(document.activeElement).toBe(input)
   expect(reportValidity).toHaveBeenCalledOnce()
 })
+
+const setupResetForm = () => {
+  document.body.innerHTML = `<form data-ui-form>
+    <div data-ui-field><input id="email" name="email" required><p id="email-error" data-ui-field-error hidden></p></div>
+    <div data-ui-field data-invalid="true"><input id="name" name="name" value="taken" aria-invalid="true">
+    <p id="name-error" data-ui-field-error>Name already taken</p></div></form>`
+  const form = document.querySelector('form')
+  const email = document.querySelector<HTMLInputElement>('#email')
+  const emailError = document.querySelector<HTMLElement>('#email-error')
+  const name = document.querySelector<HTMLInputElement>('#name')
+  const nameError = document.querySelector<HTMLElement>('#name-error')
+  if (!form || !email || !emailError || !name || !nameError) throw new Error('Expected reset fixture')
+  enhanceLumenForms(document)
+  return { email, emailError, form, name, nameError }
+}
+
+test('keeps a server error when its valid field loses focus', () => {
+  const { name, nameError } = setupResetForm()
+  name.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+  expect(name.getAttribute('aria-invalid')).toBe('true')
+  expect(nameError.hidden).toBe(false)
+  expect(nameError.textContent).toBe('Name already taken')
+})
+
+test('clears generated errors only when a reset is accepted', async () => {
+  const { email, emailError, form, nameError } = setupResetForm()
+  form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+  expect(form.dataset.status).toBe('error')
+  form.addEventListener(
+    'reset',
+    event => {
+      event.preventDefault()
+    },
+    { once: true }
+  )
+  form.reset()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(form.dataset.status).toBe('error')
+  expect(email.getAttribute('aria-invalid')).toBe('true')
+  expect(emailError.hidden).toBe(false)
+
+  form.reset()
+  await new Promise(resolve => setTimeout(resolve, 0))
+  expect(form.dataset.status).toBe('idle')
+  expect(email.hasAttribute('aria-invalid')).toBe(false)
+  expect(emailError.hidden).toBe(true)
+  expect(nameError.textContent).toBe('Name already taken')
+})

@@ -389,3 +389,148 @@ export const bindLumenFormBlurValidation = (
     else callback(control)
   })
 }
+
+const validityMessageAttributes = [
+  ['valueMissing', 'data-error-required'],
+  ['typeMismatch', 'data-error-type'],
+  ['patternMismatch', 'data-error-pattern'],
+  ['tooShort', 'data-error-too-short'],
+  ['tooLong', 'data-error-too-long'],
+  ['rangeUnderflow', 'data-error-min'],
+  ['rangeOverflow', 'data-error-max'],
+  ['stepMismatch', 'data-error-step'],
+  ['badInput', 'data-error-bad-input'],
+  ['customError', 'data-error-custom']
+] as const
+
+/** The `data-error-*` message for the first failing constraint, else the browser's message. */
+const getValidationMessage = (control: NativeFormControl): string => {
+  const field = control.closest(fieldRootSelector)
+
+  for (const [validityKey, attributeName] of validityMessageAttributes) {
+    if (!control.validity[validityKey]) continue
+
+    return control.getAttribute(attributeName) ?? field?.getAttribute(attributeName) ?? control.validationMessage
+  }
+
+  return control.validationMessage
+}
+
+/**
+ * Marks a control and its Field as invalid with a message, or clears them. Clearing hides whatever
+ * the FieldError shows, including a message the server rendered; validation goes through
+ * {@link validateLumenFormControl}, which leaves such a message alone.
+ */
+export const setLumenFieldValidity = (control: NativeFormControl, invalid: boolean, message = ''): void => {
+  if (invalid) {
+    control.setAttribute('aria-invalid', 'true')
+
+    control.dataset.uiValidationInvalid = 'true'
+  } else if (control.dataset.uiValidationInvalid === 'true') {
+    control.removeAttribute('aria-invalid')
+
+    delete control.dataset.uiValidationInvalid
+  }
+
+  const field = control.closest<HTMLElement>(fieldRootSelector)
+
+  if (!field) return
+
+  field.dataset.invalid = String(invalid)
+
+  for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
+    error.dataset.uiValidationErrorBound = 'true'
+
+    error.hidden = !invalid
+
+    error.textContent = invalid ? message : ''
+  }
+}
+
+/** Clears only what validation generated, so an error the page rendered survives a reset. */
+const resetControlValidity = (control: NativeFormControl): void => {
+  if (control.dataset.uiValidationInvalid !== 'true') return
+
+  control.removeAttribute('aria-invalid')
+
+  delete control.dataset.uiValidationInvalid
+
+  const field = control.closest<HTMLElement>(fieldRootSelector)
+
+  if (!field) return
+
+  field.dataset.invalid = 'false'
+
+  for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
+    if (error.dataset.uiValidationErrorBound !== 'true') continue
+
+    error.hidden = true
+
+    error.textContent = ''
+  }
+}
+
+const pendingFormResets = new WeakMap<HTMLFormElement, () => void>()
+
+/** Finishes a reset that was accepted but whose deferred cleanup hasn't run yet. */
+export const flushLumenFormReset = (form: HTMLFormElement): void => {
+  pendingFormResets.get(form)?.()
+}
+
+/**
+ * Handles a form's `reset` event. Once dispatch ends, an accepted reset clears generated validation
+ * and calls `onAccepted`; a canceled one changes nothing. A validation or submit that starts before
+ * the deferred cleanup must finish it first through {@link flushLumenFormReset}.
+ */
+export const handleLumenFormReset = (form: HTMLFormElement, event: Event, onAccepted?: () => void): void => {
+  flushLumenFormReset(form)
+
+  let settled = false
+
+  const completeReset = (): void => {
+    // A later listener can still cancel the event while it is being dispatched.
+    if (settled || event.eventPhase !== 0) return
+
+    settled = true
+
+    if (pendingFormResets.get(form) === completeReset) pendingFormResets.delete(form)
+
+    if (event.defaultPrevented) return
+
+    onAccepted?.()
+
+    for (const element of form.elements) {
+      if (isNativeFormControl(element) && element.type !== 'hidden') resetControlValidity(element)
+    }
+  }
+
+  pendingFormResets.set(form, completeReset)
+
+  globalThis.setTimeout(completeReset)
+}
+
+/**
+ * Validates one control: dispatches `ui:validate`, runs `onValidate`, then shows or clears the
+ * result. A valid control that validation never marked keeps an error the page or server rendered.
+ */
+export const validateLumenFormControl = (
+  control: NativeFormControl,
+  form: HTMLFormElement,
+  onValidate?: (detail: { control: NativeFormControl; form: HTMLFormElement; value: string }) => void
+): boolean => {
+  flushLumenFormReset(form)
+
+  const detail = { control, form, value: control.value }
+
+  form.dispatchEvent(new CustomEvent('ui:validate', { bubbles: true, detail }))
+
+  onValidate?.(detail)
+
+  const invalid = !control.validity.valid
+
+  if (invalid || control.dataset.uiValidationInvalid === 'true') {
+    setLumenFieldValidity(control, invalid, invalid ? getValidationMessage(control) : '')
+  }
+
+  return !invalid
+}

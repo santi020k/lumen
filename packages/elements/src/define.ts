@@ -1,6 +1,5 @@
 import {
   bindLumenCalendarPointerFocus,
-  bindLumenFormBlurValidation,
   bindLumenRecordTable,
   bindLumenTabIndicator,
   coerceThemeBuilderExportFormat,
@@ -31,7 +30,6 @@ import {
   getLumenTableHeaderClasses,
   isLumenDarkTheme,
   isLumenDateBoundsValid,
-  isLumenFieldErrorShown,
   isLumenRichTextToggleCommand,
   type LumenAttachmentPreviewController,
   type LumenComponentName,
@@ -99,6 +97,13 @@ import {
   MoveHorizontal,
   Sun
 } from '@santi020k/lumen-core/component-icons'
+import {
+  bindLumenFormBlurValidation,
+  flushLumenFormReset,
+  handleLumenFormReset,
+  isLumenFieldErrorShown,
+  validateLumenFormControl
+} from '@santi020k/lumen-core/forms'
 import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'
@@ -468,7 +473,6 @@ const fieldControlSelector = [
 
 const fieldDescriptionSelector = '[data-ui-field-hint], [data-ui-field-error], .ui-field__hint, .ui-field__error'
 
-const fieldErrorSelector = '[data-ui-field-error], .ui-field__error'
 const richTextEditorSelector = '[data-ui-rich-text-editor]'
 const richTextEditorCommandSelector = '[data-ui-editor-command]'
 
@@ -1871,69 +1875,13 @@ const getFieldDescriptionId = (element: HTMLElement): string => {
   return element.id
 }
 
-const getFieldRoot = (control: HTMLElement): HTMLElement | null =>
-  control.closest<HTMLElement>('.ui-field, [data-ui-field]')
-
-const getValidationMessage = (control: NativeFormControl, field: HTMLElement | null): string => {
-  for (const [validityKey, attributeName] of validityMessageAttributes) {
-    if (!control.validity[validityKey]) continue
-
-    return control.getAttribute(attributeName) ?? field?.getAttribute(attributeName) ?? control.validationMessage
-  }
-
-  return control.validationMessage
-}
-
-const setFieldValidity = (control: NativeFormControl, invalid: boolean, message = ''): void => {
-  const field = getFieldRoot(control)
-
-  if (invalid) {
-    control.setAttribute('aria-invalid', 'true')
-
-    control.dataset.uiValidationInvalid = 'true'
-  } else if (control.dataset.uiValidationInvalid === 'true') {
-    control.removeAttribute('aria-invalid')
-
-    delete control.dataset.uiValidationInvalid
-  }
-
-  if (!field) return
-
-  field.dataset.invalid = String(invalid)
-
-  for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
-    error.dataset.uiValidationErrorBound = 'true'
-
-    error.hidden = !invalid
-
-    error.textContent = invalid ? message : ''
-  }
-}
-
-const validateControl = (control: NativeFormControl, form: HTMLFormElement): boolean => {
-  form.dispatchEvent(
-    new CustomEvent('ui:validate', {
-      bubbles: true,
-      detail: { control, form, value: control.value }
-    })
-  )
-
-  const invalid = !control.validity.valid
-
-  const message = invalid ? getValidationMessage(control, getFieldRoot(control)) : ''
-
-  setFieldValidity(control, invalid, message)
-
-  return !invalid
-}
-
 const getFormControls = (form: HTMLFormElement): NativeFormControl[] =>
   [...form.elements]
     .filter(isNativeFormControl)
     .filter(control => !control.disabled && !(control instanceof HTMLInputElement && control.type === 'hidden'))
 
 const validateForm = (form: HTMLFormElement): NativeFormControl[] =>
-  getFormControls(form).filter(control => !validateControl(control, form))
+  getFormControls(form).filter(control => !validateLumenFormControl(control, form))
 
 const initLumenFields = (scope: ParentNode): void => {
   for (const root of getScopedElements<HTMLElement>(scope, '.ui-field, [data-ui-field]')) {
@@ -1964,7 +1912,7 @@ const initLumenFields = (scope: ParentNode): void => {
 const initLumenForms = (scope: ParentNode): void => {
   for (const form of getScopedElements<HTMLFormElement>(scope, 'form[data-ui-form]')) {
     bindLumenFormBlurValidation(form, control => {
-      const valid = validateControl(control, form)
+      const valid = validateLumenFormControl(control, form)
 
       form.dispatchEvent(
         new CustomEvent(valid ? 'ui:valid' : 'ui:invalid', {
@@ -2011,6 +1959,8 @@ const initLumenForms = (scope: ParentNode): void => {
     })
 
     form.addEventListener('submit', event => {
+      flushLumenFormReset(form)
+
       if (form.dataset.status === 'submitting') {
         event.preventDefault()
 
@@ -2063,8 +2013,10 @@ const initLumenForms = (scope: ParentNode): void => {
       })
     })
 
-    form.addEventListener('reset', () => {
-      setStatus('idle')
+    form.addEventListener('reset', event => {
+      handleLumenFormReset(form, event, () => {
+        setStatus('idle')
+      })
     })
   }
 }

@@ -16,7 +16,6 @@ import {
   hasLumenCalendarLostFocus,
   isLumenDateBoundsValid as isCalendarBoundsValid,
   isLumenDarkTheme,
-  isLumenFieldErrorShown,
   type LumenKanbanLabels,
   type LumenKanbanMoveDetail,
   type LumenKanbanMoveResultDetail,
@@ -39,6 +38,12 @@ import {
   restoreLumenStoredTheme,
   scrollLumenTabIntoView
 } from '@santi020k/lumen-core'
+import {
+  handleLumenFormReset,
+  isLumenFieldErrorShown,
+  setLumenFieldValidity,
+  validateLumenFormControl
+} from '@santi020k/lumen-core/forms'
 import {
   type ComponentPropsWithRef,
   type CSSProperties,
@@ -1475,38 +1480,10 @@ const fieldControlSelector = [
 
 const fieldDescriptionSelector = '[data-ui-field-hint], [data-ui-field-error], .ui-field__hint, .ui-field__error'
 
-const fieldErrorSelector = '[data-ui-field-error], .ui-field__error'
-
 const formControlSelector = ['input:not([type="hidden"])', 'select', 'textarea'].join(',')
-
-const validityMessageAttributes = [
-  ['valueMissing', 'data-error-required'],
-  ['typeMismatch', 'data-error-type'],
-  ['patternMismatch', 'data-error-pattern'],
-  ['tooShort', 'data-error-too-short'],
-  ['tooLong', 'data-error-too-long'],
-  ['rangeUnderflow', 'data-error-min'],
-  ['rangeOverflow', 'data-error-max'],
-  ['stepMismatch', 'data-error-step'],
-  ['badInput', 'data-error-bad-input'],
-  ['customError', 'data-error-custom']
-] as const
 
 const isNativeFormControl = (element: EventTarget | null): element is NativeFormControl =>
   element !== null && isLumenFormControl(element)
-
-const getFieldRoot = (control: HTMLElement): HTMLElement | null =>
-  control.closest<HTMLElement>('.ui-field, [data-ui-field]')
-
-const getValidationMessage = (control: NativeFormControl, field: HTMLElement | null): string => {
-  for (const [validityKey, attributeName] of validityMessageAttributes) {
-    if (!control.validity[validityKey]) continue
-
-    return control.getAttribute(attributeName) ?? field?.getAttribute(attributeName) ?? control.validationMessage
-  }
-
-  return control.validationMessage
-}
 
 const getFieldDescriptionId = (element: HTMLElement): string => {
   if (!element.id) {
@@ -1547,35 +1524,6 @@ export const useFormValidation = ({
 }: FormValidationOptions = {}): FormValidationController => {
   const formRef = useRef<HTMLFormElement | null>(null)
 
-  const setFieldValidity = useCallback<FormValidationController['setFieldValidity']>(
-    (control, invalid, message = '') => {
-      const field = getFieldRoot(control)
-
-      if (invalid) {
-        control.setAttribute('aria-invalid', 'true')
-
-        control.dataset.uiValidationInvalid = 'true'
-      } else if (control.dataset.uiValidationInvalid === 'true') {
-        control.removeAttribute('aria-invalid')
-
-        delete control.dataset.uiValidationInvalid
-      }
-
-      if (!field) return
-
-      field.dataset.invalid = String(invalid)
-
-      for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
-        error.dataset.uiValidationErrorBound = 'true'
-
-        error.hidden = !invalid
-
-        error.textContent = invalid ? message : ''
-      }
-    },
-    []
-  )
-
   const getControls = useCallback<FormValidationController['getControls']>((form = formRef.current) => {
     if (!form) return []
 
@@ -1585,29 +1533,9 @@ export const useFormValidation = ({
   }, [])
 
   const validateControl = useCallback<FormValidationController['validateControl']>(
-    (control, form = formRef.current ?? control.form) => {
-      if (!form) return true
-
-      const validateDetail = { control, form, value: control.value }
-
-      form.dispatchEvent(
-        new CustomEvent('ui:validate', {
-          bubbles: true,
-          detail: validateDetail
-        })
-      )
-
-      onValidate?.(validateDetail)
-
-      const invalid = !control.validity.valid
-
-      const message = invalid ? getValidationMessage(control, getFieldRoot(control)) : ''
-
-      setFieldValidity(control, invalid, message)
-
-      return !invalid
-    },
-    [onValidate, setFieldValidity]
+    (control, form = formRef.current ?? control.form) =>
+      form ? validateLumenFormControl(control, form, onValidate) : true,
+    [onValidate]
   )
 
   const validateForm = useCallback<FormValidationController['validateForm']>(
@@ -1660,6 +1588,9 @@ export const useFormValidation = ({
         valid ? { control: event.target, form } : { control: event.target, controls: [event.target], form }
       )
     },
+    onReset: event => {
+      if (event.target === event.currentTarget) handleLumenFormReset(event.currentTarget, event.nativeEvent)
+    },
     onSubmit: event => {
       const form = event.currentTarget
 
@@ -1697,7 +1628,7 @@ export const useFormValidation = ({
     formProps,
     formRef,
     getControls,
-    setFieldValidity,
+    setFieldValidity: setLumenFieldValidity,
     validateControl,
     validateForm
   }

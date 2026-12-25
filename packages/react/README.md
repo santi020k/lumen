@@ -459,6 +459,10 @@ submitted DOM controls and work directly with React Hook Form's `register()`.
 control. The browser's own validation bubble appears only when that control's `FieldError` shows no
 message, so the two never repeat each other.
 
+Validation clears only the errors it added, so a message your server rendered stays until you remove
+it. An accepted reset clears the added errors too. If you pass your own `onReset` after spreading
+`formProps`, call `formProps.onReset` from it.
+
 Native form resets defer past the browser's default action and honor a cancelled `reset` event:
 `DatePicker`, `DateRangeInput`, `PhoneInput`, `InputOTP`, and `Combobox` only restore uncontrolled defaults when
 the reset is not prevented, and leave a controlled `value` untouched. `DatePicker` calendar

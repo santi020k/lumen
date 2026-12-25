@@ -1,4 +1,10 @@
-import { bindLumenFormBlurValidation, isLumenFieldErrorShown } from '@santi020k/lumen-core'
+import {
+  bindLumenFormBlurValidation,
+  flushLumenFormReset,
+  handleLumenFormReset,
+  isLumenFieldErrorShown,
+  validateLumenFormControl
+} from '@santi020k/lumen-core/forms'
 
 import { getScopeTarget } from '../relationships.js'
 import { queryScope } from '../scope.js'
@@ -18,20 +24,6 @@ const fieldControlSelector = [
 ].join(',')
 
 const fieldDescriptionSelector = '[data-ui-field-hint], [data-ui-field-error], .ui-field__hint, .ui-field__error'
-const fieldErrorSelector = '[data-ui-field-error], .ui-field__error'
-
-const validityMessageAttributes = [
-  ['valueMissing', 'data-error-required'],
-  ['typeMismatch', 'data-error-type'],
-  ['patternMismatch', 'data-error-pattern'],
-  ['tooShort', 'data-error-too-short'],
-  ['tooLong', 'data-error-too-long'],
-  ['rangeUnderflow', 'data-error-min'],
-  ['rangeOverflow', 'data-error-max'],
-  ['stepMismatch', 'data-error-step'],
-  ['badInput', 'data-error-bad-input'],
-  ['customError', 'data-error-custom']
-] as const
 
 const isFormElement = (element: EventTarget | null): element is Element => {
   try {
@@ -64,132 +56,16 @@ const getFieldDescriptionId = (element: HTMLElement): string => {
   return element.id
 }
 
-const getFieldRoot = (control: HTMLElement): HTMLElement | null =>
-  control.closest<HTMLElement>('.ui-field, [data-ui-field]')
-
 type NativeFormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
 const isNativeFormControl = (element: EventTarget | null): element is NativeFormControl =>
   isFormHtmlElement(element) && element.matches('input, select, textarea')
 
-const getValidationMessage = (
-  control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
-  field: HTMLElement | null
-): string => {
-  const validity = control.validity
-
-  for (const [validityKey, attributeName] of validityMessageAttributes) {
-    if (!validity[validityKey]) continue
-
-    return control.getAttribute(attributeName) ?? field?.getAttribute(attributeName) ?? control.validationMessage
-  }
-
-  return control.validationMessage
-}
-
-const setFieldValidity = (
-  control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
-  invalid: boolean,
-  message = ''
-): void => {
-  const field = getFieldRoot(control)
-
-  if (invalid) {
-    control.setAttribute('aria-invalid', 'true')
-
-    control.dataset.uiValidationInvalid = 'true'
-  } else if (control.dataset.uiValidationInvalid === 'true') {
-    control.removeAttribute('aria-invalid')
-
-    delete control.dataset.uiValidationInvalid
-  } else {
-    return
-  }
-
-  if (!field) return
-
-  field.dataset.invalid = String(invalid)
-
-  for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
-    error.dataset.uiValidationErrorBound = 'true'
-
-    error.hidden = !invalid
-
-    error.textContent = invalid ? message : ''
-  }
-}
-
-const resetControlValidity = (control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): void => {
-  if (control.dataset.uiValidationInvalid !== 'true') return
-
-  control.removeAttribute('aria-invalid')
-
-  delete control.dataset.uiValidationInvalid
-
-  const field = getFieldRoot(control)
-
-  if (!field) return
-
-  field.dataset.invalid = 'false'
-
-  for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
-    if (error.dataset.uiValidationErrorBound !== 'true') continue
-
-    error.hidden = true
-
-    error.textContent = ''
-  }
-}
-
-const resetFormValidation = (form: HTMLFormElement): void => {
-  for (const element of form.elements) {
-    if (isNativeFormControl(element) && element.type !== 'hidden') {
-      resetControlValidity(element)
-    }
-  }
-}
-
-const pendingFormResets = new WeakMap<HTMLFormElement, () => void>()
-
-const flushPendingReset = (form: HTMLFormElement): void => {
-  pendingFormResets.get(form)?.()
-}
-
-const validateControl = (
-  control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
-  form: HTMLFormElement
-): boolean => {
-  flushPendingReset(form)
-
-  form.dispatchEvent(
-    new CustomEvent('ui:validate', {
-      bubbles: true,
-      detail: { control, form, value: control.value }
-    })
-  )
-
-  const invalid = !control.validity.valid
-  const message = invalid ? getValidationMessage(control, getFieldRoot(control)) : ''
-
-  setFieldValidity(control, invalid, message)
-
-  return !invalid
-}
-
 const getFormControls = (form: HTMLFormElement): NativeFormControl[] =>
   [...form.elements].filter(isNativeFormControl).filter(control => !control.disabled && control.type !== 'hidden')
 
-const validateForm = (form: HTMLFormElement): (HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[] => {
-  const invalidControls: (HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)[] = []
-
-  for (const control of getFormControls(form)) {
-    if (!validateControl(control, form)) {
-      invalidControls.push(control)
-    }
-  }
-
-  return invalidControls
-}
+const validateForm = (form: HTMLFormElement): NativeFormControl[] =>
+  getFormControls(form).filter(control => !validateLumenFormControl(control, form))
 
 const bindFields = (root: HTMLElement): void => {
   if (root.dataset.uiFieldBound === 'true') return
@@ -219,7 +95,7 @@ export const initFields = (scope: ParentNode): void => {
 }
 
 const validateBlurControl = (control: NativeFormControl, form: HTMLFormElement): void => {
-  const valid = validateControl(control, form)
+  const valid = validateLumenFormControl(control, form)
 
   form.dispatchEvent(
     new CustomEvent(valid ? 'ui:valid' : 'ui:invalid', {
@@ -271,7 +147,7 @@ const bindForms = (form: HTMLFormElement): void => {
   })
 
   form.addEventListener('submit', event => {
-    flushPendingReset(form)
+    flushLumenFormReset(form)
 
     if (form.dataset.status === 'submitting') {
       event.preventDefault()
@@ -323,27 +199,9 @@ const bindForms = (form: HTMLFormElement): void => {
   })
 
   form.addEventListener('reset', event => {
-    flushPendingReset(form)
-
-    let settled = false
-
-    const completeReset = (): void => {
-      if (settled || event.eventPhase !== 0) return
-
-      settled = true
-
-      if (pendingFormResets.get(form) === completeReset) pendingFormResets.delete(form)
-
-      if (event.defaultPrevented) return
-
+    handleLumenFormReset(form, event, () => {
       setStatus('idle')
-
-      resetFormValidation(form)
-    }
-
-    pendingFormResets.set(form, completeReset)
-
-    globalThis.setTimeout(completeReset)
+    })
   })
 }
 
