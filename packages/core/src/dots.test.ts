@@ -72,7 +72,7 @@ const createContext = () => ({
   clearRect: vi.fn(),
   createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
   drawImage: vi.fn(),
-  fill: vi.fn(),
+  fill: vi.fn<(path: unknown) => void>(),
   fillRect: vi.fn(),
   fillStyle: '',
   fillText: vi.fn(),
@@ -392,5 +392,37 @@ describe('dot layers', () => {
     cleanup()
 
     expect(root.dataset.dots).toBeUndefined()
+  })
+
+  it('gathers a shape that is laid out again before its first frame', async () => {
+    // Every shape is: its fonts are ready soon after it binds.
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } })
+
+    const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
+    const cleanup = bindLumenDots(root)
+    const drawnDots = (): unknown => {
+      const path: unknown = context.fill.mock.calls.at(-1)?.[0]
+
+      if (!(path instanceof FakePath)) throw new Error('Nothing was drawn.')
+
+      return path.arc.mock.calls.map(([x, y]: number[]) => [x, y])
+    }
+
+    await Promise.resolve()
+
+    show(true)
+
+    run(0.04)
+
+    const loose = drawnDots()
+
+    run(3)
+
+    expect(loose).not.toEqual(drawnDots())
+    expect(frames).toHaveLength(0)
+
+    cleanup()
+
+    Reflect.deleteProperty(document, 'fonts')
   })
 })

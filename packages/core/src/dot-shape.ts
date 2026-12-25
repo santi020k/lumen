@@ -262,24 +262,27 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
 
     shown = drawn.source
 
-    // A resize keeps the dots in place; a new shape gathers them from where they are now.
-    if (isNew) age = 0
+    // A resize keeps landed dots in place. A new shape gathers them from where they are now, and so
+    // does one that is laid out again in flight, as every shape is when the page's fonts are ready.
+    if (isNew || age < flightSeconds + longestDelay) age = 0
     else age = Number.POSITIVE_INFINITY
 
     dots = points.map((point, index) => {
       const origin = previous[Math.floor((index * previous.length) / points.length)]
+      const fromX = origin?.x ?? width * random()
+      const fromY = origin?.y ?? height * (random() * 1.6 - 0.3)
 
       return {
         bend: (random() - 0.5) * height * 0.7,
         delay: random() * 0.45 + (index / points.length) * 0.35,
-        fromX: origin?.x ?? width * random(),
-        fromY: origin?.y ?? height * (random() * 1.6 - 0.3),
+        fromX,
+        fromY,
         homeX: point.x,
         homeY: point.y,
         pushX: 0,
         pushY: 0,
-        x: origin?.x ?? point.x,
-        y: origin?.y ?? point.y
+        x: fromX,
+        y: fromY
       }
     })
   }
