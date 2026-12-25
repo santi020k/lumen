@@ -447,6 +447,63 @@ fn cases() -> Vec<Case> {
         ("qr-code-value", || {
             rsx! { QRCode { size: 120, value: "https://lumen.santi020k.com" } }
         }),
+        ("qr-code-bars-radial", || {
+            rsx! {
+                QRCode {
+                    caption: "Scan to join",
+                    color: "#0f766e",
+                    corners: QRCodeCorners::Circle,
+                    gradient: QRCodeGradient::Radial,
+                    gradient_color: "#1d4ed8",
+                    label: "Join the workspace",
+                    quiet_zone: 3,
+                    shape: QRCodeShape::Bars,
+                    value: "HTTPS://LUMEN.SANTI020K.COM/JOIN",
+                }
+            }
+        }),
+        ("qr-code-dots-logo", || {
+            rsx! {
+                QRCode { logo: "/logo.svg", logo_size: 0.15, shape: QRCodeShape::Dots, value: "日本語 Lumen" }
+            }
+        }),
+        ("qr-code-error", || {
+            rsx! { QRCode { show_value: false, value: "9".repeat(8000) } }
+        }),
+        ("qr-code-fluid-logo", || {
+            rsx! {
+                QRCode {
+                    background: "#faf5ff",
+                    color: "#4c1d95",
+                    gradient_color: "#be185d",
+                    logo: "/logo.svg?a=1&b=2",
+                    shape: QRCodeShape::Fluid,
+                    value: "https://lumen.santi020k.com/".repeat(8),
+                }
+            }
+        }),
+        ("qr-code-leaf-colors", || {
+            rsx! {
+                QRCode {
+                    background: "#123",
+                    color: "#9a3412",
+                    corner_color: "#fde68a",
+                    correction: QRCodeCorrection::Quartile,
+                    shape: QRCodeShape::Leaf,
+                    show_value: false,
+                    value: "0123456789",
+                }
+            }
+        }),
+        ("qr-code-rounded", || {
+            rsx! {
+                QRCode {
+                    corners: QRCodeCorners::Square,
+                    shape: QRCodeShape::Rounded,
+                    value: "https://lumen.santi020k.com",
+                }
+            }
+        }),
         ("qr-code-src", || {
             rsx! { QRCode { class: "extra", size: 100, src: "/qr.png" } }
         }),

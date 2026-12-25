@@ -5,42 +5,95 @@ import '../styles/foundation.css'
 import '../styles/components/qr-code.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
-import { renderSVG } from 'uqr'
+import { createLumenQRCode, type LumenQRCodeOptions } from '@santi020k/lumen-core/qr-code'
 
-interface Props extends HTMLAttributes<'figure'> {
+interface Props extends Omit<HTMLAttributes<'figure'>, 'color'>, LumenQRCodeOptions {
+  /** Text under the code. It replaces the encoded value. */
+  caption?: string
   class?: string | null
   className?: string
+  /** Shown in the frame when the value is too long for a QR code. The default slot replaces it. */
+  errorLabel?: string
+  /** Accessible name. Say what the code does, such as "Join the guest Wi-Fi". */
+  label?: string
+  /** Whether the encoded value shows under the code. */
+  showValue?: boolean
+  /** Rendered width and height in pixels. The frame adds its own padding. */
   size?: number
+  /** An existing QR image, used instead of encoding `value`. */
   src?: string
+  /** Text or web address to encode. */
   value?: string
 }
 
-const { class: classProp = '', className = '', size = 160, src, value, ...rest } = Astro.props
+const {
+  background,
+  caption,
+  class: classProp = '',
+  className = '',
+  color,
+  cornerColor,
+  corners,
+  correction,
+  errorLabel = 'Unable to generate QR code',
+  gradient,
+  gradientColor,
+  label,
+  logo,
+  logoSize,
+  quietZone = 1,
+  shape,
+  showValue = true,
+  size = 160,
+  src,
+  value,
+  ...rest
+} = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-qr-code'], classProp, className)
 
-const qrSvg = !src && value ? renderSVG(value) : null
-const qrSrc = qrSvg ? `data:image/svg+xml;utf8,${encodeURIComponent(qrSvg)}` : src
+const code =
+  value && !src
+    ? createLumenQRCode(value, {
+        background,
+        color,
+        cornerColor,
+        corners,
+        correction,
+        gradient,
+        gradientColor,
+        logo,
+        logoSize,
+        quietZone,
+        shape
+      })
+    : undefined
+
+const ready = code?.status === 'ready' ? code : undefined
+const imageSrc = ready?.src ?? src
+const text = caption ?? (showValue ? value : undefined)
+const backgroundStyle = background && ready ? `;--ui-qr-code-background:${ready.background}` : ''
 ---
 
 <figure
   class:list={classList}
   data-ui-qr-code
-  style={`--ui-qr-code-size:${size}px`}
+  style={`--ui-qr-code-size:${size}px${backgroundStyle}`}
   {...passthrough}
 >
   <div class="ui-qr-code__frame">
-    {qrSrc ?
+    {imageSrc ?
       (
         <img
-          alt={value ? `QR code for ${value}` : 'QR code'}
+          alt={label ?? (value ? `QR code for ${value}` : 'QR code')}
           class="ui-qr-code__image"
           height={size}
-          src={qrSrc}
+          src={imageSrc}
           width={size}
         />
       ) :
-      <slot />}
+      <slot>{code && <span class="ui-qr-code__error">{errorLabel}</span>}</slot>}
+    {ready?.logoWidth && <img alt="" class="ui-qr-code__logo" src={logo} style={`width:${ready.logoWidth}%`} />}
   </div>
-  {value && <figcaption class="ui-qr-code__value">{value}</figcaption>}
+  {text && <figcaption class="ui-qr-code__value">{text}</figcaption>}
 </figure>

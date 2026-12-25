@@ -3972,8 +3972,8 @@ export const lumenRegistry = {
       name: 'QRCode',
       type: 'component',
       category: 'Data display',
-      description: 'A frame for a rendered QR code image.',
-      files: ['packages/astro/components/QRCode.astro', 'packages/react/src/components.tsx']
+      description: 'A scannable QR code with module shapes, colors and a logo.',
+      files: ['packages/astro/components/QRCode.astro', 'packages/react/src/qr-code.tsx']
     },
     {
       name: 'Watermark',

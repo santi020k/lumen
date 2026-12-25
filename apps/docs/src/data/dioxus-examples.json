@@ -172,7 +172,7 @@
     "group": "content"
   },
   "QRCode": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        QRCode { value: \"https://lumen.santi020k.com\", size: 140 }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        QRCode {\n            value: \"https://lumen.santi020k.com\",\n            label: \"Open the Lumen website\",\n            shape: QRCodeShape::Fluid,\n            color: \"#4c1d95\",\n            gradient_color: \"#be185d\",\n            size: 140,\n        }\n    }\n}",
     "group": "content"
   },
   "Schedule": {
