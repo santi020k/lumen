@@ -1,0 +1,244 @@
+// @vitest-environment jsdom
+import { act, type ReactNode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
+
+import { DotField, DotShape, DotStatus, DotSurface } from './dots.js'
+import { MotionToggle } from './motion-toggle.js'
+import { useMotionToggle } from './use-motion-toggle.js'
+import { WorldMap } from './world-map.js'
+
+const binders = vi.hoisted(() => ({
+  bindLumenDotField: vi.fn(),
+  bindLumenDotShape: vi.fn(),
+  bindLumenDotSurface: vi.fn(),
+  bindLumenWorldMapDots: vi.fn()
+}))
+
+vi.mock('@santi020k/lumen-core/dots', () => binders)
+
+Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
+
+const release = vi.fn()
+
+let host: HTMLElement
+let root: Root
+
+const render = async (node: ReactNode): Promise<void> => {
+  await act(async () => {
+    root.render(node)
+
+    await vi.dynamicImportSettled()
+  })
+}
+
+const element = (selector: string): HTMLElement => {
+  const found = host.querySelector<HTMLElement>(selector)
+
+  if (!found) throw new Error(`Expected ${selector}`)
+
+  return found
+}
+
+beforeEach(() => {
+  for (const binder of Object.values(binders)) binder.mockReset().mockReturnValue(release)
+
+  release.mockReset()
+
+  localStorage.clear()
+
+  document.documentElement.removeAttribute('data-ui-motion')
+
+  document.documentElement.removeAttribute('data-ui-motion-previous')
+
+  host = document.body.appendChild(document.createElement('div'))
+
+  root = createRoot(host)
+})
+
+afterEach(() => {
+  act(() => {
+    root.unmount()
+  })
+
+  document.body.replaceChildren()
+})
+
+const Status = () => <output>{String(useMotionToggle({ storageKey: 'site-motion' }).paused)}</output>
+
+describe('dot components', () => {
+  it('binds each canvas to its own root once and releases it on unmount', async () => {
+    const content = (density: 'high' | 'low'): ReactNode => (
+      <>
+        <DotField density={density}>Trips</DotField>
+        <DotSurface label="Adding your card">Card</DotSurface>
+        <DotShape text="100" />
+      </>
+    )
+
+    await render(content('low'))
+
+    await render(content('high'))
+
+    expect(binders.bindLumenDotField).toHaveBeenCalledExactlyOnceWith(element('.ui-dot-field'))
+    expect(binders.bindLumenDotSurface).toHaveBeenCalledExactlyOnceWith(element('.ui-dot-surface'))
+    expect(binders.bindLumenDotShape).toHaveBeenCalledExactlyOnceWith(element('.ui-dot-shape'))
+    expect(element('.ui-dot-field').dataset.density).toBe('high')
+
+    await render(null)
+
+    expect(release).toHaveBeenCalledTimes(3)
+  })
+
+  it('does not mark roots for the Astro runtime, which would bind them twice', () => {
+    const markup = renderToStaticMarkup(
+      <>
+        <DotField />
+        <DotSurface />
+        <DotShape text="100" />
+        <WorldMap animated="assemble" countries={[]} label="Trips" />
+      </>
+    )
+
+    expect(markup).not.toContain('data-ui-dots')
+  })
+
+  it('renders the field defaults and its options', () => {
+    const plain = renderToStaticMarkup(<DotField>Trips</DotField>)
+
+    expect(plain).toContain('data-calm="true"')
+    expect(plain).toContain('data-interactive="true"')
+    expect(plain).toContain('data-density="medium"')
+    expect(plain).not.toContain('data-backdrop')
+    expect(plain).toContain('<span aria-hidden="true" class="ui-dot-field__dots"')
+
+    const backdrop = renderToStaticMarkup(<DotField backdrop calm={false} interactive={false} tone="neutral" />)
+
+    expect(backdrop).toContain('data-backdrop=""')
+    expect(backdrop).toContain('data-calm="false"')
+    expect(backdrop).toContain('data-interactive="false"')
+    expect(backdrop).toContain('data-tone="neutral"')
+  })
+
+  it('announces each surface status from a live region that is there from the start', async () => {
+    await render(<DotSurface>Card</DotSurface>)
+
+    const region = element('.ui-dot-surface > [role="status"]')
+
+    expect(region.textContent).toBe('')
+    expect(element('.ui-dot-surface').dataset.status).toBe('pending')
+
+    await render(
+      <DotSurface label="Card added" status="ready">
+        Card
+      </DotSurface>
+    )
+
+    expect(element('.ui-dot-surface > [role="status"]')).toBe(region)
+    expect(region.textContent).toBe('Card added')
+    expect(element('.ui-dot-surface').dataset.status).toBe('ready')
+    expect(element('.ui-dot-surface').hasAttribute('aria-busy')).toBe(false)
+  })
+
+  it('keeps DotStatus decorative without a label and never loads the canvas code for it', async () => {
+    await render(<DotStatus size="sm" />)
+
+    expect(host.querySelector('[role="status"]')).toBeNull()
+    expect(element('.ui-dot-status svg').getAttribute('aria-hidden')).toBe('true')
+    expect(element('.ui-dot-status svg').getAttribute('viewBox')).toBe('0 0 5 5')
+
+    await render(<DotStatus label="Saved" size="sm" status="success" />)
+
+    expect(element('.ui-dot-status [role="status"]').textContent).toBe('Saved')
+    expect(host.querySelectorAll('path[data-success]').length).toBeGreaterThan(0)
+
+    for (const binder of Object.values(binders)) expect(binder).not.toHaveBeenCalled()
+  })
+
+  it('names a shape as an image only when it has a label', () => {
+    const text = renderToStaticMarkup(<DotShape count={320} text="320" />)
+
+    expect(text).not.toContain('role="img"')
+    expect(text).toContain('data-count="320"')
+    expect(text).toContain('>320</span>')
+
+    const mark = renderToStaticMarkup(
+      <DotShape interactive={false} label="Star">
+        <svg viewBox="0 0 1 1" />
+      </DotShape>
+    )
+
+    expect(mark).toContain('aria-label="Star"')
+    expect(mark).toContain('role="img"')
+    expect(mark).not.toContain('data-interactive')
+  })
+
+  it('draws dots on a map only when it assembles', async () => {
+    await render(<WorldMap countries={[]} label="Trips" />)
+
+    expect(binders.bindLumenWorldMapDots).not.toHaveBeenCalled()
+
+    await render(<WorldMap animated="assemble" countries={[]} label="Trips" />)
+
+    expect(binders.bindLumenWorldMapDots).toHaveBeenCalledTimes(1)
+    expect(element('.ui-world-map').dataset.animated).toBe('assemble')
+  })
+})
+
+describe('MotionToggle', () => {
+  it('pauses the page, saves the choice and keeps its name', async () => {
+    const onChange = vi.fn()
+
+    window.addEventListener('ui:motion-change', onChange, { once: true })
+
+    await render(<MotionToggle />)
+
+    const button = element('button')
+
+    expect(button.textContent).toBe('Pause motion')
+    expect(button.getAttribute('aria-pressed')).toBe('false')
+
+    await act(async () => {
+      button.click()
+
+      await Promise.resolve()
+    })
+
+    expect(document.documentElement.dataset.uiMotion).toBe('reduce')
+    expect(localStorage.getItem('lumen-motion')).toBe('paused')
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+    expect(button.textContent).toBe('Pause motion')
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves the page alone when the click was handled', async () => {
+    await render(
+      <MotionToggle
+        onClick={event => {
+          event.preventDefault()
+        }}
+      />
+    )
+
+    act(() => {
+      element('button').click()
+    })
+
+    expect(document.documentElement.hasAttribute('data-ui-motion')).toBe(false)
+  })
+
+  it('restores a saved pause and keeps every toggle in step', async () => {
+    localStorage.setItem('site-motion', 'paused')
+
+    await render(
+      <>
+        <MotionToggle storageKey="site-motion" />
+        <Status />
+      </>
+    )
+
+    expect(element('button').getAttribute('aria-pressed')).toBe('true')
+    expect(element('output').textContent).toBe('true')
+  })
+})

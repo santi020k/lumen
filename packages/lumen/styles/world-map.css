@@ -204,6 +204,19 @@
     gap: 0.375rem;
     max-width: 24rem;
   }
+  /* Dots gather into the countries on a canvas, then the SVG takes over in the same place. */
+  .ui-world-map__frame > canvas {
+    position: absolute;
+    display: block;
+    max-width: none;
+    pointer-events: none;
+  }
+  .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers) {
+    opacity: 0;
+  }
+  .ui-world-map[data-dots="settled"] .ui-world-map__markers {
+    transition: opacity 0.4s;
+  }
   .ui-world-map[data-animated="true"] .ui-world-map__countries {
     animation: ui-map-enter 0.6s;
   }
@@ -226,6 +239,14 @@
     .ui-world-map[data-animated="true"] :is(.ui-world-map__countries, .ui-world-map__marker) {
       animation: none;
       transition: none;
+    }
+  }
+  @media print, (forced-colors: active) {
+    .ui-world-map__frame > canvas {
+      display: none;
+    }
+    .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers) {
+      opacity: 1;
     }
   }
   @media (forced-colors: active) {

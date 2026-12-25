@@ -595,6 +595,11 @@
       "parts": ["particles"],
       "dependencies": []
     },
+    "DotField": { "parts": ["dot-field"], "dependencies": [] },
+    "DotShape": { "parts": ["dot-shape"], "dependencies": [] },
+    "DotStatus": { "parts": ["dot-status"], "dependencies": [] },
+    "DotSurface": { "parts": ["dot-surface"], "dependencies": [] },
+    "MotionToggle": { "parts": ["motion-toggle"], "dependencies": ["Icon"] },
     "PasswordField": {
       "parts": ["field", "password-field"],
       "dependencies": ["Button", "Field", "FieldError", "Input", "Label"]

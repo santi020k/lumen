@@ -309,6 +309,8 @@ export {
   setLumenDialogDismissLock
 } from './dialog-form.js'
 export { getLumenDirectionalKey } from './direction.js'
+export * from './dot-options.js'
+export * from './dot-status.js'
 export {
   type LumenErrorStateAnnouncement,
   type LumenErrorStateContent,
@@ -581,6 +583,7 @@ export {
   type LumenPresenceOptions
 } from './motion.js'
 export * from './motion-intensity.js'
+export * from './motion-pause.js'
 export * from './motion-workflows.js'
 export {
   isLumenDecimalInBounds,

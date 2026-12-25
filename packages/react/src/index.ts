@@ -26,6 +26,16 @@ export * from './data-table-view.js'
 export * from './date-range-calendar.js'
 export * from './date-range-input.js'
 export { DeviceFrame, type DeviceFrameProps } from './device-frame.js'
+export {
+  DotField,
+  type DotFieldProps,
+  DotShape,
+  type DotShapeProps,
+  DotStatus,
+  type DotStatusProps,
+  DotSurface,
+  type DotSurfaceProps
+} from './dots.js'
 export * from './editable-records.js'
 export { IconButton, type IconButtonProps } from './editorial-controls.js'
 export * from './error-boundary.js'
@@ -41,6 +51,7 @@ export { LoadMore, type LoadMoreProps } from './load-more.js'
 export * from './marquee.js'
 export * from './media-selection.js'
 export * from './media-viewport.js'
+export * from './motion-toggle.js'
 export * from './reorderable-list.js'
 export { RouteProgress, type RouteProgressProps } from './route-progress.js'
 export { Parallax, type ParallaxProps, ViewProgress, type ViewProgressProps } from './scroll-motion.js'
@@ -69,5 +80,6 @@ export * from './text-roll.js'
 export { ThemeScript, type ThemeScriptProps } from './theme-script.js'
 export { Timer, type TimerProps } from './timer.js'
 export { ToastProvider } from './toast-provider.js'
+export * from './use-motion-toggle.js'
 export * from './visual-interactions.js'
 export * from './world-map.js'

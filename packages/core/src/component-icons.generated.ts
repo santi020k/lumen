@@ -39,6 +39,10 @@ export const Moon: InterfaceIconData = {"name":"moon","size":24,"node":[["path",
 
 export const MoveHorizontal: InterfaceIconData = {"name":"move-horizontal","size":24,"node":[["path",{"d":"m18 8 4 4-4 4","key":"1ak13k"}],["path",{"d":"M2 12h20","key":"9i4pu4"}],["path",{"d":"m6 8-4 4 4 4","key":"15zrgr"}]]}
 
+export const Pause: InterfaceIconData = {"name":"pause","size":24,"node":[["rect",{"x":"14","y":"3","width":"5","height":"18","rx":"1","key":"kaeet6"}],["rect",{"x":"5","y":"3","width":"5","height":"18","rx":"1","key":"1wsw3u"}]]}
+
+export const Play: InterfaceIconData = {"name":"play","size":24,"node":[["path",{"d":"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z","key":"10ikf1"}]]}
+
 export const Plus: InterfaceIconData = {"name":"plus","size":24,"node":[["path",{"d":"M5 12h14","key":"1ays0h"}],["path",{"d":"M12 5v14","key":"s699le"}]]}
 
 export const Star: InterfaceIconData = {"name":"star","size":24,"node":[["path",{"d":"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z","key":"1ijqcx"}]]}

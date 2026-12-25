@@ -885,6 +885,40 @@ reduced-motion preference; the system preference is always respected.
 Try dialogs, bottom drawers, and side sheets in the [motion playground](https://lumen.santi020k.com/docs/motion-playground).
 System reduced motion shortens both panel and backdrop transitions.
 
+## Dots and pausing motion
+
+`DotField`, `DotSurface` and `DotShape` draw a lattice of dots that `UIPrimitives` animates, and
+`DotStatus` is a loader that settles into a check or a cross with CSS alone. Each one shows a CSS
+lattice, its text or its content without JavaScript. Change `data-status` and the text of
+`[data-slot="dot-surface-status"]` to move a rendered surface on:
+
+```astro
+---
+import { DotSurface } from '@santi020k/lumen-astro'
+---
+
+<DotSurface id="card" label="Adding your card"><article>•••• 4242</article></DotSurface>
+
+<script>
+  const surface = document.querySelector<HTMLElement>('#card')
+
+  document.addEventListener('card:added', () => {
+    if (!surface) return
+
+    surface.dataset.status = 'ready'
+
+    const status = surface.querySelector('[data-slot="dot-surface-status"]')
+
+    if (status) status.textContent = 'Card added'
+  })
+</script>
+```
+
+`MotionToggle` pauses motion on the whole page and saves the choice. Pass
+`motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before first paint. See
+[dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
+[pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
+
 ## Scroll-linked motion
 
 `Parallax` and `ViewProgress` follow the scroll position with CSS scroll-driven animations only, so
@@ -1687,7 +1721,7 @@ The component bundles its resize behavior; `UIPrimitives` is not required for th
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Adopted maps emit selection events in their current document; reinitialization follows
 interaction mode changes without duplicating listeners or resetting zoom. Import geography explicitly from

@@ -667,6 +667,10 @@
     .ui-device-frame,
     .ui-dialog,
     .ui-direction,
+    .ui-dot-field,
+    .ui-dot-shape,
+    .ui-dot-status,
+    .ui-dot-surface,
     .ui-drawer,
     .ui-empty,
     .ui-error-state,
@@ -722,6 +726,7 @@
     .ui-message-scroller,
     .ui-meter,
     .ui-motion-group,
+    .ui-motion-toggle,
     .ui-navigation-menu,
     .ui-note,
     .ui-number-field,
@@ -3645,6 +3650,328 @@
     box-shadow: 0 0 var(--ui-particle-size) hsl(var(--ui-particle-tone) / 0.15);
     opacity: 0;
     animation: ui-particle-drift var(--ui-particle-duration) ease-in-out var(--ui-particle-delay) infinite;
+  }
+
+  /* Dot components. A script draws in the canvas; the lattice, text or content under it is the
+     fallback, so each component stays complete without the script. */
+  .ui-dot-field__dots > canvas,
+  .ui-dot-surface > canvas,
+  .ui-dot-shape > canvas {
+    position: absolute;
+    display: block;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .ui-dot-field {
+    --ui-dot-field-gap: 16px;
+
+    position: relative;
+    display: block;
+    min-height: 12rem;
+    overflow: hidden;
+    border-radius: var(--ui-radius-lg);
+    isolation: isolate;
+  }
+
+  .ui-dot-field[data-density="low"] {
+    --ui-dot-field-gap: 22px;
+  }
+
+  .ui-dot-field[data-density="high"] {
+    --ui-dot-field-gap: 12px;
+  }
+
+  /* A backdrop fills its parent and stays behind the parent's content. */
+  .ui-dot-field[data-backdrop] {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    min-height: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  :where(:has(> [data-slot="dot-field"][data-backdrop])) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .ui-dot-field__dots {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .ui-dot-field:not([data-dots]) > .ui-dot-field__dots,
+  .ui-dot-surface:not([data-dots]):not([data-status="ready"])::before {
+    background-image: radial-gradient(circle, hsl(var(--ui-dot-tone) / 0.32) 1.2px, transparent 1.8px);
+    background-position: center;
+    background-size: var(--ui-dot-field-gap, 9px) var(--ui-dot-field-gap, 9px);
+  }
+
+  .ui-dot-field,
+  .ui-dot-surface,
+  .ui-dot-shape {
+    --ui-dot-tone: var(--brand);
+  }
+
+  .ui-dot-field[data-tone="accent"],
+  .ui-dot-surface[data-tone="accent"],
+  .ui-dot-shape[data-tone="accent"] {
+    --ui-dot-tone: var(--accent);
+  }
+
+  .ui-dot-field[data-tone="neutral"],
+  .ui-dot-surface[data-tone="neutral"],
+  .ui-dot-shape[data-tone="neutral"] {
+    --ui-dot-tone: var(--ink-soft);
+  }
+
+  .ui-dot-surface {
+    position: relative;
+    display: block;
+    min-width: 0;
+  }
+
+  .ui-dot-surface[data-status="error"]:not([data-dots]) {
+    --ui-dot-tone: var(--danger);
+  }
+
+  .ui-dot-surface:not([data-dots]):not([data-status="ready"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .ui-dot-surface__content {
+    transition: opacity 0.35s ease;
+  }
+
+  [data-ui-motion="reduce"] .ui-dot-surface__content {
+    transition: none;
+  }
+
+  /* Pending and failed content keeps its size but can't be seen, focused or read. After the script
+     starts, ready content waits for its dots to settle. */
+  .ui-dot-surface:not([data-status="ready"]) > .ui-dot-surface__content,
+  .ui-dot-surface[data-dots="live"] > .ui-dot-surface__content {
+    visibility: hidden;
+    opacity: 0;
+    transition: none;
+  }
+
+  .ui-dot-shape {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    color: hsl(var(--ui-dot-tone));
+    font-size: var(--ui-dot-shape-size, clamp(4rem, 14vw, 10rem));
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .ui-dot-shape > svg {
+    display: block;
+    width: auto;
+    height: 1em;
+    max-width: 100%;
+  }
+
+  .ui-dot-shape[data-dots] > .ui-dot-shape__text {
+    color: transparent;
+  }
+
+  .ui-dot-shape:where([data-dots]) > svg {
+    opacity: 0;
+  }
+
+  /* Each path holds the dots that share a step. Stroke width is the dot size, in lattice cells. */
+  .ui-dot-status {
+    --ui-dot-status-duration: 1.6s;
+
+    display: inline-block;
+    width: var(--ui-dot-status-size, 3rem);
+    height: var(--ui-dot-status-size, 3rem);
+    flex-shrink: 0;
+    color: hsl(var(--brand));
+    vertical-align: middle;
+  }
+
+  .ui-dot-status[data-size="sm"] {
+    --ui-dot-status-size: 1.25rem;
+
+    vertical-align: -0.25em;
+  }
+
+  .ui-dot-status[data-size="lg"] {
+    --ui-dot-status-size: 6rem;
+  }
+
+  .ui-dot-status[data-status="success"] {
+    color: hsl(var(--success));
+  }
+
+  .ui-dot-status[data-status="error"] {
+    color: hsl(var(--danger));
+  }
+
+  .ui-dot-status[data-tone="inherit"] {
+    color: inherit;
+  }
+
+  .ui-dot-status > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ui-dot-status path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    /* Without motion the pattern still reads as a gradient of dot sizes. */
+    stroke-width: calc(0.18px + 0.62px * max(0, var(--ui-dot-step)) / var(--ui-dot-steps));
+    transition:
+      stroke-width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+      stroke-opacity 0.3s ease;
+    transition-delay: calc(max(0, var(--ui-dot-step)) * 16ms);
+  }
+
+  .ui-dot-status:where([data-status="pending"]) path:where(:not([data-rest])) {
+    animation: ui-dot-status-pulse var(--ui-dot-status-duration) ease-in-out infinite;
+    animation-delay: calc((var(--ui-dot-step) / var(--ui-dot-steps) - 1) * var(--ui-dot-status-duration));
+  }
+
+  .ui-dot-status:where(:not([data-status="pending"])) path {
+    stroke-opacity: 0.35;
+    stroke-width: 0.2px;
+  }
+
+  .ui-dot-status:where([data-status="success"]) path:where([data-success]),
+  .ui-dot-status:where([data-status="error"]) path:where([data-error]) {
+    stroke-opacity: 1;
+    stroke-width: 0.92px;
+  }
+
+  @keyframes ui-dot-status-pulse {
+    0%,
+    60%,
+    100% {
+      stroke-width: 0.2px;
+    }
+
+    22% {
+      stroke-width: 0.92px;
+    }
+  }
+
+  .ui-dot-status:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) path {
+    transition: none;
+    animation: none;
+  }
+
+  .ui-motion-toggle {
+    --ui-motion-toggle-size: 2.75rem;
+
+    position: relative;
+    display: inline-grid;
+    width: var(--ui-motion-toggle-size);
+    height: var(--ui-motion-toggle-size);
+    flex-shrink: 0;
+    padding: 0;
+    cursor: pointer;
+    place-items: center;
+    border: 1px solid hsl(var(--line) / 0.5);
+    border-radius: 9999px;
+    background-color: hsl(var(--surface) / 0.68);
+    color: hsl(var(--ink-soft));
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .ui-motion-toggle:hover {
+    border-color: hsl(var(--brand) / 0.5);
+    background-color: hsl(var(--brand-soft) / 0.35);
+    color: hsl(var(--brand));
+  }
+
+  .ui-motion-toggle:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-motion-toggle__pause,
+  .ui-motion-toggle__play {
+    width: var(--ui-motion-toggle-icon-size, 1.125rem);
+    height: var(--ui-motion-toggle-icon-size, 1.125rem);
+    grid-area: 1 / 1;
+  }
+
+  /* The root decides which icon shows, so it is right before the script runs. */
+  .ui-motion-toggle__play,
+  :root[data-ui-motion="reduce"] .ui-motion-toggle__pause {
+    visibility: hidden;
+  }
+
+  :root[data-ui-motion="reduce"] .ui-motion-toggle__play {
+    visibility: visible;
+  }
+
+  /* The system already keeps the page still, so there is nothing to pause. */
+  @media (prefers-reduced-motion: reduce) {
+    .ui-motion-toggle {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-dot-field__dots,
+    .ui-dot-surface > canvas,
+    .ui-dot-shape > canvas {
+      display: none;
+    }
+
+    .ui-dot-surface:not([data-status="ready"]) {
+      outline: 1px dashed CanvasText;
+    }
+
+    .ui-dot-shape[data-dots] > .ui-dot-shape__text {
+      color: CanvasText;
+    }
+
+    .ui-dot-shape > svg {
+      opacity: 1;
+    }
+  }
+
+  @media print {
+    .ui-dot-field__dots,
+    .ui-dot-surface > canvas,
+    .ui-dot-shape > canvas,
+    .ui-motion-toggle {
+      display: none;
+    }
+
+    .ui-dot-surface[data-status="ready"] > .ui-dot-surface__content {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .ui-dot-shape[data-dots] > .ui-dot-shape__text {
+      color: inherit;
+    }
+
+    .ui-dot-shape > svg {
+      opacity: 1;
+    }
   }
 
   .ui-motion-duration-fast {

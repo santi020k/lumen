@@ -1,0 +1,212 @@
+'use client'
+
+import {
+  createLumenDotStatusModel,
+  type LumenDotDensity,
+  type LumenDotStatus,
+  type LumenDotStatusPattern,
+  type LumenDotStatusSize,
+  type LumenDotStatusTone,
+  type LumenDotSurfaceStatus,
+  type LumenDotTone,
+  normalizeLumenDotCount
+} from '@santi020k/lumen-core'
+import { composeClassName } from '@santi020k/lumen-core/tokens'
+import { type ComponentPropsWithoutRef, type CSSProperties, useMemo, useRef } from 'react'
+
+import { useDots } from './use-dots.js'
+
+export interface DotFieldProps extends ComponentPropsWithoutRef<'div'> {
+  /** Fills the parent and stays behind its content instead of wrapping content of its own. */
+  backdrop?: boolean
+  /** Keeps dots away from text and pictures. */
+  calm?: boolean
+  density?: LumenDotDensity
+  /** Lets the pointer push dots and clicks send ripples. */
+  interactive?: boolean
+  tone?: LumenDotTone
+}
+
+/** A lattice of dots with a slow wave through it, for heroes and empty areas. */
+export const DotField = ({
+  backdrop = false,
+  calm = true,
+  children,
+  className,
+  density = 'medium',
+  interactive = true,
+  tone = 'brand',
+  ...props
+}: DotFieldProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useDots(ref, 'bindLumenDotField')
+
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-field', className)}
+      data-backdrop={backdrop ? '' : undefined}
+      data-calm={calm}
+      data-density={density}
+      data-interactive={interactive}
+      data-slot="dot-field"
+      data-tone={tone}
+    >
+      <span aria-hidden="true" className="ui-dot-field__dots" data-slot="dot-field-dots" />
+      {children}
+    </div>
+  )
+}
+
+export interface DotSurfaceProps extends ComponentPropsWithoutRef<'div'> {
+  /** Text for assistive technology that says what the surface is doing, such as "Adding card". */
+  label?: string
+  /** `pending` scatters the surface, `ready` settles it into its children, `error` settles it in the danger color. */
+  status?: LumenDotSurfaceStatus
+  tone?: LumenDotTone
+}
+
+/** A surface that comes apart into dots while it is pending and settles into its content. */
+export const DotSurface = ({
+  children,
+  className,
+  label,
+  status = 'pending',
+  tone = 'brand',
+  ...props
+}: DotSurfaceProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+
+  useDots(ref, 'bindLumenDotSurface')
+
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-surface', className)}
+      data-slot="dot-surface"
+      data-status={status}
+      data-tone={tone}
+    >
+      <div className="ui-dot-surface__content" data-slot="dot-surface-content">
+        {children}
+      </div>
+      <span className="ui-sr-only" data-slot="dot-surface-status" role="status">
+        {label}
+      </span>
+    </div>
+  )
+}
+
+type DotStepStyle = CSSProperties & { '--ui-dot-step'?: number; '--ui-dot-steps'?: number }
+
+export interface DotStatusProps extends Omit<ComponentPropsWithoutRef<'span'>, 'children'> {
+  /** Announced text for the current status. Without it the indicator is decorative. */
+  label?: string
+  pattern?: LumenDotStatusPattern
+  size?: LumenDotStatusSize
+  status?: LumenDotStatus
+  /** `inherit` uses the text color, for buttons and other colored surfaces. */
+  tone?: LumenDotStatusTone
+}
+
+/** A loader whose dots become the check or the cross. CSS animates it, so it needs no script. */
+export const DotStatus = ({
+  className,
+  label,
+  pattern = 'ripple',
+  size = 'md',
+  status = 'pending',
+  tone = 'semantic',
+  ...props
+}: DotStatusProps) => {
+  const { grid, groups, steps } = useMemo(() => createLumenDotStatusModel({ pattern, size }), [pattern, size])
+  const stepsStyle: DotStepStyle = { '--ui-dot-steps': steps }
+
+  return (
+    <span
+      {...props}
+      className={composeClassName('ui-dot-status', className)}
+      data-pattern={pattern}
+      data-size={size}
+      data-slot="dot-status"
+      data-status={status}
+      data-tone={tone}
+    >
+      <svg aria-hidden="true" focusable="false" style={stepsStyle} viewBox={`0 0 ${grid} ${grid}`}>
+        {groups.map(group => {
+          const stepStyle: DotStepStyle = { '--ui-dot-step': group.step }
+
+          return (
+            <path
+              d={group.d}
+              data-error={group.error ? '' : undefined}
+              data-rest={group.step < 0 ? '' : undefined}
+              data-success={group.success ? '' : undefined}
+              key={`${group.step}-${group.error}-${group.success}`}
+              style={stepStyle}
+            />
+          )
+        })}
+      </svg>
+      {label !== undefined && (
+        <span className="ui-sr-only" role="status">
+          {label}
+        </span>
+      )}
+    </span>
+  )
+}
+
+export interface DotShapeProps extends ComponentPropsWithoutRef<'span'> {
+  /** Exact number of dots, for example to show a count of people. Defaults to what the size needs. */
+  count?: number
+  /** Lets the pointer push the dots apart. */
+  interactive?: boolean
+  /** Names the shape. Needed for an SVG; text already names itself. */
+  label?: string
+  /** Text to draw in dots. Omit it and pass one inline `<svg>` to draw a mark. */
+  text?: string
+  tone?: LumenDotTone
+}
+
+/** Text or an inline SVG drawn in dots. A new value sends the same dots to the new shape. */
+export const DotShape = ({
+  children,
+  className,
+  count,
+  interactive = true,
+  label,
+  text,
+  tone = 'brand',
+  ...props
+}: DotShapeProps) => {
+  const ref = useRef<HTMLSpanElement>(null)
+
+  const naming = label === undefined ? {} : { 'aria-label': label, role: 'img' }
+
+  useDots(ref, 'bindLumenDotShape')
+
+  return (
+    <span
+      {...naming}
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-shape', className)}
+      data-count={normalizeLumenDotCount(count)}
+      data-interactive={interactive ? '' : undefined}
+      data-slot="dot-shape"
+      data-tone={tone}
+    >
+      {text === undefined ? (
+        children
+      ) : (
+        <span className="ui-dot-shape__text" data-slot="dot-shape-text">
+          {text}
+        </span>
+      )}
+    </span>
+  )
+}

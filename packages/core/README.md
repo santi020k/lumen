@@ -924,10 +924,23 @@ When using Tailwind, import Lumen's layer order before either stylesheet:
 @import "@santi020k/lumen/styles/motion.css";
 ```
 
+## Dots and paused motion
+
+`@santi020k/lumen-core/dots` holds the canvas controllers behind DotField, DotShape, DotSurface and
+the assembling WorldMap. Each `bindLumenDotField(root)`-style function starts one root and returns its
+cleanup; `bindLumenDots(root)` picks the function from `data-ui-dots`. The adapters load this entry on
+demand, so import it only to drive markup they don't render. It needs a browser.
+
+The root entry exports the rest, which is safe on a server: the option normalizers,
+`createLumenDotStatusModel` for the DotStatus paths, and the helpers behind MotionToggle:
+`commitLumenMotionPause` pauses or resumes and saves the choice, `restoreLumenMotionPause` applies a
+saved one, and `isLumenMotionPaused` and `observeLumenMotionPause` read the page. See
+[visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots).
+
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the

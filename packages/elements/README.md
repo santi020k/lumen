@@ -1020,6 +1020,18 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 <lumen-animated-number grouping="false" value="2026" variant="odometer"></lumen-animated-number>
 ```
 
+`lumen-dot-field`, `lumen-dot-surface` and `lumen-dot-shape` draw a lattice of dots, and
+`lumen-dot-status` is a loader that settles into a check or a cross. Set `status` and `label`
+together to move a surface or a status on. `calm="false"` and `interactive="false"` turn those
+defaults off. `lumen-motion-toggle` pauses motion on the whole page and saves the choice. See
+[dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
+[pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
+
+```html
+<lumen-dot-surface status="pending" label="Adding your card"><p>•••• 4242</p></lumen-dot-surface>
+<lumen-motion-toggle></lumen-motion-toggle>
+```
+
 `lumen-split-text` splits its `text` attribute (or initial text content) into masked word or
 character spans with one visually hidden accessible copy. Place it inside the heading; `trigger`
 accepts `visible` (default), `load`, or `none`, and `offset` continues a stagger across runs.
@@ -1736,7 +1748,7 @@ registers the `lumen-copy-button` it composes. Localize every label in the appli
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the

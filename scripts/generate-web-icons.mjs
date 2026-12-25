@@ -141,6 +141,8 @@ const componentIconNames = [
   'Minus',
   'Moon',
   'MoveHorizontal',
+  'Pause',
+  'Play',
   'Plus',
   'Star',
   'Sun',

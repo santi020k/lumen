@@ -16,6 +16,7 @@ import type { ImportDeclaration, ImportSpecifier, JsxAttribute, Node, SourceFile
 import { readComponentImports } from './component-imports.js'
 import { readCssImports } from './css-imports.js'
 import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
+import { findParticlesUses, type ParticlesUse } from './particles-deprecation.js'
 import { findMarkupTagEnd, getMarkupStart } from './source-parsing.js'
 import { hasComponentCss } from './style-coverage.js'
 import { terminalLine } from './terminal-output.js'
@@ -553,6 +554,23 @@ const lumen7RemovalFinding = (file: string, removal: Lumen7Removal): LumenDiagno
   )
 }
 
+const particlesRemediation: Record<ParticlesUse['kind'], string> = {
+  element:
+    'Use lumen-dot-field, and add its backdrop attribute when the field sits behind other content. Unlike lumen-particles, it keeps its own content readable by assistive technology.',
+  export:
+    'Use DotField (LumenDotFieldElement in Elements). It keeps the density values; add backdrop instead of classes that position the field behind a section.',
+  stylesheet: 'Import styles/components/dot-field.css instead.'
+}
+
+const particlesFinding = (file: string, use: ParticlesUse): LumenDiagnosticFinding =>
+  finding(
+    file,
+    'deprecated-particles',
+    `${use.name} still works, but Lumen 7.1 deprecated it. DotField replaces the drifting particles.`,
+    particlesRemediation[use.kind],
+    'advisory'
+  )
+
 const collectCompatibilityFindings = (root: string, sources: SourceEntry[]): LumenDiagnosticFinding[] =>
   sources.flatMap(item => {
     const file = relative(root, item.file)
@@ -571,7 +589,8 @@ const collectCompatibilityFindings = (root: string, sources: SourceEntry[]): Lum
           lumen6ThemeRemediation(removal),
           removal.kind === 'theme-import' ? 'error' : 'advisory'
         )
-      )
+      ),
+      ...findParticlesUses(item.source, bindings).map(use => particlesFinding(file, use))
     ]
   })
 

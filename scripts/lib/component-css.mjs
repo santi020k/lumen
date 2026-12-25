@@ -34,6 +34,8 @@ const attributeFamily = selector => {
 
   if (selector.includes('[data-ui-tabs-layout]')) return ['tabs']
 
+  if (selector.includes('[data-slot="dot-field"]')) return ['dot-field']
+
   const customElement = /(?:^|\s|>)(?:lumen-)([a-z][\w-]*)/.exec(selector)
 
   return customElement ? [normalizeCssFamily(customElement[1])] : []
@@ -119,6 +121,8 @@ const keyframeFamily = header => {
     return 'animated-portrait'
 
   if (header === '@keyframes ui-particle-drift') return 'particles'
+
+  if (header === '@keyframes ui-dot-status-pulse') return 'dot-status'
 
   if (header === '@keyframes ui-split-text-rise') return 'split-text'
 

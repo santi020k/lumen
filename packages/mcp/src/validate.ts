@@ -1796,6 +1796,8 @@ const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
 const motionComponents = new Set([
   'AnimatedNumber',
   'ChartMotion',
+  'DotField',
+  'DotShape',
   'Marquee',
   'MotionGroup',
   'Parallax',

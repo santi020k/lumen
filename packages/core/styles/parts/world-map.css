@@ -318,6 +318,27 @@
 }
 
 @layer lumen.components {
+  .ui-world-map__frame > canvas {
+    position: absolute;
+    display: block;
+    max-width: none;
+    pointer-events: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers) {
+    opacity: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-world-map[data-dots="settled"] .ui-world-map__markers {
+    transition: opacity 0.4s;
+  }
+}
+
+@layer lumen.components {
   .ui-world-map[data-animated="true"] .ui-world-map__countries {
     animation: ui-map-enter 0.6s;
   }
@@ -352,6 +373,22 @@
     .ui-world-map[data-animated="true"] :is(.ui-world-map__countries, .ui-world-map__marker) {
       animation: none;
       transition: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media print, (forced-colors: active) {
+    .ui-world-map__frame > canvas {
+      display: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media print, (forced-colors: active) {
+    .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers) {
+      opacity: 1;
     }
   }
 }

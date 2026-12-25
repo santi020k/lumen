@@ -1,0 +1,34 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-surface.css'
+
+import { type LumenDotSurfaceStatus, type LumenDotTone, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Text for assistive technology that says what the surface is doing, such as "Adding card". */
+  label?: string
+  /** `pending` scatters the surface, `ready` settles it into its content, `error` settles it in the danger color. */
+  status?: LumenDotSurfaceStatus
+  tone?: LumenDotTone
+}
+
+const { class: classProp = '', className = '', label, status = 'pending', tone = 'brand', ...rest } = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-surface'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="dot-surface"
+  data-status={status}
+  data-tone={tone}
+  data-ui-dots="surface"
+  {...passthrough}
+>
+  <div class="ui-dot-surface__content" data-slot="dot-surface-content"><slot /></div>
+  <span class="ui-sr-only" data-slot="dot-surface-status" role="status">{label}</span>
+</div>

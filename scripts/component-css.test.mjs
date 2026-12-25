@@ -639,6 +639,16 @@ test('particle animation keyframes travel with particles instead of the foundati
   assert.match(result.parts.get('particles'), /@keyframes ui-particle-drift/u)
 })
 
+test('dot status keyframes travel with the component instead of the foundation', () => {
+  const result = partitionComponentCss([
+    '.ui-dot-status path { animation: ui-dot-status-pulse 1s; } @keyframes ui-dot-status-pulse { to { opacity: 0; } }'
+  ])
+
+  assert.doesNotMatch(result.foundation, /ui-dot-status-pulse/u)
+
+  assert.match(result.parts.get('dot-status'), /@keyframes ui-dot-status-pulse/u)
+})
+
 const stripCssComments = css => css.replaceAll(/\/\*[\s\S]*?\*\//gu, '')
 
 const animationKeywords = new Set([

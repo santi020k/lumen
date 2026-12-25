@@ -3224,8 +3224,258 @@
       "name": "Particles",
       "type": "component",
       "category": "Layout",
-      "description": "A particles component.",
+      "description": "Deprecated: use DotField. A field of particles that drift behind content.",
       "files": ["packages/astro/components/Particles.astro", "packages/react/src/components.tsx"]
+    },
+    {
+      "name": "DotField",
+      "type": "component",
+      "category": "Layout",
+      "description": "Fills a hero or an empty area with a lattice of dots that a slow wave moves through. The dots keep clear of text and pictures, follow the pointer, and stay still under reduced motion.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotField } from '@santi020k/lumen-astro'",
+          "react": "import { DotField } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotField><h1>Every trip, on one map</h1></DotField>",
+          "react": "<DotField><h1>Every trip, on one map</h1></DotField>",
+          "elements": "<lumen-dot-field><h1>Every trip, on one map</h1></lumen-dot-field>"
+        },
+        "props": [
+          {
+            "name": "backdrop",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "calm",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "density",
+            "type": "low | medium | high",
+            "default": "medium"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotField.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-field.ts",
+        "packages/core/src/dot-regions.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotShape",
+      "type": "component",
+      "category": "Data display",
+      "description": "Draws short text, a number or an inline SVG mark in dots, optionally with an exact dot count. A new value sends the same dots to the new shape.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotShape } from '@santi020k/lumen-astro'",
+          "react": "import { DotShape } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotShape text=\"100\" />",
+          "react": "<DotShape text=\"100\" />",
+          "elements": "<lumen-dot-shape text=\"100\"></lumen-dot-shape>"
+        },
+        "props": [
+          {
+            "name": "text",
+            "type": "string"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "count",
+            "type": "number"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotShape.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-shape.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "DotStatus",
+      "type": "component",
+      "category": "Feedback",
+      "description": "A small loader made of dots that turn into a check or a cross. CSS animates it, so it works without JavaScript and inside buttons.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotStatus } from '@santi020k/lumen-astro'",
+          "react": "import { DotStatus } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotStatus status=\"pending\" label=\"Saving\" />",
+          "react": "<DotStatus status=\"pending\" label=\"Saving\" />",
+          "elements": "<lumen-dot-status status=\"pending\" label=\"Saving\"></lumen-dot-status>"
+        },
+        "props": [
+          {
+            "name": "status",
+            "type": "pending | success | error",
+            "default": "pending"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "pattern",
+            "type": "ripple | orbit | scan",
+            "default": "ripple"
+          },
+          {
+            "name": "size",
+            "type": "sm | md | lg",
+            "default": "md"
+          },
+          {
+            "name": "tone",
+            "type": "semantic | inherit",
+            "default": "semantic"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotStatus.astro",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-status.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles"]
+    },
+    {
+      "name": "DotSurface",
+      "type": "component",
+      "category": "Feedback",
+      "description": "Scatters a card or panel into dots while its content is pending, then settles the dots into the finished content or into the danger color. A label announces each change.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotSurface } from '@santi020k/lumen-astro'",
+          "react": "import { DotSurface } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotSurface status=\"pending\" label=\"Adding your card\"><Card>Lumen Pay •••• 4821</Card></DotSurface>",
+          "react": "<DotSurface status={status} label={statusLabel}><Card>Lumen Pay •••• 4821</Card></DotSurface>",
+          "elements": "<lumen-dot-surface status=\"pending\" label=\"Adding your card\"><lumen-card>Lumen Pay •••• 4821</lumen-card></lumen-dot-surface>"
+        },
+        "props": [
+          {
+            "name": "status",
+            "type": "pending | ready | error",
+            "default": "pending"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "tone",
+            "type": "brand | accent | neutral",
+            "default": "brand"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/DotSurface.astro",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-surface.ts",
+        "packages/core/src/dot-regions.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
+      "name": "MotionToggle",
+      "type": "component",
+      "category": "Actions",
+      "description": "Pauses every Lumen animation on the page and remembers the choice. It hides itself when the system already asks for reduced motion.",
+      "contract": {
+        "imports": {
+          "astro": "import { MotionToggle } from '@santi020k/lumen-astro'",
+          "react": "import { MotionToggle } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<MotionToggle />",
+          "react": "<MotionToggle />",
+          "elements": "<lumen-motion-toggle></lumen-motion-toggle>"
+        },
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Pause motion"
+          },
+          {
+            "name": "storageKey",
+            "type": "string",
+            "default": "lumen-motion"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/MotionToggle.astro",
+        "packages/astro/runtime/controllers/motion-toggle.ts",
+        "packages/react/src/motion-toggle.tsx",
+        "packages/elements/src/components/motion-toggle.ts",
+        "packages/core/src/motion-pause.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
     },
     {
       "name": "AnimatedNumber",
@@ -4223,7 +4473,7 @@
     {
       "name": "WorldMap",
       "type": "component",
-      "description": "An interactive dotted or solid world map with highlighted countries and location markers.",
+      "description": "An interactive dotted or solid world map with highlighted countries and location markers, and an optional entrance that assembles the dotted map.",
       "category": "Data display",
       "files": [
         "packages/astro/components/WorldMap.astro",

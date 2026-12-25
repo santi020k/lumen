@@ -858,6 +858,8 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(styles).toContain('.ui-particles')
     expect(styles).toContain('.ui-particles__particle')
     expect(styles).toContain('@keyframes ui-particle-drift')
+    expect(styles).toContain('.ui-dot-field__dots')
+    expect(styles).toContain('@keyframes ui-dot-status-pulse')
     expect(styles).toContain('.ui-scroll-reveal.is-revealed')
     expect(styles).toContain('.ui-sr-only')
     expect(styles).toContain('[data-theme$="-dark"]')
