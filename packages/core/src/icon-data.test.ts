@@ -26,18 +26,23 @@ test('static icon exports provide the canonical Lucide names', () => {
 
 test('generated static definitions and lazy modules cover the pinned catalog', async () => {
   const definitions = new Map(Object.entries(iconData))
-  const loaders = new Map(Object.entries(lumenIconLoaders))
+  const lazyDefinitions = new Map(
+    await Promise.all(
+      Object.entries(lumenIconLoaders).map(async ([name, load]) => [name, (await load()).default] as const)
+    )
+  )
 
   for (const [name, icon] of Object.entries(icons)) {
     if (!icon.name) throw new Error(`Missing catalog name for ${name}`)
 
     const definition = definitions.get(name)
-    const load = loaders.get(icon.name)
 
     expect(definition).toEqual(icon)
-    if (!load) throw new Error(`Missing lazy loader for ${icon.name}`)
+    expect(lazyDefinitions.get(icon.name)).toEqual(icon)
 
-    expect((await load()).default).toBe(definition)
+    // One object would mean one shared file. Vite's development server requests each lazy file by itself,
+    // so a page with one static icon would then make 2,200 requests.
+    expect(lazyDefinitions.get(icon.name)).not.toBe(definition)
   }
 
   expect(Object.keys(lumenIconLoaders).sort()).toEqual(
@@ -45,7 +50,8 @@ test('generated static definitions and lazy modules cover the pinned catalog', a
       .map(icon => icon.name)
       .sort()
   )
-})
+  // This test loads each of the 2,199 files.
+}, 30_000)
 
 test('consumers do not need the Lucide generator dependency', () => {
   expect(manifest).toHaveProperty(['devDependencies', '@lucide/icons'])
