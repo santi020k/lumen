@@ -318,6 +318,9 @@ matching Lumen primitives for likely hand-built dropdown, theme, dialog-focus, a
 behavior. These suggestions stay advisory because product-specific composition can be intentional.
 Astro runtime mount detection follows default-import aliases, including `default as` imports.
 Type-only imports, front matter example strings, and HTML comments do not establish a runtime mount.
+A layout that renders `SiteDocument` from `@santi020k/site` counts as mounted, because `SiteDocument`
+mounts `UIPrimitives` itself. Doctor reports a second `<UIPrimitives />` beside it, or in a route below
+it, as a duplicate.
 Publishable shared UI libraries are not required to load global styles. Private wrapper packages
 can declare `"lumen": { "styleOwnership": "consumer" }` when their applications own adapter CSS,
 or `"application"` when the package itself owns setup.
