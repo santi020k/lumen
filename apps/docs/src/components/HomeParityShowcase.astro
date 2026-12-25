@@ -24,26 +24,9 @@ const codeItems = [
     value: snippet.id
   }))
 ]
-
-const targets = [
-  { label: 'Web', detail: 'Astro · React · Web Components' },
-  { label: 'iOS & macOS', detail: 'SwiftUI' },
-  { label: 'Android', detail: 'Jetpack Compose' },
-  { label: 'iOS & Android', detail: 'React Native' },
-  { label: 'Rust', detail: 'Dioxus web, desktop & mobile' }
-] as const
 ---
 
 <div class="parity">
-  <ul class="parity__targets" aria-label="Platforms that implement this screen">
-    {targets.map(target => (
-      <li>
-        <strong>{target.label}</strong>
-        <span>{target.detail}</span>
-      </li>
-    ))}
-  </ul>
-
   <div class="parity__workspace">
     <figure class="parity__stage">
       <figcaption class="parity__stage-label">
@@ -149,38 +132,6 @@ const targets = [
     margin-top: var(--home-content-gap, 2.5rem);
   }
 
-  .parity__targets {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0;
-    margin: 0;
-    border-block: 1px solid hsl(var(--line));
-    padding: 0;
-    list-style: none;
-  }
-
-  .parity__targets li {
-    display: grid;
-    gap: .2rem;
-    padding: 1rem 1.25rem;
-  }
-
-  .parity__targets li + li {
-    border-inline-start: 1px solid hsl(var(--line));
-  }
-
-  .parity__targets strong {
-    color: hsl(var(--ink));
-    font-size: .95rem;
-    font-weight: 650;
-  }
-
-  .parity__targets span {
-    color: hsl(var(--ink-muted));
-    font-size: .78rem;
-    line-height: 1.45;
-  }
-
   .parity__workspace {
     display: grid;
     grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
@@ -246,22 +197,6 @@ const targets = [
   @media (max-width: 960px) {
     .parity__workspace {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .parity__targets {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .parity__targets li + li {
-      border-inline-start: 0;
-    }
-
-    .parity__targets li {
-      border-top: 1px solid hsl(var(--line));
-    }
-
-    .parity__targets li:nth-child(-n + 2) {
-      border-top: 0;
     }
   }
 </style>

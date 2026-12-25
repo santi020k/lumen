@@ -6,6 +6,9 @@ import {
   Card,
   Code,
   CodeTabs,
+  DotField,
+  DotShape,
+  DotSurface,
   Eyebrow,
   Hero,
   Icon,
@@ -14,13 +17,15 @@ import {
   Pill,
   RevealGroup,
   ScrollReveal,
-  Stat
+  Stat,
+  StatValue
 } from '@santi020k/lumen-astro'
 
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
+import DeferredDots from '../components/DeferredDots.astro'
 import HomeParityShowcase from '../components/HomeParityShowcase.astro'
-import HomePlaygroundDots from '../components/HomePlaygroundDots.astro'
+import HomePlatformDots from '../components/HomePlatformDots.astro'
 import HomeThemes from '../components/HomeThemes.astro'
 import HomeWorkbench from '../components/HomeWorkbench.astro'
 import { figmaCommunityFiles } from '../data/community'
@@ -142,7 +147,15 @@ const useCases = showcaseProjects.slice(0, 3)
       <div class="home-container home-proof__inner">
         <p>One system. Every surface.</p>
         <div class="home-proof__stats">
-          <Stat label="components" value={String(componentCount)} variant="bare" />
+          <Stat class="home-proof__count" label="components" variant="bare">
+            <StatValue>
+              <span class="home-proof__number" data-dots-still>{componentCount}</span>
+              <DeferredDots margin="0px">
+                <DotShape class="home-proof__number" count={componentCount} text={String(componentCount)} />
+              </DeferredDots>
+            </StatValue>
+            <span class="home-proof__note">Each dot is one component.</span>
+          </Stat>
           <Stat label="product platforms" value="4" variant="bare" />
           <Stat label="runtime lock-in" value="0" variant="bare" />
         </div>
@@ -162,6 +175,7 @@ const useCases = showcaseProjects.slice(0, 3)
         </div>
       </ScrollReveal>
 
+      <HomePlatformDots />
       <HomeParityShowcase />
     </section>
 
@@ -210,20 +224,28 @@ const useCases = showcaseProjects.slice(0, 3)
         </Card>
       </ScrollReveal>
       <figure class="home-ai__example">
-        <Image
-          alt="Fieldnote dashboard showing project progress and recent activity"
-          class="home-ai__shot home-ai__shot--light"
-          sizes="(min-width: 77rem) 74rem, 100vw"
-          src={getBenchmarkScreenshot('lumen', 'light')}
-          widths={[480, 960, 1440]}
-        />
-        <Image
-          alt="Fieldnote dashboard in its dark theme, showing project progress and recent activity"
-          class="home-ai__shot home-ai__shot--dark"
-          sizes="(min-width: 77rem) 74rem, 100vw"
-          src={getBenchmarkScreenshot('lumen', 'dark')}
-          widths={[480, 960, 1440]}
-        />
+        <div class="home-ai__build">
+          <div data-dots-still>
+            <Image
+              alt="Fieldnote dashboard showing project progress and recent activity"
+              class="home-ai__shot home-ai__shot--light"
+              sizes="(min-width: 77rem) 74rem, 100vw"
+              src={getBenchmarkScreenshot('lumen', 'light')}
+              widths={[480, 960, 1440]}
+            />
+            <Image
+              alt="Fieldnote dashboard in its dark theme, showing project progress and recent activity"
+              class="home-ai__shot home-ai__shot--dark"
+              sizes="(min-width: 77rem) 74rem, 100vw"
+              src={getBenchmarkScreenshot('lumen', 'dark')}
+              widths={[480, 960, 1440]}
+            />
+          </div>
+          {/* The screenshot comes together from loose dots once it has loaded and is on screen. */}
+          <DeferredDots margin="100px">
+            <DotSurface class="home-ai__surface" />
+          </DeferredDots>
+        </div>
         <figcaption>
           Claude Code built Fieldnote, a project tracker, with Lumen. We checked that saving a new
           project added it to the table and showed a confirmation.{' '}
@@ -234,7 +256,9 @@ const useCases = showcaseProjects.slice(0, 3)
 
     <section class="home-section home-container home-playgrounds" id="playgrounds" aria-labelledby="playgrounds-title">
       <div class="home-playgrounds__experience">
-        <HomePlaygroundDots />
+        <DeferredDots fallback>
+          <DotField backdrop />
+        </DeferredDots>
         <ScrollReveal animation="slide-up" class="home-playgrounds__copy">
           <Eyebrow>The Lumen playgrounds</Eyebrow>
           <h2 id="playgrounds-title">Great UI.<br /><span>In your hands.</span></h2>
@@ -462,24 +486,32 @@ const useCases = showcaseProjects.slice(0, 3)
   }
 
   .home-proof__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem 2.25rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 1.75rem clamp(1.5rem, 5vw, 4rem);
   }
 
   .home-proof__inner > p {
+    grid-column: 2 / -1;
+    align-self: end;
     margin: 0;
     color: hsl(var(--ink));
     font-family: var(--app-font-display), sans-serif;
-    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
     font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.15;
   }
 
   .home-proof__stats {
-    display: flex;
-    gap: clamp(1.5rem, 4vw, 3.5rem);
+    display: contents;
+  }
+
+  .home-proof :global(.home-proof__count) {
+    grid-row: 1 / -1;
+    grid-column: 1;
   }
 
   .home-proof__stats :global(.ui-stat-value) {
@@ -492,6 +524,29 @@ const useCases = showcaseProjects.slice(0, 3)
   .home-proof__stats :global(.ui-stat-label) {
     color: hsl(var(--ink-muted));
     font-size: .75rem;
+  }
+
+  /* The plain number and its dots share one box, so nothing moves when the dots take over. */
+  .home-proof :global(.home-proof__number) {
+    --ui-dot-shape-size: clamp(6.5rem, 17vw, 13rem);
+
+    display: inline-block;
+    color: hsl(var(--brand));
+    font-size: var(--ui-dot-shape-size);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .home-proof__note {
+    color: hsl(var(--ink-soft));
+    font-size: .875rem;
+  }
+
+  /* Without scripts or in forced colors the number is plain text, so there are no dots to explain. */
+  @media (scripting: none), (forced-colors: active) {
+    .home-proof__note {
+      display: none;
+    }
   }
 
   .home :global(.home-section) {
@@ -744,6 +799,14 @@ const useCases = showcaseProjects.slice(0, 3)
     grid-column: 1 / -1;
     gap: 1rem;
     margin: 0;
+  }
+
+  .home-ai__build {
+    min-width: 0;
+  }
+
+  .home-ai__example :global(.home-ai__surface) {
+    border-radius: var(--ui-radius-lg);
   }
 
   .home-ai__example :global(img) {
@@ -1094,10 +1157,14 @@ const useCases = showcaseProjects.slice(0, 3)
   }
 
   @media (max-width: 440px) {
-    .home-proof__stats {
-      width: 100%;
-      justify-content: space-between;
-      gap: .8rem;
+    .home-proof__inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .home-proof__inner > p,
+    .home-proof :global(.home-proof__count) {
+      grid-column: 1 / -1;
+      grid-row: auto;
     }
   }
 </style>
