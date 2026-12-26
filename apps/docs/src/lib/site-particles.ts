@@ -193,13 +193,12 @@ export const initSiteArt = () => {
     overlay.style.cssText = `position:fixed;pointer-events:none;z-index:12;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;object-fit:contain`
     document.body.append(overlay)
     const duration = 720
-    const entrance = preview.animate(
-      [
-        { opacity: 0, transform: 'scale(.94)' },
-        { opacity: 1, transform: 'scale(1)' }
-      ],
-      { duration: 380, delay: 280, fill: 'backwards' }
-    )
+    // Focus can cancel the entrance between pointerdown and pointerup. Keep controls in place.
+    const entrance = preview.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: 380,
+      delay: 280,
+      fill: 'backwards'
+    })
     const reveal = overlay.animate(
       [
         { opacity: 0.85, transform: 'scale(.5)' },
