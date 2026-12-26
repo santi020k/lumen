@@ -7,9 +7,11 @@ import '../styles/components/field.css'
 import {
   getLumenFieldErrors,
   type LumenFieldControl,
+  type LumenFieldSpan,
   type LumenFormErrorInput,
   normalizeLumenFormErrors,
-  resolveLumenAstroProps
+  resolveLumenAstroProps,
+  resolveLumenFieldSpan
 } from '@santi020k/lumen-core'
 
 import FieldError from './FieldError.astro'
@@ -35,6 +37,8 @@ interface Props extends HTMLAttributes<'div'> {
   name?: string
   /** With `label`: marks the label and passes `required` to the control. */
   required?: boolean
+  /** Share of the row inside a FieldGroup. Defaults to `full`. */
+  span?: LumenFieldSpan
 }
 
 const {
@@ -50,6 +54,7 @@ const {
   label,
   name,
   required = false,
+  span,
   ...rest
 } = Astro.props
 
@@ -107,6 +112,7 @@ const content = label && !usage.wired ? await Astro.slots.render('default') : wi
   data-ui-field
   data-ui-field-control={usage.wired ? id : controlId}
   data-ui-field-describedby={fieldDescribedBy}
+  data-ui-field-span={resolveLumenFieldSpan(span)}
   {...passthrough}
 >
   {label ?

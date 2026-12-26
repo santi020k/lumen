@@ -67,6 +67,34 @@ class PhoneAccessibilityTest {
     }
 
     @Test
+    fun phoneInputKeepsItsNamesAndErrorUnderAFormLook() {
+        val country = LumenPhoneCountry("US", "+1", "United States")
+
+        composeRule.setContent {
+            LumenTheme {
+                LumenFormAppearance(LumenFieldVariant.Filled, LumenLabelPlacement.Inside) {
+                    LumenPhoneInput(
+                        value = LumenPhoneNumber.empty(country),
+                        onValueChange = {},
+                        label = "Contact number",
+                        countries = listOf(country),
+                        errorMessage = "Contact number is invalid"
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Contact number").assertExists()
+        composeRule.onNodeWithContentDescription("Country code, United States, +1").assertExists()
+        composeRule.onNode(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.Error,
+                "Contact number is invalid"
+            ) and SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
+        ).assertExists()
+    }
+
+    @Test
     fun disablingAnOpenPhoneCountryPickerDismissesItsSheetWithoutReopening() {
         val country = LumenPhoneCountry("US", "+1", "United States")
         val enabled = mutableStateOf(true)

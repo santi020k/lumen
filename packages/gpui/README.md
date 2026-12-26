@@ -262,29 +262,82 @@ let mode = Segmented::new("view")
     .on_value_change(|value, _, _| println!("Selected {value}"));
 ```
 
-| Component         | Usage                                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| `Button`          | Choose a variant, tone and size. Give icon-only actions an `aria_label`.                                    |
-| `DropdownMenu`    | Supply a `Button` and `DropdownMenuItem` actions with optional status, checked and disabled states.         |
-| `Segmented`       | Use the same `SelectOption` values in the full and compact layouts.                                         |
-| `Switch`          | Supply `checked` and handle the next state in `on_change`.                                                  |
-| `Input`           | Keep an `InputState` in the view and set `visual_size` with `ControlSize`.                                  |
-| `Card`            | Set the density and variant. Use `on_click` and `aria_label` for a whole-card action.                       |
-| `Tree`            | Supply stable node IDs, expanded branches and a selected leaf. Handle `on_expanded_change` and `on_select`. |
-| `SidebarItem`     | Mark a destination as current and add a description, icon or badge.                                         |
-| `Badge`           | Pair a short label with a variant and an optional dot.                                                      |
-| `Spinner`         | Give it a label to announce progress or leave it decorative beside visible text.                            |
-| `Progress`        | Pass a value, maximum and optional value label.                                                             |
-| `StatusDot`       | Set a tone and provide a label if nearby text doesn't name the state.                                       |
-| `Empty`           | Provide a title, description and an optional action.                                                        |
-| `Alert`           | Present a status or error with a title, description and optional icon.                                      |
-| `Eyebrow`         | Add a short label above a heading or group.                                                                 |
-| `Kbd`             | Show a key or shortcut.                                                                                     |
-| `ImageComparison` | Show a pair of images in reveal, overlay, side-by-side or single-image mode.                                |
-| `StepNavigation`  | Step through an ordered collection and announce the current position.                                       |
-| `Filmstrip`       | Pick a frame from a horizontal row of labeled thumbnails.                                                   |
-| `ChangeMinimap`   | Show the visible region of a document and jump to a change.                                                 |
-| `CodeDiff`        | Display a read-only unified diff with line numbers and inline highlights.                                   |
+| Component          | Usage                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `Button`           | Choose a variant, tone and size. Give icon-only actions an `aria_label`.                                    |
+| `DropdownMenu`     | Supply a `Button` and `DropdownMenuItem` actions with optional status, checked and disabled states.         |
+| `Segmented`        | Use the same `SelectOption` values in the full and compact layouts.                                         |
+| `Switch`           | Supply `checked` and handle the next state in `on_change`.                                                  |
+| `Input`            | Keep an `InputState` in the view. Set `visual_size`, `field_variant` and `invalid` as needed.               |
+| `LumenFieldSet`    | Join related inputs in one frame. Give an item a half or third row with `span`.                             |
+| `LumenFormSection` | Set a title and description beside the fields. Pass `divider(false)` to the last section.                   |
+| `LumenFormActions` | Close a form with its buttons and an announced `status`.                                                    |
+| `Card`             | Set the density and variant. Use `on_click` and `aria_label` for a whole-card action.                       |
+| `Tree`             | Supply stable node IDs, expanded branches and a selected leaf. Handle `on_expanded_change` and `on_select`. |
+| `SidebarItem`      | Mark a destination as current and add a description, icon or badge.                                         |
+| `Badge`            | Pair a short label with a variant and an optional dot.                                                      |
+| `Spinner`          | Give it a label to announce progress or leave it decorative beside visible text.                            |
+| `Progress`         | Pass a value, maximum and optional value label.                                                             |
+| `StatusDot`        | Set a tone and provide a label if nearby text doesn't name the state.                                       |
+| `Empty`            | Provide a title, description and an optional action.                                                        |
+| `Alert`            | Present a status or error with a title, description and optional icon.                                      |
+| `Eyebrow`          | Add a short label above a heading or group.                                                                 |
+| `Kbd`              | Show a key or shortcut.                                                                                     |
+| `ImageComparison`  | Show a pair of images in reveal, overlay, side-by-side or single-image mode.                                |
+| `StepNavigation`   | Step through an ordered collection and announce the current position.                                       |
+| `Filmstrip`        | Pick a frame from a horizontal row of labeled thumbnails.                                                   |
+| `ChangeMinimap`    | Show the visible region of a document and jump to a change.                                                 |
+| `CodeDiff`         | Display a read-only unified diff with line numbers and inline highlights.                                   |
+
+### Form looks
+
+`field_variant` changes how an `Input` draws its frame. `Outline` is the default box, `Filled` is
+tinted with a line along the bottom, `Underline` is only a line, and `Quiet` shows no frame until
+the field is hovered or focused. Every look keeps its focus and `invalid` state visible. Color is
+the only sign an invalid field gives, so explain the problem in text beside it.
+
+`LumenFieldSet` joins related inputs in one frame. Each label sits above its text inside the frame
+and names the input. Half and third spans move to the next row when the form gets narrow.
+
+`LumenFormSection` puts a title and description beside its fields from about 640 px of width, and
+above them otherwise. Pass `divider(false)` to the last one. `LumenFormActions` announces its status
+politely and keeps the buttons at the end of the row. `sticky(true)` adds the background and
+hairline for a bar under a scrolling form. Place that bar outside the scrolling element.
+
+```rust
+use gpui_kit::{Entity, ParentElement as _};
+use lumen_gpui::{
+    Button, Input, InputState, LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant,
+    LumenFormActions, LumenFormSection,
+};
+
+fn shipping(city: &Entity<InputState>, code: &Entity<InputState>) -> LumenFormSection {
+    LumenFormSection::new("shipping", "Shipping address")
+        .description("Where we send the order.")
+        .divider(false)
+        .child(
+            LumenFieldSet::new("address")
+                .legend("Address")
+                .field(LumenFieldSetItem::new("City", Input::new(city)).span(LumenFieldSpan::Half))
+                .field(
+                    LumenFieldSetItem::new("Postal code", Input::new(code))
+                        .span(LumenFieldSpan::Half),
+                ),
+        )
+}
+
+fn note(state: &Entity<InputState>) -> Input {
+    Input::new(state)
+        .field_variant(LumenFieldVariant::Filled)
+        .aria_label("Delivery note")
+}
+
+fn actions() -> LumenFormActions {
+    LumenFormActions::new("actions")
+        .status("Unsaved changes")
+        .child(Button::new("save").label("Save"))
+}
+```
 
 ### Reviewing images
 

@@ -141,6 +141,22 @@ For a React `Combobox` that submits one predefined option, use `mode="select"`. 
 library needs a ref to the underlying select. Verify the submitted value, reset, validation
 and keyboard selection after filtering. For editable free text, keep the default mode.
 
+## Form looks and layout
+
+Choose a look per form instead of restyling controls. Set `fieldVariant` (`outline`, `filled`,
+`underline`, `quiet`) and `labelPlacement` (`top`, `inside`, `start`) once on `Form`, or
+`data-ui-field-variant` and `data-ui-label-placement` on another container and on the native form in
+Elements. Don't repeat them on each field, and don't write CSS for `.ui-input`. Keep one look per
+form. `quiet` is only for editing content that already exists. A placeholder never replaces a label.
+
+- Group short related fields, such as card details, in `FieldGroup` with `span="half"` on `Field`.
+- Split a long form with `FormSection`, and end it with `FormActions`. Add `sticky` when the form is
+  taller than the screen.
+- Show three or more described options as `RadioCard` or `CheckboxCard` rows in `ChoiceList`. Use
+  `variant="tile"` when an icon helps people choose and `variant="chip"` for short labels.
+- For one question per step or a form written as sentences, install `question-form` or
+  `sentence-form` instead of building it. See the [form recipes](form-recipes.md).
+
 <a id="compose-a-v6-interface"></a>
 
 ## Compose an interface

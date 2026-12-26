@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
@@ -232,6 +233,42 @@ fun LumenPhoneNumberView(value: LumenPhoneNumber, modifier: Modifier = Modifier)
     }
 }
 
+/** The flag, calling code and chevron that open the country picker. */
+@Composable
+private fun LumenPhoneCountryTrigger(
+    country: LumenPhoneCountry,
+    description: String,
+    enabled: Boolean,
+    minHeight: Dp,
+    horizontalPadding: Dp,
+    onClick: () -> Unit
+) {
+    val colors = LocalLumenTheme.current.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+
+    Row(
+        modifier = Modifier
+            .hoverable(interaction, enabled = enabled)
+            .background(if (hovered && enabled) colors.surfaceMuted else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .heightIn(min = minHeight)
+            .padding(horizontal = horizontalPadding)
+            .semantics { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        LumenCountryFlag(country.regionCode, contentDescription = null)
+        Text(country.callingCode)
+        Icon(
+            painter = lumenIconPainter(LumenPhoneIcons.ChevronDown),
+            contentDescription = null,
+            modifier = Modifier.size(12.dp),
+            tint = colors.inkMuted
+        )
+    }
+}
+
 /**
  * Presents a controlled phone editor with a searchable country sheet and metadata-backed
  * formatting and validation.
@@ -258,8 +295,6 @@ fun LumenPhoneInput(
 ) {
     val colors = LocalLumenTheme.current.colors
     var numberFocused by remember { mutableStateOf(false) }
-    val countryInteraction = remember { MutableInteractionSource() }
-    val countryHovered by countryInteraction.collectIsHoveredAsState()
     var pickerVisible by rememberSaveable { mutableStateOf(false) }
     var countryQuery by rememberSaveable { mutableStateOf("") }
     val availableCountries = countries ?: remember(locale) { LumenPhoneCountries.all(locale) }
@@ -291,6 +326,18 @@ fun LumenPhoneInput(
         }
     }
 
+    val onNumberChange: (String) -> Unit = { input ->
+        onValueChange(
+            resolveLumenPhoneInputValue(
+                availableCountries,
+                displayValue.country,
+                input,
+                locale
+            )
+        )
+    }
+    val countryDescription = "$countrySelectorLabel, ${displayValue.country.displayName}, ${displayValue.country.callingCode}"
+
     LumenFieldGroup(
         label = label,
         modifier = modifier,
@@ -298,7 +345,30 @@ fun LumenPhoneInput(
         errorMessage = effectiveError,
         required = required
     ) {
-        Row(
+        if (lumenUsesFormLook()) {
+            // The input group follows the field look and holds the label inside its frame.
+            LumenInputGroup(
+                value = displayValue.nationalNumber,
+                onValueChange = onNumberChange,
+                label = numberLabel,
+                modifier = Modifier.fillMaxWidth(),
+                leading = {
+                    LumenPhoneCountryTrigger(
+                        country = displayValue.country,
+                        description = countryDescription,
+                        enabled = pickerEnabled,
+                        minHeight = 24.dp,
+                        horizontalPadding = 0.dp,
+                        onClick = { pickerVisible = true }
+                    )
+                },
+                invalid = effectiveError != null,
+                invalidLabel = effectiveError ?: invalidNumberMessage,
+                readOnly = readOnly,
+                enabled = enabled,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+            )
+        } else Row(
             modifier = Modifier.fillMaxWidth()
                 .alpha(if (enabled) 1f else 0.55f)
                 .clip(RoundedCornerShape(LumenRadius.Sm))
@@ -307,41 +377,18 @@ fun LumenPhoneInput(
             horizontalArrangement = Arrangement.spacedBy(0.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier
-                    .hoverable(countryInteraction, enabled = pickerEnabled)
-                    .background(if (countryHovered && pickerEnabled) colors.surfaceMuted else androidx.compose.ui.graphics.Color.Transparent)
-                    .clickable(enabled = pickerEnabled, role = Role.Button) { pickerVisible = true }
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = LumenSpacing.Md)
-                    .semantics {
-                        contentDescription = "$countrySelectorLabel, ${displayValue.country.displayName}, ${displayValue.country.callingCode}"
-                    },
-                horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                LumenCountryFlag(displayValue.country.regionCode, contentDescription = null)
-                Text(displayValue.country.callingCode)
-                Icon(
-                    painter = lumenIconPainter(LumenPhoneIcons.ChevronDown),
-                    contentDescription = null,
-                    modifier = Modifier.size(12.dp),
-                    tint = colors.inkMuted
-                )
-            }
+            LumenPhoneCountryTrigger(
+                country = displayValue.country,
+                description = countryDescription,
+                enabled = pickerEnabled,
+                minHeight = 56.dp,
+                horizontalPadding = LumenSpacing.Md,
+                onClick = { pickerVisible = true }
+            )
             Box(Modifier.width(1.dp).heightIn(min = 56.dp).background(colors.line))
             OutlinedTextField(
                 value = displayValue.nationalNumber,
-                onValueChange = { input ->
-                    onValueChange(
-                        resolveLumenPhoneInputValue(
-                            availableCountries,
-                            displayValue.country,
-                            input,
-                            locale
-                        )
-                    )
-                },
+                onValueChange = onNumberChange,
                 modifier = Modifier
                     .weight(1f)
                     .onFocusChanged { numberFocused = it.isFocused }

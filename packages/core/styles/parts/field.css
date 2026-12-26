@@ -70,3 +70,38 @@
     color: hsl(var(--danger));
   }
 }
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    .ui-field {
+      --_ui-field-inside-height: max(3.5rem, calc(var(--ui-density-control-height, 2.5rem) + 1rem));
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="start"]) to ([data-ui-label-placement], .ui-field-group) {
+    .ui-field {
+      grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="start"]) to ([data-ui-label-placement], .ui-field-group) {
+    .ui-field > :where(*) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="start"]) to ([data-ui-label-placement], .ui-field-group) {
+    @container ui-label-placement (min-width: 25rem) {
+      .ui-field:has(> .ui-label) > :where(*) {
+        grid-column: 2;
+      }
+    }
+  }
+}

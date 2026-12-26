@@ -536,6 +536,27 @@ as the second argument for lists, numbers, checkboxes or nested values. `DialogF
 `validate` and `messages` too. For steps, repeatable rows or draft tracking, use the
 [workflow hooks](../../docs/powerful-forms.md).
 
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and
+`labelPlacement` (`top`, `inside` or `start`). Another container takes `data-ui-field-variant` and
+`data-ui-label-placement`. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
+rows. The four are also in the `/server` entry. Import `styles/components/field-group.css` and the
+matching file for each one you use. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```tsx
+;<Form fieldVariant="underline">
+  <FormSection title="Profile" description="People see this on your public page.">
+    <Field>
+      <Label htmlFor="name">Name</Label>
+      <Input id="name" name="name" />
+    </Field>
+  </FormSection>
+  <FormActions status={dirty ? 'Unsaved changes' : ''} sticky>
+    <Button type="submit">Save changes</Button>
+  </FormActions>
+</Form>
+```
+
 `useFormValidation` fills each `FieldError` on an invalid submit and focuses the first invalid
 control. The browser's own validation bubble appears only when that control's `FieldError` shows no
 message, so the two never repeat each other. A marked control is checked again on every edit.
@@ -2302,7 +2323,7 @@ import '@santi020k/lumen-react/styles/components/radio-group.css'
 ```
 
 Use `CheckboxGroup` with `CheckboxCard` for independent choices. Both support `outline`
-(default) and `soft`, `invalid`, `disabled`, `required`, and native input props. `className`
+(default), `soft`, `tile` (a large icon over the text) and `chip` (a pill for a short label), `invalid`, `disabled`, `required`, and native input props. `className`
 styles the card; the `ref`, `id`, ARIA and remaining input props reach the native input.
 `icon` is decorative, and children are supplementary metadata. Keep all supplied content
 non-interactive. Labels and descriptions receive stable generated IDs; caller-supplied ARIA

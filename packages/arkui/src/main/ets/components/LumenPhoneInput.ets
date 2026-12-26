@@ -1,5 +1,7 @@
 import { i18n } from '@kit.LocalizationKit'
+import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenSpacing } from '../tokens/Tokens.generated'
+import { LumenFieldVariant, LumenLabelPlacement, lumenFieldEdgeColor, lumenFieldLabelInside, lumenFieldSetFill } from './FormAppearance'
 import { LumenFormOption, lumenFormEditable } from './FormControls'
 import { LumenAutocomplete } from './LumenAutocomplete'
 import { LumenFieldGroup } from './LumenFieldGroup'
@@ -21,12 +23,23 @@ export struct LumenPhoneInput {
   @Prop placeholder: string = ''
   @Prop isDisabled: boolean = false
   @Prop readOnly: boolean = false
+  @Prop fieldVariant: LumenFieldVariant = LumenFieldVariant.Outline
+  @Prop labelPlacement: LumenLabelPlacement = LumenLabelPlacement.Top
+  /** Draws the country and the number as two stacked `LumenFieldSet` cells. */
+  @Prop inFieldSet: boolean = false
   onValueChange: (value: LumenPhoneNumber) => void = (_value: LumenPhoneNumber) => {}
   @State private countryQuery: string = ''
+  @State private numberFocused: boolean = false
   private lastCountry: string = ''
   private lastLocale: string = ''
+  @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
 
   aboutToAppear(): void { this.valueChanged() }
+  private labelInside(): boolean { return lumenFieldLabelInside(this.label, this.labelPlacement, this.inFieldSet) }
+  /** The country label stays above its input when the phone label sits beside both. */
+  private countryPlacement(): LumenLabelPlacement {
+    return this.labelPlacement === LumenLabelPlacement.Inside ? LumenLabelPlacement.Inside : LumenLabelPlacement.Top
+  }
   private effectiveValue(): LumenPhoneNumber {
     if (lumenPhoneCountries(this.countries).some(country => country.regionCode === this.value.country.regionCode)) return this.value
     return lumenResolvePhoneInput(this.value.country.regionCode, this.value.nationalNumber, this.countries)
@@ -68,27 +81,58 @@ export struct LumenPhoneInput {
     return value
   }
 
+  @Builder
+  countryControl() {
+    LumenAutocomplete({ label: this.countryLabel, value: this.effectiveValue().country.regionCode,
+      query: this.countryQuery, options: this.options(), isDisabled: this.isDisabled, readOnly: this.readOnly,
+      fieldVariant: this.fieldVariant, labelPlacement: this.countryPlacement(), inFieldSet: this.inFieldSet,
+      onQueryChange: (query: string) => { if (lumenFormEditable(this.isDisabled, this.readOnly)) this.countryQuery = query },
+      onValueChange: (country: string) => {
+        if (lumenFormEditable(this.isDisabled, this.readOnly)) {
+          const next = this.formatPartial(lumenChangePhoneCountry(this.effectiveValue(), country, this.countries))
+          this.countryQuery = this.countryName(next.country)
+          this.onValueChange(next)
+        }
+      } })
+  }
+
+  @Builder
+  numberControl() {
+    LumenFormInput({ label: this.label, value: this.effectiveValue().nationalNumber, inputType: InputType.PhoneNumber,
+      description: this.description, errorMessage: this.validation(), placeholder: this.placeholder,
+      isDisabled: this.isDisabled, readOnly: this.readOnly,
+      fieldVariant: this.fieldVariant, labelInside: this.labelInside(), frameless: this.inFieldSet,
+      onInputFocus: () => { this.numberFocused = true },
+      onInputBlur: () => { this.numberFocused = false },
+      onValueChange: (input: string) => {
+        if (lumenFormEditable(this.isDisabled, this.readOnly)) {
+          this.onValueChange(this.formatPartial(lumenResolvePhoneInput(this.effectiveValue().country.regionCode, input, this.countries)))
+        }
+      } })
+  }
+
   build() {
-    LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.validation() }) {
-      Column({ space: LumenSpacing.sm }) {
-        LumenAutocomplete({ label: this.countryLabel, value: this.effectiveValue().country.regionCode,
-          query: this.countryQuery, options: this.options(), isDisabled: this.isDisabled, readOnly: this.readOnly,
-          onQueryChange: (query: string) => { if (lumenFormEditable(this.isDisabled, this.readOnly)) this.countryQuery = query },
-          onValueChange: (country: string) => {
-            if (lumenFormEditable(this.isDisabled, this.readOnly)) {
-              const next = this.formatPartial(lumenChangePhoneCountry(this.effectiveValue(), country, this.countries))
-              this.countryQuery = this.countryName(next.country)
-              this.onValueChange(next)
-            }
-          } })
-        LumenFormInput({ label: this.label, value: this.effectiveValue().nationalNumber, inputType: InputType.PhoneNumber,
-          description: this.description, errorMessage: this.validation(), placeholder: this.placeholder,
-          isDisabled: this.isDisabled, readOnly: this.readOnly, onValueChange: (input: string) => {
-            if (lumenFormEditable(this.isDisabled, this.readOnly)) {
-              this.onValueChange(this.formatPartial(lumenResolvePhoneInput(this.effectiveValue().country.regionCode, input, this.countries)))
-            }
-          } })
-      }.width('100%')
+    if (this.inFieldSet) {
+      Column({ space: 1 }) {
+        Column() { this.countryControl() }
+          .width('100%').backgroundColor(lumenFieldSetFill(this.lumenTheme.colors, this.fieldVariant))
+        Column() {
+          LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.validation(),
+            labelVisible: !this.labelInside(), inFieldSet: true, controlFocused: this.numberFocused }) {
+            this.numberControl()
+          }
+        }
+        .width('100%').backgroundColor(lumenFieldSetFill(this.lumenTheme.colors, this.fieldVariant))
+      }
+      .width('100%').backgroundColor(lumenFieldEdgeColor(this.lumenTheme.colors))
+    } else {
+      LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.validation(),
+        labelPlacement: this.labelPlacement, labelVisible: !this.labelInside() }) {
+        Column({ space: LumenSpacing.sm }) {
+          this.countryControl()
+          this.numberControl()
+        }.width('100%')
+      }
     }
   }
 }

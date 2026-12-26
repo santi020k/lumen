@@ -759,6 +759,27 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         (
+            "choice-list-default",
+            rsx! {
+                ChoiceList { legend: "Delivery",
+                    span { "Standard" }
+                    span { "Express" }
+                }
+            },
+        ),
+        (
+            "choice-list-disabled-class",
+            rsx! {
+                ChoiceList { aria_label: "Topics", class: "extra", disabled: true,
+                    span { "Design" }
+                }
+            },
+        ),
+        (
+            "choice-list-no-legend",
+            rsx! { ChoiceList { legend: "", "Choices" } },
+        ),
+        (
             "radio-group-class-disabled",
             rsx! {
                 RadioGroup { aria_label: "Plan", class: "extra", disabled: true,
@@ -881,6 +902,66 @@ fn cases() -> Vec<(&'static str, Element)> {
             },
         ),
         (
+            "field-group-class-disabled",
+            rsx! {
+                FieldGroup {
+                    aria_label: "Address",
+                    class: "extra",
+                    disabled: true,
+                    id: "address",
+                    Field { "Street" }
+                }
+            },
+        ),
+        (
+            "field-group-default",
+            rsx! {
+                FieldGroup { legend: "Card details",
+                    Field { control_id: "card-number",
+                        Label { r#for: "card-number", "Card number" }
+                        Input { id: "card-number" }
+                    }
+                    Field { control_id: "card-expiry", span: FieldSpan::Half,
+                        Label { r#for: "card-expiry", "Expiry" }
+                        Input { id: "card-expiry" }
+                    }
+                    Field { control_id: "card-code", span: FieldSpan::Half,
+                        Label { r#for: "card-code", "Code" }
+                        Input { id: "card-code" }
+                    }
+                }
+            },
+        ),
+        (
+            "field-group-no-legend",
+            rsx! { FieldGroup { legend: "", "Fields" } },
+        ),
+        (
+            "form-actions-default",
+            rsx! {
+                FormActions {
+                    Button { r#type: "submit", "Save" }
+                }
+            },
+        ),
+        (
+            "form-actions-empty-status",
+            rsx! { FormActions { status: "", "Save" } },
+        ),
+        (
+            "form-actions-sticky-status-class",
+            rsx! {
+                FormActions {
+                    class: "extra",
+                    id: "actions",
+                    status: "Unsaved changes",
+                    sticky: true,
+                    Button { r#type: "reset", variant: ButtonVariant::Ghost, "Discard" }
+                    Button { r#type: "submit", "Save changes" }
+                }
+            },
+        ),
+        (
             "form-busy-override",
             rsx! { Form { aria_busy: false, status: FormStatus::Submitting, "Saving" } },
         ),
@@ -904,6 +985,71 @@ fn cases() -> Vec<(&'static str, Element)> {
         (
             "form-error",
             rsx! { Form { status: FormStatus::Error, "Failed" } },
+        ),
+        (
+            "form-field-variant-filled",
+            rsx! { Form { field_variant: FieldVariant::Filled, "Fields" } },
+        ),
+        (
+            "form-field-variant-outline",
+            rsx! { Form { field_variant: FieldVariant::Outline, "Fields" } },
+        ),
+        (
+            "form-field-variant-quiet",
+            rsx! { Form { field_variant: FieldVariant::Quiet, "Fields" } },
+        ),
+        (
+            "form-field-variant-underline",
+            rsx! { Form { field_variant: FieldVariant::Underline, "Fields" } },
+        ),
+        (
+            "form-filled-inside",
+            rsx! {
+                Form {
+                    class: "extra",
+                    enhance: true,
+                    field_variant: FieldVariant::Filled,
+                    label_placement: LabelPlacement::Inside,
+                    "Fields"
+                }
+            },
+        ),
+        (
+            "form-label-placement-inside",
+            rsx! { Form { label_placement: LabelPlacement::Inside, "Fields" } },
+        ),
+        (
+            "form-label-placement-start",
+            rsx! { Form { label_placement: LabelPlacement::Start, "Fields" } },
+        ),
+        (
+            "form-label-placement-top",
+            rsx! { Form { label_placement: LabelPlacement::Top, "Fields" } },
+        ),
+        (
+            "form-section-default",
+            rsx! {
+                FormSection { title: "Profile",
+                    Field { "Name" }
+                }
+            },
+        ),
+        (
+            "form-section-empty-description",
+            rsx! { FormSection { description: "", heading_level: 9, title: "Contact", "Fields" } },
+        ),
+        (
+            "form-section-options",
+            rsx! {
+                FormSection {
+                    class: "extra",
+                    description: "People see this on your public page.",
+                    heading_level: 3,
+                    id: "profile",
+                    title: "Profile",
+                    Field { "Name" }
+                }
+            },
         ),
         (
             "form-submitting",

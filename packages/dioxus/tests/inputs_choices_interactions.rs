@@ -785,6 +785,36 @@ fn checkbox_card_in_a_disabled_group_ignores_clicks_and_keys() {
     assert_eq!(harness.checked("security"), "false");
 }
 
+fn choice_list_app() -> Element {
+    let mut disabled = use_signal(|| false);
+
+    rsx! {
+        ChoiceList { disabled: disabled(), legend: "Topics",
+            CheckboxCard {
+                label: "Design",
+                value: "design",
+                onchange: move |checked: bool| {
+                    log(format!("change:{checked}"));
+                    disabled.set(true);
+                },
+            }
+        }
+    }
+}
+
+#[test]
+fn a_choice_list_row_stops_toggling_once_the_list_is_disabled() {
+    let mut harness = Harness::new(choice_list_app);
+
+    harness.click(0);
+    assert_eq!(take_log(), ["change:true"]);
+
+    harness.click(0);
+    harness.key_up(0, space());
+    assert_quiet("nothing changed");
+    assert_eq!(harness.checked("design"), "true");
+}
+
 fn checkbox_card_controlled_app() -> Element {
     rsx! {
         CheckboxCard {

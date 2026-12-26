@@ -1,0 +1,18 @@
+---
+import { Field, Form, Input, Label, Stack, Textarea } from '@santi020k/lumen-astro'
+---
+
+<Stack gap="xl">
+  <Form aria-label="Labels inside the field" labelPlacement="inside">
+    <Field><Label for="inside-name">Full name</Label><Input id="inside-name" name="name" value="Ada Lovelace" /></Field>
+    <Field><Label for="inside-notes">Delivery notes</Label><Textarea id="inside-notes" name="notes" /></Field>
+  </Form>
+  <Form aria-label="Labels beside the field" fieldVariant="filled" labelPlacement="start">
+    <Field><Label for="start-name">Full name</Label><Input id="start-name" name="name" value="Ada Lovelace" /></Field>
+    <Field>
+      <Label for="start-email">Email</Label>
+      <Input aria-describedby="start-email-hint" id="start-email" name="email" type="email" />
+      <p data-ui-field-hint id="start-email-hint">We only use this for receipts.</p>
+    </Field>
+  </Form>
+</Stack>

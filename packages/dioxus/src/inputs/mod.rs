@@ -12,6 +12,7 @@ mod character_count_graphemes;
 mod checkbox_group;
 mod combobox;
 mod error_summary;
+mod form_layout;
 mod inline_edit;
 mod input_form;
 mod input_form_errors;
@@ -52,8 +53,12 @@ pub use checkbox_group::{
 };
 pub use combobox::{Combobox, ComboboxMode, ComboboxProps};
 pub use error_summary::{ErrorSummary, ErrorSummaryProps};
+pub use form_layout::{
+    ChoiceList, ChoiceListProps, FieldGroup, FieldGroupProps, FormActions, FormActionsProps,
+    FormSection, FormSectionProps,
+};
 pub use inline_edit::{InlineEdit, InlineEditChangeDetail, InlineEditLabels, InlineEditProps};
-pub use input_form::{Form, FormProps, FormStatus};
+pub use input_form::{FieldVariant, Form, FormProps, FormStatus, LabelPlacement};
 pub use input_form_errors::{FormErrors, FormFieldError};
 pub use input_group::{InputGroup, InputGroupProps};
 pub use input_otp::{

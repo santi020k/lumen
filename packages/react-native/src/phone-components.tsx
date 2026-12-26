@@ -15,10 +15,31 @@ import {
   type LumenPhoneNumber,
   loadLumenPhoneEngine
 } from '@santi020k/lumen-core/phone-loader'
-import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { FlatList, Image, Pressable, Text, TextInput, type TextStyle, View, type ViewProps } from 'react-native'
+import {
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react'
+import {
+  FlatList,
+  Image,
+  Pressable,
+  Text,
+  TextInput,
+  type TextStyle,
+  View,
+  type ViewProps,
+  type ViewStyle
+} from 'react-native'
 
 import { LumenFieldGroup } from './additional-components.js'
+import { type LumenFieldFrame, useLumenFieldFrame } from './field-frame-hook.js'
+import { LumenFieldFrameLabel } from './field-layout.js'
 import { LumenSearchField } from './form-components.js'
 import { LumenStaticIcon } from './icon-primitives.js'
 import { LumenSheet } from './overlay-components.js'
@@ -57,6 +78,7 @@ export interface LumenCountryFlagProps {
 }
 
 const flagFrame = { borderRadius: 2, height: 18, width: 24 } as const
+const phoneControlMinHeight = 44
 
 /**
  * Loads a region's flag and returns it once it has arrived. Until then, or if it can't load, the
@@ -253,6 +275,69 @@ const phoneBorderToken = (error: string | undefined, focused: boolean): 'danger'
   return focused ? 'brand' : 'line'
 }
 
+interface PhoneFieldFrameProps {
+  children: (frame: LumenFieldFrame) => ReactNode
+  enabled: boolean
+  error: string | undefined
+  focused: boolean
+  readOnly: boolean
+}
+
+/** The frame around the country and the number. It keeps the phone field's own box until a form look applies. */
+const PhoneFieldFrame = ({ children, enabled, error, focused, readOnly }: PhoneFieldFrameProps): ReactElement => {
+  const theme = useLumenTheme()
+
+  const frame = useLumenFieldFrame(
+    { disabled: !enabled, focused, invalid: Boolean(error), readOnly },
+    phoneControlMinHeight
+  )
+
+  const container: ViewStyle = frame.outline
+    ? {
+        backgroundColor: readOnly ? theme.colors.surfaceMuted : theme.colors.surface,
+        borderColor: theme.colors[phoneBorderToken(error, focused)],
+        borderWidth: 1,
+        borderRadius: theme.radii.sm
+      }
+    : frame.container
+
+  return (
+    <View
+      style={{
+        alignItems: 'stretch',
+        flexDirection: 'row',
+        gap: 0,
+        ...container,
+        overflow: 'hidden',
+        opacity: enabled ? 1 : 0.52
+      }}
+    >
+      {children(frame)}
+    </View>
+  )
+}
+
+interface PhoneNumberSlotProps {
+  children: ReactNode
+  frame: LumenFieldFrame
+}
+
+/** Holds the inside label above the number, beside the full-height country action. */
+const PhoneNumberSlot = ({ children, frame }: PhoneNumberSlotProps): ReactNode => {
+  const theme = useLumenTheme()
+
+  if (!frame.hostsLabel) return children
+
+  return (
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <LumenFieldFrameLabel end={theme.spacing.md} start={theme.spacing.md}>
+        {frame.insideLabel}
+      </LumenFieldFrameLabel>
+      {children}
+    </View>
+  )
+}
+
 // Subscribing loads the phone engine, libphonenumber-js with its metadata. Until it arrives, the field
 // accepts typing and country choices, keeps the number as typed and reports no validation error.
 const subscribePhoneEngine = (onLoad: () => void): (() => void) => {
@@ -388,87 +473,92 @@ const LumenPhoneInputControl = (props: LumenPhoneInputProps): ReactElement => {
         label={label}
         required={required}
       >
-        <View
-          style={{
-            alignItems: 'stretch',
-            flexDirection: 'row',
-            gap: 0,
-            backgroundColor: props.readOnly ? theme.colors.surfaceMuted : theme.colors.surface,
-            borderColor: theme.colors[phoneBorderToken(effectiveError, numberFocused)],
-            borderWidth: 1,
-            borderRadius: theme.radii.sm,
-            overflow: 'hidden',
-            opacity: enabled ? 1 : 0.52
-          }}
+        <PhoneFieldFrame
+          enabled={enabled}
+          error={effectiveError}
+          focused={numberFocused}
+          readOnly={props.readOnly ?? false}
         >
-          <Pressable
-            accessibilityLabel={`${labels.countrySelectorLabel}, ${value.country.displayName}, ${value.country.callingCode}`}
-            accessibilityRole="button"
-            accessibilityState={{
-              disabled: countrySelectorDisabled,
-              expanded: pickerVisibleForState
-            }}
-            disabled={countrySelectorDisabled}
-            onHoverIn={() => {
-              setCountryHovered(true)
-            }}
-            onHoverOut={() => {
-              setCountryHovered(false)
-            }}
-            onPress={() => {
-              setCountryQuery('')
+          {frame => (
+            <>
+              <Pressable
+                accessibilityLabel={`${labels.countrySelectorLabel}, ${value.country.displayName}, ${value.country.callingCode}`}
+                accessibilityRole="button"
+                accessibilityState={{
+                  disabled: countrySelectorDisabled,
+                  expanded: pickerVisibleForState
+                }}
+                disabled={countrySelectorDisabled}
+                onHoverIn={() => {
+                  setCountryHovered(true)
+                }}
+                onHoverOut={() => {
+                  setCountryHovered(false)
+                }}
+                onPress={() => {
+                  setCountryQuery('')
 
-              setPickerVisible(true)
-            }}
-            style={({ pressed }) => ({
-              alignItems: 'center',
-              backgroundColor: (pressed || countryHovered) && pickerEnabled ? theme.colors.surfaceMuted : 'transparent',
-              borderColor: theme.colors.line,
-              borderRightWidth: 1,
-              justifyContent: 'center',
-              flexDirection: 'row',
-              gap: theme.spacing.xs,
-              minHeight: 44,
-              opacity: resolveLumenButtonOpacity(false, pressed),
-              paddingHorizontal: theme.spacing.md
-            })}
-          >
-            <LumenCountryFlag decorative regionCode={value.country.regionCode} />
-            <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>{value.country.callingCode}</Text>
-            <LumenStaticIcon decorative icon={LumenChevronDownIconGraphic} size="sm" />
-          </Pressable>
-          <TextInput
-            accessibilityHint={resolveLumenValidationHint(effectiveError, description)}
-            accessibilityLabel={labels.numberLabel}
-            accessibilityState={{ disabled: !enabled }}
-            aria-invalid={resolveLumenAriaInvalid(effectiveError)}
-            autoComplete="tel"
-            editable={editable}
-            keyboardType="phone-pad"
-            onFocus={() => {
-              setNumberFocused(true)
-            }}
-            onBlur={() => {
-              setNumberFocused(false)
-            }}
-            onChangeText={input => {
-              commitValue(value.country, input)
-            }}
-            placeholder={labels.numberLabel}
-            placeholderTextColor={theme.colors.inkMuted}
-            style={{
-              backgroundColor: 'transparent',
-              color: theme.colors.ink,
-              flex: 1,
-              fontSize: theme.fontSizes.sm,
-              minHeight: 44,
-              opacity: 1,
-              paddingHorizontal: theme.spacing.md
-            }}
-            textContentType="telephoneNumber"
-            value={value.nationalNumber}
-          />
-        </View>
+                  setPickerVisible(true)
+                }}
+                style={({ pressed }) => ({
+                  alignItems: 'center',
+                  backgroundColor:
+                    (pressed || countryHovered) && pickerEnabled ? theme.colors.surfaceMuted : 'transparent',
+                  borderColor: theme.colors.line,
+                  borderRightWidth: 1,
+                  justifyContent: 'center',
+                  flexDirection: 'row',
+                  gap: theme.spacing.xs,
+                  minHeight: 44,
+                  opacity: resolveLumenButtonOpacity(false, pressed),
+                  paddingHorizontal: theme.spacing.md,
+                  // The country starts on the look's own inset, like the text of any other field.
+                  ...(frame.outline ? {} : { paddingStart: frame.inset })
+                })}
+              >
+                <LumenCountryFlag decorative regionCode={value.country.regionCode} />
+                <Text style={{ color: theme.colors.ink, fontSize: theme.fontSizes.sm }}>
+                  {value.country.callingCode}
+                </Text>
+                <LumenStaticIcon decorative icon={LumenChevronDownIconGraphic} size="sm" />
+              </Pressable>
+              <PhoneNumberSlot frame={frame}>
+                <TextInput
+                  accessibilityHint={resolveLumenValidationHint(effectiveError, description)}
+                  accessibilityLabel={labels.numberLabel}
+                  accessibilityState={{ disabled: !enabled }}
+                  aria-invalid={resolveLumenAriaInvalid(effectiveError)}
+                  autoComplete="tel"
+                  editable={editable}
+                  keyboardType="phone-pad"
+                  onFocus={() => {
+                    setNumberFocused(true)
+                  }}
+                  onBlur={() => {
+                    setNumberFocused(false)
+                  }}
+                  onChangeText={input => {
+                    commitValue(value.country, input)
+                  }}
+                  placeholder={labels.numberLabel}
+                  placeholderTextColor={theme.colors.inkMuted}
+                  style={{
+                    backgroundColor: 'transparent',
+                    color: theme.colors.ink,
+                    ...(frame.hostsLabel ? {} : { flex: 1 }),
+                    fontSize: theme.fontSizes.sm,
+                    minHeight: frame.hostsLabel ? frame.contentMinHeight : phoneControlMinHeight,
+                    opacity: 1,
+                    paddingHorizontal: theme.spacing.md,
+                    ...frame.labelSpace
+                  }}
+                  textContentType="telephoneNumber"
+                  value={value.nationalNumber}
+                />
+              </PhoneNumberSlot>
+            </>
+          )}
+        </PhoneFieldFrame>
       </LumenFieldGroup>
 
       <LumenPhoneCountryPicker

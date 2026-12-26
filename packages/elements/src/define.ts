@@ -16,7 +16,6 @@ import {
   createLumenMotionGroupController,
   createLumenPaginationModel,
   createThemeBuilderTokens,
-  executeLumenRichTextCommand,
   exportThemeBuilderValue,
   formatLumenDataTableCell,
   formatLumenLanguageLabel,
@@ -30,7 +29,6 @@ import {
   getLumenTableHeaderClasses,
   isLumenDarkTheme,
   isLumenDateBoundsValid,
-  isLumenRichTextToggleCommand,
   type LumenAttachmentPreviewController,
   type LumenComponentName,
   type LumenDataTableColumn,
@@ -46,8 +44,6 @@ import {
   type LumenPaginationModel,
   type LumenPaginationModelItem,
   type LumenPaginationStep,
-  type LumenRichTextChangeDetail,
-  type LumenRichTextCommandDetail,
   type LumenTableRecordSlot,
   type LumenTabsChangeDetail,
   type LumenThemeBuilderExportFormat,
@@ -88,6 +84,22 @@ import {
   widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
 import {
+  addLumenCalendarDays as addCalendarDays,
+  addLumenCalendarMonths as addCalendarMonths,
+  clampLumenCalendarDate as clampCalendarDate,
+  compareLumenCalendarDates as compareCalendarDates,
+  createLumenCalendarDate as createCalendarDate,
+  formatLumenCalendarDate as formatCalendarDate,
+  formatLumenCalendarMonth as formatCalendarMonth,
+  getLumenCalendarGridStart as getCalendarGridStart,
+  getLumenCalendarToday as getCalendarToday,
+  getLumenCalendarFocusDate,
+  isLumenCalendarDateDisabled,
+  type LumenCalendarAvailability,
+  parseLumenCalendarMonth as parseCalendarMonth,
+  startOfLumenCalendarMonth as startOfCalendarMonth
+} from '@santi020k/lumen-core/calendar'
+import {
   Check,
   ChevronLeft,
   ChevronRight,
@@ -101,7 +113,14 @@ import {
 } from '@santi020k/lumen-core/component-icons'
 import { enhanceLumenForm } from '@santi020k/lumen-core/form-controller'
 import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
+import { bindLumenListBoxProxy } from '@santi020k/lumen-core/list-box'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
+import {
+  dispatchLumenRichTextChange,
+  getLumenRichTextControlValue,
+  runLumenRichTextEditorCommand,
+  syncLumenRichTextControls
+} from '@santi020k/lumen-core/rich-text'
 import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'
 import { isLumenChartElementName, type LumenChartElementName } from './chart-element-names.js'
 import {
@@ -169,6 +188,16 @@ import {
   lumenDotSurfaceElementConfig
 } from './components/dots.js'
 import { LumenFieldElement as GranularLumenFieldElement, lumenFieldElementConfig } from './components/field.js'
+import {
+  LumenChoiceListElement as GranularLumenChoiceListElement,
+  LumenFieldGroupElement as GranularLumenFieldGroupElement,
+  LumenFormActionsElement as GranularLumenFormActionsElement,
+  LumenFormSectionElement as GranularLumenFormSectionElement,
+  lumenChoiceListElementConfig,
+  lumenFieldGroupElementConfig,
+  lumenFormActionsElementConfig,
+  lumenFormSectionElementConfig
+} from './components/form-layout.js'
 import {
   LumenCardContentElement as GranularLumenCardContentElement,
   LumenCardDescriptionElement as GranularLumenCardDescriptionElement,
@@ -439,14 +468,6 @@ export { LumenAmountFieldElement }
 type ToastPlacement = 'bottom-center' | 'bottom-left' | 'bottom-right' | 'top-center' | 'top-left' | 'top-right'
 
 type ToastVariant = string
-
-type NativeFormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-
-interface RichTextCommandDocument {
-  execCommand?: (command: string, showUi?: boolean, value?: string) => boolean
-  queryCommandState?: (command: string) => boolean
-  queryCommandValue?: (command: string) => string
-}
 
 export interface ToastAction {
   event?: string
@@ -1321,6 +1342,10 @@ const elementConfigs = {
   DotStatus: lumenDotStatusElementConfig,
   DotSurface: lumenDotSurfaceElementConfig,
   MotionToggle: lumenMotionToggleElementConfig,
+  ChoiceList: lumenChoiceListElementConfig,
+  FieldGroup: lumenFieldGroupElementConfig,
+  FormActions: lumenFormActionsElementConfig,
+  FormSection: lumenFormSectionElementConfig,
   AnimatedNumber: {
     attributeClasses: {
       duration: lumenMotionDurationClasses,
@@ -1638,228 +1663,10 @@ const parseMotionDuration = (value: string): number => {
 
 // Markup whose behavior another adapter owns, such as a React island, is never enhanced here.
 const isOwnedByAnotherAdapter = (root: Element): boolean => root.hasAttribute('data-ui-owner')
-const forwardedAttributes = ['aria-label', 'aria-labelledby', 'aria-describedby', 'aria-errormessage'] as const
-// A new select id changes which labels name it.
-const observedAttributes = [...forwardedAttributes, 'aria-invalid', 'disabled', 'form', 'id', 'required']
-
-// The first invalid control owns focus so several invalid fields do not race for it.
-const isFirstInvalidControl = (select: HTMLSelectElement): boolean => {
-  const form = select.form
-
-  if (!form) return true
-
-  for (const element of form.elements) {
-    if (element.matches(':invalid') && element.tagName !== 'FIELDSET') return element === select
-  }
-
-  return true
-}
 
 const setOptionalAttribute = (element: HTMLElement, name: string, value: string | null): void => {
   if (value === null) element.removeAttribute(name)
   else element.setAttribute(name, value)
-}
-
-const syncListBoxName = (
-  root: HTMLElement,
-  select: HTMLSelectElement,
-  list: HTMLElement,
-  listOwned: ReadonlySet<string>,
-  createLabelId: () => string
-): void => {
-  for (const name of forwardedAttributes) {
-    if (listOwned.has(name)) continue
-
-    setOptionalAttribute(
-      list,
-      name,
-      select.getAttribute(name) ?? (name === 'aria-label' ? root.getAttribute('aria-label') : null)
-    )
-  }
-
-  if (listOwned.has('aria-labelledby') || list.hasAttribute('aria-label') || list.hasAttribute('aria-labelledby'))
-    return
-
-  const labelIds = [...select.labels].map(label => {
-    label.id ||= createLabelId()
-
-    return label.id
-  })
-
-  if (labelIds.length) list.setAttribute('aria-labelledby', labelIds.join(' '))
-}
-
-const mayHoldListBoxLabel = (node: Node, root: HTMLElement): boolean => {
-  // Adoption preserves a node's original realm, so instanceof the destination Element is insufficient.
-  if (node.nodeType !== 1) return false
-
-  const element = node as Element
-
-  return (
-    ['LABEL', 'FORM'].includes(element.nodeName) ||
-    element.contains(root) ||
-    element.querySelector('label, form') !== null
-  )
-}
-
-// Only label insertions, removals, `for` or `id` changes, or moving the list itself can change its labels.
-const affectsListBoxLabels = (records: readonly MutationRecord[], root: HTMLElement): boolean =>
-  records.some(record =>
-    record.type === 'attributes'
-      ? ['LABEL', 'FORM', 'SELECT'].includes(record.target.nodeName)
-      : [...record.addedNodes, ...record.removedNodes].some(node => mayHoldListBoxLabel(node, root))
-  )
-
-/**
- * Once a list box is enhanced the visible list is its only focus stop and accessible control, while the
- * native select keeps form submission, validation, and reset. Naming, description, error, required, and
- * disabled semantics follow the select as they change, focus that reaches the select moves to the list,
- * and native invalid events mark the list invalid until a valid change or an accepted reset. Consumer
- * `aria-invalid` on the select always wins over generated state. External labels are followed while the root
- * is connected; the returned function resynchronizes a root that was removed and inserted again.
- */
-const bindListBoxProxy = (
-  root: HTMLElement,
-  select: HTMLSelectElement,
-  list: HTMLElement,
-  createLabelId: () => string,
-  onResetAccepted?: () => void
-): (() => void) => {
-  // Attributes authored on the list itself stay under the author's control.
-  const listOwned = new Set<string>(forwardedAttributes.filter(name => list.hasAttribute(name)))
-  let generatedInvalid = false
-  let resetForm: HTMLFormElement | null = null
-
-  const syncState = (): void => {
-    select.tabIndex = -1
-
-    select.setAttribute('aria-hidden', 'true')
-
-    syncListBoxName(root, select, list, listOwned, createLabelId)
-
-    setOptionalAttribute(list, 'aria-required', select.required ? 'true' : null)
-
-    // A select that is valid again or barred from validation, such as disabled or no longer required, is not invalid.
-    if (!select.willValidate || select.validity.valid) generatedInvalid = false
-
-    setOptionalAttribute(
-      list,
-      'aria-invalid',
-      select.getAttribute('aria-invalid') ?? (generatedInvalid ? 'true' : null)
-    )
-
-    list.tabIndex = select.disabled ? -1 : 0
-
-    setOptionalAttribute(list, 'aria-disabled', select.disabled ? 'true' : null)
-  }
-
-  const onReset = (event: Event): void => {
-    const form = event.currentTarget
-
-    globalThis.setTimeout(() => {
-      if (event.defaultPrevented || select.form !== form) return
-
-      generatedInvalid = false
-
-      syncState()
-
-      onResetAccepted?.()
-    })
-  }
-
-  const followForm = (): void => {
-    const next = root.isConnected ? select.form : null
-
-    if (next === resetForm) return
-
-    resetForm?.removeEventListener('reset', onReset)
-
-    resetForm = next
-
-    resetForm?.addEventListener('reset', onReset)
-  }
-
-  const sync = (): void => {
-    followForm()
-
-    syncState()
-  }
-
-  let labelObserver: MutationObserver | undefined
-  let observedDocument: Document | undefined
-
-  // The document observer stops once the root leaves, so a removed list box is not kept alive by it.
-  const followLabels = (): void => {
-    if (observedDocument !== root.ownerDocument) {
-      labelObserver?.disconnect()
-
-      labelObserver = undefined
-    }
-
-    const view = root.ownerDocument.defaultView
-
-    if (labelObserver || !view || !root.isConnected) return
-
-    observedDocument = root.ownerDocument
-
-    labelObserver = new view.MutationObserver(records => {
-      if (observedDocument !== root.ownerDocument) {
-        followLabels()
-
-        sync()
-      } else if (!root.isConnected) {
-        followForm()
-
-        labelObserver?.disconnect()
-
-        labelObserver = undefined
-      } else if (affectsListBoxLabels(records, root)) {
-        sync()
-      }
-    })
-
-    labelObserver.observe(root.ownerDocument, {
-      attributeFilter: ['for', 'form', 'id'],
-      attributes: true,
-      childList: true,
-      subtree: true
-    })
-  }
-
-  sync()
-
-  followLabels()
-
-  new MutationObserver(sync).observe(select, { attributeFilter: observedAttributes, attributes: true })
-
-  select.addEventListener('focus', () => {
-    // Only real select focus, such as a label click, moves to the list; focus moved elsewhere stays put.
-    if (select.ownerDocument.activeElement === select && !select.disabled) list.focus({ preventScroll: true })
-  })
-
-  select.addEventListener('invalid', event => {
-    event.preventDefault()
-
-    generatedInvalid = true
-
-    sync()
-
-    if (isFirstInvalidControl(select) && !select.disabled) list.focus()
-  })
-
-  select.addEventListener('change', () => {
-    if (!select.validity.valid) return
-
-    generatedInvalid = false
-
-    sync()
-  })
-
-  return () => {
-    followLabels()
-
-    sync()
-  }
 }
 
 const getScopedElements = <ScopedElement extends Element>(scope: ParentNode, selector: string): ScopedElement[] => {
@@ -1874,9 +1681,6 @@ const getScopedElements = <ScopedElement extends Element>(scope: ParentNode, sel
 
 const getClosestScopedElement = (scope: ParentNode, selector: string): Element | null =>
   scope instanceof Element ? scope.closest(selector) : null
-
-const isNativeFormControl = (element: EventTarget | null): element is NativeFormControl =>
-  element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement
 
 const getElementByIdInRoot = (node: Node, id: string): HTMLElement | null => {
   const root = node.getRootNode()
@@ -2182,7 +1986,7 @@ export const enhanceLumenListBoxes = (scope: ParentNode = document): void => {
     if (!options.length) {
       listBoxResyncs.set(
         root,
-        bindListBoxProxy(root, select, list, () => createId('ui-list-box-label'))
+        bindLumenListBoxProxy(root, select, list, () => createId('ui-list-box-label'))
       )
 
       const message = document.createElement('div')
@@ -2354,7 +2158,7 @@ export const enhanceLumenListBoxes = (scope: ParentNode = document): void => {
 
     listBoxResyncs.set(
       root,
-      bindListBoxProxy(
+      bindLumenListBoxProxy(
         root,
         select,
         list,
@@ -2413,89 +2217,6 @@ const installFormController = (): void => {
   })
 }
 
-const getRichTextCommandValue = (control: HTMLElement): string | undefined => {
-  if (control.dataset.uiEditorValue !== undefined) return control.dataset.uiEditorValue
-
-  if (isNativeFormControl(control)) return control.value
-
-  return undefined
-}
-
-const syncRichTextCommandStates = (root: HTMLElement): void => {
-  if (root.dataset.uiEditorNativeState === 'false') return
-
-  const commandDocument: RichTextCommandDocument = document
-
-  for (const control of root.querySelectorAll<HTMLElement>(richTextEditorCommandSelector)) {
-    const command = control.dataset.uiEditorCommand ?? ''
-    const value = getRichTextCommandValue(control)
-    let active = false
-
-    if (isLumenRichTextToggleCommand(command)) {
-      active = commandDocument.queryCommandState?.(command) ?? false
-
-      control.setAttribute('aria-pressed', String(active))
-    } else if (command === 'formatBlock' && value) {
-      const currentValue = commandDocument.queryCommandValue?.(command).replaceAll(/[<>]/g, '').toLowerCase()
-
-      active = currentValue === value.replaceAll(/[<>]/g, '').toLowerCase()
-    }
-
-    control.dataset.state = active ? 'on' : 'off'
-  }
-}
-
-const dispatchRichTextChange = (root: HTMLElement): void => {
-  const editable = root.querySelector<HTMLElement>(richTextEditorContentSelector)
-
-  if (!editable) return
-
-  const detail: LumenRichTextChangeDetail = {
-    html: editable.innerHTML,
-    text: editable.textContent
-  }
-
-  root.dispatchEvent(
-    new CustomEvent<LumenRichTextChangeDetail>('ui:editor-change', {
-      bubbles: true,
-      detail
-    })
-  )
-}
-
-const executeRichTextCommand = (root: HTMLElement, command: string, value?: string): boolean => {
-  if (!command) return false
-
-  const commandDocument: RichTextCommandDocument = document
-
-  const executed = executeLumenRichTextCommand(root, { command, ...(value === undefined ? {} : { value }) }, () => {
-    if (typeof commandDocument.execCommand !== 'function') return false
-
-    return value === undefined
-      ? commandDocument.execCommand(command)
-      : commandDocument.execCommand(command, false, value)
-  })
-
-  const detail: LumenRichTextCommandDetail = {
-    command,
-    executed,
-    ...(value === undefined ? {} : { value })
-  }
-
-  root.dispatchEvent(
-    new CustomEvent<LumenRichTextCommandDetail>('ui:editor-command', {
-      bubbles: true,
-      detail
-    })
-  )
-
-  syncRichTextCommandStates(root)
-
-  dispatchRichTextChange(root)
-
-  return executed
-}
-
 const initRichTextEditors = (scope: ParentNode): void => {
   const closestRoot = getClosestScopedElement(scope, richTextEditorSelector)
   const roots = getScopedElements<HTMLElement>(scope, richTextEditorSelector)
@@ -2513,7 +2234,11 @@ const initRichTextEditors = (scope: ParentNode): void => {
       control.dataset.uiEditorCommandBound = 'true'
 
       const execute = () => {
-        executeRichTextCommand(root, control.dataset.uiEditorCommand ?? '', getRichTextCommandValue(control))
+        runLumenRichTextEditorCommand(
+          root,
+          control.dataset.uiEditorCommand ?? '',
+          getLumenRichTextControlValue(control)
+        )
       }
 
       if (control instanceof HTMLSelectElement) control.addEventListener('change', execute)
@@ -2529,26 +2254,26 @@ const initRichTextEditors = (scope: ParentNode): void => {
 
       event.preventDefault()
 
-      executeRichTextCommand(root, command)
+      runLumenRichTextEditorCommand(root, command)
     })
 
     root.addEventListener('input', event => {
       if (!(event.target instanceof HTMLElement) || !event.target.closest(richTextEditorContentSelector)) return
 
-      syncRichTextCommandStates(root)
+      syncLumenRichTextControls(root)
 
-      dispatchRichTextChange(root)
+      dispatchLumenRichTextChange(root)
     })
 
     root.addEventListener('keyup', () => {
-      syncRichTextCommandStates(root)
+      syncLumenRichTextControls(root)
     })
 
     root.addEventListener('mouseup', () => {
-      syncRichTextCommandStates(root)
+      syncLumenRichTextControls(root)
     })
 
-    syncRichTextCommandStates(root)
+    syncLumenRichTextControls(root)
   }
 }
 
@@ -3447,38 +3172,6 @@ const installInputOtpController = (): void => {
   })
 }
 
-const createCalendarDate = (year: number, month: number, day: number): Date => {
-  const date = new Date(0)
-
-  date.setUTCFullYear(year, month, day)
-
-  return date
-}
-
-const parseCalendarMonth = (value: string | null | undefined): Date | null =>
-  value ? parseCalendarDate(`${value}-01`) : null
-const formatCalendarDate = (date: Date): string => date.toISOString().split('T')[0] ?? ''
-const formatCalendarMonth = (date: Date): string => formatCalendarDate(date).slice(0, -3)
-
-const addCalendarDays = (date: Date, days: number): Date =>
-  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)
-
-const getCalendarDaysInMonth = (date: Date): number =>
-  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, 0).getUTCDate()
-
-const addCalendarMonths = (date: Date, months: number): Date => {
-  const target = createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + months, 1)
-
-  return createCalendarDate(
-    target.getUTCFullYear(),
-    target.getUTCMonth(),
-    Math.min(date.getUTCDate(), getCalendarDaysInMonth(target))
-  )
-}
-
-const compareCalendarDates = (date: Date, other: Date | null): number =>
-  other ? Math.sign(date.getTime() - other.getTime()) : 0
-
 const getCalendarLocale = (root: HTMLElement): string =>
   resolveLumenLocale(
     root.getAttribute('locale') || root.dataset.locale || root.closest('[lang]')?.getAttribute('lang') || undefined
@@ -3497,54 +3190,14 @@ const isCalendarDisabled = (root: HTMLElement): boolean =>
 const isCalendarReadOnly = (root: HTMLElement): boolean =>
   root.hasAttribute('readonly') || root.dataset.readonly === 'true'
 
-const getCalendarToday = (): Date => {
-  const today = new Date()
-
-  return createCalendarDate(today.getFullYear(), today.getMonth(), today.getDate())
-}
-
-const getCalendarGridStart = (month: Date): Date => addCalendarDays(month, -((month.getUTCDay() + 6) % 7))
+const getCalendarAvailability = (root: HTMLElement, min: Date | null, max: Date | null): LumenCalendarAvailability => ({
+  disabled: isCalendarDisabled(root),
+  max,
+  min
+})
 
 const isCalendarDateDisabled = (root: HTMLElement, date: Date, min: Date | null, max: Date | null): boolean =>
-  isCalendarDisabled(root) || compareCalendarDates(date, min) < 0 || compareCalendarDates(date, max) > 0
-
-const clampCalendarDate = (date: Date, min: Date | null, max: Date | null): Date => {
-  if (min && compareCalendarDates(date, min) < 0) return min
-
-  if (max && compareCalendarDates(date, max) > 0) return max
-
-  return date
-}
-
-const getCalendarFocusDate = (
-  root: HTMLElement,
-  month: Date,
-  min: Date | null,
-  max: Date | null,
-  requestedDate?: Date | null
-): Date => {
-  const selectedDate = parseCalendarDate(root.dataset.uiCalendarValue)
-  const today = getCalendarToday()
-  const candidates = [requestedDate, selectedDate, today, month]
-
-  for (const candidate of candidates) {
-    if (
-      candidate &&
-      formatCalendarMonth(candidate) === formatCalendarMonth(month) &&
-      !isCalendarDateDisabled(root, candidate, min, max)
-    ) {
-      return candidate
-    }
-  }
-
-  for (let index = 0; index < getCalendarDaysInMonth(month); index += 1) {
-    const date = addCalendarDays(month, index)
-
-    if (!isCalendarDateDisabled(root, date, min, max)) return date
-  }
-
-  return month
-}
+  isLumenCalendarDateDisabled(date, getCalendarAvailability(root, min, max))
 
 const ensureCalendarStructure = (root: HTMLElement): void => {
   root.id ||= createId('ui-calendar')
@@ -3555,8 +3208,8 @@ const ensureCalendarStructure = (root: HTMLElement): void => {
 
   const monthDate =
     parseCalendarMonth(root.getAttribute('month') ?? root.dataset.uiCalendarMonth) ??
-    (selectedDate ? createCalendarDate(selectedDate.getUTCFullYear(), selectedDate.getUTCMonth(), 1) : null) ??
-    createCalendarDate(getCalendarToday().getUTCFullYear(), getCalendarToday().getUTCMonth(), 1)
+    (selectedDate ? startOfCalendarMonth(selectedDate) : null) ??
+    startOfCalendarMonth(getCalendarToday())
 
   let input = root.querySelector<HTMLInputElement>(calendarInputSelector)
 
@@ -3690,12 +3343,15 @@ const renderCalendar = (root: HTMLElement, requestedFocusDate?: Date | null, sho
 
   const month =
     parseCalendarMonth(root.dataset.uiCalendarMonth) ??
-    (selectedDate ? createCalendarDate(selectedDate.getUTCFullYear(), selectedDate.getUTCMonth(), 1) : null) ??
+    (selectedDate ? startOfCalendarMonth(selectedDate) : null) ??
     getCalendarToday()
 
-  const visibleMonth = createCalendarDate(month.getUTCFullYear(), month.getUTCMonth(), 1)
+  const visibleMonth = startOfCalendarMonth(month)
 
-  const focusDate = getCalendarFocusDate(root, visibleMonth, min, max, requestedFocusDate)
+  const focusDate = getLumenCalendarFocusDate(visibleMonth, getCalendarAvailability(root, min, max), [
+    requestedFocusDate,
+    selectedDate
+  ])
 
   const focusIso = formatCalendarDate(focusDate)
   const selectedIso = selectedDate ? formatCalendarDate(selectedDate) : ''
@@ -12610,6 +12266,10 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DotSurface: GranularLumenDotSurfaceElement,
   MotionToggle: GranularLumenMotionToggleElement,
   SeatMap: GranularLumenSeatMapElement,
+  ChoiceList: GranularLumenChoiceListElement,
+  FieldGroup: GranularLumenFieldGroupElement,
+  FormActions: GranularLumenFormActionsElement,
+  FormSection: GranularLumenFormSectionElement,
   TextRoll: GranularLumenTextRollElement,
   Parallax: GranularLumenParallaxElement,
   ViewProgress: GranularLumenViewProgressElement,
@@ -13050,10 +12710,14 @@ export const LumenSplitTextElement = elementClasses.SplitText
 export {
   GranularLumenAppHeaderElement as LumenAppHeaderElement,
   GranularLumenCharacterCountElement as LumenCharacterCountElement,
+  GranularLumenChoiceListElement as LumenChoiceListElement,
   GranularLumenDialogFormElement as LumenDialogFormElement,
   GranularLumenFeatureGridElement as LumenFeatureGridElement,
   GranularLumenFieldElement as LumenFieldElement,
+  GranularLumenFieldGroupElement as LumenFieldGroupElement,
+  GranularLumenFormActionsElement as LumenFormActionsElement,
   GranularLumenFormattedNumberElement as LumenFormattedNumberElement,
+  GranularLumenFormSectionElement as LumenFormSectionElement,
   GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement,
   GranularLumenHeroElement as LumenHeroElement,
   GranularLumenInlineEditElement as LumenInlineEditElement,

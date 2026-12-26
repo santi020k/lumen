@@ -13,6 +13,8 @@ import {
 } from './ai-recipes.js'
 import { LumenBrandGradientFill } from './brand-fill.js'
 import { useLumenFieldFocus } from './field-context.js'
+import { useLumenFieldFrame } from './field-frame-hook.js'
+import { LumenFieldFrameLabel, LumenFieldLayout } from './field-layout.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import {
@@ -20,7 +22,6 @@ import {
   resolveLumenBorderWidth,
   resolveLumenControlBorderWidth,
   resolveLumenControlRadius,
-  resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
   withLumenAlpha
 } from './recipes.js'
@@ -130,6 +131,154 @@ export interface LumenPromptComposerProps extends Omit<ViewProps, 'children'> {
   value: string
 }
 
+type PromptComposerFrameProps = Pick<
+  LumenPromptComposerProps,
+  'actions' | 'maxLength' | 'onStop' | 'onSubmit' | 'onValueChange' | 'placeholder' | 'value'
+> &
+  Required<
+    Pick<LumenPromptComposerProps, 'disabled' | 'label' | 'pending' | 'sendLabel' | 'stopLabel' | 'submitOnEnter'>
+  >
+
+const PromptComposerFrame = ({
+  actions,
+  disabled,
+  label,
+  maxLength,
+  onStop,
+  onSubmit,
+  onValueChange,
+  pending,
+  placeholder,
+  sendLabel,
+  stopLabel,
+  submitOnEnter,
+  value
+}: PromptComposerFrameProps): ReactElement => {
+  const theme = useLumenTheme()
+  const focus = useLumenFieldFocus<unknown, unknown>(undefined, undefined)
+  const state = resolveLumenPromptComposerState({ disabled, maxLength, pending, text: value })
+  const [contentHeight, setContentHeight] = useState<number | null>(null)
+  const web = Platform.OS === 'web'
+
+  const frame = useLumenFieldFrame(
+    { disabled, focused: focus.focused, invalid: false, readOnly: false },
+    lumenAiMetrics.composerMinHeight
+  )
+
+  const actionRowHeight = lumenAiMetrics.composerControlSize + lumenAiMetrics.composerInset * 2
+  const inputMinHeight = frame.contentMinHeight - actionRowHeight
+  const inputMaxHeight = inputMinHeight + lumenAiMetrics.composerMaxHeight - lumenAiMetrics.composerMinHeight
+
+  // iOS and Android submit from the Return key only through the multiline submit behavior.
+  const nativeSubmitBehavior = submitOnEnter ? 'submit' : 'newline'
+
+  const submit = (): void => {
+    if (state.canSend) onSubmit(value.trim())
+  }
+
+  // Native multiline inputs grow with their content; the web textarea reports its scroll height instead.
+  // An emptied composer returns to its resting height.
+  const webHeight =
+    web && contentHeight !== null && value !== ''
+      ? Math.min(inputMaxHeight, Math.max(inputMinHeight, contentHeight))
+      : undefined
+
+  return (
+    <View
+      style={{
+        ...frame.container,
+        // The composer keeps its larger corners in every look that has them.
+        borderRadius: frame.container.borderRadius === 0 ? 0 : theme.radii.md,
+        minHeight: lumenAiMetrics.composerMinHeight,
+        overflow: 'hidden'
+      }}
+    >
+      <LumenFieldFrameLabel end={frame.inset} multiline start={frame.inset}>
+        {frame.insideLabel}
+      </LumenFieldFrameLabel>
+      <TextInput
+        accessibilityLabel={label}
+        accessibilityState={{ busy: pending, disabled }}
+        aria-busy={pending}
+        aria-disabled={disabled}
+        editable={!disabled}
+        maxLength={state.limit}
+        multiline
+        onBlur={focus.onBlur}
+        onChangeText={next => {
+          onValueChange(clampLumenPromptText(next, state.limit))
+        }}
+        onContentSizeChange={
+          web
+            ? event => {
+                setContentHeight(event.nativeEvent.contentSize.height)
+              }
+            : undefined
+        }
+        onFocus={focus.onFocus}
+        onKeyPress={
+          web && submitOnEnter
+            ? event => {
+                if (!isLumenPlainEnterKey(event.nativeEvent)) return
+
+                event.preventDefault()
+
+                submit()
+              }
+            : undefined
+        }
+        onSubmitEditing={!web && submitOnEnter ? submit : undefined}
+        placeholder={placeholder}
+        placeholderTextColor={theme.colors.inkMuted}
+        returnKeyType={submitOnEnter ? 'send' : 'default'}
+        style={[
+          {
+            color: frame.color,
+            flexGrow: 1,
+            fontSize: theme.fontSizes.md,
+            lineHeight: theme.fontSizes.md * lumenAiMetrics.inputLineHeightRatio,
+            maxHeight: inputMaxHeight,
+            minHeight: inputMinHeight,
+            paddingBottom: 0,
+            paddingHorizontal: frame.inset,
+            paddingTop: frame.insideLabel === null ? theme.spacing.md : theme.spacing.xs,
+            textAlignVertical: 'top'
+          },
+          webHeight === undefined ? null : { height: webHeight },
+          // The frame draws the field focus ring like the web textarea; a browser outline would double it.
+          web ? { outlineStyle: 'solid', outlineWidth: 0 } : null,
+          resolveLumenFontFamilyStyle(theme, Platform.OS)
+        ]}
+        submitBehavior={web ? undefined : nativeSubmitBehavior}
+        value={value}
+      />
+      <View
+        style={{
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: theme.spacing.xs,
+          padding: lumenAiMetrics.composerInset
+        }}
+      >
+        {actions}
+        <View style={{ flexGrow: 1 }} />
+        <LumenComposerAction disabled={!state.canSend} intent="primary" label={sendLabel} onPress={submit} />
+        {state.stopVisible ? (
+          <LumenComposerAction
+            disabled={state.stopDisabled}
+            intent="secondary"
+            label={stopLabel}
+            onPress={() => {
+              if (!state.stopDisabled) onStop?.()
+            }}
+            stop
+          />
+        ) : null}
+      </View>
+    </View>
+  )
+}
+
 /**
  * A chat prompt field: one frame holding the multiline input, then a row inside its lower edge with the
  * host's leading actions, send and, while pending, stop. The component never clears the text itself.
@@ -153,144 +302,49 @@ export const LumenPromptComposer = ({
   ...props
 }: LumenPromptComposerProps): ReactElement => {
   const theme = useLumenTheme()
-  const focus = useLumenFieldFocus<unknown, unknown>(undefined, undefined)
-  const state = resolveLumenPromptComposerState({ disabled, maxLength, pending, text: value })
-  const [contentHeight, setContentHeight] = useState<number | null>(null)
-  const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
-  const web = Platform.OS === 'web'
-  const chrome = resolveLumenFieldChrome(theme, { disabled, focused: focus.focused, invalid: false, readOnly: false })
-  const border = resolveLumenControlBorderWidth(theme)
-  const actionRowHeight = lumenAiMetrics.composerControlSize + lumenAiMetrics.composerInset * 2
-  const inputMinHeight = lumenAiMetrics.composerMinHeight - actionRowHeight - border * 2
-  const inputMaxHeight = lumenAiMetrics.composerMaxHeight - actionRowHeight - border * 2
-
-  // iOS and Android submit from the Return key only through the multiline submit behavior.
-  const nativeSubmitBehavior = submitOnEnter ? 'submit' : 'newline'
-
-  const submit = (): void => {
-    if (state.canSend) onSubmit(value.trim())
-  }
-
-  // Native multiline inputs grow with their content; the web textarea reports its scroll height instead.
-  // An emptied composer returns to its resting height.
-  const webHeight =
-    web && contentHeight !== null && value !== ''
-      ? Math.min(inputMaxHeight, Math.max(inputMinHeight, contentHeight))
-      : undefined
 
   return (
-    <View
+    <LumenFieldLayout
       ref={ref}
       {...props}
       accessibilityState={{ busy: pending }}
       aria-busy={pending}
-      style={[{ gap: theme.spacing.md, minWidth: 0 }, style]}
-    >
-      <Text
-        style={[
-          {
-            color: theme.colors.ink,
-            fontSize: theme.fontSizes.sm,
-            fontWeight: resolveLumenAiFontWeight(theme.fontWeights.semibold),
-            lineHeight: theme.fontSizes.sm * lumenAiMetrics.labelLineHeightRatio
-          },
-          fontFamily
-        ]}
-      >
-        {label}
-      </Text>
-      <View
-        style={{
-          backgroundColor: chrome.backgroundColor,
-          borderColor: chrome.borderColor,
-          borderRadius: theme.radii.md,
-          borderWidth: border,
-          boxShadow: chrome.boxShadow,
-          minHeight: lumenAiMetrics.composerMinHeight,
-          overflow: 'hidden'
-        }}
-      >
-        <TextInput
-          accessibilityLabel={label}
-          accessibilityState={{ busy: pending, disabled }}
-          aria-busy={pending}
-          aria-disabled={disabled}
-          editable={!disabled}
-          maxLength={state.limit}
-          multiline
-          onBlur={focus.onBlur}
-          onChangeText={next => {
-            onValueChange(clampLumenPromptText(next, state.limit))
-          }}
-          onContentSizeChange={
-            web
-              ? event => {
-                  setContentHeight(event.nativeEvent.contentSize.height)
-                }
-              : undefined
-          }
-          onFocus={focus.onFocus}
-          onKeyPress={
-            web && submitOnEnter
-              ? event => {
-                  if (!isLumenPlainEnterKey(event.nativeEvent)) return
-
-                  event.preventDefault()
-
-                  submit()
-                }
-              : undefined
-          }
-          onSubmitEditing={!web && submitOnEnter ? submit : undefined}
-          placeholder={placeholder}
-          placeholderTextColor={theme.colors.inkMuted}
-          returnKeyType={submitOnEnter ? 'send' : 'default'}
+      gap={theme.spacing.md}
+      label={caption => (
+        <Text
+          numberOfLines={caption ? 1 : undefined}
           style={[
             {
-              color: chrome.color,
-              flexGrow: 1,
-              fontSize: theme.fontSizes.md,
-              lineHeight: theme.fontSizes.md * lumenAiMetrics.inputLineHeightRatio,
-              maxHeight: inputMaxHeight,
-              minHeight: inputMinHeight,
-              paddingBottom: 0,
-              paddingHorizontal: theme.spacing.md,
-              paddingTop: theme.spacing.md,
-              textAlignVertical: 'top'
+              color: theme.colors.ink,
+              fontSize: theme.fontSizes.sm,
+              fontWeight: resolveLumenAiFontWeight(theme.fontWeights.semibold),
+              lineHeight: theme.fontSizes.sm * lumenAiMetrics.labelLineHeightRatio
             },
-            webHeight === undefined ? null : { height: webHeight },
-            // The frame draws the field focus ring like the web textarea; a browser outline would double it.
-            web ? { outlineStyle: 'solid', outlineWidth: 0 } : null,
-            fontFamily
+            resolveLumenFontFamilyStyle(theme, Platform.OS),
+            caption
           ]}
-          submitBehavior={web ? undefined : nativeSubmitBehavior}
-          value={value}
-        />
-        <View
-          style={{
-            alignItems: 'center',
-            flexDirection: 'row',
-            gap: theme.spacing.xs,
-            padding: lumenAiMetrics.composerInset
-          }}
         >
-          {actions}
-          <View style={{ flexGrow: 1 }} />
-          <LumenComposerAction disabled={!state.canSend} intent="primary" label={sendLabel} onPress={submit} />
-          {state.stopVisible ? (
-            <LumenComposerAction
-              disabled={state.stopDisabled}
-              intent="secondary"
-              label={stopLabel}
-              onPress={() => {
-                if (!state.stopDisabled) onStop?.()
-              }}
-              stop
-            />
-          ) : null}
-        </View>
-      </View>
-    </View>
+          {label}
+        </Text>
+      )}
+      style={[{ minWidth: 0 }, style]}
+    >
+      <PromptComposerFrame
+        actions={actions}
+        disabled={disabled}
+        label={label}
+        onSubmit={onSubmit}
+        onValueChange={onValueChange}
+        pending={pending}
+        sendLabel={sendLabel}
+        stopLabel={stopLabel}
+        submitOnEnter={submitOnEnter}
+        value={value}
+        {...(maxLength === undefined ? {} : { maxLength })}
+        {...(onStop === undefined ? {} : { onStop })}
+        {...(placeholder === undefined ? {} : { placeholder })}
+      />
+    </LumenFieldLayout>
   )
 }
 

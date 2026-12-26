@@ -785,6 +785,61 @@ fn form_reports_events_and_reflects_its_status() {
 }
 
 // ---------------------------------------------------------------------------------------------
+// FormSection and FormActions
+
+fn sections_app() -> Element {
+    let mut dirty = use_signal(|| false);
+
+    rsx! {
+        Form { oninput: move |_| dirty.set(true),
+            FormSection { title: "Profile",
+                SearchField { aria_label: "Name", name: "name" }
+            }
+            FormSection { id: "contact", title: "Contact", "Email" }
+            FormActions { status: if dirty() { "Unsaved changes" } else { "" },
+                Button { r#type: "submit", "Save" }
+            }
+        }
+    }
+}
+
+#[test]
+fn form_sections_are_named_by_their_own_titles() {
+    let html = Harness::new(sections_app).html();
+    let sections = opening_tags(&html, "section");
+    let titles = opening_tags(&html, "h2");
+    let names: Vec<Option<String>> = sections
+        .iter()
+        .map(|section| attribute(section, "aria-labelledby"))
+        .collect();
+    let ids: Vec<Option<String>> = titles.iter().map(|title| attribute(title, "id")).collect();
+
+    assert_eq!(names.len(), 2);
+    assert_eq!(names, ids);
+    assert_ne!(names[0], names[1]);
+    // A generated id names the title only; the section gets an id when the app sets one.
+    assert_eq!(attribute(&sections[0], "id"), None);
+    assert_eq!(attribute(&sections[1], "id").as_deref(), Some("contact"));
+    assert_eq!(names[1].as_deref(), Some("contact-title"));
+}
+
+#[test]
+fn form_actions_keep_their_live_region_while_the_status_is_empty() {
+    let mut harness = Harness::new(sections_app);
+
+    tag_with(&harness.html(), "p", "role", "status");
+    assert_eq!(text_after(&harness.html(), "role", "status"), "");
+
+    let name = harness.find("oninput", Some(("name", "name")));
+
+    harness.input(name, "Ana");
+    assert_eq!(
+        text_after(&harness.html(), "role", "status"),
+        "Unsaved changes"
+    );
+}
+
+// ---------------------------------------------------------------------------------------------
 // SearchField
 
 fn search_app() -> Element {

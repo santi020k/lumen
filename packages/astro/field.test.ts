@@ -143,6 +143,12 @@ describe('Field with a label', () => {
     expect(html).not.toContain('Enter a name.')
   })
 
+  it('keeps its share of a FieldGroup row', async () => {
+    const { html } = await renderField({ label: 'Expiry', name: 'expiry', span: 'half' })
+
+    expect(html).toContain('data-ui-field-span="half"')
+  })
+
   it('gives fields without an ID their own', async () => {
     const [first, second] = await Promise.all([renderField({ label: 'One' }), renderField({ label: 'Two' })])
 

@@ -514,6 +514,22 @@
       "width": 900
     },
     {
+      "alt": "Choice list rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/choice-list-dark.webp",
+        "sha256": "0b18c163dec4c71c6d19275a57f98e858be124023d6c383e7155dca9e73d2430",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "1f482300e301cebe9a88c5abe96b10566bd96dbfd319f93fe314b4ccc96c6aa6",
+      "slug": "choice-list",
+      "src": "/native-components/android/choice-list.webp",
+      "width": 900
+    },
+    {
       "alt": "Color picker rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -738,6 +754,22 @@
       "width": 900
     },
     {
+      "alt": "Field set rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/field-set-dark.webp",
+        "sha256": "ee7fc48aac9792c8035c9b9f14343a0725b9d85aeef714aaccf75d2338a92c7e",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "ad5e226daab2fa809d36cd2ecad0ae7e98f7d8d965780b295a8153c9ae2f08a3",
+      "slug": "field-set",
+      "src": "/native-components/android/field-set.webp",
+      "width": 900
+    },
+    {
       "alt": "Filter bar rendered in the Android phone emulator Lumen playground",
       "device": "Android phone emulator",
       "dark": {
@@ -783,6 +815,38 @@
       "sha256": "052e8f5fb4175eebc9aa9a15c427c1d43fb0bda5aee1c85bef050a4a2448c5f3",
       "slug": "floating-badge",
       "src": "/native-components/android/floating-badge.webp",
+      "width": 900
+    },
+    {
+      "alt": "Form actions rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/form-actions-dark.webp",
+        "sha256": "b96c1fff3b8c13aecb646da51280b6c5d5131f77398a9b67ec4b955b2c3f43af",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "5ace22ec97f739986642e34fd7930e3042f92a36b72f2cc4aa6daebd848c0119",
+      "slug": "form-actions",
+      "src": "/native-components/android/form-actions.webp",
+      "width": 900
+    },
+    {
+      "alt": "Form section rendered in the Android phone emulator Lumen playground",
+      "device": "Android phone emulator",
+      "dark": {
+        "src": "/native-components/android/form-section-dark.webp",
+        "sha256": "3441790a504a1e79e62c4c00f3814d8acdf3bdd32c398f0a0bc6b34afe3bab00",
+        "width": 900,
+        "height": 2004
+      },
+      "height": 2004,
+      "platform": "android",
+      "sha256": "28d26d6cae887bb113a994b09ab879760ff9633a08012fda8ffd716c486f5fbc",
+      "slug": "form-section",
+      "src": "/native-components/android/form-section.webp",
       "width": 900
     },
     {
@@ -2930,6 +2994,22 @@
       "width": 900
     },
     {
+      "alt": "Choice list rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/choice-list-dark.webp",
+        "sha256": "7c07515f99fcfbe7768816021b5d6ba9ce4535e8080532e4357f8af177584805",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "c5f4135938af3119181021200b4288c3e5dc865d437706a968eac6f632a55f31",
+      "slug": "choice-list",
+      "src": "/native-components/apple/choice-list.webp",
+      "width": 900
+    },
+    {
       "alt": "Color picker rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3202,6 +3282,22 @@
       "width": 900
     },
     {
+      "alt": "Field set rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/field-set-dark.webp",
+        "sha256": "f4360a0ec5d65a6feb920f5b0ed4d387c2c18cca458d35de87ff11ad9192b33e",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "2d44cee58ab6626836d52a1c931c61091cf06201746874e5cd2b032aad130191",
+      "slug": "field-set",
+      "src": "/native-components/apple/field-set.webp",
+      "width": 900
+    },
+    {
       "alt": "Filter bar rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3231,6 +3327,38 @@
       "sha256": "b1c0d5ed13ec53484791f3f67a3da30f1b535eab019bbd1142a6ddd07e61907a",
       "slug": "floating-badge",
       "src": "/native-components/apple/floating-badge.webp",
+      "width": 900
+    },
+    {
+      "alt": "Form actions rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/form-actions-dark.webp",
+        "sha256": "2df938de689cf9d8f8b8145a6604b5db83bb413a0d601661699da52825c67a6e",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "3d13d4dedd05a2b78e2c040f86e9c93eb24f452433f9ac113c607b38b7eb7b8a",
+      "slug": "form-actions",
+      "src": "/native-components/apple/form-actions.webp",
+      "width": 900
+    },
+    {
+      "alt": "Form section rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/form-section-dark.webp",
+        "sha256": "4abb423939b3bb7f149968d8e7025c21bf80170cb1f5386a1138864fb867c01a",
+        "width": 900,
+        "height": 1957
+      },
+      "height": 1957,
+      "platform": "apple",
+      "sha256": "e71d911ba206c885f6acdcad7f1bd7c63551209fdc694d088533a169c58a5f14",
+      "slug": "form-section",
+      "src": "/native-components/apple/form-section.webp",
       "width": 900
     },
     {
@@ -5446,6 +5574,22 @@
       "width": 780
     },
     {
+      "alt": "Choice list rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/choice-list-dark.webp",
+        "sha256": "c8f7a3eefb2f554b825c239e4494dbf21175466c91f939f95cae1d577953556e",
+        "width": 652,
+        "height": 936
+      },
+      "height": 936,
+      "platform": "react-native",
+      "sha256": "48c9067863c1e584378df170926fed2e1acd44b15f681b038704af6a34a6d275",
+      "slug": "choice-list",
+      "src": "/native-components/react-native/choice-list.webp",
+      "width": 652
+    },
+    {
       "alt": "Collapsible navigation bar rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "dark": {
@@ -5702,6 +5846,22 @@
       "width": 780
     },
     {
+      "alt": "Field set rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/field-set-dark.webp",
+        "sha256": "9f8bb1b1071d8542c91b0fbc3ce18a3a4b0c866772011abbc10233befe899712",
+        "width": 652,
+        "height": 288
+      },
+      "height": 288,
+      "platform": "react-native",
+      "sha256": "0fcc806b44327d163e727d30d21c1404cc02eb775304e6974395b7659e76e4b6",
+      "slug": "field-set",
+      "src": "/native-components/react-native/field-set.webp",
+      "width": 652
+    },
+    {
       "alt": "Filter bar rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "dark": {
@@ -5731,6 +5891,38 @@
       "sha256": "92ab157a5a28b1c3004cc7afa3e709eb2ff6496b817fc99137f8dc44c33232cb",
       "slug": "floating-badge",
       "src": "/native-components/react-native/floating-badge.webp",
+      "width": 652
+    },
+    {
+      "alt": "Form actions rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/form-actions-dark.webp",
+        "sha256": "13029778ad2c72367e5fc579e0a81e1ec3a0682b21cfb32ab262d828b1290bb2",
+        "width": 652,
+        "height": 98
+      },
+      "height": 98,
+      "platform": "react-native",
+      "sha256": "64ef2fcb1ccecef24492c5b89b7ec9a9dc54535169a6462a5ca6f2ae0cd36e01",
+      "slug": "form-actions",
+      "src": "/native-components/react-native/form-actions.webp",
+      "width": 652
+    },
+    {
+      "alt": "Form section rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/form-section-dark.webp",
+        "sha256": "89cc4363eb94e9352aee3c3d43adbaeb847541601f7c0c92a34b2dc6d5b3a7c5",
+        "width": 652,
+        "height": 1004
+      },
+      "height": 1004,
+      "platform": "react-native",
+      "sha256": "311965b555181abf6ea5d948de7fbdec417aad8af0c5384fb740c3455aa13e49",
+      "slug": "form-section",
+      "src": "/native-components/react-native/form-section.webp",
       "width": 652
     },
     {

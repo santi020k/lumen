@@ -27,7 +27,11 @@ import {
   AccordionParityExample,
   CheckboxCardParityExample,
   CheckboxGroupParityExample,
+  ChoiceListParityExample,
   DescriptionsParityExample,
+  FieldSetParityExample,
+  FormActionsParityExample,
+  FormSectionParityExample,
   PopoverParityExample,
   RadioCardParityExample,
   StatusDotParityExample,
@@ -124,6 +128,30 @@ export const catalogParityExamples = [
     name: 'Radio card',
     slug: 'radio-card',
     description: 'Single selection through accessible cards.'
+  },
+  {
+    Component: FieldSetParityExample,
+    name: 'Field set',
+    slug: 'field-set',
+    description: 'Related fields in one frame that share rows.'
+  },
+  {
+    Component: FormSectionParityExample,
+    name: 'Form section',
+    slug: 'form-section',
+    description: 'Titled fields with four looks and three label positions.'
+  },
+  {
+    Component: FormActionsParityExample,
+    name: 'Form actions',
+    slug: 'form-actions',
+    description: 'Closing buttons with a politely announced status.'
+  },
+  {
+    Component: ChoiceListParityExample,
+    name: 'Choice list',
+    slug: 'choice-list',
+    description: 'Checkbox and radio cards as rows in one frame.'
   },
   {
     Component: TagGroupParityExample,

@@ -1,6 +1,6 @@
 # ArkUI component contracts
 
-ArkUI has source implementations for all 124 phone/tablet components in the native
+ArkUI has source implementations for all 128 phone/tablet components in the Lumen 7 native
 catalog. [Install the published pilot with ohpm](../README.md#install) or use a pinned source
 checkout for Lumen 7. It remains a pilot until the final release revision passes native
 builds plus phone rendering and accessibility verification, and later releases ship through an
@@ -63,7 +63,12 @@ preconditions throw on invalid input. Validate remote datasets before supplying 
 - ColorPicker accepts supported hex/RGBA text, keeps invalid drafts visible, and provides HSV/alpha
   controls and named swatches. Alpha is opt-in. Immediate host echoes preserve latent hue, while
   later external changes replace the channels.
-- Checkbox cards and radio cards expose one native selection control across the measured card.
+- Every framed field resolves its look through `lumenFieldFrame`. The default outlined box is
+  unchanged. A field in a `LumenFieldSet` draws no frame; its cell shows the focus and error ring.
+- API 12 exposes no heading role and no increased-contrast setting. `LumenFormSection` titles read as
+  text, and the Filled and Quiet looks can't add a full border for that setting.
+- Checkbox cards and radio cards expose one native selection control across the measured card. Chips
+  keep that control without paint, so its role and checked state still reach a screen reader.
   ToggleGroup is independent multi-selection; use SegmentedControl for exclusive selection.
 
 ## Charts, tables and hierarchy

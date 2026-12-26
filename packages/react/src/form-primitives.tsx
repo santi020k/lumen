@@ -1,3 +1,4 @@
+import { type LumenFieldSpan, resolveLumenFieldSpan } from '@santi020k/lumen-core/form-appearance'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ReactNode } from 'react'
 
@@ -29,6 +30,8 @@ export interface FieldProps extends Omit<ComponentPropsWithoutRef<'div'>, 'child
   name?: string
   /** With `label`: marks the label and makes the control required. Defaults to the control's own `required`. */
   required?: boolean
+  /** Share of the row inside a FieldGroup. Defaults to `full`. */
+  span?: LumenFieldSpan
 }
 export const Field = ({
   'aria-describedby': ariaDescribedby,
@@ -43,6 +46,7 @@ export const Field = ({
   label,
   name,
   required,
+  span,
   ...props
 }: FieldProps) => {
   const shell = {
@@ -51,7 +55,8 @@ export const Field = ({
     'data-invalid': invalid ? 'true' : undefined,
     'data-ui-field': true,
     'data-ui-field-control': controlId,
-    'data-ui-field-describedby': [ariaDescribedby, describedBy].filter(Boolean).join(' ') || undefined
+    'data-ui-field-describedby': [ariaDescribedby, describedBy].filter(Boolean).join(' ') || undefined,
+    'data-ui-field-span': resolveLumenFieldSpan(span)
   }
 
   if (label !== undefined && label !== null) {

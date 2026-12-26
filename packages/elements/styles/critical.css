@@ -607,6 +607,7 @@
     .ui-chart,
     .ui-checkbox,
     .ui-checkbox-group,
+    .ui-choice-list,
     .ui-code,
     .ui-code-tabs,
     .ui-collapsible,
@@ -638,10 +639,13 @@
     .ui-feature-grid,
     .ui-field,
     .ui-field-error,
+    .ui-field-group,
     .ui-file-upload,
     .ui-filter-bar,
     .ui-floating-badge,
     .ui-form,
+    .ui-form-actions,
+    .ui-form-section,
     .ui-formatted-date,
     .ui-formatted-number,
     .ui-funnel-chart,
@@ -1837,16 +1841,19 @@
   .ui-textarea,
   .ui-select,
   .ui-input-otp {
+    --_ui-field-edge: var(--ui-field-border-color, var(--_ui-field-rest-edge, hsl(var(--line))));
+
     min-height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
       var(--ui-density-target-min, 0rem)
     );
     width: 100%;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius-sm);
-    background: hsl(var(--surface));
+    border: 0 solid var(--_ui-field-frame, var(--_ui-field-edge));
+    border-width: var(--ui-field-border-width, var(--_ui-field-border-width, var(--ui-border-width, 1px)));
+    border-radius: var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm)));
+    background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
     color: hsl(var(--ink));
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
+    box-shadow: var(--ui-field-shadow, var(--_ui-field-shadow, 0 1px 2px hsl(0 0% 0% / 0.05)));
     font: inherit;
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
@@ -1862,12 +1869,12 @@
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
       var(--ui-density-target-min, 0rem)
     );
-    padding: 0 var(--ui-density-control-padding, 0.75rem);
+    padding: 0 var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
   }
 
   .ui-textarea {
     min-height: 7rem;
-    padding: 0.65rem var(--ui-density-control-padding, 0.75rem);
+    padding: 0.65rem var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
     resize: vertical;
   }
 
@@ -1953,7 +1960,12 @@
     :user-invalid,
     :focus-visible
   ):hover {
-    border-color: color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%);
+    --_ui-field-edge: var(
+      --ui-field-border-color,
+      var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
+    );
+
+    border-color: var(--_ui-field-frame, var(--_ui-field-edge));
   }
 
   .ui-combobox > .ui-input[role="combobox"] {
@@ -2048,10 +2060,13 @@
   .ui-select__trigger[aria-expanded="true"],
   .ui-date-picker__trigger[aria-expanded="true"] {
     --_ui-field-ring: var(--brand);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
     border-color: hsl(var(--_ui-field-ring));
-    box-shadow:
-      0 0 0 1px hsl(var(--_ui-field-ring)),
-      0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
   }
 
   .ui-select-field,
@@ -2207,6 +2222,8 @@
   }
 
   .ui-input-group {
+    --_ui-field-edge: var(--ui-field-border-color, var(--_ui-field-rest-edge, hsl(var(--line))));
+
     display: flex;
     min-height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
@@ -2215,19 +2232,24 @@
     align-items: center;
     gap: 0.5rem;
     overflow: hidden;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius-sm);
-    background: hsl(var(--surface));
+    border: 0 solid var(--_ui-field-frame, var(--_ui-field-edge));
+    border-width: var(--ui-field-border-width, var(--_ui-field-border-width, var(--ui-border-width, 1px)));
+    border-radius: var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm)));
+    background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
     color: hsl(var(--ink-soft));
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
+    box-shadow: var(--ui-field-shadow, var(--_ui-field-shadow, 0 1px 2px hsl(0 0% 0% / 0.05)));
     font-size: var(--ui-text-body-sm);
   }
 
   .ui-input-group:focus-within {
-    border-color: hsl(var(--brand));
-    box-shadow:
-      0 0 0 1px hsl(var(--brand)),
-      0 0 0 4px hsl(var(--brand) / 0.18);
+    --_ui-field-ring: var(--brand);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
+    border-color: hsl(var(--_ui-field-ring));
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
   }
 
   .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
@@ -2235,7 +2257,7 @@
     align-self: stretch;
     align-items: center;
     padding-inline: 0.75rem;
-    background: hsl(var(--surface-muted));
+    background: var(--_ui-field-addon-bg, hsl(var(--surface-muted)));
     color: hsl(var(--ink-muted));
     white-space: nowrap;
   }
@@ -4091,11 +4113,12 @@
     min-width: 0;
     min-height: 2.75rem;
     place-items: center;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius-sm);
-    background: hsl(var(--surface));
+    border: 0 solid var(--ui-field-border-color, var(--_ui-field-rest-edge, hsl(var(--line))));
+    border-width: var(--ui-field-border-width, var(--_ui-field-border-width, var(--ui-border-width, 1px)));
+    border-radius: var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm)));
+    background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
     color: hsl(var(--ink));
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
+    box-shadow: var(--ui-field-shadow, var(--_ui-field-shadow, 0 1px 2px hsl(0 0% 0% / 0.05)));
     cursor: text;
     font-family: inherit;
     font-size: max(1rem, var(--ui-text-title-sm));
@@ -4633,7 +4656,9 @@
   .ui-textarea:is([aria-invalid="true"], :user-invalid),
   .ui-select:is([aria-invalid="true"], :user-invalid),
   .ui-input-otp:is([aria-invalid="true"], :user-invalid) {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+    --_ui-field-edge: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+
+    border-color: var(--_ui-field-edge);
   }
 
   .ui-input:not(.ui-input-group > *):focus-visible,
@@ -4641,12 +4666,15 @@
   .ui-select:not(.ui-input-group > *):focus-visible,
   .ui-input-otp:not(.ui-input-group > *):focus-visible {
     --_ui-field-ring: var(--brand);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
     border-color: hsl(var(--_ui-field-ring));
     outline: 2px solid transparent;
     outline-offset: 0;
-    box-shadow:
-      0 0 0 1px hsl(var(--_ui-field-ring)),
-      0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
   }
 
   .ui-input:is([aria-invalid="true"], :user-invalid):focus-visible,
@@ -4664,7 +4692,9 @@
   }
 
   .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+    --_ui-field-edge: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+
+    border-color: var(--_ui-field-edge);
   }
 
   .ui-input-group:has(> :focus-visible) {
@@ -4677,10 +4707,14 @@
   }
 
   .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)):focus-within {
+    --_ui-field-ring: var(--danger);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
     border-color: hsl(var(--danger));
-    box-shadow:
-      0 0 0 1px hsl(var(--danger)),
-      0 0 0 4px hsl(var(--danger) / 0.18);
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
   }
 
   .ui-field > [data-ui-field-error],
@@ -6214,8 +6248,8 @@
     .ui-textarea,
     .ui-select:not(.ui-phone-input__country),
     .ui-input-otp {
-      border-radius: var(--ui-radius-sm);
-      background-color: hsl(var(--surface));
+      border-radius: var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm)));
+      background-color: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
     }
 
     .ui-input:not(
@@ -6245,7 +6279,9 @@
       :user-invalid,
       [aria-expanded="true"]
     ) {
-      border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-edge: var(--ui-field-border-color, color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line))));
+
+      border-color: var(--_ui-field-frame, var(--_ui-field-edge));
     }
 
     .ui-input:not(
@@ -6289,7 +6325,9 @@
       :focus-visible,
       [aria-expanded="true"]
     ):hover {
-      border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+      --_ui-field-edge: var(--ui-field-border-color, color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%));
+
+      border-color: var(--_ui-field-frame, var(--_ui-field-edge));
     }
 
     .ui-input:not(
@@ -6329,12 +6367,15 @@
       :user-invalid
     )[aria-expanded="true"] {
       --_ui-field-ring: var(--brand);
+      --_ui-field-edge: hsl(var(--_ui-field-ring));
+
       border-color: hsl(var(--_ui-field-ring));
       outline: 2px solid transparent;
       outline-offset: 0;
-      box-shadow:
-        0 0 0 1px hsl(var(--_ui-field-ring)),
-        0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+      box-shadow: var(
+        --ui-field-focus-shadow,
+        var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+      );
     }
 
     .ui-label {
@@ -6411,5 +6452,539 @@
       background-color: GrayText;
       border-color: GrayText;
     }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+      --_ui-field-addon-bg: transparent;
+    }
+
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+      --_ui-field-shadow: inset 0 -1.5px 0 var(--_ui-field-edge);
+    }
+
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
+    }
+
+    .ui-field-group {
+      --_ui-field-group-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
+    }
+
+    .ui-input-group > .ui-input {
+      --_ui-field-bg: transparent;
+    }
+  }
+
+  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: transparent;
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+      --_ui-field-border-width: 0 0 1.5px;
+      --_ui-field-radius: 0;
+      --_ui-field-padding: 0;
+      --_ui-field-shadow: none;
+      --_ui-field-focus-shadow: 0 1.5px 0 hsl(var(--_ui-field-ring));
+      --_ui-field-addon-bg: transparent;
+    }
+
+    .ui-input-group > .ui-input:not(:first-child) {
+      --_ui-field-padding: 0.75rem;
+    }
+
+    .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker):first-child,
+    .ui-phone-input[data-phone-enhanced="true"] .ui-phone-input__selection {
+      padding-inline-start: 0;
+    }
+
+    .ui-label {
+      --_ui-field-bg: transparent;
+      --_ui-field-padding: 0px;
+      --_ui-field-radius: 0px;
+      --_ui-field-label-inset: 0px;
+    }
+
+    .ui-textarea {
+      --_ui-field-textarea-offset: 1.6rem;
+    }
+  }
+
+  @scope ([data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: transparent;
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-padding: 0.5rem;
+      --_ui-field-shadow: none;
+      --_ui-field-addon-bg: transparent;
+    }
+
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+    }
+
+    .ui-textarea {
+      --_ui-field-textarea-offset: 1.6rem;
+    }
+
+    .ui-input:not(:disabled, [readonly], :focus-visible, .ui-input-group > *):hover,
+    .ui-textarea:not(:disabled, [readonly], :focus-visible):hover,
+    .ui-select:not(:disabled, :focus-visible, .ui-input-group > *):hover,
+    .ui-input-group:not(:focus-within, :has(> :disabled)):hover {
+      --_ui-field-bg: hsl(var(--surface-muted));
+    }
+
+    .ui-label {
+      --_ui-field-bg: transparent;
+      --_ui-field-padding: 0.5rem;
+    }
+
+    @media (hover: none) {
+      .ui-input:not(.ui-input-group > *),
+      .ui-textarea,
+      .ui-select:not(.ui-input-group > *),
+      .ui-input-group {
+        --_ui-field-bg: hsl(var(--surface-muted));
+      }
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-input,
+      .ui-textarea,
+      .ui-select,
+      .ui-input-otp,
+      .ui-input-group {
+        --_ui-field-frame: initial;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    .ui-field {
+      --_ui-field-inside-height: max(3.5rem, calc(var(--ui-density-control-height, 2.5rem) + 1rem));
+    }
+
+    .ui-field:has(> .ui-textarea, > lumen-textarea) > .ui-label {
+      inline-size: calc(100% - 2.5rem);
+      border-start-start-radius: calc(
+        var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm))) -
+        var(--_ui-field-label-inset, var(--ui-border-width, 1px))
+      );
+      background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
+    }
+
+    .ui-field:has(
+        > :is(
+            .ui-input,
+            .ui-textarea,
+            .ui-select,
+            .ui-select-field,
+            .ui-combobox,
+            .ui-date-picker-field:not(.ui-date-picker-field--editable),
+            .ui-input-group,
+            .ui-password-field__control
+          ),
+        > :is(lumen-input, lumen-textarea, lumen-native-select)
+      )
+      > .ui-label {
+      z-index: 1;
+      box-sizing: border-box;
+      max-inline-size: calc(100% - 2.5rem);
+      grid-area: 1 / 1;
+      align-self: start;
+      justify-self: start;
+      overflow: hidden;
+      padding-block-start: 0.5rem;
+      padding-inline-start: var(
+        --ui-field-padding,
+        var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem))
+      );
+      margin-block-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
+      margin-inline-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
+      color: hsl(var(--ink-muted));
+      font-size: var(--ui-text-caption);
+      font-weight: 500;
+      line-height: 1.3;
+      pointer-events: none;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    :is(.ui-field, .ui-field > lumen-input) > .ui-input {
+      height: var(--_ui-field-inside-height);
+      grid-area: 1 / 1;
+      padding-block: 1.45rem 0.35rem;
+    }
+
+    :is(.ui-field, .ui-field > lumen-native-select) > .ui-select {
+      height: var(--_ui-field-inside-height);
+      grid-area: 1 / 1;
+      padding-block: 1.45rem 0.35rem;
+    }
+
+    :is(.ui-field, .ui-field > lumen-textarea) > .ui-textarea {
+      min-height: calc(7.5rem - var(--_ui-field-textarea-offset, 0rem));
+      grid-area: 1 / 1;
+      padding-block: calc(1.75rem - var(--_ui-field-textarea-offset, 0rem)) 0.5rem;
+      margin-block-start: var(--_ui-field-textarea-offset, 0rem);
+    }
+
+    .ui-field > .ui-select-field,
+    .ui-field > .ui-combobox,
+    .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable),
+    .ui-field > .ui-password-field__control {
+      grid-area: 1 / 1;
+    }
+
+    .ui-field > .ui-input-group > .ui-input {
+      height: auto;
+      min-height: 0;
+      align-self: stretch;
+    }
+
+    .ui-field > .ui-select-field .ui-select,
+    .ui-field > .ui-combobox > .ui-input,
+    .ui-field > .ui-password-field__control > .ui-input,
+    .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable) .ui-input {
+      height: var(--_ui-field-inside-height);
+      padding-block: 1.45rem 0.35rem;
+    }
+
+    .ui-field > .ui-combobox > .ui-combobox__clear {
+      --_ui-combobox-field-height: var(--_ui-field-inside-height);
+    }
+
+    .ui-field > .ui-input-group {
+      --_ui-field-addon-bg: transparent;
+
+      min-height: var(--_ui-field-inside-height);
+      grid-area: 1 / 1;
+      padding-block-start: 1.45rem;
+    }
+
+    .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
+      border-color: transparent;
+    }
+
+    .ui-field > .ui-phone-input {
+      --ui-phone-height: calc(var(--_ui-field-inside-height) - 1.45rem);
+
+      min-height: var(--_ui-field-inside-height);
+    }
+  }
+
+  @scope ([data-ui-label-placement="start"]) to ([data-ui-label-placement], .ui-field-group) {
+    .ui-field {
+      grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr);
+      column-gap: 1.25rem;
+    }
+
+    .ui-field > :where(*) {
+      grid-column: 1 / -1;
+    }
+
+    @container ui-label-placement (min-width: 25rem) {
+      .ui-field:has(> .ui-label) > :where(*) {
+        grid-column: 2;
+      }
+
+      .ui-field > .ui-label:not(:has(> :is(.ui-checkbox, .ui-switch, [type="radio"]))) {
+        grid-column: 1;
+        padding-block-start: calc(
+          (
+            max(
+              var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
+              var(--ui-density-target-min, 0rem)
+            ) -
+            1lh
+          ) /
+          2
+        );
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-field-group {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--ui-density-field-gap, var(--ui-space-related));
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+
+  .ui-field-group > [data-slot="field-group-legend"] {
+    padding: 0;
+    margin-block-end: var(--ui-density-field-gap, var(--ui-space-related));
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-body-sm);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] {
+    --_ui-field-group-edge: var(
+      --ui-field-group-border-color,
+      color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)))
+    );
+    --ui-field-bg: transparent;
+    --ui-field-border-width: 0;
+    --ui-field-focus-shadow: none;
+    --ui-field-padding: var(--ui-density-control-padding, 0.75rem);
+    --ui-field-radius: 0;
+    --ui-field-shadow: none;
+
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--ui-border-width, 1px);
+    overflow: clip;
+    border: var(--ui-border-width, 1px) solid var(--_ui-field-group-edge);
+    border-radius: var(--ui-field-group-radius, var(--ui-radius));
+    background: var(--_ui-field-group-edge);
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > :where(*) {
+    grid-column: span 6;
+    background: var(--_ui-field-group-bg, hsl(var(--surface)));
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > [data-ui-field-span="half"] {
+    grid-column: span 3;
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > [data-ui-field-span="third"] {
+    grid-column: span 2;
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field) {
+    --_ui-control-height: 2.125rem;
+
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .ui-field-group
+    > [data-slot="field-group-fields"]
+    > :is(.ui-field)
+    > :is(.ui-label, .ui-field-error, [data-ui-field-hint], p, small) {
+    padding-inline: var(--ui-density-control-padding, 0.75rem);
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field) > :is(.ui-label) {
+    padding-block: 0.5rem 0;
+    color: hsl(var(--ink-muted));
+    font-size: var(--ui-text-caption);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .ui-field-group
+    > [data-slot="field-group-fields"]
+    > :is(.ui-field)
+    > :is(.ui-field-error, [data-ui-field-hint], p, small) {
+    padding-block-end: 0.5rem;
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field):has(:is([aria-invalid="true"], :user-invalid)) {
+    box-shadow: inset 0 0 0 1.5px hsl(var(--danger));
+  }
+
+  .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field):has(:focus-visible) {
+    box-shadow: inset 0 0 0 2px hsl(var(--brand));
+  }
+
+  .ui-field-group
+    > [data-slot="field-group-fields"]
+    > :is(.ui-field):has(:is([aria-invalid="true"], :user-invalid):focus-visible) {
+    box-shadow: inset 0 0 0 2px hsl(var(--danger));
+  }
+
+  @media (forced-colors: active) {
+    .ui-field-group > [data-slot="field-group-fields"] {
+      background: CanvasText;
+    }
+
+    .ui-field-group > [data-slot="field-group-fields"] > :is(.ui-field):has(:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  :is(.ui-card) .ui-form-actions--sticky {
+    background: var(--ui-form-actions-background, hsl(var(--surface)));
+  }
+
+  .ui-selection-card.ui-selection-card--tile {
+    block-size: 100%;
+  }
+
+  .ui-selection-card.ui-selection-card--tile > label {
+    position: relative;
+    box-sizing: border-box;
+    block-size: 100%;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ui-selection-card.ui-selection-card--tile > label > input {
+    position: absolute;
+    inset-block-start: var(--ui-density-card-padding, var(--ui-space-lg));
+    inset-inline-end: var(--ui-density-card-padding, var(--ui-space-lg));
+    margin: 0;
+  }
+
+  .ui-selection-card.ui-selection-card--tile [data-slot="selection-card-icon"] {
+    margin: 0;
+    color: hsl(var(--brand));
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .ui-selection-card.ui-selection-card--tile [data-slot="selection-card-icon"] > :is(svg, img) {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  .ui-selection-card.ui-selection-card--tile:not(:has([data-slot="selection-card-icon"]))
+    [data-slot="selection-card-label"] {
+    padding-inline-end: 1.75rem;
+  }
+
+  .ui-selection-card.ui-selection-card--chip {
+    display: inline-block;
+    max-inline-size: 100%;
+  }
+
+  .ui-selection-card.ui-selection-card--chip > label {
+    position: relative;
+    box-sizing: border-box;
+    min-block-size: max(2.5rem, var(--ui-density-target-min, 0rem));
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 1rem;
+    border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+    border-radius: 999px;
+    font-size: var(--ui-text-body-sm);
+  }
+
+  .ui-selection-card.ui-selection-card--chip > label > input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .ui-selection-card.ui-selection-card--tile > label > input:focus-visible {
+    outline: none;
+  }
+
+  .ui-selection-card.ui-selection-card--chip [data-slot="selection-card-icon"] {
+    margin: 0;
+    color: inherit;
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .ui-selection-card.ui-selection-card--chip [data-slot="selection-card-icon"] > :is(svg, img) {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:not([aria-invalid="true"], :user-invalid))
+    > label {
+    border-color: hsl(var(--brand-solid));
+    background: hsl(var(--brand-solid));
+    box-shadow: none;
+    color: hsl(var(--on-brand));
+  }
+
+  .ui-selection-card.ui-selection-card--chip:has(> label > input:checked) [data-slot="selection-card-description"] {
+    color: inherit;
+  }
+}
+
+@layer lumen.components {
+  .ui-choice-list > [data-slot="choice-list-items"] > :is(.ui-selection-card) > label {
+    align-items: center;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    border-width: 0;
+    border-radius: 0;
+    scale: none;
+  }
+
+  .ui-choice-list
+    > [data-slot="choice-list-items"]
+    > :is(.ui-selection-card)
+    > label
+    > :is([data-slot="selection-card-content"]) {
+    flex: 1;
+  }
+
+  .ui-choice-list
+    > [data-slot="choice-list-items"]
+    > :is(.ui-selection-card)
+    > label
+    > :is([data-slot="selection-card-icon"]) {
+    order: 1;
+  }
+
+  .ui-choice-list > [data-slot="choice-list-items"] > :is(.ui-selection-card) > label > :is(input) {
+    margin: 0;
+  }
+
+  .ui-choice-list
+    > [data-slot="choice-list-items"]
+    > :is(.ui-selection-card):has(> label > input:focus-visible)
+    > label {
+    outline-offset: -3px;
+  }
+
+  .ui-choice-list
+    > [data-slot="choice-list-items"]
+    > :is(.ui-selection-card):has(> label > input:checked:not([aria-invalid="true"], :user-invalid))
+    > label {
+    box-shadow: none;
+  }
+
+  .ui-choice-list > [data-slot="choice-list-items"] > :is(.ui-selection-card) > label > :is(input):focus-visible {
+    outline: none;
   }
 }

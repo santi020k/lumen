@@ -6,8 +6,10 @@ import {
 } from '../element-base.js'
 
 const variants = {
+  chip: 'ui-selection-card--chip',
   outline: 'ui-selection-card--outline',
-  soft: 'ui-selection-card--soft'
+  soft: 'ui-selection-card--soft',
+  tile: 'ui-selection-card--tile'
 } as const
 
 /** The child label and native input own labelling, form values and checked state. */

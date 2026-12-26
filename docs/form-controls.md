@@ -12,6 +12,58 @@ Input, NativeSelect, Select, PhoneInput and Segmented use `visualSize` in Astro/
 remains numeric. PhoneInput forwards native character width through `inputProps.size` in
 Astro/React. Button/action, icon, container and native-platform sizing retain their own contracts.
 
+## Form looks
+
+Every form control draws its frame from the same variables, so one setting restyles a whole form.
+Set `fieldVariant` and `labelPlacement` on `Form` in Astro and React. On any other container, and on
+the native form in Elements, use the attributes. The nearest container wins, and a form without
+either keeps the theme's default box.
+
+| `fieldVariant` or `data-ui-field-variant` | Look                                         | Use it for                              |
+| ----------------------------------------- | -------------------------------------------- | --------------------------------------- |
+| `outline`                                 | The default box                              | Most forms, and resetting a nested part |
+| `filled`                                  | A tinted field with a strong bottom line     | Short public forms and phone layouts    |
+| `underline`                               | A bottom line without a box                  | Editorial pages and large type          |
+| `quiet`                                   | A frame that shows on hover, focus and error | Editing content that's already there    |
+
+| `labelPlacement` or `data-ui-label-placement` | Label position                                                        |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| `top`                                         | Above the control, the default                                        |
+| `inside`                                      | Inside the frame, above the value. It stays visible while people type |
+| `start`                                       | Beside the control, and back on top in narrow containers              |
+
+```astro
+<Form fieldVariant="filled" labelPlacement="inside">
+  <Field><Label for="email">Email</Label><Input id="email" name="email" type="email" /></Field>
+</Form>
+```
+
+```html
+<form data-ui-form data-ui-field-variant="filled" data-ui-label-placement="inside">
+  <lumen-field>
+    <lumen-label id="email-label">Email</lumen-label>
+    <lumen-input aria-labelledby="email-label" name="email" type="email"></lumen-input>
+  </lumen-field>
+</form>
+```
+
+Don't use `quiet` for a new form: an empty quiet field is hard to find. Checkboxes, switches and
+groups without a single frame keep their label on top when the form uses `inside`. For a look of
+your own, set the [field variables](styling-contract.md#form-fields) on the form.
+
+### Form layout
+
+- `FieldGroup` joins short fields people read as one thing, such as card details. Give a `Field`
+  `span="half"` or `span="third"` (`data-ui-field-span` in Elements) to share a row.
+- `FormSection` titles a part of a long form. Its text sits beside the fields in wide containers.
+- `FormActions` closes a form with its buttons and an optional announced `status`. `sticky` keeps it
+  at the bottom of the viewport.
+- `ChoiceList` shows `RadioCard` or `CheckboxCard` choices as rows in one frame. The cards also take
+  `variant="tile"` for a large icon over the text and `variant="chip"` for short labels.
+
+In Elements, author the parts yourself with their `data-slot` names. The
+[component pages](https://lumen.santi020k.com/docs/components/field-group) show the markup.
+
 ## Value ownership and resets
 
 React controlled `value` or `checked` remains application-owned. Uncontrolled controls use their

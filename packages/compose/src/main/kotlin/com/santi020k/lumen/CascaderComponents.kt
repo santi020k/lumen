@@ -57,14 +57,30 @@ fun LumenCascader(
         else -> null
     }
     LaunchedEffect(enabled) { if (!enabled) open = false }
-    Column(modifier.semantics { contentDescription = label }, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        LumenFieldLabel(label)
+    val expanded = status == null && lumenCascaderPanelVisible(open, enabled)
+    // Without its trigger the field has no frame to hold the label.
+    val look = lumenFieldLook(framed = status == null)
+    val cell = rememberLumenFieldCell(look)
+    LumenTriggerFieldStack(
+        label = label,
+        look = look,
+        modifier = modifier.lumenFieldCell(cell).semantics { contentDescription = label },
+        below = if (!expanded) {
+            null
+        } else {
+            {
+                LumenCascaderPanel(
+                    model, selectedPath, enabled, readOnly, emptyLabel, backLabel, formatDisclosure,
+                    onChoose = { path -> onSelectionChange(path); open = false }
+                )
+            }
+        }
+    ) {
         if (status != null) {
             // Status replaces the trigger, so no stale action stays reachable.
             LumenText(selectionLabel, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             LumenText(status, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         } else {
-            val expanded = lumenCascaderPanelVisible(open, enabled)
             LumenFieldTrigger(
                 text = selectionLabel,
                 trailingIcon = LumenChromeIcons.ChevronDown,
@@ -72,6 +88,8 @@ fun LumenCascader(
                 expanded = expanded,
                 enabled = enabled,
                 readOnly = readOnly,
+                labelInside = look.labelInside,
+                cell = cell,
                 onClick = { open = lumenCascaderToggled(open, enabled) },
                 modifier = Modifier.semantics {
                     contentDescription = "$label: $selectionLabel"
@@ -82,12 +100,6 @@ fun LumenCascader(
                     }
                 }
             )
-            if (expanded) {
-                LumenCascaderPanel(
-                    model, selectedPath, enabled, readOnly, emptyLabel, backLabel, formatDisclosure,
-                    onChoose = { path -> onSelectionChange(path); open = false }
-                )
-            }
         }
     }
 }

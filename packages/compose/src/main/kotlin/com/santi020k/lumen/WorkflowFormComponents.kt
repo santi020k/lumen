@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.CollectionInfo
@@ -157,11 +158,15 @@ internal fun LumenWorkflowGhostButton(label: String, onClick: () -> Unit, modifi
 /** The gap between a field and its icon or button addon, as the web group's 0.5 rem. */
 internal val LumenInputGroupGap: Dp = LumenSpacing.Sm
 
-/** A leading slot sits 12 dp from the edge, as the web's icon addon. */
-internal val LumenInputGroupLeadingInset: Dp = LumenSpacing.Md
-
 /** A trailing slot sits 4 dp from the edge, as the web's button addon. */
 internal val LumenInputGroupTrailingInset: Dp = LumenSpacing.Xs
+
+/**
+ * The inset of the text or add-on at one side of the group: the look's own inset at the outer edge,
+ * and 12 dp [besideAddon], so text always keeps clear of a divider.
+ */
+internal fun lumenInputGroupInset(look: LumenFieldLook, besideAddon: Boolean): Dp =
+    if (besideAddon) LumenSpacing.Md else look.horizontalPadding
 
 /**
  * A single-line text field joined with addons in one frame. [leadingText] and [trailingText] draw
@@ -196,14 +201,23 @@ fun LumenInputGroup(
     val colors = LocalLumenTheme.current.colors
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
-    val frame = lumenFieldFrame()
-    val chrome = lumenFieldChrome(colors, enabled, readOnly, invalid, focused, frame.restBorderWidth)
+    val look = lumenFieldLook()
+    val cell = rememberLumenFieldCell(look)
+    // A field group can draw its label at the top of this frame; everything in it then sits lower.
+    val inside = rememberLumenLabelClaim(look)
+    val frame = lumenFieldFrame(look)
+    val chrome = lumenFieldChrome(colors, enabled, readOnly, invalid, focused, frame.restBorderWidth, look)
     val textStyle = lumenTextStyle(16.sp, lineHeight = 24.sp).copy(color = chrome.text)
+    val contentTop = if (inside) with(LocalDensity.current) { lumenInsideValueTop(singleLine = true) } else 0.dp
+    val contentBottom = if (inside) LumenInsideLabelInset else 0.dp
+    val outerInset = lumenInputGroupInset(look, besideAddon = false)
+    LumenFieldStateReport(cell, focused = enabled && focused, invalid = invalid, muted = !enabled || readOnly)
 
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier
+            .lumenFieldCell(cell)
             .defaultMinSize(minWidth = LumenFieldMinWidth)
             .semantics { if (invalid) error(invalidLabel) },
         enabled = enabled,
@@ -219,7 +233,7 @@ fun LumenInputGroup(
         decorationBox = { innerTextField ->
             Row(
                 Modifier
-                    .heightIn(min = LumenFieldMinHeight)
+                    .heightIn(min = if (inside) LumenInsideFieldMinHeight else LumenFieldMinHeight)
                     .height(IntrinsicSize.Min)
                     .lumenFieldChrome(chrome, frame)
                     .clip(frame.shape),
@@ -227,14 +241,31 @@ fun LumenInputGroup(
             ) {
                 // The label names the field; the addon text below merges into it as the spoken hint.
                 Box(Modifier.semantics { text = AnnotatedString(label) })
-                if (leadingText != null) LumenInputGroupTextAddon(leadingText, leading = true, divider = frame.restBorderWidth)
+                if (leadingText != null) {
+                    LumenInputGroupTextAddon(
+                        leadingText, leading = true, divider = if (inside) 0.dp else frame.restBorderWidth,
+                        filled = !look.changesFrame, outerInset = outerInset, top = contentTop, bottom = contentBottom
+                    )
+                }
                 if (leading != null) {
-                    Box(Modifier.padding(start = LumenInputGroupLeadingInset, end = LumenInputGroupGap)) {
+                    Box(
+                        Modifier.padding(
+                            start = lumenInputGroupInset(look, besideAddon = leadingText != null),
+                            top = contentTop,
+                            end = LumenInputGroupGap,
+                            bottom = contentBottom
+                        )
+                    ) {
                         LumenTintedSlot(colors.inkSoft, leading)
                     }
                 }
                 Box(
-                    Modifier.weight(1f).padding(horizontal = LumenSpacing.Md),
+                    Modifier.weight(1f).padding(
+                        start = lumenInputGroupInset(look, besideAddon = leadingText != null || leading != null),
+                        top = contentTop,
+                        end = lumenInputGroupInset(look, besideAddon = trailingText != null || trailing != null),
+                        bottom = contentBottom
+                    ),
                     contentAlignment = Alignment.CenterStart
                 ) {
                     if (value.isEmpty() && placeholder != null) {
@@ -247,27 +278,46 @@ fun LumenInputGroup(
                         LumenTintedSlot(colors.inkSoft, trailing)
                     }
                 }
-                if (trailingText != null) LumenInputGroupTextAddon(trailingText, leading = false, divider = frame.restBorderWidth)
+                if (trailingText != null) {
+                    LumenInputGroupTextAddon(
+                        trailingText, leading = false, divider = if (inside) 0.dp else frame.restBorderWidth,
+                        filled = !look.changesFrame, outerInset = outerInset, top = contentTop, bottom = contentBottom
+                    )
+                }
             }
         }
     )
 }
 
-/** A muted text segment at the group edge with a hairline on its inner side. */
+/** A muted text segment at the group edge with a hairline on its inner side. A field look drops its fill. */
 @Composable
-private fun LumenInputGroupTextAddon(text: String, leading: Boolean, divider: Dp) {
+private fun LumenInputGroupTextAddon(
+    text: String,
+    leading: Boolean,
+    divider: Dp,
+    filled: Boolean,
+    outerInset: Dp,
+    top: Dp,
+    bottom: Dp
+) {
     val colors = LocalLumenTheme.current.colors
     Box(
         Modifier
             .fillMaxHeight()
-            .background(colors.surfaceMuted)
+            .background(if (filled) colors.surfaceMuted else Color.Transparent)
             .drawBehind {
+                if (divider <= 0.dp) return@drawBehind
                 val stroke = divider.toPx()
                 val innerEdgeIsRight = leading == (layoutDirection == LayoutDirection.Ltr)
                 val x = if (innerEdgeIsRight) size.width - stroke / 2f else stroke / 2f
                 drawLine(colors.line, Offset(x, 0f), Offset(x, size.height), stroke)
             }
-            .padding(horizontal = LumenSpacing.Md),
+            .padding(
+                start = if (leading) outerInset else LumenSpacing.Md,
+                top = top,
+                end = if (leading) LumenSpacing.Md else outerInset,
+                bottom = bottom
+            ),
         contentAlignment = Alignment.Center
     ) {
         Text(text, color = colors.inkMuted, style = lumenTextStyle(14.sp, lineHeight = 20.sp), maxLines = 1, softWrap = false)

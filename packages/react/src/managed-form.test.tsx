@@ -175,6 +175,23 @@ describe('Form with submit', () => {
     expect(summary().hidden).toBe(true)
   })
 
+  it('keeps its look, label position and field spans while it runs the submission', async () => {
+    await render(
+      <Form fieldVariant="filled" labelPlacement="inside" submit={() => Promise.resolve(undefined)}>
+        <Field label="Expiry" name="expiry" span="half">
+          <Input />
+        </Field>
+      </Form>
+    )
+
+    const { dataset } = query('form', HTMLFormElement)
+
+    expect(dataset.uiFieldVariant).toBe('filled')
+    expect(dataset.uiLabelPlacement).toBe('inside')
+    expect(query('.ui-field', HTMLElement).dataset.uiFieldSpan).toBe('half')
+    expect(query('.ui-field > .ui-label + input', HTMLInputElement).name).toBe('expiry')
+  })
+
   it('passes the values, stays pending once and reports success', async () => {
     let finish: (value: LumenFormErrorInput) => void = () => undefined
 

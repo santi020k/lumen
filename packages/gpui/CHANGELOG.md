@@ -9,6 +9,10 @@ All notable changes to `lumen-gpui` are documented in this file.
 - Added `DotField`, a background of moving dots, `DotSurface`, which shows loose dots until its
   content is ready, `DotStatus`, a loading mark that settles into a check or a cross, and
   `DotShape`, which draws text or an SVG in dots. They stay still with reduced motion.
+- Added `field_variant` to `Input` with the `Filled`, `Underline` and `Quiet` looks of
+  `LumenFieldVariant`, and `invalid` to mark a value as invalid. The default look is unchanged.
+- Added `LumenFieldSet` for related inputs in one frame, `LumenFormSection` for a title beside its
+  fields and `LumenFormActions` for the closing row of a form.
 
 ## 7.0.0
 

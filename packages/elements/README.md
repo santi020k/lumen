@@ -425,6 +425,31 @@ timing when both runtimes initialize on the same page. Keyboard blur remains imm
 </form>
 ```
 
+Give the form its own look with `data-ui-field-variant` (`outline`, `filled`, `underline` or `quiet`)
+and `data-ui-label-placement` (`top`, `inside` or `start`). `lumen-field-group`,
+`lumen-form-section`, `lumen-form-actions` and `lumen-choice-list` lay out its parts, which you author
+with their `data-slot` names. `lumen-radio-card` and `lumen-checkbox-card` also take
+`variant="tile"` and `variant="chip"`. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```html
+<form data-ui-form data-ui-field-variant="filled" data-ui-label-placement="inside">
+  <lumen-field-group aria-labelledby="card-legend">
+    <div data-slot="field-group-legend" id="card-legend">Card details</div>
+    <div data-slot="field-group-fields">
+      <lumen-field data-ui-field-span="half">
+        <lumen-label id="expiry-label">Expiry</lumen-label>
+        <lumen-input aria-labelledby="expiry-label" name="expiry"></lumen-input>
+      </lumen-field>
+      <lumen-field data-ui-field-span="half">
+        <lumen-label id="code-label">Code</lumen-label>
+        <lumen-input aria-labelledby="code-label" name="code"></lumen-input>
+      </lumen-field>
+    </div>
+  </lumen-field-group>
+  <lumen-form-actions><lumen-button type="submit">Pay</lumen-button></lumen-form-actions>
+</form>
+```
+
 `lumen-input` forwards the numeric `size` attribute to its internal native input. Use
 `visual-size="sm"` or `visual-size="lg"` for presentation.
 

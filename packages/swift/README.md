@@ -370,6 +370,51 @@ field. A limit does not silently disable unrelated actions or discard an already
 Both orientations remain decorative and use the theme's line token. Keep SwiftUI's native `Divider`
 inside `Menu` and `contextMenu`, where the platform owns semantic command grouping.
 
+### Form looks and layout
+
+Set a form's look once on its container. Every setting is optional; without them, fields keep the
+default box with the label on top.
+
+```swift
+ScrollView {
+    LumenFormSection("Contact", description: "We only use this for order updates.") {
+        LumenFieldGroup("Email", errorMessage: emailError) {
+            LumenTextField("name@example.com", text: $email)
+        }
+        LumenFieldSet(legend: "Address") {
+            LumenFieldGroup("Street") { LumenTextField("Street", text: $street) }
+            LumenFieldGroup("City") { LumenTextField("City", text: $city) }.lumenFieldSpan(.half)
+            LumenFieldGroup("Postal code") { LumenTextField("Postal code", text: $code) }.lumenFieldSpan(.half)
+        }
+    }
+    LumenFormSection("Delivery", showsDivider: false) {
+        LumenChoiceList(legend: "Speed") {
+            LumenRadioCardGroup("Speed", selection: $speed, options: speeds)
+        }
+    }
+}
+.lumenFieldVariant(.filled)
+.lumenLabelPlacement(.inside)
+.safeAreaInset(edge: .bottom, spacing: 0) {
+    LumenFormActions(status: status, sticky: true) { LumenButton("Save", action: save) }
+}
+```
+
+- `lumenFieldVariant(_:)` takes `.outline`, `.filled`, `.underline` or `.quiet`. The nearest container
+  wins. Use `.quiet` to edit content that is already there: it shows its frame on focus and errors.
+- `lumenLabelPlacement(_:)` takes `.top`, `.inside` or `.start`. Controls without a single Lumen frame,
+  such as checkboxes, code cells, date ranges and native macOS pickers, keep the label on top. `.start`
+  needs 400 points of width and returns to the top at accessibility text sizes. A bare
+  `LumenTextField` has no visible label, so wrap it in `LumenFieldGroup`.
+- `LumenFieldGroup` labels one field. `LumenFieldSet` joins several in one frame, where
+  `lumenFieldSpan(_:)` takes a `.full`, `.half` or `.third` row.
+- `LumenFormSection` puts its text beside the fields from 640 points of width. Pass
+  `showsDivider: false` to the last one.
+- `LumenFormActions` announces status changes politely. `sticky` only draws the bar; place it with
+  `safeAreaInset`.
+- `LumenChoiceList` holds `LumenCheckboxCard` views or a `LumenRadioCardGroup` as rows, on iOS, macOS
+  and visionOS.
+
 ### Native composition
 
 Selection controls also use native localization keys for their accessibility state values.
@@ -1407,7 +1452,9 @@ Accordion expansion uses a `Binding<Set<String>>`, or `defaultExpanded` for inte
 Single mode closes the previous section when another opens; disabled headers cannot change
 selection. Toggle groups are independent multiple selection; use `LumenSegmentedControl` for
 one choice. Groups use the platform's normal keyboard focus order rather than web roving arrows.
-Checkbox and radio-card groups can wrap with `orientation: .horizontal`. Required and error copy
+Checkbox and radio-card groups can wrap with `orientation: .horizontal`. Checkbox and radio cards
+also take `variant: .tile`, with a large icon above the text, and `variant: .chip`, a pill that shows
+only the label and icon and always wraps in a group. Required and error copy
 is descriptive; the host owns validation and selection. Multiple-selection updates preserve unrelated
 host IDs. A tag removal callback changes no data itself; after the host removes the tag, focus
 moves to the next available remove button, then the previous one, or the empty group.

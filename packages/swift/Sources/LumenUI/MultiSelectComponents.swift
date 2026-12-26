@@ -80,6 +80,7 @@ public struct LumenMultiSelect: View {
                         LumenChip(content: .verbatim(name), removeLabel: .verbatim(removeLabel(name)), onRemove: remove)
                     }
                 }
+                .modifier(LumenFieldCellInset())
             }
         }
         .task(id: editable) { if !editable { open = false } }
@@ -96,21 +97,20 @@ public struct LumenMultiSelect: View {
 
     /// A field-styled trigger that summarizes the selection and opens the option sheet.
     private var trigger: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: open && editable, invalid: errorMessage != nil,
-                                              readOnly: readOnly, disabled: !isEnabled)
+        let state = LumenFieldState(focused: open && editable, invalid: errorMessage != nil, readOnly: readOnly,
+                                    disabled: !isEnabled)
         return Button { if editable { open = true } } label: {
             HStack(spacing: LumenSpacing.sm) {
                 Text(verbatim: values.isEmpty ? chooseLabel : selectionLabel(values.count))
                     .font(theme.font(.callout, weight: .regular))
-                    .foregroundStyle(values.isEmpty ? theme.colors.inkMuted : chrome.foreground)
+                    .foregroundStyle(values.isEmpty ? theme.colors.inkMuted : state.foreground(theme))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .modifier(LumenFieldValueInset())
                 LumenGlyph(.chevronDown, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
                            color: theme.colors.inkMuted)
             }
-            .padding(.horizontal, LumenSpacing.md)
-            .frame(minHeight: LumenFieldMetrics.minHeight(.md, density: density))
-            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+            .modifier(LumenFieldFrame(state, minHeight: LumenFieldMetrics.minHeight(.md, density: density)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

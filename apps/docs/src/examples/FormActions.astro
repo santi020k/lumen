@@ -1,0 +1,11 @@
+---
+import { Button, Field, Form, FormActions, Input, Label } from '@santi020k/lumen-astro'
+---
+
+<Form style="max-width: 34rem;">
+  <Field><Label for="actions-workspace">Workspace name</Label><Input id="actions-workspace" name="workspace" value="Lumen" /></Field>
+  <FormActions status="Unsaved changes">
+    <Button type="reset" variant="ghost">Discard</Button>
+    <Button type="submit">Save changes</Button>
+  </FormActions>
+</Form>

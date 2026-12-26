@@ -6,10 +6,10 @@ import {
   type TextInputEndEditingEvent,
   type TextInputKeyPressEvent,
   type TextInputSelectionChangeEvent,
-  View,
   type ViewProps
 } from 'react-native'
 
+import { LumenFieldLayout } from './field-layout.js'
 import { LumenListBoxOptionRow, LumenListBoxPanel } from './list-box.js'
 import {
   filterLumenMentionOptions,
@@ -362,8 +362,16 @@ export const LumenMentions = ({
   )
 
   return (
-    <View {...props} style={[{ gap: theme.spacing.sm }, style]}>
-      <LumenText variant="label">{label}</LumenText>
+    <LumenFieldLayout
+      {...props}
+      gap={theme.spacing.sm}
+      label={caption => (
+        <LumenText numberOfLines={caption ? 1 : undefined} style={caption} variant="label">
+          {label}
+        </LumenText>
+      )}
+      style={style}
+    >
       <LumenTextField
         ref={inputRef}
         value={displayText(safeValue, state, isComposing)}
@@ -394,6 +402,6 @@ export const LumenMentions = ({
       />
       <MentionsMessages valid={valid} status={status} state={state} labels={text} />
       <MentionsSuggestions state={state} label={text.suggestions} />
-    </View>
+    </LumenFieldLayout>
   )
 }

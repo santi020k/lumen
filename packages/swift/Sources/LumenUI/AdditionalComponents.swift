@@ -34,6 +34,9 @@ public struct LumenButtonGroup<Content: View>: View {
     }
 }
 
+/// A visible label, description and error message around one field. The label follows
+/// `lumenLabelPlacement(_:)` when the field draws a Lumen frame. Join several fields in one frame with
+/// `LumenFieldSet`.
 public struct LumenFieldGroup<Content: View>: View {
     @Environment(\.lumenTheme) private var theme
 
@@ -72,20 +75,10 @@ public struct LumenFieldGroup<Content: View>: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            HStack(spacing: LumenSpacing.xs) {
-                title.text
-                    .lumenFieldLabel()
-                if required {
-                    Text("*").foregroundStyle(theme.statusText(theme.colors.danger)).accessibilityLabel("Required")
-                }
-            }
-            if let description {
-                description.text
-                    .font(theme.font(.caption, weight: .regular))
-                    .foregroundStyle(theme.colors.inkMuted)
-            }
+        LumenFieldStack(LumenFieldLabel(content: title, required: required), description: description,
+                        namesContent: true) {
             content
+        } footer: {
             if let errorMessage {
                 errorMessage.text
                     .font(theme.font(.caption, weight: .regular))
@@ -196,24 +189,21 @@ public struct LumenTextarea: View {
     }
 
     public var body: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: validationMessage != nil,
-                                              readOnly: readOnly, disabled: !isEnabled)
+        let state = LumenFieldState(focused: focused, invalid: validationMessage != nil, readOnly: readOnly,
+                                    disabled: !isEnabled)
 
-        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-            title.text
-                .font(theme.font(.callout, weight: .semibold))
-                .foregroundStyle(theme.colors.ink)
+        LumenFieldStack(LumenFieldLabel(content: title), spacing: LumenSpacing.xs) {
             HStack(alignment: .bottom, spacing: LumenSpacing.sm) {
-                editor(foreground: chrome.foreground)
+                editor(foreground: state.foreground(theme))
 
                 if let trailingAccessory {
                     trailingAccessory
                         .frame(minWidth: 44, minHeight: 44)
                 }
             }
-                .padding(LumenSpacing.sm)
-                .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-                .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+                .modifier(LumenFieldValueInset(resting: LumenSpacing.sm))
+                .modifier(LumenFieldFrame(state, horizontalPadding: LumenSpacing.sm, clips: true))
+        } footer: {
             if let errorMessage {
                 errorMessage.text.font(theme.font(.caption, weight: .regular))
                     .foregroundStyle(theme.statusText(theme.colors.danger))

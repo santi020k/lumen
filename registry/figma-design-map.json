@@ -231,6 +231,14 @@
       "components": ["PasswordField", "FieldError"]
     },
     { "pattern": "form-level validation summary or submission state", "components": ["Form", "ErrorSummary"] },
+    { "pattern": "related inputs joined in one frame", "components": ["FieldGroup", "Field"] },
+    { "pattern": "form section with its title beside the fields", "components": ["FormSection"] },
+    { "pattern": "form submit row or sticky save bar", "components": ["FormActions", "Button"] },
+    {
+      "pattern": "single or multiple choice rows in one frame",
+      "components": ["ChoiceList", "RadioCard", "CheckboxCard"]
+    },
+    { "pattern": "choice tiles or choice chips", "components": ["RadioCard", "CheckboxCard"] },
     { "pattern": "input with icon or addon", "components": ["InputGroup", "Icon"] },
     { "pattern": "multi-line text input", "components": ["Textarea"] },
     { "pattern": "dropdown with fixed options", "components": ["Select", "NativeSelect"] },

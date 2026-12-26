@@ -193,9 +193,21 @@
       "types": "./dist/content-lists.d.ts",
       "import": "./dist/content-lists.js"
     },
+    "./form-appearance": {
+      "types": "./dist/form-appearance.d.ts",
+      "import": "./dist/form-appearance.js"
+    },
     "./forms": {
       "types": "./dist/forms.d.ts",
       "import": "./dist/forms.js"
+    },
+    "./list-box": {
+      "types": "./dist/list-box.d.ts",
+      "import": "./dist/list-box.js"
+    },
+    "./calendar": {
+      "types": "./dist/calendar.d.ts",
+      "import": "./dist/calendar.js"
     },
     "./selection-bar": {
       "types": "./dist/selection-bar.d.ts",

@@ -56,6 +56,7 @@ import {
   type LumenErrorStateCopy,
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
+  type LumenFormAppearance,
   type LumenFormErrorInput,
   type LumenFormStatus,
   type LumenFormValidator,
@@ -90,6 +91,7 @@ import {
   resolveLumenChartSize,
   resolveLumenChartTone,
   resolveLumenErrorStateCopy,
+  resolveLumenFormAppearance,
   resolveLumenLanguageLinks,
   scaleLumenChartValue,
   splitLumenOdometer,
@@ -112,6 +114,7 @@ import {
   Upload
 } from '@santi020k/lumen-core/component-icons'
 import { getLoadedLumenIcon, loadLumenIcon } from '@santi020k/lumen-core/icon-loader'
+import { isFirstInvalidLumenControl } from '@santi020k/lumen-core/list-box'
 import {
   getLoadedLumenPhoneFlagSource,
   hasLumenPhoneFlag,
@@ -4022,7 +4025,7 @@ export const ErrorSummary = ({
   )
 }
 
-export interface FormProps extends Omit<ComponentPropsWithRef<'form'>, 'children'> {
+export interface FormProps extends Omit<ComponentPropsWithRef<'form'>, 'children'>, LumenFormAppearance {
   children?: ReactNode | ((state: FormState) => ReactNode)
   enhance?: boolean
   /**
@@ -4067,6 +4070,8 @@ export const Form = (props: FormProps) => {
     enhance = false,
     errors,
     failureMessage,
+    fieldVariant,
+    labelPlacement,
     messages,
     onSuccess,
     status,
@@ -4078,10 +4083,13 @@ export const Form = (props: FormProps) => {
   // Presence, not value: a form whose errors start undefined must not remount when they arrive.
   const managed = ['errors', 'messages', 'submit', 'validate'].some(name => name in props)
 
+  const appearance = resolveLumenFormAppearance({ fieldVariant, labelPlacement })
+
   if (managed || typeof children === 'function') {
     return (
       <ManagedForm
         {...getLumenValidationMessageAttributes(messages)}
+        {...appearance}
         {...rest}
         aria-busy={ariaBusy}
         className={className}
@@ -4105,6 +4113,7 @@ export const Form = (props: FormProps) => {
       className={composeClassName('ui-form', className)}
       data-status={currentStatus}
       data-ui-form={enhance ? true : undefined}
+      {...appearance}
       {...rest}
     >
       {children}
@@ -6169,19 +6178,6 @@ const isInsideListBox = (root: HTMLElement | null, target: EventTarget | null): 
   return NodeType !== undefined && target instanceof NodeType && root?.contains(target) === true
 }
 
-// The first invalid control owns focus so several invalid fields do not race for it.
-const isFirstInvalidControl = (select: HTMLSelectElement): boolean => {
-  const form = select.form
-
-  if (!form) return true
-
-  for (const element of form.elements) {
-    if (element.matches(':invalid') && element.tagName !== 'FIELDSET') return element === select
-  }
-
-  return true
-}
-
 const normalizeListBoxProps = ({
   disabled = false,
   emptyMessage = 'No options available',
@@ -6478,7 +6474,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
 
           setGeneratedInvalid(true)
 
-          if (isFirstInvalidControl(event.currentTarget)) listRef.current?.focus()
+          if (isFirstInvalidLumenControl(event.currentTarget)) listRef.current?.focus()
         }}
         ref={node => {
           selectRef.current = node

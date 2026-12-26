@@ -526,6 +526,23 @@ import { resolveLumenValidationMessages } from '@santi020k/lumen-core'
 
 A control's own `data-error-*` attribute still wins.
 
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and
+`labelPlacement` (`top`, `inside` or `start`). Another container takes `data-ui-field-variant` and
+`data-ui-label-placement`. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
+rows. None of them needs JavaScript. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```astro
+<Form fieldVariant="filled" labelPlacement="inside">
+  <FieldGroup legend="Card details">
+    <Field><Label for="number">Card number</Label><Input id="number" name="number" /></Field>
+    <Field span="half"><Label for="expiry">Expiry</Label><Input id="expiry" name="expiry" /></Field>
+    <Field span="half"><Label for="code">Code</Label><Input id="code" name="code" /></Field>
+  </FieldGroup>
+  <FormActions><Button type="submit">Pay</Button></FormActions>
+</Form>
+```
+
 Validation clears only the errors it added. A message your server rendered in `FieldError` stays when
 its valid field loses focus and after a reset; if the field fails a native check, the new message
 replaces it. An accepted reset clears the added errors, and a canceled one changes nothing.
@@ -2079,7 +2096,7 @@ import { Icon, RadioCard, RadioGroup } from '@santi020k/lumen-astro'
 ```
 
 Use `CheckboxGroup` and `CheckboxCard` for independent choices. Both cards support `outline`
-(default) and `soft` variants, `disabled`, `required`, `invalid`, and native input attributes.
+(default), `soft`, `tile` (a large icon over the text) and `chip` (a pill for a short label) variants, `disabled`, `required`, `invalid`, and native input attributes.
 Associate an external error with `aria-describedby`. The `class`/`className` styles the card;
 `id`, ARIA and remaining input attributes reach the native input. The named `icon` slot is
 hidden from assistive technology, and the default slot contains non-interactive metadata.

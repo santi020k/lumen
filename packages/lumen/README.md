@@ -744,6 +744,12 @@ after the bridge. The aliases resolve against the current palette, including nes
 The `auth-onboarding` recipe includes InputOTP and a resend helper. See the
 [form recipes](../../docs/form-recipes.md#sign-in-codes-and-provider-slots) for OAuth and captcha slots.
 
+## Question and sentence forms
+
+`lumen add question-form` installs a form that asks one question at a time, and
+`lumen add sentence-form` one that reads as sentences with the fields inline. Both support
+`astro`, `react` and `elements`. See the [form recipes](../../docs/form-recipes.md#one-question-at-a-time).
+
 ## Support feedback
 
 Install `lumen add support-feedback --target astro` or choose `react` or `elements`.

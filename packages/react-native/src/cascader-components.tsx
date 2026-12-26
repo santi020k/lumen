@@ -2,6 +2,7 @@ import { type ReactElement, useState } from 'react'
 import { I18nManager, View, type ViewProps } from 'react-native'
 
 import { LumenCascaderModel } from './cascader-recipes.js'
+import { LumenFieldLayout } from './field-layout.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
 import { LumenText } from './primitives.js'
@@ -212,8 +213,17 @@ export const LumenCascader = ({
   const ready = !loading && !error && model.tree.valid
 
   return (
-    <View {...viewProps} accessibilityLabel={label} style={[{ gap: theme.spacing.sm }, style]}>
-      <LumenText variant="label">{label}</LumenText>
+    <LumenFieldLayout
+      {...viewProps}
+      accessibilityLabel={label}
+      gap={theme.spacing.sm}
+      label={caption => (
+        <LumenText numberOfLines={caption ? 1 : undefined} style={caption} variant="label">
+          {label}
+        </LumenText>
+      )}
+      style={style}
+    >
       {ready ? (
         <View>
           <LumenTreeFieldTrigger
@@ -247,6 +257,6 @@ export const LumenCascader = ({
           <CascaderStatus props={props} />
         </>
       )}
-    </View>
+    </LumenFieldLayout>
   )
 }
