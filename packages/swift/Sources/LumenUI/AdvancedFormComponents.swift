@@ -137,6 +137,7 @@ public struct LumenPasswordField: View {
 public struct LumenInputOTP: View {
     @Binding private var text: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenFieldVariant) private var variant
     @Environment(\.lumenTheme) private var theme
@@ -234,21 +235,30 @@ public struct LumenInputOTP: View {
 
     private func segment(_ cell: LumenOTPCell) -> some View {
         let style = LumenOTPCellStyle.resolve(theme: theme, active: cell.active, invalid: errorMessage != nil,
-                                              disabled: !isEnabled, variant: variant)
-        let shape = RoundedRectangle(cornerRadius: style.square ? 0 : theme.controlRadius, style: .continuous)
+                                              disabled: !isEnabled, variant: variant,
+                                              increasedContrast: contrast == .increased)
+        let radius = style.cornerRadius(theme: theme)
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let halo = LumenControlMetrics.focusHaloWidth
         return Text(verbatim: cell.character ?? " ")
             .font(theme.font(size: digitSize, weight: .medium).monospacedDigit())
             .foregroundStyle(style.foreground)
             .lineLimit(1)
             .frame(maxWidth: cellWidth, minHeight: cellHeight)
-            .background { shape.fill(style.fill).lumenShadow(style.shadow) }
+            .background {
+                if let well = style.innerShadow {
+                    shape.fill(style.fill.shadow(.inner(color: well.color.opacity(well.opacity), radius: well.radius,
+                                                        x: well.x, y: well.y)))
+                } else {
+                    shape.fill(style.fill).lumenShadow(style.shadow)
+                }
+            }
             .overlay { shape.strokeBorder(style.border, lineWidth: style.borderWidth) }
             .overlay(alignment: .bottom) {
                 if let line = style.bottomLine { Rectangle().fill(line.color).frame(height: line.width) }
             }
             .overlay {
-                RoundedRectangle(cornerRadius: theme.controlRadius + halo, style: .continuous)
+                RoundedRectangle(cornerRadius: radius + halo, style: .continuous)
                     .strokeBorder((style.haloColor ?? .clear).opacity(LumenControlMetrics.focusHaloOpacity), lineWidth: halo)
                     .padding(-halo)
             }

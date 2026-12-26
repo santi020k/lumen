@@ -5942,6 +5942,22 @@
       "width": 780
     },
     {
+      "alt": "Dot veil rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/dot-veil-dark.webp",
+        "sha256": "a0b3f47ce6360b86b47d82afff5c8eab8e2f35ee1acc6b06be27211f2b19fb35",
+        "width": 652,
+        "height": 510
+      },
+      "height": 510,
+      "platform": "react-native",
+      "sha256": "0998d34c2b81c19dd4ee21be14477ab9527c9f5af2872e2d88cb7d11edc4ad98",
+      "slug": "dot-veil",
+      "src": "/native-components/react-native/dot-veil.webp",
+      "width": 652
+    },
+    {
       "alt": "Dumbbell chart rendered in the Expo web renderer Lumen playground",
       "device": "Expo web renderer",
       "dark": {
@@ -6730,13 +6746,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/qr-code-dark.webp",
-        "sha256": "976970cea4bdda00d7ba80b87cb0b4a956b01354a49e56e7e0112305fae05c87",
+        "sha256": "c39f38351993ab80c6ec5ac3425a00ecdf1406ab3d31e1b3041c459b8e10f500",
         "width": 652,
-        "height": 774
+        "height": 1284
       },
-      "height": 774,
+      "height": 1284,
       "platform": "react-native",
-      "sha256": "6465c86c085500a289ae700f707a66a628de1d9ced80509bb58ff9b878be61df",
+      "sha256": "509fe00e4734ea5d6278c84a207ba25f11bb2018aef1533a957b2f68aa353923",
       "slug": "qr-code",
       "src": "/native-components/react-native/qr-code.webp",
       "width": 652
@@ -7252,6 +7268,22 @@
       "slug": "surface",
       "src": "/native-components/react-native/surface.webp",
       "width": 780
+    },
+    {
+      "alt": "Swipe card rendered in the Expo web renderer Lumen playground",
+      "device": "Expo web renderer",
+      "dark": {
+        "src": "/native-components/react-native/swipe-card-dark.webp",
+        "sha256": "303d7cf53839421f8c6e7e67f08a56725dab743c0a5f86b68d943a9d319b4713",
+        "width": 652,
+        "height": 768
+      },
+      "height": 768,
+      "platform": "react-native",
+      "sha256": "6a540abf9e04157a3b25956361604c4de13e583794b0fbc1af7871ea7da32c49",
+      "slug": "swipe-card",
+      "src": "/native-components/react-native/swipe-card.webp",
+      "width": 652
     },
     {
       "alt": "Table rendered in the Expo web renderer Lumen playground",

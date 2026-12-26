@@ -294,8 +294,10 @@
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable) {
-      grid-area: 1 / 1;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable) {
+        grid-area: 1 / 1;
+      }
     }
   }
 }

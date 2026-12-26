@@ -460,8 +460,10 @@ ScrollView {
 }
 ```
 
-- `lumenFieldVariant(_:)` takes `.outline`, `.filled`, `.underline` or `.quiet`. The nearest container
-  wins. Use `.quiet` to edit content that is already there: it shows its frame on focus and errors.
+- `lumenFieldVariant(_:)` takes `.outline`, `.filled`, `.underline`, `.quiet`, `.soft` or `.inset`.
+  The nearest container wins. Use `.quiet` to edit content that is already there: it shows its frame on
+  focus and errors. `.soft` is a brand-tinted field with rounder corners and no frame until focus or an
+  error; Increase Contrast brings the frame back. `.inset` keeps the frame and adds an inner shadow.
 - `lumenLabelPlacement(_:)` takes `.top`, `.inside` or `.start`. Controls without a single Lumen frame,
   such as checkboxes, code cells, date ranges and native macOS pickers, keep the label on top. `.start`
   needs 400 points of width and returns to the top at accessibility text sizes. A bare

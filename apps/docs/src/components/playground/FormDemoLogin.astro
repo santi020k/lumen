@@ -1,0 +1,126 @@
+---
+import {
+  Button,
+  Checkbox,
+  ErrorSummary,
+  Field,
+  Form,
+  FormActions,
+  Input,
+  Label,
+  PasswordField,
+  Separator,
+  Typography
+} from '@santi020k/lumen-astro'
+
+// data-invalid-sample holds the value the Invalid preview writes before Lumen validates the field.
+// Browsers check minlength only after a user edit, so the samples break required, type or pattern.
+---
+
+<div class="fd-login">
+  <Form
+    aria-labelledby="fp-login-title"
+    class="fd-form"
+    data-form-demo="login"
+    failureMessage="Sign in didn’t finish. Try again."
+    id="fp-login"
+    enhance={false}
+    method="dialog"
+  >
+    <div class="fd-head">
+      <Typography variant="title"><h3 id="fp-login-title">Welcome back</h3></Typography>
+      <Typography class="fd-soft" variant="body-sm"><p>Sign in to Atlas to pick up where you left off.</p></Typography>
+    </div>
+    <ErrorSummary heading="Check these fields" id="fp-login-errors" />
+    <Field controlId="fp-login-email" hint="Try locked@example.com to see a server error." label="Email" name="email" required>
+      {(control) => (
+        <Input
+          {...control}
+          autocomplete="username"
+          data-error-required="Enter your email."
+          data-error-type="Enter an email like name@example.com."
+          data-invalid-sample="ada.example.com"
+          inputmode="email"
+          spellcheck="false"
+          type="email"
+          value="ada@example.com"
+        />
+      )}
+    </Field>
+    <PasswordField
+      autocomplete="current-password"
+      data-error-required="Enter your password."
+      data-error-too-short="Use at least 8 characters."
+      data-invalid-sample=""
+      id="fp-login-password"
+      minlength={8}
+      name="password"
+      required
+      value="lumen-sample-pass"
+    />
+    <div class="fd-row">
+      <Label class="fd-check">
+        <Checkbox checked id="fp-login-remember" name="remember" value="yes" />
+        <span>Keep me signed in</span>
+      </Label>
+      <Button data-login-forgot size="sm" variant="link">Forgot password?</Button>
+    </div>
+    <FormActions class="fd-actions" status="">
+      <Button class="fd-wide" type="submit">Sign in</Button>
+    </FormActions>
+    <Separator />
+    <Typography class="fd-note" variant="caption"><p>Nothing you type here leaves this page.</p></Typography>
+  </Form>
+</div>
+
+<script>
+  import { bindDemo, onDemoSubmit, readText, setDemoStatus } from './FormDemoShared'
+
+  bindDemo('fp-login', (form, signal) => {
+    onDemoSubmit('fp-login', values => {
+      const email = readText(values, 'email')
+
+      // Stands in for a server answer, so the returned error path is easy to try.
+      if (email.toLowerCase() === 'locked@example.com') {
+        return { email: 'This account is locked. Try another email.' }
+      }
+
+      setDemoStatus(form, `Signed in as ${email}. Nothing was sent.`)
+
+      return undefined
+    }, signal)
+
+    form.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-login-forgot]')) return
+
+      const email = form.querySelector<HTMLInputElement>('input[name="email"]')?.value.trim()
+
+      setDemoStatus(form, email ? `A reset link would go to ${email}. This demo sends nothing.` : 'Enter your email first.')
+    }, { signal })
+
+    form.addEventListener('reset', () => {
+      setDemoStatus(form, '')
+    }, { signal })
+  })
+</script>
+
+<style>
+  /* Shared example styles (.fd-form, .fd-head, .fd-check …) live in FormPlayground.astro. */
+  .fd-login {
+    max-width: 26rem;
+    margin-inline: auto;
+  }
+
+  .fd-login :global(.fd-note) {
+    text-align: center;
+  }
+
+  .fd-login :global(.fd-actions) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fd-login :global(.fd-wide) {
+    width: 100%;
+  }
+</style>

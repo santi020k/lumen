@@ -102,16 +102,20 @@
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-search-field {
-      --_ui-search-shift: 0.55rem;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-search-field {
+        --_ui-search-shift: 0.55rem;
+      }
     }
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > lumen-search-field > .ui-search-field {
-      --_ui-search-shift: 0.55rem;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > lumen-search-field > .ui-search-field {
+        --_ui-search-shift: 0.55rem;
+      }
     }
   }
 }

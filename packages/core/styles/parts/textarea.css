@@ -99,6 +99,14 @@
 }
 
 @layer lumen.components {
+  .ui-textarea:autofill {
+    --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--brand)) 55%, hsl(var(--line)));
+
+    caret-color: currentColor;
+  }
+}
+
+@layer lumen.components {
   .ui-textarea:not(.ui-input-group > *):focus-visible {
     --_ui-field-ring: var(--brand);
     --_ui-field-edge: hsl(var(--_ui-field-ring));
@@ -117,6 +125,23 @@
   .ui-textarea:is([aria-invalid="true"], :user-invalid):focus-visible {
     --_ui-field-ring: var(--danger);
     border-color: hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-textarea:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-textarea:is([aria-invalid="true"], :user-invalid) {
+      border-style: dashed;
+    }
   }
 }
 
@@ -399,16 +424,6 @@
 }
 
 @layer lumen.components {
-  @media (prefers-contrast: more) {
-    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
-      .ui-textarea {
-        --_ui-field-frame: initial;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
   @media (prefers-contrast: more), (forced-colors: active) {
     @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
       .ui-textarea {
@@ -419,12 +434,24 @@
 }
 
 @layer lumen.components {
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-textarea {
+        --_ui-field-frame: initial;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    :is(.ui-field, .ui-field > lumen-textarea) > .ui-textarea {
-      min-height: calc(7.5rem - var(--_ui-field-textarea-offset, 0rem));
-      grid-area: 1 / 1;
-      padding-block: calc(1.75rem - var(--_ui-field-textarea-offset, 0rem)) 0.5rem;
-      margin-block-start: var(--_ui-field-textarea-offset, 0rem);
+    @container ui-label-placement (min-width: 13rem) {
+      :is(.ui-field, .ui-field > lumen-textarea) > .ui-textarea {
+        min-height: calc(7.5rem - var(--_ui-field-textarea-offset, 0rem));
+        grid-area: 1 / 1;
+        padding-block: calc(1.75rem - var(--_ui-field-textarea-offset, 0rem)) 0.5rem;
+        margin-block-start: var(--_ui-field-textarea-offset, 0rem);
+      }
     }
   }
 }

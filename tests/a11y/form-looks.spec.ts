@@ -51,6 +51,28 @@ test('labels keep naming their field inside the frame and beside it', async ({ p
   await expect(input).toBeFocused()
 })
 
+test('inside labels wrap above a narrow field when text is enlarged', async ({ page }) => {
+  await page.setViewportSize({ height: 800, width: 375 })
+  await openPreview(page, 'form')
+  const form = page.getByRole('form', { name: 'Labels inside the field' })
+  const label = form.getByText('Full name', { exact: true })
+  const longName = 'Full name of the person receiving the order'
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  await label.evaluate((element, name) => {
+    element.textContent = name
+  }, longName)
+  const wrapped = form.getByText(longName, { exact: true })
+  const input = form.getByLabel(longName)
+  const [inputBox, labelBox] = await Promise.all([input.boundingBox(), wrapped.boundingBox()])
+  if (!inputBox || !labelBox) throw new Error('Expected the enlarged field and its label to be visible')
+  expect(labelBox.y + labelBox.height).toBeLessThanOrEqual(inputBox.y)
+  expect(await wrapped.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+  await wrapped.click()
+  await expect(input).toBeFocused()
+})
+
 test('side labels return to the top on a phone', async ({ page }) => {
   await page.setViewportSize({ height: 800, width: 340 })
   await openPreview(page, 'form')

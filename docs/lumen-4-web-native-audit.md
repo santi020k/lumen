@@ -248,7 +248,7 @@ or store update is implied by this audit.
 | `DotStatus`           | Counterpart     | `dot-status`; same patterns, check and cross.                                                                                                                         |
 | `DotSurface`          | Counterpart     | `dot-surface`; host supplies the content, status and label.                                                                                                           |
 | `DotText`             | Composition     | `dot-shape` draws the word as one labeled image. Native output is not selectable text.                                                                                |
-| `DotVeil`             | Composition     | `surface` and `button` plus host open state and hidden content; no matching standalone export.                                                                        |
+| `DotVeil`             | Composition     | `surface` and `button` with host open state and hidden content. React Native provides `LumenDotVeil`.                                                                 |
 | `VoiceRecorder`       | Platform / host | Platform audio recording. Host owns microphone permission, encoding, trimming and upload.                                                                             |
 | `DotWave`             | Platform / host | Web and Dioxus player; native apps use their platform media player.                                                                                                   |
 | `MotionToggle`        | Platform / host | Page-wide web preference; native apps follow the system reduced-motion setting.                                                                                       |

@@ -111,7 +111,7 @@ export struct LumenInputOTP {
               left: this.frame().sideWidth
             },
             color: {
-              top: this.frame().sideColor,
+              top: this.frame().topColor,
               right: this.frame().sideColor,
               bottom: this.frame().bottomColor,
               left: this.frame().sideColor

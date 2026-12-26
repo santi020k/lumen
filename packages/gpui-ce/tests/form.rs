@@ -8,11 +8,13 @@ use gpui::{
 };
 use lumen_gpui_ce::prelude::*;
 
-const LOOKS: [LumenFieldVariant; 4] = [
+const LOOKS: [LumenFieldVariant; 6] = [
     LumenFieldVariant::Outline,
     LumenFieldVariant::Filled,
     LumenFieldVariant::Underline,
     LumenFieldVariant::Quiet,
+    LumenFieldVariant::Soft,
+    LumenFieldVariant::Inset,
 ];
 const HINT: &str = "We send one message a month. Required.";
 

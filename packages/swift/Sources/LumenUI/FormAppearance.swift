@@ -6,7 +6,8 @@ import SwiftUI
 /// How form fields draw their frame.
 ///
 /// `quiet` shows its frame on focus and error only, so use it to edit content that is already there
-/// and not for a new form.
+/// and not for a new form. `soft` also hides its frame at rest but keeps a tint, so it suits new
+/// forms; `inset` keeps the frame and sinks the field into the surface.
 public enum LumenFieldVariant: String, CaseIterable, Sendable {
     /// The default box.
     case outline
@@ -16,6 +17,14 @@ public enum LumenFieldVariant: String, CaseIterable, Sendable {
     case underline
     /// No frame at rest. Pointer platforms tint the field on hover; touch platforms keep the tint.
     case quiet
+    /// A brand-tinted field with rounder corners and no frame until focus or an error. Increased
+    /// contrast gives it its frame back.
+    case soft
+    /// A framed field set into the surface by a subtle inner shadow.
+    case inset
+
+    /// Whether a pointer over the field changes how it is drawn.
+    var tracksHover: Bool { self == .quiet || self == .soft }
 }
 
 /// Where a field's visible label sits. Accessible names don't change with the placement.

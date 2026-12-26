@@ -5,13 +5,17 @@ import { lumenMixColor, lumenTransparent } from './Styles'
 /**
  * How a field draws its frame. `Outline` is the default box; `Filled` tints the field and keeps a
  * full-strength bottom line; `Underline` keeps only that line; `Quiet` shows its frame on focus and
- * error, so use it to edit content that is already there and not for a new form.
+ * error, so use it to edit content that is already there and not for a new form. `Soft` is a
+ * brand-tinted field with rounder corners and no frame until focus or error; `Inset` keeps the frame
+ * and sets the field into the surface with a darker top edge.
  */
 export enum LumenFieldVariant {
   Outline,
   Filled,
   Underline,
-  Quiet
+  Quiet,
+  Soft,
+  Inset
 }
 
 /** Where a field's visible label sits: above the control, inside its frame, or beside it. */
@@ -45,8 +49,10 @@ export interface LumenFieldFrameOptions {
 /** What a field draws around its native control. Numbers are vp; `fp` strings follow the text size. */
 export interface LumenFieldFrame {
   readonly background: string
-  /** Color of the top and side edges, transparent while a look hides them. */
+  /** Color of the side edges, transparent while a look hides them. */
   readonly sideColor: string
+  /** Color of the top edge. It matches the sides except on an inset field at rest. */
+  readonly topColor: string
   readonly bottomColor: string
   readonly sideWidth: number
   readonly bottomWidth: number
@@ -123,6 +129,21 @@ export const lumenFieldEdgeColor = (colors: LumenColorPalette): string =>
 export const lumenFieldFillColor = (colors: LumenColorPalette): string =>
   lumenMixColor(colors.surfaceStrong, colors.surfaceMuted, 0.62)
 
+/** The brand tint of a soft field. */
+export const lumenFieldSoftColor = (colors: LumenColorPalette): string =>
+  lumenMixColor(colors.brandSoft, colors.surfaceMuted, 0.45)
+
+/** The recessed fill of an inset field. */
+export const lumenFieldInsetColor = (colors: LumenColorPalette): string =>
+  lumenMixColor(colors.surfaceMuted, colors.canvas, 0.7)
+
+/**
+ * The top edge of an inset field at rest. ArkUI has no inner shadow, so the edge darkened toward black
+ * stands in for the web's `inset 0 1px 2px` shade in both schemes.
+ */
+export const lumenFieldWellColor = (colors: LumenColorPalette): string =>
+  lumenMixColor('#000000', lumenFieldEdgeColor(colors), 0.3)
+
 /** A blank label is never placed inside a frame, so it reserves no room. */
 export const lumenFieldLabelInside = (label: string, placement: LumenLabelPlacement, inFieldSet: boolean): boolean =>
   label.trim().length > 0 && (inFieldSet || placement === LumenLabelPlacement.Inside)
@@ -137,6 +158,7 @@ export const lumenFieldUsesDefaultControl = (
 interface LumenFieldEdges {
   background: string
   sideColor: string
+  topColor?: string
   bottomColor: string
   sideWidth: number
   bottomWidth: number
@@ -194,6 +216,30 @@ const fieldEdges = (colors: LumenColorPalette, options: LumenFieldFrameOptions):
         horizontalPadding: LumenSpacing.sm
       }
 
+    // Touch screens have no hover, so a soft field keeps its resting tint until focus or an error.
+    case LumenFieldVariant.Soft:
+      return {
+        background: lumenFieldSoftColor(colors),
+        sideColor: active ? activeColor : lumenTransparent,
+        bottomColor: active ? activeColor : lumenTransparent,
+        sideWidth: defaultEdgeWidth,
+        bottomWidth: defaultEdgeWidth,
+        radius: LumenRadius.md,
+        horizontalPadding: options.horizontalPadding
+      }
+
+    case LumenFieldVariant.Inset:
+      return {
+        background: lumenFieldInsetColor(colors),
+        sideColor: active ? activeColor : lumenFieldEdgeColor(colors),
+        topColor: active ? activeColor : lumenFieldWellColor(colors),
+        bottomColor: active ? activeColor : lumenFieldEdgeColor(colors),
+        sideWidth: defaultEdgeWidth,
+        bottomWidth: defaultEdgeWidth,
+        radius: LumenRadius.sm,
+        horizontalPadding: options.horizontalPadding
+      }
+
     default:
       return {
         background: colors.surface,
@@ -218,6 +264,7 @@ export const lumenFieldFrame = (colors: LumenColorPalette, options: LumenFieldFr
   return {
     background: edges.background,
     sideColor: edges.sideColor,
+    topColor: edges.topColor ?? edges.sideColor,
     bottomColor: edges.bottomColor,
     sideWidth: edges.sideWidth,
     bottomWidth: edges.bottomWidth,
@@ -274,9 +321,22 @@ export const lumenFieldSetRing = (colors: LumenColorPalette, invalid: boolean, f
   return { color: lumenTransparent, width: ringWidth, inset: 0 }
 }
 
-/** Every cell needs a fill of its own, because the dividers are the set's background showing through. */
-export const lumenFieldSetFill = (colors: LumenColorPalette, variant: LumenFieldVariant): string =>
-  variant === LumenFieldVariant.Filled ? lumenFieldFillColor(colors) : colors.surface
+/**
+ * Every cell needs a fill of its own, because the dividers are the set's background showing through.
+ * The tinted looks tint the cells; the others keep the surface.
+ */
+export const lumenFieldSetFill = (colors: LumenColorPalette, variant: LumenFieldVariant): string => {
+  switch (variant) {
+    case LumenFieldVariant.Filled:
+      return lumenFieldFillColor(colors)
+    case LumenFieldVariant.Soft:
+      return lumenFieldSoftColor(colors)
+    case LumenFieldVariant.Inset:
+      return lumenFieldInsetColor(colors)
+    default:
+      return colors.surface
+  }
+}
 
 /** Unknown widths and accessibility text sizes never get a side-by-side layout. */
 const fitsBeside = (width: number, minimum: number, fontScale: number): boolean =>

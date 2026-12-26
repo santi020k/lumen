@@ -1952,6 +1952,22 @@
       "symbol": "LumenTabAccessory"
     },
     {
+      "id": "swipe-card",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "A card with two directional actions, visible buttons and one result per card",
+      "accessibility": "Offers both actions without a gesture, follows the reading direction and announces the chosen action",
+      "symbol": "LumenSwipeCard"
+    },
+    {
+      "id": "dot-veil",
+      "adapter": "reactNative",
+      "platforms": ["iOS", "Android"],
+      "contract": "A dotted cover with a button to reveal or hide its content",
+      "accessibility": "Keeps covered content out of the focus order and accessibility tree and exposes the expanded state on the button",
+      "symbol": "LumenDotVeil"
+    },
+    {
       "id": "refresh-control",
       "adapter": "reactNative",
       "platforms": ["iOS", "Android"],

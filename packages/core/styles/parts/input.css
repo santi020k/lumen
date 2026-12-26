@@ -35,7 +35,8 @@
   .ui-input {
     height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
-      var(--ui-density-target-min, 0rem)
+      var(--ui-density-target-min, 0rem),
+      calc(1lh + 0.75rem)
     );
     padding: 0 var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
   }
@@ -164,6 +165,14 @@
 }
 
 @layer lumen.components {
+  .ui-input:autofill {
+    --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--brand)) 55%, hsl(var(--line)));
+
+    caret-color: currentColor;
+  }
+}
+
+@layer lumen.components {
   .ui-input:not(.ui-input-group > *):focus-visible {
     --_ui-field-ring: var(--brand);
     --_ui-field-edge: hsl(var(--_ui-field-ring));
@@ -182,6 +191,23 @@
   .ui-input:is([aria-invalid="true"], :user-invalid):focus-visible {
     --_ui-field-ring: var(--danger);
     border-color: hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-input:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-input:is([aria-invalid="true"], :user-invalid) {
+      border-style: dashed;
+    }
   }
 }
 
@@ -512,16 +538,6 @@
 }
 
 @layer lumen.components {
-  @media (prefers-contrast: more) {
-    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
-      .ui-input {
-        --_ui-field-frame: initial;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
   @media (prefers-contrast: more), (forced-colors: active) {
     @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
       .ui-input {
@@ -532,49 +548,69 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    :is(.ui-field, .ui-field > lumen-input, .ui-field > lumen-search-field, .ui-field > lumen-number-field)
-      > .ui-input {
-      height: var(--_ui-field-inside-height);
-      grid-area: 1 / 1;
-      padding-block: 1.45rem 0.35rem;
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-input {
+        --_ui-field-frame: initial;
+      }
     }
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-input-group > .ui-input {
-      height: auto;
-      min-height: 0;
-      align-self: stretch;
+    @container ui-label-placement (min-width: 13rem) {
+      :is(.ui-field, .ui-field > lumen-input, .ui-field > lumen-search-field, .ui-field > lumen-number-field)
+        > .ui-input {
+        height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block: 1.45rem 0.35rem;
+      }
     }
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-combobox > .ui-input {
-      height: var(--_ui-field-inside-height);
-      padding-block: 1.45rem 0.35rem;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-input-group > .ui-input {
+        height: auto;
+        min-height: 0;
+        align-self: stretch;
+      }
     }
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-password-field__control > .ui-input {
-      height: var(--_ui-field-inside-height);
-      padding-block: 1.45rem 0.35rem;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-combobox > .ui-input {
+        height: var(--_ui-field-inside-height);
+        padding-block: 1.45rem 0.35rem;
+      }
     }
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable) .ui-input {
-      height: var(--_ui-field-inside-height);
-      padding-block: 1.45rem 0.35rem;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-password-field__control > .ui-input {
+        height: var(--_ui-field-inside-height);
+        padding-block: 1.45rem 0.35rem;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable) .ui-input {
+        height: var(--_ui-field-inside-height);
+        padding-block: 1.45rem 0.35rem;
+      }
     }
   }
 }

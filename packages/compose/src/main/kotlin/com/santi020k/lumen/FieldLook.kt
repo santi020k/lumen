@@ -28,7 +28,7 @@ internal val LumenStartLabelGap: Dp = 20.dp
 
 /** The horizontal text inset of each field look: none for an underline, and a tighter one for quiet fields. */
 internal fun lumenFieldHorizontalPadding(variant: LumenFieldVariant): Dp = when (variant) {
-    LumenFieldVariant.Outline, LumenFieldVariant.Filled -> LumenSpacing.Md
+    LumenFieldVariant.Outline, LumenFieldVariant.Filled, LumenFieldVariant.Soft, LumenFieldVariant.Inset -> LumenSpacing.Md
     LumenFieldVariant.Underline -> 0.dp
     LumenFieldVariant.Quiet -> LumenSpacing.Sm
 }
@@ -57,9 +57,9 @@ internal data class LumenFieldLook(
 internal fun LumenFieldLook.adjusted(fieldVariant: LumenFieldVariant?, labelPlacement: LumenLabelPlacement?): LumenFieldLook =
     copy(variant = fieldVariant ?: variant, placement = labelPlacement ?: placement)
 
-/** Only filled and quiet fields rest without an edge all around, so only they answer increased contrast. */
+/** Only filled, quiet and soft fields rest without an edge all around, so only they answer increased contrast. */
 internal fun lumenFieldVariantUsesContrast(variant: LumenFieldVariant): Boolean =
-    variant == LumenFieldVariant.Filled || variant == LumenFieldVariant.Quiet
+    variant == LumenFieldVariant.Filled || variant == LumenFieldVariant.Quiet || variant == LumenFieldVariant.Soft
 
 /**
  * The look of one field. A control without a single frame ([framed] false) or without a visible

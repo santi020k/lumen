@@ -144,7 +144,7 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
 - **P2: Figma designs.** Add the dot components, `MotionToggle`, `SeatMap` and the 13 new Studio components
   to the Lumen UI Library. Record their keys in the [plugin catalog](../apps/figma-plugin/src/library-catalog.ts)
   and mark the Particles asset as deprecated.
-- **P2: Native `DotVeil`.** Port it to React Native, SwiftUI, Compose, ArkUI and GPUI, with covered
+- **P2: Native `DotVeil`.** Port it to SwiftUI, Compose, ArkUI and GPUI, with covered
   content out of reach of the platform's screen reader.
 - **P3: Native dot drawings.** Port `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and
   `DotWave` to the native packages once an app needs one. Share the models in `packages/core/src`.
@@ -212,6 +212,30 @@ Follow the [recipe or component rule](../CONTRIBUTING.md#recipe-or-component) fo
   anchor jumps show content immediately. Keep keyboard focus visible and preserve reading order.
   Respect [paused motion](visual-interactions.md#pause-motion) and system reduced motion. Compare
   English and Spanish in both themes on desktop and phone, and measure frame times on a phone.
+
+### Lumen 7.2 component and motion review
+
+Review every component and animation in each adapter that ships it. Start with the
+[December source inventory](archive/component-motion-2026-12.md) and refresh it for 7.2.
+Cover Astro, React, Elements, Dioxus, React Native, SwiftUI, Compose, ArkUI and both GPUI
+editions. Include standalone effects and the new 7.2 work above.
+
+- **P1. Check both directions.** Start with the nested “How to play” and “Trip rules” example.
+  Watch the body, indicator and surrounding rows together. Reverse the action mid-transition,
+  resize the content and repeat it quickly. Check presses and releases, selection, validation,
+  loading, overlays, list changes and navigation. Keep deliberate instant feedback.
+- **P1. Review the animations themselves.** Include icons, text, charts, dots, scroll effects,
+  route changes and continuous loops. Compare timing and easing against the motion tokens.
+  Capture intermediate frames on desktop and phone with motion enabled. Check light and dark
+  themes, long translations and large text. Measure frame times on devices.
+- **P1. Check accessibility.** Try each supported intensity, then change reduced motion or pause
+  during playback. Confirm that controls remain usable, hidden content leaves the focus order,
+  and assistive technology announces the result once. Check touch, pointer and keyboard input.
+
+Record the component or effect, adapter, interaction, expected behavior and evidence at the
+reviewed revision. Mark each result as verified, intentionally static, blocked or needing a fix.
+Track unresolved cases here and add a regression test for each fix. Reconcile the results with
+the live catalogs before closing the review.
 
 ### V6 rendered design follow-up
 
@@ -301,7 +325,7 @@ Renderer-independent number localization is included in the
 
 - **P2: Bring the QR code designs to the native adapters.** The web and Dioxus `QRCode` components
   share module shapes, position markers, colors, gradients and a logo from
-  `packages/core/src/qr-code.ts`. React Native, SwiftUI, Compose and ArkUI still draw plain squares.
+  `packages/core/src/qr-code.ts`. React Native now uses the shared drawing model. SwiftUI, Compose and ArkUI still draw plain squares.
   Port the drawing in its integer units, compare each port with the TypeScript output byte for byte,
   and scan rendered samples on a device before documenting it.
 
@@ -354,8 +378,9 @@ each item against the current catalog before starting. When existing components 
 apply the [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a
 component.
 
-- **P2: React Native swipe card registration.** `LumenSwipeCard` is exported but not yet listed
-  in `registry/native-components.json`, because its registration needs a device capture.
+- **P2: React Native device checks.** Check Swipe card gestures in both reading directions, Dot veil
+  focus and spoken labels, and scan styled QR codes with a logo on iOS and Android. The gallery uses
+  the Expo web renderer.
 - **P2: Verify native navigation.** Exercise horizontal and rail layouts with the same selection
   at narrow widths, large text sizes and on devices with bottom insets. Include keyboard and
   screen-reader navigation on each platform.

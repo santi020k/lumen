@@ -19,6 +19,7 @@ const searchDocs = (query: string): DocsSearchItem[] =>
 describe('docs search ranking', () => {
   it('finds the interaction playground alongside the existing motion guide', () => {
     expect(searchDocs('interaction playground')[0]?.href).toBe('/playground')
+    expect(searchDocs('form playground')[0]?.href).toBe('/playground#forms')
     expect(searchDocs('motion playground')[0]?.href).toBe('/docs/motion-playground')
   })
 

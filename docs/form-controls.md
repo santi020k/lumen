@@ -54,14 +54,18 @@ a visible box when the theme changes. A nested form can still choose another loo
 | `soft`                                    | Tinted and rounded, framed on focus or error | Friendly sign-up and onboarding forms   |
 | `inset`                                   | A recessed surface with an inner shadow      | Dense tools and settings panels         |
 
-The web adapters, Dioxus and React Native have all six looks. SwiftUI, Compose, GPUI and the ArkUI
-pilot have the first four.
+Try the [form playground](https://lumen.santi020k.com/playground#forms) to compare field styles,
+themes and label positions on login, checkout, settings and dashboard forms. The examples run
+locally in the browser.
 
-| `labelPlacement` or `data-ui-label-placement` | Label position                                                        |
-| --------------------------------------------- | --------------------------------------------------------------------- |
-| `top`                                         | Above the control, the default                                        |
-| `inside`                                      | Inside the frame, above the value. It stays visible while people type |
-| `start`                                       | Beside the control, and back on top in narrow containers              |
+All six looks are available on the web, Dioxus, React Native, SwiftUI, Compose, both GPUI editions
+and the ArkUI pilot. Native forms default to an outline. Use an explicit look to match a web form.
+
+| `labelPlacement` or `data-ui-label-placement` | Label position                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| `top`                                         | Above the control, the default                                     |
+| `inside`                                      | Inside the frame, or above it when the form is narrower than 13rem |
+| `start`                                       | Beside the control, and back on top in narrow containers           |
 
 ```astro
 <Form fieldVariant="filled" labelPlacement="inside">
@@ -78,7 +82,10 @@ pilot have the first four.
 </form>
 ```
 
-Don't use `quiet` for a new form: an empty quiet field is hard to find. Checkboxes, switches and
+Use top labels for long questions or translations. Inside labels use a single line. When text grows
+and the form has less than `13rem` of space, the web controls move the label above the field so it can wrap.
+
+Avoid `quiet` for a new form because an empty quiet field is hard to find. Checkboxes, switches and
 groups without a single frame keep their label on top when the form uses `inside`. For a look of
 your own, set the [field variables](styling-contract.md#form-fields) on the form.
 

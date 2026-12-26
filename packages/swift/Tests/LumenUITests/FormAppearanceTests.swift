@@ -24,7 +24,8 @@ private let everyFieldState = [
     #expect(values.lumenLabelPlacement == .top)
     #expect(values.lumenFieldSetScope == nil)
     #expect(values.lumenInsideFieldLabel?.required == nil)
-    #expect(LumenFieldVariant.allCases.map(\.rawValue) == ["outline", "filled", "underline", "quiet"])
+    #expect(LumenFieldVariant.allCases.map(\.rawValue) == ["outline", "filled", "underline", "quiet", "soft", "inset"])
+    #expect(LumenFieldVariant.allCases.filter(\.tracksHover) == [.quiet, .soft])
     #expect(LumenLabelPlacement.allCases.map(\.rawValue) == ["top", "inside", "start"])
     #expect(LumenFieldSpan.allCases.map(\.units) == [6, 3, 2])
 }
@@ -114,10 +115,105 @@ private let everyFieldState = [
     }
 }
 
-@Test func increasedContrastGivesFilledAndQuietFieldsTheirBorderBack() throws {
+@Test func softFieldsRestOnABrandTintAndShowTheirFrameOnlyWhenNeeded() throws {
+    let theme = LumenTheme.light
+    let colors = theme.colors
+    func soft(_ state: LumenFieldState = LumenFieldState(), hovered: Bool = false, hasPointer: Bool = true,
+              increasedContrast: Bool = false) -> LumenFieldChrome {
+        .resolve(theme: theme, state: state, variant: .soft, hovered: hovered, hasPointer: hasPointer,
+                 increasedContrast: increasedContrast)
+    }
+    let rest = soft()
+    #expect(try rgb(rest.background) == rgb(lumenColorMix(colors.brandSoft, 0.45, colors.surfaceMuted)))
+    #expect(rest.border == .clear)
+    #expect(rest.shadow == nil)
+    #expect(rest.innerShadow == nil)
+    #expect(rest.bottomLine == nil)
+    #expect(rest.roundCorners)
+    #expect(LumenFieldLook.cornerRadius(rest, theme: theme) == theme.surfaceRadius(.md))
+    #expect(LumenFieldLook.cornerRadius(rest, theme: theme) > theme.controlRadius)
+
+    // A pointer deepens the tint; touch keeps the resting tint, and focus never takes the hover tint.
+    let hover = try rgb(lumenColorMix(colors.brandSoft, 0.55, colors.surfaceStrong))
+    #expect(try rgb(soft(hovered: true).background) == hover)
+    #expect(try rgb(soft(hovered: true, hasPointer: false).background) == rgb(rest.background))
+    #expect(try rgb(soft(LumenFieldState(focused: true), hovered: true).background) == rgb(rest.background))
+    #expect(soft(LumenFieldState(readOnly: true), hovered: true).background == colors.surfaceMuted)
+    #expect(soft(LumenFieldState(disabled: true)).background == colors.surfaceMuted)
+
+    // Focus and errors draw the same edge as the default box.
+    for state in [LumenFieldState(focused: true), LumenFieldState(invalid: true), LumenFieldState(focused: true, invalid: true)] {
+        let boxed = LumenFieldChrome.resolve(theme: theme, state: state)
+        let chrome = soft(state)
+        #expect(try rgb(chrome.border) == rgb(boxed.border))
+        #expect(chrome.borderWidth == boxed.borderWidth)
+        #expect(chrome.haloColor == boxed.haloColor)
+    }
+}
+
+@Test func insetFieldsKeepTheirFrameAndAWellInsideIt() throws {
+    let theme = LumenTheme.light
+    let colors = theme.colors
+    func inset(_ state: LumenFieldState = LumenFieldState()) -> LumenFieldChrome {
+        .resolve(theme: theme, state: state, variant: .inset, hovered: true, hasPointer: true)
+    }
+    let rest = inset()
+    #expect(try rgb(rest.background) == rgb(lumenColorMix(colors.surfaceMuted, 0.7, colors.canvas)))
+    #expect(try rgb(rest.border) == rgb(LumenFieldLook.restingEdge(theme)))
+    #expect(rest.shadow == nil)
+    #expect(rest.innerShadow == LumenFieldLook.well)
+    #expect(!rest.roundCorners)
+    #expect(!rest.square)
+
+    // Focus keeps the well under the ring, as the web focus shadow does.
+    let focused = inset(LumenFieldState(focused: true))
+    #expect(focused.border == colors.brand)
+    #expect(focused.haloColor == colors.brand)
+    #expect(focused.innerShadow == LumenFieldLook.well)
+    let failed = inset(LumenFieldState(focused: true, invalid: true))
+    #expect(failed.border == colors.danger)
+    #expect(failed.haloColor == colors.danger)
+    #expect(try rgb(inset(LumenFieldState(invalid: true)).border)
+        == rgb(LumenFieldChrome.resolve(theme: theme, state: LumenFieldState(invalid: true)).border))
+
+    // Read-only and disabled fields lose the well with the rest of the muted looks.
+    for state in [LumenFieldState(readOnly: true), LumenFieldState(disabled: true)] {
+        #expect(inset(state).innerShadow == nil)
+        #expect(inset(state).background == colors.surfaceMuted)
+    }
+    // Hover never changes an inset field.
+    #expect(LumenFieldChrome.resolve(theme: theme, state: LumenFieldState(), variant: .inset) == rest)
+}
+
+@Test func softAndInsetFieldsDrawEveryStateInEveryTheme() {
+    for theme in [LumenTheme.light, .dark, LumenTheme(.signal, scheme: .light), LumenTheme(.paper, scheme: .dark)] {
+        for variant in [LumenFieldVariant.soft, .inset] {
+            for state in everyFieldState {
+                let chrome = LumenFieldChrome.resolve(theme: theme, state: state, variant: variant)
+                #expect(chrome.foreground == state.foreground(theme))
+                #expect(chrome.background != .clear)
+                #expect(chrome.bottomLine == nil)
+                #expect((chrome.haloColor != nil) == state.focused)
+                if state.focused || state.invalid { #expect(chrome.border != .clear) }
+            }
+        }
+    }
+}
+
+@Test func fieldSetsFollowTheTintedLooks() throws {
+    let theme = LumenTheme.light
+    #expect(LumenFieldLook.setFill(theme, variant: .outline) == theme.colors.surface)
+    #expect(LumenFieldLook.setFill(theme, variant: .underline) == theme.colors.surface)
+    #expect(LumenFieldLook.setFill(theme, variant: .quiet) == theme.colors.surface)
+    #expect(try rgb(LumenFieldLook.setFill(theme, variant: .filled)) == rgb(LumenFieldLook.tint(theme)))
+    #expect(try rgb(LumenFieldLook.setFill(theme, variant: .soft)) == rgb(LumenFieldLook.softTint(theme)))
+    #expect(try rgb(LumenFieldLook.setFill(theme, variant: .inset)) == rgb(LumenFieldLook.insetFill(theme)))
+}
+
+@Test func increasedContrastGivesFilledQuietAndSoftFieldsTheirBorderBack() throws {
     let theme = LumenTheme.light
     let edge = try rgb(LumenFieldLook.restingEdge(theme))
-    for variant in [LumenFieldVariant.filled, .quiet] {
+    for variant in [LumenFieldVariant.filled, .quiet, .soft, .inset] {
         let chrome = LumenFieldChrome.resolve(theme: theme, state: LumenFieldState(), variant: variant,
                                               increasedContrast: true)
         #expect(try rgb(chrome.border) == edge)
@@ -159,9 +255,9 @@ private let everyFieldState = [
     func padding(_ resting: CGFloat, _ variant: LumenFieldVariant, joined: Bool = false) -> CGFloat {
         LumenFieldLook.horizontalPadding(resting: resting, variant: variant, joined: joined)
     }
-    #expect(LumenFieldVariant.allCases.map { padding(12, $0) } == [12, 12, 0, 8])
+    #expect(LumenFieldVariant.allCases.map { padding(12, $0) } == [12, 12, 0, 8, 12, 12])
     // An editor with its own insets shifts by the same distance, so its text still lines up.
-    #expect(LumenFieldVariant.allCases.map { padding(8, $0) } == [8, 8, -4, 4])
+    #expect(LumenFieldVariant.allCases.map { padding(8, $0) } == [8, 8, -4, 4, 8, 8])
     // Parts that pad themselves stay flush, and cells keep the boxed padding.
     #expect(LumenFieldVariant.allCases.allSatisfy { padding(0, $0) == 0 })
     #expect(LumenFieldVariant.allCases.allSatisfy { padding(12, $0, joined: true) == 12 })
@@ -183,6 +279,28 @@ private let everyFieldState = [
     #expect(try rgb(line.color) == edge)
     #expect(cell(.underline, active: true).bottomLine == LumenFieldLine(color: theme.colors.brand, width: 3))
     #expect(cell(.quiet, active: true).haloColor == theme.colors.brand)
+
+    // Soft cells mark themselves with a tint and take their edge back for the caret, errors and contrast.
+    let soft = cell(.soft)
+    #expect(soft.border == .clear)
+    #expect(try rgb(soft.fill) == rgb(LumenFieldLook.softTint(theme)))
+    #expect(soft.cornerRadius(theme: theme) == theme.surfaceRadius(.md))
+    #expect(cell(.soft, active: true).border == theme.colors.brand)
+    #expect(cell(.soft, active: true).haloColor == theme.colors.brand)
+    #expect(LumenOTPCellStyle.resolve(theme: theme, active: false, invalid: true, disabled: false, variant: .soft).border
+        != .clear)
+    let contrasted = LumenOTPCellStyle.resolve(theme: theme, active: false, invalid: false, disabled: false,
+                                               variant: .soft, increasedContrast: true)
+    #expect(try rgb(contrasted.border) == edge)
+
+    // Inset cells keep their edge and a well, with no outer shadow.
+    let inset = cell(.inset)
+    #expect(try rgb(inset.border) == edge)
+    #expect(try rgb(inset.fill) == rgb(LumenFieldLook.insetFill(theme)))
+    #expect(inset.innerShadow == LumenFieldLook.well)
+    #expect(inset.shadow == nil)
+    #expect(cell(.inset, active: true).haloColor == theme.colors.brand)
+    #expect(inset.cornerRadius(theme: theme) == theme.controlRadius)
 }
 #endif
 

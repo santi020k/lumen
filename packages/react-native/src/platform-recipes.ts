@@ -8,6 +8,27 @@ export interface LumenResolvedNavigationBadge {
   displayValue?: string
 }
 
+/** `adaptive` resolves to `bar` on phones and `rail` from `railMinWidth` up. */
+export type LumenNavigationLayout = 'adaptive' | 'bar' | 'rail'
+
+export type LumenResolvedNavigationLayout = Exclude<LumenNavigationLayout, 'adaptive'>
+
+/** The window width where `layout="adaptive"` becomes a rail: the same breakpoint as the playground shell. */
+const lumenNavigationRailMinWidth = 768
+
+/** Resolves `adaptive` against a window width. A non-finite or negative minimum falls back to the default. */
+export const resolveLumenNavigationLayout = (
+  layout: LumenNavigationLayout,
+  windowWidth: number,
+  railMinWidth: number = lumenNavigationRailMinWidth
+): LumenResolvedNavigationLayout => {
+  if (layout !== 'adaptive') return layout
+
+  const minimum = Number.isFinite(railMinWidth) && railMinWidth >= 0 ? railMinWidth : lumenNavigationRailMinWidth
+
+  return Number.isFinite(windowWidth) && windowWidth >= minimum ? 'rail' : 'bar'
+}
+
 export type LumenNavigationAction = 'reselect' | 'select'
 
 export const resolveLumenNavigationAction = (

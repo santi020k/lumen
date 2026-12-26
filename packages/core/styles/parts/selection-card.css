@@ -136,6 +136,14 @@
 }
 
 @layer lumen.components {
+  @media (hover: hover) {
+    .ui-selection-card:has(> label > input:enabled:not(:checked, [aria-invalid="true"], :user-invalid)) > label:hover {
+      background: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface)));
+    }
+  }
+}
+
+@layer lumen.components {
   @media (prefers-reduced-motion: no-preference) {
     .ui-selection-card > label {
       transition:
@@ -174,9 +182,53 @@
 }
 
 @layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-selection-card:has(> label > input[aria-invalid="true"]) > label {
+      border-style: dashed;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-selection-card:has(> label > input:user-invalid) > label {
+      border-style: dashed;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-selection-card:has(> label > input:disabled) > label {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-selection-card > label > input[type="radio"] {
+    appearance: none;
+    border: 1px solid hsl(var(--ink-muted));
+    border-radius: 50%;
+    background: hsl(var(--surface));
+  }
+}
+
+@layer lumen.components {
   .ui-selection-card > label > input[type="radio"]:checked {
+    background: hsl(var(--on-brand));
     border-color: hsl(var(--brand));
     box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-selection-card > label > input[type="radio"] {
+      appearance: auto;
+      box-shadow: none;
+    }
   }
 }
 
@@ -286,6 +338,36 @@
 }
 
 @layer lumen.components {
+  .ui-selection-card--chip > label:not(:has([data-slot="selection-card-icon"]))::before {
+    content: "";
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    clip-path: polygon(
+      43% 10%,
+      57% 10%,
+      57% 43%,
+      90% 43%,
+      90% 57%,
+      57% 57%,
+      57% 90%,
+      43% 90%,
+      43% 57%,
+      10% 57%,
+      10% 43%,
+      43% 43%
+    );
+  }
+}
+
+@layer lumen.components {
+  .ui-selection-card--chip > label:has(> :is(input:checked, [aria-checked="true"]))::before {
+    clip-path: polygon(0 52%, 11% 41%, 38% 67%, 89% 15%, 100% 26%, 38% 89%);
+  }
+}
+
+@layer lumen.components {
   .ui-selection-card.ui-selection-card--chip > label > input {
     position: absolute;
     inline-size: 1px;
@@ -330,5 +412,36 @@
 @layer lumen.components {
   .ui-selection-card.ui-selection-card--chip:has(> label > input:checked) [data-slot="selection-card-description"] {
     color: inherit;
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked) > label {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+      outline: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:disabled) > label {
+      border-color: GrayText;
+      background: GrayText;
+      color: Canvas;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:focus-visible) > label {
+      outline: 3px solid CanvasText;
+      outline-offset: 3px;
+    }
   }
 }

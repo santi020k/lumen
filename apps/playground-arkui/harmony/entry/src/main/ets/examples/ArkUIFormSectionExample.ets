@@ -8,8 +8,8 @@ export struct ArkUIFormSectionExample {
   build() {
     Column({ space: 16 }) {
       LumenFormSection({ title: 'Contact', description: 'We only use this for delivery updates.', divider: false }) {
-        LumenTextField({ label: 'Full name', value: this.name, fieldVariant: LumenFieldVariant.Filled, onValueChange: (value: string) => { this.name = value } })
-        LumenTextField({ label: 'Email', value: this.email, fieldVariant: LumenFieldVariant.Filled, onValueChange: (value: string) => { this.email = value } })
+        LumenTextField({ label: 'Full name', value: this.name, fieldVariant: LumenFieldVariant.Soft, onValueChange: (value: string) => { this.name = value } })
+        LumenTextField({ label: 'Email', value: this.email, fieldVariant: LumenFieldVariant.Soft, onValueChange: (value: string) => { this.email = value } })
       }
     }.width('100%')
   }

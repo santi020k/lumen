@@ -115,6 +115,14 @@
 }
 
 @layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
+      border-style: dashed;
+    }
+  }
+}
+
+@layer lumen.components {
   @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
     .ui-input-group {
       --_ui-field-bg: initial;
@@ -281,16 +289,6 @@
 }
 
 @layer lumen.components {
-  @media (prefers-contrast: more) {
-    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
-      .ui-input-group {
-        --_ui-field-frame: initial;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
   @media (prefers-contrast: more), (forced-colors: active) {
     @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
       .ui-input-group {
@@ -301,21 +299,35 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-input-group {
-      --_ui-field-addon-bg: transparent;
-
-      min-height: var(--_ui-field-inside-height);
-      grid-area: 1 / 1;
-      padding-block-start: 1.45rem;
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-input-group {
+        --_ui-field-frame: initial;
+      }
     }
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
-      border-color: transparent;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-input-group {
+        --_ui-field-addon-bg: transparent;
+
+        min-height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block-start: 1.45rem;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
+        border-color: transparent;
+      }
     }
   }
 }
