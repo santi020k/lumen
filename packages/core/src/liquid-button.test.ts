@@ -8,7 +8,9 @@ test('waves start at the primary press and return to the center for keyboard inp
   vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 10, 200, 40))
   const cleanup = bindLumenLiquidButton(button)
   const press = () =>
-    button.dispatchEvent(new MouseEvent('pointerdown', { clientX: 70, clientY: 40, cancelable: true }))
+    button.dispatchEvent(
+      new PointerEvent('pointerdown', { clientX: 70, clientY: 40, isPrimary: true, cancelable: true })
+    )
 
   expect(press()).toBe(true)
   expect(button.style.getPropertyValue('--ui-liquid-x')).toBe('25%')
@@ -29,10 +31,12 @@ test('unavailable buttons, secondary presses and reduced motion skip the wave', 
   const root = document.createElement('div')
   root.append(button)
   const cleanup = bindLumenLiquidButton(button)
-  button.dispatchEvent(new MouseEvent('pointerdown', { button: 2 }))
+  button.dispatchEvent(new PointerEvent('pointerdown', { button: 2, isPrimary: true }))
+  expect(button.hasAttribute('data-ui-liquid-press')).toBe(false)
+  button.dispatchEvent(new PointerEvent('pointerdown', { button: 0, isPrimary: false }))
   expect(button.hasAttribute('data-ui-liquid-press')).toBe(false)
   button.disabled = true
-  button.dispatchEvent(new MouseEvent('pointerdown'))
+  button.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true }))
   expect(button.hasAttribute('data-ui-liquid-press')).toBe(false)
   button.disabled = false
   button.setAttribute('aria-disabled', 'true')
@@ -40,7 +44,7 @@ test('unavailable buttons, secondary presses and reduced motion skip the wave', 
   expect(button.hasAttribute('data-ui-liquid-press')).toBe(false)
   button.removeAttribute('aria-disabled')
   root.dataset.uiMotion = 'reduce'
-  button.dispatchEvent(new MouseEvent('pointerdown'))
+  button.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: true }))
   expect(button.hasAttribute('data-ui-liquid-press')).toBe(false)
   cleanup()
 })

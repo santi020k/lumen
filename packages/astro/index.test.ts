@@ -523,11 +523,18 @@ describe('@santi020k/lumen-astro package surface', () => {
     expect(stat).toContain('<Tag')
     expect(stat).toContain('data-variant={variant}')
     expect(stat).toContain('</Tag>')
-    expect(css).toContain('.ui-stat--accent')
-    expect(css).toContain('.ui-stat--glass')
+
+    // Live dot words use transparent text fill. Check the Stat rules across all layers.
+    const statStyles = css
+      .split('}')
+      .filter(rule => rule.includes('.ui-stat'))
+      .join('}')
+
+    expect(statStyles).toContain('.ui-stat--accent')
+    expect(statStyles).toContain('.ui-stat--glass')
     expect(css).not.toContain('.ui-stat--accent::before')
     expect(css).not.toContain('.ui-stat--accent::after')
-    expect(css).not.toContain('-webkit-text-fill-color')
+    expect(statStyles).not.toContain('-webkit-text-fill-color')
   })
 
   it('ships stable compound Card and Stat parts across the public surface', async () => {

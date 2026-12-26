@@ -37,6 +37,22 @@ describe('framework snippets', () => {
     ])
   })
 
+  it('copies the public Icon starter instead of the docs-only living icon playground', () => {
+    const raw = readFileSync(new URL('../examples/Icon.astro', import.meta.url), 'utf8')
+    const snippets = buildSnippets('Icon', raw).filter(snippet => snippet.label !== 'Dioxus')
+
+    expect(raw).toContain('LivingIconsPlayground')
+    expect(snippets.map(snippet => snippet.label)).toEqual(['Astro', 'React', 'Elements'])
+
+    for (const { code } of snippets) {
+      expect(code).not.toContain('LivingIconsPlayground')
+      expect(code).not.toMatch(/from ['"]\.{1,2}\//u)
+    }
+
+    expect(snippets[0]?.code).toContain("import { Button, Icon } from '@santi020k/lumen-astro'")
+    expect(snippets[1]?.code).toContain('@santi020k/lumen-react')
+  })
+
   it('omits the Dioxus tab for variant examples that differ from the documented one', () => {
     const labels = buildSnippets('Card', '<Card glass>Glass</Card>', { dioxus: false }).map(snippet => snippet.label)
 

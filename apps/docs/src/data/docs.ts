@@ -9,7 +9,7 @@ export interface ComponentDoc {
   adapterNotes?: readonly FrameworkUsageNote[]
   apiReference: ComponentApiRow[]
   name: string
-  category: 'Actions' | 'Brand' | 'Data display' | 'Feedback' | 'Forms' | 'Layout' | 'Navigation' | 'Overlays'
+  category: 'Actions' | 'Brand' | 'Data display' | 'Feedback' | 'Forms' | 'Layout' | 'Media' | 'Navigation' | 'Overlays'
   figmaNodeId: string | undefined
   glass?: boolean
   guidance?: ComponentGuidance

@@ -74,7 +74,7 @@ describe('renderLumenDotSnapshot', () => {
   it('paints the studio background only when asked', () => {
     const doc = expectWellFormed(renderLumenDotSnapshot({ background: true, pattern: 'wave' }))
 
-    expect(doc.querySelector('rect')?.getAttribute('fill')).toBe('#0a0a16')
+    expect(doc.querySelector('svg > rect')?.getAttribute('fill')).toBe('#0a0a16')
     expect(doc.querySelectorAll('radialGradient')).toHaveLength(2)
   })
 

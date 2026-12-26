@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { afterEach, expect, test } from 'vitest'
 import { cleanupNumberFields, initNumberFields } from './runtime/features/number-field.js'
@@ -35,7 +37,10 @@ const step = (direction: 'decrement' | 'increment', root: ParentNode = document)
 const flush = () => Promise.resolve()
 
 test('NumberField renders the stepper only for number fields with a numeric step and both labels', async () => {
-  const source = await readFile(new URL('./components/NumberField.astro', import.meta.url), 'utf8')
+  const source = await readFile(
+    join(dirname(fileURLToPath(import.meta.url)), 'components', 'NumberField.astro'),
+    'utf8'
+  )
 
   expect(source).toContain('stepper?: { decrement: string; increment: string }')
   expect(source).toContain("type === 'number'")

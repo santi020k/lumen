@@ -46,14 +46,15 @@ describe('component docs snippets', () => {
   it.each([
     { component: 'DatePicker', attribute: 'editable', frameworks: ['react'] },
     { component: 'DropdownMenu', attribute: 'DropdownMenuRowActions', frameworks: ['react'] },
-    { component: 'NumberField', attribute: 'stepper', frameworks: ['react'] },
+    { component: 'NumberField', attribute: 'stepper', frameworks: ['astro', 'react'] },
+    { component: 'NumberField', attribute: 'decrement-label / increment-label', frameworks: ['elements'] },
     { component: 'AmountField', attribute: 'currencyPrefix', frameworks: ['astro', 'react'] },
     { component: 'SectionHeader', attribute: 'title', frameworks: ['astro', 'react'] },
     { component: 'SectionHeader', attribute: 'actions', frameworks: ['astro', 'react'] },
     { component: 'SectionHeader', attribute: 'heading', frameworks: ['elements'] },
     { component: 'SectionHeader', attribute: 'help-mode', frameworks: ['elements'] },
     { component: 'SectionHeader', attribute: 'data-slot', frameworks: ['elements'] }
-  ])('limits $component.$attribute to its supported frameworks', ({ component, attribute, frameworks }) => {
+  ])('limits $component $attribute to its supported frameworks', ({ component, attribute, frameworks }) => {
     const rows = componentDocs.find(doc => doc.name === component)?.apiReference
     expect(rows?.find(row => row.attribute === attribute)?.frameworks).toEqual(frameworks)
   })
