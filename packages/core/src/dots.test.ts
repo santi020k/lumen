@@ -421,21 +421,53 @@ describe('dot layers', () => {
     expect(frames).toHaveLength(0)
   })
 
-  it('stops when a visitor pauses motion', async () => {
-    const root = mount('<div data-ui-dots="field"><span class="ui-dot-field__dots"></span></div>')
+  it.each(['page', 'section'])('follows motion changes on the %s after binding', async target => {
+    const section = mount('<section><div data-ui-dots="field"><span class="ui-dot-field__dots"></span></div></section>')
+    const scope = target === 'page' ? document.documentElement : section
+    const root = section.querySelector<HTMLElement>('[data-ui-dots]')
 
-    bindLumenDots(root)
+    if (!root) throw new Error('Expected a field')
+
+    const cleanup = bindLumenDots(root)
 
     show(true)
 
     run(0.5)
 
-    document.documentElement.dataset.uiMotion = 'reduce'
+    context.clearRect.mockClear()
+    scope.dataset.uiMotion = 'reduce'
 
     await Promise.resolve()
 
     run(0.1)
 
+    expect(context.clearRect).toHaveBeenCalledTimes(1)
+    expect(frames).toHaveLength(0)
+
+    delete scope.dataset.uiMotion
+    await Promise.resolve()
+    expect(run(0.5)).toBeGreaterThan(5)
+    cleanup()
+  })
+
+  it('ignores fonts and visibility callbacks that arrive after cleanup', async () => {
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } })
+
+    const root = mount('<div data-ui-dots="field"><span class="ui-dot-field__dots"></span></div>')
+    const cleanup = bindLumenDots(root)
+
+    show(true)
+    run(0.2)
+    cleanup()
+    Reflect.deleteProperty(document, 'fonts')
+    context.clearRect.mockClear()
+    await Promise.resolve()
+    show(true)
+    run(0.2)
+
+    expect(context.clearRect).not.toHaveBeenCalled()
+    expect(root.querySelector('canvas')).toBeNull()
+    expect(root.dataset.dots).toBeUndefined()
     expect(frames).toHaveLength(0)
   })
 
@@ -686,6 +718,48 @@ describe('dot layers', () => {
 
     expect(root.dataset.dots).toBeUndefined()
     expect(content.hasAttribute('inert')).toBe(false)
+  })
+
+  it.each(['document', 'shadow root'])('returns focus from closing content to the toggle in a %s', async tree => {
+    const root = mount(veilHtml('open'))
+    const content = part(root, '.ui-dot-veil__content')
+    const inside = content.appendChild(document.createElement('button'))
+    const outside = document.body.appendChild(document.createElement('button'))
+    const scope = tree === 'document' ? document : document.body.appendChild(document.createElement('div')).attachShadow({ mode: 'open' })
+
+    if (scope instanceof ShadowRoot) scope.append(root)
+
+    const cleanup = bindLumenDots(root)
+
+    inside.focus()
+    root.dataset.state = 'closed'
+    await Promise.resolve()
+    expect(scope.activeElement).toBe(part(root, '.ui-dot-veil__toggle'))
+    expect(content.hasAttribute('inert')).toBe(true)
+
+    root.dataset.state = 'open'
+    await Promise.resolve()
+    outside.focus()
+    root.dataset.state = 'closed'
+    await Promise.resolve()
+    expect(document.activeElement).toBe(outside)
+    cleanup()
+  })
+
+  it('forgets the point of a refused press before a keyboard opening', async () => {
+    const root = mount(veilHtml('closed'))
+    const frame = part(root, '.ui-dot-veil__frame')
+    const content = part(root, '.ui-dot-veil__content')
+    const cleanup = bindLumenDots(root)
+
+    show(true)
+    frame.dispatchEvent(new MouseEvent('click', { clientX: 15, clientY: 25 }))
+    await Promise.resolve()
+    root.dataset.state = 'open'
+    await Promise.resolve()
+
+    expect(content.style.clipPath).toContain('at 0px 0px')
+    cleanup()
   })
 
   it('presses the button of a veil for a press on its dots, only while it is closed', () => {

@@ -341,6 +341,29 @@ describe('SeatMap selection', () => {
     expect(summary()).toBe('2 selected: 1A, 1B')
   })
 
+  it('clears a refusal when the limit or the seats change, even with a count-only summary', async () => {
+    const cabinWithLimit = (max: number | undefined, value = ['1A', '1B']) =>
+      <Cabin labels={{ selected: '{count} chosen' }} max={max} value={value} />
+
+    await render(cabinWithLimit(2))
+    await press('1C')
+    expect(summary()).toBe('You can choose up to 2')
+
+    await render(cabinWithLimit(3))
+    expect(summary()).toBe('2 chosen')
+    await render(cabinWithLimit(2))
+    expect(summary()).toBe('2 chosen')
+
+    await press('1C')
+    await render(cabinWithLimit(undefined))
+    expect(summary()).toBe('2 chosen')
+
+    await render(cabinWithLimit(2))
+    await press('1C')
+    await render(cabinWithLimit(2, ['1A', '1C']))
+    expect(summary()).toBe('2 chosen')
+  })
+
   it('keeps a selection that a lower maximum no longer allows', async () => {
     await render(<Cabin defaultValue={['1A', '1B', '1C']} max={4} />)
     await render(<Cabin defaultValue={['1A', '1B', '1C']} max={2} />)
@@ -528,6 +551,29 @@ describe('SeatMap in a form', () => {
       form().reset()
     })
   }
+
+  it('drops unavailable choices until they are chosen again or reset to a free default', async () => {
+    const booking = (rows: readonly LumenSeatRow[]) => (
+      <form>
+        <Cabin defaultValue={['1A']} name="seats" rows={rows} />
+      </form>
+    )
+
+    await render(booking([]))
+    await render(booking(cabin))
+    await press('1B')
+    await press('1C')
+    expect(submitted()).toEqual(['1A', '1B', '1C'])
+
+    await render(booking(createLumenSeatRows({ pattern: 'AB CD', rows: 3, taken: ['1A', '1B'] })))
+    expect(submitted()).toEqual(['1C'])
+    await render(booking(cabin))
+    expect(submitted()).toEqual(['1C'])
+    expect(summary()).toBe('1 selected: 1C')
+
+    await reset()
+    expect(submitted()).toEqual(['1A'])
+  })
 
   it('submits the selected seats and returns to the default on reset', async () => {
     const onValueChange = vi.fn()

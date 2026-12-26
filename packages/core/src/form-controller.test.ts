@@ -229,6 +229,40 @@ describe('submission', () => {
     expect(form.dataset.status).toBe('idle')
   })
 
+  it('waits for every listener after a rejection and keeps the other field errors', async () => {
+    const { form, links, messages, name } = fixture()
+    let finish: (value: LumenFormErrorInput) => void = () => undefined
+    const save = new Promise<LumenFormErrorInput>(resolve => {
+      finish = resolve
+    })
+    const requested = vi.fn()
+
+    onSubmitRequest(({ waitUntil }) => {
+      requested()
+      waitUntil(Promise.reject(new Error('offline')))
+      waitUntil(Promise.reject(new Error('timeout')))
+    })
+    onSubmitRequest(({ waitUntil }) => {
+      waitUntil(save)
+    })
+
+    name.value = 'Ada'
+    submit(form)
+    await nextTask()
+
+    expect(form.getAttribute('aria-busy')).toBe('true')
+    expect(submit(form).defaultPrevented).toBe(true)
+    expect(requested).toHaveBeenCalledTimes(1)
+
+    finish({ email: 'That email is taken.' })
+    await nextTask()
+
+    expect(form.hasAttribute('aria-busy')).toBe(false)
+    expect(form.dataset.status).toBe('error')
+    expect(links()).toEqual([lumenFormFailureMessage, 'That email is taken.'])
+    expect(messages()).toEqual(['', 'That email is taken.'])
+  })
+
   it('shows returned errors until the value they describe changes', async () => {
     const { email, form, links, messages, name, summary } = fixture()
 

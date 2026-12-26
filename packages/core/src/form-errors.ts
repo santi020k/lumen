@@ -635,14 +635,12 @@ export const settleSubmission = async (
   results: readonly PromiseLike<LumenFormErrorInput>[],
   readFailureMessage: () => string
 ): Promise<LumenFormErrors> => {
-  try {
-    const settled = (await Promise.all(results)).map(normalizeLumenFormErrors)
+  // One failed request must not unlock the form while another listener is still saving.
+  const settled = await Promise.allSettled(results.map(async result => normalizeLumenFormErrors(await result)))
+  const errors = settled.flatMap(result => (result.status === 'fulfilled' ? [result.value] : []))
+  const form = errors.flatMap(result => result.form)
 
-    return {
-      fields: settled.flatMap(result => result.fields),
-      form: settled.flatMap(result => result.form)
-    }
-  } catch {
-    return { fields: [], form: [readFailureMessage()] }
-  }
+  if (errors.length < settled.length) form.push(readFailureMessage())
+
+  return { fields: errors.flatMap(result => result.fields), form }
 }

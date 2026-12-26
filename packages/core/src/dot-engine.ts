@@ -202,6 +202,8 @@ const observeScope = (host: HTMLElement, onChange: () => void): (() => void) => 
 
     if (isRoot || scopeAttributes.some(name => name.startsWith('data-') && element?.hasAttribute(name)))
       observer.observe(element, { attributeFilter: scopeAttributes, attributes: true })
+    // A motion preference can be added to a previously unstyled container after mount.
+    else observer.observe(element, { attributeFilter: ['data-ui-motion'], attributes: true })
   }
 
   for (const query of queries) query.addEventListener?.('change', onChange)
@@ -288,6 +290,7 @@ export const createDotLayer = (
   let ratio = 1
   let still = isLumenWorkflowMotionReduced(host)
   let visible = false
+  let destroyed = false
 
   const paint = (now: number): DotPace => {
     const elapsed = still || last === 0 ? 0 : Math.min(0.05, (now - last) / 1000)
@@ -331,6 +334,8 @@ export const createDotLayer = (
   let pace: DotPace = 'rest'
 
   const wake = (): void => {
+    if (destroyed) return
+
     if (!visible) {
       scene.leave?.()
 
@@ -340,6 +345,7 @@ export const createDotLayer = (
     if (box.width === 0 || box.height === 0) return
 
     if (still) {
+      clock.remove(running)
       paint(view.performance.now())
 
       return
@@ -375,6 +381,9 @@ export const createDotLayer = (
   }
 
   const refresh = (): void => {
+    // A web font or an image can finish loading after the component was released.
+    if (destroyed) return
+
     measure()
 
     wake()
@@ -415,6 +424,7 @@ export const createDotLayer = (
 
   return {
     destroy: () => {
+      destroyed = true
       clock.remove(running)
 
       resize.disconnect()
