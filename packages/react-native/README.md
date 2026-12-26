@@ -213,6 +213,51 @@ when invalid and focus in danger, and fill read-only and disabled fields with th
 at full opacity. `LumenTextField` treats `readOnly` as read-only, not disabled. The password field
 toggles visibility with an eye icon button inside the field.
 
+## Validate and submit a form
+
+`useLumenForm` works with the values already in your screen. Use `validate` to compare fields
+before saving. Both callbacks can return the same errors as `LumenErrorSummary`, immediately
+or in a promise. Return nothing or an empty result for success.
+
+```tsx
+const [email, setEmail] = useState('')
+const emailRef = useRef<TextInput>(null)
+const form = useLumenForm({
+  failureMessage: 'Could not save your email. Try again.',
+  validate: () => email.trim() ? null : { email: 'Enter your email.' },
+  submit: signal => saveEmail(email.trim(), signal)
+})
+
+return (
+  <LumenStack gap="md">
+    <LumenErrorSummary
+      errors={form.errors}
+      onSelectError={error => {
+        if (error.name === 'email') emailRef.current?.focus()
+      }}
+    />
+    <LumenFieldGroup label="Email" required {...form.field('email')}>
+      <LumenTextField
+        ref={emailRef}
+        value={email}
+        onChangeText={value => {
+          form.edit('email')
+          setEmail(value)
+        }}
+      />
+    </LumenFieldGroup>
+    <LumenButton loading={form.pending} onPress={() => { void form.submit() }}>Save</LumenButton>
+  </LumenStack>
+)
+```
+
+Import `TextInput` as a type from `react-native`. The summary receives accessibility focus when
+errors appear. A field shows its first message, and the summary lists every message. Use a
+`label` on a field error to name it in the summary. `edit(name)` clears that field's errors and
+keeps the others. Call `reset()` alongside a draft reset. Editing, resetting and unmounting abort
+the signal and discard late responses. A repeated submit while pending returns `false`.
+Only a successful save of the current draft returns `true`.
+
 ## Form looks and layout
 
 Wrap a form, or the whole app, in `LumenFormAppearance` to change how every framed field looks.

@@ -928,6 +928,7 @@ export function Example() {
       <DotSurface label={labels[status]} status={status}>
         <Card>Lumen Pay •••• 4821</Card>
       </DotSurface>
+      <span aria-hidden="true">{labels[status]}</span>
       <Button onClick={() => setStatus('ready')}>Finish</Button>
       <Button onClick={() => setStatus('error')} variant="secondary">Fail</Button>
       <Button onClick={() => setStatus('pending')} variant="ghost">Start again</Button>
@@ -945,6 +946,7 @@ const euros = new Intl.NumberFormat('en', { currency: 'EUR', maximumFractionDigi
 export function Example() {
   const [{ pending, saved }, setSavings] = useState({ pending: 80, saved: 620 })
   const waiting = pending > 0 ? \`, \${euros.format(pending)} on the way\` : ''
+  const summary = \`\${euros.format(saved)} of \${euros.format(1000)}\${waiting}\`
 
   return (
     <>
@@ -953,9 +955,10 @@ export function Example() {
         max={1000}
         pending={pending}
         value={saved}
-        valueLabel={\`\${euros.format(saved)} of \${euros.format(1000)}\${waiting}\`}
+        valueLabel={summary}
       />
-      <Button onClick={() => setSavings({ pending: 0, saved: 700 })}>Confirm €80</Button>
+      <span aria-hidden="true">{summary}</span>
+      <Button disabled={!pending} onClick={() => setSavings({ pending: 0, saved: saved + pending })}>Confirm €80</Button>
       <Button onClick={() => setSavings({ pending: 0, saved: 1000 })} variant="secondary">Reach the goal</Button>
       <Button onClick={() => setSavings({ pending: 80, saved: 620 })} variant="ghost">Start again</Button>
     </>
@@ -2204,6 +2207,7 @@ const elementsOverrides: Record<string, string> = {
 <lumen-dot-surface id="new-card" label="Adding your card" status="pending">
   <lumen-card>Lumen Pay •••• 4821</lumen-card>
 </lumen-dot-surface>
+<span aria-hidden="true" id="card-status">Adding your card</span>
 <lumen-button id="finish-card">Finish</lumen-button>
 
 <script type="module">
@@ -2213,6 +2217,7 @@ const elementsOverrides: Record<string, string> = {
   document.getElementById('finish-card')?.addEventListener('click', () => {
     surface?.setAttribute('label', 'Card added')
     surface?.setAttribute('status', 'ready')
+    document.getElementById('card-status').textContent = 'Card added'
   })
 </script>
 `,
@@ -2226,6 +2231,7 @@ const elementsOverrides: Record<string, string> = {
   value="620"
   value-label="€620 of €1,000, €80 on the way"
 ></lumen-dot-progress>
+<span aria-hidden="true" id="saved">€620 of €1,000, €80 on the way</span>
 <lumen-button id="confirm-savings">Confirm €80</lumen-button>
 
 <script type="module">
@@ -2236,6 +2242,7 @@ const elementsOverrides: Record<string, string> = {
     savings?.setAttribute('pending', '0')
     savings?.setAttribute('value', '700')
     savings?.setAttribute('value-label', '€700 of €1,000')
+    document.getElementById('saved').textContent = '€700 of €1,000'
   })
 </script>
 `,

@@ -1319,6 +1319,7 @@ test('lumen-gpui-ce publication waits for its theme dependency before crates.io 
     `"https://crates.io/api/v1/crates/lumen-gpui-theme/\${LUMEN_GPUI_THEME_VERSION}"`,
     'Publish lumen-gpui-theme first (docs/gpui-release.md)',
     'cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs',
+    'cmp packages/gpui/src/form/state.rs packages/gpui-ce/src/form/state.rs',
     'working-directory: packages/gpui-ce',
     'cargo fmt --check',
     'cargo clippy --all-targets --all-features --locked -- -D warnings',

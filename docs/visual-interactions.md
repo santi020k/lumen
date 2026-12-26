@@ -281,8 +281,9 @@ number of dots, so one can stand for one seat. Reaching `max` sends one ripple.
 ;<DotProgress label="Trip savings" max={1000} pending={80} value={620} valueLabel="€620 of €1,000, €80 on the way" />
 ```
 
-Write both amounts in `valueLabel`. Without it, screen readers only hear the percentage. In Astro,
-change `aria-valuenow`, `aria-valuetext` and `data-pending` on the root to move it.
+Show the confirmed and pending amounts beside the drawing and include both in `valueLabel`.
+Without it, screen readers only hear the percentage. In Astro, update the visible amounts together
+with `aria-valuenow`, `aria-valuetext` and `data-pending` on the root.
 
 ### Dot globe
 
@@ -338,8 +339,10 @@ then set `data-group-by` on the root.
 
 ### Dot wave
 
-`DotWave` is an audio player. The part you have heard is settled, and the rest is loose. Without
-JavaScript it's the audio element of the browser.
+`DotWave` is an audio player. The part you have heard is settled, and the rest is loose.
+The wave stays still until you play the recording and stops moving when you pause. On the
+position control, each arrow press moves one second. Drag to seek more precisely. Without
+JavaScript the browser shows its own audio controls.
 
 ```tsx
 ;<DotWave duration={184} label="Rain in the old town" peaks={peaks} src="/rain.mp3" />

@@ -46,6 +46,18 @@ published Lumen package.
   fields in one frame, where `Field` takes `span: FieldSpan::Half` or `FieldSpan::Third` to share a
   row. `ChoiceList` shows `CheckboxCard` or `RadioCard` choices as rows, `FormSection` titles a part
   of a form, and `FormActions` holds the status and the buttons.
+- `Form` takes `submit`, `validate` and `errors` to run the whole form, like lumen-react: fields
+  validate when they lose focus and then on every edit, an invalid submit fills the `ErrorSummary`
+  and focuses it, returned errors stay until their value changes, a failure shows `failure_message`
+  and keeps the values, and repeated submits, edits and resets can't land a stale response.
+  `required_message`, `on_success` and `render` with `FormState` complete it, and `FormValues`,
+  `FormFailure`, `FormResult` and `FormFuture` type the request. The rules run in Rust, so they work
+  on Dioxus Native too, where the submit button calls `FormState::submit`.
+- `Field` takes `label`, `hint`, `error`, `name`, `required`, `validate` and `value`. With a `label`
+  it renders its label, required mark, hint and error and wires them to its control.
+- `Input`, `Textarea`, `NativeSelect`, `PasswordField`, `Checkbox` and `Switch` report their values to
+  an enclosing `Form`, and `ErrorSummary` lists the form's errors and moves focus to a control from
+  its links.
 - `CheckboxCard` and `RadioCard` take the `Tile` and `Chip` variants.
 - `Rating` takes `name` to submit its score with a form and `star_label` to translate its stars.
 
@@ -59,6 +71,8 @@ published Lumen package.
   an email address. An empty `trigger` never opens it.
 - `PasswordField` turns off automatic capitalization, correction and spell checking, and `disabled`
   also disables its toggle.
+- `DialogFormValues` is now another name for `FormValues`, which adds `get_all` and `from_text`.
+- A `NativeSelect` inside an invalid `Field` sets `aria-invalid` and `aria-describedby`, like `Input`.
 
 ### Fixed
 

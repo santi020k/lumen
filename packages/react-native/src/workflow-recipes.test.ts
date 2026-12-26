@@ -46,6 +46,13 @@ describe('error summary entries', () => {
     expect(entries[2]?.field?.controlId).toBe('card-number')
   })
 
+  it('names the field in the summary and keeps the original message for selection', () => {
+    const field = { name: 'zip', label: 'Postcode', message: 'Required' }
+    const [entry] = resolveLumenErrorSummaryEntries([field])
+    expect(entry?.message).toBe('Postcode: Required')
+    expect(entry?.field).toEqual(field)
+  })
+
   it('reads name-to-message records, treats form and root as form messages, and keeps keys unique', () => {
     const entries = resolveLumenErrorSummaryEntries({
       email: ['Required.', 'Required.'],

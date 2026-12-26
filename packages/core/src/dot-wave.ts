@@ -81,6 +81,7 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
   let request = ''
   let columns: WaveColumn[] = []
   let gap = 8
+  let waveTime = 0
   let layer: DotLayer | undefined
 
   const duration = (): number =>
@@ -103,7 +104,7 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
 
     seek.value = String(audio.currentTime)
 
-    seek.setAttribute('aria-valuetext', position)
+    if (seek.getAttribute('aria-valuetext') !== position) seek.setAttribute('aria-valuetext', position)
 
     if (clock && clock.textContent !== position) clock.textContent = position
   }
@@ -148,7 +149,7 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
 
   const scene: DotScene = {
     draw: (frame, batch) => {
-      const { color, height, still, time, width } = frame
+      const { color, height, still, width } = frame
 
       markDots(root, 'live')
 
@@ -160,14 +161,14 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
       const isPlaying = !audio.paused && !audio.ended
       const middle = height / 2
       const left = (width - columns.length * gap) / 2
-      let isMoving = isPlaying
+
+      // Freeze the unplayed part on pause, including when seeking or repainting after a theme change.
+      if (isPlaying) waveTime += frame.elapsed
 
       for (const [index, column] of columns.entries()) {
         const target = column.position < heard ? 1 : 0
 
-        column.heard = followDot(column.heard, target, frame, 10)
-
-        if (column.heard !== target) isMoving = true
+        column.heard = isPlaying ? followDot(column.heard, target, frame, 10) : target
 
         const beat = isPlaying && !still ? peakDot((column.position - heard) * 26) : 0
         const x = left + (index + 0.5) * gap
@@ -180,15 +181,15 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
             batch.add(
               column.heard > 0.5 ? tone : loose,
               column.heard > 0.5 ? 1 : 0.45 + 0.4 * scale,
-              x + Math.cos(time * (1 + scale) + phase * side) * away * gap * 0.32,
-              middle + side * (distance + Math.sin(time * (1.2 + scale) + phase) * away * gap * 0.36),
+              x + Math.cos(waveTime * (1 + scale) + phase * side) * away * gap * 0.32,
+              middle + side * (distance + Math.sin(waveTime * (1.2 + scale) + phase) * away * gap * 0.36),
               gap * (0.22 + 0.18 * column.heard + beat * 0.08)
             )
           }
         }
       }
 
-      return isMoving ? 'move' : 'drift'
+      return isPlaying ? 'move' : 'rest'
     },
     layout: (width, height) => {
       gap = clampDot(width / 90, 6.5, 12)
@@ -221,6 +222,37 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
         // The browser can refuse, for example before the sound has loaded; the button then stays on play.
         audio.play().catch(showState)
       } else audio.pause()
+    },
+    { signal }
+  )
+
+  // Keep step="any" for precise pointer input. A browser's default arrow step can be
+  // shorter than a tenth of a second on a clip, or several minutes on a long recording.
+  seek.addEventListener(
+    'keydown',
+    event => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+      const { key } = event
+      const horizontal = key === 'ArrowRight' || key === 'ArrowLeft'
+
+      if (!horizontal && key !== 'ArrowUp' && key !== 'ArrowDown') return
+
+      const length = duration()
+
+      if (length <= 0) return
+
+      event.preventDefault()
+
+      const reversed = horizontal && getComputedStyle(seek).direction === 'rtl'
+      const forward = (key === 'ArrowUp' || key === 'ArrowRight') !== reversed
+      const next = clampDot(seek.valueAsNumber + (forward ? 1 : -1), 0, length)
+
+      if (next === seek.valueAsNumber) return
+
+      seek.valueAsNumber = next
+      seek.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+      seek.dispatchEvent(new Event('change', { bubbles: true }))
     },
     { signal }
   )

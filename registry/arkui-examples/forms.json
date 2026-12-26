@@ -1,5 +1,24 @@
 [
   {
+    "id": "error-summary",
+    "imports": [
+      "LumenButton",
+      "LumenErrorSummary",
+      "LumenFormActions",
+      "LumenFormErrors",
+      "LumenFormState",
+      "LumenSubmitStatus",
+      "LumenTextField"
+    ],
+    "state": [
+      "@State email: string = ''",
+      "@State form: LumenFormState = new LumenFormState()",
+      "private save(): void {\n    this.form.submit({\n      failureMessage: 'Could not save. Try again.',\n      validate: (): LumenFormErrors => {\n        if (this.email.trim().length === 0) {\n          return { fields: [{ name: 'email', label: 'Email', message: 'Enter an address.' }], form: [] }\n        }\n        return { fields: [], form: [] }\n      },\n      submit: async (): Promise<LumenFormErrors> => {\n        if (this.email.trim() === 'taken@example.com') {\n          return { fields: [{ name: 'email', label: 'Email', message: 'This address is taken.' }], form: [] }\n        }\n        return { fields: [], form: [] }\n      }\n    })\n  }",
+      "aboutToDisappear(): void { this.form.reset() }"
+    ],
+    "body": "LumenErrorSummary({ heading: 'Check the form', errors: this.form.errors,\n  onSelectError: (name: string) => { this.getUIContext().getFocusController().requestFocus(name) } })\nLumenTextField({ controlId: 'email', label: 'Email', value: this.email, errorMessage: this.form.message('email'),\n  onValueChange: (value: string) => { this.form.edit('email'); this.email = value } })\nLumenFormActions({ status: this.form.status === LumenSubmitStatus.Succeeded ? 'Saved' : '' }) {\n  LumenButton({ label: 'Save', loading: this.form.pending, onPress: () => { this.save() } })\n}"
+  },
+  {
     "id": "field-group",
     "imports": ["LumenFieldGroup", "LumenTextField"],
     "state": ["@State name: string = ''"],

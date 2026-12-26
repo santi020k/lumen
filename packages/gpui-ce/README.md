@@ -209,6 +209,98 @@ window. A slow wave runs at about 30 frames a second. With reduced motion, each 
 still frame and each status at once. `gpui-ce` doesn't read the system's reduced motion setting, so
 pass your own preference to `cx.set_reduce_motion(true)`.
 
+## Text fields and forms
+
+`Input` is a single-line text field on `gpui_ce_elements`'s editable text. Keep its text in an
+`InputState` entity and subscribe to `InputEvent::Change` and `InputEvent::PressEnter`. `Tab` and
+`Shift+Tab` move focus, and the usual editing keys work once `init` has installed the key bindings.
+`field_variant` picks one of four looks: `Outline`, the default box, `Filled`, tinted with a line
+along the bottom, `Underline`, only a line, and `Quiet`, with no frame until the field is hovered or
+focused. Every look keeps focus and errors visible, and the text stays in place as they change.
+
+`LumenTextField` puts a visible label above an `Input`, with an optional `hint`, a `required`
+asterisk and an inline `error`. The label names the input and pressing it focuses the text. The error
+replaces the hint, turns the frame to the danger color and is announced when it appears. Screen
+readers get the error, hint and required state as the input's description.
+
+`LumenFormState` holds a form's errors and its pending submit, while your app keeps the values,
+the validation and the request. `submit` takes your validation result and starts at most one
+submit, so a double click or a held Enter sends once. `finish` and `fail` end it with the server's
+result and ignore a result the form no longer waits for, after `reset` or a newer submit. `edit`
+clears a field's errors when the person changes it. `first_invalid_field` names the field to focus
+after a failed submit, and `first_error` is the message to show first. The state module is shared
+with `lumen-gpui` word for word.
+
+```rust
+use gpui::{AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Window};
+use lumen_gpui_ce::prelude::*;
+
+struct Signup {
+    email: Entity<InputState>,
+    form: LumenFormState,
+}
+
+impl Signup {
+    fn new(cx: &mut Context<Self>) -> Self {
+        let email = cx.new(|cx| InputState::new(cx).placeholder("you@example.com"));
+        cx.subscribe(&email, |signup, _, event: &InputEvent, cx| match event {
+            InputEvent::Change => {
+                if signup.form.edit("email") {
+                    cx.notify();
+                }
+            }
+            InputEvent::PressEnter => signup.submit(cx),
+        })
+        .detach();
+        Self { email, form: LumenFormState::new() }
+    }
+
+    fn submit(&mut self, cx: &mut Context<Self>) {
+        let email = self.email.read(cx).value(cx).trim().to_owned();
+        let mut validation = LumenFormErrors::new();
+        if !email.contains('@') {
+            validation = validation.field("email", "Enter an email address.");
+        }
+        if let LumenFormSubmit::Started(submission) = self.form.submit(validation) {
+            cx.spawn(async move |signup, cx| {
+                // Your request: no errors on success, or the server's field and form errors.
+                let result = LumenFormErrors::new().field("email", "That address is taken.");
+                signup
+                    .update(cx, |signup, cx| {
+                        signup.form.finish(submission, result);
+                        cx.notify();
+                    })
+                    .ok();
+            })
+            .detach();
+        }
+        cx.notify();
+    }
+}
+
+impl Render for Signup {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        lumen_gpui_ce::root(cx)
+            .child(
+                LumenTextField::new("email", "Email", Input::new(&self.email))
+                    .required(true)
+                    .hint("We send one message a month.")
+                    .error(self.form.field_error("email")),
+            )
+            .child(
+                Button::new("subscribe")
+                    .primary()
+                    .label("Subscribe")
+                    .loading(self.form.is_pending())
+                    .on_click(cx.listener(|signup, _, _, cx| signup.submit(cx))),
+            )
+    }
+}
+```
+
+Labels and messages default to English. Pass localized text to `LumenTextField::required_label`
+and to the errors your validation returns.
+
 ## Example
 
 Run the workbench, which uses every widget and streams a simulated reply. Pass a preset slug and

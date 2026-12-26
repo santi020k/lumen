@@ -55,6 +55,21 @@ const alphaSteps = 20
 const driftInterval = 32
 const maxPixels = 6_000_000
 
+/** Rotated ellipse calls on a long Path2D get progressively slower in Chromium. Two
+ * cubic halves keep the work per dot constant, within 0.1px for a 5px radius. */
+const addEllipse = (path: Path2D, x: number, y: number, radius: number, flatness: number, angle: number): void => {
+  // The major radius and the perpendicular control offset. At t=0.5 the curve
+  // reaches 3/4 of this offset, exactly the minor radius.
+  const ux = radius * Math.cos(angle)
+  const uy = radius * Math.sin(angle)
+  const vx = (-uy * flatness * 4) / 3
+  const vy = (ux * flatness * 4) / 3
+
+  path.moveTo(x + ux, y + uy)
+  path.bezierCurveTo(x + ux + vx, y + uy + vy, x - ux + vx, y - uy + vy, x - ux, y - uy)
+  path.bezierCurveTo(x - ux - vx, y - uy - vy, x + ux - vx, y + uy - vy, x + ux, y + uy)
+}
+
 /** Collects dots by color and opacity, so thousands of them take a handful of fills. */
 export class DotBatch {
   readonly #paths = new Map<string, (Path2D | undefined)[]>()
@@ -80,10 +95,10 @@ export class DotBatch {
       steps[step] = path
     }
 
-    path.moveTo(x + radius * Math.cos(angle), y + radius * Math.sin(angle))
-
-    if (flatness === 1) path.arc(x, y, radius, angle, angle + fullTurn)
-    else path.ellipse(x, y, radius, radius * flatness, angle, 0, fullTurn)
+    if (flatness === 1) {
+      path.moveTo(x + radius, y)
+      path.arc(x, y, radius, 0, fullTurn)
+    } else addEllipse(path, x, y, radius, flatness, angle)
   }
 
   paint(context: CanvasRenderingContext2D, opacity = 1): void {

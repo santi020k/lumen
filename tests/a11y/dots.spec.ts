@@ -65,6 +65,11 @@ test('a dot surface hides pending content, announces the change and shows the fi
 
   await preview.getByRole('button', { name: 'Start again' }).click()
   await expect(content).toBeHidden()
+
+  await preview.getByRole('button', { name: 'Fail' }).click()
+  await expect(preview.getByRole('status')).toHaveText('The card could not be added')
+  await expect(preview.locator('#demo-dot-surface-caption')).toHaveText('The card could not be added')
+  await expect(preview.locator('#demo-dot-surface-caption')).toBeVisible()
 })
 
 test('a dot surface settles at once with reduced motion', async ({ page }) => {
@@ -185,10 +190,24 @@ test('a dot goal reports its amounts and moves with the page', async ({ page }) 
   const progress = preview.getByRole('progressbar', { name: 'Trip savings' })
 
   await expect(progress).toHaveAttribute('aria-valuetext', '€620 of €1,000, €80 on the way')
+  await expect(preview.getByText('€620 of €1,000', { exact: true })).toBeVisible()
+  await expect(preview.getByText('€80 on the way', { exact: true })).toBeVisible()
+
+  const confirmAmount = preview.getByRole('button', { name: 'Confirm €80' })
+
+  await confirmAmount.click()
+  await expect(confirmAmount).toBeDisabled()
+  await expect(preview.getByText('€700 of €1,000', { exact: true })).toBeVisible()
+  await expect(progress).toHaveAttribute('aria-valuetext', '€700 of €1,000')
 
   await preview.getByRole('button', { name: 'Reach the goal' }).click()
   await expect(progress).toHaveAttribute('aria-valuenow', '1000')
   await expect(progress).toHaveAttribute('aria-valuetext', '€1,000 of €1,000')
+  await expect(preview.getByText('Goal reached')).toBeVisible()
+
+  await preview.getByRole('button', { name: 'Start again' }).click()
+  await expect(confirmAmount).toBeEnabled()
+  await expect(preview.getByText('€80 on the way', { exact: true })).toBeVisible()
 })
 
 test('a dot goal keeps its level visible in forced colors and in print', async ({ page }) => {
@@ -201,6 +220,9 @@ test('a dot goal keeps its level visible in forced colors and in print', async (
 
   await page.emulateMedia({ forcedColors: 'active' })
   await expect(shape).toHaveCSS('opacity', '1')
+  await preview.getByRole('button', { name: 'Reach the goal' }).click()
+  await expect(progress).toHaveCSS('--ui-dot-progress-value', '100%')
+  await expect(progress).toHaveCSS('--ui-dot-progress-waiting', '100%')
 
   await page.emulateMedia({ forcedColors: 'none', media: 'print' })
   await expect(shape).toHaveCSS('opacity', '1')
@@ -223,8 +245,39 @@ test('a dot globe lists its routes, turns with the arrow keys and names the chos
   await page.keyboard.press('ArrowRight')
   await expect.poll(pixels).not.toBe(before)
 
-  await preview.getByRole('button', { name: 'Japan' }).click()
+  const japan = preview.getByRole('button', { name: 'Japan' })
+
+  await japan.click()
+  await expect(japan).toHaveAttribute('aria-pressed', 'true')
   await expect(globe.locator('.ui-dot-globe__tag')).toHaveText('Japan, planned')
+
+  await japan.press('Enter')
+  await expect(japan).toHaveAttribute('aria-pressed', 'false')
+  await expect(globe.locator('.ui-dot-globe__tag')).toBeHidden()
+})
+
+test('a dot flow has room for its streams in a centered grid on a phone', async ({ page }) => {
+  await page.setViewportSize({ height: 760, width: 375 })
+
+  const preview = await showPreview(page, 'dot-flow')
+  const flow = preview.getByRole('group', { name: 'Budget for July' })
+
+  await flow.evaluate(element => {
+    const grid = document.createElement('div')
+
+    grid.style.cssText = 'display: grid; justify-items: center; width: 18rem; max-width: 100%;'
+    element.before(grid)
+    grid.append(element)
+  })
+  await flow.getByText('Freelance').evaluate(label => {
+    label.textContent = 'Reimbursements'
+  })
+  await flow.getByText('Rent', { exact: true }).evaluate(label => {
+    label.textContent = 'Transportation'
+  })
+  await expect(flow).toHaveAttribute('data-dots', 'live')
+  await expect.poll(() => flow.locator('.ui-dot-flow__plot').evaluate(plot => plot.clientWidth)).toBeGreaterThan(40)
+  await expect.poll(() => flow.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
 })
 
 test('a dot flow follows one amount from the keyboard', async ({ page }) => {
@@ -270,6 +323,9 @@ test('a dot wave plays, pauses and moves from the keyboard', async ({ page }) =>
   await position.focus()
   await page.keyboard.press('Home')
   await expect(position).toHaveAttribute('aria-valuetext', '0:00 of 0:09')
+  await page.keyboard.press('ArrowRight')
+  await expect(position).toHaveAttribute('aria-valuetext', '0:01 of 0:09')
+  await expect(player.locator('.ui-dot-wave__time')).toHaveText('0:01 of 0:09')
 })
 
 test('planned routes move on an assembled map and finished routes rest', async ({ page }) => {

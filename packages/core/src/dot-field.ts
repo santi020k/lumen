@@ -115,23 +115,26 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
       ripples = still ? [] : ripples.filter(ripple => ripple.age < dotFieldMotion.rippleSeconds)
 
       const settle = still ? 1 : 1 - Math.exp(-elapsed * dotFieldMotion.pushRate)
-      let moving = hovering || ripples.length > 0
+      let moving = ripples.length > 0
 
       for (const dot of dots) {
         let lift = liftDotField(dot.x, dot.y, time, ripples)
 
         const awayX = hovering ? dot.x - pointerX : 0
         const awayY = hovering ? dot.y - pointerY : 0
-        const reach = Math.hypot(awayX, awayY) || 1
+        const reach = hovering ? Math.hypot(awayX, awayY) || 1 : 1
         const near = hovering ? nearDotField(reach) : 0
+        const dx = (awayX / reach) * near * dotFieldMotion.pushDistance - dot.pushX
+        const dy = (awayY / reach) * near * dotFieldMotion.pushDistance - dot.pushY
 
-        dot.pushX += ((awayX / reach) * near * dotFieldMotion.pushDistance - dot.pushX) * settle
+        dot.pushX += dx * settle
 
-        dot.pushY += ((awayY / reach) * near * dotFieldMotion.pushDistance - dot.pushY) * settle
+        dot.pushY += dy * settle
 
         lift += near * 0.7
 
-        if (Math.abs(dot.pushX) + Math.abs(dot.pushY) > 0.2) moving = true
+        // A resting pointer can keep the dots displaced at the slower background rate.
+        if (Math.abs(dx) + Math.abs(dy) > 0.2) moving = true
 
         if ('depth' in dot) {
           // Front-facing strands carry the most ink. Keep the back of the mesh translucent.

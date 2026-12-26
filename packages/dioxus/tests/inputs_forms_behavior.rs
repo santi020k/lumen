@@ -1,7 +1,7 @@
 //! Behavior of the form components: the password toggle and its form resets, live character
-//! counts and announcements, form events, search keys, error summaries, and render-function
-//! settings controls. Events are dispatched straight into a `VirtualDom` and the
-//! result is read back with SSR.
+//! counts and announcements, form events, search keys, error summaries, render-function
+//! settings controls, and managed forms with labelled fields. Events are dispatched straight into
+//! a `VirtualDom` and the result is read back with SSR.
 
 // cspell:words onreset
 
@@ -365,7 +365,7 @@ mod harness {
         }
 
         /// Renders, then runs effects and the renders they cause until nothing is pending.
-        fn settle(&mut self) {
+        pub fn settle(&mut self) {
             for _ in 0..8 {
                 self.dom.render_immediate(&mut NoOpMutations);
                 self.dom.process_events();
@@ -977,4 +977,437 @@ fn error_summary_appears_with_linked_errors() {
         Some("#card")
     );
     assert_eq!(text_after(&html, "href", "#card"), "Enter a card number.");
+}
+
+// ---------------------------------------------------------------------------------------------
+// Managed Form and labelled Field
+
+/// The result the pending request resolves to once a test releases it.
+struct Gate {
+    result: Option<FormResult>,
+    waker: Option<std::task::Waker>,
+}
+
+thread_local! {
+    static GATE: RefCell<Gate> = const { RefCell::new(Gate { result: None, waker: None }) };
+}
+
+/// A request that waits until the test calls [`release`].
+fn gated_request(values: &FormValues) -> FormFuture {
+    log(format!("submit {}", values.get("email").unwrap_or("-")));
+
+    Box::pin(std::future::poll_fn(|context| {
+        GATE.with(|gate| {
+            let mut gate = gate.borrow_mut();
+
+            if let Some(result) = gate.result.take() {
+                std::task::Poll::Ready(result)
+            } else {
+                gate.waker = Some(context.waker().clone());
+                std::task::Poll::Pending
+            }
+        })
+    }))
+}
+
+/// Resolves the pending request, then lets the app settle.
+fn release(harness: &mut Harness, result: FormResult) {
+    let waker = GATE.with(|gate| {
+        let mut gate = gate.borrow_mut();
+        gate.result = Some(result);
+        gate.waker.take()
+    });
+
+    if let Some(waker) = waker {
+        waker.wake();
+    }
+
+    harness.settle();
+}
+
+fn managed_app() -> Element {
+    rsx! {
+        Form {
+            on_success: move |_: FormState| log("success"),
+            submit: move |values: FormValues| -> FormFuture { gated_request(&values) },
+            render: move |form: FormState| {
+                let reset = form.reset;
+
+                rsx! {
+                    ErrorSummary { id: "invite-errors" }
+                    Field {
+                        control_id: "email",
+                        hint: "We send the invite here.",
+                        label: "Email",
+                        name: "email",
+                        required: true,
+                        Input { r#type: "email" }
+                    }
+                    button { "data-test": test_id("reset"), onclick: move |_| reset.call(()), "Reset" }
+                    span { "data-test": test_id("pending"), "{form.pending}" }
+                }
+            },
+        }
+    }
+}
+
+fn form_status(html: &str) -> Option<String> {
+    attribute(&first(html, "form"), "data-status")
+}
+
+fn email_input(html: &str) -> Vec<(String, String)> {
+    tag_with(html, "input", "id", "email")
+}
+
+#[tokio::test]
+async fn a_managed_form_validates_submits_and_shows_returned_errors() {
+    let mut harness = Harness::new(managed_app);
+    let html = harness.html();
+    let input = email_input(&html);
+
+    assert_eq!(form_status(&html).as_deref(), Some("idle"));
+    assert!(attribute(&first(&html, "form"), "novalidate").is_some());
+    assert_eq!(attribute(&input, "name").as_deref(), Some("email"));
+    assert_eq!(
+        attribute(&input, "aria-describedby").as_deref(),
+        Some("email-hint")
+    );
+    assert_eq!(
+        attribute(&first(&html, "section"), "hidden").as_deref(),
+        Some("")
+    );
+
+    // An empty required field stops the submit and fills the summary.
+    let form = harness.find("onsubmit", None);
+
+    harness.form_event(form, "submit");
+
+    let html = harness.html();
+
+    assert!(take_log().is_empty(), "an invalid form sends nothing");
+    assert_eq!(form_status(&html).as_deref(), Some("error"));
+    assert_eq!(attribute(&first(&html, "section"), "hidden"), None);
+    assert_eq!(
+        text_after(&html, "href", "#email"),
+        "Email: This field is required."
+    );
+    assert_eq!(
+        text_after(&html, "id", "email-error"),
+        "This field is required."
+    );
+    assert_eq!(
+        attribute(&email_input(&html), "aria-invalid").as_deref(),
+        Some("true")
+    );
+    assert_eq!(
+        attribute(&email_input(&html), "aria-describedby").as_deref(),
+        Some("email-hint email-error")
+    );
+
+    // Once the error shows, every edit checks the field again.
+    let email = harness.find("oninput", Some(("id", "email")));
+
+    harness.input(email, "ada@example.com");
+
+    let html = harness.html();
+
+    assert_eq!(attribute(&email_input(&html), "aria-invalid"), None);
+    assert_eq!(form_status(&html).as_deref(), Some("idle"));
+
+    // A valid submit runs the request; repeated submits wait for it.
+    harness.form_event(form, "submit");
+    harness.form_event(form, "submit");
+
+    let html = harness.html();
+
+    assert_eq!(take_log(), vec!["submit ada@example.com".to_string()]);
+    assert_eq!(form_status(&html).as_deref(), Some("submitting"));
+    assert_eq!(
+        attribute(&first(&html, "form"), "aria-busy").as_deref(),
+        Some("true")
+    );
+    assert_eq!(text_after(&html, "data-test", "pending"), "true");
+
+    // Returned errors show by name and link to the field's control.
+    release(
+        &mut harness,
+        Ok(FormErrors::from(vec![("email", "That email is taken.")])),
+    );
+
+    let html = harness.html();
+
+    assert_eq!(form_status(&html).as_deref(), Some("error"));
+    assert_eq!(text_after(&html, "href", "#email"), "That email is taken.");
+    assert_eq!(
+        text_after(&html, "id", "email-error"),
+        "That email is taken."
+    );
+
+    // A returned error stays until its value changes.
+    let email = harness.find("oninput", Some(("id", "email")));
+
+    harness.input(email, "grace@example.com");
+
+    assert_eq!(form_status(&harness.html()).as_deref(), Some("idle"));
+
+    // A reset drops the pending response, so it can't show stale errors.
+    harness.form_event(form, "submit");
+    assert_eq!(take_log(), vec!["submit grace@example.com".to_string()]);
+
+    let reset = harness.find("onclick", Some(("data-test", "reset")));
+
+    harness.click(reset);
+    release(
+        &mut harness,
+        Ok(FormErrors::from(vec![("email", "Too late.")])),
+    );
+
+    let html = harness.html();
+
+    assert_eq!(form_status(&html).as_deref(), Some("idle"));
+    assert!(!html.contains("Too late."));
+    assert_eq!(text_after(&html, "data-test", "pending"), "false");
+
+    // The remounted control starts empty and reports again; success calls `on_success`.
+    let email = harness.find("oninput", Some(("id", "email")));
+
+    harness.input(email, "lin@example.com");
+    harness.form_event(form, "submit");
+    release(&mut harness, Ok(FormErrors::default()));
+
+    assert_eq!(
+        take_log(),
+        vec!["submit lin@example.com".to_string(), "success".to_string()]
+    );
+    assert_eq!(form_status(&harness.html()).as_deref(), Some("success"));
+}
+
+#[tokio::test]
+async fn a_correction_discards_the_response_for_the_previous_draft() {
+    let mut harness = Harness::new(managed_app);
+    let email = harness.find("oninput", Some(("id", "email")));
+    let form = harness.find("onsubmit", None);
+    harness.input(email, "old@example.com");
+    harness.form_event(form, "submit");
+    assert_eq!(take_log(), ["submit old@example.com"]);
+    harness.input(email, "new@example.com");
+    release(
+        &mut harness,
+        Ok(FormErrors::from(vec![("email", "Outdated")])),
+    );
+    let html = harness.html();
+    assert_eq!(form_status(&html).as_deref(), Some("idle"));
+    assert!(!html.contains("Outdated"));
+}
+
+fn default_select_app() -> Element {
+    rsx! {
+        Form {
+            validate: move |values: FormValues| {
+                log(values.get("plan").unwrap_or("missing"));
+                FormErrors::default()
+            },
+            NativeSelect {
+                name: "plan",
+                options: vec![SelectOption::new("free", "Free"), SelectOption::new("team", "Team")],
+            }
+        }
+    }
+}
+
+#[test]
+fn an_implicit_select_default_is_reported_without_changing_the_markup() {
+    let mut harness = Harness::new(default_select_app);
+    let options = opening_tags(&harness.html(), "option");
+    assert_eq!(options.len(), 2);
+    assert!(
+        options
+            .iter()
+            .all(|option| attribute(option, "selected").is_none())
+    );
+    let form = harness.find("onsubmit", None);
+    harness.form_event(form, "submit");
+    assert_eq!(take_log(), ["free"]);
+}
+
+fn picker_app() -> Element {
+    let mut plan = use_signal(|| None::<String>);
+    rsx! {
+        Form {
+            validate: move |_: FormValues| FormErrors::default(),
+            Field { name: "plan", label: "Plan", required: true, value: plan(),
+                button {
+                    r#type: "button",
+                    "data-test": test_id("choose"),
+                    onclick: move |_| plan.set(Some("team".to_string())),
+                    "Team"
+                }
+            }
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_first_mirrored_selection_clears_a_required_error() {
+    let mut harness = Harness::new(picker_app);
+    let form = harness.find("onsubmit", None);
+    harness.form_event(form, "submit");
+    assert!(harness.html().contains("This field is required."));
+    let choose = harness.find("onclick", Some(("data-test", "choose")));
+    harness.click(choose);
+    assert!(!harness.html().contains("This field is required."));
+    assert_eq!(form_status(&harness.html()).as_deref(), Some("idle"));
+}
+
+fn rules_app() -> Element {
+    rsx! {
+        Form {
+            failure_message: "We could not save the trip.",
+            submit: move |_: FormValues| -> FormFuture { Box::pin(async { Err(FormFailure) }) },
+            validate: move |values: FormValues| -> FormErrors {
+                match (values.get("start"), values.get("end")) {
+                    (Some(start), Some(end)) if !end.is_empty() && end < start => {
+                        FormErrors::from(vec![("end", "Choose an end after the start.")])
+                    }
+                    _ => FormErrors::default(),
+                }
+            },
+            render: move |form: FormState| {
+                let submit = form.submit;
+
+                rsx! {
+                    ErrorSummary {}
+                    Field { control_id: "start", label: "Start", name: "start",
+                        Input { r#type: "date" }
+                    }
+                    Field { control_id: "end", label: "End", name: "end",
+                        Input { r#type: "date" }
+                    }
+                    button { "data-test": test_id("save"), onclick: move |_| submit.call(()), "Save" }
+                }
+            },
+        }
+    }
+}
+
+#[tokio::test]
+async fn rules_across_fields_settle_on_edit_and_failures_keep_the_values() {
+    let mut harness = Harness::new(rules_app);
+    let start = harness.find("oninput", Some(("id", "start")));
+    let end = harness.find("oninput", Some(("id", "end")));
+
+    harness.input(start, "2026-05-02");
+    harness.input(end, "2026-05-01");
+
+    // Dioxus Native has no submit event, so the button submits through the form state.
+    let save = harness.find("onclick", Some(("data-test", "save")));
+
+    harness.click(save);
+
+    let html = harness.html();
+
+    assert_eq!(
+        text_after(&html, "href", "#end"),
+        "Choose an end after the start."
+    );
+    assert_eq!(
+        text_after(&html, "id", "end-error"),
+        "Choose an end after the start."
+    );
+
+    harness.input(end, "2026-05-03");
+    assert!(!harness.html().contains("Choose an end after the start."));
+
+    harness.click(save);
+
+    let html = harness.html();
+
+    assert_eq!(form_status(&html).as_deref(), Some("error"));
+    assert!(html.contains("We could not save the trip."));
+}
+
+fn terms_app() -> Element {
+    rsx! {
+        Form {
+            required_message: "Accept the terms to continue.",
+            submit: move |values: FormValues| -> FormFuture {
+                log(format!("terms {}", values.get("terms").unwrap_or("-")));
+                Box::pin(async { Ok(FormErrors::default()) })
+            },
+            render: move |form: FormState| {
+                let submit = form.submit;
+
+                rsx! {
+                    Field { control_id: "terms", label: "I accept the terms", name: "terms", required: true,
+                        Checkbox { value: "yes" }
+                    }
+                    button { "data-test": test_id("send"), onclick: move |_| submit.call(()), "Send" }
+                }
+            },
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_required_checkbox_reports_its_value_through_the_field() {
+    let mut harness = Harness::new(terms_app);
+    let send = harness.find("onclick", Some(("data-test", "send")));
+
+    harness.click(send);
+
+    let html = harness.html();
+
+    assert_eq!(
+        text_after(&html, "id", "terms-error"),
+        "Accept the terms to continue."
+    );
+    assert_eq!(
+        attribute(&tag_with(&html, "button", "id", "terms"), "aria-required").as_deref(),
+        Some("true")
+    );
+    assert!(take_log().is_empty());
+
+    let terms = harness.find("onclick", Some(("id", "terms")));
+
+    harness.click(terms);
+    assert!(!harness.html().contains("Accept the terms to continue."));
+
+    harness.click(send);
+    assert_eq!(take_log(), vec!["terms yes".to_string()]);
+}
+
+#[test]
+fn errors_from_the_page_render_with_the_form() {
+    let html = dioxus_ssr::render_element(rsx! {
+        Form {
+            errors: FormErrors::from(vec![
+                FormFieldError::new("name", "That name is taken.").control_id("name"),
+            ]),
+            ErrorSummary {}
+            Field { control_id: "name", label: "Workspace name", name: "name",
+                Input {}
+            }
+        }
+    });
+
+    assert!(html.contains("novalidate"));
+    assert!(html.contains("data-status=\"error\""));
+    assert!(html.contains("href=\"#name\""));
+    assert_eq!(html.matches("That name is taken.").count(), 2);
+    assert!(html.contains("aria-invalid=\"true\""));
+}
+
+#[test]
+fn a_plain_form_keeps_native_validation() {
+    let html = dioxus_ssr::render_element(rsx! {
+        Form {
+            Field { control_id: "city", label: "City", name: "city", required: true,
+                Input {}
+            }
+        }
+    });
+
+    assert!(!html.contains("novalidate"));
+    assert!(html.contains("data-status=\"idle\""));
+    assert!(html.contains("required=\"true\""));
 }

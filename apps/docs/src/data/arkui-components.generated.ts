@@ -2514,6 +2514,36 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       }
     ]
   },
+  "error-summary": {
+    "exportName": "LumenErrorSummary",
+    "code": "import { LumenButton, LumenErrorSummary, LumenFormActions, LumenFormErrors, LumenFormState, LumenSubmitStatus, LumenTextField } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIErrorSummaryExample {\n  @State email: string = ''\n  @State form: LumenFormState = new LumenFormState()\n  private save(): void {\n    this.form.submit({\n      failureMessage: 'Could not save. Try again.',\n      validate: (): LumenFormErrors => {\n        if (this.email.trim().length === 0) {\n          return { fields: [{ name: 'email', label: 'Email', message: 'Enter an address.' }], form: [] }\n        }\n        return { fields: [], form: [] }\n      },\n      submit: async (): Promise<LumenFormErrors> => {\n        if (this.email.trim() === 'taken@example.com') {\n          return { fields: [{ name: 'email', label: 'Email', message: 'This address is taken.' }], form: [] }\n        }\n        return { fields: [], form: [] }\n      }\n    })\n  }\n  aboutToDisappear(): void { this.form.reset() }\n  build() {\n    Column({ space: 16 }) {\n      LumenErrorSummary({ heading: 'Check the form', errors: this.form.errors,\n        onSelectError: (name: string) => { this.getUIContext().getFocusController().requestFocus(name) } })\n      LumenTextField({ controlId: 'email', label: 'Email', value: this.email, errorMessage: this.form.message('email'),\n        onValueChange: (value: string) => { this.form.edit('email'); this.email = value } })\n      LumenFormActions({ status: this.form.status === LumenSubmitStatus.Succeeded ? 'Saved' : '' }) {\n        LumenButton({ label: 'Save', loading: this.form.pending, onPress: () => { this.save() } })\n      }\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "heading",
+        "values": "string",
+        "defaultValue": "Required",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "errors",
+        "values": "LumenFormErrors",
+        "defaultValue": "{ fields: [], form: [] }",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "focusOnAppear",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "onSelectError",
+        "values": "(name: string) => void",
+        "defaultValue": "Optional",
+        "description": "Host callback; application state and side effects stay in the caller."
+      }
+    ]
+  },
   "field-group": {
     "exportName": "LumenFieldGroup",
     "code": "import { LumenFieldGroup, LumenTextField } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIFieldGroupExample {\n  @State name: string = ''\n  build() {\n    Column({ space: 16 }) {\n      LumenFieldGroup({ label: 'Contact details', description: 'Used for delivery updates', required: true }) {\n        LumenTextField({ label: 'Full name', value: this.name, onValueChange: (value: string) => { this.name = value } })\n      }\n    }.width('100%')\n  }\n}\n",
@@ -6342,6 +6372,12 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       },
       {
         "name": "label",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "controlId",
         "values": "string",
         "defaultValue": "''",
         "description": "Native component input. See the usage example and package contract."
