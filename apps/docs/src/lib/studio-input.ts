@@ -1,4 +1,4 @@
-import { pictureSide, sampleDetail } from './studio-sampling.js'
+import { dotImageSide, sampleDotImage } from '@santi020k/lumen-core/dot-studio'
 
 const side = 36
 
@@ -62,7 +62,7 @@ const pictureData = async (source: Blob, side: number) => {
   }
 }
 
-export const samplePhoto = async (source: Blob) => sampleDetail(await pictureData(source, pictureSide))
+export const samplePhoto = async (source: Blob) => sampleDotImage(await pictureData(source, dotImageSide))
 
 export const samplePicture = async (source: Blob) => {
   const side = 48

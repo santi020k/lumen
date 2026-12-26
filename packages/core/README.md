@@ -1023,10 +1023,20 @@ Import `readDotProject`, `dotFrameAt`, `createDotRenderer` and `bindDotCompositi
 and layer counts, timings, colors, shape, media samples and keyframes. Call
 `createDotRenderer(project)(canvas, seconds)` to render an individual frame in a browser.
 The component adapters handle visibility, reduced motion, pointer interaction and cleanup.
-For image scenes, `encodePicture(samples)` packs up to `maxPictureDots` samples into `pixels`.
-Each sample has `x` and `y` in a 1024 × 1024 square, a `radius` of 0.5 to 5.5 and a numeric
-`rgb` color from 0 to 0xffffff. `pictureCount(pixels)` returns the number of samples or zero
-for invalid data or earlier formats. Studio still renders earlier image projects.
+For image scenes, pass the RGBA bytes of a square canvas to `sampleDotImage` from the same entry.
+Set both canvas dimensions to `dotImageSide` (1024) before drawing the image. The sampler follows
+individual points of light in dotted artwork and uses staggered rows for continuous tones.
+
+```ts
+const { pixels, density } = sampleDotImage(context.getImageData(0, 0, dotImageSide, dotImageSide).data)
+const portrait = readDotProject({ pattern: 'image', pixels, density, brilliance: 0.7, bloom: 0.8 })
+```
+
+To supply your own points, `encodePicture(samples)` packs up to `maxPictureDots` samples into `pixels`.
+Each sample has `x` and `y` in the 1024 × 1024 square, a `radius` of 0.5 to 5.5 and a numeric
+`rgb` color from 0 to 0xffffff. Include `glint` (0–1) for highlight intensity, half-pixel positions
+and quarter-pixel radii from 0.25 to 8. `pictureCount(pixels)` counts both packed formats and
+returns zero for invalid data or older grids. Studio still renders earlier image projects.
 
 See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
 

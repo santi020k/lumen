@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { normalizeDotComposition, readDotProject } from './dot-composition.js'
 import { encodePicture, maxPictureDots, pictureCount, pictureSample } from './dot-picture.js'
 import { sampleDotParticles } from './dot-points.js'
+import { dotImageSide, sampleDotImage } from './dot-sampling.js'
 
 const samples = [
   { x: 0, y: 1023, radius: 0.5, rgb: 0x102030 },
@@ -17,6 +18,35 @@ test('positions, radii and color survive packing without spilling into adjacent 
   expect(pictureCount(`p1_${'AbC-_9xy'.repeat(maxPictureDots)}`)).toBe(maxPictureDots)
   for (const invalid of ['p1_', 'p1_AbC+_9xy', pixels.slice(0, -1), 'p2_AbC-_9xy', `p1_${'x'.repeat(1000000)}`])
     expect(pictureCount(invalid)).toBe(0)
+})
+
+test('fine samples pack half-pixel centers, quarter-pixel radii and independent highlights', () => {
+  const lights = [
+    { x: 0.5, y: 1010.5, radius: 0.25, glint: 3 / 7, rgb: 0x8040ff },
+    { x: 1023, y: 1023, radius: 8, glint: 1, rgb: 0xffffff }
+  ]
+  const packed = encodePicture(lights)
+  expect(pixels.startsWith('p1_')).toBe(true)
+  expect(packed.startsWith('p2_')).toBe(true)
+  expect(pictureCount(packed)).toBe(2)
+  expect(pictureCount(packed.slice(0, -1))).toBe(0)
+  expect(lights.map((_, i) => pictureSample(packed, i))).toEqual(lights)
+  const art = normalizeDotComposition({ pattern: 'image', pixels: packed, brilliance: 0.5 })
+  expect(sampleDotParticles(art, 2)[1]?.glint).toBe(0.5)
+})
+
+test('separates nearby lights from black without filling the dark gaps', () => {
+  const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4)
+  expect(() => sampleDotImage(frame.subarray(4))).toThrow('dimensions')
+  for (let i = 3; i < frame.length; i += 4) frame[i] = 255
+  for (let i = 0; i < 40; i++) {
+    const index = 4 * (10 * dotImageSide + 10 + i * 5)
+    frame.set([255, 130, 50, 255, 255, 130, 50, 255], index)
+  }
+  const image = sampleDotImage(frame)
+  expect(image.density).toBe(40)
+  expect(pictureSample(image.pixels, 0)).toMatchObject({ x: 10.5, y: 10, rgb: 0xff8232 })
+  expect(pictureSample(image.pixels, 39).x).toBe(205.5)
 })
 
 test('only detailed images extend density ranges, including their animation keys', () => {

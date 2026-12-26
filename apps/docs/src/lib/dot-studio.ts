@@ -308,6 +308,7 @@ export const initDotStudio = () => {
     density.min = String(detail ? Math.min(detail, 80) : 80)
     density.max = String(detail || dotFrameRanges.density[1])
     density.step = detail ? '1' : '10'
+    control('#art-scale', HTMLInputElement).step = detail ? '0.01' : '0.05'
     if (detail) {
       for (const { key, initial } of photoControls) {
         const value = art[key] ?? initial
@@ -706,7 +707,7 @@ export const initDotStudio = () => {
     const count = pictureCount(previousImage.pixels)
     return count
       ? { ...data, density: Math.round((data.density * previousImage.density) / count) }
-      : { ...data, scale: 1.2, size: 1.5, glow: 2, gesture: 'swirl' }
+      : { ...data, scale: 1.2, size: 1.5, glow: 2, brilliance: 0.5, gesture: 'swirl' }
   })
   upload('file', async file => ({ cells: await importMark(file) }))
   upload('audio', sampleAudio)

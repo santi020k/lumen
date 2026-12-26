@@ -78,6 +78,8 @@ export interface DotComposition extends DotParameters {
   contrast?: number
   cutoff?: number
   tint?: number
+  brilliance?: number
+  bloom?: number
   backdrop?: number
   dispersion?: number
   levels: number[]
@@ -161,6 +163,8 @@ export const normalizeDotComposition = (value: unknown): DotComposition => {
           contrast: bounded(obj.contrast, 0.5, 2, 1),
           cutoff: bounded(obj.cutoff, 0, 1, 0),
           tint: bounded(obj.tint, 0, 1, 0),
+          brilliance: bounded(obj.brilliance, 0, 1, 0),
+          bloom: bounded(obj.bloom, 0, 1, 0),
           backdrop: bounded(obj.backdrop, 0, 1, 0),
           dispersion: bounded(obj.dispersion, 0, 1, 0)
         }

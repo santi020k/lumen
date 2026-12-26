@@ -108,6 +108,10 @@ export interface DotsScene {
   cutoff?: number
   /** Mix in the scene palette, from 0 (original colors) to 1 (fully tinted). */
   tint?: number
+  /** Brightness of the pinpoints within the dots (0–1). */
+  brilliance?: number
+  /** Soft colored light surrounding the brighter dots (0–1). */
+  bloom?: number
   /** Color tolerance for fading a plain background connected to the image edges (0–1). */
   backdrop?: number
   /** Disperse samples toward the right edge, from 0 (still) to 1 (full spread). */

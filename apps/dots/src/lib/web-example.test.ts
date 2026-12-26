@@ -1,3 +1,4 @@
+import { pictureCount } from '@santi020k/lumen-core/dot-studio'
 import { expect, test } from 'vitest'
 import { readSharedProject, webExample } from './web-example.js'
 
@@ -20,7 +21,12 @@ test('ignores unrelated links and quotes untrusted scene text for the code sampl
 
 test('previews the same layers and scenes as Studio for both gallery and shared links', () => {
   const portrait = readSharedProject('/studio?preset=afterglow')
-  expect(portrait?.scenes[0]).toMatchObject({ pattern: 'image', density: 20000, gesture: 'swirl' })
+  const afterglow = portrait?.scenes[0]
+  expect(afterglow).toMatchObject({ pattern: 'image', gesture: 'swirl' })
+  expect(afterglow?.pixels.startsWith('p2_')).toBe(true)
+  expect(afterglow?.density).toBe(pictureCount(afterglow?.pixels ?? ''))
+  expect(afterglow?.density).toBeGreaterThanOrEqual(12000)
+  expect(afterglow?.density).toBeLessThanOrEqual(20000)
   expect(portrait?.layers.map(layer => layer.pattern)).toEqual(['fireflies', 'starfield'])
   const art = readSharedProject('/studio?preset=cosmic-lumen')
   expect(art?.layers.map(layer => layer.pattern)).toEqual(['starfield', 'galaxy'])

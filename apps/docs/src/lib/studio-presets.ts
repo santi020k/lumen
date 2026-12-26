@@ -199,12 +199,15 @@ export const presets: StudioPreset[] = [
       pixels: afterglow.pixels,
       gesture: 'swirl',
       colors: ['#680570', '#e81b67', '#ff2908'],
-      size: 1.45,
-      scale: 1.2,
-      exposure: 0.98,
-      contrast: 1.1,
-      tint: 0.34,
-      glow: 5,
+      size: 1.7,
+      scale: 1.23,
+      exposure: 1.02,
+      contrast: 1.2,
+      cutoff: 0.15,
+      tint: 0.17,
+      brilliance: 0.4,
+      bloom: 1,
+      glow: 1,
       effect: 'fade',
       duration: 0.6
     },
@@ -217,7 +220,7 @@ export const presets: StudioPreset[] = [
           colors: ['#ff7831', '#d63861', '#a158fa'],
           size: 0.85,
           density: 220,
-          opacity: 0.6,
+          opacity: 0.38,
           speed: 0.3
         }
       },
@@ -227,9 +230,9 @@ export const presets: StudioPreset[] = [
           pattern: 'fireflies',
           gesture: 'none',
           colors: ['#ff5227', '#ff9941', '#fc7ed7'],
-          size: 1.65,
-          density: 170,
-          opacity: 0.8,
+          size: 1.15,
+          density: 100,
+          opacity: 0.6,
           glow: 3,
           speed: 0.4
         }

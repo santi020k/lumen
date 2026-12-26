@@ -8,6 +8,7 @@ import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 export * from './dot-composition.js'
 export { encodePicture, maxPictureDots, type PictureSample, pictureCount } from './dot-picture.js'
 export { createDotRenderer, type DotInk } from './dot-renderer.js'
+export { dotImageSide, sampleDotImage } from './dot-sampling.js'
 
 const defaults: Record<string, DotCompositionInput> = {
   'dot-geometry': { pattern: 'torus' },

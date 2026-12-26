@@ -59,6 +59,8 @@ Image scenes made in Studio carry up to 20,000 colored dots in `pixels`. Change 
 or `contrast` (0.5–2) to adjust their colors. Raise `cutoff` (0–1) to hide dark dots. Increase
 `tint` (0–1) to mix in the scene palette. Use `backdrop` (0–1) to fade similar colors connected
 to the edges of a plain background and `dispersion` (0–1) to scatter dots toward the right.
+Use `brilliance` (0–1) to brighten the centers of round dots. Increase `bloom` (0–1) to surround
+the brightest areas with light in the last palette color. Both default to zero.
 These adjustments leave the sampled colors and positions intact.
 
 Every field is optional. Lumen supplies defaults and clamps numeric values to their ranges.

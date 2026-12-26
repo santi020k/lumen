@@ -1,11 +1,12 @@
-// Each point occupies two 24-bit words. The first holds x/y (10 bits each)
-// and a 4-bit radius. The second carries the original RGB color.
+// p1 uses 10-bit coordinates and 4-bit radii. For fine highlights, p2 adds a
+// fifth six-bit group to geometry (11 + 11 + 5 + 3). Both retain 24-bit RGB.
 const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 const prefix = 'p1_'
+const precise = 'p2_'
 export const maxPictureDots = 20000
 export const maxDotConfigLength = 1800000
 
-const coordinate = (v: number) => Math.max(0, Math.min(1023, Math.round(v)))
+const coordinate = (v: number, scale = 1) => Math.max(0, Math.min(1023 * scale, Math.round(v * scale)))
 const pack = (n: number) =>
   alphabet.charAt((n >>> 18) & 63) +
   alphabet.charAt((n >>> 12) & 63) +
@@ -18,34 +19,55 @@ const unpack = (data: string, i: number) =>
   (alphabet.indexOf(data.charAt(i + 2)) << 6) +
   alphabet.indexOf(data.charAt(i + 3))
 
-export const pictureCount = (data: string) =>
-  data.startsWith(prefix) &&
-  data.length <= maxPictureDots * 8 + prefix.length &&
-  (data.length - prefix.length) % 8 === 0 &&
-  /^p1_[\w-]+$/u.test(data)
-    ? (data.length - prefix.length) / 8
+export const pictureCount = (data: string) => {
+  const stride = data.startsWith(precise) ? 9 : 8
+  const size = data.length - prefix.length
+  return size > 0 && size <= maxPictureDots * stride && size % stride === 0 && /^p[12]_[\w-]+$/u.test(data)
+    ? size / stride
     : 0
+}
 
 export interface PictureSample {
   x: number
   y: number
   radius: number
   rgb: number
+  /** Relative intensity of the light at the center. Enables half-pixel positions. */
+  glint?: number
 }
 
 /** Coordinates and radii are in a centered 1024-pixel square. No source file is stored. */
 export const encodePicture = (points: PictureSample[]) => {
   if (!points.length || points.length > maxPictureDots) return ''
-  let data = prefix
-  for (const { x, y, radius, rgb } of points) {
-    const size = Math.max(0, Math.min(15, Math.round((radius - 0.5) * 3)))
-    data +=
-      pack((coordinate(x) << 14) + (coordinate(y) << 4) + size) + pack(Math.max(0, Math.min(0xffffff, Math.round(rgb))))
+  const detailed = points.some(point => point.glint !== undefined)
+  let data = detailed ? precise : prefix
+  for (const { x, y, radius, rgb, glint } of points) {
+    if (detailed) {
+      const size = Math.max(0, Math.min(31, Math.round(radius * 4) - 1))
+      const shine = Math.max(0, Math.min(7, Math.round((glint ?? 0) * 7)))
+      const geometry = (coordinate(x, 2) << 19) + (coordinate(y, 2) << 8) + (size << 3) + shine
+      data += alphabet.charAt(geometry >>> 24) + pack(geometry)
+    } else {
+      const size = Math.max(0, Math.min(15, Math.round((radius - 0.5) * 3)))
+      data += pack((coordinate(x) << 14) + (coordinate(y) << 4) + size)
+    }
+    data += pack(Math.max(0, Math.min(0xffffff, Math.round(rgb))))
   }
   return data
 }
 
 export const pictureSample = (data: string, index: number): PictureSample => {
+  if (data.startsWith(precise)) {
+    const offset = precise.length + index * 9
+    const n = (alphabet.indexOf(data.charAt(offset)) << 24) + unpack(data, offset + 1)
+    return {
+      x: Math.min(1023, (n >>> 19) / 2),
+      y: Math.min(1023, ((n >>> 8) & 2047) / 2),
+      radius: (((n >>> 3) & 31) + 1) / 4,
+      glint: (n & 7) / 7,
+      rgb: unpack(data, offset + 5)
+    }
+  }
   const offset = prefix.length + index * 8
   const n = unpack(data, offset)
   return { x: n >>> 14, y: (n >>> 4) & 1023, radius: 0.5 + (n & 15) / 3, rgb: unpack(data, offset + 4) }

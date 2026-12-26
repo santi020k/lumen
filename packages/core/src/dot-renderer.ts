@@ -88,6 +88,50 @@ const morph = (art: DotComposition, p: DotParticle, amount: number) => {
   return easeDot(f)
 }
 
+// Share a single downsample across the whole field, even while the pointer
+// is moving. Glow uses the dot colors. Bloom uses the last palette color.
+const lightImage = (
+  pen: CanvasRenderingContext2D,
+  halo: HTMLCanvasElement,
+  art: DotComposition,
+  glow: number,
+  bloom: number
+) => {
+  const { width, height } = pen.canvas
+  const span = Math.max(2, glow * 1.6, bloom ? Math.min(width, height) / 145 : 0)
+  halo.width = Math.max(1, Math.round(width / span))
+  halo.height = Math.max(1, Math.round(height / span))
+  const blur = halo.getContext('2d', { willReadFrequently: true })
+  if (!blur) return
+  blur.imageSmoothingQuality = 'high'
+  blur.drawImage(pen.canvas, 0, 0, halo.width, halo.height)
+  if (glow) {
+    pen.save()
+    pen.globalCompositeOperation = 'lighter'
+    pen.globalAlpha = Math.min(0.95, art.glow * 0.14)
+    pen.drawImage(halo, 0, 0, width, height)
+    pen.restore()
+  }
+  if (!bloom) return
+  // Weight opacity by brightness so dark dots don't light up the shadows.
+  const field = blur.getImageData(0, 0, halo.width, halo.height)
+  const values = field.data
+  const tint = Number.parseInt((art.colors.at(-1) ?? '#ff481a').slice(1), 16)
+  for (let i = 0; i < values.length; i += 4) {
+    const energy = ((values[i] ?? 0) + (values[i + 1] ?? 0) + (values[i + 2] ?? 0)) / 765
+    values[i + 3] = (values[i + 3] ?? 0) * energy ** 2 * 2.2
+    values[i] = tint >>> 16
+    values[i + 1] = (tint >>> 8) & 255
+    values[i + 2] = tint & 255
+  }
+  blur.putImageData(field, 0, 0)
+  pen.save()
+  pen.globalCompositeOperation = 'destination-over'
+  pen.globalAlpha = bloom
+  pen.drawImage(halo, 0, 0, width, height)
+  pen.restore()
+}
+
 /** A canvas, SVG snapshot and exported animation all sample the same scene clock. */
 export const createDotRenderer = (project: DotProject, limit = maxPictureDots) => {
   const samples = new Map<DotComposition, { points: DotParticle[]; palette: string[] }>()
@@ -172,8 +216,9 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         return
       }
       const glow = a.glow * (detailed ? Math.min(width, height) / 550 : pixels)
+      const bloom = detailed ? (a.bloom ?? 0) : 0
       let pen = context
-      if (reusable || (detailed && glow && !collect)) {
+      if (reusable || (detailed && (glow || bloom) && !collect)) {
         surface ??= canvas.ownerDocument.createElement('canvas')
         if (surface.width !== width) surface.width = width
         if (surface.height !== height) surface.height = height
@@ -263,6 +308,20 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         if (collect) inks.push(ink)
         if (isNetwork && nodes.length < 100) nodes.push(ink)
         draw(pen, ink)
+        // A small luminous center stays attached to its dot during swirls and
+        // transitions. Collect the same highlight when exporting vector art.
+        if (point.glint && ink.shape === 'circle' && radius >= 0.45) {
+          const gleam = {
+            ...ink,
+            x: x - radius * 0.12,
+            y: y - radius * 0.15,
+            radius: radius * (0.32 + 0.36 * point.glint),
+            paint: '#fffaf3',
+            alpha: point.glint * alpha
+          }
+          if (collect) inks.push(gleam)
+          draw(pen, gleam)
+        }
       }
       if (isNetwork) {
         context.globalAlpha = 0.22
@@ -281,23 +340,9 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       }
       pen.restore()
       if (surface && pen !== context) {
-        // Bloom the complete dot field in its own colors. One downsample replaces
-        // thousands of separate shadow passes, including during pointer motion.
-        if (glow) {
+        if (glow || bloom) {
           halo ??= canvas.ownerDocument.createElement('canvas')
-          const span = Math.max(2, glow * 1.6)
-          halo.width = Math.max(1, Math.round(width / span))
-          halo.height = Math.max(1, Math.round(height / span))
-          const blur = halo.getContext('2d')
-          if (blur) {
-            blur.imageSmoothingQuality = 'high'
-            blur.drawImage(surface, 0, 0, halo.width, halo.height)
-            pen.save()
-            pen.globalCompositeOperation = 'lighter'
-            pen.globalAlpha = Math.min(0.95, a.glow * 0.14)
-            pen.drawImage(halo, 0, 0, width, height)
-            pen.restore()
-          }
+          lightImage(pen, halo, a, glow, bloom)
         }
         context.drawImage(surface, 0, 0)
       }

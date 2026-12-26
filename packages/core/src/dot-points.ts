@@ -8,6 +8,7 @@ export interface DotPoint {
   z: number
   color?: string
   radius?: number
+  glint?: number
 }
 export interface DotParticle extends DotPoint {
   fit: number
@@ -78,7 +79,7 @@ const picturePoint = (
   palette: string[],
   matte?: ReturnType<typeof pictureMatte>
 ): DotPoint => {
-  const { x, y, radius, rgb } = pictureSample(art.pixels, index)
+  const { x, y, radius, rgb, glint } = pictureSample(art.pixels, index)
   const red = rgb >>> 16,
     green = (rgb >>> 8) & 255,
     blue = rgb & 255
@@ -105,6 +106,7 @@ const picturePoint = (
     y: y / 511.5 - 1 + rise,
     z: 0,
     radius: radius * mask * (1 - 0.65 * spread),
+    glint: (glint ?? light) * (art.brilliance ?? 0),
     color: `#${color.toString(16).padStart(6, '0')}`
   }
 }

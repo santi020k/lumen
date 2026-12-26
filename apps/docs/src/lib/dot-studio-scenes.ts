@@ -30,13 +30,18 @@ export interface StudioScene {
   playback?: DotProject['playback']
 }
 
-const packedImagePrefix = 'p1_'
+/**
+ * Any `p<digit>_` value claims packed image data (`p1_` 8-character or `p2_` 9-character records).
+ * Core validates the claim; a claim it rejects drops the whole scene instead of leaking or truncating.
+ */
+const isPackedClaim = (pixels: string) => /^p\d_/u.test(pixels)
 /** Decoded `design` JSON limits. Only packed images may use the larger one. */
 export const maxDesignChars = 52000
-export const maxImageDesignChars = 170000
+/** Fits 20000 `p2_` records plus 36 keyframes and the editable image fields. */
+export const maxImageDesignChars = 190000
 /** Encoded scene or layer limits. Only packed images may use the larger one. */
 export const maxSceneChars = 85000
-export const maxImageSceneChars = 180000
+export const maxImageSceneChars = 200000
 /** Fragment limits. Content beyond the legacy limit must be packed image data. */
 export const maxLegacyFragmentChars = 590000
 export const maxStudioFragmentChars = 1800000
@@ -69,8 +74,7 @@ const readDesign = (mode: string | null, encoded: string | null): DotComposition
   const parsed = parseDesign(encoded)
   if (!parsed) return
   const { design, pixels } = parsed
-  if (typeof pixels !== 'string' || !pixels.startsWith(packedImagePrefix))
-    return encoded.length <= maxDesignChars ? design : undefined
+  if (typeof pixels !== 'string' || !isPackedClaim(pixels)) return encoded.length <= maxDesignChars ? design : undefined
   return mode === 'image' && design.pattern === 'image' && design.pixels === pixels ? design : false
 }
 
@@ -105,7 +109,7 @@ export const readScene = (params: URLSearchParams): StudioScene =>
 
 const scenePixels = ({ mode, design }: StudioScene) => {
   if (!design) return ''
-  if (design.pixels.startsWith(packedImagePrefix))
+  if (isPackedClaim(design.pixels))
     return mode === 'image' && design.pattern === 'image' && pictureCount(design.pixels) ? design.pixels : ''
   return mode === 'image' || mode === 'icon' || mode === 'signature' ? design.pixels : ''
 }

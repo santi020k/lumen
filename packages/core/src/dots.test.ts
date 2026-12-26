@@ -214,6 +214,21 @@ describe('dot layers', () => {
     vi.unstubAllGlobals()
   })
 
+  it('exports a bright center only on illuminated circular samples', () => {
+    const pixels = encodePicture([{ x: 500, y: 500, radius: 4, glint: 1, rgb: 0xe63311 }])
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1024
+    const inks = (shape: string, brilliance: number) =>
+      createDotRenderer(readDotProject({ pattern: 'image', shape, pixels, brilliance }))(canvas, 0, undefined, true)
+    const [dot, center] = inks('circle', 0.8)
+    if (!dot || !center) throw new Error('Missing bright center')
+    expect(center.paint).toBe('#fffaf3')
+    expect(center.radius).toBeLessThan(dot.radius)
+    expect(center.alpha).toBeCloseTo(dot.alpha * 0.8)
+    expect(inks('circle', 0)).toEqual([dot])
+    expect(inks('square', 1)).toHaveLength(1)
+  })
+
   it('swirls detailed samples around the pointer without hollowing out the image', () => {
     const pixels = encodePicture([{ x: 600, y: 510, radius: 2.5, rgb: 0xff6644 }])
     const render = createDotRenderer(readDotProject({ pattern: 'image', pixels, gesture: 'swirl' }))
