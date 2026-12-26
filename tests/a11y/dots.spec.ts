@@ -731,7 +731,12 @@ test('icon previews use the focused icon and can be dismissed', async ({ page })
   await expect(page.locator('[data-icon-catalog]').first()).toHaveAttribute('data-icon-catalog-ready', 'true')
   await icon.scrollIntoViewIfNeeded()
   // Scrolling dismisses previews. Let the scroll event finish before starting keyboard navigation.
-  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => { resolve(); })))
+  await page.evaluate(
+    () =>
+      new Promise<number>(resolve => {
+        requestAnimationFrame(resolve)
+      })
+  )
   await icon.focus()
   const lens = page.locator('[data-icon-lens]').first()
   await expect(lens).toBeVisible()
