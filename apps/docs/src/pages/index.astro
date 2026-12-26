@@ -6,7 +6,9 @@ import {
   Card,
   Code,
   CodeTabs,
+  DotBorder,
   DotField,
+  DotImage,
   DotShape,
   DotSurface,
   Eyebrow,
@@ -25,6 +27,7 @@ import androidPlaygroundPreview from '../../../playground-android/Store/Screensh
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
 import DeferredDots from '../components/DeferredDots.astro'
 import HomeDotField from '../components/HomeDotField.astro'
+import HomeDotStory from '../components/HomeDotStory.astro'
 import HomeParityShowcase from '../components/HomeParityShowcase.astro'
 import HomePlatformDots from '../components/HomePlatformDots.astro'
 import HomeThemes from '../components/HomeThemes.astro'
@@ -132,9 +135,9 @@ const useCases = showcaseProjects.slice(0, 3)
           Accessible components for web and native apps, with docs your coding agent can read.
         </Fragment>
         <Fragment slot="actions">
-          <ButtonLink class="home-button-lg" href="/guides/build-ui-with-ai" showArrow variant="primary">
+          <DotBorder class="home-action-border"><ButtonLink class="home-button-lg" href="/guides/build-ui-with-ai" showArrow variant="primary">
             Build with AI
-          </ButtonLink>
+          </ButtonLink></DotBorder>
           <ButtonLink class="home-button-lg" href="/docs/components" variant="secondary">
             Browse components
           </ButtonLink>
@@ -151,6 +154,8 @@ const useCases = showcaseProjects.slice(0, 3)
         <HomeDotField slot="aside" />
       </Hero>
     </div>
+
+    <HomeDotStory />
 
     <nav aria-label="Platform documentation" class="home-adapters home-container">
       {platforms.map(platform => (
@@ -230,7 +235,7 @@ const useCases = showcaseProjects.slice(0, 3)
       <ScrollReveal animation="scale" delay={100}>
         <Card class="home-ai__terminal">
           <span class="home-ai__lu" aria-hidden="true">
-            <Image src={luStill} alt="" width={160} height={176} fit="contain" radius="none" />
+            <DotImage src={luStill.src} alt="" width={160} height={176} interactive={false} />
           </span>
           <Code
             code={aiSkillInstallCommand}
@@ -481,6 +486,8 @@ const useCases = showcaseProjects.slice(0, 3)
     font-size: clamp(1.0625rem, 1.65cqi, 1.25rem);
     line-height: 1.55;
   }
+
+  .home-hero__intro :global(.home-action-border) { display: inline-flex; }
 
   .home-hero__intro :global([data-slot="hero-actions"]) {
     margin-block-start: .25rem;
@@ -1226,6 +1233,7 @@ const useCases = showcaseProjects.slice(0, 3)
       gap: .5rem;
     }
 
+    .home-hero__intro :global(.home-action-border) { flex: 1 1 auto; }
     .home-hero__intro .home-button-lg {
       flex: 1 1 auto;
       padding-inline: 1rem;

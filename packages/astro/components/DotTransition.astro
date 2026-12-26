@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-transition.css'
+
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */
+  phase?: string
+}
+
+const { class: classProp = '', className = '', phase, ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-transition'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="dot-transition"
+  data-ui-dots="effect"
+  data-phase={phase}
+  {...passthrough}
+>
+  <slot />
+</div>

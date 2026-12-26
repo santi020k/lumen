@@ -394,14 +394,34 @@
     "parts": ["direction"],
     "dependencies": []
   },
+  "DotBorder": {
+    "stylesheet": "styles/components/dot-border.css",
+    "parts": ["dot-border"],
+    "dependencies": []
+  },
+  "DotBurst": {
+    "stylesheet": "styles/components/dot-burst.css",
+    "parts": ["dot-burst"],
+    "dependencies": []
+  },
   "DotChart": {
     "stylesheet": "styles/components/dot-chart.css",
     "parts": ["dot-chart"],
     "dependencies": []
   },
+  "DotConstellation": {
+    "stylesheet": "styles/components/dot-constellation.css",
+    "parts": ["dot-constellation"],
+    "dependencies": []
+  },
   "DotCursor": {
     "stylesheet": "styles/components/dot-cursor.css",
     "parts": ["dot-cursor"],
+    "dependencies": []
+  },
+  "DotDrawing": {
+    "stylesheet": "styles/components/dot-drawing.css",
+    "parts": ["dot-drawing"],
     "dependencies": []
   },
   "DotField": {
@@ -434,9 +454,19 @@
     "parts": ["dot-progress"],
     "dependencies": []
   },
+  "DotScroll": {
+    "stylesheet": "styles/components/dot-scroll.css",
+    "parts": ["dot-scroll"],
+    "dependencies": []
+  },
   "DotShape": {
     "stylesheet": "styles/components/dot-shape.css",
     "parts": ["dot-shape"],
+    "dependencies": []
+  },
+  "DotSpectrum": {
+    "stylesheet": "styles/components/dot-spectrum.css",
+    "parts": ["dot-spectrum"],
     "dependencies": []
   },
   "DotStatus": {
@@ -453,6 +483,16 @@
     "stylesheet": "styles/components/dot-text.css",
     "parts": ["dot-shape", "dot-text"],
     "dependencies": ["DotShape"]
+  },
+  "DotTrail": {
+    "stylesheet": "styles/components/dot-trail.css",
+    "parts": ["dot-trail"],
+    "dependencies": []
+  },
+  "DotTransition": {
+    "stylesheet": "styles/components/dot-transition.css",
+    "parts": ["dot-transition"],
+    "dependencies": []
   },
   "DotVeil": {
     "stylesheet": "styles/components/dot-veil.css",

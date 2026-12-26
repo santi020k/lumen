@@ -19,6 +19,7 @@ import { LumenElement, type LumenElementConfig, setAttributeIfChanged } from '..
 export type LumenDotBinder =
   | 'bindLumenDotChart'
   | 'bindLumenDotCursor'
+  | 'bindLumenDotEffect'
   | 'bindLumenDotField'
   | 'bindLumenDotFlow'
   | 'bindLumenDotGlobe'

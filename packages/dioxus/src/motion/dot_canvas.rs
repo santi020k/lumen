@@ -16,6 +16,7 @@ const DOT_ENGINE: &str = include_str!("../../assets/lumen-dots.generated.js");
 pub(crate) enum DotCanvas {
     Chart,
     Cursor,
+    Effect,
     Field,
     Flow,
     Globe,
@@ -35,6 +36,7 @@ impl DotCanvas {
         match self {
             Self::Chart => "chart",
             Self::Cursor => "cursor",
+            Self::Effect => "effect",
             Self::Field => "field",
             Self::Flow => "flow",
             Self::Globe => "globe",

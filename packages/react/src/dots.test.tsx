@@ -2,9 +2,10 @@
 import { act, type ReactNode } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { DotCursor, DotMorph, DotText } from './dot-art.js'
+import { DotBurst, DotDrawing, DotScroll, DotTrail } from './dot-effects.js'
 import { DotField, DotShape, DotStatus, DotSurface, DotVeil } from './dots.js'
 import { MotionToggle } from './motion-toggle.js'
 import { SecretValue } from './secret-value.js'
@@ -13,6 +14,7 @@ import { WorldMap } from './world-map.js'
 
 const binders = vi.hoisted(() => ({
   bindLumenDotCursor: vi.fn(),
+  bindLumenDotEffect: vi.fn(),
   bindLumenDotField: vi.fn(),
   bindLumenDotShape: vi.fn(),
   bindLumenDotSurface: vi.fn(),
@@ -71,6 +73,36 @@ afterEach(() => {
 })
 
 const Status = () => <output>{String(useMotionToggle({ storageKey: 'site-motion' }).paused)}</output>
+
+test('renders dot effect content before hydration and preserves the drawing root on updates', async () => {
+  const html = renderToStaticMarkup(
+    <DotBurst>
+      <button type="button">Submit</button>
+      <DotScroll paths="M0 0H100|M0 0V100" progress={0.25} />
+      <DotTrail path="M0 0H100" />
+    </DotBurst>
+  )
+
+  expect(html).toContain('>Submit</button>')
+  expect(html).toContain('data-progress="0.25"')
+  expect(html).toContain('data-path="M0 0H100"')
+  expect(binders.bindLumenDotEffect).not.toHaveBeenCalled()
+
+  await render(<DotDrawing label="Sketch" value="11" />)
+  const pad = element('[data-slot="dot-drawing"]')
+
+  const changed = vi.fn()
+  const detail = { value: 'zz', path: 'M35 35h1v1h-1Z' }
+
+  await render(<DotDrawing label="Sketch" value="22" onDrawingChange={changed} />)
+  pad.dispatchEvent(new CustomEvent('ui:dot-drawing-change', { detail }))
+  expect(changed).toHaveBeenCalledExactlyOnceWith(detail)
+  expect(pad.dataset.value).toBe('22')
+  expect(pad.tabIndex).toBe(0)
+  expect(binders.bindLumenDotEffect).toHaveBeenCalledExactlyOnceWith(pad)
+  await render(null)
+  expect(release).toHaveBeenCalledOnce()
+})
 
 describe('dot components', () => {
   it('binds each canvas to its own root once and releases it on unmount', async () => {

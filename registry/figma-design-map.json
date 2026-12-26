@@ -318,6 +318,20 @@
     { "pattern": "content drawn as scattered dots while it is being added or verified", "components": ["DotSurface"] },
     { "pattern": "spoiler, code or answer covered with dots until it is opened", "components": ["DotVeil"] },
     { "pattern": "small dotted loader, check or cross", "components": ["DotStatus"] },
+    { "pattern": "lights a dotted perimeter around content on hover and keyboard focus", "components": ["DotBorder"] },
+    { "pattern": "sends a brief spray of dots from an action when activated", "components": ["DotBurst"] },
+    {
+      "pattern": "groups links or buttons into an interactive map of connected dots",
+      "components": ["DotConstellation"]
+    },
+    {
+      "pattern": "turns a pointer or keyboard sketch into dots and exportable svg path data",
+      "components": ["DotDrawing"]
+    },
+    { "pattern": "moves dots between svg outlines as the page scrolls", "components": ["DotScroll"] },
+    { "pattern": "draws a flowing ribbon of dots in a gradient of theme colors", "components": ["DotSpectrum"] },
+    { "pattern": "traces an svg path with a stream of fading dots", "components": ["DotTrail"] },
+    { "pattern": "reveals updated content through an expanding pattern of dots", "components": ["DotTransition"] },
     { "pattern": "fading pointer trail inside a region", "components": ["DotCursor"] },
     { "pattern": "filled icon or logo changing shape in dots", "components": ["DotMorph"] },
     { "pattern": "short word revealed in dots", "components": ["DotText"] },

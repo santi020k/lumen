@@ -1047,6 +1047,13 @@ lattice, its text or its content without JavaScript. `DotImage`, `DotProgress`, 
 Wrap a region in `DotCursor` to trace a mouse or pen. Touch and reduced motion skip the trail.
 `DotField` accepts `speed` from 0.25 to 2, with a default of 1.
 
+Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
+Use `DotSpectrum` for a ribbon of color, `DotTrail` for a path and `DotScroll` for changing
+outlines. Wrap actions with `DotBorder` or `DotBurst` and changing content with `DotTransition`.
+`DotConstellation` groups links or buttons by `data-dot-group`. `DotDrawing` emits
+`ui:dot-drawing-change` with a grid value and SVG path. See
+[interactive dots](../../docs/visual-interactions.md#interactive-dots).
+
 Use `<DotField pattern="knot" />` for a trefoil, `pattern="orbit"` for a ring or
 `pattern="wave"` for a wide section. The default is `lattice`. Give a knot or ring a roughly
 square area. With reduced motion the field draws a still frame. Without the runtime it keeps the

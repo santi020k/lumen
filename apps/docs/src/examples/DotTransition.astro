@@ -1,0 +1,20 @@
+---
+import { Button, DotTransition } from '@santi020k/lumen-astro'
+---
+
+<div data-transition-demo>
+  <DotTransition><p>Project saved</p></DotTransition>
+  <Button data-switch-message variant="outline">Change message</Button>
+</div>
+
+<script>
+  document.addEventListener('click', event => {
+    const button = event.target instanceof Element && event.target.closest('[data-switch-message]')
+
+    if (!button) return
+
+    const message = button.closest('[data-transition-demo]')?.querySelector('p')
+
+    if (message) message.textContent = message.textContent === 'Project saved' ? 'Project shared' : 'Project saved'
+  })
+</script>

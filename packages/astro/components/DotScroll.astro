@@ -1,0 +1,33 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-scroll.css'
+
+import { type LumenDotTone, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** SVG outlines in a 100 by 100 view box, separated by a vertical bar. */
+  paths: string
+  /** Set a position from 0 to 1, or omit it to follow the viewport. */
+  progress?: number
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+const { class: classProp = '', className = '', paths, progress, tone = 'brand', ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-scroll'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="dot-scroll"
+  data-ui-dots="effect"
+  data-paths={paths}
+  data-progress={progress}
+  data-tone={tone}
+  aria-hidden="true"
+  {...passthrough}
+></div>

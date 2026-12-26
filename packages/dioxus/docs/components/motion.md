@@ -5,7 +5,7 @@
 Dots, a motion toggle, reveals, effects, marquee, scroll motion, text motion, animated numbers, and
 brand decoration. Most of Lumen's motion is CSS-driven: these components render the same classes,
 data attributes, and custom properties as `@santi020k/lumen-react`, and the shared stylesheet
-animates them. Every dot component except `DotStatus` draws on a canvas with the same code as the
+animates them. Dot canvases use the same code as the
 other Lumen adapters, which the crate embeds. Every example below compiles as a test and appears on
 the Lumen documentation site.
 
@@ -148,6 +148,98 @@ rsx! {
 
 Renderer notes: CSS animates it, so it needs no script. Reduced motion and Dioxus Native show the
 pattern as dots of different sizes. On Native its colors follow the nearest `LumenTheme`.
+
+## DotBorder
+
+Lights a dotted perimeter around content on hover and keyboard focus. Wrap a single action. Its normal focus ring stays visible.
+
+```rust
+rsx! {
+    DotBorder { "Explore" }
+}
+```
+
+## DotBurst
+
+Sends a brief spray of dots from an action when activated. Wrap an action for immediate feedback. For async work, use DotStatus to report the outcome.
+
+```rust
+rsx! {
+    DotBurst { "Explore" }
+}
+```
+
+## DotConstellation
+
+Groups links or buttons into an interactive map of connected dots. Pass named buttons or links with data-dot-group. Filter with hidden and keep the labels as a list fallback.
+
+```rust
+rsx! {
+    DotConstellation { a { href: "#web", "data-dot-group": "Web", "Web" } }
+}
+```
+
+## DotDrawing
+
+Turns a pointer or keyboard sketch into dots and exportable SVG path data. Use arrows to move, Space to toggle a point and Delete to clear. Listen for ui:dot-drawing-change.
+
+- `label` Name the drawing area and provide keyboard instructions.
+- `value` Pairs of base-36 column and row digits. Listen for ui:dot-drawing-change for the new value and SVG path.
+
+```rust
+rsx! {
+    DotDrawing { label: "Sketch", value: "33445566778899" }
+}
+```
+
+## DotScroll
+
+Moves dots between SVG outlines as the page scrolls. Use when the reading position controls the shape. Use DotMorph for a single changing icon.
+
+- `paths` SVG outlines in a 100 by 100 view box, separated by a vertical bar.
+- `progress` Set a position from 0 to 1, or omit it to follow the viewport.
+
+```rust
+rsx! {
+    DotScroll { paths: "M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58" }
+}
+```
+
+## DotSpectrum
+
+Draws a flowing ribbon of dots in a gradient of theme colors. Place this decorative wave away from reading text. DotField supports a quiet zone behind content.
+
+- `speed` Motion multiplier, from 0.25 to 2.
+
+```rust
+rsx! {
+    DotSpectrum { speed: 1.5 }
+}
+```
+
+## DotTrail
+
+Traces an SVG path with a stream of fading dots. Give a route in a 100 by 100 view box. Use DotCursor for free pointer movement.
+
+- `path` SVG path in a 100 by 100 view box.
+
+```rust
+rsx! {
+    DotTrail { path: "M4 73C19 73 17 15 40 24S56 94 78 52L96 19" }
+}
+```
+
+## DotTransition
+
+Reveals updated content through an expanding pattern of dots. Keep the wrapper mounted while changing its children. Use MotionGroup for list reordering.
+
+- `phase` Change this key to reveal the current content. Text and child changes also trigger a reveal.
+
+```rust
+rsx! {
+    DotTransition { "Explore" }
+}
+```
 
 ## DotCursor
 

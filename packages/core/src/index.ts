@@ -315,6 +315,7 @@ export {
   setLumenDialogDismissLock
 } from './dialog-form.js'
 export { getLumenDirectionalKey } from './direction.js'
+export { createLumenDotDrawingPath, type LumenDotDrawingChangeDetail, lumenDotDrawingChangeEvent } from './dot-cells.js'
 export * from './dot-chart-model.js'
 export * from './dot-flow-model.js'
 export * from './dot-globe-model.js'

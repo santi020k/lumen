@@ -28,6 +28,24 @@ export * from './date-range-input.js'
 export { DeviceFrame, type DeviceFrameProps } from './device-frame.js'
 export { DotCursor, type DotCursorProps, DotMorph, type DotMorphProps, DotText, type DotTextProps } from './dot-art.js'
 export {
+  DotBorder,
+  type DotBorderProps,
+  DotBurst,
+  type DotBurstProps,
+  DotConstellation,
+  type DotConstellationProps,
+  DotDrawing,
+  type DotDrawingProps,
+  DotScroll,
+  type DotScrollProps,
+  DotSpectrum,
+  type DotSpectrumProps,
+  DotTrail,
+  type DotTrailProps,
+  DotTransition,
+  type DotTransitionProps
+} from './dot-effects.js'
+export {
   DotChart,
   type DotChartProps,
   DotFlow,

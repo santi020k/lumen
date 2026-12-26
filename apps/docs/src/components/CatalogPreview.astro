@@ -75,7 +75,7 @@ import { Dialog, DialogClose, DotStatus, Icon, Link } from '@santi020k/lumen-ast
     document.addEventListener('astro:before-swap', clear, { once: true })
     document.querySelector('[data-component-catalog]')?.addEventListener('click', event => {
       const button = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-preview-name]') : null
-      const url = button?.closest('[data-component-card]')?.querySelector('a')?.href
+      const url = button?.dataset.previewHref ?? button?.closest('[data-component-card]')?.querySelector('a')?.href
       const name = button?.dataset.previewName
 
       if (!name || !url) return

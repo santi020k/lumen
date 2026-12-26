@@ -1,0 +1,235 @@
+---
+import {
+  Button,
+  ButtonLink,
+  Code,
+  CopyButton,
+  DotBorder,
+  DotBurst,
+  DotDrawing,
+  DotField,
+  DotMorph,
+  DotSpectrum,
+  DotText,
+  DotTrail,
+  DotTransition,
+  FileUpload,
+  Icon,
+  Input,
+  Label,
+  Link,
+  MotionToggle,
+  Segmented,
+  Slider
+} from '@santi020k/lumen-astro'
+
+import DotUniverse from '../components/DotUniverse.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+
+const options = (values: string[]) => values.map(label => ({ label, value: label.toLowerCase() }))
+---
+
+<BaseLayout title="Dot Studio – Interactive Motion Playground - Lumen UI" description="Design animated dot patterns, turn text and SVGs into particles, draw a mark, share a preset and copy code for Astro, React or Web Components." socialImage="/og/pages/index.webp">
+  <main class="studio" data-dot-studio>
+    <header class="studio-head">
+      <div>
+        <h1>Dot Studio<span>.</span></h1>
+        <p>Make a pattern, turn a word into dots or draw your own mark.</p>
+      </div>
+      <nav aria-label="Explore dots">
+        <Link href="#universe">Component universe <Icon name="arrow-down" decorative size="sm" /></Link>
+        <Link href="#effects">Effects <Icon name="arrow-down" decorative size="sm" /></Link>
+      </nav>
+    </header>
+
+    <section class="studio-panel" aria-label="Dot editor">
+      <div class="studio-stage" data-studio-stage data-ui-studio>
+        <div class="studio-toolbar">
+          <span><span class="studio-led"></span><span data-scene-name>Spectrum</span></span>
+          <MotionToggle title="Pause motion" />
+        </div>
+        <div class="studio-art" data-art="spectrum"><DotSpectrum /></div>
+        <div class="studio-art" data-art="field" hidden><DotField pattern="knot" calm={false} density="high" /></div>
+        <div class="studio-art" data-art="text" hidden><DotText text="Lumen" count={1500} /></div>
+        <div class="studio-art" data-art="mark" hidden><DotMorph label="Custom mark" viewBox="0 0 36 36" path="M18 1 35 18 18 35 1 18Z" count={900} /></div>
+        <div class="studio-art" data-art="draw" hidden><DotDrawing label="Draw with the pointer or move with arrows and press Space to toggle a dot. Press Delete to clear." /></div>
+        <div class="studio-stage-bottom">
+          <span data-studio-hint>Theme colors · live preview</span>
+          <Button size="sm" variant="ghost" data-fullscreen aria-label="Expand preview"><Icon decorative name="maximize" size="sm" /></Button>
+        </div>
+      </div>
+      <div class="studio-controls">
+        <div class="studio-row">
+          <h2>Customize</h2>
+          <Button size="sm" variant="ghost" data-reset><Icon decorative name="rotate-ccw" size="sm" /> Reset</Button>
+        </div>
+        <Segmented aria-label="Source" name="source" options={options(['Field','Text','SVG','Draw'])} value="field" visualSize="sm" />
+        <div data-options="field">
+          <div class="studio-label">Pattern</div>
+          <Segmented aria-label="Pattern" name="pattern" options={options(['Spectrum','Knot','Orbit','Wave'])} value="spectrum" visualSize="sm" />
+        </div>
+        <div data-options="text" hidden>
+          <Label for="studio-text">Short text</Label>
+          <Input id="studio-text" maxlength="12" value="Lumen" />
+        </div>
+        <div data-options="svg" hidden>
+          <FileUpload id="studio-file" accept="image/svg+xml,.svg" label="Choose an SVG" hint="Up to 256 KB · processed on this device" />
+        </div>
+        <div data-options="draw" hidden>
+          <p>Drag to draw or erase. Use arrows and Space, or hold Shift while moving.</p>
+          <div class="studio-row">
+            <Button size="sm" variant="outline" data-clear>Clear</Button>
+            <Button size="sm" data-preview-drawing>Animate drawing</Button>
+          </div>
+        </div>
+        <div>
+          <div class="studio-label">Color</div>
+          <Segmented aria-label="Color" name="tone" options={options(['Brand','Accent','Neutral'])} value="brand" visualSize="sm" />
+        </div>
+        <div data-studio-speed>
+          <div class="studio-row">
+            <Label for="studio-speed">Speed</Label>
+            <output for="studio-speed">1×</output>
+          </div>
+          <Slider id="studio-speed" min="0.25" max="2" step="0.25" value="1" />
+        </div>
+        <p data-studio-error role="alert" hidden></p>
+        <div class="studio-actions">
+          <span hidden id="studio-link"></span>
+          <CopyButton label="Copy preset link" target="#studio-link" recoveryLabel="Copy the preset URL" variant="outline">
+            <Icon decorative name="link" size="sm" /> Share
+            <Fragment slot="copied">Link copied</Fragment>
+          </CopyButton>
+          <Button data-export><Icon decorative name="download" size="sm" /> Export PNG</Button>
+        </div>
+      </div>
+    </section>
+    <div class="studio-code">
+      <div class="studio-row">
+        <Segmented aria-label="Code target" name="target" options={options(['Astro','React','Elements'])} visualSize="sm" value="astro" />
+        <CopyButton label="Copy component code" size="sm" target="#studio-code code" recoveryLabel="Copy the component code">
+          <Icon decorative name="copy" size="sm" /> Copy code
+          <Fragment slot="copied">Copied</Fragment>
+        </CopyButton>
+      </div>
+      <Code id="studio-code" code="<DotSpectrum />" variant="block" wrap />
+    </div>
+
+    <DotUniverse />
+
+    <section class="studio-effects" id="effects">
+      <h2>Small interactions<span>.</span></h2>
+      <p>Try each effect, then open its component guide for working code.</p>
+      <div class="studio-tiles">
+        <article>
+          <div><DotBorder><ButtonLink href="/docs/components/dot-border" variant="outline">Hover or focus</ButtonLink></DotBorder></div>
+          <Link href="/docs/components/dot-border">DotBorder ↗</Link>
+        </article>
+        <article>
+          <div><DotBurst><Button>Celebrate</Button></DotBurst></div>
+          <Link href="/docs/components/dot-burst">DotBurst ↗</Link>
+        </article>
+        <article>
+          <div><DotTransition><Button data-cycle>Change view</Button></DotTransition></div>
+          <Link href="/docs/components/dot-transition">DotTransition ↗</Link>
+        </article>
+        <article>
+          <div><DotTrail path="M3 74C30 -20 64 119 97 22" style="height: 8rem;" /></div>
+          <Link href="/docs/components/dot-trail">DotTrail ↗</Link>
+        </article>
+      </div>
+      <ButtonLink href="/docs/motion-playground#dots" variant="inline" showArrow>Explore DotField density and pointer controls</ButtonLink>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import { initDotStudio } from '../lib/dot-studio'
+
+  document.addEventListener('astro:page-load', initDotStudio)
+</script>
+
+<style>
+  .studio {
+    max-width: 79rem;
+    margin: 0 auto;
+    padding: clamp(2rem, 4vw, 4.5rem) clamp(1rem, 4vw, 3rem) 5rem;
+  }
+  .studio-head, .studio-row, .studio-toolbar, .studio-stage-bottom, .studio-actions, .studio-head nav {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+  }
+  .studio-head { margin-bottom: 2rem; align-items: flex-end; gap: 1.25rem; }
+  .studio h1, .studio h2 {
+    color: hsl(var(--ink)); font-weight: 820; line-height: 1.04; letter-spacing: -.055em;
+  }
+  .studio h1 { font-size: clamp(2.65rem, 6vw, 5rem); }
+  .studio h1 span, .studio h2 span { color: hsl(var(--brand)); }
+  .studio p { color: hsl(var(--ink-soft)); line-height: 1.55; }
+  .studio-head p, .studio-effects p { margin-top: .7rem; }
+  .studio-head nav { gap: 1.5rem; font-size: .875rem; }
+  .studio-head nav :global(a) { display:inline-flex; align-items:center; gap:.4rem; }
+  .studio-panel {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(21.5rem, 33%);
+    overflow: clip; border-radius: 1.5rem; border: 1px solid hsl(var(--line)); background: hsl(var(--surface));
+    box-shadow: 0 1.25rem 4rem hsl(var(--ink) / .045);
+  }
+  .studio-stage {
+    --brand: 251 100% 78%;
+    --accent: 326 100% 74%;
+    --success: 178 90% 63%;
+    --ink-soft: 222 24% 88%;
+    --ink-muted: 227 18% 65%;
+    --ink: 0 0% 100%;
+    --surface: 235 22% 13%;
+    --surface-muted: 234 21% 18%;
+    --line: 235 17% 32%;
+    position:relative; display:grid; min-height: clamp(28rem, 38vw, 35rem);
+    background: radial-gradient(ellipse at 30% 58%, #211945 0, transparent 60%), radial-gradient(ellipse at 84% 30%,#142540,transparent 62%), #0a0a16;
+    color: #e6e7fa; isolation:isolate; container-type:inline-size;
+  }
+  .studio-stage::before {
+    position:absolute; inset:0; content:""; background:radial-gradient(circle,#e6e7fa20 1px,transparent 1.2px) center/22px 22px;
+    mask-image: linear-gradient(transparent,black 30%, black 75%, transparent); pointer-events:none;
+  }
+  .studio-art:not([hidden]) { position:absolute; inset:3.5rem 0; display:grid; place-items:center; }
+  .studio-art :global(.ui-dot-field), .studio-art :global(.ui-dot-spectrum) { width:100%; height:100%; min-height:0; }
+  .studio-art :global(.ui-dot-drawing) { width:min(90cqi, 19.5rem); }
+  .studio-art :global(.ui-dot-morph) { font-size:min(62cqi,18rem); }
+  .studio-art :global(.ui-dot-text) { font-size:min(var(--word-size,22cqi),12rem); }
+  .studio-toolbar, .studio-stage-bottom {
+    position:absolute; inset-inline: 1.4rem; z-index:1; font: 500 .8rem var(--docs-font-mono); color: #c7c9e1;
+  }
+  .studio-toolbar { top:1rem; min-height:2rem; }
+  .studio-toolbar > span { display:flex; align-items:center; gap:.6rem; }
+  [data-scene-name] { text-transform: capitalize; }
+  .studio-led { width:.5rem; height:.5rem; border-radius:50%; background:#8decd9; box-shadow:0 0 12px #8decd9a6; }
+  .studio-stage-bottom { bottom:1rem; font-size:.72rem; }
+  .studio-stage-bottom :global(button) { color:inherit; }
+  .studio-stage:fullscreen { width:100%; height:100%; }
+  .studio-controls, .studio-code, .studio-controls > div:not([hidden],.studio-row,.studio-actions,:global(.ui-segmented)) { display:grid; gap:.6rem; min-width:0; }
+  .studio-controls { align-content:start; padding:1.65rem; gap:1.45rem; font-size:.875rem; }
+  .studio-controls h2 { font-size:1.4rem; letter-spacing:-.035em; }
+  .studio-controls .studio-label { font-weight:600; }
+  .studio-controls :global(.ui-segmented) { width:100%; flex-wrap:wrap; }
+  .studio-controls :global(.ui-segmented > *) { flex:1; }
+  .studio-controls output { font:500 .8rem var(--docs-font-mono); }
+  .studio-controls [role=alert] { color:hsl(var(--danger)); }
+  .studio-actions { padding-top:1rem; border-top:1px solid hsl(var(--line)); }
+  .studio-actions :global(button) { flex:1 1 auto; }
+  .studio-code { gap:.85rem; margin-top:1.75rem; }
+  .studio-code :global(pre) { max-height:12rem; overflow:auto; overflow-wrap:anywhere; }
+  .studio-effects { margin-block:6rem; scroll-margin-top:7rem; }
+  .studio-effects h2 { font-size:clamp(2rem,4vw,3rem); }
+  .studio-tiles { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); margin:2rem 0 1rem; }
+  .studio-tiles article { display:grid; padding:1rem; border-radius:1rem; border:1px solid hsl(var(--line)); background:hsl(var(--surface)); font-size:.875rem; }
+  .studio-tiles article > div { display:grid; place-items:center; min-height:10rem; }
+  @media(max-width: 51rem) {
+    .studio-panel { grid-template-columns:minmax(0,1fr); }
+    .studio-stage { min-height:clamp(19rem,76vw,28rem); }
+    .studio-stage:has([data-art="draw"]:not([hidden])) { min-height:27rem; }
+    .studio-controls { padding:1rem; gap:1rem; }
+    .studio-head nav { gap:1rem; font-size:.8125rem; }
+    .studio-toolbar, .studio-stage-bottom { inset-inline:1rem; }
+    .studio-actions { padding-top:.75rem; }
+  }
+</style>

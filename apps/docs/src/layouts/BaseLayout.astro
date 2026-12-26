@@ -20,6 +20,7 @@ import {
 } from '@santi020k/og/schema'
 import { defineSite } from '@santi020k/og/site'
 
+import DotFeedback from '../components/DotFeedback.astro'
 import ExposureMetrics from '../components/ExposureMetrics.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import SiteHeader from '../components/SiteHeader.astro'
@@ -286,12 +287,13 @@ const structuredData = composeJsonLd(
         </footer>
       ) : <SiteFooter />}
     </slot>
+    <DotFeedback />
     <ExposureMetrics />
   </body>
 </html>
 
 <script>
-  import { applyLumenMotionPause, isLumenMotionPaused } from '@santi020k/lumen-core'
+  import { applyLumenMotionPause, isLumenMotionPaused, runLumenThemeDots } from '@santi020k/lumen-core'
 
   import {
     defaultThemeFamily,
@@ -411,8 +413,6 @@ const structuredData = composeJsonLd(
     }
   }
 
-  let isThemeAnimating = false
-
   const commitTheme = (nextTheme: SiteTheme) => {
     sessionTheme = nextTheme
 
@@ -425,63 +425,6 @@ const structuredData = composeJsonLd(
     applyTheme(nextTheme)
   }
 
-  const circularRevealTheme = (toggle: HTMLElement, nextTheme: SiteTheme) => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
-
-    if (prefersReducedMotion || isLumenMotionPaused(document.documentElement) || isTouchDevice) {
-      commitTheme(nextTheme)
-
-      return
-    }
-
-    isThemeAnimating = true
-
-    const rect = toggle.getBoundingClientRect()
-    const x = Math.round(rect.left + rect.width / 2)
-    const y = Math.round(rect.top + rect.height / 2)
-
-    const maxRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)
-    )
-
-    const overlay = document.createElement('div')
-
-    overlay.setAttribute('aria-hidden', 'true')
-
-    Object.assign(overlay.style, {
-      position: 'fixed',
-      inset: '0',
-      zIndex: '99999',
-      pointerEvents: 'none',
-      backgroundColor: getComputedStyle(document.documentElement).backgroundColor,
-      clipPath: `circle(${maxRadius}px at ${x}px ${y}px)`,
-      willChange: 'clip-path'
-    })
-
-    document.body.appendChild(overlay)
-
-    commitTheme(nextTheme)
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        overlay.style.transition = 'clip-path 580ms cubic-bezier(0.4, 0, 0.2, 1)'
-
-        overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`
-
-        const done = () => {
-          overlay.remove()
-
-          isThemeAnimating = false
-        }
-
-        overlay.addEventListener('transitionend', done, { once: true })
-
-        setTimeout(done, 750)
-      })
-    })
-  }
-
   applyTheme(getPreferredTheme())
 
   revealCurrentDocsLink(getDocsSidebarScroller())
@@ -491,11 +434,11 @@ const structuredData = composeJsonLd(
       event.target.closest<HTMLElement>('[data-theme-toggle], [data-ui-theme-toggle]') :
       null
 
-    if (!toggle || isThemeAnimating) return
+    if (!toggle) return
 
     const currentTheme = getPreferredTheme()
 
-    circularRevealTheme(toggle, siteTheme(currentTheme.family, getNextMode(currentTheme)))
+    runLumenThemeDots(toggle, () => commitTheme(siteTheme(currentTheme.family, getNextMode(currentTheme))))
   })
 
   document.addEventListener('click', event => {
@@ -504,7 +447,7 @@ const structuredData = composeJsonLd(
 
     if (!choice || !family) return
 
-    commitTheme(siteTheme(family, getPreferredTheme().mode))
+    runLumenThemeDots(choice, () => commitTheme(siteTheme(family, getPreferredTheme().mode)))
 
     choice.closest('dialog')?.close()
   })

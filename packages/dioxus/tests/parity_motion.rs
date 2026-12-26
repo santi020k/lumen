@@ -23,6 +23,26 @@ fn dioxus_markup_matches_lumen_react() {
 
 fn dot_cases() -> Vec<(&'static str, Element)> {
     vec![
+        ("dot-border", rsx! { DotBorder { "Explore" } }),
+        ("dot-burst", rsx! { DotBurst { "Explore" } }),
+        (
+            "dot-constellation",
+            rsx! { DotConstellation { a { href: "#web", "data-dot-group": "Web", "Web" } } },
+        ),
+        (
+            "dot-drawing",
+            rsx! { DotDrawing { label: "Sketch", value: "33445566778899" } },
+        ),
+        (
+            "dot-scroll",
+            rsx! { DotScroll { paths: "M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58" } },
+        ),
+        ("dot-spectrum", rsx! { DotSpectrum { speed: 1.5 } }),
+        (
+            "dot-trail",
+            rsx! { DotTrail { path: "M4 73C19 73 17 15 40 24S56 94 78 52L96 19" } },
+        ),
+        ("dot-transition", rsx! { DotTransition { "Explore" } }),
         ("dot-cursor", rsx! { DotCursor { "Move here" } }),
         (
             "dot-morph",

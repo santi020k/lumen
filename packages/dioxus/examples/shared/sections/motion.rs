@@ -177,6 +177,14 @@ fn Dots() -> Element {
             p { "The lighthouse keeper wrote every letter." }
         }
 
+        DotBorder { Button { "Hover here" } }
+        DotBurst { Button { "Celebrate" } }
+        DotConstellation { a { href: "#web", "data-dot-group": "Web", "Web" } }
+        DotDrawing { label: "Sketch", value: "33445566778899" }
+        DotScroll { paths: "M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58" }
+        DotSpectrum { speed: 1.5 }
+        DotTrail { path: "M4 73C19 73 17 15 40 24S56 94 78 52L96 19" }
+        DotTransition { p { "{label}" } }
         DotCursor { style: ROW,
             DotText { text: "Lumen", reveal: DotTextReveal::Rise, style: "font-size: 64px;" }
             DotMorph {

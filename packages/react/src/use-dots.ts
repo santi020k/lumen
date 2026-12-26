@@ -5,6 +5,7 @@ import { type RefObject, useEffect } from 'react'
 type DotBinder =
   | 'bindLumenDotChart'
   | 'bindLumenDotCursor'
+  | 'bindLumenDotEffect'
   | 'bindLumenDotField'
   | 'bindLumenDotFlow'
   | 'bindLumenDotGlobe'

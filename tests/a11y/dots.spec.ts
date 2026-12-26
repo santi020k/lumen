@@ -76,6 +76,57 @@ test('the dot playground follows keyboard settings and copies the visible code',
   await expect(field).toHaveAttribute('data-pattern', 'knot')
 })
 
+test('Dot Studio restores a keyboard sketch from a bounded preset with motion reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/dots')
+  const studio = page.locator('[data-dot-studio]')
+  const pad = studio.locator('[data-slot="dot-drawing"]')
+
+  await expect(pad.locator('canvas')).toBeAttached()
+  await studio.getByRole('radio', { name: 'Draw' }).press('Space')
+  await pad.press('Space')
+  await pad.press('Shift+ArrowRight')
+  const cells = [17, 17, 18, 17].map(coordinate => coordinate.toString(36)).join('')
+
+  await expect(pad).toHaveAttribute('data-value', cells)
+  await expect(studio.locator('#studio-speed')).toBeHidden()
+  await studio.getByRole('button', { name: 'Animate drawing' }).click()
+  const mark = studio.locator('[data-slot="dot-morph"] path')
+  const path = 'M17 17h1v1h-1ZM18 17h1v1h-1Z'
+
+  await expect(mark).toHaveAttribute('d', path)
+  await expect(studio.locator('#studio-code code')).toContainText(path)
+  const link = await studio.locator('#studio-link').innerText()
+
+  await page.goto(link)
+  await page.reload()
+  await expect(mark).toHaveAttribute('d', path)
+  await expect(studio.locator('[data-art="mark"]')).toBeVisible()
+  await studio.getByRole('button', { name: 'Keep drawing' }).click()
+  await pad.press('Delete')
+  await expect(studio.getByRole('button', { name: 'Animate drawing' })).toBeDisabled()
+})
+
+test('component universe filters the grouped controls and restores keyboard navigation', async ({ page }) => {
+  await page.goto('/dots#universe')
+  const search = page.getByLabel('Find a component')
+  const stars = page.locator('.universe-stars button:visible')
+
+  await expect(page.locator('.universe-stars')).toHaveAttribute('data-constellation', '')
+  await search.fill('DotMorph')
+  await expect(stars).toHaveCount(1)
+  await stars.first().press('Enter')
+  await expect(page.locator('#catalog-preview')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(stars.first()).toBeFocused()
+  await search.fill('no such component')
+  await expect(page.locator('[data-no-star]')).toBeVisible()
+  await page.locator('[data-reset-stars]').click()
+  await expect(search).toBeFocused()
+  await stars.first().press('ArrowRight')
+  await expect(stars.nth(1)).toBeFocused()
+})
+
 test('one live catalog preview can change shape, close and return to the filtered list', async ({ page }) => {
   await page.goto('/docs/components')
 

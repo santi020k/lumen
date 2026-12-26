@@ -669,6 +669,14 @@
     .ui-dialog,
     .ui-direction,
     .ui-dot-chart,
+    .ui-dot-border,
+    .ui-dot-burst,
+    .ui-dot-constellation,
+    .ui-dot-drawing,
+    .ui-dot-scroll,
+    .ui-dot-spectrum,
+    .ui-dot-trail,
+    .ui-dot-transition,
     .ui-dot-cursor,
     .ui-dot-field,
     .ui-dot-flow,
@@ -3716,6 +3724,13 @@
 
   /* Dot components. A script draws in the canvas; the lattice, text or content under it is the
      fallback, so each component stays complete without the script. */
+  .ui-dot-border > canvas,
+  .ui-dot-burst > canvas,
+  .ui-dot-constellation > canvas,
+  .ui-dot-drawing > canvas,
+  .ui-dot-scroll > canvas,
+  .ui-dot-spectrum > canvas,
+  .ui-dot-trail > canvas,
   .ui-dot-cursor > canvas,
   .ui-dot-field__dots > canvas,
   .ui-dot-surface > canvas,
@@ -3732,6 +3747,119 @@
     display: block;
     max-width: none;
     pointer-events: none;
+  }
+
+  .ui-dot-border,
+  .ui-dot-burst {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    vertical-align: middle;
+    isolation: isolate;
+  }
+
+  .ui-dot-border > canvas,
+  .ui-dot-burst > canvas {
+    z-index: 1;
+  }
+
+  .ui-dot-transition {
+    display: block;
+    min-width: 0;
+  }
+
+  .ui-dot-scroll,
+  .ui-dot-spectrum,
+  .ui-dot-trail,
+  .ui-dot-drawing {
+    position: relative;
+    display: block;
+    min-width: 0;
+    width: 100%;
+    height: 16rem;
+  }
+
+  .ui-dot-drawing {
+    height: auto;
+    max-width: 24rem;
+    aspect-ratio: 1;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .ui-dot-constellation {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    height: 22rem;
+    overflow: auto;
+    isolation: isolate;
+  }
+
+  .ui-dot-constellation[data-constellation] {
+    display: block;
+    overflow: clip;
+  }
+
+  .ui-dot-constellation > canvas {
+    z-index: -1;
+  }
+
+  .ui-dot-constellation[data-constellation] > [data-dot-group]:not([hidden]) {
+    position: absolute;
+    left: var(--ui-star-x);
+    top: var(--ui-star-y);
+    display: grid;
+    width: 22px;
+    height: 22px;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    translate: -50% -50%;
+    color: transparent;
+    background: transparent;
+    border: 0;
+    border-radius: 100%;
+    box-shadow: none;
+    font-size: 0;
+    cursor: pointer;
+  }
+
+  .ui-dot-constellation[data-constellation] > [data-dot-group]::before {
+    position: absolute;
+    inset: 6px;
+    border-radius: 100%;
+    content: "";
+    background: color-mix(in srgb, hsl(var(--ui-dot-tone)), hsl(var(--accent)) calc(var(--ui-star-index) * 23%));
+  }
+
+  .ui-dot-constellation[data-constellation] > [data-dot-group]:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    z-index: 1;
+    outline: 2px solid hsl(var(--ink));
+  }
+
+  .ui-dot-constellation[data-constellation]
+    > [data-dot-group]:is(:hover, :focus-visible, [aria-pressed="true"])::before {
+    inset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-dot-constellation[data-constellation]:not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))
+      > [data-dot-group] {
+      transition:
+        top 0.38s ease,
+        left 0.38s ease;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-dot-constellation[data-constellation] > [data-dot-group]::before {
+      background: ButtonText;
+    }
   }
 
   .ui-dot-cursor {
@@ -3803,6 +3931,14 @@
     background-size: var(--ui-dot-field-gap, 9px) var(--ui-dot-field-gap, 9px);
   }
 
+  .ui-dot-border,
+  .ui-dot-burst,
+  .ui-dot-constellation,
+  .ui-dot-drawing,
+  .ui-dot-scroll,
+  .ui-dot-spectrum,
+  .ui-dot-trail,
+  .ui-dot-transition,
   .ui-dot-cursor,
   .ui-dot-field,
   .ui-dot-surface,
@@ -3830,6 +3966,13 @@
     --ui-dot-tone: var(--accent);
   }
 
+  .ui-dot-border[data-tone="accent"],
+  .ui-dot-burst[data-tone="accent"],
+  .ui-dot-constellation[data-tone="accent"],
+  .ui-dot-drawing[data-tone="accent"],
+  .ui-dot-scroll[data-tone="accent"],
+  .ui-dot-spectrum[data-tone="accent"],
+  .ui-dot-trail[data-tone="accent"],
   .ui-dot-cursor[data-tone="accent"],
   .ui-dot-field[data-tone="accent"],
   .ui-dot-surface[data-tone="accent"],
@@ -3843,6 +3986,13 @@
     --ui-dot-tone: var(--accent);
   }
 
+  .ui-dot-border[data-tone="neutral"],
+  .ui-dot-burst[data-tone="neutral"],
+  .ui-dot-constellation[data-tone="neutral"],
+  .ui-dot-drawing[data-tone="neutral"],
+  .ui-dot-scroll[data-tone="neutral"],
+  .ui-dot-spectrum[data-tone="neutral"],
+  .ui-dot-trail[data-tone="neutral"],
   .ui-dot-cursor[data-tone="neutral"],
   .ui-dot-field[data-tone="neutral"],
   .ui-dot-surface[data-tone="neutral"],
@@ -3854,6 +4004,11 @@
   .ui-dot-wave[data-tone="neutral"],
   .ui-dot-shape[data-tone="neutral"] {
     --ui-dot-tone: var(--ink-soft);
+  }
+
+  .ui-dot-drawing:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
   }
 
   .ui-dot-surface {
@@ -4604,6 +4759,13 @@
   }
 
   @media (forced-colors: active) {
+    .ui-dot-border > canvas,
+    .ui-dot-burst > canvas,
+    .ui-dot-constellation > canvas,
+    .ui-dot-drawing > canvas,
+    .ui-dot-scroll > canvas,
+    .ui-dot-spectrum > canvas,
+    .ui-dot-trail > canvas,
     .ui-dot-cursor > canvas,
     .ui-dot-field__dots,
     .ui-dot-surface > canvas,
@@ -4662,6 +4824,13 @@
   }
 
   @media print {
+    .ui-dot-border > canvas,
+    .ui-dot-burst > canvas,
+    .ui-dot-constellation > canvas,
+    .ui-dot-drawing > canvas,
+    .ui-dot-scroll > canvas,
+    .ui-dot-spectrum > canvas,
+    .ui-dot-trail > canvas,
     .ui-dot-cursor > canvas,
     .ui-dot-field__dots,
     .ui-dot-surface > canvas,

@@ -256,6 +256,20 @@ body {
   color: hsl(var(--ink));
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ui-motion="reduce"]) .docs-header-brand .lumen-logo circle {
+    transform-origin: 51px 16px;
+    transition:
+      transform 0.32s cubic-bezier(0.2, 1.8, 0.4, 1),
+      fill 0.3s;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .docs-header-brand:is(:hover, :focus-visible) .lumen-logo circle {
+    transform: scale(1.8);
+    fill: hsl(var(--brand));
+  }
+}
+
 .docs-header-count {
   border-color: transparent;
   background: hsl(var(--brand-soft));
@@ -553,7 +567,14 @@ body {
   background: hsl(var(--canvas));
 }
 
+.docs-site-footer__wave .docs-site-footer__word {
+  font-size: clamp(4.5rem, 13vw, 11rem);
+  letter-spacing: -0.05em;
+}
+
 .docs-site-footer__wave {
+  display: grid;
+  place-items: center;
   position: relative;
   height: clamp(6rem, 14vw, 12rem);
   margin-block: 0 1rem;
@@ -2863,7 +2884,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  :root:not([data-ui-motion="reduce"])::view-transition-old(root) {
+  :root:not([data-ui-motion="reduce"], [data-ui-theme-dots])::view-transition-old(root) {
     z-index: 1;
     mask-image: radial-gradient(circle, transparent var(--docs-dot-radius), black calc(var(--docs-dot-radius) + 1px));
     mask-size: 10px 10px;
@@ -2871,7 +2892,7 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
     animation: docs-dot-dissolve 240ms ease-out both;
   }
 
-  :root:not([data-ui-motion="reduce"])::view-transition-new(root) {
+  :root:not([data-ui-motion="reduce"], [data-ui-theme-dots])::view-transition-new(root) {
     mix-blend-mode: normal;
     animation: none;
   }

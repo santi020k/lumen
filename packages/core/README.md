@@ -1005,6 +1005,11 @@ own.
 
 ## Dots and paused motion
 
+`bindLumenDotEffect(root)` from `@santi020k/lumen-core/dots` reads the root's `data-slot`
+and loads the behavior for DotBorder, DotBurst, DotConstellation, DotDrawing, DotScroll,
+DotSpectrum, DotTrail or DotTransition. Call the returned function when removing the root.
+`createLumenDotDrawingPath(value)` converts saved drawing cells into a filled 36 × 36 SVG path.
+
 `@santi020k/lumen-core/dots` holds the canvas controllers behind DotCursor, DotField, DotShape,
 DotMorph, DotText, DotSurface,
 DotVeil, DotImage, DotProgress, DotGlobe, DotFlow, DotChart, DotWave, a SecretValue with `dots` and the

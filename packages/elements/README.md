@@ -1125,6 +1125,13 @@ changing mark. Update the `path` and `label` attributes together. Wrap a region 
 `lumen-dot-cursor` to trace mouse or pen movements. Touch and reduced motion skip the trail.
 The `speed` attribute on `lumen-dot-field` ranges from 0.25 to 2 and defaults to 1.
 
+Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
+Use `lumen-dot-spectrum` for a ribbon of color, `lumen-dot-trail` for a path and `lumen-dot-scroll` for changing
+outlines. Wrap actions with `lumen-dot-border` or `lumen-dot-burst` and changing content with `lumen-dot-transition`.
+`lumen-dot-constellation` groups links or buttons by `data-dot-group`. `lumen-dot-drawing` emits
+`ui:dot-drawing-change` with a grid value and SVG path. See
+[interactive dots](../../docs/visual-interactions.md#interactive-dots).
+
 Use `<lumen-dot-field pattern="knot"></lumen-dot-field>` for a trefoil, `pattern="orbit"` for a ring or
 `pattern="wave"` for a wide section. The default is `lattice`. Give a knot or ring a roughly
 square area. With reduced motion the field draws a still frame. Without the runtime it keeps the

@@ -514,6 +514,10 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   [dots](visual-interactions.md#dots). Native apps have the same four as `LumenDotField`,
   `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape`. `Particles` is deprecated since Lumen 7.1;
   use `DotField` in new work.
+- Use `DotConstellation` for grouped links, `DotDrawing` for sketches, `DotScroll` for scroll-linked
+  outlines, `DotSpectrum` for a ribbon of color and `DotTrail` to trace a path. Use `DotBorder`
+  for focus and hover, `DotBurst` for activation and `DotTransition` for changing content.
+  See [interactive dots](visual-interactions.md#interactive-dots).
 - On the web and in Dioxus, use `DotText` for an ordered word reveal, `DotMorph` for a changing
   filled SVG path with an accessible label, and `DotCursor` for a mouse or pen trail in one region.
   Use `DotField speed={0.5}` for half-speed motion. Keep the motion toggle available.

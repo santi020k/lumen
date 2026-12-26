@@ -1,0 +1,30 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-spectrum.css'
+
+import { type LumenDotTone, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Motion multiplier, from 0.25 to 2. */
+  speed?: number
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+const { class: classProp = '', className = '', speed, tone = 'brand', ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-spectrum'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="dot-spectrum"
+  data-ui-dots="effect"
+  data-speed={speed}
+  data-tone={tone}
+  aria-hidden="true"
+  {...passthrough}
+></div>

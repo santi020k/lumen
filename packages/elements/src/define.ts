@@ -198,6 +198,24 @@ import {
   lumenDotTextElementConfig
 } from './components/dot-art.js'
 import {
+  LumenDotBorderElement as GranularLumenDotBorderElement,
+  LumenDotBurstElement as GranularLumenDotBurstElement,
+  LumenDotConstellationElement as GranularLumenDotConstellationElement,
+  LumenDotDrawingElement as GranularLumenDotDrawingElement,
+  LumenDotScrollElement as GranularLumenDotScrollElement,
+  LumenDotSpectrumElement as GranularLumenDotSpectrumElement,
+  LumenDotTrailElement as GranularLumenDotTrailElement,
+  LumenDotTransitionElement as GranularLumenDotTransitionElement,
+  lumenDotBorderElementConfig,
+  lumenDotBurstElementConfig,
+  lumenDotConstellationElementConfig,
+  lumenDotDrawingElementConfig,
+  lumenDotScrollElementConfig,
+  lumenDotSpectrumElementConfig,
+  lumenDotTrailElementConfig,
+  lumenDotTransitionElementConfig
+} from './components/dot-effects.js'
+import {
   LumenDotChartElement as GranularLumenDotChartElement,
   LumenDotFlowElement as GranularLumenDotFlowElement,
   LumenDotGlobeElement as GranularLumenDotGlobeElement,
@@ -1374,6 +1392,14 @@ const elementConfigs = {
   },
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
   DotChart: lumenDotChartElementConfig,
+  DotBorder: lumenDotBorderElementConfig,
+  DotBurst: lumenDotBurstElementConfig,
+  DotConstellation: lumenDotConstellationElementConfig,
+  DotDrawing: lumenDotDrawingElementConfig,
+  DotScroll: lumenDotScrollElementConfig,
+  DotSpectrum: lumenDotSpectrumElementConfig,
+  DotTrail: lumenDotTrailElementConfig,
+  DotTransition: lumenDotTransitionElementConfig,
   DotCursor: lumenDotCursorElementConfig,
   DotField: lumenDotFieldElementConfig,
   DotFlow: lumenDotFlowElementConfig,
@@ -12350,6 +12376,14 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Testimonial: GranularLumenTestimonialElement,
   TestimonialGroup: GranularLumenTestimonialGroupElement,
   DotChart: GranularLumenDotChartElement,
+  DotBorder: GranularLumenDotBorderElement,
+  DotBurst: GranularLumenDotBurstElement,
+  DotConstellation: GranularLumenDotConstellationElement,
+  DotDrawing: GranularLumenDotDrawingElement,
+  DotScroll: GranularLumenDotScrollElement,
+  DotSpectrum: GranularLumenDotSpectrumElement,
+  DotTrail: GranularLumenDotTrailElement,
+  DotTransition: GranularLumenDotTransitionElement,
   DotCursor: GranularLumenDotCursorElement,
   DotField: GranularLumenDotFieldElement,
   DotFlow: GranularLumenDotFlowElement,
@@ -12729,6 +12763,14 @@ export const LumenLanguageToggleElement = elementClasses.LanguageToggle
 /** @deprecated Use `LumenDotFieldElement` and `<lumen-dot-field>`. */
 export const LumenParticlesElement = elementClasses.Particles
 export const LumenDotChartElement = GranularLumenDotChartElement
+export const LumenDotBorderElement = GranularLumenDotBorderElement
+export const LumenDotBurstElement = GranularLumenDotBurstElement
+export const LumenDotConstellationElement = GranularLumenDotConstellationElement
+export const LumenDotDrawingElement = GranularLumenDotDrawingElement
+export const LumenDotScrollElement = GranularLumenDotScrollElement
+export const LumenDotSpectrumElement = GranularLumenDotSpectrumElement
+export const LumenDotTrailElement = GranularLumenDotTrailElement
+export const LumenDotTransitionElement = GranularLumenDotTransitionElement
 export const LumenDotCursorElement = GranularLumenDotCursorElement
 export const LumenDotFieldElement = GranularLumenDotFieldElement
 export const LumenDotFlowElement = GranularLumenDotFlowElement

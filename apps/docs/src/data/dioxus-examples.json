@@ -655,6 +655,38 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(DotStatusState::default);\n\n    rsx! {\n        DotStatus {\n            label: match status() {\n                DotStatusState::Success => \"Published\",\n                _ => \"Publishing\",\n            },\n            pattern: DotStatusPattern::Orbit,\n            status: status(),\n        }\n        Button { onclick: move |_| status.set(DotStatusState::Success), \"Finish\" }\n    }\n}",
     "group": "motion"
   },
+  "DotBorder": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotBorder { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotBurst": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotBurst { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotConstellation": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotConstellation { a { href: \"#web\", \"data-dot-group\": \"Web\", \"Web\" } }\n    }\n}",
+    "group": "motion"
+  },
+  "DotDrawing": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotDrawing { label: \"Sketch\", value: \"33445566778899\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotScroll": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScroll { paths: \"M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotSpectrum": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSpectrum { speed: 1.5 }\n    }\n}",
+    "group": "motion"
+  },
+  "DotTrail": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotTrail { path: \"M4 73C19 73 17 15 40 24S56 94 78 52L96 19\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotTransition": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotTransition { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
   "DotCursor": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotCursor { tone: DotTone::Accent, p { \"Move here\" } }\n    }\n}",
     "group": "motion"

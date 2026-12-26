@@ -111,7 +111,8 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### Lumen 7.1 dots
 
-Lumen 7.1 adds `DotCursor`, `DotText`, `DotMorph`, `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `DotImage`,
+Lumen 7.1 adds `DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`,
+`DotTrail`, `DotTransition`, `DotCursor`, `DotText`, `DotMorph`, `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `DotImage`,
 `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`, `SeatMap`,
 `SecretValue dots`, `ThemeToggle transition="dots"`, and `WorldMap` with `animated="assemble"` and
 `routes` on the web and in Dioxus, and deprecates `Particles`. `DotField`, `DotSurface`, `DotStatus`

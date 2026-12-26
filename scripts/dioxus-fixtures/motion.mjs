@@ -82,6 +82,17 @@ export default ({ h, L }) => ({
     data: Array.from({ length: 8 }, (_, day) => ({ day })),
     label: 'Days'
   }),
+  'dot-border': h(L.DotBorder, null, 'Explore'),
+  'dot-burst': h(L.DotBurst, null, 'Explore'),
+  'dot-constellation': h(L.DotConstellation, null, h('a', { href: '#web', 'data-dot-group': 'Web' }, 'Web')),
+  'dot-drawing': h(L.DotDrawing, { label: 'Sketch', value: '33445566778899' }),
+  'dot-scroll': h(L.DotScroll, {
+    paths:
+      'M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58'
+  }),
+  'dot-spectrum': h(L.DotSpectrum, { speed: 1.5 }),
+  'dot-trail': h(L.DotTrail, { path: 'M4 73C19 73 17 15 40 24S56 94 78 52L96 19' }),
+  'dot-transition': h(L.DotTransition, null, 'Explore'),
   'dot-cursor': h(L.DotCursor, null, 'Move here'),
   'dot-morph': h(L.DotMorph, { label: 'Diamond', path: 'M12 1 23 12 12 23 1 12Z' }),
   'dot-text': h(L.DotText, { reveal: 'rise', text: 'Hello' }),

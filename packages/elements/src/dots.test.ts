@@ -5,6 +5,7 @@ import { defineLumenElements } from './index.js'
 
 const binders = vi.hoisted(() => ({
   bindLumenDotCursor: vi.fn(),
+  bindLumenDotEffect: vi.fn(),
   bindLumenDotField: vi.fn(),
   bindLumenDotShape: vi.fn(),
   bindLumenDotSurface: vi.fn(),
@@ -48,6 +49,19 @@ afterEach(() => {
 })
 
 describe('dot elements', () => {
+  it('passes drawing changes to the same effect controller and releases it on disconnect', async () => {
+    const pad = await mount('<lumen-dot-drawing label="Sketch" value="11"></lumen-dot-drawing>')
+
+    expect(pad.getAttribute('aria-label')).toBe('Sketch')
+    expect(pad.tabIndex).toBe(0)
+    expect(pad.dataset.value).toBe('11')
+    pad.setAttribute('value', 'ff')
+    expect(pad.dataset.value).toBe('ff')
+    expect(binders.bindLumenDotEffect).toHaveBeenCalledExactlyOnceWith(pad)
+    pad.remove()
+    expect(release).toHaveBeenCalledOnce()
+  })
+
   it('keeps the existing SVG and text nodes when a mark or its label changes', async () => {
     const region = await mount(
       '<lumen-dot-cursor><lumen-dot-morph label="Triangle" path="M0 0H8V8Z"></lumen-dot-morph><lumen-dot-text text="Hello"></lumen-dot-text></lumen-dot-cursor>'

@@ -360,6 +360,14 @@ const figmaNodeIdByComponent = {
   DialogTitle: '610:3087',
   Direction: '51:127',
   DotChart: undefined,
+  DotBorder: undefined,
+  DotBurst: undefined,
+  DotConstellation: undefined,
+  DotDrawing: undefined,
+  DotScroll: undefined,
+  DotSpectrum: undefined,
+  DotTrail: undefined,
+  DotTransition: undefined,
   DotCursor: undefined,
   DotField: undefined,
   DotFlow: undefined,
@@ -759,6 +767,14 @@ export const componentCollections: ComponentCollection[] = [
       'DotField',
       'DotText',
       'DotMorph',
+      'DotBorder',
+      'DotBurst',
+      'DotConstellation',
+      'DotDrawing',
+      'DotScroll',
+      'DotSpectrum',
+      'DotTrail',
+      'DotTransition',
       'DotCursor',
       'DotSurface',
       'DotVeil',
@@ -1148,6 +1164,15 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Enter, Space', 'Request more items, or retry after an error. Focus stays on the button while loading.'],
     ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']
   ),
+  DotDrawing: keyboardRows(
+    ['Arrow keys', 'Move the cursor. Hold Shift to draw while moving.'],
+    ['Space, Enter', 'Toggle the current point.'],
+    ['Delete', 'Clear the drawing.']
+  ),
+  DotConstellation: keyboardRows(
+    ['Arrow keys', 'Move to the next or previous visible item.'],
+    ['Enter', 'Activate the focused link or button.']
+  ),
   DotVeil: keyboardRows(
     ['Tab', 'Focus the button. While the veil is closed, links and controls under it are skipped.'],
     ['Enter, Space', 'Show or hide the content. Focus stays on the button.']
@@ -1430,6 +1455,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after the reveal state changes. The event never includes the value.'
   },
   {
+    detail: 'LumenDotDrawingChangeDetail: { value: string, path: string }',
+    name: 'ui:dot-drawing-change',
+    target: 'DotDrawing root',
+    when: 'Bubbles after a pointer stroke or keyboard edit changes the grid. React also accepts onDrawingChange.'
+  },
+  {
     detail: 'LumenDotVeilChangeDetail: { open: boolean }',
     name: 'ui:dot-veil-change',
     target: 'DotVeil root ([data-ui-dot-veil] or lumen-dot-veil)',
@@ -1653,6 +1684,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   Heatmap: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   RangeChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   AttachmentPreview: runtimeEvents.filter(event => event.name === 'ui:attachment-preview-change'),
+  DotDrawing: runtimeEvents.filter(event => event.name === 'ui:dot-drawing-change'),
   DotVeil: runtimeEvents.filter(event => event.name === 'ui:dot-veil-change'),
   MotionToggle: runtimeEvents.filter(event => event.name === 'ui:motion-change'),
   WorldMap: [
@@ -6277,6 +6309,65 @@ const apiReferenceByComponent = {
       'semantic uses the brand, success and danger colors; inherit uses the text color, for buttons and colored surfaces.'
     )
   ],
+  DotBorder: [
+    apiRow('children / default slot', 'content', '-', 'Wrap a single action. Its normal focus ring stays visible.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotBurst: [
+    apiRow(
+      'children / default slot',
+      'content',
+      '-',
+      'Wrap an action for immediate feedback. For async work, use DotStatus to report the outcome.'
+    ),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotConstellation: [
+    apiRow(
+      'children / default slot',
+      'content',
+      '-',
+      'Pass named buttons or links with data-dot-group. Filter with hidden and keep the labels as a list fallback.'
+    ),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotDrawing: [
+    apiRow('label', 'string', 'required', 'Name the drawing area and provide keyboard instructions.'),
+    apiRow(
+      'value',
+      'string',
+      'empty',
+      'Pairs of base-36 column and row digits. Listen for ui:dot-drawing-change for the new value and SVG path.'
+    ),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotScroll: [
+    apiRow('paths', 'string', 'required', 'SVG outlines in a 100 by 100 view box, separated by a vertical bar.'),
+    apiRow('progress', 'number', 'automatic', 'Set a position from 0 to 1, or omit it to follow the viewport.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotSpectrum: [
+    apiRow('speed', 'number', '1', 'Motion multiplier, from 0.25 to 2.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotTrail: [
+    apiRow('path', 'string', 'required', 'SVG path in a 100 by 100 view box.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotTransition: [
+    apiRow(
+      'children / default slot',
+      'content',
+      '-',
+      'Keep the wrapper mounted while changing its children. Use MotionGroup for list reordering.'
+    ),
+    apiRow(
+      'phase',
+      'string',
+      'unset',
+      'Change this key to reveal the current content. Text and child changes also trigger a reveal.'
+    )
+  ],
   DotCursor: [
     apiRow('children / default slot', 'content', '-', 'The region in which the trail appears.'),
     apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
@@ -8362,6 +8453,39 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Spinner for a plain wait with no result, StatusDot for a lasting state and Progress for a measured task. Pair the check or cross with text when the result matters.'
   },
+  DotBorder: {
+    when: 'Lights a dotted perimeter around content on hover and keyboard focus.',
+    distinction: 'Wrap a single action. Its normal focus ring stays visible.'
+  },
+  DotBurst: {
+    when: 'Sends a brief spray of dots from an action when activated.',
+    distinction: 'Wrap an action for immediate feedback. For async work, use DotStatus to report the outcome.'
+  },
+  DotConstellation: {
+    when: 'Groups links or buttons into an interactive map of connected dots.',
+    distinction:
+      'Pass named buttons or links with data-dot-group. Filter with hidden and keep the labels as a list fallback.'
+  },
+  DotDrawing: {
+    when: 'Turns a pointer or keyboard sketch into dots and exportable SVG path data.',
+    distinction: 'Use arrows to move, Space to toggle a point and Delete to clear. Listen for ui:dot-drawing-change.'
+  },
+  DotScroll: {
+    when: 'Moves dots between SVG outlines as the page scrolls.',
+    distinction: 'Use when the reading position controls the shape. Use DotMorph for a single changing icon.'
+  },
+  DotSpectrum: {
+    when: 'Draws a flowing ribbon of dots in a gradient of theme colors.',
+    distinction: 'Place this decorative wave away from reading text. DotField supports a quiet zone behind content.'
+  },
+  DotTrail: {
+    when: 'Traces an SVG path with a stream of fading dots.',
+    distinction: 'Give a route in a 100 by 100 view box. Use DotCursor for free pointer movement.'
+  },
+  DotTransition: {
+    when: 'Reveals updated content through an expanding pattern of dots.',
+    distinction: 'Keep the wrapper mounted while changing its children. Use MotionGroup for list reordering.'
+  },
   DotCursor: {
     when: 'Use for an optional pointer effect on a demo or illustration.',
     distinction:
@@ -10301,6 +10425,54 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Shows one dot for each item and moves the same dots into new groups when the question changes.',
       "<DotChart label=\"Replies by city\" groupBy=\"city\" colorBy=\"reply\" data={[{ city: 'Bogotá', reply: 'Yes' }, { city: 'Cali', reply: 'No' }]} />"
+    ],
+    [
+      'DotBorder',
+      'Layout',
+      'Lights a dotted perimeter around content on hover and keyboard focus.',
+      '<DotBorder>Explore</DotBorder>'
+    ],
+    [
+      'DotBurst',
+      'Feedback',
+      'Sends a brief spray of dots from an action when activated.',
+      '<DotBurst>Celebrate</DotBurst>'
+    ],
+    [
+      'DotConstellation',
+      'Navigation',
+      'Groups links or buttons into an interactive map of connected dots.',
+      '<DotConstellation><Link data-dot-group="Web" href="/docs/components/button">Button</Link><Link data-dot-group="Web" href="/docs/components/input">Input</Link><Link data-dot-group="Motion" href="/docs/components/dot-field">DotField</Link></DotConstellation>'
+    ],
+    [
+      'DotDrawing',
+      'Forms',
+      'Turns a pointer or keyboard sketch into dots and exportable SVG path data.',
+      '<DotDrawing label="Sketch with arrows and Space. Delete clears the drawing." value="33445566778899" />'
+    ],
+    [
+      'DotScroll',
+      'Data display',
+      'Moves dots between SVG outlines as the page scrolls.',
+      '<DotScroll paths="M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58" />'
+    ],
+    [
+      'DotSpectrum',
+      'Layout',
+      'Draws a flowing ribbon of dots in a gradient of theme colors.',
+      '<DotSpectrum speed={1} />'
+    ],
+    [
+      'DotTrail',
+      'Layout',
+      'Traces an SVG path with a stream of fading dots.',
+      '<DotTrail path="M4 73C19 73 17 15 40 24S56 94 78 52L96 19" />'
+    ],
+    [
+      'DotTransition',
+      'Layout',
+      'Reveals updated content through an expanding pattern of dots.',
+      '<DotTransition><p>Project saved</p></DotTransition>'
     ],
     [
       'DotCursor',

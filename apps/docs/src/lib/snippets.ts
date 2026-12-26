@@ -1627,6 +1627,21 @@ export const Example = () => (
   DialogBody: compoundDialogReactExample,
   DialogFooter: compoundDialogReactExample,
   DialogClose: compoundDialogReactExample,
+  DotTransition: `'use client'
+
+import { useState } from 'react'
+import { Button, DotTransition } from '@santi020k/lumen-react'
+
+export function SaveMessage() {
+  const [shared, setShared] = useState(false)
+
+  return (
+    <div>
+      <DotTransition><p>{shared ? 'Project shared' : 'Project saved'}</p></DotTransition>
+      <Button onClick={() => setShared(value => !value)} variant="outline">Change message</Button>
+    </div>
+  )
+}`,
   DotMorph: `'use client'
 
 import { useState } from 'react'
@@ -3191,6 +3206,20 @@ if (chart instanceof LumenBulletChartElement) {
   DialogBody: compoundDialogElementsExample,
   DialogFooter: compoundDialogElementsExample,
   DialogClose: compoundDialogElementsExample,
+  DotTransition: `<lumen-dot-transition><p id="project-state">Project saved</p></lumen-dot-transition>
+<lumen-button id="change-message">Change message</lumen-button>
+
+<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements(['Button', 'DotTransition'])
+
+  const message = document.querySelector('#project-state')
+
+  document.querySelector('#change-message').addEventListener('click', () => {
+    message.textContent = message.textContent === 'Project saved' ? 'Project shared' : 'Project saved'
+  })
+</script>`,
   DotMorph: `<lumen-dot-morph id="mark" label="Diamond" path="M12 1 23 12 12 23 1 12Z"></lumen-dot-morph>
 <lumen-button id="change-mark">Change shape</lumen-button>
 

@@ -11,8 +11,8 @@ const patterns = [
 <figure class="dot-demo" data-dot-demo>
   <DotField aria-hidden="true" calm={false} class="dot-demo__art" density="high" pattern="knot" />
   <figcaption>
-    <Link class="dot-demo__link" href="/docs/motion-playground#dots">
-      Playground <Icon decorative name="arrow-up-right" size="sm" />
+    <Link class="dot-demo__link" href="/dots#mode=field&pattern=knot">
+      Dot Studio <Icon decorative name="arrow-up-right" size="sm" />
     </Link>
     <Segmented aria-label="Dot pattern" name="hero-pattern" options={patterns} value="knot" visualSize="sm" />
     <MotionToggle title="Pause motion" />
@@ -40,7 +40,7 @@ const patterns = [
     const link = radio.closest('[data-dot-demo]')?.querySelector<HTMLAnchorElement>('.dot-demo__link')
 
     if (field) field.dataset.pattern = radio.value
-    if (link) link.search = new URLSearchParams({ pattern: radio.value }).toString()
+    if (link) link.hash = new URLSearchParams({ mode: 'field', pattern: radio.value }).toString()
   })
 </script>
 

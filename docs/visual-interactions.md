@@ -138,15 +138,15 @@ and resets on pointer leave. Forced colors hide decoration while retaining the c
 
 ## Dots
 
-Fourteen components share one visual line: loose dots mean something is pending or covered, settled dots
-mean it's there. On the web, all but `DotStatus` draw on a canvas that loads after the page, stops off
+Twenty-two components share a dot motif. On the web, all but `DotStatus` and `DotTransition`
+draw on a canvas that loads after the page, stops off
 screen and in hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced
 colors, each one shows its text, its content, a plain shape or a native control instead.
 
 Astro runs them through `UIPrimitives`. React and Elements load the drawing code on demand from
 `@santi020k/lumen-core/dots`. Use one large drawing per view.
 
-Dioxus has all fourteen. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
+Dioxus has all twenty-two. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
 `DotStatus` and `DotShape`. See [native dots](native-components.md#dots) for what differs on each
 platform.
 
@@ -163,6 +163,27 @@ With reduced motion the text and mark settle immediately.
 
 `DotCursor` traces a mouse or pen inside one region. It leaves the system pointer visible,
 ignores touch and reduced motion, and never takes clicks from the content underneath.
+
+### Interactive dots
+
+[Dot Studio](https://lumen.santi020k.com/dots) previews patterns, words, drawings and SVG silhouettes.
+SVG files stay on the device. Sharing a preset copies a link with the text or a 36 × 36 grid of
+cells in the fragment. Only share a link if you want its recipient to see that content.
+
+- Wrap an action in `DotBorder` for hover and focus or `DotBurst` for activation. Keep the
+  action's own focus and success feedback.
+- Give `DotConstellation` direct links or buttons with `data-dot-group` and meaningful labels.
+  Hide filtered items with `hidden`. Arrow keys move through the visible groups.
+- Give `DotDrawing` a `label` with keyboard instructions. Arrows move, Space toggles a cell,
+  Shift with arrows draws and Delete clears the grid. Listen for `ui:dot-drawing-change`.
+  Its detail includes a `value` of base-36 coordinate pairs and a filled SVG `path` for
+  `DotMorph` with `viewBox="0 0 36 36"`.
+- Pass up to eight SVG outlines separated by `|` to `DotScroll paths`. It follows the viewport
+  unless you set `progress` from 0 to 1. Use `DotTrail path` for a single moving trace.
+  Both use a 100 × 100 coordinate system.
+- Set `DotSpectrum speed` between 0.25 and 2 to control the ribbon of theme colors.
+- Wrap changing content in `DotTransition`. Text, child changes or a new `phase` reveal the
+  next state. The underlying content stays in the document.
 
 ### Dot field
 

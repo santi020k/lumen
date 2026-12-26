@@ -38,6 +38,14 @@ afterEach(() => {
 describe('dot component sources', () => {
   it.each([
     ['DotChart', 'chart'],
+    ['DotBorder', 'effect'],
+    ['DotBurst', 'effect'],
+    ['DotConstellation', 'effect'],
+    ['DotDrawing', 'effect'],
+    ['DotScroll', 'effect'],
+    ['DotSpectrum', 'effect'],
+    ['DotTrail', 'effect'],
+    ['DotTransition', 'effect'],
     ['DotCursor', 'cursor'],
     ['DotMorph', 'shape'],
     ['DotText', 'shape'],

@@ -402,6 +402,289 @@ pub fn DotShape(props: DotShapeProps) -> Element {
     }
 }
 
+/// Props for [`DotBorder`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotBorderProps {
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Content of the region.
+    pub children: Element,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Lights a dotted perimeter around content on hover and keyboard focus.
+#[component]
+pub fn DotBorder(props: DotBorderProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-border"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-border",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Props for [`DotBurst`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotBurstProps {
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Content of the region.
+    pub children: Element,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Sends a brief spray of dots from an action when activated.
+#[component]
+pub fn DotBurst(props: DotBurstProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-burst"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-burst",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Props for [`DotConstellation`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotConstellationProps {
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Content of the region.
+    pub children: Element,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Groups links or buttons into an interactive map of connected dots.
+#[component]
+pub fn DotConstellation(props: DotConstellationProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-constellation"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-constellation",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Props for [`DotDrawing`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotDrawingProps {
+    /// Name the drawing area and provide keyboard instructions.
+    #[props(into)]
+    pub label: String,
+    /// Pairs of base-36 column and row digits. Listen for ui:dot-drawing-change for the new value and SVG path.
+    #[props(into)]
+    pub value: Option<String>,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Turns a pointer or keyboard sketch into dots and exportable SVG path data.
+#[component]
+pub fn DotDrawing(props: DotDrawingProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-drawing"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-drawing",
+            aria_label: props.label,
+            "data-value": props.value,
+            "data-tone": props.tone.as_str(),
+            role: "application",
+            tabindex: "0",
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotScroll`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotScrollProps {
+    /// SVG outlines in a 100 by 100 view box, separated by a vertical bar.
+    #[props(into)]
+    pub paths: String,
+    /// Set a position from 0 to 1, or omit it to follow the viewport.
+    pub progress: Option<f64>,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Moves dots between SVG outlines as the page scrolls.
+#[component]
+pub fn DotScroll(props: DotScrollProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-scroll"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-scroll",
+            "data-paths": props.paths,
+            "data-progress": props.progress.map(|value| value.to_string()),
+            "data-tone": props.tone.as_str(),
+            aria_hidden: "true",
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotSpectrum`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotSpectrumProps {
+    /// Motion multiplier, from 0.25 to 2.
+    pub speed: Option<f64>,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Draws a flowing ribbon of dots in a gradient of theme colors.
+#[component]
+pub fn DotSpectrum(props: DotSpectrumProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-spectrum"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-spectrum",
+            "data-speed": props.speed.map(|value| value.to_string()),
+            "data-tone": props.tone.as_str(),
+            aria_hidden: "true",
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotTrail`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotTrailProps {
+    /// SVG path in a 100 by 100 view box.
+    #[props(into)]
+    pub path: String,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Traces an SVG path with a stream of fading dots.
+#[component]
+pub fn DotTrail(props: DotTrailProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-trail"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-trail",
+            "data-path": props.path,
+            "data-tone": props.tone.as_str(),
+            aria_hidden: "true",
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotTransition`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotTransitionProps {
+    /// Change this key to reveal the current content. Text and child changes also trigger a reveal.
+    #[props(into)]
+    pub phase: Option<String>,
+    /// Content of the region.
+    pub children: Element,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Reveals updated content through an expanding pattern of dots.
+#[component]
+pub fn DotTransition(props: DotTransitionProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-transition"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-transition",
+            "data-phase": props.phase,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
 /// Props for [`DotCursor`].
 #[derive(Props, Clone, PartialEq)]
 pub struct DotCursorProps {
