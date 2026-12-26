@@ -228,7 +228,10 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
     layout: place
   }
 
-  layer = createDotLayer(root, scene, { bleed: 0.12 })
+  layer = createDotLayer(root, scene, {
+    bleed: 0.12,
+    ripple: { area: root, enabled: () => root.hasAttribute('data-interactive') }
+  })
 
   if (!layer) return () => undefined
 

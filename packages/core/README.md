@@ -1016,6 +1016,18 @@ and loads the behavior for DotBorder, DotBurst, DotConstellation, DotDrawing, Do
 DotSpectrum, DotTrail, DotTransition, DotTypography, DotScramble, DotTicker, DotCounter,
 DotMagnet, DotReveal, DotDissolve, DotPoster, DotReadingProgress or DotPageTransition.
 Call the returned function when removing the root.
+
+The web dot runtime handles touch alongside hover and focus. Tapping interactive text, shapes or
+lettering sends a short ripple through the dots. A swipe keeps scrolling the page. Pausing motion
+or requesting reduced motion suppresses the ripple.
+
+For an SVG icon grid, import `bindLumenDotPreview` from `@santi020k/lumen-core/dots`. Call
+`const disconnect = bindLumenDotPreview(grid, preview, 'button')` with a grid of buttons containing
+trusted inline SVGs and a hidden, fixed-position preview containing a DotShape with an inline SVG.
+Set `aria-hidden="true"` and `pointer-events: none` on the preview. Hover and keyboard focus show the
+current icon. A tap keeps it visible for 1.8 seconds and leaves the button's click action intact.
+Escape, scrolling or tapping outside dismisses it. Call `disconnect()` when removing the grid.
+
 `createLumenDotDrawingPath(value)` converts saved drawing cells into a filled 36 × 36 SVG path.
 
 Use `renderLumenDotSnapshot` for a standalone SVG in a printed document or social image.

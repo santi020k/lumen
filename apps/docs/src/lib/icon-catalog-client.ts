@@ -1,3 +1,4 @@
+import { bindLumenDotPreview } from '@santi020k/lumen-core/dots'
 import { createCatalogSvg, filterIconEntries, type IconEntry, iconPageSize, parseIconEntries } from './icon-catalog'
 
 const renderIconCells = (template: HTMLTemplateElement, entries: IconEntry[]): DocumentFragment => {
@@ -39,41 +40,6 @@ const showActivity = (indicator: HTMLElement | null, activity: IconActivity | un
   if (activity) indicator.dataset.status = activity
 }
 
-const watchIconLens = (grid: HTMLElement, lens: HTMLElement) => {
-  let current: Element | undefined
-  const hide = () => {
-    current = undefined
-    lens.hidden = true
-  }
-  const show = (event: FocusEvent | PointerEvent) => {
-    const cell = event.target instanceof Element ? event.target.closest('[data-icon-name]') : null
-    const icon = cell?.querySelector('svg')
-    if (!icon || !cell || cell === current) return
-    current = cell
-    lens.querySelector('svg')?.replaceWith(icon.cloneNode(true))
-    lens.hidden = false
-    const box = cell.getBoundingClientRect()
-    const x = box.left + (box.width - lens.offsetWidth) / 2
-    const y = box.top - lens.offsetHeight - 8
-    lens.style.left = `${Math.max(8, Math.min(innerWidth - lens.offsetWidth - 8, x))}px`
-    lens.style.top = `${y > 8 ? y : box.bottom + 8}px`
-  }
-  const leave = (event: FocusEvent | PointerEvent) => {
-    if (event.relatedTarget instanceof Node && current?.contains(event.relatedTarget)) return
-    hide()
-  }
-  grid.addEventListener('pointerover', show)
-  grid.addEventListener('pointerout', leave)
-  grid.addEventListener('focusin', show)
-  grid.addEventListener('focusout', leave)
-  grid.addEventListener('keydown', event => {
-    if (event.key === 'Escape') hide()
-  })
-  const controller = new AbortController()
-  window.addEventListener('scroll', hide, { passive: true, signal: controller.signal })
-  document.addEventListener('astro:before-swap', () => { controller.abort(); }, { once: true })
-}
-
 export const setupIconCatalogs = (): void => {
   for (const catalog of document.querySelectorAll<HTMLElement>('[data-icon-catalog]')) {
     if (catalog.dataset.iconCatalogReady === 'true') continue
@@ -91,7 +57,11 @@ export const setupIconCatalogs = (): void => {
 
     const lens = catalog.querySelector<HTMLElement>('[data-icon-lens]')
 
-    if (lens) watchIconLens(grid, lens)
+    if (lens) {
+      const stop = bindLumenDotPreview(grid, lens, '[data-icon-name]')
+
+      document.addEventListener('astro:before-swap', stop, { once: true })
+    }
     catalog.dataset.iconCatalogReady = 'true'
 
     search.disabled = false

@@ -1,5 +1,6 @@
 import { DotDetail, dotClock, type RunningLayer } from './dot-clock.js'
-import { clampDot, stillDotTime } from './dot-model.js'
+import { clampDot, dotFieldMotion, stillDotTime } from './dot-model.js'
+import { watchDotTap } from './dot-tap.js'
 import { motionParent } from './motion-scope.js'
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
@@ -49,6 +50,8 @@ export interface DotScene {
 export interface DotLayerOptions {
   /** Room around the host for loose dots, as a share of its larger side. */
   bleed?: number
+  /** Decorative scenes can respond to a tap. Data marks and drawing tools keep their own gestures. */
+  ripple?: { area: HTMLElement; enabled?: () => boolean }
 }
 
 export interface DotLayer {
@@ -81,9 +84,29 @@ const addEllipse = (path: Path2D, x: number, y: number, radius: number, flatness
 
 /** Collects dots by color and opacity, so thousands of them take a handful of fills. */
 export class DotBatch {
+  // A single expanding wave per layer keeps quick successive taps bounded.
+  ripple: { x: number; y: number; travel: number; strength: number } | undefined
   readonly #paths = new Map<string, (Path2D | undefined)[]>()
 
-  add(color: string, alpha: number, x: number, y: number, radius: number, flatness = 1, angle = 0): void {
+  add(color: string, alpha: number, originX: number, originY: number, size: number, flatness = 1, angle = 0): void {
+    let x = originX
+    let y = originY
+    let radius = size
+    const wave = this.ripple
+    if (wave) {
+      const dx = x - wave.x
+      const dy = y - wave.y
+      const distance = Math.hypot(dx, dy) || 1
+      const offset = (distance - wave.travel) / 32
+
+      if (Math.abs(offset) < 1) {
+        const weight = (1 - offset * offset) ** 2 * wave.strength
+
+        x += (dx / distance) * weight * 10
+        y += (dy / distance) * weight * 10
+        radius *= 1 + weight * 0.65
+      }
+    }
     const step = Math.round(clampDot(alpha) * alphaSteps)
 
     if (radius < 0.15 || step === 0) return
@@ -231,7 +254,7 @@ const measureLayer = (host: HTMLElement, bleed: number): LayerBox => {
 export const createDotLayer = (
   host: HTMLElement,
   scene: DotScene,
-  { bleed = 0 }: DotLayerOptions = {}
+  { bleed = 0, ripple }: DotLayerOptions = {}
 ): DotLayer | undefined => {
   const view = host.ownerDocument.defaultView
 
@@ -253,6 +276,7 @@ export const createDotLayer = (
   let still = isLumenWorkflowMotionReduced(host)
   let visible = false
   let destroyed = false
+  let tappedAt = 0
 
   /** `interval` is the time since the previous animation frame, or 0 when there is none to compare. */
   const paint = (now: number, interval = 0): DotPace => {
@@ -278,6 +302,15 @@ export const createDotLayer = (
       width: box.width
     }
     const start = view.performance.now()
+    if (dots.ripple) {
+      const age = Math.max(0, (now - tappedAt) / 1000)
+
+      if (still || age >= 0.7) dots.ripple = undefined
+      else {
+        dots.ripple.travel = age * dotFieldMotion.rippleSpeed
+        dots.ripple.strength = 1 - age / 0.7
+      }
+    }
     const pace = scene.draw(frame, dots)
 
     dots.paint(context)
@@ -285,7 +318,7 @@ export const createDotLayer = (
     // A still frame draws everything and says nothing about animation cost.
     if (!still) detail.sample(view.performance.now() - start, interval, elapsed)
 
-    return pace
+    return dots.ripple ? 'move' : pace
   }
 
   const running: RunningLayer = {
@@ -374,6 +407,17 @@ export const createDotLayer = (
     wake()
   }
 
+  const stopTaps =
+    ripple &&
+    watchDotTap(ripple.area, event => {
+      if (!visible || still || ripple.enabled?.() === false) return
+      const bounds = host.getBoundingClientRect()
+
+      tappedAt = view.performance.now()
+      dots.ripple = { x: event.clientX - bounds.left, y: event.clientY - bounds.top, travel: 0, strength: 1 }
+      wake()
+    })
+
   canvas.className = 'ui-dots__canvas'
 
   canvas.setAttribute('aria-hidden', 'true')
@@ -416,6 +460,7 @@ export const createDotLayer = (
 
       intersection.disconnect()
 
+      stopTaps?.()
       stopScope()
 
       canvas.remove()

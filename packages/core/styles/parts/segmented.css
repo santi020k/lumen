@@ -69,6 +69,38 @@
 }
 
 @layer lumen.components {
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    .ui-segmented {
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    .ui-segmented__option {
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+      max-inline-size: 100%;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    .ui-segmented__label {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-segmented__input:checked + .ui-segmented__label {
     background: hsl(var(--surface));
     color: hsl(var(--ink));

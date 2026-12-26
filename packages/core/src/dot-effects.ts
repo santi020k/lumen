@@ -4,6 +4,7 @@ import { bindDotDrawing } from './dot-drawing.js'
 import { createDotLayer, type DotFrame, type DotScene } from './dot-engine.js'
 import { bindDotLettering } from './dot-lettering.js'
 import { bindDotPoster, bindDotReading, bindDotSurfaceEffect } from './dot-scenes.js'
+import { watchDotTap } from './dot-tap.js'
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
 const turn = 2 * Math.PI
@@ -147,46 +148,50 @@ const bindPath = (root: HTMLElement, trail: boolean) => {
 const bindSpectrum = (root: HTMLElement) => {
   let time = 0
 
-  const layer = createDotLayer(root, {
-    layout: idle,
-    draw: ({ color, detail, elapsed, height, still, width }, batch) => {
-      const columns = Math.min(156, Math.max(24, Math.round(width / 7)))
-      const rows = Math.min(28, Math.max(8, Math.round(height / 13)))
-      const tones = [color('ui-dot-tone'), color('accent'), color('success')]
-      const rate = Math.min(2, Math.max(0.25, Number(root.dataset.speed) || 1))
+  const layer = createDotLayer(
+    root,
+    {
+      layout: idle,
+      draw: ({ color, detail, elapsed, height, still, width }, batch) => {
+        const columns = Math.min(156, Math.max(24, Math.round(width / 7)))
+        const rows = Math.min(28, Math.max(8, Math.round(height / 13)))
+        const tones = [color('ui-dot-tone'), color('accent'), color('success')]
+        const rate = Math.min(2, Math.max(0.25, Number(root.dataset.speed) || 1))
 
-      time = still ? 0 : time + elapsed * rate
+        time = still ? 0 : time + elapsed * rate
 
-      // Eleven mixes per gradient half, built once per frame instead of once per dot.
-      const mixes = [0, 1].map(index =>
-        Array.from(
-          { length: 11 },
-          (_, step) => `color-mix(in srgb, ${tones[index + 1]} ${step * 10}%, ${tones[index]})`
+        // Eleven mixes per gradient half, built once per frame instead of once per dot.
+        const mixes = [0, 1].map(index =>
+          Array.from(
+            { length: 11 },
+            (_, step) => `color-mix(in srgb, ${tones[index + 1]} ${step * 10}%, ${tones[index]})`
+          )
         )
-      )
 
-      for (let col = 0; col < columns; col++) {
-        const x = col / (columns - 1)
+        for (let col = 0; col < columns; col++) {
+          const x = col / (columns - 1)
 
-        for (let row = 0; row < rows; row++) {
-          // A slow device draws a sparser ribbon with the same shape and colors.
-          const keep = dotDetailWeight(detail, col * rows + row)
+          for (let row = 0; row < rows; row++) {
+            // A slow device draws a sparser ribbon with the same shape and colors.
+            const keep = dotDetailWeight(detail, col * rows + row)
 
-          if (keep === 0) continue
+            if (keep === 0) continue
 
-          const v = row / (rows - 1)
-          const phase = x * turn * 1.26 + v * 2.8 - time
-          const y = 0.5 + Math.sin(phase) * 0.21 + Math.cos(phase * 0.68 + time) * 0.09 + (v - 0.5) * 0.32
-          const stop = (x + 0.15 * Math.sin(phase)) * 2
-          const index = Math.min(1, Math.floor(Math.max(0, stop)))
-          const paint = mixes[index]?.[Math.round(clamp(stop - index) * 10)] ?? tones[0] ?? ''
+            const v = row / (rows - 1)
+            const phase = x * turn * 1.26 + v * 2.8 - time
+            const y = 0.5 + Math.sin(phase) * 0.21 + Math.cos(phase * 0.68 + time) * 0.09 + (v - 0.5) * 0.32
+            const stop = (x + 0.15 * Math.sin(phase)) * 2
+            const index = Math.min(1, Math.floor(Math.max(0, stop)))
+            const paint = mixes[index]?.[Math.round(clamp(stop - index) * 10)] ?? tones[0] ?? ''
 
-          batch.add(paint, (0.34 + v * 0.64) * keep, 4 + x * (width - 8), y * height, 0.85 + v * 1.7)
+            batch.add(paint, (0.34 + v * 0.64) * keep, 4 + x * (width - 8), y * height, 0.85 + v * 1.7)
+          }
         }
+        return 'drift'
       }
-      return 'drift'
-    }
-  })
+    },
+    { ripple: { area: root } }
+  )
 
   return () => layer?.destroy()
 }
@@ -194,6 +199,7 @@ const bindSpectrum = (root: HTMLElement) => {
 const bindAction = (root: HTMLElement, border: boolean) => {
   let age = 1
   let phase = 0
+  let highlight = 0
   let hovering = false
   let focused = false
   const abort = new AbortController()
@@ -207,9 +213,13 @@ const bindAction = (root: HTMLElement, border: boolean) => {
         const { color, elapsed, height, still, width } = frame
         const ink = color('ui-dot-tone')
 
-        if (still) return 'rest'
+        if (still) {
+          highlight = 0
+          return 'rest'
+        }
         if (border) {
-          if (!hovering && !focused) return 'rest'
+          highlight = Math.max(0, highlight - elapsed)
+          if (!hovering && !focused && !highlight) return 'rest'
           phase += elapsed * 36
           const length = (width + height) * 2
           const count = Math.min(400, Math.ceil(length / 7))
@@ -249,8 +259,15 @@ const bindAction = (root: HTMLElement, border: boolean) => {
   if (!layer) return idle
 
   if (border) {
+    const stopTaps = watchDotTap(root, () => {
+      focused = false
+      highlight = 0.85
+      layer.wake()
+    })
+    abort.signal.addEventListener('abort', stopTaps, { once: true })
     const change = (event: Event) => {
-      if (event.type.startsWith('focus')) focused = event.type === 'focusin'
+      if ('pointerType' in event && event.pointerType === 'touch') return
+      if (event.type.startsWith('focus')) focused = event.type === 'focusin' && !highlight
       else hovering = event.type === 'pointerenter'
 
       layer.wake()

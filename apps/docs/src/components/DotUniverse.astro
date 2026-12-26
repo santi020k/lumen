@@ -141,6 +141,9 @@ const first = components[0]
   .universe-info { display:flex; flex-direction:column; justify-content:center; align-items:start; gap:1.5rem; padding:2rem; font-size:.9rem; }
   .universe-info h3 { font-size:1.9rem; margin-top:.5rem; }
   .universe-info p { margin-bottom:1.3rem; min-height:5rem; }
+  @media (any-pointer: coarse), (max-width:40rem) {
+    .universe-tools :global(input), .universe-tools :global(button), .universe-info :global(.ui-button) { min-height:2.75rem; }
+  }
   @media(max-width:48rem){
     .universe-panel { grid-template-columns:minmax(0,1fr); }
     .universe-info { padding:1.25rem; }

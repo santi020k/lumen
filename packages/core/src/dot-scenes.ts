@@ -1,5 +1,6 @@
 import { createDotLayer } from './dot-engine.js'
 import { createDotRandom } from './dot-model.js'
+import { watchDotTap } from './dot-tap.js'
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
 const idle = () => undefined
@@ -118,7 +119,12 @@ export const bindDotSurfaceEffect = (root: HTMLElement, dissolve: boolean) => {
   const abort = new AbortController()
   const options = { signal: abort.signal }
   let animation: Animation | undefined
-  const stop = () => animation?.cancel()
+  let delay: ReturnType<typeof setTimeout> | undefined
+  const stop = () => {
+    clearTimeout(delay)
+    delay = undefined
+    animation?.cancel()
+  }
   const play = (reverse: boolean) => {
     stop()
     if (isLumenWorkflowMotionReduced(root) || !root.animate) return
@@ -140,8 +146,12 @@ export const bindDotSurfaceEffect = (root: HTMLElement, dissolve: boolean) => {
       easing: 'ease-in-out'
     })
   }
-  const enter = () => { play(dissolve); }
-  const restore = () => { play(false); }
+  const enter = () => {
+    play(dissolve)
+  }
+  const restore = () => {
+    play(false)
+  }
   const observer = new MutationObserver(records => {
     if (isLumenWorkflowMotionReduced(root)) stop()
     else if (records.some(record => record.attributeName === 'data-phase')) restore()
@@ -159,12 +169,41 @@ export const bindDotSurfaceEffect = (root: HTMLElement, dissolve: boolean) => {
   }
   const trigger = root.closest('a,button') ?? root
 
-  root.addEventListener('pointerenter', enter, options)
-  trigger.addEventListener('focusin', enter, options)
+  const stopTaps = watchDotTap(root, () => {
+    enter()
+    if (dissolve && !isLumenWorkflowMotionReduced(root)) delay = setTimeout(restore, 550)
+  })
+  root.addEventListener(
+    'pointerenter',
+    event => {
+      if (event.pointerType !== 'touch') enter()
+    },
+    options
+  )
+  trigger.addEventListener(
+    'focusin',
+    () => {
+      // A tap can also focus a link. Keep the pending restore in that case.
+      if (delay === undefined) enter()
+    },
+    options
+  )
   if (dissolve) {
-    root.addEventListener('pointerleave', restore, options)
+    root.addEventListener(
+      'pointerleave',
+      event => {
+        if (event.pointerType !== 'touch') restore()
+      },
+      options
+    )
     trigger.addEventListener('focusout', restore, options)
-    root.addEventListener('pointercancel', restore, options)
+    root.addEventListener(
+      'pointercancel',
+      event => {
+        if (event.pointerType !== 'touch') restore()
+      },
+      options
+    )
   }
   root.ownerDocument.defaultView
     ?.matchMedia('(prefers-reduced-motion: reduce)')
@@ -172,6 +211,7 @@ export const bindDotSurfaceEffect = (root: HTMLElement, dissolve: boolean) => {
   observer.observe(root, { attributeFilter: ['data-phase', 'data-ui-motion'] })
   observer.observe(root.ownerDocument.documentElement, { attributeFilter: ['data-ui-motion'] })
   return () => {
+    stopTaps()
     stop()
     observer.disconnect()
     visibility?.disconnect()
