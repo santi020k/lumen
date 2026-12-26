@@ -200,6 +200,30 @@ pub fn Textarea(mut props: TextareaProps) -> Element {
     }
 }
 
+/// Share of a [`FieldGroup`](crate::FieldGroup) row that a [`Field`] takes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum FieldSpan {
+    /// The whole row.
+    #[default]
+    Full,
+    /// Half of the row.
+    Half,
+    /// A third of the row.
+    Third,
+}
+
+impl FieldSpan {
+    /// The `data-ui-field-span` value. A full-width field needs no attribute.
+    fn attribute(self) -> Option<&'static str> {
+        match self {
+            Self::Full => None,
+            Self::Half => Some("half"),
+            Self::Third => Some("third"),
+        }
+    }
+}
+
 /// Props for [`Field`].
 #[derive(Props, Clone, PartialEq)]
 pub struct FieldProps {
@@ -218,6 +242,9 @@ pub struct FieldProps {
     /// Glass intensity.
     #[props(default, into)]
     pub glass: Glass,
+    /// Share of the row inside a [`FieldGroup`](crate::FieldGroup).
+    #[props(default)]
+    pub span: FieldSpan,
     /// Extra classes appended after the Lumen classes.
     #[props(into)]
     pub class: Option<String>,
@@ -262,6 +289,7 @@ pub fn Field(props: FieldProps) -> Element {
             "data-ui-field": "true",
             "data-ui-field-control": props.control_id,
             "data-ui-field-describedby": field_described_by,
+            "data-ui-field-span": props.span.attribute(),
             ..props.attributes,
             {props.children}
         }

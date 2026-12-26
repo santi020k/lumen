@@ -171,3 +171,14 @@
     }
   }
 }
+
+/* An explicit filled look takes the theme's larger corners, so the line follows a soft shape. */
+@layer lumen.components {
+  @scope ([data-lumen-preset="luminous"]) to ([data-lumen-preset]) {
+    @scope ([data-ui-field-variant="filled"], :scope[data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+      :scope :is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp, .ui-input-group) {
+        --_ui-field-radius: var(--ui-radius);
+      }
+    }
+  }
+}

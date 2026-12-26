@@ -330,6 +330,7 @@ const figmaNodeIdByComponent = {
   Checkbox: '15:6',
   CheckboxCard: undefined,
   CheckboxGroup: '512:213',
+  ChoiceList: undefined,
   Code: '53:28',
   CodeTabs: '472:2',
   Collapsible: '67:36',
@@ -362,6 +363,7 @@ const figmaNodeIdByComponent = {
   DotShape: undefined,
   DotStatus: undefined,
   DotSurface: undefined,
+  DotVeil: undefined,
   Drawer: '45:34',
   DropdownMenu: '45:82',
   DumbbellChart: '610:6237',
@@ -372,12 +374,15 @@ const figmaNodeIdByComponent = {
   FeatureGrid: undefined,
   Field: '14:22',
   FieldError: '508:5',
+  FieldGroup: undefined,
   FileUpload: '290:22',
   FilterBar: '610:3427',
   FloatingBadge: '272:39',
   Form: '513:30',
+  FormActions: undefined,
   FormattedDate: '259:6',
   FormattedNumber: undefined,
+  FormSection: undefined,
   FunnelChart: '610:5903',
   GradientDivider: '250:7',
   Graphic: '610:1670',
@@ -733,10 +738,15 @@ export const componentCollections: ComponentCollection[] = [
     ]
   },
   {
+    title: 'Form layout',
+    description: 'Give a form its own look, group related fields, split long forms and present choices.',
+    names: ['Form', 'FieldGroup', 'FormSection', 'FormActions', 'ChoiceList', 'RadioCard', 'CheckboxCard']
+  },
+  {
     title: 'Dots',
     description:
-      'Use one dot style for backgrounds, waiting, results and small marks, with a control that pauses the page’s motion.',
-    names: ['DotField', 'DotSurface', 'DotStatus', 'DotShape', 'MotionToggle']
+      'Use one dot style for backgrounds, waiting, covered content, results and small marks, with a control that pauses the page’s motion.',
+    names: ['DotField', 'DotSurface', 'DotVeil', 'DotStatus', 'DotShape', 'MotionToggle']
   },
   {
     title: 'Assistant conversations',
@@ -1113,6 +1123,10 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Enter, Space', 'Request more items, or retry after an error. Focus stays on the button while loading.'],
     ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']
   ),
+  DotVeil: keyboardRows(
+    ['Tab', 'Focus the button. While the veil is closed, links and controls under it are skipped.'],
+    ['Enter, Space', 'Show or hide the content. Focus stays on the button.']
+  ),
   MotionToggle: keyboardRows(['Enter, Space', 'Pause or resume every Lumen animation on the page.']),
   WorldMap: keyboardRows(
     ['Tab', 'Focus the country picker.'],
@@ -1378,6 +1392,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after the reveal state changes. The event never includes the value.'
   },
   {
+    detail: 'LumenDotVeilChangeDetail: { open: boolean }',
+    name: 'ui:dot-veil-change',
+    target: 'DotVeil root ([data-ui-dot-veil] or lumen-dot-veil)',
+    when: 'Bubbles after the button, or a press on the dots, shows or hides the content. Opening the veil from code does not fire it. React uses onOpenChange instead.'
+  },
+  {
     detail: 'LumenInlineEditChangeDetail: { name: string, previousValue: string, value: string, revert(): void }',
     name: 'ui:inline-edit-change',
     target: 'InlineEdit root ([data-ui-inline-edit] or lumen-inline-edit)',
@@ -1588,6 +1608,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   Heatmap: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   RangeChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   AttachmentPreview: runtimeEvents.filter(event => event.name === 'ui:attachment-preview-change'),
+  DotVeil: runtimeEvents.filter(event => event.name === 'ui:dot-veil-change'),
   MotionToggle: runtimeEvents.filter(event => event.name === 'ui:motion-change'),
   WorldMap: [
     {
@@ -2265,9 +2286,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"outline" | "soft"',
+      '"outline" | "soft" | "tile" | "chip"',
       '"outline"',
-      'Sets the unselected surface; selection remains visible through the native indicator and border.'
+      'outline and soft set the unselected surface. tile stacks a large icon over the text. chip is a compact pill for a label and an icon, whose fill shows the selection. All of them keep the native checkbox.'
     ),
     apiRow(
       'icon / icon slot',
@@ -2311,9 +2332,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"outline" | "soft"',
+      '"outline" | "soft" | "tile" | "chip"',
       '"outline"',
-      'Sets the unselected surface without replacing native radio selection behavior.'
+      'outline and soft set the unselected surface. tile stacks a large icon over the text. chip is a compact pill for a label and an icon, whose fill shows the selection. All of them keep the native radio.'
     ),
     apiRow(
       'icon / icon slot',
@@ -3375,7 +3396,7 @@ const apiReferenceByComponent = {
       'routes',
       'readonly LumenWorldMapRoute[]',
       '[]',
-      'Lines between places as { from, to, status, label, id }. A place is the id of a country in countries, or { label, latitude, longitude }. A planned route is dotted and a done route is solid; planned is the default. Screen readers get the routes as a list. Elements accepts a property or a JSON attribute.'
+      'Lines between places as { from, to, status, label, id }. A place is the id of a country in countries, or { label, latitude, longitude }. A planned route is dotted and a done route is solid; planned is the default. With animated="assemble" on a dotted map, the dots of a planned route move along it and a done route stays still. Screen readers get the routes as a list. Elements accepts a property or a JSON attribute.'
     ),
     apiRow(
       'routeLabels',
@@ -3388,7 +3409,7 @@ const apiReferenceByComponent = {
       'animated',
       'boolean | "assemble"',
       'true',
-      'Enables motion. "assemble" gathers dots into the countries the first time a dotted map is seen and sends a ripple from each chosen country. Reduced motion shows the finished map.'
+      'Enables motion. "assemble" gathers dots into the countries the first time a dotted map is seen, sends a ripple from each chosen country and moves the dots of planned routes. Those keep moving, so add a MotionToggle to the page. Reduced motion shows the finished map.'
     ),
     apiRow(
       'onCountrySelect',
@@ -3633,6 +3654,12 @@ const apiReferenceByComponent = {
   Field: [
     apiRow('controlId', 'string', '-', 'Connects the field to a control elsewhere in the field root.'),
     apiRow('describedBy', 'space-separated ids', '-', 'Adds ids to the control aria-describedby value.'),
+    apiRow(
+      'span',
+      '"full" | "half" | "third"',
+      '"full"',
+      'Share of the row inside a FieldGroup. Elements uses data-ui-field-span on lumen-field.'
+    ),
     apiRow('data-ui-form', 'boolean attribute', '-', 'Opts a form into native Constraint Validation API enhancement.'),
     apiRow(
       'data-error-required, data-error-pattern, data-error-min, data-error-max, data-error-custom',
@@ -6078,6 +6105,41 @@ const apiReferenceByComponent = {
     ),
     apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
   ],
+  DotVeil: [
+    apiRow(
+      'children / default slot',
+      'content',
+      'required',
+      'The spoiler, code or answer to cover. The dots follow its text and pictures. It stays in the page source, so the veil hides it from view and does not protect it.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      'required',
+      'Names what the veil covers, such as "the ending". The button then reads "Show the ending" or "Hide the ending".'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenDotVeilLabels>',
+      '"Show {label}", "Hide {label}"',
+      'Replaces the show and hide text of the button. {label} stands for the label. Elements uses show-label and hide-label.'
+    ),
+    apiRow(
+      'open',
+      'boolean',
+      'false',
+      'Shows the content. In Astro it is the starting state. In React it controls the veil. In Elements the attribute and property follow the button.'
+    ),
+    apiRow('defaultOpen', 'boolean', 'false', 'Shows the content from the start when open is not set.', ['react']),
+    apiRow(
+      'onOpenChange',
+      '(open: boolean) => void',
+      '-',
+      'Runs when the button, or a press on the dots, asks for a change. Update open from it. Astro and Elements emit ui:dot-veil-change.',
+      ['react']
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"neutral"', 'Chooses the theme color the dots use.')
+  ],
   DotStatus: [
     apiRow(
       'status',
@@ -6878,7 +6940,113 @@ const apiReferenceByComponent = {
       'true',
       'Enables Lumen constraint-validation enhancement. An invalid submit focuses the first invalid control, or a visible ErrorSummary in Astro. The browser validation bubble appears only when that control has no visible FieldError message.'
     ),
-    apiRow('status', '"idle" | "submitting" | "success" | "error"', '"idle"', 'Exposes submission state and aria-busy.')
+    apiRow(
+      'status',
+      '"idle" | "submitting" | "success" | "error"',
+      '"idle"',
+      'Exposes submission state and aria-busy.'
+    ),
+    apiRow(
+      'fieldVariant',
+      '"outline" | "filled" | "underline" | "quiet"',
+      '-',
+      'Sets the look of every field in the form. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; In Elements, put it on the native form. The nearest container wins.'
+    ),
+    apiRow(
+      'labelPlacement',
+      '"top" | "inside" | "start"',
+      '-',
+      'Puts labels above their field, inside its frame or beside it. start moves labels back on top in narrow containers. Any other container takes data-ui-label-placement; in Elements, put it on the native form.'
+    )
+  ],
+  FieldGroup: [
+    apiRow(
+      'legend',
+      'string | ReactNode / legend slot',
+      '-',
+      'Names the group. Without it, pass aria-label or aria-labelledby.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'children / default slot',
+      'Field',
+      'required',
+      'The fields to join. Give a Field span="half" or span="third" to share a row; a row holds six sixths.'
+    ),
+    apiRow(
+      'field-group-legend, field-group-fields',
+      'data-slot children',
+      'required',
+      'Author both parts as children, and point aria-labelledby at the legend.',
+      ['elements']
+    )
+  ],
+  FormSection: [
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the section and labels its region.', [
+      'astro',
+      'react'
+    ]),
+    apiRow(
+      'description',
+      'string | ReactNode / description slot',
+      '-',
+      'Supporting sentence under the title. It sits beside the fields when the section is at least 40rem wide.',
+      ['astro', 'react']
+    ),
+    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '2', 'Sets the heading element of the title.', ['astro', 'react']),
+    apiRow('children / default slot', 'Field, FieldGroup or ChoiceList', 'required', 'The fields of this section.'),
+    apiRow(
+      'form-section-header, form-section-title, form-section-description, form-section-fields',
+      'data-slot children',
+      'required',
+      'Author the parts as children, and point aria-labelledby at the title.',
+      ['elements']
+    )
+  ],
+  FormActions: [
+    apiRow(
+      'status',
+      'string | ReactNode / status slot',
+      '-',
+      'Short state before the buttons, such as "Unsaved changes". Changes are announced politely. Pass an empty string while there is nothing to say, so the live region already exists.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'sticky',
+      'boolean',
+      'false',
+      'Keeps the row at the bottom of the viewport while a long form scrolls. Set --ui-form-actions-background when the form is on a colored surface.'
+    ),
+    apiRow('children / default slot', 'Button', 'required', 'The actions, with the primary one last.'),
+    apiRow(
+      'form-actions-status',
+      'data-slot child',
+      '-',
+      'An optional first child with role="status" for the state text.',
+      ['elements']
+    )
+  ],
+  ChoiceList: [
+    apiRow(
+      'legend',
+      'string | ReactNode / legend slot',
+      '-',
+      'The question or name of the choices. Without it, pass aria-label or aria-labelledby.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'children / default slot',
+      'RadioCard | CheckboxCard',
+      'required',
+      'One card per row. Radio cards share a name; the native inputs keep their keyboard behavior.'
+    ),
+    apiRow(
+      'choice-list-legend, choice-list-items',
+      'data-slot children',
+      'required',
+      'Author both parts as children, and point aria-labelledby at the legend.',
+      ['elements']
+    )
   ],
   Grid: [
     apiRow('as', '"div" | "ol" | "section" | "ul"', '"div"', 'Changes the semantic root.'),
@@ -6979,6 +7147,12 @@ const apiReferenceByComponent = {
       'string, number',
       '-, 8',
       'Sets the fixed placeholder shown while hidden. The mask never reflects the length of the secret. Elements uses mask and mask-length.'
+    ),
+    apiRow(
+      'dots',
+      'boolean',
+      'false',
+      'Draws the mask as loose dots that clear when the value is revealed. They take the place of the mask characters, so mask and maskLength set their width and they say nothing about the length of the secret.'
     ),
     apiRow(
       'labels',
@@ -7754,6 +7928,31 @@ const apiReferenceByComponent = {
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
+  Form: {
+    when: 'Use around fields that submit together. Set fieldVariant and labelPlacement here once, so every field in the form shares one look.',
+    distinction:
+      'Outline suits most forms. Use filled for short public forms, underline for editorial pages, and quiet only for editing content that already exists, because an empty quiet field is hard to find.'
+  },
+  FieldGroup: {
+    when: 'Use for a few short fields people read as one thing, such as card details, an address or a date range.',
+    distinction:
+      'Use FormSection to split a long form into titled parts, and InputGroup to attach a prefix, unit or button to a single input.'
+  },
+  FormSection: {
+    when: 'Use in settings and long forms where each part needs a title and a sentence of context.',
+    distinction:
+      'Use SettingsRow when each setting is one control that applies on its own, and FieldGroup for short fields that belong in one frame.'
+  },
+  FormActions: {
+    when: 'Use as the last child of a form for its submit and cancel buttons. Add sticky when the form is taller than the screen.',
+    distinction:
+      'Use DialogFooter inside a Dialog and SelectionBar for actions on selected rows. FormActions only lays out buttons; saving stays in your form.'
+  },
+  ChoiceList: {
+    when: 'Use for three or more options that need a description, such as plans, delivery methods or permissions.',
+    distinction:
+      'Use tile cards when a picture helps people choose, chip cards for short labels, and Select when the list is long and needs no description.'
+  },
   Particles: {
     when: 'Keep it only where a Lumen 7 page already uses it. It is deprecated, and it still works for the rest of Lumen 7.',
     distinction:
@@ -7768,6 +7967,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use when one object takes a moment to appear or be confirmed, such as adding a payment card, importing a file or issuing a ticket.',
     distinction:
       'Use Skeleton for page content that loads in ordinary requests, Progress when you can measure the task, and DotStatus for a small indicator. Always pass a label, because the dots alone say nothing to a screen reader.'
+  },
+  DotVeil: {
+    when: 'Use to keep a spoiler, a quiz answer or a guest Wi-Fi password out of view until someone asks for it.',
+    distinction:
+      'It hides content from view and does not protect it, because the page contains it. Use SecretValue for a value that must not be in the page, Collapsible for extra detail that needs no cover, and DotSurface for content that is still loading.'
   },
   DotStatus: {
     when: 'Use for a short task that ends in success or failure, such as saving, syncing or verifying, inside a button, a row or a card.',
@@ -7802,7 +8006,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   SecretValue: {
     when: 'Use to show a stored credential, PIN, or key that people reveal only when needed. Load the value on reveal so the page source never contains it; the hidden state removes it from the DOM and accessibility tree.',
     distinction:
-      'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
+      'Use PasswordField when people enter a secret, and DotVeil for page content that only needs to stay out of view. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners. Set dots to draw the mask as loose dots.'
   },
   InlineEdit: {
     when: 'Use to change one value where people read it, such as a project name or description on a details page. Each save is its own change, and focus returns to Edit afterward.',
@@ -8562,6 +8766,16 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
       text: 'Set the status and label attributes on lumen-dot-surface as your request changes. Its children stay in place.'
     }
   ],
+  DotVeil: [
+    {
+      framework: 'React',
+      text: 'DotVeil keeps its own state. Use defaultOpen for the starting state, or open with onOpenChange when your state decides.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Set label on lumen-dot-veil, and show-label or hide-label to replace the button text. Its children move inside the covered part, and the open attribute follows the button.'
+    }
+  ],
   MotionToggle: [
     {
       framework: 'React',
@@ -9051,6 +9265,30 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Groups labels, controls, descriptions, and errors.',
       '<Field><Label for="email">Email</Label><Input id="email" type="email" /></Field>'
+    ],
+    [
+      'FieldGroup',
+      'Forms',
+      'Joins related fields, such as card number, expiry and code, in one frame.',
+      '<FieldGroup legend="Card details"><Field><Label for="card-number">Card number</Label><Input id="card-number" name="number" /></Field><Field span="half"><Label for="card-expiry">Expiry</Label><Input id="card-expiry" name="expiry" /></Field><Field span="half"><Label for="card-code">Code</Label><Input id="card-code" name="code" /></Field></FieldGroup>'
+    ],
+    [
+      'FormSection',
+      'Forms',
+      'Titles a part of a form and sets its description beside the fields when there is room.',
+      '<FormSection title="Profile" description="People see this on your public page."><Field><Label for="display-name">Display name</Label><Input id="display-name" name="name" /></Field></FormSection>'
+    ],
+    [
+      'FormActions',
+      'Forms',
+      'Closes a form with its buttons and an optional announced status, and can stick to the viewport.',
+      '<FormActions status="Unsaved changes"><Button type="reset" variant="ghost">Discard</Button><Button type="submit">Save changes</Button></FormActions>'
+    ],
+    [
+      'ChoiceList',
+      'Forms',
+      'Shows checkbox or radio cards as rows in one frame under a shared question.',
+      '<ChoiceList legend="Delivery"><RadioCard name="delivery" value="standard" label="Standard" description="Arrives in 3 to 5 days." /><RadioCard name="delivery" value="express" label="Express" description="Arrives tomorrow." /></ChoiceList>'
     ],
     [
       'FieldError',
@@ -9672,6 +9910,12 @@ export const componentDocs: ComponentDoc[] = (
       'Feedback',
       'Scatters a card or panel into dots while it is pending and settles them into the finished content.',
       '<DotSurface status="pending" label="Adding your card"><Card>Lumen Pay •••• 4821</Card></DotSurface>'
+    ],
+    [
+      'DotVeil',
+      'Data display',
+      'Covers a spoiler, a code or an answer with loose dots until someone asks for it. It hides content from view and does not protect it.',
+      '<DotVeil label="the ending"><p>The butler did it.</p></DotVeil>'
     ],
     [
       'MotionToggle',

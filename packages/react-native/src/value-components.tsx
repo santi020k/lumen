@@ -13,6 +13,7 @@ import {
 import { Circle, Svg } from 'react-native-svg'
 
 import { type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
+import { LumenFieldLayout } from './field-layout.js'
 import { resolveLumenGaugeArcs } from './gauge-recipes.js'
 import { LumenListBoxOptionRow, LumenListBoxPanel } from './list-box.js'
 import { lumenListBoxMetrics } from './list-box-recipes.js'
@@ -74,16 +75,25 @@ const LumenPickerControl = <Value extends number | string>({
   const menuVisible = controlEnabled && expanded
 
   return (
-    <View ref={ref} {...props} style={[{ gap: theme.spacing.xs }, style]}>
-      <Text
-        style={{
-          color: theme.colors.ink,
-          fontSize: theme.fontSizes.sm,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight']
-        }}
-      >
-        {label}
-      </Text>
+    <LumenFieldLayout
+      ref={ref}
+      {...props}
+      gap={theme.spacing.xs}
+      label={caption => (
+        <Text
+          numberOfLines={caption ? 1 : undefined}
+          style={{
+            color: theme.colors.ink,
+            fontSize: theme.fontSizes.sm,
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            ...caption
+          }}
+        >
+          {label}
+        </Text>
+      )}
+      style={style}
+    >
       <View style={{ gap: lumenListBoxMetrics.offset }}>
         <LumenTreeFieldTrigger
           accessibilityHint={validation.hint}
@@ -127,7 +137,7 @@ const LumenPickerControl = <Value extends number | string>({
           </LumenListBoxPanel>
         ) : null}
       </View>
-    </View>
+    </LumenFieldLayout>
   )
 }
 

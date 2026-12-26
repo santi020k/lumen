@@ -1,7 +1,5 @@
 package com.santi020k.lumen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -19,6 +17,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
@@ -71,17 +70,55 @@ fun LumenMentions(
         insertLumenMention(value, current, trigger)?.let(onValueChange)
     }
     val colors = LocalLumenTheme.current.colors
-    val frame = lumenFieldFrame()
+    val look = lumenFieldLook()
+    val cell = rememberLumenFieldCell(look)
+    val frame = lumenFieldFrame(look)
     val chrome = lumenFieldChrome(colors, enabled = !disabled, readOnly = readOnly, invalid = !valid, focused = focused,
-        restBorderWidth = frame.restBorderWidth)
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LumenFieldGap)) {
-        LumenFieldLabel(label)
+        restBorderWidth = frame.restBorderWidth, look = look)
+    val valueTop = with(LocalDensity.current) { lumenInsideValueTop(singleLine = false) }
+    LumenFieldStateReport(cell, focused = !disabled && focused, invalid = !valid, muted = !editable)
+    LumenTriggerFieldStack(
+        label = label,
+        look = look,
+        modifier = modifier.fillMaxWidth().lumenFieldCell(cell),
+        below = {
+            if (!valid) LumenFieldMessage(labels.invalid, isError = true)
+            when (status) {
+                LumenMentionsStatus.Loading -> LumenFieldMessage(labels.loading, isError = false)
+                LumenMentionsStatus.Error -> LumenFieldMessage(labels.error, isError = true)
+                LumenMentionsStatus.Ready -> Unit
+            }
+            if (query != null) {
+                LumenListSurface {
+                    if (matches.isEmpty()) {
+                        LumenListStatus(labels.empty, announce = false)
+                    } else {
+                        LumenListSectionHeader(labels.suggestions)
+                        matches.forEach { option ->
+                            LumenListOption(
+                                label = option.label,
+                                onClick = { insert(option.id) },
+                                enabled = !option.disabled,
+                                highlighted = option.id == active?.id
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    ) {
         BasicTextField(
             state = nativeValue, enabled = !disabled, readOnly = readOnly,
             textStyle = lumenTextStyle(16.sp, lineHeight = 24.sp).copy(color = chrome.text),
             cursorBrush = SolidColor(if (valid) colors.brand else colors.danger),
             modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp)
-                .lumenFieldChrome(chrome, frame).padding(LumenSpacing.Md)
+                .lumenFieldChrome(chrome, frame)
+                .padding(
+                    start = look.horizontalPadding,
+                    top = if (look.labelInside) valueTop else LumenSpacing.Md,
+                    end = look.horizontalPadding,
+                    bottom = if (look.labelInside) LumenInsideLabelInset else LumenSpacing.Md
+                )
                 .semantics { contentDescription = if (readOnly) "$label, ${labels.readOnly}" else label
                     if (!valid) error(labels.invalid) }
                 .onFocusChanged {
@@ -107,28 +144,5 @@ fun LumenMentions(
                     }
                 }
         )
-        if (!valid) LumenFieldMessage(labels.invalid, isError = true)
-        when (status) {
-            LumenMentionsStatus.Loading -> LumenFieldMessage(labels.loading, isError = false)
-            LumenMentionsStatus.Error -> LumenFieldMessage(labels.error, isError = true)
-            LumenMentionsStatus.Ready -> Unit
-        }
-        if (query != null) {
-            LumenListSurface {
-                if (matches.isEmpty()) {
-                    LumenListStatus(labels.empty, announce = false)
-                } else {
-                    LumenListSectionHeader(labels.suggestions)
-                    matches.forEach { option ->
-                        LumenListOption(
-                            label = option.label,
-                            onClick = { insert(option.id) },
-                            enabled = !option.disabled,
-                            highlighted = option.id == active?.id
-                        )
-                    }
-                }
-            }
-        }
     }
 }

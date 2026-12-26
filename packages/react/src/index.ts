@@ -34,12 +34,15 @@ export {
   DotStatus,
   type DotStatusProps,
   DotSurface,
-  type DotSurfaceProps
+  type DotSurfaceProps,
+  DotVeil,
+  type DotVeilProps
 } from './dots.js'
 export * from './editable-records.js'
 export { IconButton, type IconButtonProps } from './editorial-controls.js'
 export * from './error-boundary.js'
 export * from './expanded-charts.js'
+export * from './form-layout.js'
 export * from './form-workflow.js'
 export { HeadingAnchor, type HeadingAnchorProps } from './heading-anchor.js'
 export * from './hooks.js'

@@ -4,17 +4,29 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/form.css'
 
-import type { LumenFormStatus } from '@santi020k/lumen-core'
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenFormAppearance,
+  type LumenFormStatus,
+  resolveLumenAstroProps,
+  resolveLumenFormAppearance
+} from '@santi020k/lumen-core'
 
-interface Props extends HTMLAttributes<'form'> {
+interface Props extends HTMLAttributes<'form'>, LumenFormAppearance {
   class?: string | null
   className?: string
   enhance?: boolean
   status?: LumenFormStatus
 }
 
-const { class: classProp = '', className = '', enhance = true, status = 'idle', ...rest } = Astro.props
+const {
+  class: classProp = '',
+  className = '',
+  enhance = true,
+  fieldVariant,
+  labelPlacement,
+  status = 'idle',
+  ...rest
+} = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-form'], classProp, className)
 ---
@@ -24,6 +36,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-form'], cla
   class:list={classList}
   data-status={status}
   data-ui-form={enhance ? true : undefined}
+  {...resolveLumenFormAppearance({ fieldVariant, labelPlacement })}
   {...passthrough}
 >
   <slot />

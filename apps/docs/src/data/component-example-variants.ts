@@ -12,6 +12,17 @@ export interface ComponentExampleVariant {
 
 /** Extra live examples shown after a component's main example, each with its own framework code. */
 export const componentExampleVariants: Readonly<Partial<Record<string, readonly ComponentExampleVariant[]>>> = {
+  CheckboxCard: [
+    {
+      example: 'CheckboxCardChip',
+      id: 'checkbox-card-chip',
+      title: 'Chips',
+      description: [
+        { code: 'variant="chip"' },
+        ' shows short labels as pills. Each one keeps its native checkbox, so Tab and Space still work and the fill is never the only state a screen reader gets.'
+      ]
+    }
+  ],
   DataTable: [
     {
       example: 'DataTableStates',
@@ -70,6 +81,40 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
         ' for Wi-Fi so the password stays out of the text on the page. ',
         { code: 'createLumenQRCode' },
         ' returns the same drawing as an SVG file, logo included.'
+      ]
+    }
+  ],
+  Form: [
+    {
+      example: 'FormFieldVariants',
+      id: 'form-field-variants',
+      title: 'Four looks',
+      description: [
+        'Set ',
+        { code: 'fieldVariant' },
+        ' on the form and every field follows, including selects, dates, phone numbers and passwords. Use ',
+        { code: 'quiet' },
+        ' only for editing content that already exists, because an empty quiet field is hard to find.'
+      ]
+    },
+    {
+      example: 'FormLabelPlacement',
+      id: 'form-label-placement',
+      title: 'Label placement',
+      description: [
+        { code: 'labelPlacement' },
+        ' moves labels inside the frame or beside the field. Labels stay visible while people type, and side labels go back on top in narrow containers.'
+      ]
+    }
+  ],
+  RadioCard: [
+    {
+      example: 'RadioCardTile',
+      id: 'radio-card-tile',
+      title: 'Tiles',
+      description: [
+        { code: 'variant="tile"' },
+        ' stacks a large icon over the text. Put tiles in a Grid so they line up and wrap on phones.'
       ]
     }
   ],
@@ -164,6 +209,33 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       ]
     }
   ],
+  SecretValue: [
+    {
+      example: 'SecretValueDots',
+      id: 'secret-value-dots',
+      title: 'Draw the mask in dots',
+      description: [
+        { code: 'dots' },
+        ' draws the mask as loose dots that clear when the value is revealed. The value is still requested only then. Set the width with ',
+        { code: 'mask' },
+        ' or ',
+        { code: 'maskLength' },
+        ', which say nothing about the length of the value.'
+      ]
+    }
+  ],
+  DotVeil: [
+    {
+      example: 'DotVeilWifi',
+      id: 'dot-veil-wifi',
+      title: 'Cover a Wi-Fi password',
+      description: [
+        'Keep a guest password off a shared screen until someone asks for it. The veil hides it from view and does not protect it, because the page contains it. Use ',
+        { code: 'SecretValue' },
+        ' for a value that must not be in the page.'
+      ]
+    }
+  ],
   WorldMap: [
     {
       example: 'WorldMapAssemble',
@@ -180,7 +252,9 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       title: 'Draw routes',
       description: [
         { code: 'routes' },
-        ' connects countries or coordinates. Planned routes are dotted and done routes are solid. Screen readers get them as a list, and Astro needs no JavaScript for them.'
+        ' connects countries or coordinates. Planned routes are dotted and done routes are solid. With ',
+        { code: 'animated="assemble"' },
+        ', the dots of a planned route move along it and a done route stays still. Screen readers get the routes as a list, and Astro shows the lines without JavaScript.'
       ]
     }
   ]

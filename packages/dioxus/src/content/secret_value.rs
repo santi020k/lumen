@@ -10,6 +10,7 @@ use dioxus::prelude::*;
 use super::copy::CopyAction;
 use crate::class::compose;
 use crate::hooks::use_unique_id;
+use crate::motion::{DotCanvas, use_dot_canvas};
 use crate::{Button, ButtonSize, ButtonVariant, Spinner};
 
 /// What a [`SecretValue`] shows.
@@ -157,6 +158,10 @@ pub struct SecretValueProps {
     pub mask: Option<String>,
     /// Number of mask characters, 1 to 64. Defaults to 8.
     pub mask_length: Option<u32>,
+    /// Draws the mask as loose dots that clear when the value is revealed. They cover the mask
+    /// characters, so they say nothing about the value. Dioxus Native shows the characters.
+    #[props(default)]
+    pub dots: bool,
     /// Text of the actions and announcements.
     #[props(default)]
     pub labels: SecretValueLabels,
@@ -180,6 +185,7 @@ pub struct SecretValueProps {
 /// selection can reach it.
 #[component]
 pub fn SecretValue(props: SecretValueProps) -> Element {
+    let canvas = use_dot_canvas(props.dots.then_some(DotCanvas::Secret));
     let id = use_unique_id();
     let label_id = format!("{id}-label");
     let display_id = format!("{id}-display");
@@ -322,8 +328,10 @@ pub fn SecretValue(props: SecretValueProps) -> Element {
             aria_busy: (current == SecretValueState::Loading).then_some("true"),
             aria_labelledby: label_id.clone(),
             class,
+            "data-mask": props.dots.then_some("dots"),
             "data-slot": "secret-value",
             "data-state": current.as_str(),
+            "data-ui-dots-root": canvas,
             "data-ui-owner": "dioxus",
             "data-ui-secret-value": "",
             role: "group",

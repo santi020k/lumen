@@ -2677,6 +2677,35 @@ mod examples {
         }
     }
 
+    mod inputs_choice_list {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut delivery = use_signal(|| "standard".to_string());
+
+            rsx! {
+                RadioGroup {
+                    name: "delivery",
+                    on_value_change: move |next| delivery.set(next),
+                    value: delivery(),
+                    ChoiceList { legend: "Delivery",
+                        RadioCard { description: "4 to 6 business days", label: "Standard", value: "standard" }
+                        RadioCard { description: "Next business day", label: "Express", value: "express" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the ChoiceList example rendered nothing");
+        }
+    }
+
     mod inputs_combobox {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;
@@ -2733,6 +2762,38 @@ mod examples {
         }
     }
 
+    mod inputs_field_group {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                FieldGroup { legend: "Card details",
+                    Field { control_id: "card-number",
+                        Label { r#for: "card-number", "Card number" }
+                        Input { id: "card-number", inputmode: "numeric", name: "number" }
+                    }
+                    Field { control_id: "card-expiry", span: FieldSpan::Half,
+                        Label { r#for: "card-expiry", "Expiry" }
+                        Input { id: "card-expiry", name: "expiry", placeholder: "MM/YY" }
+                    }
+                    Field { control_id: "card-code", span: FieldSpan::Half,
+                        Label { r#for: "card-code", "Security code" }
+                        Input { id: "card-code", inputmode: "numeric", name: "code" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FieldGroup example rendered nothing");
+        }
+    }
+
     mod inputs_form {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;
@@ -2759,6 +2820,62 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the Form example rendered nothing");
+        }
+    }
+
+    mod inputs_form_actions {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut dirty = use_signal(|| false);
+
+            rsx! {
+                Form { oninput: move |_| dirty.set(true),
+                    Field { control_id: "nickname",
+                        Label { r#for: "nickname", "Nickname" }
+                        Input { id: "nickname", name: "nickname" }
+                    }
+                    FormActions { status: if dirty() { "Unsaved changes" } else { "" }, sticky: true,
+                        Button { r#type: "reset", variant: ButtonVariant::Ghost, "Discard" }
+                        Button { r#type: "submit", "Save changes" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FormActions example rendered nothing");
+        }
+    }
+
+    mod inputs_form_section {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                FormSection {
+                    description: "People see this on your public page.",
+                    title: "Profile",
+                    Field { control_id: "display-name",
+                        Label { r#for: "display-name", "Display name" }
+                        Input { id: "display-name", name: "display_name" }
+                    }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the FormSection example rendered nothing");
         }
     }
 
@@ -3884,6 +4001,27 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the DotSurface example rendered nothing");
+        }
+    }
+
+    mod motion_dot_veil {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotVeil { label: "the ending",
+                    p { "The lighthouse keeper wrote every letter." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotVeil example rendered nothing");
         }
     }
 

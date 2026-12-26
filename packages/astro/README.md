@@ -447,6 +447,23 @@ import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lume
 reset, and no-JavaScript submission. Compose it with `Field`, `Label`, `FieldError`, and
 `ErrorSummary`.
 
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and
+`labelPlacement` (`top`, `inside` or `start`). Another container takes `data-ui-field-variant` and
+`data-ui-label-placement`. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
+rows. None of them needs JavaScript. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```astro
+<Form fieldVariant="filled" labelPlacement="inside">
+  <FieldGroup legend="Card details">
+    <Field><Label for="number">Card number</Label><Input id="number" name="number" /></Field>
+    <Field span="half"><Label for="expiry">Expiry</Label><Input id="expiry" name="expiry" /></Field>
+    <Field span="half"><Label for="code">Code</Label><Input id="code" name="code" /></Field>
+  </FieldGroup>
+  <FormActions><Button type="submit">Pay</Button></FormActions>
+</Form>
+```
+
 With `UIPrimitives` mounted, an invalid submit fills each `FieldError` and focuses a visible
 `ErrorSummary` or the first invalid control. The browser's own validation bubble appears only for a
 control whose `FieldError` shows no message, so the two never repeat each other.
@@ -937,8 +954,8 @@ System reduced motion shortens both panel and backdrop transitions.
 
 ## Dots and pausing motion
 
-`DotField`, `DotSurface` and `DotShape` draw a lattice of dots that `UIPrimitives` animates, and
-`DotStatus` is a loader that settles into a check or a cross with CSS alone. Each one shows a CSS
+`DotField`, `DotSurface`, `DotVeil` and `DotShape` draw a lattice of dots that `UIPrimitives` animates,
+and `DotStatus` is a loader that settles into a check or a cross with CSS alone. Each one shows a CSS
 lattice, its text or its content without JavaScript. Change `data-status` and the text of
 `[data-slot="dot-surface-status"]` to move a rendered surface on:
 
@@ -962,6 +979,15 @@ import { DotSurface } from '@santi020k/lumen-astro'
     if (status) status.textContent = 'Card added'
   })
 </script>
+```
+
+`DotVeil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It hides
+content from view and does not protect it, because the page contains it; use
+[`SecretValue`](#secret-values) for a value that must not be in the page. `label` completes the "Show"
+and "Hide" button, `open` starts it open, and `ui:dot-veil-change` reports `detail.open`:
+
+```astro
+<DotVeil label="the ending"><p>The keeper wrote every letter herself.</p></DotVeil>
 ```
 
 `MotionToggle` pauses motion on the whole page and saves the choice. Pass
@@ -1520,7 +1546,8 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 `value` requires `embedValue`, which writes the value into page source inside an inert template;
 use it only for values every viewer may read. Loaded values are discarded on hide unless
 `cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
-value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners. `dots`
+draws the mask as loose dots, as wide as `mask` or `maskLength` makes it.
 
 ## Seat maps
 
@@ -1824,7 +1851,8 @@ The component bundles its resize behavior; `UIPrimitives` is not required for th
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Adopted maps emit selection events in their current document; reinitialization follows
 interaction mode changes without duplicating listeners or resetting zoom. Import geography explicitly from
@@ -1998,7 +2026,7 @@ import { Icon, RadioCard, RadioGroup } from '@santi020k/lumen-astro'
 ```
 
 Use `CheckboxGroup` and `CheckboxCard` for independent choices. Both cards support `outline`
-(default) and `soft` variants, `disabled`, `required`, `invalid`, and native input attributes.
+(default), `soft`, `tile` (a large icon over the text) and `chip` (a pill for a short label) variants, `disabled`, `required`, `invalid`, and native input attributes.
 Associate an external error with `aria-describedby`. The `class`/`className` styles the card;
 `id`, ARIA and remaining input attributes reach the native input. The named `icon` slot is
 hidden from assistive technology, and the default slot contains non-interactive metadata.

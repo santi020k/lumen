@@ -18,15 +18,14 @@ const importsFor = (name: string) => {
 
 test('gives shared button dependencies the same module IDs and preserves adapter overrides', () => {
   const button = importsFor('button')
-  const device = importsFor('device-frame')
+  const amount = importsFor('amount-field')
 
   expect(button).toHaveLength(2)
   expect(button[0]).toContain('/styles/parts/button.css')
   expect(importsFor('share-links').slice(0, button.length)).toEqual(button)
-  expect(device).toHaveLength(2)
-  expect(device[0]).toContain('/styles/parts/device-frame.css')
-  expect(device[1]).toContain('/styles/parts/device-frame.css')
-  expect(device[1]).not.toBe(device[0])
+  expect(amount.filter(line => line.includes('/styles/parts/amount-field.css'))).toHaveLength(2)
+  expect(amount.at(-1)).toContain(`${adapter.replaceAll('\\', '/')}/styles/parts/amount-field.css`)
+  expect(importsFor('device-frame')).toHaveLength(1)
 })
 
 test('keeps ordinary stylesheets and unknown entry formats intact', () => {

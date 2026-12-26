@@ -18,15 +18,26 @@ use crate::form::native_check_indicator;
 use crate::hooks::use_controllable;
 use crate::overlay::focus_element;
 
-/// Group state that the checkboxes inside a [`CheckboxGroup`] read.
+/// State of the enclosing [`CheckboxGroup`] or [`ChoiceList`](crate::ChoiceList) that the
+/// checkboxes and cards inside it read.
 #[derive(Clone, Copy)]
 struct CheckboxGroupContext {
     disabled: Memo<bool>,
 }
 
-/// Whether the enclosing [`CheckboxGroup`] is disabled. Subscribes the caller.
+/// Whether the enclosing [`CheckboxGroup`] or [`ChoiceList`](crate::ChoiceList) is disabled.
+/// Subscribes the caller.
 pub(crate) fn use_checkbox_group_disabled() -> bool {
     try_use_context::<CheckboxGroupContext>().is_some_and(|group| *group.disabled.read())
+}
+
+/// Shares a fieldset's `disabled` state with the checkboxes and cards inside it. A disabled outer
+/// fieldset keeps them disabled, as it does in browsers.
+pub(crate) fn use_checkbox_group_provider(disabled: bool) {
+    let disabled = use_checkbox_group_disabled() || disabled;
+    let disabled = use_memo(use_reactive((&disabled,), |(disabled,)| disabled));
+
+    use_context_provider(|| CheckboxGroupContext { disabled });
 }
 
 /// Props for [`CheckboxGroup`].
@@ -60,8 +71,7 @@ pub struct CheckboxGroupProps {
 /// A fieldset without a frame that groups related checkboxes under one legend.
 #[component]
 pub fn CheckboxGroup(props: CheckboxGroupProps) -> Element {
-    let disabled = use_memo(use_reactive((&props.disabled,), |(disabled,)| disabled));
-    use_context_provider(|| CheckboxGroupContext { disabled });
+    use_checkbox_group_provider(props.disabled);
 
     let orientation = props.orientation.as_str();
     let orientation_class = format!("ui-checkbox-group--{orientation}");

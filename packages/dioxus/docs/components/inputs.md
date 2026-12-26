@@ -177,7 +177,7 @@ A descriptive checkbox choice drawn as a card: label, optional description, icon
 | `description`                                         | `Option<String>`             | `None`           | Added to the control's `aria-describedby`                                        |
 | `icon`                                                | `Option<Element>`            | `None`           | Decorative, rendered with `aria-hidden="true"`                                   |
 | `children`                                            | `Element`                    | empty            | Non-interactive metadata below the description                                   |
-| `variant`                                             | `CheckboxCardVariant`        | `Outline`        | `Outline` or `Soft`                                                              |
+| `variant`                                             | `CheckboxCardVariant`        | `Outline`        | `Outline`, `Soft`, `Tile`, or `Chip`                                             |
 | `checked` / `default_checked`                         | `Option<bool>` / `bool`      | `None` / `false` | Controlled or uncontrolled state                                                 |
 | `onchange`                                            | `Option<EventHandler<bool>>` | `None`           | Receives the new state                                                           |
 | `name` / `value`                                      | `Option<String>` / `String`  | `None` / `"on"`  | A named, checked, enabled card renders a hidden input                            |
@@ -205,6 +205,10 @@ rsx! {
 
 `class` goes on the card root; every other attribute goes on the control. A click anywhere on the
 card toggles it, and so does Space, on every renderer.
+
+`Tile` stacks the icon over the text and puts the control in the top corner, for a grid of choices.
+`Chip` is a compact pill for a label and an icon, without a description or metadata. Its fill shows
+the selection, and its control stays focusable and exposed to assistive technology.
 
 Deviations from lumen-react: the control is a `<button role="checkbox" class="ui-checkbox">` with
 `aria-checked` instead of a native `<input type="checkbox">`, because Blitz ignores
@@ -261,6 +265,44 @@ all" row from a controlled item with `indeterminate`. `CheckboxGroupItem` render
 `Checkbox`, then the label text; `class` goes on the label and other attributes on the control. A
 click anywhere on the row and Space toggle it on every renderer, which a `Checkbox` inside a plain
 `Label` does not do on Dioxus Native.
+
+## ChoiceList
+
+Shows `CheckboxCard` or `RadioCard` choices as rows in one frame, with the control at the end of
+each row.
+
+| Prop       | Type             | Default | Notes                                                          |
+| ---------- | ---------------- | ------- | -------------------------------------------------------------- |
+| `legend`   | `Option<String>` | `None`  | The question or name of the choices; empty strings are skipped |
+| `disabled` | `bool`           | `false` | Disables the fieldset and the cards inside it                  |
+| `class`    | `Option<String>` | `None`  | Extra classes after `ui-choice-list`                           |
+| `children` | `Element`        | empty   | The cards                                                      |
+
+```rust
+let mut delivery = use_signal(|| "standard".to_string());
+
+rsx! {
+    RadioGroup {
+        name: "delivery",
+        on_value_change: move |next| delivery.set(next),
+        value: delivery(),
+        ChoiceList { legend: "Delivery",
+            RadioCard { description: "4 to 6 business days", label: "Standard", value: "standard" }
+            RadioCard { description: "Next business day", label: "Express", value: "express" }
+        }
+    }
+}
+```
+
+`CheckboxCard`s go straight into the list. `RadioCard`s need a `RadioGroup` around the list, not
+inside it: the group owns the value, and the rows must be direct children of the list. Without a
+`legend`, name the list with `aria_label` or `aria_labelledby`. Other `<fieldset>` attributes pass
+through.
+
+Deviations from lumen-react: `disabled` is a prop, because cards handle clicks on the whole row and
+a raw `disabled` attribute would not stop them. To disable radio choices, set `disabled` on the
+`RadioGroup`, so it doesn't submit its value either. The legend is text, where lumen-react accepts
+any node.
 
 ## Combobox
 
@@ -415,6 +457,42 @@ The summary has `tabindex="-1"`: move focus to it after a failed submission with
 can take focus. Dioxus Native never fires `onmounted`, so focus does not move there.
 The heading is text, where lumen-react accepts any node.
 
+## FieldGroup
+
+Joins related fields in one frame, such as a card number, its expiry, and its code.
+
+| Prop       | Type             | Default | Notes                                            |
+| ---------- | ---------------- | ------- | ------------------------------------------------ |
+| `legend`   | `Option<String>` | `None`  | The name of the group; empty strings are skipped |
+| `class`    | `Option<String>` | `None`  | Extra classes after `ui-field-group`             |
+| `children` | `Element`        | empty   | The `Field`s to join                             |
+
+```rust
+rsx! {
+    FieldGroup { legend: "Card details",
+        Field { control_id: "card-number",
+            Label { r#for: "card-number", "Card number" }
+            Input { id: "card-number", inputmode: "numeric", name: "number" }
+        }
+        Field { control_id: "card-expiry", span: FieldSpan::Half,
+            Label { r#for: "card-expiry", "Expiry" }
+            Input { id: "card-expiry", name: "expiry", placeholder: "MM/YY" }
+        }
+        Field { control_id: "card-code", span: FieldSpan::Half,
+            Label { r#for: "card-code", "Security code" }
+            Input { id: "card-code", inputmode: "numeric", name: "code" }
+        }
+    }
+}
+```
+
+Fields take the whole row unless their `span` is `FieldSpan::Half` or `FieldSpan::Third`. Without a
+`legend`, name the group with `aria_label` or `aria_labelledby`. Other `<fieldset>` attributes,
+such as `disabled`, pass through. The legend is text, where lumen-react accepts any node.
+
+Renderer notes: the group rings the whole cell of the focused control through `:has()`, which Dioxus
+Native (Blitz 0.2) drops, so only the text caret shows focus there.
+
 ## Form
 
 A form with Lumen's vertical rhythm and a `data-status` hook for submission states.
@@ -435,12 +513,14 @@ rsx! {
 }
 ```
 
-| Prop                                         | Type                      | Default       | Notes                                                         |
-| -------------------------------------------- | ------------------------- | ------------- | ------------------------------------------------------------- |
-| `status`                                     | `FormStatus`              | `Idle`        | `data-status`; `Submitting` also sets `aria-busy="true"`.     |
-| `enhance`                                    | `bool`                    | `false`       | Adds `data-ui-form` for Lumen's web runtime.                  |
-| `aria_busy`                                  | `Option<bool>`            | from `status` | Overrides the implied `aria-busy`.                            |
-| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>` | none          | Call `prevent_default` in `onsubmit` to handle it in the app. |
+| Prop                                         | Type                      | Default       | Notes                                                             |
+| -------------------------------------------- | ------------------------- | ------------- | ----------------------------------------------------------------- |
+| `status`                                     | `FormStatus`              | `Idle`        | `data-status`; `Submitting` also sets `aria-busy="true"`.         |
+| `field_variant`                              | `Option<FieldVariant>`    | `None`        | Look of the fields: `Outline`, `Filled`, `Underline`, or `Quiet`. |
+| `label_placement`                            | `Option<LabelPlacement>`  | `None`        | Label position: `Top`, `Inside`, or `Start`.                      |
+| `enhance`                                    | `bool`                    | `false`       | Adds `data-ui-form` for Lumen's web runtime.                      |
+| `aria_busy`                                  | `Option<bool>`            | from `status` | Overrides the implied `aria-busy`.                                |
+| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>` | none          | Call `prevent_default` in `onsubmit` to handle it in the app.     |
 
 Other `<form>` attributes, such as `action`, `method`, and `novalidate`, pass through. A
 `PasswordField` inside the form hides its text again when the form is reset or its status changes
@@ -448,6 +528,97 @@ to `Success`; lumen-react observes the DOM for this, lumen-dioxus shares the eve
 so it only applies inside this `Form`. lumen-react's `useLumenFormWorkflow` hook, which reads native
 validity from the DOM, is not ported; validate the values in Rust and pass the result to
 `ErrorSummary` and `FieldError`.
+
+### Field looks
+
+`field_variant` and `label_placement` set one look for every field in the form.
+
+```rust
+rsx! {
+    Form {
+        field_variant: FieldVariant::Filled,
+        label_placement: LabelPlacement::Inside,
+        Field { control_id: "city",
+            Label { r#for: "city", "City" }
+            Input { id: "city", name: "city" }
+        }
+    }
+}
+```
+
+Leave both out to inherit the look of the nearest container. Any other container can set one with
+the attributes the form renders, such as
+`section { "data-ui-field-variant": FieldVariant::Underline.as_str() }`, and the nearest container
+wins, so `Outline` and `Top` return to the defaults. Use `Quiet` to edit content that is already
+there, not for a new form, because its frame only shows on hover, focus, and error.
+
+Renderer notes: both looks use `:has()` or `@scope` selectors, which Dioxus Native (Blitz 0.2)
+drops. Fields keep the default box there, with their labels on top.
+
+## FormActions
+
+The form's closing row: an optional status, then its buttons.
+
+| Prop       | Type             | Default | Notes                                                    |
+| ---------- | ---------------- | ------- | -------------------------------------------------------- |
+| `status`   | `Option<String>` | `None`  | Text in a `role="status"` live region before the buttons |
+| `sticky`   | `bool`           | `false` | Keeps the row at the bottom of the viewport              |
+| `class`    | `Option<String>` | `None`  | Extra classes after `ui-form-actions`                    |
+| `children` | `Element`        | empty   | The buttons, with the primary one last                   |
+
+```rust
+let mut dirty = use_signal(|| false);
+
+rsx! {
+    Form { oninput: move |_| dirty.set(true),
+        Field { control_id: "nickname",
+            Label { r#for: "nickname", "Nickname" }
+            Input { id: "nickname", name: "nickname" }
+        }
+        FormActions { status: if dirty() { "Unsaved changes" } else { "" }, sticky: true,
+            Button { r#type: "reset", variant: ButtonVariant::Ghost, "Discard" }
+            Button { r#type: "submit", "Save changes" }
+        }
+    }
+}
+```
+
+Pass an empty `status` while there is nothing to say: screen readers announce a change only in a
+live region that already exists. Other `<div>` attributes pass through. The status is text, where
+lumen-react accepts any node.
+
+## FormSection
+
+A titled part of a form. Its text sits beside the fields in wide containers and above them in
+narrow ones.
+
+| Prop            | Type             | Default   | Notes                                          |
+| --------------- | ---------------- | --------- | ---------------------------------------------- |
+| `title`         | `String`         | required  | Names the section through `aria-labelledby`    |
+| `description`   | `Option<String>` | `None`    | Supporting sentence; empty strings are skipped |
+| `heading_level` | `Option<i64>`    | `2`       | Clamps to 1-6                                  |
+| `id`            | `Option<String>` | generated | Section id; the title id is `{id}-title`       |
+| `class`         | `Option<String>` | `None`    | Extra classes after `ui-form-section`          |
+| `children`      | `Element`        | empty     | The fields                                     |
+
+```rust
+rsx! {
+    FormSection {
+        description: "People see this on your public page.",
+        title: "Profile",
+        Field { control_id: "display-name",
+            Label { r#for: "display-name", "Display name" }
+            Input { id: "display-name", name: "display_name" }
+        }
+    }
+}
+```
+
+Other `<section>` attributes pass through. The title and description are text, where lumen-react
+accepts any node.
+
+Renderer notes: the side-by-side layout uses a CSS container query, so Dioxus Native keeps the text
+above the fields.
 
 ## InlineEdit
 
@@ -824,7 +995,7 @@ and error are text, where lumen-react accepts any node.
 ## RadioCard
 
 A descriptive radio choice drawn as a card. It takes the same props as `CheckboxCard`
-(`RadioCardProps` and `RadioCardVariant` are aliases).
+(`RadioCardProps` and `RadioCardVariant` are aliases), including the `Tile` and `Chip` variants.
 
 ```rust
 let mut workspace = use_signal(|| "team".to_string());

@@ -533,13 +533,20 @@ internal object LumenToolbarMetrics {
 }
 
 /**
- * Ends the enclosing toolbar's scope for overlay content. Composition locals cross into popups and
- * dialogs, so without it a menu, sheet, or dialog opened from a toolbar control would take the
- * compact toolbar look.
+ * Ends the scopes that belong to the anchor for overlay content: the enclosing toolbar and the
+ * joined frame of a field set or choice list. Composition locals cross into popups and dialogs, so
+ * without it a menu, sheet, or dialog opened from a toolbar control would take the compact toolbar
+ * look, and a field in a dialog opened from a field set would lose its frame.
  */
 @Composable
 internal fun LumenOverlayScope(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalLumenToolbar provides null, content = content)
+    CompositionLocalProvider(
+        LocalLumenToolbar provides null,
+        LocalLumenFieldLook provides LocalLumenFieldLook.current.copy(cell = false),
+        LocalLumenFieldSlot provides null,
+        LocalLumenChoiceRow provides false,
+        content = content
+    )
 }
 
 /** True inside a [LumenToolbar]. */

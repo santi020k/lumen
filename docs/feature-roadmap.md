@@ -111,35 +111,60 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### Lumen 7.1 dots
 
-Lumen 7.1 adds `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle`, `SeatMap`,
-`ThemeToggle transition="dots"`, and `WorldMap` with `animated="assemble"` and `routes` on the web
-and in Dioxus, and deprecates `Particles`. The four dot components also ship for React Native,
-SwiftUI, Compose, ArkUI and GPUI. `SeatMap capacity` also covers the idea of one dot per person.
+Lumen 7.1 adds `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `MotionToggle`,
+`SeatMap`, `SecretValue dots`, `ThemeToggle transition="dots"`, and `WorldMap` with
+`animated="assemble"` and `routes` on the web and in Dioxus, and deprecates `Particles`. `DotField`,
+`DotSurface`, `DotStatus` and `DotShape` also ship for React Native, SwiftUI, Compose, ArkUI and GPUI.
+`SeatMap capacity` also covers the idea of one dot per person.
 See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps) and
 [map routes](world-map.md#routes).
 
-- **P1: Finish the 7.1 dots.** `DotVeil`, which covers a spoiler, a Wi-Fi code or an answer with
-  loose dots until someone asks for it, and dots that move along a `WorldMap` route.
-- **P1: Finish the 7.1 docs assets.** Build the docs to add the social image and the catalog
-  thumbnail of `SeatMap`, and record visual baselines for the six new component pages.
+- **P1: Finish the 7.1 docs assets.** Build the docs to add the social images and the catalog
+  thumbnails of `SeatMap` and `DotVeil`, and record visual baselines for the seven new component pages.
+  Capture `DotField`, `DotSurface`, `DotStatus` and `DotShape` in React Native, SwiftUI and Compose:
+  the docs already list them, so `native-component-captures.test.ts` and `native-live-preview.test.ts`
+  fail until the images exist.
 - **P1: Measure the dots on phones.** Record frame times for `DotField density="high"`, a
-  full-width `DotSurface` and an assembling map on a mid-range Android phone and an older iPhone.
-  Lower the dot limits if a frame takes longer than 8 ms.
+  full-width `DotSurface`, a `DotVeil` over a long text and an assembling map with planned routes on a
+  mid-range Android phone and an older iPhone. Lower the dot limits if a frame takes longer than 8 ms.
 - **P1: Check the status announcements.** With VoiceOver, NVDA and TalkBack, confirm that a
-  `DotSurface` says each `label` once and that its pending content can't be reached.
+  `DotSurface` says each `label` once and that its pending content can't be reached, and that a
+  `DotVeil` reads nothing under the dots until its button opens it.
 - **P1: Check `SeatMap` on devices.** Choose, refuse and reset seats with VoiceOver, NVDA and
   TalkBack, in Firefox, on a phone, and in the Dioxus desktop and Native galleries. So far it was
   tested in Chromium and WebKit, and the Dioxus port only in headless tests.
 - **P2: Migrate the first consumers.** Two sibling sites stretch `Particles` behind a hero with
   classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
-- **P2: Figma designs.** Add `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle` and
-  `SeatMap` to the Lumen UI Library, record their keys and mark the Particles asset as deprecated.
+- **P2: Figma designs.** Add `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`,
+  `MotionToggle` and `SeatMap` to the Lumen UI Library, record their keys and mark the Particles asset
+  as deprecated.
+- **P2: Native `DotVeil`.** Port it to React Native, SwiftUI, Compose, ArkUI and GPUI, with covered
+  content out of reach of the platform's screen reader.
 - **P2: More dot components.** `DotProgress` for a known share, `DotImage` for a photo that resolves
   from dots, and `DotChart` for unit charts beyond the places that `SeatMap capacity` draws. Each
   needs a consumer that would use it, under the
   [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component).
 - **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its
   stylesheets and the Dioxus port, and turn the `deprecated-particles` doctor notice into an error.
+
+### Lumen 7.1 forms
+
+Lumen 7.1 adds four field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
+`ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. All
+of it is opt-in. See [form looks](form-controls.md#form-looks).
+
+- **P1: Finish the 7.1 docs assets.** Capture the four component thumbnails, refresh the social
+  images, and record visual baselines for the form, choice list, field group and form section pages.
+- **P1: Check the looks with people's settings.** Test the four looks and inside labels with forced
+  colors, 200% text and browser autofill in Chrome, Safari and Firefox, and listen to `FormActions`
+  status changes in VoiceOver, NVDA and TalkBack.
+- **P2: Default look per theme, in the next major.** Let a named theme choose its own look, such as
+  underline for Paper and filled for Aura. This changes existing forms, so it needs a migration note
+  and a way to keep `outline`.
+- **P2: Figma designs.** Add the four components, the field looks and the tile and chip cards to the
+  Lumen UI Library and record their keys.
+- **P3: Form looks in GPUI Community Edition.** `lumen-gpui-ce` has no form input yet. Add the looks
+  together with its first one.
 
 ### V6 rendered design follow-up
 
@@ -177,7 +202,7 @@ composition when needed. Toast can disable its own announcement for a host-owned
 
 ### ArkUI graduation
 
-The ArkUI pilot has source coverage for all 124 phone/tablet components, the shared icon
+The ArkUI pilot has source coverage for all 128 phone/tablet components, the shared icon
 catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
 [native consumer harness](../apps/playground-arkui/README.md). The
 [6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the

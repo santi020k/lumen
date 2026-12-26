@@ -196,8 +196,8 @@ any broader instruction to validate during development, at handoff, or after loc
 - Components should use the existing token names: `canvas`, `surface`, `surface-muted`,
   `surface-strong`, `line`, `ink`, `ink-soft`, `ink-muted`, `brand`, `brand-solid`, `brand-soft`,
   `on-brand`, `accent`, `success`, `warning`, `danger`, and `on-danger`.
-- Standalone component CSS lives in `packages/astro/styles/lumen.css`. The docs app can layer its
-  own theme tokens in `apps/docs/src/styles/global.css`.
+- `packages/astro/styles/lumen.css` holds only rules that Astro needs on top of the canonical CSS
+  below. The docs app can layer its own theme tokens in `apps/docs/src/styles/global.css`.
 - Canonical shared CSS lives in `packages/lumen/styles.css` and the Paper, Luminous, Voltage, Signal,
   Classic, Studio, Mono and Aura stylesheets it imports from `packages/lumen/styles/themes/`; `registry/web-css.json` declares
   component style dependencies, including dynamically inserted markup. Run

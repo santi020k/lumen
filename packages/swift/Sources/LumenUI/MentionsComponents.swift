@@ -41,10 +41,9 @@ public struct LumenMentions: View {
     private var active: LumenMentionOption? { enabled.first { $0.id == activeID } ?? enabled.first }
     public var body: some View {
         let invalid = !LumenMentionEngine.isSelectionValid(value)
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused && editable, invalid: invalid,
-                                              readOnly: readOnly, disabled: !isEnabled || disabled)
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            Text(verbatim: label).lumenFieldLabel()
+        let state = LumenFieldState(focused: focused && editable, invalid: invalid, readOnly: readOnly,
+                                    disabled: !isEnabled || disabled)
+        LumenFieldStack(LumenFieldLabel(content: .verbatim(label))) {
             // The editor takes the bordered textarea look: field radius, field border and focus ring.
             NativeMentions(value: $value, composing: $composing, focused: Binding(get: { focused }, set: { isFocused in
                 if isFocused && !focused { dismissed = nil }
@@ -52,12 +51,12 @@ public struct LumenMentions: View {
             }),
                 editable: editable, enabled: isEnabled && !disabled, bridge: bridge,
                 label: readOnly ? "\(label), \(labels.readOnly)" : label,
-                color: UIColor(chrome.foreground), tint: UIColor(theme.colors.brandSolid),
+                color: UIColor(state.foreground(theme)), tint: UIColor(theme.colors.brandSolid),
                 keyboard: handleKey, commit: insert)
                 .frame(minHeight: 120)
-                .padding(LumenSpacing.sm)
-                .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
-                .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+                .modifier(LumenFieldValueInset(resting: LumenSpacing.sm))
+                .modifier(LumenFieldFrame(state, horizontalPadding: LumenSpacing.sm, clips: true))
+        } footer: {
             if invalid {
                 Text(labels.invalid)
                     .font(theme.font(.caption, weight: .regular))

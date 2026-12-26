@@ -2,8 +2,8 @@ const forwardedAttributes = ['aria-label', 'aria-labelledby', 'aria-describedby'
 // A new select id changes which labels name it.
 const observedAttributes = [...forwardedAttributes, 'aria-invalid', 'disabled', 'form', 'id', 'required']
 
-// The first invalid control owns focus so several invalid fields do not race for it.
-const isFirstInvalidControl = (select: HTMLSelectElement): boolean => {
+/** The first invalid control in a form owns focus, so several invalid fields do not race for it. */
+export const isFirstInvalidLumenControl = (select: HTMLSelectElement): boolean => {
   const form = select.form
 
   if (!form) return true
@@ -78,7 +78,7 @@ const affectsListBoxLabels = (records: readonly MutationRecord[], root: HTMLElem
  * `aria-invalid` on the select always wins over generated state. External labels are followed while the root
  * is connected; the returned function resynchronizes a root that was removed and inserted again.
  */
-export const bindListBoxProxy = (
+export const bindLumenListBoxProxy = (
   root: HTMLElement,
   select: HTMLSelectElement,
   list: HTMLElement,
@@ -204,7 +204,7 @@ export const bindListBoxProxy = (
 
     sync()
 
-    if (isFirstInvalidControl(select) && !select.disabled) list.focus()
+    if (isFirstInvalidLumenControl(select) && !select.disabled) list.focus()
   })
 
   select.addEventListener('change', () => {

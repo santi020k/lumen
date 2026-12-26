@@ -1,6 +1,7 @@
 import { LumenIconName } from '../icons/Icons.generated'
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
-import { LumenRadius, LumenSpacing } from '../tokens/Tokens.generated'
+import { LumenSpacing } from '../tokens/Tokens.generated'
+import { LumenFieldFrame, LumenFieldVariant, lumenSearchFieldFrame } from './FormAppearance'
 import { lumenFormEditable } from './FormControls'
 import { LumenFormInput } from './LumenFormInput'
 import { LumenIcon } from './LumenIcon'
@@ -16,10 +17,17 @@ export struct LumenSearchField {
   @Prop isDisabled: boolean = false
   @Prop readOnly: boolean = false
   @Prop focusOnAppear: boolean = false
+  /** Every look but `Outline` draws one frame around the icon, the input and the clear action. */
+  @Prop fieldVariant: LumenFieldVariant = LumenFieldVariant.Outline
   onValueChange: (value: string) => void = (_value: string) => {}
   onSubmit: (value: string) => void = (_value: string) => {}
   onInputFocus: () => void = () => {}
+  @State private focused: boolean = false
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
+
+  private frame(): LumenFieldFrame {
+    return lumenSearchFieldFrame(this.lumenTheme.colors, this.fieldVariant, this.focused)
+  }
 
   build() {
     Row({ space: LumenSpacing.xs }) {
@@ -33,7 +41,13 @@ export struct LumenSearchField {
         focusOnAppear: this.focusOnAppear,
         onValueChange: this.onValueChange,
         onSubmit: this.onSubmit,
-        onInputFocus: this.onInputFocus
+        frameless: this.fieldVariant !== LumenFieldVariant.Outline,
+        horizontalInset: this.fieldVariant === LumenFieldVariant.Outline ? LumenSpacing.md : LumenSpacing.sm,
+        onInputFocus: () => {
+          this.focused = true
+          this.onInputFocus()
+        },
+        onInputBlur: () => { this.focused = false }
       })
         .layoutWeight(1)
       if (this.value.length > 0) {
@@ -48,8 +62,27 @@ export struct LumenSearchField {
       }
     }
     .width('100%')
-    .padding({ left: LumenSpacing.sm, right: LumenSpacing.xs })
-    .backgroundColor(this.lumenTheme.colors.surface)
-    .borderRadius(LumenRadius.sm)
+    .padding({
+      left: this.frame().horizontalPadding,
+      right: Math.min(LumenSpacing.xs, this.frame().horizontalPadding),
+      top: this.frame().topPadding,
+      bottom: this.frame().bottomPadding
+    })
+    .backgroundColor(this.frame().background)
+    .border({
+      width: {
+        top: this.frame().sideWidth,
+        right: this.frame().sideWidth,
+        bottom: this.frame().bottomWidth,
+        left: this.frame().sideWidth
+      },
+      color: {
+        top: this.frame().sideColor,
+        right: this.frame().sideColor,
+        bottom: this.frame().bottomColor,
+        left: this.frame().sideColor
+      }
+    })
+    .borderRadius(this.frame().radius)
   }
 }

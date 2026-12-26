@@ -245,15 +245,15 @@ The in-app input tier adds `LumenWearActionRow`, `LumenWearToggle`, and `LumenWe
 ### ArkUI (pilot)
 
 Install the HarmonyOS pilot with `ohpm install @santi020k/lumen-arkui@6.0.0`. For the Lumen 7
-preview, [pin the source module](../packages/arkui/README.md#install). It has source implementations for all 124
+preview, [pin the source module](../packages/arkui/README.md#install). It has source implementations for all 128
 phone/tablet components, including the complete shared icon catalog and bundled Inter,
 Manrope, Bricolage Grotesque, Montserrat, and Geist fonts. This includes
 `LumenAccordion`, `LumenPopover`, `LumenToggleButton`, `LumenToggleGroup`, `LumenCheckboxGroup`,
 `LumenCheckboxCard`, `LumenRadioCardGroup`, `LumenTagGroup`, `LumenDescriptions`, `LumenStatusDot`,
 and `LumenTimer`. Wearable components remain outside its scope.
 
-The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and all 124 consumer
-examples with SDK 24 and API 12 compatibility. Native compilation does not establish phone rendering
+The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and every consumer
+example with SDK 24 and API 12 compatibility. Native compilation does not establish phone rendering
 or accessibility. Huawei's emulator installer is region-blocked on this machine. See the
 [ArkUI contracts](../packages/arkui/docs/contracts.md) for platform-specific APIs and interaction
 limits.
@@ -1660,7 +1660,7 @@ retain the host-controlled reveal value. Only reveal mode exposes an adjustable 
 
 Four components share one visual line: loose dots mean work is pending, settled dots mean it's done.
 Every adapter draws the same lattice with the same timing as the web components in
-[Dots](visual-interactions.md#dots).
+[Dots](visual-interactions.md#dots). [`DotVeil`](visual-interactions.md#dot-veil) has no native port yet.
 
 | Contract    | React Native      | SwiftUI           | Compose           | ArkUI (pilot)     |
 | ----------- | ----------------- | ----------------- | ----------------- | ----------------- |
@@ -1739,6 +1739,10 @@ validation, and the content of expandable or floating panels.
 | Checkbox group | `LumenCheckboxGroup`  | `LumenCheckboxGroup`  | `LumenCheckboxGroup`  | `LumenCheckboxGroup`  |
 | Checkbox card  | `LumenCheckboxCard`   | `LumenCheckboxCard`   | `LumenCheckboxCard`   | `LumenCheckboxCard`   |
 | Radio card     | `LumenRadioCardGroup` | `LumenRadioCardGroup` | `LumenRadioCardGroup` | `LumenRadioCardGroup` |
+| Field set      | `LumenFieldSet`       | `LumenFieldSet`       | `LumenFieldSet`       | `LumenFieldSet`       |
+| Form section   | `LumenFormSection`    | `LumenFormSection`    | `LumenFormSection`    | `LumenFormSection`    |
+| Form actions   | `LumenFormActions`    | `LumenFormActions`    | `LumenFormActions`    | `LumenFormActions`    |
+| Choice list    | `LumenChoiceList`     | `LumenChoiceList`     | `LumenChoiceList`     | `LumenChoiceList`     |
 | Tag group      | `LumenTagGroup`       | `LumenTagGroup`       | `LumenTagGroup`       | `LumenTagGroup`       |
 | Descriptions   | `LumenDescriptions`   | `LumenDescriptions`   | `LumenDescriptions`   | `LumenDescriptions`   |
 | Status dot     | `LumenStatusDot`      | `LumenStatusDot`      | `LumenStatusDot`      | `LumenStatusDot`      |
@@ -1794,6 +1798,32 @@ measured after removing the source card. Compose reports the core shape: `itemId
 Invalid, disabled, capacity-rejected, and unchanged moves produce no callback. It is a move request,
 not proof that persistence succeeded: applications own saving, authorization, failure recovery, and
 user-facing confirmation.
+
+## Form looks and layout
+
+Native forms share the web's looks, `outline`, `filled`, `underline` and `quiet`, and its label
+positions, `top`, `inside` and `start`. Without either setting a field keeps its default box with
+the label on top.
+
+| Setting        | SwiftUI                    | Compose                   | React Native          | ArkUI                          |
+| -------------- | -------------------------- | ------------------------- | --------------------- | ------------------------------ |
+| Look           | `.lumenFieldVariant(_:)`   | `LumenFormAppearance`     | `LumenFormAppearance` | `fieldVariant` on each field   |
+| Label position | `.lumenLabelPlacement(_:)` | `LumenFormAppearance`     | `LumenFormAppearance` | `labelPlacement` on each field |
+| Share of a row | `.lumenFieldSpan(_:)`      | `Modifier.lumenFieldSpan` | `LumenFieldSetItem`   | `span` on each set item        |
+| Section line   | `showsDivider`             | `showDivider`             | `divider`             | `divider`                      |
+
+- `LumenFieldGroup` still labels one control. `LumenFieldSet` is the frame that joins several, which
+  the web calls `FieldGroup`.
+- `LumenFormSection` puts its text beside the fields from 640 units of width. Turn its line off for
+  the last section, or before a sticky `LumenFormActions`.
+- `sticky` only draws the bar. Place it in the safe-area inset, bottom bar or footer of the screen.
+- `LumenChoiceList` shows checkbox and radio cards as rows. Outside a list, cards also take the `tile`
+  and `chip` variants. A chip shows only its label and icon.
+- Labels at the start need 400 units of width, and return to the top at accessibility text sizes.
+- Date fields and pickers that macOS draws keep the system look.
+
+GPUI's `Input` takes `field_variant`, and the crate has `LumenFieldSet`, `LumenFormSection` and
+`LumenFormActions`. The GPUI Community Edition crate has no form input.
 
 ## Forms, files and bulk actions
 

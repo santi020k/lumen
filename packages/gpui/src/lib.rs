@@ -24,6 +24,8 @@
 //! - Dot components draw with moving dots: [`DotField`] behind a welcome screen, [`DotSurface`] in
 //!   place of pending content, [`DotStatus`] for loading and its result, and [`DotShape`] for text
 //!   or a mark. They stay still when the user prefers reduced motion.
+//! - [`LumenFieldVariant`] changes how an [`Input`] draws its frame. [`LumenFieldSet`] joins related
+//!   fields in one frame, and [`LumenFormSection`] and [`LumenFormActions`] lay out the form.
 //!
 //! ```no_run
 //! use gpui_kit::{
@@ -84,8 +86,9 @@ pub use components::{
     CardDensity, CardVariant, ChangeMarker, ChangeMinimap, CodeDiff, CodeDiffRow, CodeDiffState,
     ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow, Filmstrip,
     FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent, InputState, Kbd,
-    Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot, StatusDotTone,
-    StepNavigation, Switch, Tree, TreeNode,
+    LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant, LumenFormActions,
+    LumenFormSection, Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot,
+    StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
 };
 pub use dots::{
     DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
@@ -183,8 +186,9 @@ pub mod prelude {
         Card, CardDensity, CardVariant, ChangeMarker, ChangeMinimap, CodeDiff, CodeDiffRow,
         CodeDiffState, ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow,
         Filmstrip, FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent,
-        InputState, Kbd, Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot,
-        StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
+        InputState, Kbd, LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant,
+        LumenFormActions, LumenFormSection, Progress, Segmented, SelectOption, SidebarItem,
+        Spinner, StatusDot, StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
     };
     pub use crate::{
         ApprovalCard, ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus,

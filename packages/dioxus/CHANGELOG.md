@@ -12,9 +12,14 @@ published Lumen package.
   dots while work is pending and settles into it when it's ready, `DotStatus` is a small loader that
   settles into a check or a cross, `DotShape` draws a short text or an SVG mark, and `DotField` is a
   lattice for heroes. Dioxus Native shows their CSS, text or finished content.
+- Added `DotVeil`, which covers a spoiler, a code or an answer with loose dots until someone presses
+  the dots or its button. It hides content from view and doesn't protect it, because the content is
+  in the page.
+- `SecretValue` takes `dots` to draw its mask as loose dots that clear when the value is revealed.
 - Added `MotionToggle` and `use_motion_toggle`, which pause every Lumen animation on the page and
   remember the choice.
 - `WorldMap` takes `entrance: WorldMapEntrance::Assemble` to gather the dotted map from loose dots.
+  The dots of its planned routes drift toward their end and settle into a line once the trip is done.
 - `WorldMap` takes `routes` to draw lines between countries or coordinates: dotted while a trip is
   planned, solid once it's done, and listed for screen readers. `route_labels` translates their copy.
 - Added `SeatMap`, a plan of seats to choose from: rows, an arc around a stage, a cabin or round
@@ -29,6 +34,14 @@ published Lumen package.
 - `QRCode` draws six module shapes and four position marker styles, with colors, gradients and a
   center logo. It also takes `label`, `caption`, `show_value`, `correction`, `quiet_zone` and
   `error_label`. Colors that scanners can't read fall back to black on white.
+- `Form` takes `field_variant` (`Outline`, `Filled`, `Underline` or `Quiet`) and `label_placement`
+  (`Top`, `Inside` or `Start`) to give every field one look. Dioxus Native keeps the default box
+  with labels on top.
+- Added `FieldGroup`, `ChoiceList`, `FormSection` and `FormActions`. `FieldGroup` joins related
+  fields in one frame, where `Field` takes `span: FieldSpan::Half` or `FieldSpan::Third` to share a
+  row. `ChoiceList` shows `CheckboxCard` or `RadioCard` choices as rows, `FormSection` titles a part
+  of a form, and `FormActions` holds the status and the buttons.
+- `CheckboxCard` and `RadioCard` take the `Tile` and `Chip` variants.
 - `Rating` takes `name` to submit its score with a form and `star_label` to translate its stars.
 
 ### Changed
@@ -41,6 +54,11 @@ published Lumen package.
   an email address. An empty `trigger` never opens it.
 - `PasswordField` turns off automatic capitalization, correction and spell checking, and `disabled`
   also disables its toggle.
+
+### Fixed
+
+- A `CheckboxGroup` inside a disabled `CheckboxGroup` now stays disabled, as a nested `<fieldset>` does
+  in browsers.
 
 ### Deprecated
 

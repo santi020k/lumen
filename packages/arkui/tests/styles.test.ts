@@ -16,6 +16,7 @@ import {
   lumenColorWithAlpha,
   lumenControlMetrics,
   lumenFieldDescription,
+  lumenMixColor,
   lumenSurfaceColor,
   lumenSurfacePadding,
   lumenSurfaceRadius,
@@ -54,6 +55,29 @@ describe('lumenColorWithAlpha', () => {
     const color = `#${'F'.repeat(1_000_000)}`
 
     expect(lumenColorWithAlpha(color, 0.5)).toBe(color)
+  })
+})
+
+describe('lumenMixColor', () => {
+  it('mixes opaque colors in sRGB', () => {
+    expect(lumenMixColor('#000000', '#FFFFFF', 0.5)).toBe('#808080')
+    expect(lumenMixColor('#102030', '#FFFFFF', 1)).toBe('#102030')
+    expect(lumenMixColor('#102030', '#a0b0c0', 0)).toBe('#A0B0C0')
+  })
+
+  it('bounds the amount', () => {
+    expect(lumenMixColor('#102030', '#FFFFFF', 4)).toBe('#102030')
+    expect(lumenMixColor('#102030', '#FFFFFF', -1)).toBe('#FFFFFF')
+    expect(lumenMixColor('#102030', '#FFFFFF', Number.NaN)).toBe('#102030')
+  })
+
+  it('returns the first color when either one uses another notation', () => {
+    expect(lumenMixColor('rgb(1, 2, 3)', '#FFFFFF', 0.5)).toBe('rgb(1, 2, 3)')
+    expect(lumenMixColor('#102030', '#80FFFFFF', 0.5)).toBe('#102030')
+
+    const long = `#${'F'.repeat(1_000_000)}`
+
+    expect(lumenMixColor(long, '#FFFFFF', 0.5)).toBe(long)
   })
 })
 

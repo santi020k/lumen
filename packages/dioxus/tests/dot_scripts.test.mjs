@@ -69,7 +69,7 @@ test('the engine exposes one behavior per canvas component and loads once', cont
 
   const behaviors = dom.window.lumenDioxusDots
 
-  assert.deepEqual(Object.keys(behaviors).sort(), ['field', 'map', 'shape', 'surface'])
+  assert.deepEqual(Object.keys(behaviors).sort(), ['field', 'map', 'secret', 'shape', 'surface', 'veil'])
 
   dom.window.eval(engine)
 

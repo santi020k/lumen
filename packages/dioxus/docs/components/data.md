@@ -697,8 +697,10 @@ Ctrl or Cmd with the wheel zooms and dragging pans on the web and desktop; Dioxu
 neither wheel events nor hover, so it relies on the buttons and keys. Like lumen-react, the zoom
 buttons stay disabled until the map is mounted. `WorldMapEntrance::Assemble` needs
 `animated`, the `Dotted` variant, and a browser or webview, and also sends a ripple from each chosen
-country. With reduced motion the finished map shows right away. Land gives way to a route through an
-SVG mask, which Dioxus Native doesn't support, so there the line is drawn over the land.
+country. It moves the routes too: the dots of a planned route drift from its start to its end, and
+when its status changes to `Done` they settle into a solid line. With reduced motion the finished map
+shows right away, with still routes. Land gives way to a route through an SVG mask, which Dioxus
+Native doesn't support, so there the line is drawn over the land.
 
 ## ApprovalCard
 

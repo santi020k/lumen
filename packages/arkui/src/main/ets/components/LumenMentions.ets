@@ -1,5 +1,6 @@
-import { LumenSpacing, LumenTypography, LumenRadius } from '../tokens/Tokens.generated'
+import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
+import { LumenFieldFrame, LumenFieldVariant, lumenFieldFrame, lumenFieldUsesDefaultControl } from './FormAppearance'
 import { LumenMentionOption, LumenMentionsValue, LumenMentionsDraft, isLumenMentionsSelectionValid, resolveLumenMentionQuery, filterLumenMentionOptions, insertLumenMention } from './Mentions'
 import { LumenButton } from './LumenButton'
 import { LumenText } from './LumenText'
@@ -20,8 +21,11 @@ export struct LumenMentions {
   @Prop readOnly: boolean = false
   @Prop loading: boolean = false
   @Prop errorMessage: string = ''
+  /** The label stays on top, because suggestions and status share its column. */
+  @Prop fieldVariant: LumenFieldVariant = LumenFieldVariant.Outline
   @Require onValueChange: (value: LumenMentionsValue) => void = (_value: LumenMentionsValue): void => {}
   @State private composing: boolean = false
+  @State private focused: boolean = false
   private controller: TextAreaController = new TextAreaController()
   private draft: LumenMentionsDraft = new LumenMentionsDraft({ text: '', selection: { start: 0, end: 0 } })
   private pendingSelection: boolean = true
@@ -37,6 +41,20 @@ export struct LumenMentions {
       this.controller.setTextSelection(this.value.selection.start, this.value.selection.end)
       this.applyingSelection = false
     }
+  }
+  private frame(): LumenFieldFrame {
+    return lumenFieldFrame(this.lumenTheme.colors, {
+      variant: this.fieldVariant,
+      frameless: false,
+      labelInside: false,
+      invalid: this.errorMessage.length > 0,
+      // The default box keeps its own edge on focus; the other looks need a visible focus state.
+      focused: this.focused && !lumenFieldUsesDefaultControl(this.fieldVariant, false, false),
+      restBorder: this.lumenTheme.colors.line,
+      minHeight: 100,
+      horizontalPadding: LumenSpacing.md,
+      verticalPadding: LumenSpacing.md
+    })
   }
   private editable(): boolean { return !this.isDisabled && !this.readOnly }
   private matches(): LumenMentionOption[] {
@@ -58,12 +76,32 @@ export struct LumenMentions {
     Column({ space: LumenSpacing.sm }) {
       LumenText({ text: this.label, variant: LumenTextVariant.Label })
       TextArea({ text: this.value.text, placeholder: this.placeholder, controller: this.controller })
-        .width('100%').constraintSize({ minHeight: 100 })
+        .width('100%').constraintSize({ minHeight: this.frame().minHeight })
         .fontFamily(this.lumenTheme.fontFamily).fontSize(LumenTypography.mdSize)
-        .fontColor(this.lumenTheme.colors.ink).backgroundColor(this.lumenTheme.colors.surface)
+        .fontColor(this.lumenTheme.colors.ink).backgroundColor(this.frame().background)
         .placeholderFont({ family: this.lumenTheme.fontFamily }).placeholderColor(this.lumenTheme.colors.inkMuted)
-        .padding(LumenSpacing.md).border({ width: 1, color: this.errorMessage ? this.lumenTheme.colors.danger : this.lumenTheme.colors.line })
-        .borderRadius(LumenRadius.sm).enabled(this.editable())
+        .padding({
+          left: this.frame().horizontalPadding,
+          right: this.frame().horizontalPadding,
+          top: this.frame().topPadding,
+          bottom: this.frame().bottomPadding
+        })
+        .border({
+          width: {
+            top: this.frame().sideWidth,
+            right: this.frame().sideWidth,
+            bottom: this.frame().bottomWidth,
+            left: this.frame().sideWidth
+          },
+          color: {
+            top: this.frame().sideColor,
+            right: this.frame().sideColor,
+            bottom: this.frame().bottomColor,
+            left: this.frame().sideColor
+          }
+        })
+        .borderRadius(this.frame().radius)
+        .enabled(this.editable())
         .accessibilityText(this.label).accessibilityDescription(this.errorMessage)
         .onChange((text: string, preview?: PreviewText) => {
           this.composing = preview !== undefined && preview.value.length > 0
@@ -72,6 +110,8 @@ export struct LumenMentions {
           const next = this.draft.edit(text, caret)
           if (next !== null) this.emit(next)
         })
+        .onFocus(() => { this.focused = true })
+        .onBlur(() => { this.focused = false })
         .onTextSelectionChange((start: number, end: number) => {
           if (!this.composing && !this.applyingSelection) {
             const next = this.draft.select(start, end)

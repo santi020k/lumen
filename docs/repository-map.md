@@ -18,7 +18,7 @@ Use this map to find the source of truth before changing code or docs.
 | Task                            | Start Here                                                 | Also Check                                                             |
 | ------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
 | Add or rename a component       | `packages/core/src/components.ts`                          | `packages/astro/components`, `apps/docs/src/examples`                  |
-| Change shared tokens            | `packages/core/src/tokens.ts`                              | `packages/astro/styles/lumen.css`, `apps/docs/src/styles/global.css`   |
+| Change shared tokens            | `packages/core/src/tokens.ts`                              | `packages/lumen/styles.css`, `apps/docs/src/styles/global.css`         |
 | Update Astro behavior           | `packages/astro`                                           | `packages/astro/index.test.ts`, docs examples                          |
 | Improve AI consumption guidance | `docs/ai-usage.md`                                         | package READMEs, `AGENTS.md`                                           |
 | Update docs navigation          | `apps/docs/src/lib/routes.ts`                              | `apps/docs/src/data/docs.ts`                                           |

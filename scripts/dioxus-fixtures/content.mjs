@@ -266,6 +266,7 @@ export default ({ h, L }) => ({
     maskLength: 4,
     value: 'abc'
   }),
+  'secret-value-dots': h(L.SecretValue, { dots: true, label: 'API key', value: 'sk_test_123' }),
   'secret-value-mask': h(L.SecretValue, { label: 'PIN', mask: '****', value: '1234' }),
   'terminal-lines': h(L.Terminal, { copy: true, lines: terminalLines, title: 'Setup' }),
   'terminal-children': h(L.Terminal, { className: 'extra', label: 'Build output', prompt: '>' }, 'Compiling lumen'),

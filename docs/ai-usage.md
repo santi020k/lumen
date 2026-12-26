@@ -116,6 +116,22 @@ For a React `Combobox` that submits one predefined option, use `mode="select"`. 
 library needs a ref to the underlying select. Verify the submitted value, reset, validation
 and keyboard selection after filtering. For editable free text, keep the default mode.
 
+## Form looks and layout
+
+Choose a look per form instead of restyling controls. Set `fieldVariant` (`outline`, `filled`,
+`underline`, `quiet`) and `labelPlacement` (`top`, `inside`, `start`) once on `Form`, or
+`data-ui-field-variant` and `data-ui-label-placement` on another container and on the native form in
+Elements. Don't repeat them on each field, and don't write CSS for `.ui-input`. Keep one look per
+form. `quiet` is only for editing content that already exists. A placeholder never replaces a label.
+
+- Group short related fields, such as card details, in `FieldGroup` with `span="half"` on `Field`.
+- Split a long form with `FormSection`, and end it with `FormActions`. Add `sticky` when the form is
+  taller than the screen.
+- Show three or more described options as `RadioCard` or `CheckboxCard` rows in `ChoiceList`. Use
+  `variant="tile"` when an icon helps people choose and `variant="chip"` for short labels.
+- For one question per step or a form written as sentences, install `question-form` or
+  `sentence-form` instead of building it. See the [form recipes](form-recipes.md).
+
 <a id="compose-a-v6-interface"></a>
 
 ## Compose an interface
@@ -473,6 +489,11 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   [dots](visual-interactions.md#dots). Native apps have the same four as `LumenDotField`,
   `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape`. `Particles` is deprecated since Lumen 7.1;
   use `DotField` in new work.
+- Use `DotVeil` to cover a spoiler, a quiz answer or a guest Wi-Fi password until someone asks for it.
+  Name what is covered with `label="the ending"`; the button adds "Show" or "Hide". It hides content
+  from view and does not protect it, because the page contains it, so use `SecretValue` for a value that
+  must not be in the page. Don't blur text or write your own reveal button for this. It has no native
+  port yet. See [dot veil](visual-interactions.md#dot-veil).
 - Add one `MotionToggle` to the header or footer of a page that keeps moving for more than five
   seconds, and pass `motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before
   first paint. Don't write `data-ui-motion` by hand for a pause button.
@@ -483,12 +504,14 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   ask for a number with `NumberField`. A selection is not a reservation, so check and hold every seat
   on the server. See [seat maps](form-controls.md#seat-maps).
 - Draw trips on a `WorldMap` with `routes`: each one has `from`, `to` and a `planned` or `done`
-  status. Don't lay your own SVG over the map. See [routes](world-map.md#routes).
+  status. Add `animated="assemble"` to move the dots of planned routes, together with a `MotionToggle`,
+  because they keep moving. Don't lay your own SVG over the map. See [routes](world-map.md#routes).
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
 - Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal
   (`loadValue` in React, `ui:secret-value-request` in Astro and Elements) instead of rendering it
   into page source, and use obviously fake values in examples. Do not build a mask from `ui-*` classes.
+  Add `dots` to draw the mask as loose dots.
 - Use public `asChild` composition when a semantic link needs button styling. Disable nested form
   controls separately. On Input, native numeric `size` and Lumen `visualSize` have different meanings.
 - Map the complete semantic theme in light and dark modes, including `brand-solid`/`on-brand` and

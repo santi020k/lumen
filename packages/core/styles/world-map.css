@@ -239,6 +239,10 @@
   .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers) {
     opacity: 0;
   }
+  /* The canvas draws a route while its dots move; the line stays in place under them. */
+  .ui-world-map__route[data-dots] {
+    opacity: 0;
+  }
   .ui-world-map[data-dots="settled"] .ui-world-map__markers {
     transition: opacity 0.4s;
   }
@@ -270,7 +274,8 @@
     .ui-world-map__frame > canvas {
       display: none;
     }
-    .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers) {
+    .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers),
+    .ui-world-map__route[data-dots] {
       opacity: 1;
     }
   }

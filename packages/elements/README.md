@@ -401,6 +401,31 @@ timing when both runtimes initialize on the same page. Keyboard blur remains imm
 </form>
 ```
 
+Give the form its own look with `data-ui-field-variant` (`outline`, `filled`, `underline` or `quiet`)
+and `data-ui-label-placement` (`top`, `inside` or `start`). `lumen-field-group`,
+`lumen-form-section`, `lumen-form-actions` and `lumen-choice-list` lay out its parts, which you author
+with their `data-slot` names. `lumen-radio-card` and `lumen-checkbox-card` also take
+`variant="tile"` and `variant="chip"`. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```html
+<form data-ui-form data-ui-field-variant="filled" data-ui-label-placement="inside">
+  <lumen-field-group aria-labelledby="card-legend">
+    <div data-slot="field-group-legend" id="card-legend">Card details</div>
+    <div data-slot="field-group-fields">
+      <lumen-field data-ui-field-span="half">
+        <lumen-label id="expiry-label">Expiry</lumen-label>
+        <lumen-input aria-labelledby="expiry-label" name="expiry"></lumen-input>
+      </lumen-field>
+      <lumen-field data-ui-field-span="half">
+        <lumen-label id="code-label">Code</lumen-label>
+        <lumen-input aria-labelledby="code-label" name="code"></lumen-input>
+      </lumen-field>
+    </div>
+  </lumen-field-group>
+  <lumen-form-actions><lumen-button type="submit">Pay</lumen-button></lumen-form-actions>
+</form>
+```
+
 `lumen-input` forwards the numeric `size` attribute to its internal native input. Use
 `visual-size="sm"` or `visual-size="lg"` for presentation.
 
@@ -1049,8 +1074,8 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 <lumen-animated-number grouping="false" value="2026" variant="odometer"></lumen-animated-number>
 ```
 
-`lumen-dot-field`, `lumen-dot-surface` and `lumen-dot-shape` draw a lattice of dots, and
-`lumen-dot-status` is a loader that settles into a check or a cross. Set `status` and `label`
+`lumen-dot-field`, `lumen-dot-surface`, `lumen-dot-veil` and `lumen-dot-shape` draw a lattice of dots,
+and `lumen-dot-status` is a loader that settles into a check or a cross. Set `status` and `label`
 together to move a surface or a status on. `calm="false"` and `interactive="false"` turn those
 defaults off. `lumen-motion-toggle` pauses motion on the whole page and saves the choice. See
 [dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
@@ -1058,8 +1083,15 @@ defaults off. `lumen-motion-toggle` pauses motion on the whole page and saves th
 
 ```html
 <lumen-dot-surface status="pending" label="Adding your card"><p>•••• 4242</p></lumen-dot-surface>
+<lumen-dot-veil label="the ending"><p>The keeper wrote every letter herself.</p></lumen-dot-veil>
 <lumen-motion-toggle></lumen-motion-toggle>
 ```
+
+`lumen-dot-veil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It
+hides content from view and does not protect it, because the page contains it; use
+[`lumen-secret-value`](#secret-values) for a value that must not be in the page. `label` completes the
+"Show" and "Hide" button, and `show-label` and `hide-label` replace its text. The `open` attribute
+follows the button, and `ui:dot-veil-change` reports `detail.open`.
 
 `lumen-split-text` splits its `text` attribute (or initial text content) into masked word or
 character spans with one visually hidden accessible copy. Place it inside the heading; `trigger`
@@ -1619,7 +1651,8 @@ synchronously with a string or a Promise; `preventDefault()` cancels the reveal.
 An authored `<template data-slot="secret-value-source">` child supplies a value without a request,
 but its content is present in page source. Hidden values leave the DOM and accessibility tree;
 `cache-on-hide`, `mask`, `mask-length`, `copy="false"`, and `show-label`/`hide-label` with the
-other `*-label` attributes configure the element. `ui:secret-value-change` reports
+other `*-label` attributes configure the element. `dots` draws the mask as loose dots, as wide as
+`mask` or `mask-length` makes it. `ui:secret-value-change` reports
 `{ state }` and never includes the value. The element also exposes `reveal()` and `hide()`.
 
 ### Chart datum actions
@@ -1813,7 +1846,8 @@ registers the `lumen-copy-button` it composes. Localize every label in the appli
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the

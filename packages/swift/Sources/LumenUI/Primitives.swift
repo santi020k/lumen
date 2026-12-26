@@ -1074,33 +1074,36 @@ public struct LumenTextField: View {
     }
 
     public var body: some View {
-        if characterCount.max != nil {
-            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+        Group {
+            if characterCount.max != nil {
+                VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+                    field
+                    LumenCharacterCountCaption(snapshot: characterCount, label: countLabel)
+                        .modifier(LumenFieldCellInset())
+                }
+            } else {
                 field
-                LumenCharacterCountCaption(snapshot: characterCount, label: countLabel)
             }
-        } else {
-            field
         }
+        .modifier(LumenFieldCell())
     }
 
     private var field: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: focused, invalid: validationMessage != nil,
-                                              readOnly: readOnly, disabled: !isEnabled)
+        let state = LumenFieldState(focused: focused, invalid: validationMessage != nil, readOnly: readOnly,
+                                    disabled: !isEnabled)
 
         return TextField(text: lumenEditableTextBinding($text, readOnly: readOnly, enabled: isEnabled)) {
             title.text
         }
             .textFieldStyle(.plain)
             .font(theme.font(size == .lg ? .body : .callout, weight: .regular))
-            .foregroundStyle(chrome.foreground)
+            .foregroundStyle(state.foreground(theme))
             .focused($focused)
             .disabled(readOnly || !isEnabled)
-            .frame(minHeight: LumenFieldMetrics.minHeight(size, density: density))
-            .padding(.horizontal, LumenSpacing.md)
-            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
             .lumenAccessibilityHint(validationMessage)
             .accessibilityValue(Text(verbatim: text))
+            .modifier(LumenFieldValueInset())
+            .modifier(LumenFieldFrame(state, minHeight: LumenFieldMetrics.minHeight(size, density: density)))
     }
 }
 

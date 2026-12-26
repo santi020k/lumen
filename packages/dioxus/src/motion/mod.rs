@@ -1,4 +1,4 @@
-//! Motion, brand, and decoration: `DotField`, `DotSurface`, `DotStatus`, `DotShape`,
+//! Motion, brand, and decoration: `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`,
 //! `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
 //! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`,
 //! `Graphic`, `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
@@ -45,7 +45,7 @@ pub use dot_status::{
 };
 pub use dots::{
     DotDensity, DotField, DotFieldProps, DotShape, DotShapeProps, DotSurface, DotSurfaceProps,
-    DotSurfaceStatus, DotTone,
+    DotSurfaceStatus, DotTone, DotVeil, DotVeilLabels, DotVeilProps,
 };
 pub use effects::{
     MotionGroup, MotionGroupDuration, MotionGroupProps, VisualEffect, VisualEffectProps,

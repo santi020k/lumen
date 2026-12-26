@@ -259,3 +259,67 @@ button[data-ui-dioxus-native]:focus,
   outline: 2px solid hsl(var(--brand));
   outline-offset: 2px;
 }
+
+/* Tile cards: the button control sits in the top corner (mirrors the canonical > input rule). */
+.ui-selection-card.ui-selection-card--tile > label > button {
+  position: absolute;
+  inset-block-start: var(--ui-density-card-padding, var(--ui-space-lg));
+  inset-inline-end: var(--ui-density-card-padding, var(--ui-space-lg));
+  margin: 0;
+}
+
+/* Chip cards: hide the button control but keep it focusable (mirrors the canonical > input rule). */
+.ui-selection-card.ui-selection-card--chip > label > button {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+/* The solid fill below hides the disabled background, so a disabled chip fades like the canonical card. */
+.ui-selection-card.ui-selection-card--chip[data-disabled="true"] > label {
+  opacity: 0.6;
+}
+
+/* Chip checked, from data-state (mirrors the canonical :has(> label > input:checked) rules). */
+.ui-selection-card.ui-selection-card--chip[data-state="checked"]:not([data-invalid="true"]) > label {
+  border-color: hsl(var(--brand-solid));
+  background: hsl(var(--brand-solid));
+  box-shadow: none;
+  color: hsl(var(--on-brand));
+}
+
+.ui-selection-card.ui-selection-card--chip[data-state="checked"] [data-slot="selection-card-description"] {
+  color: inherit;
+}
+
+/* Native chips have no visible control and no :has(), so ring the text of the focused chip. */
+.ui-selection-card.ui-selection-card--chip
+  > label
+  > button[data-ui-dioxus-native]:focus
+  ~ [data-slot="selection-card-content"] {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ChoiceList rows (mirror the canonical > input rules). */
+.ui-choice-list > [data-slot="choice-list-items"] > .ui-selection-card > label > button {
+  margin: 0;
+}
+
+.ui-choice-list > [data-slot="choice-list-items"] > .ui-selection-card:has(> label > button:focus-visible) > label {
+  outline-offset: -3px;
+}
+
+.ui-choice-list
+  > [data-slot="choice-list-items"]
+  > .ui-selection-card[data-state="checked"]:not([data-invalid="true"])
+  > label {
+  box-shadow: none;
+}
+
+/* FieldGroup: mark the invalid cell from Field's data-invalid, because Native drops the :has() rule. */
+.ui-field-group > [data-slot="field-group-fields"] > .ui-field[data-invalid="true"] {
+  box-shadow: inset 0 0 0 1.5px hsl(var(--danger));
+}

@@ -1,10 +1,12 @@
 import { LumenIconName } from '../icons/Icons.generated'
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
+import { LumenFieldVariant, LumenLabelPlacement, lumenFieldLabelInside } from './FormAppearance'
 import { LumenFormOption, lumenFormEditable, lumenFormOptions, lumenFormSelection, lumenMultiSelection } from './FormControls'
 import { LumenButton } from './LumenButton'
 import { LumenCheckbox } from './LumenCheckbox'
 import { LumenFieldGroup } from './LumenFieldGroup'
+import { LumenFieldTrigger } from './LumenFieldTrigger'
 import { LumenFormStatus } from './LumenFormStatus'
 import { LumenIcon } from './LumenIcon'
 import { LumenSearchField } from './LumenSearchField'
@@ -30,16 +32,25 @@ export struct LumenMultiSelect {
   @Prop doneLabel: string = 'Done'
   @Prop @Watch('availabilityChanged') isDisabled: boolean = false
   @Prop @Watch('availabilityChanged') readOnly: boolean = false
+  @Prop fieldVariant: LumenFieldVariant = LumenFieldVariant.Outline
+  @Prop labelPlacement: LumenLabelPlacement = LumenLabelPlacement.Top
+  /** Draws the field as a `LumenFieldSet` cell: the set owns the frame and the label moves inside. */
+  @Prop inFieldSet: boolean = false
   selectionLabel: (count: number) => string = (count: number) => `${count} selected`
   removeLabel: (label: string) => string = (label: string) => `Remove ${label}`
   onQueryChange: (value: string) => void = (_value: string) => {}
   onValuesChange: (values: string[]) => void = (_values: string[]) => {}
   onRetry?: () => void
   @State private open: boolean = false
+  @State private focused: boolean = false
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
 
   private availabilityChanged(): void {
     if (!lumenFormEditable(this.isDisabled, this.readOnly)) this.open = false
+  }
+
+  private labelInside(): boolean {
+    return lumenFieldLabelInside(this.label, this.labelPlacement, this.inFieldSet)
   }
 
   private selectedValues(): string[] {
@@ -101,11 +112,15 @@ export struct LumenMultiSelect {
   }
 
   build() {
-    LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.errorMessage }) {
-      LumenButton({ label: this.selectedValues().length === 0 ? this.chooseLabel : this.selectionLabel(this.selectedValues().length),
-        intent: LumenButtonIntent.Secondary, isDisabled: !lumenFormEditable(this.isDisabled, this.readOnly),
-        onPress: () => { if (lumenFormEditable(this.isDisabled, this.readOnly)) this.open = true } })
-        .accessibilityDescription(this.label)
+    LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.errorMessage,
+      labelPlacement: this.labelPlacement, labelVisible: !this.labelInside(), inFieldSet: this.inFieldSet,
+      controlFocused: this.focused }) {
+      LumenFieldTrigger({ value: this.selectedValues().length === 0 ? this.chooseLabel : this.selectionLabel(this.selectedValues().length),
+        showsPlaceholder: this.selectedValues().length === 0, label: this.label, context: this.label,
+        fieldVariant: this.fieldVariant, labelInside: this.labelInside(), inFieldSet: this.inFieldSet,
+        invalid: this.errorMessage.length > 0, isDisabled: !lumenFormEditable(this.isDisabled, this.readOnly),
+        onPress: () => { if (lumenFormEditable(this.isDisabled, this.readOnly)) this.open = true },
+        onFocusChange: (focused: boolean) => { this.focused = focused } })
         .bindSheet(this.open, this.selectionContent, { height: SheetSize.FIT_CONTENT, showClose: true,
           onDisappear: () => { this.open = false } })
       Flex({ wrap: FlexWrap.Wrap }) {
@@ -132,6 +147,7 @@ export struct LumenMultiSelect {
           })
         }, (value: string) => value)
       }
+      .padding({ left: this.inFieldSet ? LumenSpacing.md : 0, right: this.inFieldSet ? LumenSpacing.sm : 0 })
     }
   }
 }

@@ -19,7 +19,7 @@ const { markDiameter, pulseSeconds, restDiameter, restOpacity, settleSeconds, st
 /** Seconds a dot that leaves the mark takes to fade. */
 const fadeSeconds = 0.3
 
-export const lumenDotStatusSizes: Readonly<Record<LumenDotStatusSize, number>> = { lg: 96, md: 48, sm: 20 }
+const lumenDotStatusSizes: Readonly<Record<LumenDotStatusSize, number>> = { lg: 96, md: 48, sm: 20 }
 
 /** Dots that light up together and draw the same marks, so they share their animation. */
 export interface LumenDotStatusCell {

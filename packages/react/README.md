@@ -456,6 +456,27 @@ and Spanish defaults when `locales` is omitted.
 accessibility contract without replacing form state. Native-backed controls forward refs to their
 submitted DOM controls and work directly with React Hook Form's `register()`.
 
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and
+`labelPlacement` (`top`, `inside` or `start`). Another container takes `data-ui-field-variant` and
+`data-ui-label-placement`. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
+rows. The four are also in the `/server` entry. Import `styles/components/field-group.css` and the
+matching file for each one you use. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```tsx
+;<Form fieldVariant="underline">
+  <FormSection title="Profile" description="People see this on your public page.">
+    <Field>
+      <Label htmlFor="name">Name</Label>
+      <Input id="name" name="name" />
+    </Field>
+  </FormSection>
+  <FormActions status={dirty ? 'Unsaved changes' : ''} sticky>
+    <Button type="submit">Save changes</Button>
+  </FormActions>
+</Form>
+```
+
 `useFormValidation` fills each `FieldError` on an invalid submit and focuses the first invalid
 control. The browser's own validation bubble appears only when that control's `FieldError` shows no
 message, so the two never repeat each other.
@@ -1899,9 +1920,9 @@ an optional moving selection underline. See [visual interactions](https://github
 Install `motion` 14 or 15 only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
 
-`DotField`, `DotSurface`, `DotStatus` and `DotShape` draw in dots, and `MotionToggle` pauses motion on
-the whole page. Import `styles/components/dot-field.css` and the matching file for each component you
-use. `DotField`, `DotSurface` and `DotShape` load their drawing code after they mount. See
+`DotField`, `DotSurface`, `DotVeil`, `DotStatus` and `DotShape` draw in dots, and `MotionToggle` pauses
+motion on the whole page. Import `styles/components/dot-field.css` and the matching file for each
+component you use. All but `DotStatus` load their drawing code after they mount. See
 [dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
 [pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
 
@@ -1909,6 +1930,17 @@ use. `DotField`, `DotSurface` and `DotShape` load their drawing code after they 
 ;<DotSurface label={added ? 'Card added' : 'Adding your card'} status={added ? 'ready' : 'pending'}>
   <PaymentCard last4="4242" />
 </DotSurface>
+```
+
+`DotVeil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It hides
+content from view and does not protect it, because the page contains it; use
+[`SecretValue`](#secret-values) for a value that must not be in the page. It keeps its own state from
+`defaultOpen`, or takes `open` with `onOpenChange(open)`. `label` completes the "Show" and "Hide" button:
+
+```tsx
+;<DotVeil label="the ending">
+  <p>The keeper wrote every letter herself.</p>
+</DotVeil>
 ```
 
 `Reasoning`, `MessageActions`, and `PromptSuggestions` complete the assistant surfaces and render the
@@ -1965,7 +1997,8 @@ small client binder, so a band without `velocity` still renders on the server.
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the
@@ -2015,7 +2048,8 @@ const loadKey = async (): Promise<string> => {
 
 Loaded values are discarded on hide unless `cacheOnHide` is set, and in-flight loads are ignored
 after hiding or unmounting. Lumen never logs the value or the load error; `onLoadError` lets the
-application decide how to report failures. `labels` localizes every visible and announced string.
+application decide how to report failures. `labels` localizes every visible and announced string. `dots`
+draws the mask as loose dots, as wide as `mask` or `maskLength` makes it.
 
 ## Inline editing
 
@@ -2222,7 +2256,7 @@ import '@santi020k/lumen-react/styles/components/radio-group.css'
 ```
 
 Use `CheckboxGroup` with `CheckboxCard` for independent choices. Both support `outline`
-(default) and `soft`, `invalid`, `disabled`, `required`, and native input props. `className`
+(default), `soft`, `tile` (a large icon over the text) and `chip` (a pill for a short label), `invalid`, `disabled`, `required`, and native input props. `className`
 styles the card; the `ref`, `id`, ARIA and remaining input props reach the native input.
 `icon` is decorative, and children are supplementary metadata. Keep all supplied content
 non-interactive. Labels and descriptions receive stable generated IDs; caller-supplied ARIA
