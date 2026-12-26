@@ -33,6 +33,7 @@ import type { LumenViewRef } from './native-ref-types.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
 import { useLumenReducedMotion } from './reduced-motion.js'
 import { LumenRotatingGlyph } from './rotating-glyph.js'
+import { resolveLumenDefaultSkeletonPattern } from './shared-recipes.js'
 import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenGraphicOpacities, lumenGraphicStrokeWidths } from './tokens.generated.js'
@@ -42,7 +43,10 @@ export type LumenSkeletonShape = 'circle' | 'rectangle' | 'text'
 export interface LumenSkeletonProps extends Omit<ViewProps, 'children'> {
   height?: number
   label?: string
-  /** Use dots for a stationary grid that follows the same pulse as the default solid fill. */
+  /**
+   * Use dots for a stationary grid that follows the same pulse as the solid fill. Defaults to dots
+   * in the Dots theme and solid elsewhere.
+   */
   pattern?: LumenSkeletonPattern
   ref?: LumenViewRef
   shape?: LumenSkeletonShape
@@ -69,7 +73,7 @@ const SkeletonDots = ({ height, ink }: { height: number; ink: string }): ReactEl
 export const LumenSkeleton = ({
   height = 16,
   label,
-  pattern = 'solid',
+  pattern: patternProp,
   ref,
   shape = 'text',
   style,
@@ -77,6 +81,7 @@ export const LumenSkeleton = ({
   ...props
 }: LumenSkeletonProps): ReactElement => {
   const theme = useLumenTheme()
+  const pattern = patternProp ?? resolveLumenDefaultSkeletonPattern(theme)
   const reducedMotion = useLumenReducedMotion()
   const [opacity] = useState(() => new Animated.Value(lumenSkeletonPulse.restOpacity))
   const safeHeight = resolveLumenSkeletonHeight(height)

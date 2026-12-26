@@ -1,7 +1,7 @@
 # Lumen Astro Starter
 
 Five editable Astro templates use [Lumen UI 7](https://lumen.santi020k.com) components. The landing
-page, storefront, dashboard, portfolio, and blog share twelve theme families. Harbor opens with serif
+page, storefront, dashboard, portfolio, and blog share one theme picker. Harbor opens with serif
 headings and a coastal illustration that changes with the palette and light or dark mode.
 The MIT license covers personal and commercial projects.
 
@@ -33,7 +33,8 @@ when prompted. If dependency installation is skipped, run `npm install` (or `pnp
 inside the generated project before starting the dev server.
 
 The generator fetches the starter from the `main` branch of the Lumen repository. It installs
-`@santi020k/lumen-astro` and `@santi020k/lumen-core` 7 from npm.
+`@santi020k/lumen-astro` and `@santi020k/lumen-core` 7 from npm. The 7.0 lockfile offers twelve families.
+With Dots support in the installed adapter, the picker and gallery also offer Dots in light and dark.
 
 To preview the starter inside a Lumen checkout with its workspace dependencies installed, run
 `pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open

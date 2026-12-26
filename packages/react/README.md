@@ -815,7 +815,8 @@ export default function Status() {
 
 Skeleton accepts `shape` (`rectangle`, `text`, `circle`), `width`, `height`, and `animation`
 (`shimmer`, `pulse`, `none`). Add `pattern="dots"` to any shape for a fixed grid of dots.
-The default pattern is `solid`. Numeric sizes are pixels, and explicit heights can be smaller than the
+The Dots theme uses this grid by default. Set `pattern="solid"` to keep a continuous fill.
+Numeric sizes are pixels, and explicit heights can be smaller than the
 1rem default. Unnamed Skeletons and Spinners are decorative; wrap a group in one `role="status"`
 region instead of naming each placeholder.
 

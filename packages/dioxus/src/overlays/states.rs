@@ -529,8 +529,10 @@ impl SkeletonShape {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum SkeletonPattern {
-    /// A continuous fill.
+    /// Inherit the theme fill, solid except in Dots.
     #[default]
+    Theme,
+    /// A continuous fill.
     Solid,
     /// A stationary grid of dots.
     Dots,
@@ -740,6 +742,7 @@ pub fn Skeleton(props: SkeletonProps) -> Element {
         Some("ui-skeleton"),
         props.shape.class(),
         (props.pattern == SkeletonPattern::Dots).then_some("ui-skeleton--dots"),
+        (props.pattern == SkeletonPattern::Solid).then_some("ui-skeleton--solid"),
         (props.animation == SkeletonAnimation::Pulse).then_some("ui-skeleton--pulse"),
         (props.animation == SkeletonAnimation::None).then_some("ui-skeleton--static"),
         props.class.as_deref(),

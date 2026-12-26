@@ -313,8 +313,8 @@ const recipeItems: DocsSearchItem[] = [
   {
     category: 'Themes',
     description: 'Preview Dots in light and dark with orange actions, a halftone edge and live progress.',
-    href: '/docs/web#dots-theme',
-    keywords: normalizeKeywords('dots theme dot matrix halftone orange geist pill progress status'),
+    href: '/docs/dots',
+    keywords: normalizeKeywords('dots theme dot matrix halftone orange geist pill progress status skeleton loading'),
     title: 'Dots theme',
     type: 'Recipe'
   },

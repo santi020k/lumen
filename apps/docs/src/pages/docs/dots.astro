@@ -1,0 +1,245 @@
+---
+import {
+  Button,
+  Card,
+  DotField,
+  DotProgress,
+  DotStatus,
+  DotText,
+  Icon,
+  Label,
+  Link,
+  MotionToggle,
+  Segmented,
+  Separator,
+  Skeleton,
+  Slider,
+  Stack,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
+
+import CodeBlock from '../../components/CodeBlock.astro'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+
+const albums = [
+  { name: 'Andes', count: 42, icon: 'mountain' },
+  { name: 'City walks', count: 35, icon: 'building' },
+  { name: 'Pacific coast', count: 23, icon: 'sailboat' }
+] as const
+const setup = `import '@santi020k/lumen-astro/styles/themes/dots.css'`
+---
+
+<DocsLayout
+  title="Dots theme in light and dark - Lumen UI"
+  description="Switch a photo library between light and dark, fill a cloud with dots and reveal the albums behind dotted loading placeholders."
+  breadcrumbLabel="Dots theme"
+>
+  <Stack gap="section">
+    <section class="showcase" data-dots-showcase data-lumen-preset="dots" data-lumen-scheme="light" aria-labelledby="dots-title">
+      <header>
+        <strong>Theme preview</strong>
+        <div class="controls">
+          <Segmented
+            name="dots-scheme"
+            aria-label="Preview appearance"
+            options={[{ label: 'Light', value: 'light' }, { label: 'Dark', value: 'dark' }]}
+            defaultValue="light"
+          />
+          <MotionToggle title="Pause motion" />
+        </div>
+      </header>
+      <div class="masthead">
+        <h1 id="dots-title"><DotText text="Dots" reveal="rise" /><VisuallyHidden> theme</VisuallyHidden></h1>
+        <div class="wave" aria-hidden="true">
+          <DotField backdrop calm={false} density="high" pattern="wave" />
+        </div>
+      </div>
+      <div class="library">
+        <Card as="section" class="sample">
+          <div class="heading"><h2>Photo backup</h2><DotStatus pattern="scan" size="sm" /></div>
+          <DotProgress label="Photos backed up" value={72} style="align-self:center; --ui-dot-progress-size: 11rem">
+            <svg aria-hidden="true" viewBox="0 0 32 22">
+              <path d="M8 21a7 7 0 0 1-1-14 9 9 0 0 1 17.5 2A6 6 0 0 1 25 21Z" />
+            </svg>
+          </DotProgress>
+          <Stack gap="sm">
+            <Label for="backup-amount">Photos saved <span data-photo-count>72 / 100</span></Label>
+            <Slider id="backup-amount" min="0" max="100" value="72" aria-valuetext="72 of 100 photos" />
+          </Stack>
+        </Card>
+        <Card as="section" class="sample">
+          <div class="heading"><h2>Albums</h2><span>3 albums</span></div>
+          <div id="album-list" data-albums>
+            {albums.map(({ name, count, icon }, index) => (
+              <>
+                {index > 0 && <Separator />}
+                <Skeleton loaded={false}>
+                  <div class="album">
+                    <Icon name={icon} decorative />
+                    <strong>{name}</strong>
+                    <span>{count}</span>
+                  </div>
+                </Skeleton>
+              </>
+            ))}
+          </div>
+          <Button data-load-albums aria-controls="album-list" aria-expanded="false"><span data-album-label>Show albums</span></Button>
+        </Card>
+      </div>
+    </section>
+
+    <Stack gap="related">
+      <h2>Try the Dots theme</h2>
+      <p>Drag the slider to fill the cloud. At 100 photos, the scanning dots turn into a checkmark.
+        Show the albums to see how the loading pattern gives way to the names and photo counts.</p>
+      <p>Use <Link href="/docs/components/dot-text">DotText</Link> for short titles,
+        <Link href="/docs/components/dot-progress">DotProgress</Link> for quantities and
+        <Link href="/docs/components/dot-status">DotStatus</Link> for feedback.
+        Explore more patterns in <Link href="/dots">Dot Studio</Link>.</p>
+    </Stack>
+    <Stack gap="related">
+      <h2>Use Dots in your app</h2>
+      <p>Import the theme from your web adapter. Put the preset on the document for a faint grid across the page,
+        or on a section to keep its own background.</p>
+      <CodeBlock code={setup} lang="js" title="Astro" />
+      <CodeBlock code={'<section data-lumen-preset="dots" data-lumen-scheme="dark">…</section>'} lang="html" title="Dark section" />
+      <p>Set the scheme to <code>light</code> or omit it to inherit the surrounding appearance.
+        Standard cards get a fading edge and <Link href="/docs/components/skeleton">Skeleton</Link> uses dots by default.
+        Set <code>pattern="solid"</code> for a continuous fill.</p>
+    </Stack>
+  </Stack>
+</DocsLayout>
+
+<script>
+  document.addEventListener('input', event => {
+    const input = event.target
+    if (!(input instanceof HTMLInputElement)) return
+    const preview = input.closest<HTMLElement>('[data-dots-showcase]')
+    if (!preview) return
+    if (input.name === 'dots-scheme') {
+      preview.dataset.lumenScheme = input.value
+      return
+    }
+    if (input.id !== 'backup-amount') return
+    const progress = preview.querySelector('[role="progressbar"]')
+    const status = preview.querySelector<HTMLElement>('[data-slot="dot-status"]')
+    const count = preview.querySelector('[data-photo-count]')
+    if (!progress || !status || !count) return
+    progress.setAttribute('aria-valuenow', input.value)
+    input.setAttribute('aria-valuetext', input.value + ' of 100 photos')
+    status.dataset.status = input.valueAsNumber === 100 ? 'success' : 'pending'
+    count.textContent = input.value + ' / 100'
+  })
+
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return
+    const button = event.target.closest('[data-load-albums]')
+    const list = button?.closest('[data-dots-showcase]')?.querySelector('[data-albums]')
+    const label = button?.querySelector('[data-album-label]')
+    if (!button || !list || !label) return
+    const show = button.getAttribute('aria-expanded') !== 'true'
+    button.setAttribute('aria-expanded', String(show))
+    label.textContent = show ? 'Show placeholders' : 'Show albums'
+    for (const item of list.querySelectorAll('[data-state]')) {
+      item.setAttribute('data-state', show ? 'loaded' : 'loading')
+      if (show) item.removeAttribute('aria-hidden')
+      else item.setAttribute('aria-hidden', 'true')
+    }
+  })
+</script>
+
+<style>
+  .showcase {
+    padding: clamp(1rem, 3vw, 2rem);
+    color: hsl(var(--ink));
+    background: hsl(var(--canvas));
+    border: 1px solid hsl(var(--line) / 0.55);
+    border-radius: var(--ui-radius-lg);
+    font-family: var(--ui-font);
+    container-type: inline-size;
+  }
+
+  header, .controls, .heading, .album {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  header, .heading {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  header, .album, .heading span {
+    font-size: var(--ui-text-body-sm);
+  }
+
+  .masthead {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding-block: clamp(2rem, 7cqi, 4.5rem);
+  }
+
+  .wave {
+    position: absolute;
+    inset: 0 0 0 39%;
+    mask-image: linear-gradient(to right, transparent, black 20%);
+  }
+
+  h1, h2 {
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  h1 {
+    --ui-dot-shape-size: clamp(3.5rem, 17cqi, 10rem);
+    position: relative;
+    z-index: 1;
+    line-height: 1;
+  }
+
+  .library {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+  }
+
+  .library :global(.sample) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .heading h2 {
+    font-size: 1.25rem;
+  }
+
+  .album {
+    min-height: 2.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .album span, [data-photo-count], .heading span {
+    margin-inline-start: auto;
+    color: hsl(var(--ink-muted));
+  }
+
+  [data-photo-count] {
+    padding-inline-start: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-albums] {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  [data-album-label] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+</style>

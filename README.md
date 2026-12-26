@@ -66,8 +66,8 @@ See the [v7 release notes](docs/releases/v7.0.0.md) for examples and the
 ## Start building
 
 **Starting a new Astro site?** The [free Astro starter](https://lumen.santi020k.com/starters/astro)
-includes landing page, storefront, dashboard, portfolio, and blog templates. It comes with twelve theme
-families, light and dark modes, and an MIT license for personal and commercial projects.
+includes landing page, storefront, dashboard, portfolio, and blog templates. It comes with a shared theme
+picker, light and dark modes, and an MIT license for personal and commercial projects.
 
 The Astro CLI requires Node.js 22.23.4 or newer.
 

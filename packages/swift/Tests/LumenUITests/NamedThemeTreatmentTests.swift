@@ -219,7 +219,7 @@ private let bundledThemes: [(LumenNamedTheme, LumenThemeTypography)] = [
 }
 
 @MainActor @Test func treatedComponentsRenderInEveryNewTheme() {
-    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio, .mono, .aura] {
+    for definition in [LumenNamedTheme.luminous, .voltage, .signal, .studio, .mono, .aura, .dots] {
         for scheme in [LumenColorScheme.light, .dark] {
             let content = VStack {
                 LumenText("Heading", variant: .title)

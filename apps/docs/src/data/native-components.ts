@@ -2516,7 +2516,12 @@ export function PaymentAlert() {
     name: 'Skeleton',
     properties: [
       property('shape', 'text · rectangle · circle', 'text', 'Selects the placeholder geometry.'),
-      property('pattern', 'solid · dots', 'solid', 'Fills any shape with a continuous surface or a grid of dots.'),
+      property(
+        'pattern',
+        'solid · dots',
+        'Theme',
+        'Defaults to dots in the Dots theme and solid elsewhere. Set a pattern to override the theme.'
+      ),
       property(
         'width',
         { android: 'Dp?', apple: 'CGFloat?', 'react-native': 'DimensionValue' },

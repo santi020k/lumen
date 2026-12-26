@@ -212,7 +212,7 @@ the 2px focus outline. In SwiftUI and Compose it's `LumenThemeElevation.glow` an
 ### Dots
 
 Import `styles/themes/dots.css` from your web adapter and set `data-lumen-preset="dots"`.
-The [interactive example](https://lumen.santi020k.com/docs/web#dots-theme) shows both schemes.
+The [interactive example](https://lumen.santi020k.com/docs/dots) shows both schemes.
 
 On the document root, Dots paints a faint grid on the canvas. Use `background-color` when
 painting your own page so the grid remains visible. A scoped section keeps its own background.
@@ -227,7 +227,10 @@ The preset itself needs no JavaScript.
 Use `dotsTheme` from `@santi020k/lumen-react-native/themes/dots`, `LumenNamedTheme.dots` in SwiftUI,
 `LumenNamedThemes.Dots` in Compose and ArkUI, or `LumenPreset::Dots` in Dioxus and GPUI.
 Native themes use the shared colors and typography with the shape and elevation each adapter
-supports. The decorative patterns are CSS treatments.
+supports. SwiftUI, Compose, React Native and ArkUI also draw the fading dot band on standard
+cards. Web and these native adapters default to dotted skeletons in Dots. An explicit solid
+or dotted pattern overrides the preset. Only the loading layer gets the pattern, so revealed
+text and images stay clear.
 
 ### Motion character
 

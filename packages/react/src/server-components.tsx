@@ -237,7 +237,7 @@ export interface SkeletonProps extends ComponentPropsWithRef<'div'> {
    * placeholder from it, and `true` crossfades the content in. Leave it unset for a plain placeholder.
    */
   loaded?: boolean
-  /** Fill any shape with a stationary grid of dots, or keep the default solid fill. */
+  /** Override the theme fill. Dots uses a stationary grid and other themes use a solid fill. */
   pattern?: LumenSkeletonPattern
   shape?: LumenSkeletonShape
   width?: LumenSkeletonSize
@@ -279,6 +279,7 @@ export const Skeleton = ({
         'ui-skeleton',
         resolvedShape !== 'rectangle' && `ui-skeleton--${resolvedShape}`,
         resolveLumenSkeletonPattern(pattern) === 'dots' && 'ui-skeleton--dots',
+        pattern === 'solid' && 'ui-skeleton--solid',
         resolvedAnimation === 'pulse' && 'ui-skeleton--pulse',
         resolvedAnimation === 'none' && 'ui-skeleton--static',
         className

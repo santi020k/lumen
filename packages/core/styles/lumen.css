@@ -7322,41 +7322,47 @@
     animation: none;
   }
 
-  /* In a content wrapper only the overlay gets dots. The revealed content must never be masked.
-     Render a tiled fill even on engines without CSS masks. */
-  .ui-skeleton--dots:where(:not([data-state])),
-  .ui-skeleton--dots[data-state]::before {
-    background: radial-gradient(circle, hsl(var(--ink-muted) / 0.5) 0.9px, transparent 1.4px) center / 5px 5px repeat;
+  /* Explicit and theme-selected dots share the grid, fallback and motion. Only the
+     placeholder layer is masked so a loaded wrapper always reveals untouched content. */
+  .ui-skeleton {
+    --_ui-skeleton-dot-fill:
+      radial-gradient(circle, hsl(var(--ink-muted) / 0.5) 0.9px, transparent 1.4px) center / 5px 5px repeat;
+    --_ui-skeleton-dot-motion: none;
   }
 
-  /* Without masking, a background sweep would slide the entire grid. */
-  .ui-skeleton--dots:where(:not([data-state], .ui-skeleton--pulse)),
-  .ui-skeleton--dots[data-state]:where(:not(.ui-skeleton--pulse))::before {
-    animation: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-skeleton--pulse {
+      --_ui-skeleton-dot-motion: ui-skeleton-pulse 1.6s ease-in-out infinite;
+    }
   }
 
   @supports (mask-image: radial-gradient(black, transparent)) {
-    .ui-skeleton--dots:where(:not([data-state])),
-    .ui-skeleton--dots[data-state]::before {
-      mask: radial-gradient(circle, black 0.9px, transparent 1.4px) center / 5px 5px repeat;
-      background: hsl(var(--ink-muted) / 0.5);
+    .ui-skeleton {
+      --_ui-skeleton-dot-mask: radial-gradient(circle, black 0.9px, transparent 1.4px) center / 5px 5px repeat;
+      --_ui-skeleton-dot-fill: hsl(var(--ink-muted) / 0.5);
     }
 
-    /* Move the highlight under a fixed grid. Pulse and static keep an even tint. */
+    /* The sweep moves under the stationary grid. */
     @media (prefers-reduced-motion: no-preference) {
-      .ui-skeleton--dots:where(:not([data-state], .ui-skeleton--pulse, .ui-skeleton--static)),
-      .ui-skeleton--dots[data-state]:where(:not(.ui-skeleton--pulse, .ui-skeleton--static))::before {
-        background: linear-gradient(
-          90deg,
-          hsl(var(--ink-muted) / 0.34) 25%,
-          hsl(var(--ink-muted) / 0.74) 50%,
-          hsl(var(--ink-muted) / 0.34) 75%
-        );
-        background-size: 200% 100%;
-        /* The shared keyframes cover two sweeps. */
-        animation: ui-shimmer 4.4s linear infinite;
+      .ui-skeleton:where(:not(.ui-skeleton--pulse, .ui-skeleton--static)) {
+        --_ui-skeleton-dot-fill:
+          linear-gradient(
+            90deg,
+            hsl(var(--ink-muted) / 0.34) 25%,
+            hsl(var(--ink-muted) / 0.74) 50%,
+            hsl(var(--ink-muted) / 0.34) 75%
+          )
+          0 0 / 200% 100%;
+        --_ui-skeleton-dot-motion: ui-shimmer 4.4s linear infinite;
       }
     }
+  }
+
+  .ui-skeleton--dots:where(:not([data-state])),
+  .ui-skeleton--dots[data-state]::before {
+    mask: var(--_ui-skeleton-dot-mask, none);
+    background: var(--_ui-skeleton-dot-fill);
+    animation: var(--_ui-skeleton-dot-motion);
   }
 
   .ui-skeleton[data-state="loading"] {
@@ -7386,6 +7392,12 @@
         opacity var(--ui-duration-slow) var(--ui-ease),
         visibility var(--ui-duration-slow);
     }
+  }
+
+  /* The in-app motion toggle also stops shimmer and pulse, including on a wrapper's overlay. */
+  .ui-skeleton:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-skeleton[data-state]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::before {
+    animation: none;
   }
 
   /* Critical CSS omits the universal reduction below, so Skeleton stops its own loop. */

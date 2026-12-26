@@ -226,7 +226,8 @@ class NamedThemeTest {
             LumenNamedThemes.Signal,
             LumenNamedThemes.Classic,
             LumenNamedThemes.Mono,
-            LumenNamedThemes.Studio
+            LumenNamedThemes.Studio,
+            LumenNamedThemes.Dots
         )
         for (theme in solid) {
             assertNull(theme.brandGradient)
@@ -261,7 +262,7 @@ class NamedThemeTest {
     @Test
     fun namedThemesDrawTheSystemFontUntilAnAppOptsIn() {
         assertEquals("JetBrains Mono", LumenNamedThemes.Mono.typography?.family)
-        with(LumenNamedThemes) { listOf(Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Santi020k) }
+        with(LumenNamedThemes) { listOf(Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Dots, Santi020k) }
             .mapNotNull { it.typography }
             .forEach { assertNull(it.fontFamily) }
     }

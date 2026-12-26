@@ -24,7 +24,7 @@
 
 .starter-body {
   margin: 0;
-  background: hsl(var(--canvas));
+  background-color: hsl(var(--canvas));
   color: hsl(var(--ink));
   font-family: var(--ui-font), system-ui, sans-serif;
   line-height: var(--ui-text-body-leading);

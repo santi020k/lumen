@@ -2,7 +2,7 @@
   "name": "lumen-astro-starter",
   "version": "1.0.0",
   "private": true,
-  "description": "Five free Astro templates with Lumen UI 7, twelve themes and a live brand palette editor.",
+  "description": "Five free Astro templates with Lumen UI 7, a theme picker and a live brand palette editor.",
   "keywords": [
     "astro",
     "astro-template",

@@ -46,17 +46,19 @@ public struct LumenSkeleton: View {
 
     private let height: CGFloat
     private let label: String?
-    private let pattern: LumenSkeletonPattern
+    /// Nil follows the theme: dotted in Dots, solid elsewhere.
+    private let pattern: LumenSkeletonPattern?
     private let shape: LumenSkeletonShape
     private let width: CGFloat?
 
+    /// A placeholder in the theme's default fill: dots in the Dots theme, solid otherwise.
     public init(
         width: CGFloat? = nil,
         height: CGFloat = 16,
         shape: LumenSkeletonShape = .text,
         label: String? = nil
     ) {
-        self.init(width: width, height: height, shape: shape, pattern: .solid, label: label)
+        self.init(width: width, height: height, shape: shape, resolvedPattern: nil, label: label)
     }
 
     public init(
@@ -66,6 +68,11 @@ public struct LumenSkeleton: View {
         pattern: LumenSkeletonPattern,
         label: String? = nil
     ) {
+        self.init(width: width, height: height, shape: shape, resolvedPattern: pattern, label: label)
+    }
+
+    private init(width: CGFloat?, height: CGFloat, shape: LumenSkeletonShape,
+                 resolvedPattern pattern: LumenSkeletonPattern?, label: String?) {
         self.pattern = pattern
         self.width = width
         self.height = height.isFinite && height > 0 ? height : 16
@@ -104,9 +111,14 @@ public struct LumenSkeleton: View {
         shape == .circle ? height : width
     }
 
+    /// An explicit pattern wins; otherwise the theme picks one.
+    static func resolvedPattern(_ pattern: LumenSkeletonPattern?, theme: LumenTheme) -> LumenSkeletonPattern {
+        pattern ?? (theme.dotsTreatments ? .dots : .solid)
+    }
+
     @ViewBuilder
     private var placeholder: some View {
-        switch pattern {
+        switch Self.resolvedPattern(pattern, theme: theme) {
         case .solid:
             skeletonShape.foregroundStyle(theme.colors.surfaceStrong)
         case .dots:

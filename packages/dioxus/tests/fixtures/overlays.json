@@ -44,6 +44,7 @@
   "skeleton-circle-named": "<div aria-label=\"Loading avatar\" class=\"ui-skeleton ui-skeleton--circle ui-skeleton--static\" role=\"status\" style=\"--ui-skeleton-height:48px;--ui-skeleton-width:48px\"></div>",
   "skeleton-default": "<div aria-hidden=\"true\" class=\"ui-skeleton\"></div>",
   "skeleton-dots": "<div aria-hidden=\"true\" class=\"ui-skeleton ui-skeleton--text ui-skeleton--dots ui-skeleton--pulse\" data-state=\"loading\">Ada</div>",
+  "skeleton-solid": "<div aria-hidden=\"true\" class=\"ui-skeleton ui-skeleton--solid\"></div>",
   "skeleton-text-pulse": "<div aria-hidden=\"true\" class=\"ui-skeleton ui-skeleton--text ui-skeleton--pulse extra\" style=\"--ui-skeleton-height:0.75rem;--ui-skeleton-width:60%\"></div>",
   "skeleton-unsafe-size": "<div aria-hidden=\"true\" class=\"ui-skeleton\"></div>",
   "status-dot-blank-label": "<span aria-hidden=\"true\" class=\"ui-status-dot ui-status-dot--danger\" data-tone=\"danger\"></span>",

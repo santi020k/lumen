@@ -1,3 +1,5 @@
+import type { LumenSkeletonPattern } from '@santi020k/lumen-core/loading'
+
 import type { LumenSurfacePadding, LumenSurfaceRadius } from './primitives.js'
 import {
   type LumenToneMixTone,
@@ -5,7 +7,7 @@ import {
   resolveLumenCardBorderColor,
   resolveLumenToneSurface
 } from './recipes.js'
-import type { LumenTheme } from './theme.js'
+import { hasLumenDotsTreatments, type LumenTheme } from './theme.js'
 
 export type LumenAlertVariant = 'default' | 'destructive' | 'success' | 'warning'
 export type LumenAvatarSize = 'lg' | 'md' | 'sm'
@@ -100,6 +102,58 @@ export const resolveLumenCardColors = (theme: LumenTheme, variant: LumenCardVari
 
 export const resolveLumenCardColor = (theme: LumenTheme, variant: LumenCardVariant): string =>
   resolveLumenCardColors(theme, variant).backgroundColor
+
+/** The Dots halftone edge for one card, in density-independent pixels. Internal to the package. */
+export interface LumenCardHalftone {
+  band: number
+  color: string
+  diameter: number
+  pitch: number
+  /** Each row's dot center below the card's top edge and its opacity. */
+  rows: readonly { opacity: number; y: number }[]
+}
+
+// `dots.css`: a 1rem band of 6px brand dots at 0.3 alpha in light schemes and 0.38 in dark ones.
+export const lumenCardHalftoneMetrics = {
+  band: 16,
+  darkOpacity: 0.38,
+  // The solid core of the web's `radial-gradient(circle closest-side, … 70%, transparent)` tile.
+  dotScale: 0.7,
+  lightOpacity: 0.3,
+  pitch: 6
+} as const
+
+/** The opacity of a dot centered `y` below the top edge, fading to zero at the band's end. */
+export const resolveLumenCardHalftoneOpacity = (base: number, y: number, band: number): number =>
+  !Number.isFinite(y) || y < 0 || !Number.isFinite(band) || band <= 0 ? 0 : base * Math.max(0, 1 - y / band)
+
+/**
+ * Still brand dots that fade out over the top band of a standard raised card in the Dots theme, as
+ * on the web. Muted, tonal and glass cards stay flat, and increased contrast drops the decoration.
+ */
+export const resolveLumenCardHalftone = (
+  theme: LumenTheme,
+  variant: LumenCardVariant,
+  increasedContrast = false
+): LumenCardHalftone | null => {
+  if (!hasLumenDotsTreatments(theme) || variant !== 'default' || increasedContrast) return null
+
+  if (theme.appearance?.material === 'glass') return null
+
+  const { band, darkOpacity, dotScale, lightOpacity, pitch } = lumenCardHalftoneMetrics
+  const base = theme.scheme === 'dark' ? darkOpacity : lightOpacity
+  const rows: { opacity: number; y: number }[] = []
+
+  for (let y = pitch / 2; y < band; y += pitch) {
+    rows.push({ opacity: resolveLumenCardHalftoneOpacity(base, y, band), y })
+  }
+
+  return { band, color: theme.colors.brandSolid, diameter: pitch * dotScale, pitch, rows }
+}
+
+/** The skeleton fill without an explicit pattern: dots in the Dots theme, solid elsewhere. */
+export const resolveLumenDefaultSkeletonPattern = (theme: LumenTheme): LumenSkeletonPattern =>
+  hasLumenDotsTreatments(theme) ? 'dots' : 'solid'
 
 export interface LumenProgressValue {
   max: number

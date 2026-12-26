@@ -445,7 +445,7 @@ public extension LumenNamedTheme {
         elevation: .ring,
         borderWidth: 1,
         density: .comfortable
-    )
+    ).withDotsTreatments()
 
     static let santi020k = LumenNamedTheme(
         light: LumenColorPalette(

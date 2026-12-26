@@ -366,7 +366,8 @@ ink label; other destinations stay muted, and the bar draws a surface-line hairl
 by default, serif in Paper) with a muted count pill, `LumenSettingsRow` uses a 15pt semibold label
 over a 13pt muted description, and `LumenSkeleton` pulses its strong-surface fill between full and
 55% opacity, holding still when reduce motion is on. Use `<LumenSkeleton pattern="dots" />`
-to apply the same pulse to a dotted grid. The default fill is solid.
+to apply the same pulse to a dotted grid. Without a `pattern`, the fill is dotted in the Dots theme
+and solid elsewhere; pass `pattern="solid"` to keep a solid fill there.
 
 ## Rows, links and segmented controls
 
@@ -880,6 +881,10 @@ color, so primary actions fill with ink. One blue, shared by `brand` and `chartB
 selection, focus and the first chart series, and a violet `accent` keeps the second series distinct.
 Radii are 4, 6 and 8pt. Its `flatCards` flag keeps cards at full-strength borders without a shadow,
 while menus, dialogs and sheets keep a ring and shadow.
+
+Dots fades still brand dots over the top 16pt of default cards without changing their layout. Muted
+and tonal cards stay flat, and Increase Contrast (iOS) or High contrast text (Android) removes the
+dots. Color overrides such as `colors: { brandSolid }` keep the treatment in the new brand.
 
 Aura is a bright product theme with violet-tinted neutrals, Geist type and 8, 12 and 20pt radii. Its
 primary fills run from violet to blue, and its `'glow'` elevation lifts surfaces with a brand-tinted

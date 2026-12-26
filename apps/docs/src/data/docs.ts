@@ -5618,8 +5618,8 @@ const apiReferenceByComponent = {
     apiRow(
       'pattern',
       '"solid" | "dots"',
-      '"solid"',
-      'Fills any shape with a continuous surface or a grid of dots. The pattern only covers the placeholder while content loads.'
+      'Theme',
+      'Defaults to dots in the Dots theme and solid elsewhere. An explicit pattern overrides the theme while content loads.'
     ),
     apiRow(
       'animation',

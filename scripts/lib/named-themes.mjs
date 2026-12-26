@@ -631,11 +631,12 @@ const paletteArgs = (colors, separator, color) =>
 
 const swiftTheme = ([name, theme]) => {
   const motion = theme.motionIntensity ? `.withMotionIntensity(.${theme.motionIntensity})` : ''
+  const dots = name === 'dots' ? '.withDotsTreatments()' : ''
   const palette = scheme => `LumenColorPalette(\n${paletteArgs(theme[scheme], ': ', swiftColor)}\n        )`
   const radii = theme.radii ? `.init(sm: ${theme.radii.sm}, md: ${theme.radii.md}, lg: ${theme.radii.lg})` : 'nil'
   const optionalColor = (values, scheme) => (values?.[scheme] ? swiftColor(values[scheme]) : 'nil')
 
-  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}${swiftStyle(theme)}\n    )${motion}`
+  return `    static let ${name} = LumenNamedTheme(\n        light: ${palette('light')},\n        dark: ${palette('dark')},\n        radii: ${radii}, serifHeadings: ${theme.serifHeadings}, inkActions: ${theme.inkActions},\n        lightChartBrand: ${optionalColor(theme.chartBrand, 'light')}, darkChartBrand: ${optionalColor(theme.chartBrand, 'dark')},\n        lightOnSuccess: ${optionalColor(theme.onSuccess, 'light')}, darkOnSuccess: ${optionalColor(theme.onSuccess, 'dark')},\n        lightStatusText: ${optionalColor(theme.statusText, 'light')}, darkStatusText: ${optionalColor(theme.statusText, 'dark')}${swiftStyle(theme)}\n    )${motion}${dots}`
 }
 
 const kotlinTheme = ([name, theme]) => {
@@ -755,10 +756,14 @@ ${arkMotion.join('\n')}
 }
 `
     ],
-    ...themes.map(([name, theme]) => [
-      `packages/react-native/src/themes/${name}.generated.ts`,
-      `${generated}\nexport const ${name}Theme = ${JSON.stringify(theme, null, 2)} as const\n`
-    ]),
+    ...themes.map(([name, theme]) => {
+      const definition = `${JSON.stringify(theme, null, 2)} as const`
+      const source =
+        name === 'dots'
+          ? `import { withDotsTreatment } from '../dots-treatment.js'\n\nexport const dotsTheme = withDotsTreatment(${definition})`
+          : `export const ${name}Theme = ${definition}`
+      return [`packages/react-native/src/themes/${name}.generated.ts`, `${generated}\n${source}\n`]
+    }),
     [
       'packages/swift/Sources/LumenUI/NamedThemes.generated.swift',
       `${generated}\nimport SwiftUI\n\npublic extension LumenNamedTheme {\n${themes.map(swiftTheme).join('\n\n')}\n}\n`

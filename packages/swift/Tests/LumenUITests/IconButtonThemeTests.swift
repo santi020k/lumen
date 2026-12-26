@@ -8,7 +8,7 @@ import Testing
 func standaloneIconButtonStylesKeepNamedThemeIconsVisible() throws {
     for (name, definition) in [("santi020k", LumenNamedTheme.santi020k), ("paper", .paper), ("luminous", .luminous),
                                       ("voltage", .voltage), ("signal", .signal), ("classic", .classic),
-                                      ("studio", .studio), ("aura", .aura)] {
+                                      ("studio", .studio), ("aura", .aura), ("dots", .dots)] {
         for scheme in [LumenColorScheme.light, .dark] {
             let theme = LumenTheme(definition, scheme: scheme)
             let foreground = try #require(NSColor(theme.actionForeground).usingColorSpace(.sRGB))

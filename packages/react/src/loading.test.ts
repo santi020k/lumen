@@ -58,8 +58,10 @@ describe('Skeleton', () => {
     )
   })
 
-  it('applies dots only on request and never forwards the pattern to the DOM', () => {
-    expect(render(createElement(Skeleton, { pattern: 'solid' }))).toBe(render(createElement(Skeleton)))
+  it('distinguishes both explicit patterns from the theme default', () => {
+    expect(render(createElement(Skeleton, { pattern: 'solid' }))).toBe(
+      '<div aria-hidden="true" class="ui-skeleton ui-skeleton--solid"></div>'
+    )
     expect(render(createElement(ClientSkeleton, { animation: 'pulse', pattern: 'dots', shape: 'text' }))).toBe(
       '<div aria-hidden="true" class="ui-skeleton ui-skeleton--text ui-skeleton--dots ui-skeleton--pulse"></div>'
     )

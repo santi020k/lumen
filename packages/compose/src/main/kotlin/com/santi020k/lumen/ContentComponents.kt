@@ -112,9 +112,14 @@ internal fun lumenSkeletonMotion(reducedMotion: Boolean): LumenSkeletonMotion = 
     LumenSkeletonMotion(animated = true, minAlpha = LumenSkeletonPulseMinAlpha, halfCycleMillis = LumenSkeletonPulseCycleMillis / 2)
 }
 
+/** The pattern a skeleton takes without an explicit one: dots in the Dots theme, solid elsewhere. */
+internal fun lumenDefaultSkeletonPattern(named: LumenNamedTheme?): LumenSkeletonPattern =
+    if (named.hasDotsTreatments()) LumenSkeletonPattern.Dots else LumenSkeletonPattern.Solid
+
 /**
  * A loading placeholder in surface strong with the small radius (the medium radius for
- * rectangles). It pulses slowly unless the system removes animations.
+ * rectangles), or a grid of dots in the Dots theme. It pulses slowly unless the system removes
+ * animations.
  */
 @Composable
 fun LumenSkeleton(
@@ -123,7 +128,7 @@ fun LumenSkeleton(
     height: Dp = 16.dp,
     shape: LumenSkeletonShape = LumenSkeletonShape.Text,
     label: String? = null
-) = LumenSkeleton(LumenSkeletonPattern.Solid, modifier, width, height, shape, label)
+) = LumenSkeleton(lumenDefaultSkeletonPattern(LocalLumenNamedTheme.current), modifier, width, height, shape, label)
 
 /** Fills the same placeholder with a solid surface or a grid of dots. */
 @Composable
