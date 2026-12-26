@@ -1,5 +1,18 @@
 ---
-import { Badge, Button, Card, Code, CodeTabs, Link, Stack, Typography } from '@santi020k/lumen-astro'
+import {
+  Badge,
+  Button,
+  Card,
+  Code,
+  CodeTabs,
+  DotTypography,
+  Input,
+  Label,
+  Link,
+  Select,
+  Stack,
+  Typography
+} from '@santi020k/lumen-astro'
 
 import fontCatalog from '../../../../../fonts/lumen.fonts.json'
 import DocsActionLink from '../../components/DocsActionLink.astro'
@@ -13,7 +26,7 @@ const themeUse = {
   manrope: 'Luminous',
   'bricolage-grotesque': 'Signal',
   montserrat: 'Lumen Classic',
-  geist: 'Aura',
+  geist: 'Aura · Dots',
   'jetbrains-mono': 'Mono'
 } satisfies Record<keyof typeof fontCatalog.fonts, string>
 
@@ -40,6 +53,22 @@ const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
         <DocsActionLink href="#font-families" variant="outline">Compare families</DocsActionLink>
       </Fragment>
     </DocsPageHero>
+
+    <section class="font-dots" aria-label="Try a word in the bundled fonts">
+      <div class="font-dots__stage">
+        <DotTypography text="Lumen" data-font-word style='font-family: "Lumen Inter", system-ui, sans-serif;' />
+      </div>
+      <div class="font-dots__controls">
+        <Stack gap="related">
+          <Label for="font-sample-word">Your text</Label>
+          <Input id="font-sample-word" value="Lumen" maxlength={24} autocomplete="off" />
+        </Stack>
+        <Stack gap="related">
+          <Label for="font-sample-family">Typeface</Label>
+          <Select id="font-sample-family" options={families.map(font => font.family)} value="Inter" />
+        </Stack>
+      </div>
+    </section>
 
     <section aria-labelledby="font-setup">
       <h2 id="font-setup">Ready with your components</h2>
@@ -126,7 +155,47 @@ const subsetNames = Object.keys(fontCatalog.subsets).join(' and ')
   </DocsGuideContent>
 </DocsLayout>
 
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const sample = document.querySelector<HTMLElement>('[data-font-word]')
+    const word = sample?.querySelector('[data-dot-word]')
+    const text = document.querySelector<HTMLInputElement>('#font-sample-word')
+    const family = document.querySelector<HTMLSelectElement>('#font-sample-family')
+    if (!sample || !word || !text || !family) return
+
+    const show = () => {
+      const value = text.value.trim() || 'Lumen'
+      sample.style.fontFamily = `"Lumen ${family.value}", system-ui, sans-serif`
+      sample.style.setProperty('--ui-dot-type-size', `clamp(2.25rem, ${Math.min(23, 120 / value.length)}cqi, 8rem)`)
+      if (word.textContent !== value) word.textContent = value
+    }
+    text.addEventListener('input', show)
+    family.addEventListener('change', show)
+    show()
+  })
+</script>
+
 <style>
+  .font-dots {
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid hsl(var(--line));
+    background: hsl(var(--surface));
+    border-radius: 1.25rem;
+  }
+  .font-dots__stage {
+    display: grid;
+    container-type: inline-size;
+    place-items: center;
+    min-height: clamp(8rem, 18vw, 13rem);
+    text-align: center;
+    padding-bottom: 1.25rem;
+  }
+  .font-dots__controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+  }
+
   .font-specimens {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));

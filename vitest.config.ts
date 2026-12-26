@@ -19,6 +19,9 @@ const alias = {
   ),
   '@santi020k/lumen-core/language': fileURLToPath(new URL('./packages/core/src/language.ts', import.meta.url)),
   '@santi020k/lumen-core/native-input': fileURLToPath(new URL('./packages/core/src/native-input.ts', import.meta.url)),
+  '@santi020k/lumen-core/liquid-button': fileURLToPath(
+    new URL('./packages/core/src/liquid-button.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/loading': fileURLToPath(new URL('./packages/core/src/loading.ts', import.meta.url)),
   '@santi020k/lumen-core/anchor': fileURLToPath(new URL('./packages/core/src/anchor.ts', import.meta.url)),
   '@santi020k/lumen-core/media-workspace': fileURLToPath(

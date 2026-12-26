@@ -1,5 +1,6 @@
-//! The canvas behind the dot components in browsers and webviews. Without a script engine, as on
-//! Dioxus Native, the CSS lattice, the text, or the finished content stays in place.
+//! The canvas behind the dot components, and the SVG line of `Thread`, in browsers and webviews.
+//! Without a script engine, as on Dioxus Native, the CSS lattice, the text, or the finished content
+//! stays in place.
 
 use std::rc::Rc;
 
@@ -26,6 +27,7 @@ pub(crate) enum DotCanvas {
     Secret,
     Shape,
     Surface,
+    Thread,
     Veil,
     Voice,
     Wave,
@@ -47,6 +49,7 @@ impl DotCanvas {
             Self::Secret => "secret",
             Self::Shape => "shape",
             Self::Surface => "surface",
+            Self::Thread => "thread",
             Self::Veil => "veil",
             Self::Voice => "voice",
             Self::Wave => "wave",

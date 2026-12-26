@@ -853,6 +853,24 @@ export function Example() {
 `
 
 const reactOverrides: Record<string, string> = {
+  Thread: `'use client'
+
+import { useId, useState } from 'react'
+import { Badge, Button, Thread } from '@santi020k/lumen-react'
+
+export function Example() {
+  const from = useId()
+  const to = useId()
+  const [count, setCount] = useState(0)
+  return (
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Button id={from} onClick={() => setCount(value => value + 1)}>Add</Button>
+      <Thread from={from} to={to} variant="dotted" />
+      <Badge id={to} role="status">Cart {count}</Badge>
+    </div>
+  )
+}
+`,
   VoiceRecorder: `'use client'
 
 import { useState } from 'react'
@@ -2147,6 +2165,20 @@ const compoundDescriptionsElementsExample = `${elementsHeader}
 `
 
 const elementsOverrides: Record<string, string> = {
+  Thread: `${elementsHeader}
+<div style="position: relative; display: flex; align-items: center; justify-content: space-between">
+  <lumen-button id="add">Add</lumen-button>
+  <lumen-thread from="add" to="cart" variant="dotted"></lumen-thread>
+  <lumen-badge id="cart" role="status">Cart 0</lumen-badge>
+</div>
+<script type="module">
+  const cart = document.getElementById('cart')
+  let count = 0
+  document.getElementById('add').addEventListener('click', () => {
+    count += 1
+    cart.textContent = 'Cart ' + count
+  })
+</script>`,
   VoiceRecorder: `${elementsHeader}
 
 <form method="post" action="/messages" enctype="multipart/form-data">

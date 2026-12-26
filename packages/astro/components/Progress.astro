@@ -9,6 +9,8 @@ import { normalizeLumenProgress, resolveLumenAstroProps } from '@santi020k/lumen
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
+  /** Fills a circle from the bottom up. Its water level follows the current value. */
+  liquid?: boolean
   max?: number
   /** Shows the value beside the bar; the root keeps its progressbar role and values. */
   showValue?: boolean
@@ -20,6 +22,7 @@ interface Props extends HTMLAttributes<'div'> {
 const {
   class: classProp = '',
   className = '',
+  liquid = false,
   max = 100,
   showValue = false,
   value = 0,
@@ -45,6 +48,7 @@ const { classList, passthrough } = resolveLumenAstroProps(
   aria-valuenow={safeValue}
   aria-valuetext={showValue ? label : undefined}
   class:list={classList}
+  data-ui-liquid={liquid ? 'true' : undefined}
   data-ui-progress
   role="progressbar"
   {...passthrough}

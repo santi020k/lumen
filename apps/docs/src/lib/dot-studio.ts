@@ -1,4 +1,20 @@
-import { createLumenDotDrawingPath, lumenDotDrawingChangeEvent, normalizeLumenDotTone } from '@santi020k/lumen-core'
+import {
+  createLumenDotDrawingPath,
+  lumenDotDrawingChangeEvent,
+  lumenMotionChangeEventName,
+  normalizeLumenDotTone
+} from '@santi020k/lumen-core'
+
+import {
+  decodeScenes,
+  encodeScenes,
+  maxStudioScenes,
+  readScene,
+  type StudioScene,
+  scenePng,
+  sceneSnapshot,
+  sceneTitle
+} from './dot-studio-scenes.js'
 
 const side = 36
 const diamond = 'M18 1 35 18 18 35 1 18Z'
@@ -108,6 +124,60 @@ export const initDotStudio = (): void => {
   let upload = ''
   let animate = false
   let request = 0
+  let scenes: (StudioScene & { draft?: { drawing: string; upload: string } })[] = []
+  let selected = 0
+  const duration = input('#scene-duration')
+  const add = button('[data-add-scene]')
+  const play = button('[data-play-scenes]')
+  const remove = button('[data-remove-scene]')
+  const svg = button('[data-export-svg]')
+  const social = button('[data-social]')
+  const print = button('[data-print]')
+  const sceneButtons = Array.from(studio.querySelectorAll<HTMLButtonElement>('[data-scene]'))
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const canMove = () => !reduced.matches && !stage.closest('[data-ui-motion="reduce"]')
+  const events = new AbortController()
+  let timer: number | undefined
+  let entrance: Animation | undefined
+
+  const stopPreview = button('[data-stop-preview]')
+  const stop = () => {
+    if (document.activeElement === stopPreview) play.focus({ preventScroll: true })
+    window.clearTimeout(timer)
+    timer = undefined
+    stopPreview.hidden = true
+    entrance?.cancel()
+    find('[data-play-label]').textContent = canMove() ? 'Play' : 'Next'
+    play.setAttribute('aria-pressed', 'false')
+  }
+
+  const renderSequence = (scene: StudioScene) => {
+    scenes[selected] = { ...scene, draft: { drawing: pad.dataset.value ?? '', upload } }
+    share.textContent = new URL(`/dots${encodeScenes(scenes)}`, location.origin).href
+    const multiple = scenes.length > 1
+    add.disabled = link.disabled || scenes.length >= maxStudioScenes
+    svg.disabled = link.disabled
+    print.disabled = link.disabled
+    social.disabled = link.disabled
+    const incomplete = scenes.some(item => (item.mode === 'draw' || item.mode === 'svg') && !item.cells)
+    play.disabled = !multiple || incomplete
+    button('[data-copy-target="#studio-link"]').disabled = incomplete
+    const command = timer === undefined ? 'Play' : 'Stop'
+    find('[data-play-label]').textContent = canMove() ? command : 'Next'
+    find('[data-sequence-hint]').hidden = multiple
+    find('.scene-strip').hidden = !multiple
+    find('.scene-settings').hidden = !multiple
+    find('[data-scene-count]').textContent = `${scenes.length} / ${maxStudioScenes}`
+    find('output[for="scene-duration"]').textContent = `${(scene.duration / 1000).toFixed(1)}s`
+    sceneButtons.forEach((node, index) => {
+      const item = scenes[index]
+      node.hidden = !item
+      if (!item) return
+      node.setAttribute('aria-pressed', String(selected === index))
+      const title = node.querySelector('[data-scene-title]')
+      if (title) title.textContent = sceneTitle(item)
+    })
+  }
 
   const refresh = () => {
     const mode = read('source')
@@ -151,40 +221,41 @@ export const initDotStudio = (): void => {
     find('[data-studio-hint]').textContent = hints[art] ?? 'Live preview'
     preview.textContent = animate ? 'Keep drawing' : 'Animate drawing'
     preview.disabled = !cells
-    link.disabled = mode === 'draw' && !cells
+    link.disabled = (mode === 'draw' || mode === 'svg') && !cells
     const state = { mode, pattern, tone, speed, word: text, cells, target: read('target') }
 
-    output.textContent = link.disabled ? 'Draw a mark to generate code.' : studioCode(state)
-    const preset = new URL('/dots', location.origin)
-    const params = new URLSearchParams({ mode, tone })
-
-    if (mode === 'field') {
-      params.set('pattern', pattern)
-      params.set('speed', String(speed))
-    } else if (mode === 'text') params.set('word', text)
-    else if (cells) params.set('cells', cells)
-    preset.hash = params.toString()
-    share.textContent = preset.href
+    output.textContent = link.disabled ? 'Choose or draw a mark to generate code.' : studioCode(state)
+    renderSequence(
+      readScene(
+        new URLSearchParams({
+          mode,
+          tone,
+          pattern,
+          speed: String(speed),
+          word: text,
+          cells,
+          effect: read('effect'),
+          duration: duration.value
+        })
+      )
+    )
     button('[data-copy-target="#studio-code code"]').disabled = link.disabled
   }
 
-  const restore = (hash: string) => {
+  const activate = (index: number, transition = false) => {
+    const scene = scenes[index]
+    if (!scene) return
+    selected = index
     request++
-    const params = new URLSearchParams(hash.slice(1, 4097))
-    const cells = params.get('cells') ?? ''
-    const value = /^[a-z0-9]+$/u.test(cells) && cells.length <= side * side * 2 && cells.length % 2 === 0 ? cells : ''
-
-    for (const [name, fallback] of Object.entries({ source: 'field', tone: 'brand', pattern: 'spectrum' })) {
-      pick(name, fallback)
-      pick(name, params.get(name === 'source' ? 'mode' : name))
-    }
-
-    slider.value = params.get('speed') ?? '1'
-    word.value = Array.from(params.get('word') || 'Lumen')
-      .slice(0, 12)
-      .join('')
-    upload = read('source') === 'svg' ? value : ''
-    pad.dataset.value = read('source') === 'draw' ? value : ''
+    pick('source', scene.mode)
+    pick('tone', scene.tone)
+    pick('pattern', scene.pattern)
+    pick('effect', scene.effect)
+    duration.value = String(scene.duration)
+    slider.value = String(scene.speed)
+    word.value = scene.word
+    upload = scene.draft?.upload ?? (scene.mode === 'svg' ? scene.cells : '')
+    pad.dataset.value = scene.draft?.drawing ?? (scene.mode === 'draw' ? scene.cells : '')
     animate = Boolean(pad.dataset.value)
     if (file.value) {
       file.value = ''
@@ -192,14 +263,94 @@ export const initDotStudio = (): void => {
     }
     error.hidden = true
     refresh()
+    entrance?.cancel()
+    if (transition && canMove()) {
+      const panel = find('[data-art]:not([hidden])')
+      const frames = {
+        fade: [{ opacity: 0 }, { opacity: 1 }],
+        wipe: [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+        zoom: [
+          { opacity: 0, transform: 'scale(.72)' },
+          { opacity: 1, transform: 'scale(1)' }
+        ]
+      }
+      entrance = panel.animate(frames[scene.effect], { duration: scene.duration, easing: 'cubic-bezier(.2,.7,.2,1)' })
+    }
+  }
+  const restore = (hash: string) => {
+    stop()
+    scenes = decodeScenes(hash)
+    activate(0)
   }
   const readHash = () => {
     if (location.hash.startsWith('#mode=')) restore(location.hash)
   }
 
+  add.addEventListener('click', () => {
+    stop()
+    const current = scenes[selected]
+    if (!current || scenes.length >= maxStudioScenes) return
+    scenes.splice(selected + 1, 0, { ...current })
+    activate(selected + 1)
+    sceneButtons[selected]?.focus()
+  })
+  remove.addEventListener('click', () => {
+    stop()
+    if (scenes.length < 2) return
+    scenes.splice(selected, 1)
+    activate(Math.min(selected, scenes.length - 1))
+    if (scenes.length === 1) add.focus()
+    else sceneButtons[selected]?.focus()
+  })
+  sceneButtons.forEach((node, index) => {
+    node.addEventListener('click', () => {
+      stop()
+      activate(index, true)
+    })
+  })
+  const advance = (index: number) => {
+    const scene = scenes[index]
+    if (!scene || document.hidden || !canMove()) {
+      stop()
+      return
+    }
+    activate(index, true)
+    find('[data-play-label]').textContent = 'Stop'
+    timer = window.setTimeout(() => {
+      advance(index + 1)
+    }, 1600 + scene.duration)
+  }
+  stopPreview.addEventListener('click', () => {
+    stop()
+    play.focus()
+  })
+  play.addEventListener('click', () => {
+    if (timer !== undefined) {
+      stop()
+      return
+    }
+    if (!canMove()) {
+      activate((selected + 1) % scenes.length)
+      return
+    }
+    play.setAttribute('aria-pressed', 'true')
+    find('[data-play-label]').textContent = 'Stop'
+    stopPreview.hidden = false
+    const bounds = stage.getBoundingClientRect()
+    if (bounds.top < 70 || bounds.bottom > window.innerHeight) {
+      stage.scrollIntoView({ block: 'center', behavior: 'instant' })
+      stopPreview.focus({ preventScroll: true })
+    }
+    advance(0)
+  })
+  const options = { signal: events.signal }
+  document.addEventListener(lumenMotionChangeEventName, stop, options)
+  reduced.addEventListener('change', stop, options)
+  document.addEventListener('visibilitychange', stop, options)
   studio.addEventListener('input', event => {
     if (event.target === file || !(event.target instanceof HTMLInputElement)) return
-    if (!event.target.closest('.studio-controls,.studio-code')) return
+    if (!event.target.closest('.studio-controls,.studio-code,.studio-timeline')) return
+    stop()
     error.hidden = true
     refresh()
   })
@@ -221,14 +372,24 @@ export const initDotStudio = (): void => {
   file.addEventListener('change', () => {
     const item = file.files?.[0]
 
-    if (item) void loadMark(item, ++request)
+    if (item) {
+      stop()
+      upload = ''
+      refresh()
+      void loadMark(item, ++request)
+    }
   })
-  pad.addEventListener(lumenDotDrawingChangeEvent, refresh)
+  pad.addEventListener(lumenDotDrawingChangeEvent, () => {
+    stop()
+    refresh()
+  })
   preview.addEventListener('click', () => {
+    stop()
     animate = !animate
     refresh()
   })
   find('[data-clear]').addEventListener('click', () => {
+    stop()
     pad.dataset.value = ''
     animate = false
     refresh()
@@ -253,33 +414,90 @@ export const initDotStudio = (): void => {
       error.hidden = false
     })
   })
-  link.addEventListener('click', () => {
-    const canvas = stage.querySelector<HTMLCanvasElement>('[data-art]:not([hidden]) canvas')
-
-    if (!canvas?.width || !canvas.height) {
-      error.textContent = 'Wait for the preview to finish drawing, then try again.'
+  const download = (blob: Blob | null, filename: string) => {
+    if (!blob) {
+      error.textContent = 'Unable to export this scene. Try a different format.'
       error.hidden = false
       return
     }
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = filename
+    anchor.click()
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url)
+    }, 1500)
+  }
+  const downloadPng = async (scene: StudioScene, card: boolean) => {
+    const blob = await scenePng(scene, card).catch(() => null)
+    download(blob, card ? 'lumen-social.png' : 'lumen-dots.png')
+  }
+  link.addEventListener('click', () => {
+    const canvas = stage.querySelector<HTMLCanvasElement>('[data-art]:not([hidden]) canvas')
+    // The runtime stops painting off screen. A phone can scroll the stage out of view
+    // before the latest edit reaches its canvas, so export a settled frame there.
+    const bounds = canvas?.getBoundingClientRect()
+    if (!canvas?.width || !canvas.height || !bounds || bounds.bottom <= 0 || bounds.top >= innerHeight) {
+      const scene = scenes[selected]
+      if (scene) void downloadPng(scene, false)
+      return
+    }
     canvas.toBlob(blob => {
-      if (!blob) return
-      const url = URL.createObjectURL(blob)
-      const download = document.createElement('a')
-
-      download.href = url
-      download.download = 'lumen-dots.png'
-      download.click()
-      window.setTimeout(() => { URL.revokeObjectURL(url); }, 1500)
+      download(blob, 'lumen-dots.png')
     })
+  })
+  svg.addEventListener('click', () => {
+    const scene = scenes[selected]
+    if (scene) download(new Blob([sceneSnapshot(scene)], { type: 'image/svg+xml' }), 'lumen-dots.svg')
+  })
+  social.addEventListener('click', () => {
+    const scene = scenes[selected]
+    if (scene) void downloadPng(scene, true)
+  })
+  window.addEventListener(
+    'beforeprint',
+    () => {
+      stop()
+      const scene = scenes[selected]
+      const target = find('[data-print-scene]')
+      target.replaceChildren()
+      if (scene && !print.disabled) {
+        target.hidden = false
+        const parsed = new DOMParser().parseFromString(sceneSnapshot(scene), 'image/svg+xml')
+        target.append(document.importNode(parsed.documentElement, true))
+      }
+    },
+    options
+  )
+  window.addEventListener(
+    'afterprint',
+    () => {
+      const target = find('[data-print-scene]')
+      target.hidden = true
+      target.replaceChildren()
+    },
+    options
+  )
+  print.addEventListener('click', () => {
+    window.print()
   })
   const cycle = find('[data-cycle]')
 
   cycle.addEventListener('click', () => {
     cycle.textContent = cycle.textContent?.trim() === 'Change view' ? 'View changed' : 'Change view'
   })
-  window.addEventListener('hashchange', readHash)
-  document.addEventListener('astro:before-swap', () => { window.removeEventListener('hashchange', readHash); }, {
-    once: true
-  })
+  window.addEventListener('hashchange', readHash, options)
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      stop()
+      request++
+      events.abort()
+    },
+    {
+      once: true
+    }
+  )
   restore(location.hash)
 }

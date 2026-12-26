@@ -53,6 +53,135 @@
 }
 
 @layer lumen.components {
+  .ui-progress[data-ui-liquid]:not(.ui-progress--with-value) {
+    position: relative;
+    width: min(100%, var(--ui-liquid-size, 7rem));
+    min-width: 0;
+    height: auto;
+    flex: 0 1 var(--ui-liquid-size, 7rem);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    border-radius: 50%;
+    background: hsl(var(--brand-soft));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  }
+}
+
+@layer lumen.components {
+  .ui-progress[data-ui-liquid] > .ui-progress__track {
+    position: relative;
+    width: min(100%, var(--ui-liquid-size, 7rem));
+    min-width: 0;
+    height: auto;
+    flex: 0 1 var(--ui-liquid-size, 7rem);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    border-radius: 50%;
+    background: hsl(var(--brand-soft));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  }
+}
+
+@layer lumen.components {
+  .ui-progress[data-ui-liquid].ui-progress--with-value {
+    display: flex;
+  }
+}
+
+@layer lumen.components {
+  .ui-progress[data-ui-liquid] .ui-progress__bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background-image: linear-gradient(to right, hsl(var(--brand-solid)), hsl(var(--accent) / 0.55));
+    transform: rotate(-90deg) translateY(100%);
+    transform-origin: bottom left;
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-progress[data-ui-liquid] .ui-progress__bar::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(0px, min(90%, 100cqi - 100%), var(--_liquid-wave, 0.85rem));
+    height: 100%;
+    background: hsl(var(--brand-soft));
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'%3E%3Cpath d='M5 0Q-4 25 5 50T5 100H10V0Z'/%3E%3C/svg%3E")
+      0 0 / 100% 50% repeat-y;
+    content: "";
+  }
+}
+
+@layer lumen.components {
+  .ui-progress[data-ui-liquid] .ui-progress__bar::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(0px, min(90%, 100cqi - 100%), var(--_liquid-wave, 0.85rem));
+    height: 100%;
+    background: hsl(var(--brand-soft));
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'%3E%3Cpath d='M5 0Q-4 25 5 50T5 100H10V0Z'/%3E%3C/svg%3E")
+      0 0 / 100% 50% repeat-y;
+    content: "";
+  }
+}
+
+@layer lumen.components {
+  .ui-progress[data-ui-liquid] .ui-progress__bar::after {
+    --_liquid-wave: 1.3rem;
+    transform: scaleY(-1);
+    opacity: 0.36;
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-liquid-level {
+    to {
+      mask-position: 0 100%;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar {
+      transition: width var(--ui-duration-slow) var(--ui-ease);
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::before {
+      animation: ui-liquid-level calc(4 * var(--ui-duration-slow)) linear 3;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::after {
+      animation: ui-liquid-level calc(4 * var(--ui-duration-slow)) linear 3;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-progress[data-ui-liquid] .ui-progress__bar {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-progress__value {
     flex: none;
     min-width: 4ch;

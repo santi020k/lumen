@@ -1,3 +1,4 @@
+import { DotDetail, dotClock, type RunningLayer } from './dot-clock.js'
 import { clampDot, stillDotTime } from './dot-model.js'
 import { motionParent } from './motion-scope.js'
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
@@ -19,6 +20,12 @@ export type DotPace = 'drift' | 'move' | 'rest'
 export interface DotFrame {
   color: (name: DotColor) => string
   context: CanvasRenderingContext2D
+  /**
+   * The share of its dots a decorative scene may draw, from 1 down to `minDotDetail`. It drops
+   * smoothly while frames are slow and is always 1 for a still frame. Scenes that show values must
+   * ignore it; decorative scenes pass it to `dotDetailWeight`.
+   */
+  detail: number
   /** Seconds since the previous frame, capped so a background tab doesn't jump. 0 when still. */
   elapsed: number
   height: number
@@ -125,58 +132,6 @@ export class DotBatch {
 /** Marks a root for its CSS, without a style recalculation on every frame. */
 export const markDots = (root: HTMLElement, state: 'live' | 'settled'): void => {
   if (root.dataset.dots !== state) root.dataset.dots = state
-}
-
-interface RunningLayer {
-  frame: (now: number) => boolean
-}
-
-interface DotClock {
-  add: (layer: RunningLayer) => void
-  remove: (layer: RunningLayer) => void
-}
-
-const clocks = new WeakMap<Window, DotClock>()
-
-/** One loop per window, however many layers are on the page. */
-const dotClock = (view: Window): DotClock => {
-  const existing = clocks.get(view)
-
-  if (existing) return existing
-
-  const layers = new Set<RunningLayer>()
-  let isScheduled = false
-
-  const schedule = (): void => {
-    if (isScheduled || layers.size === 0) return
-
-    isScheduled = true
-
-    view.requestAnimationFrame(tick)
-  }
-
-  const tick = (now: number): void => {
-    isScheduled = false
-
-    for (const layer of layers) if (!layer.frame(now)) layers.delete(layer)
-
-    schedule()
-  }
-
-  const clock: DotClock = {
-    add: layer => {
-      layers.add(layer)
-
-      schedule()
-    },
-    remove: layer => {
-      layers.delete(layer)
-    }
-  }
-
-  clocks.set(view, clock)
-
-  return clock
 }
 
 /** Attributes that change the theme or the motion of everything below them. */
@@ -289,15 +244,18 @@ export const createDotLayer = (
 
   const clock = dotClock(view)
   const dots = new DotBatch()
+  const detail = new DotDetail()
   let box: LayerBox = { bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0 }
   let appearance = readAppearance(host)
   let last = 0
+  let tick = 0
   let ratio = 1
   let still = isLumenWorkflowMotionReduced(host)
   let visible = false
   let destroyed = false
 
-  const paint = (now: number): DotPace => {
+  /** `interval` is the time since the previous animation frame, or 0 when there is none to compare. */
+  const paint = (now: number, interval = 0): DotPace => {
     const elapsed = still || last === 0 ? 0 : Math.min(0.05, (now - last) / 1000)
 
     last = now
@@ -311,6 +269,7 @@ export const createDotLayer = (
     const frame: DotFrame = {
       color: appearance.color,
       context,
+      detail: still ? 1 : detail.detail,
       elapsed,
       height: box.height,
       rtl: appearance.rtl,
@@ -318,22 +277,38 @@ export const createDotLayer = (
       time: still ? stillDotTime : now / 1000,
       width: box.width
     }
+    const start = view.performance.now()
     const pace = scene.draw(frame, dots)
 
     dots.paint(context)
+
+    // A still frame draws everything and says nothing about animation cost.
+    if (!still) detail.sample(view.performance.now() - start, interval, elapsed)
 
     return pace
   }
 
   const running: RunningLayer = {
     frame: now => {
-      if (!visible || !host.isConnected) return false
+      if (!visible || !host.isConnected) {
+        tick = 0
+
+        return false
+      }
+
+      const interval = tick === 0 ? 0 : now - tick
+
+      tick = now
 
       if (pace === 'drift' && now - last < driftInterval) return true
 
-      pace = paint(now)
+      pace = paint(now, interval)
 
-      return pace !== 'rest' && !still
+      const isRunning = pace !== 'rest' && !still
+
+      if (!isRunning) tick = 0
+
+      return isRunning
     }
   }
 
@@ -352,13 +327,17 @@ export const createDotLayer = (
 
     if (still) {
       clock.remove(running)
+      tick = 0
       paint(view.performance.now())
 
       return
     }
 
     // A layer that rested has no previous frame to measure from.
-    if (pace === 'rest') last = 0
+    if (pace === 'rest') {
+      last = 0
+      tick = 0
+    }
 
     pace = 'move'
 

@@ -2,6 +2,7 @@ import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from '@s
 import { type LumenFontAsset, lumenThemeFonts } from '@santi020k/lumen-react-native/fonts'
 import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
 import { classicTheme } from '@santi020k/lumen-react-native/themes/classic'
+import { dotsTheme } from '@santi020k/lumen-react-native/themes/dots'
 import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
 import { monoTheme } from '@santi020k/lumen-react-native/themes/mono'
 import { paperTheme } from '@santi020k/lumen-react-native/themes/paper'
@@ -34,6 +35,7 @@ export const themePresetOptions = [
   },
   { description: 'Square corners, compact controls, flat cards and JetBrains Mono.', label: 'Mono', value: 'mono' },
   { description: 'Geist, violet-to-blue gradient actions and glow elevation.', label: 'Aura', value: 'aura' },
+  { description: 'Porcelain or near-black surfaces, orange actions and pill controls.', label: 'Dots', value: 'dots' },
   { description: 'Ink buttons and violet accents.', label: 'santi020k', value: 'santi020k' }
 ] as const
 
@@ -49,6 +51,7 @@ type NamedThemePreset = Exclude<ThemePreset, 'glass' | 'lumen'>
 
 const namedThemes = {
   aura: auraTheme,
+  dots: dotsTheme,
   classic: classicTheme,
   luminous: luminousTheme,
   mono: monoTheme,

@@ -511,6 +511,11 @@ const structuredData = composeJsonLd(
   document.addEventListener('astro:before-swap', event => {
     if (!('newDocument' in event)) return
 
+    const outgoing = document.querySelector('[data-route-word] [data-dot-word]')?.textContent
+    const incoming = event.newDocument.querySelector<HTMLElement>('[data-route-word]')
+
+    if (incoming && outgoing && outgoing !== incoming.textContent) incoming.dataset.from = outgoing
+    if (incoming && location.pathname === '/') incoming.dataset.from = 'Lumen'
     applyTheme(getPreferredTheme(), event.newDocument)
 
     // The swap copies the new page's root attributes, so carry a pause over before anything shows.

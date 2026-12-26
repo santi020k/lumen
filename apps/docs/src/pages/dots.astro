@@ -25,6 +25,7 @@ import {
 
 import DotUniverse from '../components/DotUniverse.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
+import { maxStudioScenes } from '../lib/dot-studio-scenes'
 
 const options = (values: string[]) => values.map(label => ({ label, value: label.toLowerCase() }))
 ---
@@ -34,7 +35,7 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     <header class="studio-head">
       <div>
         <h1>Dot Studio<span>.</span></h1>
-        <p>Make a pattern, turn a word into dots or draw your own mark.</p>
+        <p>Turn patterns, words and drawings into a sequence. Export any scene as PNG or SVG.</p>
       </div>
       <nav aria-label="Explore dots">
         <Link href="#universe">Component universe <Icon name="arrow-down" decorative size="sm" /></Link>
@@ -45,8 +46,11 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     <section class="studio-panel" aria-label="Dot editor">
       <div class="studio-stage" data-studio-stage data-ui-studio>
         <div class="studio-toolbar">
-          <span><span class="studio-led"></span><span data-scene-name>Spectrum</span></span>
-          <MotionToggle title="Pause motion" />
+          <span><span class="studio-led"></span><span data-scene-name aria-live="polite">Spectrum</span></span>
+          <div class="studio-tools">
+            <Button data-stop-preview variant="outline" size="sm" hidden>Stop sequence</Button>
+            <MotionToggle title="Pause motion" />
+          </div>
         </div>
         <div class="studio-art" data-art="spectrum"><DotSpectrum /></div>
         <div class="studio-art" data-art="field" hidden><DotField pattern="knot" calm={false} density="high" /></div>
@@ -100,10 +104,40 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
             <Icon decorative name="link" size="sm" /> Share
             <Fragment slot="copied">Link copied</Fragment>
           </CopyButton>
-          <Button data-export><Icon decorative name="download" size="sm" /> Export PNG</Button>
+          <Button data-export variant="outline" aria-label="Export PNG"><Icon decorative name="download" size="sm" /> PNG</Button>
+          <Button data-export-svg aria-label="Export SVG"><Icon decorative name="download" size="sm" /> SVG</Button>
+          <Button data-social variant="ghost" size="sm"><Icon decorative name="image" size="sm" /> Social card · 1200 × 630</Button>
+          <Button data-print variant="ghost" size="sm"><Icon decorative name="printer" size="sm" /> Print</Button>
         </div>
       </div>
+      <section class="studio-timeline" aria-label="Sequence">
+        <div class="studio-row">
+          <h2>Scenes <span data-scene-count>1 / {maxStudioScenes}</span></h2>
+          <div class="studio-tools">
+            <Button data-add-scene variant="outline" size="sm"><Icon decorative name="plus" size="sm" /> Add scene</Button>
+            <Button data-play-scenes size="sm" disabled><Icon decorative name="play" size="sm" /><span data-play-label>Play</span></Button>
+          </div>
+        </div>
+        <p data-sequence-hint>Add a copy of this scene, then change its settings to create the next one.</p>
+        <div class="scene-strip" role="group" aria-label="Choose a scene" hidden>
+          {Array.from({length:maxStudioScenes}, (_, index) => (
+            <Button variant="outline" data-scene={index} hidden>
+              <span class="scene-number">{index + 1}</span><span data-scene-title></span>
+            </Button>
+          ))}
+        </div>
+        <div class="scene-settings" hidden>
+          <Segmented aria-label="Transition into scene" options={options(['Fade','Wipe','Zoom'])} name="effect" value="fade" visualSize="sm" />
+          <div class="scene-speed">
+            <Label for="scene-duration">Transition</Label>
+            <Slider id="scene-duration" min="200" max="1600" step="100" value="600" />
+            <output for="scene-duration">0.6s</output>
+          </div>
+          <Button data-remove-scene variant="ghost" size="sm"><Icon decorative name="trash" size="sm" /> Remove scene</Button>
+        </div>
+      </section>
     </section>
+    <div data-print-scene hidden></div>
     <div class="studio-code">
       <div class="studio-row">
         <Segmented aria-label="Code target" name="target" options={options(['Astro','React','Elements'])} visualSize="sm" value="astro" />
@@ -216,9 +250,26 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
   .studio-controls [role=alert] { color:hsl(var(--danger)); }
   .studio-actions { padding-top:1rem; border-top:1px solid hsl(var(--line)); }
   .studio-actions :global(button) { flex:1 1 auto; }
+  .studio-actions :global([data-social]) { flex-basis: 58%; }
+  .studio-timeline { grid-column: 1 / -1; padding:1.15rem 1.65rem; border-top:1px solid hsl(var(--line)); display:grid; gap:1rem; min-width:0; }
+  .studio-timeline h2 { font-size:1rem; letter-spacing:-.015em; }
+  .studio-timeline h2 span, .scene-number, .scene-speed output { font:500 .75rem var(--docs-font-mono); color:hsl(var(--ink-soft)); }
+  .studio-timeline h2 span { margin-inline-start:.5rem; }
+  .studio-timeline p { font-size:.875rem; color:hsl(var(--ink-soft)); }
+  .studio-tools, .scene-speed, .scene-settings:not([hidden]) { display:flex; align-items:center; gap:.6rem; }
+  .scene-strip:not([hidden]) { display:grid; gap:.55rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
+  .scene-strip :global(button) { justify-content:flex-start; min-width:0; padding-inline:.85rem; }
+  .scene-strip :global(button[aria-pressed=true]) { border-color:hsl(var(--brand)); color:hsl(var(--brand)); background-color:hsl(var(--brand-soft)); }
+  .scene-strip [data-scene-title] { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .scene-settings { justify-content:space-between; flex-wrap:wrap; }
+  .scene-speed { flex:1; min-width:min(100%,14rem); max-width:25rem; }
+  .scene-speed :global(input) { min-width:0; flex:1; }
+  .scene-speed output { min-width:3em; }
+  .studio-stage { overflow:clip; }
   .studio-code { gap:.85rem; margin-top:1.75rem; }
   .studio-code :global(pre) { max-height:12rem; overflow:auto; overflow-wrap:anywhere; }
   .studio-effects { margin-block:6rem; scroll-margin-top:7rem; }
+  .studio-effects > :global(a) { max-width:100%; white-space:normal; text-wrap:balance; }
   .studio-effects h2 { font-size:clamp(2rem,4vw,3rem); }
   .studio-tiles { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); margin:2rem 0 1rem; }
   .studio-tiles article { display:grid; padding:1rem; border-radius:1rem; border:1px solid hsl(var(--line)); background:hsl(var(--surface)); font-size:.875rem; }
@@ -231,5 +282,16 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     .studio-head nav { gap:1rem; font-size:.8125rem; }
     .studio-toolbar, .studio-stage-bottom { inset-inline:1rem; }
     .studio-actions { padding-top:.75rem; }
+    .studio-timeline { padding:1rem; }
+    .studio-tools { gap:.4rem; }
+    .scene-settings > :global(.ui-segmented) { width:100%; }
+    .scene-settings :global(.ui-segmented > *) { flex:1; }
+    .scene-speed { flex-basis:100%; max-width:none; }
+    .scene-strip:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media print {
+    .studio > :not([data-print-scene]), :global(body:has([data-dot-studio]) :is(header,footer,astro-dev-toolbar)) { display:none !important; }
+    .studio [data-print-scene] { display:block !important; }
+    [data-print-scene] :global(svg) { width:100%; height:auto; }
   }
 </style>

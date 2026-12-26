@@ -220,7 +220,7 @@
   background: hsl(var(--line));
 }
 
-.template-gallery__hero-browser > .ui-image {
+.template-gallery__hero-browser .ui-image {
   display: block;
   width: 100%;
   aspect-ratio: 1.65 / 1;

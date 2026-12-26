@@ -54,6 +54,10 @@ pub struct ProgressProps {
     /// rounded percentage, such as `62%`.
     #[props(into)]
     pub value_label: Option<String>,
+    /// Opts into the liquid bar style and sets `data-ui-liquid="true"`. Styled by CSS alone, so it
+    /// looks the same on every renderer that supports the effect.
+    #[props(default)]
+    pub liquid: bool,
     /// Extra classes appended after the Lumen classes.
     #[props(into)]
     pub class: Option<String>,
@@ -99,6 +103,7 @@ pub fn Progress(props: ProgressProps) -> Element {
             aria_valuenow: "{state.value}",
             aria_valuetext: value_label,
             class,
+            "data-ui-liquid": props.liquid.then_some("true"),
             role: "progressbar",
             ..props.attributes,
             if let Some(text) = value_text {

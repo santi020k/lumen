@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/thread.css'
+
+import { type LumenThreadMotion, type LumenThreadVariant, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** ID of the source control, without a leading #. */
+  from: string
+  /** ID of the destination, without a leading #. */
+  to: string
+  /** Draw a solid, dotted, dashed or glowing line. */
+  variant?: LumenThreadVariant
+  /** Pulse on source activation, flow continuously or keep the line still. */
+  motion?: LumenThreadMotion
+}
+
+const { class: classProp = '', className, from, to, variant = 'solid', motion = 'pulse', ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-thread'], classProp, className)
+---
+
+<div
+  {...passthrough}
+  class:list={classList}
+  data-slot="thread"
+  data-ui-thread
+  data-from={from}
+  data-to={to}
+  data-variant={variant}
+  data-motion={motion}
+  aria-hidden="true"
+></div>

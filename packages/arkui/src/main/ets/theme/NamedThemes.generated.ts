@@ -342,6 +342,47 @@ export class LumenNamedThemes {
 },
     'Lumen Geist'
   )
+  static readonly Dots: LumenNamedTheme = new LumenNamedTheme(
+    {
+  "canvas": "#F9F8F6",
+  "surface": "#FFFFFF",
+  "surfaceMuted": "#F5F3F0",
+  "surfaceStrong": "#E6E3E0",
+  "line": "#8C857D",
+  "ink": "#191615",
+  "inkSoft": "#4C4743",
+  "inkMuted": "#66605C",
+  "brand": "#BE4804",
+  "brandSolid": "#BE4804",
+  "brandSoft": "#FFF1E5",
+  "onBrand": "#FFFFFF",
+  "accent": "#0D5B77",
+  "success": "#176942",
+  "warning": "#8C5E03",
+  "danger": "#BA1C2C",
+  "onDanger": "#FFFFFF"
+},
+    {
+  "canvas": "#0E0D0C",
+  "surface": "#161413",
+  "surfaceMuted": "#1E1C1A",
+  "surfaceStrong": "#2B2827",
+  "line": "#726B65",
+  "ink": "#F7F5F3",
+  "inkSoft": "#CBC7C2",
+  "inkMuted": "#A9A39E",
+  "brand": "#FF8B33",
+  "brandSolid": "#FF8B33",
+  "brandSoft": "#391F0E",
+  "onBrand": "#211008",
+  "accent": "#63C1E3",
+  "success": "#54C98F",
+  "warning": "#F7C245",
+  "danger": "#F66F78",
+  "onDanger": "#260D0F"
+},
+    'Lumen Geist'
+  )
   static readonly Santi020k: LumenNamedTheme = new LumenNamedTheme(
     {
   "canvas": "#FAFAFA",

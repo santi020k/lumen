@@ -32,7 +32,7 @@ export const gpuiCrate = {
 } as const
 
 export const gpuiSummary =
-  'Lumen’s nine presets (18 themes) for Rust apps with 100+ gpui-component color tokens, Zed-compatible syntax highlighting, pure-Rust custom palettes, bundled OFL variable fonts, and Lucide SVG assets for GPUI desktop apps.'
+  'Lumen’s ten presets (20 themes) for Rust apps with 100+ gpui-component color tokens, Zed-compatible syntax highlighting, pure-Rust custom palettes, bundled OFL variable fonts, and Lucide SVG assets for GPUI desktop apps.'
 
 export const gpuiCargoToml = `[dependencies]
 ${gpuiCrate.name} = "${gpuiCrate.requirement}"`
@@ -251,7 +251,7 @@ export const gpuiFeatures: readonly GpuiFeatureRow[] = [
     defaultEnabled: 'Default (zero deps)',
     feature: '(core)',
     purpose:
-      'Typed tokens, all nine presets (18 themes), 100+ gpui-component colors + syntax highlighting, and runtime custom palette generator.'
+      'Typed tokens, all ten presets (20 themes), 100+ gpui-component colors + syntax highlighting, and runtime custom palette generator.'
   },
   {
     defaultEnabled: 'Optional',
@@ -321,5 +321,11 @@ export const gpuiPresets: readonly GpuiPresetRow[] = [
     file: 'themes/lumen-aura.json',
     font: 'Geist',
     preset: 'LumenPreset::Aura'
+  },
+  {
+    character: 'Porcelain and near-black surfaces with orange actions and pill controls.',
+    file: 'themes/lumen-dots.json',
+    font: 'Geist',
+    preset: 'LumenPreset::Dots'
   }
 ]

@@ -15,6 +15,7 @@
 @import "./styles/themes/studio.css";
 @import "./styles/themes/mono.css";
 @import "./styles/themes/aura.css";
+@import "./styles/themes/dots.css";
 
 /* The default face is self-hosted; it loads only when an interface uses it. */
 @font-face {
@@ -668,6 +669,16 @@
     .ui-dialog,
     .ui-direction,
     .ui-dot-chart,
+    .ui-dot-counter,
+    .ui-dot-dissolve,
+    .ui-dot-magnet,
+    .ui-dot-page-transition,
+    .ui-dot-poster,
+    .ui-dot-reading-progress,
+    .ui-dot-reveal,
+    .ui-dot-scramble,
+    .ui-dot-ticker,
+    .ui-dot-typography,
     .ui-dot-border,
     .ui-dot-burst,
     .ui-dot-constellation,
@@ -827,6 +838,7 @@
     .ui-textarea,
     .ui-theme-builder,
     .ui-theme-toggle,
+    .ui-thread,
     .ui-time-field,
     .ui-timeline,
     .ui-timer,
@@ -1522,6 +1534,39 @@
     gap: inherit;
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
+
+  @keyframes ui-liquid-press {
+    from {
+      opacity: 0.32;
+      clip-path: circle(0% at var(--ui-liquid-x, 50%) var(--ui-liquid-y, 50%));
+    }
+    to {
+      opacity: 0;
+      clip-path: circle(145% at var(--ui-liquid-x, 50%) var(--ui-liquid-y, 50%));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-button[data-ui-liquid][data-ui-liquid-press]:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      [data-ui-motion="reduce"],
+      [data-ui-motion="reduce"] *
+    )::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle farthest-corner at var(--ui-liquid-x, 50%) var(--ui-liquid-y, 50%),
+        currentColor,
+        transparent
+      );
+      content: "";
+      pointer-events: none;
+      animation: ui-liquid-press calc(var(--ui-duration-slow) * 1.5) var(--ui-ease) both;
+    }
+  }
 
   /* Loading keeps its label so the action stays readable; icon-only buttons swap the icon for the spinner. */
   .ui-button--loading {
@@ -3723,6 +3768,14 @@
 
   /* Dot components. A script draws in the canvas; the lattice, text or content under it is the
      fallback, so each component stays complete without the script. */
+  .ui-dot-counter > canvas,
+  .ui-dot-magnet > canvas,
+  .ui-dot-page-transition > canvas,
+  .ui-dot-poster > canvas,
+  .ui-dot-reading-progress > canvas,
+  .ui-dot-scramble > canvas,
+  .ui-dot-ticker > canvas,
+  .ui-dot-typography > canvas,
   .ui-dot-border > canvas,
   .ui-dot-burst > canvas,
   .ui-dot-constellation > canvas,
@@ -3748,6 +3801,66 @@
     pointer-events: none;
   }
 
+  .ui-dot-counter,
+  .ui-dot-magnet,
+  .ui-dot-page-transition,
+  .ui-dot-scramble,
+  .ui-dot-ticker,
+  .ui-dot-typography {
+    position: relative;
+    display: inline-block;
+    vertical-align: baseline;
+    max-width: 100%;
+    font-size: var(--ui-dot-type-size, clamp(2.25rem, 6vw, 5rem));
+    font-weight: 800;
+    line-height: 1.13;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+  .ui-dot-typography {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .ui-dot-ticker {
+    display: block;
+    width: 100%;
+    overflow: clip;
+    text-overflow: ellipsis;
+  }
+  .ui-dot-magnet[data-dots="live"] {
+    cursor: crosshair;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .ui-dot-poster,
+  .ui-dot-reading-progress {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 13rem;
+    pointer-events: none;
+  }
+  .ui-dot-reading-progress {
+    height: 0.5rem;
+  }
+  .ui-dot-reveal,
+  .ui-dot-dissolve {
+    position: relative;
+    display: block;
+  }
+  @media screen and (forced-colors: none) {
+    .ui-dot-counter[data-dots="live"] > [data-dot-word],
+    .ui-dot-magnet[data-dots="live"] > [data-dot-word],
+    .ui-dot-page-transition[data-dots="live"] > [data-dot-word],
+    .ui-dot-scramble[data-dots="live"] > [data-dot-word],
+    .ui-dot-ticker[data-dots="live"] > [data-dot-word],
+    .ui-dot-typography[data-dots="live"] > [data-dot-word] {
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
   .ui-dot-border,
   .ui-dot-burst {
     position: relative;
@@ -3757,6 +3870,14 @@
     isolation: isolate;
   }
 
+  .ui-dot-counter > canvas,
+  .ui-dot-magnet > canvas,
+  .ui-dot-page-transition > canvas,
+  .ui-dot-poster > canvas,
+  .ui-dot-reading-progress > canvas,
+  .ui-dot-scramble > canvas,
+  .ui-dot-ticker > canvas,
+  .ui-dot-typography > canvas,
   .ui-dot-border > canvas,
   .ui-dot-burst > canvas {
     z-index: 1;
@@ -3930,6 +4051,16 @@
     background-size: var(--ui-dot-field-gap, 9px) var(--ui-dot-field-gap, 9px);
   }
 
+  .ui-dot-counter,
+  .ui-dot-dissolve,
+  .ui-dot-magnet,
+  .ui-dot-page-transition,
+  .ui-dot-poster,
+  .ui-dot-reading-progress,
+  .ui-dot-reveal,
+  .ui-dot-scramble,
+  .ui-dot-ticker,
+  .ui-dot-typography,
   .ui-dot-border,
   .ui-dot-burst,
   .ui-dot-constellation,
@@ -3965,6 +4096,14 @@
     --ui-dot-tone: var(--accent);
   }
 
+  .ui-dot-counter[data-tone="accent"],
+  .ui-dot-magnet[data-tone="accent"],
+  .ui-dot-page-transition[data-tone="accent"],
+  .ui-dot-poster[data-tone="accent"],
+  .ui-dot-reading-progress[data-tone="accent"],
+  .ui-dot-scramble[data-tone="accent"],
+  .ui-dot-ticker[data-tone="accent"],
+  .ui-dot-typography[data-tone="accent"],
   .ui-dot-border[data-tone="accent"],
   .ui-dot-burst[data-tone="accent"],
   .ui-dot-constellation[data-tone="accent"],
@@ -3985,6 +4124,14 @@
     --ui-dot-tone: var(--accent);
   }
 
+  .ui-dot-counter[data-tone="neutral"],
+  .ui-dot-magnet[data-tone="neutral"],
+  .ui-dot-page-transition[data-tone="neutral"],
+  .ui-dot-poster[data-tone="neutral"],
+  .ui-dot-reading-progress[data-tone="neutral"],
+  .ui-dot-scramble[data-tone="neutral"],
+  .ui-dot-ticker[data-tone="neutral"],
+  .ui-dot-typography[data-tone="neutral"],
   .ui-dot-border[data-tone="neutral"],
   .ui-dot-burst[data-tone="neutral"],
   .ui-dot-constellation[data-tone="neutral"],
@@ -4888,6 +5035,14 @@
   }
 
   @media (forced-colors: active) {
+    .ui-dot-counter > canvas,
+    .ui-dot-magnet > canvas,
+    .ui-dot-page-transition > canvas,
+    .ui-dot-poster > canvas,
+    .ui-dot-reading-progress > canvas,
+    .ui-dot-scramble > canvas,
+    .ui-dot-ticker > canvas,
+    .ui-dot-typography > canvas,
     .ui-dot-border > canvas,
     .ui-dot-burst > canvas,
     .ui-dot-constellation > canvas,
@@ -4953,6 +5108,14 @@
   }
 
   @media print {
+    .ui-dot-counter > canvas,
+    .ui-dot-magnet > canvas,
+    .ui-dot-page-transition > canvas,
+    .ui-dot-poster > canvas,
+    .ui-dot-reading-progress > canvas,
+    .ui-dot-scramble > canvas,
+    .ui-dot-ticker > canvas,
+    .ui-dot-typography > canvas,
     .ui-dot-border > canvas,
     .ui-dot-burst > canvas,
     .ui-dot-constellation > canvas,
@@ -5094,6 +5257,85 @@
   @media print {
     .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-animated-number__reel {
       translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
+    }
+  }
+
+  .ui-thread {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: hsl(var(--brand));
+    pointer-events: none;
+  }
+
+  .ui-thread__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+
+  .ui-thread__line {
+    stroke-width: 1.5;
+    stroke-opacity: 0.48;
+  }
+
+  .ui-thread[data-variant="dotted"] .ui-thread__line {
+    stroke-width: 2.5;
+    stroke-dasharray: 0 6;
+  }
+
+  .ui-thread[data-variant="dashed"] .ui-thread__line {
+    stroke-dasharray: 5 5;
+  }
+
+  .ui-thread[data-variant="glow"] .ui-thread__svg {
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+
+  .ui-thread__signal {
+    display: none;
+    stroke-width: 3;
+    stroke-dasharray: 0.14 1.14;
+  }
+
+  .ui-thread:where([data-connected][data-pulsing], [data-connected][data-motion="flow"]) .ui-thread__signal {
+    display: block;
+    animation: ui-thread-travel calc(2 * var(--ui-duration-slow)) var(--ui-ease) both;
+  }
+
+  .ui-thread[data-motion="flow"] .ui-thread__signal {
+    animation-duration: calc(6 * var(--ui-duration-slow));
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+
+  @keyframes ui-thread-travel {
+    from {
+      stroke-dashoffset: 0.14;
+    }
+    to {
+      stroke-dashoffset: -1;
+    }
+  }
+
+  .ui-thread[data-paused] .ui-thread__signal,
+  [data-ui-motion="reduce"] .ui-thread .ui-thread__signal {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-thread .ui-thread__signal {
+      display: none;
+    }
+  }
+
+  @media print, (forced-colors: active) {
+    .ui-thread {
+      display: none;
     }
   }
 
@@ -7109,6 +7351,82 @@
     background: hsl(var(--surface-strong));
   }
 
+  /* A square track turns the existing measured width into a level from the bottom up.
+     The two waves are clipped to that level, including at zero and at full capacity. */
+  .ui-progress[data-ui-liquid]:not(.ui-progress--with-value),
+  .ui-progress[data-ui-liquid] > .ui-progress__track {
+    position: relative;
+    width: min(100%, var(--ui-liquid-size, 7rem));
+    min-width: 0;
+    height: auto;
+    flex: 0 1 var(--ui-liquid-size, 7rem);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    border-radius: 50%;
+    background: hsl(var(--brand-soft));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  }
+
+  .ui-progress[data-ui-liquid].ui-progress--with-value {
+    display: flex;
+  }
+
+  .ui-progress[data-ui-liquid] .ui-progress__bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background-image: linear-gradient(to right, hsl(var(--brand-solid)), hsl(var(--accent) / 0.55));
+    transform: rotate(-90deg) translateY(100%);
+    transform-origin: bottom left;
+    transition: none;
+  }
+
+  .ui-progress[data-ui-liquid] .ui-progress__bar::before,
+  .ui-progress[data-ui-liquid] .ui-progress__bar::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(0px, min(90%, 100cqi - 100%), var(--_liquid-wave, 0.85rem));
+    height: 100%;
+    background: hsl(var(--brand-soft));
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'%3E%3Cpath d='M5 0Q-4 25 5 50T5 100H10V0Z'/%3E%3C/svg%3E")
+      0 0 / 100% 50% repeat-y;
+    content: "";
+  }
+
+  .ui-progress[data-ui-liquid] .ui-progress__bar::after {
+    --_liquid-wave: 1.3rem;
+    transform: scaleY(-1);
+    opacity: 0.36;
+  }
+
+  @keyframes ui-liquid-level {
+    to {
+      mask-position: 0 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar {
+      transition: width var(--ui-duration-slow) var(--ui-ease);
+    }
+
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::before,
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::after {
+      animation: ui-liquid-level calc(4 * var(--ui-duration-slow)) linear 3;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-progress[data-ui-liquid] .ui-progress__bar {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+
   .ui-progress__value {
     flex: none;
     min-width: 4ch;
@@ -7349,6 +7667,192 @@
     flex: 0 0 auto;
     color: inherit;
     pointer-events: none;
+  }
+
+  /* Living icons: an Icon with `living` stacks layers of catalog icons. The root's
+     data-ui-living-state is the only switch; a layer shows while its data-ui-living-layer list holds
+     that state. Every swap is a CSS transition, so an interrupted change reverses from where it is
+     and no timer runs. Loops run only on the shown layer, and stop for `paused` or reduced motion. */
+  .ui-icon--living {
+    --_ui-living-duration: var(--ui-spring-move-duration, var(--ui-duration-slow, 300ms));
+    --_ui-living-ease: var(--ui-spring-move, var(--ui-ease-emphasized));
+    position: relative;
+    isolation: isolate;
+  }
+
+  .ui-icon__layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition:
+      opacity var(--ui-duration, 160ms) var(--ui-ease),
+      scale var(--_ui-living-duration) var(--_ui-living-ease),
+      rotate var(--_ui-living-duration) var(--_ui-living-ease),
+      translate var(--_ui-living-duration) var(--_ui-living-ease);
+  }
+
+  /* Where each layer waits while hidden, which is also where it travels to when it leaves. */
+  .ui-icon__layer:where([data-ui-living-enter="scale"]) {
+    scale: 0.4;
+  }
+
+  .ui-icon__layer:where([data-ui-living-enter="rotate"]) {
+    scale: 0.6;
+    rotate: -90deg;
+  }
+
+  .ui-icon__layer:where([data-ui-living-enter="slide"]) {
+    translate: 0 45%;
+  }
+
+  .ui-icon__layer:where([data-ui-living-enter="drop"]) {
+    translate: 0 -45%;
+  }
+
+  .ui-icon__layer:where([data-ui-living-enter="pop"]) {
+    scale: 0.3;
+    transition:
+      opacity var(--ui-duration, 160ms) var(--ui-ease),
+      scale var(--ui-spring-bouncy-duration, 400ms) var(--ui-spring-bouncy, var(--ui-ease-emphasized));
+  }
+
+  .ui-icon__layer:where([data-ui-living-variant="track"]) {
+    --_ui-living-layer-opacity: 0.28;
+  }
+
+  /* Presets use the named states; an icon list uses its layer indexes. */
+  .ui-icon--living:where([data-ui-living-state="idle"]) > .ui-icon__layer:where([data-ui-living-layer~="idle"]),
+  .ui-icon--living:where([data-ui-living-state="copied"]) > .ui-icon__layer:where([data-ui-living-layer~="copied"]),
+  .ui-icon--living:where([data-ui-living-state="progress"]) > .ui-icon__layer:where([data-ui-living-layer~="progress"]),
+  .ui-icon--living:where([data-ui-living-state="complete"]) > .ui-icon__layer:where([data-ui-living-layer~="complete"]),
+  .ui-icon--living:where([data-ui-living-state="paused"]) > .ui-icon__layer:where([data-ui-living-layer~="paused"]),
+  .ui-icon--living:where([data-ui-living-state="playing"]) > .ui-icon__layer:where([data-ui-living-layer~="playing"]),
+  .ui-icon--living:where([data-ui-living-state="saved"]) > .ui-icon__layer:where([data-ui-living-layer~="saved"]),
+  .ui-icon--living:where([data-ui-living-state="listening"])
+    > .ui-icon__layer:where([data-ui-living-layer~="listening"]),
+  .ui-icon--living:where([data-ui-living-state="processing"])
+    > .ui-icon__layer:where([data-ui-living-layer~="processing"]),
+  .ui-icon--living:where([data-ui-living-state="0"]) > .ui-icon__layer:where([data-ui-living-layer~="0"]),
+  .ui-icon--living:where([data-ui-living-state="1"]) > .ui-icon__layer:where([data-ui-living-layer~="1"]),
+  .ui-icon--living:where([data-ui-living-state="2"]) > .ui-icon__layer:where([data-ui-living-layer~="2"]),
+  .ui-icon--living:where([data-ui-living-state="3"]) > .ui-icon__layer:where([data-ui-living-layer~="3"]) {
+    --_ui-living-on: 1;
+    --_ui-living-play: running;
+    opacity: var(--_ui-living-layer-opacity, 1);
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+
+  /* Layer artwork always carries the catalog's ui-icon__svg class. */
+  .ui-icon__layer:where([data-ui-living-variant="filled"]) > .ui-icon__svg {
+    fill: currentColor;
+  }
+
+  .ui-icon__layer:where([data-ui-living-variant="inset"]) > .ui-icon__svg {
+    width: 50%;
+    height: 50%;
+    stroke-width: 3;
+  }
+
+  /* The ring starts at twelve o'clock. Progress is 0 to 100 on the root's --ui-living-progress;
+     the circle's circumference is 62.832 user units (r = 10). */
+  .ui-icon__layer:where([data-ui-living-variant="meter"]) > .ui-icon__svg {
+    rotate: -90deg;
+  }
+
+  .ui-icon__layer:where([data-ui-living-variant="meter"]) :where(circle) {
+    stroke-dasharray: calc(var(--ui-living-progress, 25) * 0.62832px) 62.832px;
+    transition: stroke-dasharray var(--ui-duration-slow, 300ms) var(--ui-ease);
+  }
+
+  /* Custom artwork has no fixed path length. Reveal its complete silhouette. */
+  .ui-icon--living:where([data-ui-living="custom"]) > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+    clip-path: inset(0 calc((1 - var(--_ui-living-on, 0)) * 100%) 0 0);
+    transition: clip-path var(--_ui-living-duration) var(--_ui-living-ease);
+  }
+
+  /* Only the checks use a known path length. */
+  .ui-icon--living:where(:not([data-ui-living="custom"]))
+    > .ui-icon__layer:where([data-ui-living-enter="draw"])
+    :where(path, polyline, line) {
+    stroke-dasharray: 24px;
+    stroke-dashoffset: calc((1 - var(--_ui-living-on, 0)) * 24px);
+    transition: stroke-dashoffset var(--ui-duration-slow, 300ms) var(--ui-ease-emphasized);
+  }
+
+  /* Loops play only on the shown layer, which sets --_ui-living-play to running. */
+  .ui-icon__layer:where([data-ui-living-loop="spin"]) > .ui-icon__svg {
+    animation: ui-spin 0.9s linear infinite;
+    animation-play-state: var(--_ui-living-play, paused);
+  }
+
+  .ui-icon__layer:where([data-ui-living-loop="pulse"]) > .ui-icon__svg {
+    animation: ui-skeleton-pulse 1.4s var(--ui-ease-in-out) infinite;
+    animation-play-state: var(--_ui-living-play, paused);
+  }
+
+  /* Without a progress value the ring is indeterminate: a quarter arc that turns. */
+  .ui-icon--living:where(:not([data-ui-living-progress]))
+    > .ui-icon__layer:where([data-ui-living-variant="meter"])
+    > .ui-icon__svg {
+    animation: ui-spin 0.9s linear infinite;
+    animation-play-state: var(--_ui-living-play, paused);
+  }
+
+  .ui-icon--living:where([data-ui-living-paused]) > .ui-icon__layer > .ui-icon__svg {
+    animation-play-state: paused;
+  }
+
+  /* A static custom drawing never reveals progressively. */
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer:where([data-ui-living-enter="draw"]),
+  .ui-icon--living:where([data-ui-motion="reduce"]) > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+    clip-path: none;
+    transition: none;
+  }
+
+  /* Reduced motion keeps the state change as a short cross-fade. */
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer {
+    scale: 1;
+    rotate: 0deg;
+    translate: 0 0;
+    transition: opacity var(--ui-duration-fast, 120ms) linear;
+  }
+
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer :where(path, polyline, line, circle) {
+    stroke-dashoffset: 0px;
+    transition: none;
+  }
+
+  .ui-icon--living:where([data-ui-motion="reduce"]) > .ui-icon__layer > .ui-icon__svg,
+  :where([data-ui-motion="reduce"]) .ui-icon--living > .ui-icon__layer > .ui-icon__svg {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-icon--living > .ui-icon__layer:where([data-ui-living-enter="draw"]) {
+      clip-path: none;
+      transition: none;
+    }
+
+    .ui-icon--living > .ui-icon__layer {
+      scale: 1;
+      rotate: 0deg;
+      translate: 0 0;
+      transition: opacity var(--ui-duration-fast, 120ms) linear;
+    }
+
+    .ui-icon--living > .ui-icon__layer :where(path, polyline, line, circle) {
+      stroke-dashoffset: 0px;
+      transition: none;
+    }
+
+    .ui-icon--living > .ui-icon__layer > .ui-icon__svg {
+      animation: none;
+    }
   }
 
   /* biome-ignore-start lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */

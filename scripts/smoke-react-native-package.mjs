@@ -195,12 +195,13 @@ import { luminousTheme } from '@santi020k/lumen-react-native/themes/luminous'
 import { signalTheme } from '@santi020k/lumen-react-native/themes/signal'
 import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
 import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+import { dotsTheme } from '@santi020k/lumen-react-native/themes/dots'
 import { voltageTheme } from '@santi020k/lumen-react-native/themes/voltage'
 import { type LumenFontAsset, lumenThemeFonts, lumenThemeFontSources } from '@santi020k/lumen-react-native/fonts'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 
 const SearchGraphic = ({ size }: LumenIconGraphicProps): ReactElement => <LumenText>{size}</LumenText>
-const themeFonts: Record<string, LumenFontAsset> = lumenThemeFontSources(luminousTheme, voltageTheme, signalTheme, studioTheme, auraTheme)
+const themeFonts: Record<string, LumenFontAsset> = lumenThemeFontSources(luminousTheme, voltageTheme, signalTheme, studioTheme, auraTheme, dotsTheme)
 const studioFlatCards: true = studioTheme.flatCards
 const auraElevation: LumenThemeElevation = auraTheme.elevation
 const auraGradient: LumenThemeBrandGradient = auraTheme.brandGradient

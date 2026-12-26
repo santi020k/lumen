@@ -66,6 +66,7 @@ sliders, scrollbars, charts, status bar) plus a harmonized Zed/GPUI `highlight` 
 | `LumenPreset::Signal`   | `themes/lumen-signal.json`   | Bricolage Grotesque | Expressive preset with offset shadows                                |
 | `LumenPreset::Classic`  | `themes/lumen-classic.json`  | Montserrat          | Lumen 5 visual continuity                                            |
 | `LumenPreset::Aura`     | `themes/lumen-aura.json`     | Geist               | Bright AI and developer-tool look with glow elevation                |
+| `LumenPreset::Dots`     | `themes/lumen-dots.json`     | Geist               | Porcelain or near-black surfaces, orange actions and pill controls   |
 
 On the web, Aura paints filled brand surfaces with a violet-to-blue gradient. `gpui-component`
 colors are flat, so `button.primary.background` and the other primary fills use the solid

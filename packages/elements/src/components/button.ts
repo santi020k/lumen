@@ -1,9 +1,12 @@
+import { bindLumenLiquidButton } from '@santi020k/lumen-core/liquid-button'
+
 import {
   defineLumenElement,
   type LumenCustomElementRegistry,
   LumenElement,
   type LumenElementConfig
 } from '../element-base.js'
+import { syncLumenLiquid } from '../liquid.js'
 
 export const lumenButtonElementConfig = {
   attributeClasses: {
@@ -33,7 +36,7 @@ export const lumenButtonElementConfig = {
     tabindex: '0',
     variant: 'default'
   },
-  observedAttributes: ['tone', 'variant', 'size', 'disabled', 'loading', 'aria-busy', 'aria-disabled'],
+  observedAttributes: ['tone', 'variant', 'size', 'disabled', 'loading', 'liquid', 'aria-busy', 'aria-disabled'],
   role: 'button',
   tagName: 'lumen-button'
 } as const satisfies LumenElementConfig
@@ -43,6 +46,21 @@ export class LumenButtonElement extends LumenElement {
   private spacePressed = false
   private applyingSemantics = false
   private activationTimers = new Set<ReturnType<typeof setTimeout>>()
+  private liquidCleanup: (() => void) | undefined
+
+  // Binds the press highlight only while `liquid` is on; events and semantics stay unchanged.
+  private syncLiquid(): void {
+    const liquid = syncLumenLiquid(this)
+
+    if (liquid && !this.liquidCleanup) this.liquidCleanup = bindLumenLiquidButton(this)
+    else if (!liquid) this.stopLiquid()
+  }
+
+  private stopLiquid(): void {
+    this.liquidCleanup?.()
+
+    this.liquidCleanup = undefined
+  }
 
   private hasBlockingAttribute(): boolean {
     return ['disabled', 'loading'].some(name => this.hasAttribute(name) && this.getAttribute(name) !== 'false')
@@ -203,6 +221,8 @@ export class LumenButtonElement extends LumenElement {
 
     this.syncBusySemantics()
 
+    this.syncLiquid()
+
     this.addEventListener('keydown', this.onKeyDown)
 
     this.addEventListener('keyup', this.onKeyUp)
@@ -226,6 +246,8 @@ export class LumenButtonElement extends LumenElement {
     this.syncDisabledSemantics()
 
     this.syncBusySemantics()
+
+    if (name === 'liquid') this.syncLiquid()
   }
 
   override disconnectedCallback(): void {
@@ -234,6 +256,8 @@ export class LumenButtonElement extends LumenElement {
     for (const timer of this.activationTimers) clearTimeout(timer)
 
     this.activationTimers.clear()
+
+    this.stopLiquid()
 
     this.removeEventListener('keydown', this.onKeyDown)
 

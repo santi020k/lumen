@@ -169,6 +169,10 @@
       "types": "./dist/dots.d.ts",
       "import": "./dist/dots.js"
     },
+    "./liquid-button": {
+      "types": "./dist/liquid-button.d.ts",
+      "import": "./dist/liquid-button.js"
+    },
     "./voice-recorder": {
       "types": "./dist/voice-recorder.d.ts",
       "import": "./dist/voice-recorder.js"
@@ -240,6 +244,7 @@
     "./styles/themes/studio.css": "./styles/themes/studio.css",
     "./styles/themes/mono.css": "./styles/themes/mono.css",
     "./styles/themes/aura.css": "./styles/themes/aura.css",
+    "./styles/themes/dots.css": "./styles/themes/dots.css",
     "./styles/themes/signal.css": "./styles/themes/signal.css",
     "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",

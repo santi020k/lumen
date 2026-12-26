@@ -581,6 +581,352 @@ pub fn DotScroll(props: DotScrollProps) -> Element {
     }
 }
 
+/// Props for [`DotCounter`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotCounterProps {
+    /// Number to display.
+    pub value: u32,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = span)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Displays a number that reforms from dots when its value changes.
+#[component]
+pub fn DotCounter(props: DotCounterProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-counter"), props.class.as_deref()]);
+    rsx! {
+        span {
+            class,
+            "data-slot": "dot-counter",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            span { "data-dot-word": "", {props.value.to_string()} }
+        }
+    }
+}
+
+/// Props for [`DotDissolve`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotDissolveProps {
+    /// Change the key to replay the effect.
+    #[props(into)]
+    pub phase: Option<String>,
+    /// Visible content.
+    pub children: Element,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Scatters a surface into dots on hover or focus and restores it on exit.
+#[component]
+pub fn DotDissolve(props: DotDissolveProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-dissolve"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-dissolve",
+            "data-phase": props.phase,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Props for [`DotMagnet`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotMagnetProps {
+    /// Short text to draw.
+    #[props(into)]
+    pub text: String,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = span)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Pulls dotted lettering toward the pointer and scatters it on press.
+#[component]
+pub fn DotMagnet(props: DotMagnetProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-magnet"), props.class.as_deref()]);
+    rsx! {
+        span {
+            class,
+            "data-slot": "dot-magnet",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            span { "data-dot-word": "", {props.text} }
+        }
+    }
+}
+
+/// Props for [`DotPageTransition`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotPageTransitionProps {
+    /// Short text to draw.
+    #[props(into)]
+    pub text: String,
+    /// Title shown before the new word assembles.
+    #[props(into)]
+    pub from: Option<String>,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = span)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Moves dots between the outgoing and incoming page titles.
+#[component]
+pub fn DotPageTransition(props: DotPageTransitionProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-page-transition"), props.class.as_deref()]);
+    rsx! {
+        span {
+            class,
+            "data-slot": "dot-page-transition",
+            "data-from": props.from,
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            span { "data-dot-word": "", {props.text} }
+        }
+    }
+}
+
+/// Props for [`DotPoster`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotPosterProps {
+    /// Stable key for the composition.
+    #[props(into)]
+    pub seed: String,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Draws a repeatable composition of flowing dot ribbons from a seed.
+#[component]
+pub fn DotPoster(props: DotPosterProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-poster"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-poster",
+            "data-seed": props.seed,
+            "data-tone": props.tone.as_str(),
+            aria_hidden: "true",
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+        }
+    }
+}
+
+/// Props for [`DotReadingProgress`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotReadingProgressProps {
+    /// ID of the article to track.
+    #[props(into)]
+    pub target: Option<String>,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Lights up a row of dots as the reader moves through a document.
+#[component]
+pub fn DotReadingProgress(props: DotReadingProgressProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-reading-progress"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-reading-progress",
+            "data-target": props.target,
+            "data-tone": props.tone.as_str(),
+            aria_hidden: "true",
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+        }
+    }
+}
+
+/// Props for [`DotReveal`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotRevealProps {
+    /// Change the key to replay the effect.
+    #[props(into)]
+    pub phase: Option<String>,
+    /// Visible content.
+    pub children: Element,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Assembles visible content through a field of expanding dots.
+#[component]
+pub fn DotReveal(props: DotRevealProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-reveal"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-reveal",
+            "data-phase": props.phase,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Props for [`DotScramble`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotScrambleProps {
+    /// Short text to draw.
+    #[props(into)]
+    pub text: String,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = span)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Resolves a shuffled grid of dotted letters into a readable word.
+#[component]
+pub fn DotScramble(props: DotScrambleProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-scramble"), props.class.as_deref()]);
+    rsx! {
+        span {
+            class,
+            "data-slot": "dot-scramble",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            span { "data-dot-word": "", {props.text} }
+        }
+    }
+}
+
+/// Props for [`DotTicker`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotTickerProps {
+    /// Short text to draw.
+    #[props(into)]
+    pub text: String,
+    /// Motion multiplier from 0.25 to 2.
+    pub speed: Option<f64>,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = span)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Loops a dotted line of text across the available width.
+#[component]
+pub fn DotTicker(props: DotTickerProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-ticker"), props.class.as_deref()]);
+    rsx! {
+        span {
+            class,
+            "data-slot": "dot-ticker",
+            "data-speed": props.speed.map(|value| value.to_string()),
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            span { "data-dot-word": "", {props.text} }
+        }
+    }
+}
+
+/// Props for [`DotTypography`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotTypographyProps {
+    /// Short text to draw.
+    #[props(into)]
+    pub text: String,
+    /// Theme color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional attributes.
+    #[props(extends = GlobalAttributes, extends = span)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Draws responsive multiline headings in dots using the surrounding font.
+#[component]
+pub fn DotTypography(props: DotTypographyProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-typography"), props.class.as_deref()]);
+    rsx! {
+        span {
+            class,
+            "data-slot": "dot-typography",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            span { "data-dot-word": "", {props.text} }
+        }
+    }
+}
+
 /// Props for [`DotSpectrum`].
 #[derive(Props, Clone, PartialEq)]
 pub struct DotSpectrumProps {
@@ -658,6 +1004,10 @@ pub struct DotTransitionProps {
     /// Change this key to reveal the current content. Text and child changes also trigger a reveal.
     #[props(into)]
     pub phase: Option<String>,
+    /// Reveals through the liquid effect instead of the dot pattern and sets
+    /// `data-ui-liquid="true"`. The same canvas runs both; Dioxus Native shows the content as it is.
+    #[props(default)]
+    pub liquid: bool,
     /// Content of the region.
     pub children: Element,
     /// Extra classes appended after the Lumen class.
@@ -668,7 +1018,7 @@ pub struct DotTransitionProps {
     pub attributes: Vec<Attribute>,
 }
 
-/// Reveals updated content through an expanding pattern of dots.
+/// Reveals updated content through an expanding pattern of dots, or the liquid effect with `liquid`.
 #[component]
 pub fn DotTransition(props: DotTransitionProps) -> Element {
     let canvas = use_dot_canvas(Some(DotCanvas::Effect));
@@ -678,6 +1028,7 @@ pub fn DotTransition(props: DotTransitionProps) -> Element {
             class,
             "data-slot": "dot-transition",
             "data-phase": props.phase,
+            "data-ui-liquid": props.liquid.then_some("true"),
             "data-ui-dots-root": canvas,
             ..props.attributes,
             {props.children}

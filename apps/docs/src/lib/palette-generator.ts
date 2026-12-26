@@ -21,6 +21,7 @@ export const paletteStyles = [
   'studio',
   'mono',
   'aura',
+  'dots',
   'signal',
   'classic'
 ] as const

@@ -365,6 +365,16 @@ const figmaNodeIdByComponent = {
   DotConstellation: undefined,
   DotDrawing: undefined,
   DotScroll: undefined,
+  DotCounter: undefined,
+  DotDissolve: undefined,
+  DotMagnet: undefined,
+  DotPageTransition: undefined,
+  DotPoster: undefined,
+  DotReadingProgress: undefined,
+  DotReveal: undefined,
+  DotScramble: undefined,
+  DotTicker: undefined,
+  DotTypography: undefined,
   DotSpectrum: undefined,
   DotTrail: undefined,
   DotTransition: undefined,
@@ -529,6 +539,7 @@ const figmaNodeIdByComponent = {
   ThemeBuilder: '53:126',
   ThemeToggle: '278:33',
   TimeField: '42:13',
+  Thread: undefined,
   Timeline: '296:4',
   Timer: undefined,
   Toast: '51:30',
@@ -773,6 +784,16 @@ export const componentCollections: ComponentCollection[] = [
       'DotConstellation',
       'DotDrawing',
       'DotScroll',
+      'DotCounter',
+      'DotDissolve',
+      'DotMagnet',
+      'DotPageTransition',
+      'DotPoster',
+      'DotReadingProgress',
+      'DotReveal',
+      'DotScramble',
+      'DotTicker',
+      'DotTypography',
       'DotSpectrum',
       'DotTrail',
       'DotTransition',
@@ -2155,6 +2176,7 @@ const apiReferenceByComponent = {
     )
   ],
   Button: [
+    apiRow('liquid', 'boolean', 'false', 'Sends a wave from the press location or the center for keyboard activation.'),
     apiRow(
       'tone',
       '"danger" | "success"',
@@ -3437,6 +3459,26 @@ const apiReferenceByComponent = {
     )
   ],
   Icon: [
+    apiRow(
+      'living',
+      '"copy" | "download" | "play" | "bookmark" | "microphone" | readonly string[]',
+      '-',
+      'Animates a preset or up to four catalog icons. In Elements separate icon names with spaces.'
+    ),
+    apiRow(
+      'state',
+      'string | number',
+      'first state',
+      'Selects a preset state, icon name or zero-based layer index. In Astro update data-ui-living-state on the rendered icon.'
+    ),
+    apiRow('progress', 'number', 'indeterminate', 'Fills the download ring from 0 to 100 in the progress state.'),
+    apiRow('paused', 'boolean', 'false', 'Stops continuous motion. Keep the current state visible.'),
+    apiRow(
+      'transition',
+      '"fade" | "scale" | "rotate" | "slide" | "drop" | "draw" | "pop"',
+      '"scale"',
+      'Chooses how a custom list of icons changes. Presets have their own transitions.'
+    ),
     apiRow(
       'name',
       'string',
@@ -4846,6 +4888,12 @@ const apiReferenceByComponent = {
   ],
   Popover: [disclosureTriggerApiRow],
   Progress: [
+    apiRow(
+      'liquid',
+      'boolean',
+      'false',
+      'Fills a circle from the bottom up. The level follows the value. Set --ui-liquid-size to change its 7rem diameter.'
+    ),
     apiRow('value', 'number', '0', 'Sets the current progress value, clamped between 0 and max.'),
     apiRow('max', 'number', '100', 'Sets the upper bound for progress.'),
     apiRow(
@@ -5942,6 +5990,7 @@ const apiReferenceByComponent = {
     )
   ],
   Tabs: [
+    apiRow('liquid', 'boolean', 'false', 'Stretches the selection marker between tabs. Includes the indicator.'),
     apiRow(
       'indicator',
       'boolean',
@@ -6360,6 +6409,42 @@ const apiReferenceByComponent = {
     apiRow('progress', 'number', 'automatic', 'Set a position from 0 to 1, or omit it to follow the viewport.'),
     apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
   ],
+  DotCounter: [
+    apiRow('value', 'number', 'required', 'Number to display.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotDissolve: [apiRow('phase', 'string', 'none', 'Change the key to replay the effect.')],
+  DotMagnet: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotPageTransition: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('from', 'string', 'none', 'Title shown before the new word assembles.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotPoster: [
+    apiRow('seed', 'string', 'required', 'Stable key for the composition.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotReadingProgress: [
+    apiRow('target', 'string', 'document', 'ID of the article to track.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotReveal: [apiRow('phase', 'string', 'none', 'Change the key to replay the effect.')],
+  DotScramble: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotTicker: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('speed', 'number', '1', 'Motion multiplier from 0.25 to 2.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotTypography: [
+    apiRow('text', 'string', 'required', 'Short text to draw.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
   DotSpectrum: [
     apiRow('speed', 'number', '1', 'Motion multiplier, from 0.25 to 2.'),
     apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
@@ -6369,6 +6454,7 @@ const apiReferenceByComponent = {
     apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
   ],
   DotTransition: [
+    apiRow('liquid', 'boolean', 'false', 'Reveals changed content with a flowing edge instead of a dot pattern.'),
     apiRow(
       'children / default slot',
       'content',
@@ -7771,6 +7857,17 @@ const apiReferenceByComponent = {
       'Shared timing for decorative SVG updates. Accessible data updates immediately.'
     )
   ],
+  Thread: [
+    apiRow('from', 'string', 'required', 'ID of the source control, without a leading #.'),
+    apiRow('to', 'string', 'required', 'ID of the destination, without a leading #.'),
+    apiRow('variant', 'solid | dotted | dashed | glow', 'solid', 'Choose the stroke of the connecting line.'),
+    apiRow(
+      'motion',
+      'pulse | flow | none',
+      'pulse',
+      'Send a pulse on activation, flow continuously or keep the line still. Provide a MotionToggle for continuous movement.'
+    )
+  ],
   MotionGroup: [
     apiRow(
       'duration',
@@ -8519,9 +8616,56 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Moves dots between SVG outlines as the page scrolls.',
     distinction: 'Use when the reading position controls the shape. Use DotMorph for a single changing icon.'
   },
+  DotCounter: {
+    when: 'Displays a number that reforms from dots when its value changes.',
+    distinction:
+      'Keep the same root mounted and update value for a running count. Use AnimatedNumber for ordinary digits.'
+  },
+  DotDissolve: {
+    when: 'Scatters a surface into dots on hover or focus and restores it on exit.',
+    distinction: 'Wrap an illustration or preview. Keep interactive labels outside the dissolving surface.'
+  },
+  DotMagnet: {
+    when: 'Pulls dotted lettering toward the pointer and scatters it on press.',
+    distinction: 'Use on short playful words. Drag or tap to scatter the dots and release to see them return.'
+  },
+  DotPageTransition: {
+    when: 'Moves dots between the outgoing and incoming page titles.',
+    distinction:
+      'Pass the previous short title as from and the destination as text. Update text on a persistent root for in-place changes.'
+  },
+  DotPoster: {
+    when: 'Draws a repeatable composition of flowing dot ribbons from a seed.',
+    distinction: 'Use a stable article slug or project key. The same seed preserves the composition across visits.'
+  },
+  DotReadingProgress: {
+    when: 'Lights up a row of dots as the reader moves through a document.',
+    distinction: 'Place in a sticky header. Pass the article ID as target or omit it for the whole page.'
+  },
+  DotReveal: {
+    when: 'Assembles visible content through a field of expanding dots.',
+    distinction: 'Wrap a live preview or an image. Change phase to replay the reveal after an update.'
+  },
+  DotScramble: {
+    when: 'Resolves a shuffled grid of dotted letters into a readable word.',
+    distinction: 'Use for a short title. The actual text stays selectable throughout.'
+  },
+  DotTicker: {
+    when: 'Loops a dotted line of text across the available width.',
+    distinction: 'Pair with MotionToggle. Hover to pause or use reduced motion for a still line.'
+  },
+  DotTypography: {
+    when: 'Draws responsive multiline headings in dots using the surrounding font.',
+    distinction: 'Use a heading as the parent. Constrain the measure for automatic wrapping or insert a line break.'
+  },
   DotSpectrum: {
     when: 'Draws a flowing ribbon of dots in a gradient of theme colors.',
     distinction: 'Place this decorative wave away from reading text. DotField supports a quiet zone behind content.'
+  },
+  Thread: {
+    when: 'Connect two live elements to show where an action takes effect.',
+    distinction:
+      'Place both endpoints and the thread inside a positioned parent. Keep action labels, results and focus on the controls. Use DotTrail for a fixed SVG path.'
   },
   DotTrail: {
     when: 'Traces an SVG path with a stream of fading dots.',
@@ -10517,6 +10661,66 @@ export const componentDocs: ComponentDoc[] = (
       '<DotScroll paths="M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58" />'
     ],
     [
+      'DotCounter',
+      'Layout',
+      'Displays a number that reforms from dots when its value changes.',
+      '<DotCounter value={280} />'
+    ],
+    [
+      'DotDissolve',
+      'Layout',
+      'Scatters a surface into dots on hover or focus and restores it on exit.',
+      '<DotDissolve><span>Explore Lumen</span></DotDissolve>'
+    ],
+    [
+      'DotMagnet',
+      'Layout',
+      'Pulls dotted lettering toward the pointer and scatters it on press.',
+      '<DotMagnet text="Lumen" />'
+    ],
+    [
+      'DotPageTransition',
+      'Layout',
+      'Moves dots between the outgoing and incoming page titles.',
+      '<DotPageTransition text="Guides" from="Docs" />'
+    ],
+    [
+      'DotPoster',
+      'Layout',
+      'Draws a repeatable composition of flowing dot ribbons from a seed.',
+      '<DotPoster seed="Aurora" />'
+    ],
+    [
+      'DotReadingProgress',
+      'Layout',
+      'Lights up a row of dots as the reader moves through a document.',
+      '<DotReadingProgress />'
+    ],
+    [
+      'DotReveal',
+      'Layout',
+      'Assembles visible content through a field of expanding dots.',
+      '<DotReveal><span>Explore Lumen</span></DotReveal>'
+    ],
+    [
+      'DotScramble',
+      'Layout',
+      'Resolves a shuffled grid of dotted letters into a readable word.',
+      '<DotScramble text="Hello" />'
+    ],
+    [
+      'DotTicker',
+      'Layout',
+      'Loops a dotted line of text across the available width.',
+      '<DotTicker text="Design · Build · Share ·" />'
+    ],
+    [
+      'DotTypography',
+      'Layout',
+      'Draws responsive multiline headings in dots using the surrounding font.',
+      '<DotTypography text="Hello world" />'
+    ],
+    [
       'DotSpectrum',
       'Layout',
       'Draws a flowing ribbon of dots in a gradient of theme colors.',
@@ -11002,6 +11206,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Animates stable SVG marks without delaying accessible chart values.',
       '<ChartMotion><LineChart heading="Weekly progress" series={[{ id: "completed", label: "Completed tasks", data: [{ id: "mon", x: "Mon", y: 12 }, { id: "tue", x: "Tue", y: 18 }] }]} /></ChartMotion>'
+    ],
+    [
+      'Thread',
+      'Layout',
+      'Connects two elements with a line that follows their positions.',
+      '<Thread from="save" to="saved" variant="dotted" />'
     ],
     [
       'MotionGroup',

@@ -5,7 +5,7 @@ name = "lumen-gpui-showcase"
 version = "0.1.0"
 edition = "2024"
 publish = false
-description = "Native GPUI desktop playground for previewing all 9 Lumen presets (18 themes), custom runtime palettes, bundled OFL fonts, and Lucide icons."
+description = "Native GPUI desktop playground for previewing all 10 Lumen presets (20 themes), custom runtime palettes, bundled OFL fonts, and Lucide icons."
 
 [dependencies]
 gpui-kit = "1.0"

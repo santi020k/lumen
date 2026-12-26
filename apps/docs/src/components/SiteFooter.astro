@@ -1,8 +1,10 @@
 ---
+import luStill from '@santi020k/lumen/lu/still.webp'
 import {
   ButtonLink,
-  DotText,
+  DotMagnet,
   Icon,
+  Image,
   Link,
   MotionToggle,
   Separator,
@@ -83,7 +85,11 @@ const primaryAction = getPrimaryAction(currentPath)
   >
     <div class="docs-site-footer__wave" aria-hidden="true">
       <DeferredDots margin="0px">
-        <DotText text="Lumen" count={2000} class="docs-site-footer__word" />
+        <DotMagnet text="Lumen" class="docs-site-footer__word" />
+        <div class="lu-walk">
+          {Array.from({length: 30}, (_, i) => <span style={`--step: ${i}`}></span>)}
+          <div><Image src={luStill} alt="" width={64} height={70} fit="contain" radius="none" /></div>
+        </div>
       </DeferredDots>
     </div>
     <section
@@ -162,3 +168,61 @@ const primaryAction = getPrimaryAction(currentPath)
     </SiteFooter>
   </div>
 </div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const wave = document.querySelector('.docs-site-footer__wave')
+    if (!wave) return
+    const observer = new IntersectionObserver(([entry]) => wave.toggleAttribute('data-walking', entry?.isIntersecting))
+    observer.observe(wave)
+    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true })
+  })
+</script>
+
+<style>
+  .lu-walk { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-ui-motion="reduce"])) .lu-walk {
+      display: block;
+      pointer-events: none;
+      position: absolute;
+      inset: auto 0 4px;
+    }
+    .lu-walk > div {
+      width: clamp(2.3rem, 4.7vw, 4rem);
+      position: absolute;
+      bottom: 0;
+      left: -5rem;
+      animation: walk 22s linear infinite;
+    }
+    .lu-walk :global(img) {
+      animation: bob .23s ease-in-out alternate infinite;
+      transform-origin: bottom;
+    }
+    .lu-walk span {
+      position: absolute;
+      left: calc((var(--step) + .5) * 100% / 30);
+      bottom: 0;
+      width: 5px;
+      height: 3px;
+      border-radius: 50%;
+      background: hsl(var(--brand));
+      opacity: 0;
+      animation: print-step 22s linear calc(1s + var(--step) * .33s) infinite;
+    }
+    .lu-walk span:nth-child(even) { bottom: 5px; }
+    .docs-site-footer__wave:not([data-walking]) .lu-walk :global(*) { animation-play-state: paused; }
+    @keyframes walk {
+      0% { left: -5rem; }
+      50%, 100% { left: calc(100% + 1rem); }
+    }
+    @keyframes bob {
+      from { transform: translateY(-.28rem) rotate(-6deg); }
+      to { transform: rotate(5deg); }
+    }
+    @keyframes print-step {
+      0%, 10%, 100% { opacity: 0; }
+      1% { opacity: .9; }
+    }
+  }
+</style>

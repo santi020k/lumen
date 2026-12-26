@@ -49,6 +49,19 @@ afterEach(() => {
 })
 
 describe('dot elements', () => {
+  it('updates the existing text node without treating the new title as markup', async () => {
+    const title = await mount('<lumen-dot-page-transition text="Home"></lumen-dot-page-transition>')
+    const word = title.querySelector('[data-dot-word]')
+
+    expect(word?.textContent).toBe('Home')
+    title.setAttribute('from', 'Home')
+    title.setAttribute('text', '<strong>Docs</strong>')
+    expect(title.dataset.from).toBe('Home')
+    expect(word?.textContent).toBe('<strong>Docs</strong>')
+    expect(word?.childElementCount).toBe(0)
+    expect(binders.bindLumenDotEffect).toHaveBeenCalledExactlyOnceWith(title)
+  })
+
   it('passes drawing changes to the same effect controller and releases it on disconnect', async () => {
     const pad = await mount('<lumen-dot-drawing label="Sketch" value="11"></lumen-dot-drawing>')
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { bindLumenLiquidButton } from '@santi020k/lumen-core/liquid-button'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   type ComponentPropsWithoutRef,
@@ -8,7 +9,9 @@ import {
   isValidElement,
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
-  type Ref
+  type Ref,
+  type RefCallback,
+  useMemo
 } from 'react'
 
 import { composeRefs, glassClass, type LumenGlassProp } from './primitive-surface.js'
@@ -21,6 +24,8 @@ type ButtonVariant = 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   asChild?: boolean
+  /** Adds the liquid press highlight. It changes no events or semantics. */
+  liquid?: boolean
   loading?: boolean
   size?: ButtonSize
   tone?: 'danger' | 'success'
@@ -98,12 +103,37 @@ interface SlottedButtonProps {
   children: ButtonProps['children']
   className: string
   disabled: boolean
+  liquid: boolean
   loading: boolean
   forwardedRef: ButtonProps['ref']
   props: ButtonProps
 }
 
-const SlottedButton = ({ children, className, disabled, loading, forwardedRef, props }: SlottedButtonProps) => {
+const liquidAttributes = (liquid: boolean) => (liquid ? { 'data-ui-liquid': 'true' } : undefined)
+
+/**
+ * A stable React 19 callback ref that binds the liquid press highlight to the rendered element. React
+ * runs the returned cleanup when the element detaches, so a replaced `asChild` child is rebound.
+ */
+const bindLiquidRef: RefCallback<HTMLElement> = element => (element ? bindLumenLiquidButton(element) : undefined)
+
+// Use one native button across changes so enabling the wave never moves keyboard focus.
+const NativeButton = ({ liquid, ref, ...props }: ComponentPropsWithRef<'button'> & { liquid: boolean }) => {
+  const mergedRef = useMemo(
+    () => composeRefs<HTMLButtonElement>(ref, liquid ? bindLiquidRef : undefined),
+    [ref, liquid]
+  )
+  return <button {...props} ref={mergedRef} {...liquidAttributes(liquid)} />
+}
+
+const SlottedButton = ({ children, className, disabled, liquid, loading, forwardedRef, props }: SlottedButtonProps) => {
+  const childRef = isValidElement<ButtonChildProps>(children) ? children.props.ref : undefined
+  // Memoized so an unchanged ref set keeps the same merged ref and the liquid binding survives rerenders.
+  const mergedRef = useMemo(
+    () => composeRefs(forwardedRef as Ref<HTMLElement>, childRef, liquid ? bindLiquidRef : undefined),
+    [childRef, forwardedRef, liquid]
+  )
+
   if (!isValidElement<ButtonChildProps>(children)) {
     throw new TypeError('Button with asChild requires exactly one React element child.')
   }
@@ -124,7 +154,8 @@ const SlottedButton = ({ children, className, disabled, loading, forwardedRef, p
       onFocus={composeOptionalHandlers(children.props.onFocus, props.onFocus)}
       onKeyDown={composeOptionalHandlers(children.props.onKeyDown, props.onKeyDown)}
       onKeyUp={composeOptionalHandlers(children.props.onKeyUp, props.onKeyUp)}
-      ref={composeRefs(forwardedRef as Ref<HTMLElement>, children.props.ref)}
+      ref={mergedRef}
+      {...liquidAttributes(liquid)}
     >
       {loading && <span aria-hidden="true" className="ui-spinner" />}
       <span className="ui-button__content">{children.props.children}</span>
@@ -155,6 +186,7 @@ export const Button = ({
   children,
   className,
   disabled,
+  liquid = false,
   loading = false,
   ref,
   size = 'default',
@@ -164,13 +196,21 @@ export const Button = ({
   ...props
 }: ButtonProps) => {
   const isDisabled = disabled === true
+  const isLiquid = liquid
   // A native button styles through `:disabled`, which follows the attribute when a script toggles
   // it. Only a slotted child, which may not support `disabled`, needs the class.
   const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone)
 
   if (asChild)
     return (
-      <SlottedButton className={classes} disabled={isDisabled} loading={loading} forwardedRef={ref} props={props}>
+      <SlottedButton
+        className={classes}
+        disabled={isDisabled}
+        liquid={isLiquid}
+        loading={loading}
+        forwardedRef={ref}
+        props={props}
+      >
         {children}
       </SlottedButton>
     )
@@ -179,10 +219,11 @@ export const Button = ({
   // disabled button, so a keyboard user would land on the page body mid-request. Activation is
   // blocked here instead, and an explicit `disabled` stays native.
   return (
-    <button
+    <NativeButton
       className={classes}
       data-slot="button"
       disabled={isDisabled}
+      liquid={isLiquid}
       ref={ref}
       type={type}
       {...props}
@@ -192,7 +233,7 @@ export const Button = ({
     >
       {loading && <span aria-hidden="true" className="ui-spinner" />}
       <span className="ui-button__content">{children}</span>
-    </button>
+    </NativeButton>
   )
 }
 

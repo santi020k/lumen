@@ -414,9 +414,19 @@
     "parts": ["dot-constellation"],
     "dependencies": []
   },
+  "DotCounter": {
+    "stylesheet": "styles/components/dot-counter.css",
+    "parts": ["dot-counter"],
+    "dependencies": []
+  },
   "DotCursor": {
     "stylesheet": "styles/components/dot-cursor.css",
     "parts": ["dot-cursor"],
+    "dependencies": []
+  },
+  "DotDissolve": {
+    "stylesheet": "styles/components/dot-dissolve.css",
+    "parts": ["dot-dissolve"],
     "dependencies": []
   },
   "DotDrawing": {
@@ -444,14 +454,44 @@
     "parts": ["dot-image"],
     "dependencies": []
   },
+  "DotMagnet": {
+    "stylesheet": "styles/components/dot-magnet.css",
+    "parts": ["dot-magnet"],
+    "dependencies": []
+  },
   "DotMorph": {
     "stylesheet": "styles/components/dot-morph.css",
     "parts": ["dot-shape", "dot-morph"],
     "dependencies": ["DotShape"]
   },
+  "DotPageTransition": {
+    "stylesheet": "styles/components/dot-page-transition.css",
+    "parts": ["dot-page-transition"],
+    "dependencies": []
+  },
+  "DotPoster": {
+    "stylesheet": "styles/components/dot-poster.css",
+    "parts": ["dot-poster"],
+    "dependencies": []
+  },
   "DotProgress": {
     "stylesheet": "styles/components/dot-progress.css",
     "parts": ["dot-progress"],
+    "dependencies": []
+  },
+  "DotReadingProgress": {
+    "stylesheet": "styles/components/dot-reading-progress.css",
+    "parts": ["dot-reading-progress"],
+    "dependencies": []
+  },
+  "DotReveal": {
+    "stylesheet": "styles/components/dot-reveal.css",
+    "parts": ["dot-reveal"],
+    "dependencies": []
+  },
+  "DotScramble": {
+    "stylesheet": "styles/components/dot-scramble.css",
+    "parts": ["dot-scramble"],
     "dependencies": []
   },
   "DotScroll": {
@@ -484,6 +524,11 @@
     "parts": ["dot-shape", "dot-text"],
     "dependencies": ["DotShape"]
   },
+  "DotTicker": {
+    "stylesheet": "styles/components/dot-ticker.css",
+    "parts": ["dot-ticker"],
+    "dependencies": []
+  },
   "DotTrail": {
     "stylesheet": "styles/components/dot-trail.css",
     "parts": ["dot-trail"],
@@ -492,6 +537,11 @@
   "DotTransition": {
     "stylesheet": "styles/components/dot-transition.css",
     "parts": ["dot-transition"],
+    "dependencies": []
+  },
+  "DotTypography": {
+    "stylesheet": "styles/components/dot-typography.css",
+    "parts": ["dot-typography"],
     "dependencies": []
   },
   "DotVeil": {
@@ -1324,6 +1374,11 @@
     "stylesheet": "styles/components/theme-toggle.css",
     "parts": ["icon", "theme-toggle"],
     "dependencies": ["Icon"]
+  },
+  "Thread": {
+    "stylesheet": "styles/components/thread.css",
+    "parts": ["thread"],
+    "dependencies": []
   },
   "TimeField": {
     "stylesheet": "styles/components/time-field.css",

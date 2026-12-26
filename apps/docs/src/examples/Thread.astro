@@ -1,0 +1,126 @@
+---
+import { Badge, Button, Icon, MotionToggle, SourceCitation, Thread } from '@santi020k/lumen-astro'
+---
+
+<div class="thread-demo" data-thread-demo>
+  <div class="thread-row">
+    <Button id="thread-save" size="sm" variant="outline" aria-pressed="false">
+      <Icon name="heart" decorative size="sm" /> Save
+    </Button>
+    <Thread from="thread-save" to="thread-saved" />
+    <Badge id="thread-saved" role="status" variant="secondary">Favorites 0</Badge>
+  </div>
+
+  <div class="thread-row">
+    <Button id="thread-add" size="sm">
+      <Icon name="shopping-cart" decorative size="sm" /> Add
+    </Button>
+    <Thread from="thread-add" to="thread-cart" variant="dotted" />
+    <Badge id="thread-cart" role="status">Cart 0</Badge>
+  </div>
+
+  <div class="thread-row">
+    <SourceCitation id="thread-citation" href={`${Astro.url.pathname}#thread-source`} label="Source 1" />
+    <Thread from="thread-citation" to="thread-source" variant="dashed" />
+    <p id="thread-source" tabindex="-1"><Icon name="file-text" decorative size="sm" /> Field notes</p>
+  </div>
+
+  <div class="thread-row workflow">
+    <Button id="thread-route" size="sm" variant="secondary" aria-pressed="false">
+      <Icon name="git-branch" decorative size="sm" /> Route
+    </Button>
+    <Thread id="thread-branch" from="thread-route" to="thread-review" variant="glow" motion="flow" />
+    <div class="thread-targets" role="status">
+      <Badge id="thread-review" variant="outline" aria-current="step">Review</Badge>
+      <Badge id="thread-publish" variant="outline">Publish</Badge>
+    </div>
+  </div>
+  <div class="thread-note">
+    <span>Activate a control or switch the route.</span>
+    <MotionToggle title="Pause motion" />
+  </div>
+</div>
+
+<script>
+  const bindThreadDemo = () => {
+    const demo = document.querySelector('[data-thread-demo]')
+    if (!demo || demo.hasAttribute('data-bound')) return
+    demo.setAttribute('data-bound', '')
+    const save = demo.querySelector('#thread-save')
+    const saved = demo.querySelector('#thread-saved')
+    const cart = demo.querySelector('#thread-cart')
+    const route = demo.querySelector('#thread-route')
+    const branch = demo.querySelector('#thread-branch')
+    let count = 0
+
+    save?.addEventListener('click', () => {
+      const selected = save.getAttribute('aria-pressed') !== 'true'
+      save.setAttribute('aria-pressed', String(selected))
+      if (saved) saved.textContent = selected ? 'Favorites 1' : 'Favorites 0'
+    })
+
+    demo.querySelector('#thread-add')?.addEventListener('click', () => {
+      count += 1
+      if (cart) cart.textContent = `Cart ${count}`
+    })
+
+    route?.addEventListener('click', () => {
+      const publish = route.getAttribute('aria-pressed') !== 'true'
+      route.setAttribute('aria-pressed', String(publish))
+      const next = publish ? 'thread-publish' : 'thread-review'
+      branch?.setAttribute('data-to', next)
+      demo.querySelector('[aria-current]')?.removeAttribute('aria-current')
+      demo.querySelector(`#${next}`)?.setAttribute('aria-current', 'step')
+    })
+  }
+
+  bindThreadDemo()
+  document.addEventListener('astro:page-load', bindThreadDemo)
+</script>
+
+<style>
+  .thread-demo {
+    width: min(100%, 32rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .thread-row, .thread-note {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .thread-targets {
+    display: grid;
+    gap: .75rem;
+  }
+
+  .thread-targets :global([aria-current]), .thread-row :global([aria-pressed="true"]) {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--brand));
+    border-color: currentColor;
+  }
+
+  #thread-source {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    font-size: .875rem;
+    scroll-margin-block-start: 12rem;
+  }
+
+  #thread-source:target {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: .25rem;
+  }
+
+  .thread-note {
+    color: hsl(var(--ink-soft));
+    font-size: .8125rem;
+    border-top: 1px solid hsl(var(--line));
+    padding-top: .75rem;
+  }
+</style>

@@ -26,6 +26,13 @@ pub mod brand;
 #[allow(missing_docs)]
 #[cfg_attr(not(feature = "icon-names"), allow(dead_code))]
 pub mod lucide;
+mod living;
+
+pub use living::{
+    LIVING_ICON_CLASS, LIVING_ICON_LAYER_CLASS, LIVING_ICON_MAX_LAYERS, LivingIcon,
+    LivingIconLayer, LivingIconLoop, LivingIconPreset, LivingIconTransition, LivingIconVariant,
+    living_icon_progress,
+};
 
 /// Where an icon's artwork comes from. It becomes part of the SVG class, like `lucide-trash`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -353,6 +360,23 @@ pub struct IconProps {
     /// Extra classes appended after the Lumen classes.
     #[props(into)]
     pub class: Option<String>,
+    /// Makes the icon living: a [`LivingIconPreset`] or a list of two to four icons, such as
+    /// `LivingIcon::icons([&lucide::SUN, &lucide::MOON])`. Takes precedence over `icon` and
+    /// `name`. An empty list renders the icon as usual.
+    #[props(into)]
+    pub living: Option<LivingIcon>,
+    /// The living state to show: a preset state such as `"copied"`, or for an icon list the index
+    /// or name of the icon. An unknown value shows the first state.
+    #[props(into)]
+    pub state: Option<String>,
+    /// Living progress, `0` to `100`, drawn by the `Download` preset's ring. Without it the ring
+    /// is indeterminate.
+    pub progress: Option<f64>,
+    /// Freezes looping living motion while state changes stay visible.
+    #[props(default)]
+    pub paused: bool,
+    /// How an icon list swaps layers. Presets keep their own transitions.
+    pub living_transition: Option<LivingIconTransition>,
     /// Any other `<span>` or global attribute.
     #[props(extends = GlobalAttributes, extends = span)]
     pub attributes: Vec<Attribute>,
@@ -363,8 +387,11 @@ pub struct IconProps {
 /// An inline icon that follows the text color.
 ///
 /// Unnamed icons are hidden from assistive technology. Give a meaningful icon a `label`.
+/// With `living`, the icon swaps between layered states; see [`LivingIcon`]. Layers are
+/// decorative, so label the icon (or its control) with the current action.
 #[component]
 pub fn Icon(props: IconProps) -> Element {
+    let living = props.living.as_ref().filter(|living| !living.is_empty());
     let artwork = props.icon.or_else(|| resolve_name(props.name.as_deref()));
     let label = props.label.or(props.aria_label);
     let decorative = props
@@ -379,7 +406,21 @@ pub fn Icon(props: IconProps) -> Element {
             Some(props.role.unwrap_or_else(|| "img".to_string())),
         )
     };
-    let class = compose([Some("ui-icon"), props.size.class(), props.class.as_deref()]);
+    let class = compose([
+        Some("ui-icon"),
+        props.size.class(),
+        living.is_some().then_some(LIVING_ICON_CLASS),
+        props.class.as_deref(),
+    ]);
+    // A living root carries its `data-ui-living*` attributes before the caller's.
+    let mut attributes = Vec::new();
+    let living = living.map(|living| {
+        let state = living.resolve_state(props.state.as_deref());
+        let progress = living_icon_progress(props.progress);
+        attributes = living::root_attributes(living, state, progress, props.paused);
+        (living.layers(props.living_transition), state, progress)
+    });
+    attributes.extend(props.attributes);
 
     rsx! {
         span {
@@ -387,8 +428,10 @@ pub fn Icon(props: IconProps) -> Element {
             aria_label,
             class,
             role,
-            ..props.attributes,
-            if let Some(artwork) = artwork {
+            ..attributes,
+            if let Some((layers, state, progress)) = living {
+                living::LivingIconLayers { layers, state, progress }
+            } else if let Some(artwork) = artwork {
                 {icon_svg(artwork, &icon_svg_class(artwork))}
             } else {
                 {props.children}

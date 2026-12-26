@@ -118,7 +118,9 @@ export const DotDrawing = ({
     }
 
     pad.addEventListener(lumenDotDrawingChangeEvent, change)
-    return () => { pad.removeEventListener(lumenDotDrawingChangeEvent, change); }
+    return () => {
+      pad.removeEventListener(lumenDotDrawingChangeEvent, change)
+    }
   }, [onDrawingChange])
 
   return (
@@ -220,12 +222,16 @@ export const DotTrail = ({ className, path, tone = 'brand', ...props }: DotTrail
 export interface DotTransitionProps extends ComponentPropsWithoutRef<'div'> {
   /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */
   phase?: string
+  /** Reveals through the liquid effect instead of the dot pattern. */
+  liquid?: boolean
 }
 
 /** Reveals updated content through an expanding pattern of dots. */
-export const DotTransition = ({ className, phase, ...props }: DotTransitionProps) => {
+export const DotTransition = ({ className, liquid = false, phase, ...props }: DotTransitionProps) => {
   const ref = useRef<HTMLDivElement>(null)
+  const isLiquid = liquid
 
+  // The binder reads `data-ui-liquid` live to pick the liquid effect, so a change needs no restart.
   useDots(ref, 'bindLumenDotEffect')
 
   return (
@@ -235,6 +241,245 @@ export const DotTransition = ({ className, phase, ...props }: DotTransitionProps
       className={composeClassName('ui-dot-transition', className)}
       data-slot="dot-transition"
       data-phase={phase}
+      {...(isLiquid ? { 'data-ui-liquid': 'true' } : undefined)}
     />
+  )
+}
+
+export interface DotCounterProps extends ComponentPropsWithoutRef<'span'> {
+  /** Number to display. */
+  value: number
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+/** Displays a number that reforms from dots when its value changes. */
+export const DotCounter = ({ className, value, tone = 'brand', ...props }: DotCounterProps) => {
+  const ref = useRef<HTMLSpanElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <span
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-counter', className)}
+      data-slot="dot-counter"
+      data-tone={tone}
+    >
+      <span data-dot-word="">{value}</span>
+    </span>
+  )
+}
+
+export interface DotDissolveProps extends ComponentPropsWithoutRef<'div'> {
+  /** Change the key to replay the effect. */
+  phase?: string
+}
+
+/** Scatters a surface into dots on hover or focus and restores it on exit. */
+export const DotDissolve = ({ className, phase, ...props }: DotDissolveProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-dissolve', className)}
+      data-slot="dot-dissolve"
+      data-phase={phase}
+    />
+  )
+}
+
+export interface DotMagnetProps extends ComponentPropsWithoutRef<'span'> {
+  /** Short text to draw. */
+  text: string
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+/** Pulls dotted lettering toward the pointer and scatters it on press. */
+export const DotMagnet = ({ className, text, tone = 'brand', ...props }: DotMagnetProps) => {
+  const ref = useRef<HTMLSpanElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <span
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-magnet', className)}
+      data-slot="dot-magnet"
+      data-tone={tone}
+    >
+      <span data-dot-word="">{text}</span>
+    </span>
+  )
+}
+
+export interface DotPageTransitionProps extends ComponentPropsWithoutRef<'span'> {
+  /** Short text to draw. */
+  text: string
+  /** Title shown before the new word assembles. */
+  from?: string
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+/** Moves dots between the outgoing and incoming page titles. */
+export const DotPageTransition = ({ className, text, from, tone = 'brand', ...props }: DotPageTransitionProps) => {
+  const ref = useRef<HTMLSpanElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <span
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-page-transition', className)}
+      data-slot="dot-page-transition"
+      data-from={from}
+      data-tone={tone}
+    >
+      <span data-dot-word="">{text}</span>
+    </span>
+  )
+}
+
+export interface DotPosterProps extends ComponentPropsWithoutRef<'div'> {
+  /** Stable key for the composition. */
+  seed: string
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+/** Draws a repeatable composition of flowing dot ribbons from a seed. */
+export const DotPoster = ({ className, seed, tone = 'brand', ...props }: DotPosterProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-poster', className)}
+      data-slot="dot-poster"
+      data-seed={seed}
+      data-tone={tone}
+      aria-hidden="true"
+    />
+  )
+}
+
+export interface DotReadingProgressProps extends ComponentPropsWithoutRef<'div'> {
+  /** ID of the article to track. */
+  target?: string
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+/** Lights up a row of dots as the reader moves through a document. */
+export const DotReadingProgress = ({ className, target, tone = 'brand', ...props }: DotReadingProgressProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-reading-progress', className)}
+      data-slot="dot-reading-progress"
+      data-target={target}
+      data-tone={tone}
+      aria-hidden="true"
+    />
+  )
+}
+
+export interface DotRevealProps extends ComponentPropsWithoutRef<'div'> {
+  /** Change the key to replay the effect. */
+  phase?: string
+}
+
+/** Assembles visible content through a field of expanding dots. */
+export const DotReveal = ({ className, phase, ...props }: DotRevealProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-reveal', className)}
+      data-slot="dot-reveal"
+      data-phase={phase}
+    />
+  )
+}
+
+export interface DotScrambleProps extends ComponentPropsWithoutRef<'span'> {
+  /** Short text to draw. */
+  text: string
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+/** Resolves a shuffled grid of dotted letters into a readable word. */
+export const DotScramble = ({ className, text, tone = 'brand', ...props }: DotScrambleProps) => {
+  const ref = useRef<HTMLSpanElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <span
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-scramble', className)}
+      data-slot="dot-scramble"
+      data-tone={tone}
+    >
+      <span data-dot-word="">{text}</span>
+    </span>
+  )
+}
+
+export interface DotTickerProps extends ComponentPropsWithoutRef<'span'> {
+  /** Short text to draw. */
+  text: string
+  /** Motion multiplier from 0.25 to 2. */
+  speed?: number
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+/** Loops a dotted line of text across the available width. */
+export const DotTicker = ({ className, text, speed, tone = 'brand', ...props }: DotTickerProps) => {
+  const ref = useRef<HTMLSpanElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <span
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-ticker', className)}
+      data-slot="dot-ticker"
+      data-speed={speed}
+      data-tone={tone}
+    >
+      <span data-dot-word="">{text}</span>
+    </span>
+  )
+}
+
+export interface DotTypographyProps extends ComponentPropsWithoutRef<'span'> {
+  /** Short text to draw. */
+  text: string
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+/** Draws responsive multiline headings in dots using the surrounding font. */
+export const DotTypography = ({ className, text, tone = 'brand', ...props }: DotTypographyProps) => {
+  const ref = useRef<HTMLSpanElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <span
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-typography', className)}
+      data-slot="dot-typography"
+      data-tone={tone}
+    >
+      <span data-dot-word="">{text}</span>
+    </span>
   )
 }

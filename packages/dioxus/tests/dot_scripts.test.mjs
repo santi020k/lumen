@@ -85,6 +85,7 @@ test('the engine exposes one behavior per canvas component and loads once', cont
     'secret',
     'shape',
     'surface',
+    'thread',
     'veil',
     'voice',
     'wave'
@@ -138,6 +139,38 @@ test('every new drawing binds the markup of its component and cleans up', contex
 
     assert.equal(root.querySelector('canvas'), null, kind)
   }
+})
+
+test('a thread follows its endpoints, pulses and clears the line on removal', async context => {
+  const dom = open(context, `<button id="save">Save</button><p id="saved">Saved</p>${markup['thread-default']}`)
+  const { document, DOMRect } = dom.window
+  const root = document.querySelector('.ui-thread')
+  const save = document.querySelector('#save')
+  const saved = document.querySelector('#saved')
+  const frame = () => new Promise(resolve => dom.window.requestAnimationFrame(resolve))
+
+  root.getBoundingClientRect = () => new DOMRect(0, 0, 300, 100)
+  save.getBoundingClientRect = () => new DOMRect(0, 0, 50, 20)
+  saved.getBoundingClientRect = () => new DOMRect(200, 0, 50, 20)
+  dom.window.eval(engine)
+  const cleanup = dom.window.lumenDioxusDots.thread(root)
+  const line = root.querySelector('.ui-thread__line')
+  assert.equal(line.getAttribute('d'), 'M 50 10 C 125 10 125 10 200 10')
+
+  save.click()
+  assert.equal(root.hasAttribute('data-pulsing'), true)
+  saved.getBoundingClientRect = () => new DOMRect(220, 60, 50, 20)
+  dom.window.dispatchEvent(new dom.window.Event('resize'))
+  await frame()
+  assert.equal(line.getAttribute('d'), 'M 50 10 C 135 10 135 70 220 70')
+
+  saved.remove()
+  await Promise.resolve()
+  await frame()
+  assert.equal(line.hasAttribute('d'), false)
+  cleanup()
+  assert.equal(root.innerHTML, '')
+  assert.equal(root.getAttribute('aria-hidden'), 'true')
 })
 
 test('a voice recorder binds its markup without opening the microphone and cleans up', context => {

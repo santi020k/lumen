@@ -159,7 +159,7 @@ error. Keep native fallbacks and provide a reload path for unavailable deploymen
 controller; `create` returns a stable ID immediately, and rendering follows asynchronously. Mount a
 `ToastViewport` and await initialization if an application needs the controller ready in advance.
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available for legacy setup or application-generated markup:
 
@@ -174,7 +174,7 @@ assuming source stylesheet size equals transferred bytes.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
 loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
-Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura and Dots use Geist. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -656,6 +656,11 @@ import { Button, Icon } from '@santi020k/lumen-astro'
 <Icon name="search" label="Search" />
 ```
 
+Give `Icon` a `living` preset to transition in place. For example,
+`<Icon living="copy" state="idle" decorative />` draws a check after you set
+`data-ui-living-state="copied"`. Keep the button label in sync with the copy result.
+See [living icons](../../docs/visual-interactions.md#living-icons) for the five presets and custom pairs.
+
 ## Long-form navigation
 
 `Anchor` accepts heading `depth`, `index`, and `description` metadata plus an `activationOffset`.
@@ -965,6 +970,12 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
 The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
 
+## Threads
+
+Use `<Thread from="save" to="saved" />` in a positioned container with both endpoints. Mount `UIPrimitives` once.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
+
 ## Motion
 
 Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives, and
@@ -1053,6 +1064,13 @@ lattice, its text or its content without JavaScript. `DotImage`, `DotProgress`, 
 `<DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" />`. Change the child path's `d` and the mark's `aria-label` together to update the mark.
 Wrap a region in `DotCursor` to trace a mouse or pen. Touch and reduced motion skip the trail.
 `DotField` accepts `speed` from 0.25 to 2, with a default of 1.
+
+Use `DotTypography` for a wrapping heading, `DotScramble` for an entrance or `DotMagnet` for
+interactive lettering. Set `text` and size the letters with `--ui-dot-type-size`. Pass the
+previous title as `from` to `DotPageTransition`. Use `DotCounter` for a number and `DotTicker`
+for moving text. Wrap a preview in `DotReveal` or `DotDissolve`. Give each `DotPoster` a stable
+`seed` and point `DotReadingProgress` at the article ID with `target`. See
+[dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
 Use `DotSpectrum` for a ribbon of color, `DotTrail` for a path and `DotScroll` for changing
@@ -1914,6 +1932,10 @@ follow their current native form owner for reset and honor canceled resets. Rein
 document adoption to register destination reset delegation without duplicate input listeners.
 
 ## Visual interactions and product blocks
+
+Pass `liquid` to `Button`, `Tabs`, `Progress` or `DotTransition` for press waves, a stretching
+selection underline, a rising water level or a flowing reveal. Mount `UIPrimitives` once.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.

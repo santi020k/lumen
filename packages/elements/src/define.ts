@@ -201,19 +201,39 @@ import {
   LumenDotBorderElement as GranularLumenDotBorderElement,
   LumenDotBurstElement as GranularLumenDotBurstElement,
   LumenDotConstellationElement as GranularLumenDotConstellationElement,
+  LumenDotCounterElement as GranularLumenDotCounterElement,
+  LumenDotDissolveElement as GranularLumenDotDissolveElement,
   LumenDotDrawingElement as GranularLumenDotDrawingElement,
+  LumenDotMagnetElement as GranularLumenDotMagnetElement,
+  LumenDotPageTransitionElement as GranularLumenDotPageTransitionElement,
+  LumenDotPosterElement as GranularLumenDotPosterElement,
+  LumenDotReadingProgressElement as GranularLumenDotReadingProgressElement,
+  LumenDotRevealElement as GranularLumenDotRevealElement,
+  LumenDotScrambleElement as GranularLumenDotScrambleElement,
   LumenDotScrollElement as GranularLumenDotScrollElement,
   LumenDotSpectrumElement as GranularLumenDotSpectrumElement,
+  LumenDotTickerElement as GranularLumenDotTickerElement,
   LumenDotTrailElement as GranularLumenDotTrailElement,
   LumenDotTransitionElement as GranularLumenDotTransitionElement,
+  LumenDotTypographyElement as GranularLumenDotTypographyElement,
   lumenDotBorderElementConfig,
   lumenDotBurstElementConfig,
   lumenDotConstellationElementConfig,
+  lumenDotCounterElementConfig,
+  lumenDotDissolveElementConfig,
   lumenDotDrawingElementConfig,
+  lumenDotMagnetElementConfig,
+  lumenDotPageTransitionElementConfig,
+  lumenDotPosterElementConfig,
+  lumenDotReadingProgressElementConfig,
+  lumenDotRevealElementConfig,
+  lumenDotScrambleElementConfig,
   lumenDotScrollElementConfig,
   lumenDotSpectrumElementConfig,
+  lumenDotTickerElementConfig,
   lumenDotTrailElementConfig,
-  lumenDotTransitionElementConfig
+  lumenDotTransitionElementConfig,
+  lumenDotTypographyElementConfig
 } from './components/dot-effects.js'
 import {
   LumenDotChartElement as GranularLumenDotChartElement,
@@ -432,6 +452,7 @@ import {
   LumenTextRollElement as GranularLumenTextRollElement,
   lumenTextRollElementConfig
 } from './components/text-roll.js'
+import { LumenThreadElement as GranularLumenThreadElement, lumenThreadElementConfig } from './components/thread.js'
 import {
   LumenTimelineElement as GranularLumenTimelineElement,
   lumenTimelineElementConfig
@@ -510,6 +531,14 @@ import {
   type LumenElementConstructor,
   setAttributeIfChanged
 } from './element-base.js'
+import { syncLumenLiquid } from './liquid.js'
+import {
+  clearLumenLivingIcon,
+  hasLumenLivingIcon,
+  lumenLivingIconAttributes,
+  readLumenLivingIcon,
+  syncLumenLivingIcon
+} from './living-icon.js'
 import { lumenMotionDurationClasses, lumenRevealDistanceClasses } from './motion-classes.js'
 import {
   observedAttributeNames,
@@ -1194,7 +1223,7 @@ const elementConfigs = {
       role: 'progressbar',
       value: '0'
     },
-    observedAttributes: ['value-label'],
+    observedAttributes: ['value-label', 'liquid'],
     tagName: 'lumen-progress'
   },
   Prose: {
@@ -1310,7 +1339,7 @@ const elementConfigs = {
     attributeClasses: glassAttributeClasses('ui-tabs--glass'),
     baseClassName: 'ui-tabs',
     defaults: { 'data-ui-tabs': '' },
-    observedAttributes: ['glass', 'indicator'],
+    observedAttributes: ['glass', 'indicator', 'liquid'],
     tagName: 'lumen-tabs'
   },
   TagGroup: {
@@ -1402,6 +1431,16 @@ const elementConfigs = {
   DotConstellation: lumenDotConstellationElementConfig,
   DotDrawing: lumenDotDrawingElementConfig,
   DotScroll: lumenDotScrollElementConfig,
+  DotCounter: lumenDotCounterElementConfig,
+  DotDissolve: lumenDotDissolveElementConfig,
+  DotMagnet: lumenDotMagnetElementConfig,
+  DotPageTransition: lumenDotPageTransitionElementConfig,
+  DotPoster: lumenDotPosterElementConfig,
+  DotReadingProgress: lumenDotReadingProgressElementConfig,
+  DotReveal: lumenDotRevealElementConfig,
+  DotScramble: lumenDotScrambleElementConfig,
+  DotTicker: lumenDotTickerElementConfig,
+  DotTypography: lumenDotTypographyElementConfig,
   DotSpectrum: lumenDotSpectrumElementConfig,
   DotTrail: lumenDotTrailElementConfig,
   DotTransition: lumenDotTransitionElementConfig,
@@ -1531,6 +1570,7 @@ const elementConfigs = {
     observedAttributes: ['max', 'star-label', 'value'],
     tagName: 'lumen-rating'
   },
+  Thread: lumenThreadElementConfig,
   Timeline: lumenTimelineElementConfig,
   Timer: lumenTimerElementConfig,
   AnimatedLogo: {
@@ -4926,6 +4966,10 @@ class LumenListBoxBehaviorElement extends LumenElement {
 }
 
 class LumenIconBehaviorElement extends LumenElement {
+  static override get observedAttributes(): string[] {
+    return [...new Set([...observedAttributeNames, ...lumenLivingIconAttributes])]
+  }
+
   override connectedCallback() {
     super.connectedCallback()
 
@@ -4936,7 +4980,7 @@ class LumenIconBehaviorElement extends LumenElement {
     super.attributeChangedCallback(name, previous, value)
 
     // Server artwork belongs to the first name, even if its request is still pending.
-    if (name === 'name' && previous && previous !== value) this.replaceChildren()
+    if (name === 'name' && previous && previous !== value && !hasLumenLivingIcon(this)) this.replaceChildren()
 
     this.#renderIcon()
   }
@@ -4957,16 +5001,25 @@ class LumenIconBehaviorElement extends LumenElement {
   async #loadIcon(name: string) {
     await loadLumenIcon(name)
 
-    // An unknown name, or an icon that can't load, leaves the element empty.
-    if (this.getAttribute('name') === name) this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
+    // An unknown name, or an icon that can't load, leaves the element empty. A Living Icon owns the
+    // children once `living` is set.
+    if (this.getAttribute('name') === name && !hasLumenLivingIcon(this))
+      this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
   }
 
   #renderIcon() {
     const name = this.getAttribute('name')
     const label = this.getAttribute('label') ?? this.getAttribute('aria-label')
     const isDecorative = this.hasAttribute('decorative') || !label
+    const livingIcon = readLumenLivingIcon(this)
 
-    if (name) this.#showIcon(name)
+    if (livingIcon) {
+      syncLumenLivingIcon(this, livingIcon)
+    } else {
+      clearLumenLivingIcon(this)
+
+      if (name) this.#showIcon(name)
+    }
 
     if (isDecorative) {
       setAttributeIfChanged(this, 'aria-hidden', 'true')
@@ -5438,6 +5491,11 @@ class LumenDisclosureBehaviorElement extends LumenElement {
 }
 
 class LumenTabsBehaviorElement extends LumenElement {
+  // The behavior class factory supplies the shared attributes. Watch the tab options as well.
+  static override get observedAttributes(): string[] {
+    return [...new Set([...observedAttributeNames, ...elementConfigs.Tabs.observedAttributes])]
+  }
+
   private indicatorCleanup: (() => void) | undefined
   private abortController: AbortController | undefined
 
@@ -5472,13 +5530,17 @@ class LumenTabsBehaviorElement extends LumenElement {
   }
 
   private updateIndicator(): void {
+    // Liquid tabs imply the moving indicator. The binder watches `data-ui-liquid` and redraws the
+    // marker when it changes, so a bound indicator only stops when neither attribute asks for it.
+    // The marker attribute is written before binding so a first bind already reads the liquid motion.
+    const liquid = syncLumenLiquid(this)
+    const show = liquid || (this.hasAttribute('indicator') && this.getAttribute('indicator') !== 'false')
+
+    if (show === (this.indicatorCleanup !== undefined)) return
+
     this.indicatorCleanup?.()
 
-    this.indicatorCleanup = undefined
-
-    if (this.hasAttribute('indicator') && this.getAttribute('indicator') !== 'false') {
-      this.indicatorCleanup = bindLumenTabIndicator(this)
-    }
+    this.indicatorCleanup = show ? bindLumenTabIndicator(this) : undefined
   }
 
   #setupTabs(signal: AbortSignal): void {
@@ -8090,7 +8152,7 @@ class LumenFileUploadBehaviorElement extends LumenElement {
 class LumenProgressBehaviorElement extends LumenElement {
   static override config: LumenElementConfig = {
     ...elementConfigs.Progress,
-    observedAttributes: [...observedAttributeNames, 'show-value']
+    observedAttributes: [...observedAttributeNames, 'show-value', 'liquid']
   }
 
   /** The `aria-valuetext` this element set from `value-label`, so an authored value survives. */
@@ -8127,6 +8189,9 @@ class LumenProgressBehaviorElement extends LumenElement {
     this.setAttribute('aria-valuemax', String(max))
 
     this.setAttribute('aria-valuenow', String(value))
+
+    // The liquid fill is styled by CSS alone.
+    syncLumenLiquid(this)
 
     indicator.style.width = `${percentage}%`
 
@@ -12328,6 +12393,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Card: GranularLumenCardElement,
   CheckboxCard: LumenCheckboxCardElement,
   RadioCard: LumenRadioCardElement,
+  Thread: GranularLumenThreadElement,
   Timeline: GranularLumenTimelineElement,
   Timer: GranularLumenTimerElement,
   CharacterCount: GranularLumenCharacterCountElement,
@@ -12386,6 +12452,16 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DotConstellation: GranularLumenDotConstellationElement,
   DotDrawing: GranularLumenDotDrawingElement,
   DotScroll: GranularLumenDotScrollElement,
+  DotCounter: GranularLumenDotCounterElement,
+  DotDissolve: GranularLumenDotDissolveElement,
+  DotMagnet: GranularLumenDotMagnetElement,
+  DotPageTransition: GranularLumenDotPageTransitionElement,
+  DotPoster: GranularLumenDotPosterElement,
+  DotReadingProgress: GranularLumenDotReadingProgressElement,
+  DotReveal: GranularLumenDotRevealElement,
+  DotScramble: GranularLumenDotScrambleElement,
+  DotTicker: GranularLumenDotTickerElement,
+  DotTypography: GranularLumenDotTypographyElement,
   DotSpectrum: GranularLumenDotSpectrumElement,
   DotTrail: GranularLumenDotTrailElement,
   DotTransition: GranularLumenDotTransitionElement,
@@ -12775,6 +12851,16 @@ export const LumenDotBurstElement = GranularLumenDotBurstElement
 export const LumenDotConstellationElement = GranularLumenDotConstellationElement
 export const LumenDotDrawingElement = GranularLumenDotDrawingElement
 export const LumenDotScrollElement = GranularLumenDotScrollElement
+export const LumenDotCounterElement = GranularLumenDotCounterElement
+export const LumenDotDissolveElement = GranularLumenDotDissolveElement
+export const LumenDotMagnetElement = GranularLumenDotMagnetElement
+export const LumenDotPageTransitionElement = GranularLumenDotPageTransitionElement
+export const LumenDotPosterElement = GranularLumenDotPosterElement
+export const LumenDotReadingProgressElement = GranularLumenDotReadingProgressElement
+export const LumenDotRevealElement = GranularLumenDotRevealElement
+export const LumenDotScrambleElement = GranularLumenDotScrambleElement
+export const LumenDotTickerElement = GranularLumenDotTickerElement
+export const LumenDotTypographyElement = GranularLumenDotTypographyElement
 export const LumenDotSpectrumElement = GranularLumenDotSpectrumElement
 export const LumenDotTrailElement = GranularLumenDotTrailElement
 export const LumenDotTransitionElement = GranularLumenDotTransitionElement
@@ -12805,6 +12891,7 @@ export const LumenMeterElement = elementClasses.Meter
 /** @deprecated Use `<lumen-callout>`. */
 export const LumenNoteElement = elementClasses.Note
 export const LumenRatingElement = elementClasses.Rating
+export const LumenThreadElement = GranularLumenThreadElement
 export const LumenTimelineElement = elementClasses.Timeline
 export const LumenAnimatedLogoElement = elementClasses.AnimatedLogo
 /** @deprecated Compose `<lumen-image>` with `<lumen-badge>` for the facts around it. */
