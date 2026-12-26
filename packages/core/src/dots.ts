@@ -9,6 +9,8 @@ import { bindLumenDotShape } from './dot-shape.js'
 import { bindLumenDotSurface } from './dot-surface.js'
 import { bindLumenDotVeil, bindLumenSecretValueDots } from './dot-veil.js'
 
+export { bindLumenDotPreview } from './dot-preview.js'
+
 export {
   bindLumenDotField,
   bindLumenDotShape,

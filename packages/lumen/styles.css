@@ -7313,6 +7313,12 @@
     cursor: pointer;
   }
 
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    .ui-slider {
+      min-block-size: 2.75rem;
+    }
+  }
+
   .ui-progress {
     width: 100%;
     height: 0.5rem;
@@ -19248,6 +19254,25 @@
   .ui-segmented--lg .ui-segmented__label {
     padding: 0.5rem 1.125rem;
     font-size: var(--ui-text-body);
+  }
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    .ui-segmented {
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+    .ui-segmented__option {
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+      max-inline-size: 100%;
+    }
+    .ui-segmented__label {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
   .ui-segmented__input:checked + .ui-segmented__label {
     background: hsl(var(--surface));

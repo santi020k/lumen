@@ -14,3 +14,11 @@
     cursor: pointer;
   }
 }
+
+@layer lumen.components {
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    .ui-slider {
+      min-block-size: 2.75rem;
+    }
+  }
+}

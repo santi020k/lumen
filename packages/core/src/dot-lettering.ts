@@ -180,7 +180,7 @@ export const bindDotLettering = (root: HTMLElement) => {
         return moving ? 'move' : 'rest'
       }
     },
-    { bleed: magnet ? 0.14 : 0 }
+    { bleed: magnet ? 0.14 : 0, ripple: { area: root } }
   )
 
   if (!layer) return empty

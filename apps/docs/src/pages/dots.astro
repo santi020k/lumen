@@ -59,38 +59,40 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
         <div class="studio-art" data-art="draw" hidden><DotDrawing label="Draw with the pointer or move with arrows and press Space to toggle a dot. Press Delete to clear." /></div>
         <div class="studio-stage-bottom">
           <span data-studio-hint>Theme colors · live preview</span>
-          <Button size="sm" variant="ghost" data-fullscreen aria-label="Expand preview"><Icon decorative name="maximize" size="sm" /></Button>
+          <Button size="icon" variant="ghost" data-fullscreen aria-label="Expand preview"><Icon decorative name="maximize" size="sm" /></Button>
         </div>
       </div>
       <div class="studio-controls">
-        <div class="studio-row">
-          <h2>Customize</h2>
-          <Button size="sm" variant="ghost" data-reset><Icon decorative name="rotate-ccw" size="sm" /> Reset</Button>
+        <div class="studio-group">
+          <div class="studio-row">
+            <h2>Source</h2>
+            <Button size="sm" variant="ghost" data-reset><Icon decorative name="rotate-ccw" size="sm" /> Reset</Button>
+          </div>
+          <Segmented aria-label="Source" name="source" options={options(['Field','Text','SVG','Draw'])} value="field" visualSize="sm" />
         </div>
-        <Segmented aria-label="Source" name="source" options={options(['Field','Text','SVG','Draw'])} value="field" visualSize="sm" />
-        <div data-options="field">
+        <div class="studio-group" data-options="field">
           <div class="studio-label">Pattern</div>
           <Segmented aria-label="Pattern" name="pattern" options={options(['Spectrum','Knot','Orbit','Wave'])} value="spectrum" visualSize="sm" />
         </div>
-        <div data-options="text" hidden>
+        <div class="studio-group" data-options="text" hidden>
           <Label for="studio-text">Short text</Label>
           <Input id="studio-text" maxlength="12" value="Lumen" />
         </div>
-        <div data-options="svg" hidden>
+        <div class="studio-group" data-options="svg" hidden>
           <FileUpload id="studio-file" accept="image/svg+xml,.svg" label="Choose an SVG" hint="Up to 256 KB · processed on this device" />
         </div>
-        <div data-options="draw" hidden>
+        <div class="studio-group" data-options="draw" hidden>
           <p>Drag to draw or erase. Use arrows and Space, or hold Shift while moving.</p>
           <div class="studio-row">
             <Button size="sm" variant="outline" data-clear>Clear</Button>
             <Button size="sm" data-preview-drawing>Animate drawing</Button>
           </div>
         </div>
-        <div>
+        <div class="studio-group studio-tone">
           <div class="studio-label">Color</div>
           <Segmented aria-label="Color" name="tone" options={options(['Brand','Accent','Neutral'])} value="brand" visualSize="sm" />
         </div>
-        <div data-studio-speed>
+        <div class="studio-group studio-speed" data-studio-speed>
           <div class="studio-row">
             <Label for="studio-speed">Speed</Label>
             <output for="studio-speed">1×</output>
@@ -98,20 +100,20 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
           <Slider id="studio-speed" min="0.25" max="2" step="0.25" value="1" />
         </div>
         <p data-studio-error role="alert" hidden></p>
-        <div class="studio-actions">
+        <div class="studio-actions" role="group" aria-label="Export and share">
+          <Button data-export variant="outline" aria-label="Export PNG"><Icon decorative name="download" size="sm" /> PNG</Button>
+          <Button data-export-svg variant="outline" aria-label="Export SVG"><Icon decorative name="download" size="sm" /> SVG</Button>
+          <Button data-social variant="outline" title="1200 × 630" aria-label="Social card · 1200 × 630"><Icon decorative name="image" size="sm" /> Social card</Button>
+          <Button data-print variant="outline"><Icon decorative name="printer" size="sm" /> Print</Button>
           <span hidden id="studio-link"></span>
-          <CopyButton label="Copy preset link" target="#studio-link" recoveryLabel="Copy the preset URL" variant="outline">
-            <Icon decorative name="link" size="sm" /> Share
+          <CopyButton label="Share preset link" variant="default" target="#studio-link" recoveryLabel="Copy the preset URL">
+            <Icon decorative name="link" size="sm" /> Share preset
             <Fragment slot="copied">Link copied</Fragment>
           </CopyButton>
-          <Button data-export variant="outline" aria-label="Export PNG"><Icon decorative name="download" size="sm" /> PNG</Button>
-          <Button data-export-svg aria-label="Export SVG"><Icon decorative name="download" size="sm" /> SVG</Button>
-          <Button data-social variant="ghost" size="sm"><Icon decorative name="image" size="sm" /> Social card · 1200 × 630</Button>
-          <Button data-print variant="ghost" size="sm"><Icon decorative name="printer" size="sm" /> Print</Button>
         </div>
       </div>
       <section class="studio-timeline" aria-label="Sequence">
-        <div class="studio-row">
+        <div class="studio-row scene-header">
           <h2>Scenes <span data-scene-count>1 / {maxStudioScenes}</span></h2>
           <div class="studio-tools">
             <Button data-add-scene variant="outline" size="sm"><Icon decorative name="plus" size="sm" /> Add scene</Button>
@@ -127,13 +129,18 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
           ))}
         </div>
         <div class="scene-settings" hidden>
-          <Segmented aria-label="Transition into scene" options={options(['Fade','Wipe','Zoom'])} name="effect" value="fade" visualSize="sm" />
-          <div class="scene-speed">
-            <Label for="scene-duration">Transition</Label>
-            <Slider id="scene-duration" min="200" max="1600" step="100" value="600" />
-            <output for="scene-duration">0.6s</output>
+          <div class="studio-group">
+            <div class="studio-label">Transition</div>
+            <Segmented aria-label="Transition into scene" options={options(['Fade','Wipe','Zoom'])} name="effect" value="fade" visualSize="sm" />
           </div>
-          <Button data-remove-scene variant="ghost" size="sm"><Icon decorative name="trash" size="sm" /> Remove scene</Button>
+          <div class="studio-group studio-speed">
+            <div class="studio-row">
+              <Label for="scene-duration">Duration</Label>
+              <output for="scene-duration">0.6s</output>
+            </div>
+            <Slider id="scene-duration" min="200" max="1600" step="100" value="600" />
+          </div>
+          <Button data-remove-scene variant="outline" size="sm"><Icon decorative name="trash" size="sm" /> Remove scene</Button>
         </div>
       </section>
     </section>
@@ -189,7 +196,7 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     margin: 0 auto;
     padding: clamp(2rem, 4vw, 4.5rem) clamp(1rem, 4vw, 3rem) 5rem;
   }
-  .studio-head, .studio-row, .studio-toolbar, .studio-stage-bottom, .studio-actions, .studio-head nav {
+  .studio-head, .studio-row, .studio-toolbar, .studio-stage-bottom, .studio-head nav {
     display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
   }
   .studio-head { margin-bottom: 2rem; align-items: flex-end; gap: 1.25rem; }
@@ -203,21 +210,24 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
   .studio-head nav { gap: 1.5rem; font-size: .875rem; }
   .studio-head nav :global(a) { display:inline-flex; align-items:center; gap:.4rem; }
   .studio-panel {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(21.5rem, 33%);
+    --stage-brand: 251 100% 78%;
+    --stage-accent: 326 100% 74%;
+    --stage-neutral: 222 24% 88%;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 34%);
     overflow: clip; border-radius: 1.5rem; border: 1px solid hsl(var(--line)); background: hsl(var(--surface));
     box-shadow: 0 1.25rem 4rem hsl(var(--ink) / .045);
   }
   .studio-stage {
-    --brand: 251 100% 78%;
-    --accent: 326 100% 74%;
+    --brand:var(--stage-brand);
+    --accent:var(--stage-accent);
     --success: 178 90% 63%;
-    --ink-soft: 222 24% 88%;
+    --ink-soft:var(--stage-neutral);
     --ink-muted: 227 18% 65%;
     --ink: 0 0% 100%;
     --surface: 235 22% 13%;
     --surface-muted: 234 21% 18%;
     --line: 235 17% 32%;
-    position:relative; display:grid; min-height: clamp(28rem, 38vw, 35rem);
+    position:relative; display:grid; min-height: clamp(28rem, 38vw, 35rem); overflow:clip;
     background: radial-gradient(ellipse at 30% 58%, #211945 0, transparent 60%), radial-gradient(ellipse at 84% 30%,#142540,transparent 62%), #0a0a16;
     color: #e6e7fa; isolation:isolate; container-type:inline-size;
   }
@@ -225,7 +235,7 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     position:absolute; inset:0; content:""; background:radial-gradient(circle,#e6e7fa20 1px,transparent 1.2px) center/22px 22px;
     mask-image: linear-gradient(transparent,black 30%, black 75%, transparent); pointer-events:none;
   }
-  .studio-art:not([hidden]) { position:absolute; inset:3.5rem 0; display:grid; place-items:center; }
+  .studio-art:not([hidden]) { position:absolute; inset:4rem 0; display:grid; place-items:center; }
   .studio-art :global(.ui-dot-field), .studio-art :global(.ui-dot-spectrum) { width:100%; height:100%; min-height:0; }
   .studio-art :global(.ui-dot-drawing) { width:min(90cqi, 19.5rem); }
   .studio-art :global(.ui-dot-morph) { font-size:min(62cqi,18rem); }
@@ -233,41 +243,168 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
   .studio-toolbar, .studio-stage-bottom {
     position:absolute; inset-inline: 1.4rem; z-index:1; font: 500 .8rem var(--docs-font-mono); color: #c7c9e1;
   }
-  .studio-toolbar { top:1rem; min-height:2rem; }
+  .studio-toolbar { top:.75rem; min-height:2.75rem; }
+  .studio-toolbar :global(.ui-motion-toggle) {
+    background:hsl(var(--surface) / .9);
+    color:inherit;
+    border-color:hsl(var(--line));
+  }
   .studio-toolbar > span { display:flex; align-items:center; gap:.6rem; }
   [data-scene-name] { text-transform: capitalize; }
   .studio-led { width:.5rem; height:.5rem; border-radius:50%; background:#8decd9; box-shadow:0 0 12px #8decd9a6; }
-  .studio-stage-bottom { bottom:1rem; font-size:.72rem; }
-  .studio-stage-bottom :global(button) { color:inherit; }
+  .studio-stage-bottom { bottom:.75rem; min-height:2.75rem; font-size:.75rem; }
+  .studio-stage-bottom :global(button) {
+    width:2.75rem;
+    height:2.75rem;
+    color:inherit;
+    background:hsl(var(--surface) / .9);
+    border:1px solid hsl(var(--line));
+    border-radius:50%;
+  }
   .studio-stage:fullscreen { width:100%; height:100%; }
-  .studio-controls, .studio-code, .studio-controls > div:not([hidden],.studio-row,.studio-actions,:global(.ui-segmented)) { display:grid; gap:.6rem; min-width:0; }
-  .studio-controls { align-content:start; padding:1.65rem; gap:1.45rem; font-size:.875rem; }
-  .studio-controls h2 { font-size:1.4rem; letter-spacing:-.035em; }
-  .studio-controls .studio-label { font-weight:600; }
-  .studio-controls :global(.ui-segmented) { width:100%; flex-wrap:wrap; }
-  .studio-controls :global(.ui-segmented > *) { flex:1; }
-  .studio-controls output { font:500 .8rem var(--docs-font-mono); }
+  .studio-panel, .studio-code {
+    --studio-inset: clamp(1rem, 2vw, 1.5rem);
+    --studio-control: 2.5rem;
+    --studio-gap: .625rem;
+    min-width:0;
+    font-size:.875rem;
+  }
+  .studio-group:not([hidden]), .studio-actions, .studio-code, .studio-timeline, .studio-controls {
+    display:grid;
+    min-width:0;
+    gap:var(--studio-gap);
+  }
+  .studio-controls {
+    grid-template-columns:minmax(0,1fr);
+    padding:.75rem var(--studio-inset) var(--studio-inset);
+    gap:1.125rem;
+    align-content:start;
+    container-type:inline-size;
+  }
+  .studio-group:not([hidden]) { gap:.5rem; }
+  .studio-group:first-child { gap:.2rem; }
+  .studio-controls h2, .studio-label, .studio-group :global(.ui-label) {
+    font-size:.875rem;
+    font-weight:620;
+    letter-spacing:-.015em;
+    color:hsl(var(--ink));
+    line-height:1.4;
+  }
+  .studio-panel :global(.ui-button), .studio-code :global(.ui-button) {
+    min-height:var(--studio-control);
+    padding-inline:.75rem;
+    font-size:.8125rem;
+    gap:.45rem;
+    white-space:normal;
+  }
+  .studio-controls :global(.ui-input) { min-height:var(--studio-control); }
+  .studio-controls :global([data-reset]) {
+    padding-inline:.5rem .25rem;
+    font-weight:540;
+    color:hsl(var(--ink-soft));
+  }
+  .studio-panel :global(.ui-segmented), .studio-code :global(.ui-segmented) {
+    display:grid;
+    width:100%;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    background:hsl(var(--surface-muted));
+    gap:.1875rem;
+    padding:.1875rem;
+    min-width:0;
+  }
+  .studio-controls :global(.ui-segmented:has(input[name="source"])) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .studio-controls [data-options="field"] :global(.ui-segmented) { grid-template-columns:1.4fr repeat(3, minmax(0,1fr)); }
+  .studio :global(.ui-segmented__label) {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    min-height:calc(var(--studio-control) - .5rem);
+    padding:.25rem .3rem;
+    text-align:center;
+    font-size:.8125rem;
+    line-height:1.2;
+    font-weight:540;
+  }
+  .studio-tone :global(.ui-segmented__label)::before {
+    content:"";
+    width:.6rem; height:.6rem;
+    border-radius:50%;
+    margin-inline-end:.4rem;
+    background:var(--sample-tone);
+    flex:none;
+  }
+  /* Match the three inks on the dark preview stage, including in light mode. */
+  .studio-tone :global([value="brand"] + span) { --sample-tone:hsl(var(--stage-brand)); }
+  .studio-tone :global([value="accent"] + span) { --sample-tone:hsl(var(--stage-accent)); }
+  .studio-tone :global([value="neutral"] + span) { --sample-tone:hsl(var(--stage-neutral)); }
+  .studio-speed output, .studio-timeline h2 span, .scene-number {
+    font:500 .75rem var(--docs-font-mono);
+    color:hsl(var(--ink-soft));
+  }
+  .studio-speed output {
+    padding:.125rem .5rem;
+    border-radius:var(--ui-radius-sm);
+    background:hsl(var(--surface-muted));
+    color:hsl(var(--ink));
+    text-align:center;
+    min-width:3.75rem;
+  }
+  .studio-speed :global(input) { display:block; margin:0; min-width:0; min-height:1.5rem; }
   .studio-controls [role=alert] { color:hsl(var(--danger)); }
-  .studio-actions { padding-top:1rem; border-top:1px solid hsl(var(--line)); }
-  .studio-actions :global(button) { flex:1 1 auto; }
-  .studio-actions :global([data-social]) { flex-basis: 58%; }
-  .studio-timeline { grid-column: 1 / -1; padding:1.15rem 1.65rem; border-top:1px solid hsl(var(--line)); display:grid; gap:1rem; min-width:0; }
-  .studio-timeline h2 { font-size:1rem; letter-spacing:-.015em; }
-  .studio-timeline h2 span, .scene-number, .scene-speed output { font:500 .75rem var(--docs-font-mono); color:hsl(var(--ink-soft)); }
+  .studio-actions {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    padding-top:1.125rem;
+    border-top:1px solid hsl(var(--line));
+  }
+  .studio-actions :global([data-copy-target]) { grid-column:1 / -1; }
+  .studio-timeline {
+    grid-column:1 / -1;
+    grid-template-columns:minmax(0,1fr);
+    padding:1rem var(--studio-inset) var(--studio-inset);
+    border-top:1px solid hsl(var(--line));
+    gap:1rem;
+  }
+  .studio-timeline h2 { font-size:1rem; letter-spacing:-.025em; }
   .studio-timeline h2 span { margin-inline-start:.5rem; }
-  .studio-timeline p { font-size:.875rem; color:hsl(var(--ink-soft)); }
-  .studio-tools, .scene-speed, .scene-settings:not([hidden]) { display:flex; align-items:center; gap:.6rem; }
-  .scene-strip:not([hidden]) { display:grid; gap:.55rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
-  .scene-strip :global(button) { justify-content:flex-start; min-width:0; padding-inline:.85rem; }
-  .scene-strip :global(button[aria-pressed=true]) { border-color:hsl(var(--brand)); color:hsl(var(--brand)); background-color:hsl(var(--brand-soft)); }
+  .studio-tools { display:flex; align-items:center; gap:var(--studio-gap); }
+  .scene-header :global([data-play-scenes]) { min-width:5.25rem; }
+  .scene-strip:not([hidden]) {
+    display:grid;
+    gap:var(--studio-gap);
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));
+  }
+  .scene-strip :global(button) { justify-content:flex-start; min-width:0; }
+  .scene-strip :global(button[aria-pressed=true]) {
+    border-color:hsl(var(--brand));
+    color:hsl(var(--brand));
+    background-color:hsl(var(--brand-soft));
+  }
   .scene-strip [data-scene-title] { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .scene-settings { justify-content:space-between; flex-wrap:wrap; }
-  .scene-speed { flex:1; min-width:min(100%,14rem); max-width:25rem; }
-  .scene-speed :global(input) { min-width:0; flex:1; }
-  .scene-speed output { min-width:3em; }
-  .studio-stage { overflow:clip; }
-  .studio-code { gap:.85rem; margin-top:1.75rem; }
+  .scene-settings:not([hidden]) {
+    display:grid;
+    grid-template-columns:minmax(13rem,1fr) minmax(12rem,1fr) auto;
+    align-items:end;
+    gap:1.5rem;
+  }
+  .scene-settings .studio-group { gap:.5rem; }
+  .scene-settings .studio-speed :global(input) { min-height:var(--studio-control); }
+  .studio-code { margin-top:1.5rem; }
+  .studio-code .studio-row { display:grid; grid-template-columns:minmax(0,19rem) auto; }
   .studio-code :global(pre) { max-height:12rem; overflow:auto; overflow-wrap:anywhere; }
+  @container (width < 18rem) {
+    .studio-controls [data-options="field"] :global(.ui-segmented) {
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      border-radius:var(--ui-radius-lg);
+    }
+    .studio-tone :global(.ui-segmented__label)::before { width:.45rem; height:.45rem; margin-inline-end:.25rem; }
+    .studio-actions :global(.ui-button) { padding-inline:.45rem; }
+  }
+  @media (any-pointer: coarse), (max-width: 40rem) {
+    .studio-panel, .studio-code { --studio-control:2.75rem; }
+    .studio :global(.ui-segmented__label), .studio-speed :global(input) { min-height:2.75rem; }
+    .studio-speed { margin-bottom:-.5rem; }
+  }
   .studio-effects { margin-block:6rem; scroll-margin-top:7rem; }
   .studio-effects > :global(a) { max-width:100%; white-space:normal; text-wrap:balance; }
   .studio-effects h2 { font-size:clamp(2rem,4vw,3rem); }
@@ -277,17 +414,18 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
   @media(max-width: 51rem) {
     .studio-panel { grid-template-columns:minmax(0,1fr); }
     .studio-stage { min-height:clamp(19rem,76vw,28rem); }
-    .studio-stage:has([data-art="draw"]:not([hidden])) { min-height:27rem; }
-    .studio-controls { padding:1rem; gap:1rem; }
+    .studio-stage:has([data-art="draw"]:not([hidden])) { min-height:28rem; }
+    .studio-controls { gap:1rem; }
     .studio-head nav { gap:1rem; font-size:.8125rem; }
     .studio-toolbar, .studio-stage-bottom { inset-inline:1rem; }
-    .studio-actions { padding-top:.75rem; }
-    .studio-timeline { padding:1rem; }
-    .studio-tools { gap:.4rem; }
-    .scene-settings > :global(.ui-segmented) { width:100%; }
-    .scene-settings :global(.ui-segmented > *) { flex:1; }
-    .scene-speed { flex-basis:100%; max-width:none; }
+    .studio-actions { padding-top:1rem; }
+    .studio-panel, .studio-code { --studio-gap:.5rem; }
+    .scene-settings:not([hidden]) { grid-template-columns:minmax(0,1fr); gap:1rem; }
     .scene-strip:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media(max-width: 31rem) {
+    .studio-code .studio-row { grid-template-columns:minmax(0,1fr); gap:var(--studio-gap); }
+    .scene-header .studio-tools { display:grid; flex:auto; grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
   @media print {
     .studio > :not([data-print-scene]), :global(body:has([data-dot-studio]) :is(header,footer,astro-dev-toolbar)) { display:none !important; }

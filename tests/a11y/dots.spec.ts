@@ -446,6 +446,54 @@ test('a dot chart answers another question with the same dots', async ({ page })
 test.describe('touch inspection', () => {
   test.use({ hasTouch: true, viewport: { height: 780, width: 320 } })
 
+  test('tapping an icon leaves its preview visible briefly after release', async ({ page }) => {
+    await page.goto('/docs/icons')
+    const icon = page.locator('[data-icon-name="activity"]').first()
+    await icon.evaluate(element => {
+      element.scrollIntoView({ block: 'center', behavior: 'instant' })
+    })
+    await icon.tap()
+    const lens = page.locator('[data-icon-lens]').first()
+    await expect(lens).toBeVisible()
+    await expect(lens).toBeHidden({ timeout: 5000 })
+  })
+
+  test('studio touch targets fit a small screen and paused lettering stays still on tap', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/dots')
+    const studio = page.locator('[data-dot-studio]')
+    await studio.getByRole('button', { name: 'Add scene' }).tap()
+    await expect(studio.getByRole('radio', { name: 'Zoom' })).toBeVisible()
+    const controls = studio.locator('.studio-panel :is(button,input):visible, .studio-code :is(button,input):visible')
+    expect(
+      await controls.evaluateAll(items =>
+        items
+          .filter(item => {
+            const { width, height } = item.getBoundingClientRect()
+            return width < 44 || height < 44
+          })
+          .map(item => item.outerHTML)
+      )
+    ).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+    await studio.getByRole('radio', { name: 'Text', exact: true }).tap()
+    const word = '[data-art="text"] [data-slot="dot-text"]'
+    await expect(studio.locator(word)).toHaveAttribute('data-dots', 'live')
+    const before = await canvasPixels(page, word)
+    await studio.locator(word).tap()
+    await page.evaluate(
+      () =>
+        new Promise<void>(resolve =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              resolve()
+            })
+          )
+        )
+    )
+    expect(await canvasPixels(page, word)).toBe(before)
+  })
+
   test('the playground fits a phone and gives every setting a full tap target', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/docs/motion-playground#dots')

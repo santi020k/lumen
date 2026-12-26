@@ -232,6 +232,12 @@ platform.
 On the web, set `--ui-dot-tone` to an HSL channel triple, such as `262 83% 58%`, to use a color
 outside the `brand`, `accent` and `neutral` tones.
 
+On touch screens, tap `DotSpectrum`, dotted lettering or an interactive `DotShape`, `DotText` or
+`DotMorph` to send a ripple through the dots. A new tap restarts the wave at your finger. Dragging
+still scrolls the page. `DotBorder` lights up briefly on tap, and `DotDissolve` restores its surface
+automatically. Paused and reduced motion keep these effects still. Drawing and chart controls
+retain their own gestures.
+
 ### Dotted lettering and artwork
 
 - `DotTypography text` draws the words in the current typeface and follows the line breaks.

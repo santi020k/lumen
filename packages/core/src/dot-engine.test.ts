@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test as it, type MockInstance, vi } from 'vitest'
 import { DotDetail, dotDetailWeight, minDotDetail } from './dot-clock.js'
 import { bindLumenDotEffect } from './dot-effects.js'
-import { DotBatch } from './dot-engine.js'
+import { createDotLayer, DotBatch } from './dot-engine.js'
 import { bindLumenDotField } from './dot-field.js'
 
 const indices = Array.from({ length: 4000 }, (_, index) => index)
@@ -304,6 +304,51 @@ describe('adaptive decorative layers', () => {
     vi.restoreAllMocks()
 
     vi.unstubAllGlobals()
+  })
+
+  it('wakes resting dots for a tap and stops when the wave ends or motion is reduced', async () => {
+    const root = mount('<div></div>')
+    const waves: number[] = []
+    const layer = createDotLayer(
+      root,
+      {
+        layout: vi.fn(),
+        draw: (_frame, batch) => {
+          waves.push(batch.ripple?.strength ?? 0)
+          batch.add('blue', 1, 30, 12, 2)
+          return 'rest'
+        }
+      },
+      { ripple: { area: root } }
+    )
+    const tap = () => {
+      workClock = now
+      for (const type of ['pointerdown', 'pointerup']) {
+        const event = new MouseEvent(type, { clientX: 15, clientY: 12 })
+        Object.defineProperties(event, {
+          pointerType: { value: 'touch' },
+          pointerId: { value: 1 },
+          isPrimary: { value: true }
+        })
+        root.dispatchEvent(event)
+      }
+    }
+
+    show(true)
+    run(1)
+    tap()
+    run(0.1)
+    expect(waves.at(-1)).toBeGreaterThan(0)
+    run(1)
+    expect(waves.at(-1)).toBe(0)
+    expect(run(1)).toEqual([])
+    tap()
+    run(0.1)
+    await stillFrame()
+    expect(waves.at(-1)).toBe(0)
+    tap()
+    expect(run(1)).toEqual([])
+    layer?.destroy()
   })
 
   const fixtures = [
