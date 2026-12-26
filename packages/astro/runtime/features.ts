@@ -1,6 +1,7 @@
 import {
   amountFieldScope,
   comboboxScope,
+  numberFieldScope,
   ratingScope,
   scrollCueScope,
   shareButtonScope,
@@ -37,6 +38,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
           m.initPasswordFields(scope)
         }
       }))
+  },
+  {
+    name: 'number-field',
+    ...numberFieldScope,
+    load: () => import('./features/number-field.js').then(m => m.runtimeController)
   },
   {
     name: 'secret-value',

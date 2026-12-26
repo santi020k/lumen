@@ -6,14 +6,63 @@ import '../styles/components/number-field.css'
 
 import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 
+import Button from './Button.astro'
+
 interface Props extends HTMLAttributes<'input'> {
   class?: string | null
   className?: string
+  /**
+   * Shows decrement and increment buttons beside the input. Supply localized accessible names, such as
+   * `{ decrement: 'Remove seat', increment: 'Add seat' }`. The buttons stay hidden until the
+   * UIPrimitives runtime enhances them, so without script the field is a plain number input. A
+   * non-number `type`, `step="any"` or an empty label keeps the plain field.
+   */
+  stepper?: { decrement: string; increment: string }
 }
 
-const { class: classProp = '', className = '', type = 'number', ...rest } = Astro.props
+const { class: classProp = '', className = '', stepper, type = 'number', ...rest } = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-input', 'ui-number-field'], classProp, className)
+const stepperLabels =
+  type === 'number' &&
+  String(rest.step).toLowerCase() !== 'any' &&
+  stepper?.decrement.trim() &&
+  stepper.increment.trim()
+    ? stepper
+    : undefined
+const unavailable = Boolean(rest.disabled) || Boolean(rest.readonly)
 ---
 
-<input class:list={classList} type={type} {...passthrough} />
+{
+  stepperLabels ? (
+    <span class="ui-number-field__stepper" data-slot="number-field" data-ui-number-field>
+      <Button
+        aria-controls={rest.id}
+        aria-label={stepperLabels.decrement}
+        data-ui-number-field-step="decrement"
+        disabled={unavailable}
+        hidden
+        size="icon"
+        type="button"
+        variant="outline"
+      >
+        <span aria-hidden="true">−</span>
+      </Button>
+      <input class:list={classList} type={type} {...passthrough} />
+      <Button
+        aria-controls={rest.id}
+        aria-label={stepperLabels.increment}
+        data-ui-number-field-step="increment"
+        disabled={unavailable}
+        hidden
+        size="icon"
+        type="button"
+        variant="outline"
+      >
+        <span aria-hidden="true">+</span>
+      </Button>
+    </span>
+  ) : (
+    <input class:list={classList} type={type} {...passthrough} />
+  )
+}

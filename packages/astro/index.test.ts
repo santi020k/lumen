@@ -156,10 +156,10 @@ describe('@santi020k/lumen-astro package surface', () => {
 
     expect(styles).toContain('padding-inline-end: 2.4rem;')
     expect(selectPosition.startsWith(fallback)).toBe(true)
-    expect(readInsets(ltrDefault)).toEqual(['1.05rem', '0.75rem'])
+    expect(readInsets(ltrDefault)).toEqual(['1.1rem', '0.75rem'])
     // Nested LTR regions must restore the default after an RTL ancestor.
     expect(ltrPosition).toBe(ltrDefault)
-    expect(readInsets(rtlPosition)).toEqual(['0.75rem', '1.05rem'])
+    expect(readInsets(rtlPosition)).toEqual(['0.75rem', '1.1rem'])
     // Consumer pipelines may compile :dir() into :lang() selectors, which ignore explicit dir attributes.
     expect(styles).not.toContain('.ui-select:dir(')
   })

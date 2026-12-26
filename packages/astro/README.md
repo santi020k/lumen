@@ -533,9 +533,14 @@ import { resolveLumenValidationMessages } from '@santi020k/lumen-core'
 
 A control's own `data-error-*` attribute still wins.
 
-Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and
-`labelPlacement` (`top`, `inside` or `start`). Another container takes `data-ui-field-variant` and
-`data-ui-label-placement`. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+For quantities, give `NumberField` localized button names with
+`stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}`. Mount `UIPrimitives` to
+reveal the buttons. Without JavaScript or with `step="any"`, the native input stays usable.
+
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
+`inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
+`data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.
+Set `outline` to keep a box across themes. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
 a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
 rows. None of them needs JavaScript. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
 

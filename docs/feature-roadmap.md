@@ -173,18 +173,15 @@ Dioxus supports labelled fields and managed submission. React Native, SwiftUI, C
 and both GPUI editions can show returned errors and track a pending save. See
 [native and Rust forms](form-controls.md#native-and-rust-forms).
 
-Lumen 7.1 adds four field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
-`ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. All
-of it is opt-in. See [form looks](form-controls.md#form-looks).
+Lumen 7.1 adds six web field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
+`ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. A
+form inherits its preset unless it sets a field look. See [form looks](form-controls.md#form-looks).
 
 - **P1: Finish the 7.1 docs assets.** Capture the four component thumbnails, refresh the social
   images, and record visual baselines for the form, choice list, field group and form section pages.
-- **P1: Check the looks with people's settings.** Test the four looks and inside labels with forced
+- **P1: Check the looks with people's settings.** Test the six web looks and inside labels with forced
   colors, 200% text and browser autofill in Chrome, Safari and Firefox, and listen to `FormActions`
   status changes in VoiceOver, NVDA and TalkBack.
-- **P2: Default look per theme, in the next major.** Let a named theme choose its own look, such as
-  underline for Paper and filled for Aura. This changes existing forms, so it needs a migration note
-  and a way to keep `outline`.
 - **P2: Figma designs.** Add the four components, the field looks and the tile and chip cards to the
   Lumen UI Library and record their keys.
 

@@ -1,9 +1,14 @@
 /**
  * How form controls draw their frame. `outline` is the default box; `filled` tints the field and keeps
  * a full-strength bottom line; `underline` keeps only that line; `quiet` shows its frame on hover,
- * focus and error, so use it to edit content that is already there and not for a new form.
+ * focus and error, so use it to edit content that is already there and not for a new form. `soft` is
+ * a tinted, rounded field with no frame until focus or error; `inset` keeps the frame and sets the
+ * field into the surface with a subtle inner shadow.
+ *
+ * A theme preset may pick its own look for fields that no container names. Setting any variant,
+ * `outline` included, on a container always replaces the preset's look inside it.
  */
-export const lumenFieldVariants = ['outline', 'filled', 'underline', 'quiet'] as const
+export const lumenFieldVariants = ['outline', 'filled', 'underline', 'quiet', 'soft', 'inset'] as const
 
 export type LumenFieldVariant = (typeof lumenFieldVariants)[number]
 

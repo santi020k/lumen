@@ -50,28 +50,29 @@
 
 @layer lumen.components {
   .ui-select {
+    --_ui-field-chevron-ink: var(--ink-soft);
+
     appearance: none;
     padding-inline-end: 2.4rem;
-    /* Two thin strokes form a line chevron that matches the stroked icon set. */
     background-image:
       linear-gradient(
         45deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       ),
       linear-gradient(
         135deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       );
-    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-position: var(--_ui-select-chevron, calc(100% - 1.1rem) 50%, calc(100% - 0.75rem) 50%);
     background-size:
-      0.3rem 0.3rem,
-      0.3rem 0.3rem;
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
     background-repeat: no-repeat;
   }
 }
@@ -102,6 +103,12 @@
 }
 
 @layer lumen.components {
+  .ui-select:not(:disabled, [aria-disabled="true"]):is(:hover, [aria-expanded="true"]) {
+    --_ui-field-chevron-ink: var(--ink);
+  }
+}
+
+@layer lumen.components {
   .ui-select-field {
     display: grid;
     gap: var(--ui-density-field-gap, var(--ui-space-related));
@@ -112,6 +119,16 @@
   .ui-select-field {
     position: relative;
     width: min(100%, 34rem);
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='CanvasText' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+      background-position: var(--_ui-picker-side, right) 0.75rem center;
+      background-size: 1rem;
+    }
   }
 }
 
@@ -535,6 +552,27 @@
 }
 
 @layer lumen.components {
+  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+    .ui-select {
+      --_ui-field-bg: initial;
+      --_ui-field-rest-edge: initial;
+      --_ui-field-hover-edge: initial;
+      --_ui-field-frame: initial;
+      --_ui-field-shadow: initial;
+      --_ui-field-focus-shadow: initial;
+      --_ui-field-radius: initial;
+      --_ui-field-padding: initial;
+      --_ui-field-border-width: initial;
+      --_ui-field-addon-bg: initial;
+      --_ui-field-label-inset: initial;
+      --_ui-field-hover-bg: initial;
+      --_ui-field-textarea-offset: initial;
+      --_ui-search-radius: initial;
+    }
+  }
+}
+
+@layer lumen.components {
   @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
     .ui-select {
       --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
@@ -609,8 +647,65 @@
 }
 
 @layer lumen.components {
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-select {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+      --_ui-field-hover-bg: color-mix(in srgb, hsl(var(--brand-soft)) 55%, hsl(var(--surface-strong)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-radius: var(--ui-radius);
+      --_ui-field-shadow: none;
+      --_ui-field-addon-bg: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-select {
+      --_ui-field-frame: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-select:not(:disabled, :focus-visible, [aria-expanded="true"], .ui-input-group > *):hover {
+      --_ui-field-bg: var(--_ui-field-hover-bg);
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+    .ui-select {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 45%, hsl(var(--line)));
+      --_ui-field-shadow: var(
+        --_ui-field-well,
+        inset 0 1px 2px hsl(0 0% 0% / 0.1),
+        inset 0 0 0 1px hsl(0 0% 0% / 0.02)
+      );
+      --_ui-field-focus-shadow:
+        var(--_ui-field-well, inset 0 1px 2px hsl(0 0% 0% / 0.1)), 0 0 0 1px hsl(var(--_ui-field-ring)),
+        0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+      --_ui-field-addon-bg: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
   @media (prefers-contrast: more) {
     @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-select {
+        --_ui-field-frame: initial;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
       .ui-select {
         --_ui-field-frame: initial;
       }

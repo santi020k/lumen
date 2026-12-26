@@ -1087,6 +1087,7 @@ const elementConfigs = {
   NumberField: {
     baseClassName: 'ui-input ui-number-field',
     defaults: { type: 'number' },
+    observedAttributes: ['decrement-label', 'increment-label'],
     tagName: 'lumen-number-field'
   },
   Item: {
@@ -4947,6 +4948,135 @@ class LumenTextareaFormControlElement extends LumenScalarFormControlElement {
 
 class LumenNativeSelectFormControlElement extends LumenScalarFormControlElement {
   static override nativeTagName = 'select' as const
+}
+
+type LumenNumberFieldStepDirection = 'decrement' | 'increment'
+
+/**
+ * `<lumen-number-field decrement-label="Remove seat" increment-label="Add seat">` adds stepper buttons,
+ * matching React's `stepper` prop. Without both nonempty labels, or with `step="any"` or another
+ * `type`, it stays a plain number input.
+ */
+class LumenNumberFieldFormControlElement extends LumenScalarFormControlElement {
+  #stepper: HTMLSpanElement | undefined
+
+  override connectedCallback() {
+    super.connectedCallback()
+
+    // Listening on the element also serves a clone, whose copied buttons have no listeners.
+    this.addEventListener('click', this.#onClick)
+    this.#renderStepper()
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback()
+
+    this.removeEventListener('click', this.#onClick)
+  }
+
+  override attributeChangedCallback(name: string, previousValue: string | null, value: string | null) {
+    super.attributeChangedCallback(name, previousValue, value)
+
+    // Until the base element holds its control, `connectedCallback` renders the stepper.
+    if (previousValue !== value && hasScalarFormControl(this)) this.#renderStepper()
+  }
+
+  override formDisabledCallback(disabled: boolean): void {
+    super.formDisabledCallback(disabled)
+
+    this.#renderStepper()
+  }
+
+  #control(): HTMLInputElement | undefined {
+    const control = this.querySelector('[data-ui-element-control]')
+
+    return control instanceof HTMLInputElement ? control : undefined
+  }
+
+  #createStepButton(direction: LumenNumberFieldStepDirection): HTMLButtonElement {
+    const button = document.createElement('button')
+    const glyph = document.createElement('span')
+
+    // A button inside a form submits it by default; these only step the value.
+    button.type = 'button'
+    button.className = 'ui-button ui-button--outline ui-button--icon'
+    button.dataset.slot = 'button'
+    button.dataset.uiNumberFieldStep = direction
+    glyph.setAttribute('aria-hidden', 'true')
+    glyph.textContent = direction === 'increment' ? '+' : '−'
+    button.append(glyph)
+
+    return button
+  }
+
+  #onClick = (event: Event): void => {
+    const button = event.target instanceof Element ? event.target.closest('button[data-ui-number-field-step]') : null
+    const input = this.#control()
+
+    if (!button || !this.#stepper || button.parentElement !== this.#stepper || !input) return
+
+    if (input.readOnly || input.matches(':disabled')) return
+
+    const previous = input.value
+
+    if (button.getAttribute('data-ui-number-field-step') === 'decrement') input.stepDown()
+    else input.stepUp()
+
+    if (input.value === previous) return
+
+    // The scalar control repeats these on the element, as it does for a typed edit.
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+
+  #renderStepper(): void {
+    if (!hasDocument()) return
+
+    const control = this.#control()
+    const decrementLabel = this.getAttribute('decrement-label')?.trim()
+    const incrementLabel = this.getAttribute('increment-label')?.trim()
+    // A reconnected element or a clone keeps the stepper built before.
+    const stepper =
+      this.#stepper ??
+      Array.from(this.children).find(
+        (element): element is HTMLSpanElement =>
+          element instanceof HTMLSpanElement && element.classList.contains('ui-number-field__stepper')
+      )
+
+    if (
+      !control ||
+      !decrementLabel ||
+      !incrementLabel ||
+      control.type !== 'number' ||
+      control.step.toLowerCase() === 'any'
+    ) {
+      if (stepper && control) stepper.replaceWith(control)
+      else stepper?.remove()
+
+      this.#stepper = undefined
+
+      return
+    }
+
+    if (stepper) this.#stepper = stepper
+    else {
+      this.#stepper = document.createElement('span')
+      this.#stepper.className = 'ui-number-field__stepper'
+      this.#stepper.dataset.slot = 'number-field'
+      control.replaceWith(this.#stepper)
+      this.#stepper.append(this.#createStepButton('decrement'), control, this.#createStepButton('increment'))
+    }
+
+    for (const button of this.#stepper.querySelectorAll('button[data-ui-number-field-step]')) {
+      const decrement = button.getAttribute('data-ui-number-field-step') === 'decrement'
+
+      button.setAttribute('aria-label', decrement ? decrementLabel : incrementLabel)
+      button.toggleAttribute('disabled', control.disabled || control.readOnly)
+
+      if (control.id) button.setAttribute('aria-controls', control.id)
+      else button.removeAttribute('aria-controls')
+    }
+  }
 }
 
 class LumenPasswordFieldBehaviorElement extends LumenElement {
@@ -12308,7 +12438,7 @@ const createLumenElementClass = (config: LumenElementConfig): LumenElementConstr
 
 const withScalarObservedAttributes = (config: LumenElementConfig): LumenElementConfig => ({
   ...config,
-  observedAttributes: scalarObservedAttributeNames
+  observedAttributes: [...scalarObservedAttributeNames, ...(config.observedAttributes ?? [])]
 })
 
 const createLumenBehaviorElementClass = (BaseElement: typeof LumenElement, config: LumenElementConfig) =>
@@ -12347,7 +12477,7 @@ const behaviorElementClasses: Partial<Record<LumenComponentName, typeof LumenEle
   Mentions: LumenMentionsBehaviorElement,
   MessageScroller: MessageElement,
   NativeSelect: LumenNativeSelectFormControlElement,
-  NumberField: LumenScalarFormControlElement,
+  NumberField: LumenNumberFieldFormControlElement,
   Pagination: LumenPaginationBehaviorElement,
   Particles: LumenParticlesBehaviorElement,
   Popover: LumenDisclosureBehaviorElement,

@@ -513,21 +513,21 @@ rsx! {
 }
 ```
 
-| Prop                                         | Type                                       | Default                            | Notes                                                             |
-| -------------------------------------------- | ------------------------------------------ | ---------------------------------- | ----------------------------------------------------------------- |
-| `status`                                     | `FormStatus`                               | `Idle`                             | `data-status`; `Submitting` also sets `aria-busy="true"`.         |
-| `field_variant`                              | `Option<FieldVariant>`                     | `None`                             | Look of the fields: `Outline`, `Filled`, `Underline`, or `Quiet`. |
-| `label_placement`                            | `Option<LabelPlacement>`                   | `None`                             | Label position: `Top`, `Inside`, or `Start`.                      |
-| `enhance`                                    | `bool`                                     | `false`                            | Adds `data-ui-form` for Lumen's web runtime.                      |
-| `aria_busy`                                  | `Option<bool>`                             | from `status`                      | Overrides the implied `aria-busy`.                                |
-| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>`                  | none                               | Call `prevent_default` in `onsubmit` to handle it in the app.     |
-| `submit`                                     | `Option<Callback<FormValues, FormFuture>>` | none                               | Starts the request; makes the form run itself                     |
-| `validate`                                   | `Option<Callback<FormValues, FormErrors>>` | none                               | Rules across fields; makes the form run itself                    |
-| `errors`                                     | `Option<FormErrors>`                       | none                               | Errors the page received; makes the form run itself               |
-| `failure_message`                            | `String`                                   | `Something went wrong. Try again.` | Form error when the request fails                                 |
-| `required_message`                           | `String`                                   | `This field is required.`          | Message of an empty required field                                |
-| `on_success`                                 | `Option<EventHandler<FormState>>`          | none                               | Called after a request resolves without errors                    |
-| `render`                                     | `Option<Callback<FormState, Element>>`     | none                               | Renders the content with the errors, pending state, and handles   |
+| Prop                                         | Type                                       | Default                            | Notes                                                           |
+| -------------------------------------------- | ------------------------------------------ | ---------------------------------- | --------------------------------------------------------------- |
+| `status`                                     | `FormStatus`                               | `Idle`                             | `data-status`; `Submitting` also sets `aria-busy="true"`.       |
+| `field_variant`                              | `Option<FieldVariant>`                     | `None`                             | Look of the fields. See [field looks](#field-looks).            |
+| `label_placement`                            | `Option<LabelPlacement>`                   | `None`                             | Label position: `Top`, `Inside`, or `Start`.                    |
+| `enhance`                                    | `bool`                                     | `false`                            | Adds `data-ui-form` for Lumen's web runtime.                    |
+| `aria_busy`                                  | `Option<bool>`                             | from `status`                      | Overrides the implied `aria-busy`.                              |
+| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>`                  | none                               | Call `prevent_default` in `onsubmit` to handle it in the app.   |
+| `submit`                                     | `Option<Callback<FormValues, FormFuture>>` | none                               | Starts the request; makes the form run itself                   |
+| `validate`                                   | `Option<Callback<FormValues, FormErrors>>` | none                               | Rules across fields; makes the form run itself                  |
+| `errors`                                     | `Option<FormErrors>`                       | none                               | Errors the page received; makes the form run itself             |
+| `failure_message`                            | `String`                                   | `Something went wrong. Try again.` | Form error when the request fails                               |
+| `required_message`                           | `String`                                   | `This field is required.`          | Message of an empty required field                              |
+| `on_success`                                 | `Option<EventHandler<FormState>>`          | none                               | Called after a request resolves without errors                  |
+| `render`                                     | `Option<Callback<FormState, Element>>`     | none                               | Renders the content with the errors, pending state, and handles |
 
 Other `<form>` attributes, such as `action`, `method`, and `novalidate`, pass through. A
 `PasswordField` inside the form hides its text again when the form is reset or its status changes
@@ -646,11 +646,21 @@ rsx! {
 }
 ```
 
-Leave both out to inherit the look of the nearest container. Any other container can set one with
-the attributes the form renders, such as
+| `FieldVariant` | Look                                         | Use it for                              |
+| -------------- | -------------------------------------------- | --------------------------------------- |
+| `Outline`      | The box, whatever the preset's default       | Most forms, and resetting a nested part |
+| `Filled`       | A tinted field with a strong bottom line     | Short public forms and phone layouts    |
+| `Underline`    | A bottom line without a box                  | Editorial pages and large type          |
+| `Quiet`        | A frame that shows on hover, focus and error | Editing content that's already there    |
+| `Soft`         | Tinted and rounded, framed on focus or error | Friendly sign-up and onboarding forms   |
+| `Inset`        | A recessed surface with an inner shadow      | Dense tools and settings panels         |
+
+Leave both out to inherit the look of the nearest container. Without any setting, fields use the
+theme's default look, which a style preset may change. Any other container can set one with the
+attributes the form renders, such as
 `section { "data-ui-field-variant": FieldVariant::Underline.as_str() }`, and the nearest container
-wins, so `Outline` and `Top` return to the defaults. Use `Quiet` to edit content that is already
-there, not for a new form, because its frame only shows on hover, focus, and error.
+wins. `Outline` always draws the box and `Top` puts labels back on top. Use `Quiet` to edit content
+that is already there, not for a new form, because its frame only shows on hover, focus, and error.
 
 On Dioxus Native set these props on `Form`. Blitz uses dedicated selectors for text inputs,
 text areas and native selects. A start label stacks above its field in narrow windows.
