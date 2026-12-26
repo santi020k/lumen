@@ -107,10 +107,10 @@ export const initDotStudio = () => {
     find(`output[for="${id}"]`).textContent = text
   }
   let scenes: StudioScene[] = [initialScene()]
-  const host: StudioHost = {
-    studioUrl: root.dataset.studioUrl,
-    embedUrl: root.dataset.embedUrl,
-    initialScenes: root.dataset.initialScenes
+  const host: StudioHost = {}
+  for (const option of ['studioUrl', 'embedUrl', 'initialScenes'] as const) {
+    const value = root.dataset[option]
+    if (value) host[option] = value
   }
   let layers: StudioLayer[] = []
   let activeLayer = -1
@@ -131,7 +131,10 @@ export const initDotStudio = () => {
   const setCurrent = (scene: StudioScene) => {
     const active = layers[activeLayer]
     if (active) active.scene = scene
-    else scenes[selected] = { ...scene, playback: scenes[selected]?.playback }
+    else {
+      const playback = foreground().playback
+      scenes[selected] = playback ? { ...scene, playback } : scene
+    }
   }
   const progress = () => Number(field('position').value) / 1000
   const snapshot = (): StudioState => structuredClone({ selected, activeLayer, scenes, layers })
