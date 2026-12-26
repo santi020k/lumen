@@ -3474,6 +3474,17 @@ export const buildSnippets = (name: string, raw: string, options: BuildSnippetsO
 
   if (name === 'DataTable') reactBody = reactDataTableBody
   else if (name === 'Tabs') reactBody = body.replaceAll('initialValue=', 'defaultValue=')
+  else if (name === 'Rating')
+    // React controls `value`, so a rating people can change starts from `defaultValue`.
+    reactBody = transformMarkup(body, (tag, start) => {
+      const text = body.slice(start, tag.end)
+      const isReadonly = /\sreadonly(?=[\s/>])/u.test(text)
+
+      return {
+        end: tag.end,
+        text: tag.name === 'Rating' && !isReadonly ? text.replaceAll(' value=', ' defaultValue=') : text
+      }
+    })
   else if (name === 'PhoneInput')
     reactBody = transformMarkup(body, (tag, start) => ({
       end: tag.end,

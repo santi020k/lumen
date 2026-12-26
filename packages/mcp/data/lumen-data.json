@@ -47,7 +47,7 @@
       "ColorPicker": "39b4530a512d502c9db2550122e60296e813b41cc5be8377e730be0e27732e8f",
       "DataTable": "d7fe896d7ae651060555459a17d219e9739e5ba0c9d86ca92ff686db76bb28fe",
       "DatePicker": "7e22af634e9be83285036c00dd97d94e113415f2069d04201b1129c89ae7cd3b",
-      "DateRangePicker": "7a5c1373ccb30d65b29bf104d49c07d4e65a34cdfe662f4dc4aa14cfe26d3aa3",
+      "DateRangePicker": "f4eba6934ae9aa7bbb1bf434b7b461e78366b99a775546f72207a32c94f95fcd",
       "Dialog": "8e958aca2516a2246fb2b3089776bd1b28c5537873e6e5bf435c1b4403a7cf69",
       "DialogHeader": "f5debafd0ec997d1a0feabefe9c9e4487ef2c0cec6c4bf43019330dfb96ba6d6",
       "DialogTitle": "d6242bb3799102fdc8455f7fa8deffe24a37f9d4a1e8982e087ad26e38ca2b1a",
@@ -100,14 +100,14 @@
       "Menubar": "9f636a7bf07bc8039f3f910855d2e4fea29941e6c8b168f92ba14e7411e6fea6",
       "Message": "15912526c2ee54dc905b89fcb9d05125d77d059f6d44ac42ba997b3a229ac9c8",
       "MessageScroller": "b045a1b91208d5c59d2171119851d1d12df4271b774cfbcbd9e80d6d42167961",
-      "NativeSelect": "488eb271aacd0f8320cbb33385d0ec16bd3e631830e46c9ef5723f73ddc9598a",
+      "NativeSelect": "6976f44587ff2129feea4c0abc40acbf31090f9fc67f7958da074017504d5d2d",
       "NavigationMenu": "e6aed2dd5d993fc3e843a986f736924c010573375235371153aac60dce5fe118",
       "AmountField": "4326057a7a8c8e8b5e4a67802893bc30b15d3f96b37db324c3a35b8080dc9bb9",
       "NumberField": "39b77aa95b5cf1eb4d9fbd717b20b2c1f949e072c8e7a5143423bcf1f19e6775",
       "PageHeader": "57c2b3d198563174f6f31d0cf8c1b156ba21292c87543dd699f809450124419b",
       "PageNav": "1c555a2ce28aa99c6bc77f9e1d927a8ad1cc35d9a4d2c1577d901b2b2445ef0b",
       "Pagination": "9b9c301472951695ff20a2c1727e7610175263c31e3a07b1c3e88c75415a476d",
-      "PasswordField": "834c0a8013dc63c69e4bdf8176e403b72dc17b44e080d48166ff261823e61ed4",
+      "PasswordField": "c37c3d476740c0d4788813649f62b10b59f5cc53b4f71fd54c8d09bd66c8ae8b",
       "PhoneInput": "e64ee10c1ef8a457777ac6d113812f635d6b372deea79f2585394a580992ec75",
       "PieChart": "3a8c18d4d3a7bf95a540495b1e9744903f32f7db517b23aa083d2243e1ce5389",
       "Pill": "08ab9f2c9e7304b1e302558aab8b5ffe6ee7b2d6e30388eeb801007a8dd799c2",
@@ -195,7 +195,7 @@
       "Stack": "e22fae8712e2c6762e5797dbd858648e115c8332000fb1c2d03e6a07f90aad9a",
       "Meter": "7f96ca6d4ed558bd3c6e3ac5195eb49a1e424e70662c812e08fb703295599e10",
       "Note": "36ca19c22921140131d9b2e015d9a035ae1c44ef60b9fa9d181ad2bc76c30690",
-      "Rating": "9bba1aa31db1681469eadb21fa50ba2eee6bc18c70328f813acaf990ec8904e7",
+      "Rating": "18e6569b53e864a6886638628aa8a5257a59f45d6492ad5b9f23a82225376a71",
       "Timeline": "121e4f2fde26e1545e8c49f6713f7e4c55e7f02e33c232802ca2836cda0ba800",
       "Timer": "a8b8cb860ab06903ae3b21ccb44f9ba1c959626a1d048be431762ee5cc134b3c",
       "AnimatedLogo": "cc446e5c2e5c3fee72ae7274a58093156188b3ae691684bc6cdf49a3195f5047",
@@ -205,20 +205,20 @@
       "GradientDivider": "28d0b1dd9f80be3d65d94d44e2b292ee8830eeee132b1933997df07602ec1d30",
       "Stepper": "8624a780b1821bd08e44153b620f299ff5d3d7aee2952e4f649fe295fb2d72e6",
       "Steps": "d9cae4bc5e18e3443d22687e0cb37a95b6b067e43f136d4b4fe9e2711ccc72d5",
-      "FileUpload": "ab931422c670a4cf34e1c55b31fc68a8da377f0008a89a73964c15b0264960de",
+      "FileUpload": "8f8888fc9919a44707fbbc72966f35657a8771b9b6e6b0297240ba9b1eb01bf3",
       "Tour": "b634f24d1e24cc490b0658f0e91f31418d4bf85816efb025151049d53c255a77",
       "Anchor": "a637f48f8e9d89aa99e651fa1e3c0b7974137f9086ee1e81f7d5e8bce8197da2",
-      "Segmented": "f0be357ab65cf643ed3caa1c96a0fe4a279546be79c784009e77802cbe2f8137",
+      "Segmented": "575de96ed740b7ba492d6dd5be0650bcf17ad73300cfe70ed4e784550c9dd1b0",
       "Toolbar": "c874ef77e17fe0f1c1c5560fcca0f0ece68883b0db73f5b221bce0aa5adba9b1",
       "Descriptions": "04f419261ef77acb49ee054a48a3800e5f50f6a7bbd2544ec09372edac353020",
       "DescriptionItem": "e8f4c4aa1816dd4d4a468f41c78346560820736ce48d69fd50483289803c3068",
       "DescriptionTerm": "976f0d9da664964b848b13ff2936420bfab149795488e3a6b98cd901b2264d71",
       "DescriptionDetail": "9ff34fa1eeab1524fd26673a42e7be2167b83eb3aaa5f114aa4e19560d77a6a4",
       "Popconfirm": "fed847750eeacfce0ef80aff9a1f0d0ae6f0640f094f6531381106221c1d8711",
-      "Transfer": "1b8553857b2364d71c5bf6cc4daea14719af778bd8443dc77f5deb7e08abd9ba",
+      "Transfer": "002dc3e14e5ec7f6c215d8eb6d3477a740e5fd48f0f0ca116ed83944631f5704",
       "Cascader": "66a2ec4c6ac2a81e0d806afacf22b982803475ee28b46efbea68e072a17e5ee1",
-      "TreeSelect": "f81e4e26d893c62bd9e3a2a270f6bcfad3ef7a19e4ea508ed3cec835cb1a6f48",
-      "Mentions": "7f174be8228eef7741af1c4cb61a3c7e878b1d5034543149ae91263e6e1ebd07",
+      "TreeSelect": "9236701790f4d1f37759f2247ba7ac3dd851291c0cf84bd02aec1ab3a74427cd",
+      "Mentions": "ceb378fe597e57de8ad0b4f6e3fe12eda8907abc6d28675dd4e493e8a390adb8",
       "QRCode": "3c5fe46d4d1b1890b2e7a83d2da9e003261dec417ee4b0e8d0ff6bbdf7448a62",
       "Watermark": "3a208fd496832665fe8770979f6e8de9dbc6b45a5d2f2d7de1449ca2de309449",
       "Affix": "d5387da83b2c2ed0c0c7f8eed877f0572c34299b0d38a8de6b6510d14c3ccf1e",
@@ -15497,7 +15497,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export type DateRangePickerProps = ComponentPropsWithoutRef<'div'> & {\n  onRangeChange?: (range: { end?: string; start?: string }) => void\n}\n\nexport const DateRangePicker = ({ className, onInput, onRangeChange, ...props }: DateRangePickerProps) => {\n  const rootRef = useRef<HTMLDivElement | null>(null)\n\n  useEffect(() => {\n    if (rootRef.current) syncDateRangePickerElement(rootRef.current)\n  })\n\n  return (\n    <div\n      className={composeClassName('ui-date-range-picker', className)}\n      data-ui-date-range-picker\n      onInput={event => {\n        onInput?.(event)\n\n        onRangeChange?.(syncDateRangePickerElement(event.currentTarget))\n      }}\n      ref={rootRef}\n      {...props}\n    />\n  )\n}",
+          "source": "export type DateRangePickerProps = ComponentPropsWithoutRef<'div'> & {\n  onRangeChange?: (range: { end?: string; start?: string }) => void\n}\n\nexport const DateRangePicker = ({ className, onInput, onRangeChange, ...props }: DateRangePickerProps) => {\n  const rootRef = useRef<HTMLDivElement | null>(null)\n  const [, countReset] = useState(0)\n\n  useEffect(() => {\n    if (rootRef.current) syncDateRangePickerElement(rootRef.current)\n  })\n\n  useEffect(() => {\n    const form = rootRef.current?.querySelector<HTMLInputElement>('[data-ui-date-picker-native]')?.form\n\n    const reset = (event: Event): void => {\n      // Render again once the date pickers restored their dates, so the effect above reads them.\n      globalThis.setTimeout(() => {\n        if (!event.defaultPrevented) countReset(count => count + 1)\n      })\n    }\n\n    form?.addEventListener('reset', reset)\n\n    return () => {\n      form?.removeEventListener('reset', reset)\n    }\n  }, [])\n\n  return (\n    <div\n      className={composeClassName('ui-date-range-picker', className)}\n      data-ui-date-range-picker\n      onInput={event => {\n        onInput?.(event)\n\n        const range = syncDateRangePickerElement(event.currentTarget)\n\n        onRangeChange?.(range)\n      }}\n      ref={rootRef}\n      {...props}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "DataAttributes": "type DataAttributes = Record<`data-${string}`, unknown>;",
@@ -32971,7 +32971,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/native-select.css'\n\nimport { type LumenControlVisualSize, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Option {\n  disabled?: boolean\n  label: string\n  value: string\n}\n\ntype SelectOption = Option | string\n\ninterface Props extends Omit<HTMLAttributes<'select'>, 'size'> {\n  class?: string | null\n  className?: string\n  size?: HTMLAttributes<'select'>['size']\n  options?: SelectOption[]\n  placeholder?: string\n  visualSize?: LumenControlVisualSize\n}\n\nconst { class: classProp = '', className = '', options = [], placeholder, size, visualSize, ...rest } = Astro.props\n\nconst hasValue = Object.hasOwn(rest, 'value')\nconst normalizedOptions = options.map(option =>\n  typeof option === 'string' ? { label: option, value: option } : option\n)\nconst resolvedVisualSize = visualSize ?? 'default'\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-select', resolvedVisualSize === 'sm' && 'ui-select--sm', resolvedVisualSize === 'lg' && 'ui-select--lg'],\n  classProp,\n  className\n)\n---\n\n<select class:list={classList} size={size} {...passthrough}>\n  {placeholder && <option disabled selected={!hasValue} value=\"\">{placeholder}</option>}\n  <slot />\n  {normalizedOptions.map(option => (\n    <option disabled={option.disabled} value={option.value}>{option.label}</option>\n  ))}\n</select>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/native-select.css'\n\nimport { type LumenControlVisualSize, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Option {\n  disabled?: boolean\n  label: string\n  value: string\n}\n\ntype SelectOption = Option | string\n\ninterface Props extends Omit<HTMLAttributes<'select'>, 'size' | 'value'> {\n  class?: string | null\n  className?: string\n  size?: HTMLAttributes<'select'>['size']\n  options?: SelectOption[]\n  placeholder?: string\n  value?: string | null\n  visualSize?: LumenControlVisualSize\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  options = [],\n  placeholder,\n  size,\n  value,\n  visualSize,\n  ...rest\n} = Astro.props\n\nconst normalizedOptions = options.map(option =>\n  typeof option === 'string' ? { label: option, value: option } : option\n)\nconst resolvedVisualSize = visualSize ?? 'default'\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-select', resolvedVisualSize === 'sm' && 'ui-select--sm', resolvedVisualSize === 'lg' && 'ui-select--lg'],\n  classProp,\n  className\n)\n---\n\n<select class:list={classList} size={size} {...passthrough}>\n  {placeholder && <option disabled selected={!value} value=\"\">{placeholder}</option>}\n  <slot />\n  {normalizedOptions.map(option => (\n    <option disabled={option.disabled} selected={value === option.value} value={option.value}>\n      {option.label}\n    </option>\n  ))}\n</select>\n",
       "category": "Forms",
       "collections": [
         "Selection controls"
@@ -33024,13 +33024,18 @@
               "type": "string"
             },
             {
+              "name": "value",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
               "name": "visualSize",
               "optional": true,
               "type": "LumenControlVisualSize"
             }
           ],
-          "propsExtends": "Omit<HTMLAttributes<'select'>, 'size'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/native-select.css'\n\nimport { type LumenControlVisualSize, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Option {\n  disabled?: boolean\n  label: string\n  value: string\n}\n\ntype SelectOption = Option | string\n\ninterface Props extends Omit<HTMLAttributes<'select'>, 'size'> {\n  class?: string | null\n  className?: string\n  size?: HTMLAttributes<'select'>['size']\n  options?: SelectOption[]\n  placeholder?: string\n  visualSize?: LumenControlVisualSize\n}\n\nconst { class: classProp = '', className = '', options = [], placeholder, size, visualSize, ...rest } = Astro.props\n\nconst hasValue = Object.hasOwn(rest, 'value')\nconst normalizedOptions = options.map(option =>\n  typeof option === 'string' ? { label: option, value: option } : option\n)\nconst resolvedVisualSize = visualSize ?? 'default'\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-select', resolvedVisualSize === 'sm' && 'ui-select--sm', resolvedVisualSize === 'lg' && 'ui-select--lg'],\n  classProp,\n  className\n)\n---\n\n<select class:list={classList} size={size} {...passthrough}>\n  {placeholder && <option disabled selected={!hasValue} value=\"\">{placeholder}</option>}\n  <slot />\n  {normalizedOptions.map(option => (\n    <option disabled={option.disabled} value={option.value}>{option.label}</option>\n  ))}\n</select>\n",
+          "propsExtends": "Omit<HTMLAttributes<'select'>, 'size' | 'value'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/native-select.css'\n\nimport { type LumenControlVisualSize, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Option {\n  disabled?: boolean\n  label: string\n  value: string\n}\n\ntype SelectOption = Option | string\n\ninterface Props extends Omit<HTMLAttributes<'select'>, 'size' | 'value'> {\n  class?: string | null\n  className?: string\n  size?: HTMLAttributes<'select'>['size']\n  options?: SelectOption[]\n  placeholder?: string\n  value?: string | null\n  visualSize?: LumenControlVisualSize\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  options = [],\n  placeholder,\n  size,\n  value,\n  visualSize,\n  ...rest\n} = Astro.props\n\nconst normalizedOptions = options.map(option =>\n  typeof option === 'string' ? { label: option, value: option } : option\n)\nconst resolvedVisualSize = visualSize ?? 'default'\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-select', resolvedVisualSize === 'sm' && 'ui-select--sm', resolvedVisualSize === 'lg' && 'ui-select--lg'],\n  classProp,\n  className\n)\n---\n\n<select class:list={classList} size={size} {...passthrough}>\n  {placeholder && <option disabled selected={!value} value=\"\">{placeholder}</option>}\n  <slot />\n  {normalizedOptions.map(option => (\n    <option disabled={option.disabled} selected={value === option.value} value={option.value}>\n      {option.label}\n    </option>\n  ))}\n</select>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -33169,12 +33174,17 @@
           "type": "string"
         },
         {
+          "name": "value",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
           "name": "visualSize",
           "optional": true,
           "type": "LumenControlVisualSize"
         }
       ],
-      "propsExtends": "Omit<HTMLAttributes<'select'>, 'size'>",
+      "propsExtends": "Omit<HTMLAttributes<'select'>, 'size' | 'value'>",
       "recipes": [
         {
           "name": "context-navigation",
@@ -35170,7 +35180,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/password-field.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport Button from './Button.astro'\nimport Field from './Field.astro'\nimport FieldError from './FieldError.astro'\nimport Input from './Input.astro'\nimport Label from './Label.astro'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'type'> {\n  class?: string | null\n  className?: string\n  error?: string\n  hideLabel?: string\n  hint?: string\n  label?: string\n  showLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  error,\n  hideLabel = 'Hide password',\n  hint,\n  id,\n  label = 'Password',\n  name,\n  showLabel = 'Show password',\n  ...rest\n} = Astro.props\n\nconst controlId = id ?? `ui-password-${name ?? 'field'}`\nconst hintId = hint ? `${controlId}-hint` : undefined\nconst errorId = `${controlId}-error`\nconst describedBy = [hintId, error ? errorId : undefined].filter(Boolean).join(' ') || undefined\nconst { classList } = resolveLumenAstroProps({}, ['ui-password-field'], classProp, className)\n---\n\n<Field\n  class={classList.join(' ')}\n  controlId={controlId}\n  data-invalid={error ? 'true' : undefined}\n  describedBy={describedBy}\n>\n  <Label for={controlId}>{label}</Label>\n  <div class=\"ui-password-field__control\" data-ui-password-field>\n    <Input\n      aria-describedby={describedBy}\n      aria-invalid={error ? 'true' : undefined}\n      id={controlId}\n      name={name}\n      type=\"password\"\n      {...rest}\n    />\n    <Button\n      aria-controls={controlId}\n      aria-label={showLabel}\n      aria-pressed=\"false\"\n      data-hide-label={hideLabel}\n      data-show-label={showLabel}\n      data-ui-password-toggle\n      size=\"icon\"\n      type=\"button\"\n      variant=\"ghost\"\n    >\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"show\"\n        set:html={renderLumenIconSvg('eye')}\n      />\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"hide\"\n        set:html={renderLumenIconSvg('eye-off')}\n      />\n    </Button>\n  </div>\n  {hint && <p class=\"ui-field__hint\" data-ui-field-hint id={hintId}>{hint}</p>}\n  <FieldError id={errorId} message={error} />\n</Field>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/password-field.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport Button from './Button.astro'\nimport Field from './Field.astro'\nimport FieldError from './FieldError.astro'\nimport Input from './Input.astro'\nimport Label from './Label.astro'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'type'> {\n  class?: string | null\n  className?: string\n  error?: string\n  hideLabel?: string\n  hint?: string\n  label?: string\n  showLabel?: string\n}\n\nconst {\n  'aria-describedby': ariaDescribedby,\n  class: classProp = '',\n  className = '',\n  disabled = false,\n  error,\n  hideLabel = 'Hide password',\n  hint,\n  id,\n  label = 'Password',\n  name,\n  showLabel = 'Show password',\n  ...rest\n} = Astro.props\n\nconst controlId = id ?? `ui-password-${name ?? 'field'}`\nconst hintId = hint ? `${controlId}-hint` : undefined\nconst errorId = `${controlId}-error`\nconst describedBy = [ariaDescribedby, hintId, error ? errorId : undefined].filter(Boolean).join(' ') || undefined\nconst { classList } = resolveLumenAstroProps({}, ['ui-password-field'], classProp, className)\n---\n\n<Field\n  class={classList.join(' ')}\n  controlId={controlId}\n  data-invalid={error ? 'true' : undefined}\n  describedBy={describedBy}\n>\n  <Label for={controlId}>{label}</Label>\n  <div class=\"ui-password-field__control\" data-ui-password-field>\n    <Input\n      aria-describedby={describedBy}\n      aria-invalid={error ? 'true' : undefined}\n      autocapitalize=\"none\"\n      autocorrect=\"off\"\n      disabled={disabled}\n      id={controlId}\n      name={name}\n      spellcheck=\"false\"\n      type=\"password\"\n      {...rest}\n    />\n    <Button\n      aria-controls={controlId}\n      aria-label={showLabel}\n      aria-pressed=\"false\"\n      data-hide-label={hideLabel}\n      data-show-label={showLabel}\n      data-ui-password-toggle\n      disabled={disabled}\n      size=\"icon\"\n      type=\"button\"\n      variant=\"ghost\"\n    >\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"show\"\n        set:html={renderLumenIconSvg('eye')}\n      />\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"hide\"\n        set:html={renderLumenIconSvg('eye-off')}\n      />\n    </Button>\n  </div>\n  {hint && <p class=\"ui-field__hint\" data-ui-field-hint id={hintId}>{hint}</p>}\n  <FieldError id={errorId} message={error} />\n</Field>\n",
       "category": "Forms",
       "collections": [],
       "contract": null,
@@ -35243,7 +35253,7 @@
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'input'>, 'size' | 'type'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/password-field.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport Button from './Button.astro'\nimport Field from './Field.astro'\nimport FieldError from './FieldError.astro'\nimport Input from './Input.astro'\nimport Label from './Label.astro'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'type'> {\n  class?: string | null\n  className?: string\n  error?: string\n  hideLabel?: string\n  hint?: string\n  label?: string\n  showLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  error,\n  hideLabel = 'Hide password',\n  hint,\n  id,\n  label = 'Password',\n  name,\n  showLabel = 'Show password',\n  ...rest\n} = Astro.props\n\nconst controlId = id ?? `ui-password-${name ?? 'field'}`\nconst hintId = hint ? `${controlId}-hint` : undefined\nconst errorId = `${controlId}-error`\nconst describedBy = [hintId, error ? errorId : undefined].filter(Boolean).join(' ') || undefined\nconst { classList } = resolveLumenAstroProps({}, ['ui-password-field'], classProp, className)\n---\n\n<Field\n  class={classList.join(' ')}\n  controlId={controlId}\n  data-invalid={error ? 'true' : undefined}\n  describedBy={describedBy}\n>\n  <Label for={controlId}>{label}</Label>\n  <div class=\"ui-password-field__control\" data-ui-password-field>\n    <Input\n      aria-describedby={describedBy}\n      aria-invalid={error ? 'true' : undefined}\n      id={controlId}\n      name={name}\n      type=\"password\"\n      {...rest}\n    />\n    <Button\n      aria-controls={controlId}\n      aria-label={showLabel}\n      aria-pressed=\"false\"\n      data-hide-label={hideLabel}\n      data-show-label={showLabel}\n      data-ui-password-toggle\n      size=\"icon\"\n      type=\"button\"\n      variant=\"ghost\"\n    >\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"show\"\n        set:html={renderLumenIconSvg('eye')}\n      />\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"hide\"\n        set:html={renderLumenIconSvg('eye-off')}\n      />\n    </Button>\n  </div>\n  {hint && <p class=\"ui-field__hint\" data-ui-field-hint id={hintId}>{hint}</p>}\n  <FieldError id={errorId} message={error} />\n</Field>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/password-field.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\nimport Button from './Button.astro'\nimport Field from './Field.astro'\nimport FieldError from './FieldError.astro'\nimport Input from './Input.astro'\nimport Label from './Label.astro'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'size' | 'type'> {\n  class?: string | null\n  className?: string\n  error?: string\n  hideLabel?: string\n  hint?: string\n  label?: string\n  showLabel?: string\n}\n\nconst {\n  'aria-describedby': ariaDescribedby,\n  class: classProp = '',\n  className = '',\n  disabled = false,\n  error,\n  hideLabel = 'Hide password',\n  hint,\n  id,\n  label = 'Password',\n  name,\n  showLabel = 'Show password',\n  ...rest\n} = Astro.props\n\nconst controlId = id ?? `ui-password-${name ?? 'field'}`\nconst hintId = hint ? `${controlId}-hint` : undefined\nconst errorId = `${controlId}-error`\nconst describedBy = [ariaDescribedby, hintId, error ? errorId : undefined].filter(Boolean).join(' ') || undefined\nconst { classList } = resolveLumenAstroProps({}, ['ui-password-field'], classProp, className)\n---\n\n<Field\n  class={classList.join(' ')}\n  controlId={controlId}\n  data-invalid={error ? 'true' : undefined}\n  describedBy={describedBy}\n>\n  <Label for={controlId}>{label}</Label>\n  <div class=\"ui-password-field__control\" data-ui-password-field>\n    <Input\n      aria-describedby={describedBy}\n      aria-invalid={error ? 'true' : undefined}\n      autocapitalize=\"none\"\n      autocorrect=\"off\"\n      disabled={disabled}\n      id={controlId}\n      name={name}\n      spellcheck=\"false\"\n      type=\"password\"\n      {...rest}\n    />\n    <Button\n      aria-controls={controlId}\n      aria-label={showLabel}\n      aria-pressed=\"false\"\n      data-hide-label={hideLabel}\n      data-show-label={showLabel}\n      data-ui-password-toggle\n      disabled={disabled}\n      size=\"icon\"\n      type=\"button\"\n      variant=\"ghost\"\n    >\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"show\"\n        set:html={renderLumenIconSvg('eye')}\n      />\n      <span\n        aria-hidden=\"true\"\n        class=\"ui-password-field__icon\"\n        data-ui-password-icon=\"hide\"\n        set:html={renderLumenIconSvg('eye-off')}\n      />\n    </Button>\n  </div>\n  {hint && <p class=\"ui-field__hint\" data-ui-field-hint id={hintId}>{hint}</p>}\n  <FieldError id={errorId} message={error} />\n</Field>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -35390,7 +35400,7 @@
         "install": "cargo add lumen-dioxus",
         "language": "rust",
         "notes": [
-          "`class` goes on the `ui-field ui-password-field` wrapper and every other attribute (`value`, `autocomplete`, `required`) goes on the input, like lumen-react. The toggle switches the input between `type=\"password\"` and `type=\"text\"` in Rust, so it works on every renderer, and keeps `aria-label` and `aria-pressed` in step. On web and desktop the click moves focus back to the input; on Dioxus Native, which never fires `onmounted`, the click keeps focus where it was. Label, hint, and error are text, where lumen-react accepts any node."
+          "`class` goes on the `ui-field ui-password-field` wrapper and every other attribute (`value`, `autocomplete`, `required`) goes on the input, like lumen-react. `disabled` also disables the toggle, and automatic capitalization, correction, and spell checking are off unless you set them. The toggle switches the input between `type=\"password\"` and `type=\"text\"` in Rust, so it works on every renderer, and keeps `aria-label` and `aria-pressed` in step. On web and desktop the click moves focus back to the input; on Dioxus Native, which never fires `onmounted`, the click keeps focus where it was. Label, hint, and error are text, where lumen-react accepts any node."
         ],
         "props": [
           {
@@ -65286,8 +65296,20 @@
         {
           "attribute": "value",
           "defaultValue": "0",
-          "description": "Sets the selected or displayed score.",
+          "description": "Sets the initial or displayed score. In React it controls the score; use defaultValue for an initial one.",
           "values": "number"
+        },
+        {
+          "attribute": "defaultValue",
+          "defaultValue": "0",
+          "description": "Sets the initial score when React does not control it.",
+          "values": "number (React)"
+        },
+        {
+          "attribute": "onValueChange",
+          "defaultValue": "-",
+          "description": "Runs when someone selects a star. Astro and Elements dispatch a change event with detail.value instead.",
+          "values": "(value: number) => void (React)"
         },
         {
           "attribute": "max",
@@ -65296,10 +65318,22 @@
           "values": "number"
         },
         {
+          "attribute": "name",
+          "defaultValue": "-",
+          "description": "Submits the score with a form under this name. An empty rating submits nothing, and a form reset restores the initial score.",
+          "values": "string"
+        },
+        {
           "attribute": "readonly",
           "defaultValue": "false",
-          "description": "Presents the rating without interactive score controls.",
+          "description": "Presents the score as an image. Its accessible name is \"{value} out of {max}\" unless you set aria-label.",
           "values": "boolean"
+        },
+        {
+          "attribute": "starLabel, star-label",
+          "defaultValue": "\"Rate {star} out of {max}\"",
+          "description": "Localizes the accessible name of each star. Use starLabel in Astro/React and star-label in Elements.",
+          "values": "string"
         },
         {
           "attribute": "class, className",
@@ -65314,14 +65348,15 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/rating.css'\n\nimport { composeClassName } from '@santi020k/lumen-core'\n\nimport Icon from './Icon.astro'\n\nexport interface Props extends HTMLAttributes<'div'> {\n  value?: number\n  max?: number\n  readonly?: boolean\n}\n\nconst { class: className, value = 0, max = 5, readonly = false, ...props } = Astro.props\n\nconst stars = Array.from({ length: max }, (_, i) => i + 1)\n---\n\n<lumen-rating\n  class={composeClassName('ui-rating', readonly && 'ui-rating--readonly', className)}\n  data-ui-rating\n  data-value={value}\n  data-max={max}\n  data-readonly={readonly ? 'true' : 'false'}\n  {...props}\n>\n  {stars.map(star => (\n    <button\n      type=\"button\"\n      class=\"ui-rating__star\"\n      data-active={star <= value ? 'true' : 'false'}\n      disabled={readonly}\n      aria-label={`Rate ${star} out of ${max}`}\n    >\n      <Icon name=\"star\" />\n    </button>\n  ))}\n</lumen-rating>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/rating.css'\n\nimport { composeClassName, formatLumenRatingStarLabel, lumenRatingDefaults } from '@santi020k/lumen-core'\n\nimport Icon from './Icon.astro'\n\nexport interface Props extends HTMLAttributes<'div'> {\n  value?: number\n  max?: number\n  /** Submits the selected score under this name. */\n  name?: string\n  readonly?: boolean\n  /** Names each star, with `{star}` and `{max}` placeholders. */\n  starLabel?: string\n}\n\nconst {\n  'aria-label': ariaLabel,\n  class: className,\n  value = 0,\n  max = lumenRatingDefaults.max,\n  name,\n  readonly = false,\n  starLabel,\n  ...props\n} = Astro.props\n\nconst checkedStar = Math.floor(value)\n// One tab stop: the selected star, or the first one while nothing is selected.\nconst tabStop = Math.max(1, checkedStar)\nconst stars = Array.from({ length: max }, (_, i) => i + 1)\nconst getRadioProps = (star: number) =>\n  ({\n    'aria-checked': star === checkedStar ? 'true' : 'false',\n    role: 'radio',\n    tabindex: star === tabStop ? 0 : -1\n  }) as const\nconst readonlyLabel = readonly && !props['aria-labelledby'] ? `${value} out of ${max}` : undefined\n---\n\n<lumen-rating\n  aria-label={ariaLabel ?? readonlyLabel}\n  class={composeClassName('ui-rating', readonly && 'ui-rating--readonly', className)}\n  data-ui-rating\n  data-value={value}\n  data-max={max}\n  data-readonly={readonly ? 'true' : 'false'}\n  role={readonly ? 'img' : 'radiogroup'}\n  {...props}\n>\n  {stars.map(star => (\n    <button\n      type=\"button\"\n      class=\"ui-rating__star\"\n      data-active={star <= value ? 'true' : 'false'}\n      disabled={readonly}\n      aria-label={formatLumenRatingStarLabel(starLabel, star, max)}\n      {...(readonly ? {} : getRadioProps(star))}\n    >\n      <Icon name=\"star\" />\n    </button>\n  ))}\n  {name && <input data-ui-rating-input disabled={value <= 0} name={name} type=\"hidden\" value={value} />}\n</lumen-rating>\n",
       "category": "Data display",
       "collections": [],
       "contract": null,
       "dependencies": [],
       "description": "Collects or presents a bounded star-based score.",
       "behavior": {
-        "astro": "none",
+        "astro": "ui-primitives",
+        "astroRuntimeBypass": "readonly",
         "elements": "registered-element",
         "react": "component"
       },
@@ -65332,6 +65367,11 @@
       "frameworkDetails": {
         "astro": {
           "available": true,
+          "behavior": {
+            "runtimeBypass": "readonly",
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component. Set readonly when application code owns the complete interaction behavior."
+          },
           "example": "<Rating aria-label=\"Rate this component\" value={4} max={5} />",
           "importStatement": "import { Rating } from '@santi020k/lumen-astro'",
           "language": "astro",
@@ -65348,27 +65388,41 @@
               "type": "number"
             },
             {
+              "name": "name",
+              "optional": true,
+              "type": "string"
+            },
+            {
               "name": "readonly",
               "optional": true,
               "type": "boolean"
+            },
+            {
+              "name": "starLabel",
+              "optional": true,
+              "type": "string"
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/rating.css'\n\nimport { composeClassName } from '@santi020k/lumen-core'\n\nimport Icon from './Icon.astro'\n\nexport interface Props extends HTMLAttributes<'div'> {\n  value?: number\n  max?: number\n  readonly?: boolean\n}\n\nconst { class: className, value = 0, max = 5, readonly = false, ...props } = Astro.props\n\nconst stars = Array.from({ length: max }, (_, i) => i + 1)\n---\n\n<lumen-rating\n  class={composeClassName('ui-rating', readonly && 'ui-rating--readonly', className)}\n  data-ui-rating\n  data-value={value}\n  data-max={max}\n  data-readonly={readonly ? 'true' : 'false'}\n  {...props}\n>\n  {stars.map(star => (\n    <button\n      type=\"button\"\n      class=\"ui-rating__star\"\n      data-active={star <= value ? 'true' : 'false'}\n      disabled={readonly}\n      aria-label={`Rate ${star} out of ${max}`}\n    >\n      <Icon name=\"star\" />\n    </button>\n  ))}\n</lumen-rating>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/rating.css'\n\nimport { composeClassName, formatLumenRatingStarLabel, lumenRatingDefaults } from '@santi020k/lumen-core'\n\nimport Icon from './Icon.astro'\n\nexport interface Props extends HTMLAttributes<'div'> {\n  value?: number\n  max?: number\n  /** Submits the selected score under this name. */\n  name?: string\n  readonly?: boolean\n  /** Names each star, with `{star}` and `{max}` placeholders. */\n  starLabel?: string\n}\n\nconst {\n  'aria-label': ariaLabel,\n  class: className,\n  value = 0,\n  max = lumenRatingDefaults.max,\n  name,\n  readonly = false,\n  starLabel,\n  ...props\n} = Astro.props\n\nconst checkedStar = Math.floor(value)\n// One tab stop: the selected star, or the first one while nothing is selected.\nconst tabStop = Math.max(1, checkedStar)\nconst stars = Array.from({ length: max }, (_, i) => i + 1)\nconst getRadioProps = (star: number) =>\n  ({\n    'aria-checked': star === checkedStar ? 'true' : 'false',\n    role: 'radio',\n    tabindex: star === tabStop ? 0 : -1\n  }) as const\nconst readonlyLabel = readonly && !props['aria-labelledby'] ? `${value} out of ${max}` : undefined\n---\n\n<lumen-rating\n  aria-label={ariaLabel ?? readonlyLabel}\n  class={composeClassName('ui-rating', readonly && 'ui-rating--readonly', className)}\n  data-ui-rating\n  data-value={value}\n  data-max={max}\n  data-readonly={readonly ? 'true' : 'false'}\n  role={readonly ? 'img' : 'radiogroup'}\n  {...props}\n>\n  {stars.map(star => (\n    <button\n      type=\"button\"\n      class=\"ui-rating__star\"\n      data-active={star <= value ? 'true' : 'false'}\n      disabled={readonly}\n      aria-label={formatLumenRatingStarLabel(starLabel, star, max)}\n      {...(readonly ? {} : getRadioProps(star))}\n    >\n      <Icon name=\"star\" />\n    </button>\n  ))}\n  {name && <input data-ui-rating-input disabled={value <= 0} name={name} type=\"hidden\" value={value} />}\n</lumen-rating>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
-            "readonly",
-            "value",
             "max",
+            "readonly",
+            "star-label",
+            "value",
+            "defaultValue",
+            "name",
+            "starLabel, star-label",
             "class, className",
             "...native attributes"
           ],
           "available": true,
           "behavior": {
             "mode": "registration",
-            "setup": "Call defineLumenElements() once before rendering Lumen custom elements."
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
           },
           "example": "<lumen-rating aria-label=\"Rate this component\" value=\"4\" max=\"5\"></lumen-rating>",
           "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
@@ -65377,19 +65431,23 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Rating: {\n    attributeClasses: { readonly: { true: 'ui-rating--readonly' } },\n    baseClassName: 'ui-rating',\n    tagName: 'lumen-rating'\n  }",
+          "source": "Rating: {\n    attributeClasses: { readonly: { true: 'ui-rating--readonly' } },\n    baseClassName: 'ui-rating',\n    observedAttributes: ['max', 'star-label', 'value'],\n    tagName: 'lumen-rating'\n  }",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-rating"
         },
         "react": {
           "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
           "example": "<Rating aria-label=\"Rate this component\" value={4} max={5} />",
           "importStatement": "import { Rating } from '@santi020k/lumen-react'",
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
           "props": [
             {
-              "name": "value",
+              "name": "defaultValue",
               "optional": true,
               "type": "number"
             },
@@ -65399,13 +65457,33 @@
               "type": "number"
             },
             {
+              "name": "name",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(value: number) => void"
+            },
+            {
               "name": "readonly",
               "optional": true,
               "type": "boolean"
+            },
+            {
+              "name": "starLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "value",
+              "optional": true,
+              "type": "number"
             }
           ],
-          "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface RatingProps extends ComponentPropsWithoutRef<'div'> {\n  value?: number\n  max?: number\n  readonly?: boolean\n}\n\nexport const Rating = ({ className, value = 0, max = 5, readonly = false, ...props }: RatingProps) => {\n  const stars = Array.from({ length: max }, (_, i) => i + 1)\n\n  return (\n    <div\n      className={composeClassName('ui-rating', readonly && 'ui-rating--readonly', className)}\n      data-ui-rating\n      data-value={value}\n      data-max={max}\n      data-readonly={readonly ? 'true' : 'false'}\n      {...props}\n    >\n      {stars.map(star => (\n        <button\n          key={star}\n          type=\"button\"\n          className=\"ui-rating__star\"\n          data-active={star <= value ? 'true' : 'false'}\n          disabled={readonly}\n          aria-label={`Rate ${star} out of ${max}`}\n        >\n          <IconView icon={Star} />\n        </button>\n      ))}\n    </div>\n  )\n}",
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'>",
+          "source": "export interface RatingProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {\n  defaultValue?: number\n  max?: number\n  /** Submits the selected score under this name. */\n  name?: string\n  onValueChange?: (value: number) => void\n  readonly?: boolean\n  /** Names each star, with `{star}` and `{max}` placeholders. */\n  starLabel?: string\n  value?: number\n}\n\nexport const Rating = ({\n  className,\n  defaultValue = 0,\n  max = lumenRatingDefaults.max,\n  name,\n  onValueChange,\n  readonly = false,\n  starLabel,\n  value,\n  ...props\n}: RatingProps) => {\n  const rootRef = useRef<HTMLDivElement | null>(null)\n  const [score, setScore, restoreScore] = useControllableState<number>({ defaultValue, onChange: onValueChange, value })\n  const checkedStar = Math.floor(score)\n  // One tab stop: the selected star, or the first one while nothing is selected.\n  const tabStop = Math.max(1, checkedStar)\n  const stars = Array.from({ length: max }, (_, i) => i + 1)\n\n  useEffect(() => {\n    const form = rootRef.current?.closest('form')\n    let resetTimer: ReturnType<typeof globalThis.setTimeout> | undefined\n\n    const reset = (event: Event): void => {\n      globalThis.clearTimeout(resetTimer)\n\n      resetTimer = globalThis.setTimeout(() => {\n        if (!event.defaultPrevented) restoreScore(defaultValue)\n      })\n    }\n\n    form?.addEventListener('reset', reset)\n\n    return () => {\n      globalThis.clearTimeout(resetTimer)\n\n      form?.removeEventListener('reset', reset)\n    }\n  }, [defaultValue, restoreScore])\n\n  const select = (star: number): void => {\n    if (star !== score) setScore(star)\n  }\n\n  const handleStarKeyDown = (event: KeyboardEvent<HTMLButtonElement>, star: number): void => {\n    const root = rootRef.current\n\n    if (!root || event.defaultPrevented || event.nativeEvent.isComposing) return\n\n    if (event.altKey || event.ctrlKey || event.metaKey) return\n\n    const next = getLumenRatingKeyStar(root, event.key, star, max)\n\n    if (next === undefined) return\n\n    event.preventDefault()\n\n    select(next)\n\n    getRatingStars(root)[next - 1]?.focus()\n  }\n\n  const rootProps = {\n    className: composeClassName('ui-rating', readonly && 'ui-rating--readonly', className),\n    'data-ui-owner': 'react',\n    'data-ui-rating': true,\n    'data-value': score,\n    'data-max': max,\n    'data-readonly': readonly ? 'true' : 'false'\n  }\n\n  const formInput = name && <input data-ui-rating-input disabled={score <= 0} name={name} type=\"hidden\" value={score} />\n\n  if (readonly) {\n    return (\n      <div\n        aria-label={props['aria-labelledby'] ? undefined : `${score} out of ${max}`}\n        {...rootProps}\n        role=\"img\"\n        {...props}\n        ref={rootRef}\n      >\n        {stars.map(star => (\n          <button\n            key={star}\n            type=\"button\"\n            className=\"ui-rating__star\"\n            data-active={star <= score ? 'true' : 'false'}\n            disabled\n            aria-label={formatLumenRatingStarLabel(starLabel, star, max)}\n          >\n            <IconView icon={Star} />\n          </button>\n        ))}\n        {formInput}\n      </div>\n    )\n  }\n\n  return (\n    <div {...rootProps} role=\"radiogroup\" {...props} ref={rootRef}>\n      {stars.map(star => (\n        // biome-ignore lint/a11y/useSemanticElements: the stars are buttons styled as a row; the group adds the arrow keys and form value of radio buttons.\n        <button\n          key={star}\n          type=\"button\"\n          className=\"ui-rating__star\"\n          data-active={star <= score ? 'true' : 'false'}\n          role=\"radio\"\n          aria-checked={star === checkedStar}\n          aria-label={formatLumenRatingStarLabel(starLabel, star, max)}\n          onClick={event => {\n            if (!event.defaultPrevented) select(star)\n          }}\n          onKeyDown={event => {\n            handleStarKeyDown(event, star)\n          }}\n          tabIndex={star === tabStop ? 0 : -1}\n        >\n          <IconView icon={Star} />\n        </button>\n      ))}\n      {formInput}\n    </div>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -65416,7 +65494,24 @@
       },
       "guidance": null,
       "kebab": "rating",
-      "keyboardInteractions": [],
+      "keyboardInteractions": [
+        {
+          "action": "Move to the selected star, or to the first star while nothing is selected.",
+          "key": "Tab"
+        },
+        {
+          "action": "Select the next or previous star, wrapping at the ends and following the reading direction.",
+          "key": "Arrow keys"
+        },
+        {
+          "action": "Select the lowest or highest score.",
+          "key": "Home, End"
+        },
+        {
+          "action": "Select the focused star.",
+          "key": "Enter, Space"
+        }
+      ],
       "keywords": [
         "based",
         "bounded",
@@ -65441,20 +65536,37 @@
           "type": "number"
         },
         {
+          "name": "name",
+          "optional": true,
+          "type": "string"
+        },
+        {
           "name": "readonly",
           "optional": true,
           "type": "boolean"
+        },
+        {
+          "name": "starLabel",
+          "optional": true,
+          "type": "string"
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
       "recipes": [],
-      "runtimeEvents": [],
+      "runtimeEvents": [
+        {
+          "detail": "{ value: number }",
+          "name": "change",
+          "target": "Astro or Elements Rating root ([data-ui-rating] or lumen-rating)",
+          "when": "Bubbles after someone selects a different star. React uses onValueChange instead."
+        }
+      ],
       "dioxus": {
         "available": true,
         "crate": "lumen-dioxus",
-        "description": "A row of star buttons named `Rate {star} out of {max}`.",
+        "description": "A row of stars that works as one radio group: a click or an arrow key selects a star.",
         "docsUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/data.md#rating",
-        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut rating = use_signal(|| 3.0);\n\n    rsx! {\n        Rating { value: rating(), on_value_change: move |next| rating.set(next) }\n    }\n}",
+        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut rating = use_signal(|| 3.0);\n\n    rsx! {\n        Rating {\n            aria_label: \"Your rating\",\n            value: rating(),\n            on_value_change: move |next| rating.set(next),\n        }\n    }\n}",
         "group": "data",
         "importStatement": "use lumen_dioxus::prelude::*;",
         "install": "cargo add lumen-dioxus",
@@ -65480,10 +65592,22 @@
             "type": "u32"
           },
           {
+            "default": "None",
+            "description": "Submits the score with a form",
+            "name": "name",
+            "type": "Option<String>"
+          },
+          {
             "default": "false",
-            "description": "Disables the stars",
+            "description": "Shows the score as an image that nobody can change",
             "name": "readonly",
             "type": "bool"
+          },
+          {
+            "default": "Rate {star} out of {max}",
+            "description": "Accessible name of each star",
+            "name": "star_label",
+            "type": "String"
           },
           {
             "default": "",
@@ -65493,7 +65617,7 @@
           }
         ],
         "rendererNotes": [
-          "Renderer notes: lumen-react renders the stars without behavior; lumen-dioxus sets the rating on click so it works without the web runtime. Identical on every renderer."
+          "Renderer notes: the horizontal arrow keys follow a `dir: \"rtl\"` attribute on the rating, because Dioxus can't read an inherited direction. A form reset does not restore `default_value`; reset through the controlled `value` prop."
         ],
         "setup": "Render `LumenStyles` once near the root, wrap the app in `LumenTheme`, and use the components from the prelude.",
         "sourceFile": "packages/dioxus/src/data/display.rs",
@@ -68087,6 +68211,12 @@
           "values": "string"
         },
         {
+          "attribute": "rejectedFilesLabel",
+          "defaultValue": "\"Files of other types were not added\"",
+          "description": "Localizes the message shown when a drop includes files that accept excludes. Elements uses rejected-files-label.",
+          "values": "string"
+        },
+        {
           "attribute": "label",
           "defaultValue": "\"Choose a file\"",
           "description": "Sets the visible upload action label.",
@@ -68117,7 +68247,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/file-upload.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {\n  class?: string | null\n  className?: string\n  label?: string\n  hint?: string\n  selectedFilesLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label = 'Choose a file or drag it here',\n  hint,\n  selectedFilesLabel = '{count} files selected',\n  id,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-file-upload'], classProp, className)\n---\n\n<label class:list={classList} data-ui-file-upload data-ui-selected-files-label={selectedFilesLabel} for={id}>\n  <input class=\"ui-file-upload__input\" data-ui-file-upload-input id={id} type=\"file\" {...passthrough} />\n  <Fragment set:html={renderLumenIconSvg('upload', { className: 'ui-file-upload__icon' })} />\n  <span class=\"ui-file-upload__prompt\">\n    <slot>{label}</slot>\n  </span>\n  {hint && <span class=\"ui-file-upload__hint\">{hint}</span>}\n  <span aria-live=\"polite\" class=\"ui-file-upload__files\" data-ui-file-upload-files></span>\n</label>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/file-upload.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {\n  class?: string | null\n  className?: string\n  label?: string\n  hint?: string\n  rejectedFilesLabel?: string\n  selectedFilesLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label = 'Choose a file or drag it here',\n  hint,\n  rejectedFilesLabel = 'Files of other types were not added',\n  selectedFilesLabel = '{count} files selected',\n  id,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-file-upload'], classProp, className)\n---\n\n<label\n  class:list={classList}\n  data-ui-file-upload\n  data-ui-rejected-files-label={rejectedFilesLabel}\n  data-ui-selected-files-label={selectedFilesLabel}\n  for={id}\n>\n  <input class=\"ui-file-upload__input\" data-ui-file-upload-input id={id} type=\"file\" {...passthrough} />\n  <Fragment set:html={renderLumenIconSvg('upload', { className: 'ui-file-upload__icon' })} />\n  <span class=\"ui-file-upload__prompt\">\n    <slot>{label}</slot>\n  </span>\n  {hint && <span class=\"ui-file-upload__hint\">{hint}</span>}\n  <span aria-live=\"polite\" class=\"ui-file-upload__files\" data-ui-file-upload-files></span>\n</label>\n",
       "category": "Forms",
       "collections": [],
       "contract": null,
@@ -68165,19 +68295,25 @@
               "type": "string"
             },
             {
+              "name": "rejectedFilesLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
               "name": "selectedFilesLabel",
               "optional": true,
               "type": "string"
             }
           ],
           "propsExtends": "Omit<HTMLAttributes<'input'>, 'type' | 'size'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/file-upload.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {\n  class?: string | null\n  className?: string\n  label?: string\n  hint?: string\n  selectedFilesLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label = 'Choose a file or drag it here',\n  hint,\n  selectedFilesLabel = '{count} files selected',\n  id,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-file-upload'], classProp, className)\n---\n\n<label class:list={classList} data-ui-file-upload data-ui-selected-files-label={selectedFilesLabel} for={id}>\n  <input class=\"ui-file-upload__input\" data-ui-file-upload-input id={id} type=\"file\" {...passthrough} />\n  <Fragment set:html={renderLumenIconSvg('upload', { className: 'ui-file-upload__icon' })} />\n  <span class=\"ui-file-upload__prompt\">\n    <slot>{label}</slot>\n  </span>\n  {hint && <span class=\"ui-file-upload__hint\">{hint}</span>}\n  <span aria-live=\"polite\" class=\"ui-file-upload__files\" data-ui-file-upload-files></span>\n</label>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/file-upload.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ninterface Props extends Omit<HTMLAttributes<'input'>, 'type' | 'size'> {\n  class?: string | null\n  className?: string\n  label?: string\n  hint?: string\n  rejectedFilesLabel?: string\n  selectedFilesLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  label = 'Choose a file or drag it here',\n  hint,\n  rejectedFilesLabel = 'Files of other types were not added',\n  selectedFilesLabel = '{count} files selected',\n  id,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-file-upload'], classProp, className)\n---\n\n<label\n  class:list={classList}\n  data-ui-file-upload\n  data-ui-rejected-files-label={rejectedFilesLabel}\n  data-ui-selected-files-label={selectedFilesLabel}\n  for={id}\n>\n  <input class=\"ui-file-upload__input\" data-ui-file-upload-input id={id} type=\"file\" {...passthrough} />\n  <Fragment set:html={renderLumenIconSvg('upload', { className: 'ui-file-upload__icon' })} />\n  <span class=\"ui-file-upload__prompt\">\n    <slot>{label}</slot>\n  </span>\n  {hint && <span class=\"ui-file-upload__hint\">{hint}</span>}\n  <span aria-live=\"polite\" class=\"ui-file-upload__files\" data-ui-file-upload-files></span>\n</label>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
             "data-ui-file-upload",
             "selectedFilesLabel",
+            "rejectedFilesLabel",
             "label",
             "hint",
             "accept, multiple, name",
@@ -68227,13 +68363,18 @@
               "type": "ReactNode"
             },
             {
+              "name": "rejectedFilesLabel",
+              "optional": true,
+              "type": "string"
+            },
+            {
               "name": "selectedFilesLabel",
               "optional": true,
               "type": "string"
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithRef<'input'>, 'type' | 'size' | 'value' | 'defaultValue'>",
-          "source": "export interface FileUploadProps\n  extends Omit<ComponentPropsWithRef<'input'>, 'type' | 'size' | 'value' | 'defaultValue'> {\n  hint?: ReactNode\n  inputClassName?: string\n  label?: ReactNode\n  selectedFilesLabel?: string\n}\n\nexport const FileUpload = ({\n  children,\n  className,\n  hint,\n  id,\n  inputClassName,\n  label = 'Choose a file or drag it here',\n  selectedFilesLabel = '{count} files selected',\n  onChange,\n  ref,\n  ...props\n}: FileUploadProps) => {\n  const generatedId = useId()\n  const inputId = id ?? `ui-file-upload-${generatedId.replaceAll(':', '')}`\n  const [selectedFiles, setSelectedFiles] = useState<string[]>([])\n  const inputRef = useRef<HTMLInputElement | null>(null)\n\n  // biome-ignore lint/correctness/useExhaustiveDependencies: the form prop changes which form resets the control.\n  useEffect(() => {\n    const owner = inputRef.current?.ownerDocument\n    let active = true\n\n    const reset = (event: Event): void => {\n      if (event.target !== inputRef.current?.form) return\n\n      queueMicrotask(() => {\n        if (active && !event.defaultPrevented) setSelectedFiles([])\n      })\n    }\n\n    owner?.addEventListener('reset', reset)\n\n    return () => {\n      active = false\n\n      owner?.removeEventListener('reset', reset)\n    }\n  }, [props.form])\n\n  const selectedFileText =\n    selectedFiles.length > 1\n      ? selectedFilesLabel.replaceAll('{count}', String(selectedFiles.length))\n      : (selectedFiles[0] ?? '')\n\n  return (\n    <label\n      className={composeClassName('ui-file-upload', className)}\n      data-state={selectedFiles.length > 0 ? 'selected' : 'idle'}\n      data-ui-file-upload\n      htmlFor={inputId}\n    >\n      <input\n        className={composeClassName('ui-file-upload__input', inputClassName)}\n        data-ui-file-upload-input\n        id={inputId}\n        onChange={event => {\n          setSelectedFiles([...(event.currentTarget.files ?? [])].map(file => file.name))\n\n          onChange?.(event)\n        }}\n        ref={element => {\n          inputRef.current = element\n\n          if (typeof ref === 'function') return ref(element)\n\n          if (ref) ref.current = element\n        }}\n        type=\"file\"\n        {...props}\n        defaultValue={undefined}\n        value={undefined}\n      />\n      {renderIconSvg(Upload, 'ui-icon__svg lucide-upload ui-file-upload__icon')}\n      <span className=\"ui-file-upload__prompt\">{children ?? label}</span>\n      {hint && <span className=\"ui-file-upload__hint\">{hint}</span>}\n      <span aria-live=\"polite\" className=\"ui-file-upload__files\" data-ui-file-upload-files>\n        {selectedFileText}\n      </span>\n    </label>\n  )\n}",
+          "source": "export interface FileUploadProps\n  extends Omit<ComponentPropsWithRef<'input'>, 'type' | 'size' | 'value' | 'defaultValue'> {\n  hint?: ReactNode\n  inputClassName?: string\n  label?: ReactNode\n  /** Announced when a drop includes files that `accept` excludes. */\n  rejectedFilesLabel?: string\n  selectedFilesLabel?: string\n}\n\nexport const FileUpload = ({\n  children,\n  className,\n  hint,\n  id,\n  inputClassName,\n  label = 'Choose a file or drag it here',\n  rejectedFilesLabel = 'Files of other types were not added',\n  selectedFilesLabel = '{count} files selected',\n  onChange,\n  ref,\n  ...props\n}: FileUploadProps) => {\n  const generatedId = useId()\n  const inputId = id ?? `ui-file-upload-${generatedId.replaceAll(':', '')}`\n  const [selectedFiles, setSelectedFiles] = useState<string[]>([])\n  const [dragging, setDragging] = useState(false)\n  const [rejected, setRejected] = useState(false)\n  const inputRef = useRef<HTMLInputElement | null>(null)\n\n  // biome-ignore lint/correctness/useExhaustiveDependencies: the form prop changes which form resets the control.\n  useEffect(() => {\n    const owner = inputRef.current?.ownerDocument\n    let active = true\n\n    const reset = (event: Event): void => {\n      if (event.target !== inputRef.current?.form) return\n\n      queueMicrotask(() => {\n        if (!active || event.defaultPrevented) return\n\n        setSelectedFiles([])\n\n        setRejected(false)\n      })\n    }\n\n    owner?.addEventListener('reset', reset)\n\n    return () => {\n      active = false\n\n      owner?.removeEventListener('reset', reset)\n    }\n  }, [props.form])\n\n  const selectedFileText =\n    selectedFiles.length > 1\n      ? selectedFilesLabel.replaceAll('{count}', String(selectedFiles.length))\n      : (selectedFiles[0] ?? '')\n\n  const selectionState = selectedFiles.length > 0 ? 'selected' : 'idle'\n\n  const isBlocked = (event: DragEvent<HTMLLabelElement>): boolean =>\n    !inputRef.current || blockLumenDisabledFileDrag(inputRef.current, event.nativeEvent)\n\n  return (\n    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: dropping files is a pointer shortcut; the file input inside is the keyboard path.\n    <label\n      className={composeClassName('ui-file-upload', className)}\n      data-state={dragging ? 'drag-over' : selectionState}\n      data-ui-file-upload\n      htmlFor={inputId}\n      onDragLeave={event => {\n        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return\n\n        setDragging(false)\n      }}\n      onDragOver={event => {\n        if (isBlocked(event)) return\n\n        event.preventDefault()\n\n        setDragging(true)\n      }}\n      onDrop={event => {\n        setDragging(false)\n\n        if (event.defaultPrevented || !inputRef.current || isBlocked(event)) return\n\n        event.preventDefault()\n\n        setRejected(dropLumenFiles(inputRef.current, event.dataTransfer.files).rejected)\n      }}\n    >\n      <input\n        className={composeClassName('ui-file-upload__input', inputClassName)}\n        data-ui-file-upload-input\n        id={inputId}\n        onChange={event => {\n          setSelectedFiles([...(event.currentTarget.files ?? [])].map(file => file.name))\n\n          setRejected(false)\n\n          onChange?.(event)\n        }}\n        ref={element => {\n          inputRef.current = element\n\n          if (typeof ref === 'function') return ref(element)\n\n          if (ref) ref.current = element\n        }}\n        type=\"file\"\n        {...props}\n        defaultValue={undefined}\n        value={undefined}\n      />\n      {renderIconSvg(Upload, 'ui-icon__svg lucide-upload ui-file-upload__icon')}\n      <span className=\"ui-file-upload__prompt\">{children ?? label}</span>\n      {hint && <span className=\"ui-file-upload__hint\">{hint}</span>}\n      <span aria-live=\"polite\" className=\"ui-file-upload__files\" data-ui-file-upload-files>\n        {[selectedFileText, rejected && rejectedFilesLabel].filter(Boolean).join('. ')}\n      </span>\n    </label>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -68276,6 +68417,11 @@
         },
         {
           "name": "hint",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "rejectedFilesLabel",
           "optional": true,
           "type": "string"
         },
@@ -68969,8 +69115,8 @@
         },
         {
           "attribute": "name",
-          "defaultValue": "-",
-          "description": "Sets the submitted form field name.",
+          "defaultValue": "\"segmented\"",
+          "description": "Sets the submitted form field name. Give each control in a form its own name.",
           "values": "string"
         },
         {
@@ -70602,7 +70748,7 @@
         {
           "attribute": "name",
           "defaultValue": "-",
-          "description": "Sets the submitted values field name.",
+          "description": "Submits one value per selected item under this name. A form reset restores the initial arrangement.",
           "values": "string"
         },
         {
@@ -70630,7 +70776,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/transfer.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\nimport Button from './Button.astro'\nimport Checkbox from './Checkbox.astro'\nimport Icon from './Icon.astro'\n\ninterface TransferItem {\n  key: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  emptyLabel?: string\n  items?: TransferItem[]\n  name?: string\n  sourceTitle?: string\n  targetItems?: TransferItem[]\n  targetTitle?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  emptyLabel = 'No items',\n  items = [],\n  name,\n  sourceTitle = 'Available',\n  targetItems = [],\n  targetTitle = 'Selected',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-transfer'], classProp, className)\nconst baseId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-transfer')\nconst sourceTitleId = `${baseId}-source-title`\nconst targetTitleId = `${baseId}-target-title`\n---\n\n<div class:list={classList} data-ui-transfer data-ui-transfer-name={name} {...passthrough}>\n  <div class=\"ui-transfer__panel\">\n    <p class=\"ui-transfer__title\" id={sourceTitleId}>{sourceTitle}</p>\n    <ul aria-labelledby={sourceTitleId} class=\"ui-transfer__list\" data-side=\"source\" data-ui-transfer-list>\n      {items.map(item => (\n        <li class=\"ui-transfer__item\">\n          <label class=\"ui-transfer__option\">\n            <Checkbox data-ui-transfer-item value={item.key} />\n            <span>{item.label}</span>\n          </label>\n        </li>\n      ))}\n    </ul>\n    <p class=\"ui-transfer__empty\" data-ui-transfer-empty=\"source\" hidden={items.length > 0}>{emptyLabel}</p>\n  </div>\n  <div class=\"ui-transfer__controls\">\n    <Button\n      aria-label={`Move to ${targetTitle}`}\n      variant=\"outline\" size=\"icon\"\n      data-ui-transfer-move=\"target\"\n      type=\"button\"\n    >\n      <Icon name=\"chevron-right\" />\n    </Button>\n    <Button\n      aria-label={`Move to ${sourceTitle}`}\n      variant=\"outline\" size=\"icon\"\n      data-ui-transfer-move=\"source\"\n      type=\"button\"\n    >\n      <Icon name=\"chevron-left\" />\n    </Button>\n  </div>\n  <div class=\"ui-transfer__panel\">\n    <p class=\"ui-transfer__title\" id={targetTitleId}>{targetTitle}</p>\n    <ul aria-labelledby={targetTitleId} class=\"ui-transfer__list\" data-side=\"target\" data-ui-transfer-list>\n      {targetItems.map(item => (\n        <li class=\"ui-transfer__item\">\n          <label class=\"ui-transfer__option\">\n            <Checkbox data-ui-transfer-item value={item.key} />\n            <span>{item.label}</span>\n          </label>\n        </li>\n      ))}\n    </ul>\n    <p class=\"ui-transfer__empty\" data-ui-transfer-empty=\"target\" hidden={targetItems.length > 0}>{emptyLabel}</p>\n  </div>\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/transfer.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\nimport Button from './Button.astro'\nimport Checkbox from './Checkbox.astro'\nimport Icon from './Icon.astro'\n\ninterface TransferItem {\n  key: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  emptyLabel?: string\n  items?: TransferItem[]\n  name?: string\n  sourceTitle?: string\n  targetItems?: TransferItem[]\n  targetTitle?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  emptyLabel = 'No items',\n  items = [],\n  name,\n  sourceTitle = 'Available',\n  targetItems = [],\n  targetTitle = 'Selected',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-transfer'], classProp, className)\nconst baseId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-transfer')\nconst sourceTitleId = `${baseId}-source-title`\nconst targetTitleId = `${baseId}-target-title`\n---\n\n<div class:list={classList} data-ui-transfer data-ui-transfer-name={name} {...passthrough}>\n  <div class=\"ui-transfer__panel\">\n    <p class=\"ui-transfer__title\" id={sourceTitleId}>{sourceTitle}</p>\n    <ul aria-labelledby={sourceTitleId} class=\"ui-transfer__list\" data-side=\"source\" data-ui-transfer-list>\n      {items.map(item => (\n        <li class=\"ui-transfer__item\">\n          <label class=\"ui-transfer__option\">\n            <Checkbox data-ui-transfer-item value={item.key} />\n            <span>{item.label}</span>\n          </label>\n        </li>\n      ))}\n    </ul>\n    <p class=\"ui-transfer__empty\" data-ui-transfer-empty=\"source\" hidden={items.length > 0}>{emptyLabel}</p>\n  </div>\n  <div class=\"ui-transfer__controls\">\n    <Button\n      aria-label={`Move to ${targetTitle}`}\n      variant=\"outline\" size=\"icon\"\n      data-ui-transfer-move=\"target\"\n      type=\"button\"\n    >\n      <Icon name=\"chevron-right\" />\n    </Button>\n    <Button\n      aria-label={`Move to ${sourceTitle}`}\n      variant=\"outline\" size=\"icon\"\n      data-ui-transfer-move=\"source\"\n      type=\"button\"\n    >\n      <Icon name=\"chevron-left\" />\n    </Button>\n  </div>\n  <div class=\"ui-transfer__panel\">\n    <p class=\"ui-transfer__title\" id={targetTitleId}>{targetTitle}</p>\n    <ul aria-labelledby={targetTitleId} class=\"ui-transfer__list\" data-side=\"target\" data-ui-transfer-list>\n      {targetItems.map(item => (\n        <li class=\"ui-transfer__item\">\n          <label class=\"ui-transfer__option\">\n            <Checkbox data-ui-transfer-item value={item.key} />\n            <span>{item.label}</span>\n          </label>\n        </li>\n      ))}\n    </ul>\n    <p class=\"ui-transfer__empty\" data-ui-transfer-empty=\"target\" hidden={targetItems.length > 0}>{emptyLabel}</p>\n  </div>\n  {name && (\n    <span data-ui-transfer-values hidden>\n      {targetItems.map(item => <input name={name} type=\"hidden\" value={item.key} />)}\n    </span>\n  )}\n</div>\n",
       "category": "Forms",
       "collections": [
         "Lists and bulk actions"
@@ -70701,7 +70847,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/transfer.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\nimport Button from './Button.astro'\nimport Checkbox from './Checkbox.astro'\nimport Icon from './Icon.astro'\n\ninterface TransferItem {\n  key: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  emptyLabel?: string\n  items?: TransferItem[]\n  name?: string\n  sourceTitle?: string\n  targetItems?: TransferItem[]\n  targetTitle?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  emptyLabel = 'No items',\n  items = [],\n  name,\n  sourceTitle = 'Available',\n  targetItems = [],\n  targetTitle = 'Selected',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-transfer'], classProp, className)\nconst baseId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-transfer')\nconst sourceTitleId = `${baseId}-source-title`\nconst targetTitleId = `${baseId}-target-title`\n---\n\n<div class:list={classList} data-ui-transfer data-ui-transfer-name={name} {...passthrough}>\n  <div class=\"ui-transfer__panel\">\n    <p class=\"ui-transfer__title\" id={sourceTitleId}>{sourceTitle}</p>\n    <ul aria-labelledby={sourceTitleId} class=\"ui-transfer__list\" data-side=\"source\" data-ui-transfer-list>\n      {items.map(item => (\n        <li class=\"ui-transfer__item\">\n          <label class=\"ui-transfer__option\">\n            <Checkbox data-ui-transfer-item value={item.key} />\n            <span>{item.label}</span>\n          </label>\n        </li>\n      ))}\n    </ul>\n    <p class=\"ui-transfer__empty\" data-ui-transfer-empty=\"source\" hidden={items.length > 0}>{emptyLabel}</p>\n  </div>\n  <div class=\"ui-transfer__controls\">\n    <Button\n      aria-label={`Move to ${targetTitle}`}\n      variant=\"outline\" size=\"icon\"\n      data-ui-transfer-move=\"target\"\n      type=\"button\"\n    >\n      <Icon name=\"chevron-right\" />\n    </Button>\n    <Button\n      aria-label={`Move to ${sourceTitle}`}\n      variant=\"outline\" size=\"icon\"\n      data-ui-transfer-move=\"source\"\n      type=\"button\"\n    >\n      <Icon name=\"chevron-left\" />\n    </Button>\n  </div>\n  <div class=\"ui-transfer__panel\">\n    <p class=\"ui-transfer__title\" id={targetTitleId}>{targetTitle}</p>\n    <ul aria-labelledby={targetTitleId} class=\"ui-transfer__list\" data-side=\"target\" data-ui-transfer-list>\n      {targetItems.map(item => (\n        <li class=\"ui-transfer__item\">\n          <label class=\"ui-transfer__option\">\n            <Checkbox data-ui-transfer-item value={item.key} />\n            <span>{item.label}</span>\n          </label>\n        </li>\n      ))}\n    </ul>\n    <p class=\"ui-transfer__empty\" data-ui-transfer-empty=\"target\" hidden={targetItems.length > 0}>{emptyLabel}</p>\n  </div>\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/transfer.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\nimport { createLumenAstroRenderId } from '../internal/render-id'\n\nimport Button from './Button.astro'\nimport Checkbox from './Checkbox.astro'\nimport Icon from './Icon.astro'\n\ninterface TransferItem {\n  key: string\n  label: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  emptyLabel?: string\n  items?: TransferItem[]\n  name?: string\n  sourceTitle?: string\n  targetItems?: TransferItem[]\n  targetTitle?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  emptyLabel = 'No items',\n  items = [],\n  name,\n  sourceTitle = 'Available',\n  targetItems = [],\n  targetTitle = 'Selected',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-transfer'], classProp, className)\nconst baseId = Astro.props.id || createLumenAstroRenderId(Astro.request, 'ui-transfer')\nconst sourceTitleId = `${baseId}-source-title`\nconst targetTitleId = `${baseId}-target-title`\n---\n\n<div class:list={classList} data-ui-transfer data-ui-transfer-name={name} {...passthrough}>\n  <div class=\"ui-transfer__panel\">\n    <p class=\"ui-transfer__title\" id={sourceTitleId}>{sourceTitle}</p>\n    <ul aria-labelledby={sourceTitleId} class=\"ui-transfer__list\" data-side=\"source\" data-ui-transfer-list>\n      {items.map(item => (\n        <li class=\"ui-transfer__item\">\n          <label class=\"ui-transfer__option\">\n            <Checkbox data-ui-transfer-item value={item.key} />\n            <span>{item.label}</span>\n          </label>\n        </li>\n      ))}\n    </ul>\n    <p class=\"ui-transfer__empty\" data-ui-transfer-empty=\"source\" hidden={items.length > 0}>{emptyLabel}</p>\n  </div>\n  <div class=\"ui-transfer__controls\">\n    <Button\n      aria-label={`Move to ${targetTitle}`}\n      variant=\"outline\" size=\"icon\"\n      data-ui-transfer-move=\"target\"\n      type=\"button\"\n    >\n      <Icon name=\"chevron-right\" />\n    </Button>\n    <Button\n      aria-label={`Move to ${sourceTitle}`}\n      variant=\"outline\" size=\"icon\"\n      data-ui-transfer-move=\"source\"\n      type=\"button\"\n    >\n      <Icon name=\"chevron-left\" />\n    </Button>\n  </div>\n  <div class=\"ui-transfer__panel\">\n    <p class=\"ui-transfer__title\" id={targetTitleId}>{targetTitle}</p>\n    <ul aria-labelledby={targetTitleId} class=\"ui-transfer__list\" data-side=\"target\" data-ui-transfer-list>\n      {targetItems.map(item => (\n        <li class=\"ui-transfer__item\">\n          <label class=\"ui-transfer__option\">\n            <Checkbox data-ui-transfer-item value={item.key} />\n            <span>{item.label}</span>\n          </label>\n        </li>\n      ))}\n    </ul>\n    <p class=\"ui-transfer__empty\" data-ui-transfer-empty=\"target\" hidden={targetItems.length > 0}>{emptyLabel}</p>\n  </div>\n  {name && (\n    <span data-ui-transfer-values hidden>\n      {targetItems.map(item => <input name={name} type=\"hidden\" value={item.key} />)}\n    </span>\n  )}\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -71284,16 +71430,22 @@
           "values": "string"
         },
         {
-          "attribute": "value, defaultValue, onValueChange",
-          "defaultValue": "unselected",
-          "description": "React supports controlled or uncontrolled node selection, keyboard navigation, and named form submission.",
-          "values": "React string selection state"
+          "attribute": "value",
+          "defaultValue": "-",
+          "description": "Sets the initial selection in Astro and controls it in React. A form reset restores the initial selection.",
+          "values": "string"
+        },
+        {
+          "attribute": "defaultValue, onValueChange",
+          "defaultValue": "-",
+          "description": "Sets the initial selection and reports changes in React.",
+          "values": "string, (value: string) => void (React)"
         },
         {
           "attribute": "disabled, treeData[].disabled",
           "defaultValue": "false",
           "description": "Disables the control or a node and its descendants. Disabled controls do not submit a form value.",
-          "values": "boolean (React)"
+          "values": "boolean"
         },
         {
           "attribute": "class, className",
@@ -71308,7 +71460,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tree-select.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TreeNode {\n  children?: TreeNode[]\n  label: string\n  value: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  name?: string\n  placeholder?: string\n  treeData?: TreeNode[]\n}\n\nconst { class: classProp = '', className = '', name, placeholder = 'Select…', treeData = [], ...rest } = Astro.props\n\nconst flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number; label: string; value: string }[] = []) => {\n  for (const node of nodes) {\n    acc.push({ depth, label: node.label, value: node.value })\n\n    if (node.children && node.children.length > 0) {\n      flatten(node.children, depth + 1, acc)\n    }\n  }\n\n  return acc\n}\n\nconst rows = flatten(treeData)\nconst panelId = `ui-tree-select-${crypto.randomUUID()}-panel`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-tree-select'], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popover data-ui-tree-select {...passthrough}>\n  <button\n    aria-controls={panelId}\n    aria-expanded=\"false\"\n    aria-haspopup=\"tree\"\n    class=\"ui-select ui-select__trigger ui-tree-select__trigger\"\n    data-ui-trigger\n    type=\"button\"\n  >\n    <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>{placeholder}</span>\n  </button>\n  <div class=\"ui-tree-select__panel\" data-ui-panel hidden id={panelId}>\n    <div aria-label={placeholder} class=\"ui-tree-select__tree\" role=\"tree\">\n      {rows.map(row => (\n        <button\n          aria-level={row.depth + 1}\n          aria-selected=\"false\"\n          class=\"ui-tree-select__option\"\n          data-value={row.value}\n          role=\"treeitem\"\n          style={`--ui-tree-depth:${row.depth}`}\n          type=\"button\"\n        >\n          {row.label}\n        </button>\n      ))}\n    </div>\n    <slot />\n  </div>\n  {name && <input data-ui-tree-select-input name={name} type=\"hidden\" />}\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tree-select.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TreeNode {\n  children?: TreeNode[]\n  disabled?: boolean\n  label: string\n  value: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  disabled?: boolean\n  name?: string\n  placeholder?: string\n  treeData?: TreeNode[]\n  value?: string\n}\n\ninterface TreeRow {\n  depth: number\n  disabled: boolean\n  label: string\n  value: string\n}\n\nconst {\n  'aria-label': ariaLabel,\n  'aria-labelledby': ariaLabelledby,\n  class: classProp = '',\n  className = '',\n  disabled = false,\n  name,\n  placeholder = 'Select…',\n  treeData = [],\n  value,\n  ...rest\n} = Astro.props\n\nconst flatten = (nodes: TreeNode[], depth = 0, acc: TreeRow[] = [], parentDisabled = false) => {\n  for (const node of nodes) {\n    const nodeDisabled = parentDisabled || node.disabled === true\n\n    acc.push({ depth, disabled: nodeDisabled, label: node.label, value: node.value })\n\n    if (node.children && node.children.length > 0) {\n      flatten(node.children, depth + 1, acc, nodeDisabled)\n    }\n  }\n\n  return acc\n}\n\nconst rows = flatten(treeData)\nconst selected = rows.find(row => row.value === value)\nconst panelId = `ui-tree-select-${crypto.randomUUID()}-panel`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-tree-select'], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popover data-ui-tree-select {...passthrough}>\n  <button\n    aria-controls={panelId}\n    aria-expanded=\"false\"\n    aria-haspopup=\"tree\"\n    aria-label={ariaLabel}\n    aria-labelledby={ariaLabelledby}\n    class=\"ui-select ui-select__trigger ui-tree-select__trigger\"\n    data-ui-trigger\n    disabled={disabled}\n    type=\"button\"\n  >\n    <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>{selected?.label ?? placeholder}</span>\n  </button>\n  <div class=\"ui-tree-select__panel\" data-ui-panel hidden id={panelId}>\n    <div\n      aria-label={ariaLabel ?? placeholder}\n      aria-labelledby={ariaLabelledby}\n      class=\"ui-tree-select__tree\"\n      role=\"tree\"\n    >\n      {rows.map(row => (\n        <button\n          aria-level={row.depth + 1}\n          aria-selected={row === selected ? 'true' : 'false'}\n          class=\"ui-tree-select__option\"\n          data-active={row === selected ? 'true' : 'false'}\n          data-value={row.value}\n          disabled={disabled || row.disabled}\n          role=\"treeitem\"\n          style={`--ui-tree-depth:${row.depth}`}\n          type=\"button\"\n        >\n          {row.label}\n        </button>\n      ))}\n    </div>\n    <slot />\n  </div>\n  {name && (\n    <input\n      data-ui-tree-select-input\n      disabled={disabled}\n      name={name}\n      type=\"hidden\"\n      value={selected?.value ?? ''}\n    />\n  )}\n</div>\n",
       "category": "Forms",
       "collections": [
         "Selection controls"
@@ -71348,6 +71500,11 @@
               "type": "string"
             },
             {
+              "name": "disabled",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "name",
               "optional": true,
               "type": "string"
@@ -71361,10 +71518,15 @@
               "name": "treeData",
               "optional": true,
               "type": "TreeNode[]"
+            },
+            {
+              "name": "value",
+              "optional": true,
+              "type": "string"
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tree-select.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TreeNode {\n  children?: TreeNode[]\n  label: string\n  value: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  name?: string\n  placeholder?: string\n  treeData?: TreeNode[]\n}\n\nconst { class: classProp = '', className = '', name, placeholder = 'Select…', treeData = [], ...rest } = Astro.props\n\nconst flatten = (nodes: TreeNode[], depth = 0, acc: { depth: number; label: string; value: string }[] = []) => {\n  for (const node of nodes) {\n    acc.push({ depth, label: node.label, value: node.value })\n\n    if (node.children && node.children.length > 0) {\n      flatten(node.children, depth + 1, acc)\n    }\n  }\n\n  return acc\n}\n\nconst rows = flatten(treeData)\nconst panelId = `ui-tree-select-${crypto.randomUUID()}-panel`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-tree-select'], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popover data-ui-tree-select {...passthrough}>\n  <button\n    aria-controls={panelId}\n    aria-expanded=\"false\"\n    aria-haspopup=\"tree\"\n    class=\"ui-select ui-select__trigger ui-tree-select__trigger\"\n    data-ui-trigger\n    type=\"button\"\n  >\n    <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>{placeholder}</span>\n  </button>\n  <div class=\"ui-tree-select__panel\" data-ui-panel hidden id={panelId}>\n    <div aria-label={placeholder} class=\"ui-tree-select__tree\" role=\"tree\">\n      {rows.map(row => (\n        <button\n          aria-level={row.depth + 1}\n          aria-selected=\"false\"\n          class=\"ui-tree-select__option\"\n          data-value={row.value}\n          role=\"treeitem\"\n          style={`--ui-tree-depth:${row.depth}`}\n          type=\"button\"\n        >\n          {row.label}\n        </button>\n      ))}\n    </div>\n    <slot />\n  </div>\n  {name && <input data-ui-tree-select-input name={name} type=\"hidden\" />}\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tree-select.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface TreeNode {\n  children?: TreeNode[]\n  disabled?: boolean\n  label: string\n  value: string\n}\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  disabled?: boolean\n  name?: string\n  placeholder?: string\n  treeData?: TreeNode[]\n  value?: string\n}\n\ninterface TreeRow {\n  depth: number\n  disabled: boolean\n  label: string\n  value: string\n}\n\nconst {\n  'aria-label': ariaLabel,\n  'aria-labelledby': ariaLabelledby,\n  class: classProp = '',\n  className = '',\n  disabled = false,\n  name,\n  placeholder = 'Select…',\n  treeData = [],\n  value,\n  ...rest\n} = Astro.props\n\nconst flatten = (nodes: TreeNode[], depth = 0, acc: TreeRow[] = [], parentDisabled = false) => {\n  for (const node of nodes) {\n    const nodeDisabled = parentDisabled || node.disabled === true\n\n    acc.push({ depth, disabled: nodeDisabled, label: node.label, value: node.value })\n\n    if (node.children && node.children.length > 0) {\n      flatten(node.children, depth + 1, acc, nodeDisabled)\n    }\n  }\n\n  return acc\n}\n\nconst rows = flatten(treeData)\nconst selected = rows.find(row => row.value === value)\nconst panelId = `ui-tree-select-${crypto.randomUUID()}-panel`\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-tree-select'], classProp, className)\n---\n\n<div class:list={classList} data-surface=\"default\" data-ui-popover data-ui-tree-select {...passthrough}>\n  <button\n    aria-controls={panelId}\n    aria-expanded=\"false\"\n    aria-haspopup=\"tree\"\n    aria-label={ariaLabel}\n    aria-labelledby={ariaLabelledby}\n    class=\"ui-select ui-select__trigger ui-tree-select__trigger\"\n    data-ui-trigger\n    disabled={disabled}\n    type=\"button\"\n  >\n    <span data-ui-tree-select-placeholder={placeholder} data-ui-tree-select-value>{selected?.label ?? placeholder}</span>\n  </button>\n  <div class=\"ui-tree-select__panel\" data-ui-panel hidden id={panelId}>\n    <div\n      aria-label={ariaLabel ?? placeholder}\n      aria-labelledby={ariaLabelledby}\n      class=\"ui-tree-select__tree\"\n      role=\"tree\"\n    >\n      {rows.map(row => (\n        <button\n          aria-level={row.depth + 1}\n          aria-selected={row === selected ? 'true' : 'false'}\n          class=\"ui-tree-select__option\"\n          data-active={row === selected ? 'true' : 'false'}\n          data-value={row.value}\n          disabled={disabled || row.disabled}\n          role=\"treeitem\"\n          style={`--ui-tree-depth:${row.depth}`}\n          type=\"button\"\n        >\n          {row.label}\n        </button>\n      ))}\n    </div>\n    <slot />\n  </div>\n  {name && (\n    <input\n      data-ui-tree-select-input\n      disabled={disabled}\n      name={name}\n      type=\"hidden\"\n      value={selected?.value ?? ''}\n    />\n  )}\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -71492,6 +71654,11 @@
           "type": "string"
         },
         {
+          "name": "disabled",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
           "name": "name",
           "optional": true,
           "type": "string"
@@ -71505,6 +71672,11 @@
           "name": "treeData",
           "optional": true,
           "type": "TreeNode[]"
+        },
+        {
+          "name": "value",
+          "optional": true,
+          "type": "string"
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
@@ -71585,7 +71757,7 @@
         {
           "attribute": "trigger",
           "defaultValue": "\"@\"",
-          "description": "Sets the character that opens suggestions.",
+          "description": "Sets the text that opens suggestions. Names can use letters, digits, _ and - in any script. An @ inside an email address opens nothing.",
           "values": "string"
         },
         {
@@ -71761,7 +71933,7 @@
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'>",
-          "source": "export interface MentionsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {\n  defaultValue?: string\n  label?: string\n  name?: string\n  onValueChange?: (value: string) => void\n  options?: SelectOption[]\n  placeholder?: string\n  trigger?: string\n  value?: string\n}\n\nexport const Mentions = ({\n  className,\n  defaultValue = '',\n  label = 'Mentions',\n  name,\n  onValueChange,\n  options = emptyOptions,\n  placeholder,\n  trigger = '@',\n  value,\n  ...props\n}: MentionsProps) => {\n  const generatedId = useId()\n  const inputRef = useRef<HTMLTextAreaElement>(null)\n  const pendingCaretRef = useRef<{ position: number; value: string } | null>(null)\n  const [activeIndex, setActiveIndex] = useState(-1)\n  const [internalValue, setInternalValue] = useState(defaultValue)\n  const [query, setQuery] = useState<string | null>(null)\n  const currentValue = value ?? internalValue\n\n  useLayoutEffect(() => {\n    const pending = pendingCaretRef.current\n    const input = inputRef.current\n\n    if (!pending) return\n\n    pendingCaretRef.current = null\n\n    if (!input || currentValue !== pending.value) return\n\n    input.focus()\n\n    input.setSelectionRange(pending.position, pending.position)\n  }, [currentValue])\n\n  const listId = `ui-mentions-${generatedId}-list`\n  const escapedTrigger = trigger.replaceAll(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&')\n  const normalizedOptions = options.map(normalizeOption)\n\n  const visibleOptions =\n    query === null ? [] : normalizedOptions.filter(option => option.value.toLowerCase().startsWith(query))\n\n  const expanded = visibleOptions.length > 0\n\n  const resolvedActiveIndex = expanded ? Math.min(Math.max(activeIndex, 0), visibleOptions.length - 1) : -1\n\n  const activeOption = visibleOptions[resolvedActiveIndex]\n\n  const setNextValue = (nextValue: string): void => {\n    if (value === undefined) setInternalValue(nextValue)\n\n    onValueChange?.(nextValue)\n  }\n\n  const closeList = (): void => {\n    setQuery(null)\n\n    setActiveIndex(-1)\n  }\n\n  const insertMention = (mention: string): void => {\n    const caret = inputRef.current?.selectionStart ?? currentValue.length\n\n    const before = currentValue.slice(0, caret).replace(new RegExp(`${escapedTrigger}\\\\w*$`), `${trigger}${mention} `)\n\n    const nextValue = before + currentValue.slice(caret)\n\n    pendingCaretRef.current = { position: before.length, value: nextValue }\n\n    setNextValue(nextValue)\n\n    closeList()\n  }\n\n  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {\n    if (ignoresMentionsKeyboard(event)) return\n\n    if (event.key === 'Escape' && expanded) {\n      event.preventDefault()\n\n      closeList()\n\n      return\n    }\n\n    if (expanded && isMentionsNavKey(event.key)) {\n      event.preventDefault()\n\n      setActiveIndex(current => {\n        if (event.key === 'Home') return 0\n\n        if (event.key === 'End') return visibleOptions.length - 1\n\n        if (event.key === 'ArrowDown') return (current + 1) % visibleOptions.length\n\n        return (current - 1 + visibleOptions.length) % visibleOptions.length\n      })\n\n      return\n    }\n\n    if (event.key === 'Enter' && activeOption) {\n      event.preventDefault()\n\n      insertMention(activeOption.value)\n    }\n  }\n\n  return (\n    <div\n      className={composeClassName('ui-mentions', className)}\n      data-ui-mentions\n      data-ui-mentions-trigger={trigger}\n      {...props}\n    >\n      <textarea\n        aria-activedescendant={activeOption ? `${listId}-option-${resolvedActiveIndex}` : undefined}\n        aria-autocomplete=\"list\"\n        aria-controls={listId}\n        aria-expanded={expanded}\n        aria-label={label}\n        className=\"ui-textarea ui-mentions__input\"\n        data-ui-mentions-input\n        name={name}\n        onBlur={() => {\n          pendingCaretRef.current = null\n\n          closeList()\n        }}\n        onChange={event => {\n          pendingCaretRef.current = null\n\n          const nextValue = event.currentTarget.value\n\n          const match = new RegExp(`${escapedTrigger}(\\\\w*)$`).exec(\n            nextValue.slice(0, event.currentTarget.selectionStart)\n          )\n\n          const nextQuery = match ? (match[1] ?? '').toLowerCase() : null\n\n          setNextValue(nextValue)\n\n          setQuery(nextQuery)\n\n          setActiveIndex(nextQuery === null ? -1 : 0)\n        }}\n        onKeyDown={handleKeyDown}\n        placeholder={placeholder}\n        ref={inputRef}\n        role=\"combobox\"\n        rows={3}\n        value={currentValue}\n      />\n      {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the mentions list markup is shared with the Astro runtime; its options are buttons. */}\n      <ul className=\"ui-mentions__list\" data-ui-mentions-list hidden={!expanded} id={listId} role=\"listbox\">\n        {visibleOptions.map((option, index) => (\n          <li key={option.value}>\n            <button\n              aria-selected={index === resolvedActiveIndex}\n              className=\"ui-mentions__option\"\n              data-ui-mentions-option\n              data-value={option.value}\n              id={`${listId}-option-${index}`}\n              onClick={() => {\n                insertMention(option.value)\n              }}\n              onMouseDown={event => {\n                event.preventDefault()\n              }}\n              role=\"option\"\n              tabIndex={-1}\n              type=\"button\"\n            >\n              {option.label}\n            </button>\n          </li>\n        ))}\n      </ul>\n    </div>\n  )\n}",
+          "source": "export interface MentionsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'onChange'> {\n  defaultValue?: string\n  label?: string\n  name?: string\n  onValueChange?: (value: string) => void\n  options?: SelectOption[]\n  placeholder?: string\n  trigger?: string\n  value?: string\n}\n\nexport const Mentions = ({\n  className,\n  defaultValue = '',\n  label = 'Mentions',\n  name,\n  onValueChange,\n  options = emptyOptions,\n  placeholder,\n  trigger = '@',\n  value,\n  ...props\n}: MentionsProps) => {\n  const generatedId = useId()\n  const inputRef = useRef<HTMLTextAreaElement>(null)\n  const pendingCaretRef = useRef<{ position: number; value: string } | null>(null)\n  const [activeIndex, setActiveIndex] = useState(-1)\n  const [internalValue, setInternalValue] = useState(defaultValue)\n  const [query, setQuery] = useState<string | null>(null)\n  const currentValue = value ?? internalValue\n\n  useLayoutEffect(() => {\n    const pending = pendingCaretRef.current\n    const input = inputRef.current\n\n    if (!pending) return\n\n    pendingCaretRef.current = null\n\n    if (!input || currentValue !== pending.value) return\n\n    input.focus()\n\n    input.setSelectionRange(pending.position, pending.position)\n  }, [currentValue])\n\n  const listId = `ui-mentions-${generatedId}-list`\n  const normalizedOptions = options.map(normalizeOption)\n\n  const visibleOptions =\n    query === null ? [] : normalizedOptions.filter(option => option.value.toLowerCase().startsWith(query))\n\n  const expanded = visibleOptions.length > 0\n\n  const resolvedActiveIndex = expanded ? Math.min(Math.max(activeIndex, 0), visibleOptions.length - 1) : -1\n\n  const activeOption = visibleOptions[resolvedActiveIndex]\n\n  const setNextValue = (nextValue: string): void => {\n    if (value === undefined) setInternalValue(nextValue)\n\n    onValueChange?.(nextValue)\n  }\n\n  const closeList = (): void => {\n    setQuery(null)\n\n    setActiveIndex(-1)\n  }\n\n  const insertMention = (mention: string): void => {\n    const caret = inputRef.current?.selectionStart ?? currentValue.length\n\n    const next = insertLumenMention(currentValue, caret, trigger, mention)\n\n    pendingCaretRef.current = { position: next.caret, value: next.text }\n\n    setNextValue(next.text)\n\n    closeList()\n  }\n\n  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {\n    if (ignoresMentionsKeyboard(event)) return\n\n    if (event.key === 'Escape' && expanded) {\n      event.preventDefault()\n\n      closeList()\n\n      return\n    }\n\n    if (expanded && isMentionsNavKey(event.key)) {\n      event.preventDefault()\n\n      setActiveIndex(current => {\n        if (event.key === 'Home') return 0\n\n        if (event.key === 'End') return visibleOptions.length - 1\n\n        if (event.key === 'ArrowDown') return (current + 1) % visibleOptions.length\n\n        return (current - 1 + visibleOptions.length) % visibleOptions.length\n      })\n\n      return\n    }\n\n    if (event.key === 'Enter' && activeOption) {\n      event.preventDefault()\n\n      insertMention(activeOption.value)\n    }\n  }\n\n  return (\n    <div\n      className={composeClassName('ui-mentions', className)}\n      data-ui-mentions\n      data-ui-mentions-trigger={trigger}\n      {...props}\n    >\n      <textarea\n        aria-activedescendant={activeOption ? `${listId}-option-${resolvedActiveIndex}` : undefined}\n        aria-autocomplete=\"list\"\n        aria-controls={listId}\n        aria-expanded={expanded}\n        aria-label={label}\n        className=\"ui-textarea ui-mentions__input\"\n        data-ui-mentions-input\n        name={name}\n        onBlur={() => {\n          pendingCaretRef.current = null\n\n          closeList()\n        }}\n        onChange={event => {\n          pendingCaretRef.current = null\n\n          const nextValue = event.currentTarget.value\n\n          const match = matchLumenMention(nextValue, event.currentTarget.selectionStart, trigger)\n\n          const nextQuery = match ? match.query.toLowerCase() : null\n\n          setNextValue(nextValue)\n\n          setQuery(nextQuery)\n\n          setActiveIndex(nextQuery === null ? -1 : 0)\n        }}\n        onKeyDown={handleKeyDown}\n        placeholder={placeholder}\n        ref={inputRef}\n        role=\"combobox\"\n        rows={3}\n        value={currentValue}\n      />\n      {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the mentions list markup is shared with the Astro runtime; its options are buttons. */}\n      <ul className=\"ui-mentions__list\" data-ui-mentions-list hidden={!expanded} id={listId} role=\"listbox\">\n        {visibleOptions.map((option, index) => (\n          <li key={option.value}>\n            <button\n              aria-selected={index === resolvedActiveIndex}\n              className=\"ui-mentions__option\"\n              data-ui-mentions-option\n              data-value={option.value}\n              id={`${listId}-option-${index}`}\n              onClick={() => {\n                insertMention(option.value)\n              }}\n              onMouseDown={event => {\n                event.preventDefault()\n              }}\n              role=\"option\"\n              tabIndex={-1}\n              type=\"button\"\n            >\n              {option.label}\n            </button>\n          </li>\n        ))}\n      </ul>\n    </div>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "Option": "interface Option { disabled?: boolean; label: string; section?: string; value: string; }",
@@ -71854,7 +72026,7 @@
         "language": "rust",
         "notes": [
           "Other `<div>` attributes, such as `id`, pass through to the wrapper.",
-          "Typing the trigger followed by ASCII letters, digits, or underscores lists the options whose value starts with that text, ignoring case. `ArrowDown` and `ArrowUp` move through them (wrapping), `Home` and `End` jump to the ends, `Enter` (with or without Shift) or a click inserts `{trigger}{value} `, and `Escape`, `Tab`, blur, or a click outside closes the list."
+          "Typing the trigger followed by letters, digits, underscores, or hyphens in any script lists the options whose value starts with that text, ignoring case. An `@` inside an email address opens nothing. `ArrowDown` and `ArrowUp` move through them (wrapping), `Home` and `End` jump to the ends, `Enter` (with or without Shift) or a click inserts `{trigger}{value} `, and `Escape`, `Tab`, blur, or a click outside closes the list."
         ],
         "props": [
           {
@@ -90614,7 +90786,7 @@
     }
   },
   "meta": {
-    "catalogHash": "f73e9e62d1af224d650cad37ee27e0e6527a22b2fd51a5f57c7704044d556941",
+    "catalogHash": "3068e842dd417406f33e26f4c7df7f9976bd6cc29162361a7f0a592cd64cbc0e",
     "componentCount": 259,
     "nativeComponentCount": 184,
     "packages": [

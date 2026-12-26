@@ -21,10 +21,27 @@ const getOwnedRovingItems = (root: HTMLElement): HTMLElement[] =>
     item => item.closest(groupSelector) === root && !isForeignOwned(item)
   )
 
+/**
+ * The browser gives radios that share a name one tab stop: the checked radio, or the group's edge when
+ * none is checked. A `tabindex` would hide the checked radio from the Tab key once the page, a click or
+ * a form reset changes the choice, so these radios keep the browser's order.
+ */
+const hasNativeTabStop = (item: HTMLElement): boolean =>
+  item instanceof HTMLInputElement && item.type === 'radio' && item.name !== ''
+
+const setRovingTabStop = (items: readonly HTMLElement[], tabStop: HTMLElement | undefined): void => {
+  for (const item of items) {
+    if (!hasNativeTabStop(item)) item.tabIndex = item === tabStop ? 0 : -1
+  }
+}
+
 const isNavigableRovingItem = (item: HTMLElement): boolean =>
   !item.matches(':disabled, [disabled]') &&
   !item.closest('[hidden], [inert]') &&
   !(item.matches('input[type="radio"], [role="radio"]') && item.getAttribute('aria-disabled') === 'true')
+
+const isCheckedRovingRadio = (item: HTMLElement): boolean =>
+  item instanceof HTMLInputElement ? item.checked : item.getAttribute('aria-checked') === 'true'
 
 const getNextNavigableRovingItem = (
   items: readonly HTMLElement[],
@@ -89,13 +106,20 @@ export const initRovingGroups = (scope: ParentNode): void => {
     // Retain an entry point when a disabled native group is re-enabled, or a hidden group is revealed,
     // later. A hidden or inert item can't take focus, so its tab stop waits until it is shown.
     const initialItem =
+      initialItems.find(item => isCheckedRovingRadio(item) && isNavigableRovingItem(item)) ??
       initialItems.find(isNavigableRovingItem) ??
       initialItems.find(item => item.matches(':disabled') && !item.closest('[hidden], [inert]')) ??
       initialItems[0]
 
-    for (const item of initialItems) {
-      item.tabIndex = item === initialItem ? 0 : -1
-    }
+    setRovingTabStop(initialItems, initialItem)
+
+    // A click or a script can move focus without an arrow key; Tab should come back to that item.
+    root.addEventListener('focusin', event => {
+      const items = getOwnedRovingItems(root)
+      const focused = items.find(item => item === event.target)
+
+      if (focused && isNavigableRovingItem(focused)) setRovingTabStop(items, focused)
+    })
 
     root.addEventListener('keydown', event => {
       if (isIgnoredRovingKey(event)) return
@@ -115,11 +139,7 @@ export const initRovingGroups = (scope: ParentNode): void => {
 
       event.preventDefault()
 
-      for (const item of items) {
-        item.tabIndex = -1
-      }
-
-      nextItem.tabIndex = 0
+      setRovingTabStop(items, nextItem)
 
       nextItem.focus()
 

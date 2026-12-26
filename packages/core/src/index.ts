@@ -1,3 +1,8 @@
+export {
+  blockLumenDisabledFileDrag,
+  dropLumenFiles,
+  type LumenFileDropResult
+} from './accepted-files.js'
 export * from './ai-surfaces.js'
 export {
   createLumenAmountFieldController,
@@ -277,6 +282,7 @@ export {
   type LumenDataTableSortingController,
   parseLumenDataTableSorting
 } from './data-table-sorting.js'
+export { syncLumenDateRangeBounds } from './date-range-bounds.js'
 export {
   isLumenDateBoundsValid,
   isLumenDateRangeValid,
@@ -572,6 +578,7 @@ export {
   resolveLumenMediaSelection,
   toggleLumenMediaSelection
 } from './media-workspace.js'
+export { insertLumenMention, type LumenMentionMatch, matchLumenMention } from './mentions.js'
 export {
   createLumenMessageScrollerController,
   type LumenMessageScrollerController,
@@ -626,6 +633,13 @@ export {
   type LumenGlass,
   resolveLumenAstroProps
 } from './props.js'
+export {
+  createLumenRatingController,
+  formatLumenRatingStarLabel,
+  getLumenRatingKeyStar,
+  type LumenRatingController,
+  lumenRatingDefaults
+} from './rating.js'
 export { bindLumenRecordTable } from './record-table.js'
 export {
   createLumenReorderableListController,
@@ -1237,6 +1251,7 @@ export {
   lumenThemeAttribute,
   normalizeLumenTextRole
 } from './tokens.js'
+export { createLumenTransferController, type LumenTransferController } from './transfer.js'
 export {
   createLumenVirtualCollectionController,
   type LumenVirtualCollectionController,

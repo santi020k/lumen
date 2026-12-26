@@ -43,6 +43,7 @@ export const scalarControlAttributes = [
 
 export const scalarObservedAttributeNames = [
   ...scalarControlAttributes,
+  'aria-invalid',
   'checked',
   'id',
   'name',

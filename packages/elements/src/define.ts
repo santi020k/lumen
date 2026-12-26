@@ -2,6 +2,7 @@ import {
   bindLumenCalendarPointerFocus,
   bindLumenRecordTable,
   bindLumenTabIndicator,
+  blockLumenDisabledFileDrag,
   coerceThemeBuilderExportFormat,
   coerceThemeBuilderMode,
   coerceThemeBuilderScheme,
@@ -15,10 +16,14 @@ import {
   createLumenKanbanMoveDetail,
   createLumenMotionGroupController,
   createLumenPaginationModel,
+  createLumenRatingController,
+  createLumenTransferController,
   createThemeBuilderTokens,
+  dropLumenFiles,
   exportThemeBuilderValue,
   formatLumenDataTableCell,
   formatLumenLanguageLabel,
+  formatLumenRatingStarLabel,
   getLumenDataTableCellSortValue,
   getLumenDataTableColumnTitle,
   getLumenDataTableRecordRows,
@@ -27,6 +32,7 @@ import {
   getLumenRichTextShortcut,
   getLumenTableCellClasses,
   getLumenTableHeaderClasses,
+  insertLumenMention,
   isLumenDarkTheme,
   isLumenDateBoundsValid,
   type LumenAttachmentPreviewController,
@@ -44,13 +50,17 @@ import {
   type LumenPaginationModel,
   type LumenPaginationModelItem,
   type LumenPaginationStep,
+  type LumenRatingController,
   type LumenTableRecordSlot,
   type LumenTabsChangeDetail,
   type LumenThemeBuilderExportFormat,
   type LumenThemeBuilderScheme,
   type LumenThemeTokens,
+  type LumenTransferController,
   lumenComponentNames,
   lumenDataTableDefaults,
+  lumenRatingDefaults,
+  matchLumenMention,
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenLocales,
   normalizeLumenProgress,
@@ -80,6 +90,7 @@ import {
   scoreThemeContrast,
   scrollLumenTabIntoView,
   splitLumenOdometer,
+  syncLumenDateRangeBounds,
   tuneThemeContrast,
   widenLumenDataTableDetailRows
 } from '@santi020k/lumen-core'
@@ -109,6 +120,7 @@ import {
   EyeOff,
   Moon,
   MoveHorizontal,
+  Star,
   Sun
 } from '@santi020k/lumen-core/component-icons'
 import {
@@ -1486,6 +1498,7 @@ const elementConfigs = {
   Rating: {
     attributeClasses: { readonly: { true: 'ui-rating--readonly' } },
     baseClassName: 'ui-rating',
+    observedAttributes: ['max', 'star-label', 'value'],
     tagName: 'lumen-rating'
   },
   Timeline: lumenTimelineElementConfig,
@@ -1896,6 +1909,29 @@ const initLumenForms = (scope: ParentNode): void => {
   }
 }
 
+const hidePassword = new WeakMap<HTMLInputElement, () => void>()
+const passwordSubmitScopes = new WeakSet<Node>()
+
+/**
+ * Hides shown passwords once a submission is accepted, so the browser saves them as passwords and not
+ * as text. Listening above the form runs after validation, which can still cancel the event.
+ */
+const listenForPasswordSubmits = (root: HTMLElement): void => {
+  const scope = root.getRootNode()
+
+  if (passwordSubmitScopes.has(scope)) return
+
+  passwordSubmitScopes.add(scope)
+
+  scope.addEventListener('submit', event => {
+    if (event.defaultPrevented || !(event.target instanceof HTMLFormElement)) return
+
+    for (const control of event.target.elements) {
+      if (control instanceof HTMLInputElement) hidePassword.get(control)?.()
+    }
+  })
+}
+
 const passwordToggleIconHtml = (state: 'hide' | 'show', icon: LumenIconData): string =>
   `<span aria-hidden="true" class="ui-password-field__icon" data-ui-password-icon="${state}">${renderLumenIconDataSvg(icon)}</span>`
 
@@ -1939,6 +1975,15 @@ export const enhanceLumenPasswordFields = (scope: ParentNode = document): void =
     }
 
     if (!input) continue
+
+    // Shown passwords are text fields, where browsers would otherwise correct or capitalize them.
+    for (const [attribute, value] of [
+      ['autocapitalize', 'none'],
+      ['autocorrect', 'off'],
+      ['spellcheck', 'false']
+    ] as const) {
+      if (!input.hasAttribute(attribute)) input.setAttribute(attribute, value)
+    }
 
     let toggle = root.querySelector<HTMLButtonElement>('[data-ui-password-toggle]')
 
@@ -1987,6 +2032,22 @@ export const enhanceLumenPasswordFields = (scope: ParentNode = document): void =
     input.form?.addEventListener('reset', () => {
       setVisible(false)
     })
+
+    hidePassword.set(input, () => {
+      setVisible(false)
+    })
+
+    listenForPasswordSubmits(root)
+
+    const syncDisabled = (): void => {
+      toggle.disabled = input.disabled
+    }
+
+    syncDisabled()
+
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(syncDisabled).observe(input, { attributeFilter: ['disabled'], attributes: true })
+    }
 
     const form = input.form
 
@@ -2907,17 +2968,7 @@ const syncDateRangePicker = (root: HTMLElement): void => {
 
   datePickers[datePickers.length - 1]?.setAttribute('data-range-part', 'end')
 
-  if (start.value) {
-    end.min = start.value
-  } else {
-    end.removeAttribute('min')
-  }
-
-  if (end.value) {
-    start.max = end.value
-  } else {
-    start.removeAttribute('max')
-  }
+  syncLumenDateRangeBounds(start, end)
 
   if (start.value && end.value && end.value < start.value) {
     end.value = start.value
@@ -2952,6 +3003,13 @@ const initDateRangePickers = (scope: ParentNode): void => {
 
       input.addEventListener('change', () => {
         syncDateRangePicker(root)
+      })
+
+      // The browser restores the dates after the reset event, without a change event.
+      input.form?.addEventListener('reset', event => {
+        globalThis.setTimeout(() => {
+          if (!event.defaultPrevented && root.isConnected) syncDateRangePicker(root)
+        })
       })
     }
 
@@ -3004,6 +3062,32 @@ const sanitizeInputOtpValue = (input: HTMLInputElement, value: string, length: n
   const normalized = numericOnly ? value.replaceAll(/\D/g, '') : value.replaceAll(/\s/g, '')
 
   return normalized.slice(0, length)
+}
+
+/** Removes characters the code can't contain, keeping the caret after the last accepted one. */
+const cleanInputOtp = (input: HTMLInputElement, length: number): string => {
+  const value = sanitizeInputOtpValue(input, input.value, length)
+
+  if (input.value === value) return value
+
+  const caret = sanitizeInputOtpValue(input, input.value.slice(0, input.selectionStart ?? undefined), length).length
+
+  input.value = value
+
+  if (document.activeElement === input) input.setSelectionRange(caret, caret)
+
+  return value
+}
+
+/** A full code leaves no room for another digit, so the digit at the caret is replaced instead. */
+const selectReplacedInputOtpDigit = (input: HTMLInputElement, key: string, length: number): void => {
+  const { selectionEnd, selectionStart, value } = input
+
+  if (selectionStart === null || selectionStart !== selectionEnd || selectionStart >= value.length) return
+
+  if (value.length < length || key.length !== 1 || !sanitizeInputOtpValue(input, key, 1)) return
+
+  input.setSelectionRange(selectionStart, selectionStart + 1)
 }
 
 const createInputOtpSegment = (index: number): HTMLButtonElement => {
@@ -3152,12 +3236,7 @@ const syncInputOtpSegments = (
   segments: HTMLButtonElement[],
   length: number
 ): void => {
-  const value = sanitizeInputOtpValue(input, input.value, length)
-
-  if (input.value !== value) {
-    input.value = value
-  }
-
+  const value = cleanInputOtp(input, length)
   const activeIndex = Math.min(length - 1, Math.max(0, input.selectionStart ?? value.length))
 
   root.dataset.disabled = input.disabled ? 'true' : 'false'
@@ -3171,9 +3250,10 @@ const syncInputOtpSegments = (
 
     segment.dataset.active = String(document.activeElement === input && index === activeIndex)
 
-    if (char) {
-      char.textContent = value[index] ?? '\u00a0'
-    }
+    const digit = value[index] ?? '\u00a0'
+
+    // Safari drops a click when the text under the pointer is replaced before the button is released.
+    if (char && char.textContent !== digit) char.textContent = digit
   }
 }
 
@@ -3205,12 +3285,12 @@ const initInputOtpFields = (scope: ParentNode): void => {
       syncInputOtpSegments(root, input, segments, length)
     }
 
-    const setSelection = (index: number): void => {
+    const setSelection = (index: number, selectDigit = false): void => {
       const position = Math.min(input.value.length, Math.max(0, index))
 
       input.focus({ preventScroll: true })
 
-      input.setSelectionRange(position, position)
+      input.setSelectionRange(position, selectDigit ? position + 1 : position)
 
       syncSegments()
     }
@@ -3241,8 +3321,20 @@ const initInputOtpFields = (scope: ParentNode): void => {
 
     input.addEventListener('keyup', syncSegments)
 
+    if (typeof MutationObserver !== 'undefined') {
+      // Validation marks the native input after setup; the visible segments show the same state.
+      new MutationObserver(syncSegments).observe(input, {
+        attributeFilter: ['aria-invalid', 'disabled'],
+        attributes: true
+      })
+    }
+
     input.addEventListener('keydown', event => {
       if (shouldIgnoreKeydown(event)) return
+
+      if (!input.readOnly) selectReplacedInputOtpDigit(input, event.key, length)
+
+      if (event.shiftKey) return
 
       if (event.key === 'ArrowLeft') {
         event.preventDefault()
@@ -3278,11 +3370,12 @@ const initInputOtpFields = (scope: ParentNode): void => {
     input.addEventListener('paste', event => {
       const pasted = event.clipboardData?.getData('text') ?? ''
 
-      if (!pasted) return
+      if (!pasted || event.defaultPrevented || input.readOnly) return
 
       event.preventDefault()
 
-      setValue(pasted)
+      // Text without a single usable character would only erase the code.
+      if (sanitizeInputOtpValue(input, pasted, length)) setValue(pasted)
     })
 
     input.form?.addEventListener('reset', () => {
@@ -3291,7 +3384,7 @@ const initInputOtpFields = (scope: ParentNode): void => {
 
     for (const [index, segment] of segments.entries()) {
       segment.addEventListener('click', () => {
-        setSelection(index)
+        setSelection(index, true)
       })
     }
   }
@@ -7973,23 +8066,6 @@ class LumenToastBehaviorElement extends LumenElement {
   }
 }
 
-const resolveDroppedFiles = (files: FileList, multiple: boolean): FileList | null => {
-  if (multiple || files.length <= 1) return files
-
-  if (typeof DataTransfer !== 'function') return null
-
-  try {
-    const transfer = new DataTransfer()
-    const firstFile = files[0]
-
-    if (firstFile) transfer.items.add(firstFile)
-
-    return transfer.files
-  } catch {
-    return null
-  }
-}
-
 class LumenFileUploadBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
 
@@ -8006,23 +8082,34 @@ class LumenFileUploadBehaviorElement extends LumenElement {
 
     const files = this.querySelector<HTMLElement>('[data-ui-file-upload-files]')
 
-    const renderFiles = (): void => {
+    const getSummary = (): string => {
       const count = input.files?.length ?? 0
 
-      this.dataset.state = count ? 'selected' : 'idle'
+      if (count < 2) return input.files?.[0]?.name ?? ''
+
+      return (this.getAttribute('selected-files-label') ?? '{count} files selected').replaceAll(
+        '{count}',
+        String(count)
+      )
+    }
+
+    const renderFiles = (rejected = false): void => {
+      this.dataset.state = input.files?.length ? 'selected' : 'idle'
 
       if (!files) return
 
-      files.textContent =
-        count > 1
-          ? (this.getAttribute('selected-files-label')?.replaceAll('{count}', String(count)) ??
-            `${count} files selected`)
-          : (input.files?.[0]?.name ?? '')
+      const rejection = this.getAttribute('rejected-files-label') ?? 'Files of other types were not added'
+
+      files.textContent = [getSummary(), rejected && rejection].filter(Boolean).join('. ')
     }
 
-    input.addEventListener('change', renderFiles, {
-      signal: this.abortController.signal
-    })
+    input.addEventListener(
+      'change',
+      () => {
+        renderFiles()
+      },
+      { signal: this.abortController.signal }
+    )
 
     this.getRootNode().addEventListener(
       'reset',
@@ -8037,7 +8124,7 @@ class LumenFileUploadBehaviorElement extends LumenElement {
     this.addEventListener(
       'dragover',
       event => {
-        if (input.matches(':disabled')) return
+        if (blockLumenDisabledFileDrag(input, event)) return
 
         event.preventDefault()
 
@@ -8059,27 +8146,11 @@ class LumenFileUploadBehaviorElement extends LumenElement {
     this.addEventListener(
       'drop',
       event => {
-        if (input.matches(':disabled')) return
+        if (blockLumenDisabledFileDrag(input, event)) return
 
         event.preventDefault()
 
-        if (!event.dataTransfer?.files.length) {
-          renderFiles()
-
-          return
-        }
-
-        const nextFiles = resolveDroppedFiles(event.dataTransfer.files, input.multiple)
-
-        if (!nextFiles) {
-          renderFiles()
-
-          return
-        }
-
-        input.files = nextFiles
-
-        input.dispatchEvent(new Event('change', { bubbles: true }))
+        renderFiles(dropLumenFiles(input, event.dataTransfer?.files).rejected)
       },
       { signal: this.abortController.signal }
     )
@@ -9067,97 +9138,20 @@ class LumenTourBehaviorElement extends LumenElement {
 }
 
 class LumenTransferBehaviorElement extends LumenElement {
-  private abortController: AbortController | undefined
-  private listObserver: MutationObserver | undefined
+  private controller: LumenTransferController | undefined
 
   override connectedCallback() {
     super.connectedCallback()
 
-    this.abortController?.abort()
+    this.controller?.destroy()
 
-    this.abortController = new AbortController()
-
-    const lists = new Map<string, HTMLElement>()
-
-    for (const list of this.querySelectorAll<HTMLElement>('[data-ui-transfer-list]')) {
-      if (list.dataset.side) lists.set(list.dataset.side, list)
-    }
-
-    // Each empty message names its list's side and shows only while that list has no items.
-    const syncEmptyMessages = (): void => {
-      for (const message of this.querySelectorAll<HTMLElement>('[data-ui-transfer-empty]')) {
-        const list = lists.get(message.dataset.uiTransferEmpty ?? '')
-
-        if (list) message.hidden = list.querySelector('.ui-transfer__item') !== null
-      }
-    }
-
-    syncEmptyMessages()
-
-    // Application code can also add or remove items, for example after loading them.
-    this.listObserver?.disconnect()
-
-    this.listObserver = new MutationObserver(syncEmptyMessages)
-
-    for (const list of lists.values()) this.listObserver.observe(list, { childList: true, subtree: true })
-
-    const move = (fromSide: string, toSide: string): void => {
-      const from = lists.get(fromSide)
-      const to = lists.get(toSide)
-
-      if (!from || !to) return
-
-      const moved: string[] = []
-
-      for (const checkbox of from.querySelectorAll<HTMLInputElement>('[data-ui-transfer-item]')) {
-        if (!checkbox.checked) continue
-
-        const item = checkbox.closest<HTMLElement>('.ui-transfer__item')
-
-        if (item) {
-          checkbox.checked = false
-
-          to.append(item)
-
-          moved.push(checkbox.value)
-        }
-      }
-
-      if (moved.length) {
-        syncEmptyMessages()
-
-        this.dispatchEvent(
-          new CustomEvent('ui:transfer-change', {
-            bubbles: true,
-            detail: { from: fromSide, to: toSide, values: moved }
-          })
-        )
-      }
-    }
-
-    for (const button of this.querySelectorAll<HTMLButtonElement>('[data-ui-transfer-move]')) {
-      button.addEventListener(
-        'click',
-        () => {
-          if (button.dataset.uiTransferMove === 'target') {
-            move('source', 'target')
-          } else if (button.dataset.uiTransferMove === 'source') {
-            move('target', 'source')
-          }
-        },
-        { signal: this.abortController.signal }
-      )
-    }
+    this.controller = createLumenTransferController(this)
   }
 
   override disconnectedCallback() {
-    this.abortController?.abort()
+    this.controller?.destroy()
 
-    this.abortController = undefined
-
-    this.listObserver?.disconnect()
-
-    this.listObserver = undefined
+    this.controller = undefined
   }
 }
 
@@ -9191,7 +9185,6 @@ class LumenMentionsBehaviorElement extends LumenElement {
     input.setAttribute('role', 'combobox')
 
     const trigger = this.dataset.uiMentionsTrigger ?? '@'
-    const escapedTrigger = trigger.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
     const options = [...list.querySelectorAll<HTMLButtonElement>('[data-ui-mentions-option]')]
 
@@ -9205,8 +9198,11 @@ class LumenMentionsBehaviorElement extends LumenElement {
       option.tabIndex = -1
     }
 
+    const navigableOptions = (): HTMLButtonElement[] =>
+      options.filter(option => !option.hidden && !option.matches(':disabled, [aria-disabled="true"]'))
+
     const setActive = (index: number): void => {
-      const visibleOptions = options.filter(option => !option.hidden)
+      const visibleOptions = navigableOptions()
 
       activeIndex = visibleOptions.length && index >= 0 ? Math.min(index, visibleOptions.length - 1) : -1
 
@@ -9229,9 +9225,7 @@ class LumenMentionsBehaviorElement extends LumenElement {
     }
 
     const filter = (): void => {
-      const caret = input.selectionStart
-
-      const match = new RegExp(`${escapedTrigger}(\\w*)$`).exec(input.value.slice(0, caret))
+      const match = matchLumenMention(input.value, input.selectionStart, trigger)
 
       if (!match) {
         close()
@@ -9239,16 +9233,13 @@ class LumenMentionsBehaviorElement extends LumenElement {
         return
       }
 
-      const query = (match[1] ?? '').toLowerCase()
-      let visibleCount = 0
+      const query = match.query.toLowerCase()
 
       for (const option of options) {
-        const visible = (option.dataset.value ?? '').toLowerCase().startsWith(query)
-
-        option.hidden = !visible
-
-        if (visible) visibleCount += 1
+        option.hidden = !(option.dataset.value ?? '').toLowerCase().startsWith(query)
       }
+
+      const visibleCount = navigableOptions().length
 
       list.hidden = visibleCount === 0
 
@@ -9258,15 +9249,15 @@ class LumenMentionsBehaviorElement extends LumenElement {
     }
 
     const insert = (value: string): void => {
-      const caret = input.selectionStart
+      if (input.matches(':disabled, [readonly], [aria-disabled="true"]')) return
 
-      const before = input.value.slice(0, caret).replace(new RegExp(`${escapedTrigger}\\w*$`), `${trigger}${value} `)
+      const next = insertLumenMention(input.value, input.selectionStart, trigger, value)
 
-      input.value = before + input.value.slice(caret)
+      input.value = next.text
 
       input.focus()
 
-      input.setSelectionRange(before.length, before.length)
+      input.setSelectionRange(next.caret, next.caret)
 
       close()
 
@@ -9280,9 +9271,9 @@ class LumenMentionsBehaviorElement extends LumenElement {
     input.addEventListener(
       'keydown',
       event => {
-        const visibleOptions = options.filter(option => !option.hidden)
+        if (shouldIgnoreKeydown(event)) return
 
-        if (event.defaultPrevented || event.isComposing) return
+        const visibleOptions = list.hidden ? [] : navigableOptions()
 
         if (event.key === 'Escape' && !list.hidden) {
           event.preventDefault()
@@ -9322,7 +9313,9 @@ class LumenMentionsBehaviorElement extends LumenElement {
 
       option.addEventListener(
         'click',
-        () => {
+        event => {
+          if (event.defaultPrevented || !navigableOptions().includes(option)) return
+
           insert(option.dataset.value ?? '')
         },
         { signal: this.abortController.signal }
@@ -9692,6 +9685,7 @@ class LumenCascaderBehaviorElement extends LumenElement {
 
 class LumenTreeSelectBehaviorElement extends LumenElement {
   private abortController: AbortController | undefined
+  private initialSelection: { item: HTMLElement | undefined; label: string; value: string } | undefined
 
   override connectedCallback() {
     super.connectedCallback()
@@ -9708,6 +9702,42 @@ class LumenTreeSelectBehaviorElement extends LumenElement {
     const input = [...this.querySelectorAll<HTMLInputElement>('[data-ui-tree-select-input]')].find(disclosure.owns)
     const items = [...disclosure.panel.querySelectorAll<HTMLElement>('[data-value]')].filter(disclosure.owns)
 
+    const markSelected = (selected: HTMLElement | undefined): void => {
+      for (const item of items) {
+        item.setAttribute('aria-selected', String(item === selected))
+
+        item.dataset.active = String(item === selected)
+      }
+    }
+
+    const initial = this.initialSelection ?? {
+      item: items.find(item => item.getAttribute('aria-selected') === 'true'),
+      label: valueLabel?.textContent ?? '',
+      value: input?.value ?? ''
+    }
+
+    // Moving the element in the page reconnects it; the first selection is still the one to restore.
+    this.initialSelection = initial
+
+    const form = input ? input.form : this.closest('form')
+
+    // The browser leaves hidden inputs and page text alone when it resets a form.
+    form?.addEventListener(
+      'reset',
+      event => {
+        globalThis.setTimeout(() => {
+          if (event.defaultPrevented || !this.isConnected) return
+
+          markSelected(initial.item)
+
+          if (valueLabel) valueLabel.textContent = initial.label
+
+          if (input) input.value = initial.value
+        })
+      },
+      { signal: this.abortController.signal }
+    )
+
     for (const item of items) {
       item.addEventListener(
         'click',
@@ -9720,9 +9750,7 @@ class LumenTreeSelectBehaviorElement extends LumenElement {
             return
           }
 
-          for (const candidate of items) {
-            candidate.setAttribute('aria-selected', String(candidate === item))
-          }
+          markSelected(item)
 
           const value = item.dataset.value ?? ''
 
@@ -10806,55 +10834,71 @@ class LumenParticlesBehaviorElement extends LumenElement {
   }
 }
 
+const maxRatingStars = 100
+
+const parseRatingMax = (value: string | null): number => {
+  const max = Number(value)
+
+  return value !== null && Number.isInteger(max) && max > 0 && max <= maxRatingStars ? max : lumenRatingDefaults.max
+}
+
 class LumenRatingBehaviorElement extends LumenElement {
-  private abortController: AbortController | undefined
+  private controller: LumenRatingController | undefined
+  private drawnStars: HTMLButtonElement[] = []
 
   override connectedCallback() {
     super.connectedCallback()
 
-    this.abortController?.abort()
+    this.controller?.destroy()
 
-    this.abortController = new AbortController()
+    // The Astro runtime already runs this rating when the element registers later than it.
+    if (!hasDocument() || this.dataset.uiBound === 'true') return
 
-    this.addEventListener(
-      'click',
-      e => {
-        const isReadonly =
-          (this.hasAttribute('readonly') && this.getAttribute('readonly') !== 'false') ||
-          this.getAttribute('data-readonly') === 'true'
+    if (!this.querySelector('.ui-rating__star')) this.#drawStars()
 
-        if (isReadonly) return
+    this.controller = createLumenRatingController(this)
+  }
 
-        const button = (e.target as HTMLElement).closest<HTMLButtonElement>('.ui-rating__star')
+  override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null) {
+    super.attributeChangedCallback(name, previousValue, value)
 
-        if (!button) return
+    if (!this.controller || previousValue === value) return
 
-        const stars = [...this.querySelectorAll<HTMLButtonElement>('.ui-rating__star')]
+    if (name === 'value') this.dataset.value = value ?? '0'
+    else if (this.drawnStars.length && (name === 'max' || name === 'star-label')) this.#drawStars()
 
-        const index = stars.indexOf(button)
-
-        if (index === -1) return
-
-        const newValue = index + 1
-
-        this.setAttribute('data-value', newValue.toString())
-
-        for (const [i, star] of stars.entries()) {
-          star.setAttribute('data-active', i < newValue ? 'true' : 'false')
-        }
-
-        this.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { value: newValue } }))
-      },
-      { signal: this.abortController.signal }
-    )
+    this.controller.sync()
   }
 
   override disconnectedCallback() {
-    this.abortController?.abort()
+    this.controller?.destroy()
 
-    this.abortController = undefined
+    this.controller = undefined
 
     super.disconnectedCallback()
+  }
+
+  // Stars written by the page stay as they are; an empty rating draws its own.
+  #drawStars() {
+    const max = parseRatingMax(this.getAttribute('max'))
+
+    for (const star of this.drawnStars) star.remove()
+
+    this.drawnStars = Array.from({ length: max }, (_, index) => {
+      const star = document.createElement('button')
+
+      star.type = 'button'
+
+      star.className = 'ui-rating__star'
+
+      star.setAttribute('aria-label', formatLumenRatingStarLabel(this.getAttribute('star-label') ?? '', index + 1, max))
+
+      star.innerHTML = `<span aria-hidden="true" class="ui-icon">${renderLumenIconDataSvg(Star)}</span>`
+
+      return star
+    })
+
+    this.prepend(...this.drawnStars)
   }
 }
 

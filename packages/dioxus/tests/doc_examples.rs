@@ -1402,7 +1402,11 @@ mod examples {
             let mut rating = use_signal(|| 3.0);
 
             rsx! {
-                Rating { value: rating(), on_value_change: move |next| rating.set(next) }
+                Rating {
+                    aria_label: "Your rating",
+                    value: rating(),
+                    on_value_change: move |next| rating.set(next),
+                }
             }
         }
 

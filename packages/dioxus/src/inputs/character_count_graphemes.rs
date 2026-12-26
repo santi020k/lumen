@@ -100,6 +100,15 @@ fn is_extend(class: GraphemeClass) -> bool {
     )
 }
 
+/// Whether a character is a combining mark (Unicode category `M`), such as an accent or a vowel
+/// sign. The break classes also hold two extenders that are not marks.
+pub(super) fn is_mark(character: char) -> bool {
+    let is_other_extender = matches!(character, '\u{200C}' | '\u{1F3FB}'..='\u{1F3FF}');
+    let class = grapheme_class(character);
+
+    !is_other_extender && (is_extend(class) || class == GraphemeClass::SpacingMark)
+}
+
 fn is_control(class: GraphemeClass) -> bool {
     matches!(
         class,

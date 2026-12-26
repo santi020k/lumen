@@ -39,7 +39,8 @@ import {
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme,
   runLumenThemeDots,
-  scrollLumenTabIntoView
+  scrollLumenTabIntoView,
+  syncLumenDateRangeBounds
 } from '@santi020k/lumen-core'
 import {
   addLumenCalendarDays as addCalendarDays,
@@ -2075,6 +2076,26 @@ const sanitizeInputOtpValue = (value: string, length: number, inputMode: InputMo
   return normalized.slice(0, length)
 }
 
+/** A full code leaves no room for another digit, so the digit at the caret is replaced instead. */
+const selectReplacedInputOtpDigit = (
+  input: HTMLInputElement,
+  key: string,
+  length: number,
+  inputMode: InputMode,
+  pattern: string
+): void => {
+  const { readOnly, selectionEnd, selectionStart, value } = input
+
+  if (readOnly || selectionStart === null || selectionStart !== selectionEnd || selectionStart >= value.length) return
+
+  if (value.length < length || key.length !== 1 || !sanitizeInputOtpValue(key, 1, inputMode, pattern)) return
+
+  input.setSelectionRange(selectionStart, selectionStart + 1)
+}
+
+const isInputOtpKeyIgnored = (event: KeyboardEvent<HTMLInputElement>): boolean =>
+  event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey
+
 const getInputOtpActiveIndex = (length: number, value: string, selectionStart: number | null): number =>
   Math.min(length - 1, Math.max(0, selectionStart ?? value.length))
 
@@ -2093,6 +2114,7 @@ export const useInputOTP = ({
   const rootRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [focused, setFocused] = useState(false)
+  const [markedInvalid, setMarkedInvalid] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
   const [uncontrolledValue, setUncontrolledValue] = useState(() =>
     sanitizeInputOtpValue(defaultValue ?? '', length, inputMode, pattern)
@@ -2109,7 +2131,13 @@ export const useInputOTP = ({
       const nextValue = sanitizeInputOtpValue(input.value, length, inputMode, pattern)
 
       if (input.value !== nextValue) {
+        const accepted = input.value.slice(0, input.selectionStart ?? undefined)
+        const caret = sanitizeInputOtpValue(accepted, length, inputMode, pattern).length
+
         input.value = nextValue
+
+        // Keep the caret after the last accepted character instead of jumping to the end.
+        if (input.ownerDocument.activeElement === input) input.setSelectionRange(caret, caret)
       }
 
       if (controlledValue === undefined) {
@@ -2160,6 +2188,27 @@ export const useInputOTP = ({
     },
     [controlledValue, inputMode, length, onValueChange, pattern]
   )
+
+  // Form validation marks the native input directly, so the visible segments follow its attribute.
+  useEffect(() => {
+    const input = inputRef.current
+
+    if (!input) return
+
+    const syncInvalid = (): void => {
+      setMarkedInvalid(input.getAttribute('aria-invalid') === 'true')
+    }
+
+    const observer = new MutationObserver(syncInvalid)
+
+    observer.observe(input, { attributeFilter: ['aria-invalid'], attributes: true })
+
+    syncInvalid()
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [])
 
   const committedInputEventRef = useRef<Event | null>(null)
 
@@ -2289,6 +2338,12 @@ export const useInputOTP = ({
         commitInputValue(event.currentTarget, event.nativeEvent)
       }),
       onKeyDown: composeHandlers(props.onKeyDown, event => {
+        if (isInputOtpKeyIgnored(event)) return
+
+        selectReplacedInputOtpDigit(event.currentTarget, event.key, length, inputMode, pattern)
+
+        if (event.shiftKey) return
+
         if (event.key === 'ArrowLeft') {
           event.preventDefault()
 
@@ -2323,7 +2378,9 @@ export const useInputOTP = ({
         syncValue(event.currentTarget)
       }),
       onPaste: composeHandlers(props.onPaste, event => {
-        if (event.defaultPrevented) return
+        const input = event.currentTarget
+
+        if (event.defaultPrevented || input.readOnly) return
 
         const pasted = event.clipboardData.getData('text')
 
@@ -2331,8 +2388,10 @@ export const useInputOTP = ({
 
         event.preventDefault()
 
-        const input = event.currentTarget
         const sanitizedValue = sanitizeInputOtpValue(pasted, length, inputMode, pattern)
+
+        // Text without a single usable character would only erase the code.
+        if (!sanitizedValue) return
 
         // The native setter keeps React's value tracker honest, so the dispatched input event reaches
         // consumer onChange handlers and onValueChange exactly like typed input.
@@ -2383,7 +2442,7 @@ export const useInputOTP = ({
     rootProps: {
       className: 'ui-input-otp-field',
       'data-disabled': disabled ? 'true' : 'false',
-      'data-invalid': invalid ? 'true' : 'false',
+      'data-invalid': invalid || markedInvalid ? 'true' : 'false',
       'data-ui-input-otp': true,
       'data-ui-input-otp-length': length,
       'data-ui-owner': 'react',
@@ -2417,16 +2476,6 @@ const getDateRangeInputs = (
   return [start ?? inputs[0] ?? null, end ?? inputs.at(-1) ?? null]
 }
 
-const syncDateInputConstraint = (input: HTMLInputElement, property: 'max' | 'min', value: string): void => {
-  if (value) {
-    input[property] = value
-
-    return
-  }
-
-  input.removeAttribute(property)
-}
-
 const syncDateRangeInputs = (
   start: HTMLInputElement | null,
   end: HTMLInputElement | null
@@ -2437,9 +2486,7 @@ const syncDateRangeInputs = (
     end.value = start.value
   }
 
-  syncDateInputConstraint(end, 'min', start.value)
-
-  syncDateInputConstraint(start, 'max', end.value)
+  syncLumenDateRangeBounds(start, end)
 
   return {
     ...(end.value ? { end: end.value } : {}),
