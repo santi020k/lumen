@@ -54,19 +54,23 @@ const isConstraintControl = (value: unknown): value is ConstraintControl =>
 const controlName = (control: Element): string => control.getAttribute('name') || control.id
 
 /**
- * The control an error names. An unnamed control inside a named form-associated element, such as
- * the native input a custom element wraps, reports through that element; other unnamed controls
- * report nothing.
+ * The control an error names. A control without a `name` inside a named form-associated element, such
+ * as the native input a custom element wraps, reports through that element even when it has its own
+ * ID. Elsewhere an ID is enough; a control with neither reports nothing.
  */
 const resolveReportedControl = (control: ConstraintControl, form: HTMLFormElement): ConstraintControl | undefined => {
-  if (controlName(control)) return control
+  if (control.getAttribute('name')) return control
 
   // Only a custom element wraps a control this way; a fieldset is a constraint group, not the control.
   for (let parent = control.parentElement; parent && parent !== form; parent = parent.parentElement) {
-    if (parent.localName.includes('-') && isConstraintControl(parent)) return controlName(parent) ? parent : undefined
+    if (!parent.localName.includes('-') || !isConstraintControl(parent)) continue
+
+    if (controlName(parent)) return parent
+
+    break
   }
 
-  return undefined
+  return control.id ? control : undefined
 }
 
 const unlabelledSelector = '[aria-hidden="true"], button, input, select, textarea'
