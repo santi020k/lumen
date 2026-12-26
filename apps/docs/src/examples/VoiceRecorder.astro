@@ -1,0 +1,12 @@
+---
+import { Form, Label, Stack, Textarea, VoiceRecorder } from '@santi020k/lumen-astro'
+---
+
+<Form method="post" enctype="multipart/form-data" style="width: min(100%, 34rem)">
+  <Stack gap="related">
+    <Label for="voice-message">Message</Label>
+    <Textarea id="voice-message" name="message" placeholder="Type a message or add a voice note" rows={2} />
+    <VoiceRecorder label="Voice note" name="voice" maxSeconds={60} />
+    <p>Record up to one minute. Your voice note stays on this device.</p>
+  </Stack>
+</Form>

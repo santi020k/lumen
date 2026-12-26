@@ -148,6 +148,14 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
 - **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its
   stylesheets and the Dioxus port, and turn the `deprecated-particles` doctor notice into an error.
 
+### Voice notes
+
+- **P1: Check recording on devices.** Try recording, pausing, trimming and submitting a voice note in
+  Safari on an iPhone and Chrome on Android. Deny permission and confirm that the text field
+  remains usable with a screen reader.
+- **P2: Figma and previews.** Add the VoiceRecorder asset to the Lumen UI Library and capture its
+  catalog thumbnail and social image.
+
 ### Lumen 7.1 forms
 
 Lumen 7.1 lets `Form` and `Field` run a whole form in Astro, React and Elements. See

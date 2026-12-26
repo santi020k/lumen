@@ -1003,6 +1003,12 @@ placement, field spans and selection cards, with `resolveLumenFormAppearance`, w
 `data-ui-field-variant` and `data-ui-label-placement`. Use it when you write a form container of your
 own.
 
+## Voice notes
+
+`bindLumenVoiceRecorder` from `@santi020k/lumen-core/voice-recorder` enhances the adapter markup.
+Call its cleanup function on removal to release the microphone and any preview URL.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Dots and paused motion
 
 `bindLumenDotEffect(root)` from `@santi020k/lumen-core/dots` reads the root's `data-slot`

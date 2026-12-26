@@ -187,6 +187,7 @@ export const lumenComponentNames = [
   'DotSurface',
   'DotText',
   'DotVeil',
+  'VoiceRecorder',
   'DotWave',
   'MotionToggle',
   'ChoiceList',
@@ -410,6 +411,7 @@ export const lumenComponentBehavior = {
   Input: { astro: 'none', elements: 'registered-element', react: 'component' },
   InputGroup: { astro: 'none', elements: 'registered-element', react: 'component' },
   InputOTP: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
+  VoiceRecorder: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   SeatMap: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   InstallCommand: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Item: { astro: 'none', elements: 'registered-element', react: 'component' },
@@ -821,6 +823,20 @@ export const lumenStylingContracts = {
     customProperties: ['--ui-dot-shape-size'],
     parts: ['dot-shape-text'],
     rootSlot: 'dot-shape',
+    stability: 'stable'
+  },
+  VoiceRecorder: {
+    customProperties: ['--ui-voice-recorder-wave-height'],
+    parts: [
+      'voice-recorder-capture',
+      'voice-recorder-meter',
+      'voice-recorder-time',
+      'voice-recorder-actions',
+      'voice-recorder-review',
+      'voice-recorder-trim',
+      'voice-recorder-status'
+    ],
+    rootSlot: 'voice-recorder',
     stability: 'stable'
   },
   SeatMap: {

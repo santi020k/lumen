@@ -1294,6 +1294,11 @@ export {
   observeLumenVirtualWindow
 } from './virtual-window.js'
 export * from './visual-effects.js'
+export type {
+  LumenVoiceRecorderChangeDetail,
+  LumenVoiceRecorderLabels,
+  LumenVoiceRecorderState
+} from './voice-recorder.js'
 export {
   createLumenWorldMapSelectDetail,
   findLumenWorldMapCountry,

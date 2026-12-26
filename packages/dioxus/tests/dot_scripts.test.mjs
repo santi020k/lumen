@@ -86,6 +86,7 @@ test('the engine exposes one behavior per canvas component and loads once', cont
     'shape',
     'surface',
     'veil',
+    'voice',
     'wave'
   ])
 
@@ -137,6 +138,42 @@ test('every new drawing binds the markup of its component and cleans up', contex
 
     assert.equal(root.querySelector('canvas'), null, kind)
   }
+})
+
+test('a voice recorder binds its markup without opening the microphone and cleans up', context => {
+  const dom = open(context, markup['voice-recorder-default'])
+  const requests = []
+
+  fakeCanvas(dom)
+  Object.assign(dom.window, {
+    MediaRecorder: class {},
+    OfflineAudioContext: class {}
+  })
+  dom.window.HTMLMediaElement.prototype.pause = () => undefined
+  Object.defineProperty(dom.window.navigator, 'mediaDevices', {
+    configurable: true,
+    value: {
+      getUserMedia: constraints => {
+        requests.push(constraints)
+
+        return Promise.reject(new dom.window.DOMException('Denied', 'NotAllowedError'))
+      }
+    }
+  })
+  dom.window.eval(engine)
+
+  const root = dom.window.document.querySelector('.ui-voice-recorder')
+  const cleanup = dom.window.lumenDioxusDots.voice(root)
+
+  // Recording starts only on an explicit action.
+  assert.deepEqual(requests, [])
+  assert.equal(root.dataset.state, 'idle')
+  assert.ok(root.querySelector('[data-slot="voice-recorder-record"]'))
+
+  cleanup()
+
+  assert.equal(root.querySelector('[data-slot="voice-recorder-record"]'), null)
+  assert.deepEqual(requests, [])
 })
 
 test('a target of a flow stays chosen until it is pressed again', context => {

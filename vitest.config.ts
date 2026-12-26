@@ -81,6 +81,9 @@ const alias = {
   ),
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
   '@santi020k/lumen-core/dot-model': fileURLToPath(new URL('./packages/core/src/dot-model.ts', import.meta.url)),
+  '@santi020k/lumen-core/voice-recorder': fileURLToPath(
+    new URL('./packages/core/src/voice-recorder.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/dots': fileURLToPath(new URL('./packages/core/src/dots.ts', import.meta.url)),
   '@santi020k/lumen-core/motion-intensity': fileURLToPath(
     new URL('./packages/core/src/motion-intensity.ts', import.meta.url)

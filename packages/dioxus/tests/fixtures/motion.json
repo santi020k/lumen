@@ -99,5 +99,7 @@
   "view-progress-exit": "<div class=\"ui-view-progress ui-view-progress--exit extra\">Bar</div>",
   "visual-effect-default": "<div class=\"ui-visual-effect\" data-ui-effect-animated=\"false\" data-ui-visual-effect=\"mesh\" style=\"--ui-effect-intensity:0.5\">Hero</div>",
   "visual-effect-grain-invalid": "<div class=\"ui-visual-effect\" data-ui-effect-animated=\"false\" data-ui-visual-effect=\"grain\" style=\"--ui-effect-intensity:0.5\"></div>",
-  "visual-effect-spotlight": "<div class=\"ui-visual-effect extra\" data-ui-effect-animated=\"true\" data-ui-visual-effect=\"spotlight\" style=\"min-height:10rem;--ui-effect-intensity:1\">Spot</div>"
+  "visual-effect-spotlight": "<div class=\"ui-visual-effect extra\" data-ui-effect-animated=\"true\" data-ui-visual-effect=\"spotlight\" style=\"min-height:10rem;--ui-effect-intensity:1\">Spot</div>",
+  "voice-recorder-default": "<fieldset class=\"ui-voice-recorder\" data-slot=\"voice-recorder\" data-name=\"voice\" aria-label=\"Voice note\"><p data-voice-fallback=\"\">Recording unavailable. Type a message instead.</p></fieldset>",
+  "voice-recorder-options": "<fieldset class=\"ui-voice-recorder\" data-slot=\"voice-recorder\" data-name=\"nota\" disabled=\"\" data-max-seconds=\"12.5\" data-labels=\"{&quot;record&quot;:&quot;Grabar \\&quot;ya\\&quot;&quot;,&quot;pause&quot;:&quot;Pausar&quot;}\" aria-label=\"Nota de voz\"><p data-voice-fallback=\"\">Escribe un mensaje.</p></fieldset>"
 }

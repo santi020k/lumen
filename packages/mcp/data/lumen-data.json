@@ -186,6 +186,7 @@
       "DotSurface": "9adecbd1b217cb300007684339f1d74aeab9e58904bd3a5bd23b425846854308",
       "DotText": "38e8fee0ab3ec408db970649c50beb00c6da3f06b6e4791b193518dc4669334b",
       "DotVeil": "249cd92e91112ccf575f2b9afe7d6e5ae4a4afb8d774edef2323f08483aff80c",
+      "VoiceRecorder": "963f5e07d07b85da08b3d6b7f0e562af4c3a0b21fcf9074fbc6ee5d44193d15d",
       "DotWave": "f113536c1520c1db1f3afa01a03d3c37e7f6e12bca1cf35f1b66eb1bc3836cd2",
       "MotionToggle": "08a606d31248e401c555ab558bbef936ce9e4959c124303732aece4e13035733",
       "ChoiceList": "3e8f44d3b9f26f1b7aace90dec52e898009e3565785797ec643010f0aeaa6960",
@@ -62823,6 +62824,505 @@
     {
       "apiReference": [
         {
+          "attribute": "name",
+          "defaultValue": "required",
+          "description": "Field name for the WAV file in a multipart form.",
+          "values": "string"
+        },
+        {
+          "attribute": "label",
+          "defaultValue": "required",
+          "description": "Accessible name for the recording controls.",
+          "values": "string"
+        },
+        {
+          "attribute": "maxSeconds",
+          "defaultValue": "120",
+          "description": "Stops recording after this many seconds, up to 300. Elements uses max-seconds.",
+          "values": "number"
+        },
+        {
+          "attribute": "disabled",
+          "defaultValue": "false",
+          "description": "Disables the recorder.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "fallback",
+          "defaultValue": "English message",
+          "description": "Shown when recording is unavailable. Offer a text field alongside it.",
+          "values": "string"
+        },
+        {
+          "attribute": "labels",
+          "defaultValue": "English labels",
+          "description": "Localizes controls and status messages. Elements takes a JSON object.",
+          "values": "Partial<LumenVoiceRecorderLabels>"
+        },
+        {
+          "frameworks": [
+            "react"
+          ],
+          "attribute": "onRecordingChange",
+          "defaultValue": "-",
+          "description": "React callback with the file, duration in seconds and waveform peaks.",
+          "values": "(detail: LumenVoiceRecorderChangeDetail) => void"
+        },
+        {
+          "attribute": "--ui-voice-recorder-wave-height",
+          "defaultValue": "4rem",
+          "description": "Height of the recording and playback waveforms.",
+          "values": "CSS length"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/voice-recorder.css'\n\nimport { type LumenVoiceRecorderLabels, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'fieldset'>, 'form'> {\n  class?: string | null\n  className?: string\n  disabled?: boolean\n  /** Shown when the browser cannot record. Place a text field alongside the recorder. */\n  fallback?: string\n  /** Names the group of controls. */\n  label: string\n  labels?: Partial<LumenVoiceRecorderLabels>\n  /** The recording stops automatically after this many seconds, up to 300. */\n  maxSeconds?: number\n  /** Field name for the prepared audio file. */\n  name: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  disabled,\n  fallback = 'Recording unavailable. Type a message instead.',\n  label,\n  labels,\n  maxSeconds,\n  name,\n  ...rest\n} = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-voice-recorder'], classProp, className)\n---\n\n<fieldset\n  {...passthrough}\n  aria-label={label}\n  class:list={classList}\n  disabled={disabled}\n  data-labels={labels ? JSON.stringify(labels) : undefined}\n  data-max-seconds={maxSeconds}\n  data-name={name}\n  data-slot=\"voice-recorder\"\n  data-ui-voice-recorder\n>\n  <p data-voice-fallback>{fallback}</p>\n</fieldset>\n",
+      "category": "Media",
+      "collections": [
+        "Assistant conversations"
+      ],
+      "contract": {
+        "imports": {
+          "astro": "import { VoiceRecorder } from '@santi020k/lumen-astro'",
+          "react": "import { VoiceRecorder } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<VoiceRecorder label=\"Voice note\" name=\"voice\" />",
+          "react": "<VoiceRecorder label=\"Voice note\" name=\"voice\" />",
+          "elements": "<lumen-voice-recorder label=\"Voice note\" name=\"voice\"></lumen-voice-recorder>"
+        },
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "maxSeconds",
+            "type": "number",
+            "default": "120"
+          },
+          {
+            "name": "fallback",
+            "type": "string"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<LumenVoiceRecorderLabels>"
+          },
+          {
+            "name": "onRecordingChange",
+            "type": "(detail: LumenVoiceRecorderChangeDetail) => void"
+          }
+        ],
+        "events": [
+          "ui:voice-recorder-change"
+        ],
+        "runtime": "Mount UIPrimitives once in Astro. Use HTTPS or localhost and provide a text field. Only an explicit press requests microphone access. The recording stays on this device until the host submits it.",
+        "stylingParts": [
+          "voice-recorder",
+          "voice-recorder-capture",
+          "voice-recorder-meter",
+          "voice-recorder-time",
+          "voice-recorder-actions",
+          "voice-recorder-review",
+          "voice-recorder-trim",
+          "voice-recorder-status"
+        ],
+        "tokens": [
+          "ink",
+          "ink-soft",
+          "surface",
+          "surface-muted",
+          "line",
+          "brand",
+          "danger"
+        ]
+      },
+      "dependencies": [
+        "Button",
+        "DotWave",
+        "styles",
+        "runtime"
+      ],
+      "description": "Record a voice note, listen back, trim it and attach the audio to a form.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/core/src/voice-audio.ts",
+        "packages/core/src/voice-recorder.ts",
+        "packages/astro/components/VoiceRecorder.astro",
+        "packages/astro/runtime/controllers/voice-recorder.ts",
+        "packages/react/src/voice-recorder.tsx",
+        "packages/elements/src/components/voice-recorder.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<VoiceRecorder label=\"Voice note\" name=\"voice\" maxSeconds={60} />",
+          "importStatement": "import { VoiceRecorder } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "disabled",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "fallback",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "Partial<LumenVoiceRecorderLabels>"
+            },
+            {
+              "name": "maxSeconds",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "name",
+              "optional": false,
+              "type": "string"
+            }
+          ],
+          "propsExtends": "Omit<HTMLAttributes<'fieldset'>, 'form'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/voice-recorder.css'\n\nimport { type LumenVoiceRecorderLabels, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends Omit<HTMLAttributes<'fieldset'>, 'form'> {\n  class?: string | null\n  className?: string\n  disabled?: boolean\n  /** Shown when the browser cannot record. Place a text field alongside the recorder. */\n  fallback?: string\n  /** Names the group of controls. */\n  label: string\n  labels?: Partial<LumenVoiceRecorderLabels>\n  /** The recording stops automatically after this many seconds, up to 300. */\n  maxSeconds?: number\n  /** Field name for the prepared audio file. */\n  name: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  disabled,\n  fallback = 'Recording unavailable. Type a message instead.',\n  label,\n  labels,\n  maxSeconds,\n  name,\n  ...rest\n} = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-voice-recorder'], classProp, className)\n---\n\n<fieldset\n  {...passthrough}\n  aria-label={label}\n  class:list={classList}\n  disabled={disabled}\n  data-labels={labels ? JSON.stringify(labels) : undefined}\n  data-max-seconds={maxSeconds}\n  data-name={name}\n  data-slot=\"voice-recorder\"\n  data-ui-voice-recorder\n>\n  <p data-voice-fallback>{fallback}</p>\n</fieldset>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "data-slot",
+            "disabled",
+            "fallback",
+            "label",
+            "labels",
+            "max-seconds",
+            "name",
+            "maxSeconds",
+            "--ui-voice-recorder-wave-height",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-voice-recorder label=\"Voice note\" name=\"voice\" maxSeconds=\"60\"></lumen-voice-recorder>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenVoiceRecorderElementConfig = {\n  baseClassName: 'ui-voice-recorder',\n  defaults: { 'data-slot': 'voice-recorder' },\n  observedAttributes: ['disabled', 'fallback', 'label', 'labels', 'max-seconds', 'name'],\n  role: 'group',\n  tagName: 'lumen-voice-recorder'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-voice-recorder"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<VoiceRecorder label=\"Voice note\" name=\"voice\" maxSeconds={60} />",
+          "importStatement": "import { VoiceRecorder } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "disabled",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "fallback",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "label",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "labels",
+              "optional": true,
+              "type": "Partial<LumenVoiceRecorderLabels>"
+            },
+            {
+              "name": "maxSeconds",
+              "optional": true,
+              "type": "number"
+            },
+            {
+              "name": "name",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "onRecordingChange",
+              "optional": true,
+              "type": "(detail: LumenVoiceRecorderChangeDetail) => void"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'fieldset'>, 'children' | 'form'>",
+          "source": "export interface VoiceRecorderProps extends Omit<ComponentPropsWithoutRef<'fieldset'>, 'children' | 'form'> {\n  disabled?: boolean\n  fallback?: string\n  /** Names the group of controls. */\n  label: string\n  labels?: Partial<LumenVoiceRecorderLabels>\n  /** The recording stops automatically after this many seconds, up to 300. */\n  maxSeconds?: number\n  /** Field name for the prepared audio file. */\n  name: string\n  /** Receives the current voice note after recording, trimming or discarding it. */\n  onRecordingChange?: (detail: LumenVoiceRecorderChangeDetail) => void\n}\n\nexport const VoiceRecorder = ({\n  className,\n  disabled,\n  fallback = 'Recording unavailable. Type a message instead.',\n  label,\n  labels,\n  maxSeconds,\n  name,\n  onRecordingChange,\n  ...rest\n}: VoiceRecorderProps) => {\n  const ref = useRef<HTMLFieldSetElement>(null)\n  const serialized = labels ? JSON.stringify(labels) : undefined\n\n  useEffect(() => {\n    const root = ref.current\n\n    if (!root || !onRecordingChange) return\n\n    const notify = (event: Event): void => {\n      if (!(event instanceof CustomEvent) || event.target !== root) return\n\n      const detail: unknown = event.detail\n\n      if (\n        !detail ||\n        typeof detail !== 'object' ||\n        !('duration' in detail) ||\n        typeof detail.duration !== 'number' ||\n        !('file' in detail) ||\n        !(detail.file === null || detail.file instanceof File) ||\n        !('peaks' in detail) ||\n        !Array.isArray(detail.peaks) ||\n        !detail.peaks.every(peak => typeof peak === 'number')\n      )\n        return\n\n      onRecordingChange({ duration: detail.duration, file: detail.file, peaks: detail.peaks })\n    }\n\n    root.addEventListener('ui:voice-recorder-change', notify)\n\n    return () => root.removeEventListener('ui:voice-recorder-change', notify)\n  }, [onRecordingChange])\n\n  useEffect(() => {\n    const root = ref.current\n\n    if (!root) return\n\n    let active = true\n    let cleanup: (() => void) | undefined\n\n    const load = async (): Promise<void> => {\n      try {\n        const { bindLumenVoiceRecorder } = await import('@santi020k/lumen-core/voice-recorder')\n\n        if (active) cleanup = bindLumenVoiceRecorder(root)\n      } catch {\n        // The server-rendered fallback stays available when the recorder cannot load.\n      }\n    }\n\n    void load()\n\n    return () => {\n      active = false\n\n      cleanup?.()\n    }\n  }, [])\n\n  return (\n    <fieldset\n      {...rest}\n      ref={ref}\n      className={composeClassName('ui-voice-recorder', className)}\n      data-slot=\"voice-recorder\"\n      data-name={name}\n      disabled={disabled}\n      data-max-seconds={maxSeconds}\n      data-labels={serialized}\n      aria-label={label}\n    >\n      <p data-voice-fallback=\"\">{fallback}</p>\n    </fieldset>\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "types": {
+            "LumenVoiceRecorderChangeDetail": "interface LumenVoiceRecorderChangeDetail { duration: number; file: File | null; peaks: number[]; }",
+            "LumenVoiceRecorderLabels": "interface LumenVoiceRecorderLabels { busy: string; cancel: string; cancelled: string; deleted: string; denied: string; discard: string; empty: string; failed: string; finish: string; limit: string; missing: string; pause: string; paused: string; play: string; playback: string; position: string; processing: string; ready: string; record: string; recording: string; requesting: string; resume: string; retry: string; seek: string; time: string; trimEnd: string; trimRange: string; trimStart: string; }"
+          }
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Use for a short voice note in a message or feedback form. Include a text field so anyone can respond without a microphone.",
+        "distinction": "Use DotWave for playback alone. VoiceRecorder asks for microphone access after a press and prepares a WAV file for the surrounding form. Use HTTPS or localhost. The recorder never uploads a file on its own."
+      },
+      "kebab": "voice-recorder",
+      "keyboardInteractions": [
+        {
+          "action": "Move between recording, playback and trimming controls.",
+          "key": "Tab"
+        },
+        {
+          "action": "Activate the focused control. Recording starts only when you ask for it.",
+          "key": "Enter, Space"
+        },
+        {
+          "action": "Seek in the preview or adjust where the clip starts and ends.",
+          "key": "Arrow keys"
+        }
+      ],
+      "keywords": [
+        "access",
+        "actions",
+        "after",
+        "alone",
+        "and",
+        "answers",
+        "anyone",
+        "approvals",
+        "asks",
+        "assistant",
+        "attach",
+        "audio",
+        "back",
+        "can",
+        "compose",
+        "conversations",
+        "dotwave",
+        "feedback",
+        "field",
+        "file",
+        "for",
+        "form",
+        "https",
+        "include",
+        "its",
+        "listen",
+        "localhost",
+        "media",
+        "message",
+        "microphone",
+        "never",
+        "note",
+        "own",
+        "playback",
+        "prepares",
+        "press",
+        "prompts",
+        "reasoning",
+        "record",
+        "recorder",
+        "respond",
+        "response",
+        "short",
+        "streaming",
+        "summaries",
+        "surrounding",
+        "text",
+        "the",
+        "tools",
+        "trim",
+        "uploads",
+        "use",
+        "voice",
+        "voicerecorder",
+        "wav",
+        "without"
+      ],
+      "name": "VoiceRecorder",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "disabled",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "fallback",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "label",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "labels",
+          "optional": true,
+          "type": "Partial<LumenVoiceRecorderLabels>"
+        },
+        {
+          "name": "maxSeconds",
+          "optional": true,
+          "type": "number"
+        },
+        {
+          "name": "name",
+          "optional": false,
+          "type": "string"
+        }
+      ],
+      "propsExtends": "Omit<HTMLAttributes<'fieldset'>, 'form'>",
+      "recipes": [],
+      "runtimeEvents": [
+        {
+          "detail": "{ file: File | null, duration: number, peaks: number[] }",
+          "name": "ui:voice-recorder-change",
+          "target": "VoiceRecorder root ([data-slot=\"voice-recorder\"])",
+          "when": "Fires when a voice note is ready or trimmed. Discarding it clears the file."
+        }
+      ],
+      "dioxus": {
+        "available": true,
+        "crate": "lumen-dioxus",
+        "description": "Records a short voice note when someone presses its record button, previews it as a `DotWave`, and submits it with the form as a trimmed WAV file through a native file input named `name`.",
+        "docsUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#voicerecorder",
+        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        form { action: \"/messages\", enctype: \"multipart/form-data\", method: \"post\",\n            Label { r#for: \"message\", \"Message\" }\n            Textarea { id: \"message\", name: \"message\" }\n            VoiceRecorder {\n                label: \"Voice note\",\n                max_seconds: 60.0,\n                name: \"voice\",\n            }\n            Button { r#type: \"submit\", \"Send\" }\n        }\n    }\n}",
+        "group": "motion",
+        "importStatement": "use lumen_dioxus::prelude::*;",
+        "install": "cargo add lumen-dioxus",
+        "language": "rust",
+        "notes": [
+          "Each change dispatches `ui:voice-recorder-change` on the root, with `{ file, duration, peaks }` in `detail`. `file` is `null` after the recording is cleared.",
+          "Keep a text field next to it, so people who can't or won't record can still answer."
+        ],
+        "props": [
+          {
+            "default": "",
+            "description": "Form field name of the recorded file",
+            "name": "name",
+            "type": "String"
+          },
+          {
+            "default": "",
+            "description": "Names the recorder",
+            "name": "label",
+            "type": "String"
+          },
+          {
+            "default": "",
+            "description": "Maximum duration, 120 seconds by default and at most 300",
+            "name": "max_seconds",
+            "type": "Option<f64>"
+          },
+          {
+            "default": "false",
+            "description": "Turns the recorder off",
+            "name": "disabled",
+            "type": "bool"
+          },
+          {
+            "default": "\"Recording unavailable. Type a message instead.\"",
+            "description": "Shown before activation or in unsupported environments",
+            "name": "fallback",
+            "type": "Option<String>"
+          },
+          {
+            "default": "",
+            "description": "Copy for the controls as key and text, in the given order",
+            "name": "labels",
+            "type": "Option<Vec<(String, String)>>"
+          }
+        ],
+        "rendererNotes": [
+          "Renderer notes: recording needs a browser or webview with microphone access, and nothing records until the record button is pressed. Dioxus Native and server rendering show the fallback text."
+        ],
+        "setup": "Render `LumenStyles` once near the root, wrap the app in `LumenTheme`, and use the components from the prelude.",
+        "sourceFile": "packages/dioxus/src/motion/voice_recorder.rs",
+        "sourceUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/src/motion/voice_recorder.rs"
+      }
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "src",
           "defaultValue": "required",
           "description": "Address of the sound.",
@@ -94549,8 +95049,8 @@
     }
   },
   "meta": {
-    "catalogHash": "31bbc640cd019f29848336c8704315ed8f60e73419b27f03ed4bb616487f364a",
-    "componentCount": 270,
+    "catalogHash": "7aae0e153e96b03b0cb74f45930ee9ad4fac8ad4a8964b3e625cada6320b8187",
+    "componentCount": 271,
     "nativeComponentCount": 184,
     "packages": [
       "@santi020k/lumen-astro",
@@ -133892,6 +134392,7 @@
       "DotSurface": "styles/components/dot-surface.css",
       "DotText": "styles/components/dot-text.css",
       "DotVeil": "styles/components/dot-veil.css",
+      "VoiceRecorder": "styles/components/voice-recorder.css",
       "DotWave": "styles/components/dot-wave.css",
       "MotionToggle": "styles/components/motion-toggle.css",
       "ChoiceList": "styles/components/choice-list.css",

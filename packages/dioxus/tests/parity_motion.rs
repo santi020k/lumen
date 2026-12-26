@@ -2,7 +2,7 @@
 //! reveals, effects, marquee, scroll motion, text motion, animated numbers, and brand decoration. See
 //! `tests/support/mod.rs` for the normalization rules.
 // cspell:words Ahorro crossorigin Escuchar España fetchpriority figcaption hecho llegar Lluvia Machu
-// cspell:words Otra Pausar Picchu Presupuesto Respuestas Rutas Todas Vuelos
+// cspell:words Escribe Grabar mensaje Nota Otra Pausar Picchu Presupuesto Respuestas Rutas Todas Vuelos
 
 mod support;
 
@@ -329,6 +329,26 @@ fn dot_view_cases() -> Vec<(&'static str, Element)> {
                     preload: DotWavePreload::None,
                     src: "rain.mp3",
                     tone: DotTone::Neutral,
+                }
+            },
+        ),
+        (
+            "voice-recorder-default",
+            rsx! { VoiceRecorder { label: "Voice note", name: "voice" } },
+        ),
+        (
+            "voice-recorder-options",
+            rsx! {
+                VoiceRecorder {
+                    disabled: true,
+                    fallback: "Escribe un mensaje.",
+                    label: "Nota de voz",
+                    labels: vec![
+                        ("record".into(), "Grabar \"ya\"".into()),
+                        ("pause".into(), "Pausar".into()),
+                    ],
+                    max_seconds: 12.5,
+                    name: "nota",
                 }
             },
         ),

@@ -727,6 +727,10 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotWave {\n            duration: 42.0,\n            label: \"Rain in the old town\",\n            peaks: vec![0.1, 0.4, 0.7, 0.5, 0.9, 0.6, 0.3, 0.2],\n            src: \"/audio/rain.mp3\",\n        }\n    }\n}",
     "group": "motion"
   },
+  "VoiceRecorder": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        form { action: \"/messages\", enctype: \"multipart/form-data\", method: \"post\",\n            Label { r#for: \"message\", \"Message\" }\n            Textarea { id: \"message\", name: \"message\" }\n            VoiceRecorder {\n                label: \"Voice note\",\n                max_seconds: 60.0,\n                name: \"voice\",\n            }\n            Button { r#type: \"submit\", \"Send\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
   "MotionToggle": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let motion = use_motion_toggle(None);\n\n    rsx! {\n        div { \"data-ui-motion\": motion.paused().then_some(\"reduce\"),\n            MotionToggle {}\n            DotStatus { label: \"Publishing\" }\n        }\n    }\n}",
     "group": "motion"

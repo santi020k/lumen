@@ -27,6 +27,7 @@ pub(crate) enum DotCanvas {
     Shape,
     Surface,
     Veil,
+    Voice,
     Wave,
 }
 
@@ -47,6 +48,7 @@ impl DotCanvas {
             Self::Shape => "shape",
             Self::Surface => "surface",
             Self::Veil => "veil",
+            Self::Voice => "voice",
             Self::Wave => "wave",
         }
     }

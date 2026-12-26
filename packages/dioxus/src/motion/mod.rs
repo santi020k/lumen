@@ -1,7 +1,7 @@
 //! Motion, brand, and decoration: `DotCursor`, `DotMorph`, `DotText`,
 //! `DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`, `DotTrail`, `DotTransition`,
 //! `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`,
-//! `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`,
+//! `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `VoiceRecorder`, `MotionToggle`,
 //! `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`, `ViewProgress`,
 //! `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`,
 //! `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
@@ -36,6 +36,7 @@ mod shared;
 mod split_text;
 mod text_roll;
 mod transition;
+mod voice_recorder;
 
 pub(crate) use dot_canvas::{DotCanvas, use_dot_canvas};
 pub(crate) use list::{ListMotion, use_list_motion};
@@ -91,3 +92,4 @@ pub use scroll::{Parallax, ParallaxProps, ViewProgress, ViewProgressProps, ViewP
 pub use shared::MotionDuration;
 pub use split_text::{SplitText, SplitTextBy, SplitTextElement, SplitTextProps, SplitTextTrigger};
 pub use text_roll::{TextRoll, TextRollMode, TextRollProps};
+pub use voice_recorder::{VoiceRecorder, VoiceRecorderProps};

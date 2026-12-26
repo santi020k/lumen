@@ -354,25 +354,32 @@ fn every_dot_view_binds_its_own_canvas() {
             }
             DotChart { data: vec![DotChartItem::new()], label: "Replies" }
             DotWave { label: "Rain", src: "rain.mp3" }
+            VoiceRecorder { label: "Voice note", name: "voice" }
         }
     }
 
     let page = Page::new(app, None);
     let html = page.html();
-    let bound: Vec<Vec<Value>> = ["image", "progress", "globe", "flow", "chart", "wave"]
-        .iter()
-        .map(|kind| {
-            let slot = format!("dot-{kind}");
-            let root = ["div", "figure"]
-                .iter()
-                .flat_map(|tag| opening_tags(&html, tag))
-                .find(|tag| attribute(tag, "data-slot").as_ref() == Some(&slot))
-                .and_then(|tag| attribute(&tag, "data-ui-dots-root"))
-                .unwrap_or_else(|| panic!("{slot} is not bound: {html}"));
+    let bound: Vec<Vec<Value>> = [
+        "image", "progress", "globe", "flow", "chart", "wave", "voice",
+    ]
+    .iter()
+    .map(|kind| {
+        let slot = if *kind == "voice" {
+            "voice-recorder".to_string()
+        } else {
+            format!("dot-{kind}")
+        };
+        let root = ["div", "figure", "fieldset"]
+            .iter()
+            .flat_map(|tag| opening_tags(&html, tag))
+            .find(|tag| attribute(tag, "data-slot").as_ref() == Some(&slot))
+            .and_then(|tag| attribute(&tag, "data-ui-dots-root"))
+            .unwrap_or_else(|| panic!("{slot} is not bound: {html}"));
 
-            vec![json!([root, kind])]
-        })
-        .collect();
+        vec![json!([root, kind])]
+    })
+    .collect();
 
     assert_eq!(page.canvases(), bound);
 }

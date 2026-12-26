@@ -378,6 +378,48 @@ adjust gesture to move through them. Escape closes the label.
 Only the fields you name reach the page. In Astro, list the others a script will use in `fields`,
 then set `data-group-by` on the root.
 
+### Voice recorder
+
+Offer a text field next to `VoiceRecorder` so a denied microphone request never blocks a reply.
+The browser asks for permission only when someone starts recording. Use HTTPS or localhost and
+mount `UIPrimitives` in Astro. Recordings stay on the device until your application submits them.
+
+```astro
+<Form method="post" enctype="multipart/form-data" action="/messages">
+  <Label for="message">Message</Label>
+  <Textarea id="message" name="message" />
+  <VoiceRecorder name="voice" label="Voice note" maxSeconds={60} />
+  <Button type="submit">Send</Button>
+</Form>
+```
+
+Pause and resume as needed, then stop to review the clip with `DotWave`. Trim the beginning or
+end to replace the attached file with the edited audio. The default limit is two minutes and the
+maximum is five. Discarding the note or resetting the form clears it. The multipart field holds
+a mono PCM WAV. Check the file's size, format and duration on the server.
+
+In a React chat, keep the name of the attachment visible in the composer. Read the actual file
+from the form when sending. The user can still send just the prompt.
+
+```tsx
+import { useState } from 'react'
+import { Attachment, PromptComposer, VoiceRecorder } from '@santi020k/lumen-react'
+
+function MessageDraft() {
+  const [note, setNote] = useState<File | null>(null)
+  return (
+    <PromptComposer action="/chat" encType="multipart/form-data" label="Message">
+      <VoiceRecorder name="voice" label="Add a voice note" onRecordingChange={({ file }) => setNote(file)} />
+      {note && <Attachment>{note.name}</Attachment>}
+    </PromptComposer>
+  )
+}
+```
+
+Astro and Elements emit `ui:voice-recorder-change` on the recorder. Its detail includes `file`,
+`duration` in seconds and `peaks` for a later `DotWave` preview. A cleared recording has a null
+file. Include a transcript alongside voice messages that other people will play.
+
 ### Dot wave
 
 `DotWave` is an audio player. The part you have heard is settled, and the rest is loose.

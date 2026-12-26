@@ -277,6 +277,7 @@
     { "pattern": "time input", "components": ["TimeField"] },
     { "pattern": "numeric stepper input", "components": ["NumberField"] },
     { "pattern": "one-time code input boxes", "components": ["InputOTP"] },
+    { "pattern": "record and trim a voice note", "components": ["VoiceRecorder"] },
     { "pattern": "seat picker, cinema or cabin plan", "components": ["SeatMap"] },
     { "pattern": "color swatch picker", "components": ["ColorPicker"] },
     { "pattern": "tag chips group", "components": ["TagGroup"] },

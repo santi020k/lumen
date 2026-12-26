@@ -380,6 +380,13 @@ It applies the saved choice, or the system preference when nothing is saved, bef
 Its options match the Astro `ThemeScript`: `lightTheme`, `darkTheme`, `storageKey`, `defaultTheme`,
 `themes`, `aliases` and `themeColor`.
 
+## Voice notes
+
+Register `VoiceRecorder`, import `@santi020k/lumen-elements/styles/components/voice-recorder.css`
+and place `<lumen-voice-recorder name="voice" label="Voice note"></lumen-voice-recorder>` inside a
+multipart form. Listen for `ui:voice-recorder-change` to update the attachment preview.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Forms
 
 Use a native `<form data-ui-form>` as the container. Scalar Lumen controls are form-associated

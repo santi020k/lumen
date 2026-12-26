@@ -18,6 +18,9 @@ published Lumen package.
   coordinates, `DotFlow` shows where an amount comes from and goes, `DotChart` gathers one dot for each
   item by any field, and `DotWave` plays a sound. Loose dots are pending and settled dots are done.
   Dioxus Native shows their picture, text or CSS, and disables the player.
+- Added `VoiceRecorder`, which records a short voice note only when someone presses record, previews
+  it as a `DotWave`, and submits a trimmed WAV file with the form. It dispatches
+  `ui:voice-recorder-change`. Dioxus Native and server rendering show its fallback text.
 - Added `DotVeil`, which covers a spoiler, a code or an answer with loose dots until someone presses
   the dots or its button. It hides content from view and doesn't protect it, because the content is
   in the page.

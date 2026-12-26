@@ -441,6 +441,13 @@ import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lume
 </ContextNavigation>
 ```
 
+## Voice notes
+
+Mount `UIPrimitives` once. Place `<VoiceRecorder name="voice" label="Voice note" />` beside a
+text field in a form with `method="post"` and `enctype="multipart/form-data"`. The chosen clip
+submits as a WAV file. Recording starts only after a press.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Forms and Astro Actions
 
 `Form` renders a semantic form and preserves native `method`, `action`, `enctype`, autocomplete,

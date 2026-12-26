@@ -467,6 +467,7 @@
       "parts": ["input-otp"],
       "dependencies": []
     },
+    "VoiceRecorder": { "parts": ["voice-recorder"], "dependencies": ["Button", "DotWave"] },
     "SeatMap": {
       "parts": ["seat-map"],
       "dependencies": []

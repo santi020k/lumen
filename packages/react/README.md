@@ -450,6 +450,13 @@ concerns alongside the controlled value. `useLanguageToggle` exposes the same co
 `value`, `currentLocale`, `nextLocale`, and `selectNext` for custom controls. Both forms use English
 and Spanish defaults when `locales` is omitted.
 
+## Voice notes
+
+Import `@santi020k/lumen-react/styles/components/voice-recorder.css` and render
+`<VoiceRecorder name="voice" label="Voice note" onRecordingChange={({ file }) => setNote(file)} />`.
+Use a multipart form to submit the file. Discarding a note clears it.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Forms
 
 Give `Form` a `submit` function and it runs the whole form: validation, errors, pending state and

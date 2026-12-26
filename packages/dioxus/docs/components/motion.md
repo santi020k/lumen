@@ -526,6 +526,43 @@ Offer a transcript next to a sound with speech.
 Renderer notes: the player needs a browser or webview, where it drives an `<audio>` element. Dioxus
 Native has no audio element, so it shows the controls disabled.
 
+## VoiceRecorder
+
+Records a short voice note when someone presses its record button, previews it as a `DotWave`, and
+submits it with the form as a trimmed WAV file through a native file input named `name`.
+
+| Prop          | Type                            | Default                                            | Description                                               |
+| ------------- | ------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
+| `name`        | `String`                        |                                                    | Form field name of the recorded file                      |
+| `label`       | `String`                        |                                                    | Names the recorder                                        |
+| `max_seconds` | `Option<f64>`                   |                                                    | Maximum duration, 120 seconds by default and at most 300  |
+| `disabled`    | `bool`                          | `false`                                            | Turns the recorder off                                    |
+| `fallback`    | `Option<String>`                | `"Recording unavailable. Type a message instead."` | Shown before activation or in unsupported environments    |
+| `labels`      | `Option<Vec<(String, String)>>` |                                                    | Copy for the controls as key and text, in the given order |
+
+Each change dispatches `ui:voice-recorder-change` on the root, with `{ file, duration, peaks }` in
+`detail`. `file` is `null` after the recording is cleared.
+
+```rust
+rsx! {
+    form { action: "/messages", enctype: "multipart/form-data", method: "post",
+        Label { r#for: "message", "Message" }
+        Textarea { id: "message", name: "message" }
+        VoiceRecorder {
+            label: "Voice note",
+            max_seconds: 60.0,
+            name: "voice",
+        }
+        Button { r#type: "submit", "Send" }
+    }
+}
+```
+
+Keep a text field next to it, so people who can't or won't record can still answer.
+
+Renderer notes: recording needs a browser or webview with microphone access, and nothing records
+until the record button is pressed. Dioxus Native and server rendering show the fallback text.
+
 ## MotionToggle
 
 A button that pauses every Lumen animation on the page and remembers the choice. Offer one on pages

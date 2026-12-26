@@ -450,6 +450,10 @@ import {
   lumenVisualEffectElementConfig
 } from './components/visual-interactions.js'
 import {
+  LumenVoiceRecorderElement as GranularLumenVoiceRecorderElement,
+  lumenVoiceRecorderElementConfig
+} from './components/voice-recorder.js'
+import {
   LumenWorkspacePanelElement as GranularLumenWorkspacePanelElement,
   lumenWorkspacePanelElementConfig
 } from './components/workspace-panel.js'
@@ -1049,6 +1053,7 @@ const elementConfigs = {
     defaults: { 'data-ui-input-otp': '', 'data-ui-input-otp-length': '6' },
     tagName: 'lumen-input-otp'
   },
+  VoiceRecorder: lumenVoiceRecorderElementConfig,
   SeatMap: lumenSeatMapElementConfig,
   NumberField: {
     baseClassName: 'ui-input ui-number-field',
@@ -12398,6 +12403,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DotVeil: GranularLumenDotVeilElement,
   DotWave: GranularLumenDotWaveElement,
   MotionToggle: GranularLumenMotionToggleElement,
+  VoiceRecorder: GranularLumenVoiceRecorderElement,
   SeatMap: GranularLumenSeatMapElement,
   ChoiceList: GranularLumenChoiceListElement,
   FieldGroup: GranularLumenFieldGroupElement,
@@ -12713,6 +12719,7 @@ export const LumenIconElement = elementClasses.Icon
 export const LumenInputElement = elementClasses.Input
 export const LumenInputGroupElement = elementClasses.InputGroup
 export const LumenInputOTPElement = elementClasses.InputOTP
+export const LumenVoiceRecorderElement = GranularLumenVoiceRecorderElement
 export const LumenSeatMapElement = GranularLumenSeatMapElement
 export const LumenNumberFieldElement = elementClasses.NumberField
 export const LumenItemElement = elementClasses.Item

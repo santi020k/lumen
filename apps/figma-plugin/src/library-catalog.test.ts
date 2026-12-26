@@ -285,6 +285,7 @@ describe('library catalog data', () => {
       'MotionToggle',
       'SeatMap',
       'SiteFooterGroup',
+      'VoiceRecorder',
       'WorkspacePanel'
     ]
 

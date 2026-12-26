@@ -204,6 +204,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'voice-recorder',
+    selector: '[data-ui-voice-recorder]',
+    load: () => import('./controllers/voice-recorder.js').then(m => m.runtimeController)
+  },
+  {
     name: 'seat-map',
     selector: '[data-ui-seat-map]',
     load: () => import('./controllers/seat-map.js').then(m => m.runtimeController)
