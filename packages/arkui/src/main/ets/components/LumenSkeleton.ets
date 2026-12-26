@@ -1,6 +1,6 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenSkeletonPattern, LumenSkeletonShape, lumenSkeletonAccessibilityLevel,
-  lumenSkeletonGrid, lumenSkeletonMetrics } from './Foundations'
+  lumenSkeletonGrid, lumenSkeletonMetrics, lumenSkeletonUsesDots } from './Foundations'
 import { lumenColorWithAlpha } from './Styles'
 
 @Component
@@ -41,14 +41,14 @@ export struct LumenSkeleton {
   @Prop blockWidth: number = 0
   @Prop blockHeight: number = 16
   @Prop shape: LumenSkeletonShape = LumenSkeletonShape.Text
-  @Prop pattern: LumenSkeletonPattern = LumenSkeletonPattern.Solid
+  @Prop pattern: LumenSkeletonPattern = LumenSkeletonPattern.Theme
   @Prop label: string = ''
   @Prop loadingLabel: string = 'Loading'
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
 
   build() {
     Row() {
-      if (this.pattern === LumenSkeletonPattern.Dots) {
+      if (lumenSkeletonUsesDots(this.pattern, this.lumenTheme.dots)) {
         SkeletonDots({ ink: lumenColorWithAlpha(this.lumenTheme.colors.inkMuted, 0.5) })
       }
     }
@@ -56,7 +56,7 @@ export struct LumenSkeleton {
     .height(lumenSkeletonMetrics(this.blockWidth, this.blockHeight, this.shape).height)
     .borderRadius(lumenSkeletonMetrics(this.blockWidth, this.blockHeight, this.shape).radius)
     .clip(true)
-    .backgroundColor(this.pattern === LumenSkeletonPattern.Dots
+    .backgroundColor(lumenSkeletonUsesDots(this.pattern, this.lumenTheme.dots)
       ? Color.Transparent : lumenColorWithAlpha(this.lumenTheme.colors.surfaceStrong, 0.72))
     .accessibilityLevel(lumenSkeletonAccessibilityLevel(this.label))
     .accessibilityText(this.label)

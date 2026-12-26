@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/voice-recorder.css'
+
+import { type LumenVoiceRecorderLabels, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends Omit<HTMLAttributes<'fieldset'>, 'form'> {
+  class?: string | null
+  className?: string
+  disabled?: boolean
+  /** Shown when the browser cannot record. Place a text field alongside the recorder. */
+  fallback?: string
+  /** Names the group of controls. */
+  label: string
+  labels?: Partial<LumenVoiceRecorderLabels>
+  /** The recording stops automatically after this many seconds, up to 300. */
+  maxSeconds?: number
+  /** Field name for the prepared audio file. */
+  name: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  disabled,
+  fallback = 'Recording unavailable. Type a message instead.',
+  label,
+  labels,
+  maxSeconds,
+  name,
+  ...rest
+} = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-voice-recorder'], classProp, className)
+---
+
+<fieldset
+  {...passthrough}
+  aria-label={label}
+  class:list={classList}
+  disabled={disabled}
+  data-labels={labels ? JSON.stringify(labels) : undefined}
+  data-max-seconds={maxSeconds}
+  data-name={name}
+  data-slot="voice-recorder"
+  data-ui-voice-recorder
+>
+  <p data-voice-fallback>{fallback}</p>
+</fieldset>

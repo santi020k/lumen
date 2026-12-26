@@ -1,7 +1,7 @@
 //! Gallery section: motion, brand, and decoration: `DotCursor`, `DotText`, `DotMorph`,
 //! `DotField`, `DotSurface`, `DotVeil`,
 //! `DotStatus`, `DotShape`, `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`,
-//! `DotWave`, `Thread`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
+//! `DotWave`, `Thread`, `VoiceRecorder`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
 //! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`,
 //! `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
 
@@ -127,6 +127,7 @@ fn DotViews() -> Element {
                 .collect::<Vec<_>>(),
             src: SOUND,
         }
+        VoiceRecorder { label: "Voice note", max_seconds: 30.0, name: "voice" }
     }
 }
 

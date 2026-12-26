@@ -908,6 +908,7 @@ const docsPlatformPrefixes: readonly (readonly [string, DocsPlatformId])[] = [
   ['/docs/icons', 'web'],
   ['/docs/brand-icons', 'web'],
   ['/docs/theme-playground', 'web'],
+  ['/docs/dots', 'web'],
   ['/docs/palettes', 'web'],
   ['/docs/theme-packs', 'web'],
   ['/docs/studio-media-workspaces', 'web'],

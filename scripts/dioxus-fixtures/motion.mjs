@@ -3,7 +3,7 @@
 // scripts/generate-dioxus-fixtures.mjs into packages/dioxus/tests/fixtures/motion.json and checked
 // by tests/parity_motion.rs.
 // cspell:words Ahorro Escuchar España hecho llegar Lluvia Machu Otra Pausar Picchu Presupuesto
-// cspell:words Respuestas Rutas Todas Vuelos
+// cspell:words Grabar mensaje Respuestas Rutas Todas Vuelos
 const dotStatusPatterns = ['ripple', 'orbit', 'scan']
 const dotStatusSizes = ['sm', 'md', 'lg']
 
@@ -350,5 +350,14 @@ export default ({ h, L }) => ({
       variant: 'spotlight'
     },
     'Spot'
-  )
+  ),
+  'voice-recorder-default': h(L.VoiceRecorder, { label: 'Voice note', name: 'voice' }),
+  'voice-recorder-options': h(L.VoiceRecorder, {
+    disabled: true,
+    fallback: 'Escribe un mensaje.',
+    label: 'Nota de voz',
+    labels: { record: 'Grabar "ya"', pause: 'Pausar' },
+    maxSeconds: 12.5,
+    name: 'nota'
+  })
 })

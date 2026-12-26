@@ -30,7 +30,7 @@ import { maxStudioScenes } from '../lib/dot-studio-scenes'
 const options = (values: string[]) => values.map(label => ({ label, value: label.toLowerCase() }))
 ---
 
-<BaseLayout title="Dot Studio – Interactive Motion Playground - Lumen UI" description="Design animated dot patterns, turn text and SVGs into particles, draw a mark, share a preset and copy code for Astro, React or Web Components." socialImage="/og/pages/index.webp">
+<BaseLayout title="Dot Studio – Interactive Motion Playground - Lumen UI" description="Design animated dot patterns, turn text and SVGs into particles, draw a mark, share a preset and copy code for Astro, React or Web Components.">
   <main class="studio" data-dot-studio>
     <header class="studio-head">
       <div>
@@ -43,7 +43,7 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
       </nav>
     </header>
 
-    <section class="studio-panel" aria-label="Dot editor">
+    <section class="studio-panel" id="mode=field&pattern=knot" aria-label="Dot editor">
       <div class="studio-stage" data-studio-stage data-ui-studio>
         <div class="studio-toolbar">
           <span><span class="studio-led"></span><span data-scene-name aria-live="polite">Spectrum</span></span>

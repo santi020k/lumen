@@ -2,14 +2,43 @@ import { describe, expect, test as it } from 'vitest'
 
 import {
   LumenBadgeTone,
+  LumenSkeletonPattern,
   LumenSkeletonShape,
   lumenBadgePalette,
   lumenSkeletonAccessibilityLevel,
   lumenSkeletonGrid,
-  lumenSkeletonMetrics
+  lumenSkeletonMetrics,
+  lumenSkeletonUsesDots
 } from '../src/main/ets/components/Foundations'
-import { lumenColorWithAlpha } from '../src/main/ets/components/Styles'
+import {
+  LumenCardVariant,
+  LumenSurfacePadding,
+  lumenCardDotOpacity,
+  lumenCardHalftone,
+  lumenColorWithAlpha
+} from '../src/main/ets/components/Styles'
 import { LumenColors, LumenRadius } from '../src/main/ets/tokens/Tokens.generated'
+
+describe('Dots appearance', () => {
+  it('respects explicit skeleton fills in either theme', () => {
+    for (const dots of [false, true]) {
+      expect(lumenSkeletonUsesDots(LumenSkeletonPattern.Theme, dots)).toBe(dots)
+      expect(lumenSkeletonUsesDots(LumenSkeletonPattern.Dots, dots)).toBe(true)
+      expect(lumenSkeletonUsesDots(LumenSkeletonPattern.Solid, dots)).toBe(false)
+    }
+  })
+
+  it('limits the fading edge to the standard card inset', () => {
+    expect(lumenCardHalftone(LumenCardVariant.Default, true, LumenSurfacePadding.Xl)).toBe(16)
+    expect(lumenCardHalftone(LumenCardVariant.Default, true, LumenSurfacePadding.None)).toBe(0)
+    expect(lumenCardHalftone(LumenCardVariant.Muted, true, LumenSurfacePadding.Xl)).toBe(0)
+    expect(lumenCardHalftone(LumenCardVariant.Default, false, LumenSurfacePadding.Xl)).toBe(0)
+    for (const dark of [false, true]) {
+      expect(lumenCardDotOpacity(dark, 3, 16)).toBeGreaterThan(lumenCardDotOpacity(dark, 9, 16))
+      expect(lumenCardDotOpacity(dark, 16, 16)).toBe(0)
+    }
+  })
+})
 
 describe('badge palettes', () => {
   it.each([LumenColors.light, LumenColors.dark])('uses the active semantic palette', colors => {

@@ -2491,6 +2491,13 @@ mod examples {
             rsx! {
                 Icon { icon: &icons::lucide::SEARCH, label: "Search" }
                 Icon { name: "trash", size: IconSize::Lg }
+                Icon { living: LivingIconPreset::Copy, state: "copied", label: "Copied" }
+                Icon { living: LivingIconPreset::Download, state: "progress", progress: 40.0 }
+                Icon {
+                    living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),
+                    state: "moon",
+                    living_transition: LivingIconTransition::Rotate,
+                }
             }
         }
 
@@ -4663,6 +4670,34 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the Thread example rendered nothing");
+        }
+    }
+
+    mod motion_voice_recorder {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                form { action: "/messages", enctype: "multipart/form-data", method: "post",
+                    Label { r#for: "message", "Message" }
+                    Textarea { id: "message", name: "message" }
+                    VoiceRecorder {
+                        label: "Voice note",
+                        max_seconds: 60.0,
+                        name: "voice",
+                    }
+                    Button { r#type: "submit", "Send" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the VoiceRecorder example rendered nothing");
         }
     }
 

@@ -1009,7 +1009,18 @@ placement, field spans and selection cards, with `resolveLumenFormAppearance`, w
 `data-ui-field-variant` and `data-ui-label-placement`. Use it when you write a form container of your
 own.
 
+## Voice notes
+
+`bindLumenVoiceRecorder` from `@santi020k/lumen-core/voice-recorder` enhances the adapter markup.
+Call its cleanup function on removal to release the microphone and any preview URL.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Dots and paused motion
+
+The web adapters bind a liquid button with `bindLumenLiquidButton(root)` from
+`@santi020k/lumen-core/liquid-button`. Call the returned cleanup on removal. With
+`data-ui-liquid="true"` on their roots, `bindLumenTabIndicator` stretches the marker and
+`bindLumenDotEffect` reveals the changed contents of a DotTransition with a wave.
 
 `bindLumenDotEffect(root)` from `@santi020k/lumen-core/dots` reads the root's `data-slot`
 and loads the behavior for DotBorder, DotBurst, DotConstellation, DotDrawing, DotScroll,

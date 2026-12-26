@@ -291,6 +291,20 @@ test('dashboard periods and portfolio categories update the visible content', as
   await expect(page.locator('[data-project-category]:visible')).toHaveCount(4)
 })
 
+test('the workspace starter keeps Dots when switching from light to dark', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
+  await page.goto('/starters/astro')
+  await page.locator('#starter-theme-trigger').click()
+  await page.getByRole('option', { name: 'Dots', exact: true }).click()
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-lumen-preset', 'dots')
+  await expect(root).toHaveCSS('--brand-solid', '22 96% 38%')
+  await expect(page.locator('body')).toHaveCSS('background-image', /radial-gradient/u)
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await expect(root).toHaveAttribute('data-lumen-preset', 'dots')
+  await expect(root).toHaveCSS('--brand-solid', '26 100% 60%')
+})
+
 test('starter copy counts the themes the picker offers', async ({ page }) => {
   await page.goto('/starters/astro')
   await page.locator('#starter-theme-trigger').click()

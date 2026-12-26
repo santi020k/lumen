@@ -10,6 +10,7 @@ import { LumenRadioGroup, LumenSegmentedControl } from './selection-components.j
 import { LumenAlert, LumenCard, LumenProgress } from './shared-components.js'
 import { createLumenTheme, type LumenTheme, type LumenThemeDefinition } from './theme.js'
 import { auraTheme } from './themes/aura.js'
+import { dotsTheme } from './themes/dots.js'
 import { luminousTheme } from './themes/luminous.js'
 import { signalTheme } from './themes/signal.js'
 import { studioTheme } from './themes/studio.js'
@@ -67,7 +68,10 @@ vi.mock('react-native-svg', async () => {
       createElement(name, props)
 
   return Object.fromEntries(
-    ['Circle', 'G', 'Line', 'Path', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [name, host(name)])
+    ['Circle', 'Defs', 'G', 'Line', 'Path', 'Pattern', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [
+      name,
+      host(name)
+    ])
   )
 })
 
@@ -720,5 +724,93 @@ describe('aura brand gradient fills', () => {
     expect(styleOf(fillOf(first(root, 'Pressable'))).backgroundImage).toBe(imageOf(auraTheme.brandGradient.dark))
     expect(styleOf(first(root, 'Text'))).toMatchObject({ color: auraTheme.dark.onBrand })
     expect(styleOf(first(root, 'Pressable')).boxShadow).toEqual(resolveLumenShadowStyle(dark, 'sm').boxShadow)
+  })
+})
+
+describe('dots card halftone', () => {
+  const patternsOf = (root: Root): TestInstance[] => root.container.queryAll(candidate => candidate.type === 'Pattern')
+  const circlesOf = (root: Root): Record<string, unknown>[] =>
+    root.container
+      .queryAll(candidate => candidate.type === 'Circle')
+      .map(candidate => candidate.props as Record<string, unknown>)
+
+  it.each(['light', 'dark'] as const)('fades brand dots over the top band of a standard card in %s', scheme => {
+    const theme = createLumenTheme(scheme, { definition: dotsTheme })
+    const root = render(
+      theme,
+      <LumenCard testID="card">
+        <LumenText>Body</LumenText>
+      </LumenCard>
+    )
+    const circles = circlesOf(root)
+    const base = scheme === 'dark' ? 0.38 : 0.3
+
+    expect(patternsOf(root)).toHaveLength(3)
+    expect(circles.map(circle => circle.fill)).toEqual(Array.from({ length: 3 }, () => dotsTheme[scheme].brandSolid))
+    expect(circles[0]?.fillOpacity).toBeCloseTo(base * (1 - 3 / 16))
+    expect(circles[2]?.fillOpacity).toBeCloseTo(base * (1 - 15 / 16))
+    // The layer floats over the card's top edge without joining its layout or accessibility tree.
+    const layer = root.container.queryAll(
+      candidate => candidate.type === 'View' && (candidate.props as Record<string, unknown>).pointerEvents === 'none'
+    )[0]
+
+    if (!layer) throw new Error('Expected the halftone layer')
+
+    expect(styleOf(layer)).toMatchObject({ left: 0, position: 'absolute', right: 0, top: 0 })
+    expect(layer.props).toMatchObject({
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants'
+    })
+  })
+
+  it('follows a recolored brand and an interactive card', () => {
+    const root = render(
+      createLumenTheme('light', { colors: { brandSolid: '#0F766E' }, definition: dotsTheme }),
+      <LumenCard onPress={vi.fn()}>
+        <LumenText>Open</LumenText>
+      </LumenCard>
+    )
+
+    expect(circlesOf(root)[0]?.fill).toBe('#0F766E')
+  })
+
+  it('keeps muted, tonal and other themes flat', () => {
+    const dots = render(
+      dotsTheme,
+      <>
+        <LumenCard variant="muted">
+          <LumenText>Grouped</LumenText>
+        </LumenCard>
+        <LumenCard variant="success">
+          <LumenText>Saved</LumenText>
+        </LumenCard>
+      </>
+    )
+    const aura = render(
+      auraTheme,
+      <LumenCard>
+        <LumenText>Body</LumenText>
+      </LumenCard>
+    )
+
+    expect(patternsOf(dots)).toHaveLength(0)
+    expect(patternsOf(aura)).toHaveLength(0)
+  })
+
+  it('drops the halftone while the platform asks for more contrast', async () => {
+    contrast.enabled = true
+
+    const root = render(
+      dotsTheme,
+      <LumenCard>
+        <LumenText>Body</LumenText>
+      </LumenCard>
+    )
+
+    await act(async () => {
+      await Promise.resolve()
+    })
+
+    expect(patternsOf(root)).toHaveLength(0)
   })
 })

@@ -1526,6 +1526,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/dot-views.ts')),
     await readIfExists(p('packages/elements/src/components/form-layout.ts')),
     await readIfExists(p('packages/elements/src/components/motion-toggle.ts')),
+    await readIfExists(p('packages/elements/src/components/voice-recorder.ts')),
     await readIfExists(p('packages/elements/src/components/seat-map.ts')),
     await readIfExists(p('packages/elements/src/components/world-map.ts')),
     await readIfExists(p('packages/elements/src/components/virtual-list.ts')),
@@ -1541,6 +1542,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/workspace-panel.ts'))
   ].join('\n'),
   reactSource: [
+    await readIfExists(p('packages/react/src/voice-recorder.tsx')),
     await readIfExists(p('packages/react/src/ai-surfaces.tsx')),
     await readIfExists(p('packages/react/src/thread.tsx')),
     await readIfExists(p('packages/react/src/visual-interactions.tsx')),

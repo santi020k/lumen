@@ -465,6 +465,10 @@ fn cases() -> Vec<(&'static str, Element)> {
         ),
         ("skeleton-default", rsx! { Skeleton {} }),
         (
+            "skeleton-solid",
+            rsx! { Skeleton { pattern: SkeletonPattern::Solid } },
+        ),
+        (
             "skeleton-dots",
             rsx! {
                 Skeleton {

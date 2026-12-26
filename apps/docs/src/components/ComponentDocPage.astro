@@ -32,6 +32,7 @@ import DeviceFrameUsage from './DeviceFrameUsage.astro'
 import DocsActionLink from './DocsActionLink.astro'
 import DocsReferenceTable from './DocsReferenceTable.astro'
 import FrameworkExample from './FrameworkExample.astro'
+import VoiceRecorderDemo from './VoiceRecorderDemo.astro'
 
 interface Props {
   /** The documented component's name. */
@@ -271,7 +272,7 @@ undefined}
         groupId={`code-${componentSlug}`}
         snippets={snippets}
       >
-        <Example />
+        {component.name === 'VoiceRecorder' ? <VoiceRecorderDemo><Example /></VoiceRecorderDemo> : <Example />}
       </FrameworkExample>
       {component.name === 'DeviceFrame' && <DeviceFrameUsage />}
       {SolidMapExample && solidMapSnippets && (

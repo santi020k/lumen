@@ -280,8 +280,9 @@ test('Dots keeps its dot treatments in its own stylesheet with solid focus and f
   assert.match(css, /--_dots-texture: hsl\(var\(--ink\)/u)
   assert.match(css, /\.ui-separator--horizontal \{[^}]*radial-gradient/u)
   assert.match(css, /@media \(forced-colors: active\)/u)
-  // The theme draws no focus styles of its own and adds no animation.
-  assert.doesNotMatch(css, /:focus|outline|@keyframes|animation/u)
+  // The theme keeps the original focus styles and delegates motion to Skeleton.
+  assert.match(css, /animation: var\(--_ui-skeleton-dot-motion\)/u)
+  assert.doesNotMatch(css, /:focus|outline|@keyframes|animation:(?! var\(--_ui-skeleton-dot-motion\))/u)
 })
 
 test('brand gradients gain an Oklab midpoint and keep the on-brand label legible at every sample', () => {

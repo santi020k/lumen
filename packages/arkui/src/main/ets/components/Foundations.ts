@@ -13,8 +13,12 @@ export enum LumenBadgeTone {
 
 export enum LumenSkeletonPattern {
   Solid,
-  Dots
+  Dots,
+  Theme
 }
+
+export const lumenSkeletonUsesDots = (pattern: LumenSkeletonPattern, dots: boolean): boolean =>
+  pattern === LumenSkeletonPattern.Dots || (pattern === LumenSkeletonPattern.Theme && dots)
 
 export enum LumenSkeletonShape {
   Circle,

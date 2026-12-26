@@ -114,6 +114,7 @@ fn dots_keep_their_fallback_without_a_script() {
             }
             DotChart { data: vec![DotChartItem::new()], label: "Replies" }
             DotWave { label: "Rain", src: "rain.mp3" }
+            VoiceRecorder { label: "Voice note", name: "voice" }
             DotVeil { label: "the ending", "It was a dream." }
             SecretValue { dots: true, label: "PIN", mask: "****", value: "1234" }
             WorldMap {
@@ -151,6 +152,7 @@ fn dots_keep_their_fallback_without_a_script() {
         "Rent",
         "Total",
         "0:00 of 0:00",
+        "Recording unavailable. Type a message instead.",
         "Show the ending",
         "****",
         r#"data-animated="assemble""#,

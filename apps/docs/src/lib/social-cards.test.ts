@@ -113,6 +113,7 @@ test.each([
   ['/docs/web/themes', 'themes'],
   ['/docs/theme-packs', 'themes'],
   ['/docs/theme-playground', 'themes'],
+  ['/docs/dots', 'themes'],
   ['/docs/fonts', 'themes'],
   ['/docs/palettes', 'themes'],
   ['/docs/classic', 'themes'],

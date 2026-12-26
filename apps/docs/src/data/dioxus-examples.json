@@ -416,7 +416,7 @@
     "group": "foundation"
   },
   "Icon": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Icon { icon: &icons::lucide::SEARCH, label: \"Search\" }\n        Icon { name: \"trash\", size: IconSize::Lg }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Icon { icon: &icons::lucide::SEARCH, label: \"Search\" }\n        Icon { name: \"trash\", size: IconSize::Lg }\n        Icon { living: LivingIconPreset::Copy, state: \"copied\", label: \"Copied\" }\n        Icon { living: LivingIconPreset::Download, state: \"progress\", progress: 40.0 }\n        Icon {\n            living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),\n            state: \"moon\",\n            living_transition: LivingIconTransition::Rotate,\n        }\n    }\n}",
     "group": "foundation"
   },
   "LumenTheme": {
@@ -769,6 +769,10 @@
   },
   "Thread": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut favorites = use_signal(|| 0);\n\n    rsx! {\n        div { style: \"position: relative; display: flex; gap: 96px; align-items: center;\",\n            Button { id: \"save\", onclick: move |_| favorites += 1, \"Save\" }\n            Badge { id: \"saved\", role: \"status\", \"Favorites {favorites}\" }\n            Thread { from: \"save\", to: \"saved\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
+  "VoiceRecorder": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        form { action: \"/messages\", enctype: \"multipart/form-data\", method: \"post\",\n            Label { r#for: \"message\", \"Message\" }\n            Textarea { id: \"message\", name: \"message\" }\n            VoiceRecorder {\n                label: \"Voice note\",\n                max_seconds: 60.0,\n                name: \"voice\",\n            }\n            Button { r#type: \"submit\", \"Send\" }\n        }\n    }\n}",
     "group": "motion"
   },
   "MotionToggle": {

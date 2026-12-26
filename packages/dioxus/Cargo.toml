@@ -18,6 +18,7 @@ include = [
     "assets/lumen.css",
     "assets/lumen-fonts.css",
     "assets/lumen-dots.generated.js",
+    "assets/lumen-liquid.generated.js",
     "README.md",
     "CHANGELOG.md",
     "LICENSE",

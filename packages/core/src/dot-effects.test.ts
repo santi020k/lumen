@@ -24,3 +24,40 @@ test('unknown effects preserve their fallback on mount and cleanup', () => {
   dispose()
   expect(root.textContent).toBe('Fallback')
 })
+
+test('liquid reveals follow content changes, cancel on focus, and respect local reduced motion', async () => {
+  const root = document.createElement('div')
+  root.dataset.slot = 'dot-transition'
+  root.dataset.uiLiquid = 'true'
+  const frames: Keyframe[][] = []
+  let cancellations = 0
+  Object.defineProperty(root, 'animate', {
+    value: (keyframes: Keyframe[]) => {
+      frames.push(keyframes)
+      return {
+        cancel: () => {
+          cancellations += 1
+        }
+      }
+    }
+  })
+  const cleanup = bindLumenDotEffect(root)
+  root.textContent = 'Ready'
+  await Promise.resolve()
+  expect(frames[0]?.[0]?.clipPath).toContain('polygon(')
+  root.dispatchEvent(new FocusEvent('focusin'))
+  expect(cancellations).toBe(1)
+  root.dataset.uiMotion = 'reduce'
+  root.dataset.phase = 'saved'
+  await Promise.resolve()
+  expect(frames).toHaveLength(1)
+  delete root.dataset.uiMotion
+  delete root.dataset.uiLiquid
+  root.textContent = 'Next'
+  await Promise.resolve()
+  expect(frames[1]?.[0]?.maskImage).toContain('radial-gradient')
+  cleanup()
+  root.textContent = 'After cleanup'
+  await Promise.resolve()
+  expect(frames).toHaveLength(2)
+})

@@ -288,6 +288,7 @@ describe('component docs snippets', () => {
       'Thread',
       'Timer',
       'ViewProgress',
+      'VoiceRecorder',
       'WorkspacePanel'
     ])
 

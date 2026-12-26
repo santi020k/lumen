@@ -5809,7 +5809,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "pattern",
         "values": "LumenSkeletonPattern",
-        "defaultValue": "LumenSkeletonPattern.Solid",
+        "defaultValue": "LumenSkeletonPattern.Theme",
         "description": "Native component input. See the usage example and package contract."
       },
       {

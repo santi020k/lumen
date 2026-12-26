@@ -272,3 +272,61 @@ test('Dots pairs independent progress and status changes with each local scheme'
   await page.emulateMedia({ forcedColors: 'active' })
   await expect(previews.first().locator('[data-slot="card"]')).toHaveCSS('background-image', 'none')
 })
+
+for (const width of [320, 1366]) {
+  test(`Dots showcase keeps preview controls local and loading masks off album text at ${width}px`, async ({
+    page
+  }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
+    await page.goto('/docs/dots')
+    const preview = page.locator('[data-dots-showcase]')
+    const placeholder = preview.locator('[data-albums] [data-state]').first()
+    const overlay = (property: string) =>
+      placeholder.evaluate((el, key) => getComputedStyle(el, '::before').getPropertyValue(key), property)
+
+    await expect(preview).toHaveCSS('--brand-solid', brands.dots.light)
+    await expect.poll(() => overlay('mask-image')).toContain('radial-gradient')
+    await expect.poll(() => overlay('animation-name')).toBe('none')
+    await expect(placeholder).toHaveCSS('mask-image', 'none')
+    await preview.getByRole('radio', { name: 'Light' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(preview).toHaveCSS('--brand-solid', brands.dots.dark)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'lumen-light')
+    const slider = preview.getByRole('slider')
+    await slider.press('End')
+    await expect(preview.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
+    await expect(preview.locator('[data-slot="dot-status"]')).toHaveAttribute('data-status', 'success')
+    await slider.press('Home')
+    await expect(preview.locator('[data-slot="dot-status"]')).toHaveAttribute('data-status', 'pending')
+
+    const button = preview.locator('[data-load-albums]')
+    await button.press('Enter')
+    await expect(preview.getByText('Andes')).toBeVisible()
+    await expect(placeholder).not.toHaveAttribute('aria-hidden')
+    await expect(placeholder).toHaveCSS('mask-image', 'none')
+    await expect.poll(() => overlay('visibility')).toBe('hidden')
+    await button.press('Space')
+    await expect(placeholder).toHaveAttribute('aria-hidden', 'true')
+    await page.emulateMedia({ forcedColors: 'active' })
+    await expect.poll(() => overlay('mask-image')).toBe('none')
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+}
+
+test('pausing the Dots preview stops the loading shimmer without removing the dots', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/docs/dots')
+  const preview = page.locator('[data-dots-showcase]')
+  const placeholder = preview.locator('[data-albums] [data-state]').first()
+  const motion = () => placeholder.evaluate(element => getComputedStyle(element, '::before').animationName)
+  const pause = preview.getByRole('button', { name: 'Pause motion' })
+  await expect.poll(motion).toBe('ui-shimmer')
+  await pause.press('Space')
+  await expect.poll(motion).toBe('none')
+  expect(await placeholder.evaluate(element => getComputedStyle(element, '::before').maskImage)).toContain(
+    'radial-gradient'
+  )
+  await pause.press('Space')
+  await expect.poll(motion).toBe('ui-shimmer')
+})

@@ -213,6 +213,8 @@ LumenTheme({ fontFamily: LumenFontFamily.Inter }) {
 Use `LumenTheme({ namedTheme: LumenNamedThemes.Mono })` for the paired colors and JetBrains Mono.
 The named theme takes precedence over `lightColors`, `darkColors` and `fontFamily`. The available
 families include Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Dots and Santi020k.
+Dots adds a fading dot pattern inside the top padding of standard cards and uses a dotted
+skeleton by default. Pass `LumenSkeletonPattern.Solid` to keep a continuous fill.
 ArkUI applies the palette and type family only. Aura uses a solid brand fill.
 
 Inter is the default. Use `LumenFontFamily.Manrope`, `.BricolageGrotesque`, `.Montserrat`,
@@ -446,7 +448,7 @@ Import these components and enums from the package root. Badge text follows nati
 and carries the status independently of its color. Skeleton dimensions use vp: invalid heights
 fall back to 16, invalid or omitted widths fill the parent, and circles always have equal width
 and height. `blockWidth` and `blockHeight` avoid ArkUI universal attribute name collisions.
-All shapes accept a dotted fill. The default is solid. Both patterns are static. Nonblank `label` values expose
+All shapes accept a dotted fill. The default follows the theme. Both patterns are static. Nonblank `label` values expose
 one screen-reader node with the localized `loadingLabel` description; blank labels stay decorative.
 
 `LumenSpinner` wraps native `LoadingProgress`: `indicatorSize` is a positive finite vp diameter

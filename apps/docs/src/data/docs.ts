@@ -556,6 +556,7 @@ const figmaNodeIdByComponent = {
   TreeSelect: '305:40',
   Typography: '53:10',
   ViewProgress: undefined,
+  VoiceRecorder: undefined,
   VirtualList: '44:24',
   VisualEffect: '610:2971',
   VisuallyHidden: '513:374',
@@ -815,6 +816,7 @@ export const componentCollections: ComponentCollection[] = [
     description: 'Compose prompts, streaming answers, reasoning summaries, tools, approvals, and response actions.',
     names: [
       'PromptComposer',
+      'VoiceRecorder',
       'PromptSuggestions',
       'StreamMessage',
       'Reasoning',
@@ -1207,6 +1209,11 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Tab', 'Reach each outgoing amount when interactive is on.'],
     ['Enter, Space', 'Follow the stream of that amount, or show every stream again.']
   ),
+  VoiceRecorder: keyboardRows(
+    ['Tab', 'Move between recording, playback and trimming controls.'],
+    ['Enter, Space', 'Activate the focused control. Recording starts only when you ask for it.'],
+    ['Arrow keys', 'Seek in the preview or adjust where the clip starts and ends.']
+  ),
   DotWave: keyboardRows(
     ['Enter, Space on the button', 'Play or pause the sound.'],
     ['Arrow keys on the position', 'Move one second backward or forward.'],
@@ -1548,6 +1555,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after a tree item is selected and committed to the hidden input.'
   },
   {
+    detail: '{ file: File | null, duration: number, peaks: number[] }',
+    name: 'ui:voice-recorder-change',
+    target: 'VoiceRecorder root ([data-slot="voice-recorder"])',
+    when: 'Fires when a voice note is ready or trimmed. Discarding it clears the file.'
+  },
+  {
     detail: '{ selected: string[] }',
     name: 'ui:seat-map-change',
     target: 'SeatMap root ([data-ui-seat-map])',
@@ -1775,6 +1788,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   Form: runtimeEvents.filter(event => event.target === 'Form ([data-ui-form])'),
   RichTextEditor: runtimeEvents.filter(event => event.name.startsWith('ui:editor-')),
   Schedule: runtimeEvents.filter(event => event.name === 'ui:schedule-change'),
+  VoiceRecorder: runtimeEvents.filter(event => event.name === 'ui:voice-recorder-change'),
   SeatMap: runtimeEvents.filter(event => event.name === 'ui:seat-map-change'),
   TagGroup: runtimeEvents.filter(event => event.name === 'ui:tag-remove'),
   Tabs: runtimeEvents.filter(event => event.name === 'ui:tabs-change'),
@@ -2162,6 +2176,7 @@ const apiReferenceByComponent = {
     )
   ],
   Button: [
+    apiRow('liquid', 'boolean', 'false', 'Sends a wave from the press location or the center for keyboard activation.'),
     apiRow(
       'tone',
       '"danger" | "success"',
@@ -3444,6 +3459,26 @@ const apiReferenceByComponent = {
     )
   ],
   Icon: [
+    apiRow(
+      'living',
+      '"copy" | "download" | "play" | "bookmark" | "microphone" | readonly string[]',
+      '-',
+      'Animates a preset or up to four catalog icons. In Elements separate icon names with spaces.'
+    ),
+    apiRow(
+      'state',
+      'string | number',
+      'first state',
+      'Selects a preset state, icon name or zero-based layer index. In Astro update data-ui-living-state on the rendered icon.'
+    ),
+    apiRow('progress', 'number', 'indeterminate', 'Fills the download ring from 0 to 100 in the progress state.'),
+    apiRow('paused', 'boolean', 'false', 'Stops continuous motion. Keep the current state visible.'),
+    apiRow(
+      'transition',
+      '"fade" | "scale" | "rotate" | "slide" | "drop" | "draw" | "pop"',
+      '"scale"',
+      'Chooses how a custom list of icons changes. Presets have their own transitions.'
+    ),
     apiRow(
       'name',
       'string',
@@ -4853,6 +4888,12 @@ const apiReferenceByComponent = {
   ],
   Popover: [disclosureTriggerApiRow],
   Progress: [
+    apiRow(
+      'liquid',
+      'boolean',
+      'false',
+      'Fills a circle from the bottom up. The level follows the value. Set --ui-liquid-size to change its 7rem diameter.'
+    ),
     apiRow('value', 'number', '0', 'Sets the current progress value, clamped between 0 and max.'),
     apiRow('max', 'number', '100', 'Sets the upper bound for progress.'),
     apiRow(
@@ -5618,8 +5659,8 @@ const apiReferenceByComponent = {
     apiRow(
       'pattern',
       '"solid" | "dots"',
-      '"solid"',
-      'Fills any shape with a continuous surface or a grid of dots. The pattern only covers the placeholder while content loads.'
+      'Theme',
+      'Defaults to dots in the Dots theme and solid elsewhere. An explicit pattern overrides the theme while content loads.'
     ),
     apiRow(
       'animation',
@@ -5949,6 +5990,7 @@ const apiReferenceByComponent = {
     )
   ],
   Tabs: [
+    apiRow('liquid', 'boolean', 'false', 'Stretches the selection marker between tabs. Includes the indicator.'),
     apiRow(
       'indicator',
       'boolean',
@@ -6412,6 +6454,7 @@ const apiReferenceByComponent = {
     apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
   ],
   DotTransition: [
+    apiRow('liquid', 'boolean', 'false', 'Reveals changed content with a flowing edge instead of a dot pattern.'),
     apiRow(
       'children / default slot',
       'content',
@@ -6654,6 +6697,37 @@ const apiReferenceByComponent = {
     apiRow('children / default slot', 'figcaption', '-', 'A caption or a source under the chart.'),
     apiRow('--ui-dot-chart-height', 'CSS length', '28rem', 'Sets the smallest height.'),
     apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  VoiceRecorder: [
+    apiRow('name', 'string', 'required', 'Field name for the WAV file in a multipart form.'),
+    apiRow('label', 'string', 'required', 'Accessible name for the recording controls.'),
+    apiRow(
+      'maxSeconds',
+      'number',
+      '120',
+      'Stops recording after this many seconds, up to 300. Elements uses max-seconds.'
+    ),
+    apiRow('disabled', 'boolean', 'false', 'Disables the recorder.'),
+    apiRow(
+      'fallback',
+      'string',
+      'English message',
+      'Shown when recording is unavailable. Offer a text field alongside it.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenVoiceRecorderLabels>',
+      'English labels',
+      'Localizes controls and status messages. Elements takes a JSON object.'
+    ),
+    apiRow(
+      'onRecordingChange',
+      '(detail: LumenVoiceRecorderChangeDetail) => void',
+      '-',
+      'React callback with the file, duration in seconds and waveform peaks.',
+      ['react']
+    ),
+    apiRow('--ui-voice-recorder-wave-height', 'CSS length', '4rem', 'Height of the recording and playback waveforms.')
   ],
   DotWave: [
     apiRow('src', 'string', 'required', 'Address of the sound.'),
@@ -8645,6 +8719,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use BarChart for totals that change over time or have thousands of items. The counts are text, so the chart still answers the question without color.'
   },
+  VoiceRecorder: {
+    when: 'Use for a short voice note in a message or feedback form. Include a text field so anyone can respond without a microphone.',
+    distinction:
+      'Use DotWave for playback alone. VoiceRecorder asks for microphone access after a press and prepares a WAV file for the surrounding form. Use HTTPS or localhost. The recorder never uploads a file on its own.'
+  },
   DotWave: {
     when: 'Use for one recording that people play on the page, such as a voice note, a field recording or a short episode.',
     distinction:
@@ -9166,6 +9245,16 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'The onPaste clipboard handler can call preventDefault to cancel Lumen paste handling. Otherwise sanitized paste invokes onChange and onValueChange once, including controlled and form-controller values.'
+    }
+  ],
+  VoiceRecorder: [
+    {
+      framework: 'React',
+      text: 'Pass onRecordingChange to keep a chat attachment in sync. A null file means the recording was discarded.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Use max-seconds and listen for ui:voice-recorder-change. A surrounding multipart form includes the current clip under name.'
     }
   ],
   SeatMap: [
@@ -10720,6 +10809,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Covers a spoiler, a code or an answer with loose dots until someone asks for it. It hides content from view and does not protect it.',
       '<DotVeil label="the ending"><p>The butler did it.</p></DotVeil>'
+    ],
+    [
+      'VoiceRecorder',
+      'Media',
+      'Record a voice note, listen back, trim it and attach the audio to a form.',
+      '<VoiceRecorder label="Voice note" name="voice" maxSeconds={60} />'
     ],
     [
       'DotWave',

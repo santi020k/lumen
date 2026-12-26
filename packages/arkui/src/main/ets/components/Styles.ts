@@ -361,6 +361,13 @@ export const lumenControlMetrics = (size: LumenControlSize): LumenControlMetrics
   }
 }
 
+/** Keep the decorative band inside the card inset and bound canvas work on wide layouts. */
+export const lumenCardHalftone = (variant: LumenCardVariant, dots: boolean, inset: LumenSurfacePadding): number =>
+  dots && variant === LumenCardVariant.Default ? Math.min(16, lumenSurfacePadding(inset)) : 0
+
+export const lumenCardDotOpacity = (dark: boolean, y: number, band: number): number =>
+  band > 0 && y >= 0 && y < band ? (dark ? 0.38 : 0.3) * (1 - y / band) : 0
+
 const cardAccent = (colors: LumenColorPalette, variant: LumenCardVariant): string => {
   switch (variant) {
     case LumenCardVariant.Accent:

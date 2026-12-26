@@ -324,7 +324,8 @@ non-scaling stroke), and the aurora backdrop draws soft radial glows that fade t
 `LumenCarousel` shows the next slide peeking in at the end edge (`peek`, 40 dp by default; pass
 `0.dp` for a single full-width slide) with outline chevron buttons.
 Use `LumenSkeleton(pattern = LumenSkeletonPattern.Dots)` for a dotted fill on any shape.
-The default fill is solid. `LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
+Without a pattern, the fill is dotted in `LumenNamedThemes.Dots` and solid elsewhere; pass
+`LumenSkeletonPattern.Solid` to keep a solid fill there. `LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
 `LumenSpinner` is a 20 dp brand ring on a line track, and `LumenGauge` draws a 108 dp ring with its
 label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda rows divide with
 hairlines, and schedule events are brand-soft blocks with a brand tone bar. Kanban columns are
@@ -800,6 +801,9 @@ overlays keep the ring outline. `LumenNamedThemes.Aura` is an expressive product
 8/12/20 dp radii, an indigo brand between violet and blue gradient stops, and glow elevation.
 `LumenNamedThemes.Mono` uses JetBrains Mono, compact controls, flat cards and calm motion.
 `LumenNamedThemes.Dots` pairs Geist and pill controls with orange actions on porcelain or near-black surfaces.
+Its default cards fade still brand dots over their top 16 dp without changing layout; muted and
+tonal cards stay flat, and a raised Android contrast level or High contrast text removes the dots. A
+`copy` with new palettes keeps these treatments in the new brand.
 These seven themes apply their
 heading weight and tracking to display, headline and large title styles. Themes draw the system
 font by default. To draw a theme's own family, add `lumen-compose-fonts` and call

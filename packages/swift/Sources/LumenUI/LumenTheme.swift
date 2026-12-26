@@ -73,6 +73,9 @@ public struct LumenTheme: Sendable {
     /// Set by the theme environment when the system asks for increased contrast. Brand fills then
     /// stay solid.
     private(set) var increasedContrast = false
+    /// Set when the named definition carries the built-in Dots treatments, palette overrides
+    /// included: halftone card edges and dotted loading placeholders.
+    var dotsTreatments: Bool { named?.dotsTreatments == true }
     public let colors: LumenColorPalette
     public let scheme: LumenColorScheme
     public let appearance: LumenAppearance
@@ -399,6 +402,14 @@ public struct LumenNamedTheme: Sendable {
         rebuilt(light: light, dark: dark, brandGradient: brandGradient)
     }
 
+    private(set) var dotsTreatments = false
+
+    func withDotsTreatments(_ enabled: Bool = true) -> Self {
+        var copy = self
+        copy.dotsTreatments = enabled
+        return copy
+    }
+
     private func rebuilt(light: LumenColorPalette, dark: LumenColorPalette, brandGradient: LumenBrandGradient?) -> Self {
         Self(light: light, dark: dark, radii: radii,
              serifHeadings: serifHeadings, inkActions: inkActions,
@@ -408,6 +419,7 @@ public struct LumenNamedTheme: Sendable {
              typography: typography, controlShape: controlShape, elevation: elevation,
              borderWidth: borderWidth, density: density, flatCards: flatCards, brandGradient: brandGradient)
             .withMotionIntensity(motionIntensity)
+            .withDotsTreatments(dotsTreatments)
     }
 }
 

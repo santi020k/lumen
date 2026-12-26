@@ -61,6 +61,7 @@ const themeRoutes = [
   '/docs/palettes',
   '/docs/theme-packs',
   '/docs/theme-playground',
+  '/docs/dots',
   '/docs/classic',
   '/docs/web/themes'
 ]

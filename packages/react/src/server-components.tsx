@@ -169,6 +169,8 @@ export const Grid = ({
 type Orientation = 'horizontal' | 'vertical'
 
 export interface ProgressProps extends ComponentPropsWithoutRef<'div'> {
+  /** Adds the liquid fill style. It is CSS only and changes no values or semantics. */
+  liquid?: boolean
   max?: number
   /** Shows the value beside the bar; the root keeps its progressbar role and values. */
   showValue?: boolean
@@ -179,6 +181,7 @@ export interface ProgressProps extends ComponentPropsWithoutRef<'div'> {
 
 export const Progress = ({
   className,
+  liquid = false,
   max = 100,
   showValue = false,
   value = 0,
@@ -199,6 +202,7 @@ export const Progress = ({
       className={composeClassName('ui-progress', showValue && 'ui-progress--with-value', className)}
       role="progressbar"
       {...props}
+      {...(liquid ? { 'data-ui-liquid': 'true' } : undefined)}
     >
       {showValue ? (
         <>
@@ -237,7 +241,7 @@ export interface SkeletonProps extends ComponentPropsWithRef<'div'> {
    * placeholder from it, and `true` crossfades the content in. Leave it unset for a plain placeholder.
    */
   loaded?: boolean
-  /** Fill any shape with a stationary grid of dots, or keep the default solid fill. */
+  /** Override the theme fill. Dots uses a stationary grid and other themes use a solid fill. */
   pattern?: LumenSkeletonPattern
   shape?: LumenSkeletonShape
   width?: LumenSkeletonSize
@@ -279,6 +283,7 @@ export const Skeleton = ({
         'ui-skeleton',
         resolvedShape !== 'rectangle' && `ui-skeleton--${resolvedShape}`,
         resolveLumenSkeletonPattern(pattern) === 'dots' && 'ui-skeleton--dots',
+        pattern === 'solid' && 'ui-skeleton--solid',
         resolvedAnimation === 'pulse' && 'ui-skeleton--pulse',
         resolvedAnimation === 'none' && 'ui-skeleton--static',
         className

@@ -11,6 +11,14 @@ test('uses the named scheme and registered font without changing the system fall
   expect(lumenThemeValues(false).colors).toBe(LumenColors.light)
 })
 
+test('only the named Dots palettes enable the dot treatments', () => {
+  const { light, dark } = LumenNamedThemes.Dots
+  for (const isDark of [true, false]) {
+    expect(lumenThemeValues(isDark, light, dark).dots).toBe(true)
+    expect(lumenThemeValues(isDark, { ...light }, { ...dark }).dots).toBe(false)
+  }
+})
+
 describe('resolveLumenIsDark', () => {
   it('follows the system only for the system preference', () => {
     expect(resolveLumenIsDark(LumenColorSchemePreference.System, true)).toBe(true)

@@ -224,6 +224,14 @@
           radial-gradient(circle closest-side, #000 78%, transparent 100%) left center / 0.75rem 100% round no-repeat;
       }
 
+      /* Leave explicit patterns to Skeleton. Its overlay masks only the loading layer. */
+      .ui-skeleton:where(:not(.ui-skeleton--solid, .ui-skeleton--dots, [data-state])),
+      .ui-skeleton[data-state]:where(:not(.ui-skeleton--solid, .ui-skeleton--dots))::before {
+        mask: var(--_ui-skeleton-dot-mask, none);
+        background: var(--_ui-skeleton-dot-fill);
+        animation: var(--_ui-skeleton-dot-motion);
+      }
+
       .ui-spinner {
         border-width: 3px;
         border-style: dotted;

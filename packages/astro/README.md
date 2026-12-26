@@ -441,6 +441,13 @@ import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lume
 </ContextNavigation>
 ```
 
+## Voice notes
+
+Mount `UIPrimitives` once. Place `<VoiceRecorder name="voice" label="Voice note" />` beside a
+text field in a form with `method="post"` and `enctype="multipart/form-data"`. The chosen clip
+submits as a WAV file. Recording starts only after a press.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Forms and Astro Actions
 
 `Form` renders a semantic form and preserves native `method`, `action`, `enctype`, autocomplete,
@@ -649,6 +656,11 @@ import { Button, Icon } from '@santi020k/lumen-astro'
 <Icon name="search" label="Search" />
 ```
 
+Give `Icon` a `living` preset to transition in place. For example,
+`<Icon living="copy" state="idle" decorative />` draws a check after you set
+`data-ui-living-state="copied"`. Keep the button label in sync with the copy result.
+See [living icons](../../docs/visual-interactions.md#living-icons) for the five presets and custom pairs.
+
 ## Long-form navigation
 
 `Anchor` accepts heading `depth`, `index`, and `description` metadata plus an `activationOffset`.
@@ -686,7 +698,8 @@ application errors.
 
 `Skeleton` accepts `shape` (`rectangle`, `text`, `circle`), `width`, `height`, and `animation`
 (`shimmer`, `pulse`, `none`). Add `pattern="dots"` to any shape for a fixed grid of dots.
-The default pattern is `solid`. Numeric sizes are pixels; CSS lengths, percentages, and math or
+The Dots theme uses this grid by default. Set `pattern="solid"` to keep a continuous fill.
+Numeric sizes are pixels; CSS lengths, percentages, and math or
 custom-property expressions also work. Explicit styles take precedence. Empty placeholders default
 to 1rem high, while text and element content can grow naturally. Reduced motion stops animations.
 Unnamed Skeletons and Spinners are decorative. Give a standalone indicator an accessible name, or
@@ -1920,6 +1933,10 @@ follow their current native form owner for reset and honor canceled resets. Rein
 document adoption to register destination reset delegation without duplicate input listeners.
 
 ## Visual interactions and product blocks
+
+Pass `liquid` to `Button`, `Tabs`, `Progress` or `DotTransition` for press waves, a stretching
+selection underline, a rising water level or a flowing reveal. Mount `UIPrimitives` once.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.

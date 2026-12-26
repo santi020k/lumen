@@ -13,6 +13,7 @@ import {
 import { createLumenTheme } from './theme.js'
 import { auraTheme } from './themes/aura.js'
 import { classicTheme } from './themes/classic.js'
+import { dotsTheme } from './themes/dots.js'
 import { luminousTheme } from './themes/luminous.js'
 import { monoTheme } from './themes/mono.js'
 import { paperTheme } from './themes/paper.js'
@@ -190,7 +191,8 @@ describe('product theme appearance', () => {
     { name: 'signal', definition: signalTheme },
     { name: 'studio', definition: studioTheme },
     { name: 'mono', definition: monoTheme },
-    { name: 'aura', definition: auraTheme }
+    { name: 'aura', definition: auraTheme },
+    { name: 'dots', definition: dotsTheme }
   ] as const
 
   it.each(['light', 'dark'] as const)(

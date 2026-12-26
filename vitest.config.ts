@@ -19,6 +19,9 @@ const alias = {
   ),
   '@santi020k/lumen-core/language': fileURLToPath(new URL('./packages/core/src/language.ts', import.meta.url)),
   '@santi020k/lumen-core/native-input': fileURLToPath(new URL('./packages/core/src/native-input.ts', import.meta.url)),
+  '@santi020k/lumen-core/liquid-button': fileURLToPath(
+    new URL('./packages/core/src/liquid-button.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/loading': fileURLToPath(new URL('./packages/core/src/loading.ts', import.meta.url)),
   '@santi020k/lumen-core/anchor': fileURLToPath(new URL('./packages/core/src/anchor.ts', import.meta.url)),
   '@santi020k/lumen-core/media-workspace': fileURLToPath(
@@ -81,6 +84,9 @@ const alias = {
   ),
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
   '@santi020k/lumen-core/dot-model': fileURLToPath(new URL('./packages/core/src/dot-model.ts', import.meta.url)),
+  '@santi020k/lumen-core/voice-recorder': fileURLToPath(
+    new URL('./packages/core/src/voice-recorder.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/dots': fileURLToPath(new URL('./packages/core/src/dots.ts', import.meta.url)),
   '@santi020k/lumen-core/motion-intensity': fileURLToPath(
     new URL('./packages/core/src/motion-intensity.ts', import.meta.url)

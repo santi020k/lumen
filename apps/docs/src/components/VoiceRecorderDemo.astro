@@ -1,0 +1,54 @@
+---
+import { Stack } from '@santi020k/lumen-astro'
+---
+
+<Stack data-ui-owner="voice-demo" gap="related" style="width: min(100%, 34rem)">
+  <p>Try the recorder with a sample chime. This demo never opens your microphone.</p>
+  <slot />
+</Stack>
+
+<script>
+  // Use a real recording pipeline with local sample audio. The docs site blocks microphone access.
+  const sample = async (signal: AbortSignal): Promise<MediaStream> => {
+    const context = new AudioContext()
+
+    signal.addEventListener('abort', () => {
+      void context.close().catch(() => undefined)
+    }, { once: true })
+
+    await context.resume()
+
+    const response = await fetch('/demo-media/chime.mp3', { signal })
+    const audio = await context.decodeAudioData(await response.arrayBuffer())
+
+    signal.throwIfAborted()
+
+    const destination = context.createMediaStreamDestination()
+    const source = context.createBufferSource()
+
+    source.buffer = audio
+    source.loop = true
+    source.connect(destination)
+    source.start()
+
+    return destination.stream
+  }
+
+  const init = async () => {
+    const root = document.querySelector<HTMLElement>('[data-ui-owner="voice-demo"] [data-ui-voice-recorder]')
+
+    if (!root) return
+
+    const { bindLumenVoiceRecorder } = await import('@santi020k/lumen-core/voice-recorder')
+
+    if (!root.isConnected) return
+
+    const cleanup = bindLumenVoiceRecorder(root, sample)
+
+    document.addEventListener('astro:before-swap', cleanup, { once: true })
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    void init()
+  })
+</script>

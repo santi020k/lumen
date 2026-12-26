@@ -303,7 +303,7 @@ export const lumenSeparatorElementConfig = {
 export const lumenSkeletonElementConfig = {
   attributeClasses: {
     animation: { none: 'ui-skeleton--static', pulse: 'ui-skeleton--pulse' },
-    pattern: { dots: 'ui-skeleton--dots' },
+    pattern: { dots: 'ui-skeleton--dots', solid: 'ui-skeleton--solid' },
     shape: { circle: 'ui-skeleton--circle', text: 'ui-skeleton--text' }
   },
   baseClassName: 'ui-skeleton',

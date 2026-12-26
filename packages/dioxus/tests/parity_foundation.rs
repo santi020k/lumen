@@ -116,6 +116,10 @@ fn cases() -> Vec<(&'static str, Element)> {
             "field-span-third",
             rsx! { Field { span: FieldSpan::Third, "x" } },
         ),
+        (
+            "icon-living-copy",
+            rsx! { Icon { living: icons::LivingIconPreset::Copy, state: "copied", label: "Copied" } },
+        ),
         ("icon-decorative", rsx! { Icon { name: "trash" } }),
         (
             "icon-labelled-lg",

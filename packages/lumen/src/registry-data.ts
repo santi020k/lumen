@@ -5124,6 +5124,83 @@ export const lumenRegistry = {
       dependencies: ['Button', 'styles', 'runtime']
     },
     {
+      name: 'VoiceRecorder',
+      type: 'component',
+      category: 'Media',
+      description:
+        'Record a short voice note, pause, preview it with DotWave and trim the WAV file that a multipart form submits.',
+      contract: {
+        imports: {
+          astro: "import { VoiceRecorder } from '@santi020k/lumen-astro'",
+          react: "import { VoiceRecorder } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<VoiceRecorder label="Voice note" name="voice" />',
+          react: '<VoiceRecorder label="Voice note" name="voice" />',
+          elements: '<lumen-voice-recorder label="Voice note" name="voice"></lumen-voice-recorder>'
+        },
+        props: [
+          {
+            name: 'name',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'label',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'disabled',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'maxSeconds',
+            type: 'number',
+            default: '120'
+          },
+          {
+            name: 'fallback',
+            type: 'string'
+          },
+          {
+            name: 'labels',
+            type: 'Partial<LumenVoiceRecorderLabels>'
+          },
+          {
+            name: 'onRecordingChange',
+            type: '(detail: LumenVoiceRecorderChangeDetail) => void'
+          }
+        ],
+        events: ['ui:voice-recorder-change'],
+        runtime:
+          'Mount UIPrimitives once in Astro. Use HTTPS or localhost and provide a text field. Only an explicit press requests microphone access. The recording stays on this device until the host submits it.',
+        stylingParts: [
+          'voice-recorder',
+          'voice-recorder-capture',
+          'voice-recorder-meter',
+          'voice-recorder-time',
+          'voice-recorder-actions',
+          'voice-recorder-review',
+          'voice-recorder-trim',
+          'voice-recorder-status'
+        ],
+        tokens: ['ink', 'ink-soft', 'surface', 'surface-muted', 'line', 'brand', 'danger']
+      },
+      files: [
+        'packages/core/src/voice-audio.ts',
+        'packages/core/src/voice-recorder.ts',
+        'packages/astro/components/VoiceRecorder.astro',
+        'packages/astro/runtime/controllers/voice-recorder.ts',
+        'packages/react/src/voice-recorder.tsx',
+        'packages/elements/src/components/voice-recorder.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['Button', 'DotWave', 'styles', 'runtime']
+    },
+    {
       name: 'DotWave',
       type: 'component',
       category: 'Media',
