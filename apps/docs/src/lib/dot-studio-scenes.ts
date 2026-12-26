@@ -5,10 +5,16 @@ import {
   normalizeLumenDotTone,
   renderLumenDotSnapshot
 } from '@santi020k/lumen-core'
+import {
+  type DotComposition,
+  type DotProject,
+  dotPlayback,
+  normalizeDotComposition
+} from '@santi020k/lumen-core/dot-studio'
 
 export const maxStudioScenes = 6
-const modes = ['field', 'text', 'svg', 'draw'] as const
-const effects = ['fade', 'wipe', 'zoom'] as const
+export const modes = ['field', 'text', 'svg', 'draw', 'image', 'icon', 'shape', 'audio', 'signature'] as const
+const effects = ['fade', 'wipe', 'zoom', 'morph'] as const
 
 export interface StudioScene {
   mode: (typeof modes)[number]
@@ -19,36 +25,65 @@ export interface StudioScene {
   cells: string
   effect: (typeof effects)[number]
   duration: number
+  design?: DotComposition
+  playback?: DotProject['playback']
 }
 
 const bounded = (value: string | null, min: number, max: number, fallback: number, step: number) => {
   const n = Number(value)
-  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n / step) * step : fallback
+  return Number.isFinite(n) && n >= min && n <= max ? Number((Math.round(n / step) * step).toFixed(2)) : fallback
 }
 
 export const readScene = (params: URLSearchParams): StudioScene => {
   const cells = params.get('cells') ?? ''
+  const encoded = params.get('design')
+  let design: DotComposition | undefined
+  if (encoded && encoded.length <= 52000) {
+    try {
+      design = normalizeDotComposition(JSON.parse(encoded))
+    } catch {
+      design = undefined
+    }
+  }
+  const playback = dotPlayback.find(option => option === params.get('playback'))
   return {
+    ...(design ? { design } : {}),
+    ...(playback ? { playback } : {}),
     mode: modes.find(mode => mode === params.get('mode')) ?? 'field',
     tone: normalizeLumenDotTone(params.get('tone')),
     pattern: lumenDotSnapshotPatterns.find(pattern => pattern === params.get('pattern')) ?? 'spectrum',
-    speed: bounded(params.get('speed'), 0.25, 2, 1, 0.25),
-    word: Array.from(params.get('word')?.slice(0, 24).trim() || 'Lumen')
-      .slice(0, 12)
+    speed: bounded(params.get('speed'), 0.25, 2, design?.speed ?? 1, 0.01),
+    word: Array.from(params.get('word')?.slice(0, 192) ?? design?.text ?? 'Lumen')
+      .slice(0, 96)
       .join(''),
     cells: cells.length <= 2592 && cells.length % 2 === 0 && /^[a-z0-9]+$/u.test(cells) ? cells : '',
     effect: effects.find(effect => effect === params.get('effect')) ?? 'fade',
-    duration: bounded(params.get('duration'), 200, 1600, 600, 100)
+    duration: bounded(params.get('duration'), 200, 1600, 600, 10)
   }
 }
 
 const serializeScene = (scene: StudioScene) => {
   const params = new URLSearchParams({ mode: scene.mode, tone: scene.tone })
+  if (scene.design) {
+    const { mode, design } = scene
+    const picture = mode === 'image' || mode === 'icon' || mode === 'signature'
+    params.set(
+      'design',
+      JSON.stringify({
+        ...design,
+        text: mode === 'text' || mode === 'signature' ? scene.word : 'Lumen',
+        cells: '',
+        pixels: picture ? design.pixels : '',
+        levels: mode === 'audio' ? design.levels : []
+      })
+    )
+  }
+  if (scene.playback) params.set('playback', scene.playback)
   if (scene.mode === 'field') {
     params.set('pattern', scene.pattern)
     params.set('speed', String(scene.speed))
-  } else if (scene.mode === 'text') params.set('word', scene.word)
-  else if (scene.cells) params.set('cells', scene.cells)
+  } else if (scene.mode === 'text' || scene.mode === 'signature') params.set('word', scene.word)
+  else if (scene.cells && (scene.mode === 'draw' || scene.mode === 'svg')) params.set('cells', scene.cells)
   if (scene.effect !== 'fade') params.set('effect', scene.effect)
   if (scene.duration !== 600) params.set('duration', String(scene.duration))
   return params
@@ -64,10 +99,10 @@ export const encodeScenes = (scenes: readonly StudioScene[]) => {
 }
 
 export const decodeScenes = (hash: string) => {
-  const params = new URLSearchParams(hash.slice(0, 20480).replace(/^#/u, ''))
+  const params = new URLSearchParams(hash.slice(0, 590000).replace(/^#/u, ''))
   const scenes = [readScene(params)]
   for (const value of params.getAll('next').slice(0, maxStudioScenes - 1)) {
-    if (value.startsWith('mode=')) scenes.push(readScene(new URLSearchParams(value.slice(0, 4096))))
+    if (value.startsWith('mode=')) scenes.push(readScene(new URLSearchParams(value.slice(0, 85000))))
   }
   return scenes
 }
@@ -76,6 +111,7 @@ export const sceneTitle = (scene: StudioScene) => {
   if (scene.mode === 'text') return scene.word
   if (scene.mode === 'draw') return 'Drawing'
   if (scene.mode === 'svg') return 'SVG'
+  if (scene.mode !== 'field' || scene.design) return (scene.design?.pattern ?? scene.mode).replaceAll('-', ' ')
   return scene.pattern.charAt(0).toUpperCase() + scene.pattern.slice(1)
 }
 
@@ -87,22 +123,3 @@ export const sceneSnapshot = (scene: StudioScene, background = false) =>
     word: scene.mode === 'text' ? scene.word : '',
     cells: scene.mode === 'draw' || scene.mode === 'svg' ? scene.cells : ''
   })
-
-/** Resolve fonts, sizes and colors once, then rasterize the same static frame used for print. */
-export const scenePng = async (scene: StudioScene, background: boolean) => {
-  const url = URL.createObjectURL(new Blob([sceneSnapshot(scene, background)], { type: 'image/svg+xml' }))
-  try {
-    const picture = new Image()
-    picture.src = url
-    await picture.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = 1200
-    canvas.height = 630
-    const context = canvas.getContext('2d')
-    if (!context) throw new Error('Cannot render social image')
-    context.drawImage(picture, 0, 0)
-    return await new Promise<Blob | null>(resolve => { canvas.toBlob(resolve); })
-  } finally {
-    URL.revokeObjectURL(url)
-  }
-}

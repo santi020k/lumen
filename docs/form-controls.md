@@ -36,21 +36,36 @@ Astro/React. Button/action, icon, container and native-platform sizing retain th
 
 Every form control draws its frame from the same variables, so one setting restyles a whole form.
 Set `fieldVariant` and `labelPlacement` on `Form` in Astro and React. On any other container, and on
-the native form in Elements, use the attributes. The nearest container wins, and a form without
-either keeps the theme's default box.
+the native form in Elements, use the attributes. The nearest container wins. A form without a look
+uses the theme's default.
+
+**Upgrading existing forms.** Default and Classic keep their original boxes. Paper uses a baseline,
+Signal has a bold outline, and Voltage has a thin ring. Studio uses a shallow inset, Mono keeps
+square corners, and Dots rounds the frame. Luminous adds a light tint and Aura uses a soft fill.
+Set `fieldVariant="outline"` on a form or `data-ui-field-variant="outline"` on a container to keep
+a visible box when the theme changes. A nested form can still choose another look.
 
 | `fieldVariant` or `data-ui-field-variant` | Look                                         | Use it for                              |
 | ----------------------------------------- | -------------------------------------------- | --------------------------------------- |
-| `outline`                                 | The default box                              | Most forms, and resetting a nested part |
+| `outline`                                 | The box, whatever the preset's default       | Most forms, and resetting a nested part |
 | `filled`                                  | A tinted field with a strong bottom line     | Short public forms and phone layouts    |
 | `underline`                               | A bottom line without a box                  | Editorial pages and large type          |
 | `quiet`                                   | A frame that shows on hover, focus and error | Editing content that's already there    |
+| `soft`                                    | Tinted and rounded, framed on focus or error | Friendly sign-up and onboarding forms   |
+| `inset`                                   | A recessed surface with an inner shadow      | Dense tools and settings panels         |
 
-| `labelPlacement` or `data-ui-label-placement` | Label position                                                        |
-| --------------------------------------------- | --------------------------------------------------------------------- |
-| `top`                                         | Above the control, the default                                        |
-| `inside`                                      | Inside the frame, above the value. It stays visible while people type |
-| `start`                                       | Beside the control, and back on top in narrow containers              |
+Try the [form playground](https://lumen.santi020k.com/playground#forms) to compare field styles,
+themes and label positions on login, checkout, settings and dashboard forms. The examples run
+locally in the browser.
+
+All six looks are available on the web, Dioxus, React Native, SwiftUI, Compose, both GPUI editions
+and the ArkUI pilot. Native forms default to an outline. Use an explicit look to match a web form.
+
+| `labelPlacement` or `data-ui-label-placement` | Label position                                                     |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| `top`                                         | Above the control, the default                                     |
+| `inside`                                      | Inside the frame, or above it when the form is narrower than 13rem |
+| `start`                                       | Beside the control, and back on top in narrow containers           |
 
 ```astro
 <Form fieldVariant="filled" labelPlacement="inside">
@@ -67,7 +82,10 @@ either keeps the theme's default box.
 </form>
 ```
 
-Don't use `quiet` for a new form: an empty quiet field is hard to find. Checkboxes, switches and
+Use top labels for long questions or translations. Inside labels use a single line. When text grows
+and the form has less than `13rem` of space, the web controls move the label above the field so it can wrap.
+
+Avoid `quiet` for a new form because an empty quiet field is hard to find. Checkboxes, switches and
 groups without a single frame keep their label on top when the form uses `inside`. For a look of
 your own, set the [field variables](styling-contract.md#form-fields) on the form.
 
@@ -83,6 +101,17 @@ your own, set the [field variables](styling-contract.md#form-fields) on the form
 
 In Elements, author the parts yourself with their `data-slot` names. The
 [component pages](https://lumen.santi020k.com/docs/components/field-group) show the markup.
+
+### Number field buttons
+
+Use `NumberField` for quantities. Set `stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}`
+in Astro or React. On `lumen-number-field`, supply `decrement-label` and `increment-label`. Give the
+input its own label too. Astro shows the buttons once `UIPrimitives` loads. Without the two button
+names, with `step="any"`, or for another input type, the field stays a plain input.
+
+Buttons use native stepping, including decimal steps, `min` and `max`. They preserve arrow-key
+editing and never submit the form. A change fires one `input` and one `change` event. Disabled and
+read-only fields cannot be stepped.
 
 ## Value ownership and resets
 

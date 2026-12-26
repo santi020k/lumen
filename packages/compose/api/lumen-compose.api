@@ -1542,8 +1542,10 @@ public final class com/santi020k/lumen/LumenFieldSpan : java/lang/Enum {
 
 public final class com/santi020k/lumen/LumenFieldVariant : java/lang/Enum {
 	public static final field Filled Lcom/santi020k/lumen/LumenFieldVariant;
+	public static final field Inset Lcom/santi020k/lumen/LumenFieldVariant;
 	public static final field Outline Lcom/santi020k/lumen/LumenFieldVariant;
 	public static final field Quiet Lcom/santi020k/lumen/LumenFieldVariant;
+	public static final field Soft Lcom/santi020k/lumen/LumenFieldVariant;
 	public static final field Underline Lcom/santi020k/lumen/LumenFieldVariant;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenFieldVariant;

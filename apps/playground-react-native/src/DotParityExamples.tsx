@@ -1,3 +1,4 @@
+// cspell:words planeta corto respuesta gira diez
 import {
   LumenButton,
   LumenCard,
@@ -9,13 +10,14 @@ import {
   type LumenDotStatusState,
   LumenDotSurface,
   type LumenDotSurfaceStatus,
+  LumenDotVeil,
   LumenText,
   useLumenTheme
 } from '@santi020k/lumen-react-native'
 import { type ReactElement, useState } from 'react'
 import { View } from 'react-native'
 
-import { DemoAction, DemoActions, DemoCheckbox, DemoChoice, DemoControls } from './DemoControls'
+import { DemoAction, DemoActions, DemoCheckbox, DemoChoice, DemoControls, DemoLanguage } from './DemoControls'
 
 const densityOptions = [
   { label: 'Low', value: 'low' },
@@ -136,6 +138,33 @@ export const DotShapeParityExample = (): ReactElement => {
             }}
           />
         </DemoActions>
+      </DemoControls>
+    </View>
+  )
+}
+
+export const DotVeilParityExample = (): ReactElement => {
+  const theme = useLumenTheme()
+  const [spanish, setSpanish] = useState(false)
+  const [open, setOpen] = useState(false)
+  return (
+    <View style={{ gap: theme.spacing.md }} testID="dot-veil-parity-example">
+      <LumenText variant="title">
+        {spanish ? '¿Qué planeta tiene el día más corto?' : 'Which planet has the shortest day?'}
+      </LumenText>
+      <LumenDotVeil
+        label={spanish ? 'la respuesta' : 'the answer'}
+        labels={spanish ? { show: 'Mostrar {label}', hide: 'Ocultar {label}' } : {}}
+        open={open}
+        onOpenChange={setOpen}
+        tone="brand"
+      >
+        <LumenText>
+          {spanish ? 'Júpiter gira en menos de diez horas.' : 'Jupiter spins once in just under ten hours.'}
+        </LumenText>
+      </LumenDotVeil>
+      <DemoControls>
+        <DemoLanguage spanish={spanish} onSpanishChange={setSpanish} />
       </DemoControls>
     </View>
   )

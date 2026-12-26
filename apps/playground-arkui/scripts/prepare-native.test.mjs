@@ -1,17 +1,36 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { afterEach, test } from 'node:test'
 
-// cspell:words DEVECO HVIGORW hvigorw
+// cspell:words DEVECO HVIGORW hvigorw fonttools fvar
 
 import { resolveArkUIToolchain } from './build-native.mjs'
 import { prepareArkUIProject, sha256 } from './prepare-native.mjs'
+import { isVariableFont, preparePreviewProject, resolveFontToolsCommand } from './prepare-preview.mjs'
+import { encodePreviewColors } from './preview-colors.mjs'
+import { checkCandidate } from './release-native.mjs'
 
 const temporaryDirectories = []
 const appPath = 'apps/playground-arkui'
+const fontPath = 'packages/arkui/src/main/resources/rawfile/lumen-fonts'
+const namedPalette = 'src/main/ets/theme/NamedThemes.generated.ts'
+const defaultPalette = 'src/main/ets/tokens/Tokens.generated.ts'
+const dotsColors = 'const dots = ["#BE4804", "#FF8B33"]'
+
+// A minimal sfnt table directory: enough for the preview's variable-font detection.
+const font = (...tags) => {
+  const content = Buffer.alloc(12 + tags.length * 16)
+
+  content.writeUInt16BE(tags.length, 4)
+  for (const [index, tag] of tags.entries()) content.write(tag, 12 + index * 16, 'latin1')
+
+  return content
+}
+const variableFont = font('fvar', 'head')
+const staticFont = font('head')
 
 const temporaryDirectory = async () => {
   const directory = await mkdtemp(join(tmpdir(), 'lumen-arkui-harness-'))
@@ -42,6 +61,15 @@ const repositoryFixture = async () => {
   await write(root, `${appPath}/harmony/build-profile.har.json5`, '{ "modules": ["lumen_arkui"] }\n')
   await write(root, `${appPath}/harmony/hvigorfile.ts`, 'export default {}\n')
   await write(root, `${appPath}/harmony/entry/src/main/ets/pages/Index.ets`, 'LumenButton()\n')
+  await write(
+    root,
+    `${appPath}/harmony/entry/oh-package.json5`,
+    '{ "dependencies": { "@santi020k/lumen-arkui": "file:../libs/lumen_arkui.har" } }\n'
+  )
+  await write(root, `${fontPath}/Geist.ttf`, variableFont)
+  await write(root, `${fontPath}/Static.ttf`, staticFont)
+  await write(root, `packages/arkui/${namedPalette}`, dotsColors)
+  await write(root, `packages/arkui/${defaultPalette}`, 'const brand = "#4A2CDD"')
   git(['add', '.'])
   git(['-c', 'user.name=Test Fixture', '-c', 'user.email=fixture@example.com', 'commit', '-m', 'Initial fixture'])
 
@@ -213,4 +241,137 @@ test('accepts explicit command-line tool paths and preserves the SDK target', as
   assert.equal(result.sdkVersion, '6.1.1.125')
   assert.equal(result.environment.DEVECO_SDK_HOME, join(root, 'sdk'))
   assert.ok(result.environment.PATH.endsWith('/existing/path'))
+})
+
+test('prepares one Previewer-only consumer with the local library module and static fonts', async () => {
+  const repositoryRoot = await repositoryFixture()
+  const calls = []
+  // Stands in for fontTools so the test needs no Python.
+  const instantiate = async pairs => {
+    calls.push(pairs.map(([source]) => basename(source)))
+    for (const [, target] of pairs) await writeFile(target, staticFont)
+  }
+  const result = await preparePreviewProject({ repositoryRoot, instantiate, platform: 'darwin' })
+  const fonts = join(result.consumerProject, 'lumen_arkui/src/main/resources/rawfile/lumen-fonts')
+
+  assert.match(basename(result.directory), /^preview-/)
+  assert.equal(
+    await readFile(join(result.consumerProject, 'lumen_arkui/Index.ets'), 'utf8'),
+    'export struct LumenButton {}\n'
+  )
+  await assert.rejects(readdir(join(result.directory, 'library')), /ENOENT/)
+  assert.deepEqual(JSON.parse(await readFile(join(result.consumerProject, 'build-profile.json5'), 'utf8')), {
+    modules: ['entry', 'lumen_arkui']
+  })
+  assert.deepEqual(JSON.parse(await readFile(join(result.consumerProject, 'entry/oh-package.json5'), 'utf8')), {
+    dependencies: { '@santi020k/lumen-arkui': 'file:../lumen_arkui' }
+  })
+
+  assert.deepEqual(calls, [['Geist.ttf']])
+  assert.deepEqual(await readFile(join(fonts, 'Geist.ttf')), staticFont)
+  assert.deepEqual(await readFile(join(fonts, 'Static.ttf')), staticFont)
+  assert.deepEqual(await readFile(join(result.directory, 'source', fontPath, 'Geist.ttf')), variableFont)
+  assert.deepEqual(await readFile(join(repositoryRoot, fontPath, 'Geist.ttf')), variableFont)
+  const moduleRoot = join(result.consumerProject, 'lumen_arkui')
+
+  assert.equal(await readFile(join(moduleRoot, namedPalette), 'utf8'), 'const dots = ["#B05020", "#F09149"]')
+  assert.equal(await readFile(join(moduleRoot, defaultPalette), 'utf8'), 'const brand = "#462DD4"')
+  assert.equal(await readFile(join(result.directory, 'source/packages/arkui', namedPalette), 'utf8'), dotsColors)
+  assert.deepEqual(await readdir(result.directory), ['consumer', 'evidence.json', 'source'])
+
+  const evidence = JSON.parse(await readFile(result.evidencePath, 'utf8'))
+
+  assert.equal(evidence.purpose, 'deveco-previewer')
+  assert.equal(evidence.status, 'preview-only')
+  assert.equal(evidence.previewColorSpace, 'display-p3')
+  assert.equal(evidence.deviceVerification, 'not-performed')
+  assert.deepEqual(evidence.previewFonts, [
+    { file: 'Geist.ttf', variableSha256: sha256(variableFont), staticSha256: sha256(staticFont) }
+  ])
+  assert.match(
+    await readFile(join(result.consumerProject, 'entry/src/main/ets/BuildEvidence.ets'), 'utf8'),
+    new RegExp(`snapshotSha256: string = 'previewer-only ${evidence.snapshotSha256}'`)
+  )
+  assert.throws(
+    () =>
+      checkCandidate({
+        evidence,
+        revision: evidence.sourceRevision,
+        snapshot: evidence.snapshotSha256,
+        har: Buffer.alloc(0),
+        hap: Buffer.alloc(0)
+      }),
+    /preview-only/
+  )
+})
+
+test('keeps release snapshots on variable fonts and unmarked', async () => {
+  const result = await prepareArkUIProject({ repositoryRoot: await repositoryFixture() })
+
+  assert.match(basename(result.directory), /^run-/)
+  assert.deepEqual(
+    await readFile(join(result.libraryProject, 'lumen_arkui/src/main/resources/rawfile/lumen-fonts/Geist.ttf')),
+    variableFont
+  )
+  assert.equal(result.evidence.purpose, undefined)
+  assert.equal(await readFile(join(result.libraryProject, 'lumen_arkui', namedPalette), 'utf8'), dotsColors)
+  assert.doesNotMatch(
+    await readFile(join(result.consumerProject, 'entry/src/main/ets/BuildEvidence.ets'), 'utf8'),
+    /previewer-only/
+  )
+})
+
+test('keeps sRGB colors outside the macOS Previewer', async () => {
+  const result = await preparePreviewProject({
+    repositoryRoot: await repositoryFixture(),
+    instantiate: async pairs => {
+      for (const [, target] of pairs) await writeFile(target, staticFont)
+    },
+    platform: 'win32'
+  })
+
+  assert.equal(result.evidence.previewColorSpace, undefined)
+  assert.equal(await readFile(join(result.consumerProject, 'lumen_arkui', namedPalette), 'utf8'), dotsColors)
+})
+
+test('converts only complete six-digit color literals and preserves neutral values', () => {
+  assert.equal(
+    encodePreviewColors(`'#be4804' "#808080" "#000000" "#FFFFFF" "#11223344" #BE4804`),
+    `'#B05020' "#808080" "#000000" "#FFFFFF" "#11223344" #BE4804`
+  )
+})
+
+test('fails when fontTools leaves a variable font in the preview module', async () => {
+  const repositoryRoot = await repositoryFixture()
+
+  await assert.rejects(
+    preparePreviewProject({ repositoryRoot, instantiate: async () => undefined }),
+    /did not create a static preview font for Geist.ttf/
+  )
+  assert.deepEqual(await readdir(join(repositoryRoot, appPath, '.native-build')), [])
+})
+
+test('detects variable fonts from bounded sfnt table records', () => {
+  assert.equal(isVariableFont(variableFont), true)
+  assert.equal(isVariableFont(staticFont), false)
+  assert.equal(isVariableFont(Buffer.from('fvar')), false)
+
+  const truncated = font('fvar')
+
+  truncated.writeUInt16BE(0xffff, 4)
+  assert.equal(isVariableFont(truncated), true)
+  assert.equal(isVariableFont(truncated.subarray(0, 20)), false)
+})
+
+test('runs fontTools offline through uv unless a Python is configured', () => {
+  const uv = resolveFontToolsCommand({})
+
+  assert.equal(uv.command, 'uv')
+  assert.deepEqual(uv.args.slice(0, 6), ['run', '--offline', '--with', 'fonttools', 'python', '-I'])
+  assert.match(uv.args.at(-1), /instantiate-static-fonts\.py$/)
+
+  const python = resolveFontToolsCommand({ LUMEN_FONTTOOLS_PYTHON: '/opt/fonts/bin/python' })
+
+  assert.equal(python.command, '/opt/fonts/bin/python')
+  assert.equal(python.args[0], '-I')
 })

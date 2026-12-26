@@ -63,7 +63,8 @@ describe('React Native playground model', () => {
       'Toolbar',
       'Theme toggle',
       'Language toggle',
-      'Text link'
+      'Text link',
+      'Swipe card'
     ])
 
     expect(getVisibleComponentNames('command', 'actions', false)).toEqual(['Command'])
@@ -107,6 +108,8 @@ describe('React Native playground model', () => {
 
   it('opens explicit component links without treating a partial search as a detail selection', () => {
     expect(getComponentName('  icon-button ')).toBe('Icon button')
+    expect(getComponentName('dot-veil')).toBe('Dot veil')
+    expect(getComponentName('swipe-card')).toBe('Swipe card')
     expect(getComponentName('DateRangeField')).toBe('Date range field')
     expect(getComponentName('button')).toBe('Button')
     expect(getComponentName('chart')).toBeUndefined()

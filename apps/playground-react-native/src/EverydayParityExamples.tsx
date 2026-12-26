@@ -13,6 +13,7 @@ import {
   LumenFormAppearance,
   LumenFormSection,
   type LumenLabelPlacement,
+  LumenPicker,
   LumenPopover,
   LumenRadioCardGroup,
   LumenSegmentedControl,
@@ -165,7 +166,9 @@ const fieldLooks: { label: string; value: LumenFieldVariant }[] = [
   { label: 'Outline', value: 'outline' },
   { label: 'Filled', value: 'filled' },
   { label: 'Underline', value: 'underline' },
-  { label: 'Quiet', value: 'quiet' }
+  { label: 'Quiet', value: 'quiet' },
+  { label: 'Soft', value: 'soft' },
+  { label: 'Inset', value: 'inset' }
 ]
 const labelPlacements: { label: string; value: LumenLabelPlacement }[] = [
   { label: 'Top', value: 'top' },
@@ -179,14 +182,7 @@ export const FormSectionParityExample = (): ReactElement => {
   const [street, setStreet] = useState('221B Baker Street')
   return (
     <View testID="form-section-parity-example" style={{ gap: 12 }}>
-      <LumenSegmentedControl
-        label="Field look"
-        options={fieldLooks}
-        value={look}
-        onValueChange={value => {
-          setLook(fieldLooks.find(option => option.value === value)?.value ?? 'outline')
-        }}
-      />
+      <LumenPicker<LumenFieldVariant> label="Field look" options={fieldLooks} value={look} onValueChange={setLook} />
       <LumenSegmentedControl
         label="Label position"
         options={labelPlacements}

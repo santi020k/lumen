@@ -12,6 +12,7 @@ use gpui_ce_elements::editable_text::{
     actions::{Enter, Tab},
     text_input,
 };
+use lumen_gpui_theme::LumenControlShape;
 
 use super::field_frame::{FieldColors, FieldFrame, FieldState, LumenFieldVariant};
 use crate::button::focus_ring_in;
@@ -86,7 +87,7 @@ impl Focusable for InputState {
     }
 }
 
-/// A single-line text field in one of four [`LumenFieldVariant`] looks. Its text lives in an
+/// A single-line text field in one of six [`LumenFieldVariant`] looks. Its text lives in an
 /// [`InputState`] the view keeps.
 ///
 /// Enter reports [`InputEvent::PressEnter`], Tab and Shift+Tab move focus, and the usual editing
@@ -192,8 +193,12 @@ impl RenderOnce for Input {
                 disabled: self.disabled,
             },
         );
+        let pill = matches!(theme.appearance.control_shape, LumenControlShape::Pill);
         let radius = if frame.square {
             px(0.)
+        } else if frame.rounded && !pill {
+            // Halfway between the control and card radii; pill controls are already round.
+            px((theme.radii.md + theme.radii.lg) / 2.)
         } else {
             theme.control_radius()
         };
@@ -237,6 +242,19 @@ impl RenderOnce for Input {
             .when_some(ring, |field, ring| field.shadow(ring))
             .when(self.disabled, |field| {
                 field.opacity(theme.control.disabled_opacity)
+            })
+            .when_some(frame.well, |field, shade| {
+                // Two fading bands along the straight part of the top edge, inside the border,
+                // like the web's `inset 0 1px 2px` shadow. They take no pointer events.
+                field.relative().child(
+                    div()
+                        .absolute()
+                        .top(px(0.))
+                        .left(radius)
+                        .right(radius)
+                        .child(div().h(px(1.)).bg(shade))
+                        .child(div().h(px(1.)).bg(shade.opacity(0.5))),
+                )
             })
             .child(
                 text_input("text")

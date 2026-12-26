@@ -10,11 +10,15 @@ use gpui_kit::{
 
 pub use gpui_kit::component::input::{InputEvent, InputState};
 
-use super::field_frame::{FieldColors, FieldEdge, FieldFrame, FieldState, LumenFieldVariant};
+use super::field_frame::{
+    FieldColors, FieldEdge, FieldFrame, FieldState, LumenFieldVariant, soft_radius,
+};
 use super::{ControlSize, non_blank};
 
 /// Width of the kit's focus ring.
 const RING: Pixels = px(3.);
+/// Border under an inset field's well.
+const WELL_BORDER: Pixels = px(1.);
 
 /// A single-line text field. Its text, placeholder and selection live in an [`InputState`]
 /// the view keeps; subscribe to it for [`InputEvent`]s.
@@ -150,7 +154,13 @@ impl RenderOnce for Input {
         let colors = FieldColors::from(theme);
         let frame = FieldFrame::new(self.variant, &colors, state, self.size.kit());
         let underlined = self.variant == LumenFieldVariant::Underline;
-        let radius = if underlined { px(0.) } else { theme.radius };
+        let radius = if underlined {
+            px(0.)
+        } else if frame.rounded {
+            soft_radius(theme)
+        } else {
+            theme.radius
+        };
         let input = input
             .rounded(radius)
             .px(frame.padding_x)
@@ -161,13 +171,16 @@ impl RenderOnce for Input {
             // An underlined prefix starts at the line's edge, so the text keeps clear of it.
             .when(underlined && has_prefix, |input| input.gap(px(12.)));
         let mut ring = None;
+        let mut well_top = WELL_BORDER;
         let input = match frame.edge {
             FieldEdge::Kit => input,
+            FieldEdge::Rest { color } => input.border_color(color),
             FieldEdge::Danger { ring: ringed } => {
                 // The kit's focus border would replace the danger color.
                 let input = input.focus_bordered(false).border_color(colors.danger);
                 if ringed && !theme.focus_ring {
                     // Without rings in the theme, a thicker border marks focus.
+                    well_top = WELL_BORDER * 2.;
                     input.border_2().px(frame.padding_x - px(1.))
                 } else {
                     ring = ringed.then_some(colors.danger.opacity(0.5));
@@ -184,10 +197,24 @@ impl RenderOnce for Input {
             .relative()
             .w_full()
             .rounded(radius)
+            .when_some(frame.underlay, Styled::bg)
             .when_some(frame.hover, |field, fill| {
                 field.hover(move |style| style.bg(fill))
             })
             .child(input)
+            .when_some(frame.well, |field, shade| {
+                // Two fading bands along the straight part of the top edge, inside the border,
+                // like the web's `inset 0 1px 2px` shadow. They take no pointer events.
+                field.child(
+                    div()
+                        .absolute()
+                        .top(well_top)
+                        .left(radius)
+                        .right(radius)
+                        .child(div().h(px(1.)).bg(shade))
+                        .child(div().h(px(1.)).bg(shade.opacity(0.5))),
+                )
+            })
             .when_some(ring, |field, color| {
                 // Outside the border, where the kit draws its own focus ring.
                 field.child(

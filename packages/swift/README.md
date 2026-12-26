@@ -460,8 +460,10 @@ ScrollView {
 }
 ```
 
-- `lumenFieldVariant(_:)` takes `.outline`, `.filled`, `.underline` or `.quiet`. The nearest container
-  wins. Use `.quiet` to edit content that is already there: it shows its frame on focus and errors.
+- `lumenFieldVariant(_:)` takes `.outline`, `.filled`, `.underline`, `.quiet`, `.soft` or `.inset`.
+  The nearest container wins. Use `.quiet` to edit content that is already there: it shows its frame on
+  focus and errors. `.soft` is a brand-tinted field with rounder corners and no frame until focus or an
+  error; Increase Contrast brings the frame back. `.inset` keeps the frame and adds an inner shadow.
 - `lumenLabelPlacement(_:)` takes `.top`, `.inside` or `.start`. Controls without a single Lumen frame,
   such as checkboxes, code cells, date ranges and native macOS pickers, keep the label on top. `.start`
   needs 400 points of width and returns to the top at accessibility text sizes. A bare
@@ -604,7 +606,8 @@ trailing buttons. Settings rows use a 15 pt semibold label over a 13 pt muted de
 avatar initials are bold ink sized to the avatar. Skeletons pulse between full and 55% opacity
 every 1.6 seconds and hold still when Reduce Motion is on. Use `LumenSkeleton(pattern: .dots)`
 to fill any shape with dots. Without a pattern, skeletons are dotted in the Dots theme and solid
-elsewhere; pass `pattern: .solid` to keep a solid fill there.
+elsewhere. Increase Contrast makes the default fill solid in Dots too. An explicit
+`pattern: .dots` or `pattern: .solid` always wins.
 `LumenTour` dims its surroundings with
 the shared modal scrim: the web's ink tint at 48% in light schemes and black at 60% in dark schemes
 or with Reduce Transparency.
@@ -959,8 +962,8 @@ struct ExampleApp: App {
 The default and Glass presets and the santi020k theme then use Inter, as on the web.
 `LumenTheme(.dots, scheme: .system)` pairs Geist and pill controls with orange actions. Standard
 solid cards fade still brand dots over their top 16 points without changing layout; muted, tonal
-and glass cards stay flat, and Increase Contrast removes the dots. Recolored Dots themes from
-`overridingColors(_:)` keep these treatments in the new brand.
+and glass cards stay flat, and Increase Contrast removes the dots from cards and default
+skeletons. Recolored Dots themes from `overridingColors(_:)` keep these treatments in the new brand.
 `LumenTheme(.mono, scheme: .system)` uses JetBrains Mono. An app that
 bundles a face itself can call `LumenFontRegistry.enable(family:)` after registering it. Text keeps
 Dynamic Type scaling either way. The fonts are licensed under the SIL Open Font License; see

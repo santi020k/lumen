@@ -432,8 +432,13 @@ timing when both runtimes initialize on the same page. Keyboard blur remains imm
 </form>
 ```
 
-Give the form its own look with `data-ui-field-variant` (`outline`, `filled`, `underline` or `quiet`)
-and `data-ui-label-placement` (`top`, `inside` or `start`). `lumen-field-group`,
+Set both `decrement-label` and `increment-label` on `lumen-number-field` to add localized
+step buttons. A field with `step="any"` keeps the plain input.
+
+Give the form its own look with `data-ui-field-variant` (`outline`, `filled`, `underline`, `quiet`,
+`soft` or `inset`) and `data-ui-label-placement` (`top`, `inside` or `start`). Without a look, fields
+use the preset’s default. Set `outline` to keep a box across themes.
+`lumen-field-group`,
 `lumen-form-section`, `lumen-form-actions` and `lumen-choice-list` lay out its parts, which you author
 with their `data-slot` names. `lumen-radio-card` and `lumen-checkbox-card` also take
 `variant="tile"` and `variant="chip"`. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
@@ -1150,6 +1155,12 @@ for moving text. Wrap a preview in `lumen-dot-reveal` or `lumen-dot-dissolve`. G
 [dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
+For a layered canvas or particle sequence, pass a JSON `config` to `lumen-dot-scene` or `lumen-dot-sequence`.
+The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
+covers geometry, audio levels, signatures, gestures, timelines and keyframes.
+Set `data-composition` with `data-config` on `lumen-dot-text` or `lumen-dot-morph` to draw sampled lettering or
+marks with the same renderer. On `lumen-dot-drawing`, `data-brush` selects `paint`, `erase` or `auto`.
+
 Use `lumen-dot-spectrum` for a ribbon of color, `lumen-dot-trail` for a path and `lumen-dot-scroll` for changing
 outlines. Wrap actions with `lumen-dot-border` or `lumen-dot-burst` and changing content with `lumen-dot-transition`.
 `lumen-dot-constellation` groups links or buttons by `data-dot-group`. `lumen-dot-drawing` emits

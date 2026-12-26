@@ -215,7 +215,7 @@ or store update is implied by this audit.
 | `DotFlow`             | Composition     | Native lists or charts with the same amounts; no matching standalone export.                                                                                          |
 | `DotChart`            | Composition     | Native charts with the same counts; no matching standalone export.                                                                                                    |
 | `DotWave`             | Platform / host | Web and Dioxus player; native apps use their platform media player.                                                                                                   |
-| `DotVeil`             | Composition     | `surface` and `button` plus host open state and hidden content; no matching standalone export.                                                                        |
+| `DotVeil`             | Composition     | `surface` and `button` with host open state and hidden content. React Native provides `LumenDotVeil`.                                                                 |
 | `MotionToggle`        | Platform / host | Page-wide web preference; native apps follow the system reduced-motion setting.                                                                                       |
 | `ChoiceList`          | Counterpart     | `choice-list`; rows of checkbox or radio cards; host owns selection.                                                                                                  |
 | `FieldGroup`          | Counterpart     | `field-set` (`LumenFieldSet`); the native `field-group` is the label around one field.                                                                                |

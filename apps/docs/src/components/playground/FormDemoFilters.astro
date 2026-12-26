@@ -1,0 +1,347 @@
+---
+import {
+  Badge,
+  Button,
+  CheckboxCard,
+  CheckboxGroup,
+  Empty,
+  ErrorSummary,
+  Field,
+  Form,
+  FormActions,
+  Icon,
+  Item,
+  Label,
+  SearchField,
+  Select,
+  Slider,
+  Switch,
+  Typography
+} from '@santi020k/lumen-astro'
+
+type Status = 'active' | 'paused' | 'archived'
+
+const projects: {
+  name: string
+  owner: string
+  status: Status
+  tags: string[]
+  days: number
+  budget: number
+  starred?: boolean
+}[] = [
+  {
+    name: 'Atlas web app',
+    owner: 'Ada',
+    status: 'active',
+    tags: ['web', 'design'],
+    days: 2,
+    budget: 40,
+    starred: true
+  },
+  { name: 'Billing revamp', owner: 'Grace', status: 'active', tags: ['web'], days: 6, budget: 65 },
+  {
+    name: 'iOS onboarding',
+    owner: 'Linus',
+    status: 'paused',
+    tags: ['mobile', 'design'],
+    days: 20,
+    budget: 30,
+    starred: true
+  },
+  { name: 'Docs search', owner: 'Ada', status: 'active', tags: ['docs', 'web'], days: 1, budget: 15 },
+  { name: 'Android widgets', owner: 'Grace', status: 'paused', tags: ['mobile'], days: 45, budget: 25 },
+  { name: 'Brand refresh', owner: 'Linus', status: 'archived', tags: ['design'], days: 120, budget: 50 },
+  { name: 'API reference', owner: 'Ada', status: 'archived', tags: ['docs'], days: 200, budget: 10 },
+  {
+    name: 'Usage dashboard',
+    owner: 'Grace',
+    status: 'active',
+    tags: ['web', 'design'],
+    days: 12,
+    budget: 80,
+    starred: true
+  }
+]
+
+const statusLabel: Record<Status, string> = { active: 'Active', paused: 'Paused', archived: 'Archived' }
+const statusBadge = { active: 'success', paused: 'warning', archived: 'secondary' } as const
+
+// "any" instead of an empty value keeps Select's trigger text on the option label.
+const statuses = [
+  { label: 'Any status', value: 'any' },
+  ...Object.entries(statusLabel).map(([value, label]) => ({ label, value }))
+]
+const owners = [
+  { label: 'Anyone', value: 'any' },
+  ...['Ada', 'Grace', 'Linus'].map(name => ({ label: name, value: name.toLowerCase() }))
+]
+const periods = [
+  { label: 'Any time', value: 'any' },
+  { label: 'Last 7 days', value: '7' },
+  { label: 'Last 30 days', value: '30' },
+  { label: 'Last 90 days', value: '90' }
+]
+const tags = ['Design', 'Docs', 'Mobile', 'Web']
+const updated = (days: number) => (days === 1 ? 'Updated yesterday' : `Updated ${days} days ago`)
+// The first render matches the default "Last 30 days" filter before the script runs.
+const initialPeriod = 30
+const initialCount = projects.filter(project => project.days <= initialPeriod).length
+---
+
+<div class="fd-filters">
+  <div class="fd-head">
+    <Typography variant="title"><h3 id="fp-filters-title">Projects</h3></Typography>
+    <Typography class="fd-soft" variant="body-sm"><p>Narrow the list. Results update as you choose.</p></Typography>
+  </div>
+
+  <div class="fd-filters__layout">
+    <Form
+      aria-label="Project filters"
+      class="fd-form fd-filters__form"
+      data-form-demo="filters"
+      id="fp-filters"
+      enhance={false}
+      method="dialog"
+    >
+      <ErrorSummary heading="Check these filters" id="fp-filters-errors" />
+      <Field controlId="fp-filters-query" label="Search" name="q">
+        {(control) => (
+          <SearchField
+            {...control}
+            autocomplete="off"
+            data-error-pattern="Type at least 2 characters."
+            data-invalid-sample="a"
+            enterkeyhint="search"
+            pattern=".{2,}"
+            placeholder="Name or owner"
+          />
+        )}
+      </Field>
+      <Field controlId="fp-filters-status" label="Status" name="status">
+        {(control) => <Select {...control} options={statuses} value="any" />}
+      </Field>
+      <Field controlId="fp-filters-owner" label="Owner" name="owner">
+        {(control) => <Select {...control} options={owners} value="any" />}
+      </Field>
+      <Field controlId="fp-filters-period" label="Updated" name="period">
+        {(control) => <Select {...control} options={periods} value={String(initialPeriod)} />}
+      </Field>
+      <Field controlId="fp-filters-budget" hint="Up to $100k" label="Budget" name="budget">
+        {(control) => (
+          <Slider {...control} aria-valuetext="Up to $100k" max={100} min={10} step={5} value={100} />
+        )}
+      </Field>
+      <CheckboxGroup class="fd-filters__tags" legend="Tags" orientation="horizontal">
+        {tags.map(tag => (
+          <CheckboxCard id={`fp-filters-tag-${tag.toLowerCase()}`} label={tag} name="tag" value={tag.toLowerCase()} variant="chip" />
+        ))}
+      </CheckboxGroup>
+      <Label class="fd-check">
+        <Switch id="fp-filters-starred" name="starred" value="yes" />
+        <span>Starred only</span>
+      </Label>
+      <FormActions class="fd-actions" status="">
+        <Button type="reset" variant="ghost">Clear</Button>
+        <Button type="submit">Apply filters</Button>
+      </FormActions>
+    </Form>
+
+    <section aria-labelledby="fp-filters-title" class="fd-filters__results">
+      <p class="fd-filters__count" data-filter-count>Showing {initialCount} of {projects.length} projects</p>
+      <ul class="fd-filters__list" data-filter-list>
+        {projects.map(project => (
+          <Item
+            as="li"
+            hidden={project.days > initialPeriod}
+            data-budget={project.budget}
+            data-days={project.days}
+            data-name={project.name.toLowerCase()}
+            data-owner={project.owner.toLowerCase()}
+            data-starred={project.starred ? 'yes' : undefined}
+            data-status={project.status}
+            data-tags={project.tags.join(' ')}
+          >
+            <span class="fd-filters__text">
+              <strong>
+                {project.name}
+                {project.starred && <Icon class="fd-filters__star" label="Starred" name="star" size="sm" />}
+              </strong>
+              <small>{project.owner} · {updated(project.days)} · ${project.budget}k</small>
+            </span>
+            <Badge variant={statusBadge[project.status]}>{statusLabel[project.status]}</Badge>
+          </Item>
+        ))}
+      </ul>
+      <Empty class="fd-filters__empty" data-filter-empty hidden variant="compact">
+        <p>No projects match these filters.</p>
+        <Button form="fp-filters" size="sm" type="reset" variant="outline">Clear filters</Button>
+      </Empty>
+    </section>
+  </div>
+</div>
+
+<script>
+  import { bindDemo, onDemoSubmit, readText, setDemoStatus } from './FormDemoShared'
+
+  const budgetText = (value: string) => `Up to $${value}k`
+
+  bindDemo('fp-filters', (form, signal) => {
+    const root = form.closest<HTMLElement>('.fd-filters')
+    const items = [...(root?.querySelectorAll<HTMLElement>('[data-filter-list] > li') ?? [])]
+    const count = root?.querySelector('[data-filter-count]')
+    const empty = root?.querySelector<HTMLElement>('[data-filter-empty]')
+    const list = root?.querySelector<HTMLElement>('[data-filter-list]')
+    const budget = form.querySelector<HTMLInputElement>('input[name="budget"]')
+
+    // Filters the sample list in place and returns how many rows stay visible.
+    const apply = () => {
+      const values = new FormData(form)
+      const query = readText(values, 'q').toLowerCase()
+      const choice = (name: string) => {
+        const value = readText(values, name)
+
+        return value === 'any' ? '' : value
+      }
+      const status = choice('status')
+      const owner = choice('owner')
+      const period = Number(choice('period')) || Infinity
+      const limit = Number(readText(values, 'budget')) || Infinity
+      const wanted = values.getAll('tag').map(String)
+      const starred = values.has('starred')
+      let shown = 0
+
+      for (const item of items) {
+        const { budget: cost = '0', days = '0', name = '', owner: lead = '', status: state = '', tags = '' } = item.dataset
+        const match =
+          (query.length < 2 || name.includes(query) || lead.includes(query)) &&
+          (!status || state === status) &&
+          (!owner || lead === owner) &&
+          Number(days) <= period &&
+          Number(cost) <= limit &&
+          (!wanted.length || wanted.some(tag => tags.split(' ').includes(tag))) &&
+          (!starred || item.dataset.starred === 'yes')
+
+        item.hidden = !match
+        if (match) shown += 1
+      }
+
+      const text = `Showing ${shown} of ${items.length} projects`
+
+      if (count) count.textContent = text
+      if (empty) empty.hidden = shown > 0
+      if (list) list.hidden = shown === 0
+
+      if (budget) {
+        budget.setAttribute('aria-valuetext', budgetText(budget.value))
+        document.getElementById('fp-filters-budget-hint')?.replaceChildren(budgetText(budget.value))
+      }
+
+      return text
+    }
+
+    // The list follows every change. Apply announces the result once, so typing stays quiet.
+    onDemoSubmit('fp-filters', () => {
+      setDemoStatus(form, `${apply()}. Filters stay on this page.`)
+
+      return undefined
+    }, signal)
+
+    form.addEventListener('input', () => {
+      apply()
+    }, { signal })
+    form.addEventListener('change', () => {
+      apply()
+    }, { signal })
+    form.addEventListener('reset', () => {
+      setDemoStatus(form, '')
+      window.setTimeout(apply)
+    }, { signal })
+
+    apply()
+  })
+</script>
+
+<style>
+  .fd-filters {
+    display: grid;
+    gap: var(--ui-space-group, 1.25rem);
+  }
+
+  .fd-filters__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-group, 1.5rem);
+    align-items: start;
+  }
+
+  .fd-filters__results {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .fd-filters__count {
+    color: hsl(var(--ink-soft));
+    font-size: var(--ui-text-body-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fd-filters__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    background: hsl(var(--surface));
+    list-style: none;
+  }
+
+  .fd-filters__list[hidden],
+  .fd-filters__list > :global([hidden]) {
+    display: none;
+  }
+
+  .fd-filters__list > :global(li:not([hidden]) ~ li:not([hidden])) {
+    border-top: 1px solid hsl(var(--line));
+  }
+
+  .fd-filters__text {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  .fd-filters__text strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    overflow-wrap: anywhere;
+  }
+
+  .fd-filters :global(.fd-filters__star) {
+    color: hsl(var(--warning));
+  }
+
+  .fd-filters :global(.fd-filters__empty[hidden]) {
+    display: none;
+  }
+
+  @container fp-preview (max-width: 16rem) {
+    .fd-filters__list > :global(.ui-item) {
+      flex-direction: column;
+      align-items: start;
+      gap: 0.25rem;
+    }
+
+    .fd-filters__list > :global(.ui-item > .ui-badge) {
+      margin-inline-start: 0;
+    }
+  }
+
+  @container fp-preview (min-width: 44rem) {
+    .fd-filters__layout {
+      grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+    }
+  }
+</style>

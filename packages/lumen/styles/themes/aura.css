@@ -227,3 +227,74 @@
     }
   }
 }
+
+/* Fields that no container gives a look are soft: a brand-tinted, rounded fill with no frame until
+   focus, which adds the theme's glow. An error still draws its danger border. The lower layer and
+   the scope's end let any explicit look, outline included, replace this on the same element, inside
+   it, or around the preset root. */
+@layer lumen.components.field-defaults {
+  @scope ([data-lumen-preset="aura"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 72%, hsl(var(--surface)));
+      --_ui-field-hover-bg: hsl(var(--brand-soft));
+      --_ui-field-radius: var(--ui-radius);
+      --_ui-field-shadow: none;
+      --_ui-field-addon-bg: transparent;
+      --_ui-field-focus-shadow: 0 0 0 1px hsl(var(--_ui-field-ring)), 0 6px 28px -6px hsl(var(--_ui-field-ring) / 0.55);
+    }
+
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+    }
+
+    .ui-input-otp__segment {
+      --_ui-field-rest-edge: transparent;
+    }
+
+    .ui-input-group > .ui-input {
+      --_ui-field-bg: transparent;
+    }
+
+    .ui-input:not(:disabled, [readonly], :focus-visible, [aria-expanded="true"], .ui-input-group > *):hover,
+    .ui-textarea:not(:disabled, [readonly], :focus-visible):hover,
+    .ui-select:not(:disabled, :focus-visible, [aria-expanded="true"], .ui-input-group > *):hover,
+    .ui-input-group:not(:focus-within, :has(> :disabled)):hover {
+      --_ui-field-bg: var(--_ui-field-hover-bg);
+    }
+
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 72%, hsl(var(--surface)));
+      --_ui-field-radius: var(--ui-radius);
+    }
+
+    .ui-field-group {
+      --_ui-field-group-bg: color-mix(in srgb, hsl(var(--brand-soft)) 72%, hsl(var(--surface)));
+    }
+  }
+
+  /* More contrast, and forced colors where the tint disappears, bring back the full frame. */
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-lumen-preset="aura"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant]) {
+      .ui-input,
+      .ui-textarea,
+      .ui-select,
+      .ui-input-otp,
+      .ui-input-group {
+        --_ui-field-frame: initial;
+      }
+
+      .ui-input-otp__segment {
+        --_ui-field-rest-edge: initial;
+      }
+    }
+  }
+}

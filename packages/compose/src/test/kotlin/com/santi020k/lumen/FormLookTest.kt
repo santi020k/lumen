@@ -16,6 +16,8 @@ class FormLookTest {
     private val filled = LumenFieldLook(LumenFieldVariant.Filled)
     private val underline = LumenFieldLook(LumenFieldVariant.Underline)
     private val quiet = LumenFieldLook(LumenFieldVariant.Quiet)
+    private val soft = LumenFieldLook(LumenFieldVariant.Soft)
+    private val inset = LumenFieldLook(LumenFieldVariant.Inset)
 
     private fun chrome(
         look: LumenFieldLook,
@@ -60,7 +62,7 @@ class FormLookTest {
     @Test
     fun focusAndErrorsAlwaysShow() {
         val outline = chrome(LumenFieldLook(), focused = true)
-        for (look in listOf(filled, quiet)) {
+        for (look in listOf(filled, quiet, soft, inset)) {
             val focused = chrome(look, focused = true)
             assertEquals(outline.border, focused.border)
             assertEquals(outline.borderWidth, focused.borderWidth)
@@ -94,8 +96,60 @@ class FormLookTest {
     }
 
     @Test
+    fun softFieldsRestOnABrandTintWithRounderCornersAndNoEdge() {
+        val rest = chrome(soft)
+        assertEquals(lumenColorMix(light.brandSoft, light.surfaceMuted, 0.45f), rest.container)
+        assertEquals(Color.Transparent, rest.border)
+        assertEquals(0.dp, rest.lineWidth)
+        assertFalse(rest.raised)
+        assertFalse(rest.well)
+        assertEquals(LumenSurfaceRadius.Md, lumenFieldRadius(soft))
+        assertEquals(LumenSurfaceRadius.None, lumenFieldRadius(soft.copy(cell = true)))
+        // The tint stays apart from the surface it sits on, and the text stays readable on it.
+        for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
+            val tint = lumenFieldSoftColor(colors)
+            assertNotEquals(colors.surface, tint)
+            assertTrue(contrast(colors.ink, tint) >= 4.5f)
+            assertTrue(contrast(colors.inkMuted, tint) >= 3f)
+        }
+    }
+
+    @Test
+    fun insetFieldsKeepTheirEdgeAndAWellInsideIt() {
+        val rest = chrome(inset)
+        assertEquals(lumenColorMix(light.surfaceMuted, light.canvas, 0.7f), rest.container)
+        assertEquals(lumenFieldEdgeColor(light), rest.border)
+        assertTrue(rest.well)
+        assertFalse(rest.raised)
+        assertEquals(0.dp, rest.lineWidth)
+        assertEquals(LumenSurfaceRadius.Sm, lumenFieldRadius(inset))
+        // The well stays under the focus ring and the error edge.
+        val focused = chrome(inset, focused = true)
+        assertTrue(focused.well)
+        assertEquals(light.brand, focused.border)
+        assertTrue(chrome(inset, invalid = true).well)
+        // Muted fields drop it with the rest of their depth.
+        assertFalse(chrome(inset, enabled = false).well)
+        assertFalse(chrome(inset, readOnly = true).well)
+        for (colors in listOf(LumenColors.Light, LumenColors.Dark)) {
+            assertTrue(contrast(lumenFieldEdgeColor(colors), lumenFieldInsetColor(colors)) >= 3f)
+            assertTrue(contrast(colors.ink, lumenFieldInsetColor(colors)) >= 4.5f)
+        }
+    }
+
+    @Test
+    fun fieldSetsFollowTheTintedLooks() {
+        assertEquals(light.surface, lumenFieldSetFill(light, LumenFieldVariant.Outline))
+        assertEquals(light.surface, lumenFieldSetFill(light, LumenFieldVariant.Underline))
+        assertEquals(light.surface, lumenFieldSetFill(light, LumenFieldVariant.Quiet))
+        assertEquals(lumenFieldFillColor(light), lumenFieldSetFill(light, LumenFieldVariant.Filled))
+        assertEquals(lumenFieldSoftColor(light), lumenFieldSetFill(light, LumenFieldVariant.Soft))
+        assertEquals(lumenFieldInsetColor(light), lumenFieldSetFill(light, LumenFieldVariant.Inset))
+    }
+
+    @Test
     fun disabledAndReadOnlyFieldsKeepTheMutedFill() {
-        for (look in listOf(filled, underline, quiet)) {
+        for (look in listOf(filled, underline, quiet, soft, inset)) {
             assertEquals(light.surfaceMuted, chrome(look, enabled = false).container)
             assertEquals(light.surfaceMuted, chrome(look, readOnly = true).container)
             assertEquals(light.inkMuted, chrome(look, enabled = false).text)
@@ -104,14 +158,17 @@ class FormLookTest {
     }
 
     @Test
-    fun increasedContrastDrawsTheFullBorderOfFilledAndQuietFields() {
-        for (look in listOf(filled, quiet)) {
+    fun increasedContrastDrawsTheFullBorderOfFilledQuietAndSoftFields() {
+        for (look in listOf(filled, quiet, soft)) {
             assertEquals(lumenFieldEdgeColor(light), chrome(look.copy(increasedContrast = true)).border)
         }
         assertTrue(lumenFieldVariantUsesContrast(LumenFieldVariant.Filled))
         assertTrue(lumenFieldVariantUsesContrast(LumenFieldVariant.Quiet))
+        assertTrue(lumenFieldVariantUsesContrast(LumenFieldVariant.Soft))
         assertFalse(lumenFieldVariantUsesContrast(LumenFieldVariant.Outline))
         assertFalse(lumenFieldVariantUsesContrast(LumenFieldVariant.Underline))
+        // An inset field already rests on its full edge.
+        assertFalse(lumenFieldVariantUsesContrast(LumenFieldVariant.Inset))
     }
 
     @Test
@@ -123,6 +180,7 @@ class FormLookTest {
             assertEquals(Color.Transparent, cell.halo)
             assertEquals(0.dp, cell.lineWidth)
             assertFalse(cell.raised)
+            assertFalse(cell.well)
         }
     }
 
@@ -157,6 +215,8 @@ class FormLookTest {
         assertEquals(12.dp, filled.horizontalPadding)
         assertEquals(0.dp, underline.horizontalPadding)
         assertEquals(8.dp, quiet.horizontalPadding)
+        assertEquals(12.dp, soft.horizontalPadding)
+        assertEquals(12.dp, inset.horizontalPadding)
         assertEquals(12.dp, underline.copy(cell = true).horizontalPadding)
         // Text beside an add-on keeps clear of its divider in every look.
         assertEquals(12.dp, lumenInputGroupInset(underline, besideAddon = true))
@@ -173,13 +233,41 @@ class FormLookTest {
     }
 
     @Test
-    fun codeCellsKeepAVisibleEdgeInEveryLook() {
+    fun codeCellsKeepAVisibleMarkInEveryLook() {
         for (variant in LumenFieldVariant.entries) for (active in listOf(true, false)) {
             val cell = lumenOtpCellChrome(light, active = active, invalid = false, variant = variant)
             val edge = if (variant == LumenFieldVariant.Underline) cell.line else cell.border
-            assertNotEquals(Color.Transparent, edge)
+            // A resting soft cell is marked by its tint instead of an edge.
+            if (variant == LumenFieldVariant.Soft && !active) {
+                assertEquals(Color.Transparent, edge)
+                assertEquals(lumenFieldSoftColor(light), cell.fill)
+            } else {
+                assertNotEquals(Color.Transparent, edge)
+            }
         }
         assertNull(lumenOtpCellChrome(light, active = false, invalid = false).fill)
+    }
+
+    @Test
+    fun softAndInsetCodeCellsFollowTheirFields() {
+        fun cell(variant: LumenFieldVariant, active: Boolean = false, invalid: Boolean = false, contrast: Boolean = false) =
+            lumenOtpCellChrome(light, active = active, invalid = invalid, variant = variant, increasedContrast = contrast)
+
+        assertEquals(light.brand, cell(LumenFieldVariant.Soft, active = true).border)
+        assertNotEquals(Color.Transparent, cell(LumenFieldVariant.Soft, active = true).halo)
+        assertEquals(
+            lumenOtpCellChrome(light, active = false, invalid = true).border,
+            cell(LumenFieldVariant.Soft, invalid = true).border
+        )
+        assertEquals(lumenFieldEdgeColor(light), cell(LumenFieldVariant.Soft, contrast = true).border)
+
+        val inset = cell(LumenFieldVariant.Inset)
+        assertTrue(inset.well)
+        assertFalse(inset.raised)
+        assertEquals(lumenFieldEdgeColor(light), inset.border)
+        assertEquals(lumenFieldInsetColor(light), inset.fill)
+        assertEquals(light.brand, cell(LumenFieldVariant.Inset, active = true).border)
+        assertFalse(cell(LumenFieldVariant.Filled).well)
     }
 
     @Test

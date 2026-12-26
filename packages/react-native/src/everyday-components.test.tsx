@@ -463,6 +463,59 @@ test('accordion variants use the web disclosure inset: card 16, flush 4, hairlin
   }
 })
 
+test('with reduced motion, accordion text mounts lazily and disappears immediately on close', () => {
+  const content = vi.fn((item: LumenAccordionItem) => (item.value === 'one' ? item.title : 2))
+  const root = render(
+    <LumenAccordion
+      items={[
+        { value: 'one', title: 'One' },
+        { value: 'two', title: 'Two' }
+      ]}
+      defaultValue={['one']}
+      renderContent={content}
+    />
+  )
+  const bodies = (): string[] =>
+    nodes(root, 'Text')
+      .filter(node => property(node, 'tone') === 'soft')
+      .map(contents)
+  expect(content).not.toHaveBeenCalledWith({ value: 'two', title: 'Two' })
+  expect(bodies()).toEqual(['One'])
+  invoke(control(root, 'Two'), 'onPress')
+  expect(bodies()).toEqual(['One', '2'])
+  invoke(control(root, 'One'), 'onPress')
+  expect(bodies()).toEqual(['2'])
+})
+
+test('flush accordion markers keep their space and fill with the brand color only when open', () => {
+  const theme = createLumenTheme('light')
+  const root = render(
+    <LumenThemeContext value={theme}>
+      <LumenAccordion variant="flush" items={[{ value: 'one', title: 'One' }]} renderContent={() => 'Body'} />
+    </LumenThemeContext>
+  )
+  const marker = (): unknown => {
+    const first = control(root, 'One').children[0]
+    if (!first || typeof first === 'string') throw new Error('Missing flush marker')
+    return property(first, 'style')
+  }
+  expect(marker()).toMatchObject({ width: 3, height: 20, backgroundColor: 'transparent' })
+  invoke(control(root, 'One'), 'onPress')
+  expect(marker()).toMatchObject({ width: 3, height: 20, backgroundColor: theme.colors.brand })
+})
+
+test('the accordion plus turns into a minus as the panel opens', () => {
+  const root = render(
+    <LumenAccordion icon="plus" items={[{ value: 'one', title: 'One' }]} renderContent={() => 'Body'} />
+  )
+  const degrees = (): unknown[] => nodes(root, 'Icon').map(node => property(node, 'degrees'))
+  expect(degrees()).toEqual([undefined, 90])
+  invoke(control(root, 'One'), 'onPress')
+  expect(degrees()).toEqual([undefined, 0])
+  invoke(control(root, 'One'), 'onPress')
+  expect(degrees()).toEqual([undefined, 90])
+})
+
 test('single accordions close siblings and do not render collapsed or disabled content', () => {
   const content = vi.fn((item: LumenAccordionItem) => item.title)
   const root = render(

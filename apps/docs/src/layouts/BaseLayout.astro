@@ -293,6 +293,8 @@ const structuredData = composeJsonLd(
 </html>
 
 <script>
+  import {initSiteArt, setDotOrigin} from '../lib/site-particles'
+  document.addEventListener('astro:page-load',initSiteArt)
   import { applyLumenMotionPause, isLumenMotionPaused, runLumenThemeDots } from '@santi020k/lumen-core'
 
   import {
@@ -478,6 +480,7 @@ const structuredData = composeJsonLd(
   })
 
   document.addEventListener('astro:before-preparation', event => {
+    setDotOrigin('sourceElement' in event?event.sourceElement:null)
     const indicator = document.querySelector<HTMLElement>('.docs-loading')
 
     if (indicator && 'loader' in event && typeof event.loader === 'function') {

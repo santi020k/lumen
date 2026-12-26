@@ -19,12 +19,15 @@ import { componentExampleVariants } from '../data/component-example-variants'
 import { deviceFrameQuickStart } from '../data/device-frame'
 import { componentCollections, componentDocs, frameworkSetups, getFigmaComponentUrl } from '../data/docs'
 import { astroImageOptimizationExample } from '../data/snippets/component-image'
+import { iconSnippet, threadSnippet } from '../data/snippets/interactions'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { componentOutline } from '../lib/component-outline'
 import { getWebComponentMetadata } from '../lib/component-seo'
+import { encodeScenes } from '../lib/dot-studio-scenes'
 import { createExampleLookup, type LiveExamples } from '../lib/examples'
 import { toSlug } from '../lib/routes'
 import { buildSnippets } from '../lib/snippets'
+import { motionScenes, sceneFromArt } from '../lib/studio-presets'
 import ChartUsageDetails from './ChartUsageDetails.astro'
 import CodeBlock from './CodeBlock.astro'
 import CommunityFeedback from './CommunityFeedback.astro'
@@ -59,7 +62,13 @@ const variantExamples = (componentExampleVariants[component.name] ?? []).map(var
 
   return { ...variant, VariantExample, snippets: buildSnippets(variant.example, variantSource, { dioxus: false }) }
 })
-const snippets = buildSnippets(component.name, component.name === 'DeviceFrame' ? deviceFrameQuickStart : source)
+// Keep the copyable examples independent of the docs site's interactive controls.
+const starters: Partial<Record<string, string>> = {
+  DeviceFrame: deviceFrameQuickStart,
+  Icon: iconSnippet(),
+  Thread: threadSnippet()
+}
+const snippets = buildSnippets(component.name, starters[component.name] ?? source)
 const snippetFrameworks = snippets.map(snippet => snippet.label)
 const frameworkChoices = new Intl.ListFormat('en', { type: 'disjunction' }).format(snippetFrameworks)
 const registryEntry = getLumenRegistryItem(component.name)
@@ -163,6 +172,22 @@ export function HeroImage() {
     />
   )
 }`
+const remix: Record<string, string> = {
+  DotSequence: encodeScenes(motionScenes()),
+  DotScene: '#mode=field',
+  DotField: '#mode=field&pattern=knot',
+  DotSpectrum: '#mode=field',
+  DotText: '#mode=text',
+  DotAudio: '#mode=audio',
+  DotSignature: '#mode=signature',
+  DotImage: '#mode=image',
+  DotDrawing: '#mode=draw',
+  DotGeometry: encodeScenes([sceneFromArt({ pattern: 'torus' })]),
+  DotGradient: encodeScenes([sceneFromArt({ pattern: 'aurora' })]),
+  DotPhysics: encodeScenes([sceneFromArt({ pattern: 'sphere', gesture: 'repel', turbulence: 0.45 })]),
+  DotIllustration: encodeScenes([sceneFromArt({ pattern: 'dashboard' })])
+}
+const studioLink = remix[component.name]
 ---
 
 <DocsLayout
@@ -246,6 +271,10 @@ undefined}
       </div>
     </header>
 
+    {studioLink && <p><Link href={`/dots${studioLink}`}>Remix in Studio ↗</Link></p>}
+    {['Form', 'Field', 'ChoiceList', 'CheckboxCard', 'RadioCard'].includes(component.name) && (
+      <p><Link href="/playground#forms">Open the form playground</Link> to try field styles, label positions and states on four example forms.</p>
+    )}
     {component.name === 'DotField' && <p><Link href="/docs/motion-playground#dots">Open the dot playground</Link> to adjust pattern, density, color, speed and pointer interaction.</p>}
     {component.name === 'WorldMap' && <p>Explore <Link href="/docs/web/world-map">navigation guidance</Link> and <Link href="/docs/web/world-map/destinations">regional destination examples</Link>.</p>}
     {chartGuide && (

@@ -30,6 +30,12 @@
 }
 
 @layer lumen.components {
+  .ui-input-group:has(> .ui-search-field, > lumen-search-field) {
+    border-radius: var(--ui-field-radius, var(--_ui-search-radius, 999px));
+  }
+}
+
+@layer lumen.components {
   .ui-input-group:focus-within {
     --_ui-field-ring: var(--brand);
     --_ui-field-edge: hsl(var(--_ui-field-ring));
@@ -109,6 +115,35 @@
 }
 
 @layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
+      border-style: dashed;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-field-bg: initial;
+      --_ui-field-rest-edge: initial;
+      --_ui-field-hover-edge: initial;
+      --_ui-field-frame: initial;
+      --_ui-field-shadow: initial;
+      --_ui-field-focus-shadow: initial;
+      --_ui-field-radius: initial;
+      --_ui-field-padding: initial;
+      --_ui-field-border-width: initial;
+      --_ui-field-addon-bg: initial;
+      --_ui-field-label-inset: initial;
+      --_ui-field-hover-bg: initial;
+      --_ui-field-textarea-offset: initial;
+      --_ui-search-radius: initial;
+    }
+  }
+}
+
+@layer lumen.components {
   @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
     .ui-input-group {
       --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
@@ -124,6 +159,14 @@
     .ui-input-group {
       --_ui-field-frame: transparent;
       --_ui-field-shadow: inset 0 -1.5px 0 var(--_ui-field-edge);
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-search-radius: var(--ui-radius);
     }
   }
 }
@@ -148,6 +191,14 @@
   @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
     .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker):first-child {
       padding-inline-start: 0;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-search-radius: 0px;
     }
   }
 }
@@ -191,7 +242,64 @@
 }
 
 @layer lumen.components {
-  @media (prefers-contrast: more) {
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+      --_ui-field-hover-bg: color-mix(in srgb, hsl(var(--brand-soft)) 55%, hsl(var(--surface-strong)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-radius: var(--ui-radius);
+      --_ui-field-shadow: none;
+      --_ui-field-addon-bg: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-input-group:not(:focus-within, :has(> :disabled)):hover {
+      --_ui-field-bg: var(--_ui-field-hover-bg);
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 45%, hsl(var(--line)));
+      --_ui-field-shadow: var(
+        --_ui-field-well,
+        inset 0 1px 2px hsl(0 0% 0% / 0.1),
+        inset 0 0 0 1px hsl(0 0% 0% / 0.02)
+      );
+      --_ui-field-focus-shadow:
+        var(--_ui-field-well, inset 0 1px 2px hsl(0 0% 0% / 0.1)), 0 0 0 1px hsl(var(--_ui-field-ring)),
+        0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+      --_ui-field-addon-bg: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+      .ui-input-group {
+        --_ui-field-frame: initial;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-contrast: more), (forced-colors: active) {
     @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
       .ui-input-group {
         --_ui-field-frame: initial;
@@ -202,20 +310,24 @@
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-input-group {
-      --_ui-field-addon-bg: transparent;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-input-group {
+        --_ui-field-addon-bg: transparent;
 
-      min-height: var(--_ui-field-inside-height);
-      grid-area: 1 / 1;
-      padding-block-start: 1.45rem;
+        min-height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block-start: 1.45rem;
+      }
     }
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
-      border-color: transparent;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
+        border-color: transparent;
+      }
     }
   }
 }

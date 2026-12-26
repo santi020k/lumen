@@ -1,0 +1,268 @@
+---
+import { Icon, MotionToggle, Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-astro'
+
+import DotStudio from '../components/DotStudio.astro'
+import FormPlayground from '../components/playground/FormPlayground.astro'
+import LiquidDemo from '../components/playground/LiquidDemo.astro'
+import LivingIconsPlayground from '../components/playground/LivingIconsPlayground.astro'
+import PlaygroundPanel from '../components/playground/PlaygroundPanel.astro'
+import VoiceRecorderDemo from '../components/VoiceRecorderDemo.astro'
+import Thread from '../examples/Thread.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { encodeScenes, readScene } from '../lib/dot-studio-scenes'
+
+const first = readScene(new URLSearchParams())
+const sequence = encodeScenes([
+  first,
+  { ...first, mode: 'text', word: 'Lumen', effect: 'wipe', tone: 'accent' },
+  { ...first, pattern: 'knot', effect: 'zoom' }
+])
+
+// Each value matches the panel id inside its tab, so existing #threads … #forms links keep working.
+const interactions = [
+  { value: 'threads', label: 'Threads', short: 'Threads', icon: 'git-branch' },
+  { value: 'liquid', label: 'Liquid', short: 'Liquid', icon: 'droplet' },
+  { value: 'icons', label: 'Living icons', short: 'Icons', icon: 'sparkles' },
+  { value: 'voice', label: 'Voice recorder', short: 'Voice', icon: 'mic' },
+  { value: 'dots', label: 'Dot Studio', short: 'Dots', icon: 'grip' },
+  { value: 'forms', label: 'Forms', short: 'Forms', icon: 'text-cursor-input' }
+] as const
+---
+
+<BaseLayout
+  title="Interaction Playground – Six Live Examples - Lumen UI"
+  description="Try six interactive Lumen examples. Connect controls, animate icons, trim a voice note, design a dot sequence and style forms."
+>
+  <main class="playground" data-interaction-playground>
+    <header>
+      <div class="headline">
+        <h1>Interaction playground<span>.</span></h1>
+        <MotionToggle title="Pause motion" />
+      </div>
+    </header>
+    <Tabs class="playground-tabs" data-playground-tabs initialValue="threads">
+      <TabsList aria-label="Interactions" class="playground-switch">
+        {interactions.map(({ value, label, short, icon }) => (
+          <TabsTrigger value={value} aria-label={label} aria-selected={value === 'threads'}>
+            <Icon name={icon} size="sm" decorative />
+            <span class="tab-label">{label}</span>
+            <span aria-hidden="true" class="tab-short">{short}</span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsPanel value="threads">
+        <PlaygroundPanel number="01" id="threads" title="Threads" href="/docs/components/thread"
+          description="Save an item or choose a channel and send a sample order. Change the line style to follow its path.">
+          <Thread compact />
+        </PlaygroundPanel>
+      </TabsPanel>
+      <TabsPanel value="liquid">
+        <PlaygroundPanel number="02" id="liquid" title="Liquid interactions" href="/docs/motion-playground#liquid"
+          description="Track a water goal or pause a simulated file transfer. Compare the waves in Aura and Luminous.">
+          <LiquidDemo />
+        </PlaygroundPanel>
+      </TabsPanel>
+      <TabsPanel value="icons">
+        <PlaygroundPanel number="03" id="icons" title="Living icons" href="/docs/components/icon"
+          description="Press an action to see its next state. Pick two icons and try a transition between them.">
+          <LivingIconsPlayground compact />
+        </PlaygroundPanel>
+      </TabsPanel>
+      <TabsPanel value="voice">
+        <PlaygroundPanel number="04" id="voice" title="Voice recorder" href="/docs/components/voice-recorder"
+          description="Record the sample, trim it and listen at different speeds. Download the part you want to keep.">
+          <VoiceRecorderDemo />
+        </PlaygroundPanel>
+      </TabsPanel>
+      <TabsPanel value="dots">
+        <PlaygroundPanel number="05" id="dots" title="Dot Studio" href="/dots"
+          description="Play the three scenes, edit the text or draw a mark. Share your sequence or copy the code for a scene.">
+          <DotStudio initialScenes={sequence} />
+        </PlaygroundPanel>
+      </TabsPanel>
+      <TabsPanel value="forms">
+        <FormPlayground number="06" />
+      </TabsPanel>
+    </Tabs>
+  </main>
+</BaseLayout>
+
+<script>
+  import { navigate } from 'astro:transitions/client'
+
+  const initPlaygroundTabs = () => {
+    const root = document.querySelector<HTMLElement>('[data-playground-tabs]')
+    if (!root) return
+
+    const controller = new AbortController()
+    const { signal } = controller
+    const header = document.querySelector('.docs-site-header')
+    const size = new ResizeObserver(() => {
+      if (header) root.style.setProperty('--playground-top', `${header.getBoundingClientRect().height}px`)
+    })
+    if (header) size.observe(header)
+    document.addEventListener('astro:before-swap', () => {
+      controller.abort()
+      size.disconnect()
+    }, { once: true })
+
+    // Ignore the Liquid demo's own theme tabs. Keep links to individual controls and dot presets working.
+    const panels = [...root.querySelectorAll<HTMLElement>(':scope > [role="tabpanel"]')]
+    const triggers = [...root.querySelectorAll<HTMLElement>(':scope > [role="tablist"] > [role="tab"]')]
+    const fromHash = () => {
+      if (location.hash.startsWith('#mode=')) return 'dots'
+      const target = document.getElementById(location.hash.slice(1))
+      return panels.find(panel => panel.contains(target))?.dataset.value ?? 'threads'
+    }
+
+    const quiet = (panel: HTMLElement) => {
+      for (const audio of panel.querySelectorAll('audio')) audio.pause()
+      panel.querySelector<HTMLButtonElement>('[data-state="requesting"] [data-slot="voice-recorder-cancel"]')?.click()
+      panel.querySelector<HTMLButtonElement>('[data-state="recording"] [data-slot="voice-recorder-pause"]')?.click()
+      panel.querySelector<HTMLButtonElement>('[data-stop-preview]:not([hidden])')?.click()
+    }
+
+    let restoring = false
+    const restore = () => {
+      const value = fromHash()
+      // Lumen loads the tabs runtime on demand, sometimes after astro:page-load.
+      if (root.dataset.uiBound !== 'true') {
+        root.dataset.initialValue = value
+        return
+      }
+      if (root.dataset.value === value) return
+      restoring = true
+      triggers.find(trigger => trigger.dataset.value === value)?.click()
+      restoring = false
+    }
+
+    root.addEventListener('ui:tabs-change', event => {
+      if (event.target !== root) return
+      for (const panel of panels) if (panel.hidden) quiet(panel)
+      const { value } = root.dataset
+      // A shorter panel can leave a sticky tab bar and its new controls above the viewport.
+      if (root.getBoundingClientRect().top < (header?.getBoundingClientRect().bottom ?? 0)) {
+        root.scrollIntoView({ block: 'start', behavior: 'instant' })
+      }
+      if (!restoring && value && fromHash() !== value) void navigate(`#${value}`)
+    }, { signal })
+
+    window.addEventListener('hashchange', restore, { signal })
+    restore()
+  }
+
+  document.addEventListener('astro:page-load', initPlaygroundTabs)
+</script>
+
+<style>
+  .playground {
+    max-width: 79rem;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 4vw, 3rem) 5rem;
+    color: hsl(var(--ink));
+  }
+  :global(.docs-site-content:has(.playground)) { background: hsl(var(--surface-muted) / .55); }
+  .headline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+  h1 { font-size: clamp(2.05rem, 4.5vw, 3.75rem); font-weight: 740; line-height: 1.04; letter-spacing: -.05em; }
+  h1 span { color: hsl(var(--brand)); }
+  .headline :global(button) { flex: none; }
+  .playground :global(.playground-tabs) {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+    scroll-margin-top: calc(var(--playground-top, 6rem) + .5rem);
+  }
+  @media (scripting: enabled) {
+    .playground :global(.playground-tabs:not([data-ui-bound]) > [role="tabpanel"]:not([data-value="threads"])) {
+      display: none;
+    }
+  }
+  .playground :global(.playground-switch) {
+    position: sticky;
+    top: calc(var(--playground-top, 6rem) + .5rem);
+    z-index: 8;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    background: hsl(var(--surface));
+    border: 1px solid hsl(var(--line));
+    padding: .375rem;
+    border-radius: 1.125rem;
+    box-shadow: 0 .2rem .75rem hsl(var(--ink) / .04);
+  }
+  .playground :global(.playground-switch > [role="tab"]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-width: 0;
+    min-height: 3rem;
+    padding-inline: .375rem;
+    font-size: .9375rem;
+    line-height: 1.25;
+    font-weight: 580;
+    border-radius: .75rem;
+  }
+  .playground :global(.playground-switch > [role="tab"]:hover) {
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+  .playground :global(.playground-switch > [role="tab"][aria-selected="true"]) {
+    background: hsl(var(--brand) / .1);
+    color: hsl(var(--brand));
+    box-shadow: inset 0 0 0 1px hsl(var(--brand) / .18);
+    font-weight: 680;
+  }
+  .playground :global(.playground-tabs > [role="tabpanel"]) {
+    min-width: 0;
+    color: hsl(var(--ink));
+    border-radius: 1.5rem;
+  }
+  .playground :global(.playground-tabs > [role="tabpanel"]:focus-visible) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+  .tab-short { display: none; }
+  @media (width < 62rem) {
+    .playground { max-width: 48rem; }
+    .playground :global(.playground-switch > [role="tab"]) { flex-direction: column; gap: .25rem; font-size: .8125rem; }
+  }
+  @media (width < 44rem) {
+    .playground { padding-inline: min(.75rem, 3.75vw); }
+    .headline { padding-inline: .375rem; margin-bottom: 1.125rem; }
+    h1 { font-size: clamp(2rem, 9.5vw, 3rem); }
+    .playground :global(.playground-tabs) { gap: .875rem; }
+    .playground :global(.playground-switch) { gap: .125rem; padding: .25rem; border-radius: 1rem; }
+    .playground :global(.playground-switch > [role="tab"]) {
+      padding: .5rem 0;
+      gap: .375rem;
+      font-size: clamp(.6875rem, 3.2vw, .8125rem);
+    }
+    .tab-short { display: inline; }
+    .tab-label { display: none; }
+  }
+  @media (max-width: 22rem) {
+    .playground :global(.playground-switch) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .playground { container: playground / inline-size; }
+  @container playground (max-width: 16rem) {
+    .playground :global(.playground-switch) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      position: static;
+    }
+    .headline { flex-wrap: wrap; }
+    h1 { font-size: 1.5rem; overflow-wrap: anywhere; }
+  }
+  @media (max-height: 36rem) {
+    .playground :global(.playground-switch) { position: static; }
+  }
+  @media (scripting: none) {
+    .playground :global(.playground-switch) { display: none; }
+  }
+  @media print {
+    header, .playground :global(.playground-switch) { display: none; }
+    .playground, .playground :global(.playground-tabs) { padding: 0; display: block; }
+  }
+</style>

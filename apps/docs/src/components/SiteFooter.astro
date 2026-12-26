@@ -1,8 +1,10 @@
 ---
 import luStill from '@santi020k/lumen/lu/still.webp'
 import {
+  Button,
   ButtonLink,
-  DotMagnet,
+  DotPhysics,
+  DotSequence,
   Icon,
   Image,
   Link,
@@ -21,6 +23,7 @@ const footerGroups = [
     links: [
       { href: '/docs', label: 'Introduction' },
       { href: '/docs/components', label: 'Components' },
+      { href: '/playground', label: 'Interaction playground' },
       { href: '/dots', label: 'Dot Studio' },
       { href: '/templates', label: 'Templates' },
       { href: '/docs/foundations', label: 'Foundations' }
@@ -77,15 +80,20 @@ const getPrimaryAction = (path: string): { href: string; label: string } => {
 const primaryAction = getPrimaryAction(currentPath)
 ---
 
-<div class="docs-site-footer">
+<div class="docs-site-footer" data-dot-playground>
+  <DeferredDots margin="0px"><DotPhysics data-play-art data-site-art="fireflies" hidden /></DeferredDots>
   <div class="
     docs-site-footer__inner mx-auto w-full max-w-7xl px-5
     sm:px-8
   "
   >
-    <div class="docs-site-footer__wave" aria-hidden="true">
+    <div class="docs-site-footer__wave" data-remix-source>
       <DeferredDots margin="0px">
-        <DotMagnet text="Lumen" class="docs-site-footer__word" />
+        <DotSequence class="docs-site-footer__word" data-site-art="text,wave,network,knot" />
+        <div class="footer-tools">
+          <Link data-remix-art href="/dots#mode=text" aria-label="Remix the Lumen animation in Studio" title="Remix in Studio"><Icon name="sliders-horizontal" decorative /></Link>
+          <Button data-footer-play size="icon" variant="ghost" aria-pressed="false" aria-label="Play with the footer dots" title="Play with the footer dots"><Icon name="sparkles" decorative /></Button>
+        </div>
         <div class="lu-walk">
           {Array.from({length: 30}, (_, i) => <span style={`--step: ${i}`}></span>)}
           <div><Image src={luStill} alt="" width={64} height={70} fit="contain" radius="none" /></div>
@@ -180,6 +188,14 @@ const primaryAction = getPrimaryAction(currentPath)
 </script>
 
 <style>
+ .docs-site-footer {position:relative;isolation:isolate}
+ .docs-site-footer :global([data-play-art]) {position:absolute;inset:0;pointer-events:none;height:100%;z-index:-1}
+ .docs-site-footer :global([data-play-art][hidden]) {display:none}
+ .docs-site-footer__wave :global(.docs-site-footer__word){width:min(65%,32rem);height:100%;position:absolute;inset-block:0}
+ .footer-tools {position:absolute;right:0;display:grid;z-index:2}
+ .footer-tools :global(a),.footer-tools :global(button){display:grid;place-items:center;width:2.75rem;height:2.75rem;color:hsl(var(--ink-soft));border-radius:50%}
+ .footer-tools :global(a:hover),.footer-tools :global(button[aria-pressed=true]){background:hsl(var(--brand-soft));color:hsl(var(--brand))}
+
   .lu-walk { display: none; }
   @media (prefers-reduced-motion: no-preference) {
     :global(:root:not([data-ui-motion="reduce"])) .lu-walk {

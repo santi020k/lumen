@@ -715,6 +715,58 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotTypography { text: \"Hello world\" }\n    }\n}",
     "group": "motion"
   },
+  "DotScene": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScene { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotSequence": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSequence { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotGeometry": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotGeometry { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotAudio": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotAudio { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotPhysics": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotPhysics { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotIllustration": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotIllustration { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotGradient": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotGradient { }\n    }\n}",
+    "group": "motion"
+  },
+  "DotSignature": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSignature { }\n    }\n}",
+    "group": "motion"
+  },
+  "AnimationTimeline": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        AnimationTimeline { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
+  "KeyframeEditor": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        KeyframeEditor { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
+  "GradientEditor": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        GradientEditor { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
+  "CanvasToolbar": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CanvasToolbar { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
+  "PresetGallery": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        PresetGallery { \"Editor\" }\n    }\n}",
+    "group": "motion"
+  },
   "DotSpectrum": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSpectrum { speed: 1.5 }\n    }\n}",
     "group": "motion"

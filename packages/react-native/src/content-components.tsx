@@ -28,6 +28,7 @@ import {
   resolveLumenSkeletonMotion
 } from './content-recipes.js'
 import { LumenControlContentContext } from './control-content-context.js'
+import { LumenExpandableContent } from './expandable-content.js'
 import { type LumenIllustrationElement, lumenIllustrations } from './illustrations.generated.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
@@ -630,16 +631,15 @@ export const LumenDisclosure = ({
         </View>
         <LumenDisclosureIndicator expanded={expanded} />
       </Pressable>
-      {state.contentVisible ? (
-        <View
-          style={{
-            paddingBottom: lumenDisclosureMetrics.inset,
-            paddingHorizontal: lumenDisclosureMetrics.inset
-          }}
-        >
-          <LumenControlContentContext value={theme.colors.inkSoft}>{children}</LumenControlContentContext>
-        </View>
-      ) : null}
+      <LumenExpandableContent
+        expanded={state.contentVisible}
+        contentContainerStyle={{
+          paddingBottom: lumenDisclosureMetrics.inset,
+          paddingHorizontal: lumenDisclosureMetrics.inset
+        }}
+      >
+        {() => <LumenControlContentContext value={theme.colors.inkSoft}>{children}</LumenControlContentContext>}
+      </LumenExpandableContent>
     </View>
   )
 }

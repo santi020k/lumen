@@ -11,11 +11,13 @@ use gpui_kit::{
 };
 use lumen_gpui::prelude::*;
 
-const LOOKS: [(&str, LumenFieldVariant); 4] = [
+const LOOKS: [(&str, LumenFieldVariant); 6] = [
     ("Outline", LumenFieldVariant::Outline),
     ("Filled", LumenFieldVariant::Filled),
     ("Underline", LumenFieldVariant::Underline),
     ("Quiet", LumenFieldVariant::Quiet),
+    ("Soft", LumenFieldVariant::Soft),
+    ("Inset", LumenFieldVariant::Inset),
 ];
 
 fn open<V: Render>(
@@ -36,7 +38,7 @@ fn input_state(window: &mut Window, cx: &mut App) -> Entity<InputState> {
 }
 
 struct Looks {
-    states: [Entity<InputState>; 4],
+    states: [Entity<InputState>; 6],
     invalid: bool,
 }
 
@@ -56,7 +58,7 @@ impl Render for Looks {
     }
 }
 
-fn text_bounds(window: &Window) -> [Bounds<Pixels>; 4] {
+fn text_bounds(window: &Window) -> [Bounds<Pixels>; 6] {
     LOOKS.map(|(label, _)| window.find_by_label(label).bounds())
 }
 
@@ -73,11 +75,16 @@ fn text_stays_in_place_through_focus_and_errors(cx: &mut TestAppContext) {
     cx.update_window(window, |_, window, cx| {
         window.render_frame(cx);
         let rest = text_bounds(window);
-        let [outline, filled, underline, quiet] = rest;
+        let [outline, filled, underline, quiet, soft, inset] = rest;
         assert_eq!(filled.left(), outline.left());
         assert_eq!(filled.size, outline.size);
         assert!(underline.left() < quiet.left());
         assert!(quiet.left() < outline.left());
+        // Soft and inset fields keep the default box's text inset.
+        for boxed in [soft, inset] {
+            assert_eq!(boxed.left(), outline.left());
+            assert_eq!(boxed.size, outline.size);
+        }
 
         for invalid in [false, true] {
             view.update(cx, |view, cx| {
@@ -94,11 +101,11 @@ fn text_stays_in_place_through_focus_and_errors(cx: &mut TestAppContext) {
             }
         }
 
-        // The last field, a quiet one, still takes text.
+        // The last field, an inset one with a well over its top edge, still takes text.
         window.input("main", cx);
     })
     .expect("the window is open");
-    cx.read(|cx| assert_eq!(states[3].read(cx).value().as_ref(), "main"));
+    cx.read(|cx| assert_eq!(states[5].read(cx).value().as_ref(), "main"));
 }
 
 struct Address {

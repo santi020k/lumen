@@ -1,0 +1,27 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-audio.css'
+
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** JSON scene or project settings. */
+  config?: string
+}
+
+const { class: classProp = '', className = '', config, ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-audio'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="dot-audio"
+  data-ui-dots="effect"
+  data-config={config}
+  aria-hidden="true"
+  {...passthrough}
+></div>

@@ -363,6 +363,8 @@ They use Lumen tokens and accessibility rules without promising artificial API p
 | `LumenScreen`                     | React Native | iOS, Android         | Safe-area, keyboard-aware screen with readable width and pinned slots  |
 | `LumenAdaptiveModal`              | React Native | iOS, Android         | Bottom sheet on compact windows and centered dialog from 768 points    |
 | `LumenEntrance`                   | React Native | iOS, Android         | Fade and rise entrance with staggering that honors reduced motion      |
+| `LumenDotVeil`                    | React Native | iOS, Android         | Dotted cover for an answer or spoiler with a persistent toggle         |
+| `LumenSwipeCard`                  | React Native | iOS, Android         | Two directional choices with button and screen reader equivalents      |
 | `LumenLink`                       | React Native | iOS, Android         | Theme-colored text link that opens only safe http or https URLs        |
 | `LumenLink`                       | SwiftUI      | iOS, macOS, visionOS | Token-aware URL action using native SwiftUI link opening               |
 | `LumenAboutHeader`                | SwiftUI      | iOS, macOS, visionOS | App mark, story, and version at the top of an About screen             |
@@ -1665,7 +1667,7 @@ retain the host-controlled reveal value. Only reveal mode exposes an adjustable 
 
 Four components share one visual line: loose dots mean work is pending, settled dots mean it's done.
 Every adapter draws the same lattice with the same timing as the web components in
-[Dots](visual-interactions.md#dots). [`DotVeil`](visual-interactions.md#dot-veil) has no native port yet.
+[Dots](visual-interactions.md#dots). React Native also provides [`LumenDotVeil`](visual-interactions.md#dot-veil) for spoilers and answers.
 
 | Contract    | React Native      | SwiftUI           | Compose           | ArkUI (pilot)     |
 | ----------- | ----------------- | ----------------- | ----------------- | ----------------- |
@@ -1806,9 +1808,9 @@ user-facing confirmation.
 
 ## Form looks and layout
 
-Native forms share the web's looks, `outline`, `filled`, `underline` and `quiet`, and its label
-positions, `top`, `inside` and `start`. Without either setting a field keeps its default box with
-the label on top.
+Native forms support `outline`, `filled`, `underline`, `quiet`, `soft` and `inset`. Use `soft` for a
+rounded, tinted field and `inset` for a recessed field. Put the label at the `top`, `inside` or
+`start`. By default the field has a box with its label on top.
 
 | Setting        | SwiftUI                    | Compose                   | React Native          | ArkUI                          |
 | -------------- | -------------------------- | ------------------------- | --------------------- | ------------------------------ |

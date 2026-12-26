@@ -144,10 +144,13 @@ and keyboard selection after filtering. For editable free text, keep the default
 ## Form looks and layout
 
 Choose a look per form instead of restyling controls. Set `fieldVariant` (`outline`, `filled`,
-`underline`, `quiet`) and `labelPlacement` (`top`, `inside`, `start`) once on `Form`, or
-`data-ui-field-variant` and `data-ui-label-placement` on another container and on the native form in
-Elements. Don't repeat them on each field, and don't write CSS for `.ui-input`. Keep one look per
-form. `quiet` is only for editing content that already exists. A placeholder never replaces a label.
+`underline`, `quiet`, `soft`, `inset`) and `labelPlacement` (`top`, `inside`, `start`) once on
+`Form`, or `data-ui-field-variant` and `data-ui-label-placement` on another container and on the
+native form in Elements. Don't repeat them on each field, and don't write CSS for `.ui-input`. Keep
+one look per form. Leave the look out to follow the theme preset's default, and set `outline` when
+the form must keep the box. `soft` suits friendly sign-up forms, `inset` suits dense tools, and
+`quiet` is only for editing content that already exists. All six looks are also available in
+SwiftUI, Compose, React Native, Dioxus, GPUI and ArkUI. A placeholder never replaces a label.
 
 - Group short related fields, such as card details, in `FieldGroup` with `span="half"` on `Field`.
 - Split a long form with `FormSection`, and end it with `FormActions`. Add `sticky` when the form is

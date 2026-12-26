@@ -533,9 +533,14 @@ import { resolveLumenValidationMessages } from '@santi020k/lumen-core'
 
 A control's own `data-error-*` attribute still wins.
 
-Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and
-`labelPlacement` (`top`, `inside` or `start`). Another container takes `data-ui-field-variant` and
-`data-ui-label-placement`. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+For quantities, give `NumberField` localized button names with
+`stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}`. Mount `UIPrimitives` to
+reveal the buttons. Without JavaScript or with `step="any"`, the native input stays usable.
+
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
+`inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
+`data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.
+Set `outline` to keep a box across themes. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
 a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
 rows. None of them needs JavaScript. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
 
@@ -1074,6 +1079,12 @@ for moving text. Wrap a preview in `DotReveal` or `DotDissolve`. Give each `DotP
 [dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
+For a layered canvas or particle sequence, pass a JSON `config` to `DotScene` or `DotSequence`.
+The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
+covers geometry, audio levels, signatures, gestures, timelines and keyframes.
+Set `data-composition` with `data-config` on `DotText` or `DotMorph` to draw sampled lettering or
+marks with the same renderer. On `DotDrawing`, `data-brush` selects `paint`, `erase` or `auto`.
+
 Use `DotSpectrum` for a ribbon of color, `DotTrail` for a path and `DotScroll` for changing
 outlines. Wrap actions with `DotBorder` or `DotBurst` and changing content with `DotTransition`.
 `DotConstellation` groups links or buttons by `data-dot-group`. `DotDrawing` emits

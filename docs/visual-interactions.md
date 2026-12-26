@@ -2,6 +2,12 @@
 
 Lumen's web adapters share coordinated motion, optional semantic effects, and AI-facing surfaces.
 Astro is the reference implementation. Native adapters retain their existing platform motion APIs.
+
+Try the [interaction playground](https://lumen.santi020k.com/playground) to route a sample order,
+compare liquid progress for water and file transfers, pair icons, trim a local chime or build a dot
+sequence. Open **Use this in Astro** to copy the current settings. The recorder demo uses sample
+audio. Your own app requests microphone access when the user starts recording.
+
 Start with a focused guide for a live preview, copyable setup and starter code, usage notes, and
 component API links:
 
@@ -217,7 +223,7 @@ and resets on pointer leave. Forced colors hide decoration while retaining the c
 
 ## Dots
 
-Thirty-two components share a dot motif. On the web, all but `DotStatus`, `DotTransition`, `DotReveal` and `DotDissolve`
+Forty components share a dot motif. On the web, all but `DotStatus`, `DotTransition`, `DotReveal` and `DotDissolve`
 draw on a canvas that loads after the page, stops off
 screen and in hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced
 colors, each one shows its text, its content, a plain shape or a native control instead.
@@ -225,7 +231,7 @@ colors, each one shows its text, its content, a plain shape or a native control 
 Astro runs them through `UIPrimitives`. React and Elements load the drawing code on demand from
 `@santi020k/lumen-core/dots`. Use one large drawing per view.
 
-Dioxus has all thirty-two. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
+Dioxus has all forty. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
 `DotStatus` and `DotShape`. See [native dots](native-components.md#dots) for what differs on each
 platform.
 
@@ -237,6 +243,47 @@ On touch screens, tap `DotSpectrum`, dotted lettering or an interactive `DotShap
 still scrolls the page. `DotBorder` lights up briefly on tap, and `DotDissolve` restores its surface
 automatically. Paused and reduced motion keep these effects still. Drawing and chart controls
 retain their own gestures.
+
+### Dot Studio and particle animations
+
+`DotScene` draws one composition with up to three optional background layers. `DotSequence` moves
+the same particles between up to six scenes. The `config` string is JSON. Choose `loop`, `once`,
+`reverse` or `ping-pong` for playback. Times are in seconds and key positions range from 0 to 1.
+
+```tsx
+const config = JSON.stringify({
+  scenes: [
+    { pattern: 'text', text: 'Lumen', seconds: 3, colors: ['#957fff', '#46ebdf'] },
+    {
+      pattern: 'sphere',
+      seconds: 3,
+      duration: 1,
+      gesture: 'swirl',
+      keyframes: [{ property: 'rotation', at: 0.8, value: 1.6 }]
+    }
+  ],
+  playback: 'ping-pong'
+})
+;<DotSequence config={config} />
+```
+
+`DotGeometry` projects a torus, sphere, helix, terrain or galaxy. `DotAudio` takes an array of
+normalized `levels` and a duration in `seconds`. It does not request microphone access.
+`DotGradient` interpolates hexadecimal color stops. `DotPhysics` responds to pointer movement
+and taps. `DotIllustration` draws a book, palette, dashboard, phone, code brackets or layers.
+Draw in `DotSignature` or supply the name as `text`. The `ui:signature-change` event carries
+the sampled `pixels`. Treat an actual signature as private data.
+
+Use `CanvasToolbar` for named actions, `GradientEditor` with color pickers, and `PresetGallery`
+with a search input and buttons marked `data-preset`. `AnimationTimeline` accepts a slider and
+numbered `data-scene` buttons. Drag or use Alt plus an arrow key. Handle `ui:timeline-reorder`
+with `detail.from` and `detail.to`. `KeyframeEditor` displays the position of its first range.
+Keep the scene list and key values in application state. Give every control a visible label or
+accessible name. The editors preserve native input and change events.
+
+[Dot Studio](https://lumen.santi020k.com/dots) exports editable project files, interactive HTML
+and silent visual formats. Source files stay on your device. A shared URL contains the actual text,
+drawing, color samples and audio levels. For long or sensitive presets use a local project file.
 
 ### Dotted lettering and artwork
 
@@ -269,18 +316,16 @@ ignores touch and reduced motion, and never takes clicks from the content undern
 
 ### Interactive dots
 
-[Dot Studio](https://lumen.santi020k.com/dots) previews patterns, words, drawings and SVG silhouettes.
-Choose **Add scene** to duplicate the current scene and edit its source. Each of the six possible
-scenes has its own fade, wipe or zoom and transition duration. **Play** runs the sequence once.
-With reduced motion or motion paused, **Next** advances one scene at a time. Copying code uses the selected scene. Sharing a
-preset includes all scenes, including their text and 36 × 36 drawing grids, in the URL fragment.
-The original SVG file stays on the device.
+Choose **Add scene** in [Dot Studio](https://lumen.santi020k.com/dots) to duplicate the current
+scene. Edit its source, appearance and motion. Choose a morph, fade, wipe or zoom for each
+transition. Use **Play** to preview the sequence or move the playback slider to a specific time.
+With reduced motion or motion paused, **Next** advances one scene at a time. Copying code includes
+the whole sequence. Remix links open the selected artwork in the editor.
 
-**PNG** captures the visible frame. If the canvas has stopped drawing off screen, it saves a
-settled frame instead. **SVG** exports a transparent vector, **Social card** renders a 1200 × 630
-PNG on the dark stage, and **Print** prints the selected scene. Text in a static SVG uses a system
-font, so its letter shapes can vary. Decorative fields and ribbons thin out when rendering
-slows down. The pause setting restores full detail. Data drawings keep every item.
+**PNG** and **SVG** capture the selected scene with a solid or transparent background.
+**Social card** renders a 1200 × 630 PNG on the dark stage. **Print** prints the selected scene.
+GIF and animated SVG export up to eight seconds at preview resolution. Video records up to
+30 seconds in the format supported by the browser. Choose HTML for an interactive version.
 
 - Wrap an action in `DotBorder` for hover and focus or `DotBurst` for activation. Keep the
   action's own focus and success feedback.

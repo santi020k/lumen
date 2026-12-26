@@ -216,16 +216,20 @@
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-combobox {
-      grid-area: 1 / 1;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-combobox {
+        grid-area: 1 / 1;
+      }
     }
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-combobox > .ui-combobox__clear {
-      --_ui-combobox-field-height: var(--_ui-field-inside-height);
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-combobox > .ui-combobox__clear {
+        --_ui-combobox-field-height: var(--_ui-field-inside-height);
+      }
     }
   }
 }

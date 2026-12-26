@@ -375,6 +375,19 @@ const figmaNodeIdByComponent = {
   DotScramble: undefined,
   DotTicker: undefined,
   DotTypography: undefined,
+  DotScene: undefined,
+  DotSequence: undefined,
+  DotGeometry: undefined,
+  DotAudio: undefined,
+  DotPhysics: undefined,
+  DotIllustration: undefined,
+  DotGradient: undefined,
+  DotSignature: undefined,
+  AnimationTimeline: undefined,
+  KeyframeEditor: undefined,
+  GradientEditor: undefined,
+  CanvasToolbar: undefined,
+  PresetGallery: undefined,
   DotSpectrum: undefined,
   DotTrail: undefined,
   DotTransition: undefined,
@@ -794,6 +807,19 @@ export const componentCollections: ComponentCollection[] = [
       'DotScramble',
       'DotTicker',
       'DotTypography',
+      'DotScene',
+      'DotSequence',
+      'DotGeometry',
+      'DotAudio',
+      'DotPhysics',
+      'DotIllustration',
+      'DotGradient',
+      'DotSignature',
+      'AnimationTimeline',
+      'KeyframeEditor',
+      'GradientEditor',
+      'CanvasToolbar',
+      'PresetGallery',
       'DotSpectrum',
       'DotTrail',
       'DotTransition',
@@ -4679,8 +4705,15 @@ const apiReferenceByComponent = {
       'stepper',
       '{ decrement: string, increment: string }',
       '-',
-      'React adds native step buttons with these accessible names. The native min, max and step attributes control each move.',
-      ['react']
+      'Adds step buttons with localized accessible names. Native min, max and step control each move. Astro reveals the buttons when UIPrimitives loads.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'decrement-label / increment-label',
+      'string',
+      '-',
+      'Supply both accessible names to add step buttons to a number field.',
+      ['elements']
     )
   ],
   PageHeader: [
@@ -6445,6 +6478,19 @@ const apiReferenceByComponent = {
     apiRow('text', 'string', 'required', 'Short text to draw.'),
     apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
   ],
+  DotScene: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotSequence: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotGeometry: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotAudio: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotPhysics: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotIllustration: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotGradient: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  DotSignature: [apiRow('config', 'string', 'optional', 'JSON scene or project settings.')],
+  AnimationTimeline: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
+  KeyframeEditor: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
+  GradientEditor: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
+  CanvasToolbar: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
+  PresetGallery: [apiRow('children / default slot', 'content', 'required', 'Controls to display in the editor.')],
   DotSpectrum: [
     apiRow('speed', 'number', '1', 'Motion multiplier, from 0.25 to 2.'),
     apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
@@ -7554,9 +7600,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'fieldVariant',
-      '"outline" | "filled" | "underline" | "quiet"',
+      '"outline" | "filled" | "underline" | "quiet" | "soft" | "inset"',
       '-',
-      'Sets the look of every field in the form. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; In Elements, put it on the native form. The nearest container wins.'
+      'Sets the look of every field in the form. Without it, fields use the theme default, which a style preset may change; outline always draws the box. soft is tinted, rounded and frameless until focus or error, and inset is a recessed surface with an inner shadow. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; in Elements, put it on the native form. The nearest container wins.'
     ),
     apiRow(
       'labelPlacement',
@@ -8548,7 +8594,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   Form: {
     when: 'Use around fields that submit together. Set fieldVariant and labelPlacement here once, so every field in the form shares one look.',
     distinction:
-      'Outline suits most forms. Use filled for short public forms, underline for editorial pages, and quiet only for editing content that already exists, because an empty quiet field is hard to find.'
+      'Outline suits most forms. Use filled for short public forms, underline for editorial pages, soft for friendly sign-up and onboarding forms, inset for dense tools and settings panels, and quiet only for editing content that already exists, because an empty quiet field is hard to find.'
   },
   FieldGroup: {
     when: 'Use for a few short fields people read as one thing, such as card details, an address or a date range.',
@@ -8657,6 +8703,58 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   DotTypography: {
     when: 'Draws responsive multiline headings in dots using the surrounding font.',
     distinction: 'Use a heading as the parent. Constrain the measure for automatic wrapping or insert a line break.'
+  },
+  DotScene: {
+    when: 'Combines multiple particle layers on one responsive canvas.',
+    distinction: 'Supply a scenes array and up to three background layers in config.'
+  },
+  DotSequence: {
+    when: 'Moves particles between a sequence of shapes, words and images.',
+    distinction: 'Use scenes with playback set to loop, once, reverse or ping-pong.'
+  },
+  DotGeometry: {
+    when: 'Projects rotating three-dimensional shapes into dots.',
+    distinction: 'Set pattern to torus, sphere, helix, terrain or galaxy.'
+  },
+  DotAudio: {
+    when: 'Paints a particle wave from audio levels.',
+    distinction: 'Supply levels between zero and one and seconds equal to the recording length.'
+  },
+  DotPhysics: {
+    when: 'Moves particles in response to pointer forces.',
+    distinction: 'Choose ripple, magnet, repel, explode, swirl or attract with gesture.'
+  },
+  DotIllustration: {
+    when: 'Draws a reusable dotted illustration.',
+    distinction: 'Choose dashboard, phone, code, book, palette or layers with pattern.'
+  },
+  DotGradient: {
+    when: 'Blends color stops through a moving dot field.',
+    distinction: 'Give colors an array of two to six hexadecimal colors.'
+  },
+  DotSignature: {
+    when: 'Captures handwriting as a dotted trace.',
+    distinction: 'Draw with a pointer or provide text in config. Delete clears the trace.'
+  },
+  AnimationTimeline: {
+    when: 'Arranges draggable scenes along a playback range.',
+    distinction: 'Use data-scene on numbered buttons. Alt and the arrow keys request a move.'
+  },
+  KeyframeEditor: {
+    when: 'Positions the playback position among property keyframes.',
+    distinction: 'Supply a range and buttons for the saved property values.'
+  },
+  GradientEditor: {
+    when: 'Previews a gradient from editable color stops.',
+    distinction: 'Place labeled color pickers inside to update the live preview.'
+  },
+  CanvasToolbar: {
+    when: 'Groups canvas actions with arrow key navigation.',
+    distinction: 'Give each action a name and use Home or End to move between actions.'
+  },
+  PresetGallery: {
+    when: 'Filters a collection of selectable visual presets.',
+    distinction: 'Use a search input followed by buttons marked with data-preset.'
   },
   DotSpectrum: {
     when: 'Draws a flowing ribbon of dots in a gradient of theme colors.',
@@ -10265,8 +10363,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'NumberField',
       'Forms',
-      'Captures constrained numeric values.',
-      '<NumberField min="1" max="10" step="1" aria-label="Seats" />'
+      'Captures constrained numeric values with optional step buttons.',
+      '<NumberField min="1" max="10" stepper={{ decrement: "Remove a seat", increment: "Add a seat" }} aria-label="Seats" />'
     ],
     [
       'PageHeader',
@@ -10719,6 +10817,44 @@ export const componentDocs: ComponentDoc[] = (
       'Layout',
       'Draws responsive multiline headings in dots using the surrounding font.',
       '<DotTypography text="Hello world" />'
+    ],
+    ['DotScene', 'Layout', 'Combines multiple particle layers on one responsive canvas.', '<DotScene />'],
+    ['DotSequence', 'Layout', 'Moves particles between a sequence of shapes, words and images.', '<DotSequence />'],
+    ['DotGeometry', 'Layout', 'Projects rotating three-dimensional shapes into dots.', '<DotGeometry />'],
+    ['DotAudio', 'Layout', 'Paints a particle wave from audio levels.', '<DotAudio />'],
+    ['DotPhysics', 'Layout', 'Moves particles in response to pointer forces.', '<DotPhysics />'],
+    ['DotIllustration', 'Layout', 'Draws a reusable dotted illustration.', '<DotIllustration />'],
+    ['DotGradient', 'Layout', 'Blends color stops through a moving dot field.', '<DotGradient />'],
+    ['DotSignature', 'Layout', 'Captures handwriting as a dotted trace.', '<DotSignature />'],
+    [
+      'AnimationTimeline',
+      'Layout',
+      'Arranges draggable scenes along a playback range.',
+      '<AnimationTimeline><Slider aria-label="Position" value="25" /><Button data-scene="0">First</Button><Button data-scene="1">Next</Button></AnimationTimeline>'
+    ],
+    [
+      'KeyframeEditor',
+      'Layout',
+      'Positions the playback position among property keyframes.',
+      '<KeyframeEditor><Slider aria-label="Key position" value="40" /><Button>Start</Button><Button>End</Button></KeyframeEditor>'
+    ],
+    [
+      'GradientEditor',
+      'Layout',
+      'Previews a gradient from editable color stops.',
+      '<GradientEditor><ColorPicker aria-label="Start" value="#9281ff" /><ColorPicker aria-label="End" value="#60efe4" /></GradientEditor>'
+    ],
+    [
+      'CanvasToolbar',
+      'Layout',
+      'Groups canvas actions with arrow key navigation.',
+      '<CanvasToolbar><Button>Undo</Button><Button>Redo</Button></CanvasToolbar>'
+    ],
+    [
+      'PresetGallery',
+      'Layout',
+      'Filters a collection of selectable visual presets.',
+      '<PresetGallery><Input type="search" aria-label="Filter presets" /><Button data-preset="sun">Sun</Button><Button data-preset="moon">Moon</Button></PresetGallery>'
     ],
     [
       'DotSpectrum',

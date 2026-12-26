@@ -143,7 +143,7 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
   classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
 - **P2: Figma designs.** Add the eleven dot components, `MotionToggle` and `SeatMap` to the Lumen UI
   Library, record their keys and mark the Particles asset as deprecated.
-- **P2: Native `DotVeil`.** Port it to React Native, SwiftUI, Compose, ArkUI and GPUI, with covered
+- **P2: Native `DotVeil`.** Port it to SwiftUI, Compose, ArkUI and GPUI, with covered
   content out of reach of the platform's screen reader.
 - **P3: Native dot drawings.** Port `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and
   `DotWave` to the native packages once an app needs one. Share the models in `packages/core/src`.
@@ -173,20 +173,68 @@ Dioxus supports labelled fields and managed submission. React Native, SwiftUI, C
 and both GPUI editions can show returned errors and track a pending save. See
 [native and Rust forms](form-controls.md#native-and-rust-forms).
 
-Lumen 7.1 adds four field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
-`ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. All
-of it is opt-in. See [form looks](form-controls.md#form-looks).
+Lumen 7.1 adds six web field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
+`ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. A
+form inherits its preset unless it sets a field look. See [form looks](form-controls.md#form-looks).
 
 - **P1: Finish the 7.1 docs assets.** Capture the four component thumbnails, refresh the social
   images, and record visual baselines for the form, choice list, field group and form section pages.
-- **P1: Check the looks with people's settings.** Test the four looks and inside labels with forced
+- **P1: Check the looks with people's settings.** Test the six web looks and inside labels with forced
   colors, 200% text and browser autofill in Chrome, Safari and Firefox, and listen to `FormActions`
   status changes in VoiceOver, NVDA and TalkBack.
-- **P2: Default look per theme, in the next major.** Let a named theme choose its own look, such as
-  underline for Paper and filled for Aura. This changes existing forms, so it needs a migration note
-  and a way to keep `outline`.
 - **P2: Figma designs.** Add the four components, the field looks and the tile and chip cards to the
   Lumen UI Library and record their keys.
+
+### Lumen 7.2 motion and typography
+
+Use [santi020k.com](https://santi020k.com/) as the first consumer. Build on Lumen’s existing
+[motion controls](visual-interactions.md#motion-intensity) and [dots](visual-interactions.md#dots).
+Follow the [recipe or component rule](../CONTRIBUTING.md#recipe-or-component) for new APIs.
+
+- **Curved section divider.** As the reader scrolls down, the page background rises over the hero.
+  Its curved top edge flattens as it approaches the top of the viewport and deepens on the way
+  back. Make the curve depth and scroll range adjustable. Keep this usable between any two
+  sections, with a static curve when scroll timelines are unavailable or motion is reduced.
+- **Optional desktop hero transition.** Recreate the homepage sequence as a recipe. Pin the hero
+  and shrink it into a rounded card, revealing a mosaic whose columns drift in opposite directions.
+  Let the curved section rise over it. Skip pinning and loading the mosaic on phones or when motion
+  is off. The site references are `home-stage.ts` and the `mono-sheet` rules in `mono.css`.
+- **Heading effects.** Explore wave, ripple, cascade, blur, roll, scatter and dotted lettering with
+  `SplitText`, `TextRoll` and `ViewProgress`. Support both one-time entrances and effects that
+  follow scrolling in either direction. On the contact panel, let the violet period in “Let’s talk.”
+  send one ripple through the nearby `DotField`.
+- **Motion Studio.** Extend the [motion playground](../apps/docs/src/pages/docs/motion-playground.astro)
+  with a scrollable preview for desktop and phone and copyable examples. Let authors try their
+  own text, split it by character, word or line, and adjust trigger, direction, intensity, duration,
+  stagger and easing. Include the divider and the optional hero backdrop in the preview.
+- **Scrolling and accessibility.** Bring the site’s fast-scroll behavior into Lumen so flings and
+  anchor jumps show content immediately. Keep keyboard focus visible and preserve reading order.
+  Respect [paused motion](visual-interactions.md#pause-motion) and system reduced motion. Compare
+  English and Spanish in both themes on desktop and phone, and measure frame times on a phone.
+
+### Lumen 7.2 component and motion review
+
+Review every component and animation in each adapter that ships it. Start with the
+[December source inventory](archive/component-motion-2026-12.md) and refresh it for 7.2.
+Cover Astro, React, Elements, Dioxus, React Native, SwiftUI, Compose, ArkUI and both GPUI
+editions. Include standalone effects and the new 7.2 work above.
+
+- **P1. Check both directions.** Start with the nested “How to play” and “Trip rules” example.
+  Watch the body, indicator and surrounding rows together. Reverse the action mid-transition,
+  resize the content and repeat it quickly. Check presses and releases, selection, validation,
+  loading, overlays, list changes and navigation. Keep deliberate instant feedback.
+- **P1. Review the animations themselves.** Include icons, text, charts, dots, scroll effects,
+  route changes and continuous loops. Compare timing and easing against the motion tokens.
+  Capture intermediate frames on desktop and phone with motion enabled. Check light and dark
+  themes, long translations and large text. Measure frame times on devices.
+- **P1. Check accessibility.** Try each supported intensity, then change reduced motion or pause
+  during playback. Confirm that controls remain usable, hidden content leaves the focus order,
+  and assistive technology announces the result once. Check touch, pointer and keyboard input.
+
+Record the component or effect, adapter, interaction, expected behavior and evidence at the
+reviewed revision. Mark each result as verified, intentionally static, blocked or needing a fix.
+Track unresolved cases here and add a regression test for each fix. Reconcile the results with
+the live catalogs before closing the review.
 
 ### V6 rendered design follow-up
 
@@ -276,7 +324,7 @@ Renderer-independent number localization is included in the
 
 - **P2: Bring the QR code designs to the native adapters.** The web and Dioxus `QRCode` components
   share module shapes, position markers, colors, gradients and a logo from
-  `packages/core/src/qr-code.ts`. React Native, SwiftUI, Compose and ArkUI still draw plain squares.
+  `packages/core/src/qr-code.ts`. React Native now uses the shared drawing model. SwiftUI, Compose and ArkUI still draw plain squares.
   Port the drawing in its integer units, compare each port with the TypeScript output byte for byte,
   and scan rendered samples on a device before documenting it.
 
@@ -329,8 +377,9 @@ each item against the current catalog before starting. When existing components 
 apply the [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a
 component.
 
-- **P2: React Native swipe card registration.** `LumenSwipeCard` is exported but not yet listed
-  in `registry/native-components.json`, because its registration needs a device capture.
+- **P2: React Native device checks.** Check Swipe card gestures in both reading directions, Dot veil
+  focus and spoken labels, and scan styled QR codes with a logo on iOS and Android. The gallery uses
+  the Expo web renderer.
 - **P2: Verify native navigation.** Exercise horizontal and rail layouts with the same selection
   at narrow widths, large text sizes and on devices with bottom insets. Include keyboard and
   screen-reader navigation on each platform.

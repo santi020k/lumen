@@ -95,6 +95,214 @@ export class LumenDotScrollElement extends LumenDotElement {
   }
 }
 
+export const lumenDotSceneElementConfig = {
+  baseClassName: 'ui-dot-scene',
+  defaults: { 'data-slot': 'dot-scene', 'aria-hidden': 'true' },
+  observedAttributes: ['config'],
+
+  tagName: 'lumen-dot-scene'
+} as const satisfies LumenElementConfig
+
+export class LumenDotSceneElement extends LumenDotElement {
+  static override config = lumenDotSceneElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'config', this.getAttribute('config') ?? undefined)
+  }
+}
+
+export const lumenDotSequenceElementConfig = {
+  baseClassName: 'ui-dot-sequence',
+  defaults: { 'data-slot': 'dot-sequence', 'aria-hidden': 'true' },
+  observedAttributes: ['config'],
+
+  tagName: 'lumen-dot-sequence'
+} as const satisfies LumenElementConfig
+
+export class LumenDotSequenceElement extends LumenDotElement {
+  static override config = lumenDotSequenceElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'config', this.getAttribute('config') ?? undefined)
+  }
+}
+
+export const lumenDotGeometryElementConfig = {
+  baseClassName: 'ui-dot-geometry',
+  defaults: { 'data-slot': 'dot-geometry', 'aria-hidden': 'true' },
+  observedAttributes: ['config'],
+
+  tagName: 'lumen-dot-geometry'
+} as const satisfies LumenElementConfig
+
+export class LumenDotGeometryElement extends LumenDotElement {
+  static override config = lumenDotGeometryElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'config', this.getAttribute('config') ?? undefined)
+  }
+}
+
+export const lumenDotAudioElementConfig = {
+  baseClassName: 'ui-dot-audio',
+  defaults: { 'data-slot': 'dot-audio', 'aria-hidden': 'true' },
+  observedAttributes: ['config'],
+
+  tagName: 'lumen-dot-audio'
+} as const satisfies LumenElementConfig
+
+export class LumenDotAudioElement extends LumenDotElement {
+  static override config = lumenDotAudioElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'config', this.getAttribute('config') ?? undefined)
+  }
+}
+
+export const lumenDotPhysicsElementConfig = {
+  baseClassName: 'ui-dot-physics',
+  defaults: { 'data-slot': 'dot-physics', 'aria-hidden': 'true' },
+  observedAttributes: ['config'],
+
+  tagName: 'lumen-dot-physics'
+} as const satisfies LumenElementConfig
+
+export class LumenDotPhysicsElement extends LumenDotElement {
+  static override config = lumenDotPhysicsElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'config', this.getAttribute('config') ?? undefined)
+  }
+}
+
+export const lumenDotIllustrationElementConfig = {
+  baseClassName: 'ui-dot-illustration',
+  defaults: { 'data-slot': 'dot-illustration', 'aria-hidden': 'true' },
+  observedAttributes: ['config'],
+
+  tagName: 'lumen-dot-illustration'
+} as const satisfies LumenElementConfig
+
+export class LumenDotIllustrationElement extends LumenDotElement {
+  static override config = lumenDotIllustrationElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'config', this.getAttribute('config') ?? undefined)
+  }
+}
+
+export const lumenDotGradientElementConfig = {
+  baseClassName: 'ui-dot-gradient',
+  defaults: { 'data-slot': 'dot-gradient', 'aria-hidden': 'true' },
+  observedAttributes: ['config'],
+
+  tagName: 'lumen-dot-gradient'
+} as const satisfies LumenElementConfig
+
+export class LumenDotGradientElement extends LumenDotElement {
+  static override config = lumenDotGradientElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'config', this.getAttribute('config') ?? undefined)
+  }
+}
+
+export const lumenDotSignatureElementConfig = {
+  baseClassName: 'ui-dot-signature',
+  defaults: { 'data-slot': 'dot-signature', 'aria-label': 'Signature', tabindex: '0' },
+  observedAttributes: ['config'],
+  role: 'application',
+  tagName: 'lumen-dot-signature'
+} as const satisfies LumenElementConfig
+
+export class LumenDotSignatureElement extends LumenDotElement {
+  static override config = lumenDotSignatureElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'config', this.getAttribute('config') ?? undefined)
+  }
+}
+
+export const lumenAnimationTimelineElementConfig = {
+  baseClassName: 'ui-animation-timeline',
+  defaults: { 'data-slot': 'animation-timeline' },
+  observedAttributes: [],
+
+  tagName: 'lumen-animation-timeline'
+} as const satisfies LumenElementConfig
+
+export class LumenAnimationTimelineElement extends LumenDotElement {
+  static override config = lumenAnimationTimelineElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    // The host supplies the controls. Keep their focus and state intact.
+  }
+}
+
+export const lumenKeyframeEditorElementConfig = {
+  baseClassName: 'ui-keyframe-editor',
+  defaults: { 'data-slot': 'keyframe-editor' },
+  observedAttributes: [],
+
+  tagName: 'lumen-keyframe-editor'
+} as const satisfies LumenElementConfig
+
+export class LumenKeyframeEditorElement extends LumenDotElement {
+  static override config = lumenKeyframeEditorElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    // The host supplies the controls. Keep their focus and state intact.
+  }
+}
+
+export const lumenGradientEditorElementConfig = {
+  baseClassName: 'ui-gradient-editor',
+  defaults: { 'data-slot': 'gradient-editor' },
+  observedAttributes: [],
+
+  tagName: 'lumen-gradient-editor'
+} as const satisfies LumenElementConfig
+
+export class LumenGradientEditorElement extends LumenDotElement {
+  static override config = lumenGradientEditorElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    // The host supplies the controls. Keep their focus and state intact.
+  }
+}
+
+export const lumenCanvasToolbarElementConfig = {
+  baseClassName: 'ui-canvas-toolbar',
+  defaults: { 'data-slot': 'canvas-toolbar' },
+  observedAttributes: [],
+
+  tagName: 'lumen-canvas-toolbar'
+} as const satisfies LumenElementConfig
+
+export class LumenCanvasToolbarElement extends LumenDotElement {
+  static override config = lumenCanvasToolbarElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    // The host supplies the controls. Keep their focus and state intact.
+  }
+}
+
+export const lumenPresetGalleryElementConfig = {
+  baseClassName: 'ui-preset-gallery',
+  defaults: { 'data-slot': 'preset-gallery' },
+  observedAttributes: [],
+
+  tagName: 'lumen-preset-gallery'
+} as const satisfies LumenElementConfig
+
+export class LumenPresetGalleryElement extends LumenDotElement {
+  static override config = lumenPresetGalleryElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    // The host supplies the controls. Keep their focus and state intact.
+  }
+}
+
 export const lumenDotSpectrumElementConfig = {
   baseClassName: 'ui-dot-spectrum',
   defaults: { 'data-slot': 'dot-spectrum', 'aria-hidden': 'true' },

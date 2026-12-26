@@ -33,6 +33,13 @@
 }
 
 @layer lumen.components {
+  .ui-checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+@layer lumen.components {
   .ui-label > .ui-checkbox:first-child {
     flex: none;
     margin-block-start: calc((1lh - 1rem) / 2);
@@ -52,6 +59,57 @@
     border-bottom: 2px solid hsl(var(--on-brand));
     content: "";
     transform: translateY(-0.05rem) rotate(-45deg);
+  }
+}
+
+@layer lumen.components {
+  @media (hover: hover) {
+    .ui-checkbox:not(:checked, :indeterminate, :disabled, [aria-invalid="true"], :user-invalid):hover {
+      border-color: hsl(var(--brand));
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (hover: hover) {
+    .ui-checkbox:is(:checked, :indeterminate):enabled:hover {
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-checkbox:is([aria-invalid="true"], :user-invalid):not(:checked, :indeterminate) {
+    border-color: hsl(var(--danger));
+    box-shadow: inset 0 0 0 1px hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  .ui-checkbox:is([aria-invalid="true"], :user-invalid):focus-visible {
+    outline-color: hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-checkbox {
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease),
+        border-color var(--ui-duration-fast) var(--ui-ease),
+        box-shadow var(--ui-duration-fast) var(--ui-ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-checkbox:enabled:active {
+      scale: calc(1 - (1 - var(--ui-press-scale, 0.975)) * 4);
+    }
   }
 }
 
@@ -154,6 +212,22 @@
     .ui-checkbox:is(:checked, :indeterminate):disabled {
       background-color: GrayText;
       border-color: GrayText;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-checkbox:is(:checked, :indeterminate):focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-checkbox:is(:checked, :indeterminate):enabled:hover {
+      box-shadow: none;
     }
   }
 }

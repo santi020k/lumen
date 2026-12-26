@@ -266,6 +266,26 @@ const recipeItems: DocsSearchItem[] = [
   })),
   {
     category: 'Motion',
+    description: 'Connect controls, animate icons, trim a voice note, design a dot sequence and style a form.',
+    href: '/playground',
+    keywords: normalizeKeywords(
+      'interactions animation motion thread liquid living icons voice recorder audio dots studio'
+    ),
+    title: 'Interaction playground',
+    type: 'Recipe'
+  },
+  {
+    category: 'Forms',
+    description: 'Compare six field styles and label positions on a login, checkout, settings page or dashboard.',
+    href: '/playground#forms',
+    keywords: normalizeKeywords(
+      'forms inputs field variants labels appearance controls states themes soft inset login checkout settings dashboard filters'
+    ),
+    title: 'Form playground',
+    type: 'Recipe'
+  },
+  {
+    category: 'Motion',
     description: 'Preview presence presets, disclosure transitions, feedback, and list changes with reduced motion.',
     href: '/docs/motion-playground',
     keywords: normalizeKeywords('motion animation presence enter exit fade scale slide reduced disclosure list'),

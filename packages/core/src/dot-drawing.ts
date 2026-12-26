@@ -78,7 +78,8 @@ export const bindDotDrawing = (root: HTMLElement) => {
     const nextY = bound(((event.clientY - box.top - (box.height - height) / 2) * grid) / height)
     const steps = start ? 1 : Math.max(Math.abs(nextX - x), Math.abs(nextY - y))
 
-    if (start) erase = cells.has(key(nextX, nextY))
+    if (start)
+      erase = root.dataset.brush === 'erase' || (root.dataset.brush !== 'paint' && cells.has(key(nextX, nextY)))
 
     for (let i = 1; i <= steps; i++) {
       put(key(Math.round(x + ((nextX - x) * i) / steps), Math.round(y + ((nextY - y) * i) / steps)))

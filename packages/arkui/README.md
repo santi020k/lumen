@@ -557,7 +557,8 @@ LumenTextField({
 })
 ```
 
-- `LumenFieldVariant` has `Outline`, `Filled`, `Underline` and `Quiet`. `Quiet` suits content people
+- `LumenFieldVariant` has `Outline`, `Filled`, `Underline`, `Quiet`, `Soft` and `Inset`.
+  `Soft` adds a rounded tint. `Inset` darkens the top edge. `Quiet` suits content people
   edit in place, because it shows no edge until the field has focus or an error.
 - `LumenLabelPlacement` has `Top`, `Inside` and `Start`. `Start` returns to `Top` below 400 vp and at
   1.5 times the text size or more. The accessible name is the same in all three.

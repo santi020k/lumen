@@ -927,6 +927,417 @@ pub fn DotTypography(props: DotTypographyProps) -> Element {
     }
 }
 
+/// Props for [`DotScene`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotSceneProps {
+    /// JSON scene or project settings.
+    #[props(into)]
+    pub config: Option<String>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Combines multiple particle layers on one responsive canvas.
+#[component]
+pub fn DotScene(props: DotSceneProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-scene"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-scene",
+            aria_hidden: "true",
+            "data-config": props.config,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotSequence`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotSequenceProps {
+    /// JSON scene or project settings.
+    #[props(into)]
+    pub config: Option<String>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Moves particles between a sequence of shapes, words and images.
+#[component]
+pub fn DotSequence(props: DotSequenceProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-sequence"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-sequence",
+            aria_hidden: "true",
+            "data-config": props.config,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotGeometry`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotGeometryProps {
+    /// JSON scene or project settings.
+    #[props(into)]
+    pub config: Option<String>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Projects rotating three-dimensional shapes into dots.
+#[component]
+pub fn DotGeometry(props: DotGeometryProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-geometry"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-geometry",
+            aria_hidden: "true",
+            "data-config": props.config,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotAudio`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotAudioProps {
+    /// JSON scene or project settings.
+    #[props(into)]
+    pub config: Option<String>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Paints a particle wave from audio levels.
+#[component]
+pub fn DotAudio(props: DotAudioProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-audio"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-audio",
+            aria_hidden: "true",
+            "data-config": props.config,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotPhysics`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotPhysicsProps {
+    /// JSON scene or project settings.
+    #[props(into)]
+    pub config: Option<String>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Moves particles in response to pointer forces.
+#[component]
+pub fn DotPhysics(props: DotPhysicsProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-physics"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-physics",
+            aria_hidden: "true",
+            "data-config": props.config,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotIllustration`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotIllustrationProps {
+    /// JSON scene or project settings.
+    #[props(into)]
+    pub config: Option<String>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Draws a reusable dotted illustration.
+#[component]
+pub fn DotIllustration(props: DotIllustrationProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-illustration"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-illustration",
+            aria_hidden: "true",
+            "data-config": props.config,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotGradient`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotGradientProps {
+    /// JSON scene or project settings.
+    #[props(into)]
+    pub config: Option<String>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Blends color stops through a moving dot field.
+#[component]
+pub fn DotGradient(props: DotGradientProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-gradient"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-gradient",
+            aria_hidden: "true",
+            "data-config": props.config,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`DotSignature`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotSignatureProps {
+    /// JSON scene or project settings.
+    #[props(into)]
+    pub config: Option<String>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Captures handwriting as a dotted trace.
+#[component]
+pub fn DotSignature(props: DotSignatureProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-dot-signature"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-signature",
+            role: "application", tabindex: "0", aria_label: "Signature",
+            "data-config": props.config,
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+
+        }
+    }
+}
+
+/// Props for [`AnimationTimeline`].
+#[derive(Props, Clone, PartialEq)]
+pub struct AnimationTimelineProps {
+    /// Content of the region.
+    pub children: Element,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Arranges draggable scenes along a playback range.
+#[component]
+pub fn AnimationTimeline(props: AnimationTimelineProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-animation-timeline"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "animation-timeline",
+
+
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Props for [`KeyframeEditor`].
+#[derive(Props, Clone, PartialEq)]
+pub struct KeyframeEditorProps {
+    /// Content of the region.
+    pub children: Element,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Positions the playback position among property keyframes.
+#[component]
+pub fn KeyframeEditor(props: KeyframeEditorProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-keyframe-editor"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "keyframe-editor",
+
+
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Props for [`GradientEditor`].
+#[derive(Props, Clone, PartialEq)]
+pub struct GradientEditorProps {
+    /// Content of the region.
+    pub children: Element,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Previews a gradient from editable color stops.
+#[component]
+pub fn GradientEditor(props: GradientEditorProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-gradient-editor"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "gradient-editor",
+
+
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Props for [`CanvasToolbar`].
+#[derive(Props, Clone, PartialEq)]
+pub struct CanvasToolbarProps {
+    /// Content of the region.
+    pub children: Element,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Groups canvas actions with arrow key navigation.
+#[component]
+pub fn CanvasToolbar(props: CanvasToolbarProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-canvas-toolbar"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "canvas-toolbar",
+
+
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Props for [`PresetGallery`].
+#[derive(Props, Clone, PartialEq)]
+pub struct PresetGalleryProps {
+    /// Content of the region.
+    pub children: Element,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Additional HTML attributes.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Filters a collection of selectable visual presets.
+#[component]
+pub fn PresetGallery(props: PresetGalleryProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Effect));
+    let class = compose([Some("ui-preset-gallery"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "preset-gallery",
+
+
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
 /// Props for [`DotSpectrum`].
 #[derive(Props, Clone, PartialEq)]
 pub struct DotSpectrumProps {

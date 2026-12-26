@@ -165,6 +165,18 @@
       "types": "./dist/dot-model.d.ts",
       "import": "./dist/dot-model.js"
     },
+    "./dot-studio": {
+      "types": "./dist/dot-studio.d.ts",
+      "import": "./dist/dot-studio.js"
+    },
+    "./dot-veil-model": {
+      "types": "./dist/dot-veil-model.d.ts",
+      "import": "./dist/dot-veil-model.js"
+    },
+    "./dot-veil-options": {
+      "types": "./dist/dot-veil-options.d.ts",
+      "import": "./dist/dot-veil-options.js"
+    },
     "./dots": {
       "types": "./dist/dots.d.ts",
       "import": "./dist/dots.js"

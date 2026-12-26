@@ -795,6 +795,34 @@ mod tests {
     }
 
     #[test]
+    fn every_field_variant_renders_its_web_value() {
+        use crate::FieldVariant;
+
+        for (variant, value) in [
+            (FieldVariant::Outline, "outline"),
+            (FieldVariant::Filled, "filled"),
+            (FieldVariant::Underline, "underline"),
+            (FieldVariant::Quiet, "quiet"),
+            (FieldVariant::Soft, "soft"),
+            (FieldVariant::Inset, "inset"),
+        ] {
+            assert_eq!(variant.as_str(), value);
+            let html = dioxus_ssr::render_element(rsx! {
+                crate::Form { field_variant: variant, Field { label: "City", Input {} } }
+            });
+            assert!(
+                html.contains(&format!("data-ui-field-variant=\"{value}\"")),
+                "{value}: {html}"
+            );
+        }
+
+        let html = dioxus_ssr::render_element(rsx! {
+            crate::Form { Field { label: "City", Input {} } }
+        });
+        assert!(!html.contains("data-ui-field-variant"));
+    }
+
+    #[test]
     fn native_indicators_are_decorative_and_leave_submitted_values_intact() {
         for scripting in [None, Some(true), Some(false)] {
             set_scripting_for_tests(scripting);

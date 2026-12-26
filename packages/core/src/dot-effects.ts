@@ -3,6 +3,7 @@ import { bindDotConstellation } from './dot-constellation.js'
 import { bindDotDrawing } from './dot-drawing.js'
 import { createDotLayer, type DotFrame, type DotScene } from './dot-engine.js'
 import { bindDotLettering } from './dot-lettering.js'
+import { mountDotEditor } from './dot-mount.js'
 import { bindDotPoster, bindDotReading, bindDotSurfaceEffect } from './dot-scenes.js'
 import { watchDotTap } from './dot-tap.js'
 import { getLumenWorkflowTiming, isLumenWorkflowMotionReduced } from './motion-workflows.js'
@@ -368,6 +369,21 @@ export const bindLumenDotEffect = (root: HTMLElement): (() => void) => {
       return bindDotDrawing(root)
     case 'dot-scroll':
       return bindPath(root, false)
+    case 'dot-scene':
+    case 'dot-sequence':
+    case 'dot-geometry':
+    case 'dot-audio':
+    case 'dot-physics':
+    case 'dot-illustration':
+    case 'dot-gradient':
+    case 'dot-signature':
+      return mountDotEditor(root, true)
+    case 'animation-timeline':
+    case 'keyframe-editor':
+    case 'gradient-editor':
+    case 'canvas-toolbar':
+    case 'preset-gallery':
+      return mountDotEditor(root, false)
     case 'dot-spectrum':
       return bindSpectrum(root)
     case 'dot-trail':

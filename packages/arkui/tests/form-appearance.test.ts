@@ -9,13 +9,16 @@ import {
   lumenFieldEdgeColor,
   lumenFieldFillColor,
   lumenFieldFrame,
+  lumenFieldInsetColor,
   lumenFieldLabelBeside,
   lumenFieldLabelInside,
   lumenFieldLabelWidth,
   lumenFieldSetFill,
   lumenFieldSetRing,
   lumenFieldSetRows,
+  lumenFieldSoftColor,
   lumenFieldUsesDefaultControl,
+  lumenFieldWellColor,
   lumenFormActionsBeside,
   lumenFormSectionLayout,
   lumenSearchFieldFrame
@@ -47,6 +50,7 @@ describe('lumenFieldFrame', () => {
     expect(lumenFieldFrame(colors, options())).toEqual({
       background: colors.surface,
       sideColor: colors.line,
+      topColor: colors.line,
       bottomColor: colors.line,
       sideWidth: 1,
       bottomWidth: 1,
@@ -111,12 +115,101 @@ describe('lumenFieldFrame', () => {
     expect(quiet({ invalid: true })).toMatchObject({ sideColor: colors.danger, bottomColor: colors.danger })
   })
 
+  it('rests a soft field on a brand tint with rounder corners and no edge', () => {
+    const soft = (overrides: Partial<LumenFieldFrameOptions>) =>
+      lumenFieldFrame(colors, options({ variant: LumenFieldVariant.Soft, ...overrides }))
+
+    expect(soft({})).toMatchObject({
+      background: lumenFieldSoftColor(colors),
+      sideColor: transparent,
+      topColor: transparent,
+      bottomColor: transparent,
+      radius: LumenRadius.md,
+      horizontalPadding: 12
+    })
+    expect(LumenRadius.md).toBeGreaterThan(LumenRadius.sm)
+    expect(soft({ focused: true })).toMatchObject({
+      sideColor: colors.brand,
+      topColor: colors.brand,
+      bottomColor: colors.brand
+    })
+    expect(soft({ invalid: true })).toMatchObject({ sideColor: colors.danger, bottomColor: colors.danger })
+
+    for (const palette of palettes) {
+      const tint = lumenFieldSoftColor(palette)
+
+      expect(tint).not.toBe(palette.surface)
+      expect(contrastRatio(palette.ink, tint)).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(palette.inkMuted, tint)).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('keeps an inset field framed with a darker top edge at rest', () => {
+    const inset = (overrides: Partial<LumenFieldFrameOptions>) =>
+      lumenFieldFrame(colors, options({ variant: LumenFieldVariant.Inset, ...overrides }))
+
+    expect(inset({})).toMatchObject({
+      background: lumenFieldInsetColor(colors),
+      sideColor: lumenFieldEdgeColor(colors),
+      topColor: lumenFieldWellColor(colors),
+      bottomColor: lumenFieldEdgeColor(colors),
+      radius: LumenRadius.sm,
+      horizontalPadding: 12
+    })
+    // Focus and errors draw one color all around, the well included.
+    expect(inset({ focused: true })).toMatchObject({ sideColor: colors.brand, topColor: colors.brand })
+    expect(inset({ invalid: true })).toMatchObject({ topColor: colors.danger, bottomColor: colors.danger })
+
+    for (const palette of palettes) {
+      const fill = lumenFieldInsetColor(palette)
+
+      expect(contrastRatio(lumenFieldEdgeColor(palette), fill)).toBeGreaterThanOrEqual(3)
+      // The well is a shade: darker than the edge in both schemes.
+      expect(contrastRatio(lumenFieldWellColor(palette), '#FFFFFF')).toBeGreaterThan(
+        contrastRatio(lumenFieldEdgeColor(palette), '#FFFFFF')
+      )
+      expect(contrastRatio(palette.ink, fill)).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('keeps the top edge with the sides in every other look', () => {
+    for (const variant of [
+      LumenFieldVariant.Outline,
+      LumenFieldVariant.Filled,
+      LumenFieldVariant.Underline,
+      LumenFieldVariant.Quiet,
+      LumenFieldVariant.Soft
+    ]) {
+      for (const state of [{}, { focused: true }, { invalid: true }]) {
+        const frame = lumenFieldFrame(colors, options({ variant, ...state }))
+
+        expect(frame.topColor).toBe(frame.sideColor)
+      }
+    }
+  })
+
+  it('keeps the value still in every look and state', () => {
+    for (const variant of [LumenFieldVariant.Soft, LumenFieldVariant.Inset]) {
+      const rest = lumenFieldFrame(colors, options({ variant }))
+
+      for (const state of [{ focused: true }, { invalid: true }, { focused: true, invalid: true }]) {
+        const frame = lumenFieldFrame(colors, options({ variant, ...state }))
+
+        expect(frame.topPadding).toBe(rest.topPadding)
+        expect(frame.bottomPadding + frame.bottomWidth).toBe(rest.bottomPadding + rest.bottomWidth)
+        expect(frame.horizontalPadding + frame.sideWidth).toBe(rest.horizontalPadding + rest.sideWidth)
+      }
+    }
+  })
+
   it('shows focus and errors in every look', () => {
     for (const variant of [
       LumenFieldVariant.Outline,
       LumenFieldVariant.Filled,
       LumenFieldVariant.Underline,
-      LumenFieldVariant.Quiet
+      LumenFieldVariant.Quiet,
+      LumenFieldVariant.Soft,
+      LumenFieldVariant.Inset
     ]) {
       expect(lumenFieldFrame(colors, options({ variant, focused: true })).bottomColor).toBe(colors.brand)
       expect(lumenFieldFrame(colors, options({ variant, invalid: true })).bottomColor).toBe(colors.danger)
@@ -167,6 +260,15 @@ describe('lumenSearchFieldFrame', () => {
       horizontalPadding: 0
     })
     expect(lumenSearchFieldFrame(colors, LumenFieldVariant.Underline, false).bottomPadding).toBe(1.5)
+    expect(lumenSearchFieldFrame(colors, LumenFieldVariant.Soft, false)).toMatchObject({
+      background: lumenFieldSoftColor(colors),
+      sideColor: transparent,
+      radius: LumenRadius.md
+    })
+    expect(lumenSearchFieldFrame(colors, LumenFieldVariant.Inset, false)).toMatchObject({
+      background: lumenFieldInsetColor(colors),
+      topColor: lumenFieldWellColor(colors)
+    })
   })
 })
 
@@ -196,6 +298,8 @@ describe('label placement', () => {
   it('keeps the standard button only for the default look', () => {
     expect(lumenFieldUsesDefaultControl(LumenFieldVariant.Outline, false, false)).toBe(true)
     expect(lumenFieldUsesDefaultControl(LumenFieldVariant.Filled, false, false)).toBe(false)
+    expect(lumenFieldUsesDefaultControl(LumenFieldVariant.Soft, false, false)).toBe(false)
+    expect(lumenFieldUsesDefaultControl(LumenFieldVariant.Inset, false, false)).toBe(false)
     expect(lumenFieldUsesDefaultControl(LumenFieldVariant.Outline, true, false)).toBe(false)
     expect(lumenFieldUsesDefaultControl(LumenFieldVariant.Outline, false, true)).toBe(false)
   })
@@ -253,9 +357,13 @@ describe('field sets', () => {
     expect(new Set([rest, focused, invalid].map(ring => ring.width + ring.inset)).size).toBe(1)
   })
 
-  it('tints only a filled set', () => {
+  it('tints only the sets of tinted looks', () => {
     expect(lumenFieldSetFill(colors, LumenFieldVariant.Filled)).toBe(lumenFieldFillColor(colors))
+    expect(lumenFieldSetFill(colors, LumenFieldVariant.Soft)).toBe(lumenFieldSoftColor(colors))
+    expect(lumenFieldSetFill(colors, LumenFieldVariant.Inset)).toBe(lumenFieldInsetColor(colors))
     expect(lumenFieldSetFill(colors, LumenFieldVariant.Quiet)).toBe(colors.surface)
+    expect(lumenFieldSetFill(colors, LumenFieldVariant.Underline)).toBe(colors.surface)
+    expect(lumenFieldSetFill(colors, LumenFieldVariant.Outline)).toBe(colors.surface)
   })
 })
 
