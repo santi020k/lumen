@@ -73,7 +73,7 @@ for web and native frameworks.
 
 ### Release notes
 
-Lumen UI 7.0.0 includes build, review, and migration skills for Lumen 7. The read-only catalog
+Lumen UI 7.1.0 includes build, review, and migration skills for Lumen 7. The read-only catalog
 returns text by default and supports batch component lookups. Migration guidance defaults to
 7.0.0 and remains available for 6.0.0 on request.
 
@@ -200,10 +200,10 @@ external state.
 - After approval, deliberately select **Publish** in the portal.
 - Once publication is confirmed, record the version and verify the public directory link.
 
-## Plugin 7.0.0 candidate for Lumen 7
+## Plugin 7.1.0 candidate for Lumen 7
 
 The local candidate uses portable `plugin.json` and `mcp.json` manifests and generated Codex/Claude
-wrappers. Both client manifests carry version 7.0.0.
+wrappers. Both client manifests carry version 7.1.0.
 The local stdio configuration pins `@santi020k/lumen-mcp@7.1.0`. Publish that package before
 distributing the plugin update.
 
@@ -218,7 +218,7 @@ smoke tests. Confirm the hosted tools and plugin capabilities in the disclosure.
 deployment, and directory review require separate confirmation.
 
 For the [coordinated plugin release](../CONTRIBUTING.md#plugin-distributions), use
-`lumen-ui-7.0.0-codex.zip` in the new candidate directory. For an agent-only build,
+`lumen-ui-7.1.0-codex.zip` in the new candidate directory. For an agent-only build,
 `pnpm run package:plugin` writes the two ZIPs directly under `dist/plugins/`.
 The Codex archive replaces the local stdio connection with the production
 HTTPS endpoint while retaining the canonical metadata and three skills. It excludes Claude
@@ -232,7 +232,7 @@ the released snapshot hash. Check the three workflow prompts and all hosted tool
 `lumen_get_migration` with no target for 7.0.0 and with `targetVersion: "6.0.0"` for v6.
 Check both a consumer matching the [release manifest](../registry/release-manifest.json)
 and an older consumer. Use the older consumer's installed contracts without silently upgrading.
-The coordinated v7 release targets 7.0.0 for all published packages. ArkUI is a
+Only the packages that changed for 7.1 move to a new version. ArkUI is a
 pilot distributed separately through ohpm. Use a pinned source checkout for unpublished APIs.
 
 The candidate's shared skills cover Astro, React, Elements, Dioxus, GPUI themes, React Native, SwiftUI,

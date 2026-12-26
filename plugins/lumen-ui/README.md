@@ -1,7 +1,7 @@
 # Lumen UI plugin
 
 This directory packages the public build, review, and migration skills for Codex, ChatGPT, and
-Claude Code. The 7.0.0 candidate targets Lumen 7. Check the connected catalog with
+Claude Code. The 7.1.0 candidate targets Lumen 7. Check the connected catalog with
 `lumen_get_meta` before using its contracts.
 
 ## Install in ChatGPT or Codex

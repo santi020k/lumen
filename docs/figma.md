@@ -31,7 +31,7 @@ alongside the starter. Changing the selection or export settings clears the prev
 The plugin runs offline; review selected text before sharing it with an agent. See
 [setup, component coverage and version compatibility](../apps/figma-plugin/README.md).
 
-Plugin 7.0.0 remains a local build until its Community submission is approved. Its bundled version
+Plugin 7.0.1 remains a local build until its Community submission is approved. Its bundled version
 choices do not establish npm, Maven or Swift tag availability. The design files, Figma plugin, AI plugin and framework packages have
 separate publication steps; the [AI client guide](https://lumen.santi020k.com/docs/mcp/clients)
 covers the ChatGPT, Codex and Claude Code plugin.

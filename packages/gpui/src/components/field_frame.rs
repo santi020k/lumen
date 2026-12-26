@@ -396,7 +396,12 @@ mod tests {
     #[test]
     fn inset_keeps_a_strong_edge_and_a_well() {
         let rest = frame(LumenFieldVariant::Inset, REST);
-        assert_eq!(rest.edge, FieldEdge::Rest { color: colors().edge });
+        assert_eq!(
+            rest.edge,
+            FieldEdge::Rest {
+                color: colors().edge
+            }
+        );
         assert_eq!(rest.background, Some(colors().inset));
         assert_eq!(rest.well, Some(colors().well));
         assert_eq!(rest.hover, None);
@@ -405,7 +410,12 @@ mod tests {
 
         // Focus keeps the well under the kit's own focus border and ring.
         let focused = frame(LumenFieldVariant::Inset, FOCUSED);
-        assert_eq!(focused.edge, FieldEdge::Rest { color: colors().edge });
+        assert_eq!(
+            focused.edge,
+            FieldEdge::Rest {
+                color: colors().edge
+            }
+        );
         assert_eq!(focused.well, Some(colors().well));
 
         // The kit's dimmed fill marks a disabled field, without the well.

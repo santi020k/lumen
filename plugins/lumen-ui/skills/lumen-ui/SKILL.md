@@ -1,7 +1,7 @@
 ---
 name: lumen-ui
 metadata:
-  guidance-version: "7.0.0"
+  guidance-version: "7.1.0"
 description: Build or restyle product interfaces with Lumen UI on web, Rust (Dioxus, GPUI), React Native, Apple, Android, and HarmonyOS targets, including widgets and wearables. Use for implementation requests that use Lumen packages, components, or tokens, including a web design brief for a Lumen project, derived from an existing site or supplied references. Use lumen-review for audits and lumen-migrate for version upgrades.
 ---
 
