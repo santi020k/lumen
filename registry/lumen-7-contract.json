@@ -1297,6 +1297,27 @@
       "packages": ["lumen-dioxus"],
       "evidence": ["packages/dioxus/src/theme.rs", "packages/dioxus/src/charts/native_paints.rs"],
       "docs": ["docs/migrating-v6-to-v7.md", "docs/releases/v7.0.0.md", "packages/dioxus/README.md"]
+    },
+    {
+      "id": "v7-1-selection-card-variants",
+      "kind": "breaking",
+      "area": "Lumen 7.1 native selection cards",
+      "currentContract": "In Lumen 7.0, LumenSelectionCardVariant has two cases, outline and soft in SwiftUI and Outline and Soft in Compose. The 7.0.0 approval covers only its reviewed revision and excludes this 7.1 change.",
+      "replacement": "Lumen 7.1 adds the tile and chip cases in SwiftUI and the Tile and Chip cases in Compose. Tile stacks the icon above the label and chip draws a compact pill.",
+      "migration": "Handle .tile and .chip in exhaustive Swift switches over LumenSelectionCardVariant, or add a default case. Handle LumenSelectionCardVariant.Tile and LumenSelectionCardVariant.Chip in exhaustive Kotlin when expressions, or add an else branch. Code that only passes a variant compiles unchanged.",
+      "packages": ["LumenUI", "com.santi020k:lumen-compose"],
+      "evidence": [
+        "packages/swift/Sources/LumenUI/EverydaySelectionComponents.swift",
+        "packages/swift/Tests/LumenUITests/FormAppearanceTests.swift",
+        "packages/compose/src/main/kotlin/com/santi020k/lumen/EverydayControls.kt",
+        "packages/compose/src/test/kotlin/com/santi020k/lumen/FormLookTest.kt",
+        "packages/compose/api/lumen-compose.api"
+      ],
+      "docs": ["docs/migrating-v6-to-v7.md", "packages/swift/README.md", "packages/compose/README.md"],
+      "swiftApiBreakages": [
+        "enumelement LumenSelectionCardVariant.chip has been added as a new enum case",
+        "enumelement LumenSelectionCardVariant.tile has been added as a new enum case"
+      ]
     }
   ],
   "removedExports": [
