@@ -205,17 +205,19 @@ export const measureSubscribeForm = async directory => {
       const catalog = await measure(browser, directory, adapter, true)
       const selective = await measure(browser, directory, adapter, false)
 
+      process.stdout.write(`${JSON.stringify([catalog, selective], null, 2)}\n`)
+
       assert.ok(selective.modules < catalog.modules, `${adapter} selective imports must traverse fewer modules`)
 
       // 6.0.0 Elements: 15,301 to 20,087 gzip bytes, 3,925 of them CSS: the v6 default foundation and Button
       // styles (5099ae7fa, 603f0bdb8), the component root font (573995626) and the field redesign (b495246d5).
-      const gzipBudget = adapter === 'react' ? 75000 : 20300
+      // 7.1.0 adds liquid button behavior. At 33c62827c Elements measured 97,723 raw and 22,719 gzip
+      // bytes, up from 20,208 gzip on 7.0.0. See docs/import-and-icon-performance.md.
+      const gzipBudget = adapter === 'react' ? 75000 : 23900
 
       assert.ok(selective.modules <= 45, 'Selective subscribe form exceeded its module budget')
 
       assert.ok(selective.gzipBytes <= gzipBudget, 'Selective subscribe form exceeded its requested-byte budget')
-
-      process.stdout.write(`${JSON.stringify([catalog, selective], null, 2)}\n`)
     }
   } finally {
     await browser.close()

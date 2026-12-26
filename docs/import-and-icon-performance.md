@@ -33,8 +33,46 @@ Gzip totals compress each response locally at level 9; React totals include Reac
 
 These November 6, 2026 measurements use candidate fce87932. The React fixture also includes Field, FieldError and Checkbox. These are development measurements on packed candidates. React's improvement is in the build graph.
 Both Elements costs fell. The fixture checks for an unexpected catalog import and compares the module
-counts on every run. Granular builds allow 45 modules and 75,000 gzip bytes for React or 20,300 for
-Elements. Actual route requests on a consumer app depend on its bundler and shared chunks.
+counts on every run. Actual route requests depend on the consumer's bundler and shared chunks.
+
+On December 26, 2026 the same fixture measured these totals for the published 7.0.0 packages and
+the 7.1.0 packages packed at `33c62827c`. Both runs used React and React DOM 19.2.3.
+
+| Granular build | 7.0 gzip | 7.1 raw | 7.1 gzip | 7.1 modules | Gzip limit |
+| -------------- | -------: | ------: | -------: | ----------: | ---------: |
+| React          |   70,948 | 266,426 |   74,429 |          44 |     75,000 |
+| Elements       |   20,208 |  97,723 |   22,719 |          39 |     23,900 |
+
+The Elements button now includes liquid interaction support. Its 20,300-byte limit rose to 23,900
+bytes, allowing about 5% for variation. The React byte limit and both 45-module limits stayed the same.
+
+## December 26, 2026 Astro route delivery
+
+The same six cold Chromium fixtures ran against the installed 7.0.0 Astro and Core packages and
+revision `33c62827c` with Node 22.23.5, pnpm 12.30.1 and Astro 7.5.3. Run
+`pnpm run measure:route-delivery` for the workspace. Set
+`LUMEN_DELIVERY_ASTRO_DIR=apps/figma-plugin/node_modules/lumen-astro-v7` and
+`LUMEN_DELIVERY_LABEL=lumen-7.0.0` for the published version.
+
+The table lists every exceeded limit in bytes after the first interaction. The fixture compresses
+each response separately with gzip level 9. Each new limit adds 5% to the measured gzip size and
+rounds up to the next 50 bytes.
+
+| Route            | Asset | 7.0 gzip | 7.1 raw | 7.1 gzip | Old limit | New limit |
+| ---------------- | ----- | -------: | ------: | -------: | --------: | --------: |
+| `static-runtime` | JS    |    5,948 |  22,899 |    6,453 |     6,300 |     6,800 |
+| `dialog`         | JS    |    7,190 |  25,478 |    7,697 |     7,500 |     8,100 |
+| `code`           | JS    |   10,676 |  33,247 |   11,186 |    11,000 |    11,750 |
+| `code`           | CSS   |    9,193 |  65,401 |   11,047 |     9,900 |    11,600 |
+| `forms`          | JS    |   12,284 |  52,321 |   18,057 |    12,500 |    19,000 |
+| `forms`          | CSS   |    7,419 |  57,030 |    9,369 |     8,300 |     9,850 |
+| `calendar`       | JS    |   10,113 |  32,603 |   10,654 |    10,400 |    11,200 |
+| `calendar`       | CSS   |    6,903 |  33,728 |    7,918 |     7,800 |     8,350 |
+
+The shared runtime registers the new features. The forms fixture also loads validation, submission
+and button loading helpers. The code and calendar styles include living icons, and the forms styles
+include required and error states. All six controller lists stayed the same. The static fixture still
+loads zero JavaScript. The other four limits are unchanged.
 
 ## November 5, 2026 Astro route delivery
 
