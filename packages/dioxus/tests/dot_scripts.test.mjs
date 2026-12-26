@@ -97,7 +97,7 @@ const fakeCanvas = ({ window }) => {
   const noop = () => undefined
   class Path2D {
     arc = noop
-    ellipse = noop
+    bezierCurveTo = noop
     moveTo = noop
   }
   class Observer {

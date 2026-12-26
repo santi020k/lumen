@@ -4065,6 +4065,8 @@
   /* The labels are the layout: each one takes its share of the height, and the canvas reads them. */
   .ui-dot-flow {
     display: grid;
+    width: 100%;
+    min-width: 0;
     min-height: var(--ui-dot-flow-height, 26rem);
     grid-template-columns: fit-content(32%) minmax(0, 1fr) fit-content(38%);
     column-gap: clamp(0.5rem, 2vw, 1rem);
@@ -4106,7 +4108,7 @@
   .ui-dot-flow__sources > :where(li),
   .ui-dot-flow__targets > :where(li) {
     display: flex;
-    min-height: 2.75rem;
+    min-height: min-content;
     flex: var(--ui-dot-flow-share, 1) 1 0;
     align-items: center;
   }
@@ -4116,8 +4118,11 @@
   }
 
   .ui-dot-flow__item {
+    box-sizing: border-box;
     display: grid;
     width: 100%;
+    min-height: 2.75rem;
+    align-content: center;
     margin: 0;
     padding: 0.25rem 0.5rem;
     border: 0;
@@ -4127,12 +4132,15 @@
     font: inherit;
     font-size: 0.9375rem;
     line-height: 1.3;
+    overflow-wrap: anywhere;
     text-align: inherit;
   }
 
+  .ui-dot-flow__label {
+    hyphens: auto;
+  }
+
   .ui-dot-flow__item:where(button) {
-    min-height: 2.75rem;
-    align-content: center;
     cursor: pointer;
     text-align: start;
     transition: background-color 0.2s ease;
@@ -5837,6 +5845,12 @@
     opacity: 0.55;
   }
 
+  .ui-combobox__list,
+  .ui-combobox__empty {
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+
   .ui-combobox__list[popover],
   .ui-combobox__empty[popover] {
     width: var(--ui-floating-trigger-width, 100%);
@@ -6219,7 +6233,7 @@
     width: 100%;
   }
 
-  /* The no-match status stays mounted as a polite live region and draws the popup only while shown. */
+  /* Only draw the no-match popup while it has a message. */
   .ui-combobox__empty[data-state="open"] {
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);

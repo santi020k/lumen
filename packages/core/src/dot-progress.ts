@@ -127,10 +127,10 @@ export const bindLumenDotProgress = (root: HTMLElement): (() => void) => {
     })
   }
 
-  const update = (): void => {
+  const update = (amounts: ReturnType<typeof readAmounts>): void => {
     const before = filled + waiting
     const wasFull = dots.length > 0 && filled === dots.length
-    const counts = countLumenDotProgress(readAmounts(root), dots.length)
+    const counts = countLumenDotProgress(amounts, dots.length)
 
     filled = counts.filled
 
@@ -219,19 +219,24 @@ export const bindLumenDotProgress = (root: HTMLElement): (() => void) => {
 
   layer = createDotLayer(root, scene)
 
-  if (!layer) return () => undefined
-
-  const activeLayer = layer
-
   const observer = new MutationObserver(records => {
+    // The SVG is also the live level in print, forced colors and browsers without canvas.
+    const amounts = readAmounts(root)
+    const { percentage, pendingPercentage } = amounts
+
+    root.style.setProperty('--ui-dot-progress-value', `${percentage}%`)
+    root.style.setProperty('--ui-dot-progress-waiting', `${percentage + pendingPercentage}%`)
+
+    if (!layer) return
+
     const isShape = records.some(
       record =>
         record.attributeName === 'data-count' ||
         (record.target !== root && !(record.target instanceof HTMLCanvasElement))
     )
 
-    if (isShape) activeLayer.refresh()
-    else update()
+    if (isShape) layer.refresh()
+    else update(amounts)
   })
 
   observer.observe(root, {
@@ -246,7 +251,7 @@ export const bindLumenDotProgress = (root: HTMLElement): (() => void) => {
 
     observer.disconnect()
 
-    activeLayer.destroy()
+    layer?.destroy()
 
     delete root.dataset.dots
   }
