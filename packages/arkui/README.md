@@ -191,7 +191,13 @@ ArkUI ignores universal attributes such as `.width()` on a component that takes 
 If your application tracks a Lumen preset, pass its name to the motion helpers. For example,
 `lumenMotionIntensityDuration(160, undefined, 'studio')` returns 120 ms. Aura and Signal default
 to expressive, Studio to calm. An explicit intensity such as `'standard'` takes precedence.
-The host still controls reduced motion and supplies the palette separately.
+The host controls reduced motion and supplies the palette separately.
+
+On API 12, disclosures, accordions, inline help and chart data stay still until the app
+supplies its motion preference. At startup and when the preference changes, call
+`AppStorage.setOrCreate<boolean>('lumenReducedMotion', reducedMotion)`. Set the value to
+`false` to enable the transitions.
+Reasoning and tool activity use the same disclosure behavior.
 
 `LumenTheme` fills its parent unless `fillsParent` is `false`. `LumenSurface` and `LumenCard` hug
 their content unless `fillsWidth` is `true`.

@@ -86,6 +86,11 @@ struct LumenCardSurface: Equatable {
     let fill: Color
     let border: Color
 
+    /// Interactive cards travel half the distance of smaller controls.
+    static func scale(pressed: Bool, reduceMotion: Bool, intensity: LumenMotionIntensity) -> CGFloat {
+        pressed && !reduceMotion ? (1 + intensity.pressScale) / 2 : 1
+    }
+
     static func resolve(theme: LumenTheme, variant: LumenCardVariant, increasedContrast: Bool) -> Self {
         let role: LumenToneRole
         switch variant {
@@ -171,6 +176,8 @@ private struct LumenCardButtonStyle: ButtonStyle {
 }
 
 private struct LumenCardButtonBody: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var intensity
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
     @State private var hovering = false
@@ -181,12 +188,15 @@ private struct LumenCardButtonBody: View {
         let pressed = isEnabled && configuration.isPressed
         let active = isEnabled && (hovering || pressed)
         let border = pressed ? theme.colors.inkSoft : lumenColorMix(theme.colors.ink, 0.25, theme.colors.line)
+        let scale = LumenCardSurface.scale(pressed: pressed, reduceMotion: reduceMotion, intensity: intensity)
         configuration.label
-            // An inset edge signals interaction without dimming content or moving the card.
+            // The inset edge also signals a press when Reduce Motion is enabled.
             .overlay {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .strokeBorder(active ? border : .clear, lineWidth: theme.appearance.borderWidth)
             }
+            .scaleEffect(scale)
+            .animation(reduceMotion || !isEnabled ? nil : intensity.pressSpring.animation, value: scale)
             .lumenHover($hovering)
     }
 }
@@ -288,6 +298,8 @@ public struct LumenProgressValue: Equatable, Sendable {
 }
 
 public struct LumenProgress: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var intensity
     @Environment(\.lumenTheme) private var theme
     @Environment(\.locale) private var locale
 
@@ -323,6 +335,8 @@ public struct LumenProgress: View {
                 // The gradient spans the filled bar, as `.ui-progress__bar` sizes its background.
                 LumenBrandFill(shape: Capsule(), solid: theme.colors.brandSolid, gradient: theme.brandGradient)
                     .frame(width: geometry.size.width * progress.fraction)
+                    .animation(reduceMotion ? nil : LumenMotion.standardEasing.animation(duration: intensity.seconds(.standard)),
+                               value: progress.fraction)
             }
         }
         .frame(height: LumenSpacing.sm)

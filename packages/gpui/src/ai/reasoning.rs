@@ -8,12 +8,17 @@ use gpui_kit::{
     Window, div, prelude::FluentBuilder as _, px,
 };
 
+use super::reveal;
 use super::state::{ReasoningDisclosure, StreamMessageStatus};
 
 type ToggleHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
 /// A disclosure for a model's reasoning that opens while it streams and closes once when it
 /// finishes, like Lumen's `Reasoning` on the web.
+///
+/// Opening fades the content in. Closing removes it at once, so it can't be pressed, focused or
+/// read while hidden, and opening again soon after continues the fade from where it was instead
+/// of starting over. With `App::reduce_motion` the content appears without motion.
 ///
 /// The application keeps a [`ReasoningDisclosure`] in its view, calls
 /// [`ReasoningDisclosure::set_status`] as the stream progresses, and toggles it from
@@ -97,11 +102,12 @@ impl ParentElement for Reasoning {
 }
 
 impl RenderOnce for Reasoning {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let open = self.open;
+        let shown = reveal::shown(&self.id, open, window, cx);
         let theme = cx.theme();
         let muted = theme.muted_foreground;
         let border = theme.border;
-        let open = self.open;
         let chevron = if open {
             IconName::ChevronDown
         } else {
@@ -127,8 +133,8 @@ impl RenderOnce for Reasoning {
                         }
                     }),
             )
-            .when(open, |this| {
-                this.child(
+            .when(open || shown.visible(), |this| {
+                this.child(shown.body(open, || {
                     div()
                         .ml(px(11.))
                         .pl_3()
@@ -136,8 +142,8 @@ impl RenderOnce for Reasoning {
                         .border_color(border)
                         .text_sm()
                         .text_color(muted)
-                        .children(self.children),
-                )
+                        .children(self.children)
+                }))
             })
     }
 }

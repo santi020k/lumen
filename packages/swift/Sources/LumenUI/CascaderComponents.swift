@@ -5,6 +5,7 @@ public struct LumenCascader: View {
     @Binding private var selectedPath: [String]
     @State private var panelState = LumenCascaderPanelState()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var motionIntensity
     @Environment(\.isEnabled) private var enabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
@@ -49,18 +50,25 @@ public struct LumenCascader: View {
                 else { LumenText(.verbatim(invalidLabel)) }
             } else {
                 trigger
-                if panelState.open { panel.modifier(LumenFieldCellInset()) }
+                if panelState.open { panel.modifier(LumenFieldCellInset()).lumenDisclosureBody() }
             }
         } footer: {
             EmptyView()
-        }.accessibilityElement(children: .contain).accessibilityLabel(Text(label))
+        }
+        // Opening and closing animate; browsing between columns keeps the panel's own updates.
+        .lumenDisclosureMotion(panelState.open)
+        .accessibilityElement(children: .contain).accessibilityLabel(Text(label))
     }
 
     /// A field-styled trigger showing the selected path and the Select chevron. It opens and closes the inline panel;
     /// a disabled cascader cannot open, and a read-only one opens to browse.
     private var trigger: some View {
         let state = LumenFieldState(focused: panelState.open, readOnly: readOnly, disabled: !enabled)
-        return Button { panelState = panelState.toggled(enabled: enabled) } label: {
+        return Button {
+            LumenDisclosureMotion.toggle(reduceMotion: reduceMotion, intensity: motionIntensity) {
+                panelState = panelState.toggled(enabled: enabled)
+            }
+        } label: {
             HStack(spacing: LumenSpacing.sm) {
                 Text(selectionLabel)
                     .font(theme.font(.callout, weight: .regular))

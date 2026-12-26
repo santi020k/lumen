@@ -6,6 +6,7 @@ use gpui::{
 };
 use lumen_gpui_theme::icons::lucide;
 
+use super::reveal;
 use super::state::{ReasoningDisclosure, StreamMessageStatus};
 use crate::button::Button;
 use crate::icon::LumenIcon;
@@ -15,6 +16,10 @@ type ToggleHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
 /// A disclosure for a model's reasoning that opens while it streams and closes once when it
 /// finishes, like Lumen's `Reasoning` on the web.
+///
+/// Opening fades the content in. Closing removes it at once, so it can't be pressed, focused or
+/// read while hidden, and opening again soon after continues the fade from where it was instead
+/// of starting over. With `App::reduce_motion` the content appears without motion.
 ///
 /// The application keeps a [`ReasoningDisclosure`] in its view, calls
 /// [`ReasoningDisclosure::set_status`] as the stream progresses, and toggles it from
@@ -98,9 +103,10 @@ impl ParentElement for Reasoning {
 }
 
 impl RenderOnce for Reasoning {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let colors = cx.theme().colors;
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let open = self.open;
+        let shown = reveal::shown(&self.id, open, window, cx);
+        let colors = cx.theme().colors;
         let chevron = if open {
             &lucide::CHEVRON_DOWN
         } else {
@@ -139,8 +145,8 @@ impl RenderOnce for Reasoning {
                         this.child(crate::Spinner::new().size(px(14.)).color(colors.ink_muted))
                     }),
             )
-            .when(open, |this| {
-                this.child(
+            .when(open || shown.visible(), |this| {
+                this.child(shown.body(open, || {
                     div()
                         .ml(px(16.))
                         .pl_3()
@@ -148,8 +154,8 @@ impl RenderOnce for Reasoning {
                         .border_color(colors.line)
                         .text_size(px(cx.theme().typography.font_size_base - 1.))
                         .text_color(colors.ink_soft)
-                        .children(self.children),
-                )
+                        .children(self.children)
+                }))
             })
     }
 }

@@ -335,11 +335,14 @@ stars in the warning tone, with the rest of the scale in the line color.
 is a centered dashed panel, `LumenErrorState` a neutral framed panel whose graphic carries the tone,
 and `LumenDisclosure` a framed panel whose chevron turns in a neutral circle.
 
-`LumenDisclosure` and `LumenAccordion` animate height and opacity as they open and close. You can
-nest panels without calling `LayoutAnimation`. An open panel follows its content's natural height.
+`LumenDisclosure`, `LumenAccordion`, `LumenFilterBar`, `LumenReasoning`, `LumenToolActivity` and the inline
+panels in `LumenPicker`, `LumenTreeSelect` and `LumenCascader` animate height and opacity as they open
+and close. Nested panels and streaming text can resize during the animation without restarting it.
+An open panel follows its content's natural height.
 Closing hides the content from touch, keyboard focus on web and assistive technology immediately,
 then unmounts it when the animation ends. Interactive `LumenCard` surfaces compress gently on press
-and spring back on release. With reduced motion, panels change immediately and cards stay still.
+and spring back on release. `LumenProgress` eases to each new value while reporting the target
+immediately to assistive technology. Reduced motion skips all three effects.
 
 `mixLumenColors(first, second, weight)` mixes two `#RRGGBB` colors like CSS
 `color-mix(in srgb, first weight, second)`, for product surfaces that match these tones.

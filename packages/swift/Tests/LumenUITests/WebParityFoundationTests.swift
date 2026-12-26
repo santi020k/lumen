@@ -106,6 +106,15 @@ private func srgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
     }
 }
 
+@Test func cardPressScaleFollowsIntensityAndReduceMotion() {
+    for intensity in LumenMotionIntensity.allCases {
+        #expect(LumenCardSurface.scale(pressed: true, reduceMotion: false, intensity: intensity)
+            == (1 + intensity.pressScale) / 2)
+        #expect(LumenCardSurface.scale(pressed: true, reduceMotion: true, intensity: intensity) == 1)
+        #expect(LumenCardSurface.scale(pressed: false, reduceMotion: false, intensity: intensity) == 1)
+    }
+}
+
 @Test func cardVariantsResolveOpaqueSurfaces() throws {
     let theme = LumenTheme.light
     let standard = LumenCardSurface.resolve(theme: theme, variant: .default, increasedContrast: false)

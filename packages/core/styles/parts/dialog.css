@@ -779,3 +779,51 @@
     }
   }
 }
+
+@layer lumen.components {
+  .ui-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-alert-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-drawer:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-sheet:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::backdrop {
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-alert-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::backdrop {
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-drawer:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::backdrop {
+    transition: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-sheet:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::backdrop {
+    transition: none;
+  }
+}

@@ -355,16 +355,20 @@ describe('Combobox clear action', () => {
       }
     })
 
+    expect(listbox.dataset.state).toBe('closed')
+
     focus(input)
     typeInto(input, 'chi')
 
     expect(listbox.hidden).toBe(false)
+    expect(listbox.dataset.state).toBe('open')
 
     click(requireElement(container, '[data-ui-combobox-clear]'))
 
     expect(input.value).toBe('')
     expect(changes).toEqual(['chi', ''])
     expect(listbox.hidden).toBe(true)
+    expect(listbox.dataset.state).toBe('closed')
     expect(input.getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(input)
     expect(container.querySelector('[data-ui-combobox-clear]')).toBeNull()

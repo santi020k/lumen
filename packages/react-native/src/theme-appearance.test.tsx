@@ -1,7 +1,7 @@
 import { act, type ReactElement } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
-import { afterEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, test, vi } from 'vitest'
 import { LumenBadge, LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import { LumenProvider, LumenThemeScope } from './provider.js'
@@ -21,8 +21,10 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const nativePlatform = vi.hoisted(() => ({ OS: 'ios' }))
 
+const stopFill = vi.hoisted(() => vi.fn())
 const motion = vi.hoisted(() => ({
   reduced: false,
+  timing: vi.fn((_value: unknown, _config: unknown) => ({ start: vi.fn(), stop: stopFill })),
   spring: vi.fn((value: { setValue: (next: number) => void }, config: { toValue: number }) => ({
     start: () => {
       value.setValue(config.toValue)
@@ -66,6 +68,8 @@ vi.mock('react-native', async () => {
     Animated: {
       createAnimatedComponent: (component: unknown) => component,
       spring: motion.spring,
+      timing: motion.timing,
+      View: host('View'),
       Value: class {
         value: number
 
@@ -73,11 +77,16 @@ vi.mock('react-native', async () => {
           this.value = initial
         }
 
+        interpolate(): string {
+          return `${this.value}%`
+        }
+
         setValue(next: number): void {
           this.value = next
         }
       }
     },
+    Easing: { bezier: () => (progress: number) => progress },
     Image: host('Image'),
     Platform: nativePlatform,
     Pressable: host('Pressable'),
@@ -117,6 +126,8 @@ afterEach(() => {
   nativePlatform.OS = 'ios'
   motion.reduced = false
   motion.spring.mockClear()
+  motion.timing.mockClear()
+  stopFill.mockClear()
   contrast.enabled = false
   contrast.listeners.length = 0
 })
@@ -756,6 +767,36 @@ describe('aura brand gradient fills', () => {
     expect(styleOf(first(root, 'Text'))).toMatchObject({ color: auraTheme.dark.onBrand })
     expect(styleOf(first(root, 'Pressable')).boxShadow).toEqual(resolveLumenShadowStyle(dark, 'sm').boxShadow)
   })
+})
+
+test('retargets the progress fill without delaying accessible values and stops on reduced motion', () => {
+  const root = render(lightTheme, <LumenProgress value={10} />)
+  const update = (value: number): void => {
+    act(() => {
+      root.render(
+        <LumenProvider theme={lightTheme}>
+          <LumenProgress value={value} />
+        </LumenProvider>
+      )
+    })
+  }
+
+  expect(motion.timing).not.toHaveBeenCalled()
+  update(60)
+  expect(motion.timing).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ duration: lightTheme.durations.standard, toValue: 60, useNativeDriver: false })
+  )
+  expect(first(root, 'View').props).toMatchObject({ 'aria-valuenow': 60 })
+
+  update(40)
+  expect(stopFill).toHaveBeenCalledTimes(1)
+  motion.reduced = true
+  update(40)
+  expect(stopFill).toHaveBeenCalledTimes(2)
+  update(80)
+  expect(motion.timing).toHaveBeenCalledTimes(2)
+  expect(first(root, 'View').props).toMatchObject({ 'aria-valuenow': 80 })
 })
 
 describe('interactive card motion', () => {

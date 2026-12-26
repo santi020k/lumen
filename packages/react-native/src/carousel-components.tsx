@@ -15,6 +15,7 @@ import { type LumenCarouselSlide, lumenCarouselTarget, resolveLumenCarousel } fr
 import { LumenStaticIconButton } from './icon-primitives.js'
 import { LumenText } from './primitives.js'
 import { useLumenRadioKeyboard } from './radio-keyboard.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
 import { LumenChevronLeftIconGraphic } from './static-icons/chevron-left.generated.js'
 import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.generated.js'
 import { useLumenTheme } from './theme-context.js'
@@ -83,10 +84,29 @@ export const LumenCarousel = ({
   // Right-to-left layouts mirror the row, so previous sits on the right and its chevron points right.
   const rtl = I18nManager.isRTL
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: new slides or a settled scroll must snap the viewport back to the index.
+  const reduced = useLumenReducedMotion()
+  const ready = status === 'ready' && state.status === 'ready' && validHeight && width > 0
+  const previous = useRef({ ids, index, ready, settled, width })
+  const paging = useRef(false)
+
+  // Animate only a changed index. Initial positioning, new data, resizing and corrections after
+  // a swipe all need to align with the selected page immediately.
   useEffect(() => {
-    if (state.status === 'ready' && width > 0) viewportRef.current?.scrollTo({ x: index * width, animated: false })
-  }, [index, ids, width, settled, state.status])
+    const last = previous.current
+
+    previous.current = { ids, index, ready, settled, width }
+    paging.current =
+      ready &&
+      last.ready &&
+      !disabled &&
+      !reduced &&
+      last.width === width &&
+      last.ids === ids &&
+      last.settled === settled &&
+      last.index !== index
+
+    if (ready) viewportRef.current?.scrollTo({ x: index * width, animated: paging.current })
+  }, [disabled, ids, index, ready, reduced, settled, width])
 
   const navigate = (requested: number): void => {
     if (disabled || status !== 'ready') return
@@ -103,7 +123,9 @@ export const LumenCarousel = ({
   }
 
   const finishSwipe = (event: NativeSyntheticEvent<NativeScrollEvent>): void => {
-    if (width <= 0) return
+    // A scroll requested by the host is already committed. Its momentum callback must never
+    // propose an old page if a second navigation interrupted the first one.
+    if (width <= 0 || paging.current) return
 
     navigate(Math.round(event.nativeEvent.contentOffset.x / width))
 
@@ -136,6 +158,9 @@ export const LumenCarousel = ({
             showsHorizontalScrollIndicator={false}
             onLayout={onLayout}
             onMomentumScrollEnd={finishSwipe}
+            onScrollBeginDrag={() => {
+              paging.current = false
+            }}
             onScrollEndDrag={event => {
               if (!event.nativeEvent.velocity?.x) finishSwipe(event)
             }}

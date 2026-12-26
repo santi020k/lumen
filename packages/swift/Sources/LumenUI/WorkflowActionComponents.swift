@@ -665,7 +665,7 @@ private struct LumenSpeedDialTriggerBody: View {
                                       lineWidth: theme.appearance.borderWidth)
             }
             .contentShape(Circle())
-            .scaleEffect(configuration.isPressed ? LumenSpeedDialMetrics.pressedScale : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? LumenSpeedDialMetrics.pressedScale : 1)
             .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration), value: configuration.isPressed)
             .lumenHover($hovering)
     }

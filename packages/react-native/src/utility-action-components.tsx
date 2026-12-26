@@ -364,8 +364,13 @@ export const LumenThemeToggle = ({
   // The 44pt circle reaches Android's 48dp target with 2dp on every side.
   const touchSlop = resolveLumenTouchSlop(Platform.OS, themeToggleMetrics.size).top
 
+  // A disabled control may never receive press out. Setting the value also stops an active animation.
+  useEffect(() => {
+    if (disabled || reduced) icons.press.setValue(1)
+  }, [disabled, icons, reduced])
+
   const press = (toValue: number): void => {
-    if (reduced) {
+    if (disabled || reduced) {
       icons.press.setValue(1)
 
       return

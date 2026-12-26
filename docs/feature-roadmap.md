@@ -220,6 +220,10 @@ Review every component and animation in each adapter that ships it. Start with t
 Cover Astro, React, Elements, Dioxus, React Native, SwiftUI, Compose, ArkUI and both GPUI
 editions. Include standalone effects and the new 7.2 work above.
 
+The [first implementation pass](archive/component-motion-7.2.md) records component coverage and
+browser playback for nested disclosures. Native device playback and the remaining interaction
+checks are still open.
+
 - **P1. Check both directions.** Start with the nested “How to play” and “Trip rules” example.
   Watch the body, indicator and surrounding rows together. Reverse the action mid-transition,
   resize the content and repeat it quickly. Check presses and releases, selection, validation,

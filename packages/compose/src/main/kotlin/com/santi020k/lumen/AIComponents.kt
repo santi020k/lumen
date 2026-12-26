@@ -2,14 +2,12 @@ package com.santi020k.lumen
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -165,10 +163,6 @@ private fun lumenSurfaceLine(colors: LumenColorPalette): Color {
     val named = LocalLumenNamedTheme.current
     return lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation, named?.flatCards == true).border
 }
-
-/** A chevron turn: 120 ms on the standard easing, or no animation when motion is reduced. */
-private fun lumenChevronSpec(reducedMotion: Boolean): AnimationSpec<Float> =
-    if (reducedMotion) snap() else lumenTween(LumenMotion.FastDurationMillis)
 
 /** Gives host content the message body text: [color] at 14 sp on a 21 sp line in the theme font. */
 @Composable
@@ -637,7 +631,7 @@ fun LumenReasoning(
                 )
             }
         }
-        if (state.expanded) {
+        LumenExpandableBody(state.expanded, label = "reasoning body") {
             Column(
                 Modifier
                     .padding(top = LumenSpacing.Sm)
@@ -930,8 +924,9 @@ fun LumenToolActivity(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
+    val reducedMotion = lumenReducedMotion()
     val rotation by animateFloatAsState(
-        if (state.expanded) 180f else 0f, lumenChevronSpec(lumenReducedMotion()), label = "tool activity chevron"
+        if (state.expanded) 180f else 0f, lumenChevronSpec(reducedMotion), label = "tool activity chevron"
     )
     // While collapsed, the status joins the summary's spoken text and, once it changes, the summary
     // announces it politely; the gate starts fresh each time the summary collapses, so toggling is quiet.
@@ -981,7 +976,7 @@ fun LumenToolActivity(
                     Box(Modifier.semantics { text = AnnotatedString(statusLabel) })
                 }
             }
-            if (state.expanded) {
+            LumenExpandableBody(state.expanded, label = "tool activity body") {
                 Column(
                     Modifier
                         .fillMaxWidth()

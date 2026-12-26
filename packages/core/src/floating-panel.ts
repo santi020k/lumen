@@ -374,6 +374,38 @@ const restoreAttribute = (panel: HTMLElement, name: string, value: string | null
   else panel.setAttribute(name, value)
 }
 
+// Keep the anchor coordinates until a discrete display transition actually hides the panel.
+// Reopening first restores the original styles so the next connection snapshots the right values.
+const pendingExits = new WeakMap<HTMLElement, () => void>()
+
+const afterPanelExit = (panel: HTMLElement, restore: () => void): void => {
+  const exit =
+    panel.isConnected &&
+    panel.hidden &&
+    panel
+      .getAnimations?.()
+      .find(animation => 'transitionProperty' in animation && animation.transitionProperty === 'display')
+
+  if (!exit) {
+    restore()
+
+    return
+  }
+
+  const wasInert = panel.inert
+  const finish = (): void => {
+    if (pendingExits.get(panel) !== finish) return
+
+    pendingExits.delete(panel)
+    panel.inert = wasInert
+    restore()
+  }
+
+  panel.inert = true
+  pendingExits.set(panel, finish)
+  exit.finished.then(finish).catch(finish)
+}
+
 // A malformed selector must not abort after the panel is shown, so it is resolved first and only skips focus.
 const findInitialFocus = (panel: HTMLElement, view: FloatingView, selector: string | undefined): HTMLElement | null => {
   if (!selector) return null
@@ -403,6 +435,8 @@ export const connectLumenFloatingPanel = (
   const view = panel.ownerDocument.defaultView
 
   if (!view) return () => undefined
+
+  pendingExits.get(panel)?.()
 
   const context: FloatingContext = {
     panel,
@@ -452,13 +486,15 @@ export const connectLumenFloatingPanel = (
 
     restoreFocus(panel, trigger, view, topLayer)
 
-    restoreAttribute(panel, 'popover', previousPopover)
+    afterPanelExit(panel, () => {
+      restoreAttribute(panel, 'popover', previousPopover)
 
-    restoreAttribute(panel, 'data-placement', previousPlacement)
+      restoreAttribute(panel, 'data-placement', previousPlacement)
 
-    for (const [key, value, priority] of previousStyles) {
-      if (value) panel.style.setProperty(key, value, priority)
-      else panel.style.removeProperty(key)
-    }
+      for (const [key, value, priority] of previousStyles) {
+        if (value) panel.style.setProperty(key, value, priority)
+        else panel.style.removeProperty(key)
+      }
+    })
   }
 }

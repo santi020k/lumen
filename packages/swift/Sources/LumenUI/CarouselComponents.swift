@@ -15,6 +15,8 @@ public struct LumenCarouselLabels {
 public struct LumenCarousel<Content: View>: View {
     @Binding private var index: Int
     @State private var pagingIndex: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var intensity
     @Environment(\.lumenTheme) private var theme
     private let label: String; private let slides: [LumenCarouselSlide]; private let height: CGFloat
     private let disabled: Bool; private let status: LumenCarouselStatus; private let labels: LumenCarouselLabels
@@ -78,7 +80,13 @@ public struct LumenCarousel<Content: View>: View {
                 }
             }
         }.accessibilityLabel(Text(label))
-            .lumenOnValueChange(of: index) { pagingIndex = $0 }
+            .lumenOnValueChange(of: index) { target in
+                // A swipe has already moved the pager. Animate only a change from controls or a binding.
+                guard pagingIndex != target else { return }
+                let animate = !reduceMotion && !disabled && status == .ready && slides.indices.contains(target)
+                let curve = LumenMotion.standardEasing.animation(duration: intensity.seconds(.standard))
+                withAnimation(animate ? curve : nil) { pagingIndex = target }
+            }
             .lumenOnValueChange(of: slides.map(\.id)) { _ in pagingIndex = index }
             .lumenOnValueChange(of: disabled) { _ in pagingIndex = index }
     }

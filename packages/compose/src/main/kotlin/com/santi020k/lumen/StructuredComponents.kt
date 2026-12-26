@@ -753,10 +753,14 @@ private fun SectionHelp(topic: LumenHelpTopic, inline: Boolean) {
         }
     }
     if (inline) {
-        trigger(Modifier.semantics {
-            stateDescription = if (expanded) topic.expandedLabel else topic.collapsedLabel
-        })
-        if (expanded) LumenText(topic.message, tone = LumenTextTone.Soft)
+        Column {
+            trigger(Modifier.semantics {
+                stateDescription = if (expanded) topic.expandedLabel else topic.collapsedLabel
+            })
+            LumenExpandableBody(expanded, label = "section help") {
+                LumenText(topic.message, Modifier.padding(top = LumenSpacing.Xs), tone = LumenTextTone.Soft)
+            }
+        }
     } else {
         LumenPopover(expanded, onDismissRequest = { expanded = false }, anchor = trigger, label = topic.label,
             expandedLabel = topic.expandedLabel, collapsedLabel = topic.collapsedLabel) {

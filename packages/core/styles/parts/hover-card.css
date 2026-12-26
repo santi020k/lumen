@@ -46,12 +46,14 @@
     transition:
       opacity var(--ui-duration-fast) var(--ui-ease),
       transform var(--ui-spring-fast-duration) var(--ui-spring-fast),
+      overlay var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete,
       display var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete;
   }
 }
 
 @layer lumen.components {
   .ui-hover-card > :where(div, section, article, [role="tooltip"])[data-state="closed"] {
+    pointer-events: none;
     opacity: 0;
     transform: translateY(-0.25rem) scale(0.98);
   }
@@ -63,6 +65,12 @@
       opacity: 0;
       transform: translateY(-0.25rem) scale(0.98);
     }
+  }
+}
+
+@layer lumen.components {
+  .ui-hover-card > [data-state]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
   }
 }
 

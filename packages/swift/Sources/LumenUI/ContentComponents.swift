@@ -600,6 +600,7 @@ private struct LumenDisclosureHeaderBody: View {
 
 public struct LumenDisclosure<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var motionIntensity
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .callout) private var indicatorSize: CGFloat = LumenDisclosureMetrics.indicatorSize
@@ -673,8 +674,9 @@ public struct LumenDisclosure<Content: View>: View {
         let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.lg), style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             Button {
-                let animation: Animation? = reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration)
-                withAnimation(animation) { expansionBinding.wrappedValue.toggle() }
+                LumenDisclosureMotion.toggle(reduceMotion: reduceMotion, intensity: motionIntensity) {
+                    expansionBinding.wrappedValue.toggle()
+                }
             } label: {
                 HStack(alignment: .center, spacing: LumenSpacing.md) {
                     disclosureLabel
@@ -702,9 +704,11 @@ public struct LumenDisclosure<Content: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, LumenDisclosureMetrics.inset)
                     .padding(.bottom, LumenDisclosureMetrics.inset)
-                    .transition(.opacity)
+                    .lumenDisclosureBody()
             }
         }
+        // A controlled binding animates the panel the same way a tap does.
+        .lumenDisclosureMotion(expanded)
         .background(theme.colors.surface)
         .clipShape(shape)
         .overlay {

@@ -60,7 +60,8 @@ export const LumenEntrance = ({
   // while React attaches listeners, even before the motion preference has resolved.
   const hydrating = useSyncExternalStore(subscribe, clientRender, serverRender)
   const [staticWeb] = useState(() => Platform.OS === 'web' && hydrating)
-  const [progress] = useState(() => new Animated.Value(staticWeb || knownReducedMotion === true ? 1 : 0))
+  const [startsVisible] = useState(() => staticWeb || knownReducedMotion === true)
+  const [progress] = useState(() => new Animated.Value(startsVisible ? 1 : 0))
   const startDelay = resolveEntranceDelay({ delay, index, stagger })
   const animationDuration = nonNegative(duration, theme.durations.slow)
   const rise = nonNegative(distance, theme.spacing.md)
@@ -97,28 +98,30 @@ export const LumenEntrance = ({
       animation.start()
     }
 
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', value => {
+    // A live change wins over a pending query. Always refresh the cache, even when a previous
+    // screen had reduced motion enabled and no entrances were mounted when it was turned off.
+    let pending = true
+    const apply = (value: boolean): void => {
+      if (!active) return
+
       knownReducedMotion = value
-
-      if (active && value) settle()
-    })
-
-    if (knownReducedMotion === true) {
-      settle()
-    } else {
-      AccessibilityInfo.isReduceMotionEnabled()
-        .then(value => {
-          knownReducedMotion = value
-
-          run(value)
-
-          return value
-        })
-        .catch(() => {
-          // Without a platform answer, show the content rather than leaving it hidden.
-          run(true)
-        })
+      if (value || (pending && !startsVisible)) run(value)
+      pending = false
     }
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', apply)
+
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(value => {
+        if (pending) apply(value)
+
+        return value
+      })
+      .catch(() => {
+        if (active && pending) {
+          pending = false
+          settle()
+        }
+      })
 
     return () => {
       active = false
@@ -127,7 +130,7 @@ export const LumenEntrance = ({
 
       subscription.remove()
     }
-  }, [animationDuration, progress, startDelay, staticWeb])
+  }, [animationDuration, progress, startDelay, startsVisible, staticWeb])
 
   return (
     <Animated.View

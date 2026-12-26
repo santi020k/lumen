@@ -1,6 +1,7 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 import { LumenChartLegend, LumenChartLabels, LumenChartModel, LumenChartPath, LumenChartRow, LumenChartTick, lumenChartColor, lumenChartHeight, lumenInvalidChart } from './Charts'
+import { LumenExpandableContent } from './ExpandableContent'
 import { LumenButton } from './LumenButton'
 import { LumenButtonIntent, LumenControlSize } from './Styles'
 
@@ -129,21 +130,32 @@ export struct LumenChartFrame {
         }.width('100%')
       }
       if (this.showData && this.model.valid && this.model.rows.length > 0) {
-        LumenButton({
-          label: this.expanded ? this.labels.hideData : this.labels.showData,
-          intent: LumenButtonIntent.Quiet,
-          controlSize: LumenControlSize.Sm,
-          onPress: () => { this.expanded = !this.expanded }
-        })
-        if (this.expanded) {
-          ForEach(this.model.rows, (row: LumenChartRow) => {
-            Text(row.label + ': ' + row.values)
-              .fontFamily(this.lumenTheme.fontFamily)
-              .fontSize(LumenTypography.smSize)
-              .fontColor(this.lumenTheme.colors.ink)
-              .width('100%')
-          }, (row: LumenChartRow) => row.id)
+        // One spaced child: the panel's own top padding replaces the frame spacing, so a closed
+        // panel leaves no gap behind.
+        Column() {
+          LumenButton({
+            label: this.expanded ? this.labels.hideData : this.labels.showData,
+            intent: LumenButtonIntent.Quiet,
+            controlSize: LumenControlSize.Sm,
+            onPress: () => { this.expanded = !this.expanded }
+          })
+          LumenExpandableContent({ expanded: this.expanded }) {
+            Column({ space: LumenSpacing.sm }) {
+              ForEach(this.model.rows, (row: LumenChartRow) => {
+                Text(row.label + ': ' + row.values)
+                  .fontFamily(this.lumenTheme.fontFamily)
+                  .fontSize(LumenTypography.smSize)
+                  .fontColor(this.lumenTheme.colors.ink)
+                  .width('100%')
+              }, (row: LumenChartRow) => row.id)
+            }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+            .padding({ top: LumenSpacing.sm })
+          }
         }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
       }
     }
     .width('100%')

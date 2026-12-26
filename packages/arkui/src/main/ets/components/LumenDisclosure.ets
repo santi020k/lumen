@@ -2,10 +2,15 @@ import { LumenIconName } from '../icons/Icons.generated'
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 import { lumenDisclosureDescription } from './Display'
+import { lumenExpandableChevronRotation } from './ExpandableMotion'
+import { LumenExpandableContent, lumenExpandableAnimation } from './ExpandableContent'
 import { LumenIcon } from './LumenIcon'
 import { lumenDisabledOpacity } from './Styles'
 
-/** Controlled disclosure; collapsed content is removed from layout and accessibility. */
+/**
+ * Controlled disclosure; collapsed content is removed from layout and accessibility. The body
+ * expands and fades unless the host's `lumenReducedMotion` AppStorage value is true or absent.
+ */
 @Component
 export struct LumenDisclosure {
   @Require @Prop title: string = ''
@@ -15,6 +20,7 @@ export struct LumenDisclosure {
   @Prop expandedLabel: string = 'Expanded'
   @Prop collapsedLabel: string = 'Collapsed'
   onExpandedChange: (expanded: boolean) => void = (_expanded: boolean) => {}
+  @StorageProp('lumenReducedMotion') reducedMotion: boolean = true
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
   @Builder emptyContent() {}
   @BuilderParam content: () => void = this.emptyContent
@@ -38,7 +44,10 @@ export struct LumenDisclosure {
           }
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
-          LumenIcon({ name: this.expanded ? LumenIconName.ChevronUp : LumenIconName.ChevronDown, iconSize: 20 })
+          Stack() { LumenIcon({ name: LumenIconName.ChevronDown, iconSize: 20 }) }
+            .rotate({ angle: lumenExpandableChevronRotation(this.expanded) })
+            .animation(lumenExpandableAnimation(this.reducedMotion))
+            .accessibilityLevel('no-hide-descendants')
         }
         .padding(LumenSpacing.lg)
         .constraintSize({ minHeight: 56 })
@@ -50,7 +59,7 @@ export struct LumenDisclosure {
       .accessibilityText(this.title)
       .accessibilityDescription(lumenDisclosureDescription(this.expanded, this.description, this.expandedLabel, this.collapsedLabel))
       .onClick(() => { if (!this.isDisabled) this.onExpandedChange(!this.expanded) })
-      if (this.expanded) {
+      LumenExpandableContent({ expanded: this.expanded }) {
         Column() { this.content() }
           .alignItems(HorizontalAlign.Start)
           .width('100%')

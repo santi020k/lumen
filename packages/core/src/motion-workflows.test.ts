@@ -390,6 +390,128 @@ test('a pointer press leaves an entering item in place until keyboard focus asks
   controller.destroy()
 })
 
+const flushObservers = async (): Promise<void> => {
+  await Promise.resolve()
+  await Promise.resolve()
+}
+
+const translateCalls = (): unknown[] => {
+  const calls: readonly unknown[][] = animate.mock.calls
+
+  return calls.map(call => call[0]).filter(frames => JSON.stringify(frames).includes('translate'))
+}
+
+/** Reports a computed `translate` per keyed item, as a browser does while a move runs. */
+const stubAnimatedTranslate = (offsets: Record<string, string>): { mockRestore(): void } => {
+  const read = window.getComputedStyle.bind(window)
+
+  return vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = read(element, pseudo)
+    const offset = element instanceof HTMLElement ? offsets[element.dataset.uiMotionKey ?? ''] : undefined
+
+    if (offset === undefined) return style
+
+    const readProperty = style.getPropertyValue.bind(style)
+
+    return Object.assign(style, {
+      getPropertyValue: (property: string) => (property === 'translate' ? offset : readProperty(property))
+    })
+  })
+}
+
+test('an ancestor that reduces motion mid-animation settles every running item', async () => {
+  const root = fixture()
+  const section = document.createElement('section')
+  section.append(root)
+  document.body.append(section)
+  const first = root.querySelector('button')
+  if (!first) throw new Error('Expected first item')
+  const controller = createLumenMotionGroupController(root)
+  controller.update(() => {
+    root.append(first)
+  })
+  expect(animations).toHaveLength(2)
+  section.dataset.uiMotion = 'reduce'
+  await flushObservers()
+  expect(animations.every(animation => animation.cancel.mock.calls.length === 1)).toBe(true)
+  controller.destroy()
+})
+
+test('motion groups and view transitions work where the window has no matchMedia', async () => {
+  vi.stubGlobal('matchMedia', undefined)
+  const root = fixture()
+  const first = root.querySelector('button')
+  if (!first) throw new Error('Expected first item')
+  const controller = createLumenMotionGroupController(root)
+  controller.update(() => {
+    root.append(first)
+  })
+  expect(animate).toHaveBeenCalledTimes(2)
+  controller.destroy()
+  const update = vi.fn()
+  await runLumenViewTransition(document, update)
+  expect(update).toHaveBeenCalledOnce()
+})
+
+test('an update during a move starts the next move from where each item appears', () => {
+  const root = fixture()
+  const [one, two] = [...root.querySelectorAll<HTMLElement>('button')]
+  if (!one || !two) throw new Error('Expected items')
+  const controller = createLumenMotionGroupController(root)
+  controller.update(() => {
+    root.append(one)
+  })
+  animate.mockClear()
+  controller.update(() => {
+    root.append(two)
+  })
+  expect(animations.slice(0, 2).every(animation => animation.cancel.mock.calls.length === 1)).toBe(true)
+  expect(translateCalls()).toEqual([
+    [{ translate: '0px 40px' }, { translate: '0px 0px' }],
+    [{ translate: '0px -40px' }, { translate: '0px 0px' }]
+  ])
+  controller.destroy()
+})
+
+test('an observed change during a move resumes from the animated offset', async () => {
+  const root = fixture()
+  const [one, two] = [...root.querySelectorAll<HTMLElement>('button')]
+  if (!one || !two) throw new Error('Expected items')
+  const cleanup = bindLumenMotionGroup(root)
+  root.append(one)
+  await flushObservers()
+  expect(animations).toHaveLength(2)
+  // Halfway through the first move, both items appear at 20px.
+  const style = stubAnimatedTranslate({ one: '0px -20px', two: '0px 20px' })
+  animate.mockClear()
+  root.append(two)
+  await flushObservers()
+  style.mockRestore()
+  expect(translateCalls()).toEqual([
+    [{ translate: '0px 20px' }, { translate: '0px 0px' }],
+    [{ translate: '0px -20px' }, { translate: '0px 0px' }]
+  ])
+  cleanup()
+})
+
+test('an observed change during a move applies without motion when offsets are unreadable', async () => {
+  const root = fixture()
+  const [one, two] = [...root.querySelectorAll<HTMLElement>('button')]
+  if (!one || !two) throw new Error('Expected items')
+  const cleanup = bindLumenMotionGroup(root)
+  root.append(one)
+  await flushObservers()
+  const style = stubAnimatedTranslate({ one: 'calc(1px + 2%)', two: '0px 20px' })
+  animate.mockClear()
+  root.append(two)
+  await flushObservers()
+  style.mockRestore()
+  expect(animate).not.toHaveBeenCalled()
+  expect(animations.every(animation => animation.cancel.mock.calls.length === 1)).toBe(true)
+  expect([...root.children]).toEqual([one, two])
+  cleanup()
+})
+
 test('a route move marks the root for the transition and clears once it settles', async () => {
   let settle = (): void => undefined
   const finished = new Promise<void>(resolve => {

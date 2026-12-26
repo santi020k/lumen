@@ -1,9 +1,13 @@
 package com.santi020k.lumen
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -18,6 +22,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -155,6 +162,37 @@ private fun Modifier.lumenCardHalftone(halftone: LumenCardHalftone): Modifier = 
 internal fun lumenCardShadowLevel(variant: LumenCardVariant, flatCards: Boolean = false): LumenShadowLevel? =
     if (flatCards || variant == LumenCardVariant.Muted) null else LumenShadowLevel.Sm
 
+/** Cards travel half as far as compact controls, matching the React Native card. */
+internal fun lumenCardPressScale(pressed: Boolean, intensity: LumenMotionIntensity): Float =
+    if (pressed) (1f + intensity.pressScale) / 2f else 1f
+
+@Composable
+private fun Modifier.lumenCardInteraction(enabled: Boolean, onClick: (() -> Unit)?): Modifier {
+    if (onClick == null) return this
+    val interaction = remember { MutableInteractionSource() }
+    val target = clickable(
+        interactionSource = interaction,
+        indication = LocalIndication.current,
+        enabled = enabled,
+        role = Role.Button,
+        onClick = onClick
+    )
+    if (!enabled || lumenReducedMotion()) return target
+
+    val pressed by interaction.collectIsPressedAsState()
+    val intensity = LocalLumenMotionIntensity.current
+    val scale by animateFloatAsState(
+        lumenCardPressScale(pressed, intensity),
+        intensity.pressSpring.spec(),
+        label = "card press"
+    )
+    // Transform the surface and shadow inside the stationary hit target.
+    return target.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
 @Composable
 fun LumenCard(
     modifier: Modifier = Modifier,
@@ -169,11 +207,6 @@ fun LumenCard(
     val colors = theme.colors
     val named = LocalLumenNamedTheme.current
     val palette = lumenCardPalette(colors, variant, named?.elevation, named?.flatCards == true)
-    val interactionModifier = if (onClick == null) {
-        Modifier
-    } else {
-        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-    }
 
     val shape = RoundedCornerShape(radius.scoped(theme.appearance.radiusScale))
     val depth = lumenCardShadowLevel(variant, named?.flatCards == true)?.let { lumenScopedDepth(it) } ?: LumenDepth.None
@@ -183,8 +216,8 @@ fun LumenCard(
 
     Surface(
         modifier = modifier
-            .lumenDepth(depth, shape)
-            .then(interactionModifier),
+            .lumenCardInteraction(enabled, onClick)
+            .lumenDepth(depth, shape),
         color = palette.background,
         contentColor = colors.ink,
         shape = shape,

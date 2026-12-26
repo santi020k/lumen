@@ -1,6 +1,5 @@
 package com.santi020k.lumen
 
-import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Easing
@@ -37,7 +36,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -97,21 +95,6 @@ internal fun Modifier.lumenEdgeHairline(color: Color, width: Dp, top: Boolean): 
     val stroke = width.toPx()
     val y = if (top) stroke / 2f else size.height - stroke / 2f
     drawLine(color, Offset(0f, y), Offset(size.width, y), stroke)
-}
-
-/**
- * True when the user turned animations off. Android's Remove animations setting sets the animator
- * duration scale to zero; any other scale keeps motion.
- */
-internal fun lumenReducedMotion(animatorDurationScale: Float): Boolean = animatorDurationScale == 0f
-
-/** Reads the system animator duration scale and reports whether motion should stop. */
-@Composable
-internal fun lumenReducedMotion(): Boolean {
-    val resolver = LocalContext.current.contentResolver
-    return remember(resolver) {
-        lumenReducedMotion(Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f))
-    }
 }
 
 /** A theme radius as a rounded shape, scaled by the scope's appearance. */
@@ -176,7 +159,8 @@ internal fun LumenGhostIconButton(
     enabled: Boolean = true,
     visualSize: Dp = LumenControlMetrics.SmHeight,
     iconSize: Dp = 18.dp,
-    autoMirror: Boolean = false
+    autoMirror: Boolean = false,
+    rotation: Float = 0f
 ) {
     val colors = LocalLumenTheme.current.colors
     val interaction = remember { MutableInteractionSource() }
@@ -210,6 +194,7 @@ internal fun LumenGhostIconButton(
                 name = name,
                 size = iconSize,
                 tint = if (active) colors.ink else colors.inkSoft,
+                rotation = rotation,
                 mirrored = autoMirror && lumenIsRtl()
             )
         }
@@ -314,7 +299,7 @@ internal fun LumenFieldTrigger(
     val valueTop = with(LocalDensity.current) { lumenInsideValueTop(singleLine = true) }
     val rotation by animateFloatAsState(
         if (expanded && trailingIcon == LumenChromeIcons.ChevronDown) 180f else 0f,
-        lumenTween(LumenMotion.StandardDurationMillis),
+        lumenChevronSpec(lumenReducedMotion(), LumenMotion.StandardDurationMillis),
         label = "field trigger chevron"
     )
     LumenFieldStateReport(

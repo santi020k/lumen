@@ -5,6 +5,7 @@ public struct LumenTreeSelect: View {
     @Binding private var value: String?
     @State private var open = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var motionIntensity
     @Environment(\.isEnabled) private var enabled
     @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
@@ -54,17 +55,23 @@ public struct LumenTreeSelect: View {
                     .frame(maxHeight: 320)
                     .modifier(LumenPanelChrome(radius: .md, depth: .lg))
                     .modifier(LumenFieldCellInset())
+                    .lumenDisclosureBody()
                 }
             }
         } footer: {
             EmptyView()
-        }.accessibilityElement(children: .contain).accessibilityLabel(Text(label))
+        }
+        .lumenDisclosureMotion(open)
+        .accessibilityElement(children: .contain).accessibilityLabel(Text(label))
     }
 
     /// A field-styled trigger with a chevron that turns over while the panel is open.
     private var trigger: some View {
         let state = LumenFieldState(readOnly: readOnly, disabled: !enabled)
-        return Button { if enabled { open.toggle() } } label: {
+        return Button {
+            guard enabled else { return }
+            LumenDisclosureMotion.toggle(reduceMotion: reduceMotion, intensity: motionIntensity) { open.toggle() }
+        } label: {
             HStack(spacing: LumenSpacing.sm) {
                 Text(selection)
                     .font(theme.font(.callout, weight: .regular))
