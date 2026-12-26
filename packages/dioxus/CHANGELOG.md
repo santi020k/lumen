@@ -4,7 +4,7 @@ All notable changes to `lumen-dioxus` are documented here. The crate follows
 [semantic versioning](https://semver.org) and shares the Lumen major version with every other
 published Lumen package.
 
-## Unreleased
+## 7.1.0
 
 ### Added
 
@@ -51,7 +51,7 @@ published Lumen package.
 - `QRCode` draws six module shapes and four position marker styles, with colors, gradients and a
   center logo. It also takes `label`, `caption`, `show_value`, `correction`, `quiet_zone` and
   `error_label`. Colors that scanners can't read fall back to black on white.
-- `Form` takes `field_variant` (`Outline`, `Filled`, `Underline` or `Quiet`) and `label_placement`
+- `Form` takes `field_variant` (`Outline`, `Filled`, `Underline`, `Quiet`, `Soft` or `Inset`) and `label_placement`
   (`Top`, `Inside` or `Start`) to give every field one look. Dioxus Native keeps the default box
   with labels on top.
 - Added `FieldGroup`, `ChoiceList`, `FormSection` and `FormActions`. `FieldGroup` joins related

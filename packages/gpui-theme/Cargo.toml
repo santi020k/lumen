@@ -1,6 +1,6 @@
 [package]
 name = "lumen-gpui-theme"
-version = "7.0.0"
+version = "7.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Lumen UI design tokens, complete gpui-component ThemeSet JSONs with syntax highlighting, runtime custom palettes, optional bundled OFL fonts, and Lucide SVG icons for GPUI desktop apps."

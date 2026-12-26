@@ -105,7 +105,7 @@ export const SearchDialogResultList = ({
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
       keyExtractor={keyExtractor}
-      ListHeaderComponent={header}
+      ListHeaderComponent={header ?? undefined}
       maxToRenderPerBatch={12}
       ref={list}
       // Clipping detached rows hides them from screen readers on Android.

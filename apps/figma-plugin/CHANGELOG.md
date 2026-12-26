@@ -1,5 +1,10 @@
 # Lumen for Figma
 
+## 7.0.1
+
+The generated palette notice in the export settings uses `Callout` instead of the deprecated `Note`.
+It looks the same, and the exports are unchanged.
+
 ## 7.0.0
 
 All seven export targets default to Lumen 7. Native handoffs describe the Swift mirror and
