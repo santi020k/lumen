@@ -39,6 +39,20 @@ import {
   scrollLumenTabIntoView
 } from '@santi020k/lumen-core'
 import {
+  addLumenCalendarDays as addCalendarDays,
+  addLumenCalendarMonths as addCalendarMonths,
+  clampLumenCalendarDate as clampCalendarDate,
+  compareLumenCalendarDates as compareCalendarDates,
+  formatLumenCalendarDate as formatCalendarDate,
+  formatLumenCalendarMonth as formatCalendarMonth,
+  getLumenCalendarGridStart as getCalendarGridStart,
+  getLumenCalendarToday as getCalendarToday,
+  getLumenCalendarFocusDate,
+  isLumenCalendarDateDisabled,
+  parseLumenCalendarMonth as parseCalendarMonth,
+  startOfLumenCalendarMonth as startOfCalendarMonth
+} from '@santi020k/lumen-core/calendar'
+import {
   handleLumenFormReset,
   isLumenFieldErrorShown,
   setLumenFieldValidity,
@@ -1634,97 +1648,8 @@ export const useFormValidation = ({
   }
 }
 
-const calendarMonthPattern = /^\d{4}-\d{2}$/
-
-const parseCalendarMonth = (value: string | null | undefined): Date | null => {
-  if (!value || !calendarMonthPattern.test(value)) return null
-
-  return parseCalendarDate(`${value}-01`)
-}
-
-const createCalendarDate = (year: number, month: number, day: number): Date => {
-  const date = new Date(0)
-
-  date.setUTCFullYear(year, month, day)
-
-  return date
-}
-
-const formatCalendarDate = (date: Date): string => date.toISOString().split('T')[0] ?? ''
-const formatCalendarMonth = (date: Date): string => formatCalendarDate(date).slice(0, -3)
-const startOfCalendarMonth = (date: Date): Date => createCalendarDate(date.getUTCFullYear(), date.getUTCMonth(), 1)
-
-const addCalendarDays = (date: Date, days: number): Date =>
-  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)
-
-const getCalendarDaysInMonth = (date: Date): number =>
-  createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + 1, 0).getUTCDate()
-
-const addCalendarMonths = (date: Date, months: number): Date => {
-  const targetMonth = createCalendarDate(date.getUTCFullYear(), date.getUTCMonth() + months, 1)
-
-  const day = Math.min(date.getUTCDate(), getCalendarDaysInMonth(targetMonth))
-
-  return createCalendarDate(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth(), day)
-}
-
-const getCalendarToday = (): Date => {
-  const today = new Date()
-
-  return createCalendarDate(today.getFullYear(), today.getMonth(), today.getDate())
-}
-
-const compareCalendarDates = (date: Date, other: Date | null): number => {
-  if (!other) return 0
-
-  return Math.sign(date.getTime() - other.getTime())
-}
-
-const isCalendarDateDisabled = (disabled: boolean, date: Date, min: Date | null, max: Date | null): boolean =>
-  disabled || compareCalendarDates(date, min) < 0 || compareCalendarDates(date, max) > 0
-
-const clampCalendarDate = (date: Date, min: Date | null, max: Date | null): Date => {
-  if (min && compareCalendarDates(date, min) < 0) return min
-
-  if (max && compareCalendarDates(date, max) > 0) return max
-
-  return date
-}
-
-const getCalendarGridStart = (month: Date): Date => addCalendarDays(month, -((month.getUTCDay() + 6) % 7))
-
 const coerceCalendarDate = (value: string | Date): Date | null =>
   value instanceof Date ? value : parseCalendarDate(value)
-
-const getCalendarFocusDate = (
-  disabled: boolean,
-  month: Date,
-  min: Date | null,
-  max: Date | null,
-  selectedDate: Date | null,
-  requestedDate?: Date | null
-): Date => {
-  const today = getCalendarToday()
-  const candidates = [requestedDate, selectedDate, today, month]
-
-  for (const candidate of candidates) {
-    if (
-      candidate &&
-      formatCalendarMonth(candidate) === formatCalendarMonth(month) &&
-      !isCalendarDateDisabled(disabled, candidate, min, max)
-    ) {
-      return candidate
-    }
-  }
-
-  for (let index = 0; index < getCalendarDaysInMonth(month); index += 1) {
-    const date = addCalendarDays(month, index)
-
-    if (!isCalendarDateDisabled(disabled, date, min, max)) return date
-  }
-
-  return month
-}
 
 const formatSelectedCalendarDate = (value: Date | null): string => (value ? formatCalendarDate(value) : '')
 
@@ -1748,6 +1673,7 @@ export const useCalendar = ({
   const labelId = `${calendarId}-label`
   const minDate = parseCalendarDate(min ?? '0001-01-01')
   const maxDate = parseCalendarDate(max ?? '9999-12-31')
+  const availability = { disabled, max: maxDate, min: minDate }
   const defaultDate = parseCalendarDate(defaultValue)
   const controlledDate = parseCalendarDate(controlledValue)
   const [uncontrolledValue, setUncontrolledValue] = useState(() => (defaultDate ? formatCalendarDate(defaultDate) : ''))
@@ -1834,14 +1760,7 @@ export const useCalendar = ({
     }
   }, [controlledValue, defaultValue, month])
 
-  const focusDate = getCalendarFocusDate(
-    disabled,
-    visibleMonth,
-    minDate,
-    maxDate,
-    selectedDate,
-    parseCalendarDate(focusValue)
-  )
+  const focusDate = getLumenCalendarFocusDate(visibleMonth, availability, [parseCalendarDate(focusValue), selectedDate])
 
   const focusIso = formatCalendarDate(focusDate)
 
@@ -1908,7 +1827,7 @@ export const useCalendar = ({
         const date = addCalendarDays(firstCell, rowIndex * 7 + columnIndex)
         const dateIso = formatCalendarDate(date)
 
-        const unavailable = isCalendarDateDisabled(disabled, date, minDate, maxDate)
+        const unavailable = isLumenCalendarDateDisabled(date, { disabled, max: maxDate, min: minDate })
 
         return {
           date: dateIso,
@@ -1947,7 +1866,7 @@ export const useCalendar = ({
 
     const nextDate = clampCalendarDate(date, minDate, maxDate)
 
-    if (isCalendarDateDisabled(disabled, nextDate, minDate, maxDate)) return
+    if (isLumenCalendarDateDisabled(nextDate, availability)) return
 
     const nextValue = formatCalendarDate(nextDate)
 
@@ -2086,7 +2005,7 @@ export const useCalendar = ({
 
         setVisibleMonthValue(formatCalendarMonth(nextMonth))
 
-        setFocusValue(formatCalendarDate(getCalendarFocusDate(disabled, nextMonth, minDate, maxDate, selectedDate)))
+        setFocusValue(formatCalendarDate(getLumenCalendarFocusDate(nextMonth, availability, [selectedDate])))
       },
       type: 'button'
     },
@@ -2104,7 +2023,7 @@ export const useCalendar = ({
 
         setVisibleMonthValue(formatCalendarMonth(previousMonth))
 
-        setFocusValue(formatCalendarDate(getCalendarFocusDate(disabled, previousMonth, minDate, maxDate, selectedDate)))
+        setFocusValue(formatCalendarDate(getLumenCalendarFocusDate(previousMonth, availability, [selectedDate])))
       },
       type: 'button'
     },

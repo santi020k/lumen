@@ -101,3 +101,98 @@ export const getLumenRichTextShortcut = (event: LumenRichTextShortcutEvent): str
 
   return Object.hasOwn(shiftedKeyShortcuts, key) ? shiftedKeyShortcuts[key] : undefined
 }
+
+interface RichTextCommandDocument {
+  execCommand?: (command: string, showUi?: boolean, value?: string) => boolean
+  queryCommandState?: (command: string) => boolean
+  queryCommandValue?: (command: string) => string
+}
+
+const editableSelector = '[data-ui-rich-text-editable], [contenteditable="true"]'
+
+/** The value a toolbar control passes to its command: `data-ui-editor-value`, else a form control's own value. */
+export const getLumenRichTextControlValue = (control: HTMLElement): string | undefined => {
+  if (control.dataset.uiEditorValue !== undefined) return control.dataset.uiEditorValue
+
+  if (
+    control instanceof HTMLInputElement ||
+    control instanceof HTMLSelectElement ||
+    control instanceof HTMLTextAreaElement
+  )
+    return control.value
+
+  return undefined
+}
+
+const syncControlState = (control: HTMLElement): void => {
+  const commandDocument: RichTextCommandDocument = document
+  const command = control.dataset.uiEditorCommand ?? ''
+  const value = getLumenRichTextControlValue(control)
+  let active = false
+
+  if (isLumenRichTextToggleCommand(command)) {
+    active = commandDocument.queryCommandState?.(command) ?? false
+
+    control.setAttribute('aria-pressed', String(active))
+  } else if (command === 'formatBlock' && value) {
+    const currentValue = commandDocument.queryCommandValue?.(command).replaceAll(/[<>]/g, '').toLowerCase()
+
+    active = currentValue === value.replaceAll(/[<>]/g, '').toLowerCase()
+  }
+
+  control.dataset.state = active ? 'on' : 'off'
+}
+
+/** Reflects the current selection on a toolbar, unless an external engine owns its state. */
+export const syncLumenRichTextControls = (root: HTMLElement): void => {
+  if (root.dataset.uiEditorNativeState === 'false') return
+
+  for (const control of root.querySelectorAll<HTMLElement>('[data-ui-editor-command]')) syncControlState(control)
+}
+
+export const dispatchLumenRichTextChange = (root: HTMLElement): void => {
+  const editable = root.querySelector<HTMLElement>(editableSelector)
+
+  if (!editable) return
+
+  const detail: LumenRichTextChangeDetail = {
+    html: editable.innerHTML,
+    text: editable.textContent
+  }
+
+  root.dispatchEvent(
+    new CustomEvent<LumenRichTextChangeDetail>('ui:editor-change', {
+      bubbles: true,
+      detail
+    })
+  )
+}
+
+/** Runs a command on an editor root, reports it, then updates the toolbar and announces the change. */
+export const runLumenRichTextEditorCommand = (root: HTMLElement, command: string, value?: string): boolean => {
+  if (!command) return false
+
+  const commandDocument: RichTextCommandDocument = document
+  const request: LumenRichTextCommandRequest = { command, ...(value === undefined ? {} : { value }) }
+
+  const executed = executeLumenRichTextCommand(root, request, () => {
+    if (typeof commandDocument.execCommand !== 'function') return false
+
+    return value === undefined
+      ? commandDocument.execCommand(command)
+      : commandDocument.execCommand(command, false, value)
+  })
+
+  root.dispatchEvent(
+    new CustomEvent<LumenRichTextCommandDetail>('ui:editor-command', {
+      bubbles: true,
+      detail: { command, executed, ...(value === undefined ? {} : { value }) }
+    })
+  )
+
+  syncLumenRichTextControls(root)
+
+  dispatchLumenRichTextChange(root)
+
+  return executed
+}
