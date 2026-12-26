@@ -227,3 +227,22 @@
     }
   }
 }
+
+/* A crisp hairline and a narrow focus ring for compact controls. */
+@layer lumen.components.field-defaults {
+  @scope ([data-lumen-preset="voltage"]:not([data-ui-field-variant])) to (
+    [data-lumen-preset],
+    [data-ui-field-variant]
+  ) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--line)) 75%, hsl(var(--ink-muted)));
+      --_ui-field-shadow: none;
+      --_ui-field-hover-edge: hsl(var(--ink-soft));
+      --_ui-field-focus-shadow: 0 0 0 2px hsl(var(--_ui-field-ring) / 0.45);
+    }
+  }
+}

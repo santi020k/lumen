@@ -266,8 +266,43 @@
     }
   }
 
-  /* The surface mix inherits, so a different preset nested inside Studio starts from the default. */
+  /* A crisp one-pixel well: an explicit inset look in Studio uses it too. */
+  :where([data-lumen-preset="studio"]) {
+    --_ui-field-well: inset 0 1px 1px hsl(0 0% 0% / 0.07);
+  }
+
+  /* The surface mix and the well inherit, so a different preset nested inside Studio starts from the
+     default. */
   :where([data-lumen-preset="studio"] [data-lumen-preset]:not([data-lumen-preset="studio"])) {
     --_ui-surface-border-mix: initial;
+    --_ui-field-well: initial;
+  }
+}
+
+/* Fields that no container gives a look are precise wells: the full-strength hairline, a fill a
+   half step under the surface, a one-pixel inner shadow and a tight focus ring that fits the compact
+   rows. The lower layer and the scope's end let any explicit look, outline included, replace
+   this on the same element, inside it, or around the preset root. */
+@layer lumen.components.field-defaults {
+  @scope ([data-lumen-preset="studio"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 55%, hsl(var(--surface)));
+      --_ui-field-hover-edge: color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 32%);
+      --_ui-field-shadow: var(--_ui-field-well);
+      --_ui-field-focus-shadow: 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 3px hsl(var(--_ui-field-ring) / 0.16);
+    }
+
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 55%, hsl(var(--surface)));
+    }
+
+    .ui-input-group > .ui-input {
+      --_ui-field-bg: transparent;
+    }
   }
 }

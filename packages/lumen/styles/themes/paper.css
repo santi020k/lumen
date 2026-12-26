@@ -117,3 +117,35 @@
     }
   }
 }
+
+/* A fine baseline leaves space around the type. */
+@layer lumen.components.field-defaults {
+  @scope ([data-lumen-preset="paper"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-bg: transparent;
+      --_ui-field-border-width: 0 0 1.5px;
+      --_ui-field-radius: 0;
+      --_ui-field-rest-edge: hsl(var(--ink-muted));
+      --_ui-field-shadow: none;
+      --_ui-field-focus-shadow: 0 1.5px 0 hsl(var(--_ui-field-ring));
+    }
+
+    .ui-search-field,
+    .ui-input-group {
+      --_ui-search-radius: 0px;
+    }
+
+    .ui-textarea {
+      --_ui-field-textarea-offset: 1.6rem;
+    }
+
+    .ui-label {
+      --_ui-field-bg: transparent;
+      --_ui-field-radius: 0px;
+    }
+  }
+}

@@ -798,6 +798,8 @@ fn FormLookDemo() -> Element {
         "filled" => FieldVariant::Filled,
         "underline" => FieldVariant::Underline,
         "quiet" => FieldVariant::Quiet,
+        "soft" => FieldVariant::Soft,
+        "inset" => FieldVariant::Inset,
         _ => FieldVariant::Outline,
     };
     let label_placement = match placement().as_str() {
@@ -816,6 +818,8 @@ fn FormLookDemo() -> Element {
                     SelectOption::new("filled", "Filled"),
                     SelectOption::new("underline", "Underline"),
                     SelectOption::new("quiet", "Quiet"),
+                    SelectOption::new("soft", "Soft"),
+                    SelectOption::new("inset", "Inset"),
                 ],
                 value: look(),
             }

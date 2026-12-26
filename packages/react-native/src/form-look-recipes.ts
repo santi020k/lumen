@@ -5,7 +5,8 @@ import {
   type LumenFieldState,
   mixLumenColors,
   resolveLumenControlBorderWidth,
-  resolveLumenFieldChrome
+  resolveLumenFieldChrome,
+  withLumenAlpha
 } from './recipes.js'
 import type { LumenTheme } from './theme.js'
 import { lumenControlHeights, lumenControlMetrics } from './tokens.generated.js'
@@ -43,7 +44,7 @@ export const resolveLumenFieldFill = (colors: LumenTheme['colors']): string =>
 export interface LumenFieldLook {
   /** The field shares a joined frame, whose cell draws the edge, focus and error for it. */
   grouped: boolean
-  /** Filled and quiet fields draw their whole border at rest. */
+  /** Fields without a resting border draw their whole border at higher contrast. */
   increasedContrast: boolean
   variant: LumenFieldVariant
 }
@@ -117,6 +118,17 @@ const resolveUnderlineFrame = (
   }
 }
 
+/** Recessed frames keep their outline when a platform can't draw inset shadows. */
+export const lumenFieldInsetShadow = (theme: LumenTheme): BoxShadowValue[] => [
+  {
+    inset: true,
+    offsetX: 0,
+    offsetY: 1,
+    blurRadius: 3,
+    color: withLumenAlpha('#000000', theme.scheme === 'dark' ? 0.32 : 0.12)
+  }
+]
+
 const resolveSoftFrame = (
   theme: LumenTheme,
   state: LumenFieldState,
@@ -126,8 +138,10 @@ const resolveSoftFrame = (
   const { colors } = theme
   const filled = look.variant === 'filled'
   const muted = state.disabled || state.readOnly
-  const fill = filled && !muted ? resolveLumenFieldFill(colors) : colors.surfaceMuted
-  const inset = filled ? outline.inset : theme.spacing.sm
+  const soft = look.variant === 'soft'
+  const fill = (filled || soft) && !muted ? resolveLumenFieldFill(colors) : colors.surfaceMuted
+  const inset = look.variant === 'quiet' ? theme.spacing.sm : outline.inset
+  const borderRadius = soft ? theme.radii.md : outline.container.borderRadius
   // The line keeps its width in every state, so focus and errors don't move the text.
   const bottomEdge = filled ? Math.max(outline.container.borderWidth, fieldLineWidth) : outline.bottomEdge
   const line = filled ? { borderBottomWidth: bottomEdge } : {}
@@ -139,7 +153,8 @@ const resolveSoftFrame = (
       container: {
         ...outline.container,
         ...line,
-        backgroundColor: filled ? fill : outline.container.backgroundColor,
+        backgroundColor: filled || soft ? fill : outline.container.backgroundColor,
+        borderRadius,
         boxShadow: state.focused ? outline.container.boxShadow : []
       },
       inset
@@ -157,7 +172,7 @@ const resolveSoftFrame = (
       ...line,
       ...(filled && !muted ? { borderBottomColor: edge } : {}),
       borderColor,
-      borderRadius: outline.container.borderRadius,
+      borderRadius,
       borderWidth: outline.container.borderWidth,
       boxShadow: []
     },
@@ -191,7 +206,13 @@ export const resolveLumenFieldFrame = (
 
   if (look.variant === 'underline') return resolveUnderlineFrame(theme, state, outline)
 
-  if (look.variant === 'filled' || look.variant === 'quiet') return resolveSoftFrame(theme, state, look, outline)
+  if (look.variant === 'filled' || look.variant === 'quiet' || look.variant === 'soft') {
+    return resolveSoftFrame(theme, state, look, outline)
+  }
+
+  if (look.variant === 'inset' && !state.disabled && !state.readOnly && !state.focused && !state.invalid) {
+    return { ...outline, container: { ...outline.container, boxShadow: lumenFieldInsetShadow(theme) } }
+  }
 
   return outline
 }

@@ -13,8 +13,24 @@ import {
 
 describe('form appearance', () => {
   it('accepts every published look and label position', () => {
-    expect(lumenFieldVariants.map(normalizeLumenFieldVariant)).toEqual(['outline', 'filled', 'underline', 'quiet'])
+    expect(lumenFieldVariants.map(normalizeLumenFieldVariant)).toEqual([
+      'outline',
+      'filled',
+      'underline',
+      'quiet',
+      'soft',
+      'inset'
+    ])
     expect(lumenLabelPlacements.map(normalizeLumenLabelPlacement)).toEqual(['top', 'inside', 'start'])
+  })
+
+  it('writes the soft and inset looks and keeps an explicit outline', () => {
+    for (const fieldVariant of ['soft', 'inset', 'outline'] as const) {
+      expect(resolveLumenFormAppearance({ fieldVariant })['data-ui-field-variant']).toBe(fieldVariant)
+    }
+
+    expect(normalizeLumenFieldVariant('Soft')).toBeUndefined()
+    expect(normalizeLumenFieldVariant('recessed')).toBeUndefined()
   })
 
   it('leaves unknown values out so the container inherits its look', () => {
