@@ -49,6 +49,11 @@
     "parts": ["animated-portrait"],
     "dependencies": []
   },
+  "AnimationTimeline": {
+    "stylesheet": "styles/components/animation-timeline.css",
+    "parts": ["animation-timeline"],
+    "dependencies": []
+  },
   "AppHeader": {
     "stylesheet": "styles/components/app-header.css",
     "parts": ["app-header"],
@@ -162,6 +167,11 @@
   "Callout": {
     "stylesheet": "styles/components/callout.css",
     "parts": ["callout"],
+    "dependencies": []
+  },
+  "CanvasToolbar": {
+    "stylesheet": "styles/components/canvas-toolbar.css",
+    "parts": ["canvas-toolbar"],
     "dependencies": []
   },
   "Card": {
@@ -394,6 +404,11 @@
     "parts": ["direction"],
     "dependencies": []
   },
+  "DotAudio": {
+    "stylesheet": "styles/components/dot-audio.css",
+    "parts": ["dot-audio"],
+    "dependencies": []
+  },
   "DotBorder": {
     "stylesheet": "styles/components/dot-border.css",
     "parts": ["dot-border"],
@@ -444,9 +459,24 @@
     "parts": ["dot-flow"],
     "dependencies": []
   },
+  "DotGeometry": {
+    "stylesheet": "styles/components/dot-geometry.css",
+    "parts": ["dot-geometry"],
+    "dependencies": []
+  },
   "DotGlobe": {
     "stylesheet": "styles/components/dot-globe.css",
     "parts": ["dot-globe"],
+    "dependencies": []
+  },
+  "DotGradient": {
+    "stylesheet": "styles/components/dot-gradient.css",
+    "parts": ["dot-gradient"],
+    "dependencies": []
+  },
+  "DotIllustration": {
+    "stylesheet": "styles/components/dot-illustration.css",
+    "parts": ["dot-illustration"],
     "dependencies": []
   },
   "DotImage": {
@@ -469,6 +499,11 @@
     "parts": ["dot-page-transition"],
     "dependencies": []
   },
+  "DotPhysics": {
+    "stylesheet": "styles/components/dot-physics.css",
+    "parts": ["dot-physics"],
+    "dependencies": []
+  },
   "DotPoster": {
     "stylesheet": "styles/components/dot-poster.css",
     "parts": ["dot-poster"],
@@ -489,6 +524,11 @@
     "parts": ["dot-reveal"],
     "dependencies": []
   },
+  "DotScene": {
+    "stylesheet": "styles/components/dot-scene.css",
+    "parts": ["dot-scene"],
+    "dependencies": []
+  },
   "DotScramble": {
     "stylesheet": "styles/components/dot-scramble.css",
     "parts": ["dot-scramble"],
@@ -499,9 +539,19 @@
     "parts": ["dot-scroll"],
     "dependencies": []
   },
+  "DotSequence": {
+    "stylesheet": "styles/components/dot-sequence.css",
+    "parts": ["dot-sequence"],
+    "dependencies": []
+  },
   "DotShape": {
     "stylesheet": "styles/components/dot-shape.css",
     "parts": ["dot-shape"],
+    "dependencies": []
+  },
+  "DotSignature": {
+    "stylesheet": "styles/components/dot-signature.css",
+    "parts": ["dot-signature"],
     "dependencies": []
   },
   "DotSpectrum": {
@@ -684,6 +734,11 @@
     "parts": ["gradient-divider"],
     "dependencies": []
   },
+  "GradientEditor": {
+    "stylesheet": "styles/components/gradient-editor.css",
+    "parts": ["gradient-editor"],
+    "dependencies": []
+  },
   "Graphic": {
     "stylesheet": "styles/components/graphic.css",
     "parts": ["graphic"],
@@ -782,6 +837,11 @@
   "Kbd": {
     "stylesheet": "styles/components/kbd.css",
     "parts": ["kbd"],
+    "dependencies": []
+  },
+  "KeyframeEditor": {
+    "stylesheet": "styles/components/keyframe-editor.css",
+    "parts": ["keyframe-editor"],
     "dependencies": []
   },
   "Label": {
@@ -972,6 +1032,11 @@
   "PopoverTrigger": {
     "stylesheet": "styles/components/popover-trigger.css",
     "parts": ["button"],
+    "dependencies": []
+  },
+  "PresetGallery": {
+    "stylesheet": "styles/components/preset-gallery.css",
+    "parts": ["preset-gallery"],
     "dependencies": []
   },
   "Progress": {

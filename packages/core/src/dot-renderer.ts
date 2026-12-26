@@ -1,0 +1,211 @@
+import {
+  type DotComposition,
+  type DotProject,
+  dotFrameAt,
+  dotPlaybackPosition,
+  dotProjectDuration
+} from './dot-composition.js'
+import { clampDot, easeDot } from './dot-model.js'
+import { type DotParticle, projectDot, sampleDotParticles } from './dot-points.js'
+
+export interface DotInk {
+  x: number
+  y: number
+  radius: number
+  alpha: number
+  paint: string
+  shape: DotComposition['shape']
+}
+interface Touch { x: number; y: number; age: number }
+const tau = 2 * Math.PI
+const gradient = (colors: string[]) => {
+  const stops = colors.map(color => [1, 3, 5].map(i => Number.parseInt(color.slice(i, i + 2), 16)))
+  return Array.from({ length: 101 }, (_, i) => {
+    const u = (i / 100) * (stops.length - 1),
+      left = Math.floor(u)
+    const a = stops[left] ?? [],
+      b = stops[left + 1] ?? a
+    return (
+      '#' +
+      a
+        .map((channel, j) =>
+          Math.round(channel + ((b[j] ?? channel) - channel) * (u - left))
+            .toString(16)
+            .padStart(2, '0')
+        )
+        .join('')
+    )
+  })
+}
+
+const draw = (ctx: CanvasRenderingContext2D, ink: DotInk) => {
+  const { x, y, radius: r, shape, alpha, paint } = ink
+  ctx.globalAlpha = alpha
+  ctx.fillStyle = paint
+  if (shape === 'square') {
+    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+    return
+  }
+  ctx.beginPath()
+  if (shape === 'diamond') {
+    ctx.moveTo(x, y - 1.3 * r)
+    ctx.lineTo(x + r, y)
+    ctx.lineTo(x, y + 1.3 * r)
+    ctx.lineTo(x - r, y)
+  } else if (shape === 'cross') {
+    ctx.rect(x - r, y - r * 0.33, r * 2, r * 0.66)
+    ctx.rect(x - r * 0.33, y - r, r * 0.66, r * 2)
+  } else if (shape === 'star') {
+    for (let i = 0; i < 10; i++) {
+      const a = (i * tau) / 10 - Math.PI / 2,
+        s = i % 2 ? 0.56 * r : 1.35 * r
+      ctx.lineTo(x + s * Math.cos(a), y + s * Math.sin(a))
+    }
+  } else {
+    ctx.arc(x, y, r, 0, tau)
+    if (shape === 'ring') {
+      ctx.moveTo(x + r * 0.56, y)
+      ctx.arc(x, y, r * 0.56, 0, tau, true)
+    }
+  }
+  ctx.fill()
+}
+
+const morph = (art: DotComposition, p: DotParticle, amount: number) => {
+  let rank = Math.abs(0.5 - p.u) * 2
+  if (art.direction === 'left') rank = p.u
+  if (art.direction === 'right') rank = 1 - p.u
+  if (art.direction === 'random') rank = p.a
+  const f = clampDot((amount - art.stagger * rank) / (1 - art.stagger))
+  if (art.ease === 'linear') return f
+  if (art.ease === 'out') return 1 - (1 - f) ** 3
+  if (art.ease === 'spring') return 1 - (1 - f) ** 3 * Math.cos(7 * f)
+  return easeDot(f)
+}
+
+/** A canvas, SVG snapshot and exported animation all sample the same scene clock. */
+export const createDotRenderer = (project: DotProject, limit = 4000) => {
+  const samples = new Map<DotComposition, { points: DotParticle[]; palette: string[] }>()
+  const length = dotProjectDuration(project)
+  const count = Math.min(
+    limit,
+    Math.max(
+      ...project.scenes.map(item =>
+        Math.max(item.density, ...item.keyframes.filter(k => k.property === 'density').map(k => k.value))
+      )
+    )
+  )
+  const cache = (art: DotComposition, n: number) => {
+    const existing = samples.get(art)
+    if (existing) return existing
+    const entry = { points: sampleDotParticles(art, Math.round(n)), palette: gradient(art.colors) }
+    samples.set(art, entry)
+    return entry
+  }
+  return (canvas: HTMLCanvasElement, time: number, touch?: Touch, collect = false, head?: number) => {
+    const context = canvas.getContext('2d')
+    const inks: DotInk[] = []
+    if (!context) return inks
+    const { width, height } = canvas
+    const unit = Math.min(width, height) * 0.406
+    if (!unit) return inks
+    const aspect = width / Math.min(width, height)
+    const pixels = clampDot(width / 550, 0.5, 5)
+    context.clearRect(0, 0, width, height)
+    const progress = head ?? dotPlaybackPosition(time, length, project.playback)
+    let local = progress * length
+    let index = 0
+    for (const scene of project.scenes) {
+      if (local < scene.seconds || index + 1 >= project.scenes.length) break
+      local -= scene.seconds
+      index++
+    }
+    const paint = (first: DotComposition, second: DotComposition | undefined, at: number, n: number) => {
+      const a = dotFrameAt(first, at / first.seconds)
+      const b = second ? dotFrameAt(second, 0) : a
+      const fraction = second ? clampDot(1 - (a.seconds - at) / Math.min(a.seconds, b.duration)) : 0
+      const layer = cache(first, n)
+      const target = second && fraction > 0 ? cache(second, n) : layer
+      const size = (a.size + (b.size - a.size) * fraction) * pixels
+      const density = Math.min(n, a.density + (b.density - a.density) * fraction)
+      const isNetwork = a.pattern === 'network'
+      const now = project.scenes.length === 1 && head === undefined ? time : at
+      const nodes: DotInk[] = []
+      context.save()
+      const glow = a.glow * pixels
+      if (glow) {
+        context.shadowBlur = glow
+        context.shadowColor = a.colors[0] ?? '#9281ff'
+      }
+      for (const [i, p] of layer.points.entries()) {
+        if (p.a * n > density) continue
+        const q = target.points[i] ?? p
+        const old = projectDot(a, p, i, n, now, aspect)
+        const next = fraction > 0 ? projectDot(b, q, i, n, 0, aspect) : old
+        const f = fraction ? morph(b, p, fraction) : 0
+        const scatter = Math.sin(Math.PI * f) * b.scatter
+        let x = width * 0.5 + unit * (old.x + (next.x - old.x) * f + scatter * (p.b - 0.5) * 3)
+        let y = height * 0.5 + unit * (old.y + (next.y - old.y) * f + scatter * (p.c - 0.5) * 3)
+        const z = old.z + (next.z - old.z) * f
+        const intensity = clampDot(0.75 + z * 0.35)
+        let alpha = clampDot((a.opacity + (b.opacity - a.opacity) * f) * intensity)
+        if (fraction && b.effect === 'zoom') {
+          x += (x - width / 2) * scatter * 3
+          y += (y - height / 2) * scatter * 3
+        }
+        if (fraction && b.effect === 'fade') alpha *= Math.abs(2 * fraction - 1)
+        if (fraction && b.effect === 'wipe') alpha *= clampDot(Math.abs(fraction - p.u) * 9)
+        if (z <= -1.99 || alpha < 0.01) continue
+        const radius = Math.max(0.15, size * (0.82 + p.c * 0.29 + z * 0.32))
+        if (touch && a.gesture !== 'none') {
+          const dx = x - touch.x * width,
+            dy = y - touch.y * height,
+            d = Math.hypot(dx, dy) || 1
+          const age = touch.age,
+            fade = Math.exp(-age * (1 + 4 * a.friction))
+          const near = Math.exp(-((d / unit) ** 2) * 3)
+          let force = near * 0.32 * unit
+          if (a.gesture === 'ripple') force = unit * 0.13 * Math.exp(-(((d / unit - age * 1.85) * 7) ** 2))
+          if (a.gesture === 'magnet') force *= -1
+          if (a.gesture === 'attract') force = -near * d * 1.7
+          if (a.gesture === 'explode') force = unit * 1.65 * (0.6 + p.a)
+          const magnitude = (force * fade * (1 + a.elasticity * Math.sin(age * 16))) / d
+          x += (a.gesture === 'swirl' ? -dy : dx) * magnitude
+          y += (a.gesture === 'swirl' ? dx : dy) * magnitude
+        }
+        const ramp = clampDot(
+          0.5 + 0.39 * (x / width - 0.5) * 2 + 0.17 * (y / height - 0.5) + 0.14 * Math.sin(p.u * tau + now * 0.35)
+        )
+        const source = f > p.b ? target : layer
+        const color = (f > p.b ? q : p).color ?? source.palette[Math.round(100 * ramp)] ?? '#ffffff'
+        const ink = { x, y, radius, alpha, paint: color, shape: f > 0.5 ? b.shape : a.shape }
+        if (collect) inks.push(ink)
+        if (isNetwork && nodes.length < 100) nodes.push(ink)
+        draw(context, ink)
+      }
+      if (isNetwork) {
+        context.globalAlpha = 0.22
+        context.strokeStyle = a.colors[0] ?? '#9281ff'
+        context.lineWidth = pixels
+        context.beginPath()
+        for (const [i, node] of nodes.entries())
+          for (let j = 0; j < i; j++) {
+            const other = nodes[j]
+            if (other && Math.hypot(other.x - node.x, other.y - node.y) < unit * 0.42) {
+              context.moveTo(node.x, node.y)
+              context.lineTo(other.x, other.y)
+            }
+          }
+        context.stroke()
+      }
+      context.restore()
+    }
+    for (const layer of project.layers) paint(layer, undefined, time % layer.seconds, Math.min(limit, layer.density))
+    const scene = project.scenes[index]
+    const next =
+      project.scenes[index + 1] ??
+      (project.playback === 'loop' && project.scenes.length > 1 ? project.scenes[0] : undefined)
+    if (scene) paint(scene, next, local, count)
+    return inks
+  }
+}

@@ -1015,6 +1015,15 @@ own.
 Call its cleanup function on removal to release the microphone and any preview URL.
 See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
 
+## Dot Studio
+
+Import `readDotProject`, `dotFrameAt`, `createDotRenderer` and `bindDotComposition` from
+`@santi020k/lumen-core/dot-studio`. Pass a project through `readDotProject` to bound its scene
+and layer counts, timings, colors, shape, media samples and keyframes. Call
+`createDotRenderer(project)(canvas, seconds)` to render an individual frame in a browser.
+The component adapters handle visibility, reduced motion, pointer interaction and cleanup.
+See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
+
 ## Dots and paused motion
 
 The web adapters bind a liquid button with `bindLumenLiquidButton(root)` from

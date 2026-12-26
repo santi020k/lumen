@@ -167,6 +167,256 @@ export const DotScroll = ({ className, paths, progress, tone = 'brand', ...props
   )
 }
 
+export interface DotSceneProps extends ComponentPropsWithoutRef<'div'> {
+  /** JSON scene or project settings. */
+  config?: string
+}
+
+/** Combines multiple particle layers on one responsive canvas. */
+export const DotScene = ({ className, config, ...props }: DotSceneProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      aria-hidden="true"
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-scene', className)}
+      data-slot="dot-scene"
+      data-config={config}
+    />
+  )
+}
+
+export interface DotSequenceProps extends ComponentPropsWithoutRef<'div'> {
+  /** JSON scene or project settings. */
+  config?: string
+}
+
+/** Moves particles between a sequence of shapes, words and images. */
+export const DotSequence = ({ className, config, ...props }: DotSequenceProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      aria-hidden="true"
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-sequence', className)}
+      data-slot="dot-sequence"
+      data-config={config}
+    />
+  )
+}
+
+export interface DotGeometryProps extends ComponentPropsWithoutRef<'div'> {
+  /** JSON scene or project settings. */
+  config?: string
+}
+
+/** Projects rotating three-dimensional shapes into dots. */
+export const DotGeometry = ({ className, config, ...props }: DotGeometryProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      aria-hidden="true"
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-geometry', className)}
+      data-slot="dot-geometry"
+      data-config={config}
+    />
+  )
+}
+
+export interface DotAudioProps extends ComponentPropsWithoutRef<'div'> {
+  /** JSON scene or project settings. */
+  config?: string
+}
+
+/** Paints a particle wave from audio levels. */
+export const DotAudio = ({ className, config, ...props }: DotAudioProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      aria-hidden="true"
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-audio', className)}
+      data-slot="dot-audio"
+      data-config={config}
+    />
+  )
+}
+
+export interface DotPhysicsProps extends ComponentPropsWithoutRef<'div'> {
+  /** JSON scene or project settings. */
+  config?: string
+}
+
+/** Moves particles in response to pointer forces. */
+export const DotPhysics = ({ className, config, ...props }: DotPhysicsProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      aria-hidden="true"
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-physics', className)}
+      data-slot="dot-physics"
+      data-config={config}
+    />
+  )
+}
+
+export interface DotIllustrationProps extends ComponentPropsWithoutRef<'div'> {
+  /** JSON scene or project settings. */
+  config?: string
+}
+
+/** Draws a reusable dotted illustration. */
+export const DotIllustration = ({ className, config, ...props }: DotIllustrationProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      aria-hidden="true"
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-illustration', className)}
+      data-slot="dot-illustration"
+      data-config={config}
+    />
+  )
+}
+
+export interface DotGradientProps extends ComponentPropsWithoutRef<'div'> {
+  /** JSON scene or project settings. */
+  config?: string
+}
+
+/** Blends color stops through a moving dot field. */
+export const DotGradient = ({ className, config, ...props }: DotGradientProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      aria-hidden="true"
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-gradient', className)}
+      data-slot="dot-gradient"
+      data-config={config}
+    />
+  )
+}
+
+export interface DotSignatureProps extends ComponentPropsWithoutRef<'div'> {
+  /** JSON scene or project settings. */
+  config?: string
+}
+
+/** Captures handwriting as a dotted trace. */
+export const DotSignature = ({ className, config, tabIndex = 0, ...props }: DotSignatureProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      role="application"
+      tabIndex={tabIndex}
+      aria-label="Signature"
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-signature', className)}
+      data-slot="dot-signature"
+      data-config={config}
+    />
+  )
+}
+
+export interface AnimationTimelineProps extends ComponentPropsWithoutRef<'div'> {
+  children?: ComponentPropsWithoutRef<'div'>['children']
+}
+
+/** Arranges draggable scenes along a playback range. */
+export const AnimationTimeline = ({ className, ...props }: AnimationTimelineProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-animation-timeline', className)}
+      data-slot="animation-timeline"
+    />
+  )
+}
+
+export interface KeyframeEditorProps extends ComponentPropsWithoutRef<'div'> {
+  children?: ComponentPropsWithoutRef<'div'>['children']
+}
+
+/** Positions the playback position among property keyframes. */
+export const KeyframeEditor = ({ className, ...props }: KeyframeEditorProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-keyframe-editor', className)}
+      data-slot="keyframe-editor"
+    />
+  )
+}
+
+export interface GradientEditorProps extends ComponentPropsWithoutRef<'div'> {
+  children?: ComponentPropsWithoutRef<'div'>['children']
+}
+
+/** Previews a gradient from editable color stops. */
+export const GradientEditor = ({ className, ...props }: GradientEditorProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-gradient-editor', className)}
+      data-slot="gradient-editor"
+    />
+  )
+}
+
+export interface CanvasToolbarProps extends ComponentPropsWithoutRef<'div'> {
+  children?: ComponentPropsWithoutRef<'div'>['children']
+}
+
+/** Groups canvas actions with arrow key navigation. */
+export const CanvasToolbar = ({ className, ...props }: CanvasToolbarProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div {...props} ref={ref} className={composeClassName('ui-canvas-toolbar', className)} data-slot="canvas-toolbar" />
+  )
+}
+
+export interface PresetGalleryProps extends ComponentPropsWithoutRef<'div'> {
+  children?: ComponentPropsWithoutRef<'div'>['children']
+}
+
+/** Filters a collection of selectable visual presets. */
+export const PresetGallery = ({ className, ...props }: PresetGalleryProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useDots(ref, 'bindLumenDotEffect')
+  return (
+    <div {...props} ref={ref} className={composeClassName('ui-preset-gallery', className)} data-slot="preset-gallery" />
+  )
+}
+
 export interface DotSpectrumProps extends ComponentPropsWithoutRef<'div'> {
   /** Motion multiplier, from 0.25 to 2. */
   speed?: number

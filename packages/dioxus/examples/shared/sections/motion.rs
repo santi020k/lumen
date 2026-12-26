@@ -194,6 +194,19 @@ fn Dots() -> Element {
         DotScramble { text: "Hello" }
         DotTicker { text: "Design · Build · Share ·" }
         DotTypography { text: "Hello world" }
+        DotScene { }
+        DotSequence { }
+        DotGeometry { }
+        DotAudio { }
+        DotPhysics { }
+        DotIllustration { }
+        DotGradient { }
+        DotSignature { }
+        AnimationTimeline { "Editor" }
+        KeyframeEditor { "Editor" }
+        GradientEditor { "Editor" }
+        CanvasToolbar { "Editor" }
+        PresetGallery { "Editor" }
         DotSpectrum { speed: 1.5 }
         DotTrail { path: "M4 73C19 73 17 15 40 24S56 94 78 52L96 19" }
         div { style: "position: relative; display: flex; gap: 96px; align-items: center;",

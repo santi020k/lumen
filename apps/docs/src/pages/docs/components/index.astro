@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   DotCounter,
+  DotIllustration,
   DotPageTransition,
   DotTypography,
   Empty,
@@ -29,6 +30,16 @@ import { toSlug } from '../../../lib/routes'
 
 const componentThumbnails = new Set<string>(componentThumbnailSlugs)
 
+const art: Record<string, string> = {
+  Actions: 'heart',
+  Brand: 'palette',
+  'Data display': 'dashboard',
+  Feedback: 'wave',
+  Forms: 'book',
+  Layout: 'layers',
+  Navigation: 'globe',
+  Overlays: 'phone'
+}
 const categoryDescriptions: Record<string, string> = {
   Actions: 'Buttons, toggles, and controls that help people take action.',
   Brand: 'Expressive primitives for bringing the Lumen identity into a product.',
@@ -127,6 +138,10 @@ const glassCount = componentDocs.filter(component => component.glass).length
             <div>
               <p>{components.length} components</p>
               <h2 id={`${categoryId(category)}-title`}><DotTypography class="category-title" text={category} /></h2>
+            </div>
+            <div class="category-remix" data-remixable>
+              <DotIllustration data-small-art data-site-art={art[category]} />
+              <Link href="/dots" data-remix-art aria-label={`Remix the ${category} illustration in Studio`} title="Remix in Studio"><Icon name="sliders-horizontal" size="sm" decorative /></Link>
             </div>
             <p>{categoryDescriptions[category]}</p>
           </div>
@@ -1076,4 +1091,17 @@ const glassCount = componentDocs.filter(component => component.glass).length
       padding-right: 1rem;
     }
   }
+</style>
+
+<style>
+ .components-section__heading{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .components-section__heading > p {grid-column:1/-1}
+ .category-remix{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
+ .category-remix :global(.ui-dot-illustration){height:5rem;width:6.4rem}
+ .category-remix :global(a){display:grid;place-items:center;color:hsl(var(--ink-soft));width:2.75rem;height:2.75rem;border-radius:50%}
+ @media(max-width:32rem){
+  .category-remix :global(.ui-dot-illustration){height:3.45rem;width:3.45rem}
+  .category-remix{gap:0}
+ }
+ .category-remix :global(a:hover){color:hsl(var(--brand));background:hsl(var(--brand-soft))}
 </style>

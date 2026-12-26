@@ -10,6 +10,7 @@ import {
   moveDotShapeDot,
   pushDotShape
 } from './dot-model.js'
+import { mountDotEditor } from './dot-mount.js'
 import { normalizeLumenDotCount } from './dot-options.js'
 
 export const maskFrom = (context: CanvasRenderingContext2D, width: number, height: number): DotMask | undefined => {
@@ -83,6 +84,7 @@ export const loadSvg = async (svg: SVGSVGElement): Promise<HTMLImageElement> => 
  * assistive technology, search and copying. Changing it sends the same dots to the new shape.
  */
 export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
+  if (root.hasAttribute('data-composition')) return mountDotEditor(root, true)
   const random = createDotRandom(11)
   let age = 0
   let dots: DotShapeDot[] = []

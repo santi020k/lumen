@@ -29,6 +29,8 @@ import ChartUsageDetails from './ChartUsageDetails.astro'
 import CodeBlock from './CodeBlock.astro'
 import CommunityFeedback from './CommunityFeedback.astro'
 import DeviceFrameUsage from './DeviceFrameUsage.astro'
+import { encodeScenes } from '../lib/dot-studio-scenes'
+import { motionScenes, sceneFromArt } from '../lib/studio-presets'
 import DocsActionLink from './DocsActionLink.astro'
 import DocsReferenceTable from './DocsReferenceTable.astro'
 import FrameworkExample from './FrameworkExample.astro'
@@ -163,6 +165,22 @@ export function HeroImage() {
     />
   )
 }`
+const remix: Record<string, string> = {
+  DotSequence: encodeScenes(motionScenes()),
+  DotScene: '#mode=field',
+  DotField: '#mode=field&pattern=knot',
+  DotSpectrum: '#mode=field',
+  DotText: '#mode=text',
+  DotAudio: '#mode=audio',
+  DotSignature: '#mode=signature',
+  DotImage: '#mode=image',
+  DotDrawing: '#mode=draw',
+  DotGeometry: encodeScenes([sceneFromArt({ pattern: 'torus' })]),
+  DotGradient: encodeScenes([sceneFromArt({ pattern: 'aurora' })]),
+  DotPhysics: encodeScenes([sceneFromArt({ pattern: 'sphere', gesture: 'repel', turbulence: 0.45 })]),
+  DotIllustration: encodeScenes([sceneFromArt({ pattern: 'dashboard' })])
+}
+const studioLink = remix[component.name]
 ---
 
 <DocsLayout
@@ -246,6 +264,7 @@ undefined}
       </div>
     </header>
 
+    {studioLink && <p><Link href={`/dots${studioLink}`}>Remix in Studio ↗</Link></p>}
     {component.name === 'DotField' && <p><Link href="/docs/motion-playground#dots">Open the dot playground</Link> to adjust pattern, density, color, speed and pointer interaction.</p>}
     {component.name === 'WorldMap' && <p>Explore <Link href="/docs/web/world-map">navigation guidance</Link> and <Link href="/docs/web/world-map/destinations">regional destination examples</Link>.</p>}
     {chartGuide && (

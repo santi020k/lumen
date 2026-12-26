@@ -198,42 +198,68 @@ import {
   lumenDotTextElementConfig
 } from './components/dot-art.js'
 import {
+  LumenAnimationTimelineElement as GranularLumenAnimationTimelineElement,
+  LumenCanvasToolbarElement as GranularLumenCanvasToolbarElement,
+  LumenDotAudioElement as GranularLumenDotAudioElement,
   LumenDotBorderElement as GranularLumenDotBorderElement,
   LumenDotBurstElement as GranularLumenDotBurstElement,
   LumenDotConstellationElement as GranularLumenDotConstellationElement,
   LumenDotCounterElement as GranularLumenDotCounterElement,
   LumenDotDissolveElement as GranularLumenDotDissolveElement,
   LumenDotDrawingElement as GranularLumenDotDrawingElement,
+  LumenDotGeometryElement as GranularLumenDotGeometryElement,
+  LumenDotGradientElement as GranularLumenDotGradientElement,
+  LumenDotIllustrationElement as GranularLumenDotIllustrationElement,
   LumenDotMagnetElement as GranularLumenDotMagnetElement,
   LumenDotPageTransitionElement as GranularLumenDotPageTransitionElement,
+  LumenDotPhysicsElement as GranularLumenDotPhysicsElement,
   LumenDotPosterElement as GranularLumenDotPosterElement,
   LumenDotReadingProgressElement as GranularLumenDotReadingProgressElement,
   LumenDotRevealElement as GranularLumenDotRevealElement,
+  LumenDotSceneElement as GranularLumenDotSceneElement,
   LumenDotScrambleElement as GranularLumenDotScrambleElement,
   LumenDotScrollElement as GranularLumenDotScrollElement,
+  LumenDotSequenceElement as GranularLumenDotSequenceElement,
+  LumenDotSignatureElement as GranularLumenDotSignatureElement,
   LumenDotSpectrumElement as GranularLumenDotSpectrumElement,
   LumenDotTickerElement as GranularLumenDotTickerElement,
   LumenDotTrailElement as GranularLumenDotTrailElement,
   LumenDotTransitionElement as GranularLumenDotTransitionElement,
   LumenDotTypographyElement as GranularLumenDotTypographyElement,
+  LumenGradientEditorElement as GranularLumenGradientEditorElement,
+  LumenKeyframeEditorElement as GranularLumenKeyframeEditorElement,
+  LumenPresetGalleryElement as GranularLumenPresetGalleryElement,
+  lumenAnimationTimelineElementConfig,
+  lumenCanvasToolbarElementConfig,
+  lumenDotAudioElementConfig,
   lumenDotBorderElementConfig,
   lumenDotBurstElementConfig,
   lumenDotConstellationElementConfig,
   lumenDotCounterElementConfig,
   lumenDotDissolveElementConfig,
   lumenDotDrawingElementConfig,
+  lumenDotGeometryElementConfig,
+  lumenDotGradientElementConfig,
+  lumenDotIllustrationElementConfig,
   lumenDotMagnetElementConfig,
   lumenDotPageTransitionElementConfig,
+  lumenDotPhysicsElementConfig,
   lumenDotPosterElementConfig,
   lumenDotReadingProgressElementConfig,
   lumenDotRevealElementConfig,
+  lumenDotSceneElementConfig,
   lumenDotScrambleElementConfig,
   lumenDotScrollElementConfig,
+  lumenDotSequenceElementConfig,
+  lumenDotSignatureElementConfig,
   lumenDotSpectrumElementConfig,
   lumenDotTickerElementConfig,
   lumenDotTrailElementConfig,
   lumenDotTransitionElementConfig,
-  lumenDotTypographyElementConfig
+  lumenDotTypographyElementConfig,
+  lumenGradientEditorElementConfig,
+  lumenKeyframeEditorElementConfig,
+  lumenPresetGalleryElementConfig
 } from './components/dot-effects.js'
 import {
   LumenDotChartElement as GranularLumenDotChartElement,
@@ -1441,6 +1467,19 @@ const elementConfigs = {
   DotScramble: lumenDotScrambleElementConfig,
   DotTicker: lumenDotTickerElementConfig,
   DotTypography: lumenDotTypographyElementConfig,
+  DotScene: lumenDotSceneElementConfig,
+  DotSequence: lumenDotSequenceElementConfig,
+  DotGeometry: lumenDotGeometryElementConfig,
+  DotAudio: lumenDotAudioElementConfig,
+  DotPhysics: lumenDotPhysicsElementConfig,
+  DotIllustration: lumenDotIllustrationElementConfig,
+  DotGradient: lumenDotGradientElementConfig,
+  DotSignature: lumenDotSignatureElementConfig,
+  AnimationTimeline: lumenAnimationTimelineElementConfig,
+  KeyframeEditor: lumenKeyframeEditorElementConfig,
+  GradientEditor: lumenGradientEditorElementConfig,
+  CanvasToolbar: lumenCanvasToolbarElementConfig,
+  PresetGallery: lumenPresetGalleryElementConfig,
   DotSpectrum: lumenDotSpectrumElementConfig,
   DotTrail: lumenDotTrailElementConfig,
   DotTransition: lumenDotTransitionElementConfig,
@@ -12462,6 +12501,19 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DotScramble: GranularLumenDotScrambleElement,
   DotTicker: GranularLumenDotTickerElement,
   DotTypography: GranularLumenDotTypographyElement,
+  DotScene: GranularLumenDotSceneElement,
+  DotSequence: GranularLumenDotSequenceElement,
+  DotGeometry: GranularLumenDotGeometryElement,
+  DotAudio: GranularLumenDotAudioElement,
+  DotPhysics: GranularLumenDotPhysicsElement,
+  DotIllustration: GranularLumenDotIllustrationElement,
+  DotGradient: GranularLumenDotGradientElement,
+  DotSignature: GranularLumenDotSignatureElement,
+  AnimationTimeline: GranularLumenAnimationTimelineElement,
+  KeyframeEditor: GranularLumenKeyframeEditorElement,
+  GradientEditor: GranularLumenGradientEditorElement,
+  CanvasToolbar: GranularLumenCanvasToolbarElement,
+  PresetGallery: GranularLumenPresetGalleryElement,
   DotSpectrum: GranularLumenDotSpectrumElement,
   DotTrail: GranularLumenDotTrailElement,
   DotTransition: GranularLumenDotTransitionElement,
@@ -12861,6 +12913,19 @@ export const LumenDotRevealElement = GranularLumenDotRevealElement
 export const LumenDotScrambleElement = GranularLumenDotScrambleElement
 export const LumenDotTickerElement = GranularLumenDotTickerElement
 export const LumenDotTypographyElement = GranularLumenDotTypographyElement
+export const LumenDotSceneElement = GranularLumenDotSceneElement
+export const LumenDotSequenceElement = GranularLumenDotSequenceElement
+export const LumenDotGeometryElement = GranularLumenDotGeometryElement
+export const LumenDotAudioElement = GranularLumenDotAudioElement
+export const LumenDotPhysicsElement = GranularLumenDotPhysicsElement
+export const LumenDotIllustrationElement = GranularLumenDotIllustrationElement
+export const LumenDotGradientElement = GranularLumenDotGradientElement
+export const LumenDotSignatureElement = GranularLumenDotSignatureElement
+export const LumenAnimationTimelineElement = GranularLumenAnimationTimelineElement
+export const LumenKeyframeEditorElement = GranularLumenKeyframeEditorElement
+export const LumenGradientEditorElement = GranularLumenGradientEditorElement
+export const LumenCanvasToolbarElement = GranularLumenCanvasToolbarElement
+export const LumenPresetGalleryElement = GranularLumenPresetGalleryElement
 export const LumenDotSpectrumElement = GranularLumenDotSpectrumElement
 export const LumenDotTrailElement = GranularLumenDotTrailElement
 export const LumenDotTransitionElement = GranularLumenDotTransitionElement

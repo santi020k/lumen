@@ -26220,3 +26220,79 @@
     outline: none;
   }
 }
+
+@layer lumen.components {
+  .ui-dot-scene,
+  .ui-dot-sequence,
+  .ui-dot-geometry,
+  .ui-dot-audio,
+  .ui-dot-physics,
+  .ui-dot-illustration,
+  .ui-dot-gradient,
+  .ui-dot-signature {
+    display: block;
+    position: relative;
+    min-inline-size: 0;
+    width: 100%;
+    height: var(--ui-dot-height, 15rem);
+    overflow: clip;
+  }
+  .ui-dot-scene > canvas,
+  .ui-dot-sequence > canvas,
+  .ui-dot-geometry > canvas,
+  .ui-dot-audio > canvas,
+  .ui-dot-physics > canvas,
+  .ui-dot-illustration > canvas,
+  .ui-dot-gradient > canvas,
+  .ui-dot-signature > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .ui-dot-signature {
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .ui-dot-signature:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+  .ui-animation-timeline,
+  .ui-keyframe-editor,
+  .ui-gradient-editor,
+  .ui-preset-gallery,
+  .ui-canvas-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .ui-animation-timeline [data-scene] {
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+  }
+  .ui-animation-timeline [data-scene]:active {
+    cursor: grabbing;
+    z-index: 1;
+  }
+  .ui-gradient-editor::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 0.5rem;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-gradient-preview, linear-gradient(90deg, hsl(var(--brand)), hsl(var(--accent))));
+  }
+  .ui-keyframe-editor {
+    padding-block: 0.75rem;
+    background:
+      linear-gradient(to right, hsl(var(--brand)) var(--ui-position, 0%), hsl(var(--line)) 0) bottom / 100% 2px
+      no-repeat;
+  }
+  .ui-preset-gallery [hidden] {
+    display: none;
+  }
+}

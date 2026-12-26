@@ -165,6 +165,10 @@
       "types": "./dist/dot-model.d.ts",
       "import": "./dist/dot-model.js"
     },
+    "./dot-studio": {
+      "types": "./dist/dot-studio.d.ts",
+      "import": "./dist/dot-studio.js"
+    },
     "./dots": {
       "types": "./dist/dots.d.ts",
       "import": "./dist/dots.js"

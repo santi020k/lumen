@@ -335,6 +335,136 @@ rsx! {
 }
 ```
 
+## DotScene
+
+Combines multiple particle layers on one responsive canvas. Supply a scenes array and up to three background layers in config.
+
+```rust
+rsx! {
+    DotScene { }
+}
+```
+
+## DotSequence
+
+Moves particles between a sequence of shapes, words and images. Use scenes with playback set to loop, once, reverse or ping-pong.
+
+```rust
+rsx! {
+    DotSequence { }
+}
+```
+
+## DotGeometry
+
+Projects rotating three-dimensional shapes into dots. Set pattern to torus, sphere, helix, terrain or galaxy.
+
+```rust
+rsx! {
+    DotGeometry { }
+}
+```
+
+## DotAudio
+
+Paints a particle wave from audio levels. Supply levels between zero and one and seconds equal to the recording length.
+
+```rust
+rsx! {
+    DotAudio { }
+}
+```
+
+## DotPhysics
+
+Moves particles in response to pointer forces. Choose ripple, magnet, repel, explode, swirl or attract with gesture.
+
+```rust
+rsx! {
+    DotPhysics { }
+}
+```
+
+## DotIllustration
+
+Draws a reusable dotted illustration. Choose dashboard, phone, code, book, palette or layers with pattern.
+
+```rust
+rsx! {
+    DotIllustration { }
+}
+```
+
+## DotGradient
+
+Blends color stops through a moving dot field. Give colors an array of two to six hexadecimal colors.
+
+```rust
+rsx! {
+    DotGradient { }
+}
+```
+
+## DotSignature
+
+Captures handwriting as a dotted trace. Draw with a pointer or provide text in config. Delete clears the trace.
+
+```rust
+rsx! {
+    DotSignature { }
+}
+```
+
+## AnimationTimeline
+
+Arranges draggable scenes along a playback range. Use data-scene on numbered buttons. Alt and the arrow keys request a move.
+
+```rust
+rsx! {
+    AnimationTimeline { "Editor" }
+}
+```
+
+## KeyframeEditor
+
+Positions the playback position among property keyframes. Supply a range and buttons for the saved property values.
+
+```rust
+rsx! {
+    KeyframeEditor { "Editor" }
+}
+```
+
+## GradientEditor
+
+Previews a gradient from editable color stops. Place labeled color pickers inside to update the live preview.
+
+```rust
+rsx! {
+    GradientEditor { "Editor" }
+}
+```
+
+## CanvasToolbar
+
+Groups canvas actions with arrow key navigation. Give each action a name and use Home or End to move between actions.
+
+```rust
+rsx! {
+    CanvasToolbar { "Editor" }
+}
+```
+
+## PresetGallery
+
+Filters a collection of selectable visual presets. Use a search input followed by buttons marked with data-preset.
+
+```rust
+rsx! {
+    PresetGallery { "Editor" }
+}
+```
+
 ## DotSpectrum
 
 Draws a flowing ribbon of dots in a gradient of theme colors. Place this decorative wave away from reading text. DotField supports a quiet zone behind content.

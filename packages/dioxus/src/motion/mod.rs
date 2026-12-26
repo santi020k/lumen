@@ -66,6 +66,13 @@ pub use dot_status::{
 };
 pub use dot_wave::{DotWave, DotWaveLabels, DotWavePreload, DotWaveProps};
 pub use dots::{
+    AnimationTimeline, AnimationTimelineProps, CanvasToolbar, CanvasToolbarProps, DotAudio,
+    DotAudioProps, DotGeometry, DotGeometryProps, DotGradient, DotGradientProps, DotIllustration,
+    DotIllustrationProps, DotPhysics, DotPhysicsProps, DotScene, DotSceneProps, DotSequence,
+    DotSequenceProps, DotSignature, DotSignatureProps, GradientEditor, GradientEditorProps,
+    KeyframeEditor, KeyframeEditorProps, PresetGallery, PresetGalleryProps,
+};
+pub use dots::{
     DotBorder, DotBorderProps, DotBurst, DotBurstProps, DotConstellation, DotConstellationProps,
     DotCounter, DotCounterProps, DotCursor, DotCursorProps, DotDensity, DotDissolve,
     DotDissolveProps, DotDrawing, DotDrawingProps, DotField, DotFieldPattern, DotFieldProps,

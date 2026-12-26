@@ -336,7 +336,9 @@ export const bindLumenDotImage = (root: HTMLElement): (() => void) => {
     }
   }
 
-  const layer = createDotLayer(root, scene)
+  const layer = createDotLayer(root, scene, {
+    ripple: { area: root, enabled: () => root.hasAttribute('data-interactive') }
+  })
 
   if (!layer) return () => undefined
 

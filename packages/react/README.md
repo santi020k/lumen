@@ -2046,6 +2046,12 @@ for moving text. Wrap a preview in `DotReveal` or `DotDissolve`. Give each `DotP
 [dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
+For a layered canvas or particle sequence, pass a JSON `config` to `DotScene` or `DotSequence`.
+The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
+covers geometry, audio levels, signatures, gestures, timelines and keyframes.
+Set `data-composition` with `data-config` on `DotText` or `DotMorph` to draw sampled lettering or
+marks with the same renderer. On `DotDrawing`, `data-brush` selects `paint`, `erase` or `auto`.
+
 Use `DotSpectrum` for a ribbon of color, `DotTrail` for a path and `DotScroll` for changing
 outlines. Wrap actions with `DotBorder` or `DotBurst` and changing content with `DotTransition`.
 `DotConstellation` groups links or buttons by `data-dot-group`. `DotDrawing` emits
