@@ -4,7 +4,7 @@
 import type { NativeFormControl } from './form-dom.js'
 import type { LumenFormErrors } from './forms.js'
 
-export interface FormRuleRun {
+interface FormRuleRun {
   /** Controls whose message from the validator appeared, changed or went away. */
   changed: NativeFormControl[]
   /** Errors the previous run reported without a control to show them, and this one didn't. */

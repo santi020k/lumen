@@ -14,7 +14,7 @@ const arrivalSeconds = 2.1
 /** Dots along a route for each radian it covers. */
 const routeDensity = 46
 
-export interface GlobePoint {
+interface GlobePoint {
   x: number
   y: number
   z: number
@@ -53,7 +53,7 @@ const toPoint = (longitude: number, latitude: number): GlobePoint => ({
 })
 
 /** Turns the generated run lengths back into one point for each dot on land. */
-export const readDotGlobeLand = (): LandDot[] => {
+const readDotGlobeLand = (): LandDot[] => {
   const random = createDotRandom(11)
   const { north, rows, step } = dotGlobeLand
   const dots: LandDot[] = []
@@ -88,7 +88,7 @@ export const readDotGlobeLand = (): LandDot[] => {
 }
 
 /** A point on the great circle between two places, lifted off the ground in the middle. */
-export const pointOnDotGlobeRoute = (from: GlobePoint, to: GlobePoint, angle: number, progress: number): GlobePoint => {
+const pointOnDotGlobeRoute = (from: GlobePoint, to: GlobePoint, angle: number, progress: number): GlobePoint => {
   const spread = Math.max(1e-6, Math.sin(angle))
   const start = Math.sin((1 - progress) * angle) / spread
   const end = Math.sin(progress * angle) / spread

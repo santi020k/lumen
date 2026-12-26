@@ -26,7 +26,7 @@ interface ImagePaint {
 }
 
 /** Cell size of the halftone; small pictures keep enough cells to stay readable. */
-export const dotImageGap = (width: number): number => clampDot(width / 150, 5, 9)
+const dotImageGap = (width: number): number => clampDot(width / 150, 5, 9)
 
 /** Whether dots sit on a dark page, read from the `hsl(h s% l%)` the layer resolves for the canvas token. */
 export const isDarkDotCanvas = (color: string): boolean =>

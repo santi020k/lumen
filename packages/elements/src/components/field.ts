@@ -1,11 +1,5 @@
 import { createId } from '../editorial-behaviors.js'
-import {
-  defineLumenElement,
-  glassAttributeClasses,
-  type LumenCustomElementRegistry,
-  LumenElement,
-  type LumenElementConfig
-} from '../element-base.js'
+import { glassAttributeClasses, LumenElement, type LumenElementConfig } from '../element-base.js'
 import { readLumenTextAttribute, whenLumenChildrenParsed } from '../parse-ready.js'
 
 export const lumenFieldElementConfig = {
@@ -320,8 +314,4 @@ export class LumenFieldElement extends LumenElement {
 
     this.#observe(true)
   }
-}
-
-export const defineLumenField = (registry?: LumenCustomElementRegistry): void => {
-  defineLumenElement(lumenFieldElementConfig, LumenFieldElement, registry)
 }
