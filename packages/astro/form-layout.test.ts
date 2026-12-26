@@ -20,13 +20,24 @@ const isAstroComponent = (value: unknown): value is AstroComponent =>
   typeof value === 'function' && Reflect.get(value, 'isAstroComponentFactory') === true
 
 const astroRequire = createRequire(createRequire(import.meta.url).resolve('astro/package.json'))
-const names = ['ChoiceList', 'Field', 'FieldGroup', 'Form', 'FormActions', 'FormSection', 'RadioCard'] as const
+// Field imports FieldError and Label, so those two compile first.
+const names = [
+  'FieldError',
+  'Label',
+  'Field',
+  'ChoiceList',
+  'FieldGroup',
+  'Form',
+  'FormActions',
+  'FormSection',
+  'RadioCard'
+] as const
 
 let directory: string
 let container: AstroContainer
 const components = new Map<string, AstroComponent>()
 
-/** Compiles a component into the temporary directory; stylesheets don't affect markup. */
+/** Compiles a component next to its compiled siblings; stylesheets don't affect markup. */
 const compile = async (compiler: CompilerModule, name: string): Promise<AstroComponent> => {
   const filename = new URL(`./components/${name}.astro`, import.meta.url).pathname
   const { code } = compiler.transform(await readFile(filename, 'utf8'), {
@@ -41,6 +52,7 @@ const compile = async (compiler: CompilerModule, name: string): Promise<AstroCom
     path,
     code
       .replaceAll(/^import ['"][^'"]+\.css['"];?$/gmu, '')
+      .replaceAll(/\bfrom\s+(['"])\.\/([A-Za-z]+)\.astro\1/gu, "from './$2.ts'")
       .replaceAll('../internal/render-id', new URL('./internal/render-id.ts', import.meta.url).href)
   )
 
