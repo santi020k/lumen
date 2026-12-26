@@ -52,19 +52,27 @@ test('loading buttons keep their height and label and cannot resubmit', async ({
   await page.getByRole('dialog', { name: 'Report settings', exact: true }).evaluate(async dialog => {
     await Promise.all(dialog.getAnimations().map(animation => animation.finished))
   })
-  const before = await save.boundingBox()
+  // Measure layout independently of the press transform and spinner rotation.
+  const buttonSize = () =>
+    save.evaluate(element => {
+      const { height, width } = getComputedStyle(element)
+
+      return { height, width: Number.parseFloat(width) }
+    })
+
+  const before = await buttonSize()
   await save.click()
   await expect(save).toBeDisabled()
   await expect(save).toHaveAttribute('aria-busy', 'true')
-  const after = await save.boundingBox()
+  const after = await buttonSize()
   // v6 loading buttons keep their label and add the spinner beside it: the height holds and the width
   // grows only by the spinner and its gap.
   const spinnerSpace = await save.evaluate(element => {
     const spinner = element.querySelector(':scope > .ui-spinner')
     if (!spinner) throw new Error('Expected a loading spinner')
-    return spinner.getBoundingClientRect().width + Number.parseFloat(getComputedStyle(element).columnGap)
+    return Number.parseFloat(getComputedStyle(spinner).width) + Number.parseFloat(getComputedStyle(element).columnGap)
   })
-  expect(after?.height).toBe(before?.height)
-  expect((after?.width ?? 0) - (before?.width ?? 0)).toBeCloseTo(spinnerSpace, 1)
+  expect(after.height).toBe(before.height)
+  expect(after.width - before.width).toBeCloseTo(spinnerSpace, 1)
   await expect(save).toContainText('Save report')
 })

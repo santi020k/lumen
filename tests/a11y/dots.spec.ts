@@ -109,7 +109,10 @@ test('Dot Studio restores a keyboard sketch from a bounded preset with motion re
   await expect(mark).toHaveAttribute('d', path)
   await expect(studio.locator('[data-art="mark"]')).toBeVisible()
   await studio.getByRole('button', { name: 'Keep drawing' }).click()
+  await expect(pad.locator('canvas')).toBeAttached()
+  await expect(pad).toHaveAttribute('data-value', cells)
   await pad.press('Delete')
+  await expect(pad).toHaveAttribute('data-value', '')
   await expect(studio.getByRole('button', { name: 'Animate drawing' })).toBeDisabled()
 })
 
@@ -725,7 +728,10 @@ test('the font sampler follows typed text and keyboard selection with reduced mo
 test('icon previews use the focused icon and can be dismissed', async ({ page }) => {
   await page.goto('/docs/icons')
   const icon = page.locator('[data-icon-name]').first()
+  await expect(page.locator('[data-icon-catalog]').first()).toHaveAttribute('data-icon-catalog-ready', 'true')
   await icon.scrollIntoViewIfNeeded()
+  // Scrolling dismisses previews. Let the scroll event finish before starting keyboard navigation.
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => { resolve(); })))
   await icon.focus()
   const lens = page.locator('[data-icon-lens]').first()
   await expect(lens).toBeVisible()
