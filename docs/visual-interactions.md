@@ -167,8 +167,17 @@ ignores touch and reduced motion, and never takes clicks from the content undern
 ### Interactive dots
 
 [Dot Studio](https://lumen.santi020k.com/dots) previews patterns, words, drawings and SVG silhouettes.
-SVG files stay on the device. Sharing a preset copies a link with the text or a 36 × 36 grid of
-cells in the fragment. Only share a link if you want its recipient to see that content.
+Choose **Add scene** to duplicate the current scene and edit its source. Each of the six possible
+scenes has its own fade, wipe or zoom and transition duration. **Play** runs the sequence once.
+With reduced motion or motion paused, **Next** advances one scene at a time. Copying code uses the selected scene. Sharing a
+preset includes all scenes, including their text and 36 × 36 drawing grids, in the URL fragment.
+The original SVG file stays on the device.
+
+**PNG** captures the visible frame. If the canvas has stopped drawing off screen, it saves a
+settled frame instead. **SVG** exports a transparent vector, **Social card** renders a 1200 × 630
+PNG on the dark stage, and **Print** prints the selected scene. Text in a static SVG uses a system
+font, so its letter shapes can vary. Decorative fields and ribbons thin out when rendering
+slows down. The pause setting restores full detail. Data drawings keep every item.
 
 - Wrap an action in `DotBorder` for hover and focus or `DotBurst` for activation. Keep the
   action's own focus and success feedback.

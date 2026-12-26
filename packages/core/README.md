@@ -1010,6 +1010,17 @@ and loads the behavior for DotBorder, DotBurst, DotConstellation, DotDrawing, Do
 DotSpectrum, DotTrail or DotTransition. Call the returned function when removing the root.
 `createLumenDotDrawingPath(value)` converts saved drawing cells into a filled 36 × 36 SVG path.
 
+Use `renderLumenDotSnapshot` for a standalone SVG in a printed document or social image.
+It runs without a DOM. Supply a DotDrawing value in `cells`, a short `word`, or a `pattern`
+(`spectrum`, `knot`, `wave` or `orbit`), in that order of precedence. The default is a transparent
+1200 × 630 image. Set `background: true` for the dark studio background. Static text uses system fonts.
+
+```ts
+import { renderLumenDotSnapshot } from '@santi020k/lumen-core'
+
+const svg = renderLumenDotSnapshot({ background: true, pattern: 'knot', label: 'A trefoil' })
+```
+
 `@santi020k/lumen-core/dots` holds the canvas controllers behind DotCursor, DotField, DotShape,
 DotMorph, DotText, DotSurface,
 DotVeil, DotImage, DotProgress, DotGlobe, DotFlow, DotChart, DotWave, a SecretValue with `dots` and the

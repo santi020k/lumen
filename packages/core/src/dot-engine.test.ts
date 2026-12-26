@@ -1,0 +1,395 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, test as it, type MockInstance, vi } from 'vitest'
+import { DotDetail, dotDetailWeight, minDotDetail } from './dot-clock.js'
+import { bindLumenDotEffect } from './dot-effects.js'
+import { DotBatch } from './dot-engine.js'
+import { bindLumenDotField } from './dot-field.js'
+
+const indices = Array.from({ length: 4000 }, (_, index) => index)
+
+/** Feeds a governor frames of a given cost and interval, as a 25 fps loop would. */
+const feed = (
+  governor: DotDetail,
+  seconds: number,
+  frame: (detail: number) => { cost: number; interval: number }
+): number[] => {
+  const targets: number[] = []
+
+  for (let time = 0; time < seconds; time += 0.04) {
+    const { cost, interval } = frame(governor.detail)
+
+    governor.sample(cost, interval, 0.04)
+
+    targets.push(governor.target)
+  }
+
+  return targets
+}
+
+const changes = (targets: number[]): number =>
+  targets.filter((target, index) => target !== targets[index - 1]).length - 1
+
+describe('dot detail weight', () => {
+  it('keeps every dot at full detail', () => {
+    expect(indices.every(index => dotDetailWeight(1, index) === 1)).toBe(true)
+  })
+
+  it('keeps about the requested share of dots, spread across the indices', () => {
+    for (const detail of [0.72, 0.5, minDotDetail]) {
+      const drawn = indices.filter(index => dotDetailWeight(detail, index) > 0).length / indices.length
+
+      expect(drawn).toBeGreaterThan(detail - 0.04)
+      expect(drawn).toBeLessThan(detail + 0.16)
+
+      // Each half of the field thins evenly instead of emptying one side.
+      const firstHalf = indices.slice(0, 2000).filter(index => dotDetailWeight(detail, index) > 0).length / 2000
+
+      expect(Math.abs(firstHalf - drawn)).toBeLessThan(0.05)
+    }
+  })
+
+  it('fades dots continuously as detail changes', () => {
+    for (const index of indices.slice(0, 500)) {
+      let previous = dotDetailWeight(minDotDetail, index)
+
+      for (let detail = minDotDetail; detail <= 1; detail += 0.01) {
+        const weight = dotDetailWeight(detail, index)
+
+        expect(weight).toBeGreaterThanOrEqual(previous)
+        expect(weight - previous).toBeLessThanOrEqual(0.1)
+
+        previous = weight
+      }
+    }
+  })
+})
+
+describe('dot detail governor', () => {
+  it('stays at full detail while frames are cheap', () => {
+    const governor = new DotDetail()
+
+    feed(governor, 30, () => ({ cost: 2, interval: 16 }))
+
+    expect(governor.detail).toBe(1)
+  })
+
+  it('steps down one level at a time and never below the floor', () => {
+    const governor = new DotDetail()
+    const targets = feed(governor, 30, () => ({ cost: 20, interval: 16 }))
+
+    expect(new Set(targets)).toEqual(new Set([1, 0.72, 0.5, minDotDetail]))
+    expect(governor.detail).toBe(minDotDetail)
+  })
+
+  it('treats a slow page as slow even when the layer itself is cheap', () => {
+    const governor = new DotDetail()
+
+    feed(governor, 4, () => ({ cost: 1, interval: 70 }))
+
+    expect(governor.target).toBeLessThan(1)
+  })
+
+  it('eases the drawn detail instead of jumping', () => {
+    const governor = new DotDetail()
+    let previous = governor.detail
+    let largest = 0
+
+    for (let frame = 0; frame < 500; frame++) {
+      governor.sample(20, 16, 0.04)
+
+      largest = Math.max(largest, Math.abs(governor.detail - previous))
+
+      previous = governor.detail
+    }
+
+    expect(largest).toBeLessThan(0.03)
+  })
+
+  it('settles where work scales with detail, without oscillating', () => {
+    const governor = new DotDetail()
+    // 10 ms at full detail: over budget at 1 and 0.72, within it at 0.5.
+    const targets = feed(governor, 120, detail => ({ cost: 10 * detail, interval: 16 }))
+
+    expect(governor.target).toBe(0.5)
+    expect(changes(targets)).toBe(2)
+  })
+
+  it('recovers after a sustained margin and backs off after each reversal', () => {
+    const governor = new DotDetail()
+    // The page only stalls at full detail, which the cost projection can't foresee.
+    const targets = feed(governor, 180, detail => ({ cost: 1, interval: detail > 0.99 ? 70 : 16 }))
+    const raises = targets.flatMap((target, index) => {
+      const previous = targets[index - 1]
+
+      return previous !== undefined && target > previous ? [index * 0.04] : []
+    })
+
+    expect(raises.length).toBeGreaterThan(2)
+    expect(raises.length).toBeLessThanOrEqual(8)
+
+    const waits = raises.slice(1).map((time, index) => time - (raises[index] ?? 0))
+
+    for (const [index, wait] of waits.entries()) expect(wait).toBeGreaterThanOrEqual((waits[index - 1] ?? 0) - 0.1)
+
+    // Retries end up more than half a minute apart.
+    expect(waits.at(-1)).toBeGreaterThan(30)
+  })
+
+  it('returns to full detail once frames are cheap again', () => {
+    const governor = new DotDetail()
+
+    feed(governor, 10, () => ({ cost: 20, interval: 16 }))
+
+    expect(governor.target).toBe(minDotDetail)
+
+    feed(governor, 60, () => ({ cost: 0.5, interval: 16 }))
+
+    expect(governor.detail).toBe(1)
+  })
+
+  it('ignores still frames, first frames and gaps after a pause', () => {
+    const governor = new DotDetail()
+
+    for (let frame = 0; frame < 400; frame++) {
+      governor.sample(50, 16, 0)
+      governor.sample(50, 0, 0.04)
+      governor.sample(50, 900, 0.04)
+      governor.sample(Number.NaN, 16, 0.04)
+    }
+
+    expect(governor.detail).toBe(1)
+  })
+})
+
+/** The parts of a canvas the layers use; jsdom has none. */
+const createContext = () => ({
+  arc: vi.fn(),
+  canvas: { height: 200, width: 320 },
+  clearRect: vi.fn(),
+  fill: vi.fn(),
+  fillStyle: '',
+  globalAlpha: 1,
+  setTransform: vi.fn()
+})
+
+class FakePath {
+  arc = () => undefined
+  bezierCurveTo = () => undefined
+  moveTo = () => undefined
+}
+
+describe('adaptive decorative layers', () => {
+  let frames: FrameRequestCallback[] = []
+  let intersections: ((visible: boolean) => void)[] = []
+  let now = 1000
+  let workClock = 0
+  let frameCost = 0
+  let add: MockInstance<DotBatch['add']>
+
+  /** Runs the loop and returns how many dots each painted frame added. */
+  const run = (seconds: number): number[] => {
+    const counts: number[] = []
+
+    for (let elapsed = 0; elapsed < seconds && frames.length > 0; elapsed += 0.04) {
+      const pending = frames
+
+      frames = []
+
+      now += 40
+
+      add.mockClear()
+
+      for (const frame of pending) frame(now)
+
+      const drawn = add.mock.calls.length
+
+      if (drawn > 0) counts.push(drawn)
+    }
+
+    return counts
+  }
+
+  const show = (visible: boolean): void => {
+    for (const notify of intersections) notify(visible)
+  }
+
+  const mount = (html: string): HTMLElement => {
+    document.body.innerHTML = html
+
+    const root = document.body.firstElementChild
+
+    if (!(root instanceof HTMLElement)) throw new Error('The fixture needs one root element.')
+
+    return root
+  }
+
+  /** The arguments of every dot one still frame adds after reduced motion is switched on. */
+  const stillFrame = async (): Promise<unknown[][]> => {
+    add.mockClear()
+
+    document.documentElement.dataset.uiMotion = 'reduce'
+
+    await Promise.resolve()
+
+    return add.mock.calls.map(call => [...call])
+  }
+
+  beforeEach(() => {
+    frames = []
+    intersections = []
+    now = 1000
+    workClock = 0
+    frameCost = 0
+
+    const context = createContext()
+
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => context as unknown as RenderingContext)
+
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(320)
+
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(200)
+
+    // Every reading of the work clock advances it by the simulated cost of a frame.
+    for (const clock of new Set([performance, document.defaultView?.performance])) {
+      if (clock) vi.spyOn(clock, 'now').mockImplementation(() => (workClock += frameCost))
+    }
+
+    add = vi.spyOn(DotBatch.prototype, 'add')
+
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList
+
+    vi.stubGlobal('Path2D', FakePath)
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        disconnect = vi.fn()
+        observe = vi.fn()
+      }
+    )
+
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        disconnect = vi.fn()
+        observe = vi.fn()
+
+        constructor(callback: IntersectionObserverCallback) {
+          intersections.push(visible => {
+            callback(
+              [{ isIntersecting: visible } as IntersectionObserverEntry],
+              this as unknown as IntersectionObserver
+            )
+          })
+        }
+      }
+    )
+
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+
+    vi.stubGlobal('matchMedia', () => ({ addEventListener: vi.fn(), matches: false, removeEventListener: vi.fn() }))
+  })
+
+  afterEach(() => {
+    show(false)
+
+    run(1)
+
+    document.body.replaceChildren()
+
+    document.documentElement.removeAttribute('data-ui-motion')
+
+    Reflect.deleteProperty(Range.prototype, 'getClientRects')
+
+    vi.restoreAllMocks()
+
+    vi.unstubAllGlobals()
+  })
+
+  const fixtures = [
+    {
+      bind: bindLumenDotField,
+      html: '<div data-density="high"><span class="ui-dot-field__dots"></span></div>',
+      name: 'field'
+    },
+    { bind: bindLumenDotEffect, html: '<div data-slot="dot-spectrum"></div>', name: 'spectrum' }
+  ]
+
+  it.each(fixtures)('thins a slow $name smoothly and draws every dot again when fast', ({ bind, html }) => {
+    const cleanup = bind(mount(html))
+
+    show(true)
+
+    const full = run(1).at(-1) ?? 0
+
+    expect(full).toBeGreaterThan(100)
+
+    frameCost = 20
+
+    const slow = run(10)
+    const steps = slow.slice(1).map((count, index) => Math.abs(count - (slow[index] ?? 0)))
+
+    expect(slow.at(-1)).toBeLessThan(full * 0.6)
+    expect(slow.at(-1)).toBeGreaterThan(full * 0.25)
+    expect(Math.max(...steps)).toBeLessThan(full * 0.08)
+
+    frameCost = 0
+
+    expect(run(22).at(-1)).toBe(full)
+
+    cleanup()
+  })
+
+  it.each(fixtures)('draws the same complete still $name after slow frames', async ({ bind, html }) => {
+    const cleanup = bind(mount(html))
+
+    show(true)
+    run(0.5)
+
+    frameCost = 20
+
+    const slow = run(10).at(-1) ?? 0
+    const degraded = await stillFrame()
+
+    expect(degraded.length).toBeGreaterThan(slow * 1.8)
+
+    cleanup()
+    document.documentElement.removeAttribute('data-ui-motion')
+    frameCost = 0
+
+    const fresh = bind(mount(html))
+
+    show(true)
+    run(0.5)
+
+    expect(await stillFrame()).toEqual(degraded)
+
+    fresh()
+  })
+
+  it('keeps its detail level while off screen and draws nothing there', () => {
+    const cleanup = bindLumenDotField(mount('<div><span class="ui-dot-field__dots"></span></div>'))
+
+    show(true)
+
+    const full = run(1).at(-1) ?? 0
+
+    frameCost = 20
+
+    const slow = run(10).at(-1) ?? 0
+
+    show(false)
+
+    expect(run(1)).toEqual([])
+
+    frameCost = 0
+
+    show(true)
+
+    // The first frames back draw at the reduced level instead of spiking to full work.
+    expect(run(0.2)[0]).toBeLessThan(full * 0.6)
+    expect(slow).toBeLessThan(full * 0.6)
+
+    cleanup()
+  })
+})
