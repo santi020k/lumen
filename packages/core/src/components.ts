@@ -170,6 +170,7 @@ export const lumenComponentNames = [
   'DotShape',
   'DotStatus',
   'DotSurface',
+  'DotVeil',
   'MotionToggle',
   'AnimatedNumber',
   'RevealGroup',
@@ -425,6 +426,7 @@ export const lumenComponentBehavior = {
   DotShape: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotStatus: { astro: 'none', elements: 'registered-element', react: 'component' },
   DotSurface: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  DotVeil: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   MotionToggle: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   PasswordField: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   PhoneInput: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
@@ -740,6 +742,12 @@ export const lumenStylingContracts = {
     customProperties: [],
     parts: ['dot-surface-content', 'dot-surface-status'],
     rootSlot: 'dot-surface',
+    stability: 'stable'
+  },
+  DotVeil: {
+    customProperties: [],
+    parts: ['dot-veil-frame', 'dot-veil-content'],
+    rootSlot: 'dot-veil',
     stability: 'stable'
   },
   MotionToggle: {

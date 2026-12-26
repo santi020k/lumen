@@ -311,6 +311,7 @@ export {
 export { getLumenDirectionalKey } from './direction.js'
 export * from './dot-options.js'
 export * from './dot-status.js'
+export * from './dot-veil-options.js'
 export {
   type LumenErrorStateAnnouncement,
   type LumenErrorStateContent,

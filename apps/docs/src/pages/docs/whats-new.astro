@@ -128,6 +128,13 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
           mark with <Link href="/docs/components/dot-shape">DotShape</Link>.
         </li>
         <li>
+          Cover a spoiler, an answer or a guest Wi-Fi password with{' '}
+          <Link href="/docs/components/dot-veil">DotVeil</Link> until someone asks for it. It hides
+          content from view and does not protect it. For a value that must not be in the page, use{' '}
+          <Link href="/docs/components/secret-value#secret-value-dots">SecretValue</Link>, which can now
+          draw its mask in <code>dots</code>.
+        </li>
+        <li>
           Put <Link href="/docs/components/dot-field">DotField</Link> behind a hero. It replaces{' '}
           <Link href="/docs/components/particles">Particles</Link>, which is deprecated and keeps
           working in Lumen 7.
@@ -151,7 +158,8 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
         <li>
           Draw planned and finished trips on a{' '}
           <Link href="/docs/components/world-map#world-map-routes">WorldMap</Link> with{' '}
-          <code>routes</code>.
+          <code>routes</code>. With <code>animated="assemble"</code>, the dots of a planned route move
+          along it.
         </li>
         <li>
           Spread a new theme across the page in dots with{' '}
@@ -159,8 +167,8 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
           <Link href="/docs/components/theme-toggle">ThemeToggle</Link>.
         </li>
         <li>
-          Use the four dot components in React Native, SwiftUI, Compose, GPUI and the ArkUI pilot too.
-          They draw the same dots with the same timing as the web.
+          Use DotField, DotSurface, DotStatus and DotShape in React Native, SwiftUI, Compose, GPUI and
+          the ArkUI pilot too. They draw the same dots with the same timing as the web.
         </li>
       </ul>
       <h2 id="lumen-6">Lumen 6</h2>

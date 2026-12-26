@@ -260,6 +260,7 @@ describe('library catalog data', () => {
       'DotShape',
       'DotStatus',
       'DotSurface',
+      'DotVeil',
       'MotionToggle',
       'SeatMap',
       'SiteFooterGroup',

@@ -16,7 +16,7 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-The 248 reviewed web entries include 141 counterparts, 55 compositions,
+The 249 reviewed web entries include 141 counterparts, 56 compositions,
 50 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
 counterparts, ten everyday counterparts, eleven workflow counterparts and eight utility counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
 behavior checks. Full catalog captures and combined
@@ -209,6 +209,7 @@ or store update is implied by this audit.
 | `DotShape`            | Counterpart     | `dot-shape`; short text or a vector mark drawn in dots.                                                                                                               |
 | `DotStatus`           | Counterpart     | `dot-status`; same patterns, check and cross.                                                                                                                         |
 | `DotSurface`          | Counterpart     | `dot-surface`; host supplies the content, status and label.                                                                                                           |
+| `DotVeil`             | Composition     | `surface` and `button` plus host open state and hidden content; no matching standalone export.                                                                        |
 | `MotionToggle`        | Platform / host | Page-wide web preference; native apps follow the system reduced-motion setting.                                                                                       |
 | `AnimatedNumber`      | Counterpart     | `animated-number`; host supplies the final value and format.                                                                                                          |
 | `RevealGroup`         | Composition     | `surface` plus host slots/state; no matching standalone export.                                                                                                       |

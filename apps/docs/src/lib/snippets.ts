@@ -934,6 +934,32 @@ export function Example() {
   )
 }
 `,
+  DotVeil: `import { Card, CardContent, CardDescription, CardHeader, CardTitle, DotVeil } from '@santi020k/lumen-react'
+
+// The page contains the covered text. Use SecretValue for a value that must not be in the page.
+export const Example = () => (
+  <Card>
+    <CardHeader>
+      <CardTitle as="h3">The Last Lantern</CardTitle>
+      <CardDescription>A harbor town loses its light on the longest night of the year.</CardDescription>
+    </CardHeader>
+    <CardContent>
+      <DotVeil label="the ending">
+        <p>The keeper never left the lighthouse. She wrote every letter herself and lit the lamp again once the last boat was home.</p>
+      </DotVeil>
+    </CardContent>
+  </Card>
+)
+`,
+  SecretValueDots: `import { SecretValue } from '@santi020k/lumen-react'
+
+// Illustrative only: request the value from your server when the user reveals it.
+const loadDemoCode = async () => 'demo-0000-0000'
+
+export const Example = () => (
+  <SecretValue autoHideAfter={30000} dots label="Recovery code" loadValue={loadDemoCode} maskLength={12} />
+)
+`,
   WorldMapAssemble: `import { WorldMap } from '@santi020k/lumen-react'
 import { lumenWorldMapCountries } from '@santi020k/lumen-core/world-map-data'
 
@@ -1953,6 +1979,13 @@ const elementsOverrides: Record<string, string> = {
   })
 </script>
 `,
+  DotVeil: `${elementsHeader}
+
+<!-- The page contains the covered text. Use lumen-secret-value for a value that must not be in the page. -->
+<lumen-dot-veil label="the ending">
+  <p>The keeper never left the lighthouse. She wrote every letter herself and lit the lamp again once the last boat was home.</p>
+</lumen-dot-veil>
+`,
   LoadMore: `${elementsHeader}
 
 <ul id="posts-feed"><li>Post 1</li><li>Post 2</li><li>Post 3</li></ul>
@@ -2209,6 +2242,15 @@ const elementsOverrides: Record<string, string> = {
     event.detail.respondWith(new Promise(resolve => {
       setTimeout(() => resolve('demo_sk_0000_not_a_real_key'), 600)
     }))
+  })
+</script>`,
+  SecretValueDots: `${elementsHeader}
+<lumen-secret-value auto-hide-after="30000" dots id="demo-recovery-code" label="Recovery code" mask-length="12"></lumen-secret-value>
+
+<script type="module">
+  // Illustrative only: request the value from your server on reveal.
+  document.querySelector('#demo-recovery-code').addEventListener('ui:secret-value-request', event => {
+    event.detail.respondWith('demo-0000-0000')
   })
 </script>`,
   SeatMap: `${elementsHeader}
@@ -2941,6 +2983,7 @@ elementsOverrides.WorldMapAssemble = (elementsOverrides.WorldMap ?? '').replaceA
 elementsOverrides.WorldMapRoutes = (elementsOverrides.WorldMap ?? '').replaceAll(
   `<lumen-world-map label="Sample destinations" highlighted-countries='["CO", "JP", "PT"]'></lumen-world-map>`,
   `<lumen-world-map
+  animated="assemble"
   highlighted-countries='["CO", "US", "ES", "JP"]'
   label="World map showing sample trips"
   routes='[

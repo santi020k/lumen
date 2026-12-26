@@ -80,6 +80,31 @@ fn dot_cases() -> Vec<(&'static str, Element)> {
                 DotSurface { label: "Card added", status: DotSurfaceStatus::Ready, tone: DotTone::Accent, "Card" }
             },
         ),
+        (
+            "dot-veil-default",
+            rsx! {
+                DotVeil { label: "the ending",
+                    p { "It was a dream." }
+                }
+            },
+        ),
+        (
+            "dot-veil-open",
+            rsx! {
+                DotVeil {
+                    class: "extra",
+                    default_open: true,
+                    id: "answer",
+                    label: "the answer",
+                    labels: DotVeilLabels {
+                        hide: Some("Cover {label} again".into()),
+                        show: Some("Reveal {label}".into()),
+                    },
+                    tone: DotTone::Accent,
+                    "42"
+                }
+            },
+        ),
         ("motion-toggle-default", rsx! { MotionToggle {} }),
         (
             "motion-toggle-options",

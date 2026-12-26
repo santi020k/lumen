@@ -409,6 +409,11 @@
     "parts": ["dot-surface"],
     "dependencies": []
   },
+  "DotVeil": {
+    "stylesheet": "styles/components/dot-veil.css",
+    "parts": ["button", "spinner", "dot-veil"],
+    "dependencies": ["Button"]
+  },
   "Drawer": {
     "stylesheet": "styles/components/drawer.css",
     "parts": ["dialog"],
@@ -957,7 +962,7 @@
   },
   "SecretValue": {
     "stylesheet": "styles/components/secret-value.css",
-    "parts": ["button", "spinner", "textarea", "copy-button", "secret-value"],
+    "parts": ["button", "spinner", "secret-value", "textarea", "copy-button"],
     "dependencies": ["Button", "CopyButton", "Spinner"]
   },
   "SectionHeader": {

@@ -631,6 +631,10 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(DotSurfaceStatus::default);\n\n    rsx! {\n        DotSurface {\n            label: if status() == DotSurfaceStatus::Ready { \"Card added\" } else { \"Adding card\" },\n            status: status(),\n            Card { CardContent { \"Visa ending in 4242\" } }\n        }\n        Button { onclick: move |_| status.set(DotSurfaceStatus::Ready), \"Finish\" }\n    }\n}",
     "group": "motion"
   },
+  "DotVeil": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotVeil { label: \"the ending\",\n            p { \"The lighthouse keeper wrote every letter.\" }\n        }\n    }\n}",
+    "group": "motion"
+  },
   "DotStatus": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(DotStatusState::default);\n\n    rsx! {\n        DotStatus {\n            label: match status() {\n                DotStatusState::Success => \"Published\",\n                _ => \"Publishing\",\n            },\n            pattern: DotStatusPattern::Orbit,\n            status: status(),\n        }\n        Button { onclick: move |_| status.set(DotStatusState::Success), \"Finish\" }\n    }\n}",
     "group": "motion"

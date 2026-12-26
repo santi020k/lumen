@@ -16,8 +16,10 @@ const DOT_ENGINE: &str = include_str!("../../assets/lumen-dots.generated.js");
 pub(crate) enum DotCanvas {
     Field,
     Map,
+    Secret,
     Shape,
     Surface,
+    Veil,
 }
 
 impl DotCanvas {
@@ -26,8 +28,10 @@ impl DotCanvas {
         match self {
             Self::Field => "field",
             Self::Map => "map",
+            Self::Secret => "secret",
             Self::Shape => "shape",
             Self::Surface => "surface",
+            Self::Veil => "veil",
         }
     }
 }

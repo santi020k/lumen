@@ -169,10 +169,12 @@ import {
   LumenDotShapeElement as GranularLumenDotShapeElement,
   LumenDotStatusElement as GranularLumenDotStatusElement,
   LumenDotSurfaceElement as GranularLumenDotSurfaceElement,
+  LumenDotVeilElement as GranularLumenDotVeilElement,
   lumenDotFieldElementConfig,
   lumenDotShapeElementConfig,
   lumenDotStatusElementConfig,
-  lumenDotSurfaceElementConfig
+  lumenDotSurfaceElementConfig,
+  lumenDotVeilElementConfig
 } from './components/dots.js'
 import {
   LumenCardContentElement as GranularLumenCardContentElement,
@@ -1330,6 +1332,7 @@ const elementConfigs = {
   DotShape: lumenDotShapeElementConfig,
   DotStatus: lumenDotStatusElementConfig,
   DotSurface: lumenDotSurfaceElementConfig,
+  DotVeil: lumenDotVeilElementConfig,
   MotionToggle: lumenMotionToggleElementConfig,
   AnimatedNumber: {
     attributeClasses: {
@@ -12733,6 +12736,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DotShape: GranularLumenDotShapeElement,
   DotStatus: GranularLumenDotStatusElement,
   DotSurface: GranularLumenDotSurfaceElement,
+  DotVeil: GranularLumenDotVeilElement,
   MotionToggle: GranularLumenMotionToggleElement,
   SeatMap: GranularLumenSeatMapElement,
   TextRoll: GranularLumenTextRollElement,
@@ -13099,6 +13103,7 @@ export const LumenDotFieldElement = GranularLumenDotFieldElement
 export const LumenDotShapeElement = GranularLumenDotShapeElement
 export const LumenDotStatusElement = GranularLumenDotStatusElement
 export const LumenDotSurfaceElement = GranularLumenDotSurfaceElement
+export const LumenDotVeilElement = GranularLumenDotVeilElement
 export const LumenMotionToggleElement = GranularLumenMotionToggleElement
 export const LumenAnimatedNumberElement = elementClasses.AnimatedNumber
 export const LumenRevealGroupElement = elementClasses.RevealGroup

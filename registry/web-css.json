@@ -603,6 +603,7 @@
     "DotShape": { "parts": ["dot-shape"], "dependencies": [] },
     "DotStatus": { "parts": ["dot-status"], "dependencies": [] },
     "DotSurface": { "parts": ["dot-surface"], "dependencies": [] },
+    "DotVeil": { "parts": ["dot-veil"], "dependencies": ["Button"] },
     "MotionToggle": { "parts": ["motion-toggle"], "dependencies": ["Icon"] },
     "PasswordField": {
       "parts": ["field", "password-field"],
