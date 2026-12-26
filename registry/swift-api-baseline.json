@@ -943,6 +943,24 @@
           "precise": "s:7LumenUI0A10FormErrorsV"
         },
         {
+          "declaration": "func removingField(_ name: String) -> LumenFormErrors",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "removingField(_:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV13removingFieldyACSSF"
+        },
+        {
+          "declaration": "var firstFocusableField: String? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "firstFocusableField"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV19firstFocusableFieldSSSgvp"
+        },
+        {
           "declaration": "let form: [String]",
           "kind": "swift.property",
           "path": [
@@ -977,6 +995,77 @@
             "isEmpty"
           ],
           "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
+        },
+        {
+          "declaration": "func message(for name: String) -> String?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7message3forSSSgSS_tF"
+        },
+        {
+          "declaration": "func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "enum LumenFormStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFormStatus"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO"
+        },
+        {
+          "declaration": "case submitting",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "submitting"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO10submittingyA2CmF"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case failed",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "failed"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO6failedyA2CmF"
+        },
+        {
+          "declaration": "case invalid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "invalid"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO7invalidyA2CmF"
+        },
+        {
+          "declaration": "case succeeded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "succeeded"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -10299,6 +10388,23 @@
           "precise": "s:7LumenUI0A16ErrorStateLayoutO7defaultyA2CmF"
         },
         {
+          "declaration": "struct LumenFormFocusRequest",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormFocusRequest"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV"
+        },
+        {
+          "declaration": "let field: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormFocusRequest",
+            "field"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV5fieldSSvp"
+        },
+        {
           "declaration": "enum LumenIllustrationSize",
           "kind": "swift.enum",
           "path": [
@@ -16100,6 +16206,149 @@
           "precise": "s:7LumenUI0A9FilterBarVAA05SwiftB09EmptyViewVRs_rlE_7filters10isExpanded11resultLabel7pending05resetL006removeL008onRemoveC00P5Reset8controlsACyxAFGSS_SayAA0a6ActiveC0VGAD7BindingVySbGSgSSSgSbS2SARcySScSgyycSgxyXEtcfc"
         },
         {
+          "declaration": "@MainActor final class LumenFormState",
+          "kind": "swift.class",
+          "path": [
+            "LumenFormState"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC"
+        },
+        {
+          "declaration": "@Published @MainActor var focusRequest: LumenFormFocusRequest? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "focusRequest"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12focusRequestAA0ac5FocusF0VSgvp"
+        },
+        {
+          "declaration": "@MainActor var isSubmitting: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "isSubmitting"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12isSubmittingSbvp"
+        },
+        {
+          "declaration": "@MainActor func fieldDidChange(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "fieldDidChange(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC14fieldDidChangeyySSF"
+        },
+        {
+          "declaration": "@MainActor func focus(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "focus(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5focusyySSF"
+        },
+        {
+          "declaration": "@MainActor func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5resetyyF"
+        },
+        {
+          "declaration": "@MainActor init(errors: LumenFormErrors = LumenFormErrors(), focusesFirstInvalidField: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormState",
+            "init(errors:focusesFirstInvalidField:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errors24focusesFirstInvalidFieldAcA0aC6ErrorsV_Sbtcfc"
+        },
+        {
+          "declaration": "@Published @MainActor var errors: LumenFormErrors { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "errors"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errorsAA0aC6ErrorsVvp"
+        },
+        {
+          "declaration": "@Published @MainActor var status: LumenFormStatus { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "status"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6statusAA0aC6StatusOvp"
+        },
+        {
+          "declaration": "@discardableResult @MainActor func submit(validate: () -> LumenFormErrors = { LumenFormErrors() }, action: @MainActor @Sendable () async throws -> LumenFormErrors) async -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "submit(validate:action:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6submit8validate6actionSbAA0aC6ErrorsVyXE_AHyYaYbKScMYcXEtYaF"
+        },
+        {
+          "declaration": "@MainActor func binding<Value>(for name: String, _ value: Binding<Value>) -> Binding<Value> where Value : Equatable",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "binding(for:_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7binding3for_05SwiftB07BindingVyxGSS_AItSQRzlF"
+        },
+        {
+          "declaration": "@Published @MainActor var failure: (any Error)? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "failure"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7failures5Error_pSgvp"
+        },
+        {
+          "declaration": "@MainActor func message(for name: String) -> LumenTextContent?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7message3forAA0A11TextContentOSgSS_tF"
+        },
+        {
+          "declaration": "@MainActor func hasError(_ name: String) -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "hasError(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8hasErrorySbSSF"
+        },
+        {
+          "declaration": "@MainActor func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "@MainActor func setErrors(_ errors: LumenFormErrors, focusFirstInvalid: Bool = false)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "setErrors(_:focusFirstInvalid:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC9setErrors_17focusFirstInvalidyAA0acF0V_SbtF"
+        },
+        {
           "declaration": "@MainActor struct LumenHistogram",
           "kind": "swift.struct",
           "path": [
@@ -16957,6 +17206,15 @@
             "lumenFieldSpan(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFieldSpanyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenFormFocus(_ form: LumenFormState, focusedField: FocusState<String?>.Binding) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenFormFocus(_:focusedField:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFormFocus_12focusedFieldQrAD0dF5StateC_AA0gJ0V7BindingVySSSg_GtF"
         },
         {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",
@@ -17984,6 +18242,24 @@
           "precise": "s:7LumenUI0A10FormErrorsV"
         },
         {
+          "declaration": "func removingField(_ name: String) -> LumenFormErrors",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "removingField(_:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV13removingFieldyACSSF"
+        },
+        {
+          "declaration": "var firstFocusableField: String? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "firstFocusableField"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV19firstFocusableFieldSSSgvp"
+        },
+        {
           "declaration": "let form: [String]",
           "kind": "swift.property",
           "path": [
@@ -18018,6 +18294,77 @@
             "isEmpty"
           ],
           "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
+        },
+        {
+          "declaration": "func message(for name: String) -> String?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7message3forSSSgSS_tF"
+        },
+        {
+          "declaration": "func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "enum LumenFormStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFormStatus"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO"
+        },
+        {
+          "declaration": "case submitting",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "submitting"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO10submittingyA2CmF"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case failed",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "failed"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO6failedyA2CmF"
+        },
+        {
+          "declaration": "case invalid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "invalid"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO7invalidyA2CmF"
+        },
+        {
+          "declaration": "case succeeded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "succeeded"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -27384,6 +27731,23 @@
           "precise": "s:7LumenUI0A16ErrorStateLayoutO7defaultyA2CmF"
         },
         {
+          "declaration": "struct LumenFormFocusRequest",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormFocusRequest"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV"
+        },
+        {
+          "declaration": "let field: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormFocusRequest",
+            "field"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV5fieldSSvp"
+        },
+        {
           "declaration": "enum LumenIllustrationSize",
           "kind": "swift.enum",
           "path": [
@@ -33097,6 +33461,149 @@
           "precise": "s:7LumenUI0A9FilterBarVAA05SwiftB09EmptyViewVRs_rlE_7filters10isExpanded11resultLabel7pending05resetL006removeL008onRemoveC00P5Reset8controlsACyxAFGSS_SayAA0a6ActiveC0VGAD7BindingVySbGSgSSSgSbS2SARcySScSgyycSgxyXEtcfc"
         },
         {
+          "declaration": "@MainActor final class LumenFormState",
+          "kind": "swift.class",
+          "path": [
+            "LumenFormState"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC"
+        },
+        {
+          "declaration": "@Published @MainActor var focusRequest: LumenFormFocusRequest? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "focusRequest"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12focusRequestAA0ac5FocusF0VSgvp"
+        },
+        {
+          "declaration": "@MainActor var isSubmitting: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "isSubmitting"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12isSubmittingSbvp"
+        },
+        {
+          "declaration": "@MainActor func fieldDidChange(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "fieldDidChange(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC14fieldDidChangeyySSF"
+        },
+        {
+          "declaration": "@MainActor func focus(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "focus(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5focusyySSF"
+        },
+        {
+          "declaration": "@MainActor func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5resetyyF"
+        },
+        {
+          "declaration": "@MainActor init(errors: LumenFormErrors = LumenFormErrors(), focusesFirstInvalidField: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormState",
+            "init(errors:focusesFirstInvalidField:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errors24focusesFirstInvalidFieldAcA0aC6ErrorsV_Sbtcfc"
+        },
+        {
+          "declaration": "@Published @MainActor var errors: LumenFormErrors { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "errors"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errorsAA0aC6ErrorsVvp"
+        },
+        {
+          "declaration": "@Published @MainActor var status: LumenFormStatus { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "status"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6statusAA0aC6StatusOvp"
+        },
+        {
+          "declaration": "@discardableResult @MainActor func submit(validate: () -> LumenFormErrors = { LumenFormErrors() }, action: @MainActor @Sendable () async throws -> LumenFormErrors) async -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "submit(validate:action:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6submit8validate6actionSbAA0aC6ErrorsVyXE_AHyYaYbKScMYcXEtYaF"
+        },
+        {
+          "declaration": "@MainActor func binding<Value>(for name: String, _ value: Binding<Value>) -> Binding<Value> where Value : Equatable",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "binding(for:_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7binding3for_05SwiftB07BindingVyxGSS_AItSQRzlF"
+        },
+        {
+          "declaration": "@Published @MainActor var failure: (any Error)? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "failure"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7failures5Error_pSgvp"
+        },
+        {
+          "declaration": "@MainActor func message(for name: String) -> LumenTextContent?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7message3forAA0A11TextContentOSgSS_tF"
+        },
+        {
+          "declaration": "@MainActor func hasError(_ name: String) -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "hasError(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8hasErrorySbSSF"
+        },
+        {
+          "declaration": "@MainActor func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "@MainActor func setErrors(_ errors: LumenFormErrors, focusFirstInvalid: Bool = false)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "setErrors(_:focusFirstInvalid:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC9setErrors_17focusFirstInvalidyAA0acF0V_SbtF"
+        },
+        {
           "declaration": "@MainActor struct LumenHistogram",
           "kind": "swift.struct",
           "path": [
@@ -33956,6 +34463,15 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFieldSpanyQrAD0dfG0OF"
         },
         {
+          "declaration": "@MainActor func lumenFormFocus(_ form: LumenFormState, focusedField: FocusState<String?>.Binding) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenFormFocus(_:focusedField:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFormFocus_12focusedFieldQrAD0dF5StateC_AA0gJ0V7BindingVySSSg_GtF"
+        },
+        {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",
           "kind": "swift.method",
           "path": [
@@ -34769,6 +35285,24 @@
           "precise": "s:7LumenUI0A10FormErrorsV"
         },
         {
+          "declaration": "func removingField(_ name: String) -> LumenFormErrors",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "removingField(_:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV13removingFieldyACSSF"
+        },
+        {
+          "declaration": "var firstFocusableField: String? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "firstFocusableField"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV19firstFocusableFieldSSSgvp"
+        },
+        {
           "declaration": "let form: [String]",
           "kind": "swift.property",
           "path": [
@@ -34803,6 +35337,77 @@
             "isEmpty"
           ],
           "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
+        },
+        {
+          "declaration": "func message(for name: String) -> String?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7message3forSSSgSS_tF"
+        },
+        {
+          "declaration": "func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "enum LumenFormStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFormStatus"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO"
+        },
+        {
+          "declaration": "case submitting",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "submitting"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO10submittingyA2CmF"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case failed",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "failed"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO6failedyA2CmF"
+        },
+        {
+          "declaration": "case invalid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "invalid"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO7invalidyA2CmF"
+        },
+        {
+          "declaration": "case succeeded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "succeeded"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -41464,6 +42069,23 @@
           "precise": "s:7LumenUI0A16ErrorStateLayoutO7defaultyA2CmF"
         },
         {
+          "declaration": "struct LumenFormFocusRequest",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormFocusRequest"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV"
+        },
+        {
+          "declaration": "let field: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormFocusRequest",
+            "field"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV5fieldSSvp"
+        },
+        {
           "declaration": "struct LumenKanbanColumnData",
           "kind": "swift.struct",
           "path": [
@@ -45021,6 +45643,149 @@
           "precise": "s:7LumenUI0A9FieldSpanO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "@MainActor final class LumenFormState",
+          "kind": "swift.class",
+          "path": [
+            "LumenFormState"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC"
+        },
+        {
+          "declaration": "@Published @MainActor var focusRequest: LumenFormFocusRequest? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "focusRequest"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12focusRequestAA0ac5FocusF0VSgvp"
+        },
+        {
+          "declaration": "@MainActor var isSubmitting: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "isSubmitting"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12isSubmittingSbvp"
+        },
+        {
+          "declaration": "@MainActor func fieldDidChange(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "fieldDidChange(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC14fieldDidChangeyySSF"
+        },
+        {
+          "declaration": "@MainActor func focus(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "focus(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5focusyySSF"
+        },
+        {
+          "declaration": "@MainActor func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5resetyyF"
+        },
+        {
+          "declaration": "@MainActor init(errors: LumenFormErrors = LumenFormErrors(), focusesFirstInvalidField: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormState",
+            "init(errors:focusesFirstInvalidField:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errors24focusesFirstInvalidFieldAcA0aC6ErrorsV_Sbtcfc"
+        },
+        {
+          "declaration": "@Published @MainActor var errors: LumenFormErrors { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "errors"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errorsAA0aC6ErrorsVvp"
+        },
+        {
+          "declaration": "@Published @MainActor var status: LumenFormStatus { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "status"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6statusAA0aC6StatusOvp"
+        },
+        {
+          "declaration": "@discardableResult @MainActor func submit(validate: () -> LumenFormErrors = { LumenFormErrors() }, action: @MainActor @Sendable () async throws -> LumenFormErrors) async -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "submit(validate:action:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6submit8validate6actionSbAA0aC6ErrorsVyXE_AHyYaYbKScMYcXEtYaF"
+        },
+        {
+          "declaration": "@MainActor func binding<Value>(for name: String, _ value: Binding<Value>) -> Binding<Value> where Value : Equatable",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "binding(for:_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7binding3for_05SwiftB07BindingVyxGSS_AItSQRzlF"
+        },
+        {
+          "declaration": "@Published @MainActor var failure: (any Error)? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "failure"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7failures5Error_pSgvp"
+        },
+        {
+          "declaration": "@MainActor func message(for name: String) -> LumenTextContent?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7message3forAA0A11TextContentOSgSS_tF"
+        },
+        {
+          "declaration": "@MainActor func hasError(_ name: String) -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "hasError(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8hasErrorySbSSF"
+        },
+        {
+          "declaration": "@MainActor func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "@MainActor func setErrors(_ errors: LumenFormErrors, focusFirstInvalid: Bool = false)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "setErrors(_:focusFirstInvalid:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC9setErrors_17focusFirstInvalidyAA0acF0V_SbtF"
+        },
+        {
           "declaration": "@MainActor struct LumenHistogram",
           "kind": "swift.struct",
           "path": [
@@ -45633,6 +46398,15 @@
             "lumenFieldSpan(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFieldSpanyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenFormFocus(_ form: LumenFormState, focusedField: FocusState<String?>.Binding) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenFormFocus(_:focusedField:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFormFocus_12focusedFieldQrAD0dF5StateC_AA0gJ0V7BindingVySSSg_GtF"
         },
         {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",
@@ -46660,6 +47434,24 @@
           "precise": "s:7LumenUI0A10FormErrorsV"
         },
         {
+          "declaration": "func removingField(_ name: String) -> LumenFormErrors",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "removingField(_:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV13removingFieldyACSSF"
+        },
+        {
+          "declaration": "var firstFocusableField: String? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "firstFocusableField"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV19firstFocusableFieldSSSgvp"
+        },
+        {
           "declaration": "let form: [String]",
           "kind": "swift.property",
           "path": [
@@ -46694,6 +47486,77 @@
             "isEmpty"
           ],
           "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
+        },
+        {
+          "declaration": "func message(for name: String) -> String?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7message3forSSSgSS_tF"
+        },
+        {
+          "declaration": "func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "enum LumenFormStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFormStatus"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO"
+        },
+        {
+          "declaration": "case submitting",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "submitting"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO10submittingyA2CmF"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case failed",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "failed"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO6failedyA2CmF"
+        },
+        {
+          "declaration": "case invalid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "invalid"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO7invalidyA2CmF"
+        },
+        {
+          "declaration": "case succeeded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "succeeded"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -56060,6 +56923,23 @@
           "precise": "s:7LumenUI0A16ErrorStateLayoutO7defaultyA2CmF"
         },
         {
+          "declaration": "struct LumenFormFocusRequest",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormFocusRequest"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV"
+        },
+        {
+          "declaration": "let field: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormFocusRequest",
+            "field"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV5fieldSSvp"
+        },
+        {
           "declaration": "enum LumenIllustrationSize",
           "kind": "swift.enum",
           "path": [
@@ -61773,6 +62653,149 @@
           "precise": "s:7LumenUI0A9FilterBarVAA05SwiftB09EmptyViewVRs_rlE_7filters10isExpanded11resultLabel7pending05resetL006removeL008onRemoveC00P5Reset8controlsACyxAFGSS_SayAA0a6ActiveC0VGAD7BindingVySbGSgSSSgSbS2SARcySScSgyycSgxyXEtcfc"
         },
         {
+          "declaration": "@MainActor final class LumenFormState",
+          "kind": "swift.class",
+          "path": [
+            "LumenFormState"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC"
+        },
+        {
+          "declaration": "@Published @MainActor var focusRequest: LumenFormFocusRequest? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "focusRequest"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12focusRequestAA0ac5FocusF0VSgvp"
+        },
+        {
+          "declaration": "@MainActor var isSubmitting: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "isSubmitting"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12isSubmittingSbvp"
+        },
+        {
+          "declaration": "@MainActor func fieldDidChange(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "fieldDidChange(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC14fieldDidChangeyySSF"
+        },
+        {
+          "declaration": "@MainActor func focus(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "focus(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5focusyySSF"
+        },
+        {
+          "declaration": "@MainActor func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5resetyyF"
+        },
+        {
+          "declaration": "@MainActor init(errors: LumenFormErrors = LumenFormErrors(), focusesFirstInvalidField: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormState",
+            "init(errors:focusesFirstInvalidField:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errors24focusesFirstInvalidFieldAcA0aC6ErrorsV_Sbtcfc"
+        },
+        {
+          "declaration": "@Published @MainActor var errors: LumenFormErrors { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "errors"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errorsAA0aC6ErrorsVvp"
+        },
+        {
+          "declaration": "@Published @MainActor var status: LumenFormStatus { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "status"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6statusAA0aC6StatusOvp"
+        },
+        {
+          "declaration": "@discardableResult @MainActor func submit(validate: () -> LumenFormErrors = { LumenFormErrors() }, action: @MainActor @Sendable () async throws -> LumenFormErrors) async -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "submit(validate:action:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6submit8validate6actionSbAA0aC6ErrorsVyXE_AHyYaYbKScMYcXEtYaF"
+        },
+        {
+          "declaration": "@MainActor func binding<Value>(for name: String, _ value: Binding<Value>) -> Binding<Value> where Value : Equatable",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "binding(for:_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7binding3for_05SwiftB07BindingVyxGSS_AItSQRzlF"
+        },
+        {
+          "declaration": "@Published @MainActor var failure: (any Error)? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "failure"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7failures5Error_pSgvp"
+        },
+        {
+          "declaration": "@MainActor func message(for name: String) -> LumenTextContent?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7message3forAA0A11TextContentOSgSS_tF"
+        },
+        {
+          "declaration": "@MainActor func hasError(_ name: String) -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "hasError(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8hasErrorySbSSF"
+        },
+        {
+          "declaration": "@MainActor func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "@MainActor func setErrors(_ errors: LumenFormErrors, focusFirstInvalid: Bool = false)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "setErrors(_:focusFirstInvalid:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC9setErrors_17focusFirstInvalidyAA0acF0V_SbtF"
+        },
+        {
           "declaration": "@MainActor struct LumenHistogram",
           "kind": "swift.struct",
           "path": [
@@ -62632,6 +63655,15 @@
           "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFieldSpanyQrAD0dfG0OF"
         },
         {
+          "declaration": "@MainActor func lumenFormFocus(_ form: LumenFormState, focusedField: FocusState<String?>.Binding) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenFormFocus(_:focusedField:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFormFocus_12focusedFieldQrAD0dF5StateC_AA0gJ0V7BindingVySSSg_GtF"
+        },
+        {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",
           "kind": "swift.method",
           "path": [
@@ -63445,6 +64477,24 @@
           "precise": "s:7LumenUI0A10FormErrorsV"
         },
         {
+          "declaration": "func removingField(_ name: String) -> LumenFormErrors",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "removingField(_:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV13removingFieldyACSSF"
+        },
+        {
+          "declaration": "var firstFocusableField: String? { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormErrors",
+            "firstFocusableField"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV19firstFocusableFieldSSSgvp"
+        },
+        {
           "declaration": "let form: [String]",
           "kind": "swift.property",
           "path": [
@@ -63479,6 +64529,77 @@
             "isEmpty"
           ],
           "precise": "s:7LumenUI0A10FormErrorsV7isEmptySbvp"
+        },
+        {
+          "declaration": "func message(for name: String) -> String?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV7message3forSSSgSS_tF"
+        },
+        {
+          "declaration": "func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormErrors",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A10FormErrorsV8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "enum LumenFormStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenFormStatus"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO"
+        },
+        {
+          "declaration": "case submitting",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "submitting"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO10submittingyA2CmF"
+        },
+        {
+          "declaration": "case idle",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "idle"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO4idleyA2CmF"
+        },
+        {
+          "declaration": "case failed",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "failed"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO6failedyA2CmF"
+        },
+        {
+          "declaration": "case invalid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "invalid"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO7invalidyA2CmF"
+        },
+        {
+          "declaration": "case succeeded",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFormStatus",
+            "succeeded"
+          ],
+          "precise": "s:7LumenUI0A10FormStatusO9succeededyA2CmF"
         },
         {
           "declaration": "@MainActor struct LumenIconButton",
@@ -70672,6 +71793,23 @@
           "precise": "s:7LumenUI0A16ErrorStateLayoutO7defaultyA2CmF"
         },
         {
+          "declaration": "struct LumenFormFocusRequest",
+          "kind": "swift.struct",
+          "path": [
+            "LumenFormFocusRequest"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV"
+        },
+        {
+          "declaration": "let field: String",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormFocusRequest",
+            "field"
+          ],
+          "precise": "s:7LumenUI0A16FormFocusRequestV5fieldSSvp"
+        },
+        {
           "declaration": "struct LumenKanbanColumnData",
           "kind": "swift.struct",
           "path": [
@@ -74542,6 +75680,149 @@
           "precise": "s:7LumenUI0A9FieldSpanO8rawValueACSgSS_tcfc"
         },
         {
+          "declaration": "@MainActor final class LumenFormState",
+          "kind": "swift.class",
+          "path": [
+            "LumenFormState"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC"
+        },
+        {
+          "declaration": "@Published @MainActor var focusRequest: LumenFormFocusRequest? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "focusRequest"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12focusRequestAA0ac5FocusF0VSgvp"
+        },
+        {
+          "declaration": "@MainActor var isSubmitting: Bool { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "isSubmitting"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC12isSubmittingSbvp"
+        },
+        {
+          "declaration": "@MainActor func fieldDidChange(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "fieldDidChange(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC14fieldDidChangeyySSF"
+        },
+        {
+          "declaration": "@MainActor func focus(_ name: String)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "focus(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5focusyySSF"
+        },
+        {
+          "declaration": "@MainActor func reset()",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "reset()"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC5resetyyF"
+        },
+        {
+          "declaration": "@MainActor init(errors: LumenFormErrors = LumenFormErrors(), focusesFirstInvalidField: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenFormState",
+            "init(errors:focusesFirstInvalidField:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errors24focusesFirstInvalidFieldAcA0aC6ErrorsV_Sbtcfc"
+        },
+        {
+          "declaration": "@Published @MainActor var errors: LumenFormErrors { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "errors"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6errorsAA0aC6ErrorsVvp"
+        },
+        {
+          "declaration": "@Published @MainActor var status: LumenFormStatus { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "status"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6statusAA0aC6StatusOvp"
+        },
+        {
+          "declaration": "@discardableResult @MainActor func submit(validate: () -> LumenFormErrors = { LumenFormErrors() }, action: @MainActor @Sendable () async throws -> LumenFormErrors) async -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "submit(validate:action:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC6submit8validate6actionSbAA0aC6ErrorsVyXE_AHyYaYbKScMYcXEtYaF"
+        },
+        {
+          "declaration": "@MainActor func binding<Value>(for name: String, _ value: Binding<Value>) -> Binding<Value> where Value : Equatable",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "binding(for:_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7binding3for_05SwiftB07BindingVyxGSS_AItSQRzlF"
+        },
+        {
+          "declaration": "@Published @MainActor var failure: (any Error)? { get set }",
+          "kind": "swift.property",
+          "path": [
+            "LumenFormState",
+            "failure"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7failures5Error_pSgvp"
+        },
+        {
+          "declaration": "@MainActor func message(for name: String) -> LumenTextContent?",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "message(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC7message3forAA0A11TextContentOSgSS_tF"
+        },
+        {
+          "declaration": "@MainActor func hasError(_ name: String) -> Bool",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "hasError(_:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8hasErrorySbSSF"
+        },
+        {
+          "declaration": "@MainActor func messages(for name: String) -> [String]",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "messages(for:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC8messages3forSaySSGSS_tF"
+        },
+        {
+          "declaration": "@MainActor func setErrors(_ errors: LumenFormErrors, focusFirstInvalid: Bool = false)",
+          "kind": "swift.method",
+          "path": [
+            "LumenFormState",
+            "setErrors(_:focusFirstInvalid:)"
+          ],
+          "precise": "s:7LumenUI0A9FormStateC9setErrors_17focusFirstInvalidyAA0acF0V_SbtF"
+        },
+        {
           "declaration": "@MainActor struct LumenHistogram",
           "kind": "swift.struct",
           "path": [
@@ -75154,6 +76435,15 @@
             "lumenFieldSpan(_:)"
           ],
           "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFieldSpanyQrAD0dfG0OF"
+        },
+        {
+          "declaration": "@MainActor func lumenFormFocus(_ form: LumenFormState, focusedField: FocusState<String?>.Binding) -> some View\n",
+          "kind": "swift.method",
+          "path": [
+            "View",
+            "lumenFormFocus(_:focusedField:)"
+          ],
+          "precise": "s:7SwiftUI4ViewP05LumenB0E14lumenFormFocus_12focusedFieldQrAD0dF5StateC_AA0gJ0V7BindingVySSSg_GtF"
         },
         {
           "declaration": "@MainActor func lumenThemeScope(_ definition: LumenNamedTheme, scheme: LumenColorScheme? = nil, applyTint: Bool = true) -> some View\n",

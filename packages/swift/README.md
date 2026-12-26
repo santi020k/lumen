@@ -202,6 +202,66 @@ finish before dismissal. The content builder receives a focus binding and `Lumen
 Use the same field names for both. For a single read or edit value, `LumenInlineEdit` keeps
 the draft local until validation succeeds and the user saves.
 
+### Submit a form with `LumenFormState`
+
+`LumenFormState` is an opt-in `ObservableObject` for a whole form outside a sheet. The values stay
+in your own state. The form keeps the returned errors, submission status and focus requests.
+
+- `submit(validate:action:)` runs your local checks first, including rules that compare fields,
+  then the async action. The action returns `LumenFormErrors`, empty for success. A second
+  submission while one runs is ignored, `reset()` drops a result that arrives later, a thrown
+  error sets `.failed` with `failure`, and a cancelled task leaves no outcome.
+- `message(for:)` gives a labelled field its messages, and `errors` feeds `LumenErrorSummary`.
+- `binding(for:_:)` clears a field's errors when its value changes. Other fields and form-level
+  messages stay. An edit also discards a late response for the previous draft.
+- After rejected input, focus moves to the first field that can take it. `lumenFormFocus(_:focusedField:)`
+  applies those requests and the summary links to your `@FocusState`.
+
+```swift
+struct SignUpForm: View {
+    @StateObject private var form = LumenFormState()
+    @FocusState private var focusedField: String?
+    @State private var email = ""
+    @State private var password = ""
+    @State private var confirmation = ""
+    let api: SignUpAPI
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            LumenErrorSummary(errors: form.errors, focusOnAppear: form.errors.firstFocusableField == nil) {
+                form.focus($0.name)
+            }
+            LumenTextField(.verbatim("Email"), text: form.binding(for: "email", $email),
+                           errorMessage: form.message(for: "email"))
+                .focused($focusedField, equals: "email")
+            LumenPasswordField("Password", text: form.binding(for: "password", $password),
+                               errorMessage: form.errors.message(for: "password"), newPassword: true)
+                .focused($focusedField, equals: "password")
+            LumenPasswordField("Confirm password", text: form.binding(for: "confirmation", $confirmation),
+                               errorMessage: form.errors.message(for: "confirmation"), newPassword: true)
+                .focused($focusedField, equals: "confirmation")
+            LumenButton("Create account", loading: form.isSubmitting) {
+                Task {
+                    await form.submit {
+                        password == confirmation ? LumenFormErrors() : LumenFormErrors(fields: [
+                            LumenFieldError(name: "confirmation", message: String(localized: "Passwords do not match"))
+                        ])
+                    } action: {
+                        try await api.signUp(email: email, password: password)
+                    }
+                }
+            }
+        }
+        .disabled(form.isSubmitting)
+        .lumenFormFocus(form, focusedField: $focusedField)
+    }
+}
+```
+
+The form adds no copy of its own. Show your own message for `.failed`, and announce success in
+the way your flow needs. `LumenFormErrors` also offers `messages(for:)`, `message(for:)`,
+`firstFocusableField` and `removingField(_:)` for hosts that keep errors themselves.
+
 ## Workspace panels and support feedback
 
 `LumenWorkspacePanel` keeps actions and body controls independent. Use `rail: true` for a

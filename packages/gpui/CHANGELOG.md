@@ -13,6 +13,12 @@ All notable changes to `lumen-gpui` are documented in this file.
   `LumenFieldVariant`, and `invalid` to mark a value as invalid. The default look is unchanged.
 - Added `LumenFieldSet` for related inputs in one frame, `LumenFormSection` for a title beside its
   fields and `LumenFormActions` for the closing row of a form.
+- Added `LumenTextField`, which gives an `Input` a visible label, a hint, a required mark and an
+  inline error that is announced, read as the field's description, and shown in every look.
+- Added `LumenFormState`, `LumenFormErrors` and `LumenFieldError` in the new `form` module. The form
+  state takes the app's validation and request results, normalizes field and whole-form errors,
+  sends one submit at a time, ignores stale results, clears a field's errors when it is edited, and
+  names the first error and the first field to focus.
 
 ## 7.0.0
 

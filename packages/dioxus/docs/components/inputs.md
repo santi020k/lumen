@@ -513,21 +513,121 @@ rsx! {
 }
 ```
 
-| Prop                                         | Type                      | Default       | Notes                                                             |
-| -------------------------------------------- | ------------------------- | ------------- | ----------------------------------------------------------------- |
-| `status`                                     | `FormStatus`              | `Idle`        | `data-status`; `Submitting` also sets `aria-busy="true"`.         |
-| `field_variant`                              | `Option<FieldVariant>`    | `None`        | Look of the fields: `Outline`, `Filled`, `Underline`, or `Quiet`. |
-| `label_placement`                            | `Option<LabelPlacement>`  | `None`        | Label position: `Top`, `Inside`, or `Start`.                      |
-| `enhance`                                    | `bool`                    | `false`       | Adds `data-ui-form` for Lumen's web runtime.                      |
-| `aria_busy`                                  | `Option<bool>`            | from `status` | Overrides the implied `aria-busy`.                                |
-| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>` | none          | Call `prevent_default` in `onsubmit` to handle it in the app.     |
+| Prop                                         | Type                                       | Default                            | Notes                                                             |
+| -------------------------------------------- | ------------------------------------------ | ---------------------------------- | ----------------------------------------------------------------- |
+| `status`                                     | `FormStatus`                               | `Idle`                             | `data-status`; `Submitting` also sets `aria-busy="true"`.         |
+| `field_variant`                              | `Option<FieldVariant>`                     | `None`                             | Look of the fields: `Outline`, `Filled`, `Underline`, or `Quiet`. |
+| `label_placement`                            | `Option<LabelPlacement>`                   | `None`                             | Label position: `Top`, `Inside`, or `Start`.                      |
+| `enhance`                                    | `bool`                                     | `false`                            | Adds `data-ui-form` for Lumen's web runtime.                      |
+| `aria_busy`                                  | `Option<bool>`                             | from `status`                      | Overrides the implied `aria-busy`.                                |
+| `onsubmit`, `onreset`, `oninput`, `onchange` | `EventHandler<FormEvent>`                  | none                               | Call `prevent_default` in `onsubmit` to handle it in the app.     |
+| `submit`                                     | `Option<Callback<FormValues, FormFuture>>` | none                               | Starts the request; makes the form run itself                     |
+| `validate`                                   | `Option<Callback<FormValues, FormErrors>>` | none                               | Rules across fields; makes the form run itself                    |
+| `errors`                                     | `Option<FormErrors>`                       | none                               | Errors the page received; makes the form run itself               |
+| `failure_message`                            | `String`                                   | `Something went wrong. Try again.` | Form error when the request fails                                 |
+| `required_message`                           | `String`                                   | `This field is required.`          | Message of an empty required field                                |
+| `on_success`                                 | `Option<EventHandler<FormState>>`          | none                               | Called after a request resolves without errors                    |
+| `render`                                     | `Option<Callback<FormState, Element>>`     | none                               | Renders the content with the errors, pending state, and handles   |
 
 Other `<form>` attributes, such as `action`, `method`, and `novalidate`, pass through. A
 `PasswordField` inside the form hides its text again when the form is reset or its status changes
 to `Success`; lumen-react observes the DOM for this, lumen-dioxus shares the events through context,
-so it only applies inside this `Form`. lumen-react's `useLumenFormWorkflow` hook, which reads native
-validity from the DOM, is not ported; validate the values in Rust and pass the result to
-`ErrorSummary` and `FieldError`.
+so it only applies inside this `Form`.
+
+### Run the whole form
+
+Give `Form` a `submit` request and it runs validation, errors, focus and the pending state, like
+lumen-react's managed `Form`. Give `Field` a `label` and it renders the label, the required mark, the
+`hint` and the error, and wires them to its control.
+
+```rust
+rsx! {
+    Form {
+        failure_message: "We could not send the invite. Try again.",
+        on_success: move |form: FormState| form.reset.call(()),
+        submit: move |values: FormValues| -> FormFuture {
+            let email = values.get("email").unwrap_or_default().to_string();
+
+            Box::pin(async move {
+                if email.ends_with("@example.com") {
+                    Ok(FormErrors::from(vec![("email", "That email is taken.")]))
+                } else {
+                    Ok(FormErrors::default())
+                }
+            })
+        },
+        render: move |form: FormState| rsx! {
+            ErrorSummary {}
+            Field { hint: "We send the invite here.", label: "Email", name: "email", required: true,
+                Input { r#type: "email" }
+            }
+            Button { loading: form.pending, r#type: "submit", "Send invite" }
+        },
+    }
+}
+```
+
+- A managed form uses Rust rules in place of browser constraint validation. Put checks such as
+  email format and minimum length in `Field validate` or `Form validate`.
+- A control validates when it loses focus. Once its error shows, it validates on every edit.
+- An invalid submit shows every error, fills the `ErrorSummary` and focuses it. Without a summary,
+  focus goes to the first invalid control. Inside the form, `ErrorSummary` lists the form's errors by
+  itself while its own `errors` is empty, and its links move focus to their control.
+- `submit` receives the `FormValues` and resolves to field or form errors to show them, or to no
+  errors for success. Each returned field error stays until its value changes. A `FormFailure`, which
+  any `std::error::Error` converts into, shows `failure_message` and keeps every value.
+- The form ignores duplicate submits while saving. Editing or resetting the draft discards a late
+  response, so it cannot restore old errors.
+- `validate` checks the values as a whole. Its field errors show with the field checks, and its form
+  messages leave once an edit settles them.
+- `errors` shows errors the page received, such as a server function's result, like returned ones.
+  Give them a `control_id` to link them during server rendering.
+- An `onsubmit` that calls `prevent_default` handles the form itself, and a valid form without
+  `submit` submits natively. Without `submit`, `validate` and `errors`, the form behaves as before.
+
+`Field` takes `required` and `validate`, its own rule, which receives the value and returns a message
+or `None`. `Input`, `Textarea`, `NativeSelect`, `PasswordField`, `Checkbox` and `Switch` report their
+values to the form under their `name`, or the name of their `Field`. For a control that doesn't, such
+as `Select`, `Combobox` or a date picker, pass its controlled value to `Field value`:
+
+```rust
+let mut plan = use_signal(|| None::<String>);
+
+rsx! {
+    Field {
+        label: "Username",
+        name: "username",
+        required: true,
+        validate: move |value: String| {
+            (value.chars().count() < 3).then(|| "Use at least 3 characters.".to_string())
+        },
+        Input {}
+    }
+    Field { control_id: "plan", label: "Plan", name: "plan", required: true, value: plan(),
+        Select {
+            id: "plan",
+            name: "plan",
+            on_value_change: move |value: String| plan.set(Some(value)),
+            options: vec![SelectOption::new("free", "Free"), SelectOption::new("team", "Team")],
+            value: plan(),
+        }
+    }
+}
+```
+
+A control that renders its own id, such as `Select`, takes the field's `control_id`, so the label
+names it.
+
+`FormState` holds `errors`, `pending`, `status`, `submit` and `reset`. `reset` clears the errors, drops
+a pending response and remounts the form's content, so uncontrolled controls start over; reset your
+own controlled values with it. An accepted `type="reset"` resets a managed form too.
+
+Renderer notes: Dioxus Native (Blitz) reports no submit or reset events, so call `form.submit` from
+the submit button's `onclick` after `prevent_default()`, and `form.reset` for a reset button. It has
+no blur events either, so a field first validates on submit there, then on every edit. It doesn't fire
+`onmounted`, so focus doesn't move after a failed submit; the summary and the marked fields still
+show every error. lumen-react's `useLumenFormWorkflow` and related hooks are not ported; for steps or
+repeatable rows, validate the values in Rust and pass the result to `errors`.
 
 ### Field looks
 
@@ -552,8 +652,8 @@ the attributes the form renders, such as
 wins, so `Outline` and `Top` return to the defaults. Use `Quiet` to edit content that is already
 there, not for a new form, because its frame only shows on hover, focus, and error.
 
-Renderer notes: both looks use `:has()` or `@scope` selectors, which Dioxus Native (Blitz 0.2)
-drops. Fields keep the default box there, with their labels on top.
+On Dioxus Native set these props on `Form`. Blitz uses dedicated selectors for text inputs,
+text areas and native selects. A start label stacks above its field in narrow windows.
 
 ## FormActions
 

@@ -31,8 +31,25 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and all 128 phone/tablet components with the same
+foundations generated from Lumen's canonical design tokens and all 129 phone/tablet components with the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
+
+## Validate and submit a form
+
+Keep `@State form: LumenFormState = new LumenFormState()` beside the draft. Call
+`form.submit({ validate, submit, failureMessage })` with a synchronous check, an async save and a
+localized failure message. Both functions return `LumenFormErrors`. Empty `fields` and `form`
+arrays mean success. A failed check skips the save. While `form.pending` is true, another tap
+does nothing. Pass that flag to `LumenButton.loading`.
+
+Bind `form.errors` to `LumenErrorSummary` and `form.message('email')` to the field's
+`errorMessage`. Set `controlId` on `LumenTextField` and use `onSelectError` to request focus for the
+matching input. Call `form.edit('email')` when the value changes. Other fields keep their errors.
+Call `form.reset()` when discarding a draft or leaving the page. Either action discards a late
+result. The host still owns the request and the values.
+
+The [playground example](../../apps/playground-arkui/harmony/entry/src/main/ets/examples/ArkUIErrorSummaryExample.ets)
+shows a required field and a returned error for `taken@example.com`.
 
 ## Action hierarchy and semantic tone
 
@@ -66,7 +83,7 @@ Montserrat, and Geist are bundled and registered by `LumenTheme`. Source coverag
 stable support: native compilation and phone rendering/accessibility are separate gates.
 
 The [native ArkUI playground](../../apps/playground-arkui/README.md) builds the HAR and a consuming
-application with SDK 24 and API 12 compatibility. Its 128 canonical examples also supply the
+application with SDK 24 and API 12 compatibility. Its 129 canonical examples also supply the
 HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
 artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
 refused it because that capability is available only in the Chinese mainland. No phone runtime
@@ -249,6 +266,7 @@ build() {
 | `LumenButton`            | Intent, size, loading, and disabled states; SwiftUI supports semantic button roles                                                 |
 | `LumenTextField`         | Native text entry with error and disabled states                                                                                   |
 | `LumenTextarea`          | Multiline native text entry with supporting and error states                                                                       |
+| `LumenErrorSummary`      | Focusable heading, form errors and actions for moving to fields with errors                                                        |
 | `LumenFieldGroup`        | Label, description, required state, control content, and validation message                                                        |
 | `LumenToggle`            | Labeled native switch with supporting text and disabled state; full-row activation in React Native, SwiftUI, and Compose           |
 | `LumenSettingsRow`       | Title, supporting text, optional graphic, trailing control, and 56-unit minimum row height                                         |

@@ -26,6 +26,8 @@
 //!   or a mark. They stay still when the user prefers reduced motion.
 //! - [`LumenFieldVariant`] changes how an [`Input`] draws its frame. [`LumenFieldSet`] joins related
 //!   fields in one frame, and [`LumenFormSection`] and [`LumenFormActions`] lay out the form.
+//! - [`LumenTextField`] gives an [`Input`] a visible label, hint, required mark and inline error,
+//!   and [`LumenFormState`] in the [`form`] module tracks a form's errors and pending submit.
 //!
 //! ```no_run
 //! use gpui_kit::{
@@ -63,6 +65,7 @@ pub mod ai;
 mod assets;
 mod components;
 mod dots;
+pub mod form;
 #[cfg(feature = "icons")]
 mod icon;
 mod picker;
@@ -87,12 +90,16 @@ pub use components::{
     ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow, Filmstrip,
     FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent, InputState, Kbd,
     LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant, LumenFormActions,
-    LumenFormSection, Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot,
-    StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
+    LumenFormSection, LumenTextField, Progress, Segmented, SelectOption, SidebarItem, Spinner,
+    StatusDot, StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
 };
 pub use dots::{
     DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
     DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
+};
+pub use form::{
+    LUMEN_FORM_FAILURE_MESSAGE, LumenFieldError, LumenFormErrors, LumenFormState,
+    LumenFormSubmission, LumenFormSubmit,
 };
 #[cfg(feature = "icons")]
 pub use icon::LumenIcon;
@@ -187,8 +194,8 @@ pub mod prelude {
         CodeDiffState, ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow,
         Filmstrip, FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent,
         InputState, Kbd, LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant,
-        LumenFormActions, LumenFormSection, Progress, Segmented, SelectOption, SidebarItem,
-        Spinner, StatusDot, StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
+        LumenFormActions, LumenFormSection, LumenTextField, Progress, Segmented, SelectOption,
+        SidebarItem, Spinner, StatusDot, StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
     };
     pub use crate::{
         ApprovalCard, ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus,
@@ -201,6 +208,9 @@ pub mod prelude {
     pub use crate::{
         DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
         DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
+    };
+    pub use crate::{
+        LumenFieldError, LumenFormErrors, LumenFormState, LumenFormSubmission, LumenFormSubmit,
     };
     pub use crate::{
         MessageAction, MessageActions, MessageFeedback, PromptSuggestion, PromptSuggestionDetail,

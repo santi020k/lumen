@@ -126,11 +126,12 @@ jobs:
           rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
           rustup default 1.100.0
 
-      # The AI widget state and the dot math are framework-independent and shared with lumen-gpui
+      # Form state, AI widget state and dot math are framework-independent and shared with lumen-gpui
       # word for word.
       - name: Check the shared widget state and dot math match lumen-gpui
         run: |
           cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs
+          cmp packages/gpui/src/form/state.rs packages/gpui-ce/src/form/state.rs
           cmp packages/gpui/src/dots/model.rs packages/gpui-ce/src/dots/model.rs
           cmp packages/gpui/src/dots/scene.rs packages/gpui-ce/src/dots/scene.rs
 

@@ -193,6 +193,11 @@ public final class com/santi020k/lumen/FormLayoutComponentsKt {
 	public static final fun lumenUsesFormLook (Landroidx/compose/runtime/Composer;I)Z
 }
 
+public final class com/santi020k/lumen/FormStateKt {
+	public static final fun lumenFormField (Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenFormState;Ljava/lang/String;)Landroidx/compose/ui/Modifier;
+	public static final fun rememberLumenFormState (ZLandroidx/compose/runtime/Composer;II)Lcom/santi020k/lumen/LumenFormState;
+}
+
 public final class com/santi020k/lumen/IntervalChartComponentsKt {
 	public static final fun LumenHistogram (Ljava/util/List;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartLabels;Lcom/santi020k/lumen/LumenHistogramFrequency;Lcom/santi020k/lumen/LumenChartTone;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenWaterfallChart (Ljava/util/List;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartLabels;ZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
@@ -1587,6 +1592,56 @@ public final class com/santi020k/lumen/LumenFloatingActionButtonSize : java/lang
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenFloatingActionButtonSize;
 	public static fun values ()[Lcom/santi020k/lumen/LumenFloatingActionButtonSize;
+}
+
+public final class com/santi020k/lumen/LumenFormErrors {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFields ()Ljava/util/List;
+	public final fun getFirstFocusableField ()Ljava/lang/String;
+	public final fun getForm ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isEmpty ()Z
+	public final fun message (Ljava/lang/String;)Ljava/lang/String;
+	public final fun messages (Ljava/lang/String;)Ljava/util/List;
+	public fun toString ()Ljava/lang/String;
+	public final fun withoutField (Ljava/lang/String;)Lcom/santi020k/lumen/LumenFormErrors;
+}
+
+public final class com/santi020k/lumen/LumenFormState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/santi020k/lumen/LumenFormErrors;Z)V
+	public synthetic fun <init> (Lcom/santi020k/lumen/LumenFormErrors;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun focus (Ljava/lang/String;)V
+	public final fun focusRequester (Ljava/lang/String;)Landroidx/compose/ui/focus/FocusRequester;
+	public final fun getErrors ()Lcom/santi020k/lumen/LumenFormErrors;
+	public final fun getFailure ()Ljava/lang/Throwable;
+	public final fun getStatus ()Lcom/santi020k/lumen/LumenFormStatus;
+	public final fun hasError (Ljava/lang/String;)Z
+	public final fun isSubmitting ()Z
+	public final fun message (Ljava/lang/String;)Ljava/lang/String;
+	public final fun messages (Ljava/lang/String;)Ljava/util/List;
+	public final fun onFieldChange (Ljava/lang/String;)V
+	public final fun reset ()V
+	public final fun setErrors (Lcom/santi020k/lumen/LumenFormErrors;Z)V
+	public static synthetic fun setErrors$default (Lcom/santi020k/lumen/LumenFormState;Lcom/santi020k/lumen/LumenFormErrors;ZILjava/lang/Object;)V
+	public final fun submit (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun submit$default (Lcom/santi020k/lumen/LumenFormState;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/santi020k/lumen/LumenFormStatus : java/lang/Enum {
+	public static final field Failed Lcom/santi020k/lumen/LumenFormStatus;
+	public static final field Idle Lcom/santi020k/lumen/LumenFormStatus;
+	public static final field Invalid Lcom/santi020k/lumen/LumenFormStatus;
+	public static final field Submitting Lcom/santi020k/lumen/LumenFormStatus;
+	public static final field Succeeded Lcom/santi020k/lumen/LumenFormStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenFormStatus;
+	public static fun values ()[Lcom/santi020k/lumen/LumenFormStatus;
 }
 
 public final class com/santi020k/lumen/LumenFunnelDatum {

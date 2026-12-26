@@ -323,3 +323,132 @@ button[data-ui-dioxus-native]:focus,
 .ui-field-group > [data-slot="field-group-fields"] > .ui-field[data-invalid="true"] {
   box-shadow: inset 0 0 0 1.5px hsl(var(--danger));
 }
+
+/* Blitz drops @scope. Limit these equivalents to a Form on the native renderer.
+   Let the existing focus and invalid rules pick the edge color. */
+.ui-form[data-ui-dioxus-native][data-ui-field-variant="filled"]
+  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-group, .ui-input-otp) {
+  --_ui-field-bg: hsl(var(--surface-muted));
+  --_ui-field-rest-edge: hsl(var(--ink-muted));
+  --_ui-field-frame: transparent;
+  --_ui-field-shadow: inset 0 -1.5px 0 var(--_ui-field-edge);
+  --_ui-field-addon-bg: transparent;
+}
+
+.ui-form[data-ui-dioxus-native][data-ui-field-variant="underline"]
+  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-group, .ui-input-otp, .ui-label) {
+  --_ui-field-bg: transparent;
+  --_ui-field-rest-edge: hsl(var(--ink-muted));
+  --_ui-field-border-width: 0 0 1.5px;
+  --_ui-field-radius: 0;
+  --_ui-field-padding: 0;
+  --_ui-field-shadow: none;
+  --_ui-field-focus-shadow: 0 1.5px 0 hsl(var(--_ui-field-ring));
+  --_ui-field-addon-bg: transparent;
+}
+
+.ui-form[data-ui-dioxus-native][data-ui-field-variant="quiet"]
+  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-group, .ui-input-otp, .ui-label) {
+  --_ui-field-frame: transparent;
+  --_ui-field-bg: transparent;
+  --_ui-field-padding: 0.5rem;
+  --_ui-field-shadow: none;
+  --_ui-field-addon-bg: transparent;
+}
+
+.ui-form[data-ui-dioxus-native][data-ui-field-variant="quiet"]
+  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-group, .ui-input-otp):hover {
+  --_ui-field-bg: hsl(var(--surface-muted));
+}
+
+.ui-form[data-ui-dioxus-native][data-ui-field-variant] .ui-input-group > .ui-input {
+  --_ui-field-bg: transparent;
+}
+
+.ui-form[data-ui-dioxus-native][data-ui-field-variant]
+  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-group, .ui-input-otp):focus {
+  outline: 2px solid hsl(var(--_ui-field-ring, var(--brand)));
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+.ui-form[data-ui-dioxus-native][data-ui-field-variant]
+  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-group, .ui-input-otp)[aria-invalid="true"] {
+  --_ui-field-edge: hsl(var(--danger));
+  border-color: hsl(var(--danger));
+}
+
+/* A label and the text control immediately after it share one grid cell.
+   A checkbox or a group stays on the next row without needing :has(). */
+.ui-form[data-ui-dioxus-native][data-ui-label-placement="inside"]
+  .ui-field:not([data-slot="field-group-fields"] > *)
+  > .ui-label:first-child {
+  grid-area: 1 / 1;
+  align-self: start;
+  z-index: 1;
+  /* Reserve the value line as the label wraps at large text sizes. */
+  margin: 0.375rem var(--_ui-field-padding, 0.75rem) 2.375rem;
+  font-size: var(--ui-text-caption, 0.75rem);
+  line-height: 1.25;
+  max-height: 2.5em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.ui-form[data-ui-dioxus-native][data-ui-label-placement="inside"]
+  .ui-field:not([data-slot="field-group-fields"] > *)
+  > .ui-label:first-child
+  + :is(.ui-input, .ui-select, .ui-textarea) {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  height: auto;
+  min-height: 3.5rem;
+  padding-top: 1.5rem;
+}
+
+.ui-form[data-ui-dioxus-native][data-ui-label-placement="inside"]
+  .ui-field:not([data-slot="field-group-fields"] > *)
+  > .ui-label:first-child
+  + .ui-textarea {
+  min-height: 7rem;
+  padding-top: 2.5rem;
+}
+
+/* Controls that keep the label above them need only the field's normal gap. */
+.ui-form[data-ui-dioxus-native][data-ui-label-placement="inside"]
+  .ui-field:not([data-slot="field-group-fields"] > *)
+  > .ui-label:first-child
+  + :not(.ui-input, .ui-select, .ui-textarea) {
+  margin-top: -2.375rem;
+}
+
+/* Blitz lacks container queries. Stack the label on small windows. */
+@media (min-width: 40rem) {
+  .ui-form[data-ui-dioxus-native][data-ui-label-placement="start"] .ui-field:not([data-slot="field-group-fields"] > *) {
+    grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+
+  .ui-form[data-ui-dioxus-native][data-ui-label-placement="start"]
+    .ui-field:not([data-slot="field-group-fields"] > *)
+    > * {
+    grid-column: 1 / -1;
+  }
+
+  .ui-form[data-ui-dioxus-native][data-ui-label-placement="start"]
+    .ui-field:not([data-slot="field-group-fields"] > *)
+    > .ui-label:first-child {
+    grid-column: 1;
+    padding-top: 0.5rem;
+  }
+
+  .ui-form[data-ui-dioxus-native][data-ui-label-placement="start"]
+    .ui-field:not([data-slot="field-group-fields"] > *)
+    > .ui-label:first-child
+    ~ * {
+    grid-column: 2;
+  }
+}
