@@ -28,7 +28,10 @@ fn thread_cases() -> Vec<(&'static str, Element)> {
             "thread-dashed",
             rsx! { Thread { from: "source", to: "target", variant: ThreadVariant::Dashed } },
         ),
-        ("thread-default", rsx! { Thread { from: "save", to: "saved" } }),
+        (
+            "thread-default",
+            rsx! { Thread { from: "save", to: "saved" } },
+        ),
         (
             "thread-options",
             rsx! {
