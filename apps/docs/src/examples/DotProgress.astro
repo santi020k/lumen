@@ -1,5 +1,5 @@
 ---
-import { Button, DotProgress, Stat, StatDescription, StatValue } from '@santi020k/lumen-astro'
+import { Button, DotProgress, Stat, StatDescription, StatValue, VisuallyHidden } from '@santi020k/lumen-astro'
 
 const saved = '€620 of €1,000'
 const waiting = '€80 on the way'
@@ -18,7 +18,8 @@ const waiting = '€80 on the way'
     value={620}
     valueLabel={`${saved}, ${waiting}`}
   />
-  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+  <VisuallyHidden id="demo-dot-update" role="status" aria-atomic="true" />
+  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; --ui-density-target-min: 2.75rem;">
     <Button data-dot-progress-amount="700" size="sm">Confirm €80</Button>
     <Button data-dot-progress-amount="1000" size="sm" variant="secondary">Reach the goal</Button>
     <Button data-dot-progress-amount="620" data-dot-progress-pending="80" size="sm" variant="ghost">
@@ -31,6 +32,7 @@ const waiting = '€80 on the way'
   const progress = document.getElementById('demo-dot-progress')
   const total = document.getElementById('demo-dot-saved')
   const detail = document.getElementById('demo-dot-waiting')
+  const update = document.getElementById('demo-dot-update')
   const confirmAmount = document.querySelector<HTMLButtonElement>('[data-dot-progress-amount="700"]')
 
   for (const button of document.querySelectorAll<HTMLElement>('[data-dot-progress-amount]')) {
@@ -48,6 +50,7 @@ const waiting = '€80 on the way'
       progress.setAttribute('data-pending', String(pending))
       progress.setAttribute('aria-valuenow', String(amount))
       progress.setAttribute('aria-valuetext', waiting ? `${saved}, ${waiting}` : saved)
+      if (update) update.textContent = `Trip savings, ${saved}, ${detail.textContent}`
     })
   }
 </script>

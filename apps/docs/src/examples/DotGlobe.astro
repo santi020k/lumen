@@ -12,6 +12,7 @@ const routes = [
 
 <div style="display: grid; gap: 1rem; justify-items: center;">
   <DotGlobe id="demo-dot-globe" label="Trips so far and next" routes={routes} />
+  <span id="demo-dot-trip" role="status" aria-atomic="true" style="text-align: center;">Choose a trip to see its route</span>
   <div aria-label="Highlight a trip" role="group" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
     <Toggle controlled data-dot-globe-route="CO-ES">Spain</Toggle>
     <Toggle controlled data-dot-globe-route="CO-PE">Peru</Toggle>
@@ -21,8 +22,16 @@ const routes = [
   </div>
 </div>
 
+<style>
+  [data-dot-globe-route] {
+    min-height: 2.75rem;
+  }
+</style>
+
 <script>
   const globe = document.getElementById('demo-dot-globe')
+  const trip = document.getElementById('demo-dot-trip')
+  const instruction = trip?.textContent
   const toggles = document.querySelectorAll<HTMLButtonElement>('[data-dot-globe-route]')
 
   for (const button of toggles) {
@@ -33,6 +42,12 @@ const routes = [
 
       if (globe.dataset.selected === route) delete globe.dataset.selected
       else globe.dataset.selected = route
+
+      const selected = Array.from(globe.querySelectorAll<HTMLElement>('[data-route]')).find(
+        item => item.dataset.route === globe.dataset.selected
+      )
+
+      if (trip) trip.textContent = selected?.textContent ?? instruction ?? ''
 
       for (const toggle of toggles)
         toggle.setAttribute('aria-pressed', String(toggle.dataset.dotGlobeRoute === globe.dataset.selected))

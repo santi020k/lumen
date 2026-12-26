@@ -299,6 +299,47 @@ describe('dot progress without canvas', () => {
 })
 
 describe('dot chart in the page', () => {
+  it('exposes labeled items in one control and updates the focused description when regrouped', async () => {
+    const root = mount(chartHtml())
+
+    root.setAttribute('aria-label', 'Guests')
+    root.dataset.colorBy = 'reply'
+    root.insertAdjacentHTML('beforeend', '<span data-style="pending">Waiting</span>')
+
+    const cleanup = bindLumenDotChart(root)
+    const tag = find(root, '.ui-dot-chart__tag')
+    const inspect = root.querySelector('input')
+
+    if (!inspect) throw new Error('Expected a chart position control.')
+
+    expect(inspect.getAttribute('aria-label')).toBe('Guests')
+    expect(inspect.max).toBe('3')
+    expect(tag.hidden).toBe(true)
+    inspect.focus()
+    expect(tag.textContent).toBe('Ana, Bogotá, Yes')
+
+    inspect.value = '3'
+    inspect.dispatchEvent(new Event('input'))
+    expect(inspect.getAttribute('aria-valuetext')).toBe('Emma, Cali, Yes, Waiting')
+    expect(tag.textContent).toBe('Emma, Cali, Yes, Waiting')
+
+    root.dataset.groupBy = 'reply'
+    await Promise.resolve()
+    expect(inspect.getAttribute('aria-valuetext')).toBe('Emma, Yes, Waiting')
+    expect(root.ownerDocument.activeElement).toBe(inspect)
+    find(root, '.ui-dot-chart__plot').dispatchEvent(new MouseEvent('pointermove'))
+    expect(tag.hidden).toBe(false)
+    inspect.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Escape' }))
+    expect(tag.hidden).toBe(true)
+
+    root.dataset.items = encodeLumenDotChartData({ data: [{ reply: 'No' }], fields: ['reply'] })
+    await Promise.resolve()
+    expect(root.querySelector('input')).toBeNull()
+    expect(tag.hidden).toBe(true)
+
+    cleanup()
+  })
+
   it('rests as soon as nothing is loose', () => {
     const root = mount(chartHtml().replace('&quot;pending&quot;:[2]', '&quot;pending&quot;:[]'))
     const cleanup = bindLumenDotChart(root)
@@ -388,6 +429,17 @@ describe('dot globe in the page', () => {
     run(0.2)
 
     expect(find(root, '.ui-dot-globe__tag').textContent).toBe('Japan, planned')
+    const japan = find(root, '[data-route="CO-JP"]')
+
+    expect(japan.getAttribute('aria-current')).toBe('true')
+    japan.dataset.tag = 'Japan, done'
+    await Promise.resolve()
+    expect(find(root, '.ui-dot-globe__tag').textContent).toBe('Japan, done')
+
+    root.dataset.selected = 'CO-ES'
+    await Promise.resolve()
+    expect(japan.hasAttribute('aria-current')).toBe(false)
+    expect(find(root, '[data-route="CO-ES"]').getAttribute('aria-current')).toBe('true')
 
     // A handled key is prevented, so the page doesn't scroll as well.
     expect(press('ArrowLeft')).toBe(false)
@@ -452,6 +504,29 @@ describe('dot wave in the page', () => {
     button.click()
 
     expect(play).toHaveBeenCalledTimes(1)
+  })
+
+  it('updates the clock quietly during playback and seeks from the actual time', () => {
+    const { audio, button, root, seek } = setup()
+    const cleanup = bindLumenDotWave(root)
+
+    button.click()
+    seek.focus()
+    audio.currentTime = 8
+    audio.dispatchEvent(new Event('timeupdate'))
+    expect(find(root, '.ui-dot-wave__time').textContent).toBe('0:08 / 1:00')
+    expect(seek.getAttribute('aria-valuetext')).toBe('0:00 / 1:00')
+
+    seek.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    expect(audio.currentTime).toBe(9)
+    expect(seek.getAttribute('aria-valuetext')).toBe('0:09 / 1:00')
+    audio.currentTime = 13
+    audio.dispatchEvent(new Event('timeupdate'))
+    button.click()
+    expect(seek.getAttribute('aria-valuetext')).toBe('0:13 / 1:00')
+    expect(seek.valueAsNumber).toBe(13)
+
+    cleanup()
   })
 
   it('moves the sound from the position control and speaks the time', () => {

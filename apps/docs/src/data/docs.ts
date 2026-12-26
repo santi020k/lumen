@@ -6476,7 +6476,7 @@ const apiReferenceByComponent = {
       'data',
       'readonly LumenDotChartItem[]',
       'required',
-      'One dot for each item, up to 2,000. label names a dot under the pointer, and pending: true keeps it loose. Elements accepts JSON or the property.'
+      'One dot for each item, up to 2,000. Give each item a label to explore dots by touch, pointer or keyboard. pending: true keeps a dot loose. Elements accepts JSON or the property.'
     ),
     apiRow('label', 'string', 'required', 'Names the chart, such as "Replies by city".'),
     apiRow(

@@ -18,6 +18,7 @@ const largestDot = 18
 
 interface ChartDot {
   delay: number
+  description: string
   isPending: boolean
   item: LumenDotChartItem
   lift: number
@@ -86,6 +87,42 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
   let targetSize = 0
   let grouping = ''
   let hot: ChartDot | undefined
+  let labeled: ChartDot[] = []
+
+  // A single native range lets keyboards and screen readers inspect the dots in
+  // source order without making the group totals, or thousands of dots, tab stops.
+  const inspect = root.ownerDocument.createElement('input')
+
+  inspect.type = 'range'
+  inspect.min = '1'
+  inspect.className = 'ui-dot-chart__inspect'
+
+  const showLabel = (dot: ChartDot | undefined): void => {
+    hot = dot
+
+    if (!tag) return
+
+    tag.hidden = !dot
+    tag.textContent = dot?.description ?? ''
+
+    if (!dot) return
+
+    const half = tag.offsetWidth / 2
+    const x = clampDot(dot.targetX, half, Math.max(half, plot.clientWidth - half))
+    const above = dot.targetY - targetSize - 8 - tag.offsetHeight
+    const y = above >= 0 ? above : dot.targetY + targetSize + 8
+
+    tag.style.transform = `translate(${x}px, ${y}px) translateX(-50%)`
+  }
+
+  const describe = (): ChartDot | undefined => {
+    const dot = labeled[inspect.valueAsNumber - 1]
+
+    if (dot && inspect.getAttribute('aria-valuetext') !== dot.description)
+      inspect.setAttribute('aria-valuetext', dot.description)
+
+    return dot
+  }
 
   const readItems = (): void => {
     if (root.dataset.items === source) return
@@ -94,6 +131,8 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
 
     items = decodeLumenDotChartData(source)
 
+    hot = undefined
+
     const random = createDotRandom(77)
 
     dots = items.map((item, index) => {
@@ -101,6 +140,7 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
 
       return {
         delay: 0,
+        description: '',
         isPending: item.pending === true,
         item,
         lift: 0,
@@ -115,6 +155,15 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
         y: old?.y ?? Number.NaN
       }
     })
+
+    labeled = dots.filter(dot => dot.item.label)
+
+    if (labeled.length === 0) inspect.remove()
+    else {
+      inspect.max = String(labeled.length)
+      inspect.value = '1'
+      if (!inspect.parentNode) plot.append(inspect)
+    }
   }
 
   /** Writes the group labels only when the page changed the grouping by itself, as in plain HTML. */
@@ -158,6 +207,7 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
 
     const { colorBy, groupBy, otherLabel, totalLabel } = root.dataset
     const model = createLumenDotChartModel({ colorBy, data: items, groupBy, otherLabel, totalLabel })
+    const pending = root.querySelector('[data-style="pending"]')?.textContent
     const labels = syncLabels(model.groups)
     const rows = arrangeDotGroups(model.groups, width)
     const walks = grouping !== '' && grouping !== `${groupBy}:${colorBy}`
@@ -193,6 +243,10 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
         for (const [order, { dot, style }] of members.entries()) {
           const distance = Math.sqrt(order + 0.5) * targetSize
 
+          const details = [dot.item.label, groupBy && group.name, model.series[style], dot.isPending && pending]
+
+          dot.description = [...new Set(details.filter(Boolean))].join(', ')
+
           dot.style = style
 
           dot.targetX = centerX + Math.cos(order * goldenAngle) * distance
@@ -220,6 +274,12 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
     }
 
     if (size === 0 || !walks) size = targetSize
+
+    inspect.setAttribute('aria-label', root.getAttribute('aria-label') ?? '')
+
+    const current = describe()
+
+    showLabel(inspect.matches(':focus') ? current : hot)
   }
 
   const scene: DotScene = {
@@ -308,54 +368,74 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
   const point = (dot: ChartDot | undefined): void => {
     if (dot === hot) return
 
-    hot = dot
+    showLabel(dot)
+    layer.wake()
+  }
 
-    if (tag) {
-      const label = dot?.item.label ?? ''
+  const nearest = (event: PointerEvent): ChartDot | undefined => {
+    const bounds = plot.getBoundingClientRect()
+    const x = event.clientX - bounds.left
+    const y = event.clientY - bounds.top
+    let result: ChartDot | undefined
+    let distance = event.pointerType === 'touch' ? Math.max(22, size * 1.4) : size * 1.4
 
-      tag.hidden = label === ''
+    for (const dot of labeled) {
+      const away = Math.hypot(dot.x - x, dot.y - y)
 
-      tag.textContent = label
-
-      if (dot && label) {
-        const half = tag.offsetWidth / 2
-        const x = clampDot(dot.targetX, half, Math.max(half, plot.clientWidth - half))
-
-        tag.style.transform = `translate(${x}px, ${dot.targetY - size - 8}px) translate(-50%, -100%)`
+      if (away < distance) {
+        distance = away
+        result = dot
       }
     }
 
-    layer.wake()
+    return result
   }
+
+  inspect.addEventListener('input', () => { point(describe()); }, { signal })
+  inspect.addEventListener('focus', () => { point(describe()); }, { signal })
+  inspect.addEventListener('blur', () => { point(undefined); }, { signal })
+  root.ownerDocument.addEventListener(
+    'keydown',
+    event => {
+      if (event.key === 'Escape') point(undefined)
+    },
+    { signal }
+  )
 
   plot.addEventListener(
     'pointermove',
     event => {
-      const bounds = plot.getBoundingClientRect()
-      const x = event.clientX - bounds.left
-      const y = event.clientY - bounds.top
-      let nearest: ChartDot | undefined
-      let distance = size * 1.4
-
-      for (const dot of dots) {
-        const away = Math.hypot(dot.x - x, dot.y - y)
-
-        if (away < distance) {
-          distance = away
-
-          nearest = dot
-        }
-      }
-
-      point(nearest?.item.label ? nearest : undefined)
+      // WebKit can send a mouse move while scrolling the focused control into view.
+      if (event.pointerType !== 'touch' && !inspect.matches(':focus')) point(nearest(event))
     },
     { passive: true, signal }
   )
 
   plot.addEventListener(
     'pointerleave',
-    () => {
-      point(undefined)
+    event => {
+      if (event.pointerType !== 'touch' && !inspect.matches(':focus')) point(undefined)
+    },
+    { signal }
+  )
+
+  // A scroll cancels the pointer. Only a completed tap should pin a label.
+  plot.addEventListener(
+    'pointerup',
+    event => {
+      if (event.pointerType !== 'touch' || !event.isPrimary) return
+
+      const dot = nearest(event)
+
+      point(dot === hot ? undefined : dot)
+    },
+    { signal }
+  )
+
+  root.ownerDocument.addEventListener(
+    'pointerdown',
+    event => {
+      if (hot && !event.composedPath().includes(plot)) point(undefined)
     },
     { signal }
   )
@@ -367,7 +447,7 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
   })
 
   observer.observe(root, {
-    attributeFilter: ['data-color-by', 'data-group-by', 'data-items', 'data-tone'],
+    attributeFilter: ['aria-label', 'data-color-by', 'data-group-by', 'data-items', 'data-tone'],
     attributes: true
   })
 
@@ -379,6 +459,8 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
     observer.disconnect()
 
     layer.destroy()
+
+    inspect.remove()
 
     for (const label of list.querySelectorAll<HTMLElement>(':scope > li')) label.removeAttribute('style')
 

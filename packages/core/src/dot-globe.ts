@@ -29,6 +29,7 @@ interface LandDot extends GlobePoint {
 
 interface GlobeRoute {
   angle: number
+  element: HTMLElement
   from: GlobePoint
   id: string
   isDone: boolean
@@ -132,6 +133,7 @@ const readRoutes = (root: HTMLElement): GlobeModel => {
 
     routes.push({
       angle,
+      element: item,
       from,
       id: item.dataset.route ?? '',
       isDone,
@@ -174,6 +176,13 @@ export const bindLumenDotGlobe = (root: HTMLElement): (() => void) => {
   const choose = (): void => {
     const next = model.routes.find(route => route.id === root.dataset.selected)
 
+    if (chosen?.element !== next?.element) {
+      chosen?.element.removeAttribute('aria-current')
+      next?.element.setAttribute('aria-current', 'true')
+    }
+
+    if (tag && tag.textContent !== (next?.tag ?? '')) tag.textContent = next?.tag ?? ''
+
     if (next?.id === chosen?.id) {
       chosen = next
 
@@ -181,8 +190,6 @@ export const bindLumenDotGlobe = (root: HTMLElement): (() => void) => {
     }
 
     chosen = next
-
-    if (tag) tag.textContent = next?.tag ?? ''
 
     if (!next) {
       targetLongitude = undefined
@@ -530,6 +537,7 @@ export const bindLumenDotGlobe = (root: HTMLElement): (() => void) => {
     layer.destroy()
 
     if (ownsTabStop) root.removeAttribute('tabindex')
+    chosen?.element.removeAttribute('aria-current')
     if (tag) tag.hidden = true
 
     delete root.dataset.dots
