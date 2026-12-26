@@ -417,7 +417,7 @@ accessibility verification remain required before stable graduation.
 ```ts
 LumenBadge({ label: 'Saved', tone: LumenBadgeTone.Success })
 LumenDivider()
-LumenSkeleton({ blockWidth: 160, blockHeight: 16 })
+LumenSkeleton({ blockWidth: 160, blockHeight: 16, pattern: LumenSkeletonPattern.Dots })
 LumenSkeleton({ shape: LumenSkeletonShape.Circle, blockHeight: 40 })
 LumenSkeleton({ label: 'Account details', loadingLabel: 'Loading' })
 LumenSpinner({ label: 'Loading account details', indicatorSize: 24 })
@@ -428,7 +428,7 @@ Import these components and enums from the package root. Badge text follows nati
 and carries the status independently of its color. Skeleton dimensions use vp: invalid heights
 fall back to 16, invalid or omitted widths fill the parent, and circles always have equal width
 and height. `blockWidth` and `blockHeight` avoid ArkUI universal attribute name collisions.
-Skeletons are static, so they need no motion preference or timer. Nonblank `label` values expose
+All shapes accept a dotted fill. The default is solid. Both patterns are static. Nonblank `label` values expose
 one screen-reader node with the localized `loadingLabel` description; blank labels stay decorative.
 
 `LumenSpinner` wraps native `LoadingProgress`: `indicatorSize` is a positive finite vp diameter

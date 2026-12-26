@@ -26,6 +26,7 @@ export type {
   LumenLabelPlacement,
   LumenSelectionCardVariant
 } from '@santi020k/lumen-core/form-appearance'
+export type { LumenSkeletonPattern } from '@santi020k/lumen-core/loading'
 export type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
 export type { LumenAnimatedNumberVariant } from '@santi020k/lumen-core/odometer'
 export type { LumenSecretValueLabels, LumenSecretValueState } from '@santi020k/lumen-core/secret-value'

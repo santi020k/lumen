@@ -132,6 +132,7 @@ public final class com/santi020k/lumen/ContentComponentsKt {
 	public static final fun LumenDisclosure (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Lcom/santi020k/lumen/LumenDisclosureVariant;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenGraphic (Landroidx/compose/ui/Modifier;Ljava/lang/String;Lcom/santi020k/lumen/LumenGraphicSize;Lcom/santi020k/lumen/LumenGraphicTone;Lcom/santi020k/lumen/LumenGraphicVariant;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenIllustration (Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenIllustrationVariant;Lcom/santi020k/lumen/LumenIllustrationTone;Lcom/santi020k/lumen/LumenIllustrationSize;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenSkeleton-cKkPLqg (Lcom/santi020k/lumen/LumenSkeletonPattern;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/unit/Dp;FLcom/santi020k/lumen/LumenSkeletonShape;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenSkeleton-ipOOUkw (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/unit/Dp;FLcom/santi020k/lumen/LumenSkeletonShape;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 	public static final fun resolveLumenSkeletonHeight-0680j_4 (F)F
 }
@@ -2785,6 +2786,14 @@ public final class com/santi020k/lumen/LumenSharePayload {
 	public final fun getUri ()Landroid/net/Uri;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/santi020k/lumen/LumenSkeletonPattern : java/lang/Enum {
+	public static final field Dots Lcom/santi020k/lumen/LumenSkeletonPattern;
+	public static final field Solid Lcom/santi020k/lumen/LumenSkeletonPattern;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenSkeletonPattern;
+	public static fun values ()[Lcom/santi020k/lumen/LumenSkeletonPattern;
 }
 
 public final class com/santi020k/lumen/LumenSkeletonShape : java/lang/Enum {

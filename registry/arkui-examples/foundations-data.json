@@ -61,9 +61,9 @@
   },
   {
     "id": "skeleton",
-    "imports": ["LumenSkeleton"],
+    "imports": ["LumenSkeleton", "LumenSkeletonPattern"],
     "state": [],
-    "body": "LumenSkeleton({label:'Loading content'})"
+    "body": "LumenSkeleton({ pattern: LumenSkeletonPattern.Dots, label: 'Loading content' })"
   },
   {
     "id": "badge",

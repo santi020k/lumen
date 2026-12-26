@@ -120,7 +120,10 @@ vi.mock('react-native-svg', () => {
       createElement(name, props)
 
   return Object.fromEntries(
-    ['Circle', 'G', 'Line', 'Path', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [name, host(name)])
+    ['Circle', 'Defs', 'G', 'Line', 'Path', 'Pattern', 'Polygon', 'Polyline', 'Rect', 'Svg'].map(name => [
+      name,
+      host(name)
+    ])
   )
 })
 
@@ -396,6 +399,29 @@ describe('skeleton pulse', () => {
   it('pulses from rest to 55% and back over 1.6s unless reduced motion holds it still', () => {
     expect(resolveLumenSkeletonMotion(false)).toEqual({ animated: true, legDuration: 800, opacities: [1, 0.55, 1] })
     expect(resolveLumenSkeletonMotion(true)).toEqual({ animated: false, legDuration: 0, opacities: [1] })
+  })
+
+  it('clips a single tiled fill to the shape and keeps one accessible loading label', async () => {
+    const root = render(<LumenSkeleton height={40} label="Loading profile" pattern="dots" shape="circle" />)
+
+    await settle()
+
+    const view = one(root, instance => instance.type === 'AnimatedView')
+    const tile = one(root, instance => instance.type === 'Pattern')
+    const dot = one(root, instance => instance.type === 'Circle')
+    const fill = one(root, instance => instance.type === 'Rect')
+    const tileId = read(tile, 'id')
+
+    if (typeof tileId !== 'string') throw new Error('Expected a tile ID')
+
+    expect(style(view)).toMatchObject({ borderRadius: 20, height: 40, overflow: 'hidden', width: 40 })
+    expect(style(view).backgroundColor).toBeUndefined()
+    expect(read(view, 'accessibilityLabel')).toBe('Loading profile')
+    expect(read(view, 'accessibilityRole')).toBe('progressbar')
+    expect(read(tile, 'patternUnits')).toBe('userSpaceOnUse')
+    expect(read(dot, 'fill')).toBe(light.colors.inkMuted)
+    expect(read(fill, 'fill')).toBe(`url(#${tileId})`)
+    expect(motion.loops).toBe(0)
   })
 
   it('loops the pulse on the strong surface with the small radius', async () => {

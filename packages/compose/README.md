@@ -256,7 +256,8 @@ row actions. Illustration strokes no longer scale with the artwork (3 dp at ever
 non-scaling stroke), and the aurora backdrop draws soft radial glows that fade to transparent.
 `LumenCarousel` shows the next slide peeking in at the end edge (`peek`, 40 dp by default; pass
 `0.dp` for a single full-width slide) with outline chevron buttons.
-`LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
+Use `LumenSkeleton(pattern = LumenSkeletonPattern.Dots)` for a dotted fill on any shape.
+The default fill is solid. `LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
 `LumenSpinner` is a 20 dp brand ring on a line track, and `LumenGauge` draws a 108 dp ring with its
 label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda rows divide with
 hairlines, and schedule events are brand-soft blocks with a brand tone bar. Kanban columns are

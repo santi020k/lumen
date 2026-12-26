@@ -5756,7 +5756,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
   },
   "skeleton": {
     "exportName": "LumenSkeleton",
-    "code": "import { LumenSkeleton } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUISkeletonExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenSkeleton({label:'Loading content'})\n    }.width('100%')\n  }\n}\n",
+    "code": "import { LumenSkeleton, LumenSkeletonPattern } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUISkeletonExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenSkeleton({ pattern: LumenSkeletonPattern.Dots, label: 'Loading content' })\n    }.width('100%')\n  }\n}\n",
     "api": [
       {
         "name": "blockWidth",
@@ -5774,6 +5774,12 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "name": "shape",
         "values": "LumenSkeletonShape",
         "defaultValue": "LumenSkeletonShape.Text",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "pattern",
+        "values": "LumenSkeletonPattern",
+        "defaultValue": "LumenSkeletonPattern.Solid",
         "description": "Native component input. See the usage example and package contract."
       },
       {

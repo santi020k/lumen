@@ -542,7 +542,9 @@ stack their independent content and actions at accessibility text sizes. Section
 18 pt bold title, a muted 14 pt description, a capsule count pill, and quiet styling for plain
 trailing buttons. Settings rows use a 15 pt semibold label over a 13 pt muted description, and
 avatar initials are bold ink sized to the avatar. Skeletons pulse between full and 55% opacity
-every 1.6 seconds and hold still when Reduce Motion is on. `LumenTour` dims its surroundings with
+every 1.6 seconds and hold still when Reduce Motion is on. Use `LumenSkeleton(pattern: .dots)`
+to fill any shape with dots. The default remains solid.
+`LumenTour` dims its surroundings with
 the shared modal scrim: the web's ink tint at 48% in light schemes and black at 60% in dark schemes
 or with Reduce Transparency.
 `LumenNavigationBar` selects among a small set of peer destinations while the application retains

@@ -40,12 +40,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -65,6 +67,11 @@ import androidx.compose.ui.unit.sp
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
+
+enum class LumenSkeletonPattern {
+    Solid,
+    Dots
+}
 
 enum class LumenSkeletonShape {
     Circle,
@@ -116,6 +123,17 @@ fun LumenSkeleton(
     height: Dp = 16.dp,
     shape: LumenSkeletonShape = LumenSkeletonShape.Text,
     label: String? = null
+) = LumenSkeleton(LumenSkeletonPattern.Solid, modifier, width, height, shape, label)
+
+/** Fills the same placeholder with a solid surface or a grid of dots. */
+@Composable
+fun LumenSkeleton(
+    pattern: LumenSkeletonPattern,
+    modifier: Modifier = Modifier,
+    width: Dp? = null,
+    height: Dp = 16.dp,
+    shape: LumenSkeletonShape = LumenSkeletonShape.Text,
+    label: String? = null
 ) {
     val colors = LocalLumenTheme.current.colors
     val safeHeight = resolveLumenSkeletonHeight(height)
@@ -159,8 +177,31 @@ fun LumenSkeleton(
             // Reading the pulse while drawing keeps it from recomposing every frame.
             .graphicsLayer { alpha = pulse?.value ?: 1f }
             .clip(cornerShape)
-            .background(colors.surfaceStrong)
+            .then(
+                when (pattern) {
+                    LumenSkeletonPattern.Solid -> Modifier.background(colors.surfaceStrong)
+                    LumenSkeletonPattern.Dots -> Modifier.drawWithCache {
+                        val dots = lumenSkeletonDots(size, 5.dp.toPx())
+                        val diameter = 2.3.dp.toPx()
+                        val ink = colors.inkMuted.copy(alpha = 0.5f)
+                        onDrawBehind {
+                            drawPoints(dots, PointMode.Points, ink, diameter, StrokeCap.Round)
+                        }
+                    }
+                }
+            )
     )
+}
+
+// Keep a centered row on thin lines and bound the point count for very large surfaces.
+internal fun lumenSkeletonDots(size: Size, spacing: Float): List<Offset> {
+    if (size.width <= 0f || size.height <= 0f || !size.width.isFinite() || !size.height.isFinite()) return emptyList()
+    val pitch = maxOf(spacing, maxOf(size.width, size.height) / 512f)
+    val columns = (size.width / pitch).toInt().coerceAtLeast(1)
+    val rows = (size.height / pitch).toInt().coerceAtLeast(1)
+    val left = (size.width - (columns - 1) * pitch) / 2
+    val top = (size.height - (rows - 1) * pitch) / 2
+    return List(columns * rows) { index -> Offset(left + index % columns * pitch, top + index / columns * pitch) }
 }
 
 enum class LumenGraphicSize(val dimension: Dp) {

@@ -11,6 +11,11 @@ export enum LumenBadgeTone {
   Warning
 }
 
+export enum LumenSkeletonPattern {
+  Solid,
+  Dots
+}
+
 export enum LumenSkeletonShape {
   Circle,
   Rectangle,
@@ -71,6 +76,27 @@ export const lumenSkeletonMetrics = (
     radius: shape === LumenSkeletonShape.Rectangle ? LumenRadius.md : LumenRadius.sm,
     width: resolvedWidth
   }
+}
+
+interface SkeletonGrid {
+  columns: number
+  left: number
+  pitch: number
+  rows: number
+  top: number
+}
+
+/** The canvas measures in vp. Center short lines and bound work on large surfaces. */
+export const lumenSkeletonGrid = (width: number, height: number): SkeletonGrid => {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return { columns: 0, left: 0, pitch: 5, rows: 0, top: 0 }
+  }
+
+  const pitch = Math.max(5, Math.max(width, height) / 512)
+  const columns = Math.max(1, Math.floor(width / pitch))
+  const rows = Math.max(1, Math.floor(height / pitch))
+
+  return { columns, left: (width - (columns - 1) * pitch) / 2, pitch, rows, top: (height - (rows - 1) * pitch) / 2 }
 }
 
 /** Empty labels leave placeholders decorative, including whitespace-only labels. */

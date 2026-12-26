@@ -2,6 +2,12 @@
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 
+/// The fill of a loading placeholder, independent of its shape and motion.
+public enum LumenSkeletonPattern: Sendable {
+    case solid
+    case dots
+}
+
 public enum LumenSkeletonShape: Sendable {
     case circle
     case rectangle
@@ -40,6 +46,7 @@ public struct LumenSkeleton: View {
 
     private let height: CGFloat
     private let label: String?
+    private let pattern: LumenSkeletonPattern
     private let shape: LumenSkeletonShape
     private let width: CGFloat?
 
@@ -49,6 +56,17 @@ public struct LumenSkeleton: View {
         shape: LumenSkeletonShape = .text,
         label: String? = nil
     ) {
+        self.init(width: width, height: height, shape: shape, pattern: .solid, label: label)
+    }
+
+    public init(
+        width: CGFloat? = nil,
+        height: CGFloat = 16,
+        shape: LumenSkeletonShape = .text,
+        pattern: LumenSkeletonPattern,
+        label: String? = nil
+    ) {
+        self.pattern = pattern
         self.width = width
         self.height = height.isFinite && height > 0 ? height : 16
         self.shape = shape
@@ -57,8 +75,7 @@ public struct LumenSkeleton: View {
 
     public var body: some View {
         let motion = LumenSkeletonMotion.resolve(reduceMotion: reduceMotion)
-        skeletonShape
-            .foregroundStyle(theme.colors.surfaceStrong)
+        placeholder
             .opacity(motion.opacity(dimmed: dimmed))
             .frame(maxWidth: fillsAvailableWidth ? .infinity : nil, alignment: .leading)
             .frame(width: resolvedWidth, height: height)
@@ -85,6 +102,39 @@ public struct LumenSkeleton: View {
 
     private var resolvedWidth: CGFloat? {
         shape == .circle ? height : width
+    }
+
+    @ViewBuilder
+    private var placeholder: some View {
+        switch pattern {
+        case .solid:
+            skeletonShape.foregroundStyle(theme.colors.surfaceStrong)
+        case .dots:
+            let ink = theme.colors.inkMuted.opacity(0.5)
+            Canvas { context, size in
+                context.fill(Self.dotPath(in: size), with: .color(ink))
+            }
+            .mask(skeletonShape)
+        }
+    }
+
+    // Center whole rows and columns, keeping a dot even on very thin lines.
+    static func dotPath(in size: CGSize) -> Path {
+        var path = Path()
+        guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { return path }
+        let pitch = max(5, max(size.width, size.height) / 512)
+        let columns = max(1, Int(size.width / pitch))
+        let rows = max(1, Int(size.height / pitch))
+        let left = (size.width - CGFloat(columns - 1) * pitch) / 2
+        let top = (size.height - CGFloat(rows - 1) * pitch) / 2
+        for row in 0..<rows {
+            for column in 0..<columns {
+                let x = left + CGFloat(column) * pitch
+                let y = top + CGFloat(row) * pitch
+                path.addEllipse(in: CGRect(x: x - 1.15, y: y - 1.15, width: 2.3, height: 2.3))
+            }
+        }
+        return path
     }
 
     @ViewBuilder

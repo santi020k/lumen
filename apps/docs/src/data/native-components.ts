@@ -2487,18 +2487,21 @@ export function PaymentAlert() {
     category: 'Feedback',
     examples: {
       android: `LumenSkeleton(
+    pattern = LumenSkeletonPattern.Dots,
     height = 16.dp,
     label = "Loading profile"
 )`,
       apple: `LumenSkeleton(
     height: 16,
+    pattern: .dots,
     label: "Loading profile"
 )`,
       harmonyos: `LumenTheme() {
-  LumenSkeleton({ blockHeight: 16, label: 'Loading profile' })
+  LumenSkeleton({ blockHeight: 16, pattern: LumenSkeletonPattern.Dots, label: 'Loading profile' })
 }`,
       'react-native': `<LumenSkeleton
   height={16}
+  pattern="dots"
   label="Loading profile"
 />`
     },
@@ -2513,6 +2516,7 @@ export function PaymentAlert() {
     name: 'Skeleton',
     properties: [
       property('shape', 'text · rectangle · circle', 'text', 'Selects the placeholder geometry.'),
+      property('pattern', 'solid · dots', 'solid', 'Fills any shape with a continuous surface or a grid of dots.'),
       property(
         'width',
         { android: 'Dp?', apple: 'CGFloat?', 'react-native': 'DimensionValue' },
@@ -2534,6 +2538,12 @@ export function PaymentAlert() {
           'LumenSkeletonShape',
           'LumenSkeletonShape.Text',
           'Selects text, rectangle, or circle geometry.'
+        ),
+        property(
+          'pattern',
+          'LumenSkeletonPattern',
+          'LumenSkeletonPattern.Solid',
+          'Both solid and dotted fills stay still.'
         ),
         property(
           'blockWidth / blockHeight',

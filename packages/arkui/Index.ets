@@ -42,6 +42,7 @@ export {
   LumenBadgePalette,
   LumenBadgeTone,
   LumenSkeletonMetrics,
+  LumenSkeletonPattern,
   LumenSkeletonShape,
   lumenBadgePalette,
   lumenSkeletonAccessibilityLevel,

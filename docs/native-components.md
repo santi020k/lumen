@@ -900,7 +900,12 @@ a more specific symbol; keep the visible message responsible for the accessible 
 
 `LumenSkeleton` covers loading placeholders without announcing every visual block. Leave it
 unlabeled when the surrounding region already communicates loading, or provide one concise label to
-expose an indeterminate progress state. `LumenDisclosure` keeps expanded state in application code;
+expose an indeterminate progress state. For a dotted fill, pass `pattern="dots"` in React Native,
+`pattern: .dots` in SwiftUI or `pattern = LumenSkeletonPattern.Dots` in Compose. Both fills pulse
+unless the user prefers reduced motion. ArkUI accepts `pattern: LumenSkeletonPattern.Dots` and
+keeps both fills still.
+
+`LumenDisclosure` keeps expanded state in application code;
 collapsed content is removed from the accessibility tree on every adapter.
 
 ```swift

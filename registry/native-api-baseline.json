@@ -381,6 +381,7 @@
         "LumenSheet",
         "LumenSheetProps",
         "LumenSkeleton",
+        "LumenSkeletonPattern",
         "LumenSkeletonProps",
         "LumenSkeletonShape",
         "LumenSlider",

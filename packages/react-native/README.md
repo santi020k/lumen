@@ -320,7 +320,8 @@ ink label; other destinations stay muted, and the bar draws a surface-line hairl
 `LumenSectionHeader` titles sections at 18pt in the theme's heading face, weight and tracking (bold
 by default, serif in Paper) with a muted count pill, `LumenSettingsRow` uses a 15pt semibold label
 over a 13pt muted description, and `LumenSkeleton` pulses its strong-surface fill between full and
-55% opacity, holding still when reduce motion is on.
+55% opacity, holding still when reduce motion is on. Use `<LumenSkeleton pattern="dots" />`
+to apply the same pulse to a dotted grid. The default fill is solid.
 
 ## Rows, links and segmented controls
 

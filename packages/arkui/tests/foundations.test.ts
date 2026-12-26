@@ -5,6 +5,7 @@ import {
   LumenSkeletonShape,
   lumenBadgePalette,
   lumenSkeletonAccessibilityLevel,
+  lumenSkeletonGrid,
   lumenSkeletonMetrics
 } from '../src/main/ets/components/Foundations'
 import { lumenColorWithAlpha } from '../src/main/ets/components/Styles'
@@ -43,6 +44,14 @@ describe('badge palettes', () => {
 })
 
 describe('skeleton dimensions', () => {
+  it('centers the dotted fill and bounds work for extreme dimensions', () => {
+    expect(lumenSkeletonGrid(20, 3)).toEqual({ columns: 4, left: 2.5, pitch: 5, rows: 1, top: 1.5 })
+    expect(lumenSkeletonGrid(16, 16)).toEqual({ columns: 3, left: 3, pitch: 5, rows: 3, top: 3 })
+    expect(lumenSkeletonGrid(Number.MAX_VALUE, 40).columns).toBeLessThanOrEqual(512)
+    expect(lumenSkeletonGrid(Number.NaN, 40).columns).toBe(0)
+    expect(lumenSkeletonGrid(12, 0).rows).toBe(0)
+  })
+
   it('uses semantic radii for text and rectangular placeholders', () => {
     expect(lumenSkeletonMetrics(120, 24, LumenSkeletonShape.Text)).toEqual({
       height: 24,

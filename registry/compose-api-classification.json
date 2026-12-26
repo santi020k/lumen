@@ -339,6 +339,7 @@
     "LumenSharePayload",
     "LumenSheet",
     "LumenSkeleton",
+    "LumenSkeletonPattern",
     "LumenSkeletonShape",
     "LumenSlider",
     "LumenSourceCitation",

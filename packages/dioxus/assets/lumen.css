@@ -8675,7 +8675,7 @@ lumen-skeleton.ui-skeleton,
 
 .ui-skeleton--dots:where(:not([data-state])),
   .ui-skeleton--dots[data-state]::before {
-    background: radial-gradient(circle, hsl(var(--ink-muted) / 0.5) 0.9px, transparent 1.4px) 0 0 / 5px 5px round;
+    background: radial-gradient(circle, hsl(var(--ink-muted) / 0.5) 0.9px, transparent 1.4px) center / 5px 5px repeat;
   }
 
 .ui-skeleton--dots:where(:not([data-state], .ui-skeleton--pulse)),
@@ -8686,7 +8686,7 @@ lumen-skeleton.ui-skeleton,
 @supports (mask-image: radial-gradient(black, transparent)) {
     .ui-skeleton--dots:where(:not([data-state])),
     .ui-skeleton--dots[data-state]::before {
-      mask: radial-gradient(circle, black 0.9px, transparent 1.4px) 0 0 / 5px 5px round;
+      mask: radial-gradient(circle, black 0.9px, transparent 1.4px) center / 5px 5px repeat;
       background: hsl(var(--ink-muted) / 0.5);
     }
 
