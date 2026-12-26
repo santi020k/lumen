@@ -1055,6 +1055,14 @@
           "import": "./dist/dot-studio.js",
           "types": "./dist/dot-studio.d.ts"
         },
+        "./dot-veil-model": {
+          "import": "./dist/dot-veil-model.js",
+          "types": "./dist/dot-veil-model.d.ts"
+        },
+        "./dot-veil-options": {
+          "import": "./dist/dot-veil-options.js",
+          "types": "./dist/dot-veil-options.d.ts"
+        },
         "./dots": {
           "import": "./dist/dots.js",
           "types": "./dist/dots.d.ts"

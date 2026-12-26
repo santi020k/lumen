@@ -5370,6 +5370,17 @@ export function ProjectTabs() {
         'Names the destination group for assistive technology.'
       )
     ],
+    platformProperties: {
+      'react-native': [
+        property(
+          'layout',
+          'bar · rail · adaptive',
+          'bar',
+          'Switches from a bottom bar to a vertical rail at the chosen window width in adaptive mode.'
+        ),
+        property('railMinWidth', 'number', '768', 'Sets the minimum window width in points for an adaptive rail.')
+      ]
+    },
     slug: 'navigation-bar',
     summary: 'Select among peer application destinations with native visuals and controlled state.'
   },
@@ -6359,6 +6370,77 @@ export function TrialBanner() {
   },
   {
     accessibility:
+      'Both actions have visible buttons and screen reader actions. The card announces the choice and respects reduced motion.',
+    category: 'Actions',
+    examples: {
+      'react-native': `<LumenSwipeCard
+  key={project.id}
+  startAction={{ label: 'Skip' }}
+  endAction={{ label: 'Save' }}
+  onSwipe={direction => review(project.id, direction)}
+>
+  <LumenText>{project.title}</LumenText>
+</LumenSwipeCard>`
+    },
+    exports: { 'react-native': 'LumenSwipeCard' },
+    guidance:
+      'Use for two quick choices. Give each new card a stable key and keep links and other controls outside the swipe target.',
+    name: 'Swipe card',
+    properties: [
+      property(
+        'startAction / endAction',
+        'LumenSwipeCardAction',
+        'Required',
+        'Names the two actions in reading order. Each accepts a label, tone and announcement.'
+      ),
+      property(
+        'onSwipe',
+        '(direction: LumenSwipeCardDirection) => void',
+        'undefined',
+        'Receives start or end once per card, including button presses.'
+      ),
+      property('disabled', 'boolean', 'false', 'Blocks swiping, buttons and screen reader actions.'),
+      property('children', 'ReactNode', 'Required', 'Provides the content of the card.')
+    ],
+    slug: 'swipe-card',
+    summary: 'Review one item at a time by swiping or choosing a button.'
+  },
+  {
+    accessibility:
+      'The toggle reports its expanded state. Covered content stays hidden from screen readers and the keyboard.',
+    category: 'Feedback',
+    examples: {
+      'react-native': `<LumenDotVeil label="the answer">
+  <LumenText>Jupiter</LumenText>
+</LumenDotVeil>`
+    },
+    exports: { 'react-native': 'LumenDotVeil' },
+    guidance:
+      'Cover a spoiler or quiz answer. The app already has the content. Use Secret value to load a sensitive value only on demand.',
+    name: 'Dot veil',
+    properties: [
+      property('label', 'string', 'Required', 'Names the covered content in the show and hide buttons.'),
+      property('open / defaultOpen', 'boolean', 'undefined / false', 'Controls the veil or sets its initial state.'),
+      property('onOpenChange', '(open: boolean) => void', 'undefined', 'Receives the requested state.'),
+      property(
+        'labels',
+        'Partial<LumenDotVeilLabels>',
+        'Show {label} / Hide {label}',
+        'Translates the show and hide actions.'
+      ),
+      property('tone', 'neutral · brand · accent', 'neutral', 'Colors the covering dots.'),
+      property(
+        'children',
+        'ReactNode',
+        'undefined',
+        'Sets the covered area. Hoist any state that must survive closing.'
+      )
+    ],
+    slug: 'dot-veil',
+    summary: 'Cover a spoiler or an answer with dots until the reader reveals it.'
+  },
+  {
+    accessibility:
       'Hidden destinations stop receiving pointer input and are removed from the accessibility tree. The application keeps native list and router ownership.',
     category: 'Navigation',
     examples: {
@@ -6399,6 +6481,17 @@ export function TrialBanner() {
         'Adds compact application-owned content that collapses with the navigation bar.'
       )
     ],
+    platformProperties: {
+      'react-native': [
+        property(
+          'layout',
+          'bar · rail · adaptive',
+          'bar',
+          'Measures bar height with its accessory. A rail stays visible.'
+        ),
+        property('railMinWidth', 'number', '768', 'Sets the adaptive rail breakpoint in points.')
+      ]
+    },
     slug: 'collapsible-navigation-bar',
     summary: 'Animate a React Native destination bar in response to native vertical scroll travel.'
   },
@@ -6423,7 +6516,7 @@ export function TrialBanner() {
     name: 'Navigation accessory',
     properties: [
       property('children', 'ReactNode', 'Required', 'Provides compact status or independently accessible actions.'),
-      property('style', 'StyleProp<ViewStyle>', 'undefined', 'Extends the fixed compact native container.')
+      property('style', 'StyleProp<ViewStyle>', 'undefined', 'Styles a container with a minimum height of 48 points.')
     ],
     slug: 'navigation-accessory',
     summary: 'Place compact application status or actions above React Native bottom navigation.'
@@ -10912,6 +11005,40 @@ LumenQRCode(value = "https://lumen.santi020k.com", label = "Project link")`,
         'Controls error correction and accessible recovery.'
       )
     ],
+    platformProperties: {
+      'react-native': [
+        property(
+          'shape',
+          'square · rounded · dots · fluid · bars · leaf',
+          'square',
+          'Draws each data module in the chosen shape.'
+        ),
+        property(
+          'corners',
+          'square · rounded · circle · leaf',
+          'Matches shape',
+          'Styles the position and alignment markers.'
+        ),
+        property(
+          'color / cornerColor / background',
+          'Hex colors',
+          'Black on white',
+          'Sets module, marker and background colors with a contrast fallback.'
+        ),
+        property(
+          'gradient / gradientColor',
+          'linear · radial / hex color',
+          'linear / undefined',
+          'Blends the module color into the second color when supplied.'
+        ),
+        property(
+          'logo / logoSize',
+          'Image source, URL or React element / number',
+          'undefined / 0.2',
+          'Reserves the center for a logo and raises correction to H. The logo spans 10% to 22% of the code.'
+        )
+      ]
+    },
     slug: 'qr-code',
     summary: 'Render accessible offline QR codes from controlled Unicode values.'
   },

@@ -21,7 +21,8 @@ import {
   DotFieldParityExample,
   DotShapeParityExample,
   DotStatusParityExample,
-  DotSurfaceParityExample
+  DotSurfaceParityExample,
+  DotVeilParityExample
 } from './DotParityExamples'
 import {
   AccordionParityExample,
@@ -46,6 +47,7 @@ import { QRCodeParityExample } from './QRCodeParityExample'
 import { RatingParityExample } from './RatingParityExample'
 import { ScheduleParityExample } from './ScheduleParityExample'
 import { StepperParityExample } from './StepperParityExample'
+import { SwipeCardParityExample } from './SwipeCardParityExample'
 import { TableParityExample } from './TableParityExample'
 import { TimelineParityExample } from './TimelineParityExample'
 import { TimerParityExample } from './TimerParityExample'
@@ -327,6 +329,18 @@ export const catalogParityExamples = [
     description: 'A surface that comes apart into dots while it is pending and settles into its content.',
     name: 'Dot surface',
     slug: 'dot-surface'
+  },
+  {
+    Component: DotVeilParityExample,
+    description: 'Cover an answer with dots until the reader chooses to see it.',
+    name: 'Dot veil',
+    slug: 'dot-veil'
+  },
+  {
+    Component: SwipeCardParityExample,
+    description: 'Swipe a project to choose an action, or use the buttons below it.',
+    name: 'Swipe card',
+    slug: 'swipe-card'
   },
   {
     Component: QRCodeParityExample,

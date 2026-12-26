@@ -51,6 +51,7 @@ import {
   resolveLumenOverlayShadowStyle
 } from './recipes.js'
 import { useLumenSafeAreaInsets } from './safe-area.js'
+import { isSheetCentered, isSheetSpaceCompact } from './sheet-layout.js'
 import { LumenShareIconGraphic } from './static-icons/share.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import type { LumenTheme } from './theme.js'
@@ -358,79 +359,70 @@ const SheetHeading = ({
   )
 }
 
-interface SheetBodyProps extends Pick<LumenSheetProps, 'children' | 'scrollable'> {
-  /** The edges that border a heading or actions, where a divider can appear while the body scrolls. */
-  edges: LumenOverlayDividers
-}
-
 const hiddenDividers: LumenOverlayDividers = Object.freeze({ bottom: false, top: false })
 
-/**
- * The scrolling body bleeds to the panel edges so its dividers span the sheet, and draws each
- * divider only while content scrolls beneath it. The borders stay in place, transparent at rest, so
- * the layout never shifts.
- */
-const SheetBody = ({ children, edges, scrollable }: SheetBodyProps) => {
+const SheetActions = ({ actions }: Pick<LumenSheetProps, 'actions'>) => {
   const theme = useLumenTheme()
+
+  if (!actions) return null
+
+  // Web dialog footers sit 24pt below the content they confirm.
+  return (
+    <View style={{ alignItems: 'flex-end', flexShrink: 0, marginTop: theme.spacing.xl - theme.spacing.lg }}>
+      {actions}
+    </View>
+  )
+}
+
+/**
+ * Tracks whether content scrolls beneath the pinned heading or actions, so the body draws each
+ * divider only while it is needed.
+ */
+const useSheetDividers = () => {
   const metrics = useRef<LumenOverlayScrollMetrics>({ contentHeight: 0, offset: 0, viewportHeight: 0 })
   const [dividers, setDividers] = useState<LumenOverlayDividers>(hiddenDividers)
 
-  if (!scrollable) return children
-
-  const measure = (next: Partial<LumenOverlayScrollMetrics>): void => {
+  const measure = useCallback((next: Partial<LumenOverlayScrollMetrics>): void => {
     metrics.current = { ...metrics.current, ...next }
 
     const resolved = resolveLumenOverlayDividers(metrics.current)
 
     setDividers(current => (current.bottom === resolved.bottom && current.top === resolved.top ? current : resolved))
-  }
+  }, [])
 
-  const inset = theme.spacing.xl
-  const bleed = theme.spacing.sm
-  const borderWidth = resolveLumenBorderWidth(theme)
-  const lineColor = resolveLumenCardBorderColor(theme)
-
-  return (
-    <ScrollView
-      contentContainerStyle={{ paddingHorizontal: inset, paddingVertical: bleed }}
-      keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-      keyboardShouldPersistTaps="handled"
-      onContentSizeChange={(_width, contentHeight) => {
-        measure({ contentHeight })
-      }}
-      onLayout={event => {
-        measure({ viewportHeight: event.nativeEvent.layout.height })
-      }}
-      onScroll={event => {
-        measure({ offset: event.nativeEvent.contentOffset.y })
-      }}
-      scrollEventThrottle={16}
-      style={{
-        borderBottomColor: edges.bottom && dividers.bottom ? lineColor : 'transparent',
-        borderBottomWidth: edges.bottom ? borderWidth : 0,
-        borderTopColor: edges.top && dividers.top ? lineColor : 'transparent',
-        borderTopWidth: edges.top ? borderWidth : 0,
-        flexShrink: 1,
-        marginHorizontal: -inset,
-        marginVertical: -bleed,
-        minHeight: 0
-      }}
-    >
-      {children}
-    </ScrollView>
-  )
+  return { dividers, measure }
 }
 
+interface SheetPanelProps extends Pick<LumenSheetProps, 'actions' | 'children'>, SheetHeadingProps {
+  centered: boolean
+  safeAreaInsets: LumenSheetProps['safeAreaInsets']
+  /** Short windows and large text scroll the heading and actions with the body. */
+  scrollAll: boolean
+  /** Without a body scroll view, content that manages its own scrolling never nests inside another one. */
+  scrollable: boolean
+}
+
+/**
+ * A scrollable sheet always renders the same single scroll view. Switching to whole-content
+ * scrolling, after a rotation or a text-size change, only moves the heading and actions between
+ * the slots before and after that scroll view and the slots inside it around the body. The body
+ * keeps its position in the tree, so its state and focused field survive the switch.
+ *
+ * While the heading and actions stay pinned, the body bleeds to the panel edges so its dividers
+ * span the sheet, and draws each divider only while content scrolls beneath it. The borders stay in
+ * place, transparent at rest, so the layout never shifts.
+ */
 const SheetPanel = ({
   actions,
   children,
   centered,
   safeAreaInsets,
   scrollAll,
+  scrollable,
   ...heading
-}: Pick<LumenSheetProps, 'actions' | 'children'> &
-  SheetHeadingProps & { centered: boolean; safeAreaInsets: LumenSheetProps['safeAreaInsets']; scrollAll: boolean }) => {
+}: SheetPanelProps) => {
   const theme = useLumenTheme()
+  const { dividers, measure } = useSheetDividers()
   const bottomRadius = centered ? theme.radii.lg : 0
   const borderWidth = resolveLumenBorderWidth(theme)
   // A docked sheet draws only its top edge, like the web bottom drawer; a centered dialog keeps its frame.
@@ -460,36 +452,65 @@ const SheetPanel = ({
     paddingBottom: centered ? theme.spacing.xl : Math.max(theme.spacing.xl, safeInset(safeAreaInsets?.bottom))
   }
 
-  const content = (
-    <>
-      <SheetHeading {...heading} />
-      {children}
-      {/* Web dialog footers sit 24pt below the content they confirm. */}
-      {actions ? (
-        <View style={{ alignItems: 'flex-end', flexShrink: 0, marginTop: theme.spacing.xl - theme.spacing.lg }}>
-          {actions}
-        </View>
-      ) : null}
-    </>
-  )
-
-  if (scrollAll) {
-    // Scroll views clip their own bounds, so the panel frame carries the overlay shadow.
+  if (!scrollable) {
     return (
-      <View style={panelStyle}>
-        <ScrollView
-          contentContainerStyle={contentStyle}
-          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
-          keyboardShouldPersistTaps="handled"
-          style={{ minHeight: 0 }}
-        >
-          {content}
-        </ScrollView>
+      <View style={{ ...panelStyle, ...contentStyle }}>
+        <SheetHeading {...heading} />
+        {children}
+        <SheetActions actions={actions} />
       </View>
     )
   }
 
-  return <View style={{ ...panelStyle, ...contentStyle }}>{content}</View>
+  const pinned = !scrollAll
+  const edges = {
+    bottom: Boolean(actions),
+    top: Boolean(heading.title) || Boolean(heading.description) || Boolean(heading.closeLabel)
+  }
+  const inset = theme.spacing.xl
+  const bleed = theme.spacing.sm
+  const lineColor = resolveLumenCardBorderColor(theme)
+
+  // Scroll views clip their own bounds, so the panel frame carries the overlay shadow.
+  const bodyStyle: ViewStyle = pinned
+    ? {
+        borderBottomColor: edges.bottom && dividers.bottom ? lineColor : 'transparent',
+        borderBottomWidth: edges.bottom ? borderWidth : 0,
+        borderTopColor: edges.top && dividers.top ? lineColor : 'transparent',
+        borderTopWidth: edges.top ? borderWidth : 0,
+        flexShrink: 1,
+        marginHorizontal: -inset,
+        marginVertical: -bleed,
+        minHeight: 0
+      }
+    : { flexShrink: 1, minHeight: 0 }
+
+  return (
+    <View style={pinned ? { ...panelStyle, ...contentStyle } : panelStyle}>
+      {pinned ? <SheetHeading {...heading} /> : null}
+      <ScrollView
+        contentContainerStyle={pinned ? { paddingHorizontal: inset, paddingVertical: bleed } : contentStyle}
+        keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={(_width, contentHeight) => {
+          measure({ contentHeight })
+        }}
+        onLayout={event => {
+          measure({ viewportHeight: event.nativeEvent.layout.height })
+        }}
+        onScroll={event => {
+          measure({ offset: event.nativeEvent.contentOffset.y })
+        }}
+        scrollEventThrottle={16}
+        style={bodyStyle}
+      >
+        {pinned ? null : <SheetHeading {...heading} />}
+        {children}
+        {pinned ? null : <SheetActions actions={actions} />}
+      </ScrollView>
+      {pinned ? <SheetActions actions={actions} /> : null}
+    </View>
+  )
 }
 
 const focusOverlayControl = (target: HostInstance | null | undefined): void => {
@@ -535,12 +556,12 @@ const getSheetAnimation = (centered: boolean, reducedMotion: boolean) => {
 }
 
 const resolveSheetLayout = (
-  { fontScale, height, width }: ReturnType<typeof useWindowDimensions>,
+  window: ReturnType<typeof useWindowDimensions>,
   presentation: NonNullable<LumenSheetProps['presentation']>,
   scrollable: boolean
 ) => ({
-  centered: presentation === 'adaptive' && width >= 768 && height >= 480,
-  scrollAll: scrollable && (fontScale >= 2 || height < 480)
+  centered: isSheetCentered(window, presentation),
+  scrollAll: scrollable && isSheetSpaceCompact(window)
 })
 
 interface SheetModalProps extends LumenSheetProps {
@@ -611,16 +632,9 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
           centered={centered}
           safeAreaInsets={safeAreaInsets}
           scrollAll={scrollAll}
+          scrollable={scrollable}
         >
-          <SheetBody
-            edges={{
-              bottom: Boolean(actions),
-              top: Boolean(heading.title) || Boolean(heading.description) || Boolean(heading.closeLabel)
-            }}
-            scrollable={scrollable && !scrollAll}
-          >
-            {children}
-          </SheetBody>
+          {children}
         </SheetPanel>
       </KeyboardAvoidingView>
     </LumenOverlayModal>

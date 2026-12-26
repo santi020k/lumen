@@ -1003,7 +1003,7 @@ const AppShell = ({
                   <LumenNavigationBar
                     accessibilityLabel="Playground navigation"
                     items={appNavigationItems}
-                    layout={rail ? 'rail' : 'bar'}
+                    layout="adaptive"
                     onValueChange={value => {
                       if (isAppDestination(value)) navigate(value)
                     }}

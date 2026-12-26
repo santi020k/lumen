@@ -174,7 +174,9 @@ Bounded metric normalization and segmented-meter rules use `/status-display`.
 The DialogForm submit controller, its validation summary helpers, and the dialog dismissal lock use
 `/dialog-form`; `/text` trims optional author text such as labels and titles.
 
-`/qr-code` draws the QR codes behind the `QRCode` components. `createLumenQRCode` returns a standalone
+`/qr-code` draws the QR codes behind the `QRCode` components. For a native renderer,
+`createLumenQRCodeDrawing` returns module and marker paths, fills, gradient coordinates and an
+optional logo rectangle in the same units as the SVG. Pass `logo: true` to reserve the center. `createLumenQRCode` returns a standalone
 SVG for downloads and print, and `createLumenQRCodeValue` writes Wi-Fi, contact, email, phone, message
 and location values:
 
@@ -1025,6 +1027,10 @@ The component adapters handle visibility, reduced motion, pointer interaction an
 See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
 
 ## Dots and paused motion
+
+Native renderers can import `layoutDotVeil` and `openDotVeil` from
+`@santi020k/lumen-core/dot-veil-model`. The `/dot-veil-options` entry provides
+`resolveLumenDotVeilLabels` to format the show and hide actions.
 
 The web adapters bind a liquid button with `bindLumenLiquidButton(root)` from
 `@santi020k/lumen-core/liquid-button`. Call the returned cleanup on removal. With

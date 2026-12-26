@@ -1,7 +1,7 @@
-import { act, createElement, type ReactElement } from 'react'
+import { act, createElement, type ReactElement, type Ref, useImperativeHandle } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { LumenCommand, type LumenCommandProps } from './command-components.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
@@ -11,22 +11,46 @@ import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import { createLumenTheme } from './theme.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+const native = vi.hoisted(() => ({
+  announce: vi.fn(),
+  announceWithOptions: vi.fn(),
+  platform: { OS: 'ios' },
+  reducedMotion: { value: false },
+  scrollTo: vi.fn(),
+  windowHeight: { value: 800 }
+}))
 vi.mock('react-native', () => {
   const host =
     (name: string) =>
     (props: Record<string, unknown>): ReactElement =>
       createElement(name, props)
+  const ScrollView = (props: Record<string, unknown> & { ref?: Ref<unknown> }): ReactElement => {
+    const { ref, ...rest } = props
+    useImperativeHandle(ref, () => ({ scrollTo: native.scrollTo }), [])
+    return createElement('ScrollView', rest)
+  }
   return {
+    AccessibilityInfo: {
+      addEventListener: () => ({ remove: () => undefined }),
+      announceForAccessibility: native.announce,
+      announceForAccessibilityWithOptions: native.announceWithOptions,
+      isReduceMotionEnabled: () => Promise.resolve(native.reducedMotion.value)
+    },
     ActivityIndicator: host('ActivityIndicator'),
     I18nManager: { isRTL: false },
-    Platform: { OS: 'ios' },
+    Platform: native.platform,
     Pressable: host('Pressable'),
-    ScrollView: host('ScrollView'),
+    ScrollView,
     Text: host('NativeText'),
     TextInput: host('TextInput'),
+    useWindowDimensions: () => ({ fontScale: 1, height: native.windowHeight.value, scale: 2, width: 390 }),
     View: host('View')
   }
 })
+vi.mock('./reduced-motion.js', () => ({
+  useLumenMotionPreference: (): boolean => native.reducedMotion.value,
+  useLumenReducedMotion: (): boolean => native.reducedMotion.value
+}))
 vi.mock('react-native-svg', () => {
   const host =
     (name: string) =>
@@ -41,6 +65,14 @@ vi.mock('./primitives.js', () => ({
 }))
 const theme = createLumenTheme('light')
 const roots: Root[] = []
+beforeEach(() => {
+  native.announce.mockClear()
+  native.announceWithOptions.mockClear()
+  native.scrollTo.mockClear()
+  native.platform.OS = 'ios'
+  native.reducedMotion.value = false
+  native.windowHeight.value = 800
+})
 afterEach(() => {
   act(() => {
     roots.forEach(root => {
@@ -241,3 +273,120 @@ test('result rows are quiet pressable rows with a neutral active highlight and a
   expect(read(heading, 'tone')).toBe('muted')
   expect(read(heading, 'variant')).toBe('caption')
 })
+const update = (root: Root, next: LumenCommandProps): void => {
+  act(() => {
+    root.render(<LumenCommand {...next} />)
+  })
+}
+const layout = (y: number, height: number): readonly unknown[] => [
+  { nativeEvent: { layout: { height, width: 320, x: 0, y } } }
+]
+const scrollView = (root: Root): TestInstance => {
+  const match = root.container.queryAll(node => node.type === 'ScrollView')[0]
+  if (!match) throw new Error('Missing result list')
+  return match
+}
+const groupView = (root: Root, label: string): TestInstance => {
+  const match = root.container.queryAll(
+    node =>
+      node.type === 'View' &&
+      typeof read(node, 'onLayout') === 'function' &&
+      node.queryAll(
+        child =>
+          child.type === 'Text' && read(child, 'accessibilityRole') === 'header' && read(child, 'children') === label
+      ).length > 0
+  )[0]
+  if (!match) throw new Error(`Missing group ${label}`)
+  return match
+}
+const groupedProps = (): LumenCommandProps => ({
+  ...props(),
+  groups: [
+    {
+      id: 'main',
+      label: 'Navigation',
+      items: [
+        { id: 'docs', label: 'Documentation' },
+        { id: 'theme', label: 'Toggle theme' }
+      ]
+    },
+    {
+      id: 'files',
+      label: 'Files',
+      items: [
+        { id: 'open', label: 'Open file', detail: 'Recent' },
+        { id: 'save', label: 'Save file' }
+      ]
+    }
+  ]
+})
+test('the result list sizes from the window and scrolls variable grouped rows, headers included, into view', () => {
+  native.windowHeight.value = 1366
+  const input = groupedProps()
+  const root = render(input)
+  expect(read(scrollView(root), 'style')).toEqual({ maxHeight: 410 })
+  // A 100pt viewport over two groups whose rows have different heights.
+  invoke(scrollView(root), 'onLayout', layout(0, 100))
+  invoke(groupView(root, 'Navigation'), 'onLayout', layout(0, 118))
+  invoke(groupView(root, 'Files'), 'onLayout', layout(120, 110))
+  invoke(find(root, 'Documentation'), 'onLayout', layout(20, 36))
+  invoke(find(root, 'Toggle theme'), 'onLayout', layout(58, 60))
+  invoke(find(root, 'Open file, Recent'), 'onLayout', layout(24, 40))
+  invoke(find(root, 'Save file'), 'onLayout', layout(66, 36))
+  // The visible initial highlight stays put.
+  expect(native.scrollTo).not.toHaveBeenCalled()
+  // A group's first row also reveals its heading: 120 - 6 inset, clamped so the row bottom fits.
+  update(root, { ...input, activeId: 'open' })
+  expect(native.scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 90 })
+  update(root, { ...input, activeId: 'save' })
+  expect(native.scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 128 })
+  // Moving back up reveals the Navigation heading above the first row.
+  update(root, { ...input, activeId: 'docs' })
+  expect(native.scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 0 })
+  expect(native.scrollTo).toHaveBeenCalledTimes(3)
+  native.reducedMotion.value = true
+  update(root, { ...input, activeId: 'save' })
+  expect(native.scrollTo).toHaveBeenLastCalledWith({ animated: false, y: 128 })
+  // Scrolling up to a group's first row stops at its heading (120 - 6 inset), not at the row.
+  update(root, { ...input, activeId: 'open' })
+  expect(native.scrollTo).toHaveBeenLastCalledWith({ animated: false, y: 114 })
+  expect(native.scrollTo).toHaveBeenCalledTimes(5)
+})
+test('a highlight laid out later scrolls when its row reports its layout', () => {
+  const input = groupedProps()
+  const root = render({ ...input, activeId: 'save' })
+  invoke(scrollView(root), 'onLayout', layout(0, 100))
+  invoke(groupView(root, 'Files'), 'onLayout', layout(120, 110))
+  expect(native.scrollTo).not.toHaveBeenCalled()
+  invoke(find(root, 'Save file'), 'onLayout', layout(66, 36))
+  expect(native.scrollTo).toHaveBeenCalledExactlyOnceWith({ animated: true, y: 128 })
+  // The highlighted row remains visible after rotating into a shorter viewport.
+  invoke(scrollView(root), 'onLayout', layout(0, 64))
+  expect(native.scrollTo).toHaveBeenLastCalledWith({ animated: true, y: 164 })
+})
+const announcements = (): unknown[][] => [...native.announce.mock.calls, ...native.announceWithOptions.mock.calls]
+for (const os of ['ios', 'android'] as const) {
+  test(`${os} announces one coordinated message per change and stays quiet on mount, close and status`, () => {
+    native.platform.OS = os
+    const input = props()
+    const root = render(input)
+    expect(announcements()).toHaveLength(0)
+    // Count and highlight change together: a single combined message.
+    update(root, { ...input, query: 'theme', activeId: 'theme' })
+    expect(announcements()).toHaveLength(1)
+    const firstMessage = '1, Toggle theme'
+    expect(native.announceWithOptions.mock.calls).toEqual(os === 'ios' ? [[firstMessage, { queue: true }]] : [])
+    expect(native.announce.mock.calls).toEqual(os === 'android' ? [[firstMessage]] : [])
+    // Moving the highlight alone names only the row.
+    update(root, { ...input, activeId: 'theme' })
+    update(root, { ...input, activeId: 'docs' })
+    expect(announcements().map(call => call[0])).toEqual([firstMessage, '3, Toggle theme', 'Documentation'])
+    // Captions carry no live regions of their own, so Android never reads them a second time.
+    expect(root.container.queryAll(node => read(node, 'accessibilityLiveRegion') !== undefined)).toHaveLength(0)
+    const before = announcements().length
+    update(root, { ...input, activeId: 'docs', loading: true })
+    update(root, { ...input, activeId: 'docs', open: false })
+    update(root, { ...input, activeId: 'docs' })
+    expect(announcements()).toHaveLength(before)
+  })
+}

@@ -160,6 +160,7 @@
     "playground:apple:release-preflight": "apps/playground-apple/scripts/release-preflight.sh",
     "playground:arkui:build": "node apps/playground-arkui/scripts/build-native.mjs",
     "playground:arkui:prepare": "node apps/playground-arkui/scripts/prepare-native.mjs",
+    "playground:arkui:preview": "node apps/playground-arkui/scripts/prepare-preview.mjs",
     "playground:harmony": "pnpm --filter @santi020k/lumen-playground-harmony start",
     "playground:harmony:bundle": "pnpm --filter @santi020k/lumen-playground-harmony run bundle",
     "playground:mac:app": "apps/playground-apple/scripts/build-mac-app.sh",
