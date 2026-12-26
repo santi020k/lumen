@@ -329,6 +329,25 @@
       "components": ["DotDrawing"]
     },
     { "pattern": "moves dots between svg outlines as the page scrolls", "components": ["DotScroll"] },
+    { "pattern": "displays a number that reforms from dots when its value changes", "components": ["DotCounter"] },
+    {
+      "pattern": "scatters a surface into dots on hover or focus and restores it on exit",
+      "components": ["DotDissolve"]
+    },
+    { "pattern": "pulls dotted lettering toward the pointer and scatters it on press", "components": ["DotMagnet"] },
+    { "pattern": "moves dots between the outgoing and incoming page titles", "components": ["DotPageTransition"] },
+    { "pattern": "draws a repeatable composition of flowing dot ribbons from a seed", "components": ["DotPoster"] },
+    {
+      "pattern": "lights up a row of dots as the reader moves through a document",
+      "components": ["DotReadingProgress"]
+    },
+    { "pattern": "assembles visible content through a field of expanding dots", "components": ["DotReveal"] },
+    { "pattern": "resolves a shuffled grid of dotted letters into a readable word", "components": ["DotScramble"] },
+    { "pattern": "loops a dotted line of text across the available width", "components": ["DotTicker"] },
+    {
+      "pattern": "draws responsive multiline headings in dots using the surrounding font",
+      "components": ["DotTypography"]
+    },
     { "pattern": "draws a flowing ribbon of dots in a gradient of theme colors", "components": ["DotSpectrum"] },
     { "pattern": "traces an svg path with a stream of fading dots", "components": ["DotTrail"] },
     { "pattern": "reveals updated content through an expanding pattern of dots", "components": ["DotTransition"] },

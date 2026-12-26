@@ -4145,6 +4145,196 @@ mod examples {
         }
     }
 
+    mod motion_dot_counter {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotCounter { value: 280 }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotCounter example rendered nothing");
+        }
+    }
+
+    mod motion_dot_dissolve {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotDissolve { "Explore" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotDissolve example rendered nothing");
+        }
+    }
+
+    mod motion_dot_magnet {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotMagnet { text: "Lumen" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotMagnet example rendered nothing");
+        }
+    }
+
+    mod motion_dot_page_transition {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotPageTransition { text: "Guides", from: "Docs" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotPageTransition example rendered nothing");
+        }
+    }
+
+    mod motion_dot_poster {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotPoster { seed: "Aurora" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotPoster example rendered nothing");
+        }
+    }
+
+    mod motion_dot_reading_progress {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotReadingProgress {  }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotReadingProgress example rendered nothing");
+        }
+    }
+
+    mod motion_dot_reveal {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotReveal { "Explore" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotReveal example rendered nothing");
+        }
+    }
+
+    mod motion_dot_scramble {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotScramble { text: "Hello" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotScramble example rendered nothing");
+        }
+    }
+
+    mod motion_dot_ticker {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotTicker { text: "Design · Build · Share ·" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotTicker example rendered nothing");
+        }
+    }
+
+    mod motion_dot_typography {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotTypography { text: "Hello world" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotTypography example rendered nothing");
+        }
+    }
+
     mod motion_dot_spectrum {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

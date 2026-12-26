@@ -205,6 +205,136 @@ rsx! {
 }
 ```
 
+## DotCounter
+
+Displays a number that reforms from dots when its value changes. Keep the same root mounted and update value for a running count. Use AnimatedNumber for ordinary digits.
+
+- `value` Number to display.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotCounter { value: 280 }
+}
+```
+
+## DotDissolve
+
+Scatters a surface into dots on hover or focus and restores it on exit. Wrap an illustration or preview. Keep interactive labels outside the dissolving surface.
+
+- `phase` Change the key to replay the effect.
+
+```rust
+rsx! {
+    DotDissolve { "Explore" }
+}
+```
+
+## DotMagnet
+
+Pulls dotted lettering toward the pointer and scatters it on press. Use on short playful words. Drag or tap to scatter the dots and release to see them return.
+
+- `text` Short text to draw.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotMagnet { text: "Lumen" }
+}
+```
+
+## DotPageTransition
+
+Moves dots between the outgoing and incoming page titles. Pass the previous short title as from and the destination as text. Update text on a persistent root for in-place changes.
+
+- `text` Short text to draw.
+- `from` Title shown before the new word assembles.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotPageTransition { text: "Guides", from: "Docs" }
+}
+```
+
+## DotPoster
+
+Draws a repeatable composition of flowing dot ribbons from a seed. Use a stable article slug or project key. The same seed preserves the composition across visits.
+
+- `seed` Stable key for the composition.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotPoster { seed: "Aurora" }
+}
+```
+
+## DotReadingProgress
+
+Lights up a row of dots as the reader moves through a document. Place in a sticky header. Pass the article ID as target or omit it for the whole page.
+
+- `target` ID of the article to track.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotReadingProgress {  }
+}
+```
+
+## DotReveal
+
+Assembles visible content through a field of expanding dots. Wrap a live preview or an image. Change phase to replay the reveal after an update.
+
+- `phase` Change the key to replay the effect.
+
+```rust
+rsx! {
+    DotReveal { "Explore" }
+}
+```
+
+## DotScramble
+
+Resolves a shuffled grid of dotted letters into a readable word. Use for a short title. The actual text stays selectable throughout.
+
+- `text` Short text to draw.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotScramble { text: "Hello" }
+}
+```
+
+## DotTicker
+
+Loops a dotted line of text across the available width. Pair with MotionToggle. Hover to pause or use reduced motion for a still line.
+
+- `text` Short text to draw.
+- `speed` Motion multiplier from 0.25 to 2.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotTicker { text: "Design · Build · Share ·" }
+}
+```
+
+## DotTypography
+
+Draws responsive multiline headings in dots using the surrounding font. Use a heading as the parent. Constrain the measure for automatic wrapping or insert a line break.
+
+- `text` Short text to draw.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotTypography { text: "Hello world" }
+}
+```
+
 ## DotSpectrum
 
 Draws a flowing ribbon of dots in a gradient of theme colors. Place this decorative wave away from reading text. DotField supports a quiet zone behind content.

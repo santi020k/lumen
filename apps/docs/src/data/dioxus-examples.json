@@ -675,6 +675,46 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScroll { paths: \"M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58\" }\n    }\n}",
     "group": "motion"
   },
+  "DotCounter": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotCounter { value: 280 }\n    }\n}",
+    "group": "motion"
+  },
+  "DotDissolve": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotDissolve { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotMagnet": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotMagnet { text: \"Lumen\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotPageTransition": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotPageTransition { text: \"Guides\", from: \"Docs\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotPoster": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotPoster { seed: \"Aurora\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotReadingProgress": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotReadingProgress {  }\n    }\n}",
+    "group": "motion"
+  },
+  "DotReveal": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotReveal { \"Explore\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotScramble": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScramble { text: \"Hello\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotTicker": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotTicker { text: \"Design · Build · Share ·\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotTypography": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotTypography { text: \"Hello world\" }\n    }\n}",
+    "group": "motion"
+  },
   "DotSpectrum": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSpectrum { speed: 1.5 }\n    }\n}",
     "group": "motion"

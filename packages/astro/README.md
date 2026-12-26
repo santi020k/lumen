@@ -1047,6 +1047,13 @@ lattice, its text or its content without JavaScript. `DotImage`, `DotProgress`, 
 Wrap a region in `DotCursor` to trace a mouse or pen. Touch and reduced motion skip the trail.
 `DotField` accepts `speed` from 0.25 to 2, with a default of 1.
 
+Use `DotTypography` for a wrapping heading, `DotScramble` for an entrance or `DotMagnet` for
+interactive lettering. Set `text` and size the letters with `--ui-dot-type-size`. Pass the
+previous title as `from` to `DotPageTransition`. Use `DotCounter` for a number and `DotTicker`
+for moving text. Wrap a preview in `DotReveal` or `DotDissolve`. Give each `DotPoster` a stable
+`seed` and point `DotReadingProgress` at the article ID with `target`. See
+[dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
+
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
 Use `DotSpectrum` for a ribbon of color, `DotTrail` for a path and `DotScroll` for changing
 outlines. Wrap actions with `DotBorder` or `DotBurst` and changing content with `DotTransition`.

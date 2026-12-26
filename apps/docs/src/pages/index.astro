@@ -9,6 +9,7 @@ import {
   DotBorder,
   DotField,
   DotImage,
+  DotScramble,
   DotShape,
   DotSurface,
   Eyebrow,
@@ -130,7 +131,7 @@ const useCases = showcaseProjects.slice(0, 3)
           <span>What’s new in {lumen7.title}</span>
           <Icon decorative name="arrow-right" size="sm" />
         </Pill>
-        <Fragment slot="title">The UI library <br />built for <span>AI.</span></Fragment>
+        <Fragment slot="title">The UI library <br />built for <DotScramble class="hero-ai" text="AI." /></Fragment>
         <Fragment slot="description">
           Accessible components for web and native apps, with docs your coding agent can read.
         </Fragment>
@@ -476,7 +477,7 @@ const useCases = showcaseProjects.slice(0, 3)
     line-height: 1.02;
   }
 
-  .home-hero__intro :global([data-slot="hero-title"] span) {
+  .home-hero__intro :global([data-slot="hero-title"] > span) {
     color: hsl(var(--brand));
   }
 

@@ -1,4 +1,5 @@
 //! Motion, brand, and decoration: `DotCursor`, `DotMorph`, `DotText`,
+//! `DotCounter`, `DotDissolve`, `DotMagnet`, `DotPageTransition`, `DotPoster`, `DotReadingProgress`, `DotReveal`, `DotScramble`, `DotTicker`, `DotTypography`,
 //! `DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`, `DotTrail`, `DotTransition`,
 //! `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`,
 //! `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`,
@@ -64,11 +65,15 @@ pub use dot_status::{
 pub use dot_wave::{DotWave, DotWaveLabels, DotWavePreload, DotWaveProps};
 pub use dots::{
     DotBorder, DotBorderProps, DotBurst, DotBurstProps, DotConstellation, DotConstellationProps,
-    DotCursor, DotCursorProps, DotDensity, DotDrawing, DotDrawingProps, DotField, DotFieldPattern,
-    DotFieldProps, DotMorph, DotMorphProps, DotScroll, DotScrollProps, DotShape, DotShapeProps,
-    DotSpectrum, DotSpectrumProps, DotSurface, DotSurfaceProps, DotSurfaceStatus, DotText,
-    DotTextProps, DotTextReveal, DotTone, DotTrail, DotTrailProps, DotTransition,
-    DotTransitionProps, DotVeil, DotVeilLabels, DotVeilProps,
+    DotCounter, DotCounterProps, DotCursor, DotCursorProps, DotDensity, DotDissolve,
+    DotDissolveProps, DotDrawing, DotDrawingProps, DotField, DotFieldPattern, DotFieldProps,
+    DotMagnet, DotMagnetProps, DotMorph, DotMorphProps, DotPageTransition, DotPageTransitionProps,
+    DotPoster, DotPosterProps, DotReadingProgress, DotReadingProgressProps, DotReveal,
+    DotRevealProps, DotScramble, DotScrambleProps, DotScroll, DotScrollProps, DotShape,
+    DotShapeProps, DotSpectrum, DotSpectrumProps, DotSurface, DotSurfaceProps, DotSurfaceStatus,
+    DotText, DotTextProps, DotTextReveal, DotTicker, DotTickerProps, DotTone, DotTrail,
+    DotTrailProps, DotTransition, DotTransitionProps, DotTypography, DotTypographyProps, DotVeil,
+    DotVeilLabels, DotVeilProps,
 };
 pub use effects::{
     MotionGroup, MotionGroupDuration, MotionGroupProps, VisualEffect, VisualEffectProps,

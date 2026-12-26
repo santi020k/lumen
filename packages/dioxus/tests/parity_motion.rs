@@ -37,6 +37,25 @@ fn dot_cases() -> Vec<(&'static str, Element)> {
             "dot-scroll",
             rsx! { DotScroll { paths: "M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58" } },
         ),
+        ("dot-counter", rsx! { DotCounter { value: 280 } }),
+        ("dot-dissolve", rsx! { DotDissolve { "Explore" } }),
+        ("dot-magnet", rsx! { DotMagnet { text: "Lumen" } }),
+        (
+            "dot-page-transition",
+            rsx! { DotPageTransition { text: "Guides", from: "Docs" } },
+        ),
+        ("dot-poster", rsx! { DotPoster { seed: "Aurora" } }),
+        ("dot-reading-progress", rsx! { DotReadingProgress {  } }),
+        ("dot-reveal", rsx! { DotReveal { "Explore" } }),
+        ("dot-scramble", rsx! { DotScramble { text: "Hello" } }),
+        (
+            "dot-ticker",
+            rsx! { DotTicker { text: "Design · Build · Share ·" } },
+        ),
+        (
+            "dot-typography",
+            rsx! { DotTypography { text: "Hello world" } },
+        ),
         ("dot-spectrum", rsx! { DotSpectrum { speed: 1.5 } }),
         (
             "dot-trail",

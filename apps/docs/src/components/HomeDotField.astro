@@ -1,5 +1,5 @@
 ---
-import { DotField, Icon, Link, MotionToggle, Segmented } from '@santi020k/lumen-astro'
+import { DotField, DotPageTransition, Icon, Link, MotionToggle, Segmented } from '@santi020k/lumen-astro'
 
 const patterns = [
   { label: 'Knot', value: 'knot' },
@@ -10,6 +10,7 @@ const patterns = [
 
 <figure class="dot-demo" data-dot-demo>
   <DotField aria-hidden="true" calm={false} class="dot-demo__art" density="high" pattern="knot" />
+  <DotPageTransition class="dot-demo__return" text="Lumen" data-route-word aria-hidden="true" />
   <figcaption>
     <Link class="dot-demo__link" href="/dots#mode=field&pattern=knot">
       Dot Studio <Icon decorative name="arrow-up-right" size="sm" />
@@ -49,6 +50,33 @@ const patterns = [
     position: relative;
     isolation: isolate;
     margin: 0;
+  }
+
+  .dot-demo :global(.dot-demo__return) {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+    pointer-events: none;
+    --ui-dot-type-size: clamp(4rem, 10vw, 10rem);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-ui-motion="reduce"])) .dot-demo :global(.dot-demo__return[data-from]) {
+      display: block;
+      animation: handoff 1.6s both;
+    }
+    :global(:root:not([data-ui-motion="reduce"])) .dot-demo:has(:global(.dot-demo__return[data-from])) :global(.dot-demo__art) {
+      animation: field-arrival 1.6s both;
+    }
+    @keyframes field-arrival {
+      0%, 65% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes handoff {
+      0%, 65% { opacity: 1; }
+      100% { opacity: 0; }
+    }
   }
 
   .dot-demo::before {

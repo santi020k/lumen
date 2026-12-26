@@ -598,3 +598,52 @@ test.describe('without JavaScript', () => {
     await expect(veil.getByRole('button')).toHaveCount(0)
   })
 })
+
+test('the temporary drawing opens from the logo, clears and returns focus', async ({ page }) => {
+  await page.goto('/')
+  const logo = page.locator('.docs-header-brand')
+  await logo.press('Space')
+  const sketch = page.getByRole('dialog', { name: 'Draw with dots' })
+  const drawing = sketch.getByRole('application')
+  await expect(drawing).toBeFocused()
+  await expect(drawing.locator('canvas')).toBeAttached()
+  await drawing.press('Shift+ArrowRight')
+  await expect(drawing).toHaveAttribute('data-value', /.+/)
+  await sketch.getByRole('button', { name: 'Clear' }).click()
+  await expect(drawing).toHaveAttribute('data-value', '')
+  await drawing.press('Space')
+  await drawing.press('Escape')
+  await expect(logo).toBeFocused()
+  await logo.press('Space')
+  await expect(drawing).toHaveAttribute('data-value', '')
+  await sketch.getByRole('button', { name: 'Done' }).click()
+  await expect(sketch).toBeHidden()
+})
+
+test('the font sampler follows typed text and keyboard selection with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/docs/fonts')
+  const sample = page.locator('[data-font-word]')
+  await page.locator('#font-sample-word').fill('Sample')
+  await expect(sample).toHaveText('Sample')
+  await page.locator('#font-sample-family-trigger').click()
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await expect(sample).toHaveCSS('font-family', /JetBrains Mono/)
+  await expect(sample).toHaveAttribute('data-dots', 'live')
+})
+
+test('icon previews use the focused icon and can be dismissed', async ({ page }) => {
+  await page.goto('/docs/icons')
+  const icon = page.locator('[data-icon-name]').first()
+  await icon.scrollIntoViewIfNeeded()
+  await icon.focus()
+  const lens = page.locator('[data-icon-lens]').first()
+  await expect(lens).toBeVisible()
+  await expect(lens.locator('svg')).toHaveAttribute(
+    'viewBox',
+    (await icon.locator('svg').getAttribute('viewBox')) ?? ''
+  )
+  await icon.press('Escape')
+  await expect(lens).toBeHidden()
+})

@@ -3,7 +3,7 @@ import '../../styles/blog.css'
 
 import {
   AnimatedNumber,
-  Badge,
+  DotPageTransition,
   Eyebrow,
   Icon,
   RevealGroup,
@@ -40,9 +40,7 @@ const titleLeadCount = splitLumenText(titleLead, { by: 'char' }).count
     <header class="blog-hero blog-shell">
       <SiteDotArt pattern="orbit" />
       <div class="blog-hero__copy">
-        <ScrollReveal animation="fade" duration="entrance">
-          <Badge variant="outline">Lumen blog</Badge>
-        </ScrollReveal>
+        <DotPageTransition class="route-word" data-route-word data-sweep="up" text="Blog" />
         <h1 class="blog-hero__title">
           <SplitText by="char" stagger={18} text={titleLead} trigger="load" />{' '}
           <em><SplitText by="char" offset={titleLeadCount} stagger={18} text={titleAccent} trigger="load" /></em>

@@ -111,7 +111,9 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### Lumen 7.1 dots
 
-Lumen 7.1 adds `DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`,
+Lumen 7.1 adds `DotTypography`, `DotScramble`, `DotTicker`, `DotCounter`, `DotMagnet`, `DotReveal`,
+`DotDissolve`, `DotPoster`, `DotReadingProgress`, `DotPageTransition`,
+`DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`,
 `DotTrail`, `DotTransition`, `DotCursor`, `DotText`, `DotMorph`, `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `DotImage`,
 `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`, `SeatMap`,
 `SecretValue dots`, `ThemeToggle transition="dots"`, and `WorldMap` with `animated="assemble"` and

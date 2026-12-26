@@ -1,6 +1,8 @@
 import { bindDotConstellation } from './dot-constellation.js'
 import { bindDotDrawing } from './dot-drawing.js'
 import { createDotLayer, type DotFrame, type DotScene } from './dot-engine.js'
+import { bindDotLettering } from './dot-lettering.js'
+import { bindDotPoster, bindDotReading, bindDotSurfaceEffect } from './dot-scenes.js'
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
 const turn = 2 * Math.PI
@@ -286,6 +288,20 @@ const bindTransition = (root: HTMLElement) => {
 /** Shared lazy entry for the studio primitives. Each root only binds its own behavior. */
 export const bindLumenDotEffect = (root: HTMLElement): (() => void) => {
   switch (root.dataset.slot) {
+    case 'dot-counter':
+    case 'dot-magnet':
+    case 'dot-page-transition':
+    case 'dot-scramble':
+    case 'dot-ticker':
+    case 'dot-typography':
+      return bindDotLettering(root)
+    case 'dot-reading-progress':
+      return bindDotReading(root)
+    case 'dot-poster':
+      return bindDotPoster(root)
+    case 'dot-dissolve':
+    case 'dot-reveal':
+      return bindDotSurfaceEffect(root, root.dataset.slot === 'dot-dissolve')
     case 'dot-border':
       return bindAction(root, true)
     case 'dot-burst':
