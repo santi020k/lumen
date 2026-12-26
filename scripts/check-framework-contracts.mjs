@@ -49,6 +49,7 @@ const [
       'motion-toggle',
       'load-more',
       'page-nav',
+      'qr-code',
       'reorderable-list',
       'route-progress',
       'search-dialog',
