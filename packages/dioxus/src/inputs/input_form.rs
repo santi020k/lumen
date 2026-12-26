@@ -1,4 +1,4 @@
-//! `Form`: a form with Lumen's spacing and a submission status.
+//! `Form`: a form with Lumen's spacing, a submission status, and one look for its fields.
 
 // cspell:words onreset
 
@@ -36,6 +36,69 @@ impl FormStatus {
     }
 }
 
+/// How form controls draw their frame, set for a whole [`Form`] with `field_variant`.
+///
+/// To give another container its own look, set `data-ui-field-variant` on it to [`as_str`]. The
+/// nearest container wins.
+///
+/// [`as_str`]: Self::as_str
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum FieldVariant {
+    /// The default box.
+    #[default]
+    Outline,
+    /// A tinted field with a full-strength bottom line.
+    Filled,
+    /// A bottom line without a box.
+    Underline,
+    /// A frame that shows on hover, focus, and error. Use it to edit content that is already
+    /// there, not for a new form.
+    Quiet,
+}
+
+impl FieldVariant {
+    /// The `data-ui-field-variant` value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Outline => "outline",
+            Self::Filled => "filled",
+            Self::Underline => "underline",
+            Self::Quiet => "quiet",
+        }
+    }
+}
+
+/// Where the visible label of a [`Field`](crate::Field) sits, set for a whole [`Form`] with
+/// `label_placement`.
+///
+/// To place the labels of another container, set `data-ui-label-placement` on it to [`as_str`].
+///
+/// [`as_str`]: Self::as_str
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum LabelPlacement {
+    /// Above the control.
+    #[default]
+    Top,
+    /// Inside the frame, above the value. Controls without a single frame, such as checkboxes,
+    /// keep the label on top.
+    Inside,
+    /// Beside the control on the start side, and above it in narrow containers.
+    Start,
+}
+
+impl LabelPlacement {
+    /// The `data-ui-label-placement` value.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Top => "top",
+            Self::Inside => "inside",
+            Self::Start => "start",
+        }
+    }
+}
+
 /// Events a [`Form`] shares with the controls inside it: how many times the status became
 /// `Success` and how many times the form was reset. A [`PasswordField`](crate::PasswordField)
 /// hides its text when either changes.
@@ -59,6 +122,10 @@ pub struct FormProps {
     /// Adds `data-ui-form`, which opts the form into Lumen's web runtime enhancements.
     #[props(default)]
     pub enhance: bool,
+    /// Look of every field in the form. Leave it out to inherit the nearest container's look.
+    pub field_variant: Option<FieldVariant>,
+    /// Label position of every field in the form. Leave it out to inherit it.
+    pub label_placement: Option<LabelPlacement>,
     /// Overrides the `aria-busy` value that `status` implies.
     pub aria_busy: Option<bool>,
     /// Fires when the form is submitted. Call `prevent_default` to handle it in the app.
@@ -112,7 +179,9 @@ pub fn Form(props: FormProps) -> Element {
             aria_busy,
             class,
             "data-status": props.status.as_str(),
+            "data-ui-field-variant": props.field_variant.map(FieldVariant::as_str),
             "data-ui-form": props.enhance.then_some("true"),
+            "data-ui-label-placement": props.label_placement.map(LabelPlacement::as_str),
             onsubmit: move |event| {
                 if let Some(handler) = onsubmit {
                     handler.call(event);

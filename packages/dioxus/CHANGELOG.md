@@ -34,11 +34,24 @@ published Lumen package.
 - `QRCode` draws six module shapes and four position marker styles, with colors, gradients and a
   center logo. It also takes `label`, `caption`, `show_value`, `correction`, `quiet_zone` and
   `error_label`. Colors that scanners can't read fall back to black on white.
+- `Form` takes `field_variant` (`Outline`, `Filled`, `Underline` or `Quiet`) and `label_placement`
+  (`Top`, `Inside` or `Start`) to give every field one look. Dioxus Native keeps the default box
+  with labels on top.
+- Added `FieldGroup`, `ChoiceList`, `FormSection` and `FormActions`. `FieldGroup` joins related
+  fields in one frame, where `Field` takes `span: FieldSpan::Half` or `FieldSpan::Third` to share a
+  row. `ChoiceList` shows `CheckboxCard` or `RadioCard` choices as rows, `FormSection` titles a part
+  of a form, and `FormActions` holds the status and the buttons.
+- `CheckboxCard` and `RadioCard` take the `Tile` and `Chip` variants.
 
 ### Changed
 
 - `QRCode` uses spare room for stronger error correction, so the pattern for the same value can
   differ from 7.0.0. A value that does not fit shows `error_label` when there are no children.
+
+### Fixed
+
+- A `CheckboxGroup` inside a disabled `CheckboxGroup` now stays disabled, as a nested `<fieldset>` does
+  in browsers.
 
 ### Deprecated
 

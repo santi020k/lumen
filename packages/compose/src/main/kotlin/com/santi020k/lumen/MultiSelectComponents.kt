@@ -79,10 +79,34 @@ fun LumenMultiSelect(
     val editable = enabled && !readOnly
     val optionsByValue = options.associateBy { it.value }
     val summary = lumenMultiSelectSummary(values.size, chooseLabel, selectionLabel)
-    Column(modifier.fillMaxWidth().semantics { if (errorMessage != null) error(errorMessage) },
-        verticalArrangement = Arrangement.spacedBy(LumenFieldGap)) {
-        LumenFieldLabel(label)
-        if (description != null) LumenFieldMessage(description, isError = false)
+    val look = lumenFieldLook()
+    val cell = rememberLumenFieldCell(look)
+    // The description sits under a label on top, and under the control once the label moves.
+    val describesAbove = look.placement == LumenLabelPlacement.Top
+    LumenTriggerFieldStack(
+        label = label,
+        look = look,
+        modifier = modifier.fillMaxWidth().lumenFieldCell(cell).semantics { if (errorMessage != null) error(errorMessage) },
+        below = {
+            if (!describesAbove && description != null) LumenFieldMessage(description, isError = false)
+            if (values.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
+                    values.forEach { value ->
+                        val option = optionsByValue[value]
+                        val text = option?.label ?: value
+                        LumenChip(label = text, selected = false, enabled = editable && option?.enabled != false,
+                            removeLabel = removeLabel(text),
+                            onRemove = if (editable && option?.enabled != false) {
+                                { onValuesChange(values - value) }
+                            } else null)
+                    }
+                }
+            }
+            if (errorMessage != null) LumenFieldMessage(errorMessage, isError = true,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
+    ) {
+        if (describesAbove && description != null) LumenFieldMessage(description, isError = false)
         LumenFieldTrigger(
             text = summary,
             trailingIcon = LumenChromeIcons.ChevronDown,
@@ -92,24 +116,11 @@ fun LumenMultiSelect(
             readOnly = readOnly,
             invalid = errorMessage != null,
             clickEnabled = editable,
+            labelInside = look.labelInside,
+            cell = cell,
             onClick = { open = true },
             modifier = Modifier.semantics { contentDescription = "$label: $summary" }
         )
-        if (values.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-                values.forEach { value ->
-                    val option = optionsByValue[value]
-                    val text = option?.label ?: value
-                    LumenChip(label = text, selected = false, enabled = editable && option?.enabled != false,
-                        removeLabel = removeLabel(text),
-                        onRemove = if (editable && option?.enabled != false) {
-                            { onValuesChange(values - value) }
-                        } else null)
-                }
-            }
-        }
-        if (errorMessage != null) LumenFieldMessage(errorMessage, isError = true,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
     if (open && editable) {
         LumenOverlayScope {

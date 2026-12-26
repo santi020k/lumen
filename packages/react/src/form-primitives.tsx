@@ -1,3 +1,4 @@
+import { type LumenFieldSpan, resolveLumenFieldSpan } from '@santi020k/lumen-core/form-appearance'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import type { ComponentPropsWithoutRef, ComponentPropsWithRef, ReactNode } from 'react'
 
@@ -13,6 +14,8 @@ export interface FieldProps extends ComponentPropsWithoutRef<'div'> {
   describedBy?: string
   glass?: LumenGlassProp
   invalid?: boolean
+  /** Share of the row inside a FieldGroup. Defaults to `full`. */
+  span?: LumenFieldSpan
 }
 export const Field = ({
   'aria-describedby': ariaDescribedby,
@@ -21,6 +24,7 @@ export const Field = ({
   describedBy,
   glass = false,
   invalid = false,
+  span,
   ...props
 }: FieldProps) => {
   const fieldDescribedBy = [ariaDescribedby, describedBy].filter(Boolean).join(' ') || undefined
@@ -33,6 +37,7 @@ export const Field = ({
       data-ui-field
       data-ui-field-control={controlId}
       data-ui-field-describedby={fieldDescribedBy}
+      data-ui-field-span={resolveLumenFieldSpan(span)}
       {...props}
     />
   )

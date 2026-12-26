@@ -450,6 +450,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Prevents value changes while retaining supported browsing."
       },
       {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "onQueryChange",
         "values": "(value: string) => void",
         "defaultValue": "(_value: string) => {}",
@@ -1380,6 +1398,12 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Prevents value changes while retaining supported browsing."
       },
       {
+        "name": "inChoiceList",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "onCheckedChange",
         "values": "(checked: boolean) => void",
         "defaultValue": "(_checked: boolean) => {}",
@@ -1504,6 +1528,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "values": "() => void",
         "defaultValue": "Optional",
         "description": "Host callback; application state and side effects stay in the caller."
+      }
+    ]
+  },
+  "choice-list": {
+    "exportName": "LumenChoiceList",
+    "code": "import { LumenCheckboxCard, LumenChoiceList } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIChoiceListExample {\n  @State email: boolean = true\n  @State messages: boolean = false\n  build() {\n    Column({ space: 16 }) {\n      LumenChoiceList({ legend: 'Delivery updates' }) {\n        LumenCheckboxCard({ label: 'Email', description: 'A summary when your order ships', checked: this.email, inChoiceList: true, onCheckedChange: (checked: boolean) => { this.email = checked } })\n        LumenCheckboxCard({ label: 'Text message', description: 'A short note on delivery day', checked: this.messages, inChoiceList: true, onCheckedChange: (checked: boolean) => { this.messages = checked } })\n      }\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "legend",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "content",
+        "values": "() => void",
+        "defaultValue": "this.emptyContent",
+        "description": "Native content builder preserving child controls and accessibility."
       }
     ]
   },
@@ -1914,6 +1956,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Prevents value changes while retaining supported browsing."
       },
       {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "formatValue",
         "values": "(value: LumenCalendarDay) => string",
         "defaultValue": "lumenCalendarDayKey",
@@ -1996,6 +2056,18 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "values": "boolean",
         "defaultValue": "false",
         "description": "Prevents value changes while retaining supported browsing."
+      },
+      {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "formatValue",
@@ -2478,6 +2550,114 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       },
       {
         "name": "announcesValidation",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelVisible",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "controlFocused",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "content",
+        "values": "() => void",
+        "defaultValue": "this.emptyContent",
+        "description": "Native content builder preserving child controls and accessibility."
+      }
+    ]
+  },
+  "field-set": {
+    "exportName": "LumenFieldSet",
+    "code": "import { LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenTextField } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIFieldSetExample {\n  @State street: string = ''\n  @State city: string = ''\n  @State postcode: string = ''\n  private readonly fields: LumenFieldSetItem[] = [{ id: 'street' }, { id: 'city', span: LumenFieldSpan.Half }, { id: 'postcode', span: LumenFieldSpan.Half }]\n  @Builder\naddressField(field: LumenFieldSetItem) { if (field.id === 'street') { LumenTextField({ label: 'Street', value: this.street, inFieldSet: true, onValueChange: (value: string) => { this.street = value } }) } else if (field.id === 'city') { LumenTextField({ label: 'City', value: this.city, inFieldSet: true, onValueChange: (value: string) => { this.city = value } }) } else { LumenTextField({ label: 'Postcode', value: this.postcode, inFieldSet: true, onValueChange: (value: string) => { this.postcode = value } }) } }\n  build() {\n    Column({ space: 16 }) {\n      LumenFieldSet({ legend: 'Address', fields: this.fields, content: (field: LumenFieldSetItem): void => { this.addressField(field) } })\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "legend",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "fields",
+        "values": "LumenFieldSetItem[]",
+        "defaultValue": "[]",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "content",
+        "values": "(field: LumenFieldSetItem) => void",
+        "defaultValue": "this.emptyContent",
+        "description": "Native content builder preserving child controls and accessibility."
+      }
+    ]
+  },
+  "form-actions": {
+    "exportName": "LumenFormActions",
+    "code": "import { LumenButton, LumenButtonIntent, LumenFormActions } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIFormActionsExample {\n  @State status: string = 'You have unsaved changes'\n  build() {\n    Column({ space: 16 }) {\n      LumenFormActions({ status: this.status }) {\n        LumenButton({ label: 'Cancel', intent: LumenButtonIntent.Secondary, onPress: () => { this.status = 'Changes discarded' } })\n        LumenButton({ label: 'Save changes', onPress: () => { this.status = 'Changes saved' } })\n      }\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "status",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "sticky",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "content",
+        "values": "() => void",
+        "defaultValue": "this.emptyContent",
+        "description": "Native content builder preserving child controls and accessibility."
+      }
+    ]
+  },
+  "form-section": {
+    "exportName": "LumenFormSection",
+    "code": "import { LumenFieldVariant, LumenFormSection, LumenTextField } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIFormSectionExample {\n  @State name: string = ''\n  @State email: string = ''\n  build() {\n    Column({ space: 16 }) {\n      LumenFormSection({ title: 'Contact', description: 'We only use this for delivery updates.', divider: false }) {\n        LumenTextField({ label: 'Full name', value: this.name, fieldVariant: LumenFieldVariant.Filled, onValueChange: (value: string) => { this.name = value } })\n        LumenTextField({ label: 'Email', value: this.email, fieldVariant: LumenFieldVariant.Filled, onValueChange: (value: string) => { this.email = value } })\n      }\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "title",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "description",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "divider",
         "values": "boolean",
         "defaultValue": "true",
         "description": "Native component input. See the usage example and package contract."
@@ -3065,6 +3245,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Prevents value changes while retaining supported browsing."
       },
       {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "formatLength",
         "values": "(length: number) => string",
         "defaultValue": "(length: number) => `${length}-digit code`",
@@ -3557,6 +3755,12 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Native component input. See the usage example and package contract."
       },
       {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "onValueChange",
         "values": "(value: LumenMentionsValue) => void",
         "defaultValue": "Required",
@@ -3857,6 +4061,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Prevents value changes while retaining supported browsing."
       },
       {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "selectionLabel",
         "values": "(count: number) => string",
         "defaultValue": "(count: number) => `${count} selected`",
@@ -4043,6 +4265,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Native component input. See the usage example and package contract."
       },
       {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "onValueChange",
         "values": "(value: string) => void",
         "defaultValue": "(_value: string) => {}",
@@ -4112,6 +4352,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "name": "hideLabel",
         "values": "string",
         "defaultValue": "'Hide password'",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -4193,6 +4451,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Prevents value changes while retaining supported browsing."
       },
       {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "onValueChange",
         "values": "(value: LumenPhoneNumber) => void",
         "defaultValue": "(_value: LumenPhoneNumber) => {}",
@@ -4257,6 +4533,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "values": "boolean",
         "defaultValue": "false",
         "description": "Prevents value changes while retaining supported browsing."
+      },
+      {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "onValueChange",
@@ -4623,6 +4917,12 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "values": "boolean",
         "defaultValue": "false",
         "description": "Prevents value changes while retaining supported browsing."
+      },
+      {
+        "name": "inChoiceList",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "onValueChange",
@@ -5180,6 +5480,12 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "name": "focusOnAppear",
         "values": "boolean",
         "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -6077,6 +6383,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "description": "Native component input. See the usage example and package contract."
       },
       {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
         "name": "onValueChange",
         "values": "(value: string) => void",
         "defaultValue": "(_value: string) => {",
@@ -6135,6 +6459,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "values": "boolean",
         "defaultValue": "false",
         "description": "Disables user actions without changing the host value."
+      },
+      {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "onValueChange",
@@ -6285,6 +6627,24 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "values": "boolean",
         "defaultValue": "false",
         "description": "Prevents value changes while retaining supported browsing."
+      },
+      {
+        "name": "fieldVariant",
+        "values": "LumenFieldVariant",
+        "defaultValue": "LumenFieldVariant.Outline",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "labelPlacement",
+        "values": "LumenLabelPlacement",
+        "defaultValue": "LumenLabelPlacement.Top",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "inFieldSet",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "formatValue",

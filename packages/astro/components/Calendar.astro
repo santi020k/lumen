@@ -12,6 +12,19 @@ import {
   resolveLumenDateLabels,
   resolveLumenLocale
 } from '@santi020k/lumen-core'
+import {
+  addLumenCalendarDays,
+  compareLumenCalendarDates,
+  createLumenCalendarDate,
+  formatLumenCalendarDate,
+  formatLumenCalendarMonth,
+  getLumenCalendarFocusDate,
+  getLumenCalendarGridStart,
+  getLumenCalendarToday,
+  isLumenCalendarDateDisabled,
+  parseLumenCalendarMonth,
+  startOfLumenCalendarMonth
+} from '@santi020k/lumen-core/calendar'
 
 import Icon from './Icon.astro'
 
@@ -29,23 +42,6 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'value'> {
   name?: string
   value?: string
 }
-
-const createDate = (year: number, month: number, day: number): Date => {
-  const date = new Date(0)
-
-  date.setUTCFullYear(year, month, day)
-
-  return date
-}
-
-const parseIsoDate = (date: string | undefined): Date | undefined => parseLumenDate(date) ?? undefined
-const parseIsoMonth = (date: string | undefined): Date | undefined => (date ? parseIsoDate(`${date}-01`) : undefined)
-const formatIsoDate = (date: Date): string => date.toISOString().split('T')[0] ?? ''
-const formatIsoMonth = (date: Date): string => formatIsoDate(date).slice(0, -3)
-const addDays = (date: Date, days: number): Date =>
-  createDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days)
-const isBefore = (date: Date, limit: Date | undefined): boolean => Boolean(limit && date < limit)
-const isAfter = (date: Date, limit: Date | undefined): boolean => Boolean(limit && date > limit)
 
 const {
   class: classProp = '',
@@ -78,47 +74,20 @@ const dayFormatter = new Intl.DateTimeFormat(resolvedLocale, {
   year: 'numeric'
 })
 
-const today = new Date()
-const todayUtc = createDate(today.getFullYear(), today.getMonth(), today.getDate())
-const selectedDate = parseIsoDate(value)
-const minDate = parseIsoDate(min ?? '0001-01-01')
-const maxDate = parseIsoDate(max ?? '9999-12-31')
-const selectedIso = selectedDate ? formatIsoDate(selectedDate) : ''
-
-const monthDate =
-  parseIsoMonth(month) ??
-  (selectedDate ? createDate(selectedDate.getUTCFullYear(), selectedDate.getUTCMonth(), 1) : undefined) ??
-  createDate(todayUtc.getUTCFullYear(), todayUtc.getUTCMonth(), 1)
-
+const today = getLumenCalendarToday()
+const selectedDate = parseLumenDate(value)
+const minDate = parseLumenDate(min ?? '0001-01-01')
+const maxDate = parseLumenDate(max ?? '9999-12-31')
+const availability = { disabled, max: maxDate, min: minDate }
+const selectedIso = selectedDate ? formatLumenCalendarDate(selectedDate) : ''
+const monthDate = parseLumenCalendarMonth(month) ?? startOfLumenCalendarMonth(selectedDate ?? today)
 const calendarId = id ?? `ui-calendar-${Math.random().toString(36).slice(2)}`
 const labelId = `${calendarId}-label`
-const monthIso = formatIsoMonth(monthDate)
-const todayIso = formatIsoDate(todayUtc)
-const firstWeekday = (monthDate.getUTCDay() + 6) % 7
-const firstCell = addDays(monthDate, -firstWeekday)
-const visibleDates = Array.from({ length: 42 }, (_, index) => addDays(firstCell, index))
-
-const firstSelectableDate = visibleDates.find(
-  date => date.getUTCMonth() === monthDate.getUTCMonth() && !isBefore(date, minDate) && !isAfter(date, maxDate)
-)
-
-let focusIso = formatIsoDate(monthDate)
-
-if (
-  selectedDate &&
-  !isBefore(selectedDate, minDate) &&
-  !isAfter(selectedDate, maxDate) &&
-  formatIsoMonth(selectedDate) === monthIso
-)
-  focusIso = selectedIso
-else if (
-  !isBefore(todayUtc, minDate) &&
-  !isAfter(todayUtc, maxDate) &&
-  todayUtc.getUTCMonth() === monthDate.getUTCMonth() &&
-  todayUtc.getUTCFullYear() === monthDate.getUTCFullYear()
-)
-  focusIso = todayIso
-else if (firstSelectableDate) focusIso = formatIsoDate(firstSelectableDate)
+const monthIso = formatLumenCalendarMonth(monthDate)
+const todayIso = formatLumenCalendarDate(today)
+const firstCell = getLumenCalendarGridStart(monthDate)
+const visibleDates = Array.from({ length: 42 }, (_, index) => addLumenCalendarDays(firstCell, index))
+const focusIso = formatLumenCalendarDate(getLumenCalendarFocusDate(monthDate, availability, [selectedDate]))
 
 const weekdays = Array.from({ length: 7 }, (_, index) =>
   weekdayFormatter.format(new Date(Date.UTC(2026, 0, 5 + index)))
@@ -168,7 +137,7 @@ const { classList, passthrough } = resolveLumenAstroProps(
       aria-label={resolvedLabels.previousMonth}
       class="ui-calendar__nav"
       data-ui-calendar-prev
-      disabled={disabled || isBefore(addDays(monthDate, -1), minDate) || undefined}
+      disabled={disabled || compareLumenCalendarDates(addLumenCalendarDays(monthDate, -1), minDate) < 0 || undefined}
       type="button"
     >
       <Icon name="chevron-left" />
@@ -178,7 +147,7 @@ const { classList, passthrough } = resolveLumenAstroProps(
       aria-label={resolvedLabels.nextMonth}
       class="ui-calendar__nav"
       data-ui-calendar-next
-      disabled={disabled || isAfter(createDate(monthDate.getUTCFullYear(), monthDate.getUTCMonth() + 1, 1), maxDate) || undefined}
+      disabled={disabled || compareLumenCalendarDates(createLumenCalendarDate(monthDate.getUTCFullYear(), monthDate.getUTCMonth() + 1, 1), maxDate) > 0 || undefined}
       type="button"
     >
       <Icon name="chevron-right" />
@@ -201,9 +170,9 @@ role="grid"
       {Array.from({ length: 6 }, (_, rowIndex) => (
         <tr role="row">
           {visibleDates.slice(rowIndex * 7, rowIndex * 7 + 7).map(date => {
-            const dateIso = formatIsoDate(date)
+            const dateIso = formatLumenCalendarDate(date)
             const outside = date.getUTCMonth() !== monthDate.getUTCMonth()
-            const unavailable = disabled || isBefore(date, minDate) || isAfter(date, maxDate)
+            const unavailable = isLumenCalendarDateDisabled(date, availability)
 
             return (
               <td

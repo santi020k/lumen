@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/field-group.css'
+
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'fieldset'> {
+  class?: string | null
+  className?: string
+  /** Visible name of the group. Without one, pass `aria-label` or `aria-labelledby`. */
+  legend?: string
+}
+
+const { class: classProp = '', className = '', legend, ...rest } = Astro.props
+const hasLegend = Boolean(legend?.trim()) || Astro.slots.has('legend')
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-field-group'], classProp, className)
+---
+
+<fieldset
+  class:list={classList}
+  data-slot="field-group"
+  {...passthrough}
+>
+  {hasLegend && <legend data-slot="field-group-legend"><slot name="legend">{legend}</slot></legend>}
+  <div data-slot="field-group-fields"><slot /></div>
+</fieldset>

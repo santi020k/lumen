@@ -1,5 +1,9 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
-import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
+import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
+import { LumenFieldFrame, LumenFieldVariant, LumenLabelPlacement, lumenFieldFrame, lumenFieldLabelInside } from './FormAppearance'
+import { LumenFieldCell } from './LumenFieldCell'
+import { LumenFieldInsideLabel } from './LumenFieldInsideLabel'
+import { LumenFieldRow } from './LumenFieldRow'
 import { lumenDisabledOpacity, resolveLumenFieldError } from './Styles'
 import { lumenTextareaDescription, lumenTextareaMinHeight, lumenTextareaSupportingText } from './Textarea'
 
@@ -17,17 +21,35 @@ export struct LumenTextarea {
   @Prop invalid: boolean = false
   @Prop errorMessage: string = ''
   @Prop isDisabled: boolean = false
+  @Prop fieldVariant: LumenFieldVariant = LumenFieldVariant.Outline
+  @Prop labelPlacement: LumenLabelPlacement = LumenLabelPlacement.Top
+  /** Draws the field as a `LumenFieldSet` cell: the set owns the frame and the label moves inside. */
+  @Prop inFieldSet: boolean = false
   onValueChange: (value: string) => void = (_value: string) => {
   }
   @State private focused: boolean = false
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
 
-  private fieldBorderColor(): string {
-    if (resolveLumenFieldError(this.invalid, this.errorMessage)) {
-      return this.lumenTheme.colors.danger
-    }
+  private hasError(): boolean {
+    return resolveLumenFieldError(this.invalid, this.errorMessage)
+  }
 
-    return this.focused ? this.lumenTheme.colors.brand : this.lumenTheme.colors.line
+  private labelInside(): boolean {
+    return lumenFieldLabelInside(this.label, this.labelPlacement, this.inFieldSet)
+  }
+
+  private frame(): LumenFieldFrame {
+    return lumenFieldFrame(this.lumenTheme.colors, {
+      variant: this.fieldVariant,
+      frameless: this.inFieldSet,
+      labelInside: this.labelInside(),
+      invalid: this.hasError(),
+      focused: this.focused,
+      restBorder: this.lumenTheme.colors.line,
+      minHeight: lumenTextareaMinHeight(this.lines),
+      horizontalPadding: LumenSpacing.md,
+      verticalPadding: LumenSpacing.md
+    })
   }
 
   private supportingText(): string {
@@ -42,25 +64,17 @@ export struct LumenTextarea {
     return this.lumenTheme.colors.inkMuted
   }
 
-  build() {
-    Column({ space: LumenSpacing.xs }) {
-      if (this.label.length > 0) {
-        Text(this.label)
-          .fontFamily(this.lumenTheme.fontFamily)
-          .fontSize(LumenTypography.smSize)
-          .fontWeight(LumenTypography.mediumWeight)
-          .fontColor(this.lumenTheme.colors.inkSoft)
-          .accessibilityLevel('no')
-      }
-
+  @Builder
+  control() {
+    Stack({ alignContent: Alignment.TopStart }) {
       TextArea({ text: this.value, placeholder: this.placeholder })
         .width('100%')
-        .constraintSize({ minHeight: lumenTextareaMinHeight(this.lines) })
+        .constraintSize({ minHeight: this.frame().minHeight })
         .padding({
-          left: LumenSpacing.md,
-          right: LumenSpacing.md,
-          top: LumenSpacing.md,
-          bottom: LumenSpacing.md
+          left: this.frame().horizontalPadding,
+          right: this.frame().horizontalPadding,
+          top: this.frame().topPadding,
+          bottom: this.frame().bottomPadding
         })
         .fontFamily(this.lumenTheme.fontFamily)
         .fontSize(LumenTypography.mdSize)
@@ -68,10 +82,22 @@ export struct LumenTextarea {
         .placeholderColor(this.lumenTheme.colors.inkMuted)
         .placeholderFont({ family: this.lumenTheme.fontFamily })
         .caretColor(this.lumenTheme.colors.brand)
-        .backgroundColor(this.lumenTheme.colors.surface)
-        .borderRadius(LumenRadius.sm)
-        .borderWidth(1)
-        .borderColor(this.fieldBorderColor())
+        .backgroundColor(this.frame().background)
+        .border({
+          width: {
+            top: this.frame().sideWidth,
+            right: this.frame().sideWidth,
+            bottom: this.frame().bottomWidth,
+            left: this.frame().sideWidth
+          },
+          color: {
+            top: this.frame().sideColor,
+            right: this.frame().sideColor,
+            bottom: this.frame().bottomColor,
+            left: this.frame().sideColor
+          }
+        })
+        .borderRadius(this.frame().radius)
         .enabled(!this.isDisabled)
         .opacity(this.isDisabled ? lumenDisabledOpacity : 1)
         .accessibilityDescription(lumenTextareaDescription(this.label, this.description, this.errorMessage))
@@ -84,15 +110,51 @@ export struct LumenTextarea {
         .onBlur(() => {
           this.focused = false
         })
-
-      if (this.supportingText().length > 0) {
-        Text(this.supportingText())
-          .fontFamily(this.lumenTheme.fontFamily)
-          .fontSize(LumenTypography.xsSize)
-          .fontColor(this.supportingColor())
-          .accessibilityLevel('no')
+      if (this.labelInside()) {
+        LumenFieldInsideLabel({ label: this.label, inset: this.frame().sideWidth + this.frame().horizontalPadding,
+          isDisabled: this.isDisabled })
       }
     }
-    .alignItems(HorizontalAlign.Start)
+    .width('100%')
+  }
+
+  @Builder
+  supportingCopy() {
+    if (this.supportingText().length > 0) {
+      Text(this.supportingText())
+        .fontFamily(this.lumenTheme.fontFamily)
+        .fontSize(LumenTypography.xsSize)
+        .fontColor(this.supportingColor())
+        .accessibilityLevel('no')
+    }
+  }
+
+  build() {
+    if (this.inFieldSet) {
+      LumenFieldCell({ message: this.supportingText(), invalid: this.hasError(), messageIsError: this.errorMessage.length > 0,
+        focused: this.focused, textLevel: 'no' }) {
+        this.control()
+      }
+    } else if (this.labelPlacement === LumenLabelPlacement.Start && this.label.length > 0) {
+      LumenFieldRow({ label: this.label, labelLevel: 'no' }) {
+        this.control()
+        this.supportingCopy()
+      }
+    } else {
+      Column({ space: LumenSpacing.xs }) {
+        if (this.label.length > 0 && !this.labelInside()) {
+          Text(this.label)
+            .fontFamily(this.lumenTheme.fontFamily)
+            .fontSize(LumenTypography.smSize)
+            .fontWeight(LumenTypography.mediumWeight)
+            .fontColor(this.lumenTheme.colors.inkSoft)
+            .accessibilityLevel('no')
+        }
+
+        this.control()
+        this.supportingCopy()
+      }
+      .alignItems(HorizontalAlign.Start)
+    }
   }
 }

@@ -113,7 +113,7 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
       </ul>
       <h3 id="lumen-7-1">Lumen 7.1{!lumen71Published && ' · Preview'}</h3>
       <p>
-        Lumen 7.1 draws pending work as loose dots that settle when it's done. The{' '}
+        Lumen 7.1 draws pending work as loose dots that settle when it's done, and gives forms four looks. The{' '}
         <Link href="/#platforms-title">home page</Link> uses each dot component in a real section.
       </p>
       <ul>
@@ -169,6 +169,28 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
         <li>
           Use DotField, DotSurface, DotStatus and DotShape in React Native, SwiftUI, Compose, GPUI and
           the ArkUI pilot too. They draw the same dots with the same timing as the web.
+        </li>
+      </ul>
+      <p>
+        Forms can look different from one another. Every option is off by default, so existing forms stay
+        as they are.
+      </p>
+      <ul>
+        <li>
+          Set <code>fieldVariant</code> on a <Link href="/docs/components/form">Form</Link> to use{' '}
+          <code>outline</code>, <code>filled</code>, <code>underline</code> or <code>quiet</code> fields,
+          and <code>labelPlacement</code> to put labels inside the field or beside it.
+        </li>
+        <li>
+          Join short fields in a <Link href="/docs/components/field-group">FieldGroup</Link>, split long
+          forms with <Link href="/docs/components/form-section">FormSection</Link> and close them with{' '}
+          <Link href="/docs/components/form-actions">FormActions</Link>.
+        </li>
+        <li>
+          Show options as rows in a <Link href="/docs/components/choice-list">ChoiceList</Link>, or as{' '}
+          <code>tile</code> and <code>chip</code> versions of{' '}
+          <Link href="/docs/components/radio-card">RadioCard</Link> and{' '}
+          <Link href="/docs/components/checkbox-card">CheckboxCard</Link>.
         </li>
       </ul>
       <h2 id="lumen-6">Lumen 6</h2>

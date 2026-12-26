@@ -351,6 +351,7 @@ export {
   type LumenFloatingPanelOptions,
   type LumenFloatingPanelPlacement
 } from './floating-panel.js'
+export * from './form-appearance.js'
 export {
   bindLumenFormBlurValidation,
   createLumenFormFailure,

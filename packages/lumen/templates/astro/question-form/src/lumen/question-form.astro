@@ -1,0 +1,71 @@
+---
+import { Button, ChoiceList, Form, Input, Progress, RadioCard, Textarea } from '@santi020k/lumen-astro'
+
+import './question-form.css'
+
+interface Props {
+  action: string
+  id: string
+}
+
+const { action, id } = Astro.props
+---
+
+<Form
+  action={action}
+  aria-label="Tell us about your project"
+  class="lumen-question-form"
+  data-question-form
+  enhance={false}
+  fieldVariant="underline"
+  id={id}
+  method="post"
+>
+  <div class="lumen-question-form__progress">
+    <Progress aria-label="Questions answered" data-question-progress hidden />
+    <p data-question-status data-template="Question {current} of {total}" hidden></p>
+  </div>
+
+  <fieldset class="lumen-question-form__question" data-question>
+    <legend id={`${id}-name-label`}>What should we call you?</legend>
+    <Input aria-labelledby={`${id}-name-label`} autocomplete="name" name="name" required />
+  </fieldset>
+
+  <ChoiceList class="lumen-question-form__question" data-question legend="How big is your team?">
+    <RadioCard label="Just me" name="team" required value="solo" />
+    <RadioCard label="2 to 20 people" name="team" required value="small" />
+    <RadioCard label="More than 20 people" name="team" required value="large" />
+  </ChoiceList>
+
+  <fieldset class="lumen-question-form__question" data-question>
+    <legend id={`${id}-goal-label`}>What do you want to build first?</legend>
+    <Textarea aria-labelledby={`${id}-goal-label`} maxlength={1000} name="goal" rows={3} />
+  </fieldset>
+
+  <fieldset class="lumen-question-form__question" data-question>
+    <legend id={`${id}-email-label`}>Where can we write to you?</legend>
+    <Input aria-labelledby={`${id}-email-label`} autocomplete="email" name="email" required type="email" />
+  </fieldset>
+
+  <slot />
+
+  <div class="lumen-question-form__actions">
+    <Button data-question-back hidden type="button" variant="ghost">Back</Button>
+    <Button data-question-next hidden type="button">Next</Button>
+    <Button data-question-submit type="submit">Send answers</Button>
+  </div>
+</Form>
+
+<script>
+  import { bindQuestionForm } from './question-form-controller'
+
+  const bind = () => {
+    for (const form of document.querySelectorAll<HTMLFormElement>('form[data-question-form]:not([data-question-bound])')) {
+      form.dataset.questionBound = ''
+      bindQuestionForm(form)
+    }
+  }
+
+  bind()
+  document.addEventListener('astro:page-load', bind)
+</script>

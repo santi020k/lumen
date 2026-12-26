@@ -1,0 +1,11 @@
+---
+import { CheckboxCard, CheckboxGroup } from '@santi020k/lumen-astro'
+
+const topics = ['Design', 'Engineering', 'Product', 'Research', 'Writing']
+---
+
+<CheckboxGroup legend="What do you want to read about?" orientation="horizontal">
+  {topics.map((topic, index) => (
+    <CheckboxCard checked={index < 2} label={topic} name="topics" value={topic.toLowerCase()} variant="chip" />
+  ))}
+</CheckboxGroup>

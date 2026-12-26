@@ -244,6 +244,11 @@
     "parts": ["checkbox-group"],
     "dependencies": []
   },
+  "ChoiceList": {
+    "stylesheet": "styles/components/choice-list.css",
+    "parts": ["choice-list"],
+    "dependencies": []
+  },
   "Code": {
     "stylesheet": "styles/components/code.css",
     "parts": ["textarea", "icon", "code", "scroll-cue"],
@@ -489,6 +494,11 @@
     "parts": ["field-error"],
     "dependencies": []
   },
+  "FieldGroup": {
+    "stylesheet": "styles/components/field-group.css",
+    "parts": ["field-group"],
+    "dependencies": []
+  },
   "FileUpload": {
     "stylesheet": "styles/components/file-upload.css",
     "parts": ["icon", "file-upload"],
@@ -507,6 +517,16 @@
   "Form": {
     "stylesheet": "styles/components/form.css",
     "parts": ["form"],
+    "dependencies": []
+  },
+  "FormActions": {
+    "stylesheet": "styles/components/form-actions.css",
+    "parts": ["form-actions"],
+    "dependencies": []
+  },
+  "FormSection": {
+    "stylesheet": "styles/components/form-section.css",
+    "parts": ["form-section"],
     "dependencies": []
   },
   "FormattedDate": {

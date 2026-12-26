@@ -31,7 +31,7 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and all 124 phone/tablet components with the same
+foundations generated from Lumen's canonical design tokens and all 128 phone/tablet components with the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
 ## Action hierarchy and semantic tone
@@ -66,7 +66,7 @@ Montserrat, and Geist are bundled and registered by `LumenTheme`. Source coverag
 stable support: native compilation and phone rendering/accessibility are separate gates.
 
 The [native ArkUI playground](../../apps/playground-arkui/README.md) builds the HAR and a consuming
-application with SDK 24 and API 12 compatibility. Its 124 canonical examples also supply the
+application with SDK 24 and API 12 compatibility. Its 128 canonical examples also supply the
 HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
 artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
 refused it because that capability is available only in the Chinese mainland. No phone runtime
@@ -361,6 +361,10 @@ build() {
 | `LumenCheckboxGroup`     | Labeled group of checkboxes with multiple-value selection, orientation, and a group error                                          |
 | `LumenCheckboxCard`      | Checkbox presented as a selectable card with label, description, and optional icon                                                 |
 | `LumenRadioCardGroup`    | Single choice from options presented as selectable cards                                                                           |
+| `LumenFieldSet`          | Related fields in one frame with dividers, a legend, and full, half, or third row spans                                            |
+| `LumenFormSection`       | Title and description beside the fields in wide layouts and above them in narrow ones                                              |
+| `LumenFormActions`       | Final buttons with an announced status, optionally styled as a bottom bar                                                          |
+| `LumenChoiceList`        | Checkbox and radio cards as rows of one frame                                                                                      |
 | `LumenTagGroup`          | Wrapping list of tags that the host can remove by value                                                                            |
 | `LumenDescriptions`      | Term and detail pairs in a framed grid of one or more columns                                                                      |
 | `LumenStatusDot`         | Small toned status dot with an optional pulse                                                                                      |
@@ -515,6 +519,72 @@ isolates each instance in its own generated native `Radio` group by default so s
 (including groups with identical or blank labels) never deselect each other; pass an explicit
 `groupName` when shared grouping is intentional. These controls passed SDK 24 compilation and still
 need native interaction verification, including screen readers and touch-target behavior.
+
+### Form looks
+
+Every field keeps the outlined box with its label on top unless you choose another look. Set
+`fieldVariant` and `labelPlacement` on each field; the package has no container that passes them down.
+
+```ts
+LumenTextField({
+  label: 'Full name',
+  value: this.name,
+  fieldVariant: LumenFieldVariant.Filled,
+  labelPlacement: LumenLabelPlacement.Inside,
+  onValueChange: (value: string) => {
+    this.name = value
+  }
+})
+```
+
+- `LumenFieldVariant` has `Outline`, `Filled`, `Underline` and `Quiet`. `Quiet` suits content people
+  edit in place, because it shows no edge until the field has focus or an error.
+- `LumenLabelPlacement` has `Top`, `Inside` and `Start`. `Start` returns to `Top` below 400 vp and at
+  1.5 times the text size or more. The accessible name is the same in all three.
+- `LumenSearchField` and `LumenMentions` take only `fieldVariant`. `LumenFieldGroup` takes
+  `labelPlacement` and treats `Inside` as `Top`, because it can't see the frame of its control.
+
+`LumenFieldSet` joins related fields in one frame. List them in `fields` and return each one from
+`content`, with `inFieldSet: true`:
+
+```ts
+private readonly addressFields: LumenFieldSetItem[] = [
+  { id: 'street' },
+  { id: 'city', span: LumenFieldSpan.Half },
+  { id: 'postcode', span: LumenFieldSpan.Half }
+]
+
+@Builder
+addressField(field: LumenFieldSetItem) {
+  if (field.id === 'street') {
+    LumenTextField({ label: 'Street', value: this.street, inFieldSet: true,
+      onValueChange: (value: string) => { this.street = value } })
+  } else if (field.id === 'city') {
+    LumenTextField({ label: 'City', value: this.city, inFieldSet: true,
+      onValueChange: (value: string) => { this.city = value } })
+  } else {
+    LumenTextField({ label: 'Postcode', value: this.postcode, inFieldSet: true,
+      onValueChange: (value: string) => { this.postcode = value } })
+  }
+}
+
+LumenFieldSet({
+  legend: 'Address',
+  fields: this.addressFields,
+  content: (field: LumenFieldSetItem): void => { this.addressField(field) }
+})
+```
+
+Pass `content` as an arrow function, so `this` stays your component.
+
+`LumenFormSection` and `LumenFormActions` lay out longer forms. `sticky: true` styles the actions as a
+bottom bar with safe-area padding; place it after the scrolling content.
+
+Checkbox and radio cards also accept `LumenSelectionCardVariant.Tile` and
+`LumenSelectionCardVariant.Chip`. Chips show only a label and an optional icon. Set
+`inChoiceList: true` on the cards inside a `LumenChoiceList`.
+
+These `.ets` additions have not been compiled or checked on a device yet.
 
 ## Maintainer checks
 

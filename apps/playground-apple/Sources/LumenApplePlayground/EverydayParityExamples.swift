@@ -145,6 +145,81 @@ struct EverydayParityExamples: View {
     }
 }
 
+/// One address form, drawn with the field look and label position chosen above it.
+struct FormLayoutParityExamples: View {
+    let matches: (String) -> Bool
+    @State private var look = LumenFieldVariant.filled
+    @State private var placement = LumenLabelPlacement.inside
+    @State private var street = "221B Baker Street"
+    @State private var city = "London"
+    @State private var postcode = "NW1 6XE"
+    @State private var email = ""
+    @State private var speed = "standard"
+    @State private var gift = false
+    @State private var receipt = true
+    @State private var status: String? = "Unsaved changes"
+
+    var body: some View {
+        if matches("Field set") {
+            PlaygroundSection("Field set", description: "Related fields in one frame, with full, half and third rows.") {
+                address
+            }
+        }
+        if matches("Form section") {
+            PlaygroundSection("Form section", description: "Field looks, label positions and titled parts of a form.") {
+                LumenSegmentedControl("Field look", selection: $look, options: LumenFieldVariant.allCases.map {
+                    LumenSelectionOption($0.rawValue.capitalized, value: $0)
+                })
+                LumenSegmentedControl("Label position", selection: $placement, options: LumenLabelPlacement.allCases.map {
+                    LumenSelectionOption($0.rawValue.capitalized, value: $0)
+                })
+                VStack(alignment: .leading, spacing: 0) {
+                    LumenFormSection("Contact", description: "We only use this for order updates.") {
+                        LumenFieldGroup("Email") { LumenTextField("name@example.com", text: $email) }
+                    }
+                    LumenFormSection("Address", showsDivider: false) {
+                        LumenFieldGroup("Street") { LumenTextField("Street and number", text: $street) }
+                        LumenFieldGroup("City") { LumenTextField("City", text: $city) }
+                    }
+                }
+                .lumenFieldVariant(look)
+                .lumenLabelPlacement(placement)
+            }
+        }
+        if matches("Form actions") {
+            PlaygroundSection("Form actions", description: "Closing buttons with a status that is announced politely.") {
+                LumenFormActions(status: status) {
+                    LumenButton("Reset", intent: .quiet) { status = nil }
+                    LumenButton("Save") { status = "Saved" }
+                }
+            }
+        }
+        if matches("Choice list") {
+            PlaygroundSection("Choice list", description: "Checkbox and radio cards as rows in one frame.") {
+                LumenChoiceList(legend: "Delivery speed") {
+                    LumenRadioCardGroup("Delivery speed", selection: $speed, options: [
+                        .init(id: "standard", label: "Standard", description: "Three to five days"),
+                        .init(id: "express", label: "Express", description: "The next working day"),
+                        .init(id: "pickup", label: "Pickup", description: "Not available here", isDisabled: true)
+                    ])
+                }
+                LumenChoiceList(legend: "Extras") {
+                    LumenCheckboxCard("Gift wrap", isOn: $gift, description: "Wrapped in recycled paper.")
+                    LumenCheckboxCard("Email receipt", isOn: $receipt)
+                }
+            }
+        }
+    }
+
+    private var address: some View {
+        LumenFieldSet(legend: "Delivery address") {
+            LumenFieldGroup("Street") { LumenTextField("Street and number", text: $street) }
+            LumenFieldGroup("City") { LumenTextField("City", text: $city) }.lumenFieldSpan(.half)
+            LumenFieldGroup("Postcode") { LumenTextField("Postcode", text: $postcode) }.lumenFieldSpan(.half)
+        }
+    }
+}
+
 /// A local draft. Each row, disclosure, and accessory keeps its own activation and focus.
 private struct PlanReview: View {
     @Environment(\.dismiss) private var dismiss

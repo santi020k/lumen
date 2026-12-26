@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/field.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { type LumenFieldSpan, resolveLumenAstroProps, resolveLumenFieldSpan } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
@@ -12,6 +12,8 @@ interface Props extends HTMLAttributes<'div'> {
   controlId?: string
   describedBy?: string
   glass?: boolean | 'subtle' | 'strong'
+  /** Share of the row inside a FieldGroup. Defaults to `full`. */
+  span?: LumenFieldSpan
 }
 
 const {
@@ -21,6 +23,7 @@ const {
   controlId,
   describedBy,
   glass = false,
+  span,
   ...rest
 } = Astro.props
 
@@ -45,6 +48,7 @@ const fieldDescribedBy = [ariaDescribedby, describedBy].filter(Boolean).join(' '
   data-ui-field
   data-ui-field-control={controlId}
   data-ui-field-describedby={fieldDescribedBy}
+  data-ui-field-span={resolveLumenFieldSpan(span)}
   {...passthrough}
 >
   <slot />

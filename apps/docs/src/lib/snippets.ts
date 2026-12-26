@@ -1025,6 +1025,124 @@ export function Example() {
   )
 }
 `,
+  FormFieldVariants: `import { Field, Form, Input, Label, NativeSelect } from '@santi020k/lumen-react'
+
+const variants = ['outline', 'filled', 'underline', 'quiet'] as const
+
+export const Example = () =>
+  variants.map(variant => (
+    <Form aria-label={\`\${variant} fields\`} fieldVariant={variant} key={variant}>
+      <Field>
+        <Label htmlFor={\`\${variant}-name\`}>Name</Label>
+        <Input defaultValue="Ada Lovelace" id={\`\${variant}-name\`} name="name" />
+      </Field>
+      <Field>
+        <Label htmlFor={\`\${variant}-role\`}>Role</Label>
+        <NativeSelect id={\`\${variant}-role\`} name="role" options={['Editor', 'Viewer', 'Owner']} />
+      </Field>
+    </Form>
+  ))
+`,
+  FormLabelPlacement: `import { Field, Form, Input, Label, Textarea } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <>
+    <Form aria-label="Labels inside the field" labelPlacement="inside">
+      <Field><Label htmlFor="inside-name">Full name</Label><Input id="inside-name" name="name" /></Field>
+      <Field><Label htmlFor="inside-notes">Delivery notes</Label><Textarea id="inside-notes" name="notes" /></Field>
+    </Form>
+    <Form aria-label="Labels beside the field" fieldVariant="filled" labelPlacement="start">
+      <Field><Label htmlFor="start-name">Full name</Label><Input id="start-name" name="name" /></Field>
+      <Field><Label htmlFor="start-email">Email</Label><Input id="start-email" name="email" type="email" /></Field>
+    </Form>
+  </>
+)
+`,
+  RadioCardTile: `import { Grid, Icon, RadioCard, RadioGroup } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <RadioGroup>
+    <legend>Who is this workspace for?</legend>
+    <Grid columns="auto" minItemWidth="11rem">
+      <RadioCard defaultChecked icon={<Icon decorative name="user" />} label="Personal" name="size" value="personal" variant="tile" />
+      <RadioCard icon={<Icon decorative name="users" />} label="Team" name="size" value="team" variant="tile" />
+      <RadioCard icon={<Icon decorative name="building" />} label="Company" name="size" value="company" variant="tile" />
+    </Grid>
+  </RadioGroup>
+)
+`,
+  CheckboxCardChip: `import { CheckboxCard, CheckboxGroup } from '@santi020k/lumen-react'
+
+const topics = ['Design', 'Engineering', 'Product', 'Research', 'Writing']
+
+export const Example = () => (
+  <CheckboxGroup legend="What do you want to read about?" orientation="horizontal">
+    {topics.map(topic => (
+      <CheckboxCard key={topic} label={topic} name="topics" value={topic.toLowerCase()} variant="chip" />
+    ))}
+  </CheckboxGroup>
+)
+`,
+  FieldGroup: `import { Field, FieldGroup, Input, Label } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <FieldGroup legend="Card details">
+    <Field>
+      <Label htmlFor="card-number">Card number</Label>
+      <Input autoComplete="cc-number" id="card-number" inputMode="numeric" name="number" />
+    </Field>
+    <Field span="half">
+      <Label htmlFor="card-expiry">Expiry</Label>
+      <Input autoComplete="cc-exp" id="card-expiry" inputMode="numeric" name="expiry" placeholder="MM / YY" />
+    </Field>
+    <Field span="half">
+      <Label htmlFor="card-code">Code</Label>
+      <Input autoComplete="cc-csc" id="card-code" inputMode="numeric" name="code" />
+    </Field>
+  </FieldGroup>
+)
+`,
+  FormSection: `import { Field, Form, FormSection, Input, Label, Textarea } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Form>
+    <FormSection description="People see this on your public page." title="Profile">
+      <Field><Label htmlFor="display-name">Display name</Label><Input id="display-name" name="name" /></Field>
+      <Field><Label htmlFor="bio">Bio</Label><Textarea id="bio" name="bio" rows={3} /></Field>
+    </FormSection>
+    <FormSection description="We send receipts and security alerts here." title="Contact">
+      <Field><Label htmlFor="email">Email</Label><Input id="email" name="email" type="email" /></Field>
+    </FormSection>
+  </Form>
+)
+`,
+  FormActions: `import { Button, Field, Form, FormActions, Input, Label } from '@santi020k/lumen-react'
+import { useState } from 'react'
+
+export const Example = () => {
+  const [dirty, setDirty] = useState(false)
+
+  return (
+    <Form onChange={() => setDirty(true)} onReset={() => setDirty(false)}>
+      <Field><Label htmlFor="workspace">Workspace name</Label><Input id="workspace" name="workspace" /></Field>
+      <FormActions status={dirty ? 'Unsaved changes' : ''}>
+        <Button type="reset" variant="ghost">Discard</Button>
+        <Button type="submit">Save changes</Button>
+      </FormActions>
+    </Form>
+  )
+}
+`,
+  ChoiceList: `import { ChoiceList, RadioCard } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <ChoiceList legend="Delivery">
+    <RadioCard defaultChecked description="Arrives in 3 to 5 days." label="Standard" name="delivery" value="standard" />
+    <RadioCard description="Arrives tomorrow before noon." label="Express" name="delivery" value="express" />
+    <RadioCard description="Ready in two hours at the nearest shop." label="Pick up" name="delivery" value="pickup" />
+  </ChoiceList>
+)
+`,
   SettingsRow: `import { Button, Card, NativeSelect, SectionHeader, Segmented, SettingsRow, Switch } from '@santi020k/lumen-react'
 
 export const Example = () => (
@@ -2034,6 +2152,163 @@ const elementsOverrides: Record<string, string> = {
     visual-size="default"
   ></lumen-phone-input>
 </lumen-field>
+`,
+  FormFieldVariants: `${elementsHeader}
+
+<form data-ui-form aria-label="Filled fields" data-ui-field-variant="filled">
+  <lumen-field>
+    <lumen-label id="filled-name-label">Name</lumen-label>
+    <lumen-input aria-labelledby="filled-name-label" id="filled-name" name="name" value="Ada Lovelace"></lumen-input>
+  </lumen-field>
+</form>
+<form data-ui-form aria-label="Underlined fields" data-ui-field-variant="underline">
+  <lumen-field>
+    <lumen-label id="underline-name-label">Name</lumen-label>
+    <lumen-input aria-labelledby="underline-name-label" id="underline-name" name="name" value="Ada Lovelace"></lumen-input>
+  </lumen-field>
+</form>
+<form data-ui-form aria-label="Quiet fields" data-ui-field-variant="quiet">
+  <lumen-field>
+    <lumen-label id="quiet-name-label">Name</lumen-label>
+    <lumen-input aria-labelledby="quiet-name-label" id="quiet-name" name="name" value="Ada Lovelace"></lumen-input>
+  </lumen-field>
+</form>
+`,
+  FormLabelPlacement: `${elementsHeader}
+
+<form data-ui-form aria-label="Labels inside the field" data-ui-label-placement="inside">
+  <lumen-field>
+    <lumen-label id="inside-name-label">Full name</lumen-label>
+    <lumen-input aria-labelledby="inside-name-label" id="inside-name" name="name"></lumen-input>
+  </lumen-field>
+</form>
+<form data-ui-form aria-label="Labels beside the field" data-ui-field-variant="filled" data-ui-label-placement="start">
+  <lumen-field>
+    <lumen-label id="start-name-label">Full name</lumen-label>
+    <lumen-input aria-labelledby="start-name-label" id="start-name" name="name"></lumen-input>
+  </lumen-field>
+</form>
+`,
+  RadioCardTile: `${elementsHeader}
+
+<fieldset class="ui-radio-group">
+  <legend>Who is this workspace for?</legend>
+  <lumen-grid columns="auto" style="--ui-grid-min: 11rem">
+    <lumen-radio-card variant="tile">
+      <label>
+        <input checked name="size" type="radio" value="personal">
+        <span aria-hidden="true" data-slot="selection-card-icon"><lumen-icon decorative name="user"></lumen-icon></span>
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Personal</span></span>
+      </label>
+    </lumen-radio-card>
+    <lumen-radio-card variant="tile">
+      <label>
+        <input name="size" type="radio" value="team">
+        <span aria-hidden="true" data-slot="selection-card-icon"><lumen-icon decorative name="users"></lumen-icon></span>
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Team</span></span>
+      </label>
+    </lumen-radio-card>
+    <lumen-radio-card variant="tile">
+      <label>
+        <input name="size" type="radio" value="company">
+        <span aria-hidden="true" data-slot="selection-card-icon"><lumen-icon decorative name="building"></lumen-icon></span>
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Company</span></span>
+      </label>
+    </lumen-radio-card>
+  </lumen-grid>
+</fieldset>
+`,
+  CheckboxCardChip: `${elementsHeader}
+
+<lumen-checkbox-group aria-label="What do you want to read about?" orientation="horizontal">
+    <lumen-checkbox-card variant="chip">
+      <label>
+        <input checked name="topics" type="checkbox" value="design">
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Design</span></span>
+      </label>
+    </lumen-checkbox-card>
+    <lumen-checkbox-card variant="chip">
+      <label>
+        <input name="topics" type="checkbox" value="engineering">
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Engineering</span></span>
+      </label>
+    </lumen-checkbox-card>
+    <lumen-checkbox-card variant="chip">
+      <label>
+        <input name="topics" type="checkbox" value="product">
+        <span data-slot="selection-card-content"><span data-slot="selection-card-label">Product</span></span>
+      </label>
+    </lumen-checkbox-card>
+</lumen-checkbox-group>
+`,
+  FieldGroup: `${elementsHeader}
+
+<lumen-field-group aria-labelledby="card-legend">
+  <div data-slot="field-group-legend" id="card-legend">Card details</div>
+  <div data-slot="field-group-fields">
+    <lumen-field>
+      <lumen-label id="card-number-label">Card number</lumen-label>
+      <lumen-input aria-labelledby="card-number-label" autocomplete="cc-number" id="card-number" inputmode="numeric" name="number"></lumen-input>
+    </lumen-field>
+    <lumen-field data-ui-field-span="half">
+      <lumen-label id="card-expiry-label">Expiry</lumen-label>
+      <lumen-input aria-labelledby="card-expiry-label" autocomplete="cc-exp" id="card-expiry" name="expiry" placeholder="MM / YY"></lumen-input>
+    </lumen-field>
+    <lumen-field data-ui-field-span="half">
+      <lumen-label id="card-code-label">Code</lumen-label>
+      <lumen-input aria-labelledby="card-code-label" autocomplete="cc-csc" id="card-code" name="code"></lumen-input>
+    </lumen-field>
+  </div>
+</lumen-field-group>
+`,
+  FormSection: `${elementsHeader}
+
+<lumen-form-section aria-labelledby="profile-title">
+  <div data-slot="form-section-header">
+    <h2 data-slot="form-section-title" id="profile-title">Profile</h2>
+    <p data-slot="form-section-description">People see this on your public page.</p>
+  </div>
+  <div data-slot="form-section-fields">
+    <lumen-field>
+      <lumen-label id="display-name-label">Display name</lumen-label>
+      <lumen-input aria-labelledby="display-name-label" id="display-name" name="name"></lumen-input>
+    </lumen-field>
+  </div>
+</lumen-form-section>
+`,
+  FormActions: `${elementsHeader}
+
+<lumen-form-actions>
+  <p data-slot="form-actions-status" role="status">Unsaved changes</p>
+  <lumen-button type="reset" variant="ghost">Discard</lumen-button>
+  <lumen-button type="submit">Save changes</lumen-button>
+</lumen-form-actions>
+`,
+  ChoiceList: `${elementsHeader}
+
+<lumen-choice-list aria-labelledby="delivery-legend">
+  <div data-slot="choice-list-legend" id="delivery-legend">Delivery</div>
+  <div data-slot="choice-list-items">
+    <lumen-radio-card>
+      <label>
+        <input checked name="delivery" type="radio" value="standard">
+        <span data-slot="selection-card-content">
+          <span data-slot="selection-card-label">Standard</span>
+          <span data-slot="selection-card-description">Arrives in 3 to 5 days.</span>
+        </span>
+      </label>
+    </lumen-radio-card>
+    <lumen-radio-card>
+      <label>
+        <input name="delivery" type="radio" value="express">
+        <span data-slot="selection-card-content">
+          <span data-slot="selection-card-label">Express</span>
+          <span data-slot="selection-card-description">Arrives tomorrow before noon.</span>
+        </span>
+      </label>
+    </lumen-radio-card>
+  </div>
+</lumen-choice-list>
 `,
   SettingsRow: `${elementsHeader}
 

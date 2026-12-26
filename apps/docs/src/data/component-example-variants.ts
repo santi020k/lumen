@@ -12,6 +12,17 @@ export interface ComponentExampleVariant {
 
 /** Extra live examples shown after a component's main example, each with its own framework code. */
 export const componentExampleVariants: Readonly<Partial<Record<string, readonly ComponentExampleVariant[]>>> = {
+  CheckboxCard: [
+    {
+      example: 'CheckboxCardChip',
+      id: 'checkbox-card-chip',
+      title: 'Chips',
+      description: [
+        { code: 'variant="chip"' },
+        ' shows short labels as pills. Each one keeps its native checkbox, so Tab and Space still work and the fill is never the only state a screen reader gets.'
+      ]
+    }
+  ],
   DataTable: [
     {
       example: 'DataTableStates',
@@ -70,6 +81,40 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
         ' for Wi-Fi so the password stays out of the text on the page. ',
         { code: 'createLumenQRCode' },
         ' returns the same drawing as an SVG file, logo included.'
+      ]
+    }
+  ],
+  Form: [
+    {
+      example: 'FormFieldVariants',
+      id: 'form-field-variants',
+      title: 'Four looks',
+      description: [
+        'Set ',
+        { code: 'fieldVariant' },
+        ' on the form and every field follows, including selects, dates, phone numbers and passwords. Use ',
+        { code: 'quiet' },
+        ' only for editing content that already exists, because an empty quiet field is hard to find.'
+      ]
+    },
+    {
+      example: 'FormLabelPlacement',
+      id: 'form-label-placement',
+      title: 'Label placement',
+      description: [
+        { code: 'labelPlacement' },
+        ' moves labels inside the frame or beside the field. Labels stay visible while people type, and side labels go back on top in narrow containers.'
+      ]
+    }
+  ],
+  RadioCard: [
+    {
+      example: 'RadioCardTile',
+      id: 'radio-card-tile',
+      title: 'Tiles',
+      description: [
+        { code: 'variant="tile"' },
+        ' stacks a large icon over the text. Put tiles in a Grid so they line up and wrap on phones.'
       ]
     }
   ],

@@ -119,12 +119,13 @@ Future features that do not yet meet the supported contract bar should be labele
 - Theme, Text, Icon, IconButton, Surface, Button, TextField, Badge, Divider, and Spinner are
   implemented in all three native adapters. The shared icon catalog renders the same Lumen-managed
   geometry across platforms while native icon escape hatches remain available.
-- ButtonGroup, Textarea, FieldGroup, Toggle, SettingsRow, SearchField, DateField, DateRangeField,
-  Picker, Slider, Checkbox, RadioGroup, SegmentedControl, Tabs, Chip, Card, Alert, Toast, Progress,
-  Skeleton, Graphic, Backdrop, Illustration, Image, Sparkline, LineChart, BarChart, PieChart,
-  ScatterChart, Heatmap, RangeChart, ComboChart, Disclosure, Avatar, EmptyState, ListRow, Banner,
-  Stat, SectionHeader, StatusBar, Gauge, AlertDialog, Sheet, Menu, ShareButton, and NavigationBar are
-  also implemented in all three native adapters with shared semantic contracts.
+- ButtonGroup, Textarea, FieldGroup, FieldSet, FormSection, FormActions, ChoiceList, Toggle,
+  SettingsRow, SearchField, DateField, DateRangeField, Picker, Slider, Checkbox, RadioGroup,
+  SegmentedControl, Tabs, Chip, Card, Alert, Toast, Progress, Skeleton, Graphic, Backdrop,
+  Illustration, Image, Sparkline, LineChart, BarChart, PieChart, ScatterChart, Heatmap, RangeChart,
+  ComboChart, Disclosure, Avatar, EmptyState, ListRow, Banner, Stat, SectionHeader, StatusBar,
+  Gauge, AlertDialog, Sheet, Menu, ShareButton, and NavigationBar are also implemented in all three
+  native adapters with shared semantic contracts.
 - Supported PhoneInput contracts are available in React Native, SwiftUI on iOS and macOS, and
   Compose with shared country, national-number, validity, and E.164 semantics. They remain
   intentionally absent on wearable and television surfaces.

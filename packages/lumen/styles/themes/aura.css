@@ -202,3 +202,28 @@
     }
   }
 }
+
+/* An explicit filled look uses the brand tint, and focus adds the theme's glow. */
+@layer lumen.components {
+  @scope ([data-lumen-preset="aura"]) to ([data-lumen-preset]) {
+    @scope ([data-ui-field-variant="filled"], :scope[data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+      :scope :is(.ui-input, .ui-textarea, .ui-select, .ui-input-otp, .ui-input-group) {
+        --_ui-field-bg: hsl(var(--brand-soft));
+        --_ui-field-focus-shadow:
+          0 0 0 1px hsl(var(--_ui-field-ring)), 0 6px 28px -6px hsl(var(--_ui-field-ring) / 0.55);
+      }
+
+      :scope :is(.ui-input-group) > :is(.ui-input) {
+        --_ui-field-bg: transparent;
+      }
+
+      :scope :is(.ui-label) {
+        --_ui-field-bg: hsl(var(--brand-soft));
+      }
+
+      :scope :is(.ui-field-group) {
+        --_ui-field-group-bg: hsl(var(--brand-soft));
+      }
+    }
+  }
+}

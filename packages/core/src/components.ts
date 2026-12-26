@@ -172,6 +172,10 @@ export const lumenComponentNames = [
   'DotSurface',
   'DotVeil',
   'MotionToggle',
+  'ChoiceList',
+  'FieldGroup',
+  'FormActions',
+  'FormSection',
   'AnimatedNumber',
   'RevealGroup',
   'ScrollReveal',
@@ -428,6 +432,10 @@ export const lumenComponentBehavior = {
   DotSurface: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotVeil: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   MotionToggle: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  ChoiceList: { astro: 'none', elements: 'registered-element', react: 'component' },
+  FieldGroup: { astro: 'none', elements: 'registered-element', react: 'component' },
+  FormActions: { astro: 'none', elements: 'registered-element', react: 'component' },
+  FormSection: { astro: 'none', elements: 'registered-element', react: 'component' },
   PasswordField: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   PhoneInput: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   PieChart: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
@@ -754,6 +762,30 @@ export const lumenStylingContracts = {
     customProperties: ['--ui-motion-toggle-size', '--ui-motion-toggle-icon-size'],
     parts: ['motion-toggle-pause', 'motion-toggle-play'],
     rootSlot: 'motion-toggle',
+    stability: 'stable'
+  },
+  ChoiceList: {
+    customProperties: ['--ui-choice-list-radius'],
+    parts: ['choice-list-legend', 'choice-list-items'],
+    rootSlot: 'choice-list',
+    stability: 'stable'
+  },
+  FieldGroup: {
+    customProperties: ['--ui-field-group-border-color', '--ui-field-group-radius'],
+    parts: ['field-group-legend', 'field-group-fields'],
+    rootSlot: 'field-group',
+    stability: 'stable'
+  },
+  FormActions: {
+    customProperties: ['--ui-form-actions-background'],
+    parts: ['form-actions-status'],
+    rootSlot: 'form-actions',
+    stability: 'stable'
+  },
+  FormSection: {
+    customProperties: ['--ui-form-section-padding'],
+    parts: ['form-section-header', 'form-section-title', 'form-section-description', 'form-section-fields'],
+    rootSlot: 'form-section',
     stability: 'stable'
   },
   ThemeToggle: {
