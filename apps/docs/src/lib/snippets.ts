@@ -1321,6 +1321,31 @@ const Example = () => (
     highlightedCountries={['CO', 'JP', 'PT']} variant="dotted"
     markers={[{ id: 'bogota', label: 'Bogotá', latitude: 4.71, longitude: -74.07 }]} />
 )`,
+  Field: `import { Button, Field, Form, Input } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Form submit={async values => requestAccess(values)}>
+    <Field hint="We only use this for release notes." label="Email" name="email" required>
+      <Input data-error-required="Add an email address." type="email" />
+    </Field>
+    <Button type="submit">Request access</Button>
+  </Form>
+)`,
+  Form: `import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Form submit={async values => saveWorkspace(values)}>
+    {({ pending }) => (
+      <>
+        <ErrorSummary />
+        <Field label="Workspace name" name="name" required>
+          <Input data-error-required="Enter a workspace name." />
+        </Field>
+        <Button loading={pending} type="submit">Save workspace</Button>
+      </>
+    )}
+  </Form>
+)`,
   AmountField: `import { AmountField } from '@santi020k/lumen-react'
 
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />`,
@@ -2898,10 +2923,26 @@ const accent = "hsl(var(--accent))";</code></pre>
   <div class="ui-combobox__empty" data-message="No countries match" data-state="closed" data-ui-combobox-empty role="status"></div>
 </lumen-combobox>
 `,
+  Field: `${elementsHeader}
+
+<form data-ui-form>
+  <lumen-field label="Email" hint="We only use this for release notes." required>
+    <lumen-input name="email" type="email" data-error-required="Add an email address."></lumen-input>
+  </lumen-field>
+  <lumen-button type="submit">Request access</lumen-button>
+</form>
+`,
   Form: `${elementsHeader}
 
 <form data-ui-form>
-  <lumen-button type="submit">Save changes</lumen-button>
+  <section class="ui-error-summary" data-ui-error-summary hidden tabindex="-1" aria-labelledby="form-errors-heading">
+    <h2 id="form-errors-heading">There is a problem</h2>
+    <ul></ul>
+  </section>
+  <lumen-field label="Workspace name" required>
+    <lumen-input name="name" data-error-required="Enter a workspace name."></lumen-input>
+  </lumen-field>
+  <lumen-button type="submit">Save workspace</lumen-button>
 </form>
 `
 }

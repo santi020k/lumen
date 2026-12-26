@@ -4,14 +4,37 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/field.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  getLumenFieldErrors,
+  type LumenFieldControl,
+  type LumenFormErrorInput,
+  normalizeLumenFormErrors,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+import FieldError from './FieldError.astro'
+import Label from './Label.astro'
 
 interface Props extends HTMLAttributes<'div'> {
+  /** With `label`, a function that receives the control's attributes, or the control itself. */
+  children?: ((control: LumenFieldControl) => unknown) | boolean | number | object | string | null
   class?: string | null
   className?: string
   controlId?: string
   describedBy?: string
+  /** With `label`: the message for this field. An enhanced Form writes its own messages here. */
+  error?: string | null
+  /** With `label` and `name`: the form's errors. The field shows the first one for its name. */
+  errors?: LumenFormErrorInput
   glass?: boolean | 'subtle' | 'strong'
+  /** With `label`: help text under the control. It stays visible beside an error. */
+  hint?: string
+  /** Label text. Field then renders the label, hint and error, and wires them to the control. */
+  label?: string
+  /** With `label`: the submitted name, passed to the control and matched against `errors`. */
+  name?: string
+  /** With `label`: marks the label and passes `required` to the control. */
+  required?: boolean
 }
 
 const {
@@ -20,7 +43,13 @@ const {
   className = '',
   controlId,
   describedBy,
+  error,
+  errors,
   glass = false,
+  hint,
+  label,
+  name,
+  required = false,
   ...rest
 } = Astro.props
 
@@ -37,15 +66,55 @@ const { classList, passthrough } = resolveLumenAstroProps(
 )
 
 const fieldDescribedBy = [ariaDescribedby, describedBy].filter(Boolean).join(' ') || undefined
+
+const id = controlId ?? `ui-field-${crypto.randomUUID()}`
+const hintId = hint ? `${id}-hint` : undefined
+const errorId = `${id}-error`
+
+const message =
+  error ?? (name ? getLumenFieldErrors(normalizeLumenFormErrors(errors), name)[0]?.message : undefined) ?? undefined
+
+const control: LumenFieldControl = {
+  'aria-describedby': [describedBy, hintId, errorId].filter(Boolean).join(' '),
+  ...(message ? { 'aria-invalid': 'true' } : {}),
+  id,
+  ...(name ? { name } : {}),
+  ...(required ? { required } : {})
+}
+
+// Astro reads the argument only for a function child. For any other child it renders the first
+// expression and drops the markup around it, so render that slot again without arguments.
+const usage = { wired: false }
+const controlArguments: LumenFieldControl[] = []
+
+Object.defineProperty(controlArguments, 0, {
+  enumerable: true,
+  get: () => {
+    usage.wired = true
+
+    return control
+  }
+})
+
+const wiredContent = label ? await Astro.slots.render('default', controlArguments) : undefined
+const content = label && !usage.wired ? await Astro.slots.render('default') : wiredContent
 ---
 
 <div
   aria-describedby={ariaDescribedby}
   class:list={classList}
+  data-invalid={label && message ? 'true' : undefined}
   data-ui-field
-  data-ui-field-control={controlId}
+  data-ui-field-control={usage.wired ? id : controlId}
   data-ui-field-describedby={fieldDescribedBy}
   {...passthrough}
 >
-  <slot />
+  {label ?
+    <Fragment>
+      <Label for={usage.wired ? id : controlId}>{label}{required && <span aria-hidden="true" class="ui-field__required">*</span>}</Label>
+      <Fragment set:html={content} />
+      {hint && <p class="ui-field__hint" data-ui-field-hint id={hintId}>{hint}</p>}
+      <FieldError id={errorId} message={message} />
+    </Fragment> :
+    <slot />}
 </div>

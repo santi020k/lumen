@@ -444,12 +444,87 @@ import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lume
 ## Forms and Astro Actions
 
 `Form` renders a semantic form and preserves native `method`, `action`, `enctype`, autocomplete,
-reset, and no-JavaScript submission. Compose it with `Field`, `Label`, `FieldError`, and
-`ErrorSummary`.
+reset, and no-JavaScript submission. Give `Field` a `label` and it renders the label, the required
+mark, the `hint` and the error, and passes their wiring to the control:
 
-With `UIPrimitives` mounted, an invalid submit fills each `FieldError` and focuses a visible
-`ErrorSummary` or the first invalid control. The browser's own validation bubble appears only for a
-control whose `FieldError` shows no message, so the two never repeat each other.
+```astro
+---
+import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-astro'
+---
+
+<Form action="/invite" method="POST">
+  <ErrorSummary />
+  <Field label="Email" name="email" hint="We send the invite here." required>
+    {(control) => <Input {...control} type="email" />}
+  </Field>
+  <Button type="submit">Send invite</Button>
+</Form>
+```
+
+`control` holds `id`, `name`, `required`, `aria-describedby` and `aria-invalid`. To lay the parts out
+yourself, leave out `label` and compose `Label`, the control and `FieldError` as children.
+
+With `UIPrimitives` mounted:
+
+- A control validates when it loses focus. Once its error shows, it validates on every edit, so the
+  message goes away as soon as the value is fixed.
+- An invalid submit fills each `FieldError` and the `ErrorSummary`, and focuses the summary. Entries
+  link to their controls and leave the summary as they are fixed. Without an `ErrorSummary`, focus
+  goes to the first invalid control. A browser message such as "Please fill out this field" gets the
+  field's label in the summary.
+- A button with `formnovalidate`, such as Save draft, skips validation.
+- The browser's own validation bubble appears only for a control whose error shows nowhere else.
+
+To submit from script, listen for `ui:form-submit` and pass your request to `waitUntil`:
+
+```ts
+import { lumenFormSubmitEventName, readLumenFormSubmitDetail } from '@santi020k/lumen-core'
+
+document.addEventListener(lumenFormSubmitEventName, event => {
+  const detail = readLumenFormSubmitDetail(event)
+
+  if (detail?.form.id === 'invite') detail.waitUntil(sendInvite(detail.values))
+})
+```
+
+The form is busy until the promise settles, its submit buttons load, and repeated submits do
+nothing. Resolve with field or form errors, such as `{ email: 'That email is taken.' }`, to show them
+in place. A rejection shows `failureMessage` and keeps every value. Success sets
+`data-status="success"` until the next edit. Without a listener the form submits natively.
+
+For a rule that involves more than one field, or a whole schema, give the form a validator from the
+same script. Its errors show with the native ones and leave once any edit fixes them:
+
+```ts
+import { setLumenFormValidator } from '@santi020k/lumen-core'
+
+const form = document.querySelector<HTMLFormElement>('#trip')
+
+if (form) {
+  setLumenFormValidator(form, values => {
+    const start = String(values.get('start'))
+    const end = String(values.get('end'))
+
+    return { end: start && end && end < start ? 'Choose an end date after the start date.' : null }
+  })
+}
+```
+
+`createLumenSchemaValidator(schema)` makes that function from a Zod, Valibot or ArkType schema. See
+[rules across fields](../core/README.md#rules-across-fields).
+
+The browser writes its messages in its own language. Pass `messages` to write them in the page's:
+
+```astro
+---
+import { Form } from '@santi020k/lumen-astro'
+import { resolveLumenValidationMessages } from '@santi020k/lumen-core'
+---
+
+<Form messages={resolveLumenValidationMessages(Astro.currentLocale)}>…</Form>
+```
+
+A control's own `data-error-*` attribute still wins.
 
 Validation clears only the errors it added. A message your server rendered in `FieldError` stays when
 its valid field loses focus and after a reset; if the field fails a native check, the new message
@@ -462,7 +537,7 @@ errors receive stable control IDs.
 ```astro
 ---
 import { actions, isInputError } from 'astro:actions'
-import { ErrorSummary, Form, normalizeAstroActionErrors } from '@santi020k/lumen-astro'
+import { Button, ErrorSummary, Field, Form, Input, normalizeAstroActionErrors } from '@santi020k/lumen-astro'
 
 const result = Astro.getActionResult(actions.updateProfile)
 const errors = result?.error && isInputError(result.error)
@@ -472,9 +547,15 @@ const errors = result?.error && isInputError(result.error)
 
 <Form action={actions.updateProfile} method="POST">
   <ErrorSummary {errors} />
-  <!-- fields -->
+  <Field {errors} label="Display name" name="displayName" required>
+    {(control) => <Input {...control} />}
+  </Field>
+  <Button type="submit">Save</Button>
 </Form>
 ```
+
+`Field` shows the first error for its `name`. An error your server rendered stays until its control's
+value changes.
 
 See the [Astro Actions form guide](https://lumen.santi020k.com/docs/forms/astro-actions).
 

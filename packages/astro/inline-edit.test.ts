@@ -49,7 +49,8 @@ const jsdom: unknown = createRequire(import.meta.url)('jsdom')
 if (!isJsdomModule(jsdom)) throw new Error('Expected jsdom to export JSDOM.')
 
 const renderIdUrl = pathToFileURL(new URL('./internal/render-id.ts', import.meta.url).pathname).href
-const dependencies = ['Button', 'Field', 'FieldError', 'Input', 'Label', 'Textarea'] as const
+// Field imports FieldError and Label, so they compile first.
+const dependencies = ['Button', 'FieldError', 'Input', 'Label', 'Field', 'Textarea'] as const
 
 let directory: string
 let container: AstroContainer

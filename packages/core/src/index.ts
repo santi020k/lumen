@@ -351,20 +351,43 @@ export {
   type LumenFloatingPanelPlacement
 } from './floating-panel.js'
 export {
+  enhanceLumenForm,
+  focusLumenFormErrors,
+  followLumenFormErrorLink,
+  getLumenValidationMessageAttributes,
+  type LumenFormSubmitDetail,
+  type LumenFormValidator,
+  type LumenFormValidatorOptions,
+  type LumenValidationMessageAttributes,
+  linkLumenFormErrors,
+  lumenFormFailureMessage,
+  lumenFormSubmitEventName,
+  readLumenFormSubmitDetail,
+  runLumenFormValidator,
+  setLumenFormValidator
+} from './form-controller.js'
+export {
   bindLumenFormBlurValidation,
   createLumenFormFailure,
   createLumenFormSuccess,
+  createLumenSchemaValidator,
+  getLumenErrorSummaryMessage,
   getLumenFieldErrors,
   isLumenFieldErrorShown,
+  type LumenFieldControl,
   type LumenFieldError,
+  type LumenFormBlurValidationOptions,
   type LumenFormErrorInput,
   type LumenFormErrors,
   type LumenFormFailure,
   type LumenFormResult,
   type LumenFormStatus,
   type LumenFormSuccess,
+  type LumenFormValidationReason,
   type LumenSchemaIssue,
   type LumenSchemaIssuePathSegment,
+  type LumenSchemaResult,
+  type LumenStandardSchema,
   lumenFormStatuses,
   normalizeLumenFormErrors,
   normalizeLumenSchemaIssues
@@ -524,9 +547,11 @@ export {
 export {
   type LumenLocale,
   type LumenMessages,
+  type LumenValidationMessages,
   lumenLocales,
   resolveLumenLocale,
-  resolveLumenMessages
+  resolveLumenMessages,
+  resolveLumenValidationMessages
 } from './locale.js'
 export {
   bindLumenMarqueeVelocity,

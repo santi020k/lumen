@@ -141,6 +141,16 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
 - **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its
   stylesheets and the Dioxus port, and turn the `deprecated-particles` doctor notice into an error.
 
+### Lumen 7.1 forms
+
+Lumen 7.1 lets `Form` and `Field` run a whole form in Astro, React and Elements. See
+[powerful forms](powerful-forms.md#start-with-form).
+
+- **P1: Port the workflow to Dioxus.** `Field` and `Form` in `lumen-dioxus` still render markup only.
+  Add `label`, `hint`, `error` and a submit handler with the same rules.
+- **P2: Native labelled fields.** Compare the SwiftUI, Compose and React Native field components with
+  the web contract and add what is missing for returned errors.
+
 ### V6 rendered design follow-up
 
 The composition passes and default-foundation redesign implement curated visual directions, role-based materials, independent

@@ -365,7 +365,7 @@
     },
     "Field": {
       "parts": ["field"],
-      "dependencies": []
+      "dependencies": ["FieldError", "Label"]
     },
     "FieldError": {
       "parts": ["field-error"],

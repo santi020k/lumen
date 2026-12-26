@@ -1533,6 +1533,13 @@ export const runtimeEvents: RuntimeEventRow[] = [
   },
   {
     detail:
+      'LumenFormSubmitDetail: { form: HTMLFormElement, submitter: HTMLElement | null, values: FormData, waitUntil(promise: PromiseLike<LumenFormErrorInput>): void }',
+    name: 'ui:form-submit',
+    target: 'Form ([data-ui-form])',
+    when: 'Cancelable. Bubbles after a valid submit. Call waitUntil synchronously: the promise resolves to field or form errors, or undefined for success, and a rejection shows failureMessage. Without waitUntil the form submits natively; preventDefault cancels that. React uses submit instead.'
+  },
+  {
+    detail:
       'LumenDialogFormSubmitDetail: { form: HTMLFormElement, submitter: HTMLElement | null, values: FormData, waitUntil(promise: PromiseLike<LumenFormErrorInput>): void }',
     name: 'ui:dialog-form-submit',
     target: 'DialogForm form ([data-ui-dialog-form])',
@@ -1641,6 +1648,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   Field: runtimeEvents.filter(
     event => event.name === 'ui:validate' || event.name === 'ui:invalid' || event.name === 'ui:valid'
   ),
+  Form: runtimeEvents.filter(event => event.target === 'Form ([data-ui-form])'),
   RichTextEditor: runtimeEvents.filter(event => event.name.startsWith('ui:editor-')),
   Schedule: runtimeEvents.filter(event => event.name === 'ui:schedule-change'),
   SeatMap: runtimeEvents.filter(event => event.name === 'ui:seat-map-change'),
@@ -2896,6 +2904,20 @@ const apiReferenceByComponent = {
       'Runs after client validation passes. Resolve with field or form errors to keep the dialog open, or undefined to close it. Without submit, a valid form submits natively.',
       ['react']
     ),
+    apiRow(
+      'messages',
+      'Partial<LumenValidationMessages>',
+      '-',
+      'Text for native constraints in the language of the page, from resolveLumenValidationMessages(locale). A data-error-* attribute on a control wins. Elements writes the same data-error-* attributes on the form.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'validate',
+      '(values: FormData) => LumenFormErrorInput',
+      '-',
+      'Rules that involve more than one field, or a schema through createLumenSchemaValidator. Runs on every edit and answers synchronously. Astro and Elements use setLumenFormValidator(form, validator).',
+      ['react']
+    ),
     apiRow('onSuccess', '() => void', '-', 'Called when a submission resolves without errors.', ['react']),
     apiRow(
       'children({ errors, pending })',
@@ -3618,6 +3640,38 @@ const apiReferenceByComponent = {
     apiRow('label', 'string', '-', 'Exposes the illustration as one named image; without it the artwork is decorative.')
   ],
   Field: [
+    apiRow(
+      'label',
+      'string',
+      '-',
+      'Renders the label, required mark, hint and error, and connects them to the control. React also accepts a node. Without it, Field renders only its children.'
+    ),
+    apiRow('hint', 'string', '-', 'With label: help text under the control. It stays visible beside an error.'),
+    apiRow(
+      'error',
+      'string',
+      '-',
+      'With label: the message for this field. In Elements it is removed when the value changes.'
+    ),
+    apiRow(
+      'errors',
+      'LumenFormErrorInput',
+      '-',
+      'With label and name: the form errors. The field shows the first one for its name.',
+      ['astro']
+    ),
+    apiRow('name', 'string', '-', 'With label: the submitted name, passed to the control and matched against errors.', [
+      'astro',
+      'react'
+    ]),
+    apiRow('required', 'boolean', 'false', 'With label: marks the label and makes the control required.'),
+    apiRow(
+      'children',
+      '(control: LumenFieldControl) => content',
+      '-',
+      'With label: receives id, name, required, aria-describedby and aria-invalid for the control. React also wires a single control child without a function.',
+      ['astro', 'react']
+    ),
     apiRow('controlId', 'string', '-', 'Connects the field to a control elsewhere in the field root.'),
     apiRow('describedBy', 'space-separated ids', '-', 'Adds ids to the control aria-describedby value.'),
     apiRow('data-ui-form', 'boolean attribute', '-', 'Opts a form into native Constraint Validation API enhancement.'),
@@ -3625,7 +3679,7 @@ const apiReferenceByComponent = {
       'data-error-required, data-error-pattern, data-error-min, data-error-max, data-error-custom',
       'string',
       '-',
-      'Overrides browser validationMessage text for matching constraints.'
+      'Overrides browser validationMessage text for matching constraints. On the form it applies to every control. {min}, {max}, {minlength}, {maxlength} and {step} are replaced by the control attributes.'
     )
   ],
   InlineEdit: [
@@ -6789,7 +6843,12 @@ const apiReferenceByComponent = {
     )
   ],
   ErrorSummary: [
-    apiRow('errors', 'LumenFormErrorInput', '-', 'Normalizes form and field errors into a linked summary.'),
+    apiRow(
+      'errors',
+      'LumenFormErrorInput',
+      '-',
+      'Normalizes form and field errors into a linked summary. A Form fills it after a failed submit; in React it reads the enclosing Form or DialogForm when errors is omitted.'
+    ),
     apiRow('heading', 'string', '"There is a problem"', 'Sets the summary heading.'),
     apiRow('id', 'string', '"ui-error-summary"', 'Sets the focus target and heading relationship.')
   ],
@@ -6807,7 +6866,49 @@ const apiReferenceByComponent = {
       'enhance',
       'boolean',
       'true',
-      'Enables Lumen constraint-validation enhancement. An invalid submit focuses the first invalid control, or a visible ErrorSummary in Astro. The browser validation bubble appears only when that control has no visible FieldError message.'
+      'Enables Lumen constraint-validation enhancement. An invalid submit fills and focuses the ErrorSummary, or focuses the first invalid control without one. The browser validation bubble appears only when no Lumen message is visible.'
+    ),
+    apiRow(
+      'submit',
+      '(values: FormData) => PromiseLike<LumenFormErrorInput>',
+      '-',
+      'Runs after validation passes. Resolve with field or form errors to show them, or with nothing for success. The form stays pending and ignores repeated submits until it settles.',
+      ['react']
+    ),
+    apiRow(
+      'errors',
+      'LumenFormErrorInput',
+      '-',
+      'Errors the page already has, such as server action state. Each shows until its value changes.',
+      ['react']
+    ),
+    apiRow('onSuccess', '(form: HTMLFormElement) => void', '-', 'Runs after a successful submit.', ['react']),
+    apiRow(
+      'children',
+      'ReactNode | ((state: { errors, pending, status }) => ReactNode)',
+      '-',
+      'A function receives the form state, for example to pass pending to the submit Button.',
+      ['react']
+    ),
+    apiRow(
+      'failureMessage',
+      'string',
+      '"Something went wrong. Try again."',
+      'Shown as a form error when a submission rejects. Elements uses data-failure-message on the form.'
+    ),
+    apiRow(
+      'messages',
+      'Partial<LumenValidationMessages>',
+      '-',
+      'Text for native constraints in the language of the page, from resolveLumenValidationMessages(locale). A data-error-* attribute on a control wins. Elements writes the same data-error-* attributes on the form.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'validate',
+      '(values: FormData) => LumenFormErrorInput',
+      '-',
+      'Rules that involve more than one field, or a schema through createLumenSchemaValidator. Runs on every edit and answers synchronously. Astro and Elements use setLumenFormValidator(form, validator).',
+      ['react']
     ),
     apiRow('status', '"idle" | "submitting" | "success" | "error"', '"idle"', 'Exposes submission state and aria-busy.')
   ],
@@ -7896,7 +7997,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
       'Use Grid for arbitrary layouts and Card for a single framed surface. FeatureGrid adds list semantics, feature anatomy, and a column cap that collapses on narrow containers.'
   },
   Field: {
-    when: 'Use to group a form control with its label, description, and validation errors. Field owns their related spacing; associate labels and descriptions with the control.',
+    when: 'Use to group a form control with its label, description, and validation errors. Set label and Field renders and connects them; leave it out to compose Label and FieldError yourself.',
     distinction:
       'Use Field as the structural container and Input as the interactive control. Use Stack between separate fields; do not add another gap or child margin inside the same Field relationship.'
   },

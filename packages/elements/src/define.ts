@@ -99,13 +99,7 @@ import {
   MoveHorizontal,
   Sun
 } from '@santi020k/lumen-core/component-icons'
-import {
-  bindLumenFormBlurValidation,
-  flushLumenFormReset,
-  handleLumenFormReset,
-  isLumenFieldErrorShown,
-  validateLumenFormControl
-} from '@santi020k/lumen-core/forms'
+import { enhanceLumenForm } from '@santi020k/lumen-core/form-controller'
 import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
 import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
 import { LumenBreadcrumbBehaviorElement } from './breadcrumb-behavior.js'
@@ -174,6 +168,7 @@ import {
   lumenDotStatusElementConfig,
   lumenDotSurfaceElementConfig
 } from './components/dots.js'
+import { LumenFieldElement as GranularLumenFieldElement, lumenFieldElementConfig } from './components/field.js'
 import {
   LumenCardContentElement as GranularLumenCardContentElement,
   LumenCardDescriptionElement as GranularLumenCardDescriptionElement,
@@ -879,12 +874,7 @@ const elementConfigs = {
     tagName: 'lumen-error-summary'
   },
   Eyebrow: { baseClassName: 'ui-eyebrow', tagName: 'lumen-eyebrow' },
-  Field: {
-    attributeClasses: glassAttributeClasses('ui-field--glass'),
-    baseClassName: 'ui-field',
-    defaults: { 'data-ui-field': '' },
-    tagName: 'lumen-field'
-  },
+  Field: lumenFieldElementConfig,
   FieldError: {
     baseClassName: 'ui-field-error',
     defaults: { 'data-ui-field-error': '' },
@@ -1918,14 +1908,6 @@ const getFieldDescriptionId = (element: HTMLElement): string => {
   return element.id
 }
 
-const getFormControls = (form: HTMLFormElement): NativeFormControl[] =>
-  [...form.elements]
-    .filter(isNativeFormControl)
-    .filter(control => !control.disabled && !(control instanceof HTMLInputElement && control.type === 'hidden'))
-
-const validateForm = (form: HTMLFormElement): NativeFormControl[] =>
-  getFormControls(form).filter(control => !validateLumenFormControl(control, form))
-
 const initLumenFields = (scope: ParentNode): void => {
   for (const root of getScopedElements<HTMLElement>(scope, '.ui-field, [data-ui-field]')) {
     if (root.dataset.uiFieldBound === 'true') continue
@@ -1953,115 +1935,7 @@ const initLumenFields = (scope: ParentNode): void => {
 }
 
 const initLumenForms = (scope: ParentNode): void => {
-  for (const form of getScopedElements<HTMLFormElement>(scope, 'form[data-ui-form]')) {
-    bindLumenFormBlurValidation(form, control => {
-      const valid = validateLumenFormControl(control, form)
-
-      form.dispatchEvent(
-        new CustomEvent(valid ? 'ui:valid' : 'ui:invalid', {
-          bubbles: true,
-          detail: valid ? { control, form } : { control, controls: [control], form }
-        })
-      )
-    })
-
-    if (form.dataset.uiFormBound === 'true') continue
-
-    form.dataset.uiFormBound = 'true'
-
-    form.noValidate = true
-
-    const setStatus = (status: 'error' | 'idle' | 'submitting'): void => {
-      form.dataset.status = status
-
-      if (status === 'submitting') form.setAttribute('aria-busy', 'true')
-      else form.removeAttribute('aria-busy')
-    }
-
-    form.addEventListener('click', event => {
-      const target = event.target
-
-      if (!(target instanceof Element)) return
-
-      const link = target.closest<HTMLAnchorElement>('[data-ui-error-summary] a[href^="#"]')
-
-      const controlId = link?.hash.slice(1)
-      const control = controlId ? getElementByIdInRoot(form, controlId) : null
-
-      const belongsToForm = isNativeFormControl(control)
-        ? control.form === form
-        : control instanceof HTMLElement && form.contains(control)
-
-      if (!link || !(control instanceof HTMLElement) || !belongsToForm) return
-
-      event.preventDefault()
-
-      control.focus({ preventScroll: true })
-
-      control.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    })
-
-    form.addEventListener('submit', event => {
-      flushLumenFormReset(form)
-
-      if (form.dataset.status === 'submitting') {
-        event.preventDefault()
-
-        return
-      }
-
-      const invalidControls = validateForm(form)
-
-      if (invalidControls.length) {
-        event.preventDefault()
-
-        setStatus('error')
-
-        const firstInvalid = invalidControls[0]
-
-        const errorSummary = form.querySelector<HTMLElement>('[data-ui-error-summary]:not([hidden])')
-
-        if (!firstInvalid) return
-
-        form.dispatchEvent(
-          new CustomEvent('ui:invalid', {
-            bubbles: true,
-            detail: { control: firstInvalid, controls: invalidControls, form }
-          })
-        )
-
-        if (errorSummary) {
-          errorSummary.focus({ preventScroll: true })
-        } else {
-          firstInvalid.focus({ preventScroll: true })
-
-          // A field error already showing the message would be repeated by the browser's bubble.
-          if (!isLumenFieldErrorShown(firstInvalid)) firstInvalid.reportValidity()
-        }
-
-        return
-      }
-
-      form.dispatchEvent(
-        new CustomEvent('ui:valid', {
-          bubbles: true,
-          detail: { controls: getFormControls(form), form }
-        })
-      )
-
-      setStatus('submitting')
-
-      queueMicrotask(() => {
-        if (event.defaultPrevented) setStatus('idle')
-      })
-    })
-
-    form.addEventListener('reset', event => {
-      handleLumenFormReset(form, event, () => {
-        setStatus('idle')
-      })
-    })
-  }
+  for (const form of getScopedElements<HTMLFormElement>(scope, 'form[data-ui-form]')) enhanceLumenForm(form)
 }
 
 const passwordToggleIconHtml = (state: 'hide' | 'show', icon: LumenIconData): string =>
@@ -12698,6 +12572,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DialogTitle: LumenDialogTitleElement,
   DialogClose: LumenDialogCloseElement,
   DialogForm: GranularLumenDialogFormElement,
+  Field: GranularLumenFieldElement,
   Anchor: LumenAnchorElement,
   ScrollProgress: LumenScrollProgressElement,
   SearchDialog: GranularLumenSearchDialogElement,
@@ -13040,7 +12915,6 @@ export const LumenDrawerElement = elementClasses.Drawer
 export const LumenDropdownMenuElement = elementClasses.DropdownMenu
 export { LumenEmptyElement } from './editorial-behaviors.js'
 export const LumenErrorStateElement = elementClasses.ErrorState
-export const LumenFieldElement = elementClasses.Field
 export const LumenHoverCardElement = elementClasses.HoverCard
 export const LumenIconElement = elementClasses.Icon
 export const LumenInputElement = elementClasses.Input
@@ -13178,6 +13052,7 @@ export {
   GranularLumenCharacterCountElement as LumenCharacterCountElement,
   GranularLumenDialogFormElement as LumenDialogFormElement,
   GranularLumenFeatureGridElement as LumenFeatureGridElement,
+  GranularLumenFieldElement as LumenFieldElement,
   GranularLumenFormattedNumberElement as LumenFormattedNumberElement,
   GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement,
   GranularLumenHeroElement as LumenHeroElement,

@@ -18617,6 +18617,12 @@
     line-height: 1.5;
   }
 
+  /* Decorative: the control's own `required` tells assistive technology. */
+  .ui-field__required {
+    margin-inline-start: 0.2em;
+    color: hsl(var(--danger));
+  }
+
   /* A flat danger-tinted panel with a leading alert icon. A thick start stripe on rounded corners
      bent at both ends, so the tone now lives in the fill, hairline border, and icon. */
   .ui-error-summary {

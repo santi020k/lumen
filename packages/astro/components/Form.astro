@@ -4,17 +4,32 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/form.css'
 
-import type { LumenFormStatus } from '@santi020k/lumen-core'
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import type { LumenFormStatus, LumenValidationMessages } from '@santi020k/lumen-core'
+import { getLumenValidationMessageAttributes, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'form'> {
   class?: string | null
   className?: string
   enhance?: boolean
+  /** Shown in the form's ErrorSummary when a `waitUntil` request rejects. Values stay in place. */
+  failureMessage?: string
+  /**
+   * The text for native constraints, such as `resolveLumenValidationMessages('es')`. Without it the
+   * browser's text shows, in the browser's language. A control's own `data-error-*` attribute wins.
+   */
+  messages?: Partial<LumenValidationMessages>
   status?: LumenFormStatus
 }
 
-const { class: classProp = '', className = '', enhance = true, status = 'idle', ...rest } = Astro.props
+const {
+  class: classProp = '',
+  className = '',
+  enhance = true,
+  failureMessage,
+  messages,
+  status = 'idle',
+  ...rest
+} = Astro.props
 
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-form'], classProp, className)
 ---
@@ -22,8 +37,10 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-form'], cla
 <form
   aria-busy={status === 'submitting' ? 'true' : undefined}
   class:list={classList}
+  data-failure-message={failureMessage}
   data-status={status}
   data-ui-form={enhance ? true : undefined}
+  {...getLumenValidationMessageAttributes(messages)}
   {...passthrough}
 >
   <slot />

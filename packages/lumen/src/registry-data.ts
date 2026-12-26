@@ -2076,6 +2076,7 @@ export const lumenRegistry = {
       files: [
         'packages/astro/components/Input.astro',
         'packages/astro/components/Label.astro',
+        'packages/astro/components/FieldError.astro',
         'packages/astro/components/Field.astro',
         'packages/astro/styles/lumen.css'
       ],

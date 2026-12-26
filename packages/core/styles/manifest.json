@@ -476,8 +476,8 @@
   },
   "Field": {
     "stylesheet": "styles/components/field.css",
-    "parts": ["field"],
-    "dependencies": []
+    "parts": ["field", "label", "field-error"],
+    "dependencies": ["FieldError", "Label"]
   },
   "FieldError": {
     "stylesheet": "styles/components/field-error.css",

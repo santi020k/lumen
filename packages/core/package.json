@@ -209,6 +209,10 @@
       "types": "./dist/dialog-form.d.ts",
       "import": "./dist/dialog-form.js"
     },
+    "./form-controller": {
+      "types": "./dist/form-controller.d.ts",
+      "import": "./dist/form-controller.js"
+    },
     "./text": {
       "types": "./dist/text.d.ts",
       "import": "./dist/text.js"

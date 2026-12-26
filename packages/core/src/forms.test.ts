@@ -29,6 +29,14 @@ describe('form contracts', () => {
     })
   })
 
+  it('reads structured errors that leave out form or give it as one message', () => {
+    const fields = [{ message: 'That email is taken.', name: 'email' }]
+
+    expect(normalizeLumenFormErrors({ fields })).toEqual({ fields, form: [] })
+    expect(normalizeLumenFormErrors({ fields, form: 'Try again.' })).toEqual({ fields, form: ['Try again.'] })
+    expect(normalizeLumenFormErrors({ fields: [] })).toEqual({ fields: [], form: [] })
+  })
+
   it('normalizes field and form errors in stable input order', () => {
     expect(
       normalizeLumenFormErrors({

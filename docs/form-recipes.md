@@ -79,8 +79,8 @@ Avoid the native `maxlength` attribute when you show an over-limit state. It sil
 text, and it counts UTF-16 code units, so an emoji can use two or more of the allowed characters.
 The server must enforce the same limit with the same counting rule.
 
-There is no `counter` prop on `Field`. `Field` is a plain wrapper that adds no children, and
-composing `CharacterCount` beside the hint and error keeps the order and the copy in your markup.
+There is no `counter` prop on `Field`. Compose `CharacterCount` beside the hint and error to keep the
+order and the copy in your markup.
 
 ## Captcha slot
 
@@ -204,6 +204,10 @@ Before adding a captcha:
 
 ## Schema-validated forms
 
+For a form with native constraints and server errors, use [`Form` with `submit`](powerful-forms.md#start-with-form)
+and no recipe. When the schema answers synchronously, add
+[`validate={createLumenSchemaValidator(schema)}`](../packages/react/README.md#rules-across-fields).
+Install this recipe for asynchronous schema rules or when `submit` needs the schema's typed output.
 `SchemaFormRecipe` validates submitted values with any schema that implements
 [Standard Schema](https://standardschema.dev), such as Zod, Valibot, or ArkType. The recipe reads the
 schema's `~standard.validate` and imports no schema library.
@@ -279,8 +283,9 @@ which owns the submit, pending, error, and close behavior.
 
 - While a request is pending, Escape and outside presses don't close the dialog, Cancel is disabled,
   and Submit shows its loading state. The form sets `aria-busy`.
-- Field or form errors returned from `submit` keep the dialog open, show the summary, and move focus
-  to the first invalid control. A thrown error shows `failureMessage` and keeps every value.
+- Field or form errors returned from `submit` keep the dialog open and show the summary. Focus moves
+  to the summary when it has a form-level message, else to the first invalid control. A thrown error
+  shows `failureMessage` and keeps every value.
 - Success closes the dialog and calls `onSuccess`. Closing or cancelling clears the errors.
 - `variant="destructive"` uses `AlertDialog` and a destructive submit button, and ignores outside
   presses. Name the action in the button ("Delete project", not "OK"), and describe the result in

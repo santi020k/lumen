@@ -39,6 +39,9 @@ const alias = {
   ),
   '@santi020k/lumen-core/forms': fileURLToPath(new URL('./packages/core/src/forms.ts', import.meta.url)),
   '@santi020k/lumen-core/dialog-form': fileURLToPath(new URL('./packages/core/src/dialog-form.ts', import.meta.url)),
+  '@santi020k/lumen-core/form-controller': fileURLToPath(
+    new URL('./packages/core/src/form-controller.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/text': fileURLToPath(new URL('./packages/core/src/text.ts', import.meta.url)),
   '@santi020k/lumen-core/selection-bar': fileURLToPath(
     new URL('./packages/core/src/selection-bar.ts', import.meta.url)

@@ -1,8 +1,11 @@
 ---
-import { Button, Field, Form, Input, Label } from '@santi020k/lumen-astro'
+import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-astro'
 ---
 
 <Form>
-  <Field><Label for="form-name">Workspace name</Label><Input id="form-name" name="name" required /></Field>
+  <ErrorSummary id="form-errors" />
+  <Field label="Workspace name" name="name" required>
+    {(control) => <Input {...control} data-error-required="Enter a workspace name." />}
+  </Field>
   <Button type="submit">Save workspace</Button>
 </Form>

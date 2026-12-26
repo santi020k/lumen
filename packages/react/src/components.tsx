@@ -29,10 +29,12 @@ import {
   getLumenChartMotionKey,
   getLumenChartTicks,
   getLumenChartToneClassName,
+  getLumenErrorSummaryMessage,
   getLumenHeatmapColor,
   getLumenLocalePair,
   getLumenPieChartVariantClassName,
   getLumenStatToneClassName,
+  getLumenValidationMessageAttributes,
   hasLumenChartData,
   hasLumenPieData,
   type LumenAnimatedNumberVariant,
@@ -56,6 +58,7 @@ import {
   type LumenErrorStateLayout,
   type LumenFormErrorInput,
   type LumenFormStatus,
+  type LumenFormValidator,
   type LumenHeatmapDatum,
   type LumenHeatmapOptions,
   type LumenIconData,
@@ -72,6 +75,7 @@ import {
   type LumenScatterScaleType,
   type LumenStatTone,
   type LumenTabsChangeDetail,
+  type LumenValidationMessages,
   lumenCodeTokenClassNames,
   lumenDataTableDefaults,
   lumenIllustrations,
@@ -192,6 +196,7 @@ import {
 import { DataTableViewTableContext } from './data-table-view-context.js'
 import { Button, type ButtonChildProps, type ButtonProps, type LumenGlassProp } from './editorial-controls.js'
 import { useFloatingPanel } from './floating-panel.js'
+import { FormContext, type FormState } from './form-context.js'
 import { Checkbox, Field, FieldError } from './form-primitives.js'
 import {
   type DialogOptions,
@@ -221,6 +226,7 @@ import {
 import { renderCatalogIconSvg, renderIconSvg } from './icon-svg.js'
 import { IconView } from './icon-view.js'
 import { ListMotion } from './list-motion.js'
+import { ManagedForm } from './managed-form.js'
 import {
   createReactPhoneResolver,
   isUnresolvedReactPhoneNumber,
@@ -251,6 +257,7 @@ import {
   useTourOpenerListener
 } from './tour-helpers.js'
 import { useCopyFeedback } from './use-copy-feedback.js'
+import type { FormSubmit } from './use-managed-form.js'
 
 export {
   Dialog,
@@ -3967,6 +3974,7 @@ export const KanbanColumn = ({ className, value, ...props }: KanbanColumnProps) 
 )
 
 export interface ErrorSummaryProps extends ComponentPropsWithRef<'section'> {
+  /** Defaults to what the last attempt of the enclosing Form or DialogForm reported. */
   errors?: LumenFormErrorInput
   heading?: ReactNode
 }
@@ -3978,9 +3986,10 @@ export const ErrorSummary = ({
   id = 'ui-error-summary',
   ...props
 }: ErrorSummaryProps) => {
-  const normalizedErrors = normalizeLumenFormErrors(errors)
+  const form = use(FormContext)
+  const normalizedErrors = normalizeLumenFormErrors(errors ?? form?.summary)
 
-  const allErrors: { controlId?: string; message: string; name?: string }[] = [
+  const allErrors: { controlId?: string; label?: string; message: string; name?: string }[] = [
     ...normalizedErrors.form.map(message => ({ message })),
     ...normalizedErrors.fields
   ]
@@ -4001,7 +4010,11 @@ export const ErrorSummary = ({
       <ul>
         {allErrors.map(error => (
           <li key={`${error.name ?? 'form'}:${error.controlId ?? ''}:${error.message}`}>
-            {error.controlId ? <a href={`#${error.controlId}`}>{error.message}</a> : error.message}
+            {error.controlId ? (
+              <a href={`#${error.controlId}`}>{getLumenErrorSummaryMessage(error)}</a>
+            ) : (
+              getLumenErrorSummaryMessage(error)
+            )}
           </li>
         ))}
       </ul>
@@ -4009,20 +4022,95 @@ export const ErrorSummary = ({
   )
 }
 
-export interface FormProps extends ComponentPropsWithRef<'form'> {
+export interface FormProps extends Omit<ComponentPropsWithRef<'form'>, 'children'> {
+  children?: ReactNode | ((state: FormState) => ReactNode)
   enhance?: boolean
-  status?: LumenFormStatus
+  /**
+   * Errors the page already has, such as the state of a server action. They show until their value
+   * changes. Pass state that keeps its identity between renders.
+   */
+  errors?: LumenFormErrorInput
+  /** Shown as a form error when `submit` throws or rejects. Entered values stay in place. */
+  failureMessage?: string | undefined
+  /**
+   * The text for native constraints, such as `resolveLumenValidationMessages('es')`. Without it the
+   * browser's text shows, in the browser's language. A control's own `data-error-*` attribute wins.
+   */
+  messages?: Partial<LumenValidationMessages> | undefined
+  /** Runs after a successful `submit`. Call `form.reset()` here to empty the form. */
+  onSuccess?: ((form: HTMLFormElement) => void) | undefined
+  status?: LumenFormStatus | undefined
+  /**
+   * Receives the submitted values once the form is valid. Resolve with field or form errors to show
+   * them; resolve with nothing for success.
+   */
+  submit?: FormSubmit | undefined
+  /**
+   * Checks the values as a whole, such as an end date against its start date, or a schema through
+   * `createLumenSchemaValidator`. Its errors show with the native ones and leave once any edit fixes
+   * them. It runs on every edit and answers synchronously; return errors that need a request from
+   * `submit`.
+   */
+  validate?: LumenFormValidator | undefined
 }
 
-export const Form = ({ 'aria-busy': ariaBusy, className, enhance = false, status = 'idle', ...props }: FormProps) => (
-  <form
-    aria-busy={ariaBusy ?? (status === 'submitting' ? true : undefined)}
-    className={composeClassName('ui-form', className)}
-    data-status={status}
-    data-ui-form={enhance ? true : undefined}
-    {...props}
-  />
-)
+/**
+ * A form layout that can also run the submission. With `submit`, `errors`, `validate`, `messages` or
+ * a function child it checks each control when it loses focus, shows messages on its fields and in its ErrorSummary,
+ * and stays pending while the request runs. Without them it is a plain `<form>`.
+ */
+export const Form = (props: FormProps) => {
+  const {
+    'aria-busy': ariaBusy,
+    children,
+    className,
+    enhance = false,
+    errors,
+    failureMessage,
+    messages,
+    onSuccess,
+    status,
+    submit,
+    validate,
+    ...rest
+  } = props
+
+  // Presence, not value: a form whose errors start undefined must not remount when they arrive.
+  const managed = ['errors', 'messages', 'submit', 'validate'].some(name => name in props)
+
+  if (managed || typeof children === 'function') {
+    return (
+      <ManagedForm
+        {...getLumenValidationMessageAttributes(messages)}
+        {...rest}
+        aria-busy={ariaBusy}
+        className={className}
+        errors={errors}
+        failureMessage={failureMessage}
+        status={status}
+        submit={submit}
+        validate={validate}
+        onSuccess={onSuccess}
+      >
+        {children}
+      </ManagedForm>
+    )
+  }
+
+  const currentStatus = status ?? 'idle'
+
+  return (
+    <form
+      aria-busy={ariaBusy ?? (currentStatus === 'submitting' ? true : undefined)}
+      className={composeClassName('ui-form', className)}
+      data-status={currentStatus}
+      data-ui-form={enhance ? true : undefined}
+      {...rest}
+    >
+      {children}
+    </form>
+  )
+}
 
 export interface HoverCardProps extends ComponentPropsWithoutRef<'aside'>, SurfaceProps, Omit<PopoverOptions, 'id'> {}
 
@@ -10417,6 +10505,7 @@ export const DescriptionDetail = ({ className, ...props }: DescriptionDetailProp
   />
 )
 
+export type { FormState } from './form-context.js'
 export {
   Checkbox,
   type CheckboxProps,
@@ -10425,3 +10514,4 @@ export {
   type FieldErrorProps,
   type FieldProps
 } from './form-primitives.js'
+export type { FormSubmit } from './use-managed-form.js'

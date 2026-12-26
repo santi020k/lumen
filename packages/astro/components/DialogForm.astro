@@ -4,6 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/dialog-form.css'
 
+import type { LumenValidationMessages } from '@santi020k/lumen-core'
 import { composeClassName, lumenDialogFormFailureMessage } from '@santi020k/lumen-core'
 
 import Form from './Form.astro'
@@ -13,6 +14,11 @@ interface Props extends HTMLAttributes<'form'> {
   className?: string
   /** Shown in the form's ErrorSummary when a `waitUntil` request rejects. Values stay in place. */
   failureMessage?: string
+  /**
+   * The text for native constraints, such as `resolveLumenValidationMessages('es')`. Without it the
+   * browser's text shows, in the browser's language. A control's own `data-error-*` attribute wins.
+   */
+  messages?: Partial<LumenValidationMessages>
 }
 
 const {

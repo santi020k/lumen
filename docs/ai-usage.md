@@ -109,6 +109,31 @@ only after that package version is available. Keep intentional native-control ex
 to specific files with a documented product reason. Library source and fallback implementations
 should not opt into a consumer-only policy.
 
+## Forms with labels, errors and pending state
+
+Since 7.1, use a labelled `Field` and let `Form` run the submission. Don't hand-write a label, a
+required mark, an error paragraph, `aria-describedby` or a pending flag for each field.
+
+- React: `<Form submit={async values => save(values)}>` with `<ErrorSummary />` and
+  `<Field label="Email" name="email" required><Input type="email" /></Field>`. `submit` resolves with
+  `{ email: 'That email is taken.' }` or nothing. Pass server action state as `errors`.
+- Astro: `<Field label="Email" name="email" required>{(control) => <Input {...control} type="email" />}</Field>`
+  in an enhanced `Form`. Listen for `ui:form-submit` and call `event.detail.waitUntil(promise)` to
+  submit from script; without a listener the form posts natively.
+- Elements: `<lumen-field label="Email" required><lumen-input name="email" type="email"></lumen-input></lumen-field>`
+  in a `<form data-ui-form>`, with the same event.
+
+For a rule across fields, pass `validate` to React's `Form`, or call `setLumenFormValidator(form, validator)`
+in Astro and Elements. It returns errors such as `{ end: 'Choose an end date after the start date.' }`.
+For a Zod, Valibot or ArkType schema, pass `createLumenSchemaValidator(schema)`. Don't copy the schema's
+rules into `submit`.
+
+Write messages with `data-error-required` and the other `data-error-*` attributes. When the page isn't
+in the browser's language, pass `messages={resolveLumenValidationMessages(locale)}` to `Form` instead of
+writing every message by hand. All of these helpers come from `@santi020k/lumen-core`. Keep `Label`,
+`FieldError` and a `Field` without `label` for custom layouts. Don't combine `submit` with
+`useFormValidation`, `useLumenFormWorkflow` or React Hook Form.
+
 ## Form integration in v7
 
 For a React `Combobox` that submits one predefined option, use `mode="select"`. Pass
@@ -1141,12 +1166,12 @@ The shared catalog includes:
   `data-error-custom` when a control needs custom copy. Listen for `ui:validate` to call
   `control.setCustomValidity(message)` before the runtime reads validity, and listen for
   `ui:invalid` or `ui:valid` on the form for submission state. Astro `UIPrimitives` and registered
-  Web Components bind `data-ui-form` directly; React apps can use `useFormValidation` with `Field`
-  to get the same control props, CustomEvents, and error slot updates.
-  Validation clears only the errors it added, so render server errors straight into `FieldError`:
-  they survive blur and reset until the field fails a native check. In React, call
-  `formProps.onReset` from a custom `onReset`. Inside a shadow root, call `enhanceLumenForms(root)`;
-  registration only reaches the document. See
+  Web Components bind `data-ui-form` directly. In React, use `Form` with `submit`; reach for
+  `useFormValidation` only when you need its CustomEvents on a form you submit yourself, and call
+  `formProps.onReset` from a custom `onReset`.
+  Validation clears only the errors it added, so render server errors straight into the field: they
+  survive blur and reset until the value changes or fails a native check. Inside a shadow root, call
+  `enhanceLumenForms(root)`; registration only reaches the document. See
   [field errors and server messages](form-controls.md#field-errors-and-server-messages).
 - Use `InlineEdit` to change one value where people read it, such as a project name or description
   on a details page. Use a `Form` instead when several fields are saved together, need a review
@@ -1191,8 +1216,9 @@ uses these CustomEvents:
 | `ui:theme-export`                | `ThemeBuilder` root `[data-ui-theme-builder]`            | `{ css?: string, format: 'css' \| 'figma' \| 'tokens', tokens: Record<string, string> \| null, value: string }`                | A `[data-ui-theme-export]` control writes the selected export to the output and clipboard when available. |
 | `ui:language-change`             | `LanguageToggle` control                                 | `{ previousValue: string, value: string }`                                                                                     | Requests or applies the next configured locale.                                                           |
 | `ui:validate`                    | Form `[data-ui-form]`                                    | `{ control, form, value }`                                                                                                     | Before validation state is read, so custom code can call `control.setCustomValidity(message)`.            |
-| `ui:invalid`                     | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds invalid controls. Failed submits focus the first invalid control.         |
+| `ui:invalid`                     | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds invalid controls. Failed submits focus the ErrorSummary or first control. |
 | `ui:valid`                       | Form `[data-ui-form]`                                    | `{ control?, controls?, form }`                                                                                                | Blur or submit validation finds the checked control or form valid.                                        |
+| `ui:form-submit`                 | Form `[data-ui-form]`                                    | `{ form, submitter, values, waitUntil(promise): void }`                                                                        | A submit passes validation. Cancelable. Call `waitUntil` to submit from script and show returned errors.  |
 | `ui:inline-edit-change`          | InlineEdit `[data-ui-inline-edit]`, `lumen-inline-edit`  | `{ name, previousValue, value, revert(): void }`                                                                               | A valid, changed value is saved. Cancelable: `preventDefault()` keeps the editor open.                    |
 | `ui:toast`                       | `document`                                               | `{ id?, title?, description?, variant?, duration?, placement?, action? }`                                                      | Creates a runtime toast in the matching notification viewport.                                            |
 | `ui:toast-update`                | `document`                                               | `{ id, title?, description?, variant?, duration? }`                                                                            | Updates a runtime toast.                                                                                  |

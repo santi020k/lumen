@@ -388,6 +388,30 @@ custom elements: they expose `value`, `form`, `validity`, `validationMessage`, `
 They participate in `FormData`, disabled state, reset, focus, and state restoration. A single
 internal native control provides the same contract when `ElementInternals` is unavailable.
 
+Set `label` on `lumen-field` and it renders the label, the required mark, the `hint` and the error
+message, and connects them to the control inside:
+
+```html
+<form data-ui-form data-failure-message="We could not send the invite. Try again." id="invite">
+  <section data-ui-error-summary class="ui-error-summary" hidden tabindex="-1" aria-labelledby="invite-errors">
+    <h2 id="invite-errors">There is a problem</h2>
+    <ul></ul>
+  </section>
+  <lumen-field label="Email" hint="We send the invite here." required>
+    <lumen-input name="email" type="email"></lumen-input>
+  </lumen-field>
+  <lumen-button type="submit">Send invite</lumen-button>
+</form>
+```
+
+Set `error` on `lumen-field` to show a message yourself. The field removes it when the value
+changes. Without `label`, `lumen-field` leaves its children as you wrote them.
+
+To submit from script, listen for `ui:form-submit` and call `event.detail.waitUntil(promise)` while
+the event dispatches. The form is busy until the promise settles. Resolve with field or form errors to
+show them, or with nothing for success; a rejection shows `data-failure-message`. Without a listener
+the form submits natively.
+
 Enhanced native fields defer blur feedback while a submit button is pressed, so an error cannot
 move the button before activation. Submission validates current values once; an abandoned or
 canceled click still finishes field validation after release. Astro and Elements share this
@@ -412,8 +436,18 @@ timing when both runtimes initialize on the same page. Keyboard blur remains imm
 Write custom messages as `data-error-*` attributes on the control itself, such as
 `data-error-required` or `data-error-type`. Scalar controls such as `lumen-input`, `lumen-textarea`,
 and `lumen-native-select` forward them, including later changes, to the internal native control the
-form workflow validates. A `data-error-*` attribute on `lumen-field` applies when the control has no
-message for that constraint.
+form workflow validates. A `data-error-*` attribute on `lumen-field`, then on the `<form>`, applies when
+the control has no message for that constraint. On the form, `data-error-email`, `data-error-url`,
+`data-error-earliest` and `data-error-latest` cover the messages one text can't. `{min}`, `{max}`,
+`{minlength}`, `{maxlength}` and `{step}` are replaced by the control's own attributes:
+
+```html
+<form data-ui-form data-error-required="Este campo es obligatorio." data-error-min="Introduce {min} o más.">
+```
+
+`resolveLumenValidationMessages(locale)` from `@santi020k/lumen-core` has these texts in five languages.
+For a rule that involves more than one field, call `setLumenFormValidator(form, validator)` from the
+same package. See [rules across fields](../core/README.md#rules-across-fields).
 
 ```html
 <lumen-field>
@@ -430,8 +464,8 @@ message for that constraint.
 </lumen-field>
 ```
 
-On an invalid submit, the form focuses a visible `data-ui-error-summary`, or else the first invalid
-control. That control gets the browser's validation bubble only when no `lumen-field-error` already
+On an invalid submit, the form fills its `data-ui-error-summary` and focuses it, or focuses the first
+invalid control when there is no summary. A control with an error is checked again on every edit. That control gets the browser's validation bubble only when no `lumen-field-error` already
 shows its message, so the same error isn't shown twice.
 
 Validation clears only the errors it added. A message your server rendered in `lumen-field-error`

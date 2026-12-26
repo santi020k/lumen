@@ -124,7 +124,8 @@ test('validation checks and attribute synchronization preserve focus on an error
   expect(document.activeElement).toBe(summary)
   expect(trigger.getAttribute('aria-invalid')).toBe('true')
 
-  summary.hidden = true
+  // Without a summary, focus goes to the first invalid control.
+  summary.remove()
   form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
   await Promise.resolve()
   expect(document.activeElement).toBe(earlier)
