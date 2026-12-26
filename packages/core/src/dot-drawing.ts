@@ -17,8 +17,11 @@ export const bindDotDrawing = (root: HTMLElement) => {
     layout: () => undefined,
     draw: ({ width, height, color, context }, dots) => {
       const size = Math.min(width, height) / grid
-      const left = (width - size * grid) / 2
-      const top = (height - size * grid) / 2
+      const stretch = root.hasAttribute('data-dot-stretch')
+      const stepX = stretch ? width / grid : size
+      const stepY = stretch ? height / grid : size
+      const left = (width - stepX * grid) / 2
+      const top = (height - stepY * grid) / 2
 
       for (let j = 0; j < grid; j++) {
         for (let i = 0; i < grid; i++) {
@@ -27,15 +30,15 @@ export const bindDotDrawing = (root: HTMLElement) => {
           dots.add(
             color(active ? 'ui-dot-tone' : 'ink-muted'),
             active ? 1 : 0.32,
-            left + (i + 0.5) * size,
-            top + (j + 0.5) * size,
+            left + (i + 0.5) * stepX,
+            top + (j + 0.5) * stepY,
             active ? size * 0.44 : Math.min(1.2, size * 0.15)
           )
         }
       }
       if (root.matches(':focus-visible')) {
         context.strokeStyle = color('ink')
-        context.strokeRect(left + x * size, top + y * size, size, size)
+        context.strokeRect(left + x * stepX, top + y * stepY, stepX, stepY)
       }
 
       return 'rest'
@@ -68,8 +71,11 @@ export const bindDotDrawing = (root: HTMLElement) => {
     const side = Math.min(box.width, box.height)
 
     if (!side) return
-    const nextX = bound(((event.clientX - box.left - (box.width - side) / 2) * grid) / side)
-    const nextY = bound(((event.clientY - box.top - (box.height - side) / 2) * grid) / side)
+    const stretch = root.hasAttribute('data-dot-stretch')
+    const width = stretch ? box.width : side
+    const height = stretch ? box.height : side
+    const nextX = bound(((event.clientX - box.left - (box.width - width) / 2) * grid) / width)
+    const nextY = bound(((event.clientY - box.top - (box.height - height) / 2) * grid) / height)
     const steps = start ? 1 : Math.max(Math.abs(nextX - x), Math.abs(nextY - y))
 
     if (start) erase = cells.has(key(nextX, nextY))

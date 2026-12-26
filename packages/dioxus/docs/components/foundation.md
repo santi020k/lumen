@@ -14,6 +14,7 @@ Runs an action. Defaults to `type="button"`, so it never submits a form by accid
 | `size`     | `ButtonSize`               | `Default`  | `Default`, `Sm`, `Lg`, or `Icon` (give icon buttons an `aria_label`) |
 | `disabled` | `bool`                     | `false`    | Disables the button                                                  |
 | `loading`  | `bool`                     | `false`    | Spinner, `aria-busy`, `aria-disabled`; keeps focus, ignores clicks   |
+| `liquid`   | `bool`                     | `false`    | Liquid press highlight; sets `data-ui-liquid="true"`                 |
 | `r#type`   | `String`                   | `"button"` | The native button type                                               |
 | `onclick`  | `EventHandler<MouseEvent>` |            | Click handler                                                        |
 
@@ -26,7 +27,11 @@ rsx! {
 }
 ```
 
-Renderer notes: identical on every renderer.
+With `liquid`, a primary pointer press starts the highlight where it lands, and Enter or Space
+start it in the center. Key repeats don't restart it. Clicks, focus and the button's role stay the
+same.
+
+Browsers and webviews animate the press. Dioxus Native keeps the regular button.
 
 ## Card
 
@@ -176,6 +181,7 @@ A determinate progress bar. Values are clamped like every Lumen adapter (`normal
 | `max`         | `f64`            | `100.0` | Maximum; invalid values fall back to 100                                                      |
 | `show_value`  | `bool`           | `false` | Shows the value beside the bar; the root keeps its `progressbar` values                       |
 | `value_label` | `Option<String>` | `None`  | With `show_value`, the visible value and `aria-valuetext`; defaults to the rounded percentage |
+| `liquid`      | `bool`           | `false` | Fills a circle from the bottom up, following the measured value                               |
 
 ```rust
 rsx! {
@@ -393,12 +399,18 @@ Compose it with `TabsList`, `TabsTrigger`, and `TabsPanel`.
 On Dioxus Native, arrow keys continue from the selected tab while keyboard focus stays on the
 original trigger.
 
-| Prop              | Type                   | Default      | Description               |
-| ----------------- | ---------------------- | ------------ | ------------------------- |
-| `default_value`   | `String`               | `""`         | Initially selected tab    |
-| `on_value_change` | `EventHandler<String>` |              | Called with the new value |
-| `orientation`     | `Orientation`          | `Horizontal` | Arrow-key direction       |
-| `glass`           | `Glass`                | `Off`        | Glass intensity           |
+| Prop              | Type                   | Default      | Description                       |
+| ----------------- | ---------------------- | ------------ | --------------------------------- |
+| `default_value`   | `String`               | `""`         | Initially selected tab            |
+| `on_value_change` | `EventHandler<String>` |              | Called with the new value         |
+| `orientation`     | `Orientation`          | `Horizontal` | Arrow-key direction               |
+| `glass`           | `Glass`                | `Off`        | Glass intensity                   |
+| `indicator`       | `bool`                 | `false`      | Moving selection underline        |
+| `liquid`          | `bool`                 | `false`      | Liquid style; implies `indicator` |
+
+The `indicator` underline follows the selected tab. With `liquid`, it stretches across both tabs
+on the way. Reduced motion, from `data-ui-motion="reduce"` or the system setting, moves it at once.
+It is decorative: selection, focus and keyboard behavior are unchanged.
 
 ```rust
 rsx! {
@@ -462,11 +474,11 @@ and font. Lumen's stylesheet reads the same `data-theme`, `data-lumen-scheme`, a
 or nest it to theme one section. This component is specific to lumen-dioxus; on the web, other
 adapters set the same attributes on `<html>`.
 
-| Prop                 | Type                         | Default   | Description                                                                                 |
-| -------------------- | ---------------------------- | --------- | ------------------------------------------------------------------------------------------- |
-| `scheme`             | `LumenScheme`                | `Light`   | `Light` or `Dark`                                                                           |
-| `preset`             | `LumenPreset`                | `Default` | `Default`, `Classic`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Studio`, `Mono`, or `Aura` |
-| `native_svg_palette` | `Option<ThemeBuilderTokens>` | `None`    | Literal HSL token overrides for Native icons and charts.                                    |
+| Prop                 | Type                         | Default   | Description                                                                                         |
+| -------------------- | ---------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| `scheme`             | `LumenScheme`                | `Light`   | `Light` or `Dark`                                                                                   |
+| `preset`             | `LumenPreset`                | `Default` | `Default`, `Classic`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Studio`, `Mono`, `Aura`, or `Dots` |
+| `native_svg_palette` | `Option<ThemeBuilderTokens>` | `None`    | Literal HSL token overrides for Native icons and charts.                                            |
 
 ```rust
 let mut scheme = use_signal(|| LumenScheme::Light);

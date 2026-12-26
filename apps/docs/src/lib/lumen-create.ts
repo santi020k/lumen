@@ -22,6 +22,10 @@ const updateAppearance = (root: HTMLElement, config: LumenCreateConfig): void =>
 
   if (!preview) return
 
+  const assembly = preview.querySelector<HTMLElement>('[data-create-assembly]')
+  const phase = [config.template, config.framework, config.theme, config.scheme].join('/')
+
+  if (assembly && assembly.dataset.phase !== phase) assembly.dataset.phase = phase
   preview.removeAttribute('style')
 
   preview.dataset.theme = `${config.theme === 'santi020k' ? 'santi020k' : 'lumen'}-${config.scheme}`

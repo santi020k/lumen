@@ -205,6 +205,136 @@ rsx! {
 }
 ```
 
+## DotCounter
+
+Displays a number that reforms from dots when its value changes. Keep the same root mounted and update value for a running count. Use AnimatedNumber for ordinary digits.
+
+- `value` Number to display.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotCounter { value: 280 }
+}
+```
+
+## DotDissolve
+
+Scatters a surface into dots on hover or focus and restores it on exit. Wrap an illustration or preview. Keep interactive labels outside the dissolving surface.
+
+- `phase` Change the key to replay the effect.
+
+```rust
+rsx! {
+    DotDissolve { "Explore" }
+}
+```
+
+## DotMagnet
+
+Pulls dotted lettering toward the pointer and scatters it on press. Use on short playful words. Drag or tap to scatter the dots and release to see them return.
+
+- `text` Short text to draw.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotMagnet { text: "Lumen" }
+}
+```
+
+## DotPageTransition
+
+Moves dots between the outgoing and incoming page titles. Pass the previous short title as from and the destination as text. Update text on a persistent root for in-place changes.
+
+- `text` Short text to draw.
+- `from` Title shown before the new word assembles.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotPageTransition { text: "Guides", from: "Docs" }
+}
+```
+
+## DotPoster
+
+Draws a repeatable composition of flowing dot ribbons from a seed. Use a stable article slug or project key. The same seed preserves the composition across visits.
+
+- `seed` Stable key for the composition.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotPoster { seed: "Aurora" }
+}
+```
+
+## DotReadingProgress
+
+Lights up a row of dots as the reader moves through a document. Place in a sticky header. Pass the article ID as target or omit it for the whole page.
+
+- `target` ID of the article to track.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotReadingProgress {  }
+}
+```
+
+## DotReveal
+
+Assembles visible content through a field of expanding dots. Wrap a live preview or an image. Change phase to replay the reveal after an update.
+
+- `phase` Change the key to replay the effect.
+
+```rust
+rsx! {
+    DotReveal { "Explore" }
+}
+```
+
+## DotScramble
+
+Resolves a shuffled grid of dotted letters into a readable word. Use for a short title. The actual text stays selectable throughout.
+
+- `text` Short text to draw.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotScramble { text: "Hello" }
+}
+```
+
+## DotTicker
+
+Loops a dotted line of text across the available width. Pair with MotionToggle. Hover to pause or use reduced motion for a still line.
+
+- `text` Short text to draw.
+- `speed` Motion multiplier from 0.25 to 2.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotTicker { text: "Design · Build · Share ·" }
+}
+```
+
+## DotTypography
+
+Draws responsive multiline headings in dots using the surrounding font. Use a heading as the parent. Constrain the measure for automatic wrapping or insert a line break.
+
+- `text` Short text to draw.
+- `tone` Theme color of the dots.
+
+```rust
+rsx! {
+    DotTypography { text: "Hello world" }
+}
+```
+
 ## DotSpectrum
 
 Draws a flowing ribbon of dots in a gradient of theme colors. Place this decorative wave away from reading text. DotField supports a quiet zone behind content.
@@ -234,6 +364,7 @@ rsx! {
 Reveals updated content through an expanding pattern of dots. Keep the wrapper mounted while changing its children. Use MotionGroup for list reordering.
 
 - `phase` Change this key to reveal the current content. Text and child changes also trigger a reveal.
+- `liquid` Reveals through the liquid effect instead of the dot pattern and sets `data-ui-liquid="true"`. Off by default. Dioxus Native shows the content without a canvas either way.
 
 ```rust
 rsx! {
@@ -525,6 +656,37 @@ Offer a transcript next to a sound with speech.
 
 Renderer notes: the player needs a browser or webview, where it drives an `<audio>` element. Dioxus
 Native has no audio element, so it shows the controls disabled.
+
+## Thread
+
+A decorative line from one element to another, such as from an action to its result. Put the two
+elements and the thread in one positioned container. The line is hidden from assistive technology,
+so presses and focus stay with the connected controls.
+
+| Prop      | Type            | Default  | Description                                                      |
+| --------- | --------------- | -------- | ---------------------------------------------------------------- |
+| `from`    | `String`        | required | Id of the element where the line starts                          |
+| `to`      | `String`        | required | Id of the element where the line ends                            |
+| `variant` | `ThreadVariant` | `Solid`  | `Solid`, `Dotted`, `Dashed`, or `Glow`                           |
+| `motion`  | `ThreadMotion`  | `Pulse`  | `Pulse` on a click of the source, `Flow` continuously, or `None` |
+
+```rust
+let mut favorites = use_signal(|| 0);
+
+rsx! {
+    div { style: "position: relative; display: flex; gap: 96px; align-items: center;",
+        Button { id: "save", onclick: move |_| favorites += 1, "Save" }
+        Badge { id: "saved", role: "status", "Favorites {favorites}" }
+        Thread { from: "save", to: "saved" }
+    }
+}
+```
+
+Use the ids of elements in the same document, and keep both ends visible while the thread is shown.
+
+Renderer notes: browsers and webviews draw the line as an SVG after mount and redraw it when the
+layout changes. Dioxus Native runs no script and shows no line. Describe the connection in text
+when it matters.
 
 ## MotionToggle
 

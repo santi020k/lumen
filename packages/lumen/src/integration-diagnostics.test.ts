@@ -960,6 +960,16 @@ test.each([
     true
   ],
   [
+    'dots-missing',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"dots\"><Card>Preview</Card></section>",
+    false
+  ],
+  [
+    'dots-imported',
+    "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nimport '@santi020k/lumen-react/styles/themes/dots.css'\nconst View = () => <section data-lumen-preset=\"dots\"><Card>Preview</Card></section>",
+    true
+  ],
+  [
     'mono-missing',
     "import { Card } from '@santi020k/lumen-react/components/card'\nimport '@santi020k/lumen-react/styles/foundation.css'\nimport '@santi020k/lumen-react/styles/components/card.css'\nconst View = () => <section data-lumen-preset=\"mono\"><Card>Preview</Card></section>",
     false

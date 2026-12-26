@@ -609,6 +609,16 @@
     "DotConstellation": { "parts": ["dot-constellation"], "dependencies": [] },
     "DotDrawing": { "parts": ["dot-drawing"], "dependencies": [] },
     "DotScroll": { "parts": ["dot-scroll"], "dependencies": [] },
+    "DotCounter": { "parts": ["dot-counter"], "dependencies": [] },
+    "DotDissolve": { "parts": ["dot-dissolve"], "dependencies": [] },
+    "DotMagnet": { "parts": ["dot-magnet"], "dependencies": [] },
+    "DotPageTransition": { "parts": ["dot-page-transition"], "dependencies": [] },
+    "DotPoster": { "parts": ["dot-poster"], "dependencies": [] },
+    "DotReadingProgress": { "parts": ["dot-reading-progress"], "dependencies": [] },
+    "DotReveal": { "parts": ["dot-reveal"], "dependencies": [] },
+    "DotScramble": { "parts": ["dot-scramble"], "dependencies": [] },
+    "DotTicker": { "parts": ["dot-ticker"], "dependencies": [] },
+    "DotTypography": { "parts": ["dot-typography"], "dependencies": [] },
     "DotSpectrum": { "parts": ["dot-spectrum"], "dependencies": [] },
     "DotTrail": { "parts": ["dot-trail"], "dependencies": [] },
     "DotTransition": { "parts": ["dot-transition"], "dependencies": [] },
@@ -975,6 +985,7 @@
       "parts": ["input", "time-field"],
       "dependencies": []
     },
+    "Thread": { "parts": ["thread"], "dependencies": [] },
     "Timeline": {
       "parts": ["timeline"],
       "dependencies": ["TimelineItem"]

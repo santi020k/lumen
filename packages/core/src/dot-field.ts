@@ -1,3 +1,4 @@
+import { dotDetailWeight } from './dot-clock.js'
 import { createDotLayer, type DotLayer, type DotScene, markDots } from './dot-engine.js'
 import { layoutDotPattern } from './dot-field-pattern.js'
 import {
@@ -101,7 +102,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
   let pointerY = Number.NaN
 
   const scene: DotScene = {
-    draw: ({ color, elapsed, still, time: clock }, batch) => {
+    draw: ({ color, detail, elapsed, still, time: clock }, batch) => {
       // Integrate speed changes so moving the slider never jumps to another position.
       const speed = Number(root.dataset.speed)
       const rate = Number.isFinite(speed) ? Math.max(0.25, Math.min(2, speed)) : 1
@@ -126,7 +127,15 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
       const settle = still ? 1 : 1 - Math.exp(-elapsed * dotFieldMotion.pushRate)
       let moving = ripples.length > 0
 
+      let index = 0
       for (const dot of dots) {
+        // On a slow device the field thins out. A skipped dot costs nothing; a fading one keeps
+        // its full motion so it reappears in place.
+        const weight = dotDetailWeight(detail, index)
+        index += 1
+
+        if (weight === 0) continue
+
         let lift = liftDotField(dot.x, dot.y, time, ripples)
 
         const awayX = hovering ? dot.x - pointerX : 0
@@ -149,7 +158,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
           // Front-facing strands carry the most ink. Keep the back of the mesh translucent.
           batch.add(
             tone,
-            0.12 + dot.depth * 0.88,
+            (0.12 + dot.depth * 0.88) * weight,
             dot.x + dot.pushX,
             dot.y + dot.pushY,
             dot.presence * gap * (0.15 + dot.depth * 0.35 + lift * 0.15)
@@ -162,7 +171,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
         batch.add(
           lit ? tone : quietColor,
-          dotFieldAlpha(lift),
+          dotFieldAlpha(lift) * weight,
           dot.x + dot.pushX,
           dot.y + dot.pushY,
           dotFieldRadius(dot.presence, gap, lift)

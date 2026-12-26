@@ -1431,7 +1431,7 @@ const collectCssFindings = (root: string, boundaries: ApplicationBoundary[]): Lu
 const namedAppearance = (name: string, value: string): string | undefined => {
   if (
     name === 'data-lumen-preset' &&
-    ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura', 'glass'].includes(value)
+    ['paper', 'luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura', 'dots', 'glass'].includes(value)
   )
     return value
 

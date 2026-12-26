@@ -194,7 +194,7 @@ phones.
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -933,6 +933,12 @@ exported from the main package without an animation SDK. See [visual interaction
 The optional `@santi020k/lumen-core/rive` entry requires the optional peer `@rive-app/canvas@^2.44.0`.
 It owns playback, data bindings, reduced motion, visibility, and cleanup for a consumer-owned asset.
 
+## Threads
+
+Call `bindLumenThread(root)` on a positioned overlay with `data-from` and `data-to` set to the endpoint IDs. Run the returned cleanup function on unmount.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
+
 ## Presence motion
 
 `animateLumenPresence(element, options)` animates a mounted DOM reference using the browser's Web
@@ -1005,10 +1011,28 @@ own.
 
 ## Dots and paused motion
 
+The web adapters bind a liquid button with `bindLumenLiquidButton(root)` from
+`@santi020k/lumen-core/liquid-button`. Call the returned cleanup on removal. With
+`data-ui-liquid="true"` on their roots, `bindLumenTabIndicator` stretches the marker and
+`bindLumenDotEffect` reveals the changed contents of a DotTransition with a wave.
+
 `bindLumenDotEffect(root)` from `@santi020k/lumen-core/dots` reads the root's `data-slot`
 and loads the behavior for DotBorder, DotBurst, DotConstellation, DotDrawing, DotScroll,
-DotSpectrum, DotTrail or DotTransition. Call the returned function when removing the root.
+DotSpectrum, DotTrail, DotTransition, DotTypography, DotScramble, DotTicker, DotCounter,
+DotMagnet, DotReveal, DotDissolve, DotPoster, DotReadingProgress or DotPageTransition.
+Call the returned function when removing the root.
 `createLumenDotDrawingPath(value)` converts saved drawing cells into a filled 36 × 36 SVG path.
+
+Use `renderLumenDotSnapshot` for a standalone SVG in a printed document or social image.
+It runs without a DOM. Supply a DotDrawing value in `cells`, a short `word`, or a `pattern`
+(`spectrum`, `knot`, `wave` or `orbit`), in that order of precedence. The default is a transparent
+1200 × 630 image. Set `background: true` for the dark studio background. Static text uses system fonts.
+
+```ts
+import { renderLumenDotSnapshot } from '@santi020k/lumen-core'
+
+const svg = renderLumenDotSnapshot({ background: true, pattern: 'knot', label: 'A trefoil' })
+```
 
 `@santi020k/lumen-core/dots` holds the canvas controllers behind DotCursor, DotField, DotShape,
 DotMorph, DotText, DotSurface,

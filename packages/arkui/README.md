@@ -212,7 +212,7 @@ LumenTheme({ fontFamily: LumenFontFamily.Inter }) {
 
 Use `LumenTheme({ namedTheme: LumenNamedThemes.Mono })` for the paired colors and JetBrains Mono.
 The named theme takes precedence over `lightColors`, `darkColors` and `fontFamily`. The available
-families include Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura and Santi020k.
+families include Paper, Luminous, Voltage, Signal, Classic, Studio, Mono, Aura, Dots and Santi020k.
 ArkUI applies the palette and type family only. Aura uses a solid brand fill.
 
 Inter is the default. Use `LumenFontFamily.Manrope`, `.BricolageGrotesque`, `.Montserrat`,

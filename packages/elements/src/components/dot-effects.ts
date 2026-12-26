@@ -1,6 +1,7 @@
 import { normalizeLumenDotTone } from '@santi020k/lumen-core'
 
 import { type LumenElementConfig, setAttributeIfChanged } from '../element-base.js'
+import { syncLumenLiquid } from '../liquid.js'
 import { LumenDotElement, setDotData } from './dots.js'
 
 export const lumenDotBorderElementConfig = {
@@ -131,7 +132,7 @@ export class LumenDotTrailElement extends LumenDotElement {
 export const lumenDotTransitionElementConfig = {
   baseClassName: 'ui-dot-transition',
   defaults: { 'data-slot': 'dot-transition' },
-  observedAttributes: ['phase'],
+  observedAttributes: ['phase', 'liquid'],
   tagName: 'lumen-dot-transition'
 } as const satisfies LumenElementConfig
 
@@ -141,5 +142,178 @@ export class LumenDotTransitionElement extends LumenDotElement {
 
   protected override render(): void {
     setDotData(this, 'phase', this.getAttribute('phase') ?? undefined)
+
+    // The binder reads `data-ui-liquid` live, so a change needs no restart.
+    syncLumenLiquid(this)
+  }
+}
+
+const setDotWord = (root: HTMLElement, value: string) => {
+  const current = root.querySelector<HTMLElement>(':scope > [data-dot-word]')
+  const label = current ?? root.ownerDocument.createElement('span')
+  if (label.textContent !== value) label.textContent = value
+  if (!current) {
+    label.dataset.dotWord = ''
+    root.prepend(label)
+  }
+}
+
+export const lumenDotCounterElementConfig = {
+  baseClassName: 'ui-dot-counter',
+  defaults: { 'data-slot': 'dot-counter' },
+  observedAttributes: ['value', 'tone'],
+  tagName: 'lumen-dot-counter'
+} as const satisfies LumenElementConfig
+
+export class LumenDotCounterElement extends LumenDotElement {
+  static override config = lumenDotCounterElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+    setDotWord(this, this.getAttribute('value') ?? '')
+  }
+}
+
+export const lumenDotDissolveElementConfig = {
+  baseClassName: 'ui-dot-dissolve',
+  defaults: { 'data-slot': 'dot-dissolve' },
+  observedAttributes: ['phase'],
+  tagName: 'lumen-dot-dissolve'
+} as const satisfies LumenElementConfig
+
+export class LumenDotDissolveElement extends LumenDotElement {
+  static override config = lumenDotDissolveElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'phase', this.getAttribute('phase') ?? undefined)
+  }
+}
+
+export const lumenDotMagnetElementConfig = {
+  baseClassName: 'ui-dot-magnet',
+  defaults: { 'data-slot': 'dot-magnet' },
+  observedAttributes: ['text', 'tone'],
+  tagName: 'lumen-dot-magnet'
+} as const satisfies LumenElementConfig
+
+export class LumenDotMagnetElement extends LumenDotElement {
+  static override config = lumenDotMagnetElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+    setDotWord(this, this.getAttribute('text') ?? '')
+  }
+}
+
+export const lumenDotPageTransitionElementConfig = {
+  baseClassName: 'ui-dot-page-transition',
+  defaults: { 'data-slot': 'dot-page-transition' },
+  observedAttributes: ['text', 'from', 'tone'],
+  tagName: 'lumen-dot-page-transition'
+} as const satisfies LumenElementConfig
+
+export class LumenDotPageTransitionElement extends LumenDotElement {
+  static override config = lumenDotPageTransitionElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'from', this.getAttribute('from') ?? undefined)
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+    setDotWord(this, this.getAttribute('text') ?? '')
+  }
+}
+
+export const lumenDotPosterElementConfig = {
+  baseClassName: 'ui-dot-poster',
+  defaults: { 'data-slot': 'dot-poster', 'aria-hidden': 'true' },
+  observedAttributes: ['seed', 'tone'],
+  tagName: 'lumen-dot-poster'
+} as const satisfies LumenElementConfig
+
+export class LumenDotPosterElement extends LumenDotElement {
+  static override config = lumenDotPosterElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'seed', this.getAttribute('seed') ?? undefined)
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+  }
+}
+
+export const lumenDotReadingProgressElementConfig = {
+  baseClassName: 'ui-dot-reading-progress',
+  defaults: { 'data-slot': 'dot-reading-progress', 'aria-hidden': 'true' },
+  observedAttributes: ['target', 'tone'],
+  tagName: 'lumen-dot-reading-progress'
+} as const satisfies LumenElementConfig
+
+export class LumenDotReadingProgressElement extends LumenDotElement {
+  static override config = lumenDotReadingProgressElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'target', this.getAttribute('target') ?? undefined)
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+  }
+}
+
+export const lumenDotRevealElementConfig = {
+  baseClassName: 'ui-dot-reveal',
+  defaults: { 'data-slot': 'dot-reveal' },
+  observedAttributes: ['phase'],
+  tagName: 'lumen-dot-reveal'
+} as const satisfies LumenElementConfig
+
+export class LumenDotRevealElement extends LumenDotElement {
+  static override config = lumenDotRevealElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'phase', this.getAttribute('phase') ?? undefined)
+  }
+}
+
+export const lumenDotScrambleElementConfig = {
+  baseClassName: 'ui-dot-scramble',
+  defaults: { 'data-slot': 'dot-scramble' },
+  observedAttributes: ['text', 'tone'],
+  tagName: 'lumen-dot-scramble'
+} as const satisfies LumenElementConfig
+
+export class LumenDotScrambleElement extends LumenDotElement {
+  static override config = lumenDotScrambleElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+    setDotWord(this, this.getAttribute('text') ?? '')
+  }
+}
+
+export const lumenDotTickerElementConfig = {
+  baseClassName: 'ui-dot-ticker',
+  defaults: { 'data-slot': 'dot-ticker' },
+  observedAttributes: ['text', 'speed', 'tone'],
+  tagName: 'lumen-dot-ticker'
+} as const satisfies LumenElementConfig
+
+export class LumenDotTickerElement extends LumenDotElement {
+  static override config = lumenDotTickerElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'speed', this.getAttribute('speed') ?? undefined)
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+    setDotWord(this, this.getAttribute('text') ?? '')
+  }
+}
+
+export const lumenDotTypographyElementConfig = {
+  baseClassName: 'ui-dot-typography',
+  defaults: { 'data-slot': 'dot-typography' },
+  observedAttributes: ['text', 'tone'],
+  tagName: 'lumen-dot-typography'
+} as const satisfies LumenElementConfig
+
+export class LumenDotTypographyElement extends LumenDotElement {
+  static override config = lumenDotTypographyElementConfig
+  protected readonly binder = 'bindLumenDotEffect'
+  protected override render(): void {
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+    setDotWord(this, this.getAttribute('text') ?? '')
   }
 }

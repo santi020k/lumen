@@ -128,7 +128,7 @@ for component imports, CSS and editable recipes.
 
 ### Styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -142,7 +142,7 @@ complete stylesheet for the full element catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
 loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
-Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura and Dots use Geist. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -1095,6 +1095,12 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
 The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
 
+## Threads
+
+Register `Thread` and place `<lumen-thread from="save" to="saved"></lumen-thread>` in a positioned container with both endpoints.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
+
 ## Motion
 
 The elements adapter exposes the same motion vocabulary as Astro and React. Use
@@ -1128,6 +1134,13 @@ Use `<lumen-dot-text text="Hello" reveal="rise"></lumen-dot-text>` for a short w
 changing mark. Update the `path` and `label` attributes together. Wrap a region in
 `lumen-dot-cursor` to trace mouse or pen movements. Touch and reduced motion skip the trail.
 The `speed` attribute on `lumen-dot-field` ranges from 0.25 to 2 and defaults to 1.
+
+Use `lumen-dot-typography` for a wrapping heading, `lumen-dot-scramble` for an entrance or `lumen-dot-magnet` for
+interactive lettering. Set `text` and size the letters with `--ui-dot-type-size`. Pass the
+previous title as `from` to `lumen-dot-page-transition`. Use `lumen-dot-counter` for a number and `lumen-dot-ticker`
+for moving text. Wrap a preview in `lumen-dot-reveal` or `lumen-dot-dissolve`. Give each `lumen-dot-poster` a stable
+`seed` and point `lumen-dot-reading-progress` at the article ID with `target`. See
+[dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
 Use `lumen-dot-spectrum` for a ribbon of color, `lumen-dot-trail` for a path and `lumen-dot-scroll` for changing
@@ -1863,6 +1876,11 @@ Register with `defineLumenElements(['DeviceFrame'])` or `defineLumenDeviceFrame(
 append later content to `.ui-device-frame__screen`.
 
 ## Visual interactions and product blocks
+
+Add `liquid` to `lumen-button`, `lumen-tabs`, `lumen-progress` or `lumen-dot-transition` for
+press waves, a stretching selection underline, a rising water level or a flowing reveal.
+Remove the attribute or set `liquid="false"` to turn the effect off.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.

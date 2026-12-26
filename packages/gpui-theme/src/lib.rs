@@ -7,7 +7,7 @@
 //! ## Highlights
 //!
 //! - [`LumenPreset`] covers `Default`, `Studio`, `Mono`, `Paper`, `Luminous`, `Voltage`, `Signal`,
-//!   `Classic`, and `Aura` in both [`LumenScheme::Light`] and [`LumenScheme::Dark`] (18 built-in
+//!   `Classic`, `Aura`, and `Dots` in both [`LumenScheme::Light`] and [`LumenScheme::Dark`] (20 built-in
 //!   themes). `gpui-component` colors are flat, so Aura's web brand gradient falls back to its
 //!   solid `brand_solid` color.
 //! - [`theme_set_json`] returns embedded `gpui-component` `ThemeSet` JSON files with 100+

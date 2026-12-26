@@ -3,6 +3,9 @@ import {
   Badge,
   Button,
   Card,
+  DotCounter,
+  DotPageTransition,
+  DotTypography,
   Empty,
   Icon,
   Input,
@@ -55,7 +58,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
   <div class="components-page">
     <header class="components-hero">
       <div class="components-hero__copy">
-        <Badge class="components-hero__badge" variant="outline">Component library</Badge>
+        <DotPageTransition class="route-word route-word--catalog" text="Components" data-route-word />
         <h1>Find the right primitive.</h1>
         <p>
           Browse accessible building blocks for Astro, React, and Web Components.
@@ -71,7 +74,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
       <dl class="components-stats" aria-label="Component library totals">
         <div>
           <dt>Primitives</dt>
-          <dd>{componentDocs.length}</dd>
+          <dd><DotCounter class="catalog-total" value={componentDocs.length} /></dd>
         </div>
         <div>
           <dt>Categories</dt>
@@ -123,7 +126,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
           <div class="components-section__heading">
             <div>
               <p>{components.length} components</p>
-              <h2 id={`${categoryId(category)}-title`}>{category}</h2>
+              <h2 id={`${categoryId(category)}-title`}><DotTypography class="category-title" text={category} /></h2>
             </div>
             <p>{categoryDescriptions[category]}</p>
           </div>

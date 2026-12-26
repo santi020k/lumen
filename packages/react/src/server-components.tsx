@@ -169,6 +169,8 @@ export const Grid = ({
 type Orientation = 'horizontal' | 'vertical'
 
 export interface ProgressProps extends ComponentPropsWithoutRef<'div'> {
+  /** Adds the liquid fill style. It is CSS only and changes no values or semantics. */
+  liquid?: boolean
   max?: number
   /** Shows the value beside the bar; the root keeps its progressbar role and values. */
   showValue?: boolean
@@ -179,6 +181,7 @@ export interface ProgressProps extends ComponentPropsWithoutRef<'div'> {
 
 export const Progress = ({
   className,
+  liquid = false,
   max = 100,
   showValue = false,
   value = 0,
@@ -199,6 +202,7 @@ export const Progress = ({
       className={composeClassName('ui-progress', showValue && 'ui-progress--with-value', className)}
       role="progressbar"
       {...props}
+      {...(liquid ? { 'data-ui-liquid': 'true' } : undefined)}
     >
       {showValue ? (
         <>

@@ -1332,6 +1332,15 @@
           "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
         },
         {
+          "declaration": "static let dots: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "dots"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4dotsACvpZ"
+        },
+        {
           "declaration": "static let mono: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -18666,6 +18675,15 @@
           "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
         },
         {
+          "declaration": "static let dots: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "dots"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4dotsACvpZ"
+        },
+        {
           "declaration": "static let mono: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -35665,6 +35683,15 @@
           "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
         },
         {
+          "declaration": "static let dots: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "dots"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4dotsACvpZ"
+        },
+        {
           "declaration": "static let mono: LumenNamedTheme",
           "kind": "swift.type.property",
           "path": [
@@ -47891,6 +47918,15 @@
             "aura"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "static let dots: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "dots"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4dotsACvpZ"
         },
         {
           "declaration": "static let mono: LumenNamedTheme",
@@ -64890,6 +64926,15 @@
             "aura"
           ],
           "precise": "s:7LumenUI0A10NamedThemeV4auraACvpZ"
+        },
+        {
+          "declaration": "static let dots: LumenNamedTheme",
+          "kind": "swift.type.property",
+          "path": [
+            "LumenNamedTheme",
+            "dots"
+          ],
+          "precise": "s:7LumenUI0A10NamedThemeV4dotsACvpZ"
         },
         {
           "declaration": "static let mono: LumenNamedTheme",

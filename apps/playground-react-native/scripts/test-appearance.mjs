@@ -43,6 +43,7 @@ try {
         'Studio',
         'Mono',
         'Aura',
+        'Dots',
         'santi020k'
       ].map(preset => ({
         preset,
@@ -142,6 +143,7 @@ try {
       'studio',
       'mono',
       'aura',
+      'dots',
       'santi020k'
     ]) {
       url.searchParams.set('theme', preset)

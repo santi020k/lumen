@@ -126,7 +126,7 @@ describe('Astro Living Icons', () => {
   })
 })
 
-const canonicalCss = await readFile(new URL('../lumen/styles.css', import.meta.url), 'utf8')
+const canonicalCss = (await readFile(new URL('../lumen/styles.css', import.meta.url), 'utf8')).replaceAll(/\s+/gu, ' ')
 
 describe('Living Icon CSS contract', () => {
   const allStates = [

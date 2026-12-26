@@ -118,12 +118,18 @@ const presetAppearanceEntry = rule => {
 }
 
 const keyframeFamily = header => {
+  if (header === '@keyframes ui-liquid-press') return 'button'
+
+  if (header === '@keyframes ui-liquid-level') return 'progress'
+
   if (/^@keyframes ui-map-(?:enter|pulse)$/u.test(header)) return 'world-map'
 
   if (/^@keyframes ui-animated-portrait-(?:float|pulse|reveal|spin|spin-reverse)$/u.test(header))
     return 'animated-portrait'
 
   if (header === '@keyframes ui-particle-drift') return 'particles'
+
+  if (header === '@keyframes ui-thread-travel') return 'thread'
 
   if (header === '@keyframes ui-dot-status-pulse') return 'dot-status'
 

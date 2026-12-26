@@ -482,6 +482,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'liquid-button',
+    selector: 'button[data-ui-liquid-button]',
+    load: () => import('./controllers/liquid-button.js').then(m => m.runtimeController)
+  },
+  {
     name: 'tab-indicator',
     selector: '[data-ui-tab-indicator]',
     load: () =>
@@ -490,6 +495,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
           m.initTabIndicatorControllers(scope)
         }
       }))
+  },
+  {
+    name: 'thread',
+    selector: '[data-ui-thread]',
+    load: () => import('./controllers/thread.js').then(m => m.runtimeController)
   },
   {
     name: 'motion-groups',
