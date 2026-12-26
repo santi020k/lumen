@@ -49,6 +49,20 @@ test('separates nearby lights from black without filling the dark gaps', () => {
   expect(pictureSample(image.pixels, 39).x).toBe(205.5)
 })
 
+test('keeps saturated rims around white peaks and leaves purely colored lights free of white centers', () => {
+  const frame = new Uint8ClampedArray(dotImageSide ** 2 * 4)
+  for (let i = 3; i < frame.length; i += 4) frame[i] = 255
+  for (let i = 0; i < 40; i++) {
+    const offset = 4 * (10 * dotImageSide + 10 + i * 10)
+    frame.set([255, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 255], offset)
+  }
+  frame.set([0, 0, 255, 255], 4 * (10 * dotImageSide + 500))
+  const image = sampleDotImage(frame)
+  expect(image.density).toBe(41)
+  expect(pictureSample(image.pixels, 0)).toMatchObject({ x: 11, y: 10, rgb: 0xff5555, glint: 1 })
+  expect(pictureSample(image.pixels, 40)).toMatchObject({ x: 500, y: 10, rgb: 0x0000ff, glint: 0 })
+})
+
 test('only detailed images extend density ranges, including their animation keys', () => {
   const image = {
     pattern: 'image',
@@ -72,6 +86,44 @@ test('grading preserves the original colors, hides dark points and tints highlig
   const palette = Array.from({ length: 101 }, () => '#ff0055')
   expect(sampleDotParticles({ ...original, tint: 1 }, 2, palette)[1]?.color).toBe('#ff0055')
   expect(sampleDotParticles(original, 2)[0]).toMatchObject({ x: -1, y: 1, radius: 0.5, color: '#102030' })
+})
+
+test('saturation and bloom tint default to neutral, clamp and exist only on detailed images', () => {
+  const fine = encodePicture([{ x: 0.5, y: 4, radius: 0.25, glint: 1, rgb: 0x3080f0 }, ...samples])
+  for (const packed of [pixels, fine]) {
+    const neutral = normalizeDotComposition({ pattern: 'image', pixels: packed })
+    expect(neutral).toMatchObject({ saturation: 1, bloomTint: 1 })
+    const explicit = normalizeDotComposition({ ...neutral, saturation: 1, bloomTint: 1 })
+    expect(sampleDotParticles(explicit, 3)).toEqual(sampleDotParticles(neutral, 3))
+    expect(normalizeDotComposition({ ...neutral, saturation: 5, bloomTint: -3 })).toMatchObject({
+      pixels: packed,
+      saturation: 2,
+      bloomTint: 0
+    })
+    expect(normalizeDotComposition({ ...neutral, saturation: -1, bloomTint: 4 })).toMatchObject({
+      saturation: 0,
+      bloomTint: 1
+    })
+    expect(normalizeDotComposition({ ...neutral, saturation: '2', bloomTint: Number.NaN })).toMatchObject({
+      saturation: 1,
+      bloomTint: 1
+    })
+    const gray = normalizeDotComposition({ ...neutral, saturation: 0, bloomTint: 0, tint: 1 })
+    expect(gray).toMatchObject({ saturation: 0, bloomTint: 0 })
+    for (const { color } of sampleDotParticles(gray, 3, ['#ff0055'])) {
+      if (!color) throw new Error('Expected a sampled color')
+      expect(color.slice(1, 3)).toBe(color.slice(3, 5))
+      expect(color.slice(3, 5)).toBe(color.slice(5, 7))
+    }
+  }
+  for (const design of [
+    { pattern: 'image', pixels: '00ff102030', saturation: 0, bloomTint: 0 },
+    { pattern: 'icon', pixels, saturation: 0, bloomTint: 0 }
+  ]) {
+    const art = normalizeDotComposition(design)
+    expect(art.saturation).toBeUndefined()
+    expect(art.bloomTint).toBeUndefined()
+  }
 })
 
 test('a connected backdrop fades without erasing a matching highlight inside the subject', () => {

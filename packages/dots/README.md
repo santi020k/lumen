@@ -56,11 +56,14 @@ mountDots(element, {
 ```
 
 Image scenes made in Studio carry up to 20,000 colored dots in `pixels`. Change `exposure` (0.25–3)
-or `contrast` (0.5–2) to adjust their colors. Raise `cutoff` (0–1) to hide dark dots. Increase
-`tint` (0–1) to mix in the scene palette. Use `backdrop` (0–1) to fade similar colors connected
-to the edges of a plain background and `dispersion` (0–1) to scatter dots toward the right.
-Use `brilliance` (0–1) to brighten the centers of round dots. Increase `bloom` (0–1) to surround
-the brightest areas with light in the last palette color. Both default to zero.
+or `contrast` (0.5–2) to adjust their colors. Set `saturation` (0–2, default 1) to 0 for gray dots
+or above 1 for deeper colors. Raise `cutoff` (0–1) to
+hide dark dots. Increase `tint` (0–1) to mix in the scene palette. Use `backdrop` (0–1) to fade
+similar colors connected to the edges of a plain background and `dispersion` (0–1) to scatter dots
+toward the right. Use `brilliance` (0–1) to brighten the centers of round dots. Increase `bloom`
+(0–1) to surround the brightest areas with light. Both default to zero. `bloomTint` (0–1, default 1)
+controls how the light blends. At 0 it follows local colors. At 1 it uses the last palette color.
+For a monochrome image layer, set `saturation`, `bloomTint` and `brilliance` to 0.
 These adjustments leave the sampled colors and positions intact.
 
 Every field is optional. Lumen supplies defaults and clamps numeric values to their ranges.

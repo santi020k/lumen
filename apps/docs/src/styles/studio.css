@@ -180,6 +180,12 @@
     background: radial-gradient(circle, #e6e7fa24 1px, transparent 1.1px) center / 22px 22px;
     mask-image: linear-gradient(transparent, #000 33%, #000 66%, transparent);
   }
+  & .studio-stage[data-photo-stage] {
+    background: #000;
+  }
+  & .studio-stage[data-photo-stage]::before {
+    display: none;
+  }
   & .studio-stage:fullscreen {
     width: 100%;
     height: 100%;

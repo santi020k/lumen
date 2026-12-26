@@ -89,7 +89,7 @@ const morph = (art: DotComposition, p: DotParticle, amount: number) => {
 }
 
 // Share a single downsample across the whole field, even while the pointer
-// is moving. Glow uses the dot colors. Bloom uses the last palette color.
+// is moving. The bloom can follow local color or share a single tint.
 const lightImage = (
   pen: CanvasRenderingContext2D,
   halo: HTMLCanvasElement,
@@ -98,7 +98,11 @@ const lightImage = (
   bloom: number
 ) => {
   const { width, height } = pen.canvas
-  const span = Math.max(2, glow * 1.6, bloom ? Math.min(width, height) / 145 : 0)
+  const strength = art.bloomTint ?? 1
+  // Keep more detail as local color increases so adjacent hues don't bleed
+  // together. Bound the short side of the bloom buffer to 290 pixels.
+  const spread = (Math.min(width, height) / 145) * Math.max(0.5, strength)
+  const span = Math.max(2, glow * 1.6, bloom ? spread : 0)
   halo.width = Math.max(1, Math.round(width / span))
   halo.height = Math.max(1, Math.round(height / span))
   const blur = halo.getContext('2d', { willReadFrequently: true })
@@ -118,11 +122,20 @@ const lightImage = (
   const values = field.data
   const tint = Number.parseInt((art.colors.at(-1) ?? '#ff481a').slice(1), 16)
   for (let i = 0; i < values.length; i += 4) {
-    const energy = ((values[i] ?? 0) + (values[i + 1] ?? 0) + (values[i + 2] ?? 0)) / 765
-    values[i + 3] = (values[i + 3] ?? 0) * energy ** 2 * 2.2
-    values[i] = tint >>> 16
-    values[i + 1] = (tint >>> 8) & 255
-    values[i + 2] = tint & 255
+    const red = values[i] ?? 0
+    const green = values[i + 1] ?? 0
+    const blue = values[i + 2] ?? 0
+    const energy = (red + green + blue) / 765
+    const alpha = values[i + 3] ?? 0
+    if (!alpha) continue
+    // Isolated sparks retain their own hue longer than dense pools of light.
+    const tinted = strength * alpha
+    const mix = tinted / (tinted + (1 - strength) * (255 - alpha) || 1)
+    const local = 1 - mix
+    values[i + 3] = alpha * energy ** 2 * 2.2
+    values[i] = red * local + (tint >>> 16) * mix
+    values[i + 1] = green * local + ((tint >>> 8) & 255) * mix
+    values[i + 2] = blue * local + (tint & 255) * mix
   }
   blur.putImageData(field, 0, 0)
   pen.save()

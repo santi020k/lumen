@@ -73,6 +73,15 @@ const raster = (art: DotComposition) => {
   return points
 }
 
+// Grade the sampled colors once, before animation. Keep the neutral path
+// byte-for-byte identical for older saved scenes.
+const saturate = (red: number, green: number, blue: number, amount: number) => {
+  if (amount === 1) return (red << 16) + (green << 8) + blue
+  const gray = 0.2126 * red + 0.7152 * green + 0.0722 * blue
+  const channel = (v: number) => Math.min(255, Math.max(0, Math.round(gray + amount * (v - gray))))
+  return (channel(red) << 16) + (channel(green) << 8) + channel(blue)
+}
+
 const picturePoint = (
   art: DotComposition,
   index: number,
@@ -91,7 +100,7 @@ const picturePoint = (
     const value = (v * (1 - tint) + target * tint) / 255
     return Math.round(255 * clampDot(((value - 0.5) * (art.contrast ?? 1) + 0.5) * (art.exposure ?? 1)))
   }
-  const color = (grade(red, 1) << 16) + (grade(green, 3) << 8) + grade(blue, 5)
+  const color = saturate(grade(red, 1), grade(green, 3), grade(blue, 5), art.saturation ?? 1)
   const mask = light < (art.cutoff ?? 0) ? 0 : (matte?.(x, y, red, green, blue) ?? 1)
   // The same sample keeps its position as density changes. Most dots stay
   // close to the image and a few trail off along the right-hand contour.

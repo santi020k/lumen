@@ -28,6 +28,7 @@ import {
   saveStudioFile,
   studioLinks
 } from './studio-document.js'
+import { exportBackground } from './studio-export.js'
 import type { StudioLayer } from './studio-presets.js'
 
 const origin = 'https://docs.example'
@@ -68,6 +69,19 @@ const rawScene = (mode: string, pixels: string, extra: Record<string, unknown> =
     tone: 'aurora',
     design: JSON.stringify({ pattern: 'image', pixels, ...extra })
   }).toString()
+
+test('exports only known backgrounds and keeps opaque formats solid', () => {
+  for (const format of ['HTML', 'PNG', 'SVG', 'Animated SVG']) {
+    expect(exportBackground('transparent', format)).toBe('transparent')
+    expect(exportBackground('black', format)).toBe('#000000')
+    expect(exportBackground('midnight', format)).toBe('#0b0d1c')
+    expect(exportBackground('unexpected', format)).toBe('#0b0d1c')
+  }
+  for (const format of ['GIF', 'Video', 'Social']) {
+    expect(exportBackground('transparent', format)).toBe('#0b0d1c')
+    expect(exportBackground('black', format)).toBe('#000000')
+  }
+})
 
 test('image import keeps isolated highlights, ignores transparency and bounds full photos', () => {
   const frame = new Uint8ClampedArray(dotImageSide * dotImageSide * 4)
@@ -132,25 +146,42 @@ test('six full p2 image scenes and three layers with 36 keyframes each fit the f
   expect(readStudioFile(file)).toEqual(project)
 })
 
-test('projects mixing p1 and p2 images round trip each format unchanged', () => {
-  const scenes = [imageScene(packed(500)), imageScene(packed2(500), 'image', { brilliance: 1, bloom: 0 })]
-  const layers = [imageLayer(0, packed2(300, 'Layer0_-9')), imageLayer(1, packed(300, 'Layer1_-'))]
+test('projects mixing p1 and p2 images round trip each format and color setting unchanged', () => {
+  const gray = { saturation: 0, bloomTint: 0 }
+  const vivid = { saturation: 1.75, bloomTint: 0.4 }
+  const scenes = [
+    imageScene(packed(500), 'image', gray),
+    imageScene(packed2(500), 'image', { brilliance: 1, bloom: 0, ...vivid })
+  ]
+  const layers = [
+    imageLayer(0, packed2(300, 'Layer0_-9'), false, gray),
+    imageLayer(1, packed(300, 'Layer1_-'), false, vivid)
+  ]
   const project = { scenes, layers, selected: 1, activeLayer: 0 }
+  expect(scenes.map(scene => scene.design?.pixels.slice(0, 3))).toEqual(['p1_', 'p2_'])
+  expect(scenes[0]?.design).toMatchObject(gray)
+  expect(scenes[1]?.design).toMatchObject(vivid)
+  expect(imageScene(packed(10)).design).toMatchObject({ saturation: 1, bloomTint: 1 })
   expect(decodeStudioProject(encodeStudioProject(project))).toEqual({ scenes, layers })
+  const links = studioLinks({ studioUrl: '/studio/' }, origin, project)
+  expect(openStudioProject({ studioUrl: '/studio/' }, new URL(links.studio))).toEqual({ scenes, layers })
   expect(readStudioFile(saveStudioFile(project))).toEqual(project)
 })
 
-test('brilliance and bloom stay within 0..1 after decoding untrusted scenes', () => {
-  for (const [brilliance, bloom] of [
-    [4, -2],
-    [-1, 9]
+test('photo color settings stay within range after decoding untrusted scenes', () => {
+  for (const { saturation, ...rest } of [
+    { brilliance: 4, bloom: -2, bloomTint: 7, saturation: -3 },
+    { brilliance: -1, bloom: 9, bloomTint: -5, saturation: 8 }
   ]) {
-    const design = decodeScenes(`#${rawScene('image', packed2(10), { brilliance, bloom })}`)[0]?.design
-    expect(design?.pixels).toBe(packed2(10))
-    for (const value of [design?.brilliance, design?.bloom]) {
-      expect(value).toBeTypeOf('number')
-      expect(value).toBeGreaterThanOrEqual(0)
-      expect(value).toBeLessThanOrEqual(1)
+    for (const pixels of [packed(10), packed2(10)]) {
+      const design = decodeScenes(`#${rawScene('image', pixels, { ...rest, saturation })}`)[0]?.design
+      expect(design?.pixels).toBe(pixels)
+      for (const value of [design?.brilliance, design?.bloom, design?.bloomTint]) {
+        expect(value).toBeTypeOf('number')
+        expect(value).toBeGreaterThanOrEqual(0)
+        expect(value).toBeLessThanOrEqual(1)
+      }
+      expect(design?.saturation).toBe(saturation < 0 ? 0 : 2)
     }
   }
 })

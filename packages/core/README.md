@@ -1038,6 +1038,11 @@ Each sample has `x` and `y` in the 1024 × 1024 square, a `radius` of 0.5 to 5.5
 and quarter-pixel radii from 0.25 to 8. `pictureCount(pixels)` counts both packed formats and
 returns zero for invalid data or older grids. Studio still renders earlier image projects.
 
+Detailed image scenes also accept `saturation` (0–2, default 1) and `bloomTint` (0–1, default 1).
+Saturation 0 produces gray dots and values above 1 deepen colors. Bloom tint 0 follows local
+colors and 1 uses the last palette color. For a monochrome image layer, set `saturation`,
+`bloomTint` and `brilliance` to 0. Earlier scenes keep their original colors by default.
+
 See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
 
 ## Dots and paused motion

@@ -76,10 +76,14 @@ export interface DotComposition extends DotParameters {
   pixels: string
   exposure?: number
   contrast?: number
+  /** Detailed images only: 0 is grayscale, 1 keeps the sampled colors, 2 deepens them. */
+  saturation?: number
   cutoff?: number
   tint?: number
   brilliance?: number
   bloom?: number
+  /** Detailed images only: 0 blooms in each dot's color, 1 in the last palette color. */
+  bloomTint?: number
   backdrop?: number
   dispersion?: number
   levels: number[]
@@ -161,10 +165,12 @@ export const normalizeDotComposition = (value: unknown): DotComposition => {
       ? {
           exposure: bounded(obj.exposure, 0.25, 3, 1),
           contrast: bounded(obj.contrast, 0.5, 2, 1),
+          saturation: bounded(obj.saturation, 0, 2, 1),
           cutoff: bounded(obj.cutoff, 0, 1, 0),
           tint: bounded(obj.tint, 0, 1, 0),
           brilliance: bounded(obj.brilliance, 0, 1, 0),
           bloom: bounded(obj.bloom, 0, 1, 0),
+          bloomTint: bounded(obj.bloomTint, 0, 1, 1),
           backdrop: bounded(obj.backdrop, 0, 1, 0),
           dispersion: bounded(obj.dispersion, 0, 1, 0)
         }

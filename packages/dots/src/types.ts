@@ -104,6 +104,8 @@ export interface DotsScene {
   /** Detailed images support exposure (0.25–3) and contrast (0.5–2). */
   exposure?: number
   contrast?: number
+  /** Color strength of detailed images, from 0 (grayscale) through 1 (original) to 2 (deeper colors). */
+  saturation?: number
   /** Hide dark samples below this brightness, from 0 to 1. */
   cutoff?: number
   /** Mix in the scene palette, from 0 (original colors) to 1 (fully tinted). */
@@ -112,6 +114,8 @@ export interface DotsScene {
   brilliance?: number
   /** Soft colored light surrounding the brighter dots (0–1). */
   bloom?: number
+  /** Bloom color, from 0 (each dot's own color) to 1 (the last palette color). Defaults to 1. */
+  bloomTint?: number
   /** Color tolerance for fading a plain background connected to the image edges (0–1). */
   backdrop?: number
   /** Disperse samples toward the right edge, from 0 (still) to 1 (full spread). */

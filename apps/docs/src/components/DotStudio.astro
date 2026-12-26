@@ -266,7 +266,7 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
   <Dialog id="studio-export" aria-labelledby="export-title" layout="responsive">
    <div class="studio-row"><h2 id="export-title">Export artwork</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative /></Button></div>
    <div class="setting"><Label for="export-size">Canvas size</Label><Select id="export-size" options={exportSizes} value={exportSizes[0]}/></div>
-   <div class="setting"><h3>Background</h3><Segmented name="background" aria-label="Export background" options={options(['Midnight','Transparent'])} value="midnight"/></div>
+   <div class="setting"><h3>Background</h3><Segmented name="background" aria-label="Export background" options={options(['Midnight','Black','Transparent'])} value="midnight"/></div>
    <div class="export-actions">
     {formats.map(format=><Button data-format={format} variant="outline"><Icon name="download" size="sm" decorative/>{format}</Button>)}
     <Button data-social variant="outline"><Icon decorative name="image" size="sm" />Social card</Button>

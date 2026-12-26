@@ -292,6 +292,13 @@ export const initDotStudio = () => {
       mode = scene.mode,
       project = projectFor(scenes, layers)
     const active = layers[activeLayer]
+    // Use the foreground when inspecting a background layer so the preview
+    // and export keep the same canvas color while the artist edits.
+    const photo = Boolean(pictureCount(project.scenes[selected]?.pixels ?? ''))
+    if (photo !== stage.hasAttribute('data-photo-stage')) {
+      stage.toggleAttribute('data-photo-stage', photo)
+      if (setting('background') !== 'transparent') pick('background', photo ? 'black' : 'midnight')
+    }
     find('[data-layer-count]').textContent = String(1 + layers.length)
     find('[data-editing-layer]').hidden = !active
     find('[data-layer-name]').textContent = active?.name ?? ''
@@ -1062,14 +1069,7 @@ export const initDotStudio = () => {
     result.textContent = `Preparing ${format}…`
     try {
       const { downloadArt } = await import('./studio-export.js')
-      await downloadArt(
-        project,
-        selected,
-        format,
-        field('export-size').value,
-        setting('background') === 'transparent',
-        signal
-      )
+      await downloadArt(project, selected, format, field('export-size').value, setting('background'), signal)
       result.textContent = 'Download ready.'
     } catch (reason) {
       result.textContent = reason instanceof Error ? reason.message : 'Unable to export.'

@@ -91,20 +91,25 @@ const traceLights = (data: Uint8ClampedArray, light: Uint16Array, centers: numbe
     p.weight += weight
     p.sx += ((i % side) - p.x) * weight
     p.sy += (Math.floor(i / side) - p.y) * weight
-    p.r += (data[4 * i] ?? 0) * weight
-    p.g += (data[4 * i + 1] ?? 0) * weight
-    p.b += (data[4 * i + 2] ?? 0) * weight
+    // Account for the colored rim just once. Brightness weighting the RGB
+    // a second time lets a white center wash out a saturated perimeter.
+    const alpha = (data[4 * i + 3] ?? 0) / 255
+    p.r += (data[4 * i] ?? 0) * alpha
+    p.g += (data[4 * i + 1] ?? 0) * alpha
+    p.b += (data[4 * i + 2] ?? 0) * alpha
   }
   return points.map(({ i, x, y, weight, sx, sy, r, g, b }): PictureSample => {
-    const channel = (offset: number, sum: number) =>
-      Math.round((data[i * 4 + offset] ?? 0) * 0.55 + (0.45 * sum) / weight)
+    // If a channel would clip, spread the light over a larger dot instead.
+    const coverage = Math.max(weight, r / 255, g / 255, b / 255)
+    const channel = (sum: number) => Math.round(sum / coverage)
     const peak = (light[i] ?? 0) / 765
+    const white = Math.min(data[4 * i] ?? 0, data[4 * i + 1] ?? 0, data[4 * i + 2] ?? 0) / 255
     return {
       x: x + sx / weight,
       y: y + sy / weight,
-      radius: Math.sqrt(weight / Math.PI) * Math.min(1, Math.sqrt(peak * 3)),
-      rgb: (channel(0, r) << 16) + (channel(1, g) << 8) + channel(2, b),
-      glint: clampDot((peak - 0.18) * 1.27)
+      radius: Math.sqrt(coverage / Math.PI) * Math.min(1, Math.sqrt(peak * 3)),
+      rgb: (channel(r) << 16) + (channel(g) << 8) + channel(b),
+      glint: white
     }
   })
 }
