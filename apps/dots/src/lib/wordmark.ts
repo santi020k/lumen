@@ -1,0 +1,28 @@
+import type { DotsScene } from '@santi020k/lumen-dots'
+
+const ember = { name: 'Ember', colors: ['#ff512e', '#ff9960', '#ffd6ad'] }
+export const palettes = [
+  ember,
+  { name: 'Orchid', colors: ['#8c73ff', '#df82ff', '#ff94ac'] },
+  { name: 'Lagoon', colors: ['#347eff', '#37e1ef', '#adffbd'] },
+  { name: 'Citrus', colors: ['#9dea45', '#fff79a', '#ffad47'] }
+]
+export const sampleWord = 'Motion'
+
+/** Keep visitor text in the fragment, including when following the link without the client router. */
+export const wordmark = (value: string, palette: number) => {
+  const word = value.trim() || sampleWord
+  const config = JSON.stringify({
+    pattern: 'magnet',
+    gesture: 'magnet',
+    colors: palettes[palette]?.colors ?? ember.colors,
+    weight: 850,
+    density: 3000,
+    size: Math.min(2.1, 15 / Array.from(word).length),
+    elasticity: 0.85,
+    text: word
+  } satisfies DotsScene)
+  const params = new URLSearchParams({ mode: 'text', word, design: config })
+
+  return { config, href: `/studio#${params.toString()}` }
+}

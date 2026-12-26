@@ -18,7 +18,7 @@ export const studies = [
     size: 2.04,
     rotation: 0.22,
     gesture: 'swirl',
-    colors: ['#2617aa', '#3733ff', '#6553fe', '#bc6dff']
+    colors: ['#6071ff', '#9b75ff', '#d17eff', '#ffb3c5']
   }),
   gallery('Helix', {
     pattern: 'helix',
@@ -26,7 +26,7 @@ export const studies = [
     size: 2.1,
     gesture: 'repel',
     turbulence: 0.36,
-    colors: ['#ce3d16', '#ff572b', '#ff8454']
+    colors: ['#ff5936', '#ff8753', '#ffe196']
   }),
   gallery('Orbital', {
     pattern: 'sphere',
@@ -34,7 +34,7 @@ export const studies = [
     rotation: 0.36,
     size: 2.36,
     gesture: 'attract',
-    colors: ['#064f65', '#00879a', '#03bc8d']
+    colors: ['#3ba2ef', '#5cede0', '#c2fbaf']
   }),
   gallery('Trefoil', {
     pattern: 'knot',

@@ -2,6 +2,8 @@
 @import "@santi020k/lumen-core/fonts/jetbrains-mono.css";
 
 :root {
+  --night: #080809;
+  --coral: #ff6a42;
   --mono: "Lumen JetBrains Mono", monospace;
   --docs-font-mono: var(--mono);
   --ui-font: "Lumen Geist", system-ui, sans-serif;
@@ -82,6 +84,37 @@ main [data-preset-name][hidden] {
 .mast {
   border-bottom: 1px solid hsl(var(--line));
 }
+[data-dots-page] {
+  --canvas: 42 24% 96%;
+  --ink: 0 0% 5%;
+  --ink-soft: 12 4% 31%;
+  --line: 24 8% 81%;
+  --brand: 12 88% 37%;
+  --brand-solid: 12 83% 40%;
+  --brand-soft: 17 92% 93%;
+}
+:root[data-theme="dark"] [data-dots-page] {
+  --canvas: 0 0% 7%;
+  --ink: 40 20% 96%;
+  --ink-soft: 12 4% 76%;
+  --line: 0 0% 22%;
+  --brand: 13 100% 69%;
+  --brand-solid: 12 83% 40%;
+  --brand-soft: 15 39% 18%;
+}
+[data-dots-page="home"] .mast,
+[data-dots-page="home"] .showcase {
+  --brand: 13 100% 69%;
+  --ink: 0 0% 100%;
+  --ink-soft: 0 0% 83%;
+  --canvas: 0 0% 4%;
+  --surface-muted: 0 0% 16%;
+  --brand-solid: 13 100% 62%;
+  --line: 0 0% 14%;
+  background: var(--night);
+  color: white;
+}
+
 .mast-row,
 .base {
   display: flex;
@@ -112,7 +145,7 @@ a.wordmark {
 .symbol {
   width: 1.9rem;
   height: 1.9rem;
-  background: hsl(var(--brand));
+  background: var(--coral);
   mask: url("/mark.svg") center / contain no-repeat;
 }
 .mast-row nav {
@@ -148,6 +181,7 @@ a.wordmark {
 .tools button {
   min-height: 2.75rem;
   min-width: 2.75rem;
+  box-shadow: none;
   border: none;
   background: transparent;
   color: hsl(var(--ink));
@@ -172,11 +206,18 @@ a.wordmark {
   border-color: hsl(var(--brand-solid));
   color: white;
 }
+[data-dots-page="home"] .tools .mast-action:hover {
+  color: var(--night);
+}
 .base {
   border-top: 1px solid hsl(var(--line));
   padding-block: 2.5rem;
   margin-top: 5rem;
   flex-wrap: wrap;
+}
+[data-dots-page="home"] .base {
+  margin-top: 0;
+  border: 0;
 }
 .base a.wordmark {
   font-size: 1.15rem;
@@ -197,7 +238,7 @@ a.wordmark {
 }
 .page-intro h1 {
   font-size: clamp(3.1rem, 7.4vw, 6.9rem);
-  letter-spacing: -0.076em;
+  letter-spacing: -0.06em;
   line-height: 0.99;
   margin-block: 1rem 1.4rem;
   font-weight: 620;
@@ -279,7 +320,7 @@ a.wordmark {
     padding-inline: 0.7rem;
     font-size: 0.79rem;
   }
-  .tools .mast-action svg {
+  .tools .mast-action > span:has(svg) {
     display: none;
   }
 }
