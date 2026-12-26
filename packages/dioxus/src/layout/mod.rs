@@ -49,3 +49,4 @@ pub use structure::{
     use_direction,
 };
 pub use util::{ContainerElement, GridElement, StackElement};
+pub(crate) use util::{attr, heading, heading_level};

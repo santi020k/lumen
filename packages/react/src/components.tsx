@@ -54,6 +54,7 @@ import {
   type LumenErrorStateCopy,
   type LumenErrorStateKind,
   type LumenErrorStateLayout,
+  type LumenFormAppearance,
   type LumenFormErrorInput,
   type LumenFormStatus,
   type LumenHeatmapDatum,
@@ -86,6 +87,7 @@ import {
   resolveLumenChartSize,
   resolveLumenChartTone,
   resolveLumenErrorStateCopy,
+  resolveLumenFormAppearance,
   resolveLumenLanguageLinks,
   scaleLumenChartValue,
   splitLumenOdometer,
@@ -4010,17 +4012,26 @@ export const ErrorSummary = ({
   )
 }
 
-export interface FormProps extends ComponentPropsWithRef<'form'> {
+export interface FormProps extends ComponentPropsWithRef<'form'>, LumenFormAppearance {
   enhance?: boolean
   status?: LumenFormStatus
 }
 
-export const Form = ({ 'aria-busy': ariaBusy, className, enhance = false, status = 'idle', ...props }: FormProps) => (
+export const Form = ({
+  'aria-busy': ariaBusy,
+  className,
+  enhance = false,
+  fieldVariant,
+  labelPlacement,
+  status = 'idle',
+  ...props
+}: FormProps) => (
   <form
     aria-busy={ariaBusy ?? (status === 'submitting' ? true : undefined)}
     className={composeClassName('ui-form', className)}
     data-status={status}
     data-ui-form={enhance ? true : undefined}
+    {...resolveLumenFormAppearance({ fieldVariant, labelPlacement })}
     {...props}
   />
 )

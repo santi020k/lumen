@@ -36,8 +36,7 @@ public struct LumenTreeSelect: View {
     }
     private var selection: String { model.selectionLabel(value, placeholder: placeholder, unknownLabel: unknownSelectionLabel) }
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            Text(verbatim: label).lumenFieldLabel()
+        LumenFieldStack(LumenFieldLabel(content: .verbatim(label))) {
             if loading || error != nil || !model.valid { LumenText(.verbatim(selection)) }
             if loading { LumenText(.verbatim(loadingLabel)) }
             else if let error { LumenText(.verbatim(error)) }
@@ -54,29 +53,30 @@ public struct LumenTreeSelect: View {
                     }
                     .frame(maxHeight: 320)
                     .modifier(LumenPanelChrome(radius: .md, depth: .lg))
+                    .modifier(LumenFieldCellInset())
                 }
             }
+        } footer: {
+            EmptyView()
         }.accessibilityElement(children: .contain).accessibilityLabel(Text(label))
     }
 
     /// A field-styled trigger with a chevron that turns over while the panel is open.
     private var trigger: some View {
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: false, invalid: false,
-                                              readOnly: readOnly, disabled: !enabled)
+        let state = LumenFieldState(readOnly: readOnly, disabled: !enabled)
         return Button { if enabled { open.toggle() } } label: {
             HStack(spacing: LumenSpacing.sm) {
                 Text(selection)
                     .font(theme.font(.callout, weight: .regular))
-                    .foregroundStyle(value == nil ? theme.colors.inkMuted : chrome.foreground)
+                    .foregroundStyle(value == nil ? theme.colors.inkMuted : state.foreground(theme))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .modifier(LumenFieldValueInset())
                 LumenGlyph(.chevronDown, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
                            color: theme.colors.inkMuted, rotation: .degrees(open ? 180 : 0))
                     .animation(reduceMotion ? nil : .easeOut(duration: LumenMotion.standardDuration), value: open)
             }
-            .padding(.horizontal, LumenSpacing.md)
-            .frame(minHeight: LumenFieldMetrics.minHeight(.md, density: density))
-            .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+            .modifier(LumenFieldFrame(state, minHeight: LumenFieldMetrics.minHeight(.md, density: density)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

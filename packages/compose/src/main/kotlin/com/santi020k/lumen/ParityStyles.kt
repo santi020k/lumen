@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -276,6 +277,9 @@ internal fun LumenQuietRow(
  * [trailingIcon] in muted ink. A chevron-down turns over while [expanded]. With [onClick] null the
  * field is a display, such as a cascader's path summary; [clickEnabled] lets a read-only trigger
  * keep its read-only look while refusing clicks. Put semantics on [modifier].
+ *
+ * With [labelInside], or inside a [LumenFieldGroup] that places its label there, the text leaves
+ * room for the label above it. [cell] is the slot of the component that owns the trigger.
  */
 @Composable
 internal fun LumenFieldTrigger(
@@ -288,30 +292,42 @@ internal fun LumenFieldTrigger(
     readOnly: Boolean = false,
     invalid: Boolean = false,
     clickEnabled: Boolean = enabled,
+    labelInside: Boolean = false,
+    cell: LumenFieldSlot? = null,
     onClick: (() -> Unit)? = null
 ) {
     val colors = LocalLumenTheme.current.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val frame = lumenFieldFrame()
+    val look = lumenFieldLook()
+    val inside = labelInside || rememberLumenLabelClaim(look)
+    val frame = lumenFieldFrame(look)
     val chrome = lumenFieldChrome(
         colors,
         enabled = enabled,
         readOnly = readOnly,
         invalid = invalid,
         focused = expanded || focused,
-        restBorderWidth = frame.restBorderWidth
+        restBorderWidth = frame.restBorderWidth,
+        look = look
     )
+    val valueTop = with(LocalDensity.current) { lumenInsideValueTop(singleLine = true) }
     val rotation by animateFloatAsState(
         if (expanded && trailingIcon == LumenChromeIcons.ChevronDown) 180f else 0f,
         lumenTween(LumenMotion.StandardDurationMillis),
         label = "field trigger chevron"
     )
+    LumenFieldStateReport(
+        cell ?: rememberLumenFieldCell(look),
+        focused = enabled && (expanded || focused),
+        invalid = invalid,
+        muted = !enabled || readOnly
+    )
 
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = LumenMinTouchTarget)
+            .heightIn(min = if (inside) LumenInsideFieldMinHeight else LumenMinTouchTarget)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
@@ -326,7 +342,7 @@ internal fun LumenFieldTrigger(
                 }
             )
             .lumenFieldChrome(chrome, frame)
-            .padding(horizontal = LumenSpacing.Md, vertical = LumenSpacing.Sm),
+            .padding(horizontal = look.horizontalPadding, vertical = if (inside) 0.dp else LumenSpacing.Sm),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -336,7 +352,9 @@ internal fun LumenFieldTrigger(
             style = lumenTextStyle(16.sp, lineHeight = 24.sp),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+                .weight(1f)
+                .then(if (inside) Modifier.padding(top = valueTop, bottom = LumenInsideLabelInset) else Modifier)
         )
         LumenGlyph(trailingIcon, 16.dp, colors.inkMuted, rotation = rotation)
     }

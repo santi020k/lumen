@@ -1,5 +1,6 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenRadius, LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
+import { LumenFieldVariant, LumenLabelPlacement, lumenFieldLabelInside } from './FormAppearance'
 import { LumenFormOption, lumenFormEditable, lumenFormOptions, lumenFormSelection } from './FormControls'
 import { LumenButton } from './LumenButton'
 import { LumenFieldGroup } from './LumenFieldGroup'
@@ -25,14 +26,23 @@ export struct LumenAutocomplete {
   @Prop dismissLabel: string = 'Close results'
   @Prop @Watch('availabilityChanged') isDisabled: boolean = false
   @Prop @Watch('availabilityChanged') readOnly: boolean = false
+  @Prop fieldVariant: LumenFieldVariant = LumenFieldVariant.Outline
+  @Prop labelPlacement: LumenLabelPlacement = LumenLabelPlacement.Top
+  /** Draws the field as a `LumenFieldSet` cell: the set owns the frame and the label moves inside. */
+  @Prop inFieldSet: boolean = false
   onQueryChange: (value: string) => void = (_value: string) => {}
   onValueChange: (value: string) => void = (_value: string) => {}
   onRetry?: () => void
   @State private expanded: boolean = false
+  @State private focused: boolean = false
   @StorageProp('lumenTheme') lumenTheme: LumenThemeValues = lumenThemeValues(false)
 
   private availabilityChanged(): void {
     if (!lumenFormEditable(this.isDisabled, this.readOnly)) this.expanded = false
+  }
+
+  private labelInside(): boolean {
+    return lumenFieldLabelInside(this.label, this.labelPlacement, this.inFieldSet)
   }
 
   private choose(option: LumenFormOption): void {
@@ -44,10 +54,17 @@ export struct LumenAutocomplete {
   }
 
   build() {
-    LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.errorMessage }) {
+    LumenFieldGroup({ label: this.label, description: this.description, errorMessage: this.errorMessage,
+      labelPlacement: this.labelPlacement, labelVisible: !this.labelInside(), inFieldSet: this.inFieldSet,
+      controlFocused: this.focused }) {
       LumenFormInput({ value: this.query, label: this.label, placeholder: this.placeholder, description: this.description,
         errorMessage: this.errorMessage, isDisabled: this.isDisabled, readOnly: this.readOnly,
-        onInputFocus: () => { if (lumenFormEditable(this.isDisabled, this.readOnly)) this.expanded = true },
+        fieldVariant: this.fieldVariant, labelInside: this.labelInside(), frameless: this.inFieldSet,
+        onInputFocus: () => {
+          this.focused = true
+          if (lumenFormEditable(this.isDisabled, this.readOnly)) this.expanded = true
+        },
+        onInputBlur: () => { this.focused = false },
         onValueChange: (value: string) => {
           if (lumenFormEditable(this.isDisabled, this.readOnly)) {
             this.onQueryChange(value)

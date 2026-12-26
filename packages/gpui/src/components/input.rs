@@ -1,12 +1,20 @@
 //! `Input`, like Lumen's web and Dioxus `Input`, around `gpui-kit`'s text editing.
 
-use gpui_kit::component::Sizable as _;
 use gpui_kit::component::input::Input as KitInput;
-use gpui_kit::{AnyElement, App, Entity, IntoElement, RenderOnce, SharedString, Window};
+use gpui_kit::component::{ActiveTheme as _, Sizable as _};
+use gpui_kit::prelude::FluentBuilder as _;
+use gpui_kit::{
+    AnyElement, App, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
+    RenderOnce, SharedString, Styled, Window, div, px,
+};
 
 pub use gpui_kit::component::input::{InputEvent, InputState};
 
-use super::ControlSize;
+use super::field_frame::{FieldColors, FieldEdge, FieldFrame, FieldState, LumenFieldVariant};
+use super::{ControlSize, non_blank};
+
+/// Width of the kit's focus ring.
+const RING: Pixels = px(3.);
 
 /// A single-line text field. Its text, placeholder and selection live in an [`InputState`]
 /// the view keeps; subscribe to it for [`InputEvent`]s.
@@ -21,11 +29,16 @@ use super::ControlSize;
 /// Input::new(state).visual_size(ControlSize::Sm).aria_label("Base")
 /// # }
 /// ```
+///
+/// Join related fields in one frame with [`LumenFieldSet`](super::LumenFieldSet).
 #[derive(IntoElement)]
 pub struct Input {
-    state: Entity<InputState>,
-    size: ControlSize,
-    disabled: bool,
+    pub(super) state: Entity<InputState>,
+    pub(super) size: ControlSize,
+    pub(super) disabled: bool,
+    pub(super) invalid: bool,
+    variant: LumenFieldVariant,
+    in_field_set: bool,
     aria_label: Option<SharedString>,
     prefix: Option<AnyElement>,
 }
@@ -37,6 +50,9 @@ impl Input {
             state: state.clone(),
             size: ControlSize::Default,
             disabled: false,
+            invalid: false,
+            variant: LumenFieldVariant::Outline,
+            in_field_set: false,
             aria_label: None,
             prefix: None,
         }
@@ -56,6 +72,21 @@ impl Input {
         self
     }
 
+    /// How the field draws its frame. [`LumenFieldVariant::Outline`] is the default box.
+    #[must_use]
+    pub const fn field_variant(mut self, variant: LumenFieldVariant) -> Self {
+        self.variant = variant;
+        self
+    }
+
+    /// Marks the value as invalid. Explain the problem in text next to the field, because the color
+    /// is the only sign the field itself gives.
+    #[must_use]
+    pub const fn invalid(mut self, invalid: bool) -> Self {
+        self.invalid = invalid;
+        self
+    }
+
     /// The accessible name. Prefer a visible label next to the field.
     #[must_use]
     pub fn aria_label(mut self, label: impl Into<SharedString>) -> Self {
@@ -69,10 +100,28 @@ impl Input {
         self.prefix = Some(prefix.into_any_element());
         self
     }
+
+    /// Leaves the frame to a [`LumenFieldSet`](super::LumenFieldSet) cell with this visible `label`.
+    pub(super) fn in_field_set(mut self, label: SharedString) -> Self {
+        self.in_field_set = true;
+        self.aria_label = self.aria_label.or_else(|| non_blank(label));
+        self
+    }
+
+    /// The focus and validation this field shows now.
+    pub(super) fn field_state(&self, window: &Window, cx: &App) -> FieldState {
+        FieldState {
+            focused: self.state.read(cx).has_selection_focus(window, cx),
+            invalid: self.invalid,
+            disabled: self.disabled,
+        }
+    }
 }
 
 impl RenderOnce for Input {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let state = self.field_state(window, cx);
+        let has_prefix = self.prefix.is_some();
         let mut input = KitInput::new(&self.state)
             .with_size(self.size.kit())
             .disabled(self.disabled);
@@ -82,6 +131,66 @@ impl RenderOnce for Input {
         if let Some(prefix) = self.prefix {
             input = input.prefix(prefix);
         }
-        input
+        if self.in_field_set {
+            return input.appearance(false).into_any_element();
+        }
+        if self.variant == LumenFieldVariant::Outline && !self.invalid {
+            return input.into_any_element();
+        }
+
+        let theme = cx.theme();
+        let colors = FieldColors::from(theme);
+        let frame = FieldFrame::new(self.variant, &colors, state, self.size.kit());
+        let underlined = self.variant == LumenFieldVariant::Underline;
+        let radius = if underlined { px(0.) } else { theme.radius };
+        let input = input
+            .rounded(radius)
+            .px(frame.padding_x)
+            .pt(frame.padding_top)
+            .pb(frame.padding_bottom)
+            .when_some(frame.background, Styled::bg)
+            .when(frame.dimmed, |input| input.opacity(0.5))
+            // An underlined prefix starts at the line's edge, so the text keeps clear of it.
+            .when(underlined && has_prefix, |input| input.gap(px(12.)));
+        let mut ring = None;
+        let input = match frame.edge {
+            FieldEdge::Kit => input,
+            FieldEdge::Danger { ring: ringed } => {
+                // The kit's focus border would replace the danger color.
+                let input = input.focus_bordered(false).border_color(colors.danger);
+                if ringed && !theme.focus_ring {
+                    // Without rings in the theme, a thicker border marks focus.
+                    input.border_2().px(frame.padding_x - px(1.))
+                } else {
+                    ring = ringed.then_some(colors.danger.opacity(0.5));
+                    input
+                }
+            }
+            FieldEdge::Line { color, width } => {
+                input.bordered(false).border_b(width).border_color(color)
+            }
+            FieldEdge::Hidden => input.bordered(false),
+        };
+
+        div()
+            .relative()
+            .w_full()
+            .rounded(radius)
+            .when_some(frame.hover, |field, fill| {
+                field.hover(move |style| style.bg(fill))
+            })
+            .child(input)
+            .when_some(ring, |field, color| {
+                // Outside the border, where the kit draws its own focus ring.
+                field.child(
+                    div()
+                        .absolute()
+                        .inset(-RING)
+                        .border(RING)
+                        .border_color(color)
+                        .rounded(radius + RING),
+                )
+            })
+            .into_any_element()
     }
 }

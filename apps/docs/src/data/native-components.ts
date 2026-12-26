@@ -146,6 +146,7 @@ const applePhoneTabletAndMacOnlySlugs = new Set([
   'checkbox-group',
   'checkbox-card',
   'radio-card',
+  'choice-list',
   'tag-group',
   'descriptions',
   'status-dot',
@@ -12344,7 +12345,7 @@ export function PrioritySupportOption() {
           apple: 'isOn / label / variant',
           'react-native': 'checked / label / variant'
         },
-        'controlled state / name / card style',
+        'controlled state / name / outline, soft, tile or chip',
         'required / required / outline',
         'Use it when each choice needs a description or an icon.'
       )
@@ -12441,9 +12442,412 @@ export function ShippingMethod() {
           apple: 'options / selection / variant',
           'react-native': 'options / value / variant'
         },
-        'choices / selected value / card style',
+        'choices / selected value / outline, soft, tile or chip',
         'required / required / outline',
         'Use it when options need descriptions or icons.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Group named by its legend; each field keeps its own name, focus ring and error.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.santi020k.lumen.*
+
+@Composable
+fun DeliveryAddress() {
+    var street by remember { mutableStateOf("") }
+    var city by remember { mutableStateOf("") }
+    var postcode by remember { mutableStateOf("") }
+    LumenFieldSet(legend = "Delivery address") {
+        LumenTextField(value = street, onValueChange = { street = it }, label = "Street")
+        LumenTextField(value = city, onValueChange = { city = it }, label = "City",
+            modifier = Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+        LumenTextField(value = postcode, onValueChange = { postcode = it }, label = "Postcode",
+            modifier = Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+    }
+}`,
+          description: 'Address fields in one frame, with two short fields sharing a row.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct DeliveryAddress: View {
+    @State private var street = ""
+    @State private var city = ""
+    @State private var postcode = ""
+
+    var body: some View {
+        LumenFieldSet(legend: "Delivery address") {
+            LumenFieldGroup("Street") { LumenTextField("Street and number", text: $street) }
+            LumenFieldGroup("City") { LumenTextField("City", text: $city) }
+                .lumenFieldSpan(.half)
+            LumenFieldGroup("Postcode") { LumenTextField("Postcode", text: $postcode) }
+                .lumenFieldSpan(.half)
+        }
+    }
+}`,
+          description: 'Address fields in one frame, with two short fields sharing a row.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenFieldGroup, LumenFieldSet, LumenFieldSetItem, LumenTextField } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function DeliveryAddress() {
+  const [city, setCity] = useState('')
+  const [postcode, setPostcode] = useState('')
+
+  return (
+    <LumenFieldSet legend="Delivery address">
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="City">
+          <LumenTextField accessibilityLabel="City" value={city} onChangeText={setCity} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="Postcode">
+          <LumenTextField accessibilityLabel="Postcode" value={postcode} onChangeText={setPostcode} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+    </LumenFieldSet>
+  )
+}`,
+          description: 'Address fields in one frame, with two short fields sharing a row.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenFieldSet', apple: 'LumenFieldSet', 'react-native': 'LumenFieldSet' },
+    guidance: 'Use it for short fields that people fill in together. Use a field group to label one control.',
+    name: 'Field set',
+    slug: 'field-set',
+    summary: 'Join related fields, such as an address, in one frame.',
+    properties: [
+      property(
+        { android: 'legend', apple: 'legend', 'react-native': 'legend' },
+        'String',
+        'None',
+        'Names the group and is drawn above the frame.'
+      ),
+      property(
+        {
+          android: 'Modifier.lumenFieldSpan(span)',
+          apple: 'lumenFieldSpan(_:)',
+          'react-native': 'LumenFieldSetItem span'
+        },
+        'full, half or third',
+        'full',
+        'Sets the share of a row. Narrow frames and large text give every field its own row.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Group named by its title, which is a heading.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.santi020k.lumen.*
+
+@Composable
+fun ContactSection() {
+    var email by remember { mutableStateOf("") }
+    LumenFormAppearance(fieldVariant = LumenFieldVariant.Filled, labelPlacement = LumenLabelPlacement.Inside) {
+        LumenFormSection(
+            title = "Contact",
+            description = "We only use this for order updates.",
+            showDivider = false
+        ) {
+            LumenTextField(
+                value = email,
+                onValueChange = { email = it },
+                label = "Email",
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}`,
+          description: 'A titled section whose field uses the filled look with its label inside.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ContactSection: View {
+    @State private var email = ""
+
+    var body: some View {
+        LumenFormSection("Contact", description: "We only use this for order updates.", showsDivider: false) {
+            LumenFieldGroup("Email") { LumenTextField("name@example.com", text: $email) }
+        }
+        .lumenFieldVariant(.filled)
+        .lumenLabelPlacement(.inside)
+    }
+}`,
+          description: 'A titled section whose field uses the filled look with its label inside.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenFieldGroup, LumenFormAppearance, LumenFormSection, LumenTextField } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function ContactSection() {
+  const [email, setEmail] = useState('')
+
+  return (
+    <LumenFormAppearance fieldVariant="filled" labelPlacement="inside">
+      <LumenFormSection title="Contact" description="We only use this for order updates." divider={false}>
+        <LumenFieldGroup label="Email">
+          <LumenTextField accessibilityLabel="Email" value={email} onChangeText={setEmail} />
+        </LumenFieldGroup>
+      </LumenFormSection>
+    </LumenFormAppearance>
+  )
+}`,
+          description: 'A titled section whose field uses the filled look with its label inside.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenFormSection', apple: 'LumenFormSection', 'react-native': 'LumenFormSection' },
+    guidance: 'Use it when a form has two or more parts. Turn the divider off for the last one.',
+    name: 'Form section',
+    slug: 'form-section',
+    summary: 'Title one part of a longer form and place its fields beside or below the text.',
+    properties: [
+      property(
+        { android: 'title', apple: 'title', 'react-native': 'title' },
+        'String',
+        'Required',
+        'Heading that names the section.'
+      ),
+      property(
+        { android: 'description', apple: 'description', 'react-native': 'description' },
+        'String',
+        'None',
+        'Supporting sentence under the title.'
+      ),
+      property(
+        { android: 'showDivider', apple: 'showsDivider', 'react-native': 'divider' },
+        'Boolean',
+        'true',
+        'Draws a hairline under the section.'
+      ),
+      property(
+        {
+          android: 'LumenFormAppearance',
+          apple: 'lumenFieldVariant(_:) / lumenLabelPlacement(_:)',
+          'react-native': 'LumenFormAppearance'
+        },
+        'field look and label position',
+        'outline / top',
+        'Set on any container to change every field inside it.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Announces status changes politely and keeps the buttons in reading order.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun ProfileActions() {
+    var status by remember { mutableStateOf("Unsaved changes") }
+    LumenFormActions(status = status) {
+        LumenButton(onClick = { status = "" }, intent = LumenButtonIntent.Quiet) { LumenText("Discard") }
+        LumenButton(onClick = { status = "Saved" }) { LumenText("Save") }
+    }
+}`,
+          description: 'A status that changes when the form is saved, with its two buttons.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct ProfileActions: View {
+    @State private var status: String? = "Unsaved changes"
+
+    var body: some View {
+        LumenFormActions(status: status) {
+            LumenButton("Discard", intent: .quiet) { status = nil }
+            LumenButton("Save") { status = "Saved" }
+        }
+    }
+}`,
+          description: 'A status that changes when the form is saved, with its two buttons.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenButton, LumenFormActions } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function ProfileActions() {
+  const [status, setStatus] = useState('Unsaved changes')
+
+  return (
+    <LumenFormActions status={status}>
+      <LumenButton intent="quiet" onPress={() => setStatus('')}>Discard</LumenButton>
+      <LumenButton onPress={() => setStatus('Saved')}>Save</LumenButton>
+    </LumenFormActions>
+  )
+}`,
+          description: 'A status that changes when the form is saved, with its two buttons.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenFormActions', apple: 'LumenFormActions', 'react-native': 'LumenFormActions' },
+    guidance: 'Use it once at the end of a form. The host decides where a sticky bar goes.',
+    name: 'Form actions',
+    slug: 'form-actions',
+    summary: 'End a form with its buttons and an optional status.',
+    properties: [
+      property(
+        { android: 'status', apple: 'status', 'react-native': 'status' },
+        'String',
+        'None',
+        'Short state before the buttons, such as Saved.'
+      ),
+      property(
+        { android: 'sticky', apple: 'sticky', 'react-native': 'sticky' },
+        'Boolean',
+        'false',
+        'Draws the background and hairline of a bottom bar. The host places the bar.'
+      )
+    ]
+  },
+  {
+    accessibility: 'Group named by its legend; each row keeps its checkbox or radio semantics.',
+    category: 'Forms',
+    examples: {
+      android: [
+        {
+          code: `import androidx.compose.runtime.*
+import com.santi020k.lumen.*
+
+@Composable
+fun DeliveryUpdates() {
+    var email by remember { mutableStateOf(true) }
+    var sms by remember { mutableStateOf(false) }
+    LumenChoiceList(legend = "Delivery updates") {
+        LumenCheckboxCard(label = "Email", checked = email, onCheckedChange = { email = it },
+            description = "A summary when your order ships")
+        LumenCheckboxCard(label = "Text message", checked = sms, onCheckedChange = { sms = it },
+            description = "A short note on delivery day")
+    }
+}`,
+          description: 'Two notification choices joined in one frame.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      apple: [
+        {
+          code: `import LumenUI
+import SwiftUI
+
+struct DeliveryUpdates: View {
+    @State private var email = true
+    @State private var sms = false
+
+    var body: some View {
+        LumenChoiceList(legend: "Delivery updates") {
+            LumenCheckboxCard("Email", isOn: $email, description: "A summary when your order ships")
+            LumenCheckboxCard("Text message", isOn: $sms, description: "A short note on delivery day")
+        }
+    }
+}`,
+          description: 'Two notification choices joined in one frame.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ],
+      'react-native': [
+        {
+          code: `import { LumenCheckboxCard, LumenChoiceList } from '@santi020k/lumen-react-native'
+import { useState } from 'react'
+
+export function DeliveryUpdates() {
+  const [email, setEmail] = useState(true)
+  const [sms, setSms] = useState(false)
+
+  return (
+    <LumenChoiceList legend="Delivery updates">
+      <LumenCheckboxCard
+        label="Email"
+        description="A summary when your order ships"
+        checked={email}
+        onCheckedChange={setEmail}
+      />
+      <LumenCheckboxCard
+        label="Text message"
+        description="A short note on delivery day"
+        checked={sms}
+        onCheckedChange={setSms}
+      />
+    </LumenChoiceList>
+  )
+}`,
+          description: 'Two notification choices joined in one frame.',
+          id: 'basic',
+          label: 'Basic'
+        }
+      ]
+    },
+    exports: { android: 'LumenChoiceList', apple: 'LumenChoiceList', 'react-native': 'LumenChoiceList' },
+    guidance: 'Use it for several choices with descriptions. Use separate cards when each choice needs more room.',
+    name: 'Choice list',
+    slug: 'choice-list',
+    summary: 'Show checkbox or radio cards as rows in one frame.',
+    properties: [
+      property(
+        { android: 'legend', apple: 'legend', 'react-native': 'legend' },
+        'String',
+        'None',
+        'Names the group and is drawn above the frame.'
+      ),
+      property(
+        { android: 'content', apple: 'content', 'react-native': 'children' },
+        'checkbox cards or one radio card group',
+        'Required',
+        'Each card becomes a row with its mark at the end.'
       )
     ]
   },
@@ -14500,6 +14904,10 @@ const arkuiAdditionalCategories: Record<string, NativeComponentCategory> = {
   'checkbox-group': 'Forms',
   'checkbox-card': 'Forms',
   'radio-card': 'Forms',
+  'field-set': 'Forms',
+  'form-section': 'Forms',
+  'form-actions': 'Forms',
+  'choice-list': 'Forms',
   'tag-group': 'Data display',
   descriptions: 'Data display',
   'status-dot': 'Feedback',

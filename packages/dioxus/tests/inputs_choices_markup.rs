@@ -378,6 +378,109 @@ fn a_disabled_checkbox_group_disables_its_items_and_cards() {
 }
 
 #[test]
+fn tile_and_chip_cards_keep_an_exposed_control() {
+    let markup = html(rsx! {
+        CheckboxCard {
+            default_checked: true,
+            icon: rsx! { span { "*" } },
+            label: "Analytics",
+            name: "tools",
+            value: "analytics",
+            variant: CheckboxCardVariant::Tile,
+        }
+        RadioCard { label: "Design", value: "design", variant: RadioCardVariant::Chip }
+    });
+
+    let cards = opening_tags(&markup, "span");
+    let tile = tag_with(&cards, "data-slot", "checkbox-card");
+    let chip = tag_with(&cards, "data-slot", "radio-card");
+    assert_eq!(
+        attribute(tile, "class").as_deref(),
+        Some("ui-selection-card ui-checkbox-card ui-selection-card--tile")
+    );
+    assert_eq!(attribute(tile, "data-state").as_deref(), Some("checked"));
+    assert_eq!(
+        attribute(chip, "class").as_deref(),
+        Some("ui-selection-card ui-radio-card ui-selection-card--chip")
+    );
+    assert_eq!(attribute(chip, "data-state").as_deref(), Some("unchecked"));
+
+    // The chip draws no control, so its state must still come from the button.
+    let buttons = opening_tags(&markup, "button");
+    let checkbox = tag_with(&buttons, "role", "checkbox");
+    let radio = tag_with(&buttons, "role", "radio");
+    assert_eq!(attribute(checkbox, "aria-checked").as_deref(), Some("true"));
+    assert_eq!(attribute(radio, "aria-checked").as_deref(), Some("false"));
+    assert!(attribute(radio, "aria-hidden").is_none());
+    assert!(attribute(radio, "aria-labelledby").is_some());
+}
+
+#[test]
+fn a_choice_list_in_a_radio_group_keeps_its_cards_as_rows() {
+    let markup = html(rsx! {
+        RadioGroup { default_value: "express", name: "delivery",
+            ChoiceList { legend: "Delivery",
+                RadioCard { label: "Standard", value: "standard" }
+                RadioCard { label: "Express", value: "express" }
+            }
+        }
+    });
+
+    assert!(
+        markup.contains("<legend data-slot=\"choice-list-legend\">Delivery</legend>"),
+        "{markup}"
+    );
+    // The rows are styled as direct children of the items, so nothing may come between them.
+    assert!(
+        markup.contains("<div data-slot=\"choice-list-items\"><span class=\"ui-selection-card"),
+        "{markup}"
+    );
+
+    let buttons = opening_tags(&markup, "button");
+    let standard = tag_with(&buttons, "value", "standard");
+    let express = tag_with(&buttons, "value", "express");
+    assert_eq!(
+        attribute(standard, "aria-checked").as_deref(),
+        Some("false")
+    );
+    assert_eq!(attribute(express, "aria-checked").as_deref(), Some("true"));
+
+    // The group submits the choice from outside the list.
+    assert_eq!(markup.matches("<input").count(), 1);
+    assert!(
+        markup.ends_with(
+            "</fieldset><input type=\"hidden\" name=\"delivery\" value=\"express\"/></fieldset>"
+        ),
+        "{markup}"
+    );
+}
+
+#[test]
+fn a_disabled_choice_list_disables_its_cards_and_submits_nothing() {
+    let card = || {
+        rsx! {
+            CheckboxCard { default_checked: true, label: "Design", name: "topics", value: "design" }
+        }
+    };
+    let own = html(rsx! {
+        ChoiceList { disabled: true, legend: "Topics", {card()} }
+    });
+    let inherited = html(rsx! {
+        CheckboxGroup { disabled: true,
+            ChoiceList { legend: "Topics", {card()} }
+        }
+    });
+
+    for markup in [own, inherited] {
+        let buttons = opening_tags(&markup, "button");
+        assert_eq!(buttons.len(), 1);
+        assert!(attribute(&buttons[0], "disabled").is_some(), "{markup}");
+        assert!(markup.contains("data-disabled=\"true\""));
+        assert!(!markup.contains("<input"));
+    }
+}
+
+#[test]
 fn tag_items_name_their_remove_button_and_hide_it_unless_removable() {
     let markup = html(rsx! {
         TagGroup {

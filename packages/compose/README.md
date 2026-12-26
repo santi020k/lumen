@@ -195,6 +195,46 @@ eight-digit codes split into two groups with a dash between them. `LumenRating` 
 `LumenStat` puts the label above the value, and empty states, error states and disclosures use the
 web panels.
 
+### Form looks
+
+Forms keep the outline box with the label on top unless you opt in. `LumenFormAppearance` sets the
+look of every field inside it. The nearest container wins, and a value you leave out keeps the
+enclosing one.
+
+```kotlin
+LumenFormAppearance(LumenFieldVariant.Filled, LumenLabelPlacement.Inside) {
+    LumenFormSection("Payment", description = "Charged once a month.") {
+        LumenFieldSet(legend = "Card details") {
+            LumenTextField(number, { number = it }, "Card number")
+            LumenTextField(expiry, { expiry = it }, "Expiry", Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+            LumenTextField(code, { code = it }, "CVC", Modifier.lumenFieldSpan(LumenFieldSpan.Half))
+        }
+    }
+}
+```
+
+- `LumenFieldVariant` is `Outline`, `Filled`, `Underline` or `Quiet`. Focus and errors always show.
+  `Filled` and `Quiet` fields draw a full border when Android asks for more contrast.
+- `LumenLabelPlacement` is `Top`, `Inside` or `Start`. `Start` needs a container at least 400 dp
+  wide and goes back on top below that and at accessibility text sizes. Accessible names don't
+  change. Checkboxes, sliders, uploads and one-time codes keep their label on top.
+- `LumenFieldGroup` places its label the same way for a `LumenPicker`, `LumenInputGroup` or phone
+  input. An inside label stays on top of any other content.
+- `LumenFieldSet` joins fields in one frame. Spans are `Full`, `Half` and `Third`, and cells stack
+  below 280 dp and at accessibility text sizes. Wrap a picker, an input group or a control that isn't
+  a field in `LumenFieldGroup`, which labels its cell and keeps it off the shared edges.
+- `LumenChoiceList` turns `LumenCheckboxCard` and `LumenRadioCardGroup` options into rows of one
+  frame. The radio group's `label` then names it for TalkBack only.
+- `LumenFormSection` puts its title beside the fields from 640 dp. Pass `showDivider = false` for the
+  last section.
+- `LumenFormActions` holds the buttons and an optional `status`, whose changes are announced politely.
+  `sticky = true` styles it as a bottom bar. It doesn't pin itself: use it as a scaffold's bottom bar
+  with `Modifier.imePadding()`.
+
+Use `lumenUsesFormLook()` in your own field to know when a default box would look out of place.
+
+### Overlays, navigation and status
+
 Overlays share one scrim: ink-tinted at 48% in light schemes and black at 60% in dark ones.
 `LumenAlertDialog` and `LumenSheet` draw a surface panel with an 18 sp semibold title and a soft
 14 sp description, and a sheet shows hairlines above and below its body only while it scrolls.
@@ -1304,7 +1344,9 @@ add web-style arrow-key roving. Every interactive option has at least a 48 dp ta
 `LumenCheckboxGroup` reuses checkbox rows with a visible legend, descriptions, required text,
 horizontal wrapping, and an optional error. `LumenCheckboxCard` is one checkbox over an entire card;
 `LumenRadioCardGroup` is one controlled selection from `LumenSelectionCardOption` values. Both card
-controls offer `Outline` and `Soft` variants, disabled states, and descriptions. Groups require
+controls offer `Outline`, `Soft`, `Tile` and `Chip` variants, disabled states, and descriptions.
+`Tile` stacks a large icon over the text, and a horizontal group gives its tiles equal columns.
+`Chip` is a pill that shows only the icon and label, without the description. Groups require
 unique values. Supply localized labels, descriptions, errors, and required text.
 
 `LumenPopover` wraps an interactive, focusable `anchor` and arbitrary panel content. Apply the supplied

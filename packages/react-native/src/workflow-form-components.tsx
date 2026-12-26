@@ -23,6 +23,8 @@ import { useLumenAiChangeAnnouncement } from './ai-hooks.js'
 import { LumenAiLiveRegion } from './ai-shared.js'
 import { LumenControlContentContext } from './control-content-context.js'
 import { useLumenFieldContext, useLumenFieldFocus } from './field-context.js'
+import { type LumenFieldFrame, useLumenFieldFrame } from './field-frame-hook.js'
+import { LumenFieldFrameLabel } from './field-layout.js'
 import { LumenButton, LumenText } from './foundation-primitives.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenTextInputRef, LumenViewRef } from './native-ref-types.js'
@@ -30,7 +32,6 @@ import {
   mixLumenColors,
   resolveLumenControlBorderWidth,
   resolveLumenControlPaddingVertical,
-  resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
   withLumenAlpha
 } from './recipes.js'
@@ -57,16 +58,31 @@ import {
 // trailing button 4 from the end edge. Addon text is 14pt; the field keeps the 16pt touch field text.
 const inputGroupMetrics = { addonPadding: 12, gap: 8, iconInset: 12, trailingInset: 4 } as const
 
-const resolveSlotInset = (side: 'leading' | 'trailing'): ViewStyle =>
-  side === 'leading' ? { marginStart: inputGroupMetrics.iconInset } : { marginEnd: inputGroupMetrics.trailingInset }
+/** A leading icon starts on the look's own inset, and drops to the value's line below an inside label. */
+const resolveLeadingInset = (frame: LumenFieldFrame): ViewStyle => ({
+  marginStart: frame.outline ? inputGroupMetrics.iconInset : frame.inset,
+  ...(frame.labelShift > 0 ? { paddingTop: frame.labelShift } : {})
+})
+
+/** Every look but the default draws one fill, so an addon drops its own and keeps only the divider. */
+const resolveAddonLook = (frame: LumenFieldFrame, side: 'leading' | 'trailing'): ViewStyle | null => {
+  if (frame.outline && frame.insideLabel === null) return null
+
+  return {
+    backgroundColor: 'transparent',
+    ...(frame.insideLabel === null ? {} : { borderColor: 'transparent', ...frame.labelSpace }),
+    ...(side === 'leading' ? { paddingStart: frame.inset } : { paddingEnd: frame.inset })
+  }
+}
 
 interface InputGroupAddonProps {
+  frame: LumenFieldFrame
   id: string
   side: 'leading' | 'trailing'
   text: string
 }
 
-const InputGroupAddon = ({ id, side, text }: InputGroupAddonProps): ReactElement => {
+const InputGroupAddon = ({ frame, id, side, text }: InputGroupAddonProps): ReactElement => {
   const theme = useLumenTheme()
   const border = resolveLumenControlBorderWidth(theme)
   // The frame does not clip, so the muted addon rounds its own outer corners inside the border.
@@ -95,7 +111,8 @@ const InputGroupAddon = ({ id, side, text }: InputGroupAddonProps): ReactElement
               borderStartWidth: border,
               borderTopEndRadius: corner,
               marginStart: -inputGroupMetrics.gap
-            })
+            }),
+        ...resolveAddonLook(frame, side)
       }}
     >
       <LumenText
@@ -168,9 +185,14 @@ export const LumenInputGroup = ({
   const leadingId = `${id}-leading`
   const trailingId = `${id}-trailing`
   const isInvalid = invalid || (field?.error ?? false)
-  const border = resolveLumenControlBorderWidth(theme)
-  const minHeight = lumenControlHeights.md
-  const chrome = resolveLumenFieldChrome(theme, { disabled, focused: focus.focused, invalid: isInvalid, readOnly })
+
+  const frame = useLumenFieldFrame(
+    { disabled, focused: focus.focused, invalid: isInvalid, readOnly },
+    lumenControlHeights.md
+  )
+
+  // Text beside an addon keeps clear of it in looks without side padding.
+  const addonGap = Math.max(frame.inset, frame.prefixGap)
 
   const describedBy =
     [ariaDescribedBy, leadingText ? leadingId : undefined, trailingText ? trailingId : undefined]
@@ -182,22 +204,21 @@ export const LumenInputGroup = ({
     <View
       style={[
         {
+          ...frame.container,
           alignItems: 'center',
-          backgroundColor: chrome.backgroundColor,
-          borderColor: chrome.borderColor,
-          borderRadius: theme.radii.sm,
-          borderWidth: border,
-          boxShadow: chrome.boxShadow,
           flexDirection: 'row',
           gap: inputGroupMetrics.gap,
-          minHeight
+          minHeight: frame.minHeight
         },
         style
       ]}
     >
-      {leadingText ? <InputGroupAddon id={leadingId} side="leading" text={leadingText} /> : null}
+      <LumenFieldFrameLabel end={frame.inset} start={frame.inset}>
+        {frame.insideLabel}
+      </LumenFieldFrameLabel>
+      {leadingText ? <InputGroupAddon frame={frame} id={leadingId} side="leading" text={leadingText} /> : null}
       {leading === undefined ? null : (
-        <View style={resolveSlotInset('leading')}>
+        <View style={resolveLeadingInset(frame)}>
           <LumenControlContentContext value={theme.colors.inkMuted}>{leading}</LumenControlContentContext>
         </View>
       )}
@@ -224,13 +245,15 @@ export const LumenInputGroup = ({
         style={[
           {
             alignSelf: 'stretch',
-            color: chrome.color,
+            color: frame.color,
             flex: 1,
             fontSize: theme.fontSizes.md,
-            minHeight: minHeight - border * 2,
+            minHeight: frame.contentMinHeight,
             minWidth: 0,
-            paddingHorizontal: theme.spacing.md,
-            paddingVertical: resolveLumenControlPaddingVertical(theme)
+            paddingEnd: trailingText || trailing !== undefined ? addonGap : frame.inset,
+            paddingStart: leadingText || leading !== undefined ? addonGap : frame.inset,
+            paddingVertical: resolveLumenControlPaddingVertical(theme),
+            ...frame.labelSpace
           },
           resolveLumenFontFamilyStyle(theme, Platform.OS)
         ]}
@@ -238,11 +261,11 @@ export const LumenInputGroup = ({
       />
       {trailing === undefined ? null : (
         // A trailing action keeps its full touch target by overlapping the frame's own border.
-        <View style={[resolveSlotInset('trailing'), { marginVertical: -border }]}>
+        <View style={{ marginEnd: inputGroupMetrics.trailingInset, marginVertical: -frame.container.borderWidth }}>
           <LumenControlContentContext value={theme.colors.inkMuted}>{trailing}</LumenControlContentContext>
         </View>
       )}
-      {trailingText ? <InputGroupAddon id={trailingId} side="trailing" text={trailingText} /> : null}
+      {trailingText ? <InputGroupAddon frame={frame} id={trailingId} side="trailing" text={trailingText} /> : null}
     </View>
   )
 }

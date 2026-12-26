@@ -96,7 +96,8 @@ export const lumenActionShouldNotify = (disabled: boolean, loading = false): boo
 /** Opacity applied to disabled and loading controls. */
 export const lumenDisabledOpacity = 0.52
 
-const transparent = '#00000000'
+/** ArkUI's fully transparent `#AARRGGBB` color. */
+export const lumenTransparent = '#00000000'
 const opaqueHexLength = 7
 
 const isHexDigit = (code: number): boolean => {
@@ -180,6 +181,29 @@ export const lumenColorWithAlpha = (color: string, alpha: number): string => {
     .padStart(2, '0')
 
   return `#${channel}${color.slice(1)}`
+}
+
+/**
+ * Mixes `amount` of one opaque `#RRGGBB` color over another. When either color uses another notation,
+ * the first one is returned unchanged, so an edge or fill never disappears.
+ */
+export const lumenMixColor = (color: string, base: string, amount: number): string => {
+  if (!isOpaqueHex(color) || !isOpaqueHex(base)) return color
+
+  const bounded = Number.isFinite(amount) ? Math.min(1, Math.max(0, amount)) : 1
+  let mixed = '#'
+
+  for (let offset = 1; offset < opaqueHexLength; offset += 2) {
+    const front = Number.parseInt(color.slice(offset, offset + 2), 16)
+    const back = Number.parseInt(base.slice(offset, offset + 2), 16)
+
+    mixed += Math.round(front * bounded + back * (1 - bounded))
+      .toString(16)
+      .toUpperCase()
+      .padStart(2, '0')
+  }
+
+  return mixed
 }
 
 export const lumenTextStyle = (variant: LumenTextVariant): LumenTextStyle => {
@@ -288,7 +312,8 @@ export const lumenButtonPalette = (
   if (tone !== undefined) {
     const accent = tone === LumenButtonTone.Danger ? colors.danger : colors.success
 
-    if (intent === LumenButtonIntent.Quiet) return { background: transparent, border: transparent, foreground: accent }
+    if (intent === LumenButtonIntent.Quiet)
+      return { background: lumenTransparent, border: lumenTransparent, foreground: accent }
 
     if (intent === LumenButtonIntent.Secondary) {
       return { background: colors.surfaceMuted, border: accent, foreground: accent }
@@ -306,7 +331,7 @@ export const lumenButtonPalette = (
       return { background: colors.danger, border: colors.danger, foreground: colors.onDanger }
 
     case LumenButtonIntent.Quiet:
-      return { background: transparent, border: transparent, foreground: colors.inkSoft }
+      return { background: lumenTransparent, border: lumenTransparent, foreground: colors.inkSoft }
 
     case LumenButtonIntent.Secondary:
       return { background: colors.surfaceMuted, border: colors.line, foreground: colors.ink }

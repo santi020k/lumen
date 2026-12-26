@@ -15,6 +15,19 @@ published Lumen package.
 - Added `MotionToggle` and `use_motion_toggle`, which pause every Lumen animation on the page and
   remember the choice.
 - `WorldMap` takes `entrance: WorldMapEntrance::Assemble` to gather the dotted map from loose dots.
+- `Form` takes `field_variant` (`Outline`, `Filled`, `Underline` or `Quiet`) and `label_placement`
+  (`Top`, `Inside` or `Start`) to give every field one look. Dioxus Native keeps the default box
+  with labels on top.
+- Added `FieldGroup`, `ChoiceList`, `FormSection` and `FormActions`. `FieldGroup` joins related
+  fields in one frame, where `Field` takes `span: FieldSpan::Half` or `FieldSpan::Third` to share a
+  row. `ChoiceList` shows `CheckboxCard` or `RadioCard` choices as rows, `FormSection` titles a part
+  of a form, and `FormActions` holds the status and the buttons.
+- `CheckboxCard` and `RadioCard` take the `Tile` and `Chip` variants.
+
+### Fixed
+
+- A `CheckboxGroup` inside a disabled `CheckboxGroup` now stays disabled, as a nested `<fieldset>` does
+  in browsers.
 
 ### Deprecated
 

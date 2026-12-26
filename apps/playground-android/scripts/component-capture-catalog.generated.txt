@@ -55,6 +55,10 @@ Mentions
 Checkbox group
 Checkbox card
 Radio card
+Field set
+Form section
+Form actions
+Choice list
 Input group
 Character count
 Error summary

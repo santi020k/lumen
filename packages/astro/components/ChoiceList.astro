@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/choice-list.css'
+
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'fieldset'> {
+  class?: string | null
+  className?: string
+  /** Visible question or name of the choices. Without one, pass `aria-label` or `aria-labelledby`. */
+  legend?: string
+}
+
+const { class: classProp = '', className = '', legend, ...rest } = Astro.props
+const hasLegend = Boolean(legend?.trim()) || Astro.slots.has('legend')
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-choice-list'], classProp, className)
+---
+
+<fieldset
+  class:list={classList}
+  data-slot="choice-list"
+  {...passthrough}
+>
+  {hasLegend && <legend data-slot="choice-list-legend"><slot name="legend">{legend}</slot></legend>}
+  <div data-slot="choice-list-items"><slot /></div>
+</fieldset>

@@ -176,6 +176,15 @@ public final class com/santi020k/lumen/FormComponentsKt {
 	public static final fun LumenToggle (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZZLjava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/santi020k/lumen/FormLayoutComponentsKt {
+	public static final fun LumenChoiceList (Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenFieldSet (Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenFormActions (Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenFormAppearance (Lcom/santi020k/lumen/LumenFieldVariant;Lcom/santi020k/lumen/LumenLabelPlacement;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenFormSection (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun lumenUsesFormLook (Landroidx/compose/runtime/Composer;I)Z
+}
+
 public final class com/santi020k/lumen/IntervalChartComponentsKt {
 	public static final fun LumenHistogram (Ljava/util/List;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartLabels;Lcom/santi020k/lumen/LumenHistogramFrequency;Lcom/santi020k/lumen/LumenChartTone;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 	public static final fun LumenWaterfallChart (Ljava/util/List;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenChartLabels;ZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
@@ -1441,6 +1450,29 @@ public final class com/santi020k/lumen/LumenFieldError {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class com/santi020k/lumen/LumenFieldSetScope {
+	public abstract fun lumenFieldSpan (Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenFieldSpan;)Landroidx/compose/ui/Modifier;
+}
+
+public final class com/santi020k/lumen/LumenFieldSpan : java/lang/Enum {
+	public static final field Full Lcom/santi020k/lumen/LumenFieldSpan;
+	public static final field Half Lcom/santi020k/lumen/LumenFieldSpan;
+	public static final field Third Lcom/santi020k/lumen/LumenFieldSpan;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenFieldSpan;
+	public static fun values ()[Lcom/santi020k/lumen/LumenFieldSpan;
+}
+
+public final class com/santi020k/lumen/LumenFieldVariant : java/lang/Enum {
+	public static final field Filled Lcom/santi020k/lumen/LumenFieldVariant;
+	public static final field Outline Lcom/santi020k/lumen/LumenFieldVariant;
+	public static final field Quiet Lcom/santi020k/lumen/LumenFieldVariant;
+	public static final field Underline Lcom/santi020k/lumen/LumenFieldVariant;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenFieldVariant;
+	public static fun values ()[Lcom/santi020k/lumen/LumenFieldVariant;
+}
+
 public final class com/santi020k/lumen/LumenFloatingActionButtonIntent : java/lang/Enum {
 	public static final field Accent Lcom/santi020k/lumen/LumenFloatingActionButtonIntent;
 	public static final field Brand Lcom/santi020k/lumen/LumenFloatingActionButtonIntent;
@@ -1821,6 +1853,15 @@ public final class com/santi020k/lumen/LumenKanbanMoveInput : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenKanbanMoveInput;
 	public static fun values ()[Lcom/santi020k/lumen/LumenKanbanMoveInput;
+}
+
+public final class com/santi020k/lumen/LumenLabelPlacement : java/lang/Enum {
+	public static final field Inside Lcom/santi020k/lumen/LumenLabelPlacement;
+	public static final field Start Lcom/santi020k/lumen/LumenLabelPlacement;
+	public static final field Top Lcom/santi020k/lumen/LumenLabelPlacement;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenLabelPlacement;
+	public static fun values ()[Lcom/santi020k/lumen/LumenLabelPlacement;
 }
 
 public final class com/santi020k/lumen/LumenListBoxOption {
@@ -2581,8 +2622,10 @@ public final class com/santi020k/lumen/LumenSelectionCardOption {
 }
 
 public final class com/santi020k/lumen/LumenSelectionCardVariant : java/lang/Enum {
+	public static final field Chip Lcom/santi020k/lumen/LumenSelectionCardVariant;
 	public static final field Outline Lcom/santi020k/lumen/LumenSelectionCardVariant;
 	public static final field Soft Lcom/santi020k/lumen/LumenSelectionCardVariant;
+	public static final field Tile Lcom/santi020k/lumen/LumenSelectionCardVariant;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenSelectionCardVariant;
 	public static fun values ()[Lcom/santi020k/lumen/LumenSelectionCardVariant;

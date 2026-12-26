@@ -9,6 +9,7 @@ struct PlaygroundParityExamplesView: View {
             PlaygroundSection("Timer", description: "Countdown and elapsed time with quiet completion feedback.") { TimerParityExample() }
         }
         EverydayParityExamples(matches: matches)
+        FormLayoutParityExamples(matches: matches)
         WorkflowParityExamples(matches: matches)
         UtilityParityExamples(matches: matches)
         if matches("Timeline") {

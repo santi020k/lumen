@@ -500,16 +500,14 @@ public struct LumenPhoneInput: View {
         ) {
             HStack(spacing: 0) {
                 countryButton
-                Rectangle().fill(theme.colors.line).frame(width: 1)
+                LumenFieldAddonDivider()
                 phoneTextField
             }
-            .frame(minHeight: 44, maxHeight: 44)
-            .background(readOnly ? theme.colors.surfaceMuted : theme.colors.surface)
-            .overlay {
-                RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous)
-                    .stroke(borderColor, lineWidth: 1)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: theme.controlRadius, style: .continuous))
+            .modifier(LumenFieldFrame(
+                LumenFieldState(focused: phoneFocused, invalid: effectiveError != nil, readOnly: readOnly,
+                                disabled: !isEnabled),
+                minHeight: 44, fixesHeight: true, horizontalPadding: 0, clips: true, outline: .hairline
+            ))
         }
     }
 
@@ -525,12 +523,14 @@ public struct LumenPhoneInput: View {
                 LumenGlyph(.chevronDown, size: 12, color: theme.colors.inkMuted)
             }
             .foregroundStyle(theme.colors.ink)
+            .modifier(LumenFieldValueInset())
             .frame(minHeight: 44)
-            .padding(.horizontal, LumenSpacing.md)
+            .modifier(LumenFieldEdgeInset(.leading))
+            .padding(.trailing, LumenSpacing.md)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .background(countryHovered && pickerEnabled ? theme.colors.surfaceMuted : Color.clear)
+        .background(countryHovered && pickerEnabled ? theme.colors.surfaceMuted : Color.clear, in: Rectangle())
         .onHover { countryHovered = $0 }
         .disabled(!pickerEnabled)
         .accessibilityLabel(countryButtonAccessibilityLabel)
@@ -538,11 +538,6 @@ public struct LumenPhoneInput: View {
 
     private var countryButtonAccessibilityLabel: String {
         "\(countrySelectorLabel), \(displayValue.country.displayName), \(displayValue.country.callingCode)"
-    }
-
-    private var borderColor: Color {
-        if effectiveError != nil { return theme.colors.danger }
-        return phoneFocused ? theme.colors.brand : theme.colors.line
     }
 
     private var effectiveError: String? {
@@ -618,8 +613,11 @@ public struct LumenPhoneInput: View {
         .focused($phoneFocused)
         .disabled(readOnly)
         .foregroundStyle(theme.colors.ink)
+        .modifier(LumenFieldValueInset())
         .frame(minHeight: 44)
-        .padding(.horizontal, LumenSpacing.md)
+        // The number always sits beside the country, so only its trailing edge follows the look.
+        .padding(.leading, LumenSpacing.md)
+        .modifier(LumenFieldEdgeInset(.trailing))
         .lumenAccessibilityHint(localizedError ?? localizedDescription)
         .accessibilityLabel(numberLabel)
 

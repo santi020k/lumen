@@ -281,12 +281,13 @@ rsx! {
 Groups a label, a control, and its validation message. An invalid field sets `aria-invalid` on its
 control and links the `FieldError` with `aria-describedby`.
 
-| Prop           | Type             | Default | Description                                      |
-| -------------- | ---------------- | ------- | ------------------------------------------------ |
-| `control_id`   | `Option<String>` | `None`  | Id of the control the field labels and validates |
-| `invalid`      | `bool`           | `false` | Marks the field and its control as invalid       |
-| `described_by` | `Option<String>` | `None`  | Extra description ids                            |
-| `glass`        | `Glass`          | `Off`   | Glass intensity                                  |
+| Prop           | Type             | Default | Description                                             |
+| -------------- | ---------------- | ------- | ------------------------------------------------------- |
+| `control_id`   | `Option<String>` | `None`  | Id of the control the field labels and validates        |
+| `invalid`      | `bool`           | `false` | Marks the field and its control as invalid              |
+| `described_by` | `Option<String>` | `None`  | Extra description ids                                   |
+| `glass`        | `Glass`          | `Off`   | Glass intensity                                         |
+| `span`         | `FieldSpan`      | `Full`  | Share of a `FieldGroup` row: `Full`, `Half`, or `Third` |
 
 ```rust
 let mut name = use_signal(String::new);

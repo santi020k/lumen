@@ -718,6 +718,7 @@ words = [
     "focusin",
     "domhandler",
     "domutils",
+    "frameless",
 ]
 
 [files]

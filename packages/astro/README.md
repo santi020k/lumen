@@ -442,6 +442,23 @@ import { ContextNavigation, NativeSelect, NavigationMenu } from '@santi020k/lume
 reset, and no-JavaScript submission. Compose it with `Field`, `Label`, `FieldError`, and
 `ErrorSummary`.
 
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and
+`labelPlacement` (`top`, `inside` or `start`). Another container takes `data-ui-field-variant` and
+`data-ui-label-placement`. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
+rows. None of them needs JavaScript. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).
+
+```astro
+<Form fieldVariant="filled" labelPlacement="inside">
+  <FieldGroup legend="Card details">
+    <Field><Label for="number">Card number</Label><Input id="number" name="number" /></Field>
+    <Field span="half"><Label for="expiry">Expiry</Label><Input id="expiry" name="expiry" /></Field>
+    <Field span="half"><Label for="code">Code</Label><Input id="code" name="code" /></Field>
+  </FieldGroup>
+  <FormActions><Button type="submit">Pay</Button></FormActions>
+</Form>
+```
+
 With `UIPrimitives` mounted, an invalid submit fills each `FieldError` and focuses a visible
 `ErrorSummary` or the first invalid control. The browser's own validation bubble appears only for a
 control whose `FieldError` shows no message, so the two never repeat each other.
@@ -1895,7 +1912,7 @@ import { Icon, RadioCard, RadioGroup } from '@santi020k/lumen-astro'
 ```
 
 Use `CheckboxGroup` and `CheckboxCard` for independent choices. Both cards support `outline`
-(default) and `soft` variants, `disabled`, `required`, `invalid`, and native input attributes.
+(default), `soft`, `tile` (a large icon over the text) and `chip` (a pill for a short label) variants, `disabled`, `required`, `invalid`, and native input attributes.
 Associate an external error with `aria-describedby`. The `class`/`className` styles the card;
 `id`, ARIA and remaining input attributes reach the native input. The named `icon` slot is
 hidden from assistive technology, and the default slot contains non-interactive metadata.

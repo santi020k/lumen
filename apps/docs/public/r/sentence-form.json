@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sentence-form",
+  "type": "registry:block",
+  "title": "sentence-form",
+  "description": "Editable Lumen React composition. Render SentenceForm with your action URL and import the foundation stylesheet once. Validate on the server and return values and errors when the request fails.",
+  "dependencies": ["@santi020k/lumen-react", "react", "react-dom"],
+  "files": [
+    {
+      "path": "src/lumen/sentence-form.css",
+      "target": "src/lumen/sentence-form.css",
+      "type": "registry:file",
+      "content": ".lumen-sentence-form {\n  display: grid;\n  gap: var(--ui-space-xl, 1.5rem);\n  inline-size: min(100%, 44rem);\n  color: hsl(var(--ink));\n  font-family: var(--ui-font);\n}\n\n.lumen-sentence-form > p {\n  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem);\n  line-height: 1.9;\n  margin: 0;\n  text-wrap: pretty;\n}\n\n.lumen-sentence-form > p :is(.ui-input, .ui-select) {\n  display: inline-block;\n  field-sizing: content;\n  font: inherit;\n  line-height: 1.4;\n  inline-size: auto;\n  max-inline-size: 100%;\n  min-block-size: 0;\n  min-inline-size: 7ch;\n  padding-block: 0;\n  vertical-align: baseline;\n}\n\n.lumen-sentence-form .ui-field-error {\n  margin-block-start: var(--ui-space-sm, 0.5rem);\n}\n\n.lumen-sentence-form > .ui-button {\n  justify-self: start;\n}\n\n/* Browsers without content sizing keep a width that fits a typical answer. */\n@supports not (field-sizing: content) {\n  .lumen-sentence-form > p .ui-input {\n    inline-size: 14ch;\n  }\n\n  .lumen-sentence-form > p .ui-input:is([type=\"date\"], [type=\"email\"]) {\n    inline-size: 18ch;\n  }\n}\n"
+    },
+    {
+      "path": "src/lumen/sentence-form.tsx",
+      "target": "src/lumen/sentence-form.tsx",
+      "type": "registry:file",
+      "content": "import { Button, FieldError, Form, Input, NativeSelect } from '@santi020k/lumen-react'\nimport { type ReactNode, useId } from 'react'\n\nimport '@santi020k/lumen-react/styles/components/button.css'\nimport '@santi020k/lumen-react/styles/components/field-error.css'\nimport '@santi020k/lumen-react/styles/components/form.css'\nimport '@santi020k/lumen-react/styles/components/input.css'\nimport '@santi020k/lumen-react/styles/components/native-select.css'\nimport './sentence-form.css'\n\ninterface SentenceFormProps {\n  action: string\n  children?: ReactNode\n  errors?: { email?: string; name?: string }\n  values?: { email?: string; name?: string; project?: string; start?: string }\n}\n\nconst projects = [\n  { label: 'a website', value: 'website' },\n  { label: 'an app', value: 'app' },\n  { label: 'a brand', value: 'brand' }\n]\n\nexport function SentenceForm({ action, children, errors = {}, values = {} }: SentenceFormProps) {\n  const id = useId()\n\n  return (\n    <Form\n      action={action}\n      aria-label=\"Start a project\"\n      className=\"lumen-sentence-form\"\n      fieldVariant=\"underline\"\n      method=\"post\"\n    >\n      <p>\n        Hi, I'm{' '}\n        <Input\n          aria-describedby={errors.name ? `${id}-name-error` : undefined}\n          aria-invalid={errors.name ? true : undefined}\n          aria-label=\"Your name\"\n          autoComplete=\"name\"\n          defaultValue={values.name}\n          name=\"name\"\n          placeholder=\"your name\"\n          required\n        />{' '}\n        and I'd like help with{' '}\n        <NativeSelect\n          aria-label=\"Project type\"\n          defaultValue={values.project ?? 'website'}\n          name=\"project\"\n          options={projects}\n        />\n        .\n      </p>\n      <p>\n        I'd like to start by <Input aria-label=\"Start date\" defaultValue={values.start} name=\"start\" type=\"date\" />. You\n        can reach me at{' '}\n        <Input\n          aria-describedby={errors.email ? `${id}-email-error` : undefined}\n          aria-invalid={errors.email ? true : undefined}\n          aria-label=\"Your email\"\n          autoComplete=\"email\"\n          defaultValue={values.email}\n          name=\"email\"\n          placeholder=\"name@example.com\"\n          required\n          type=\"email\"\n        />\n        .\n      </p>\n      {errors.name && <FieldError id={`${id}-name-error`} message={errors.name} />}\n      {errors.email && <FieldError id={`${id}-email-error`} message={errors.email} />}\n      {children}\n      <Button type=\"submit\">Send request</Button>\n    </Form>\n  )\n}\n"
+    }
+  ]
+}

@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-The 242 reviewed web entries include 137 counterparts, 54 compositions,
-49 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
+The 251 reviewed web entries include 141 counterparts, 56 compositions,
+52 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
 counterparts, ten everyday counterparts, eleven workflow counterparts and eight utility counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
 behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
@@ -103,10 +103,10 @@ or store update is implied by this audit.
 | `ErrorSummary`        | Counterpart     | `error-summary`; host owns validation and moves focus to the field.                                                                                                   |
 | `Eyebrow`             | Composition     | `text` plus host slots/state; no matching standalone export.                                                                                                          |
 | `FeatureGrid`         | Composition     | `card` or `surface` rows in a native grid with consumer-owned icons, titles and links; no matching standalone export.                                                 |
-| `Field`               | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
+| `Field`               | Composition     | `field-group` labels one control; looks and label placement come from its container.                                                                                  |
 | `FieldError`          | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
 | `FloatingBadge`       | Counterpart     | `floating-badge`; host includes the count in the anchor name.                                                                                                         |
-| `Form`                | Composition     | `field-group` plus host slots/state; no matching standalone export.                                                                                                   |
+| `Form`                | Composition     | `field-group` labels each control; a container sets the look; host owns submission.                                                                                   |
 | `FormattedDate`       | Platform / host | Locale-aware platform date formatting.                                                                                                                                |
 | `FormattedNumber`     | Platform / host | Locale-aware platform number, currency and unit formatting with the full currency name in the accessibility label.                                                    |
 | `Graphic`             | Counterpart     | `graphic`                                                                                                                                                             |
@@ -209,6 +209,10 @@ or store update is implied by this audit.
 | `DotStatus`           | Composition     | `spinner` plus host status and icon; no matching standalone export.                                                                                                   |
 | `DotSurface`          | Composition     | `skeleton` plus host status and content; no matching standalone export.                                                                                               |
 | `MotionToggle`        | Platform / host | Page-wide web preference; native apps follow the system reduced-motion setting.                                                                                       |
+| `ChoiceList`          | Counterpart     | `choice-list`; rows of checkbox or radio cards; host owns selection.                                                                                                  |
+| `FieldGroup`          | Counterpart     | `field-set` (`LumenFieldSet`); the native `field-group` is the label around one field.                                                                                |
+| `FormActions`         | Counterpart     | `form-actions`; host places the bar at the bottom edge.                                                                                                               |
+| `FormSection`         | Counterpart     | `form-section`; two columns from 640 units wide.                                                                                                                      |
 | `AnimatedNumber`      | Counterpart     | `animated-number`; host supplies the final value and format.                                                                                                          |
 | `RevealGroup`         | Composition     | `surface` plus host slots/state; no matching standalone export.                                                                                                       |
 | `ScrollReveal`        | Composition     | `surface` plus host slots/state; no matching standalone export.                                                                                                       |

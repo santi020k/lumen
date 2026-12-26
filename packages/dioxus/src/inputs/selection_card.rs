@@ -20,7 +20,7 @@ use crate::form::native_check_indicator;
 use crate::hooks::{use_controllable, use_id_or};
 use crate::overlay::focus_element;
 
-/// Surface style of a [`CheckboxCard`] or [`RadioCard`].
+/// Layout and surface of a [`CheckboxCard`] or [`RadioCard`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum CheckboxCardVariant {
@@ -29,6 +29,11 @@ pub enum CheckboxCardVariant {
     Outline,
     /// A bordered card on the muted surface color.
     Soft,
+    /// A card with its icon stacked over the text and the control in the top corner.
+    Tile,
+    /// A compact pill for a label and an icon. Its fill shows the selection instead of the
+    /// control, which stays focusable and exposed to assistive technology.
+    Chip,
 }
 
 impl CheckboxCardVariant {
@@ -36,11 +41,13 @@ impl CheckboxCardVariant {
         match self {
             Self::Outline => "ui-selection-card--outline",
             Self::Soft => "ui-selection-card--soft",
+            Self::Tile => "ui-selection-card--tile",
+            Self::Chip => "ui-selection-card--chip",
         }
     }
 }
 
-/// Surface style of a [`RadioCard`]; the same type as [`CheckboxCardVariant`].
+/// Layout and surface of a [`RadioCard`]; the same type as [`CheckboxCardVariant`].
 pub type RadioCardVariant = CheckboxCardVariant;
 
 /// Props for [`CheckboxCard`] and [`RadioCard`].
@@ -54,7 +61,7 @@ pub struct CheckboxCardProps {
     pub description: Option<String>,
     /// Decorative content before the text, hidden from assistive technology.
     pub icon: Option<Element>,
-    /// Surface style.
+    /// Layout and surface.
     #[props(default)]
     pub variant: CheckboxCardVariant,
     /// Marks the choice as invalid (`aria-invalid="true"`).

@@ -3,12 +3,23 @@ import {
   LumenButton,
   LumenCheckboxCard,
   LumenCheckboxGroup,
+  LumenChoiceList,
   LumenDescriptions,
+  LumenFieldGroup,
+  LumenFieldSet,
+  LumenFieldSetItem,
+  type LumenFieldVariant,
+  LumenFormActions,
+  LumenFormAppearance,
+  LumenFormSection,
+  type LumenLabelPlacement,
   LumenPopover,
   LumenRadioCardGroup,
+  LumenSegmentedControl,
   LumenStatusDot,
   LumenTagGroup,
   LumenText,
+  LumenTextField,
   LumenToggleButton,
   LumenToggleGroup
 } from '@santi020k/lumen-react-native'
@@ -125,6 +136,130 @@ export const RadioCardParityExample = (): ReactElement => {
         { value: 'same-day', label: 'Same day', disabled: true }
       ]}
     />
+  )
+}
+export const FieldSetParityExample = (): ReactElement => {
+  const [street, setStreet] = useState('221B Baker Street')
+  const [city, setCity] = useState('London')
+  const [postcode, setPostcode] = useState('')
+  return (
+    <LumenFieldSet testID="field-set-parity-example" legend="Delivery address">
+      <LumenFieldGroup label="Street">
+        <LumenTextField accessibilityLabel="Street" value={street} onChangeText={setStreet} />
+      </LumenFieldGroup>
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="City">
+          <LumenTextField accessibilityLabel="City" value={city} onChangeText={setCity} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="Postcode">
+          <LumenTextField accessibilityLabel="Postcode" value={postcode} onChangeText={setPostcode} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+    </LumenFieldSet>
+  )
+}
+
+const fieldLooks: { label: string; value: LumenFieldVariant }[] = [
+  { label: 'Outline', value: 'outline' },
+  { label: 'Filled', value: 'filled' },
+  { label: 'Underline', value: 'underline' },
+  { label: 'Quiet', value: 'quiet' }
+]
+const labelPlacements: { label: string; value: LumenLabelPlacement }[] = [
+  { label: 'Top', value: 'top' },
+  { label: 'Inside', value: 'inside' },
+  { label: 'Start', value: 'start' }
+]
+export const FormSectionParityExample = (): ReactElement => {
+  const [look, setLook] = useState<LumenFieldVariant>('filled')
+  const [placement, setPlacement] = useState<LumenLabelPlacement>('inside')
+  const [email, setEmail] = useState('')
+  const [street, setStreet] = useState('221B Baker Street')
+  return (
+    <View testID="form-section-parity-example" style={{ gap: 12 }}>
+      <LumenSegmentedControl
+        label="Field look"
+        options={fieldLooks}
+        value={look}
+        onValueChange={value => {
+          setLook(fieldLooks.find(option => option.value === value)?.value ?? 'outline')
+        }}
+      />
+      <LumenSegmentedControl
+        label="Label position"
+        options={labelPlacements}
+        value={placement}
+        onValueChange={value => {
+          setPlacement(labelPlacements.find(option => option.value === value)?.value ?? 'top')
+        }}
+      />
+      <LumenFormAppearance fieldVariant={look} labelPlacement={placement}>
+        <LumenFormSection title="Contact" description="We only use this for order updates.">
+          <LumenFieldGroup label="Email">
+            <LumenTextField accessibilityLabel="Email" value={email} onChangeText={setEmail} />
+          </LumenFieldGroup>
+        </LumenFormSection>
+        <LumenFormSection title="Address" divider={false}>
+          <LumenFieldGroup label="Street">
+            <LumenTextField accessibilityLabel="Street" value={street} onChangeText={setStreet} />
+          </LumenFieldGroup>
+        </LumenFormSection>
+      </LumenFormAppearance>
+    </View>
+  )
+}
+export const FormActionsParityExample = (): ReactElement => {
+  const [status, setStatus] = useState('Unsaved changes')
+  return (
+    <LumenFormActions testID="form-actions-parity-example" status={status}>
+      <LumenButton
+        intent="quiet"
+        onPress={() => {
+          setStatus('')
+        }}
+      >
+        Reset
+      </LumenButton>
+      <LumenButton
+        onPress={() => {
+          setStatus('Saved')
+        }}
+      >
+        Save
+      </LumenButton>
+    </LumenFormActions>
+  )
+}
+export const ChoiceListParityExample = (): ReactElement => {
+  const [speed, setSpeed] = useState('standard')
+  const [gift, setGift] = useState(false)
+  const [receipt, setReceipt] = useState(true)
+  return (
+    <View testID="choice-list-parity-example" style={{ gap: 24 }}>
+      <LumenChoiceList legend="Delivery speed">
+        <LumenRadioCardGroup
+          label="Delivery speed"
+          value={speed}
+          onValueChange={setSpeed}
+          options={[
+            { value: 'standard', label: 'Standard', description: 'Three to five days' },
+            { value: 'express', label: 'Express', description: 'The next working day' },
+            { value: 'pickup', label: 'Pickup', description: 'Not available here', disabled: true }
+          ]}
+        />
+      </LumenChoiceList>
+      <LumenChoiceList legend="Extras">
+        <LumenCheckboxCard
+          label="Gift wrap"
+          description="Wrapped in recycled paper."
+          checked={gift}
+          onCheckedChange={setGift}
+        />
+        <LumenCheckboxCard label="Email receipt" checked={receipt} onCheckedChange={setReceipt} />
+      </LumenChoiceList>
+    </View>
   )
 }
 export const TagGroupParityExample = (): ReactElement => {

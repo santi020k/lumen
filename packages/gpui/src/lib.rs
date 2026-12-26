@@ -21,6 +21,8 @@
 //!   [`Card`], [`Segmented`], [`DropdownMenu`], [`Empty`], [`Alert`], [`Progress`], [`SidebarItem`],
 //!   [`StatusDot`], [`Eyebrow`], [`Kbd`], [`Tree`]) follow the contracts of the Lumen components of the
 //!   same names.
+//! - [`LumenFieldVariant`] changes how an [`Input`] draws its frame. [`LumenFieldSet`] joins related
+//!   fields in one frame, and [`LumenFormSection`] and [`LumenFormActions`] lay out the form.
 //!
 //! ```no_run
 //! use gpui_kit::{
@@ -80,8 +82,9 @@ pub use components::{
     CardDensity, CardVariant, ChangeMarker, ChangeMinimap, CodeDiff, CodeDiffRow, CodeDiffState,
     ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow, Filmstrip,
     FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent, InputState, Kbd,
-    Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot, StatusDotTone,
-    StepNavigation, Switch, Tree, TreeNode,
+    LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant, LumenFormActions,
+    LumenFormSection, Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot,
+    StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
 };
 #[cfg(feature = "icons")]
 pub use icon::LumenIcon;
@@ -175,8 +178,9 @@ pub mod prelude {
         Card, CardDensity, CardVariant, ChangeMarker, ChangeMinimap, CodeDiff, CodeDiffRow,
         CodeDiffState, ControlSize, DropdownMenu, DropdownMenuItem, Empty, EmptyVariant, Eyebrow,
         Filmstrip, FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent,
-        InputState, Kbd, Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot,
-        StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
+        InputState, Kbd, LumenFieldSet, LumenFieldSetItem, LumenFieldSpan, LumenFieldVariant,
+        LumenFormActions, LumenFormSection, Progress, Segmented, SelectOption, SidebarItem,
+        Spinner, StatusDot, StatusDotTone, StepNavigation, Switch, Tree, TreeNode,
     };
     pub use crate::{
         ApprovalCard, ApprovalCardResponse, ApprovalCardResponseDetail, ApprovalCardStatus,

@@ -4,6 +4,13 @@ All notable changes to `lumen-gpui` are documented in this file.
 
 `lumen-gpui` shares the Lumen major version and follows semantic versioning within it.
 
+## Unreleased
+
+- Added `field_variant` to `Input` with the `Filled`, `Underline` and `Quiet` looks of
+  `LumenFieldVariant`, and `invalid` to mark a value as invalid. The default look is unchanged.
+- Added `LumenFieldSet` for related inputs in one frame, `LumenFormSection` for a title beside its
+  fields and `LumenFormActions` for the closing row of a form.
+
 ## 7.0.0
 
 - Upgraded to `gpui-kit` 1.0 and Zed's `gpui` 0.3. Open windows with

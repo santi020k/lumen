@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react'
 import { Platform, Pressable, type PressableProps, Text, type TextProps, View, type ViewProps } from 'react-native'
 
+import { useLumenFieldCellInset } from './field-frame-hook.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import {
   lumenListBoxMetrics,
@@ -21,9 +22,10 @@ export interface LumenListBoxPanelProps extends Pick<ViewProps, 'accessibilityLa
  */
 export const LumenListBoxPanel = ({ children, style, ...props }: LumenListBoxPanelProps): ReactElement => {
   const theme = useLumenTheme()
+  const inset = useLumenFieldCellInset()
 
   return (
-    <View {...props} style={[resolveLumenListBoxSurfaceStyle(theme), style]}>
+    <View {...props} style={[resolveLumenListBoxSurfaceStyle(theme), inset, style]}>
       {children}
     </View>
   )

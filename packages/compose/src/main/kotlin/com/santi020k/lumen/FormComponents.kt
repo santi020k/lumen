@@ -363,14 +363,28 @@ private fun LumenDateFieldLayout(
     enabled: Boolean
 ) {
     val colors = LocalLumenTheme.current.colors
+    val look = lumenFieldLook()
+    val cell = rememberLumenFieldCell(look)
+    val supportingText = errorMessage ?: description
 
-    Column(
-        modifier = modifier.semantics {
+    LumenTriggerFieldStack(
+        label = label,
+        look = look,
+        modifier = modifier.lumenFieldCell(cell).semantics {
             if (errorMessage != null) error(errorMessage)
         },
-        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+        below = if (supportingText == null) {
+            null
+        } else {
+            {
+                Text(
+                    text = supportingText,
+                    color = if (errorMessage == null) colors.inkMuted else lumenStatusTextColor(colors.danger),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
     ) {
-        LumenFieldLabel(label)
         LumenFieldTrigger(
             text = value,
             trailingIcon = LumenChromeIcons.Calendar,
@@ -378,21 +392,14 @@ private fun LumenDateFieldLayout(
             expanded = expanded,
             enabled = enabled,
             invalid = errorMessage != null,
+            labelInside = look.labelInside,
+            cell = cell,
             onClick = onClick,
             modifier = Modifier.semantics {
                 contentDescription = "$label: $value"
                 if (errorMessage != null) error(errorMessage)
             }
         )
-        val supportingText = errorMessage ?: description
-
-        if (supportingText != null) {
-            Text(
-                text = supportingText,
-                color = if (errorMessage == null) colors.inkMuted else lumenStatusTextColor(colors.danger),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
     }
 }
 

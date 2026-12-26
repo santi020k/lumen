@@ -50,6 +50,26 @@ focus treatment does not replace public Link or ButtonLink geometry.
 for visible state presentation. `Code` also exposes its documented color variables, including `--ui-code-bg`, `--ui-code-border`,
 `--ui-code-copy-bg`, `--ui-code-fg`, `--ui-code-header-bg`, and `--ui-code-muted`.
 
+## Form fields
+
+Inputs, text areas, selects, date and phone fields, input groups and the other framed controls read
+these variables. Set them on a form or any container to give its fields your own look. They take
+precedence over [`fieldVariant`](form-controls.md#form-looks), which sets theme-aware defaults. Focus
+and error colors keep working unless you replace them.
+
+| Property                  | Styles                                                         |
+| ------------------------- | -------------------------------------------------------------- |
+| `--ui-field-bg`           | Field background                                               |
+| `--ui-field-border-color` | Border at rest. Keep at least 3:1 contrast with the background |
+| `--ui-field-border-width` | Border width, one value or four                                |
+| `--ui-field-focus-shadow` | Focus ring. Keep it clearly visible in both color schemes      |
+| `--ui-field-padding`      | Space at the start and end of the field                        |
+| `--ui-field-radius`       | Corner radius                                                  |
+| `--ui-field-shadow`       | Shadow at rest                                                 |
+
+The layout components have their own: `--ui-field-group-border-color`, `--ui-field-group-radius`,
+`--ui-form-section-padding`, `--ui-form-actions-background` and `--ui-choice-list-radius`.
+
 ## Type and rhythm
 
 Component text reads its size from a shared type scale, so one override changes a role wherever

@@ -10,6 +10,8 @@ import { Fragment, type ReactElement, useState } from 'react'
 import { Platform, ScrollView, Text, type TextInputProps, type TextStyle, View } from 'react-native'
 
 import { LumenFieldGroup } from './additional-components.js'
+import { LumenUnframedField } from './field-layout.js'
+import { useLumenFieldAppearance, useLumenFieldCell, useLumenInsideLabels } from './form-appearance-context.js'
 import { LumenAccessoryTextField, LumenButton, LumenTextField } from './foundation-primitives.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
@@ -19,6 +21,7 @@ import {
   lumenOTPMetrics,
   resolveLumenOTPActiveIndex,
   resolveLumenOTPCellAppearance,
+  resolveLumenOTPCellLook,
   resolveLumenOTPGroups
 } from './otp-recipes.js'
 import { resolveLumenControlBorderWidth, resolveLumenFontFamilyStyle, withLumenAlpha } from './recipes.js'
@@ -159,6 +162,7 @@ interface OTPCellProps {
 
 const OTPCell = ({ active, character, disabled, invalid }: OTPCellProps): ReactElement => {
   const theme = useLumenTheme()
+  const { fieldVariant } = useLumenFieldAppearance()
   const appearance = resolveLumenOTPCellAppearance(theme, { active, disabled, invalid })
 
   return (
@@ -175,7 +179,8 @@ const OTPCell = ({ active, character, disabled, invalid }: OTPCellProps): ReactE
         maxWidth: lumenOTPMetrics.cellMaxWidth,
         minHeight: lumenOTPMetrics.cellMinHeight,
         minWidth: 0,
-        opacity: appearance.opacity
+        opacity: appearance.opacity,
+        ...resolveLumenOTPCellLook(theme, { active, disabled, invalid }, fieldVariant)
       }}
     >
       <Text
@@ -283,42 +288,45 @@ export const LumenInputOTP = ({
           masked={masked}
           value={value}
         />
-        <LumenTextField
-          {...(ref ? { ref } : {})}
-          {...props}
-          {...fieldEditableProps(enabled, readOnly)}
-          accessibilityHint={accessibilityHint ?? lengthLabel(length)}
-          autoComplete="one-time-code"
-          autoCorrect={false}
-          caretHidden
-          keyboardType="number-pad"
-          onBlur={event => {
-            setFocused(false)
+        {/* The cells draw the look, so the invisible input keeps none of it and the label stays on top. */}
+        <LumenUnframedField>
+          <LumenTextField
+            {...(ref ? { ref } : {})}
+            {...props}
+            {...fieldEditableProps(enabled, readOnly)}
+            accessibilityHint={accessibilityHint ?? lengthLabel(length)}
+            autoComplete="one-time-code"
+            autoCorrect={false}
+            caretHidden
+            keyboardType="number-pad"
+            onBlur={event => {
+              setFocused(false)
 
-            onBlur?.(event)
-          }}
-          onChangeText={proposal => {
-            if (!editable) return
+              onBlur?.(event)
+            }}
+            onChangeText={proposal => {
+              if (!editable) return
 
-            const normalized = normalizeLumenNumericOTP(proposal, length)
+              const normalized = normalizeLumenNumericOTP(proposal, length)
 
-            if (normalized === null || normalized === value) return
+              if (normalized === null || normalized === value) return
 
-            onValueChange(normalized)
+              onValueChange(normalized)
 
-            if (normalized.length === length) onComplete?.(normalized)
-          }}
-          onFocus={event => {
-            setFocused(true)
+              if (normalized.length === length) onComplete?.(normalized)
+            }}
+            onFocus={event => {
+              setFocused(true)
 
-            onFocus?.(event)
-          }}
-          secureTextEntry={masked}
-          selectionColor="transparent"
-          style={hiddenOTPInputStyle}
-          textContentType="oneTimeCode"
-          value={value}
-        />
+              onFocus?.(event)
+            }}
+            secureTextEntry={masked}
+            selectionColor="transparent"
+            style={hiddenOTPInputStyle}
+            textContentType="oneTimeCode"
+            value={value}
+          />
+        </LumenUnframedField>
       </View>
     </LumenFieldGroup>
   )
@@ -388,6 +396,9 @@ export const LumenNumberField = ({
   ...props
 }: LumenNumberFieldProps): ReactElement => {
   const theme = useLumenTheme()
+  const grouped = useLumenFieldCell() !== null
+  // The step actions keep their size, so they center on a field made taller by its inside label.
+  const alignItems = useLumenInsideLabels() ? 'center' : 'stretch'
   const options = numberOptions(locale, max, min, step)
   const labels = numberLabels(decrementLabel, incrementLabel, invalidNumberLabel, outOfRangeLabel)
   const draft = parseLumenDecimalDraft(value, locale)
@@ -415,7 +426,14 @@ export const LumenNumberField = ({
     <LumenFieldGroup {...fieldGroupProps(label, description, message)}>
       {/* The bordered minus and plus actions sit in the field row at the field height, like the web
           number field; the step labels stay their accessible names. */}
-      <View style={{ alignItems: 'stretch', flexDirection: 'row', gap: theme.spacing.xs }}>
+      <View
+        style={{
+          alignItems,
+          flexDirection: 'row',
+          gap: theme.spacing.xs,
+          ...(grouped && showStepper ? { paddingEnd: theme.spacing.sm } : {})
+        }}
+      >
         <View style={{ flex: 1, minWidth: 0 }}>
           <LumenTextField
             {...(ref ? { ref } : {})}

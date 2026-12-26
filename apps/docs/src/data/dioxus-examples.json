@@ -443,6 +443,10 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut product = use_signal(|| true);\n\n    rsx! {\n        CheckboxGroup { legend: \"Notifications\",\n            CheckboxGroupItem {\n                checked: product(),\n                name: \"alerts\",\n                onchange: move |next| product.set(next),\n                value: \"product\",\n                \"Product alerts\"\n            }\n            CheckboxGroupItem { name: \"alerts\", value: \"billing\", \"Billing updates\" }\n        }\n    }\n}",
     "group": "inputs"
   },
+  "ChoiceList": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut delivery = use_signal(|| \"standard\".to_string());\n\n    rsx! {\n        RadioGroup {\n            name: \"delivery\",\n            on_value_change: move |next| delivery.set(next),\n            value: delivery(),\n            ChoiceList { legend: \"Delivery\",\n                RadioCard { description: \"4 to 6 business days\", label: \"Standard\", value: \"standard\" }\n                RadioCard { description: \"Next business day\", label: \"Express\", value: \"express\" }\n            }\n        }\n    }\n}",
+    "group": "inputs"
+  },
   "Combobox": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut framework = use_signal(String::new);\n\n    rsx! {\n        Combobox {\n            label: \"Framework\",\n            list: \"frameworks\",\n            name: \"framework\",\n            options: vec![\n                \"Astro\".into(),\n                \"Dioxus\".into(),\n                SelectOption::from(\"Svelte\").disabled(true),\n                \"Web Components\".into(),\n            ],\n            value: framework(),\n            on_value_change: move |value: String| framework.set(value),\n        }\n    }\n}",
     "group": "inputs"
@@ -451,8 +455,20 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let errors = FormErrors::from(vec![\n        FormFieldError::new(\"email\", \"Enter an email address.\").control_id(\"email\"),\n    ]);\n\n    rsx! {\n        ErrorSummary { errors, id: \"sign-up-errors\" }\n    }\n}",
     "group": "inputs"
   },
+  "FieldGroup": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        FieldGroup { legend: \"Card details\",\n            Field { control_id: \"card-number\",\n                Label { r#for: \"card-number\", \"Card number\" }\n                Input { id: \"card-number\", inputmode: \"numeric\", name: \"number\" }\n            }\n            Field { control_id: \"card-expiry\", span: FieldSpan::Half,\n                Label { r#for: \"card-expiry\", \"Expiry\" }\n                Input { id: \"card-expiry\", name: \"expiry\", placeholder: \"MM/YY\" }\n            }\n            Field { control_id: \"card-code\", span: FieldSpan::Half,\n                Label { r#for: \"card-code\", \"Security code\" }\n                Input { id: \"card-code\", inputmode: \"numeric\", name: \"code\" }\n            }\n        }\n    }\n}",
+    "group": "inputs"
+  },
   "Form": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(|| FormStatus::Idle);\n\n    rsx! {\n        Form {\n            onsubmit: move |event: FormEvent| {\n                event.prevent_default();\n                status.set(FormStatus::Success);\n            },\n            status: status(),\n            PasswordField { name: \"password\" }\n            Button { r#type: \"submit\", \"Save\" }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "FormActions": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut dirty = use_signal(|| false);\n\n    rsx! {\n        Form { oninput: move |_| dirty.set(true),\n            Field { control_id: \"nickname\",\n                Label { r#for: \"nickname\", \"Nickname\" }\n                Input { id: \"nickname\", name: \"nickname\" }\n            }\n            FormActions { status: if dirty() { \"Unsaved changes\" } else { \"\" }, sticky: true,\n                Button { r#type: \"reset\", variant: ButtonVariant::Ghost, \"Discard\" }\n                Button { r#type: \"submit\", \"Save changes\" }\n            }\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "FormSection": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        FormSection {\n            description: \"People see this on your public page.\",\n            title: \"Profile\",\n            Field { control_id: \"display-name\",\n                Label { r#for: \"display-name\", \"Display name\" }\n                Input { id: \"display-name\", name: \"display_name\" }\n            }\n        }\n    }\n}",
     "group": "inputs"
   },
   "InlineEdit": {

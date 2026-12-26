@@ -142,7 +142,7 @@
     {
       "id": "field-group",
       "tier": "shared",
-      "contract": "Label, description, required state, control content, and validation message",
+      "contract": "Label, description, required state, control content, and validation message, with the label above, inside, or beside the control",
       "accessibility": "Keeps child control semantics independent, presents readable field context, and announces validation updates",
       "symbols": {
         "reactNative": "LumenFieldGroup",
@@ -1514,7 +1514,7 @@
     {
       "id": "checkbox-card",
       "tier": "shared",
-      "contract": "Checkbox presented as a selectable card with label, description, and optional icon",
+      "contract": "Checkbox presented as a selectable card, tile, or chip with label, description, and optional icon",
       "accessibility": "The whole card toggles with checkbox semantics and reads its description as the hint",
       "symbols": {
         "arkUI": "LumenCheckboxCard",
@@ -1526,13 +1526,61 @@
     {
       "id": "radio-card",
       "tier": "shared",
-      "contract": "Single choice from options presented as selectable cards",
+      "contract": "Single choice from options presented as selectable cards, tiles, or chips",
       "accessibility": "Named radio group whose cards expose selected state and position",
       "symbols": {
         "arkUI": "LumenRadioCardGroup",
         "reactNative": "LumenRadioCardGroup",
         "swiftUI": "LumenRadioCardGroup",
         "compose": "LumenRadioCardGroup"
+      }
+    },
+    {
+      "id": "field-set",
+      "tier": "shared",
+      "contract": "Related fields joined in one frame, each taking a full, half, or third of a row",
+      "accessibility": "Group named by its legend; every field keeps its own name, focus indicator, and error",
+      "symbols": {
+        "reactNative": "LumenFieldSet",
+        "swiftUI": "LumenFieldSet",
+        "compose": "LumenFieldSet",
+        "arkUI": "LumenFieldSet"
+      }
+    },
+    {
+      "id": "form-section",
+      "tier": "shared",
+      "contract": "Titled part of a form with its text beside the fields when there is room and above them otherwise",
+      "accessibility": "Group named by its title, which is a heading where the platform has a heading role",
+      "symbols": {
+        "reactNative": "LumenFormSection",
+        "swiftUI": "LumenFormSection",
+        "compose": "LumenFormSection",
+        "arkUI": "LumenFormSection"
+      }
+    },
+    {
+      "id": "form-actions",
+      "tier": "shared",
+      "contract": "Closing buttons of a form with an optional status and a bar appearance for the bottom edge",
+      "accessibility": "Announces status changes politely and keeps buttons in reading order",
+      "symbols": {
+        "reactNative": "LumenFormActions",
+        "swiftUI": "LumenFormActions",
+        "compose": "LumenFormActions",
+        "arkUI": "LumenFormActions"
+      }
+    },
+    {
+      "id": "choice-list",
+      "tier": "shared",
+      "contract": "Checkbox and radio cards as rows in one frame with the indicator at the end of each row",
+      "accessibility": "Group named by its legend; each row keeps its checkbox or radio semantics",
+      "symbols": {
+        "reactNative": "LumenChoiceList",
+        "swiftUI": "LumenChoiceList",
+        "compose": "LumenChoiceList",
+        "arkUI": "LumenChoiceList"
       }
     },
     {

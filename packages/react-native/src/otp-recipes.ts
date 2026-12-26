@@ -1,5 +1,7 @@
-import type { BoxShadowValue } from 'react-native'
+import type { LumenFieldVariant } from '@santi020k/lumen-core/form-appearance'
+import type { BoxShadowValue, ViewStyle } from 'react-native'
 
+import { resolveLumenFieldEdge, resolveLumenFieldFill } from './form-look-recipes.js'
 import { mixLumenColors, withLumenAlpha } from './recipes.js'
 import type { LumenTheme } from './theme.js'
 import { lumenColorMix, lumenControlMetrics } from './tokens.generated.js'
@@ -16,6 +18,8 @@ export const lumenOTPMetrics = {
   dashOpacity: 0.6,
   dashWidth: 8,
   digitSize: 18,
+  /** Bottom line of a cell in the underline look. */
+  lineWidth: 1.5,
   restingShadowOpacity: 0.05
 } as const
 
@@ -83,5 +87,37 @@ export const resolveLumenOTPCellAppearance = (theme: LumenTheme, state: LumenOTP
       { blurRadius: 2, color: withLumenAlpha(colors.ink, lumenOTPMetrics.restingShadowOpacity), offsetX: 0, offsetY: 1 }
     ],
     opacity
+  }
+}
+
+/**
+ * What a form look changes on a cell. An empty cell shows nothing but its edge, so every look keeps one: a full
+ * edge for `filled` and `quiet`, and a line for `underline`.
+ */
+export const resolveLumenOTPCellLook = (
+  theme: LumenTheme,
+  state: LumenOTPCellState,
+  variant: LumenFieldVariant
+): ViewStyle | null => {
+  if (variant === 'outline') return null
+
+  const { colors } = theme
+
+  const edge: ViewStyle =
+    state.active || state.invalid ? {} : { borderColor: resolveLumenFieldEdge(colors), boxShadow: [] }
+
+  if (variant === 'filled') return { ...edge, backgroundColor: resolveLumenFieldFill(colors) }
+
+  if (variant === 'quiet') return { ...edge, backgroundColor: 'transparent' }
+
+  return {
+    ...edge,
+    backgroundColor: 'transparent',
+    borderBottomWidth: lumenOTPMetrics.lineWidth,
+    borderRadius: 0,
+    borderWidth: 0,
+    boxShadow: state.active
+      ? [{ blurRadius: 0, color: colors.brand, offsetX: 0, offsetY: lumenOTPMetrics.lineWidth, spreadDistance: 0 }]
+      : []
   }
 }
