@@ -98,13 +98,25 @@ export const encodeScenes = (scenes: readonly StudioScene[]) => {
   return `#${params.toString()}`
 }
 
-export const decodeScenes = (hash: string) => {
-  const params = new URLSearchParams(hash.slice(0, 590000).replace(/^#/u, ''))
+const sceneParams = (source: string) => new URLSearchParams(source.slice(0, 590000).replace(/^#/u, ''))
+
+const readScenes = (params: URLSearchParams) => {
   const scenes = [readScene(params)]
   for (const value of params.getAll('next').slice(0, maxStudioScenes - 1)) {
     if (value.startsWith('mode=')) scenes.push(readScene(new URLSearchParams(value.slice(0, 85000))))
   }
   return scenes
+}
+
+export const decodeScenes = (hash: string) => readScenes(sceneParams(hash))
+
+/** Only links to public presets use the query string. User scenes stay in the URL fragment. */
+export const presetHref = (hash: string) => `/dots?${hash.startsWith('#') ? hash.slice(1) : hash}`
+
+export const decodePresetQuery = (pathname: string, search: string) => {
+  if (pathname !== '/dots' && pathname !== '/dots/') return
+  const params = sceneParams(search)
+  return params.has('mode') ? readScenes(params) : undefined
 }
 
 export const sceneTitle = (scene: StudioScene) => {

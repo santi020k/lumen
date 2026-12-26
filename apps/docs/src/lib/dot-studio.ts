@@ -15,6 +15,7 @@ import {
   normalizeDotComposition
 } from '@santi020k/lumen-core/dot-studio'
 import {
+  decodePresetQuery,
   decodeScenes,
   encodeScenes,
   maxStudioScenes,
@@ -87,7 +88,9 @@ export const initDotStudio = () => {
     error.hidden = !message
     error.textContent = message
   }
-  const click = (selector: string, action: () => void) => { button(selector).addEventListener('click', action, { signal }); }
+  const click = (selector: string, action: () => void) => {
+    button(selector).addEventListener('click', action, { signal })
+  }
   const output = (id: string, text: string) => {
     find(`output[for="${id}"]`).textContent = text
   }
@@ -550,7 +553,8 @@ export const initDotStudio = () => {
     { signal }
   )
   const initial = root.dataset.initialScenes
-  const startingScenes = () => (initial ? decodeScenes(initial) : [initialScene()])
+  const startingScenes = () =>
+    initial ? decodeScenes(initial) : (decodePresetQuery(location.pathname, location.search) ?? [initialScene()])
   const readHash = () => {
     if (initial && !location.hash.startsWith('#mode=') && root.dataset.initialized) return
     root.dataset.initialized = 'true'
@@ -852,7 +856,9 @@ export const initDotStudio = () => {
   const handle = button('[data-handle]')
   let top = 0,
     size = 0
-  const resize = (value: number) => { stage.style.setProperty('--preview-height', `${Math.max(208, Math.min(innerHeight * 0.73, value))}px`); }
+  const resize = (value: number) => {
+    stage.style.setProperty('--preview-height', `${Math.max(208, Math.min(innerHeight * 0.73, value))}px`)
+  }
   handle.addEventListener(
     'pointerdown',
     event => {

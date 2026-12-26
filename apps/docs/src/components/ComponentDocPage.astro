@@ -23,7 +23,7 @@ import { iconSnippet, threadSnippet } from '../data/snippets/interactions'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { componentOutline } from '../lib/component-outline'
 import { getWebComponentMetadata } from '../lib/component-seo'
-import { encodeScenes } from '../lib/dot-studio-scenes'
+import { encodeScenes, presetHref } from '../lib/dot-studio-scenes'
 import { createExampleLookup, type LiveExamples } from '../lib/examples'
 import { toSlug } from '../lib/routes'
 import { buildSnippets } from '../lib/snippets'
@@ -271,7 +271,7 @@ undefined}
       </div>
     </header>
 
-    {studioLink && <p><Link href={`/dots${studioLink}`}>Remix in Studio ↗</Link></p>}
+    {studioLink && <p><Link href={presetHref(studioLink)}>Remix in Studio ↗</Link></p>}
     {component.name === 'DotField' && <p><Link href="/docs/motion-playground#dots">Open the dot playground</Link> to adjust pattern, density, color, speed and pointer interaction.</p>}
     {component.name === 'WorldMap' && <p>Explore <Link href="/docs/web/world-map">navigation guidance</Link> and <Link href="/docs/web/world-map/destinations">regional destination examples</Link>.</p>}
     {chartGuide && (

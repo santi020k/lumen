@@ -3675,17 +3675,13 @@ const reactDataTableBody = `<DataTable
   selectable
 />`
 
-// Live examples may mount docs-only Astro components. Their copyable code uses the public starter instead.
-const publicStarters: Partial<Record<string, () => string>> = { Icon: () => iconSnippet() }
-
-const importsPrivateModule = (frontmatter: string): boolean =>
-  frontmatter
-    .split('\n')
-    .some(line => line.trimStart().startsWith('import ') && (line.includes(" from '.") || line.includes(' from ".')))
-
-export const buildSnippets = (name: string, example: string, options: BuildSnippetsOptions = {}): FrameworkSnippet[] => {
-  const starter = importsPrivateModule(splitExample(example).frontmatter) ? publicStarters[name] : undefined
-  const raw = starter?.() ?? example
+export const buildSnippets = (
+  name: string,
+  example: string,
+  options: BuildSnippetsOptions = {}
+): FrameworkSnippet[] => {
+  // The playground belongs to the live preview. Copied examples use the public components.
+  const raw = name === 'Icon' && example.includes('LivingIconsPlayground') ? iconSnippet() : example
   const { body, frontmatter } = splitExample(raw)
   // Only the Astro render-prop examples need hand-written adapters. Keep ordinary form markup intact.
   const translateForm = (name === 'Field' || name === 'Form') && !/<Field\b[^>]*>\s*\{\s*\([^)]*\)\s*=>/u.test(body)

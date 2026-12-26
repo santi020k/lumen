@@ -1,7 +1,15 @@
 import { createLumenDotDrawingPath as studioPath } from '@santi020k/lumen-core'
 import { expect, test } from 'vitest'
 import { studioCode } from './dot-studio.js'
-import { decodeScenes, encodeScenes, maxStudioScenes, readScene, sceneSnapshot } from './dot-studio-scenes.js'
+import {
+  decodePresetQuery,
+  decodeScenes,
+  encodeScenes,
+  maxStudioScenes,
+  presetHref,
+  readScene,
+  sceneSnapshot
+} from './dot-studio-scenes.js'
 
 import { motionScenes, projectFor, sceneFromArt } from './studio-presets.js'
 
@@ -71,6 +79,23 @@ test('the six-scene preset, keys, text and sampled sources survive a project rou
   for (const sequence of [scenes, motionScenes()]) {
     expect(projectFor(decodeScenes(encodeScenes(sequence)))).toEqual(projectFor(sequence))
   }
+})
+
+test('curated preset links use the query string and load only on the studio route', () => {
+  expect(presetHref('#mode=field&pattern=knot')).toBe('/dots?mode=field&pattern=knot')
+  const sequence = encodeScenes(motionScenes())
+  const href = presetHref(sequence)
+  expect(href).not.toContain('#')
+  const url = new URL(href, 'https://lumen.test')
+  expect(decodePresetQuery(url.pathname, url.search)).toEqual(decodeScenes(sequence))
+  expect(decodePresetQuery('/dots/', '?mode=text&word=hola')?.[0]?.word).toBe('hola')
+  expect(decodePresetQuery('/dots', '?utm_source=docs')).toBeUndefined()
+  expect(decodePresetQuery('/dots', '')).toBeUndefined()
+  expect(decodePresetQuery('/playground', '?mode=text')).toBeUndefined()
+  expect(decodePresetQuery('/dots/embed', '?mode=text')).toBeUndefined()
+  expect(decodePresetQuery('/dots', `?mode=draw&duration=Infinity${'&next=mode%3Dtext'.repeat(100000)}`)).toHaveLength(
+    maxStudioScenes
+  )
 })
 
 test('untrusted designs cannot smuggle inactive media or markup into a preset', () => {
