@@ -128,8 +128,18 @@ Install the managed hooks with `quality hooks install` after cloning. Every push
 or `pnpm run pre-push` to run them without pushing, and `quality ci local --step N` to reproduce a
 failed step. Keep this list aligned with the workflows when adding a check.
 
+Right after dependency setup, the hook runs `pnpm run check:format` and `pnpm run lint:spell`. They
+need no build, so a formatting or spelling mistake fails before the Rust and Swift tests.
+`pnpm run validate` and `ci:preflight` also start with the Biome format check, and `validate:repo`
+spell-checks before the build. The full Pawl lint still runs after the build.
+
 The workspace step runs `pnpm run validate`. If it already passed on the same clean tree, this step
-restores the build outputs from the workspace cache where available. On a retry of the same
+restores the build outputs from the workspace cache where available. The validated trees are recorded
+in the shared Git directory, so any worktree of the checkout can reuse them. A task validated in its
+own worktree and fast-forwarded into the release branch has the same tree there. Each record also
+includes a digest of the Node.js version, platform, architecture, `NODE_OPTIONS`, `CI`, `PLAYWRIGHT_*`
+and `LUMEN_*` settings. Validation runs again when any of them differ. A new commit with a different
+tree, a checkout with local changes, or an edit made during the run always gets a full validation. On a retry of the same
 single-branch fast-forward push, Quality verifies the base and head commits and the clean checkout.
 For four hours, the hook can reuse successful platform, browser and consumer checks in that worktree
 when the command and runtime match. A failed or interrupted step runs again. Manual runs always

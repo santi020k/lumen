@@ -174,6 +174,14 @@ test('the workspace stamp cannot skip the CI-only failures seen on release pushe
 
   assert.ok(hook.indexOf('swift-package') < hook.indexOf('args: [scripts/pre-push.mjs]'))
 
+  // Inexpensive formatting and spelling checks run live, after setup and before any costly test.
+  const quick = hook.indexOf('args: [-ec, pnpm run check:format && pnpm run lint:spell]')
+
+  assert.ok(quick > hook.indexOf('args: [install, --frozen-lockfile]'))
+
+  for (const costly of ['scripts/pre-push-rust.sh, preflight', 'swift-package', 'args: [scripts/pre-push.mjs]'])
+    assert.ok(quick < hook.indexOf(costly), costly)
+
   assert.ok(hook.indexOf('args: [scripts/pre-push.mjs]') < hook.indexOf('scripts/pre-push-apple.sh, visual'))
 })
 

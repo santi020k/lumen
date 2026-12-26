@@ -184,6 +184,11 @@ hooks:
       - name: Install the locked workspace dependencies
         command: pnpm
         args: [install, --frozen-lockfile]
+      # Needs no build, so formatting and spelling mistakes fail before the Swift
+      # tests. The workspace validation below repeats both, so its stamp still covers every check.
+      - name: Check formatting and spelling
+        command: sh
+        args: [-ec, pnpm run check:format && pnpm run lint:spell]
       - name: Lint GitHub Actions
         command: quality
         args: [check, --only, actionlint, --require-checks]

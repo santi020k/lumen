@@ -254,14 +254,29 @@ test('canonical validation and Quality run the Pawl gate', async () => {
 
   assert.equal(scripts['lint:fix'], 'NODE_OPTIONS=--max-old-space-size=12288 pawl fix')
 
-  // The stamp brackets both gates, so pushing a validated tree can reuse workspace validation.
+  // The stamp brackets every gate, so pushing a validated tree can reuse workspace validation. Formatting
+  // needs no build, so it fails before the repository lint builds the core package.
   assert.equal(
     scripts.validate,
-    'node scripts/validation-stamp.mjs begin && pnpm run check:pawl && pnpm run validate:repo && ' +
-      'node scripts/validation-stamp.mjs record'
+    'node scripts/validation-stamp.mjs begin && pnpm run check:format && pnpm run check:pawl && ' +
+      'pnpm run validate:repo && node scripts/validation-stamp.mjs record'
   )
 
-  assert.ok(scripts['validate:repo'].startsWith('pnpm run test:pawl && '))
+  // A check-only Biome run over the whole repository, with the configuration Pawl generates.
+  assert.equal(scripts['check:format'], 'biome format .')
+
+  assert.doesNotMatch(scripts['check:format'], /--write|--fix|--unsafe/u)
+
+  assert.ok(scripts['ci:preflight'].startsWith('pnpm run check:format && '))
+
+  assert.ok(scripts['validate:repo'].startsWith('pnpm run test:pawl && pnpm run lint:spell && '))
+
+  // Spelling reads only text, so it runs once and before the build.
+  assert.equal(scripts['validate:repo'].split('pnpm run lint:spell').length, 2)
+
+  assert.ok(
+    scripts['validate:repo'].indexOf('pnpm run lint:spell') < scripts['validate:repo'].indexOf('pnpm run build')
+  )
 
   assert.ok(
     scripts['validate:repo'].indexOf('pnpm run build') < scripts['validate:repo'].indexOf('pnpm run lint &&'),
