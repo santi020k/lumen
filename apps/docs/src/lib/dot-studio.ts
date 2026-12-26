@@ -277,6 +277,7 @@ export const initDotStudio = (): void => {
       entrance = panel.animate(frames[scene.effect], { duration: scene.duration, easing: 'cubic-bezier(.2,.7,.2,1)' })
     }
   }
+  const initial = studio.dataset.initialScenes ?? ''
   const restore = (hash: string) => {
     stop()
     scenes = decodeScenes(hash)
@@ -397,7 +398,7 @@ export const initDotStudio = (): void => {
   })
   find('[data-reset]').addEventListener('click', () => {
     if (location.hash.startsWith('#mode=')) history.replaceState(history.state, '', location.pathname + location.search)
-    restore('')
+    restore(initial)
   })
   const full = find('[data-fullscreen]')
 
@@ -482,11 +483,6 @@ export const initDotStudio = (): void => {
   print.addEventListener('click', () => {
     window.print()
   })
-  const cycle = find('[data-cycle]')
-
-  cycle.addEventListener('click', () => {
-    cycle.textContent = cycle.textContent?.trim() === 'Change view' ? 'View changed' : 'Change view'
-  })
   window.addEventListener('hashchange', readHash, options)
   document.addEventListener(
     'astro:before-swap',
@@ -499,5 +495,5 @@ export const initDotStudio = (): void => {
       once: true
     }
   )
-  restore(location.hash)
+  restore(location.hash.startsWith('#mode=') ? location.hash : initial)
 }

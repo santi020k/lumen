@@ -1,0 +1,728 @@
+---
+import { Button, Icon, Segmented, Toggle, ToggleGroup, VisuallyHidden } from '@santi020k/lumen-astro'
+import { type LumenLivingIconPreset, lumenLivingIconPresets, lumenLivingIconTransitions } from '@santi020k/lumen-core'
+
+import { iconPairs as pairs } from '../../data/snippets/interactions'
+
+interface Props {
+  /** Leaves out the section title when the parent already shows one. */
+  compact?: boolean
+  title?: string
+}
+
+const { compact = false, title = 'Living icons' } = Astro.props
+
+const uid = 'living-icons'
+
+const actions = {
+  bookmark: ['Save', 'Saved'],
+  copy: ['Copy', 'Copied'],
+  download: ['Download', '0%', 'Complete'],
+  microphone: ['Mic', 'Listening', 'Processing'],
+  play: ['Play', 'Pause']
+} as const satisfies Readonly<Record<LumenLivingIconPreset, readonly string[]>>
+
+const [firstPair] = pairs
+const defaultTransition = 'rotate'
+
+const transitionOptions = lumenLivingIconTransitions.map(value => ({
+  label: `${value.charAt(0).toUpperCase()}${value.slice(1)}`,
+  value
+}))
+---
+
+<div class="lv" data-living-playground>
+  {!compact && <p class="lv-title">{title}</p>}
+
+  <div class="lv-block" role="group" aria-labelledby={`${uid}-actions`}>
+    <p class="lv-eyebrow" id={`${uid}-actions`}>Actions</p>
+    <div class="lv-grid">
+      {lumenLivingIconPresets.map(preset => (
+        <Button
+          class="lv-tile"
+          data-labels={actions[preset].join('|')}
+          data-living-demo={preset}
+          data-lv-state={preset === 'play' ? 'paused' : 'idle'}
+          data-lv-tone="idle"
+          variant="outline"
+        >
+          <span class="lv-well" aria-hidden="true">
+            <Icon decorative living={preset} size="xl" {...(preset === 'download' ? { progress: 0 } : {})} />
+          </span>
+          <span class="lv-label" data-next-label>{actions[preset][0]}</span>
+          {preset === 'download' && <span class="lv-meter" aria-hidden="true" />}
+        </Button>
+      ))}
+      <Button class="lv-tile" data-labels="Day|Night" data-living-demo="custom" data-lv-state="0" data-lv-tone="idle" variant="outline">
+        <span class="lv-well" aria-hidden="true">
+          <Icon decorative living={['sun', 'moon']} size="xl" transition="rotate" />
+        </span>
+        <span class="lv-label" data-next-label>Day</span>
+      </Button>
+    </div>
+  </div>
+
+  {firstPair && (
+    <div class="lv-block" role="group" aria-labelledby={`${uid}-pairs`} data-living-pairs>
+      <p class="lv-eyebrow" id={`${uid}-pairs`}>Your pair</p>
+      <div class="lv-explorer">
+        <Button class="lv-stage" data-living-swap data-lv-tone="brand" variant="outline">
+          <span class="lv-stage-icon" aria-hidden="true">
+            {pairs.map(pair => (
+              <Icon
+                data-labels={pair.states.join('|')}
+                data-living-pair={pair.id}
+                decorative
+                hidden={pair !== firstPair}
+                living={pair.icons}
+                transition={defaultTransition}
+              />
+            ))}
+          </span>
+          <span class="lv-label" data-pair-state>{firstPair.states[0]}</span>
+          <VisuallyHidden data-pair-next>{`Swap to ${firstPair.states[1]}`}</VisuallyHidden>
+          <Icon class="lv-stage-hint" decorative name="arrow-left-right" size="sm" />
+        </Button>
+
+        <div class="lv-controls">
+          <div class="lv-control">
+            <span class="lv-control-label" id={`${uid}-pair`}>Icons</span>
+            <ToggleGroup aria-labelledby={`${uid}-pair`} role="group">
+              {pairs.map(pair => (
+                <Toggle aria-label={pair.name} controlled data-living-pair-pick={pair.id} pressed={pair === firstPair}>
+                  <Icon decorative name={pair.icons[0]} />
+                  <Icon decorative name={pair.icons[1]} />
+                </Toggle>
+              ))}
+            </ToggleGroup>
+          </div>
+          <div class="lv-control">
+            <span class="lv-control-label" id={`${uid}-motion`}>Motion</span>
+            <Segmented
+              aria-labelledby={`${uid}-motion`}
+              data-living-transition
+              name={`${uid}-transition`}
+              options={transitionOptions}
+              value={defaultTransition}
+              visualSize="sm"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+
+  <VisuallyHidden aria-live="polite" data-living-status />
+</div>
+
+<script>
+  import { isLumenLivingIconPreset, lumenLivingIconStates, lumenLivingIconTransitions } from '@santi020k/lumen-core'
+
+  // Each state that differs from rest gets a color that says what happened.
+  const tones: Readonly<Record<string, string>> = {
+    '1': 'accent',
+    complete: 'success',
+    copied: 'success',
+    listening: 'danger',
+    playing: 'brand',
+    processing: 'brand',
+    progress: 'brand',
+    saved: 'warning'
+  }
+
+  // Uneven steps read as a real transfer instead of a metronome.
+  const steps = [6, 11, 4, 14, 9, 7, 16, 5, 12, 10, 8, 13]
+  const cleanups = new Set<() => void>()
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  const statesOf = (demo: HTMLElement): readonly string[] => {
+    const preset = demo.dataset.livingDemo
+
+    return isLumenLivingIconPreset(preset) ? lumenLivingIconStates[preset] : ['0', '1']
+  }
+
+  const mount = (root: HTMLElement) => {
+    root.dataset.livingBound = 'true'
+
+    const timers = new Map<HTMLElement, number>()
+    const status = root.querySelector<HTMLElement>('[data-living-status]')
+    const stage = root.querySelector<HTMLElement>('[data-living-swap]')
+    const stageState = root.querySelector<HTMLElement>('[data-pair-state]')
+    const stageNext = root.querySelector<HTMLElement>('[data-pair-next]')
+    const pairIcons = [...root.querySelectorAll<HTMLElement>('[data-living-pair]')]
+    const picks = [...root.querySelectorAll<HTMLElement>('[data-living-pair-pick]')]
+    let pair = pairIcons.find(icon => !icon.hidden) ?? pairIcons[0]
+
+    const reduced = () => motionPreference.matches || root.closest('[data-ui-motion="reduce"]') !== null
+
+    const announce = (text: string) => {
+      if (status) status.textContent = text
+    }
+
+    const stop = (owner: HTMLElement) => {
+      const id = timers.get(owner)
+
+      if (id !== undefined) window.clearTimeout(id)
+
+      timers.delete(owner)
+    }
+
+    const later = (owner: HTMLElement, run: () => void, delay: number) => {
+      stop(owner)
+      timers.set(
+        owner,
+        window.setTimeout(() => {
+          timers.delete(owner)
+          run()
+        }, delay)
+      )
+    }
+
+    const show = (demo: HTMLElement, state: string, progress?: number) => {
+      const icon = demo.querySelector<HTMLElement>('[data-ui-living]')
+      const label = demo.querySelector<HTMLElement>('[data-next-label]')
+
+      if (!icon || !label) return
+
+      const index = Math.max(0, statesOf(demo).indexOf(state))
+      const labels = demo.dataset.labels?.split('|') ?? []
+
+      icon.dataset.uiLivingState = state
+      demo.dataset.lvState = state
+      demo.dataset.lvTone = index === 0 ? 'idle' : (tones[state] ?? 'brand')
+      label.textContent = labels[index] ?? state
+
+      if (demo.dataset.livingDemo !== 'download') return
+
+      const value = String(Math.round(progress ?? 0))
+
+      icon.style.setProperty('--ui-living-progress', value)
+      demo.style.setProperty('--lv-progress', value)
+
+      if (state === 'progress') {
+        label.textContent = `${value}%`
+        demo.setAttribute('aria-label', `${value}%, cancel download`)
+      } else if (state === 'complete') {
+        demo.setAttribute('aria-label', 'Complete, download again')
+      } else {
+        demo.removeAttribute('aria-label')
+      }
+    }
+
+    const download = (demo: HTMLElement) => {
+      const state = demo.dataset.lvState
+
+      if (state === 'progress') {
+        stop(demo)
+        show(demo, 'idle')
+        announce('Download canceled')
+
+        return
+      }
+
+      let value = 0
+      let step = 0
+
+      const tick = () => {
+        value = Math.min(100, value + (reduced() ? 25 : (steps[step % steps.length] ?? 8)))
+        step += 1
+        show(demo, 'progress', value)
+
+        if (value < 100) {
+          later(demo, tick, reduced() ? 450 : 170)
+
+          return
+        }
+
+        later(
+          demo,
+          () => {
+            show(demo, 'complete', 100)
+            announce('Download complete')
+          },
+          reduced() ? 0 : 360
+        )
+      }
+
+      show(demo, 'progress', 0)
+      announce('Downloading')
+      later(demo, tick, 240)
+    }
+
+    const act = (demo: HTMLElement) => {
+      const preset = demo.dataset.livingDemo
+      const states = statesOf(demo)
+      const state = demo.dataset.lvState ?? states[0] ?? ''
+
+      if (preset === 'download') {
+        download(demo)
+
+        return
+      }
+
+      stop(demo)
+
+      if (preset === 'copy') {
+        show(demo, 'copied')
+        announce('Copied')
+        later(demo, () => show(demo, 'idle'), 1800)
+
+        return
+      }
+
+      if (preset === 'microphone') {
+        const next = state === 'idle' ? 'listening' : state === 'listening' ? 'processing' : 'idle'
+
+        show(demo, next)
+        announce(demo.querySelector('[data-next-label]')?.textContent ?? next)
+
+        if (next === 'processing') {
+          later(
+            demo,
+            () => {
+              show(demo, 'idle')
+              announce('Ready')
+            },
+            1600
+          )
+        }
+
+        return
+      }
+
+      const next = states[(states.indexOf(state) + 1) % states.length]
+
+      if (next === undefined) return
+
+      show(demo, next)
+      announce(demo.querySelector('[data-next-label]')?.textContent ?? next)
+    }
+
+    const renderPair = () => {
+      if (!pair || !stage) return
+
+      const index = pair.dataset.uiLivingState === '1' ? 1 : 0
+      const labels = pair.dataset.labels?.split('|') ?? []
+
+      stage.dataset.lvTone = index === 0 ? 'brand' : 'accent'
+
+      if (stageState) stageState.textContent = labels[index] ?? ''
+
+      if (stageNext) stageNext.textContent = `Swap to ${labels[1 - index] ?? ''}`
+    }
+
+    const swap = (speak = true) => {
+      if (!pair) return
+
+      pair.dataset.uiLivingState = pair.dataset.uiLivingState === '1' ? '0' : '1'
+      renderPair()
+
+      if (speak) announce(stageState?.textContent ?? '')
+    }
+
+    const choosePair = (pick: HTMLElement) => {
+      const id = pick.dataset.livingPairPick
+      const next = pairIcons.find(icon => icon.dataset.livingPair === id)
+
+      if (!next || next === pair) return
+
+      for (const icon of pairIcons) icon.hidden = icon !== next
+
+      for (const item of picks) item.setAttribute('aria-pressed', String(item === pick))
+
+      next.dataset.uiLivingState = '0'
+      pair = next
+      renderPair()
+      announce(pick.getAttribute('aria-label') ?? '')
+    }
+
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return
+
+      const demo = event.target.closest<HTMLElement>('[data-living-demo]')
+
+      if (demo && root.contains(demo)) {
+        act(demo)
+
+        return
+      }
+
+      const pick = event.target.closest<HTMLElement>('[data-living-pair-pick]')
+
+      if (pick && root.contains(pick)) {
+        choosePair(pick)
+
+        return
+      }
+
+      if (stage && event.target.closest('[data-living-swap]') === stage) {
+        stop(stage)
+        swap()
+      }
+    }
+
+    const onChange = (event: Event) => {
+      const input = event.target
+
+      if (!(input instanceof HTMLInputElement) || !input.closest('[data-living-transition]')) return
+
+      const value = lumenLivingIconTransitions.find(transition => transition === input.value)
+
+      if (!value || !stage) return
+
+      for (const layer of root.querySelectorAll<HTMLElement>('[data-living-pair] > .ui-icon__layer')) {
+        layer.dataset.uiLivingEnter = value
+      }
+
+      // Let the new resting pose settle for a frame or two, then play the swap so the choice shows.
+      later(stage, () => swap(false), 120)
+    }
+
+    root.addEventListener('click', onClick)
+    root.addEventListener('change', onChange)
+
+    return () => {
+      for (const id of timers.values()) window.clearTimeout(id)
+
+      timers.clear()
+      root.removeEventListener('click', onClick)
+      root.removeEventListener('change', onChange)
+      delete root.dataset.livingBound
+    }
+  }
+
+  const init = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-living-playground]:not([data-living-bound])')) {
+      cleanups.add(mount(root))
+    }
+  }
+
+  document.addEventListener('astro:page-load', init)
+  document.addEventListener('astro:before-swap', () => {
+    for (const cleanup of cleanups) cleanup()
+
+    cleanups.clear()
+  })
+  init()
+</script>
+
+<style>
+  .lv {
+    container: lv / inline-size;
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem;
+  }
+
+  .lv-title {
+    margin: 0;
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-body, 0.9375rem);
+    font-weight: 600;
+  }
+
+  .lv-block {
+    display: grid;
+    min-width: 0;
+    gap: 0.625rem;
+  }
+
+  .lv-eyebrow,
+  .lv-control-label {
+    margin: 0;
+    color: hsl(var(--ink-muted));
+    font-size: var(--ui-text-label, 0.75rem);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .lv-control-label {
+    font-size: 0.6875rem;
+  }
+
+  .lv-grid {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @container lv (max-width: 20rem) {
+    .lv-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Tiles and the stage share one tactile surface. The tone follows state. */
+  .lv :global(:is(.lv-tile, .lv-stage)) {
+    --lv-tone: var(--ink);
+
+    overflow: hidden;
+    height: auto;
+    border-color: hsl(var(--line));
+    border-radius: calc(var(--ui-radius, 0.5rem) + 0.125rem);
+    background: linear-gradient(180deg, hsl(var(--surface)), hsl(var(--surface-muted) / 0.55));
+    box-shadow:
+      0 1px 2px hsl(var(--ink) / 0.06),
+      inset 0 1px 0 hsl(var(--surface));
+    color: hsl(var(--ink));
+    white-space: normal;
+    transition:
+      background-color var(--ui-duration, 160ms) var(--ui-ease, ease),
+      border-color var(--ui-duration, 160ms) var(--ui-ease, ease),
+      box-shadow var(--ui-duration, 160ms) var(--ui-ease, ease);
+  }
+
+  .lv :global(.lv-tile) {
+    min-height: 5.75rem;
+    padding: 0.75rem 0.375rem 0.625rem;
+  }
+
+  .lv :global(:is(.lv-tile, .lv-stage) > .ui-button__content) {
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .lv :global(:is(.lv-tile, .lv-stage):hover) {
+    border-color: hsl(var(--lv-tone) / 0.35);
+  }
+
+  .lv :global([data-lv-tone="brand"]) {
+    --lv-tone: var(--brand);
+  }
+
+  .lv :global([data-lv-tone="accent"]) {
+    --lv-tone: var(--accent);
+  }
+
+  .lv :global([data-lv-tone="success"]) {
+    --lv-tone: var(--success);
+  }
+
+  .lv :global([data-lv-tone="warning"]) {
+    --lv-tone: var(--warning);
+  }
+
+  .lv :global([data-lv-tone="danger"]) {
+    --lv-tone: var(--danger);
+  }
+
+  .lv :global(.lv-tile:not([data-lv-tone="idle"])) {
+    border-color: hsl(var(--lv-tone) / 0.45);
+    background: linear-gradient(180deg, hsl(var(--lv-tone) / 0.1), hsl(var(--lv-tone) / 0.04));
+    box-shadow: 0 0 0 3px hsl(var(--lv-tone) / 0.1);
+  }
+
+  .lv-well {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 999px;
+    background: hsl(var(--surface-strong) / 0.7);
+    box-shadow: inset 0 0 0 1px hsl(var(--line) / 0.7);
+    color: hsl(var(--lv-tone));
+    transition:
+      background-color var(--ui-duration, 160ms) var(--ui-ease, ease),
+      color var(--ui-duration, 160ms) var(--ui-ease, ease),
+      box-shadow var(--ui-duration, 160ms) var(--ui-ease, ease),
+      scale var(--ui-spring-press-duration, 180ms) var(--ui-spring-press, ease);
+  }
+
+  .lv :global(.lv-tile:not([data-lv-tone="idle"])) .lv-well {
+    background: hsl(var(--lv-tone) / 0.16);
+    box-shadow: inset 0 0 0 1px hsl(var(--lv-tone) / 0.35);
+  }
+
+  .lv-label {
+    max-width: 100%;
+    color: hsl(var(--ink-soft));
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .lv :global(.lv-tile:not([data-lv-tone="idle"])) .lv-label {
+    color: hsl(var(--ink));
+  }
+
+  .lv-meter {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    height: 0.1875rem;
+    background: hsl(var(--lv-tone));
+    opacity: 0;
+    scale: calc(var(--lv-progress, 0) / 100) 1;
+    transform-origin: left center;
+    transition:
+      scale 170ms linear,
+      opacity var(--ui-duration, 160ms) var(--ui-ease, ease);
+  }
+
+  .lv-meter:dir(rtl) {
+    transform-origin: right center;
+  }
+
+  .lv :global(.lv-tile:is([data-lv-state="progress"], [data-lv-state="complete"])) .lv-meter {
+    opacity: 1;
+  }
+
+  .lv-explorer {
+    display: grid;
+    min-width: 0;
+    gap: 0.75rem;
+  }
+
+  @container lv (min-width: 26rem) {
+    .lv-explorer {
+      align-items: stretch;
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+  }
+
+  .lv :global(.lv-stage) {
+    position: relative;
+    width: 100%;
+    min-height: 8.5rem;
+    padding: 1rem 0.5rem 0.75rem;
+  }
+
+  .lv-stage-icon {
+    display: grid;
+    width: 4.5rem;
+    height: 4.5rem;
+    place-items: center;
+    border-radius: 999px;
+    background: radial-gradient(circle at 32% 26%, hsl(var(--lv-tone) / 0.22), hsl(var(--lv-tone) / 0.06) 72%);
+    box-shadow:
+      inset 0 0 0 1px hsl(var(--lv-tone) / 0.28),
+      0 0.5rem 1.25rem -0.75rem hsl(var(--lv-tone) / 0.6);
+    color: hsl(var(--lv-tone));
+    transition:
+      background var(--ui-duration-slow, 300ms) var(--ui-ease, ease),
+      color var(--ui-duration-slow, 300ms) var(--ui-ease, ease),
+      box-shadow var(--ui-duration-slow, 300ms) var(--ui-ease, ease),
+      scale var(--ui-spring-press-duration, 180ms) var(--ui-spring-press, ease);
+  }
+
+  .lv-stage-icon > :global(.ui-icon) {
+    --ui-icon-size: 2.25rem;
+  }
+
+  .lv-stage-icon > :global(.ui-icon[hidden]) {
+    display: none;
+  }
+
+  .lv :global(.lv-stage .lv-stage-hint) {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    color: hsl(var(--ink-muted));
+  }
+
+  .lv-controls {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 0.75rem;
+  }
+
+  .lv-control {
+    display: grid;
+    min-width: 0;
+    gap: 0.375rem;
+  }
+
+  .lv-control :global(.ui-toggle-group) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .lv-control :global(.ui-toggle) {
+    min-width: 0;
+    min-height: 2.75rem;
+    gap: 0.25rem;
+    padding-inline: 0.125rem;
+  }
+
+  .lv-control :global(.ui-toggle .ui-icon + .ui-icon) {
+    opacity: 0.5;
+  }
+
+  .lv-control :global(.ui-toggle[aria-pressed="true"]) {
+    color: hsl(var(--brand));
+  }
+
+  .lv-control :global(.ui-toggle[aria-pressed="true"] .ui-icon + .ui-icon) {
+    opacity: 0.8;
+  }
+
+  .lv-control :global(.ui-segmented) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    box-sizing: border-box;
+    width: 100%;
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .lv-control :global(.ui-segmented__option) {
+    grid-column: span 3;
+    min-width: 0;
+  }
+
+  .lv-control :global(.ui-segmented__option:nth-child(n+5)) { grid-column: span 4; }
+
+  @container lv (max-width: 19rem) {
+    .lv-control :global(.ui-toggle-group) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .lv-control :global(.ui-segmented__label) {
+    width: 100%;
+    padding-inline: .125rem;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lv :global(:is(.lv-tile, .lv-stage):active) :is(.lv-well, .lv-stage-icon) {
+      scale: 0.92;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lv-well,
+    .lv-stage-icon,
+    .lv-meter {
+      transition: none;
+    }
+  }
+
+  :global([data-ui-motion="reduce"]) .lv-well,
+  :global([data-ui-motion="reduce"]) .lv-stage-icon,
+  :global([data-ui-motion="reduce"]) .lv-meter {
+    scale: none;
+    transition: none;
+  }
+
+  /* The meter keeps its width under reduced motion; only its travel stops. */
+  :global([data-ui-motion="reduce"]) .lv-meter {
+    scale: calc(var(--lv-progress, 0) / 100) 1;
+  }
+
+  @media (forced-colors: active) {
+    .lv-well,
+    .lv-stage-icon {
+      border: 1px solid CanvasText;
+    }
+
+    .lv-meter {
+      background: Highlight;
+    }
+  }
+</style>

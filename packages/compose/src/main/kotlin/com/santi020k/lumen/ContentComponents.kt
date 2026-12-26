@@ -112,14 +112,18 @@ internal fun lumenSkeletonMotion(reducedMotion: Boolean): LumenSkeletonMotion = 
     LumenSkeletonMotion(animated = true, minAlpha = LumenSkeletonPulseMinAlpha, halfCycleMillis = LumenSkeletonPulseCycleMillis / 2)
 }
 
-/** The pattern a skeleton takes without an explicit one: dots in the Dots theme, solid elsewhere. */
-internal fun lumenDefaultSkeletonPattern(named: LumenNamedTheme?): LumenSkeletonPattern =
-    if (named.hasDotsTreatments()) LumenSkeletonPattern.Dots else LumenSkeletonPattern.Solid
+/**
+ * The pattern a skeleton takes without an explicit one: dots in the Dots theme, solid elsewhere.
+ * When Android asks for more contrast, the Dots theme falls back to the solid fill, as the web does
+ * under `prefers-contrast: more`.
+ */
+internal fun lumenDefaultSkeletonPattern(named: LumenNamedTheme?, increasedContrast: Boolean = false): LumenSkeletonPattern =
+    if (named.hasDotsTreatments() && !increasedContrast) LumenSkeletonPattern.Dots else LumenSkeletonPattern.Solid
 
 /**
  * A loading placeholder in surface strong with the small radius (the medium radius for
- * rectangles), or a grid of dots in the Dots theme. It pulses slowly unless the system removes
- * animations.
+ * rectangles), or a grid of dots in the Dots theme unless the system asks for more contrast. It
+ * pulses slowly unless the system removes animations.
  */
 @Composable
 fun LumenSkeleton(
@@ -128,7 +132,14 @@ fun LumenSkeleton(
     height: Dp = 16.dp,
     shape: LumenSkeletonShape = LumenSkeletonShape.Text,
     label: String? = null
-) = LumenSkeleton(lumenDefaultSkeletonPattern(LocalLumenNamedTheme.current), modifier, width, height, shape, label)
+) = LumenSkeleton(
+    lumenDefaultSkeletonPattern(LocalLumenNamedTheme.current, LocalLumenIncreasedContrast.current),
+    modifier,
+    width,
+    height,
+    shape,
+    label
+)
 
 /** Fills the same placeholder with a solid surface or a grid of dots. */
 @Composable

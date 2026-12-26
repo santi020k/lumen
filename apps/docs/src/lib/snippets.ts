@@ -1157,23 +1157,26 @@ export function Example() {
   )
 }
 `,
-  FormFieldVariants: `import { Field, Form, Input, Label, NativeSelect } from '@santi020k/lumen-react'
+  FormFieldVariants: `import { Field, Form, Grid, Input, Label, NativeSelect } from '@santi020k/lumen-react'
 
-const variants = ['outline', 'filled', 'underline', 'quiet'] as const
+const variants = ['outline', 'filled', 'underline', 'quiet', 'soft', 'inset'] as const
 
-export const Example = () =>
-  variants.map(variant => (
-    <Form aria-label={\`\${variant} fields\`} fieldVariant={variant} key={variant}>
-      <Field>
-        <Label htmlFor={\`\${variant}-name\`}>Name</Label>
-        <Input defaultValue="Ada Lovelace" id={\`\${variant}-name\`} name="name" />
-      </Field>
-      <Field>
-        <Label htmlFor={\`\${variant}-role\`}>Role</Label>
-        <NativeSelect id={\`\${variant}-role\`} name="role" options={['Editor', 'Viewer', 'Owner']} />
-      </Field>
-    </Form>
-  ))
+export const Example = () => (
+  <Grid columns="auto" gap="xl" minItemWidth="13rem">
+    {variants.map(variant => (
+      <Form aria-label={\`\${variant} fields\`} fieldVariant={variant} key={variant}>
+        <Field>
+          <Label htmlFor={\`\${variant}-name\`}>Name</Label>
+          <Input defaultValue="Ada Lovelace" id={\`\${variant}-name\`} name="name" />
+        </Field>
+        <Field>
+          <Label htmlFor={\`\${variant}-role\`}>Role</Label>
+          <NativeSelect id={\`\${variant}-role\`} name="role" options={['Editor', 'Viewer', 'Owner']} />
+        </Field>
+      </Form>
+    ))}
+  </Grid>
+)
 `,
   FormLabelPlacement: `import { Field, Form, Input, Label, Textarea } from '@santi020k/lumen-react'
 
@@ -1622,6 +1625,15 @@ export const Example = ({ saveWorkspace }: { saveWorkspace: FormSubmit }) => (
     )}
   </Form>
 )`,
+  NumberField: `import { NumberField } from '@santi020k/lumen-react'
+
+<NumberField
+  aria-label="Seats"
+  min={1}
+  max={10}
+  defaultValue={3}
+  stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}
+/>`,
   AmountField: `import { AmountField } from '@santi020k/lumen-react'
 
 <AmountField name="amount" locale="es-CO" defaultValue="1234.50" aria-label="Amount COP" />`,
@@ -2459,24 +2471,44 @@ const elementsOverrides: Record<string, string> = {
 `,
   FormFieldVariants: `${elementsHeader}
 
-<form data-ui-form aria-label="Filled fields" data-ui-field-variant="filled">
-  <lumen-field>
-    <lumen-label id="filled-name-label">Name</lumen-label>
-    <lumen-input aria-labelledby="filled-name-label" id="filled-name" name="name" value="Ada Lovelace"></lumen-input>
-  </lumen-field>
-</form>
-<form data-ui-form aria-label="Underlined fields" data-ui-field-variant="underline">
-  <lumen-field>
-    <lumen-label id="underline-name-label">Name</lumen-label>
-    <lumen-input aria-labelledby="underline-name-label" id="underline-name" name="name" value="Ada Lovelace"></lumen-input>
-  </lumen-field>
-</form>
-<form data-ui-form aria-label="Quiet fields" data-ui-field-variant="quiet">
-  <lumen-field>
-    <lumen-label id="quiet-name-label">Name</lumen-label>
-    <lumen-input aria-labelledby="quiet-name-label" id="quiet-name" name="name" value="Ada Lovelace"></lumen-input>
-  </lumen-field>
-</form>
+<lumen-grid columns="auto" gap="xl" style="--ui-grid-min: 13rem">
+  <form data-ui-form aria-label="Outline fields" data-ui-field-variant="outline">
+    <lumen-field>
+      <lumen-label id="outline-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="outline-name-label" id="outline-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Filled fields" data-ui-field-variant="filled">
+    <lumen-field>
+      <lumen-label id="filled-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="filled-name-label" id="filled-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Underlined fields" data-ui-field-variant="underline">
+    <lumen-field>
+      <lumen-label id="underline-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="underline-name-label" id="underline-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Quiet fields" data-ui-field-variant="quiet">
+    <lumen-field>
+      <lumen-label id="quiet-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="quiet-name-label" id="quiet-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Soft fields" data-ui-field-variant="soft">
+    <lumen-field>
+      <lumen-label id="soft-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="soft-name-label" id="soft-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+  <form data-ui-form aria-label="Inset fields" data-ui-field-variant="inset">
+    <lumen-field>
+      <lumen-label id="inset-name-label">Name</lumen-label>
+      <lumen-input aria-labelledby="inset-name-label" id="inset-name" name="name" value="Ada Lovelace"></lumen-input>
+    </lumen-field>
+  </form>
+</lumen-grid>
 `,
   FormLabelPlacement: `${elementsHeader}
 
@@ -3098,6 +3130,8 @@ ww   oooo   ww"
 </script>
 
 <lumen-world-map label="Sample destinations" highlighted-countries='["CO", "JP", "PT"]'></lumen-world-map>`,
+  NumberField: `<lumen-number-field aria-label="Seats" min="1" max="10" value="3"
+  decrement-label="Remove a seat" increment-label="Add a seat"></lumen-number-field>`,
   AmountField: `<lumen-amount-field name="amount" locale="es-CO" default-value="1234.50"
   aria-label="Amount COP"></lumen-amount-field>`,
   FunnelChart: `<lumen-funnel-chart

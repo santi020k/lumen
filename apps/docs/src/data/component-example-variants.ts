@@ -88,11 +88,17 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
     {
       example: 'FormFieldVariants',
       id: 'form-field-variants',
-      title: 'Four looks',
+      title: 'Six looks',
       description: [
         'Set ',
         { code: 'fieldVariant' },
-        ' on the form and every field follows, including selects, dates, phone numbers and passwords. Use ',
+        ' on the form and every field follows, including selects, dates, phone numbers and passwords. ',
+        { code: 'soft' },
+        ' adds a rounded tint and shows the frame on focus or error. ',
+        { code: 'inset' },
+        ' adds an inner shadow. Leave the prop out to use the theme’s default. ',
+        { code: 'outline' },
+        ' keeps a visible box. Use ',
         { code: 'quiet' },
         ' only for editing content that already exists, because an empty quiet field is hard to find.'
       ]

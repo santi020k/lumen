@@ -46,12 +46,13 @@ public struct LumenSkeleton: View {
 
     private let height: CGFloat
     private let label: String?
-    /// Nil follows the theme: dotted in Dots, solid elsewhere.
+    /// Nil follows the theme: dotted in Dots unless contrast is increased, solid elsewhere.
     private let pattern: LumenSkeletonPattern?
     private let shape: LumenSkeletonShape
     private let width: CGFloat?
 
-    /// A placeholder in the theme's default fill: dots in the Dots theme, solid otherwise.
+    /// A placeholder in the theme's default fill: dots in the Dots theme, solid otherwise and under
+    /// increased contrast.
     public init(
         width: CGFloat? = nil,
         height: CGFloat = 16,
@@ -111,9 +112,10 @@ public struct LumenSkeleton: View {
         shape == .circle ? height : width
     }
 
-    /// An explicit pattern wins; otherwise the theme picks one.
+    /// An explicit pattern wins; otherwise the theme picks one. Increased contrast draws the Dots
+    /// default solid, as the web does for `prefers-contrast: more`.
     static func resolvedPattern(_ pattern: LumenSkeletonPattern?, theme: LumenTheme) -> LumenSkeletonPattern {
-        pattern ?? (theme.dotsTreatments ? .dots : .solid)
+        pattern ?? (theme.dotsTreatments && !theme.increasedContrast ? .dots : .solid)
     }
 
     @ViewBuilder

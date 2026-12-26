@@ -8,9 +8,33 @@
 }
 
 @layer lumen.components {
+  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+    .ui-field-group {
+      --_ui-field-group-bg: initial;
+    }
+  }
+}
+
+@layer lumen.components {
   @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
     .ui-field-group {
       --_ui-field-group-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-field-group {
+      --_ui-field-group-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+    .ui-field-group {
+      --_ui-field-group-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
     }
   }
 }

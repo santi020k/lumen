@@ -130,7 +130,10 @@ export const LumenFieldSetItem = ({
       {...props}
       style={[
         {
-          backgroundColor: fieldVariant === 'filled' ? resolveLumenFieldFill(theme.colors) : theme.colors.surface,
+          backgroundColor:
+            fieldVariant === 'filled' || fieldVariant === 'soft'
+              ? resolveLumenFieldFill(theme.colors)
+              : theme.colors.surface,
           minWidth: 0
         },
         resolveLumenFieldSpanStyle(span, stacked),

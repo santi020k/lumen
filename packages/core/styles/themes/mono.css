@@ -263,10 +263,37 @@
     .ui-tabs [role="tab"][aria-selected="true"] {
       box-shadow: inset 0 0 0 1px hsl(var(--line));
     }
+
+    /* Mono has no round corners, so search stays square in every look. This also applies to grouped search. */
+    .ui-input-group:has(> .ui-search-field, > lumen-search-field),
+    input.ui-search-field {
+      --_ui-search-radius: 0px;
+    }
   }
 
   /* The surface mix inherits, so a different preset nested inside Mono starts from the default. */
   :where([data-lumen-preset="mono"] [data-lumen-preset]:not([data-lumen-preset="mono"])) {
     --_ui-surface-border-mix: initial;
+  }
+}
+
+/* Fields that no container gives a look are sharp and flat: no resting shadow, an ink-weighted
+   hairline that turns to ink on hover, and focus as a solid two-pixel brand edge with no halo. The
+   lower layer and the scope's end let any explicit look, outline included, replace this on the
+   same element, inside it, or around the preset root. */
+@layer lumen.components.field-defaults {
+  @scope ([data-lumen-preset="mono"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink)) 40%, hsl(var(--line)));
+      --_ui-field-hover-edge: hsl(var(--ink-soft));
+      --_ui-field-shadow: none;
+      --_ui-field-focus-shadow: 0 0 0 1px hsl(var(--_ui-field-ring));
+      --_ui-field-addon-bg: transparent;
+    }
   }
 }

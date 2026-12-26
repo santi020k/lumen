@@ -335,6 +335,21 @@ button[data-ui-dioxus-native]:focus,
   --_ui-field-addon-bg: transparent;
 }
 
+.ui-form[data-ui-dioxus-native][data-ui-field-variant="soft"]
+  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-group, .ui-input-otp, .ui-label) {
+  --_ui-field-bg: hsl(var(--surface-strong));
+  --_ui-field-frame: transparent;
+  --_ui-field-radius: var(--ui-radius);
+  --_ui-field-shadow: none;
+  --_ui-field-addon-bg: transparent;
+}
+
+.ui-form[data-ui-dioxus-native][data-ui-field-variant="inset"]
+  :is(.ui-input, .ui-textarea, .ui-select, .ui-input-group, .ui-input-otp) {
+  --_ui-field-shadow: inset 0 1px 3px hsl(0 0% 0% / 0.14);
+  --_ui-field-addon-bg: transparent;
+}
+
 .ui-form[data-ui-dioxus-native][data-ui-field-variant="underline"]
   :is(.ui-input, .ui-textarea, .ui-select, .ui-input-group, .ui-input-otp, .ui-label) {
   --_ui-field-bg: transparent;

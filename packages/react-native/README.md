@@ -263,7 +263,8 @@ Only a successful save of the current draft returns `true`.
 Wrap a form, or the whole app, in `LumenFormAppearance` to change how every framed field looks.
 Nothing changes without it, the nearest one wins, and an omitted prop keeps the outer value.
 
-- `fieldVariant`: `outline` (default), `filled`, `underline` or `quiet`. Focus, errors, and disabled
+- `fieldVariant`: `outline` (default), `filled`, `underline`, `quiet`, `soft` or `inset`. Soft fields have
+  a rounded tint. Inset fields keep a border on devices without inner shadows. Focus, errors, and disabled
   and read-only fields stay visible in every look. One-time-code cells always keep an edge.
 - `labelPlacement`: `top` (default), `inside` the frame, or `start`, beside the control from 400
   points of field width. `start` returns to the top in narrow fields and at accessibility text

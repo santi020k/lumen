@@ -293,3 +293,27 @@
     }
   }
 }
+
+/* Fields that no container gives a look are playful: the theme's round corners to match the pill
+   controls, a flat face, and focus as a brand ring set off from the edge by a surface gap, like the
+   dot that marks a selected tab. The lower layer and the scope's end let any explicit look,
+   outline included, replace this on the same element, inside it, or around the preset root. */
+@layer lumen.components.field-defaults {
+  @scope ([data-lumen-preset="dots"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 60%, hsl(var(--line)));
+      --_ui-field-radius: var(--ui-radius);
+      --_ui-field-shadow: none;
+      --_ui-field-focus-shadow: 0 0 0 2px hsl(var(--surface)), 0 0 0 4px hsl(var(--_ui-field-ring));
+    }
+
+    .ui-label {
+      --_ui-field-radius: var(--ui-radius);
+    }
+  }
+}

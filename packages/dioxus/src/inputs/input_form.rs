@@ -44,13 +44,14 @@ impl FormStatus {
 /// How form controls draw their frame, set for a whole [`Form`] with `field_variant`.
 ///
 /// To give another container its own look, set `data-ui-field-variant` on it to [`as_str`]. The
-/// nearest container wins.
+/// nearest container wins. Leaving it out keeps the theme's default look, which a style preset
+/// may change; `Outline` always draws the box.
 ///
 /// [`as_str`]: Self::as_str
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum FieldVariant {
-    /// The default box.
+    /// The box, even where the preset's default look is different.
     #[default]
     Outline,
     /// A tinted field with a full-strength bottom line.
@@ -60,6 +61,10 @@ pub enum FieldVariant {
     /// A frame that shows on hover, focus, and error. Use it to edit content that is already
     /// there, not for a new form.
     Quiet,
+    /// A tinted, rounded field without a frame until it has focus or an error.
+    Soft,
+    /// A recessed surface with an inner shadow.
+    Inset,
 }
 
 impl FieldVariant {
@@ -70,6 +75,8 @@ impl FieldVariant {
             Self::Filled => "filled",
             Self::Underline => "underline",
             Self::Quiet => "quiet",
+            Self::Soft => "soft",
+            Self::Inset => "inset",
         }
     }
 }

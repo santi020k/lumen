@@ -1,0 +1,95 @@
+---
+import { Link, MotionToggle } from '@santi020k/lumen-astro'
+
+import DotStudio from '../components/DotStudio.astro'
+import LiquidDemo from '../components/playground/LiquidDemo.astro'
+import LivingIconsPlayground from '../components/playground/LivingIconsPlayground.astro'
+import PlaygroundPanel from '../components/playground/PlaygroundPanel.astro'
+import VoiceRecorderDemo from '../components/VoiceRecorderDemo.astro'
+import Thread from '../examples/Thread.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { encodeScenes, readScene } from '../lib/dot-studio-scenes'
+
+const first = readScene(new URLSearchParams())
+const sequence = encodeScenes([
+  first,
+  { ...first, mode: 'text', word: 'Lumen', effect: 'wipe', tone: 'accent' },
+  { ...first, pattern: 'knot', effect: 'zoom' }
+])
+---
+
+<BaseLayout
+  title="Interaction Playground – Five Live Examples - Lumen UI"
+  description="Try five interactive Lumen examples. Connect controls, track progress, animate icons, trim a voice note and design a sequence in Dot Studio."
+>
+  <main class="playground" data-interaction-playground>
+    <header>
+      <div class="headline">
+        <h1>Interaction playground<span>.</span></h1>
+        <MotionToggle title="Pause motion" />
+      </div>
+      <nav aria-label="Jump to an interaction">
+        <Link href="#threads">Threads</Link>
+        <Link href="#liquid">Liquid</Link>
+        <Link href="#icons">Living icons</Link>
+        <Link href="#voice">Voice recorder</Link>
+        <Link href="#dots">Dot Studio</Link>
+      </nav>
+    </header>
+    <div class="panels">
+      <PlaygroundPanel number="01" id="threads" title="Threads" href="/docs/components/thread"
+        description="Save an item or choose a channel and send a sample order. Change the line style to follow its path.">
+        <Thread compact />
+      </PlaygroundPanel>
+      <PlaygroundPanel number="02" id="liquid" title="Liquid interactions" href="/docs/motion-playground#liquid"
+        description="Track a water goal or pause a simulated file transfer. Compare the waves in Aura and Luminous.">
+        <LiquidDemo />
+      </PlaygroundPanel>
+      <PlaygroundPanel number="03" id="icons" title="Living icons" href="/docs/components/icon"
+        description="Press an action to see its next state. Pick two icons and try a transition between them.">
+        <LivingIconsPlayground compact />
+      </PlaygroundPanel>
+      <PlaygroundPanel number="04" id="voice" title="Voice recorder" href="/docs/components/voice-recorder"
+        description="Record the sample, trim it and listen at different speeds. Download the part you want to keep.">
+        <VoiceRecorderDemo />
+      </PlaygroundPanel>
+      <PlaygroundPanel number="05" id="dots" title="Dot Studio" href="/dots"
+        description="Play the three scenes, edit the text or draw a mark. Share your sequence or copy the code for a scene.">
+        <DotStudio initialScenes={sequence} />
+      </PlaygroundPanel>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .playground {
+    max-width: 79rem;
+    margin-inline: auto;
+    padding: clamp(2rem, 3.5vw, 4rem) clamp(1rem, 4vw, 3rem) 5rem;
+    color: hsl(var(--ink));
+  }
+  :global(.docs-site-content:has(.playground)) { background: hsl(var(--surface-muted) / .55); }
+  header { margin-bottom: clamp(1.25rem, 2vw, 2rem); }
+  .headline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  h1 { font-size: clamp(2.05rem, 5vw, 4.25rem); font-weight: 740; line-height: 1.03; letter-spacing: -.05em; }
+  h1 span { color: hsl(var(--brand)); }
+  .headline :global(button) { flex: none; }
+  nav { display: flex; align-items: center; gap: 0 clamp(1rem, 2vw, 2rem); flex-wrap: wrap; margin-top: 1rem; }
+  nav :global(a) { display: inline-flex; align-items: center; min-height: 2.25rem; font-size: .9rem; font-weight: 540; }
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 1.5vw, 1.5rem); }
+  .panels :global(#dots) { grid-column: 1 / -1; }
+  @media (max-width: 62rem) {
+    .playground { max-width: 45rem; }
+    .panels { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 38rem) {
+    .playground { padding-inline: .75rem; }
+    header { padding-inline: .375rem; }
+    h1 { font-size: clamp(2rem, 9.5vw, 3.5rem); }
+    nav :global(a) { min-height: 2.55rem; }
+  }
+  @media print {
+    header, .panels > :global(:not(#dots)) { display: none; }
+    .playground, .panels { padding: 0; display: block; }
+  }
+</style>
