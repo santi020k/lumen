@@ -1009,7 +1009,7 @@ export function Example() {
       <DotChart
         colorBy="reply"
         data={replies}
-        groupBy={groupBy === 'none' ? undefined : groupBy}
+        {...(groupBy === 'none' ? {} : { groupBy })}
         label="Replies to the invitation"
       />
       <Segmented
@@ -1558,20 +1558,20 @@ const Example = () => (
     highlightedCountries={['CO', 'JP', 'PT']} variant="dotted"
     markers={[{ id: 'bogota', label: 'Bogotá', latitude: 4.71, longitude: -74.07 }]} />
 )`,
-  Field: `import { Button, Field, Form, Input } from '@santi020k/lumen-react'
+  Field: `import { Button, Field, Form, type FormSubmit, Input } from '@santi020k/lumen-react'
 
-export const Example = () => (
-  <Form submit={async values => requestAccess(values)}>
+export const Example = ({ requestAccess }: { requestAccess: FormSubmit }) => (
+  <Form submit={requestAccess}>
     <Field hint="We only use this for release notes." label="Email" name="email" required>
       <Input data-error-required="Add an email address." type="email" />
     </Field>
     <Button type="submit">Request access</Button>
   </Form>
 )`,
-  Form: `import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-react'
+  Form: `import { Button, ErrorSummary, Field, Form, type FormSubmit, Input } from '@santi020k/lumen-react'
 
-export const Example = () => (
-  <Form submit={async values => saveWorkspace(values)}>
+export const Example = ({ saveWorkspace }: { saveWorkspace: FormSubmit }) => (
+  <Form submit={saveWorkspace}>
     {({ pending }) => (
       <>
         <ErrorSummary />
@@ -3511,6 +3511,8 @@ const reactDataTableBody = `<DataTable
 
 export const buildSnippets = (name: string, raw: string, options: BuildSnippetsOptions = {}): FrameworkSnippet[] => {
   const { body, frontmatter } = splitExample(raw)
+  // Only the Astro render-prop examples need hand-written adapters. Keep ordinary form markup intact.
+  const translateForm = (name === 'Field' || name === 'Form') && !/<Field\b[^>]*>\s*\{\s*\([^)]*\)\s*=>/u.test(body)
   let reactBody = body
 
   if (name === 'DataTable') reactBody = reactDataTableBody
@@ -3541,13 +3543,16 @@ export const buildSnippets = (name: string, raw: string, options: BuildSnippetsO
   return [
     { code: toAstroSnippet(raw), label: 'Astro', lang: 'astro' },
     {
-      code: reactOverrides[name] ?? getReactHookExample(name) ?? toReactSnippet(reactBody, frontmatter),
+      code:
+        (translateForm ? undefined : reactOverrides[name]) ??
+        getReactHookExample(name) ??
+        toReactSnippet(reactBody, frontmatter),
       label: 'React',
       lang: 'tsx'
     },
     {
       code:
-        elementsOverrides[name] ??
+        (translateForm ? undefined : elementsOverrides[name]) ??
         (elementsDataCharts.has(name) ? toElementsDataChartSnippet(name, body, frontmatter) : toElementsSnippet(body)),
       label: 'Elements',
       lang: 'html'

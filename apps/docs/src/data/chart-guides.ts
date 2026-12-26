@@ -6,6 +6,7 @@ type ChartGuideName =
   | 'BulletChart'
   | 'CalendarHeatmap'
   | 'ComboChart'
+  | 'DotChart'
   | 'DumbbellChart'
   | 'FunnelChart'
   | 'Heatmap'
@@ -151,6 +152,34 @@ const series = [{
       'A bar encodes magnitude through length. Preserve a zero baseline when configuring scales through lower-level chart tools.'
     ],
     related: ['LollipopChart', 'ComboChart', 'PieChart']
+  },
+  {
+    name: 'DotChart',
+    slug: 'dot-chart',
+    category: 'Comparison',
+    question: 'How does the same list break down by category?',
+    description: 'Show one dot per item and regroup the same dots to compare counts across categories.',
+    when: 'Use when readers want to explore the same list in several ways, such as grouping guests by city or by reply.',
+    dataShape: `import type { LumenDotChartItem } from '@santi020k/lumen-core'
+
+const data = [
+  { label: 'Guest 1', city: 'Bogotá', reply: 'Yes' },
+  { label: 'Guest 2', city: 'Cali', reply: 'No' },
+  { label: 'Guest 3', city: 'Bogotá', reply: 'Maybe', pending: true }
+] satisfies readonly LumenDotChartItem[]`,
+    dataNotes: [
+      'Supply one record per guest. Give the chart a label such as “Replies to the invitation” and use each item’s label to identify its dot.',
+      'Set groupBy="city" to gather guests by city and colorBy="reply" to show each answer in the legend. Missing, null, or empty city values appear under Other by default.'
+    ],
+    readingNotes: [
+      'Read the counts from largest to smallest. Bogotá has two guests, including the guest whose pending dot stays loose.',
+      'Switch groupBy to "reply" to count answers across all cities. Remove groupBy to see the total number of guests.'
+    ],
+    pitfalls: [
+      'The chart only considers the first 2,000 records. For a larger list, count the full set in your application and pass the totals to BarChart.',
+      'The six color and shape combinations repeat. Group by reply to show exact counts when several answers share a style.'
+    ],
+    related: ['BarChart', 'PieChart', 'Heatmap']
   },
   {
     name: 'LollipopChart',

@@ -145,6 +145,17 @@ describe('framework snippets', () => {
     expect(elements).not.toContain('min-item-width')
   })
 
+  it.each(['Field', 'Form'])('adapts the %s render prop without leaking Astro bindings', name => {
+    const raw = readFileSync(new URL(`../examples/${name}.astro`, import.meta.url), 'utf8')
+    const [, react, elements] = buildSnippets(name, raw)
+
+    expect(react?.code).toContain('FormSubmit')
+    expect(react?.code).not.toContain('{...control}')
+    expect(elements?.code).toContain('<form data-ui-form>')
+    expect(elements?.code).toContain('<lumen-field label=')
+    expect(elements?.code).not.toContain('{...control}')
+  })
+
   it('keeps Form as a native Elements submission boundary', () => {
     const formExample = `---
 import { Button, Form } from '@santi020k/lumen-astro'

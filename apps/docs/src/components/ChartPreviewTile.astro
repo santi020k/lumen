@@ -10,7 +10,7 @@ interface Props {
 
 // Only the chart guides' examples: a page gets the CSS of every component it imports.
 const previews = import.meta.glob<{ default: AstroComponentFactory }>(
-  '../examples/{BarChart,BoxPlot,BulletChart,CalendarHeatmap,ComboChart,DumbbellChart,FunnelChart,Heatmap,Histogram,LineChart,LollipopChart,PieChart,RangeChart,ScatterChart,Sparkline,WaterfallChart}.astro',
+  '../examples/{BarChart,BoxPlot,BulletChart,CalendarHeatmap,ComboChart,DotChart,DumbbellChart,FunnelChart,Heatmap,Histogram,LineChart,LollipopChart,PieChart,RangeChart,ScatterChart,Sparkline,WaterfallChart}.astro',
   { eager: true }
 )
 
@@ -36,6 +36,7 @@ if (!Preview) throw new Error(`Add the ${guide.name} example to the chart previe
   .chart-tile-stage :global(.ui-chart) { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
   .chart-tile-stage :global(.ui-chart > header), .chart-tile-stage :global(figcaption), .chart-tile-stage :global(details), .chart-tile-stage :global(.ui-chart__legend), .chart-tile-stage :global(.ui-chart__summary) { display: none; }
   .chart-tile-stage :global(.ui-sparkline) { width: 100%; height: 10rem; }
+  .chart-tile-stage :global(.ui-dot-chart) { --ui-dot-chart-height: 18rem; }
   /* Hide stat text in previews, but keep a sparkline that a Stat composes. */
   .chart-tile-stage :global(.ui-stat:not(:has(.ui-sparkline))) { display: none; }
   .chart-tile-stage :global(.ui-stat:has(.ui-sparkline) > :not(.ui-sparkline)) { display: none; }

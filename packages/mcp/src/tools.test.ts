@@ -187,6 +187,24 @@ describe('lumen-mcp data snapshot', () => {
     expect(select.text).toContain('the enhanced trigger and list reuse that name')
   })
 
+  it('shortens batch hook descriptions without losing options or the full component guidance', () => {
+    const batch = getComponents({ framework: 'react', names: ['Select', 'Drawer'] }, undefined, { structured: true })
+    const [select, drawer] = batch.data.components
+    const single = getComponent({ detail: 'usage', framework: 'react', name: 'Select' })
+    const options = webComponentFramework(single).behavior?.options?.find(row => row.name === 'options')
+
+    expect(batch.data.hooks?.useSelect?.options?.find(row => row.name === 'options')).toEqual({
+      ...options,
+      description: 'Available options.'
+    })
+    expect(options?.description).toContain('Strings are converted')
+    expect(select?.guidance?.when).toContain('the enhanced trigger and list reuse that name')
+    expect(drawer?.guidance?.distinction).toBe(
+      'Use Sheet for a secondary detail workflow and Dialog for a centered, blocking task.'
+    )
+    expect(resolveComponent('Drawer')?.guidance?.distinction).toContain('Sidebar')
+  })
+
   it('wires the React ThemeToggle through useThemeToggle and prints hook defaults', () => {
     const batch = getComponents({ framework: 'react', names: ['ThemeToggle'] })
 

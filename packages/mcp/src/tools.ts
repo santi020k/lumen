@@ -1632,7 +1632,11 @@ const batchLanguages: Record<ComponentFrameworkFilter, string> = {
 
 const compactBehaviorRows = (rows: readonly BehaviorRow[] | undefined): BatchBehaviorRow[] | undefined =>
   rows && rows.length > 0
-    ? rows.map(({ defaultValue, ...row }) => (defaultValue === '-' ? row : { ...row, defaultValue }))
+    ? rows.map(({ defaultValue, description, ...row }) => ({
+        ...row,
+        ...(defaultValue === '-' ? {} : { defaultValue }),
+        description: briefText(description)
+      }))
     : undefined
 
 const batchHook = (behavior: FrameworkBehavior): BatchHook => {
@@ -1641,7 +1645,7 @@ const batchHook = (behavior: FrameworkBehavior): BatchHook => {
 
   return {
     ...(controller ? { controller } : {}),
-    ...(behavior.description ? { description: behavior.description } : {}),
+    ...(behavior.description ? { description: briefText(behavior.description) } : {}),
     ...(options ? { options } : {}),
     setup: behavior.setup
   }
@@ -1672,7 +1676,7 @@ const foldApiRowsIntoProps = (
       return {
         ...prop,
         ...(row.defaultValue === '-' ? {} : { defaultValue: row.defaultValue }),
-        description: row.description,
+        description: briefText(row.description),
         ...(row.values === prop.type ? {} : { values: row.values })
       }
     })
@@ -1687,9 +1691,12 @@ const batchWebComponent = (
 ): { entry: BatchWebComponent; hook?: { name: string; value: BatchHook } } => {
   const selected = webFrameworkDetail(component, framework, data)
 
+  // Keep the usage instructions, including labeling and focus guidance. Comparisons with
+  // other components can be as brief as the prop and hook descriptions in a batch.
+  const { guidance } = component
   const base: BatchWebComponent = {
     description: component.description,
-    guidance: component.guidance,
+    guidance: guidance?.distinction ? { ...guidance, distinction: briefText(guidance.distinction) } : guidance,
     name: component.name,
     ...(selected.tagName ? { tagName: selected.tagName } : {}),
     ...(selected.typesFile ? { typesFile: selected.typesFile } : {})
@@ -2000,7 +2007,7 @@ const formatBatchProp = (prop: BatchProp, concise: boolean): string =>
     `- ${prop.name}${prop.optional ? '?' : ''}: ${prop.values ?? prop.type}`,
     prop.values && isNamedType(prop.type) ? ` (${prop.type})` : '',
     prop.defaultValue ? ` = ${prop.defaultValue}` : '',
-    prop.description && !concise ? ` — ${briefText(prop.description)}` : ''
+    prop.description && !concise ? ` — ${prop.description}` : ''
   ].join('')
 
 const formatBatchAttribute = (row: ApiReferenceRow, concise: boolean): string => {
