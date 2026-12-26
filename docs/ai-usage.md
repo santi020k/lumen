@@ -519,6 +519,15 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   from view and does not protect it, because the page contains it, so use `SecretValue` for a value that
   must not be in the page. Don't blur text or write your own reveal button for this. It has no native
   port yet. See [dot veil](visual-interactions.md#dot-veil).
+- Use `DotImage` for one picture that arrives from dots, with real `alt`, `width` and `height`.
+  Use `DotProgress` for a goal with an amount on its way: pass `pending` and write both amounts in
+  `valueLabel`. Use `Progress` for a task the app is running.
+- Use `DotGlobe` for a few routes, with `WorldMap` country ids and `status` `planned` or `done`, and
+  `WorldMap` when people choose or compare countries. Use `DotFlow` to split one total, with at most
+  seven amounts on each side.
+- Use `DotChart` when each dot is one item people can picture, and change `groupBy` for another
+  question. Use `BarChart` for totals over time. Use `DotWave` for one recording, pass `peaks` for
+  long ones, and add a transcript for speech. Use one of these drawings per view.
 - Add one `MotionToggle` to the header or footer of a page that keeps moving for more than five
   seconds, and pass `motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before
   first paint. Don't write `data-ui-motion` by hand for a pause button.

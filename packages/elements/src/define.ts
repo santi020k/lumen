@@ -190,6 +190,20 @@ import {
   lumenDialogFormElementConfig
 } from './components/dialog-form.js'
 import {
+  LumenDotChartElement as GranularLumenDotChartElement,
+  LumenDotFlowElement as GranularLumenDotFlowElement,
+  LumenDotGlobeElement as GranularLumenDotGlobeElement,
+  LumenDotImageElement as GranularLumenDotImageElement,
+  LumenDotProgressElement as GranularLumenDotProgressElement,
+  LumenDotWaveElement as GranularLumenDotWaveElement,
+  lumenDotChartElementConfig,
+  lumenDotFlowElementConfig,
+  lumenDotGlobeElementConfig,
+  lumenDotImageElementConfig,
+  lumenDotProgressElementConfig,
+  lumenDotWaveElementConfig
+} from './components/dot-views.js'
+import {
   LumenDotFieldElement as GranularLumenDotFieldElement,
   LumenDotShapeElement as GranularLumenDotShapeElement,
   LumenDotStatusElement as GranularLumenDotStatusElement,
@@ -1351,11 +1365,17 @@ const elementConfigs = {
     tagName: 'lumen-language-toggle'
   },
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
+  DotChart: lumenDotChartElementConfig,
   DotField: lumenDotFieldElementConfig,
+  DotFlow: lumenDotFlowElementConfig,
+  DotGlobe: lumenDotGlobeElementConfig,
+  DotImage: lumenDotImageElementConfig,
+  DotProgress: lumenDotProgressElementConfig,
   DotShape: lumenDotShapeElementConfig,
   DotStatus: lumenDotStatusElementConfig,
   DotSurface: lumenDotSurfaceElementConfig,
   DotVeil: lumenDotVeilElementConfig,
+  DotWave: lumenDotWaveElementConfig,
   MotionToggle: lumenMotionToggleElementConfig,
   ChoiceList: lumenChoiceListElementConfig,
   FieldGroup: lumenFieldGroupElementConfig,
@@ -12307,11 +12327,17 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   ShareLinks: GranularLumenShareLinksElement,
   Testimonial: GranularLumenTestimonialElement,
   TestimonialGroup: GranularLumenTestimonialGroupElement,
+  DotChart: GranularLumenDotChartElement,
   DotField: GranularLumenDotFieldElement,
+  DotFlow: GranularLumenDotFlowElement,
+  DotGlobe: GranularLumenDotGlobeElement,
+  DotImage: GranularLumenDotImageElement,
+  DotProgress: GranularLumenDotProgressElement,
   DotShape: GranularLumenDotShapeElement,
   DotStatus: GranularLumenDotStatusElement,
   DotSurface: GranularLumenDotSurfaceElement,
   DotVeil: GranularLumenDotVeilElement,
+  DotWave: GranularLumenDotWaveElement,
   MotionToggle: GranularLumenMotionToggleElement,
   SeatMap: GranularLumenSeatMapElement,
   ChoiceList: GranularLumenChoiceListElement,
@@ -12677,11 +12703,17 @@ export const LumenVirtualListElement = elementClasses.VirtualList
 export const LumenLanguageToggleElement = elementClasses.LanguageToggle
 /** @deprecated Use `LumenDotFieldElement` and `<lumen-dot-field>`. */
 export const LumenParticlesElement = elementClasses.Particles
+export const LumenDotChartElement = GranularLumenDotChartElement
 export const LumenDotFieldElement = GranularLumenDotFieldElement
+export const LumenDotFlowElement = GranularLumenDotFlowElement
+export const LumenDotGlobeElement = GranularLumenDotGlobeElement
+export const LumenDotImageElement = GranularLumenDotImageElement
+export const LumenDotProgressElement = GranularLumenDotProgressElement
 export const LumenDotShapeElement = GranularLumenDotShapeElement
 export const LumenDotStatusElement = GranularLumenDotStatusElement
 export const LumenDotSurfaceElement = GranularLumenDotSurfaceElement
 export const LumenDotVeilElement = GranularLumenDotVeilElement
+export const LumenDotWaveElement = GranularLumenDotWaveElement
 export const LumenMotionToggleElement = GranularLumenMotionToggleElement
 export const LumenAnimatedNumberElement = elementClasses.AnimatedNumber
 export const LumenRevealGroupElement = elementClasses.RevealGroup

@@ -359,11 +359,17 @@ const figmaNodeIdByComponent = {
   DialogHeader: '610:3078',
   DialogTitle: '610:3087',
   Direction: '51:127',
+  DotChart: undefined,
   DotField: undefined,
+  DotFlow: undefined,
+  DotGlobe: undefined,
+  DotImage: undefined,
+  DotProgress: undefined,
   DotShape: undefined,
   DotStatus: undefined,
   DotSurface: undefined,
   DotVeil: undefined,
+  DotWave: undefined,
   Drawer: '45:34',
   DropdownMenu: '45:82',
   DumbbellChart: '610:6237',
@@ -745,8 +751,21 @@ export const componentCollections: ComponentCollection[] = [
   {
     title: 'Dots',
     description:
-      'Use one dot style for backgrounds, waiting, covered content, results and small marks, with a control that pauses the page’s motion.',
-    names: ['DotField', 'DotSurface', 'DotVeil', 'DotStatus', 'DotShape', 'MotionToggle']
+      'Use one dot style for backgrounds, waiting, covered content, pictures, amounts, routes and sound, with a control that pauses the page’s motion.',
+    names: [
+      'DotField',
+      'DotSurface',
+      'DotVeil',
+      'DotStatus',
+      'DotShape',
+      'DotImage',
+      'DotProgress',
+      'DotGlobe',
+      'DotFlow',
+      'DotChart',
+      'DotWave',
+      'MotionToggle'
+    ]
   },
   {
     title: 'Assistant conversations',
@@ -1128,6 +1147,19 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Enter, Space', 'Show or hide the content. Focus stays on the button.']
   ),
   MotionToggle: keyboardRows(['Enter, Space', 'Pause or resume every Lumen animation on the page.']),
+  DotGlobe: keyboardRows(
+    ['Tab', 'Focus the globe when interactive is on.'],
+    ['Arrow keys', 'Turn the globe a step in that direction.']
+  ),
+  DotFlow: keyboardRows(
+    ['Tab', 'Reach each outgoing amount when interactive is on.'],
+    ['Enter, Space', 'Follow the stream of that amount, or show every stream again.']
+  ),
+  DotWave: keyboardRows(
+    ['Enter, Space on the button', 'Play or pause the sound.'],
+    ['Arrow keys on the position', 'Move through the sound.'],
+    ['Home, End on the position', 'Go to the start or the end.']
+  ),
   WorldMap: keyboardRows(
     ['Tab', 'Focus the country picker.'],
     [
@@ -6249,6 +6281,209 @@ const apiReferenceByComponent = {
     ),
     apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
   ],
+  DotImage: [
+    apiRow('src', 'string', 'required', 'Address of the picture.'),
+    apiRow(
+      'alt',
+      'string',
+      'required',
+      'Describes the picture. Use an empty string when it is decoration. The img stays in the page for screen readers and for browsers without JavaScript.'
+    ),
+    apiRow(
+      'variant',
+      '"photo" | "dots" | "theme"',
+      '"photo"',
+      'photo settles into the picture itself, dots stays a halftone in its colors, and theme a halftone in one theme color.'
+    ),
+    apiRow(
+      'width / height',
+      'number | string',
+      '-',
+      'Size of the file in pixels. Pass both so the page keeps its place while the picture loads.'
+    ),
+    apiRow(
+      'crossorigin / crossOrigin',
+      '"anonymous" | "use-credentials"',
+      '-',
+      'Needed for a picture from another origin, which must also allow it with CORS. Without it, the plain picture shows.'
+    ),
+    apiRow(
+      'srcset, sizes, loading, decoding, fetchpriority',
+      'img attributes',
+      'loading="lazy", decoding="async"',
+      'Passed to the img. React uses srcSet and fetchPriority.'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Pulls the dots apart around the pointer. Elements uses interactive="false".'
+    ),
+    apiRow(
+      '--ui-dot-image-radius',
+      'CSS length',
+      'the theme’s large radius',
+      'Sets the corner radius of the picture and its dots.'
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotProgress: [
+    apiRow('value', 'number', '0', 'The amount that has arrived. Values outside 0 and max are clamped.'),
+    apiRow('max', 'number', '100', 'The goal.'),
+    apiRow(
+      'pending',
+      'number',
+      '0',
+      'An amount on its way. Its dots stay loose above the level, and it never counts toward value.'
+    ),
+    apiRow('label', 'string', '-', 'Names what is filling up, such as "Trip savings".'),
+    apiRow(
+      'valueLabel',
+      'string',
+      'the percentage',
+      'The spoken value, such as "€620 of €1,000, €80 on the way". Say the pending amount here. Elements uses value-label.'
+    ),
+    apiRow(
+      'count',
+      'number',
+      'from the size',
+      'Draws an exact number of dots, from 40 to 5,000, for example one for each seat.'
+    ),
+    apiRow('children / default slot', 'one inline svg', 'a circle', 'The shape to fill. Filled paths work best.'),
+    apiRow('--ui-dot-progress-size', 'CSS length', '18rem', 'Sets the largest width.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotGlobe: [
+    apiRow(
+      'routes',
+      'readonly LumenDotGlobeRoute[]',
+      'required',
+      'Each route has from, to, and an optional id, label and status, "planned" or "done". A place is a WorldMap country id or { latitude, longitude, label }. Up to 300; routes with an unknown place are dropped. Elements accepts JSON or the routes property.'
+    ),
+    apiRow('label', 'string', 'required', 'Names the globe, such as "Flights this year".'),
+    apiRow(
+      'selected',
+      'string',
+      '-',
+      'Id of the route to turn to. A route without an id gets one from its places, such as CO-JP. In Astro, set data-selected on the root to change it later.'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Lets people turn the globe by dragging or with the arrow keys. Elements uses interactive="false".'
+    ),
+    apiRow(
+      'countryLabels',
+      'Record<string, string>',
+      'English names',
+      'Country names by id, for other languages. Elements uses country-labels JSON.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenDotGlobeLabels>',
+      'English labels',
+      'Localizes list, route, labeled, planned, done and coordinates. Elements uses labels JSON.'
+    ),
+    apiRow('--ui-dot-globe-size', 'CSS length', '40rem', 'Sets the largest width.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotFlow: [
+    apiRow(
+      'from',
+      'readonly LumenDotFlowItem[]',
+      'required',
+      'Amounts that come in. Each has a label and a value, and an optional valueLabel, status and id. Up to 24 on each side. Elements accepts JSON or the property.'
+    ),
+    apiRow(
+      'to',
+      'readonly LumenDotFlowItem[]',
+      'required',
+      'Amounts that go out. Give one status: "pending" to keep its stream loose until the money moves.'
+    ),
+    apiRow('label', 'string', 'required', 'Names the whole flow, such as "Budget for July".'),
+    apiRow(
+      'unit',
+      'number',
+      'from the total',
+      'Value of one dot, such as 10 for one dot per €10. The stream has 3,000 dots at most.'
+    ),
+    apiRow(
+      'interactive',
+      'boolean',
+      'true',
+      'Makes each outgoing amount a button that follows its stream. Elements uses interactive="false".'
+    ),
+    apiRow(
+      'fromLabel / toLabel / pendingLabel',
+      'string',
+      '"From" / "To" / "Pending"',
+      'Names both lists and the text under a pending amount. Elements uses from-label, to-label and pending-label.'
+    ),
+    apiRow('--ui-dot-flow-height', 'CSS length', '26rem', 'Sets the smallest height.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotChart: [
+    apiRow(
+      'data',
+      'readonly LumenDotChartItem[]',
+      'required',
+      'One dot for each item, up to 2,000. label names a dot under the pointer, and pending: true keeps it loose. Elements accepts JSON or the property.'
+    ),
+    apiRow('label', 'string', 'required', 'Names the chart, such as "Replies by city".'),
+    apiRow(
+      'groupBy',
+      'string',
+      '-',
+      'Field that gathers the dots, largest group first. Change it and the same dots move to their new groups. In Astro, set data-group-by on the root. Elements uses group-by.'
+    ),
+    apiRow(
+      'colorBy',
+      'string',
+      '-',
+      'Field that picks each dot’s color and shape, with a legend. Six styles repeat after that. Elements uses color-by.'
+    ),
+    apiRow(
+      'fields (Astro)',
+      'readonly string[]',
+      '[]',
+      'Other fields a script on the page can set in data-group-by or data-color-by. Fields you don’t name never reach the page.'
+    ),
+    apiRow(
+      'totalLabel / otherLabel / pendingLabel',
+      'string',
+      '"Total" / "Other" / "Pending"',
+      'Names the single group, the items without the field and the loose dots in the legend.'
+    ),
+    apiRow('children / default slot', 'figcaption', '-', 'A caption or a source under the chart.'),
+    apiRow('--ui-dot-chart-height', 'CSS length', '28rem', 'Sets the smallest height.'),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
+  DotWave: [
+    apiRow('src', 'string', 'required', 'Address of the sound.'),
+    apiRow('label', 'string', 'required', 'Names the sound, such as "Rain in the old town".'),
+    apiRow('duration', 'number', '-', 'Length in seconds, to show it before the sound has loaded.'),
+    apiRow(
+      'peaks',
+      'readonly number[]',
+      'measured in the browser',
+      'Loudness from 0 to 1 along the sound. Without it, the browser downloads the whole sound to measure it, so pass it for long recordings. Elements uses JSON.'
+    ),
+    apiRow('preload', '"none" | "metadata" | "auto"', '"metadata"', 'Passed to the audio element.'),
+    apiRow(
+      'labels',
+      'Partial<LumenDotWaveLabels>',
+      'English labels',
+      'Localizes play, pause, seek and position. Elements uses labels JSON.'
+    ),
+    apiRow(
+      '--ui-dot-wave-height / --ui-dot-wave-button-size',
+      'CSS length',
+      '8rem / 3.5rem',
+      'Sets the height of the wave and the size of the button.'
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
+  ],
   MotionToggle: [
     apiRow(
       'label',
@@ -8083,6 +8318,36 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     when: 'Use for a milestone number, a version or a simple mark that deserves a moment, such as a member count or a launch page.',
     distinction:
       'Use AnimatedNumber for figures inside a dashboard and AnimatedLogo for a brand mark. Keep the text to a few characters; long text is easier to read as text.'
+  },
+  DotImage: {
+    when: 'Use for one picture that deserves an entrance, such as a cover, a destination or a result that was just made.',
+    distinction:
+      'Use Image or CoverImage for pictures in lists and articles. One or two on a screen is enough, because each one reads and draws its picture.'
+  },
+  DotProgress: {
+    when: 'Use for a goal people care about, such as savings, donations or seats, especially when part of it is on its way.',
+    distinction:
+      'Use Progress for a task the app is running, and Meter for a level in a compact row. Write the amounts in valueLabel, because the dots alone only give a percentage.'
+  },
+  DotGlobe: {
+    when: 'Use to show where a few routes go, such as trips taken and planned, on a page with room for one large drawing.',
+    distinction:
+      'Use WorldMap when people choose or compare countries, because a globe hides half of them. The routes are also a list for screen readers, so keep the names clear.'
+  },
+  DotFlow: {
+    when: 'Use to show how one total splits, such as a month of income going to rent, savings and food.',
+    distinction:
+      'Use BarChart or PieChart to compare exact shares, and Table when people need every number. Keep it to about seven amounts on each side so the labels fit.'
+  },
+  DotChart: {
+    when: 'Use when each dot is one thing people can picture, such as a guest, an order or a ticket, and they want to ask more than one question of the same list.',
+    distinction:
+      'Use BarChart for totals that change over time or have thousands of items. The counts are text, so the chart still answers the question without color.'
+  },
+  DotWave: {
+    when: 'Use for one recording that people play on the page, such as a voice note, a field recording or a short episode.',
+    distinction:
+      'Use the browser’s audio controls for a long list of sounds. Give a transcript beside the player when the recording has speech.'
   },
   MotionToggle: {
     when: 'Use on any page with motion that starts on its own and lasts more than five seconds, such as a DotField, a Marquee or an animated map.',
@@ -9989,10 +10254,40 @@ export const componentDocs: ComponentDoc[] = (
       '<div style="position: relative"><Particles density="medium" /><h2>Launch faster</h2></div>'
     ],
     [
+      'DotChart',
+      'Data display',
+      'Shows one dot for each item and moves the same dots into new groups when the question changes.',
+      "<DotChart label=\"Replies by city\" groupBy=\"city\" colorBy=\"reply\" data={[{ city: 'Bogotá', reply: 'Yes' }, { city: 'Cali', reply: 'No' }]} />"
+    ],
+    [
       'DotField',
       'Layout',
       'Fills a hero or an empty area with a lattice of dots that keeps clear of its content and follows the pointer.',
       '<DotField><h1>Every trip, on one map</h1><Button>Start a trip</Button></DotField>'
+    ],
+    [
+      'DotFlow',
+      'Data display',
+      'Joins amounts into one stream of dots and splits it by where they go.',
+      "<DotFlow label=\"Budget for July\" from={[{ label: 'Salary', value: 3200 }]} to={[{ label: 'Rent', value: 1400 }, { label: 'Savings', value: 1800, status: 'pending' }]} />"
+    ],
+    [
+      'DotGlobe',
+      'Data display',
+      'Draws a globe of dots with settled lines for done routes and moving ones for planned routes.',
+      "<DotGlobe label=\"Trips so far and next\" routes={[{ from: 'CO', to: 'ES', status: 'done' }, { from: 'CO', to: 'JP' }]} />"
+    ],
+    [
+      'DotImage',
+      'Media',
+      'Gathers loose dots into a picture, or keeps the picture as a halftone in its own colors or a theme color.',
+      '<DotImage src="/demo-media/lake-dusk.webp" alt="A mountain lake at dusk" width={1440} height={960} />'
+    ],
+    [
+      'DotProgress',
+      'Feedback',
+      'Fills a circle or your own shape with one dot for each part of a goal, and keeps what is on its way loose.',
+      '<DotProgress label="Trip savings" value={620} pending={80} max={1000} valueLabel="€620 of €1,000, €80 on the way" />'
     ],
     [
       'DotShape',
@@ -10017,6 +10312,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Covers a spoiler, a code or an answer with loose dots until someone asks for it. It hides content from view and does not protect it.',
       '<DotVeil label="the ending"><p>The butler did it.</p></DotVeil>'
+    ],
+    [
+      'DotWave',
+      'Media',
+      'Plays a sound with a wave of dots that settles as you listen.',
+      '<DotWave label="Arrival chime" src="/demo-media/chime.mp3" duration={9} />'
     ],
     [
       'MotionToggle',

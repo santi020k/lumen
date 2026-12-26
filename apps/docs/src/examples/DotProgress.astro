@@ -1,0 +1,37 @@
+---
+import { Button, DotProgress } from '@santi020k/lumen-astro'
+---
+
+<div style="display: grid; gap: 1rem; justify-items: center;">
+  <DotProgress
+    id="demo-dot-progress"
+    label="Trip savings"
+    max={1000}
+    pending={80}
+    value={620}
+    valueLabel="€620 of €1,000, €80 on the way"
+  />
+  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+    <Button data-dot-progress-amount="700" size="sm">Confirm €80</Button>
+    <Button data-dot-progress-amount="1000" size="sm" variant="secondary">Reach the goal</Button>
+    <Button data-dot-progress-amount="620" data-dot-progress-pending="80" size="sm" variant="ghost">
+      Start again
+    </Button>
+  </div>
+</div>
+
+<script>
+  const progress = document.getElementById('demo-dot-progress')
+
+  for (const button of document.querySelectorAll<HTMLElement>('[data-dot-progress-amount]')) {
+    button.addEventListener('click', () => {
+      const amount = Number(button.dataset.dotProgressAmount)
+      const pending = Number(button.dataset.dotProgressPending ?? 0)
+      const waiting = pending > 0 ? `, €${pending} on the way` : ''
+
+      progress?.setAttribute('data-pending', String(pending))
+      progress?.setAttribute('aria-valuenow', String(amount))
+      progress?.setAttribute('aria-valuetext', `€${amount.toLocaleString('en')} of €1,000${waiting}`)
+    })
+  }
+</script>

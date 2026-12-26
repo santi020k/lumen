@@ -12,6 +12,11 @@ published Lumen package.
   dots while work is pending and settles into it when it's ready, `DotStatus` is a small loader that
   settles into a check or a cross, `DotShape` draws a short text or an SVG mark, and `DotField` is a
   lattice for heroes. Dioxus Native shows their CSS, text or finished content.
+- Added `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and `DotWave`. `DotImage` settles
+  into a photo, `DotProgress` fills a shape up to a goal, `DotGlobe` draws routes between countries or
+  coordinates, `DotFlow` shows where an amount comes from and goes, `DotChart` gathers one dot for each
+  item by any field, and `DotWave` plays a sound. Loose dots are pending and settled dots are done.
+  Dioxus Native shows their picture, text or CSS, and disables the player.
 - Added `DotVeil`, which covers a spoiler, a code or an answer with loose dots until someone presses
   the dots or its button. It hides content from view and doesn't protect it, because the content is
   in the page.

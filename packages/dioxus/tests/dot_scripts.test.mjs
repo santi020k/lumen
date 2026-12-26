@@ -8,13 +8,16 @@ import { runInContext } from 'node:vm'
 import { JSDOM } from 'jsdom'
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
-const [canvasSource, toggleSource, navigationSource, seatMapSource, engine] = await Promise.all([
+const [canvasSource, toggleSource, navigationSource, seatMapSource, engine, fixtures] = await Promise.all([
   read('../src/motion/dot_canvas.rs'),
   read('../src/motion/motion_toggle.rs'),
   read('../src/navigation/web.rs'),
   read('../src/inputs/seat_map/bridge.rs'),
-  read('../assets/lumen-dots.generated.js')
+  read('../assets/lumen-dots.generated.js'),
+  read('./fixtures/motion.json')
 ])
+// The parity tests hold the crate to this markup.
+const markup = JSON.parse(fixtures)
 const bindDots = canvasSource.split('const BIND_DOTS: &str = r#"')[1]?.split('"#;')[0]
 const watchMotion = toggleSource.split('const WATCH_MOTION: &str = r"')[1]?.split('\n";')[0]
 const themeDots = navigationSource.split('const THEME_DOTS_SCRIPT: &str = r#"')[1]?.split('"#;')[0]
@@ -69,11 +72,92 @@ test('the engine exposes one behavior per canvas component and loads once', cont
 
   const behaviors = dom.window.lumenDioxusDots
 
-  assert.deepEqual(Object.keys(behaviors).sort(), ['field', 'map', 'secret', 'shape', 'surface', 'veil'])
+  assert.deepEqual(Object.keys(behaviors).sort(), [
+    'chart',
+    'field',
+    'flow',
+    'globe',
+    'image',
+    'map',
+    'progress',
+    'secret',
+    'shape',
+    'surface',
+    'veil',
+    'wave'
+  ])
 
   dom.window.eval(engine)
 
   assert.equal(dom.window.lumenDioxusDots, behaviors)
+})
+
+/** Stands in for the drawing APIs that jsdom doesn't have. */
+const fakeCanvas = ({ window }) => {
+  const noop = () => undefined
+  class Path2D {
+    arc = noop
+    ellipse = noop
+    moveTo = noop
+  }
+  class Observer {
+    disconnect = noop
+    observe = noop
+  }
+  const context = new Proxy(
+    {},
+    {
+      get: (_, name) =>
+        name === 'getImageData'
+          ? (_x, _y, width, height) => ({ data: new Uint8ClampedArray(width * height * 4).fill(255) })
+          : () => ({ fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 2 }),
+      set: () => true
+    }
+  )
+
+  Object.assign(window, { IntersectionObserver: Observer, Path2D, ResizeObserver: Observer })
+  window.HTMLCanvasElement.prototype.getContext = () => context
+}
+
+test('every new drawing binds the markup of its component and cleans up', context => {
+  for (const kind of ['chart', 'flow', 'globe', 'image', 'progress', 'wave']) {
+    const dom = open(context, markup[`dot-${kind}-default`])
+
+    fakeCanvas(dom)
+    dom.window.eval(engine)
+
+    const root = dom.window.document.querySelector(`.ui-dot-${kind}`)
+    const cleanup = dom.window.lumenDioxusDots[kind](root)
+
+    assert.ok(root.querySelector('canvas'), kind)
+
+    cleanup()
+
+    assert.equal(root.querySelector('canvas'), null, kind)
+  }
+})
+
+test('a target of a flow stays chosen until it is pressed again', context => {
+  const dom = open(context, markup['dot-flow-default'])
+
+  fakeCanvas(dom)
+  dom.window.eval(engine)
+
+  const root = dom.window.document.querySelector('.ui-dot-flow')
+  const cleanup = dom.window.lumenDioxusDots.flow(root)
+  const pressed = () => [...root.querySelectorAll('button')].map(button => button.getAttribute('aria-pressed'))
+  const [rent, food] = root.querySelectorAll('button')
+
+  rent.click()
+  assert.deepEqual(pressed(), ['true', 'false', 'false'])
+
+  food.click()
+  assert.deepEqual(pressed(), ['false', 'true', 'false'])
+
+  food.click()
+  assert.deepEqual(pressed(), ['false', 'false', 'false'])
+
+  cleanup()
 })
 
 test('a canvas asks for the engine once, binds its root and cleans up', async context => {

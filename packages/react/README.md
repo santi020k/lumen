@@ -2001,8 +2001,9 @@ Install `motion` 14 or 15 only when using `@santi020k/lumen-react/motion`; its M
 separate from normal imports.
 
 `DotField`, `DotSurface`, `DotVeil`, `DotStatus` and `DotShape` draw in dots, and `MotionToggle` pauses
-motion on the whole page. Import `styles/components/dot-field.css` and the matching file for each
-component you use. All but `DotStatus` load their drawing code after they mount. See
+motion on the whole page. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and `DotWave`
+draw pictures, amounts, routes and sound. Import `styles/components/dot-field.css` and the matching
+file for each component you use. All but `DotStatus` load their drawing code after they mount. See
 [dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
 [pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
 
@@ -2010,7 +2011,11 @@ component you use. All but `DotStatus` load their drawing code after they mount.
 ;<DotSurface label={added ? 'Card added' : 'Adding your card'} status={added ? 'ready' : 'pending'}>
   <PaymentCard last4="4242" />
 </DotSurface>
+<DotProgress label="Trip savings" max={1000} pending={80} value={620} valueLabel="€620 of €1,000, €80 on the way" />
 ```
+
+Keep `routes`, `from`, `to`, `data` and `peaks` in a constant or `useMemo`, so a render that doesn't
+change them does no work.
 
 `DotVeil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It hides
 content from view and does not protect it, because the page contains it; use

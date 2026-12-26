@@ -1004,14 +1004,16 @@ own.
 
 ## Dots and paused motion
 
-`@santi020k/lumen-core/dots` holds the canvas controllers behind DotField, DotShape, DotSurface, DotVeil,
-a SecretValue with `dots` and the assembling WorldMap. Each `bindLumenDotField(root)`-style function starts one root and returns its
+`@santi020k/lumen-core/dots` holds the canvas controllers behind DotField, DotShape, DotSurface,
+DotVeil, DotImage, DotProgress, DotGlobe, DotFlow, DotChart, DotWave, a SecretValue with `dots` and the
+assembling WorldMap. Each `bindLumenDotField(root)`-style function starts one root and returns its
 cleanup; `bindLumenDots(root)` picks the function from `data-ui-dots`. The adapters load this entry on
 demand, so import it only to drive markup they don't render. It needs a browser.
 
 The root entry exports the rest, which is safe on a server: the option normalizers,
 `createLumenDotStatusModel` for the DotStatus paths, `resolveLumenDotVeilLabels` for the DotVeil button
-text, and the helpers behind MotionToggle:
+text, the models that validate the data of the other components, such as `createLumenDotFlowModel`,
+`createLumenDotGlobeModel` and `createLumenDotChartModel`, and the helpers behind MotionToggle:
 `commitLumenMotionPause` pauses or resumes and saves the choice, `restoreLumenMotionPause` applies a
 saved one, and `isLumenMotionPaused` and `observeLumenMotionPause` read the page. See
 [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots).

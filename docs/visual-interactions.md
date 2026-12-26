@@ -138,16 +138,17 @@ and resets on pointer leave. Forced colors hide decoration while retaining the c
 
 ## Dots
 
-Five components share one visual line: loose dots mean something is pending or covered, settled dots
-mean it's there. On the web, four of them draw on a canvas that loads after the page, stops off screen
-and in hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced colors, each
-one shows a CSS lattice, an outline, its text or its content instead. `DotStatus` needs no canvas.
+Eleven components share one visual line: loose dots mean something is pending or covered, settled dots
+mean it's there. On the web, all but `DotStatus` draw on a canvas that loads after the page, stops off
+screen and in hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced
+colors, each one shows its text, its content, a plain shape or a native control instead.
 
 Astro runs them through `UIPrimitives`. React and Elements load the drawing code on demand from
-`@santi020k/lumen-core/dots`. Use one large field or surface per view.
+`@santi020k/lumen-core/dots`. Use one large drawing per view.
 
-Dioxus has the same five components. React Native, SwiftUI, Compose, ArkUI and GPUI have all of them
-except `DotVeil`. See [native dots](native-components.md#dots) for what differs on each platform.
+Dioxus has all eleven. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
+`DotStatus` and `DotShape`. See [native dots](native-components.md#dots) for what differs on each
+platform.
 
 On the web, set `--ui-dot-tone` to an HSL channel triple, such as `262 83% 58%`, to use a color
 outside the `brand`, `accent` and `neutral` tones.
@@ -251,6 +252,97 @@ it's decoration; `text` is already readable.
 <DotShape text="320" />
 <DotShape label="Star"><svg viewBox="0 0 24 24"><path d="…" /></svg></DotShape>
 ```
+
+### Dot image
+
+`DotImage` gathers loose dots into a picture. The `<img>` is always in the page, so the `alt` text,
+the size and the picture without JavaScript come from it. `variant="dots"` keeps the picture as a
+halftone in its own colors, and `variant="theme"` draws it in one theme color.
+
+```astro
+<DotImage alt="A mountain lake at dusk" height={960} src="/lake.webp" width={1440} />
+```
+
+The component reads the colors of the picture, so a picture from another origin needs
+`crossorigin="anonymous"` and a server that allows it. Otherwise the plain picture shows.
+
+### Dot progress
+
+`DotProgress` fills a circle, or one inline SVG of your own, with dots. `pending` is an amount on
+its way: its dots stay loose above the level and never count toward `value`. `count` fixes the
+number of dots, so one can stand for one seat. Reaching `max` sends one ripple.
+
+```tsx
+;<DotProgress label="Trip savings" max={1000} pending={80} value={620} valueLabel="€620 of €1,000, €80 on the way" />
+```
+
+Write both amounts in `valueLabel`. Without it, screen readers only hear the percentage. In Astro,
+change `aria-valuenow`, `aria-valuetext` and `data-pending` on the root to move it.
+
+### Dot globe
+
+`DotGlobe` turns to a few routes. Done routes are settled lines, and planned ones flow. Routes take
+the country ids of `WorldMap`, or a latitude and a longitude with a label. Set `selected` to the id
+of a route to turn to it.
+
+```tsx
+;<DotGlobe
+  label="Trips so far and next"
+  routes={[
+    { from: 'CO', to: 'ES', status: 'done' },
+    { from: 'CO', to: { label: 'Kyoto', latitude: 35, longitude: 135.8 }, status: 'planned' }
+  ]}
+  selected="CO-ES"
+/>
+```
+
+People turn it by dragging or with the arrow keys. The same routes are a list for screen readers.
+Its land is a small dot map in the package, so it needs no geography import. Use `WorldMap` when
+people have to choose or compare countries.
+
+### Dot flow
+
+`DotFlow` joins the amounts in `from` into one stream and splits it into the amounts in `to`. The
+larger side sets the scale. `status: 'pending'` keeps a stream loose until the money moves, and
+`unit` sets what one dot is worth. Each outgoing amount is a button that follows its stream.
+
+```tsx
+;<DotFlow
+  from={[{ label: 'Salary', value: 3200, valueLabel: '€3,200' }]}
+  label="Budget for July"
+  to={[
+    { label: 'Rent', value: 1400, valueLabel: '€1,400' },
+    { label: 'Travel', status: 'pending', value: 800, valueLabel: '€800' }
+  ]}
+/>
+```
+
+### Dot chart
+
+`DotChart` draws one dot for each item, up to 2,000. `groupBy` gathers them, `colorBy` picks their
+color and shape, and a new `groupBy` moves the same dots to their new groups. The counts and the
+legend are text. `label` on an item names its dot under the pointer, and `pending: true` keeps it
+loose.
+
+```tsx
+;<DotChart colorBy="reply" data={replies} groupBy="city" label="Replies to the invitation" />
+```
+
+Only the fields you name reach the page. In Astro, list the others a script will use in `fields`,
+then set `data-group-by` on the root.
+
+### Dot wave
+
+`DotWave` is an audio player. The part you have heard is settled, and the rest is loose. Without
+JavaScript it's the audio element of the browser.
+
+```tsx
+;<DotWave duration={184} label="Rain in the old town" peaks={peaks} src="/rain.mp3" />
+```
+
+Pass `peaks`, loudness from 0 to 1 along the sound, for anything longer than a short clip. Without
+them the browser downloads the whole sound to measure it. Give a transcript beside the player when
+the recording has speech.
 
 ## Theme changes
 
