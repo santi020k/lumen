@@ -4,7 +4,14 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/icon.css'
 
-import { type LumenIconName, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenIconName,
+  type LumenLivingIconSource,
+  type LumenLivingIconTransition,
+  lumenLivingIconClassName,
+  resolveLumenAstroProps,
+  resolveLumenLivingIcon
+} from '@santi020k/lumen-core'
 import { renderLumenIconSvg } from '@santi020k/lumen-core/icons'
 
 type IconSize = 'default' | 'lg' | 'sm' | 'xl'
@@ -14,8 +21,22 @@ interface Props extends HTMLAttributes<'span'> {
   className?: string
   decorative?: boolean
   label?: string
+  /**
+   * Opts into a Living Icon: a preset (`copy`, `download`, `play`, `bookmark`, `microphone`) or two
+   * to four catalog icon names to swap between. Change state later by setting the root's
+   * `data-ui-living-state`; CSS animates the swap.
+   */
+  living?: LumenLivingIconSource
   name?: LumenIconName
+  /** Freezes a Living Icon's looping motion. */
+  paused?: boolean
+  /** A Living Icon's progress, `0` to `100`. The `download` preset draws it in its `progress` state. */
+  progress?: number
   size?: IconSize
+  /** A Living Icon's state: a preset state such as `copied`, or an icon list's index or name. */
+  state?: number | string
+  /** How an icon list swaps. Presets use their own transitions. */
+  transition?: LumenLivingIconTransition
 }
 
 const {
@@ -25,27 +46,74 @@ const {
   className = '',
   decorative,
   label,
+  living,
   name,
+  paused,
+  progress,
   role,
   size = 'default',
+  state,
+  style,
+  transition,
   ...rest
 } = Astro.props
 
 const accessibleLabel = label ?? ariaLabel
 const isDecorative =
   decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')
-const iconSvg = name ? renderLumenIconSvg(name) : ''
+const resolvedLiving = living ? resolveLumenLivingIcon({ living, paused, progress, state, transition }) : undefined
+const livingIcon = resolvedLiving?.layers.length ? resolvedLiving : undefined
+const iconSvg = !livingIcon && name ? renderLumenIconSvg(name) : ''
 
-if (name && !iconSvg && import.meta.env.DEV) {
-  // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.
-  console.warn(
-    `[Lumen Icon] Unknown icon "${name}". Register an icon pack or use the default slot for project-specific SVGs.`
-  )
+// Each layer draws one catalog icon on the server, so the client receives only the markup.
+const livingLayers = (livingIcon?.layers ?? []).map(layer => ({
+  attributes: layer.attributes,
+  name: layer.name,
+  svg: renderLumenIconSvg(layer.name)
+}))
+
+const unknownNames = (): string[] => {
+  if (livingIcon) return livingLayers.filter(layer => !layer.svg).map(layer => layer.name)
+
+  return name && !iconSvg ? [name] : []
 }
+
+if (import.meta.env.DEV) {
+  for (const unknownName of new Set(unknownNames())) {
+    // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.
+    console.warn(
+      `[Lumen Icon] Unknown icon "${unknownName}". Register an icon pack or use the default slot for project-specific SVGs.`
+    )
+  }
+}
+
+// The progress custom property joins any style the consumer passed, in either form Astro takes.
+const resolveRootStyle = () => {
+  const livingStyle = livingIcon?.rootStyle
+
+  if (!livingStyle) return style
+
+  if (style && typeof style === 'object') return { ...livingStyle, ...style }
+
+  const declarations = Object.entries(livingStyle).map(([property, value]) => `${property}: ${value}`)
+
+  if (typeof style === 'string' && style) declarations.push(style)
+
+  return declarations.join('; ')
+}
+
+const rootStyle = resolveRootStyle()
+const livingRootAttributes: Readonly<Record<string, string>> = livingIcon?.rootAttributes ?? {}
 
 const { classList, passthrough } = resolveLumenAstroProps(
   rest,
-  ['ui-icon', size === 'sm' && 'ui-icon--sm', size === 'lg' && 'ui-icon--lg', size === 'xl' && 'ui-icon--xl'],
+  [
+    'ui-icon',
+    size === 'sm' && 'ui-icon--sm',
+    size === 'lg' && 'ui-icon--lg',
+    size === 'xl' && 'ui-icon--xl',
+    livingIcon && lumenLivingIconClassName
+  ],
   classProp,
   className
 )
@@ -56,7 +124,11 @@ const { classList, passthrough } = resolveLumenAstroProps(
   aria-label={!isDecorative ? accessibleLabel : undefined}
   class:list={classList}
   role={!isDecorative ? role ?? 'img' : undefined}
+  style={rootStyle}
+  {...livingRootAttributes}
   {...passthrough}
 >
-  {name ? <Fragment set:html={iconSvg} /> : <slot />}
+  {livingIcon && livingLayers.map(layer => <span {...layer.attributes}><Fragment set:html={layer.svg} /></span>)}
+  {!livingIcon && name && <Fragment set:html={iconSvg} />}
+  {!livingIcon && !name && <slot />}
 </span>

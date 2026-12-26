@@ -73,7 +73,7 @@
       "HeadingAnchor": "0cdec5c6d74aac9277a1b7e620c1ae89a380615a3d51822be794c55cb0d24c35",
       "Hero": "3b5f337d709483944bc74259244bbe24389baaa319a99435e9b4b10c847a9e45",
       "HoverCard": "cd78ccd0c1615e8fda30bf86492cd3c87ea591aea2dbcf8611bfd061682fec46",
-      "Icon": "663897baa008cdfc8e2225f51f538298499a88cd5889dd4049e5b64e5a8b1de0",
+      "Icon": "0079f8665956df11d575d203b6daceebde0238bc30f488b24602caaa3e2f9786",
       "Image": "3637c4012a9b01703699bd69f1970891a4b4fa6ef2e0c64d9c9bfd2de845847b",
       "DeviceFrame": "94df7c81c718f2e3b741e56fc8caecc3bffc3148ebb0801fddb13ccefa91a480",
       "ImageComparison": "466dc83a485ecc3eaca523b40333e4a768a8d878adc895b55949c8ac0246a339",
@@ -23815,6 +23815,36 @@
     {
       "apiReference": [
         {
+          "attribute": "living",
+          "defaultValue": "-",
+          "description": "Animates a preset or up to four catalog icons. In Elements separate icon names with spaces.",
+          "values": "\"copy\" | \"download\" | \"play\" | \"bookmark\" | \"microphone\" | readonly string[]"
+        },
+        {
+          "attribute": "state",
+          "defaultValue": "first state",
+          "description": "Selects a preset state, icon name or zero-based layer index. In Astro update data-ui-living-state on the rendered icon.",
+          "values": "string | number"
+        },
+        {
+          "attribute": "progress",
+          "defaultValue": "indeterminate",
+          "description": "Fills the download ring from 0 to 100 in the progress state.",
+          "values": "number"
+        },
+        {
+          "attribute": "paused",
+          "defaultValue": "false",
+          "description": "Stops continuous motion. Keep the current state visible.",
+          "values": "boolean"
+        },
+        {
+          "attribute": "transition",
+          "defaultValue": "\"scale\"",
+          "description": "Chooses how a custom list of icons changes. Presets have their own transitions.",
+          "values": "\"fade\" | \"scale\" | \"rotate\" | \"slide\" | \"drop\" | \"draw\" | \"pop\""
+        },
+        {
           "attribute": "name",
           "defaultValue": "-",
           "description": "Renders any Lucide icon by its canonical kebab-case name. Lumen 6 removed the old Lucide alias names.",
@@ -23851,7 +23881,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/icon.css'\n\nimport { type LumenIconName, resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ntype IconSize = 'default' | 'lg' | 'sm' | 'xl'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  label?: string\n  name?: LumenIconName\n  size?: IconSize\n}\n\nconst {\n  'aria-hidden': ariaHidden,\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  decorative,\n  label,\n  name,\n  role,\n  size = 'default',\n  ...rest\n} = Astro.props\n\nconst accessibleLabel = label ?? ariaLabel\nconst isDecorative =\n  decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')\nconst iconSvg = name ? renderLumenIconSvg(name) : ''\n\nif (name && !iconSvg && import.meta.env.DEV) {\n  // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.\n  console.warn(\n    `[Lumen Icon] Unknown icon \"${name}\". Register an icon pack or use the default slot for project-specific SVGs.`\n  )\n}\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-icon', size === 'sm' && 'ui-icon--sm', size === 'lg' && 'ui-icon--lg', size === 'xl' && 'ui-icon--xl'],\n  classProp,\n  className\n)\n---\n\n<span\n  aria-hidden={isDecorative ? 'true' : undefined}\n  aria-label={!isDecorative ? accessibleLabel : undefined}\n  class:list={classList}\n  role={!isDecorative ? role ?? 'img' : undefined}\n  {...passthrough}\n>\n  {name ? <Fragment set:html={iconSvg} /> : <slot />}\n</span>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/icon.css'\n\nimport {\n  type LumenIconName,\n  type LumenLivingIconSource,\n  type LumenLivingIconTransition,\n  lumenLivingIconClassName,\n  resolveLumenAstroProps,\n  resolveLumenLivingIcon\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ntype IconSize = 'default' | 'lg' | 'sm' | 'xl'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  label?: string\n  /**\n   * Opts into a Living Icon: a preset (`copy`, `download`, `play`, `bookmark`, `microphone`) or two\n   * to four catalog icon names to swap between. Change state later by setting the root's\n   * `data-ui-living-state`; CSS animates the swap.\n   */\n  living?: LumenLivingIconSource\n  name?: LumenIconName\n  /** Freezes a Living Icon's looping motion. */\n  paused?: boolean\n  /** A Living Icon's progress, `0` to `100`. The `download` preset draws it in its `progress` state. */\n  progress?: number\n  size?: IconSize\n  /** A Living Icon's state: a preset state such as `copied`, or an icon list's index or name. */\n  state?: number | string\n  /** How an icon list swaps. Presets use their own transitions. */\n  transition?: LumenLivingIconTransition\n}\n\nconst {\n  'aria-hidden': ariaHidden,\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  decorative,\n  label,\n  living,\n  name,\n  paused,\n  progress,\n  role,\n  size = 'default',\n  state,\n  style,\n  transition,\n  ...rest\n} = Astro.props\n\nconst accessibleLabel = label ?? ariaLabel\nconst isDecorative =\n  decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')\nconst resolvedLiving = living ? resolveLumenLivingIcon({ living, paused, progress, state, transition }) : undefined\nconst livingIcon = resolvedLiving?.layers.length ? resolvedLiving : undefined\nconst iconSvg = !livingIcon && name ? renderLumenIconSvg(name) : ''\n\n// Each layer draws one catalog icon on the server, so the client receives only the markup.\nconst livingLayers = (livingIcon?.layers ?? []).map(layer => ({\n  attributes: layer.attributes,\n  name: layer.name,\n  svg: renderLumenIconSvg(layer.name)\n}))\n\nconst unknownNames = (): string[] => {\n  if (livingIcon) return livingLayers.filter(layer => !layer.svg).map(layer => layer.name)\n\n  return name && !iconSvg ? [name] : []\n}\n\nif (import.meta.env.DEV) {\n  for (const unknownName of new Set(unknownNames())) {\n    // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.\n    console.warn(\n      `[Lumen Icon] Unknown icon \"${unknownName}\". Register an icon pack or use the default slot for project-specific SVGs.`\n    )\n  }\n}\n\n// The progress custom property joins any style the consumer passed, in either form Astro takes.\nconst resolveRootStyle = () => {\n  const livingStyle = livingIcon?.rootStyle\n\n  if (!livingStyle) return style\n\n  if (style && typeof style === 'object') return { ...livingStyle, ...style }\n\n  const declarations = Object.entries(livingStyle).map(([property, value]) => `${property}: ${value}`)\n\n  if (typeof style === 'string' && style) declarations.push(style)\n\n  return declarations.join('; ')\n}\n\nconst rootStyle = resolveRootStyle()\nconst livingRootAttributes: Readonly<Record<string, string>> = livingIcon?.rootAttributes ?? {}\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-icon',\n    size === 'sm' && 'ui-icon--sm',\n    size === 'lg' && 'ui-icon--lg',\n    size === 'xl' && 'ui-icon--xl',\n    livingIcon && lumenLivingIconClassName\n  ],\n  classProp,\n  className\n)\n---\n\n<span\n  aria-hidden={isDecorative ? 'true' : undefined}\n  aria-label={!isDecorative ? accessibleLabel : undefined}\n  class:list={classList}\n  role={!isDecorative ? role ?? 'img' : undefined}\n  style={rootStyle}\n  {...livingRootAttributes}\n  {...passthrough}\n>\n  {livingIcon && livingLayers.map(layer => <span {...layer.attributes}><Fragment set:html={layer.svg} /></span>)}\n  {!livingIcon && name && <Fragment set:html={iconSvg} />}\n  {!livingIcon && !name && <slot />}\n</span>\n",
       "category": "Data display",
       "collections": [],
       "contract": null,
@@ -23898,23 +23928,53 @@
               "type": "string"
             },
             {
+              "name": "living",
+              "optional": true,
+              "type": "LumenLivingIconSource"
+            },
+            {
               "name": "name",
               "optional": true,
               "type": "LumenIconName"
             },
             {
+              "name": "paused",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "progress",
+              "optional": true,
+              "type": "number"
+            },
+            {
               "name": "size",
               "optional": true,
               "type": "IconSize"
+            },
+            {
+              "name": "state",
+              "optional": true,
+              "type": "number | string"
+            },
+            {
+              "name": "transition",
+              "optional": true,
+              "type": "LumenLivingIconTransition"
             }
           ],
           "propsExtends": "HTMLAttributes<'span'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/icon.css'\n\nimport { type LumenIconName, resolveLumenAstroProps } from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ntype IconSize = 'default' | 'lg' | 'sm' | 'xl'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  label?: string\n  name?: LumenIconName\n  size?: IconSize\n}\n\nconst {\n  'aria-hidden': ariaHidden,\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  decorative,\n  label,\n  name,\n  role,\n  size = 'default',\n  ...rest\n} = Astro.props\n\nconst accessibleLabel = label ?? ariaLabel\nconst isDecorative =\n  decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')\nconst iconSvg = name ? renderLumenIconSvg(name) : ''\n\nif (name && !iconSvg && import.meta.env.DEV) {\n  // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.\n  console.warn(\n    `[Lumen Icon] Unknown icon \"${name}\". Register an icon pack or use the default slot for project-specific SVGs.`\n  )\n}\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-icon', size === 'sm' && 'ui-icon--sm', size === 'lg' && 'ui-icon--lg', size === 'xl' && 'ui-icon--xl'],\n  classProp,\n  className\n)\n---\n\n<span\n  aria-hidden={isDecorative ? 'true' : undefined}\n  aria-label={!isDecorative ? accessibleLabel : undefined}\n  class:list={classList}\n  role={!isDecorative ? role ?? 'img' : undefined}\n  {...passthrough}\n>\n  {name ? <Fragment set:html={iconSvg} /> : <slot />}\n</span>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/icon.css'\n\nimport {\n  type LumenIconName,\n  type LumenLivingIconSource,\n  type LumenLivingIconTransition,\n  lumenLivingIconClassName,\n  resolveLumenAstroProps,\n  resolveLumenLivingIcon\n} from '@santi020k/lumen-core'\nimport { renderLumenIconSvg } from '@santi020k/lumen-core/icons'\n\ntype IconSize = 'default' | 'lg' | 'sm' | 'xl'\n\ninterface Props extends HTMLAttributes<'span'> {\n  class?: string | null\n  className?: string\n  decorative?: boolean\n  label?: string\n  /**\n   * Opts into a Living Icon: a preset (`copy`, `download`, `play`, `bookmark`, `microphone`) or two\n   * to four catalog icon names to swap between. Change state later by setting the root's\n   * `data-ui-living-state`; CSS animates the swap.\n   */\n  living?: LumenLivingIconSource\n  name?: LumenIconName\n  /** Freezes a Living Icon's looping motion. */\n  paused?: boolean\n  /** A Living Icon's progress, `0` to `100`. The `download` preset draws it in its `progress` state. */\n  progress?: number\n  size?: IconSize\n  /** A Living Icon's state: a preset state such as `copied`, or an icon list's index or name. */\n  state?: number | string\n  /** How an icon list swaps. Presets use their own transitions. */\n  transition?: LumenLivingIconTransition\n}\n\nconst {\n  'aria-hidden': ariaHidden,\n  'aria-label': ariaLabel,\n  class: classProp = '',\n  className = '',\n  decorative,\n  label,\n  living,\n  name,\n  paused,\n  progress,\n  role,\n  size = 'default',\n  state,\n  style,\n  transition,\n  ...rest\n} = Astro.props\n\nconst accessibleLabel = label ?? ariaLabel\nconst isDecorative =\n  decorative ?? (ariaHidden === undefined ? !accessibleLabel : ariaHidden === true || ariaHidden === 'true')\nconst resolvedLiving = living ? resolveLumenLivingIcon({ living, paused, progress, state, transition }) : undefined\nconst livingIcon = resolvedLiving?.layers.length ? resolvedLiving : undefined\nconst iconSvg = !livingIcon && name ? renderLumenIconSvg(name) : ''\n\n// Each layer draws one catalog icon on the server, so the client receives only the markup.\nconst livingLayers = (livingIcon?.layers ?? []).map(layer => ({\n  attributes: layer.attributes,\n  name: layer.name,\n  svg: renderLumenIconSvg(layer.name)\n}))\n\nconst unknownNames = (): string[] => {\n  if (livingIcon) return livingLayers.filter(layer => !layer.svg).map(layer => layer.name)\n\n  return name && !iconSvg ? [name] : []\n}\n\nif (import.meta.env.DEV) {\n  for (const unknownName of new Set(unknownNames())) {\n    // biome-ignore lint/suspicious/noConsole: a development-only warning is this component's documented diagnostic.\n    console.warn(\n      `[Lumen Icon] Unknown icon \"${unknownName}\". Register an icon pack or use the default slot for project-specific SVGs.`\n    )\n  }\n}\n\n// The progress custom property joins any style the consumer passed, in either form Astro takes.\nconst resolveRootStyle = () => {\n  const livingStyle = livingIcon?.rootStyle\n\n  if (!livingStyle) return style\n\n  if (style && typeof style === 'object') return { ...livingStyle, ...style }\n\n  const declarations = Object.entries(livingStyle).map(([property, value]) => `${property}: ${value}`)\n\n  if (typeof style === 'string' && style) declarations.push(style)\n\n  return declarations.join('; ')\n}\n\nconst rootStyle = resolveRootStyle()\nconst livingRootAttributes: Readonly<Record<string, string>> = livingIcon?.rootAttributes ?? {}\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-icon',\n    size === 'sm' && 'ui-icon--sm',\n    size === 'lg' && 'ui-icon--lg',\n    size === 'xl' && 'ui-icon--xl',\n    livingIcon && lumenLivingIconClassName\n  ],\n  classProp,\n  className\n)\n---\n\n<span\n  aria-hidden={isDecorative ? 'true' : undefined}\n  aria-label={!isDecorative ? accessibleLabel : undefined}\n  class:list={classList}\n  role={!isDecorative ? role ?? 'img' : undefined}\n  style={rootStyle}\n  {...livingRootAttributes}\n  {...passthrough}\n>\n  {livingIcon && livingLayers.map(layer => <span {...layer.attributes}><Fragment set:html={layer.svg} /></span>)}\n  {!livingIcon && name && <Fragment set:html={iconSvg} />}\n  {!livingIcon && !name && <slot />}\n</span>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
             "size",
+            "living",
+            "state",
+            "progress",
+            "paused",
+            "transition",
             "name",
             "label",
             "decorative",
@@ -23970,15 +24030,21 @@
               "type": "IconSize"
             }
           ],
-          "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface IconProps extends ComponentPropsWithoutRef<'span'> {\n  decorative?: boolean\n  /** Artwork to draw at once, such as `Search` from `@santi020k/lumen-core/icon-data`. Wins over `name`. */\n  icon?: LumenIconData\n  label?: string\n  /** A Lucide icon name, or `prefix:name` for a registered pack. Catalog icons load on demand. */\n  name?: LumenIconName\n  size?: IconSize\n}\n\nexport const Icon = ({ children, icon, name, ...props }: IconProps) =>\n  icon || !name ? (\n    <IconView {...props} icon={icon}>\n      {children}\n    </IconView>\n  ) : (\n    <IconView {...props}>\n      <NamedIcon name={name}>{children}</NamedIcon>\n    </IconView>\n  )",
+          "propsExtends": "ComponentPropsWithoutRef<'span'>, LivingIconProps",
+          "source": "export interface IconProps extends ComponentPropsWithoutRef<'span'>, LivingIconProps {\n  decorative?: boolean\n  /** Artwork to draw at once, such as `Search` from `@santi020k/lumen-core/icon-data`. Wins over `name`. */\n  icon?: LumenIconData\n  label?: string\n  /** A Lucide icon name, or `prefix:name` for a registered pack. Catalog icons load on demand. */\n  name?: LumenIconName\n  size?: IconSize\n}\n\nexport const Icon = ({ children, icon, name, ...props }: IconProps) => {\n  if (props.living && props.living.length > 0) return <LivingIcon {...props} />\n\n  return icon || !name ? (\n    <IconView {...props} icon={icon}>\n      {children}\n    </IconView>\n  ) : (\n    <IconView {...props}>\n      <NamedIcon name={name}>{children}</NamedIcon>\n    </IconView>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "IconSize": "type IconSize = 'default' | 'lg' | 'sm' | 'xl';",
+            "LivingIconProps": "interface LivingIconProps { living?: LumenLivingIconSource; livingIcons?: readonly LumenIconData[]; paused?: boolean; progress?: number; state?: number | string; transition?: LumenLivingIconTransition; }",
             "LumenIconData": "interface LumenIconData { aliases?: string[]; name?: string; size?: number; width?: number; height?: number; node: readonly LumenIconNode[]; source?: string; style?: LumenIconStyle; }",
             "LumenIconName": "type LumenIconName = string;",
             "LumenIconNode": "type LumenIconNode = readonly [ tagName: string, attributes: Readonly<Record<string, number | string>>, children?: readonly LumenIconNode[] ];",
-            "LumenIconStyle": "type LumenIconStyle = 'fill' | 'stroke';"
+            "LumenIconStyle": "type LumenIconStyle = 'fill' | 'stroke';",
+            "LumenLivingIconPreset": "type LumenLivingIconPreset = (typeof lumenLivingIconPresets)[number];",
+            "LumenLivingIconSource": "type LumenLivingIconSource = LumenLivingIconPreset | readonly LumenIconName[];",
+            "LumenLivingIconTransition": "type LumenLivingIconTransition = (typeof lumenLivingIconTransitions)[number];",
+            "lumenLivingIconPresets": "const lumenLivingIconPresets = ['copy', 'download', 'play', 'bookmark', 'microphone'] as const",
+            "lumenLivingIconTransitions": "const lumenLivingIconTransitions = ['fade', 'scale', 'rotate', 'slide', 'drop', 'draw', 'pop'] as const"
           }
         }
       },
@@ -24027,14 +24093,39 @@
           "type": "string"
         },
         {
+          "name": "living",
+          "optional": true,
+          "type": "LumenLivingIconSource"
+        },
+        {
           "name": "name",
           "optional": true,
           "type": "LumenIconName"
         },
         {
+          "name": "paused",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "progress",
+          "optional": true,
+          "type": "number"
+        },
+        {
           "name": "size",
           "optional": true,
           "type": "IconSize"
+        },
+        {
+          "name": "state",
+          "optional": true,
+          "type": "number | string"
+        },
+        {
+          "name": "transition",
+          "optional": true,
+          "type": "LumenLivingIconTransition"
         }
       ],
       "propsExtends": "HTMLAttributes<'span'>",
@@ -24098,12 +24189,15 @@
         "crate": "lumen-dioxus",
         "description": "An inline icon that follows the text color. Disable `icon-names` and pass constants from `icons::lucide` to link just the icons you use. Runtime names need `icon-names` and brand names such as `brand:github` also need `brand-icons`. On Native, wrap the app in `LumenTheme` so icons can use the theme ink and the foreground of a surrounding `Button` or `ButtonLink`.",
         "docsUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/foundation.md#icon",
-        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Icon { icon: &icons::lucide::SEARCH, label: \"Search\" }\n        Icon { name: \"trash\", size: IconSize::Lg }\n    }\n}",
+        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Icon { icon: &icons::lucide::SEARCH, label: \"Search\" }\n        Icon { name: \"trash\", size: IconSize::Lg }\n        Icon { living: LivingIconPreset::Copy, state: \"copied\", label: \"Copied\" }\n        Icon { living: LivingIconPreset::Download, state: \"progress\", progress: 40.0 }\n        Icon {\n            living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),\n            state: \"moon\",\n            living_transition: LivingIconTransition::Rotate,\n        }\n    }\n}",
         "group": "foundation",
         "importStatement": "use lumen_dioxus::prelude::*;",
         "install": "cargo add lumen-dioxus",
         "language": "rust",
-        "notes": [],
+        "notes": [
+          "Living icons swap between layered states. Pass a `LivingIconPreset` (`Copy`, `Download`, `Play`, `Bookmark`, `Microphone`) or `LivingIcon::icons([...])` with two to four icons, then set `state`. An unknown state shows the first one. Without `living`, `Icon` renders as before. On Native, the icon paints only the current state, without motion.",
+          "| Prop                | Type                           | Default | Description                                        |\n| ------------------- | ------------------------------ | ------- | -------------------------------------------------- |\n| `living`            | `Option<LivingIcon>`           | `None`  | A preset or an icon list; takes precedence         |\n| `state`             | `Option<String>`               | `None`  | Preset state, or the icon index or name for a list |\n| `progress`          | `Option<f64>`                  | `None`  | `0` to `100` for the `Download` ring               |\n| `paused`            | `bool`                         | `false` | Stops loops while state changes stay visible       |\n| `living_transition` | `Option<LivingIconTransition>` | `Scale` | How an icon list swaps; presets keep their own     |"
+        ],
         "props": [
           {
             "default": "None",
@@ -97778,7 +97872,7 @@
     }
   },
   "meta": {
-    "catalogHash": "7f81af283ce1cb86694525a5ecc9e0d4a9260650bdc7c379f2d95d295a596fe7",
+    "catalogHash": "916897405e3f2dda96460a2926c32638b71e5cf97b2c9546985075eaf5242706",
     "componentCount": 281,
     "nativeComponentCount": 184,
     "packages": [

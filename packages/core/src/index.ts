@@ -520,6 +520,33 @@ export {
   resolveLumenLanguageLinks
 } from './language.js'
 export {
+  getLumenLivingIconDefinition,
+  getLumenLivingIconNames,
+  isLumenLivingIconPreset,
+  type LumenLivingIconDefinition,
+  type LumenLivingIconLayer,
+  type LumenLivingIconLoop,
+  type LumenLivingIconOptions,
+  type LumenLivingIconPreset,
+  type LumenLivingIconResolved,
+  type LumenLivingIconResolvedLayer,
+  type LumenLivingIconSource,
+  type LumenLivingIconState,
+  type LumenLivingIconTransition,
+  type LumenLivingIconVariant,
+  lumenLivingIconClassName,
+  lumenLivingIconDefinitions,
+  lumenLivingIconLayerClassName,
+  lumenLivingIconMaxLayers,
+  lumenLivingIconPresets,
+  lumenLivingIconStates,
+  lumenLivingIconTransitions,
+  parseLumenLivingIconSource,
+  resolveLumenLivingIcon,
+  resolveLumenLivingIconLayerAttributes,
+  resolveLumenLivingIconProgress
+} from './living-icon.js'
+export {
   createLumenLoadMoreController,
   focusLumenLoadMoreItem,
   type LumenLoadMoreAnnouncementOptions,

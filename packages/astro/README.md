@@ -649,6 +649,11 @@ import { Button, Icon } from '@santi020k/lumen-astro'
 <Icon name="search" label="Search" />
 ```
 
+Give `Icon` a `living` preset to transition in place. For example,
+`<Icon living="copy" state="idle" decorative />` draws a check after you set
+`data-ui-living-state="copied"`. Keep the button label in sync with the copy result.
+See [living icons](../../docs/visual-interactions.md#living-icons) for the five presets and custom pairs.
+
 ## Long-form navigation
 
 `Anchor` accepts heading `depth`, `index`, and `description` metadata plus an `activationOffset`.

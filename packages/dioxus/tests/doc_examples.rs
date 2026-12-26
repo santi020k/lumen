@@ -2491,6 +2491,13 @@ mod examples {
             rsx! {
                 Icon { icon: &icons::lucide::SEARCH, label: "Search" }
                 Icon { name: "trash", size: IconSize::Lg }
+                Icon { living: LivingIconPreset::Copy, state: "copied", label: "Copied" }
+                Icon { living: LivingIconPreset::Download, state: "progress", progress: 40.0 }
+                Icon {
+                    living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),
+                    state: "moon",
+                    living_transition: LivingIconTransition::Rotate,
+                }
             }
         }
 

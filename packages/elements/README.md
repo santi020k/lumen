@@ -541,6 +541,10 @@ give each menu its own `aria-label` instead.
 
 See the [Elements form guide](https://lumen.santi020k.com/docs/forms/elements).
 
+Set `living="play"` on `lumen-icon` and change its `state` attribute between `paused` and `playing`.
+Update the control's label at the same time. For a pair of your own, use `living="sun moon"`
+and `state="moon"`. See [living icons](../../docs/visual-interactions.md#living-icons).
+
 Use `lumen-icon` for Lucide icons by name across framework adapters.
 
 ```html

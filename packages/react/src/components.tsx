@@ -237,8 +237,9 @@ import {
   useTooltip
 } from './hooks.js'
 import { renderCatalogIconSvg, renderIconSvg } from './icon-svg.js'
-import { IconView } from './icon-view.js'
+import { IconFrame, IconView, type LivingIconProps } from './icon-view.js'
 import { ListMotion } from './list-motion.js'
+import { findLivingIconArtwork, renderLivingIconLayers, resolveLivingIconProps } from './living-icon-helpers.js'
 import { ManagedForm } from './managed-form.js'
 import {
   createReactPhoneResolver,
@@ -4263,7 +4264,7 @@ export const HoverCard = ({
   )
 }
 
-export interface IconProps extends ComponentPropsWithoutRef<'span'> {
+export interface IconProps extends ComponentPropsWithoutRef<'span'>, LivingIconProps {
   decorative?: boolean
   /** Artwork to draw at once, such as `Search` from `@santi020k/lumen-core/icon-data`. Wins over `name`. */
   icon?: LumenIconData
@@ -4302,10 +4303,38 @@ const NamedIcon = ({ children, name }: { children: ReactNode; name: string }) =>
   )
 }
 
+// A Living Icon draws imported layer artwork at once and loads any other layer by name, each in its
+// own boundary, so one slow layer never blanks the others.
+const LivingIcon = ({
+  living,
+  livingIcons,
+  paused,
+  progress,
+  state,
+  transition,
+  ...props
+}: Omit<IconProps, 'children' | 'icon' | 'name'>) => {
+  const livingIcon = resolveLivingIconProps({ living, paused, progress, state, transition })
+
+  if (!livingIcon) return null
+
+  return (
+    <IconFrame {...props} livingIcon={livingIcon}>
+      {renderLivingIconLayers(livingIcon, layer => {
+        const artwork = findLivingIconArtwork(livingIcons, layer.name)
+
+        return artwork ? renderCatalogIconSvg(artwork) : <NamedIcon name={layer.name}>{null}</NamedIcon>
+      })}
+    </IconFrame>
+  )
+}
+
 // A named icon suspends inside its own boundary while it loads, so the rest of the page renders. A
 // streaming server waits for it, and hydration keeps the server's artwork until the icon loads.
-export const Icon = ({ children, icon, name, ...props }: IconProps) =>
-  icon || !name ? (
+export const Icon = ({ children, icon, name, ...props }: IconProps) => {
+  if (props.living && props.living.length > 0) return <LivingIcon {...props} />
+
+  return icon || !name ? (
     <IconView {...props} icon={icon}>
       {children}
     </IconView>
@@ -4314,6 +4343,7 @@ export const Icon = ({ children, icon, name, ...props }: IconProps) =>
       <NamedIcon name={name}>{children}</NamedIcon>
     </IconView>
   )
+}
 
 export interface PasswordFieldProps extends Omit<InputProps, 'type' | 'visualSize'> {
   error?: ReactNode

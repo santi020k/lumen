@@ -416,7 +416,7 @@
     "group": "foundation"
   },
   "Icon": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Icon { icon: &icons::lucide::SEARCH, label: \"Search\" }\n        Icon { name: \"trash\", size: IconSize::Lg }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Icon { icon: &icons::lucide::SEARCH, label: \"Search\" }\n        Icon { name: \"trash\", size: IconSize::Lg }\n        Icon { living: LivingIconPreset::Copy, state: \"copied\", label: \"Copied\" }\n        Icon { living: LivingIconPreset::Download, state: \"progress\", progress: 40.0 }\n        Icon {\n            living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),\n            state: \"moon\",\n            living_transition: LivingIconTransition::Rotate,\n        }\n    }\n}",
     "group": "foundation"
   },
   "LumenTheme": {

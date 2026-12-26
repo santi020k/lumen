@@ -8,6 +8,8 @@ published Lumen package.
 
 ### Added
 
+- Added living states to `Icon`, including five presets and custom transitions. Dioxus Native shows the current state without motion.
+
 - `Button`, `Tabs`, `Progress` and `DotTransition` accept `liquid: true` for a press wave,
   a stretching underline, a rising water level and a flowing reveal.
 

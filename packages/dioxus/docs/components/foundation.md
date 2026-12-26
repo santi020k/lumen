@@ -439,10 +439,30 @@ so icons can use the theme ink and the foreground of a surrounding `Button` or `
 | `label` | `Option<String>`            | `None`    | Accessible name; unnamed icons are decorative |
 | `size`  | `IconSize`                  | `Default` | `Default`, `Sm`, `Lg`, or `Xl`                |
 
+Living icons swap between layered states. Pass a `LivingIconPreset` (`Copy`, `Download`, `Play`,
+`Bookmark`, `Microphone`) or `LivingIcon::icons([...])` with two to four icons, then set `state`.
+An unknown state shows the first one. Without `living`, `Icon` renders as before. On Native,
+the icon paints only the current state, without motion.
+
+| Prop                | Type                           | Default | Description                                        |
+| ------------------- | ------------------------------ | ------- | -------------------------------------------------- |
+| `living`            | `Option<LivingIcon>`           | `None`  | A preset or an icon list; takes precedence         |
+| `state`             | `Option<String>`               | `None`  | Preset state, or the icon index or name for a list |
+| `progress`          | `Option<f64>`                  | `None`  | `0` to `100` for the `Download` ring               |
+| `paused`            | `bool`                         | `false` | Stops loops while state changes stay visible       |
+| `living_transition` | `Option<LivingIconTransition>` | `Scale` | How an icon list swaps; presets keep their own     |
+
 ```rust
 rsx! {
     Icon { icon: &icons::lucide::SEARCH, label: "Search" }
     Icon { name: "trash", size: IconSize::Lg }
+    Icon { living: LivingIconPreset::Copy, state: "copied", label: "Copied" }
+    Icon { living: LivingIconPreset::Download, state: "progress", progress: 40.0 }
+    Icon {
+        living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),
+        state: "moon",
+        living_transition: LivingIconTransition::Rotate,
+    }
 }
 ```
 
