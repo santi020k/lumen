@@ -77,8 +77,10 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
   const abort = new AbortController()
   const { signal } = abort
   const random = createDotRandom(131)
-  let peaks = parseLumenDotWavePeaks(root.dataset.peaks)
-  let request = ''
+  let source = audio.src
+  let supplied = root.dataset.peaks
+  let peaks = parseLumenDotWavePeaks(supplied)
+  let request: AbortController | undefined
   let columns: WaveColumn[] = []
   let gap = 8
   let waveTime = 0
@@ -132,16 +134,20 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
 
   /** Loads the wave once, the first time it is on screen. */
   const requestPeaks = async (): Promise<void> => {
-    const address = audio.currentSrc || audio.src
+    if (peaks.length > 0 || request) return
 
-    if (peaks.length > 0 || !address || request === address) return
+    // currentSrc may still name the previous recording just after a source change.
+    const address = source || audio.currentSrc
 
-    request = address
+    if (!address) return
+
+    request = new AbortController()
+    const download = request.signal
 
     try {
-      const measured = await readSound(address, signal)
+      const measured = await readSound(address, download)
 
-      if (signal.aborted || request !== address || measured.length === 0) return
+      if (download.aborted || measured.length === 0) return
 
       peaks = measured
 
@@ -175,7 +181,8 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
         column.heard = isPlaying ? followDot(column.heard, target, frame, 10) : target
 
         const beat = isPlaying && !still ? peakDot((column.position - heard) * 26) : 0
-        const x = left + (index + 0.5) * gap
+        const offset = left + (index + 0.5) * gap
+        const x = frame.rtl ? width - offset : offset
         const away = 1 - column.heard
 
         for (const [step, { phase, scale }] of column.dots.entries()) {
@@ -272,8 +279,20 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
     { signal }
   )
 
-  seek.addEventListener('focus', () => { describe(); }, { signal })
-  seek.addEventListener('blur', () => { describe(); }, { signal })
+  seek.addEventListener(
+    'focus',
+    () => {
+      describe()
+    },
+    { signal }
+  )
+  seek.addEventListener(
+    'blur',
+    () => {
+      describe()
+    },
+    { signal }
+  )
   audio.addEventListener(
     'timeupdate',
     () => {
@@ -287,13 +306,18 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
     audio.addEventListener(type, showState, { signal })
 
   const observer = new MutationObserver(() => {
-    peaks = parseLumenDotWavePeaks(root.dataset.peaks)
+    // Changing a label or tone must not download the recording again or rearrange paused dots.
+    if (source !== audio.src || supplied !== root.dataset.peaks) {
+      request?.abort()
+      request = undefined
+      source = audio.src
+      supplied = root.dataset.peaks
+      peaks = parseLumenDotWavePeaks(supplied)
 
-    request = ''
+      layer?.refresh()
+    }
 
     showState()
-
-    layer?.refresh()
   })
 
   observer.observe(root, {
@@ -314,6 +338,7 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
 
   return () => {
     abort.abort()
+    request?.abort()
 
     observer.disconnect()
 

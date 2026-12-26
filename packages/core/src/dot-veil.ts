@@ -208,10 +208,17 @@ export const bindLumenDotVeil = (root: HTMLElement): (() => void) => {
   // CSS hides closed content. `inert` also covers a child that sets its own visibility.
   const syncInert = (): void => {
     const closed = isClosed()
-    const scope = content.getRootNode()
+    const scope = root.getRootNode()
+    const view = root.ownerDocument.defaultView
 
-    if (closed && (scope instanceof Document || scope instanceof ShadowRoot) && content.contains(scope.activeElement))
+    if (
+      closed &&
+      view &&
+      (scope instanceof view.Document || scope instanceof view.ShadowRoot) &&
+      content.contains(scope.activeElement)
+    ) {
       toggle?.focus()
+    }
 
     content.toggleAttribute('inert', closed)
   }

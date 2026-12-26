@@ -725,7 +725,10 @@ describe('dot layers', () => {
     const content = part(root, '.ui-dot-veil__content')
     const inside = content.appendChild(document.createElement('button'))
     const outside = document.body.appendChild(document.createElement('button'))
-    const scope = tree === 'document' ? document : document.body.appendChild(document.createElement('div')).attachShadow({ mode: 'open' })
+    const scope =
+      tree === 'document'
+        ? document
+        : document.body.appendChild(document.createElement('div')).attachShadow({ mode: 'open' })
 
     if (scope instanceof ShadowRoot) scope.append(root)
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
 import { bindLumenDotChart } from './dot-chart.js'
 import { encodeLumenDotChartData } from './dot-chart-model.js'
+import { DotBatch } from './dot-engine.js'
 import { bindLumenDotFlow } from './dot-flow.js'
 import { bindLumenDotGlobe } from './dot-globe.js'
 import { bindLumenDotImage, isDarkDotCanvas } from './dot-image.js'
@@ -594,6 +595,74 @@ describe('dot wave in the page', () => {
     cleanup()
 
     expect(press('ArrowUp')).toBe(true)
+  })
+
+  it('draws the start of the recording on the same side as the range minimum', async () => {
+    const { audio, root } = setup()
+    const track = find(root, '.ui-dot-wave__track')
+    const draw = vi.spyOn(DotBatch.prototype, 'add')
+
+    audio.currentTime = 15
+    const cleanup = bindLumenDotWave(root)
+
+    show(true)
+    run(0.2)
+    expect(draw.mock.calls[0]?.[2]).toBeLessThan(120)
+    draw.mockClear()
+
+    track.style.direction = 'rtl'
+    track.dir = 'rtl'
+    await Promise.resolve()
+    run(0.2)
+    expect(draw.mock.calls[0]?.[2]).toBeGreaterThan(360)
+
+    draw.mockRestore()
+    cleanup()
+  })
+
+  it('keeps a download through label changes and cancels it for new sources, supplied peaks or cleanup', async () => {
+    const { audio, button, root } = setup()
+    const downloads: AbortSignal[] = []
+    const fetcher = vi.fn((_address: string, options: { signal: AbortSignal }) => {
+      downloads.push(options.signal)
+      return new Promise<Response>((_resolve, reject) => {
+        options.signal.addEventListener('abort', () => {
+          reject(new Error('canceled'))
+        })
+      })
+    })
+    vi.stubGlobal('fetch', fetcher)
+    delete root.dataset.peaks
+    const cleanup = bindLumenDotWave(root)
+
+    show(true)
+    run(0.2)
+    root.dataset.playLabel = 'Play recording'
+    root.dataset.tone = 'accent'
+    root.dataset.duration = '120'
+    await Promise.resolve()
+    run(0.2)
+    expect(button.getAttribute('aria-label')).toBe('Play recording')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(downloads[0]?.aborted).toBe(false)
+
+    audio.src = '/birds.mp3'
+    await Promise.resolve()
+    run(0.2)
+    expect(downloads[0]?.aborted).toBe(true)
+    expect(fetcher.mock.calls[1]?.[0]).toBe(audio.src)
+
+    root.dataset.peaks = '0.5 1'
+    await Promise.resolve()
+    run(0.2)
+    expect(downloads[1]?.aborted).toBe(true)
+    expect(fetcher).toHaveBeenCalledTimes(2)
+
+    delete root.dataset.peaks
+    await Promise.resolve()
+    run(0.2)
+    cleanup()
+    expect(downloads[2]?.aborted).toBe(true)
   })
 
   it('downloads the sound only when the page gives no peaks', () => {

@@ -415,9 +415,7 @@ const SeatMapField = ({
     const { max } = view
 
     setRefusal(previous =>
-      result === 'full' && max !== undefined
-        ? { max, repeated: previous?.repeated === false, selection }
-        : undefined
+      result === 'full' && max !== undefined ? { max, repeated: previous?.repeated === false, selection } : undefined
     )
 
     onChoose([...selection], result)
@@ -692,7 +690,9 @@ export const SeatMap = ({
 
   // Don't bring a lost seat back when it becomes free again. Wait for an interactive plan so
   // defaults can still arrive before the rows, and leave controlled values to the application.
-  if (value === undefined && !view.readOnly && view.groups.length > 0 && view.selected.length < uncontrolledValue.length) {
+  const lostSeats = view.selected.length < uncontrolledValue.length
+
+  if (value === undefined && !view.readOnly && view.groups.length > 0 && lostSeats) {
     setUncontrolledValue(view.selected)
   }
 

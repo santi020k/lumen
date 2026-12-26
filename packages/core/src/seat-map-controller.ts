@@ -349,12 +349,12 @@ const createBinding = (root: HTMLElement): (() => void) | undefined => {
 
     if (!input) return
 
-    const wasRefused = event.type === 'change' && input === refused && !input.checked
+    if (event.type === 'change' && input === refused && !input.checked) {
+      refused = undefined
+      return
+    }
 
     refused = undefined
-
-    if (wasRefused) return
-
     const max = normalizeLumenSeatMax(root.dataset.max)
 
     if (input.checked && max !== undefined) {
@@ -364,7 +364,9 @@ const createBinding = (root: HTMLElement): (() => void) | undefined => {
         for (const seat of others) seat.checked = false
       } else if (others.length >= max) {
         input.checked = false
+
         if (event.type === 'input') refused = input
+
         announceFull(max)
 
         return

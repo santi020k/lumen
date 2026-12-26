@@ -22,6 +22,8 @@ export interface DotFrame {
   /** Seconds since the previous frame, capped so a background tab doesn't jump. 0 when still. */
   elapsed: number
   height: number
+  /** Read the timeline in the same direction as the host's controls. */
+  rtl: boolean
   /** Draw the finished state for the current input instead of animating toward it. */
   still: boolean
   /** Seconds on the shared clock. */
@@ -178,14 +180,15 @@ const dotClock = (view: Window): DotClock => {
 }
 
 /** Attributes that change the theme or the motion of everything below them. */
+const inheritedAttributes = ['data-ui-motion', 'dir']
 const scopeAttributes = [
+  ...inheritedAttributes,
   'class',
   'data-lumen-palette',
   'data-lumen-preset',
   'data-lumen-scheme',
   'data-theme',
   'data-tone',
-  'data-ui-motion',
   'style'
 ]
 
@@ -198,12 +201,12 @@ const observeScope = (host: HTMLElement, onChange: () => void): (() => void) => 
       : []
 
   for (let element: Element | null = host; element; element = motionParent(element)) {
-    const isRoot = element === host.ownerDocument.documentElement
+    const themed =
+      element === host.ownerDocument.documentElement ||
+      scopeAttributes.some(name => name.startsWith('data-') && element?.hasAttribute(name))
 
-    if (isRoot || scopeAttributes.some(name => name.startsWith('data-') && element?.hasAttribute(name)))
-      observer.observe(element, { attributeFilter: scopeAttributes, attributes: true })
-    // A motion preference can be added to a previously unstyled container after mount.
-    else observer.observe(element, { attributeFilter: ['data-ui-motion'], attributes: true })
+    // A motion preference or reading direction can be set on a plain container after mount.
+    observer.observe(element, { attributeFilter: themed ? scopeAttributes : inheritedAttributes, attributes: true })
   }
 
   for (const query of queries) query.addEventListener?.('change', onChange)
@@ -215,11 +218,11 @@ const observeScope = (host: HTMLElement, onChange: () => void): (() => void) => 
   }
 }
 
-const readColors = (host: HTMLElement): ((name: DotColor) => string) => {
+const readAppearance = (host: HTMLElement): Pick<DotFrame, 'color' | 'rtl'> => {
   const style = host.ownerDocument.defaultView?.getComputedStyle(host)
   const colors = new Map<DotColor, string>()
 
-  return name => {
+  const resolve = (name: DotColor): string => {
     let color = colors.get(name)
 
     if (!color) {
@@ -232,6 +235,8 @@ const readColors = (host: HTMLElement): ((name: DotColor) => string) => {
 
     return color
   }
+
+  return { color: resolve, rtl: style?.direction === 'rtl' }
 }
 
 interface LayerBox {
@@ -285,7 +290,7 @@ export const createDotLayer = (
   const clock = dotClock(view)
   const dots = new DotBatch()
   let box: LayerBox = { bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0 }
-  let color = readColors(host)
+  let appearance = readAppearance(host)
   let last = 0
   let ratio = 1
   let still = isLumenWorkflowMotionReduced(host)
@@ -304,10 +309,11 @@ export const createDotLayer = (
     context.setTransform(ratio, 0, 0, ratio, box.left * ratio, box.top * ratio)
 
     const frame: DotFrame = {
-      color,
+      color: appearance.color,
       context,
       elapsed,
       height: box.height,
+      rtl: appearance.rtl,
       still,
       time: still ? stillDotTime : now / 1000,
       width: box.width
@@ -409,7 +415,7 @@ export const createDotLayer = (
   )
 
   const stopScope = observeScope(host, () => {
-    color = readColors(host)
+    appearance = readAppearance(host)
 
     still = isLumenWorkflowMotionReduced(host)
 

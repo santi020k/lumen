@@ -454,6 +454,20 @@ describe('seat map selection', () => {
     expect(changes).toEqual(max === 1 ? [expected] : [])
   })
 
+  it('also enforces the limit for a change dispatched without an input event', () => {
+    const root = createSeatMap({ max: 2, selected: ['1A', '1B'] })
+    const changes = recordChanges(root)
+
+    bind(root)
+    const extra = seat(root, '1C')
+    extra.checked = true
+    extra.dispatchEvent(new Event('change', { bubbles: true }))
+
+    expect(chosen(root)).toEqual(['1A', '1B'])
+    expect(summaryOf(root)).toBe('You can choose up to 2')
+    expect(changes).toEqual([])
+  })
+
   it('moves the only choice when the maximum is one', () => {
     const root = createSeatMap({ max: 1, selected: ['1A'] })
     const changes = recordChanges(root)

@@ -342,8 +342,9 @@ describe('SeatMap selection', () => {
   })
 
   it('clears a refusal when the limit or the seats change, even with a count-only summary', async () => {
-    const cabinWithLimit = (max: number | undefined, value = ['1A', '1B']) =>
+    const cabinWithLimit = (max: number | undefined, value = ['1A', '1B']) => (
       <Cabin labels={{ selected: '{count} chosen' }} max={max} value={value} />
+    )
 
     await render(cabinWithLimit(2))
     await press('1C')
@@ -497,6 +498,17 @@ describe('SeatMap keyboard', () => {
 
 describe('SeatMap availability', () => {
   const withTaken = (...taken: string[]): LumenSeatRow[] => createLumenSeatRows({ pattern: 'AB CD', rows: 3, taken })
+
+  it('leaves controlled choices with the application across availability changes', async () => {
+    const onValueChange = vi.fn()
+
+    await render(<Cabin onValueChange={onValueChange} rows={withTaken('2B')} value={['2B']} />)
+    expect(checked()).toEqual([])
+
+    await render(<Cabin onValueChange={onValueChange} rows={withTaken()} value={['2B']} />)
+    expect(checked()).toEqual(['2B'])
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
 
   it('moves focus to the closest free seat when the focused one becomes taken', async () => {
     await render(<Cabin defaultValue={['2B']} rows={withTaken()} />)
