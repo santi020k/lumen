@@ -10,7 +10,7 @@ import {
   resolveLumenSwipeCardRelease,
   resolveLumenSwipeCardTone
 } from '@santi020k/lumen-core/swipe-card'
-import { type ReactElement, type ReactNode, useEffect, useLayoutEffect, useState } from 'react'
+import { type ReactElement, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   type AccessibilityActionEvent,
   AccessibilityInfo,
@@ -75,22 +75,27 @@ const cueColorByTone = {
 const maxRotation = 8
 
 /** Tracks the platform reduce-motion preference, defaulting to no animation until it is known. */
-const useReducedMotion = (): boolean => {
+const useReducedMotion = (translateX: Animated.Value): boolean => {
   const [reduced, setReduced] = useState(true)
 
   useEffect(() => {
     let active = true
     let changed = false
 
+    // Once dismissed without motion, the card must stay hidden when motion resumes.
+    const update = (value: boolean): void => {
+      if (value || !committedCards.has(translateX)) setReduced(value)
+    }
+
     const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', value => {
       changed = true
 
-      setReduced(value)
+      update(value)
     })
 
     AccessibilityInfo.isReduceMotionEnabled()
       .then(value => {
-        if (active && !changed) setReduced(value)
+        if (active && !changed) update(value)
 
         return value
       })
@@ -103,7 +108,7 @@ const useReducedMotion = (): boolean => {
 
       subscription.remove()
     }
-  }, [])
+  }, [translateX])
 
   return reduced
 }
@@ -113,7 +118,6 @@ interface SwipeCardGestureOptions {
   disabled: boolean
   duration: number
   onSwipe: ((direction: LumenSwipeCardDirection) => void) | undefined
-  reducedMotion: boolean
   rtl: boolean
   width: number
 }
@@ -170,10 +174,42 @@ const createSwipeCardResponder = (translateX: Animated.Value) =>
 
 /** Owns the drag value, the single-commit guard, and the PanResponder for one card. */
 const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
-  const { actions, disabled, duration, onSwipe, reducedMotion, rtl, width } = options
+  const { actions, disabled, duration, onSwipe, rtl, width } = options
   const [translateX] = useState(() => new Animated.Value(0))
+  const reducedMotion = useReducedMotion(translateX)
   const [swiped, setSwiped] = useState<LumenSwipeCardDirection | undefined>(undefined)
   const [announcement, setAnnouncement] = useState('')
+  // The fly-out or spring-back in flight, so Reduce Motion or an unmount can stop it mid-way.
+  const motion = useRef<Animated.CompositeAnimation | undefined>(undefined)
+
+  const run = (animation: Animated.CompositeAnimation): void => {
+    motion.current?.stop()
+    motion.current = animation
+
+    animation.start(() => {
+      if (motion.current === animation) motion.current = undefined
+    })
+  }
+
+  // Turning on Reduce Motion mid-animation settles the card at once instead of letting it travel on.
+  useEffect(() => {
+    if (!reducedMotion || !motion.current) return
+
+    const running = motion.current
+
+    motion.current = undefined
+
+    running.stop()
+    translateX.setValue(0)
+  }, [reducedMotion, translateX])
+
+  useEffect(
+    () => () => {
+      motion.current?.stop()
+      motion.current = undefined
+    },
+    []
+  )
 
   const commit = (direction: LumenSwipeCardDirection): void => {
     // Two activations in one frame must still commit once, before React re-renders.
@@ -188,7 +224,7 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
     } else {
       const exit = getLumenSwipeCardPhysicalSign(direction, rtl) * Math.max(width, lumenSwipeCardMinDistance) * 1.5
 
-      Animated.timing(translateX, { duration, toValue: exit, useNativeDriver: true }).start()
+      run(Animated.timing(translateX, { duration, toValue: exit, useNativeDriver: true }))
     }
 
     const action = actions[direction]
@@ -204,7 +240,7 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
 
   const springBack = (): void => {
     if (reducedMotion) translateX.setValue(0)
-    else Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start()
+    else run(Animated.spring(translateX, { toValue: 0, useNativeDriver: true }))
   }
 
   useLayoutEffect(() => {
@@ -214,7 +250,7 @@ const useSwipeCardGesture = (options: SwipeCardGestureOptions) => {
   // Created once per card so a gesture in progress keeps its responder while props and width change.
   const [responder] = useState(() => createSwipeCardResponder(translateX))
 
-  return { announcement, commit, responder, swiped, translateX }
+  return { announcement, commit, reducedMotion, responder, swiped, translateX }
 }
 
 const childTestID = (testID: string | undefined, part: string): string | undefined =>
@@ -335,17 +371,15 @@ export const LumenSwipeCard = ({
   testID
 }: LumenSwipeCardProps): ReactElement => {
   const theme = useLumenTheme()
-  const reducedMotion = useReducedMotion()
   const rtl = I18nManager.isRTL
   const [width, setWidth] = useState(0)
   const actions = { end: endAction, start: startAction }
 
-  const { announcement, commit, responder, swiped, translateX } = useSwipeCardGesture({
+  const { announcement, commit, reducedMotion, responder, swiped, translateX } = useSwipeCardGesture({
     actions,
     disabled,
     duration: theme.durations.slow,
     onSwipe,
-    reducedMotion,
     rtl,
     width
   })

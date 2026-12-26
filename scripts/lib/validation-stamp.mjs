@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // `pnpm run validate` records the Git trees it passed on, so the pre-push hook can reuse
@@ -20,10 +20,10 @@ const git = (cwd, arguments_) =>
 const gitPath = (cwd, option) => git(cwd, ['rev-parse', '--path-format=absolute', option])
 
 const paths = cwd => {
-  const shared = join(gitPath(cwd, '--git-common-dir'), 'lumen')
+  const shared = join(gitPath(cwd, '--git-common-dir'), 'lumen', 'validated-entries')
   const local = join(gitPath(cwd, '--git-dir'), 'lumen')
 
-  return { shared, local, record: join(shared, 'validated-trees'), start: join(local, 'validation-start') }
+  return { shared, local, start: join(local, 'validation-start') }
 }
 
 const readLines = file => {
@@ -41,6 +41,27 @@ const writeAtomically = (file, content) => {
   writeFileSync(temporary, content)
 
   renameSync(temporary, file)
+}
+
+// Each pass replaces only its own entry. Concurrent worktrees never rewrite a shared list.
+const entryPath = (shared, tree, env) => join(shared, `${tree}-${runtimeKey(env)}`)
+
+const pruneEntries = shared => {
+  const entries = readdirSync(shared)
+    .filter(name => /^(?:[a-f0-9]{40}|[a-f0-9]{64})-[a-f0-9]{64}$/u.test(name))
+    .map(name => join(shared, name))
+
+  if (entries.length <= keptTrees) return
+
+  const oldest = entries
+    .map(file => ({ file, time: statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0 }))
+    .sort((a, b) => a.time - b.time)
+    .slice(0, -keptTrees)
+
+  for (const { file, time } of oldest) {
+    // Another writer may have refreshed or removed this entry since the listing.
+    if (statSync(file, { throwIfNoEntry: false })?.mtimeMs === time) rmSync(file, { force: true })
+  }
 }
 
 /** What a validation result depends on besides the tree: the Node.js runtime and Lumen settings. */
@@ -84,7 +105,7 @@ export const beginValidation = (cwd, env = process.env) => {
  * Record a pass only if the clean tree and runtime still match the start of the run.
  */
 export const recordValidation = (cwd, env = process.env) => {
-  const { record, shared, start } = paths(cwd)
+  const { shared, start } = paths(cwd)
   const [started] = readLines(start)
 
   rmSync(start, { force: true })
@@ -99,9 +120,9 @@ export const recordValidation = (cwd, env = process.env) => {
 
   mkdirSync(shared, { recursive: true })
 
-  const entries = [...readLines(record).filter(line => line !== entry), entry].slice(-keptTrees)
+  writeAtomically(entryPath(shared, tree, env), `${entry}\n`)
 
-  writeAtomically(record, `${entries.join('\n')}\n`)
+  pruneEntries(shared)
 
   return tree
 }
@@ -110,5 +131,5 @@ export const recordValidation = (cwd, env = process.env) => {
 export const isValidated = (cwd, env = process.env) => {
   const tree = cleanTree(cwd)
 
-  return tree !== undefined && readLines(paths(cwd).record).includes(`${tree} ${runtimeKey(env)}`)
+  return tree !== undefined && readLines(entryPath(paths(cwd).shared, tree, env)).includes(`${tree} ${runtimeKey(env)}`)
 }

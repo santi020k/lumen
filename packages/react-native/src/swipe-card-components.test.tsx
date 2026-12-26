@@ -20,6 +20,7 @@ interface ResponderConfig {
 
 interface NativeState {
   announcements: string[]
+  completions: (() => void)[]
   os: 'android' | 'ios' | 'web'
   responderCreates: number
   reduceMotion: boolean
@@ -27,6 +28,7 @@ interface NativeState {
   responder: ResponderConfig | undefined
   rtl: boolean
   springs: number[]
+  stops: number
   timings: number[]
   values: number[]
 }
@@ -34,6 +36,7 @@ interface NativeState {
 const native = vi.hoisted(
   (): NativeState => ({
     announcements: [] as string[],
+    completions: [] as (() => void)[],
     os: 'ios',
     responderCreates: 0,
     reduceMotion: false,
@@ -41,6 +44,7 @@ const native = vi.hoisted(
     responder: undefined,
     rtl: false,
     springs: [] as number[],
+    stops: 0,
     timings: [] as number[],
     values: [] as number[]
   })
@@ -65,6 +69,19 @@ vi.mock('react-native', () => {
     }
   }
 
+  const animation = (list: number[], toValue: number) => ({
+    start: (callback?: (result: { finished: boolean }) => void) => {
+      list.push(toValue)
+
+      native.completions.push(() => {
+        callback?.({ finished: true })
+      })
+    },
+    stop: () => {
+      native.stops += 1
+    }
+  })
+
   return {
     AccessibilityInfo: {
       addEventListener: (_name: string, listener: (value: boolean) => void) => {
@@ -86,16 +103,8 @@ vi.mock('react-native', () => {
       isReduceMotionEnabled: () => Promise.resolve(native.reduceMotion)
     },
     Animated: {
-      spring: (_value: Value, config: { toValue: number }) => ({
-        start: () => {
-          native.springs.push(config.toValue)
-        }
-      }),
-      timing: (_value: Value, config: { toValue: number }) => ({
-        start: () => {
-          native.timings.push(config.toValue)
-        }
-      }),
+      spring: (_value: Value, config: { toValue: number }) => animation(native.springs, config.toValue),
+      timing: (_value: Value, config: { toValue: number }) => animation(native.timings, config.toValue),
       Value,
       View: (props: Record<string, unknown>): ReactElement => createElement('AnimatedView', props)
     },
@@ -151,6 +160,7 @@ const roots: Root[] = []
 
 beforeEach(() => {
   native.announcements = []
+  native.completions = []
   native.os = 'ios'
   native.responderCreates = 0
   native.reduceMotion = false
@@ -158,6 +168,7 @@ beforeEach(() => {
   native.responder = undefined
   native.rtl = false
   native.springs = []
+  native.stops = 0
   native.timings = []
   native.values = []
 })
@@ -386,6 +397,75 @@ test('reduced motion commits instantly without a fly-out', async () => {
   expect(native.timings).toEqual([])
   expect(native.values.at(-1)).toBe(0)
   expect(read(cardOf(root), 'style')).toMatchObject({ opacity: 0 })
+})
+
+test('turning on reduced motion stops a spring-back mid-way and settles the card', async () => {
+  await render()
+
+  release({ dx: 60, dy: 0, vx: 0.1 })
+
+  expect(native.springs).toEqual([0])
+  expect(native.values.at(-1)).toBe(60)
+
+  act(() => {
+    native.reduceMotionListener?.(true)
+  })
+
+  expect(native.stops).toBe(1)
+  expect(native.values.at(-1)).toBe(0)
+})
+
+test('turning on reduced motion stops a fly-out mid-way and hides the card', async () => {
+  const { root } = await render()
+
+  call(button(root, 'end'), 'onPress')
+
+  expect(native.timings).toEqual([450])
+
+  act(() => {
+    native.reduceMotionListener?.(true)
+  })
+
+  expect(native.stops).toBe(1)
+  expect(native.values.at(-1)).toBe(0)
+  expect(read(cardOf(root), 'style')).toMatchObject({ opacity: 0 })
+
+  act(() => {
+    native.reduceMotionListener?.(false)
+  })
+
+  expect(read(cardOf(root), 'style')).toMatchObject({ opacity: 0 })
+})
+
+test('a finished spring-back is left alone when reduced motion turns on', async () => {
+  await render()
+
+  release({ dx: 60, dy: 0, vx: 0.1 })
+
+  act(() => {
+    for (const complete of native.completions) complete()
+  })
+
+  act(() => {
+    native.reduceMotionListener?.(true)
+  })
+
+  expect(native.stops).toBe(0)
+  expect(native.values).toEqual([60])
+})
+
+test('unmounting stops an animation in flight', async () => {
+  const { root } = await render()
+
+  call(button(root, 'start'), 'onPress')
+
+  act(() => {
+    root.unmount()
+  })
+
+  roots.length = 0
+
+  expect(native.stops).toBe(1)
 })
 
 test('disabled cards ignore gestures, actions, and buttons', async () => {
