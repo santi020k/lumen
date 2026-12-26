@@ -8580,6 +8580,78 @@
     }
   }
 
+  /* Animate the body and its surrounding space together. Each details follows its own open state,
+     including nested disclosures and the native child of an Elements host. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+      .ui-accordion details::details-content,
+      details.ui-collapsible::details-content,
+      .ui-collapsible:not(details) > details::details-content {
+        opacity: 0;
+        transition:
+          opacity var(--ui-duration) var(--ui-ease),
+          content-visibility var(--ui-duration) var(--ui-ease) allow-discrete;
+      }
+
+      .ui-accordion details[open]::details-content,
+      details.ui-collapsible[open]::details-content,
+      .ui-collapsible:not(details) > details[open]::details-content {
+        opacity: 1;
+      }
+
+      @supports (interpolate-size: allow-keywords) {
+        .ui-accordion details,
+        .ui-collapsible {
+          transition:
+            border-color var(--ui-duration-fast) var(--ui-ease),
+            padding-block-end var(--ui-duration) var(--ui-ease);
+        }
+
+        .ui-accordion summary,
+        .ui-collapsible summary {
+          transition:
+            background-color var(--ui-duration-fast) var(--ui-ease),
+            color var(--ui-duration-fast) var(--ui-ease),
+            margin-block-end var(--ui-duration) var(--ui-ease),
+            padding-block-end var(--ui-duration) var(--ui-ease);
+        }
+
+        .ui-accordion details::details-content,
+        details.ui-collapsible::details-content,
+        .ui-collapsible:not(details) > details::details-content {
+          interpolate-size: allow-keywords;
+          block-size: 0;
+          overflow: clip;
+          overflow-clip-margin: 0.25rem;
+          transition:
+            block-size var(--ui-duration) var(--ui-ease),
+            opacity var(--ui-duration) var(--ui-ease),
+            content-visibility var(--ui-duration) var(--ui-ease) allow-discrete;
+        }
+
+        .ui-accordion details[open]::details-content,
+        details.ui-collapsible[open]::details-content,
+        .ui-collapsible:not(details) > details[open]::details-content {
+          block-size: auto;
+        }
+      }
+
+      .ui-accordion details:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::details-content,
+      details.ui-collapsible:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::details-content,
+      .ui-collapsible:not(details)
+        > details:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::details-content {
+        transition: none;
+      }
+    }
+    .ui-accordion details:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+    .ui-collapsible:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+    :is(.ui-accordion, .ui-collapsible) summary:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+    :is(.ui-accordion, .ui-collapsible) summary:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::before,
+    :is(.ui-accordion, .ui-collapsible) summary:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::after {
+      transition: none;
+    }
+  }
+
   .ui-dialog,
   .ui-alert-dialog,
   .ui-drawer,
@@ -17764,6 +17836,7 @@
       display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 
+  /* Without a native dialog child, the closing host must stop accepting input immediately. */
   lumen-dialog.ui-dialog[hidden],
   lumen-alert-dialog.ui-alert-dialog[hidden] {
     display: none;
@@ -17912,10 +17985,14 @@
   .ui-hover-card > :where(div, section, article, [role="tooltip"]),
   .ui-menu[data-ui-dropdown-menu] > [role="menu"],
   .ui-combobox__list,
-  .ui-select__list {
+  .ui-select__list,
+  .ui-cascader__panel,
+  .ui-tree-select__panel,
+  .ui-mentions__list {
     transition:
       opacity var(--ui-duration-fast) var(--ui-ease),
       transform var(--ui-spring-fast-duration) var(--ui-spring-fast),
+      overlay var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete,
       display var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete;
   }
 
@@ -17923,7 +18000,11 @@
   .ui-hover-card > :where(div, section, article, [role="tooltip"])[data-state="closed"],
   .ui-menu[data-ui-dropdown-menu] > [role="menu"][data-state="closed"],
   .ui-combobox__list[data-state="closed"],
-  .ui-select__list[data-state="closed"] {
+  .ui-select__list[data-state="closed"],
+  .ui-cascader__panel[hidden],
+  .ui-tree-select__panel[hidden],
+  .ui-mentions__list[hidden] {
+    pointer-events: none;
     opacity: 0;
     transform: translateY(-0.25rem) scale(0.98);
   }
@@ -17933,7 +18014,10 @@
     .ui-hover-card > :where(div, section, article, [role="tooltip"])[data-state="open"],
     .ui-menu[data-ui-dropdown-menu] > [role="menu"][data-state="open"],
     .ui-combobox__list[data-state="open"],
-    .ui-select__list[data-state="open"] {
+    .ui-select__list[data-state="open"],
+    .ui-cascader__panel:not([hidden]),
+    .ui-tree-select__panel:not([hidden]),
+    .ui-mentions__list:not([hidden]) {
       opacity: 0;
       transform: translateY(-0.25rem) scale(0.98);
     }
@@ -17947,7 +18031,10 @@
       display var(--ui-spring-move-duration, var(--ui-spring-standard-duration)) var(--ui-ease) allow-discrete;
   }
 
+  /* The web adapters remove closed toasts after 240ms. Finish the exit within that window. */
   .ui-tvp .ui-toast[data-state="closed"] {
+    transition-duration: min(var(--ui-duration), 240ms);
+    pointer-events: none;
     opacity: 0;
     transform: translateY(0.5rem) scale(0.98);
   }
@@ -17965,6 +18052,26 @@
     .ui-tvp[data-placement^="top"] .ui-toast {
       transform: translateY(-0.75rem);
     }
+  }
+
+  .ui-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-alert-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-drawer:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-sheet:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::backdrop,
+  .ui-alert-dialog:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::backdrop,
+  .ui-drawer:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::backdrop,
+  .ui-sheet:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::backdrop,
+  .ui-popover > [data-state]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-hover-card > [data-state]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-menu[data-ui-dropdown-menu] > [role="menu"]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-tvp .ui-toast:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-combobox__list:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-select__list:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-cascader__panel:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-tree-select__panel:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-mentions__list:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
   }
 }
 

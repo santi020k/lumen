@@ -743,6 +743,20 @@ describe('LumenThemeToggle', () => {
     expect(native.timing).not.toHaveBeenCalled()
   })
 
+  it.each(['disabled', 'reduced'])('restores a held toggle when %s', reason => {
+    native.reduced.value = false
+
+    const root = render(<LumenThemeToggle />)
+    const scale = (): unknown => styleOf(one(all(root, 'AnimatedView'), 'toggle')).transform
+
+    invoke(pressable(root, 'Toggle color theme'), 'onPressIn', {})
+    expect(scale()).toMatchObject([{ scale: { value: 0.93 } }])
+
+    native.reduced.value = reason === 'reduced'
+    rerender(root, <LumenThemeToggle disabled={reason === 'disabled'} />)
+    expect(scale()).toMatchObject([{ scale: { value: 1 } }])
+  })
+
   it('uses aria-pressed on the web and ignores presses while disabled', () => {
     native.platform.OS = 'web'
 

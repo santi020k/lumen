@@ -198,6 +198,7 @@ const dismissToast = (toast: HTMLElement): void => {
 
   clearToastTimer(toast)
 
+  toast.inert = true
   toast.dataset.state = 'closed'
 
   const timer = window.setTimeout(() => {
@@ -397,6 +398,7 @@ const bindToastDocumentApi = (): void => {
     const existingToast = document.getElementById(id)
 
     if (existingToast instanceof HTMLElement && existingToast.hasAttribute('data-ui-toast')) {
+      existingToast.inert = false
       existingToast.dataset.state = 'open'
 
       existingToast.dataset.uiMotionKey = id

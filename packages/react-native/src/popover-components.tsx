@@ -3,6 +3,7 @@ import {
   AccessibilityInfo,
   Animated,
   Dimensions,
+  Easing,
   type HostInstance,
   I18nManager,
   Platform,
@@ -19,6 +20,7 @@ import { LumenText } from './primitives.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenOverlayShadowStyle } from './recipes.js'
 import { useLumenReducedMotion } from './reduced-motion.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenEasings } from './tokens.generated.js'
 
 export interface LumenPopoverProps {
   open: boolean
@@ -45,6 +47,7 @@ interface PopoverPanelProps {
   initialFocusRef: RefObject<HostInstance | null> | undefined
   label: string
   placement: LumenPopoverPlacement
+  reduced: boolean
   testID: string | undefined
 }
 
@@ -55,6 +58,7 @@ const PopoverPanel = ({
   initialFocusRef,
   label,
   placement,
+  reduced,
   testID
 }: PopoverPanelProps): ReactElement => {
   const theme = useLumenTheme()
@@ -65,8 +69,9 @@ const PopoverPanel = ({
   const measurementRequest = useRef(0)
   const [frame, setFrame] = useState({ x: 0, y: 0, width: window.width, height: window.height })
   const [contentHeight, setContentHeight] = useState(0)
-  const [progress] = useState(() => new Animated.Value(1))
-  const reduced = useLumenReducedMotion()
+  const duration = theme.durations.fast
+  const settled = useRef(reduced || duration <= 0)
+  const [progress] = useState(() => new Animated.Value(reduced || duration <= 0 ? 1 : 0))
   useEffect(
     () => () => {
       measurementRequest.current += 1
@@ -74,14 +79,26 @@ const PopoverPanel = ({
     []
   )
   useEffect(() => {
-    progress.setValue(reduced ? 1 : 0)
-    if (reduced) return
-    const animation = Animated.timing(progress, { toValue: 1, duration: 120, useNativeDriver: Platform.OS !== 'web' })
-    animation.start()
+    if (settled.current) return
+    if (reduced || duration <= 0) {
+      settled.current = true
+      progress.setValue(1)
+      return
+    }
+    // Never rewind an already visible panel when the motion preference changes.
+    const animation = Animated.timing(progress, {
+      toValue: 1,
+      duration,
+      easing: Easing.bezier(...lumenEasings.standard),
+      useNativeDriver: Platform.OS !== 'web'
+    })
+    animation.start(({ finished }) => {
+      if (finished) settled.current = true
+    })
     return () => {
       animation.stop()
     }
-  }, [reduced, progress])
+  }, [duration, reduced, progress])
   const measureFrame = (): void => {
     const generation = ++measurementRequest.current
     containerRef.current?.measureInWindow((x, y, width, height) => {
@@ -217,6 +234,8 @@ export const LumenPopover = ({
   initialFocusRef,
   testID
 }: LumenPopoverProps): ReactElement => {
+  // Resolve the preference on the trigger before mounting the transient panel.
+  const reduced = useLumenReducedMotion()
   const triggerRef = useRef<HostInstance>(null)
   const wasOpen = useRef(false)
   const measureRef = useRef<(() => void) | null>(null)
@@ -272,6 +291,7 @@ export const LumenPopover = ({
           initialFocusRef={initialFocusRef}
           label={label}
           placement={placement}
+          reduced={reduced}
           testID={testID}
         >
           {children}

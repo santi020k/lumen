@@ -222,6 +222,8 @@ test('the bundled stylesheet is self-contained and carries the button resets', a
   const { css } = await buildDioxusCss()
 
   assert.doesNotMatch(css, /@import/u)
+  assert.ok(css.includes('details:not([open]) > :not(summary:first-of-type)'))
+  assert.ok(css.includes('transition: display var(--ui-duration) allow-discrete'))
 
   assert.match(css, /button\.ui-checkbox,\nbutton\.ui-switch \{\n {2}padding: 0;/u)
 

@@ -639,7 +639,13 @@ Font Awesome Free brands used by web, React Native, and Compose. Import it to us
 boundary.
 
 `LumenDisclosure` supports concise text labels and rich application-owned label views, with either
-controlled or presentation-local expansion state. `LumenLink` applies semantic link treatment while
+controlled or presentation-local expansion state. It animates the panel and surrounding layout,
+as do `LumenAccordion`, `LumenReasoning`, `LumenToolActivity`, `LumenFilterBar`, `LumenCascader` and
+`LumenTreeSelect`. Interactive `LumenCard` surfaces compress gently on press and spring back on
+release. `LumenProgress` eases its fill to each new value while VoiceOver gets the target immediately.
+These effects respect the motion intensity and Reduce Motion settings.
+
+`LumenLink` applies semantic link treatment while
 delegating URL opening, focus, disabled state, and accessibility behavior to SwiftUI.
 
 `LumenImage` applies the shared fit, aspect-ratio, semantic-radius, and accessibility contract to

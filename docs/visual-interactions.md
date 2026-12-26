@@ -154,9 +154,9 @@ rules override them; remove those rules when adopting the presets.
 Set `indicator` on `Tabs` to add a moving decorative selection underline while retaining the existing
 keyboard and focus behavior. Manual integrations can use `bindLumenTabIndicator` and its cleanup.
 
-Import `@santi020k/lumen/styles/motion.css` to opt into native disclosure resizing. It uses
-`interpolate-size` when available; unsupported browsers open
-immediately. Existing button loading and status compositions provide pending/success feedback.
+Accordion and Collapsible resize their content by default in browsers with
+`interpolate-size` and `::details-content`. Other browsers open and close immediately.
+Import `@santi020k/lumen/styles/motion.css` for the broader CSS reduction scope. Existing button loading and status compositions provide pending/success feedback.
 All animation respects the system reduced-motion preference. A subtree with `data-ui-motion="reduce"`
 provides an additional static preview; it never overrides a system preference to enable motion.
 

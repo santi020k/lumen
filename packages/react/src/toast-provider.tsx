@@ -132,6 +132,7 @@ const ToastItem = ({ onDismiss, toast }: ToastItemProps) => {
       data-ui-toast
       data-variant={toast.variant}
       id={toast.id}
+      inert={!toast.open}
       onBlur={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) resumeTimer('focus')
       }}

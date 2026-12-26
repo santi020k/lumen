@@ -1,6 +1,7 @@
 import { type ReactElement, type ReactNode, useState } from 'react'
 import { FlatList, Platform, Pressable, Text, View, type ViewProps } from 'react-native'
 
+import { LumenExpandableContent } from './expandable-content.js'
 import { useLumenFieldCellInset, useLumenFieldFrame } from './field-frame-hook.js'
 import { LumenFieldFrameLabel, LumenFieldLayout } from './field-layout.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
@@ -345,29 +346,31 @@ export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
             readOnly={props.readOnly ?? false}
             text={selection}
           />
-          {open ? (
-            <LumenTreePanel>
-              <FlatList
-                nestedScrollEnabled
-                style={{ maxHeight: 320 }}
-                contentContainerStyle={{ gap: panelMetrics.gap }}
-                accessibilityLabel={props.label}
-                data={model.rows}
-                keyExtractor={row => row.node.id}
-                ListEmptyComponent={<LumenText>{props.emptyLabel ?? 'No options'}</LumenText>}
-                renderItem={({ item }) => (
-                  <TreeSelectOption
-                    props={props}
-                    model={model}
-                    row={item}
-                    close={() => {
-                      setOpen(false)
-                    }}
-                  />
-                )}
-              />
-            </LumenTreePanel>
-          ) : null}
+          <LumenExpandableContent expanded={open}>
+            {() => (
+              <LumenTreePanel>
+                <FlatList
+                  nestedScrollEnabled
+                  style={{ maxHeight: 320 }}
+                  contentContainerStyle={{ gap: panelMetrics.gap }}
+                  accessibilityLabel={props.label}
+                  data={model.rows}
+                  keyExtractor={row => row.node.id}
+                  ListEmptyComponent={<LumenText>{props.emptyLabel ?? 'No options'}</LumenText>}
+                  renderItem={({ item }) => (
+                    <TreeSelectOption
+                      props={props}
+                      model={model}
+                      row={item}
+                      close={() => {
+                        setOpen(false)
+                      }}
+                    />
+                  )}
+                />
+              </LumenTreePanel>
+            )}
+          </LumenExpandableContent>
         </View>
       ) : (
         <LumenText accessibilityLiveRegion="polite">{status}</LumenText>

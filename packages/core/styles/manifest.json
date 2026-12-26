@@ -271,7 +271,7 @@
   },
   "Collapsible": {
     "stylesheet": "styles/components/collapsible.css",
-    "parts": ["collapsible"],
+    "parts": ["accordion"],
     "dependencies": []
   },
   "ColorPicker": {
@@ -1487,7 +1487,7 @@
   },
   "ToolActivity": {
     "stylesheet": "styles/components/tool-activity.css",
-    "parts": ["stack", "collapsible", "tool-activity"],
+    "parts": ["stack", "accordion", "tool-activity"],
     "dependencies": ["Collapsible", "Stack"]
   },
   "Toolbar": {

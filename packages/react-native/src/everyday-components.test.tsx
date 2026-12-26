@@ -48,6 +48,7 @@ interface NativeProps {
 }
 const native = vi.hoisted(() => ({
   platform: { OS: 'ios' },
+  reduced: true,
   focus: vi.fn(),
   announce: vi.fn(),
   animationStart: vi.fn(),
@@ -140,7 +141,7 @@ vi.mock('./glyph-icon.js', () => ({ LumenGlyphIcon: (props: Record<string, unkno
 vi.mock('./rotating-glyph.js', () => ({
   LumenRotatingGlyph: (props: Record<string, unknown>) => createElement('Icon', props)
 }))
-vi.mock('./reduced-motion.js', () => ({ useLumenReducedMotion: () => true }))
+vi.mock('./reduced-motion.js', () => ({ useLumenReducedMotion: () => native.reduced }))
 vi.mock('react-native-svg', () => ({ Path: 'Path', Svg: 'Svg' }))
 const roots: Root[] = []
 const render = (element: ReactElement): Root => {
@@ -183,6 +184,7 @@ afterEach(() => {
   })
   roots.length = 0
   native.platform.OS = 'ios'
+  native.reduced = true
   native.appState.currentState = 'active'
   vi.useRealTimers()
   native.back.listeners.clear()
@@ -837,6 +839,25 @@ test('popover uses a named native modal, exposes expanded state, and returns foc
   expect(native.focus).toHaveBeenCalledWith('Preferences')
   expect(nodes(root, 'Modal')).toHaveLength(0)
   expect(nodes(root, 'Content')).toHaveLength(1)
+})
+
+test('popover respects a live motion change without replaying its entrance', () => {
+  native.reduced = false
+  const changed = vi.fn()
+  const root = render(popoverTree(true, changed))
+  expect(native.animationStart).toHaveBeenCalledTimes(1)
+
+  native.reduced = true
+  act(() => {
+    root.render(popoverTree(true, changed))
+  })
+  expect(native.animationStop).toHaveBeenCalledTimes(1)
+
+  native.reduced = false
+  act(() => {
+    root.render(popoverTree(true, changed))
+  })
+  expect(native.animationStart).toHaveBeenCalledTimes(1)
 })
 
 test('popover moves focus to the supplied initial control when the native modal is shown', () => {

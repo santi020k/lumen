@@ -521,7 +521,7 @@ internal fun LumenChartDataDisclosure(title: String, content: @Composable () -> 
     val shape = lumenScopedShape(LumenSurfaceRadius.Sm)
     val rotation by animateFloatAsState(
         lumenDisclosureIndicatorRotation(expanded),
-        lumenTween(LumenMotion.StandardDurationMillis),
+        lumenChevronSpec(lumenReducedMotion(), LumenMotion.StandardDurationMillis),
         label = "chart data indicator"
     )
     val foreground = if (active) colors.ink else colors.inkSoft
@@ -561,7 +561,7 @@ internal fun LumenChartDataDisclosure(title: String, content: @Composable () -> 
                 LumenGlyph(LumenChromeIcons.ChevronDown, 14.dp, foreground, rotation = rotation)
             }
         }
-        if (expanded) content()
+        LumenExpandableBody(expanded, durationMillis = LumenMotion.StandardDurationMillis, label = "chart data body", content = content)
     }
 }
 

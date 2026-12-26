@@ -12,11 +12,12 @@ import { LumenChevronRightIconGraphic } from './static-icons/chevron-right.gener
 import { LumenStepper, type LumenStepperProps } from './stepper-components.js'
 import { lumenLightTheme } from './theme.js'
 
-const scrollFixture = vi.hoisted(() => ({ scrollTo: vi.fn() }))
+const scrollFixture = vi.hoisted(() => ({ reduced: false, scrollTo: vi.fn() }))
 const direction = vi.hoisted(() => ({ isRTL: false }))
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
+vi.mock('./reduced-motion.js', () => ({ useLumenReducedMotion: () => scrollFixture.reduced }))
 vi.mock('react-native', () => {
   const host =
     (name: string) =>
@@ -150,6 +151,24 @@ test('controls navigation, reconciles swipes and guards disabled and status stat
     disabled: false
   })
   await invoke(viewport(), 'onLayout', { nativeEvent: { layout: { width: 350 } } })
+  expect(scrollFixture.scrollTo).toHaveBeenLastCalledWith({ x: 350, animated: false })
+  index = 2
+  await render()
+  expect(scrollFixture.scrollTo).toHaveBeenLastCalledWith({ x: 700, animated: true })
+  index = 1
+  await render()
+  await invoke(viewport(), 'onMomentumScrollEnd', { nativeEvent: { contentOffset: { x: 700 } } })
+  expect(emissions).toEqual([1])
+  scrollFixture.reduced = true
+  await render()
+  expect(scrollFixture.scrollTo).toHaveBeenLastCalledWith({ x: 350, animated: false })
+  index = 0
+  await render()
+  expect(scrollFixture.scrollTo).toHaveBeenLastCalledWith({ x: 0, animated: false })
+  scrollFixture.reduced = false
+  index = 1
+  await render()
+  await invoke(viewport(), 'onScrollBeginDrag')
   await invoke(viewport(), 'onMomentumScrollEnd', { nativeEvent: { contentOffset: { x: 700 } } })
   expect(emissions).toEqual([1, 2])
   expect(scrollFixture.scrollTo).toHaveBeenLastCalledWith({ x: 350, animated: false })

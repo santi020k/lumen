@@ -12,6 +12,7 @@ import {
 } from 'react-native'
 import { Circle, Svg } from 'react-native-svg'
 
+import { LumenExpandableContent } from './expandable-content.js'
 import { type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
 import { LumenFieldLayout } from './field-layout.js'
 import { resolveLumenGaugeArcs } from './gauge-recipes.js'
@@ -94,7 +95,7 @@ const LumenPickerControl = <Value extends number | string>({
       )}
       style={style}
     >
-      <View style={{ gap: lumenListBoxMetrics.offset }}>
+      <View>
         <LumenTreeFieldTrigger
           accessibilityHint={validation.hint}
           accessibilityLabel={label}
@@ -112,30 +113,35 @@ const LumenPickerControl = <Value extends number | string>({
           readOnly={false}
           text={selectedLabel}
         />
-        {menuVisible ? (
-          <LumenListBoxPanel accessibilityLabel={`${label} options`} accessibilityRole="menu">
-            {options.map(option => {
-              const optionDisabled = option.disabled ?? false
-              const optionSelected = option.value === value
+        <LumenExpandableContent
+          expanded={menuVisible}
+          contentContainerStyle={{ paddingTop: lumenListBoxMetrics.offset }}
+        >
+          {() => (
+            <LumenListBoxPanel accessibilityLabel={`${label} options`} accessibilityRole="menu">
+              {options.map(option => {
+                const optionDisabled = option.disabled ?? false
+                const optionSelected = option.value === value
 
-              return (
-                <LumenListBoxOptionRow
-                  accessibilityRole="menuitem"
-                  accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
-                  disabled={optionDisabled}
-                  key={`${typeof option.value}:${String(option.value)}`}
-                  label={option.label}
-                  onPress={() => {
-                    onValueChange(option.value)
+                return (
+                  <LumenListBoxOptionRow
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
+                    disabled={optionDisabled}
+                    key={`${typeof option.value}:${String(option.value)}`}
+                    label={option.label}
+                    onPress={() => {
+                      onValueChange(option.value)
 
-                    setExpanded(false)
-                  }}
-                  selected={optionSelected}
-                />
-              )
-            })}
-          </LumenListBoxPanel>
-        ) : null}
+                      setExpanded(false)
+                    }}
+                    selected={optionSelected}
+                  />
+                )
+              })}
+            </LumenListBoxPanel>
+          )}
+        </LumenExpandableContent>
       </View>
     </LumenFieldLayout>
   )

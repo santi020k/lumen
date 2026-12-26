@@ -375,6 +375,11 @@ LumenText(
 it drops the surface, border and radius and uses the web flush accordion's 4 dp inset, so the card
 keeps the only frame.
 
+Disclosure and accordion bodies expand and collapse from the top. Chart data, filter controls,
+inline help, reasoning and tool activity use the same transition. Interactive cards compress
+slightly on press while their touch targets stay fixed. Android’s Remove animations setting
+turns off these effects.
+
 `LumenSegmentedControl` hugs its segments, as the web's inline segmented control. Give it
 `Modifier.fillMaxWidth()`, or any other fixed width, and the segments share that width equally.
 Segments that would overflow a narrow container shrink to a common width and truncate their labels.

@@ -510,6 +510,7 @@ enum LumenFilterBarMetrics {
 /// id keeps only its first filter.
 public struct LumenFilterBar<Controls: View, Actions: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var motionIntensity
     @Environment(\.lumenTheme) private var theme
     @State private var internalExpanded = true
 
@@ -563,7 +564,9 @@ public struct LumenFilterBar<Controls: View, Actions: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             LumenFilterSummaryLayout(spacing: LumenFilterBarMetrics.spacing) {
                 Button {
-                    expansion.wrappedValue.toggle()
+                    LumenDisclosureMotion.toggle(reduceMotion: reduceMotion, intensity: motionIntensity) {
+                        expansion.wrappedValue.toggle()
+                    }
                 } label: {
                     summary(expanded: expanded)
                 }
@@ -583,12 +586,15 @@ public struct LumenFilterBar<Controls: View, Actions: View>: View {
                     controls
                 }
                 .padding(.top, max(LumenFilterBarMetrics.spacing - rowInset, 0))
+                .lumenDisclosureBody()
             }
             if !filters.isEmpty || hasActions {
                 activeFilters
                     .padding(.top, expanded ? LumenFilterBarMetrics.spacing : max(LumenFilterBarMetrics.spacing - rowInset, 0))
             }
         }
+        // The controls and the active filters' gap follow a tap or a controlled binding together.
+        .lumenDisclosureMotion(expanded)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: label))

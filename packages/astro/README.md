@@ -974,7 +974,7 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
 `--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
-The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+The plus morph and the built-in open and close transitions respect reduced motion.
 
 ## Threads
 
@@ -1047,7 +1047,7 @@ JavaScript and with reduced motion.
 <p><SplitText by="line" duration="entrance" text="A long statement that rises one line at a time." trigger="visible" /></p>
 ```
 
-With the optional motion stylesheet, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
+By default, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
 `::details-content` and `interpolate-size`. Other browsers retain the immediate native toggle.
 Dialogs, drawers, sheets, menus, and toasts retain their existing shared-token transitions.
 
@@ -1951,10 +1951,9 @@ selection underline, a rising water level or a flowing reveal. Mount `UIPrimitiv
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
-Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to opt into native
-disclosure height transitions and the CSS reduction scope. This small optional stylesheet works
-with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
-helper's system and local reduced-motion checks work without this CSS import.
+Disclosure height transitions ship with the component styles. Import
+`@santi020k/lumen/styles/motion.css` for a broader CSS reduction scope across Astro, React and
+Elements. The presence helper's system and local reduced-motion checks work without this import.
 
 ## Device demonstrations
 

@@ -1,6 +1,8 @@
-import { createContext, type ReactElement, type ReactNode, use, useId } from 'react'
+import { createContext, type ReactElement, type ReactNode, use, useId, useLayoutEffect, useRef, useState } from 'react'
 import {
+  Animated,
   type ColorValue,
+  Easing,
   Image,
   type ImageSourcePropType,
   Platform,
@@ -28,6 +30,7 @@ import {
   resolveLumenShadowStyle,
   resolveLumenStackGap
 } from './recipes.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
 import {
   type LumenAlertVariant,
   type LumenAvatarSize,
@@ -47,6 +50,7 @@ import { LumenInfoIconGraphic } from './static-icons/info.generated.js'
 import { LumenTriangleExclamationPointIconGraphic } from './static-icons/triangle-exclamation-point.generated.js'
 import { hasLumenDotsTreatments } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
+import { lumenEasings } from './tokens.generated.js'
 
 /**
  * The Dots halftone edge, drawn behind the card content at its top inside edge. It is absolutely
@@ -323,6 +327,43 @@ export interface LumenProgressProps extends ViewProps {
   value?: number
 }
 
+// Only the fill moves. Assistive technology reads the target as soon as it changes.
+const useProgressWidth = (percentage: number, duration: number): Animated.AnimatedInterpolation<string> => {
+  const reduced = useLumenReducedMotion()
+  const target = useRef(percentage)
+  const [fill] = useState(() => {
+    const value = new Animated.Value(percentage)
+
+    return { value, width: value.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }
+  })
+
+  useLayoutEffect(() => {
+    const changed = target.current !== percentage
+
+    target.current = percentage
+
+    if (!changed || reduced || duration <= 0) {
+      fill.value.setValue(percentage)
+      return
+    }
+
+    const animation = Animated.timing(fill.value, {
+      duration,
+      easing: Easing.bezier(...lumenEasings.standard),
+      toValue: percentage,
+      useNativeDriver: false
+    })
+
+    animation.start()
+
+    return () => {
+      animation.stop()
+    }
+  }, [duration, fill, percentage, reduced])
+
+  return fill.width
+}
+
 export const LumenProgress = ({
   color,
   label,
@@ -334,6 +375,7 @@ export const LumenProgress = ({
 }: LumenProgressProps): ReactElement => {
   const theme = useLumenTheme()
   const progress = resolveLumenProgressValue(value, max)
+  const width = useProgressWidth(progress.percentage, theme.durations.standard)
   // A custom color replaces the brand fill, so only the default fill takes the theme's gradient.
   const gradient = color === undefined ? theme.appearance?.brandGradient : undefined
 
@@ -358,19 +400,19 @@ export const LumenProgress = ({
         style
       ]}
     >
-      <View
+      <Animated.View
         importantForAccessibility="no"
         style={{
           backgroundColor: color ?? theme.colors.brandSolid,
           borderRadius: theme.radii.full,
           height: '100%',
-          width: `${progress.percentage}%`
+          width
         }}
       >
         {gradient && progress.percentage > 0 ? (
           <LumenBrandGradientFill gradient={gradient} radius={theme.radii.full} />
         ) : null}
-      </View>
+      </Animated.View>
     </View>
   )
 }

@@ -982,13 +982,12 @@ animation does not hide or remove the element itself. Unexpected animation failu
 promise and should use the application's error handling.
 
 Use `data-ui-motion="reduce"` on a container to skip new presence requests and, with the optional
-stylesheet, disable descendant CSS motion. Abort existing requests when changing this local preference. An application must never
+stylesheet, disable descendant CSS motion. A running presence animation settles when an ancestor requests reduced motion. An application must never
 override the user's system reduced-motion preference to force animations.
 
-Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to opt into native
-disclosure height transitions and the CSS reduction scope. This small optional stylesheet works
-with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
-helper's system and local reduced-motion checks work without this CSS import.
+Disclosure height transitions ship with the component styles. Import
+`@santi020k/lumen/styles/motion.css` for a broader CSS reduction scope across Astro, React and
+Elements. The presence helper's system and local reduced-motion checks work without this import.
 
 Import `@santi020k/lumen/styles/route-motion.css` as well to give page view transitions directional
 presets. They act only while the document root carries `data-ui-route-motion`, which

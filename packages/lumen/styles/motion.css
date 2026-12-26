@@ -1,37 +1,5 @@
 @layer theme, base, lumen.tokens, lumen.base, components, lumen.components, lumen.glass, utilities;
 
-/* Native disclosures keep their semantic toggle and immediate fallback in older browsers. */
-@layer lumen.components {
-  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-    @media (prefers-reduced-motion: no-preference) {
-      :is(.ui-accordion details, .ui-collapsible),
-      .ui-collapsible:not(details) > details {
-        interpolate-size: allow-keywords;
-        transition:
-          border-color var(--ui-duration-fast) var(--ui-ease),
-          padding-block-end var(--ui-duration) var(--ui-ease-emphasized);
-      }
-
-      :is(.ui-accordion details, .ui-collapsible)::details-content,
-      .ui-collapsible:not(details) > details::details-content {
-        block-size: 0;
-        overflow: clip;
-        opacity: 0;
-        transition:
-          block-size var(--ui-duration) var(--ui-ease-emphasized),
-          opacity var(--ui-duration) var(--ui-ease),
-          content-visibility var(--ui-duration) allow-discrete;
-      }
-
-      :is(.ui-accordion details, .ui-collapsible)[open]::details-content,
-      .ui-collapsible:not(details) > details[open]::details-content {
-        block-size: auto;
-        opacity: 1;
-      }
-    }
-  }
-}
-
 /* A local preference can reduce motion without changing the operating system setting. */
 [data-ui-motion="reduce"],
 [data-ui-motion="reduce"]::before,
@@ -46,20 +14,6 @@
   transition: none !important;
   scroll-behavior: auto !important;
   /* biome-ignore-end lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
-}
-
-[data-ui-motion="reduce"].ui-collapsible::details-content,
-[data-ui-motion="reduce"] :is(.ui-accordion details, .ui-collapsible)::details-content,
-[data-ui-motion="reduce"] .ui-collapsible:not(details) > details::details-content {
-  /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component and inline motion */
-  transition: none !important;
-}
-
-[data-ui-motion="reduce"].ui-collapsible[open]::details-content,
-[data-ui-motion="reduce"] :is(.ui-accordion details, .ui-collapsible)[open]::details-content,
-[data-ui-motion="reduce"] .ui-collapsible:not(details) > details[open]::details-content {
-  block-size: auto;
-  opacity: 1;
 }
 
 [data-ui-motion="reduce"].ui-scroll-reveal,

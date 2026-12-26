@@ -1,4 +1,5 @@
 import type { LumenChartDatum } from './charts.js'
+import { watchReducedMotion } from './motion-scope.js'
 import { getLumenWorkflowTiming, isLumenWorkflowMotionReduced, type LumenWorkflowDuration } from './motion-workflows.js'
 
 export const getLumenChartMotionKey = (seriesId: string, point: Pick<LumenChartDatum, 'id' | 'x'>): string =>
@@ -79,9 +80,10 @@ export const bindLumenChartMotion = (root: HTMLElement, duration: LumenWorkflowD
       for (const property of geometryProperties) {
         if (!(property in snapshot.frame)) continue
 
-        const value = style.getPropertyValue(property)
+        const value = style.getPropertyValue(property).trim()
 
-        if (value) snapshot.frame[property] = value
+        // Keep the last known frame when the browser can't report an animated value.
+        if (value && value !== 'auto' && value !== 'none') snapshot.frame[property] = value
       }
     }
   }
@@ -134,14 +136,13 @@ export const bindLumenChartMotion = (root: HTMLElement, duration: LumenWorkflowD
     attributeFilter: [...geometryProperties, 'hidden', 'data-ui-chart-motion-key', 'data-ui-motion']
   })
 
-  const media = root.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
-
-  media?.addEventListener('change', refresh)
+  // A preference change or a reduce scope on any ancestor settles running marks at their final geometry.
+  const stopWatching = watchReducedMotion(root, cancel)
 
   return () => {
     observer.disconnect()
 
-    media?.removeEventListener('change', refresh)
+    stopWatching()
 
     cancel()
   }

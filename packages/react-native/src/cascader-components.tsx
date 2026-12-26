@@ -2,6 +2,7 @@ import { type ReactElement, useState } from 'react'
 import { I18nManager, View, type ViewProps } from 'react-native'
 
 import { LumenCascaderModel } from './cascader-recipes.js'
+import { LumenExpandableContent } from './expandable-content.js'
 import { LumenFieldLayout } from './field-layout.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
@@ -241,15 +242,17 @@ export const LumenCascader = ({
             readOnly={Boolean(readOnly)}
             text={selection}
           />
-          {open ? (
-            <CascaderOptions
-              model={model}
-              props={props}
-              close={() => {
-                setOpen(false)
-              }}
-            />
-          ) : null}
+          <LumenExpandableContent expanded={open}>
+            {() => (
+              <CascaderOptions
+                model={model}
+                props={props}
+                close={() => {
+                  setOpen(false)
+                }}
+              />
+            )}
+          </LumenExpandableContent>
         </View>
       ) : (
         <>

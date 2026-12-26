@@ -191,6 +191,37 @@ test('settles a running entrance when reduced motion turns on', async () => {
   expect(motion.values[0]?.value).toBe(1)
 })
 
+test('a live change wins over an earlier pending answer without replaying the entrance', async () => {
+  let answer: (value: boolean) => void = () => undefined
+
+  motion.reduced = new Promise(resolve => {
+    answer = resolve
+  })
+  await render()
+
+  await act(async () => {
+    for (const listener of motion.listeners) listener(true)
+    answer(false)
+    await Promise.resolve()
+  })
+
+  expect(motion.timing).not.toHaveBeenCalled()
+  expect(motion.values[0]?.value).toBe(1)
+})
+
+test('checks a cached reduced setting again without hiding already visible content', async () => {
+  motion.reduced = Promise.resolve(true)
+  await render()
+  motion.reduced = Promise.resolve(false)
+  await render()
+
+  expect(motion.values[1]?.value).toBe(1)
+  expect(motion.timing).not.toHaveBeenCalled()
+
+  await render()
+  expect(motion.timing).toHaveBeenCalledTimes(1)
+})
+
 test('shows content when the platform preference cannot be read', async () => {
   motion.reduced = Promise.reject(new Error('Unavailable'))
 

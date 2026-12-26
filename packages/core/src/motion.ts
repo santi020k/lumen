@@ -1,5 +1,5 @@
 import { readLumenDuration } from './motion-duration.js'
-import { hasReducedMotionScope } from './motion-scope.js'
+import { getReducedMotionPreference, hasReducedMotionScope, watchReducedMotion } from './motion-scope.js'
 import { lumenMotion } from './tokens.js'
 
 export type LumenMotionPreset = 'fade' | 'slide-up' | 'scale'
@@ -31,8 +31,8 @@ const presenceFrames = (style: CSSStyleDeclaration, preset: LumenMotionPreset): 
 }
 
 const settleAnimation = async (
+  element: HTMLElement,
   animation: Animation,
-  preference: MediaQueryList,
   signal?: AbortSignal
 ): Promise<LumenMotionResult> => {
   const state = { reduced: false }
@@ -41,17 +41,14 @@ const settleAnimation = async (
     animation.cancel()
   }
 
-  const onPreferenceChange = (event: MediaQueryListEvent): void => {
-    if (!event.matches) return
-
+  // The user preference or a reduce scope on any ancestor can change while the animation runs.
+  const stopWatching = watchReducedMotion(element, () => {
     state.reduced = true
 
     cancel()
-  }
+  })
 
   signal?.addEventListener('abort', cancel, { once: true })
-
-  preference.addEventListener('change', onPreferenceChange)
 
   if (signal?.aborted) cancel()
 
@@ -66,7 +63,7 @@ const settleAnimation = async (
   } finally {
     signal?.removeEventListener('abort', cancel)
 
-    preference.removeEventListener('change', onPreferenceChange)
+    stopWatching()
   }
 }
 
@@ -75,13 +72,12 @@ const motionContext = (element: HTMLElement) => {
 
   if (!view || !element.isConnected || typeof element.animate !== 'function') return
 
-  if (typeof view.matchMedia !== 'function') return
+  const preference = getReducedMotionPreference(view)
 
-  const preference = view.matchMedia('(prefers-reduced-motion: reduce)')
+  // Without a readable preference, presence stays still rather than risk unwanted motion.
+  if (!preference || preference.matches || hasReducedMotionScope(element)) return
 
-  if (preference.matches || hasReducedMotionScope(element)) return
-
-  return { preference, style: view.getComputedStyle(element) }
+  return { style: view.getComputedStyle(element) }
 }
 
 const startPresence = (element: HTMLElement, style: CSSStyleDeclaration, options: LumenPresenceOptions) => {
@@ -120,7 +116,7 @@ export const animateLumenPresence = async (
   activeAnimations.set(element, animation)
 
   try {
-    return await settleAnimation(animation, context.preference, options.signal)
+    return await settleAnimation(element, animation, options.signal)
   } finally {
     if (activeAnimations.get(element) === animation) activeAnimations.delete(element)
   }

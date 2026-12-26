@@ -1,5 +1,6 @@
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
+import { LumenExpandableContent } from './ExpandableContent'
 import { LumenBadge } from './LumenBadge'
 import { LumenButton } from './LumenButton'
 import { LumenPopover } from './LumenPopover'
@@ -40,12 +41,15 @@ export struct LumenSectionHeader {
         }
         if (lumenSectionHasHelp(this.helpLabel, this.helpMessage)) {
           if (this.inlineHelp || this.needsInline) {
-            LumenButton({ label: this.helpLabel, intent: LumenButtonIntent.Quiet,
-              onPress: () => { this.helpOpen = !this.helpOpen } })
-              .accessibilityDescription(this.helpOpen ? this.expandedLabel : this.collapsedLabel)
-            if (this.helpOpen) {
-              LumenText({ text: this.helpMessage, tone: LumenTextTone.Soft })
-            }
+            Column() {
+              LumenButton({ label: this.helpLabel, intent: LumenButtonIntent.Quiet,
+                onPress: () => { this.helpOpen = !this.helpOpen } })
+                .accessibilityDescription(this.helpOpen ? this.expandedLabel : this.collapsedLabel)
+              LumenExpandableContent({ expanded: this.helpOpen }) {
+                Column() { LumenText({ text: this.helpMessage, tone: LumenTextTone.Soft }) }
+                  .padding({ top: LumenSpacing.xs })
+              }
+            }.width('100%').alignItems(HorizontalAlign.Start)
           } else {
             LumenPopover({ label: this.helpLabel, open: this.helpOpen, closeLabel: this.closeLabel,
               expandedLabel: this.expandedLabel, collapsedLabel: this.collapsedLabel,

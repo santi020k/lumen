@@ -1,0 +1,169 @@
+# Component motion source review for 7.2
+
+This review started from `faa9e055d`. The [December inventory](component-motion-2026-12.md) explains
+why static screenshots miss abrupt changes. The implementation pass added default web disclosure
+motion and changed how existing controls respond to interrupted transitions. The [open
+review](../feature-roadmap.md#lumen-72-component-and-motion-review) still needs device playback.
+
+## Playback evidence
+
+In a local Chromium fixture at 390 and 1440 pixels, the row after a nested disclosure went from one
+sampled position per toggle to at least eight in both directions. System reduced motion settled in one
+sampled position. The same check used the bundled Dioxus CSS with its hidden and inert attributes. It
+did not run the Rust renderer.
+
+The React server markup was also exercised in Chromium and WebKit at 320 pixels in Spanish and 1440
+pixels in English. Reversing a keyboard toggle reopened the inner panel. Changing the ancestor to
+reduced motion during exit settled the outer panel. The open layout fit all ten presets in both
+schemes. The remaining components received source review only.
+
+## Web and Dioxus
+
+All 295 catalog names were mapped to Astro, React, Elements and Dioxus. The groups below show where a
+source scan found motion terms. CSS includes animation or transition declarations in imported parts.
+The web matches use the bundled component source excerpts. Dioxus uses the whole referenced Rust file.
+A shared file can include unrelated motion. A component with no direct match may still move through a
+controller, dependency or platform behavior.
+
+- **Astro, React, Dioxus (3)** `DotField`, `DotSpectrum`, `DotTicker`
+- **Astro, React, Elements, Dioxus (5)** `AnimationTimeline`, `ChartMotion`, `DotPageTransition`,
+  `DotTransition`, `MotionGroup`
+- **CSS, Astro, Dioxus (5)** `CoverImage`, `Icon`, `Parallax`, `ThemeToggle`, `ViewProgress`
+- **CSS, Astro, React, Dioxus (6)** `BarChart`, `LineChart`, `Marquee`, `Particles`, `SplitText`,
+  `StatusDot`
+- **CSS, Astro, React, Elements, Dioxus (10)** `AnimatedLogo`, `AnimatedNumber`, `AnimatedPortrait`,
+  `MotionToggle`, `RevealGroup`, `ScrollReveal`, `Skeleton`, `Thread`, `VisualEffect`, `WorldMap`
+- **CSS, Astro (1)** `ButtonLink`
+- **CSS, Dioxus (26)** `Accordion`, `Badge`, `Card`, `CardContent`, `CardDescription`, `CardFooter`,
+  `CardHeader`, `CardTitle`, `Collapsible`, `DataTable`, `DotConstellation`, `DotStatus`,
+  `DotSurface`, `DotVeil`, `ErrorState`, `Graphic`, `HeadingAnchor`, `LanguageToggle`,
+  `MediaThumbnail`, `MediaViewport`, `Progress`, `SecretValue`, `Spinner`, `Table`, `Toast`,
+  `ToastViewport`
+- **CSS, React, Dioxus (3)** `BackToTop`, `RouteProgress`, `ScrollProgress`
+- **CSS, React (2)** `SpeedDial`, `Tabs`
+- **CSS (107)** `AlertDialog`, `AmountField`, `ApprovalCard`, `Attachment`, `AttachmentPreview`,
+  `Autocomplete`, `BoxPlot`, `Breadcrumb`, `BulletChart`, `Button`, `Calendar`, `CalendarHeatmap`,
+  `Cascader`, `Chart`, `Checkbox`, `CheckboxCard`, `Code`, `CodeTabs`, `ComboChart`, `Combobox`,
+  `ContextMenu`, `CopyButton`, `DatePicker`, `Dialog`, `DialogClose`, `DialogFooter`, `DialogHeader`,
+  `DotFlow`, `DotWave`, `Drawer`, `DropdownMenu`, `DumbbellChart`, `FeatureGrid`, `FileUpload`,
+  `FilterBar`, `FunnelChart`, `Heatmap`, `Histogram`, `HoverCard`, `InlineEdit`, `Input`, `InputOTP`,
+  `InstallCommand`, `KanbanBoard`, `KanbanColumn`, `LoadMore`, `LollipopChart`, `Mentions`, `Menubar`,
+  `MessageActions`, `MessageScroller`, `NativeSelect`, `NavigationMenu`, `NumberField`, `PageNav`,
+  `PasswordField`, `PhoneInput`, `PieChart`, `Popconfirm`, `Popover`, `PromptComposer`,
+  `PromptSuggestions`, `RadioCard`, `RadioGroup`, `RangeChart`, `Rating`, `Reasoning`,
+  `ReorderableList`, `Resizable`, `RichTextEditor`, `ScatterChart`, `Schedule`, `SearchDialog`,
+  `SearchDialogTrigger`, `SearchField`, `SeatMap`, `Segmented`, `Select`, `SelectionBar`,
+  `ShareLinks`, `Sheet`, `Sidebar`, `SidebarTrigger`, `SiteHeader`, `SkipLink`, `SourceCitation`,
+  `Stepper`, `StreamMessage`, `SwipeCard`, `Switch`, `Terminal`, `TextRoll`, `Textarea`, `TimeField`,
+  `Timer`, `Toggle`, `ToolActivity`, `Toolbar`, `Tooltip`, `Tour`, `Transfer`, `Tree`, `TreeGrid`,
+  `TreeSelect`, `VirtualList`, `VoiceRecorder`, `WaterfallChart`
+- **Dioxus (40)** `Alert`, `Anchor`, `Avatar`, `Backdrop`, `Callout`, `CanvasToolbar`, `DotAudio`,
+  `DotBorder`, `DotBurst`, `DotCounter`, `DotCursor`, `DotDissolve`, `DotDrawing`, `DotGeometry`,
+  `DotGradient`, `DotIllustration`, `DotMagnet`, `DotMorph`, `DotPhysics`, `DotPoster`,
+  `DotReadingProgress`, `DotReveal`, `DotScene`, `DotScramble`, `DotScroll`, `DotSequence`,
+  `DotShape`, `DotSignature`, `DotText`, `DotTrail`, `DotTypography`, `Empty`, `GradientEditor`,
+  `Illustration`, `Image`, `KeyframeEditor`, `MediaFilmstrip`, `PresetGallery`, `Separator`,
+  `TagGroup`
+- **No direct match (87)** `Affix`, `Agenda`, `AppHeader`, `AspectRatio`, `AttachmentList`, `Banner`,
+  `Bubble`, `ButtonGroup`, `Carousel`, `ChangeSummary`, `CharacterCount`, `CheckboxGroup`,
+  `ChoiceList`, `ColorPicker`, `Command`, `Container`, `ContextNavigation`, `DateRangePicker`,
+  `DescriptionDetail`, `DescriptionItem`, `DescriptionTerm`, `Descriptions`, `DeviceFrame`,
+  `DialogBody`, `DialogForm`, `DialogTitle`, `Direction`, `DotChart`, `DotGlobe`, `DotImage`,
+  `DotProgress`, `ErrorSummary`, `Eyebrow`, `Field`, `FieldError`, `FieldGroup`, `FloatingBadge`,
+  `Form`, `FormActions`, `FormSection`, `FormattedDate`, `FormattedNumber`, `GradientDivider`, `Grid`,
+  `Hero`, `ImageComparison`, `InputGroup`, `Item`, `Kbd`, `Label`, `Link`, `ListBox`, `Marker`,
+  `Message`, `Meter`, `Note`, `PageHeader`, `Pagination`, `Pill`, `Prose`, `QRCode`, `ScrollArea`,
+  `SectionHeader`, `SettingsRow`, `SidebarItem`, `SiteFooter`, `SiteFooterGroup`, `Slider`,
+  `Sparkline`, `Stack`, `Stat`, `StatDescription`, `StatGroup`, `StatIcon`, `StatLabel`, `StatTrend`,
+  `StatValue`, `Steps`, `Testimonial`, `TestimonialGroup`, `ThemeBuilder`, `Timeline`, `ToggleGroup`,
+  `Typography`, `VisuallyHidden`, `Watermark`, `WorkspacePanel`
+
+## Native adapters
+
+The 186 registry entries below account for 617 adapter implementations, including platform-specific
+controls. The scan looked for motion terms in each referenced source file, including animation APIs,
+reduced motion preferences and shared expansion helpers. These counts include shared files and do not
+measure test coverage.
+
+| Adapter      | Mappings | Source file mentions motion | No direct match |
+| ------------ | -------: | --------------------------: | --------------: |
+| React Native |      156 |                          69 |              87 |
+| SwiftUI      |      169 |                          89 |              80 |
+| Compose      |      163 |                          73 |              90 |
+| ArkUI        |      129 |                           9 |             120 |
+
+- **compose, harmonyos, react-native, swiftui (129)** `accordion`, `agenda`, `alert`, `alert-dialog`,
+  `approval-card`, `autocomplete`, `avatar`, `backdrop`, `badge`, `banner`, `bar-chart`, `box-plot`,
+  `breadcrumb`, `bullet-chart`, `button`, `button-group`, `calendar`, `calendar-heatmap`, `card`,
+  `carousel`, `cascader`, `checkbox`, `checkbox-card`, `checkbox-group`, `chip`, `choice-list`,
+  `color-picker`, `combo-chart`, `command`, `data-table`, `date-field`, `date-range-field`,
+  `descriptions`, `disclosure`, `divider`, `dot-field`, `dot-shape`, `dot-status`, `dot-surface`,
+  `dumbbell-chart`, `empty-state`, `error-state`, `error-summary`, `field-group`, `field-set`,
+  `form-actions`, `form-section`, `funnel-chart`, `gauge`, `graphic`, `heatmap`, `histogram`, `icon`,
+  `icon-button`, `illustration`, `image`, `image-comparison`, `input-otp`, `kanban-board`,
+  `kanban-column`, `line-chart`, `list-row`, `lollipop-chart`, `media-filmstrip`, `media-thumbnail`,
+  `media-viewport`, `mentions`, `menu`, `message`, `message-actions`, `multi-select`,
+  `navigation-bar`, `number-field`, `password-field`, `phone-input`, `picker`, `pie-chart`, `popover`,
+  `progress`, `prompt-composer`, `prompt-suggestions`, `qr-code`, `radio-card`, `radio-group`,
+  `range-chart`, `range-slider`, `rating`, `reasoning`, `scatter-chart`, `schedule`, `search-field`,
+  `section-header`, `segmented-control`, `settings-row`, `share-button`, `sheet`, `skeleton`,
+  `slider`, `source-citation`, `sparkline`, `spinner`, `stat`, `status-bar`, `status-dot`, `stepper`,
+  `stream-message`, `surface`, `table`, `tabs`, `tag-group`, `text`, `text-field`, `textarea`,
+  `theme`, `time-field`, `timeline`, `timer`, `toast`, `toggle`, `toggle-button`, `toggle-group`,
+  `tool-activity`, `tooltip`, `tour`, `transfer`, `tree`, `tree-grid`, `tree-select`,
+  `waterfall-chart`
+- **react-native (9)** `adaptive-modal`, `collapsible-navigation-bar`, `dot-veil`, `entrance`,
+  `navigation-accessory`, `refresh-control`, `screen`, `swipe-card`, `text-link`
+- **compose (8)** `adaptive-list-detail-scaffold`, `adaptive-navigation-scaffold`,
+  `floating-action-button`, `navigation-bar-accessory`, `navigation-bar-scroll-behavior`,
+  `pull-to-refresh`, `swipe-actions`, `top-app-bar`
+- **swiftui (14)** `about-header`, `diagnostics-controls`, `external-link-row`, `feedback-form`,
+  `link`, `shortcut-recorder`, `symbol-picker`, `tab-accessory`, `tab-bar-minimization`,
+  `widget-badge`, `widget-compact-stat`, `widget-icon`, `widget-progress`, `widget-text`
+- **compose, swiftui (8)** `wearable-action`, `wearable-action-row`, `wearable-list-row`,
+  `wearable-metric`, `wearable-progress`, `wearable-status`, `wearable-toggle`,
+  `wearable-value-stepper`
+- **compose, react-native, swiftui (18)** `animated-number`, `attachment`, `attachment-list`,
+  `change-summary`, `character-count`, `filter-bar`, `floating-badge`, `input-group`,
+  `language-toggle`, `list-box`, `secret-value`, `selection-bar`, `speed-dial`, `stat-group`, `steps`,
+  `theme-toggle`, `toast-viewport`, `toolbar`
+
+## GPUI
+
+These public render types have explicit render implementations in the two crates. The list excludes
+re-exported types and generated controls. The interaction changes target `Reasoning` and
+`ToolActivity`. Both remove interactive children on close and collapse the measured space.
+
+- GPUI includes `Alert`, `ApprovalCard`, `Badge`, `Button`, `Card`, `ChangeMinimap`, `CodeDiff`,
+  `DotField`, `DotShape`, `DotStatus`, `DotSurface`, `DropdownMenu`, `Empty`, `Eyebrow`, `Filmstrip`,
+  `ImageComparison`, `Input`, `Kbd`, `LumenFieldSet`, `LumenFormActions`, `LumenFormSection`,
+  `LumenTextField`, `LumenThemePicker`, `MessageActions`, `Progress`, `PromptComposer`,
+  `PromptSuggestions`, `Reasoning`, `Segmented`, `SidebarItem`, `SourceCitation`, `Spinner`, `Stat`,
+  `StatusDot`, `StepNavigation`, `StreamMessage`, `Switch`, `ToolActivity`, `Tree`.
+- GPUI Community Edition includes `ApprovalCard`, `Badge`, `Button`, `DotField`, `DotShape`,
+  `DotStatus`, `DotSurface`, `Input`, `LumenIcon`, `LumenTextField`, `LumenThemePicker`,
+  `MessageActions`, `PromptComposer`, `PromptSuggestions`, `Reasoning`, `SourceCitation`, `Spinner`,
+  `Stat`, `StreamMessage`, `ToolActivity`.
+
+## Named CSS animations
+
+The three source stylesheets below define the named animations. Scripted movement, platform springs,
+scroll tracking and CSS transitions without a keyframe name are separate from this count.
+
+- **styles.css (46)** `ui-shimmer`, `ui-skeleton-pulse`, `ui-icon-swap-in`, `ui-status-dot-pulse`,
+  `ui-spin`, `ui-animated-logo-reveal`, `ui-animated-logo-pop`, `ui-animated-logo-draw`,
+  `ui-animated-logo-slide`, `ui-graphic-orbit`, `ui-animated-portrait-float`,
+  `ui-animated-portrait-pulse`, `ui-animated-portrait-reveal`, `ui-animated-portrait-spin`,
+  `ui-animated-portrait-spin-reverse`, `ui-liquid-press`, `ui-dot-status-pulse`, `ui-odometer-roll`,
+  `ui-thread-travel`, `ui-reveal-curtain`, `ui-reveal-rule`, `ui-reveal-rule-rtl`, `ui-parallax`,
+  `ui-view-progress`, `ui-split-text-rise`, `ui-date-picker-enter`, `ui-liquid-level`,
+  `ui-copy-button-feedback`, `ui-dialog-edge-start`, `ui-dialog-edge-end`,
+  `ui-install-command-fade-start`, `ui-install-command-fade-end`, `ui-table-pinned-edge`,
+  `ui-message-scroller-fade-start`, `ui-message-scroller-fade-end`, `ui-theme-toggle-border-spin`,
+  `ui-theme-dots`, `ui-particle-drift`, `ui-seat-map-held`, `ui-aurora`, `ui-path-draw`,
+  `ui-effect-depth`, `ui-chart-state`, `ui-marquee-scroll`, `ui-marquee-scroll-rtl`,
+  `ui-marquee-scroll-y`
+- **styles/route-motion.css (10)** `ui-route-leave`, `ui-route-arrive`, `ui-route-leave-start`,
+  `ui-route-leave-end`, `ui-route-arrive-end`, `ui-route-arrive-start`, `ui-route-recede`,
+  `ui-route-rise`, `ui-route-drop`, `ui-route-surface`
+- **styles/world-map.css (2)** `ui-map-enter`, `ui-map-pulse`

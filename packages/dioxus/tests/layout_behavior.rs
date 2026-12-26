@@ -50,7 +50,11 @@ fn hidden_contents(html: &str) -> Vec<bool> {
         .filter(|attributes| {
             attribute(attributes, "data-slot").as_deref() == Some("collapsible-content")
         })
-        .map(|attributes| attribute(attributes, "hidden").is_some())
+        .map(|attributes| {
+            let hidden = attribute(attributes, "hidden").is_some();
+            assert_eq!(attribute(attributes, "inert").is_some(), hidden);
+            hidden
+        })
         .collect()
 }
 

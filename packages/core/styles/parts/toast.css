@@ -234,6 +234,8 @@
 
 @layer lumen.components {
   .ui-tvp .ui-toast[data-state="closed"] {
+    transition-duration: min(var(--ui-duration), 240ms);
+    pointer-events: none;
     opacity: 0;
     transform: translateY(0.5rem) scale(0.98);
   }
@@ -259,5 +261,11 @@
     .ui-tvp[data-placement^="top"] .ui-toast {
       transform: translateY(-0.75rem);
     }
+  }
+}
+
+@layer lumen.components {
+  .ui-tvp .ui-toast:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
   }
 }

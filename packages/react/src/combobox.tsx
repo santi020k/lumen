@@ -572,6 +572,7 @@ export const Combobox = ({
       <div
         ref={listRef}
         className="ui-combobox__list"
+        data-state={listOpen ? 'open' : 'closed'}
         hidden={!listOpen}
         id={list}
         role="listbox"
