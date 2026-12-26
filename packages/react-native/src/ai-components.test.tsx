@@ -37,7 +37,8 @@ const native = vi.hoisted(() => ({
   platform: { OS: 'ios' },
   reduced: { value: false },
   start: vi.fn(),
-  stop: vi.fn()
+  stop: vi.fn(),
+  timing: vi.fn()
 }))
 
 vi.mock('react-native', () => {
@@ -80,7 +81,10 @@ vi.mock('react-native', () => {
       },
       sequence: (legs: readonly unknown[]) => ({ legs }),
       Text: host('AnimatedText'),
-      timing: animation,
+      timing: (_value: unknown, config: unknown) => {
+        native.timing(config)
+        return animation()
+      },
       Value,
       View: host('AnimatedView')
     },
@@ -587,6 +591,7 @@ describe('LumenReasoning', () => {
     await settleMotion()
 
     expect(native.loop).toHaveBeenCalledTimes(1)
+    expect(native.timing).toHaveBeenCalledWith(expect.objectContaining({ useNativeDriver: true, isInteraction: false }))
     expect(styleOf(first(root, 'AnimatedText')).color).toEqual({
       interpolated: [theme.colors.inkMuted, theme.colors.ink, theme.colors.inkMuted]
     })

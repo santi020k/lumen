@@ -143,7 +143,7 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
   classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
 - **P2: Figma designs.** Add the eleven dot components, `MotionToggle` and `SeatMap` to the Lumen UI
   Library, record their keys and mark the Particles asset as deprecated.
-- **P2: Native `DotVeil`.** Port it to React Native, SwiftUI, Compose, ArkUI and GPUI, with covered
+- **P2: Native `DotVeil`.** Port it to SwiftUI, Compose, ArkUI and GPUI, with covered
   content out of reach of the platform's screen reader.
 - **P3: Native dot drawings.** Port `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and
   `DotWave` to the native packages once an app needs one. Share the models in `packages/core/src`.
@@ -300,7 +300,7 @@ Renderer-independent number localization is included in the
 
 - **P2: Bring the QR code designs to the native adapters.** The web and Dioxus `QRCode` components
   share module shapes, position markers, colors, gradients and a logo from
-  `packages/core/src/qr-code.ts`. React Native, SwiftUI, Compose and ArkUI still draw plain squares.
+  `packages/core/src/qr-code.ts`. React Native now uses the shared drawing model. SwiftUI, Compose and ArkUI still draw plain squares.
   Port the drawing in its integer units, compare each port with the TypeScript output byte for byte,
   and scan rendered samples on a device before documenting it.
 
@@ -353,8 +353,9 @@ each item against the current catalog before starting. When existing components 
 apply the [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component) before adding a
 component.
 
-- **P2: React Native swipe card registration.** `LumenSwipeCard` is exported but not yet listed
-  in `registry/native-components.json`, because its registration needs a device capture.
+- **P2: React Native device checks.** Check Swipe card gestures in both reading directions, Dot veil
+  focus and spoken labels, and scan styled QR codes with a logo on iOS and Android. The gallery uses
+  the Expo web renderer.
 - **P2: Verify native navigation.** Exercise horizontal and rail layouts with the same selection
   at narrow widths, large text sizes and on devices with bottom insets. Include keyboard and
   screen-reader navigation on each platform.

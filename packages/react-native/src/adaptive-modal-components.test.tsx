@@ -1,4 +1,4 @@
-import { act, createElement, type ReactElement, type Ref, useImperativeHandle } from 'react'
+import { act, createElement, type ReactElement, type Ref, useEffect, useImperativeHandle } from 'react'
 
 import { Text } from 'react-native'
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
@@ -212,4 +212,105 @@ test('omits the confirm action without a confirm handler', () => {
   const { root } = render()
 
   expect(all(root, 'Button')).toHaveLength(1)
+})
+
+const bodyMounts = vi.fn()
+
+const CountedBody = (): ReactElement => {
+  useEffect(() => {
+    bodyMounts()
+  }, [])
+
+  return <Text>Body</Text>
+}
+
+const renderCounted = (props: Partial<LumenAdaptiveModalProps> = {}): { rerender: () => void; root: Root } => {
+  const root = createRoot()
+  const element = (): ReactElement => (
+    <LumenAdaptiveModal title="Rename project" visible onDismiss={vi.fn()} {...props}>
+      <CountedBody />
+    </LumenAdaptiveModal>
+  )
+
+  roots.push(root)
+  bodyMounts.mockClear()
+
+  act(() => {
+    root.render(element())
+  })
+
+  return {
+    rerender: () => {
+      act(() => {
+        root.render(element())
+      })
+    },
+    root
+  }
+}
+
+const insideScroll = (root: Root, match: (instance: TestInstance) => boolean): boolean =>
+  one(root, 'ScrollView').queryAll(match).length > 0
+
+const isTitle = (instance: TestInstance): boolean =>
+  instance.type === 'Text' && read(instance, 'children') === 'Rename project'
+
+const isCancel = (instance: TestInstance): boolean =>
+  instance.type === 'Button' && read(instance, 'children') === 'Cancel'
+
+const isBody = (instance: TestInstance): boolean => instance.type === 'Text' && read(instance, 'children') === 'Body'
+
+test('rotation to a short window scrolls the heading and actions without remounting the body', () => {
+  const { rerender, root } = renderCounted()
+
+  expect(all(root, 'ScrollView')).toHaveLength(1)
+  expect(insideScroll(root, isBody)).toBe(true)
+  expect(insideScroll(root, isTitle)).toBe(false)
+  expect(insideScroll(root, isCancel)).toBe(false)
+  // Pinned heading and actions keep divider borders on the body edges.
+  expect(flatten(read(one(root, 'ScrollView'), 'style'))).toHaveProperty('borderTopWidth')
+  expect(flatten(read(one(root, 'ScrollView'), 'style'))).toHaveProperty('borderBottomWidth')
+
+  native.window = { fontScale: 1, height: 390, scale: 2, width: 844 }
+  rerender()
+
+  expect(all(root, 'ScrollView')).toHaveLength(1)
+  expect(insideScroll(root, isTitle)).toBe(true)
+  expect(insideScroll(root, isCancel)).toBe(true)
+  expect(insideScroll(root, isBody)).toBe(true)
+  expect(flatten(read(one(root, 'ScrollView'), 'style'))).not.toHaveProperty('borderTopWidth')
+
+  native.window = { fontScale: 1, height: 900, scale: 2, width: 390 }
+  rerender()
+
+  expect(all(root, 'ScrollView')).toHaveLength(1)
+  expect(insideScroll(root, isTitle)).toBe(false)
+  expect(insideScroll(root, isCancel)).toBe(false)
+  expect(bodyMounts).toHaveBeenCalledTimes(1)
+})
+
+test('text at 2x or larger scrolls the whole sheet and keeps the body mounted', () => {
+  const { rerender, root } = renderCounted()
+
+  native.window = { fontScale: 2, height: 900, scale: 2, width: 390 }
+  rerender()
+
+  expect(all(root, 'ScrollView')).toHaveLength(1)
+  expect(insideScroll(root, isTitle)).toBe(true)
+  expect(insideScroll(root, isCancel)).toBe(true)
+  expect(bodyMounts).toHaveBeenCalledTimes(1)
+})
+
+test('a non-scrollable sheet never adds a scroll view, even on short windows', () => {
+  const { rerender, root } = renderCounted({ scrollable: false })
+
+  expect(all(root, 'ScrollView')).toHaveLength(0)
+  expect(all(root, 'Text').some(isBody)).toBe(true)
+
+  native.window = { fontScale: 1, height: 390, scale: 2, width: 844 }
+  rerender()
+
+  expect(all(root, 'ScrollView')).toHaveLength(0)
+  expect(all(root, 'Text').some(isTitle)).toBe(true)
+  expect(bodyMounts).toHaveBeenCalledTimes(1)
 })

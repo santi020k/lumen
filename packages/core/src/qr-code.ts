@@ -66,6 +66,55 @@ export interface LumenQRCodeReady {
 
 export type LumenQRCodeResult = LumenQRCodeReady | { status: 'error'; reason: 'empty' | 'capacity' }
 
+export interface LumenQRCodeDrawingOptions extends Omit<LumenQRCodeOptions, 'logo'> {
+  /** Reserves a cleared center for a logo the caller draws. It raises the error correction to `H`. */
+  logo?: boolean | undefined
+}
+
+/** One filled path of the drawing. */
+export interface LumenQRCodeDrawingFill {
+  /** SVG path data in drawing units. */
+  d: string
+  /** An opaque hex color, or `url(#id)` naming the drawing's gradient. */
+  fill: string
+}
+
+/** A blend in drawing units (`userSpaceOnUse`), from `from` at offset 0 to `to` at offset 1. */
+export type LumenQRCodeDrawingGradient =
+  | { type: 'linear'; id: string; from: string; to: string; x1: number; y1: number; x2: number; y2: number }
+  | { type: 'radial'; id: string; from: string; to: string; cx: number; cy: number; r: number }
+
+/** The square left clear for a logo, in drawing units. */
+export interface LumenQRCodeDrawingLogo {
+  x: number
+  y: number
+  size: number
+}
+
+/**
+ * A styled code as plain data, so every platform draws the same shapes. Paint the background over
+ * the whole `side` square, then `modules`, then `corners` with the even-odd fill rule.
+ */
+export interface LumenQRCodeDrawing {
+  status: 'ready'
+  /** Resolved background color. */
+  background: string
+  /** Error correction the code ended up with. */
+  correction: LumenQRCodeCorrection
+  /** Modules per side, quiet zone included. */
+  dimension: number
+  /** Drawing units per side: the view box is `0 0 side side`. */
+  side: number
+  modules: LumenQRCodeDrawingFill
+  corners: LumenQRCodeDrawingFill
+  /** Present when the fills blend between two colors. */
+  gradient?: LumenQRCodeDrawingGradient
+  /** Present when `logo` reserved a cleared center. */
+  logo?: LumenQRCodeDrawingLogo
+}
+
+export type LumenQRCodeDrawingResult = LumenQRCodeDrawing | { status: 'error'; reason: 'empty' | 'capacity' }
+
 /** Drawing units per module. Every design uses whole units, so other platforms can match the output exactly. */
 const unit = 40
 const maxTextLength = 7089
@@ -133,7 +182,9 @@ interface ResolvedColors {
   gradientColor: string | undefined
 }
 
-const resolveColors = (options: LumenQRCodeOptions): ResolvedColors => {
+const resolveColors = (
+  options: Pick<LumenQRCodeOptions, 'background' | 'color' | 'cornerColor' | 'gradientColor'>
+): ResolvedColors => {
   const { background: requested } = options
   const background = requested && isLumenQRCodeColorReadable(defaultColor, requested) ? requested : defaultBackground
 
@@ -387,21 +438,40 @@ const overlaps = ({ end, start }: Clearing, { size, x, y }: Marker): boolean =>
 const escapeAttribute = (value: string): string =>
   value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-const gradientMarkup = (id: string, gradient: LumenQRCodeGradient, side: number, from: string, to: string): string => {
-  const stops = `<stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/>`
+const createGradient = (
+  gradient: LumenQRCodeGradient,
+  side: number,
+  from: string,
+  to: string
+): LumenQRCodeDrawingGradient => {
+  // The id names its colors, so several files inlined in one page can't pick up each other's gradient.
+  const id = `lumen-qr-${gradient}-${from.slice(1)}-${to.slice(1)}-${side}`
 
   // The radial blend reaches the outer edge of the position markers instead of the corners of the drawing.
   return gradient === 'radial'
-    ? `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${side / 2}" cy="${side / 2}" r="${side / 2}">${stops}</radialGradient></defs>`
-    : `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${side}" y2="${side}">${stops}</linearGradient></defs>`
+    ? { cx: side / 2, cy: side / 2, from, id, r: side / 2, to, type: 'radial' }
+    : { from, id, to, type: 'linear', x1: 0, x2: side, y1: 0, y2: side }
 }
 
-const encodeModules = (value: string, options: LumenQRCodeOptions): QrCodeGenerateResult | undefined => {
-  const ecc = options.logo ? 'H' : (oneOf(lumenQRCodeCorrections, options.correction) ?? 'L')
+const gradientMarkup = (gradient: LumenQRCodeDrawingGradient): string => {
+  const { from, id, to } = gradient
+  const stops = `<stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/>`
+
+  return gradient.type === 'radial'
+    ? `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${gradient.cx}" cy="${gradient.cy}" r="${gradient.r}">${stops}</radialGradient></defs>`
+    : `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${gradient.x1}" y1="${gradient.y1}" x2="${gradient.x2}" y2="${gradient.y2}">${stops}</linearGradient></defs>`
+}
+
+const encodeModules = (
+  value: string,
+  correction: LumenQRCodeCorrection | undefined,
+  logo: boolean
+): QrCodeGenerateResult | undefined => {
+  const ecc = logo ? 'H' : (oneOf(lumenQRCodeCorrections, correction) ?? 'L')
 
   try {
     // Version 3 is the smallest code that keeps a comfortable margin of error correction under a logo.
-    return encode(value, { boostEcc: true, border: 0, ecc, minVersion: options.logo ? 3 : 1 })
+    return encode(value, { boostEcc: true, border: 0, ecc, minVersion: logo ? 3 : 1 })
   } catch {
     return undefined
   }
@@ -418,14 +488,20 @@ const readCorrection = ({ data }: QrCodeGenerateResult): LumenQRCodeCorrection =
 }
 
 /**
- * Encodes `value` offline and draws it as SVG. Invalid options fall back to their defaults, and a
- * color scanners can't read falls back to black on white.
+ * Encodes `value` offline and describes the styled drawing as plain data: paths, colors, gradient and
+ * the logo clearing, in whole drawing units. Invalid options fall back to their defaults, and a color
+ * scanners can't read falls back to black on white. `createLumenQRCode` serializes this model to SVG.
  */
-export const createLumenQRCode = (value: string, options: LumenQRCodeOptions = {}): LumenQRCodeResult => {
+export const createLumenQRCodeDrawing = (
+  value: string,
+  options: LumenQRCodeDrawingOptions = {}
+): LumenQRCodeDrawingResult => {
   if (typeof value !== 'string' || value.length === 0) return { reason: 'empty', status: 'error' }
 
+  const withLogo = options.logo === true
+
   // The longest QR code holds 7089 digits, so longer input never reaches the encoder.
-  const code = value.length > maxTextLength ? undefined : encodeModules(value, options)
+  const code = value.length > maxTextLength ? undefined : encodeModules(value, options.correction, withLogo)
 
   if (!code) return { reason: 'capacity', status: 'error' }
 
@@ -440,7 +516,7 @@ export const createLumenQRCode = (value: string, options: LumenQRCodeOptions = {
   const side = dimension * unit
   const shape = oneOf(lumenQRCodeShapes, options.shape) ?? 'square'
   const corners = oneOf(lumenQRCodeCorners, options.corners) ?? matchingCorners[shape]
-  const clearing = options.logo ? clearLogo(code.size, options.logoSize) : undefined
+  const clearing = withLogo ? clearLogo(code.size, options.logoSize) : undefined
 
   const isCleared: ModuleTest = (x, y) =>
     clearing !== undefined && Math.min(x, y) >= clearing.start && Math.max(x, y) < clearing.end
@@ -457,42 +533,70 @@ export const createLumenQRCode = (value: string, options: LumenQRCodeOptions = {
     !isCleared(x - quietZone, y - quietZone)
 
   const { background, color, cornerColor, gradientColor } = resolveColors(options)
-  const gradient = oneOf(lumenQRCodeGradients, options.gradient) ?? 'linear'
-
-  // The id names its colors, so several files inlined in one page can't pick up each other's gradient.
-  const gradientId = gradientColor ? `lumen-qr-${gradient}-${color.slice(1)}-${gradientColor.slice(1)}-${side}` : ''
-  const fill = gradientColor ? `url(#${gradientId})` : color
+  const gradientStyle = oneOf(lumenQRCodeGradients, options.gradient) ?? 'linear'
+  const gradient = gradientColor ? createGradient(gradientStyle, side, color, gradientColor) : undefined
+  const fill = gradient ? `url(#${gradient.id})` : color
 
   const cornerPath = markers
     .map(marker => markerPath({ ...marker, x: marker.x + quietZone, y: marker.y + quietZone }, corners))
     .join('')
 
-  const drawing = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}">`,
-    gradientColor ? gradientMarkup(gradientId, gradient, side, color, gradientColor) : '',
-    `<rect fill="${background}" width="${side}" height="${side}"/>`,
-    `<path fill="${fill}" d="${shapePath(shape, isDark, dimension)}"/>`,
-    `<path fill="${cornerColor ?? fill}" fill-rule="evenodd" d="${cornerPath}"/>`
-  ].join('')
-
-  const result: LumenQRCodeReady = {
-    background,
-    correction: readCorrection(code),
-    dimension,
-    src: `data:image/svg+xml;utf8,${encodeURIComponent(`${drawing}</svg>`)}`,
-    status: 'ready',
-    svg: `${drawing}</svg>`
-  }
-
-  if (!options.logo || !clearing) return result
-
-  const logoSide = (clearing.end - clearing.start - 1) * unit
+  const logoSide = clearing ? (clearing.end - clearing.start - 1) * unit : 0
   const logoStart = (side - logoSide) / 2
 
   return {
+    background,
+    correction: readCorrection(code),
+    corners: { d: cornerPath, fill: cornerColor ?? fill },
+    dimension,
+    modules: { d: shapePath(shape, isDark, dimension), fill },
+    side,
+    status: 'ready',
+    ...(gradient ? { gradient } : {}),
+    ...(clearing ? { logo: { size: logoSide, x: logoStart, y: logoStart } } : {})
+  }
+}
+
+/** Writes the drawing as SVG markup, without the closing tag, so a logo image can follow. */
+const drawingMarkup = ({ background, corners, gradient, modules, side }: LumenQRCodeDrawing): string =>
+  [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}">`,
+    gradient ? gradientMarkup(gradient) : '',
+    `<rect fill="${background}" width="${side}" height="${side}"/>`,
+    `<path fill="${modules.fill}" d="${modules.d}"/>`,
+    `<path fill="${corners.fill}" fill-rule="evenodd" d="${corners.d}"/>`
+  ].join('')
+
+/**
+ * Encodes `value` offline and draws it as SVG. Invalid options fall back to their defaults, and a
+ * color scanners can't read falls back to black on white.
+ */
+export const createLumenQRCode = (value: string, options: LumenQRCodeOptions = {}): LumenQRCodeResult => {
+  const { logo: logoUrl } = options
+  const hasLogoUrl = typeof logoUrl === 'string' && logoUrl.length > 0
+  const drawing = createLumenQRCodeDrawing(value, { ...options, logo: hasLogoUrl })
+
+  if (drawing.status !== 'ready') return drawing
+
+  const markup = drawingMarkup(drawing)
+
+  const result: LumenQRCodeReady = {
+    background: drawing.background,
+    correction: drawing.correction,
+    dimension: drawing.dimension,
+    src: `data:image/svg+xml;utf8,${encodeURIComponent(`${markup}</svg>`)}`,
+    status: 'ready',
+    svg: `${markup}</svg>`
+  }
+
+  const { logo, side } = drawing
+
+  if (!hasLogoUrl || !logo) return result
+
+  return {
     ...result,
-    logoWidth: Math.round((logoSide / side) * 10000) / 100,
-    svg: `${drawing}<image href="${escapeAttribute(options.logo)}" x="${logoStart}" y="${logoStart}" width="${logoSide}" height="${logoSide}"/></svg>`
+    logoWidth: Math.round((logo.size / side) * 10000) / 100,
+    svg: `${markup}<image href="${escapeAttribute(logoUrl)}" x="${logo.x}" y="${logo.y}" width="${logo.size}" height="${logo.size}"/></svg>`
   }
 }
 

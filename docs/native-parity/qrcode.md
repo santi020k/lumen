@@ -9,7 +9,7 @@ four modules, valid range 4–32), error correction (default M), localized
 `.quartile`, `.high`; Compose uses `Low`, `Medium`, `Quartile`, `High`; React
 Native uses `L`, `M`, `Q`, `H`.
 
-QR modules remain black on white in both appearance modes, matching the reference
+QR modules default to black on white in both appearance modes, matching the reference
 encoder and maximizing reader interoperability. Surrounding captions use Lumen
 semantic colors. The quiet zone is inside the supplied size. Sizes must be finite,
 positive, and at most 4096 platform units. Empty, over-capacity or invalid inputs
@@ -26,9 +26,12 @@ image assets.
 
 ## Differences from the web component
 
-The web and Dioxus `QRCode` components also draw module shapes, position marker styles, colors,
-gradients and a center logo. The native renderers draw plain squares and have no props for those
-designs; the [open backlog](../feature-roadmap.md#open-backlog) tracks the port. The defaults differ too:
+React Native shares the web renderer’s module paths, position markers, colors, gradients and logo
+placement. Use `shape`, `corners`, `color`, `cornerColor`, `background`, `gradient` and `gradientColor`.
+Pass a local image or a React element as `logo` for offline use. A URL may trigger an image request.
+A logo reserves the center and raises correction to H. The component may raise correction when the
+matrix size stays the same. The standalone matrix helper keeps the requested level. SwiftUI,
+Compose and ArkUI draw plain squares.
 
 | Setting          | Web and Dioxus                                 | Native                  |
 | ---------------- | ---------------------------------------------- | ----------------------- |

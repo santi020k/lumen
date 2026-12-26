@@ -216,6 +216,8 @@ export {
 } from './dot-shape-components.js'
 export { LumenDotStatus, type LumenDotStatusProps } from './dot-status-components.js'
 export { LumenDotSurface, type LumenDotSurfaceProps } from './dot-surface-components.js'
+export { LumenDotVeil, type LumenDotVeilProps } from './dot-veil.js'
+export type { LumenDotVeilLabels } from './dot-veil-recipes.js'
 export { LumenEntrance, type LumenEntranceProps } from './entrance-components.js'
 export {
   LumenCheckboxCard,
@@ -375,9 +377,12 @@ export {
 export {
   createLumenNavigationVisibilityState,
   type LumenNavigationBadge,
+  type LumenNavigationLayout,
   type LumenNavigationVisibilityState,
   type LumenRefreshIndicatorTone,
+  type LumenResolvedNavigationLayout,
   resolveLumenNavigationBadge,
+  resolveLumenNavigationLayout,
   resolveLumenNavigationVisibility
 } from './platform-recipes.js'
 export { LumenPopover, type LumenPopoverProps } from './popover-components.js'
@@ -415,11 +420,14 @@ export {
   type LumenTextVariant
 } from './primitives.js'
 export { LumenProvider, type LumenProviderProps, LumenThemeScope, type LumenThemeScopeProps } from './provider.js'
-export { LumenQRCode, type LumenQRCodeProps } from './qrcode-components.js'
+export { LumenQRCode, type LumenQRCodeLogo, type LumenQRCodeProps } from './qrcode-components.js'
 export {
   encodeLumenQRCode,
+  type LumenQRCodeCorners,
   type LumenQRCodeCorrection,
+  type LumenQRCodeGradient,
   type LumenQRCodeResult,
+  type LumenQRCodeShape,
   lumenQRCodePath
 } from './qrcode-recipes.js'
 export { LumenRating, type LumenRatingProps } from './rating-components.js'

@@ -127,13 +127,13 @@ const LumenReasoningLabel = ({ color, label, shimmer }: LumenReasoningLabelProps
       return
     }
 
-    // Color is not a native-driver property, so the sweep runs on the JavaScript driver.
     const animation = Animated.loop(
       Animated.timing(progress, {
         duration: lumenAiMetrics.reasoningShimmerDuration,
-        easing: progress => Easing.linear(progress),
+        easing: value => Easing.linear(value),
+        isInteraction: false,
         toValue: 1,
-        useNativeDriver: false
+        useNativeDriver: Platform.OS !== 'web'
       })
     )
 

@@ -1,10 +1,11 @@
 import { act, createElement, type ReactElement, type ReactNode, type Ref, useImperativeHandle } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
-import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { LumenControlContentContext } from './control-content-context.js'
 import { LumenDotField } from './dot-field-components.js'
+import { useLumenDotLoop } from './dot-motion.js'
 import { LumenDotShape } from './dot-shape-components.js'
 import { LumenDotStatus } from './dot-status-components.js'
 import { LumenDotSurface } from './dot-surface-components.js'
@@ -21,13 +22,14 @@ type Props = Record<string, unknown> & {
 const native = vi.hoisted(() => ({
   announce: vi.fn(),
   appState: { currentState: 'active', listeners: new Set<(state: string) => void>() },
+  deferredReads: null as ((value: number) => void)[] | null,
   frame: [0, 0, 390, 320],
   isInFill: vi.fn<(point: { x: number; y: number }) => boolean | undefined>(),
   isProbeMissing: false,
   loops: new Set<unknown>(),
   os: 'ios',
   reduced: false,
-  timings: [] as { finish: () => void; toValue: number }[]
+  timings: [] as { duration: number; finish: () => void; toValue: number }[]
 }))
 
 vi.mock('react-native', () => {
@@ -59,18 +61,20 @@ vi.mock('react-native', () => {
     }
 
     stopAnimation(callback?: (value: number) => void): void {
-      callback?.(this.value)
+      if (callback && native.deferredReads) native.deferredReads.push(callback)
+      else callback?.(this.value)
     }
   }
 
   const first = (value: unknown): unknown => value
 
-  const timing = (value: Value, config: { toValue: number }) => {
+  const timing = (value: Value, config: { duration: number; toValue: number }) => {
     let isStopped = false
 
     return {
       start: (callback?: (result: { finished: boolean }) => void) => {
         native.timings.push({
+          duration: config.duration,
           finish: () => {
             if (isStopped) return
 
@@ -275,6 +279,7 @@ afterEach(() => {
 
   roots.length = 0
   native.timings.length = 0
+  native.deferredReads = null
   native.appState.currentState = 'active'
   native.frame = [0, 0, 390, 320]
   native.isProbeMissing = false
@@ -289,6 +294,28 @@ afterEach(() => {
   if (leftovers.loops > 0 || leftovers.listeners > 0) {
     throw new Error(`Still running after unmount: ${JSON.stringify(leftovers)}`)
   }
+})
+
+const Loop = ({ running }: { running: boolean }): null => {
+  useLumenDotLoop(running, 4)
+  return null
+}
+
+test('waits for native progress before resuming and ignores a stale read after pausing', () => {
+  const reads: ((value: number) => void)[] = []
+  native.deferredReads = reads
+  const { update } = render(<Loop running />)
+  update(<Loop running={false} />)
+  update(<Loop running />)
+
+  expect(reads).toHaveLength(2)
+  expect(native.loops.size).toBe(0)
+  reads[0]?.(0)
+  expect(native.loops.size).toBe(0)
+  reads[1]?.(0.75)
+  expect(native.timings).toMatchObject([{ duration: 1000, toValue: 1 }])
+  finishTimings()
+  expect(native.loops.size).toBe(1)
 })
 
 describe('LumenDotStatus', () => {

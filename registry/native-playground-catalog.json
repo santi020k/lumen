@@ -228,6 +228,16 @@
         "id": "text-link",
         "label": "Text link",
         "category": "actions"
+      },
+      {
+        "id": "swipe-card",
+        "label": "Swipe card",
+        "category": "actions"
+      },
+      {
+        "id": "dot-veil",
+        "label": "Dot veil",
+        "category": "feedback"
       }
     ],
     "swiftUI": [

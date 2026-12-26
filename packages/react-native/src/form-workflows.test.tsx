@@ -1,4 +1,4 @@
-import { act, createElement, type ReactElement } from 'react'
+import { act, createElement, type ReactElement, type Ref } from 'react'
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -10,6 +10,47 @@ const host =
   (name: string) =>
   (props: Record<string, unknown>): ReactElement =>
     createElement(name, props)
+
+const native = vi.hoisted(() => ({
+  scrollToOffset: vi.fn(),
+  window: { fontScale: 1, height: 900, scale: 2, width: 390 }
+}))
+
+interface MockListProps extends Record<string, unknown> {
+  data: readonly unknown[]
+  keyExtractor: (item: unknown) => string
+  ListHeaderComponent?: ReactElement | null
+  ref?: Ref<{ scrollToOffset: (options: { animated: boolean; offset: number }) => void }>
+  renderItem: (info: { index: number; item: unknown }) => ReactElement
+}
+
+vi.mock('react-native', async () => {
+  const { createElement: create, Fragment, useImperativeHandle } = await import('react')
+
+  // Renders every row, so tests can read the header and the rows the virtualized list would draw.
+  const FlatList = ({ data, keyExtractor, ListHeaderComponent, ref, renderItem, ...props }: MockListProps) => {
+    useImperativeHandle(ref, () => ({ scrollToOffset: native.scrollToOffset }))
+
+    return create(
+      'List',
+      props,
+      ListHeaderComponent ?? null,
+      ...data.map((item, index) => create(Fragment, { key: keyExtractor(item) }, renderItem({ index, item })))
+    )
+  }
+
+  return {
+    FlatList,
+    useWindowDimensions: () => native.window,
+    View: (props: Record<string, unknown>) => create('View', props)
+  }
+})
+vi.mock('./theme-context.js', async () => {
+  const { createLumenTheme } = await import('./theme.js')
+  const theme = createLumenTheme('light')
+
+  return { useLumenTheme: () => theme }
+})
 
 vi.mock('./foundation-primitives.js', () => ({
   LumenButton: (props: Record<string, unknown>) => host('Button')(props),
@@ -38,6 +79,8 @@ afterEach(() => {
   act(() => {
     root.unmount()
   })
+  native.scrollToOffset.mockClear()
+  native.window = { fontScale: 1, height: 900, scale: 2, width: 390 }
 })
 const read = (node: TestInstance, key: string): unknown => (node.props as Record<string, unknown>)[key]
 const find = (type: string) => {
@@ -136,4 +179,99 @@ test('replacing the provider hides previous matches for an unchanged query', asy
   })
   expect(root.container.queryAll(node => node.type === 'Button')).toHaveLength(0)
   expect(read(find('Text'), 'children')).toBe('Searching')
+})
+
+test('returning to an earlier query waits for its fresh answer and scrolls the list to the top', async () => {
+  const pending = new Map<string, (items: { id: string; label: string }[]) => void>()
+  const signals: AbortSignal[] = []
+  const provider = vi.fn(
+    (query: string, signal: AbortSignal) =>
+      new Promise<{ id: string; label: string }[]>(resolve => {
+        signals.push(signal)
+        pending.set(query, resolve)
+      })
+  )
+  const resolve = async (query: string, label: string) => {
+    await act(async () => {
+      pending.get(query)?.([{ id: label, label }])
+      await Promise.resolve()
+    })
+  }
+  mount(<LumenSearchDialog provider={provider} title="Find" onDismiss={vi.fn()} onSelect={vi.fn()} visible />)
+  await invoke('Search', 'onChangeText', 'a')
+  await resolve('a', 'Alpha')
+  expect(read(find('Button'), 'children')).toBe('Alpha')
+  await invoke('Search', 'onChangeText', 'b')
+  await invoke('Search', 'onChangeText', 'a')
+  expect(signals[1]?.aborted).toBe(true)
+  expect(provider).toHaveBeenCalledTimes(3)
+  expect(root.container.queryAll(node => node.type === 'Button')).toHaveLength(0)
+  expect(read(find('Text'), 'children')).toBe('Searching')
+  expect(native.scrollToOffset).toHaveBeenCalledWith({ animated: false, offset: 0 })
+  await resolve('a', 'Alpha again')
+  expect(read(find('Button'), 'children')).toBe('Alpha again')
+})
+
+test('search renders one virtualized list inside a non-scrolling sheet, with details and disabled rows', async () => {
+  const onSelect = vi.fn()
+  const items = [
+    { detail: 'Engineer', id: 'ada', label: 'Ada' },
+    { disabled: true, id: 'bea', label: 'Bea' }
+  ]
+  mount(
+    <LumenSearchDialog
+      provider={() => Promise.resolve(items)}
+      title="Find"
+      onDismiss={vi.fn()}
+      onSelect={onSelect}
+      visible
+    />
+  )
+  expect(read(find('Sheet'), 'scrollable')).toBe(false)
+  const list = find('List')
+  expect(read(list, 'accessibilityRole')).toBe('list')
+  expect(read(list, 'keyboardShouldPersistTaps')).toBe('handled')
+  expect(read(list, 'removeClippedSubviews')).toBe(false)
+  // Regular windows keep the field above the list.
+  expect(list.queryAll(node => node.type === 'Search')).toHaveLength(0)
+  await invoke('Search', 'onChangeText', 'a')
+  const rows = root.container.queryAll(node => node.type === 'Button')
+  const [ada, bea] = rows
+  if (!ada || !bea) throw new Error('Missing rows')
+  expect(read(ada, 'accessibilityLabel')).toBe('Ada, Engineer')
+  expect(ada.queryAll(node => node.type === 'Text' && read(node, 'children') === 'Engineer')).toHaveLength(1)
+  expect(read(bea, 'disabled')).toBe(true)
+  const press = read(bea, 'onPress')
+  if (typeof press !== 'function') throw new Error('Missing onPress')
+  act(() => {
+    Reflect.apply(press, undefined, [])
+  })
+  expect(onSelect).not.toHaveBeenCalled()
+})
+
+test('rotating to a short window moves the field into the list header and keeps the query', async () => {
+  const provider = vi.fn(() => Promise.resolve([{ id: 'ada', label: 'Ada' }]))
+  const props = { provider, title: 'Find', onDismiss: vi.fn(), onSelect: vi.fn() }
+  mount(<LumenSearchDialog {...props} visible />)
+  await invoke('Search', 'onChangeText', 'ad')
+  native.window = { fontScale: 1, height: 390, scale: 2, width: 844 }
+  await act(async () => {
+    root.render(<LumenSearchDialog {...props} visible />)
+    await Promise.resolve()
+  })
+  expect(find('List').queryAll(node => node.type === 'Search')).toHaveLength(1)
+  expect(read(find('Search'), 'value')).toBe('ad')
+  expect(read(find('Button'), 'children')).toBe('Ada')
+  expect(provider).toHaveBeenCalledTimes(1)
+  native.window = { fontScale: 2, height: 900, scale: 2, width: 390 }
+  act(() => {
+    root.render(<LumenSearchDialog {...props} visible />)
+  })
+  expect(find('List').queryAll(node => node.type === 'Search')).toHaveLength(1)
+  native.window = { fontScale: 1, height: 900, scale: 2, width: 390 }
+  act(() => {
+    root.render(<LumenSearchDialog {...props} visible />)
+  })
+  expect(find('List').queryAll(node => node.type === 'Search')).toHaveLength(0)
+  expect(read(find('Search'), 'value')).toBe('ad')
 })

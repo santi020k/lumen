@@ -78,41 +78,39 @@ export const useLumenDotLoop = (isRunning: boolean, seconds: number): Animated.V
     if (!isRunning) return
 
     let isStopped = false
-    let from = 0
+    let running: Animated.CompositeAnimation | undefined
 
     const createRun = (start: number): Animated.CompositeAnimation =>
       Animated.timing(progress, {
         duration: seconds * 1000 * (1 - start),
+        isInteraction: false,
         easing: lumenDotLinear,
         toValue: 1,
         useNativeDriver: usesLumenDotNativeDriver
       })
 
-    progress.stopAnimation(value => {
-      from = value < 1 ? value : 0
-    })
-
-    // The native driver repeats a loop from the value it starts with, so only a full turn can repeat.
-    let running = createRun(from)
-
+    // Only a complete turn may loop. The native driver repeats from the starting value.
     const repeat = (): void => {
       progress.setValue(0)
-
       running = Animated.loop(createRun(0))
-
       running.start()
     }
 
-    if (from === 0) repeat()
-    else
-      running.start(({ finished }) => {
-        if (finished && !isStopped) repeat()
-      })
+    // Native reads can arrive after a pause, unmount or a subsequent resume.
+    progress.stopAnimation(value => {
+      if (isStopped) return
+
+      if (value > 0 && value < 1) {
+        running = createRun(value)
+        running.start(({ finished }) => {
+          if (finished && !isStopped) repeat()
+        })
+      } else repeat()
+    })
 
     return () => {
       isStopped = true
-
-      running.stop()
+      running?.stop()
     }
   }, [isRunning, progress, seconds])
 

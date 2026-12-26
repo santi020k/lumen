@@ -51,7 +51,8 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Toolbar",
       "Theme toggle",
       "Language toggle",
-      "Text link"
+      "Text link",
+      "Swipe card"
     ],
     value: 'actions'
   },
@@ -125,7 +126,8 @@ export const componentCategories: readonly ComponentCategoryDefinition[] = [
       "Status dot",
       "Floating badge",
       "Toast viewport",
-      "Refresh control"
+      "Refresh control",
+      "Dot veil"
     ],
     value: 'feedback'
   },
