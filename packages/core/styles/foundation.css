@@ -925,6 +925,15 @@
 }
 
 @layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    :where(:scope) {
+      container: ui-label-placement / inline-size;
+      inline-size: 100%;
+    }
+  }
+}
+
+@layer lumen.components {
   @scope ([data-ui-label-placement="start"]) to ([data-ui-label-placement], .ui-field-group) {
     :where(:scope) {
       container: ui-label-placement / inline-size;

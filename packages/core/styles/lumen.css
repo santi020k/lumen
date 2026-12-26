@@ -26229,142 +26229,151 @@
    Controls that draw no single frame, such as checkboxes, choices and uploads, keep it on top. */
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field {
-      --_ui-field-inside-height: max(3.5rem, calc(var(--ui-density-control-height, 2.5rem) + 1rem));
+    :where(:scope) {
+      container: ui-label-placement / inline-size;
+      inline-size: 100%;
     }
 
-    /* Long text scrolls under the label, so the label carries the field's own fill and corner. A look
-       without a fill can't hide that text, so its textarea starts below the label instead. */
-    .ui-field:has(> .ui-textarea, > lumen-textarea) > .ui-label {
-      inline-size: calc(100% - 2.5rem);
-      border-start-start-radius: calc(
-        var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm))) -
-        var(--_ui-field-label-inset, var(--ui-border-width, 1px))
-      );
-      background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
-    }
+    /* With enlarged text a narrow form may have only a few characters of room above the value.
+       Fall back to a wrapping label above the frame, as for side labels. */
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field {
+        --_ui-field-inside-height: max(3.5rem, calc(var(--ui-density-control-height, 2.5rem) + 1rem));
+      }
 
-    .ui-field:has(
-        > :is(
-            .ui-input,
-            .ui-textarea,
-            .ui-select,
-            .ui-select-field,
-            .ui-combobox,
-            .ui-date-picker-field:not(.ui-date-picker-field--editable),
-            .ui-number-field__stepper,
-            .ui-input-group,
-            .ui-password-field__control
-          ),
-        > :is(lumen-input, lumen-textarea, lumen-native-select, lumen-search-field, lumen-number-field)
-      )
-      > .ui-label {
-      z-index: 1;
-      box-sizing: border-box;
-      max-inline-size: calc(100% - 2.5rem);
-      grid-area: 1 / 1;
-      align-self: start;
-      justify-self: start;
-      overflow: hidden;
-      padding-block-start: 0.5rem;
-      padding-inline-start: var(
-        --ui-field-padding,
-        var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem))
-      );
-      margin-block-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
-      margin-inline-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
-      color: hsl(var(--ink-soft));
-      font-size: var(--ui-text-caption);
-      font-weight: 500;
-      line-height: 1.3;
-      pointer-events: none;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+      /* Long text scrolls under the label, so the label carries the field's own fill and corner. A look
+         without a fill can't hide that text, so its textarea starts below the label instead. */
+      .ui-field:has(> .ui-textarea, > lumen-textarea) > .ui-label {
+        inline-size: calc(100% - 2.5rem);
+        border-start-start-radius: calc(
+          var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm))) -
+          var(--_ui-field-label-inset, var(--ui-border-width, 1px))
+        );
+        background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
+      }
 
-    /* Keep the label above the value and out of the two buttons' hit areas. Without
-       enhancement the native number field keeps its usual alignment. */
-    .ui-field:has(
-        > .ui-number-field__stepper > button:not([hidden]),
-        > lumen-number-field > .ui-number-field__stepper > button:not([hidden])
-      )
-      > .ui-label {
-      max-inline-size: calc(100% - min(6rem, 66%));
-      justify-self: center;
-      padding-inline-start: 0;
-      margin-inline-start: 0;
-    }
+      .ui-field:has(
+          > :is(
+              .ui-input,
+              .ui-textarea,
+              .ui-select,
+              .ui-select-field,
+              .ui-combobox,
+              .ui-date-picker-field:not(.ui-date-picker-field--editable),
+              .ui-number-field__stepper,
+              .ui-input-group,
+              .ui-password-field__control
+            ),
+          > :is(lumen-input, lumen-textarea, lumen-native-select, lumen-search-field, lumen-number-field)
+        )
+        > .ui-label {
+        z-index: 1;
+        box-sizing: border-box;
+        max-inline-size: calc(100% - 2.5rem);
+        grid-area: 1 / 1;
+        align-self: start;
+        justify-self: start;
+        overflow: hidden;
+        padding-block-start: 0.5rem;
+        padding-inline-start: var(
+          --ui-field-padding,
+          var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem))
+        );
+        margin-block-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
+        margin-inline-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
+        color: hsl(var(--ink-soft));
+        font-size: var(--ui-text-caption);
+        font-weight: 500;
+        line-height: 1.3;
+        pointer-events: none;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
 
-    .ui-field > .ui-search-field,
-    .ui-field > lumen-search-field > .ui-search-field {
-      --_ui-search-shift: 0.55rem;
-    }
+      /* Keep the label above the value and out of the two buttons' hit areas. Without
+         enhancement the native number field keeps its usual alignment. */
+      .ui-field:has(
+          > .ui-number-field__stepper > button:not([hidden]),
+          > lumen-number-field > .ui-number-field__stepper > button:not([hidden])
+        )
+        > .ui-label {
+        max-inline-size: calc(100% - min(6rem, 66%));
+        justify-self: center;
+        padding-inline-start: 0;
+        margin-inline-start: 0;
+      }
 
-    :is(.ui-field, .ui-field > lumen-input, .ui-field > lumen-search-field, .ui-field > lumen-number-field)
-      > .ui-input {
-      height: var(--_ui-field-inside-height);
-      grid-area: 1 / 1;
-      padding-block: 1.45rem 0.35rem;
-    }
+      .ui-field > .ui-search-field,
+      .ui-field > lumen-search-field > .ui-search-field {
+        --_ui-search-shift: 0.55rem;
+      }
 
-    :is(.ui-field, .ui-field > lumen-native-select) > .ui-select {
-      height: var(--_ui-field-inside-height);
-      grid-area: 1 / 1;
-      padding-block: 1.45rem 0.35rem;
-    }
+      :is(.ui-field, .ui-field > lumen-input, .ui-field > lumen-search-field, .ui-field > lumen-number-field)
+        > .ui-input {
+        height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block: 1.45rem 0.35rem;
+      }
 
-    :is(.ui-field, .ui-field > lumen-textarea) > .ui-textarea {
-      min-height: calc(7.5rem - var(--_ui-field-textarea-offset, 0rem));
-      grid-area: 1 / 1;
-      padding-block: calc(1.75rem - var(--_ui-field-textarea-offset, 0rem)) 0.5rem;
-      margin-block-start: var(--_ui-field-textarea-offset, 0rem);
-    }
+      :is(.ui-field, .ui-field > lumen-native-select) > .ui-select {
+        height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block: 1.45rem 0.35rem;
+      }
 
-    .ui-field > .ui-number-field__stepper,
-    .ui-field > lumen-number-field > .ui-number-field__stepper,
-    .ui-field > .ui-select-field,
-    .ui-field > .ui-combobox,
-    .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable),
-    .ui-field > .ui-password-field__control {
-      grid-area: 1 / 1;
-    }
+      :is(.ui-field, .ui-field > lumen-textarea) > .ui-textarea {
+        min-height: calc(7.5rem - var(--_ui-field-textarea-offset, 0rem));
+        grid-area: 1 / 1;
+        padding-block: calc(1.75rem - var(--_ui-field-textarea-offset, 0rem)) 0.5rem;
+        margin-block-start: var(--_ui-field-textarea-offset, 0rem);
+      }
 
-    .ui-field > .ui-input-group > .ui-input {
-      height: auto;
-      min-height: 0;
-      align-self: stretch;
-    }
+      .ui-field > .ui-number-field__stepper,
+      .ui-field > lumen-number-field > .ui-number-field__stepper,
+      .ui-field > .ui-select-field,
+      .ui-field > .ui-combobox,
+      .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable),
+      .ui-field > .ui-password-field__control {
+        grid-area: 1 / 1;
+      }
 
-    .ui-field > .ui-number-field__stepper > .ui-number-field,
-    .ui-field > lumen-number-field > .ui-number-field__stepper > .ui-number-field,
-    .ui-field > .ui-select-field .ui-select,
-    .ui-field > .ui-combobox > .ui-input,
-    .ui-field > .ui-password-field__control > .ui-input,
-    .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable) .ui-input {
-      height: var(--_ui-field-inside-height);
-      padding-block: 1.45rem 0.35rem;
-    }
+      .ui-field > .ui-input-group > .ui-input {
+        height: auto;
+        min-height: 0;
+        align-self: stretch;
+      }
 
-    .ui-field > .ui-combobox > .ui-combobox__clear {
-      --_ui-combobox-field-height: var(--_ui-field-inside-height);
-    }
+      .ui-field > .ui-number-field__stepper > .ui-number-field,
+      .ui-field > lumen-number-field > .ui-number-field__stepper > .ui-number-field,
+      .ui-field > .ui-select-field .ui-select,
+      .ui-field > .ui-combobox > .ui-input,
+      .ui-field > .ui-password-field__control > .ui-input,
+      .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable) .ui-input {
+        height: var(--_ui-field-inside-height);
+        padding-block: 1.45rem 0.35rem;
+      }
 
-    .ui-field > .ui-input-group {
-      --_ui-field-addon-bg: transparent;
+      .ui-field > .ui-combobox > .ui-combobox__clear {
+        --_ui-combobox-field-height: var(--_ui-field-inside-height);
+      }
 
-      min-height: var(--_ui-field-inside-height);
-      grid-area: 1 / 1;
-      padding-block-start: 1.45rem;
-    }
+      .ui-field > .ui-input-group {
+        --_ui-field-addon-bg: transparent;
 
-    .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
-      border-color: transparent;
-    }
+        min-height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block-start: 1.45rem;
+      }
 
-    .ui-field > .ui-phone-input {
-      --ui-phone-height: calc(var(--_ui-field-inside-height) - 1.45rem);
+      .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
+        border-color: transparent;
+      }
 
-      min-height: var(--_ui-field-inside-height);
+      .ui-field > .ui-phone-input {
+        --ui-phone-height: calc(var(--_ui-field-inside-height) - 1.45rem);
+
+        min-height: var(--_ui-field-inside-height);
+      }
     }
   }
 

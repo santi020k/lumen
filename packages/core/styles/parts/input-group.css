@@ -310,20 +310,24 @@
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-input-group {
-      --_ui-field-addon-bg: transparent;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-input-group {
+        --_ui-field-addon-bg: transparent;
 
-      min-height: var(--_ui-field-inside-height);
-      grid-area: 1 / 1;
-      padding-block-start: 1.45rem;
+        min-height: var(--_ui-field-inside-height);
+        grid-area: 1 / 1;
+        padding-block-start: 1.45rem;
+      }
     }
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
-      border-color: transparent;
+    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
+        border-color: transparent;
+      }
     }
   }
 }

@@ -445,11 +445,13 @@
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    :is(.ui-field, .ui-field > lumen-textarea) > .ui-textarea {
-      min-height: calc(7.5rem - var(--_ui-field-textarea-offset, 0rem));
-      grid-area: 1 / 1;
-      padding-block: calc(1.75rem - var(--_ui-field-textarea-offset, 0rem)) 0.5rem;
-      margin-block-start: var(--_ui-field-textarea-offset, 0rem);
+    @container ui-label-placement (min-width: 13rem) {
+      :is(.ui-field, .ui-field > lumen-textarea) > .ui-textarea {
+        min-height: calc(7.5rem - var(--_ui-field-textarea-offset, 0rem));
+        grid-area: 1 / 1;
+        padding-block: calc(1.75rem - var(--_ui-field-textarea-offset, 0rem)) 0.5rem;
+        margin-block-start: var(--_ui-field-textarea-offset, 0rem);
+      }
     }
   }
 }
