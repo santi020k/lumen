@@ -1,5 +1,5 @@
 ---
-import { Badge, Icon, Link, NavigationMenu, ThemeToggle } from '@santi020k/lumen-astro'
+import { Badge, Icon, Link, NavigationMenu, ScrollProgress, ThemeToggle } from '@santi020k/lumen-astro'
 
 import { documentedComponentCount } from '../data/site-metadata'
 import { getActiveSiteNavigationIndex, siteNavigationItems } from '../data/site-navigation'
@@ -11,6 +11,7 @@ import ThemePicker from './ThemePicker.astro'
 const currentPath = Astro.url.pathname
 const activeIndex = getActiveSiteNavigationIndex(currentPath)
 const componentCount = documentedComponentCount
+const readingDocs = currentPath === '/docs' || currentPath.startsWith('/docs/') || currentPath === '/changelog'
 ---
 
 <div class="docs-site-header">
@@ -21,8 +22,7 @@ const componentCount = documentedComponentCount
       <Badge class="docs-header-count" variant="outline">{componentCount}</Badge>
     </Link>
 
-    <NavigationMenu class="docs-nav-track" aria-label="Primary" style={`--item-count:${siteNavigationItems.length};--active-index:${activeIndex};`}>
-      {activeIndex >= 0 && <span class="docs-nav-indicator" aria-hidden="true"></span>}
+    <NavigationMenu class="docs-nav-track" aria-label="Primary">
       {siteNavigationItems.map((link, index) => (
         <Link
           class:list={[
@@ -33,6 +33,7 @@ const componentCount = documentedComponentCount
           aria-current={index === activeIndex ? 'page' : undefined}
         >
           {link.label}
+          {index === activeIndex && <span class="docs-nav-indicator" aria-hidden="true"></span>}
         </Link>
       ))}
     </NavigationMenu>
@@ -63,6 +64,7 @@ const componentCount = documentedComponentCount
       </div>
     </div>
   </header>
+  {readingDocs && <ScrollProgress class="docs-reading-progress" targetId="docs-main-content" />}
 </div>
 
 <script>

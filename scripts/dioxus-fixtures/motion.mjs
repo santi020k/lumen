@@ -86,7 +86,7 @@ export default ({ h, L }) => ({
   'dot-field-default': h(L.DotField),
   'dot-field-options': h(
     L.DotField,
-    { className: 'extra', density: 'high', id: 'hero', tone: 'accent' },
+    { className: 'extra', density: 'high', id: 'hero', pattern: 'knot', tone: 'accent' },
     h('h2', null, 'Hero')
   ),
   'dot-flow-default': h(L.DotFlow, { from: dotFlowSources, label: 'Budget', to: dotFlowTargets }),

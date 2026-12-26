@@ -1,4 +1,5 @@
 import { createDotLayer, type DotLayer, type DotScene, markDots } from './dot-engine.js'
+import { layoutDotPattern } from './dot-field-pattern.js'
 import {
   type DotFieldRipple,
   dotFieldAlpha,
@@ -8,7 +9,7 @@ import {
   liftDotField,
   nearDotField
 } from './dot-model.js'
-import { normalizeLumenDotDensity } from './dot-options.js'
+import { normalizeLumenDotDensity, normalizeLumenDotFieldPattern } from './dot-options.js'
 import { readDotQuietRects } from './dot-regions.js'
 
 /** Follows a mouse or pen over an area and reports clicks, including ones made from the keyboard. */
@@ -87,14 +88,14 @@ const watchContent = (area: HTMLElement, skip: HTMLElement, onChange: () => void
   }
 }
 
-/** Runs the lattice background of a DotField. */
+/** Draws a DotField and updates its pattern when the options change. */
 export const bindLumenDotField = (root: HTMLElement): (() => void) => {
   // A backdrop fills its parent, so the parent's content and pointer are the ones that matter.
   const area = root.hasAttribute('data-backdrop') ? (root.parentElement ?? root) : root
   const layerHost = root.querySelector<HTMLElement>(':scope > .ui-dot-field__dots') ?? root
   const isOn = (name: 'calm' | 'interactive'): boolean => root.dataset[name] !== 'false'
   let ripples: DotFieldRipple[] = []
-  let field: ReturnType<typeof layoutDotField> = { dots: [], gap: 16 }
+  let field: ReturnType<typeof layoutDotField | typeof layoutDotPattern> = { dots: [], gap: 16 }
   let pointerX = Number.NaN
   let pointerY = Number.NaN
 
@@ -102,10 +103,12 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
     draw: ({ color, elapsed, still, time }, batch) => {
       markDots(root, 'live')
 
+      if ('project' in field) field.project(elapsed, time, still)
+
       const { dots, gap } = field
       const tone = color('ui-dot-tone')
       const quietColor = color('ink-muted')
-      const hovering = !still && !Number.isNaN(pointerX)
+      const hovering = isOn('interactive') && !still && !Number.isNaN(pointerX)
 
       for (const ripple of ripples) ripple.age += elapsed
 
@@ -130,6 +133,19 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
         if (Math.abs(dot.pushX) + Math.abs(dot.pushY) > 0.2) moving = true
 
+        if ('depth' in dot) {
+          // Front-facing strands carry the most ink. Keep the back of the mesh translucent.
+          batch.add(
+            tone,
+            0.12 + dot.depth * 0.88,
+            dot.x + dot.pushX,
+            dot.y + dot.pushY,
+            dot.presence * gap * (0.15 + dot.depth * 0.35 + lift * 0.15)
+          )
+
+          continue
+        }
+
         const lit = lift > dotFieldMotion.litLift
 
         batch.add(
@@ -146,7 +162,15 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
     layout: (width, height) => {
       const quiet = isOn('calm') ? readDotQuietRects(area, layerHost, area === root ? layerHost : root) : []
 
-      field = layoutDotField(width, height, normalizeLumenDotDensity(root.dataset.density), quiet)
+      const density = normalizeLumenDotDensity(root.dataset.density)
+      const pattern = normalizeLumenDotFieldPattern(root.dataset.pattern)
+
+      const previous = 'project' in field && field.pattern !== pattern ? field.dots : []
+
+      field =
+        pattern === 'lattice'
+          ? layoutDotField(width, height, density, quiet)
+          : layoutDotPattern(pattern, width, height, density, quiet, previous)
     }
   }
 
@@ -183,7 +207,10 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
   const options = new MutationObserver(layer.refresh)
 
-  options.observe(root, { attributeFilter: ['data-calm', 'data-density', 'data-tone'], attributes: true })
+  options.observe(root, {
+    attributeFilter: ['data-calm', 'data-density', 'data-pattern', 'data-tone'],
+    attributes: true
+  })
 
   return () => {
     for (const cleanup of cleanups) cleanup()

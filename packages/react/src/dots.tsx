@@ -3,6 +3,7 @@
 import {
   createLumenDotStatusModel,
   type LumenDotDensity,
+  type LumenDotFieldPattern,
   type LumenDotStatus,
   type LumenDotStatusPattern,
   type LumenDotStatusSize,
@@ -27,6 +28,8 @@ export interface DotFieldProps extends ComponentPropsWithoutRef<'div'> {
   density?: LumenDotDensity
   /** Lets the pointer push dots and clicks send ripples. */
   interactive?: boolean
+  /** The default lattice, a three-dimensional knot or orbit, or a wide wave. */
+  pattern?: LumenDotFieldPattern
   tone?: LumenDotTone
 }
 
@@ -38,6 +41,7 @@ export const DotField = ({
   className,
   density = 'medium',
   interactive = true,
+  pattern,
   tone = 'brand',
   ...props
 }: DotFieldProps) => {
@@ -54,6 +58,7 @@ export const DotField = ({
       data-calm={calm}
       data-density={density}
       data-interactive={interactive}
+      data-pattern={pattern}
       data-slot="dot-field"
       data-tone={tone}
     >

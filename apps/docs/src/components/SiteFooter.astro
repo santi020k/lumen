@@ -1,6 +1,16 @@
 ---
-import { ButtonLink, Icon, Link, MotionToggle, Separator, SiteFooter, SiteFooterGroup } from '@santi020k/lumen-astro'
+import {
+  ButtonLink,
+  DotField,
+  Icon,
+  Link,
+  MotionToggle,
+  Separator,
+  SiteFooter,
+  SiteFooterGroup
+} from '@santi020k/lumen-astro'
 
+import DeferredDots from './DeferredDots.astro'
 import LumenLogo from './LumenLogo.astro'
 
 const footerGroups = [
@@ -70,14 +80,19 @@ const primaryAction = getPrimaryAction(currentPath)
     sm:px-8
   "
   >
+    <div class="docs-site-footer__wave" aria-hidden="true">
+      <DeferredDots>
+        <DotField backdrop calm={false} pattern="wave" />
+      </DeferredDots>
+    </div>
     <section
       aria-labelledby="docs-site-footer-title"
       class="docs-site-footer__statement"
     >
       <div class="docs-site-footer__statement-copy">
-        <span class="docs-site-footer__kicker">Your next interface starts here</span>
+        <span class="docs-site-footer__kicker">Get started with Lumen</span>
         <h2 id="docs-site-footer-title">A shared language. Every platform.</h2>
-        <p>Accessible primitives, thoughtful defaults, and room to make it yours.</p>
+        <p>Choose a platform, install Lumen, and try a component.</p>
       </div>
         <div class="docs-site-footer__actions">
           <ButtonLink href={primaryAction.href} showArrow variant="primary">

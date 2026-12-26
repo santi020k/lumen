@@ -1,6 +1,7 @@
 ---
 import { Alert, Badge, ButtonLink, Card, CodeTabs, Icon } from '@santi020k/lumen-astro'
 
+import SiteDotArt from '../../components/SiteDotArt.astro'
 import { getGuide } from '../../data/guides'
 import { astroScreenExample } from '../../data/snippets/ship-a-settings-screen'
 import BaseLayout from '../../layouts/BaseLayout.astro'
@@ -97,6 +98,7 @@ const verification = [
 >
   <main class="tutorial-page">
     <header class="tutorial-hero">
+      <SiteDotArt pattern="orbit" />
       <Badge variant="outline">Evaluation guide · 20 minutes</Badge>
       <h1>Ship an accessible settings screen.</h1>
       <p>
@@ -221,16 +223,17 @@ const verification = [
   .tutorial-page {
     width: min(100% - 2.5rem, 76rem);
     margin-inline: auto;
-    padding-block: clamp(3rem, 8vw, 7rem);
+    padding-block: clamp(2rem, 5vw, 4rem);
   }
 
   .tutorial-hero {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
     padding: clamp(2rem, 6vw, 5rem);
     border: 1px solid hsl(var(--line));
     border-radius: 1.5rem;
-    background:
-      radial-gradient(circle at 88% 10%, hsl(var(--brand) / 0.2), transparent 32%),
-      hsl(var(--surface));
+    background: hsl(var(--surface));
   }
 
   .tutorial-hero h1 {
@@ -238,9 +241,9 @@ const verification = [
     margin-top: 1rem;
     color: hsl(var(--ink));
     font-size: clamp(2.6rem, 7vw, 5.2rem);
-    font-weight: 900;
-    letter-spacing: -0.055em;
-    line-height: 0.98;
+    font-weight: 740;
+    letter-spacing: -0.05em;
+    line-height: 1.04;
   }
 
   .tutorial-hero > p,

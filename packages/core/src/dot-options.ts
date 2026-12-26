@@ -9,6 +9,9 @@ export type LumenDotTone = (typeof lumenDotTones)[number]
 export const lumenDotDensities = ['low', 'medium', 'high'] as const
 export type LumenDotDensity = (typeof lumenDotDensities)[number]
 
+export const lumenDotFieldPatterns = ['lattice', 'knot', 'orbit', 'wave'] as const
+export type LumenDotFieldPattern = (typeof lumenDotFieldPatterns)[number]
+
 export const lumenDotSurfaceStatuses = ['pending', 'ready', 'error'] as const
 
 /** `pending` scatters the surface, `ready` settles it into its content, `error` settles it in the danger color. */
@@ -23,6 +26,9 @@ const oneOf = <Value extends string>(values: readonly Value[], value: unknown, f
 export const normalizeLumenDotTone = (value: unknown): LumenDotTone => oneOf(lumenDotTones, value, 'brand')
 
 export const normalizeLumenDotDensity = (value: unknown): LumenDotDensity => oneOf(lumenDotDensities, value, 'medium')
+
+export const normalizeLumenDotFieldPattern = (value: unknown): LumenDotFieldPattern =>
+  oneOf(lumenDotFieldPatterns, value, 'lattice')
 
 export const normalizeLumenDotSurfaceStatus = (value: unknown): LumenDotSurfaceStatus =>
   oneOf(lumenDotSurfaceStatuses, value, 'pending')

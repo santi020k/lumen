@@ -258,11 +258,20 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
   .docs-page-navigation :global([data-docs-page-link]:hover) { color: hsl(var(--ink)); background: hsl(var(--surface-muted)); }
   .docs-page-navigation :global([aria-current='location']) { color: hsl(var(--brand)); background: hsl(var(--brand-soft)); box-shadow: inset 3px 0 hsl(var(--brand)); }
   .docs-page-navigation--rail { flex: none; }
-  .docs-page-navigation__rail { display: grid; gap: 0.5rem; padding: 0.25rem 0 1rem; }
+  .docs-page-navigation__rail { display: grid; gap: 0.5rem; padding: 0.25rem 0 1rem 0.25rem; }
   .docs-page-navigation__rail .docs-page-navigation__label { margin: 0; padding-inline: 0.75rem; color: hsl(var(--ink-muted)); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; }
   .docs-page-navigation__rail ol { position: relative; gap: 0; border-inline-start: 1px solid hsl(var(--line) / 0.8); }
   .docs-page-navigation__rail :global([data-docs-page-link]) { min-height: 2.25rem; margin-inline-start: -1px; padding: 0.35rem 0.75rem; border-radius: 0 0.4rem 0.4rem 0; font-size: 0.78rem; font-weight: 550; line-height: 1.35; }
-  .docs-page-navigation__rail :global([aria-current='location']) { font-weight: 700; box-shadow: inset 2px 0 hsl(var(--brand)); }
+  .docs-page-navigation__rail :global([aria-current='location']) { position: relative; font-weight: 700; box-shadow: none; }
+  .docs-page-navigation__rail :global([aria-current='location'])::before {
+    position: absolute;
+    inset-inline-start: -.1875rem;
+    width: .375rem;
+    height: .375rem;
+    border-radius: 50%;
+    background: hsl(var(--brand));
+    content: "";
+  }
   @media (max-width: 30rem) { .docs-page-navigation :global(.docs-page-navigation__disclosure > summary) { gap: var(--ui-space-sm); } .docs-page-navigation__current { font-size: 0.6875rem; } }
   @container docs-viewport (max-width: 12rem) {
     .docs-page-navigation { flex-basis: 100%; }

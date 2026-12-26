@@ -18,6 +18,7 @@ import { splitLumenText } from '@santi020k/lumen-core'
 import BlogFollow from '../../components/BlogFollow.astro'
 import BlogPostCard from '../../components/BlogPostCard.astro'
 import DocsActionLink from '../../components/DocsActionLink.astro'
+import SiteDotArt from '../../components/SiteDotArt.astro'
 import { blogFeedHref, getBlogPostHref, getBlogTopicCounts, getVisibleBlogPosts } from '../../data/blog'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 
@@ -37,6 +38,7 @@ const titleLeadCount = splitLumenText(titleLead, { by: 'char' }).count
 >
   <main class="blog-page blog-home">
     <header class="blog-hero blog-shell">
+      <SiteDotArt pattern="orbit" />
       <div class="blog-hero__copy">
         <ScrollReveal animation="fade" duration="entrance">
           <Badge variant="outline">Lumen blog</Badge>
@@ -193,10 +195,7 @@ const titleLeadCount = splitLumenText(titleLead, { by: 'char' }).count
     overflow: hidden;
     border: 1px solid hsl(var(--line));
     border-radius: 1.5rem;
-    background:
-      radial-gradient(circle at 88% 8%, hsl(var(--brand) / 0.18), transparent 34%),
-      radial-gradient(circle at 6% 100%, hsl(var(--accent) / 0.1), transparent 30%),
-      linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
+    background: hsl(var(--surface));
   }
 
   .blog-hero__title {
@@ -204,54 +203,15 @@ const titleLeadCount = splitLumenText(titleLead, { by: 'char' }).count
     margin-top: 1.1rem;
     color: hsl(var(--ink));
     font-size: clamp(2.6rem, 6.4vw, 5.25rem);
-    font-weight: 900;
+    font-weight: 740;
     letter-spacing: -0.05em;
-    line-height: 1;
+    line-height: 1.04;
     text-wrap: balance;
   }
 
-  /* The accent words carry the brand-to-accent gradient and a hand-drawn underline. */
   .blog-hero__title em {
-    position: relative;
-    display: inline-block;
     color: hsl(var(--brand));
     font-style: normal;
-  }
-
-  @supports (background-clip: text) {
-    .blog-hero__title em :global(.ui-split-text__item) {
-      background: linear-gradient(110deg, hsl(var(--brand)), hsl(var(--accent)));
-      background-attachment: fixed;
-      background-clip: text;
-      color: transparent;
-    }
-  }
-
-  .blog-hero__title em::after {
-    position: absolute;
-    right: -0.04em;
-    bottom: -0.06em;
-    left: -0.04em;
-    height: 0.08em;
-    border-radius: 999px;
-    background: linear-gradient(90deg, hsl(var(--brand)), hsl(var(--accent)));
-    content: "";
-    transform: rotate(-1.5deg) scaleX(0);
-    transform-origin: left;
-    animation: blog-underline var(--ui-duration-scene, 900ms) var(--ui-ease) 700ms forwards;
-  }
-
-  @keyframes blog-underline {
-    to {
-      transform: rotate(-1.5deg) scaleX(1);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .blog-hero__title em::after {
-      transform: rotate(-1.5deg);
-      animation: none;
-    }
   }
 
   .blog-hero__lede {

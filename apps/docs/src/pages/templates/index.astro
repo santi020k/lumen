@@ -45,6 +45,44 @@ class="mx-auto mb-12 w-[min(100%-2rem,80rem)]"
 </BaseLayout>
 
 <style>
+  :global(main.template-gallery) {
+    padding-block-start: clamp(2rem, 4vw, 4rem);
+  }
+
+  :global(.template-gallery .template-gallery__hero) {
+    isolation: isolate;
+    min-height: 0;
+  }
+
+  :global(.template-gallery .template-gallery__hero h1) {
+    max-width: 14ch;
+    font-size: clamp(2.5rem, 5.5vw, 5rem);
+    font-weight: 740;
+    letter-spacing: -.05em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  :global(.template-gallery .template-gallery__hero)::before {
+    inset: -10% -15% auto auto;
+    width: 85%;
+    height: 110%;
+    background: var(--docs-dot-grid) center / 16px 16px;
+    mask-image: radial-gradient(ellipse, black 20%, transparent 72%);
+    filter: none;
+  }
+
+  :global(.template-gallery .template-gallery__hero h1 em) {
+    background: none;
+    color: hsl(var(--brand));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-ui-motion="reduce"]) .template-gallery__hero)::before {
+      animation: docs-dots-enter var(--ui-duration-entrance) var(--ui-ease-emphasized) both;
+    }
+  }
+
   .starter-entry {
     width: min(100% - 2rem, 80rem);
     margin: var(--ui-space-section) auto var(--ui-space-group);

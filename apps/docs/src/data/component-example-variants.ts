@@ -165,6 +165,21 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       ]
     }
   ],
+  DotField: [
+    {
+      example: 'DotFieldKnot',
+      id: 'dot-field-knot',
+      title: 'Draw a knot',
+      description: [
+        { code: 'pattern="knot"' },
+        ' draws a trefoil in a square area. Try ',
+        { code: 'pattern="orbit"' },
+        ' for a ring or ',
+        { code: 'pattern="wave"' },
+        ' for a wider scene. The dots hold still when motion is reduced.'
+      ]
+    }
+  ],
   DotImage: [
     {
       example: 'DotImageHalftone',

@@ -116,6 +116,8 @@ describe('dot components', () => {
     expect(plain).toContain('data-interactive="true"')
     expect(plain).toContain('data-density="medium"')
     expect(plain).not.toContain('data-backdrop')
+    expect(plain).not.toContain('data-pattern')
+    expect(renderToStaticMarkup(<DotField pattern="orbit" />)).toContain('data-pattern="orbit"')
     expect(plain).toContain('<span aria-hidden="true" class="ui-dot-field__dots"')
 
     const backdrop = renderToStaticMarkup(<DotField backdrop calm={false} interactive={false} tone="neutral" />)

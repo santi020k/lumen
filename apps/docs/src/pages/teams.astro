@@ -1,6 +1,7 @@
 ---
 import { Badge, ButtonLink, Card, Icon } from '@santi020k/lumen-astro'
 
+import SiteDotArt from '../components/SiteDotArt.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 
 const teamNeeds = [
@@ -43,9 +44,10 @@ const evaluationSteps = [
 >
   <main class="teams-page">
     <section class="teams-hero">
+      <SiteDotArt pattern="wave" />
       <div class="teams-hero__copy">
         <Badge variant="outline">For product teams</Badge>
-        <h1>Evaluate the system before you commit to it.</h1>
+        <h1>Try Lumen with your team.</h1>
         <p>
           Lumen is free and MIT licensed. Use a real screen, real constraints, and real accessibility
           requirements to decide whether it belongs in your product stack.
@@ -137,10 +139,13 @@ const evaluationSteps = [
   .teams-page {
     width: min(100% - 2.5rem, 76rem);
     margin-inline: auto;
-    padding-block: clamp(3rem, 8vw, 7rem);
+    padding-block: clamp(2rem, 5vw, 4rem);
   }
 
   .teams-hero {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
     display: grid;
     align-items: end;
     gap: 2rem;
@@ -148,9 +153,7 @@ const evaluationSteps = [
     padding: clamp(2rem, 5vw, 4rem);
     border: 1px solid hsl(var(--line));
     border-radius: 1.5rem;
-    background:
-      linear-gradient(135deg, hsl(var(--surface)), hsl(var(--surface-muted))),
-      hsl(var(--surface));
+    background: hsl(var(--surface));
   }
 
   .teams-hero h1 {
@@ -158,9 +161,9 @@ const evaluationSteps = [
     margin-top: 1rem;
     color: hsl(var(--ink));
     font-size: clamp(2.7rem, 7vw, 5.5rem);
-    font-weight: 900;
-    letter-spacing: -0.055em;
-    line-height: 0.97;
+    font-weight: 740;
+    letter-spacing: -0.05em;
+    line-height: 1.04;
   }
 
   .teams-hero__copy > p,

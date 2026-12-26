@@ -57,6 +57,33 @@ impl DotDensity {
     }
 }
 
+/// Arrangement of a [`DotField`] in a browser or webview.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum DotFieldPattern {
+    /// A flat grid.
+    #[default]
+    Lattice,
+    /// A trefoil knot.
+    Knot,
+    /// A tilted ring.
+    Orbit,
+    /// A wave spanning the available width.
+    Wave,
+}
+
+impl DotFieldPattern {
+    /// The optional `data-pattern` value. The default needs no attribute.
+    pub fn as_str(self) -> Option<&'static str> {
+        match self {
+            Self::Lattice => None,
+            Self::Knot => Some("knot"),
+            Self::Orbit => Some("orbit"),
+            Self::Wave => Some("wave"),
+        }
+    }
+}
+
 /// What a [`DotSurface`] shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
@@ -96,6 +123,9 @@ pub struct DotFieldProps {
     /// Lets the pointer push dots and clicks send ripples.
     #[props(default = true)]
     pub interactive: bool,
+    /// Shape of the dot field in a browser or webview.
+    #[props(default)]
+    pub pattern: DotFieldPattern,
     /// Color of the lit dots.
     #[props(default)]
     pub tone: DotTone,
@@ -125,6 +155,7 @@ pub fn DotField(props: DotFieldProps) -> Element {
             "data-calm": "{props.calm}",
             "data-density": props.density.as_str(),
             "data-interactive": "{props.interactive}",
+            "data-pattern": props.pattern.as_str(),
             "data-slot": "dot-field",
             "data-tone": props.tone.as_str(),
             "data-ui-dots-root": canvas,

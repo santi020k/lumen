@@ -4,7 +4,12 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/dot-field.css'
 
-import { type LumenDotDensity, type LumenDotTone, resolveLumenAstroProps } from '@santi020k/lumen-core'
+import {
+  type LumenDotDensity,
+  type LumenDotFieldPattern,
+  type LumenDotTone,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
 
 interface Props extends HTMLAttributes<'div'> {
   /** Fills the parent and stays behind its content instead of wrapping content of its own. */
@@ -16,6 +21,8 @@ interface Props extends HTMLAttributes<'div'> {
   density?: LumenDotDensity
   /** Lets the pointer push dots and clicks send ripples. */
   interactive?: boolean
+  /** The default lattice, a three-dimensional knot or orbit, or a wide wave. */
+  pattern?: LumenDotFieldPattern
   tone?: LumenDotTone
 }
 
@@ -26,6 +33,7 @@ const {
   className = '',
   density = 'medium',
   interactive = true,
+  pattern,
   tone = 'brand',
   ...rest
 } = Astro.props
@@ -39,6 +47,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-field']
   data-calm={String(calm)}
   data-density={density}
   data-interactive={String(interactive)}
+  data-pattern={pattern}
   data-slot="dot-field"
   data-tone={tone}
   data-ui-dots="field"

@@ -75,7 +75,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     }
 
     .docs-page-hero--compact .docs-page-hero__stats div {
-      display: block;
+      display: grid;
     }
 
     .docs-page-hero--compact .docs-page-hero__stats dd {
@@ -94,22 +94,6 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     padding: clamp(1.5rem, 4vw, 3rem);
     border: 1px solid hsl(var(--line));
     border-radius: 1.5rem;
-    background:
-      radial-gradient(circle at 92% 8%, hsl(var(--brand) / 0.2), transparent 32%),
-      linear-gradient(145deg, hsl(var(--surface)), hsl(var(--surface-muted)));
-  }
-
-  .docs-page-hero::after {
-    position: absolute;
-    z-index: -1;
-    right: -5rem;
-    bottom: -8rem;
-    width: 19rem;
-    height: 19rem;
-    border-radius: 999px;
-    background: hsl(var(--accent) / 0.08);
-    content: "";
-    filter: blur(1px);
   }
 
   .docs-page-hero__copy {
@@ -126,7 +110,7 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
     /* Size from the hero, not the viewport, so the sidebar and contents rail never squeeze the
        headline into the aside column. */
     font-size: clamp(2.25rem, 6.4cqi, 4.75rem);
-    font-weight: 900;
+    font-weight: 740;
     letter-spacing: -0.04em;
     line-height: 1.02;
     text-wrap: balance;
@@ -184,12 +168,13 @@ const { compact = false, description, eyebrow, stats = [], title } = Astro.props
   }
 
   .docs-page-hero__stats div {
+    display: grid;
+    grid-template-rows: 1fr auto;
     min-width: 0;
     padding: 0.85rem 0.65rem;
     border: 1px solid hsl(var(--line));
     border-radius: 0.9rem;
-    background: hsl(var(--canvas) / 0.72);
-    backdrop-filter: blur(12px);
+    background: hsl(var(--canvas));
   }
 
   .docs-page-hero__stats dt {

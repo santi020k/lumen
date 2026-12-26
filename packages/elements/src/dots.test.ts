@@ -58,6 +58,18 @@ describe('dot elements', () => {
 
     field.setAttribute('backdrop', '')
 
+    field.setAttribute('pattern', 'wave')
+
+    expect(field.dataset.pattern).toBe('wave')
+
+    field.setAttribute('pattern', 'unknown')
+
+    expect(field.dataset.pattern).toBe('lattice')
+
+    field.removeAttribute('pattern')
+
+    expect(field.dataset.pattern).toBeUndefined()
+
     field.setAttribute('density', 'enormous')
 
     expect(field.hasAttribute('data-backdrop')).toBe(true)

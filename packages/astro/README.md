@@ -1038,8 +1038,14 @@ System reduced motion shortens both panel and backdrop transitions.
 `DotField`, `DotSurface`, `DotVeil` and `DotShape` draw a lattice of dots that `UIPrimitives` animates,
 and `DotStatus` is a loader that settles into a check or a cross with CSS alone. Each one shows a CSS
 lattice, its text or its content without JavaScript. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`,
-`DotChart` and `DotWave` draw pictures, amounts, routes and sound the same way. Change `data-status`
-and the text of `[data-slot="dot-surface-status"]` to move a rendered surface on:
+`DotChart` and `DotWave` draw pictures, amounts, routes and sound the same way.
+
+Use `<DotField pattern="knot" />` for a trefoil, `pattern="orbit"` for a ring or
+`pattern="wave"` for a wide section. The default is `lattice`. Give a knot or ring a roughly
+square area. With reduced motion the field draws a still frame. Without the runtime it keeps the
+CSS lattice.
+
+Change `data-status` and the text of `[data-slot="dot-surface-status"]` to update a rendered surface.
 
 ```astro
 ---
