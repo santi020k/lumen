@@ -46,6 +46,39 @@ the 7.1.0 packages packed at `33c62827c`. Both runs used React and React DOM 19.
 The Elements button now includes liquid interaction support. Its 20,300-byte limit rose to 23,900
 bytes, allowing about 5% for variation. The React byte limit and both 45-module limits stayed the same.
 
+## Docs page sizes in 7.1
+
+On December 26, 2026, the Cloudflare build at `e14a2f435` produced 1,100 public pages.
+The table lists the pages that exceeded their previous limits. The deployment check runs
+`measurePageSizes` from `scripts/lib/docs-performance.mjs` against `apps/docs/cloudflare/dist`.
+With Node 22.23.5, it gzips the HTML and each distinct linked Astro stylesheet separately at the
+default compression level. All sizes are bytes. The new limits allow 5% above the measured total,
+rounded up to the next 50 bytes.
+
+| Route                                                         |    HTML |    CSS |   Total | Old limit | New limit |
+| ------------------------------------------------------------- | ------: | -----: | ------: | --------: | --------: |
+| `/docs/components`                                            | 103,666 | 51,248 | 154,914 |   132,036 |   162,700 |
+| `/docs/components/qrcode`                                     |  83,562 | 55,517 | 139,079 |   132,036 |   146,050 |
+| `/docs/components/seat-map`                                   |  86,208 | 57,647 | 143,855 |   132,036 |   151,050 |
+| `/docs/components/table`                                      |  86,308 | 55,517 | 141,825 |   132,036 |   148,950 |
+| `/docs/components/world-map`                                  | 435,279 | 55,517 | 490,796 |   358,256 |   515,350 |
+| `/playground`                                                 |  69,790 | 65,321 | 135,111 |   132,036 |   141,900 |
+| `/starters/astro`                                             |  48,252 | 35,474 |  83,726 |    83,683 |    87,950 |
+| `/starters/astro/blog`                                        |  29,846 | 28,955 |  58,801 |    54,265 |    61,750 |
+| `/starters/astro/blog/a-design-process-that-fits-on-one-page` |  33,058 | 30,578 |  63,636 |    55,476 |    66,850 |
+| `/starters/astro/blog/accessible-defaults`                    |  33,345 | 30,578 |  63,923 |    55,777 |    67,150 |
+| `/starters/astro/blog/start-with-the-page-you-need`           |  33,210 | 30,578 |  63,788 |    55,642 |    67,000 |
+| `/starters/astro/blog/theme-with-semantic-tokens`             |  33,426 | 30,578 |  64,004 |    55,809 |    67,250 |
+| `/starters/astro/blog/write-posts-in-markdown`                |  33,362 | 30,578 |  63,940 |    55,744 |    67,150 |
+| `/starters/astro/ecommerce`                                   |  40,043 | 29,010 |  69,053 |    66,942 |    72,550 |
+| `/starters/astro/portfolio`                                   |  41,179 | 30,555 |  71,734 |    65,279 |    75,350 |
+
+The catalog includes 295 components, up from 242. QRCode and SeatMap now show more examples,
+and WorldMap renders four maps with country geometry. The playground includes Dot Studio and forms.
+Shared component styles and the Dots theme also ship in the starter previews. The shared limit
+remains 132,036 bytes. The other 1,085 pages keep their previous limits, including the dashboard
+starter. The mobile Lighthouse limits are unchanged.
+
 ## December 26, 2026 Astro route delivery
 
 The same six cold Chromium fixtures ran against the installed 7.0.0 Astro and Core packages and

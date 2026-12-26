@@ -19,23 +19,28 @@ export const lcpLimits = new Map([
   ['/starters/astro/portfolio', 1203]
 ])
 
-// The smallest v6.1 docs response was /404. The changelog and embedded map data
-// exceed it, as do their v6.1 equivalents. Each starter has a smaller baseline.
+// The shared limit is the smallest v6.1 response (/404). For the routes that outgrew
+// their v6.1 limits, see the 7.1 measurements in docs/import-and-icon-performance.md.
 const pageLimits = new Map([
   ['/changelog', 228234],
-  ['/docs/components/world-map', 358256],
+  ['/docs/components', 162700],
+  ['/docs/components/qrcode', 146050],
+  ['/docs/components/seat-map', 151050],
+  ['/docs/components/table', 148950],
+  ['/docs/components/world-map', 515350],
   ['/docs/web/world-map', 249662],
   ['/docs/web/world-map/destinations', 257602],
-  ['/starters/astro', 83683],
-  ['/starters/astro/blog', 54265],
-  ['/starters/astro/blog/a-design-process-that-fits-on-one-page', 55476],
-  ['/starters/astro/blog/accessible-defaults', 55777],
-  ['/starters/astro/blog/start-with-the-page-you-need', 55642],
-  ['/starters/astro/blog/theme-with-semantic-tokens', 55809],
-  ['/starters/astro/blog/write-posts-in-markdown', 55744],
+  ['/playground', 141900],
+  ['/starters/astro', 87950],
+  ['/starters/astro/blog', 61750],
+  ['/starters/astro/blog/a-design-process-that-fits-on-one-page', 66850],
+  ['/starters/astro/blog/accessible-defaults', 67150],
+  ['/starters/astro/blog/start-with-the-page-you-need', 67000],
+  ['/starters/astro/blog/theme-with-semantic-tokens', 67250],
+  ['/starters/astro/blog/write-posts-in-markdown', 67150],
   ['/starters/astro/dashboard', 84714],
-  ['/starters/astro/ecommerce', 66942],
-  ['/starters/astro/portfolio', 65279]
+  ['/starters/astro/ecommerce', 72550],
+  ['/starters/astro/portfolio', 75350]
 ])
 
 /** @param {string} directory Cloudflare Pages output. */

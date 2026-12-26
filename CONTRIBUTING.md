@@ -551,8 +551,10 @@ verify something they could not confidently complete before reading it.
 
 After building docs, run `pnpm run check:docs-performance` with Playwright Chromium installed
 (`pnpm exec playwright install chromium`). The Docs Performance workflow checks the gzip size of
-each public page’s HTML and linked Astro stylesheets against v6.1. The smallest v6.1 docs page
-sets the shared limit. The changelog, large maps, and starter pages have individual limits.
+each public page’s HTML and linked Astro stylesheets against route budgets. The smallest v6.1
+docs page sets the shared limit. The changelog, large maps and starter pages have individual limits.
+See [7.1 page measurements](docs/import-and-icon-performance.md#docs-page-sizes-in-71) for the
+routes that exceeded their original limits and the measurements behind the updates.
 
 Mobile Lighthouse covers the homepage, icons, Button documentation, AI guide, five starter
 layouts, and a blog post. Each route must meet its v6.1 LCP in milliseconds, rounded up. See
