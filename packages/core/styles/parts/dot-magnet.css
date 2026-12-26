@@ -31,9 +31,11 @@
 }
 
 @layer lumen.components {
-  .ui-dot-magnet {
+  .ui-dot-magnet[data-dots="live"] {
     cursor: crosshair;
     touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 
