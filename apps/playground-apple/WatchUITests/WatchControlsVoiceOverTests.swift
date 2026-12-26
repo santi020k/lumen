@@ -244,7 +244,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
     func testValueStepperButtonsSpeakTheCurrentFormattedValueAfterVoiceOverAdjustment() throws {
         guard #available(watchOS 27.0, *) else { throw requiresVoiceOverService() }
         try withVoiceOver(component: "Wearable value stepper") { app, service, record in
-            _ = try focus(containing: ["Duration", "15", "adjustable"], service: service, record: record)
+            try focusStepper(value: "15 min", service: service, record: record)
             swipeStepper(.up, in: app)
             assertStepperValue("20 min", in: app)
             let increased = try focus(containing: ["Increase Duration", "button"], service: service, record: record)
@@ -253,8 +253,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
                                       service: service, record: record)
             XCTAssertTrue(decreased.localizedCaseInsensitiveContains("20 min"))
 
-            _ = try focus(containing: ["Duration", "20", "adjustable"], direction: .backward,
-                          service: service, record: record)
+            try focusStepper(value: "20 min", direction: .backward, service: service, record: record)
             swipeStepper(.down, in: app)
             assertStepperValue("15 min", in: app)
             let restoredIncrease = try focus(containing: ["Increase Duration", "button"], service: service, record: record)
@@ -559,6 +558,30 @@ final class WatchControlsVoiceOverTests: XCTestCase {
         return speech
     }
 
+    /// VoiceOver can start announcing the new element while focus is still moving.
+    /// Require three matching reads before sending the single adjustment gesture.
+    @available(watchOS 27.0, *)
+    @MainActor
+    private func focusStepper(
+        value: String,
+        direction: FocusDirection = .forward,
+        service: XCUIVoiceOverService,
+        record: (String) -> Void
+    ) throws {
+        let fragments = ["Duration", value, "adjustable"]
+        _ = try focus(containing: fragments, direction: direction, service: service, record: record)
+        var previous: String?
+        var steadyReads = 0
+        let speech = try latestSpeech(service: service, record: record) { speech in
+            let matches = fragments.allSatisfy { speech.localizedCaseInsensitiveContains($0) }
+            if speech != previous { steadyReads = 0 }
+            steadyReads = matches ? steadyReads + 1 : 0
+            previous = speech
+            return steadyReads >= 3
+        }
+        guard steadyReads >= 3 else { throw VoiceOverVerificationError.focusDidNotSettle(fragments, lastSpeech: speech) }
+    }
+
     /// Returns VoiceOver's latest utterance for the evidence log, or "<none>" when it stayed silent.
     /// VoiceOver may say nothing after a gesture that changes nothing, such as one on a disabled
     /// control or at a limit; the tests assert the control's value, not this speech.
@@ -642,6 +665,7 @@ final class WatchControlsVoiceOverTests: XCTestCase {
 private enum VoiceOverVerificationError: Error {
     case serviceDidNotEnable
     case focusNotFound([String])
+    case focusDidNotSettle([String], lastSpeech: String)
 }
 
 private enum FocusDirection {
