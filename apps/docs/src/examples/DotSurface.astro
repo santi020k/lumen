@@ -15,6 +15,7 @@ import { Button, DotSurface } from '@santi020k/lumen-astro'
       <span>•••• 4821</span>
     </div>
   </DotSurface>
+  <span aria-hidden="true" id="demo-dot-surface-caption">Adding your card</span>
   <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
     <Button data-dot-surface-status="ready" data-dot-surface-label="Card added" size="sm">Finish</Button>
     <Button
@@ -39,14 +40,16 @@ import { Button, DotSurface } from '@santi020k/lumen-astro'
 <script>
   const surface = document.getElementById('demo-dot-surface')
   const status = surface?.querySelector('[data-slot="dot-surface-status"]')
+  const caption = document.getElementById('demo-dot-surface-caption')
 
   for (const button of document.querySelectorAll<HTMLElement>('[data-dot-surface-status]')) {
     button.addEventListener('click', () => {
-      if (!surface || !status) return
+      if (!surface || !status || !caption || surface.dataset.status === button.dataset.dotSurfaceStatus) return
 
       surface.dataset.status = button.dataset.dotSurfaceStatus
 
       status.textContent = button.dataset.dotSurfaceLabel ?? ''
+      caption.textContent = status.textContent
     })
   }
 </script>

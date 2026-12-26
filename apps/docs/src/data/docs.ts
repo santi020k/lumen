@@ -1157,7 +1157,7 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
   ),
   DotWave: keyboardRows(
     ['Enter, Space on the button', 'Play or pause the sound.'],
-    ['Arrow keys on the position', 'Move through the sound.'],
+    ['Arrow keys on the position', 'Move one second backward or forward.'],
     ['Home, End on the position', 'Go to the start or the end.']
   ),
   WorldMap: keyboardRows(
@@ -8327,7 +8327,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   DotProgress: {
     when: 'Use for a goal people care about, such as savings, donations or seats, especially when part of it is on its way.',
     distinction:
-      'Use Progress for a task the app is running, and Meter for a level in a compact row. Write the amounts in valueLabel, because the dots alone only give a percentage.'
+      'Use Progress for a task the app is running, and Meter for a level in a compact row. Show the confirmed and pending amounts beside the dots and include both in valueLabel for screen readers.'
   },
   DotGlobe: {
     when: 'Use to show where a few routes go, such as trips taken and planned, on a page with room for one large drawing.',

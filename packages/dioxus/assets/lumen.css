@@ -5930,6 +5930,8 @@ lumen-button-link {
 
 .ui-dot-flow {
     display: grid;
+    width: 100%;
+    min-width: 0;
     min-height: var(--ui-dot-flow-height, 26rem);
     grid-template-columns: fit-content(32%) minmax(0, 1fr) fit-content(38%);
     column-gap: clamp(0.5rem, 2vw, 1rem);

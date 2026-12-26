@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { DotBatch } from './dot-engine.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
 import { bindLumenDots } from './dots.js'
 
@@ -87,7 +88,7 @@ const createContext = () => ({
 
 class FakePath {
   arc = vi.fn()
-  ellipse = vi.fn()
+  bezierCurveTo = vi.fn()
   moveTo = vi.fn()
 }
 
@@ -96,16 +97,16 @@ let frames: FrameRequestCallback[] = []
 let now = 0
 let intersections: ((visible: boolean) => void)[] = []
 
-/** Runs the shared loop for some seconds at 25 frames a second, or until it stops asking. */
-const run = (seconds: number): number => {
+/** Runs the shared loop at the given interval in milliseconds, or until it stops asking. */
+const run = (seconds: number, interval = 40): number => {
   let count = 0
 
-  for (let elapsed = 0; elapsed < seconds && frames.length > 0; elapsed += 0.04) {
+  for (let elapsed = 0; elapsed < seconds && frames.length > 0; elapsed += interval / 1000) {
     const pending = frames
 
     frames = []
 
-    now += 40
+    now += interval
 
     for (const frame of pending) frame(now)
 
@@ -216,6 +217,24 @@ describe('dot layers', () => {
       }).not.toThrow()
       expect(root.querySelector('canvas')).toBeNull()
     }
+  })
+
+  it('keeps a flattened dot centered and closes both halves of its outline', () => {
+    const batch = new DotBatch()
+    const canvas = document.createElement('canvas').getContext('2d')
+
+    if (!canvas) throw new Error('Expected a canvas context')
+
+    batch.add('red', 1, 12, 8, 3, 0.5)
+    batch.paint(canvas)
+
+    const path = context.fill.mock.calls[0]?.[0]
+
+    if (!(path instanceof FakePath)) throw new Error('Expected a filled dot')
+
+    expect(path.moveTo).toHaveBeenCalledWith(15, 8)
+    expect(path.bezierCurveTo).toHaveBeenNthCalledWith(1, 15, 10, 9, 10, 9, 8)
+    expect(path.bezierCurveTo).toHaveBeenNthCalledWith(2, 9, 6, 15, 6, 15, 8)
   })
 
   it('leaves the fallback in place without a canvas', () => {
@@ -334,6 +353,24 @@ describe('dot layers', () => {
     show(false)
 
     expect(run(1)).toBeLessThanOrEqual(1)
+  })
+
+  it('returns to background speed when the pointer rests over a field', () => {
+    const root = mount('<div data-ui-dots="field"><span class="ui-dot-field__dots"></span></div>')
+    const cleanup = bindLumenDots(root)
+
+    show(true)
+    run(0.2)
+    root.dispatchEvent(new MouseEvent('pointermove', { clientX: 160, clientY: 100 }))
+    run(1)
+    context.clearRect.mockClear()
+
+    run(0.32, 16)
+
+    expect(context.clearRect.mock.calls.length).toBeGreaterThan(5)
+    expect(context.clearRect.mock.calls.length).toBeLessThanOrEqual(11)
+
+    cleanup()
   })
 
   it('draws one still frame per change under reduced motion', async () => {
