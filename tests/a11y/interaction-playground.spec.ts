@@ -1,12 +1,30 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
-test('the home link opens five keyboard-accessible examples with shared motion controls', async ({ page }) => {
+const sections = ['threads', 'liquid', 'icons', 'voice', 'dots'] as const
+const labels = ['Threads', 'Liquid', 'Living icons', 'Voice recorder', 'Dot Studio']
+
+const expectOpen = async (page: Page, id: (typeof sections)[number]): Promise<void> => {
+  const tabs = page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab')
+  await expect(tabs.nth(sections.indexOf(id))).toHaveAttribute('aria-selected', 'true')
+  for (const section of sections) {
+    const panel = page.locator(`[data-interaction-playground] #${section}`)
+    if (section === id) await expect(panel).toBeVisible()
+    else await expect(panel).toBeHidden()
+  }
+}
+
+const tab = (page: Page, name: string): Locator =>
+  page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab', { name, exact: true })
+
+test('the home link opens five keyboard-accessible tabs with shared motion controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   await page.locator('#playgrounds a[href="/playground"]').click()
 
   const gallery = page.locator('[data-interaction-playground]')
-  await expect(gallery.locator('.playground-panel')).toHaveCount(5)
+  await expect(page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab')).toHaveCount(labels.length)
+  for (const name of labels) await expect(tab(page, name)).toBeVisible()
+  await expectOpen(page, 'threads')
   await gallery.locator('.headline [data-ui-motion-toggle]').press('Space')
   await expect(gallery.locator('[data-dot-studio] [data-ui-motion-toggle]')).toHaveAttribute('aria-pressed', 'true')
 
@@ -16,9 +34,14 @@ test('the home link opens five keyboard-accessible examples with shared motion c
   await threads.locator('#thread-send').press('Enter')
   await expect(threads.locator('#thread-dest-chat [data-thread-count]')).toHaveText('1')
   await expect(threads.locator('#thread-dest-email [data-thread-count]')).toHaveText('0')
-  await threads.locator('summary').press('Enter')
+  if (!(await threads.locator('code').isVisible())) await threads.locator('summary').press('Enter')
   await expect(threads.locator('code')).toContainText('variant="glow"')
   await expect(threads.locator('code')).toContainText('Chat')
+
+  await tab(page, 'Threads').press('ArrowRight')
+  await expect(tab(page, 'Liquid')).toBeFocused()
+  await expect(page).toHaveURL(/\/playground#liquid$/u)
+  await expectOpen(page, 'liquid')
 
   const liquid = gallery.locator('#liquid')
   await liquid.locator('[data-add-glass]:visible').press('Enter')
@@ -33,16 +56,46 @@ test('the home link opens five keyboard-accessible examples with shared motion c
   await toggle.press('Enter')
   await expect(liquid.locator('[data-transfer-status]:visible')).toHaveText('Sent', { timeout: 12000 })
 
+  await tab(page, 'Liquid').press('ArrowRight')
+  await expect(tab(page, 'Living icons')).toBeFocused()
+  await expect(page).toHaveURL(/#icons$/u)
+  await expectOpen(page, 'icons')
+
   const icons = gallery.locator('#icons')
   await icons.locator('[data-living-pair-pick="lock"]').press('Space')
   await icons.locator('[data-living-swap]').press('Enter')
   await expect(icons.locator('[data-pair-state]')).toHaveText('Locked')
-  await icons.locator('summary').press('Space')
+  if (!(await icons.locator('code').isVisible())) await icons.locator('summary').press('Space')
   await icons.getByRole('radio', { name: 'Draw' }).press('Space')
   await expect(icons.locator('code')).toContainText('transition="draw"')
   await expect(icons.locator('code')).toContainText('lock-open')
+  await expect(icons.locator('[data-pair-state]')).toHaveText('Unlocked')
   await icons.locator('[data-living-demo="download"]').press('Enter')
   await expect(icons.locator('[data-living-demo="download"]')).toHaveAttribute('data-lv-state', 'complete')
+
+  await tab(page, 'Living icons').press('Home')
+  await expect(page).toHaveURL(/#threads$/u)
+  await expectOpen(page, 'threads')
+  await expect(threads.locator('#thread-dest-chat [data-thread-count]')).toHaveText('1')
+
+  await page.goBack()
+  await expect(page).toHaveURL(/#icons$/u)
+  await expectOpen(page, 'icons')
+  await expect(icons.locator('[data-pair-state]')).toHaveText('Unlocked')
+  await page.goBack()
+  await expect(page).toHaveURL(/#liquid$/u)
+  await expectOpen(page, 'liquid')
+  await expect(liquid.locator('[data-transfer-status]:visible')).toHaveText('Sent')
+  await page.goForward()
+  await expectOpen(page, 'icons')
+
+  await page.reload()
+  await expectOpen(page, 'icons')
+  await tab(page, 'Dot Studio').click()
+  await gallery.getByRole('link', { name: 'Dot Studio guide' }).click()
+  await expect(page).toHaveURL(/\/dots$/u)
+  await page.goBack()
+  await expectOpen(page, 'dots')
 })
 
 test('the sample recorder keeps clips local and exports the current cut', async ({ page }) => {
@@ -54,6 +107,7 @@ test('the sample recorder keeps clips local and exports the current cut', async 
     }
   })
   await page.goto('/playground#voice')
+  await expectOpen(page, 'voice')
   const voice = page.locator('#voice')
   const capture = voice.locator('[data-ui-voice-recorder]')
   await expect(capture).toHaveAttribute('data-state', 'idle')
@@ -62,6 +116,9 @@ test('the sample recorder keeps clips local and exports the current cut', async 
   await voice.getByRole('button', { name: 'Record sample' }).click()
   await expect(capture).toHaveAttribute('data-state', 'recording')
   await expect(voice.locator('[data-slot="voice-recorder-time"]')).not.toHaveText('0:00 / 0:10')
+  await tab(page, 'Threads').click()
+  await expect(capture).toHaveAttribute('data-state', 'paused')
+  await tab(page, 'Voice recorder').click()
   await voice.locator('[data-slot="voice-recorder-finish"]').click()
   await expect(capture).toHaveAttribute('data-state', 'review')
   await voice.getByRole('radio', { name: '1.5×' }).press('Space')
@@ -81,11 +138,18 @@ test('a phone can step through a preset and open it in Dot Studio with reduced m
   await page.setViewportSize({ width: 320, height: 720 })
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
   await page.goto('/playground#dots')
+  await expectOpen(page, 'dots')
   const studio = page.locator('[data-dot-studio]')
   await expect(studio.locator('[data-scene]:visible')).toHaveCount(3)
   await studio.getByRole('button', { name: 'Next', exact: true }).press('Enter')
   await expect(studio.getByLabel('Short text')).toHaveValue('Lumen')
   await studio.getByLabel('Short text').fill('Luz')
+  await studio.locator('.studio-code').scrollIntoViewIfNeeded()
+  await expect(tab(page, 'Voice recorder')).toBeInViewport()
+  await tab(page, 'Voice recorder').click()
+  await expect(page.locator('#voice-title')).toBeInViewport()
+  await tab(page, 'Dot Studio').click()
+  await expect(studio.getByLabel('Short text')).toHaveValue('Luz')
   const url = await studio.locator('#studio-link').innerText()
   expect(new URL(url).pathname).toBe('/dots')
   await studio.locator('[data-reset]').click()
