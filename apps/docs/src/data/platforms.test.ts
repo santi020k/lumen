@@ -163,7 +163,9 @@ describe('platform documentation', () => {
       )
     }
 
-    expect(getPlatformGuide('react-native').components).toHaveLength(154)
+    const reactNative = getPlatformGuide('react-native').components
+    expect(reactNative).toHaveLength(156)
+    expect(reactNative).toEqual(expect.arrayContaining(['Dot veil', 'Swipe card']))
     expect(getPlatformGuide('android').components).toHaveLength(163)
     expect(getPlatformGuide('apple').components).toHaveLength(169)
   })

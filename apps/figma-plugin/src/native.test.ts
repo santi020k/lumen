@@ -10,7 +10,7 @@ import { defaultFor, readTarget } from './targets.js'
 
 const targets = ['react-native', 'compose', 'swiftui-ios', 'swiftui-macos'] as const
 
-test('uses the shared-major native versions in the Lumen 6 release contract', () => {
+test('defaults native exports to the exact versions in the release manifest', () => {
   expect(defaultFor('react-native').version).toBe(
     releaseManifest.release.npm.packages['@santi020k/lumen-react-native'].version
   )

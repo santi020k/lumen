@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test'
 
 for (const [platform, prefix, version, port] of [
+  ['astro', '', '7.1.0', 4767],
+  ['react', 'workspace/', '7.1.0', 4767],
+  ['elements', 'workspace/', '7.1.0', 4767],
   ['astro', '', '7.0.0', 4766],
-  ['react', 'workspace/', '7.0.0', 4766],
-  ['elements', 'workspace/', '7.0.0', 4766],
+  ['react', '', '7.0.0', 4766],
+  ['elements', '', '7.0.0', 4766],
   ['astro', '', '6.2.0', 4765],
   ['react', '', '6.2.0', 4765],
   ['elements', '', '6.2.0', 4765],
@@ -42,7 +45,7 @@ for (const [platform, prefix, version, port] of [
   })
 }
 
-const supportsPalettes = (version: string) => version === '7.0.0' || version.startsWith('6.')
+const supportsPalettes = (version: string) => version.startsWith('7.') || version.startsWith('6.')
 
 // The interactive consumers export santi020k for 4.4.0 and santi020k Mono for v6 and v7 Elements.
 const brandFamily = (platform: 'react' | 'elements', version: string) => {
@@ -51,9 +54,13 @@ const brandFamily = (platform: 'react' | 'elements', version: string) => {
   return supportsPalettes(version) && platform === 'elements' ? 'santi020k-mono' : null
 }
 
+// The React 7.1 consumer applies its generated palette over the Dots preset introduced in 7.1.
+const namedPreset = (version: string) => (version === '7.1.0' ? 'dots' : 'paper')
+
 for (const platform of ['react', 'elements'] as const) {
   for (const [version, port, prefix] of [
-    ['7.0.0', 4766, 'workspace/'],
+    ['7.1.0', 4767, 'workspace/'],
+    ['7.0.0', 4766, ''],
     ['6.2.0', 4765, ''],
     ['6.0.0', 4764, ''],
     ['5.0.0', 4762, ''],
@@ -117,7 +124,10 @@ for (const platform of ['react', 'elements'] as const) {
       await expect(trigger).toBeFocused()
       const html = page.locator('html')
       const brand = brandFamily(platform, version)
-      await expect(html).toHaveAttribute(brand ? 'data-theme' : 'data-lumen-preset', brand ? `${brand}-dark` : 'paper')
+      await expect(html).toHaveAttribute(
+        brand ? 'data-theme' : 'data-lumen-preset',
+        brand ? `${brand}-dark` : namedPreset(version)
+      )
       const toggle = page.getByRole(platform === 'elements' && !brand ? 'switch' : 'button', {
         name: 'Toggle color theme'
       })

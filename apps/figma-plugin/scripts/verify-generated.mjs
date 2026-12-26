@@ -61,7 +61,8 @@ for (const version of versions) {
     '5.0.0': import.meta.resolve('lumen-astro-v5/package.json'),
     '6.0.0': import.meta.resolve('lumen-astro-v6/package.json'),
     '6.2.0': import.meta.resolve('lumen-astro-v6/package.json'),
-    '7.0.0': new URL('../../../packages/astro/package.json', import.meta.url)
+    '7.0.0': import.meta.resolve('lumen-astro-v7/package.json'),
+    '7.1.0': new URL('../../../packages/astro/package.json', import.meta.url)
   }[version]
   const adapter = dirname(fileURLToPath(manifest))
   const installed = JSON.parse(await readFile(join(adapter, 'package.json'), 'utf8'))
@@ -78,18 +79,20 @@ for (const version of versions) {
 
   await mkdir(join(fixture, 'src/pages'), { recursive: true })
 
-  const target = { version, appearance: legacy ? 'studio' : 'paper' }
-  const toneButtons =
-    version.startsWith('6.') || version === '7.0.0'
-      ? [
-          componentNode('Button', { Label: 'Remove item', Variant: 'Ghost', Size: 'Sm', Tone: 'Danger' }),
-          componentNode('Button', { Label: 'Confirm changes', Variant: 'Secondary', Size: 'Default', Tone: 'Success' })
-        ]
-      : []
+  const current = version.startsWith('6.') || version.startsWith('7.')
+  // The newest contract also compiles the Dots theme it introduces.
+  const appearances = { '4.4.0': 'studio', '7.1.0': 'dots' }
+  const target = { version, appearance: appearances[version] ?? 'paper' }
+  const toneButtons = current
+    ? [
+        componentNode('Button', { Label: 'Remove item', Variant: 'Ghost', Size: 'Sm', Tone: 'Danger' }),
+        componentNode('Button', { Label: 'Confirm changes', Variant: 'Secondary', Size: 'Default', Tone: 'Success' })
+      ]
+    : []
   // The v6 and v7 layout also compiles an inline generated palette over the chosen preset.
   const settings = analyzeSelection(
     { ...settingsFixture, children: [...settingsFixture.children, ...toneButtons] },
-    version.startsWith('6.') || version === '7.0.0' ? { ...target, palette: '#0f766e' } : target
+    current ? { ...target, palette: '#0f766e' } : target
   )
   const editorial = analyzeSelection(editorialFixture, target)
 

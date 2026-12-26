@@ -390,6 +390,9 @@ catalogs:
     lumen-astro-v6:
       specifier: npm:@santi020k/lumen-astro@6.0.0
       version: 6.0.0
+    lumen-astro-v7:
+      specifier: npm:@santi020k/lumen-astro@7.0.0
+      version: 7.0.0
     lumen-elements-v4:
       specifier: npm:@santi020k/lumen-elements@4.3.0
       version: 4.3.0
@@ -399,6 +402,9 @@ catalogs:
     lumen-elements-v6:
       specifier: npm:@santi020k/lumen-elements@6.0.0
       version: 6.0.0
+    lumen-elements-v7:
+      specifier: npm:@santi020k/lumen-elements@7.0.0
+      version: 7.0.0
     lumen-react-v4:
       specifier: npm:@santi020k/lumen-react@4.3.0
       version: 4.3.0
@@ -408,6 +414,9 @@ catalogs:
     lumen-react-v6:
       specifier: npm:@santi020k/lumen-react@6.0.0
       version: 6.0.0
+    lumen-react-v7:
+      specifier: npm:@santi020k/lumen-react@7.0.0
+      version: 7.0.0
     motion:
       specifier: 15.0.3
       version: 15.0.3
@@ -845,6 +854,9 @@ importers:
       lumen-astro-v6:
         specifier: 'catalog:'
         version: '@santi020k/lumen-astro@6.0.0(@rive-app/canvas@2.61.0)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
+      lumen-astro-v7:
+        specifier: 'catalog:'
+        version: '@santi020k/lumen-astro@7.0.0(@rive-app/canvas@2.61.0)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
       lumen-elements-v4:
         specifier: 'catalog:'
         version: '@santi020k/lumen-elements@4.3.0(@rive-app/canvas@2.61.0)(react@19.3.1)'
@@ -854,6 +866,9 @@ importers:
       lumen-elements-v6:
         specifier: 'catalog:'
         version: '@santi020k/lumen-elements@6.0.0(@rive-app/canvas@2.61.0)'
+      lumen-elements-v7:
+        specifier: 'catalog:'
+        version: '@santi020k/lumen-elements@7.0.0(@rive-app/canvas@2.61.0)'
       lumen-react-v4:
         specifier: 'catalog:'
         version: '@santi020k/lumen-react@4.3.0(@rive-app/canvas@2.61.0)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
@@ -863,6 +878,9 @@ importers:
       lumen-react-v6:
         specifier: 'catalog:'
         version: '@santi020k/lumen-react@6.0.0(@rive-app/canvas@2.61.0)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+      lumen-react-v7:
+        specifier: 'catalog:'
+        version: '@santi020k/lumen-react@7.0.0(@rive-app/canvas@2.61.0)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -4679,6 +4697,12 @@ packages:
     peerDependencies:
       astro: '>=5'
 
+  '@santi020k/lumen-astro@7.0.0':
+    resolution: {integrity: sha512-P+3VAk3ZT4grCU9anVNrgjs1LMzz0XgupzJN4J8zbXuL1tG8XULmP03M7itGKktbOk2l1iujig0x8IabXC66Gg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      astro: '>=5'
+
   '@santi020k/lumen-core@4.4.0':
     resolution: {integrity: sha512-z0SkzDCktTgm3W4ff60TDiBCItdiPRTfg56mhkLjWFWid7UnsUpr1uZTxl6deQtrKEUhiobacEhvX1UXKLOyOg==}
     engines: {node: '>=22.12.0'}
@@ -4706,6 +4730,15 @@ packages:
       '@rive-app/canvas':
         optional: true
 
+  '@santi020k/lumen-core@7.0.0':
+    resolution: {integrity: sha512-Ekon4EuB7P3D94X2S0Ttptezf/0f3fE9G2e3lPxN37uR4yoBOKlSW0Hscat4xAzb57GIXgMfkTVX7PLHvhuFXg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      '@rive-app/canvas': ^2.44.0
+    peerDependenciesMeta:
+      '@rive-app/canvas':
+        optional: true
+
   '@santi020k/lumen-elements@4.3.0':
     resolution: {integrity: sha512-XqP+oTb9K+P0wydMcRnTkS3rQtRPYoaGRU89115QWJ3OtKlyVGWofEsLByVF5GLWOaxRZM9l5YFa7RHJU8s08g==}
     engines: {node: '>=22.12.0'}
@@ -4717,6 +4750,10 @@ packages:
 
   '@santi020k/lumen-elements@6.0.0':
     resolution: {integrity: sha512-hRXhZRWq96rBulVYoOo+F8+KJQ79rgXwW0eoPbY0uf+NHUW4g263Qu9zQfKdtHTDkEMhJCgOKrgu1pVXzApB1A==}
+    engines: {node: '>=22.12.0'}
+
+  '@santi020k/lumen-elements@7.0.0':
+    resolution: {integrity: sha512-i5hOJWD5bK/Ud8KbAH781V0g+f15D1uUkah0cN0MRvVJqeSHCX8evXsigf5VlvF+ZaZJu98ujnpg9rgi5spoFA==}
     engines: {node: '>=22.12.0'}
 
   '@santi020k/lumen-react@4.3.0':
@@ -4745,6 +4782,16 @@ packages:
     engines: {node: '>=22.12.0'}
     peerDependencies:
       motion: ^14.0.0
+      react: '>=19'
+    peerDependenciesMeta:
+      motion:
+        optional: true
+
+  '@santi020k/lumen-react@7.0.0':
+    resolution: {integrity: sha512-GCb/i4jtOTJrkmR62Dr+W/IHh/hJt8E82QNR3611UcUgvnH0k9vZ8fbiIfQPhVQFbjUSkM73Rfj2DyIO7CgyPg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      motion: ^14.0.0 || ^15.0.0
       react: '>=19'
     peerDependenciesMeta:
       motion:
@@ -13830,6 +13877,14 @@ snapshots:
     transitivePeerDependencies:
       - '@rive-app/canvas'
 
+  '@santi020k/lumen-astro@7.0.0(@rive-app/canvas@2.61.0)(astro@7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+    dependencies:
+      '@santi020k/lumen-core': 7.0.0(@rive-app/canvas@2.61.0)
+      astro: 7.5.3(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
+      uqr: 0.1.3
+    transitivePeerDependencies:
+      - '@rive-app/canvas'
+
   '@santi020k/lumen-core@4.4.0(@rive-app/canvas@2.61.0)':
     dependencies:
       '@lucide/icons': 1.94.0
@@ -13851,6 +13906,12 @@ snapshots:
     optionalDependencies:
       '@rive-app/canvas': 2.61.0
 
+  '@santi020k/lumen-core@7.0.0(@rive-app/canvas@2.61.0)':
+    dependencies:
+      libphonenumber-js: 1.13.19
+    optionalDependencies:
+      '@rive-app/canvas': 2.61.0
+
   '@santi020k/lumen-elements@4.3.0(@rive-app/canvas@2.61.0)(react@19.3.1)':
     dependencies:
       '@santi020k/lumen': 4.4.0(@rive-app/canvas@2.61.0)(react@19.3.1)
@@ -13868,6 +13929,12 @@ snapshots:
   '@santi020k/lumen-elements@6.0.0(@rive-app/canvas@2.61.0)':
     dependencies:
       '@santi020k/lumen-core': 6.0.0(@rive-app/canvas@2.61.0)
+    transitivePeerDependencies:
+      - '@rive-app/canvas'
+
+  '@santi020k/lumen-elements@7.0.0(@rive-app/canvas@2.61.0)':
+    dependencies:
+      '@santi020k/lumen-core': 7.0.0(@rive-app/canvas@2.61.0)
     transitivePeerDependencies:
       - '@rive-app/canvas'
 
@@ -13897,6 +13964,17 @@ snapshots:
   '@santi020k/lumen-react@6.0.0(@rive-app/canvas@2.61.0)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@santi020k/lumen-core': 6.0.0(@rive-app/canvas@2.61.0)
+      '@tanstack/react-table': 9.3.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+      uqr: 0.1.3
+    transitivePeerDependencies:
+      - '@rive-app/canvas'
+      - '@types/react'
+      - react-dom
+
+  '@santi020k/lumen-react@7.0.0(@rive-app/canvas@2.61.0)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@santi020k/lumen-core': 7.0.0(@rive-app/canvas@2.61.0)
       '@tanstack/react-table': 9.3.1(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       uqr: 0.1.3

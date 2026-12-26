@@ -6,19 +6,25 @@ import test from 'node:test'
 import { webConsumerAdapters } from './verify-web-consumers.mjs'
 
 for (const platform of ['react', 'elements']) {
-  test(`${platform} verifies the v7 contract against its exact workspace adapter`, async () => {
-    const adapters = await webConsumerAdapters(platform, '7.0.0')
+  test(`${platform} verifies each v7 contract against its exact adapter`, async () => {
+    for (const version of ['7.1.0', '7.0.0']) {
+      const adapters = await webConsumerAdapters(platform, version)
 
-    assert.deepEqual(
-      adapters.map(({ scope, version }) => ({ scope, version })),
-      [{ scope: 'workspace', version: '7.0.0' }]
-    )
+      assert.deepEqual(
+        adapters.map(item => ({ scope: item.scope, version: item.version })),
+        [{ scope: version === '7.1.0' ? 'workspace' : 'baseline', version }]
+      )
 
-    const installed = JSON.parse(await readFile(join(adapters[0].adapter, 'package.json'), 'utf8'))
+      const installed = JSON.parse(await readFile(join(adapters[0].adapter, 'package.json'), 'utf8'))
 
-    assert.equal(installed.name, `@santi020k/lumen-${platform}`)
+      assert.equal(installed.name, `@santi020k/lumen-${platform}`)
 
-    assert.equal(installed.version, '7.0.0')
+      assert.equal(installed.version, version)
+    }
+  })
+
+  test(`${platform} rejects unknown v7 export targets`, async () => {
+    await assert.rejects(webConsumerAdapters(platform, '7.0.1'), /Unsupported Lumen export target/u)
   })
 
   test(`${platform} compiles each retained v6 selection against its published baseline`, async () => {

@@ -123,11 +123,12 @@ vi.mock('react-native-svg', () => {
   return { Path: shape('Path'), Svg: shape('Svg') }
 })
 
+// Like the real LumenButton, the mock renders its label inside a Text host, which React Native requires.
 vi.mock('./foundation-primitives.js', () => ({
   LumenButton: ({ children, ref, ...props }: Props): ReactElement => {
     useImperativeHandle(ref, () => ({ focus: native.focus }))
 
-    return createElement('LumenButton', props, children)
+    return createElement('LumenButton', props, createElement('Text', null, children))
   }
 }))
 

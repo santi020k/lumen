@@ -81,7 +81,7 @@ for (const [label, extension, previous] of [
     await panel.getByRole('option', { name: label, exact: true }).click()
     await expect(panel.getByRole('tablist')).toHaveCount(0)
     const versionPicker = panel.getByRole('combobox', { name: 'Target version' })
-    await expect(versionPicker).toHaveText('7.0.0')
+    await expect(versionPicker).toHaveText('7.1.0')
     await expect(panel.getByRole('combobox', { name: 'Project appearance' })).toHaveCount(0)
     await panel.getByRole('button', { name: 'Inspect selection' }).click()
     await panel.getByRole('button', { name: 'Open handoff' }).click()
@@ -90,16 +90,19 @@ for (const [label, extension, previous] of [
     await panel.getByRole('button', { name: 'Save starter' }).click()
     expect((await download).suggestedFilename()).toBe(`LumenSelection.${extension}`)
     await panel.getByRole('tab', { name: 'AI handoff' }).click()
-    await expect(panel.getByRole('tabpanel')).toContainText('7.0.0')
-    await panel.getByRole('button', { name: 'Back to review' }).click()
-    await panel.getByRole('button', { name: 'Back to setup' }).click()
-    await versionPicker.click()
-    await panel.getByRole('option', { name: previous, exact: true }).click()
-    await expect(versionPicker).toHaveText(previous)
-    await panel.getByRole('button', { name: 'Inspect selection' }).click()
-    await panel.getByRole('button', { name: 'Open handoff' }).click()
-    await panel.getByRole('tab', { name: 'AI handoff' }).click()
-    await expect(panel.getByRole('tabpanel')).toContainText(previous)
+    await expect(panel.getByRole('tabpanel')).toContainText('7.1.0')
+    // The retained 7.0.0 contract and the oldest native contract stay selectable.
+    for (const version of ['7.0.0', previous]) {
+      await panel.getByRole('button', { name: 'Back to review' }).click()
+      await panel.getByRole('button', { name: 'Back to setup' }).click()
+      await versionPicker.click()
+      await panel.getByRole('option', { name: version, exact: true }).click()
+      await expect(versionPicker).toHaveText(version)
+      await panel.getByRole('button', { name: 'Inspect selection' }).click()
+      await panel.getByRole('button', { name: 'Open handoff' }).click()
+      await panel.getByRole('tab', { name: 'AI handoff' }).click()
+      await expect(panel.getByRole('tabpanel')).toContainText(version)
+    }
     expect(errors).toEqual([])
   })
 
@@ -195,7 +198,7 @@ test('keeps the handoff available for an unsupported design and resets on a new 
           type: 'result',
           result: {
             target: 'astro',
-            lumenVersion: '7.0.0',
+            lumenVersion: '7.1.0',
             selectionName: 'Artwork',
             code: '',
             layout: 'Setup',

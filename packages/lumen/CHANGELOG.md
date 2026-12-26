@@ -104,6 +104,8 @@
 
 ### Patch Changes
 
+- Keep the published 7.0.0 package versions available for consumer audits and rollouts with the 7.1 CLI.
+
 - Remove the bottom margin under the last block of a `Callout` inside `Prose` and `Typography`, so its padding is even in every stylesheet order.
 
 - Stop `lumen doctor` from reporting `astro-runtime-missing` on sites whose layout uses `SiteDocument` from `@santi020k/site`, which mounts `UIPrimitives` itself. A second `<UIPrimitives />` beside it or in a route below it is reported as a duplicate.

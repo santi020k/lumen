@@ -215,8 +215,8 @@ test('audits nested token overrides once below recognized and unsupported instan
 describe('versioned Astro exports', () => {
   it('defaults to the v7 contract and still asks the agent to check the installed version', () => {
     const result = analyzeSelection(componentNode('Button', { Label: 'Continue', Variant: 'Default', Size: 'Default' }))
-    expect(defaultTarget.version).toBe('7.0.0')
-    expect(result.lumenVersion).toBe('7.0.0')
+    expect(defaultTarget.version).toBe('7.1.0')
+    expect(result.lumenVersion).toBe('7.1.0')
     expect(result.handoff).not.toContain('release candidate')
     expect(result.handoff).toContain('Check the exact installed version first.')
     expect(result.handoff).toContain('Each Astro component loads its CSS')
@@ -258,6 +258,21 @@ describe('versioned Astro exports', () => {
       }
     }
     expect(layoutFor({ version: '6.0.0', appearance: 'project' }, true)).toContain('/styles/effects/glass.css')
+  })
+
+  it('exports the Lumen 7.1 Dots theme import and preset with a starting mode', () => {
+    for (const platform of ['astro', 'react', 'elements'] as const) {
+      const result = analyzeSelection(componentNode('Card'), {
+        platform,
+        version: '7.1.0',
+        appearance: 'dots',
+        scheme: 'dark'
+      })
+      expect(result.lumenVersion).toBe('7.1.0')
+      expect(result.layout).toContain(`@santi020k/lumen-${platform}/styles/themes/dots.css`)
+      expect(result.layout).toContain(platform === 'astro' ? 'data-lumen-preset="dots"' : '"dots"')
+      expect(result.layout).toContain('data-theme="dark"')
+    }
   })
 
   it('exports the v6 Studio theme and keeps the Lumen 5 Studio preset on older contracts', () => {
@@ -461,6 +476,22 @@ describe('versioned Astro exports', () => {
       'signal',
       'studio',
       'aura',
+      'glass',
+      'santi020k',
+      'santi020k-mono'
+    ])
+    expect(appearancesFor('7.1.0').map(option => option.value)).toEqual([
+      'project',
+      'lumen',
+      'paper',
+      'classic',
+      'luminous',
+      'voltage',
+      'signal',
+      'studio',
+      'mono',
+      'aura',
+      'dots',
       'glass',
       'santi020k',
       'santi020k-mono'
