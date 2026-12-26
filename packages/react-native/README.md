@@ -860,10 +860,10 @@ a deep teal brand, a 10pt base radius and Montserrat with 700 headings. Classic 
 rounded controls, token depth and comfortable density. Register its bundled Montserrat font as
 described below and opt in with `fonts="bundled"`; otherwise it keeps the system font.
 
-### Luminous, Voltage, Signal, Studio and Aura
+### Luminous, Voltage, Signal, Studio, Aura and Dots
 
-Import `luminousTheme`, `voltageTheme`, `signalTheme`, `studioTheme` and `auraTheme` from
-`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio`, `/themes/mono` and `/themes/aura`. Each one
+Import `luminousTheme`, `voltageTheme`, `signalTheme`, `studioTheme`, `monoTheme`, `auraTheme` and `dotsTheme` from
+`/themes/luminous`, `/themes/voltage`, `/themes/signal`, `/themes/studio`, `/themes/mono`, `/themes/aura` and `/themes/dots`. Each one
 also carries typography, control shape, depth, outline width and density:
 
 | Theme    | Font                              | Actions                        | Depth                       | Density     |
@@ -873,6 +873,7 @@ also carries typography, control shape, depth, outline width and density:
 | Signal   | Bricolage Grotesque, 800 headings | Outlined with an offset shadow | Hard offset, 1.5pt outlines | Comfortable |
 | Studio   | Inter, 600 headings               | Rounded, ink fill              | Hairline rings, flat cards  | Compact     |
 | Aura     | Geist, 600 headings               | Rounded, brand gradient fill   | Brand-tinted glow           | Comfortable |
+| Dots     | Geist, 600 headings               | Pill, orange actions           | Ring                        | Comfortable |
 
 Studio is a dense, quiet theme for pro tools. It uses pure grays and sets `brandSolid` to the ink
 color, so primary actions fill with ink. One blue, shared by `brand` and `chartBrand`, marks links,

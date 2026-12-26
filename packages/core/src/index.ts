@@ -322,6 +322,7 @@ export * from './dot-globe-model.js'
 export * from './dot-image-options.js'
 export * from './dot-options.js'
 export * from './dot-progress-model.js'
+export * from './dot-snapshot.js'
 export * from './dot-status.js'
 export * from './dot-veil-options.js'
 export * from './dot-wave-options.js'
@@ -1210,6 +1211,7 @@ export {
   normalizeLumenThemeTransition,
   runLumenThemeDots
 } from './theme-transition.js'
+export { bindLumenThread, type LumenThreadMotion, type LumenThreadVariant } from './thread.js'
 export {
   createLumenTimerController,
   createLumenTimerFormatter,

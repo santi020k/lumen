@@ -1,5 +1,5 @@
 ---
-import { Badge, ButtonLink, Card, Icon } from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, Card, DotPageTransition, Icon } from '@santi020k/lumen-astro'
 
 import SiteDotArt from '../../components/SiteDotArt.astro'
 import { guideDestinations } from '../../data/guides'
@@ -14,7 +14,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
     <header class="guides-hero">
       <SiteDotArt pattern="wave" />
       <div>
-        <Badge variant="outline">Practical guides</Badge>
+        <DotPageTransition class="route-word" data-route-word data-sweep="across" text="Guides" />
         <h1>What do you want to build?</h1>
         <p>
           Build a settings screen, publish an article, or start an Astro project. Each guide
@@ -95,7 +95,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
     max-width: 14ch;
     margin-top: 1rem;
     color: hsl(var(--ink));
-    font-size: clamp(2.5rem, 7vw, 5rem);
+    font-size: clamp(1.9rem, 4vw, 3rem);
     font-weight: 740;
     letter-spacing: -0.05em;
     line-height: 1.04;

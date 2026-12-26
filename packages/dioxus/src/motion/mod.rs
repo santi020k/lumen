@@ -1,14 +1,15 @@
 //! Motion, brand, and decoration: `DotCursor`, `DotMorph`, `DotText`,
+//! `DotCounter`, `DotDissolve`, `DotMagnet`, `DotPageTransition`, `DotPoster`, `DotReadingProgress`, `DotReveal`, `DotScramble`, `DotTicker`, `DotTypography`,
 //! `DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`, `DotTrail`, `DotTransition`,
 //! `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`,
-//! `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`,
+//! `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `Thread`, `MotionToggle`,
 //! `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`, `ViewProgress`,
 //! `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`,
 //! `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
 //!
 //! These components share classes, data attributes, and CSS properties with
 //! `@santi020k/lumen-react`. Behavior that needs browser observers (scroll reveals, counting
-//! numbers, list motion and dot canvases) runs on web and webviews. Dioxus Native shows the final state.
+//! numbers, list motion, dot canvases and thread lines) runs on web and webviews. Dioxus Native shows the final state.
 
 mod animated_number;
 mod decoration;
@@ -35,6 +36,7 @@ mod scroll;
 mod shared;
 mod split_text;
 mod text_roll;
+mod thread;
 mod transition;
 
 pub(crate) use dot_canvas::{DotCanvas, use_dot_canvas};
@@ -64,11 +66,15 @@ pub use dot_status::{
 pub use dot_wave::{DotWave, DotWaveLabels, DotWavePreload, DotWaveProps};
 pub use dots::{
     DotBorder, DotBorderProps, DotBurst, DotBurstProps, DotConstellation, DotConstellationProps,
-    DotCursor, DotCursorProps, DotDensity, DotDrawing, DotDrawingProps, DotField, DotFieldPattern,
-    DotFieldProps, DotMorph, DotMorphProps, DotScroll, DotScrollProps, DotShape, DotShapeProps,
-    DotSpectrum, DotSpectrumProps, DotSurface, DotSurfaceProps, DotSurfaceStatus, DotText,
-    DotTextProps, DotTextReveal, DotTone, DotTrail, DotTrailProps, DotTransition,
-    DotTransitionProps, DotVeil, DotVeilLabels, DotVeilProps,
+    DotCounter, DotCounterProps, DotCursor, DotCursorProps, DotDensity, DotDissolve,
+    DotDissolveProps, DotDrawing, DotDrawingProps, DotField, DotFieldPattern, DotFieldProps,
+    DotMagnet, DotMagnetProps, DotMorph, DotMorphProps, DotPageTransition, DotPageTransitionProps,
+    DotPoster, DotPosterProps, DotReadingProgress, DotReadingProgressProps, DotReveal,
+    DotRevealProps, DotScramble, DotScrambleProps, DotScroll, DotScrollProps, DotShape,
+    DotShapeProps, DotSpectrum, DotSpectrumProps, DotSurface, DotSurfaceProps, DotSurfaceStatus,
+    DotText, DotTextProps, DotTextReveal, DotTicker, DotTickerProps, DotTone, DotTrail,
+    DotTrailProps, DotTransition, DotTransitionProps, DotTypography, DotTypographyProps, DotVeil,
+    DotVeilLabels, DotVeilProps,
 };
 pub use effects::{
     MotionGroup, MotionGroupDuration, MotionGroupProps, VisualEffect, VisualEffectProps,
@@ -91,3 +97,4 @@ pub use scroll::{Parallax, ParallaxProps, ViewProgress, ViewProgressProps, ViewP
 pub use shared::MotionDuration;
 pub use split_text::{SplitText, SplitTextBy, SplitTextElement, SplitTextProps, SplitTextTrigger};
 pub use text_roll::{TextRoll, TextRollMode, TextRollProps};
+pub use thread::{Thread, ThreadMotion, ThreadProps, ThreadVariant};

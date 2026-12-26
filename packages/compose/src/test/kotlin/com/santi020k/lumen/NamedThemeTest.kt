@@ -91,6 +91,14 @@ class NamedThemeTest {
 
     @Test
     fun newThemesCarryTheirTypographyShapeElevationAndDensity() {
+        val dots = LumenNamedThemes.Dots
+        assertEquals("Geist", dots.typography?.family)
+        assertEquals(LumenThemeRadii(8f, 14f, 22f), dots.radii)
+        assertEquals(LumenThemeElevation.Ring, dots.elevation)
+        assertEquals(CircleShape, lumenActionShape(dots))
+        assertEquals(Color(0xFFBE4804), dots.values(false).colors.brandSolid)
+        assertEquals(Color(0xFFFF8B33), dots.values(true).colors.brandSolid)
+
         val luminous = LumenNamedThemes.Luminous
         assertEquals("Manrope", luminous.typography?.family)
         assertEquals(700, luminous.typography?.headingWeight)

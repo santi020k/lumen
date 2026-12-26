@@ -1,6 +1,9 @@
+import { dotDetailWeight } from './dot-clock.js'
 import { bindDotConstellation } from './dot-constellation.js'
 import { bindDotDrawing } from './dot-drawing.js'
 import { createDotLayer, type DotFrame, type DotScene } from './dot-engine.js'
+import { bindDotLettering } from './dot-lettering.js'
+import { bindDotPoster, bindDotReading, bindDotSurfaceEffect } from './dot-scenes.js'
 import { getLumenWorkflowTiming, isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
 const turn = 2 * Math.PI
@@ -146,7 +149,7 @@ const bindSpectrum = (root: HTMLElement) => {
 
   const layer = createDotLayer(root, {
     layout: idle,
-    draw: ({ color, elapsed, height, still, width }, batch) => {
+    draw: ({ color, detail, elapsed, height, still, width }, batch) => {
       const columns = Math.min(156, Math.max(24, Math.round(width / 7)))
       const rows = Math.min(28, Math.max(8, Math.round(height / 13)))
       const tones = [color('ui-dot-tone'), color('accent'), color('success')]
@@ -154,19 +157,31 @@ const bindSpectrum = (root: HTMLElement) => {
 
       time = still ? 0 : time + elapsed * rate
 
+      // Eleven mixes per gradient half, built once per frame instead of once per dot.
+      const mixes = [0, 1].map(index =>
+        Array.from(
+          { length: 11 },
+          (_, step) => `color-mix(in srgb, ${tones[index + 1]} ${step * 10}%, ${tones[index]})`
+        )
+      )
+
       for (let col = 0; col < columns; col++) {
         const x = col / (columns - 1)
 
         for (let row = 0; row < rows; row++) {
+          // A slow device draws a sparser ribbon with the same shape and colors.
+          const keep = dotDetailWeight(detail, col * rows + row)
+
+          if (keep === 0) continue
+
           const v = row / (rows - 1)
           const phase = x * turn * 1.26 + v * 2.8 - time
           const y = 0.5 + Math.sin(phase) * 0.21 + Math.cos(phase * 0.68 + time) * 0.09 + (v - 0.5) * 0.32
           const stop = (x + 0.15 * Math.sin(phase)) * 2
           const index = Math.min(1, Math.floor(Math.max(0, stop)))
-          const weight = Math.round(clamp(stop - index) * 10) * 10
-          const paint = `color-mix(in srgb, ${tones[index + 1]} ${weight}%, ${tones[index]})`
+          const paint = mixes[index]?.[Math.round(clamp(stop - index) * 10)] ?? tones[0] ?? ''
 
-          batch.add(paint, 0.34 + v * 0.64, 4 + x * (width - 8), y * height, 0.85 + v * 1.7)
+          batch.add(paint, (0.34 + v * 0.64) * keep, 4 + x * (width - 8), y * height, 0.85 + v * 1.7)
         }
       }
       return 'drift'
@@ -312,6 +327,20 @@ const bindTransition = (root: HTMLElement) => {
 /** Shared lazy entry for the studio primitives. Each root only binds its own behavior. */
 export const bindLumenDotEffect = (root: HTMLElement): (() => void) => {
   switch (root.dataset.slot) {
+    case 'dot-counter':
+    case 'dot-magnet':
+    case 'dot-page-transition':
+    case 'dot-scramble':
+    case 'dot-ticker':
+    case 'dot-typography':
+      return bindDotLettering(root)
+    case 'dot-reading-progress':
+      return bindDotReading(root)
+    case 'dot-poster':
+      return bindDotPoster(root)
+    case 'dot-dissolve':
+    case 'dot-reveal':
+      return bindDotSurfaceEffect(root, root.dataset.slot === 'dot-dissolve')
     case 'dot-border':
       return bindAction(root, true)
     case 'dot-burst':

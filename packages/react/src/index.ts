@@ -34,16 +34,36 @@ export {
   type DotBurstProps,
   DotConstellation,
   type DotConstellationProps,
+  DotCounter,
+  type DotCounterProps,
+  DotDissolve,
+  type DotDissolveProps,
   DotDrawing,
   type DotDrawingProps,
+  DotMagnet,
+  type DotMagnetProps,
+  DotPageTransition,
+  type DotPageTransitionProps,
+  DotPoster,
+  type DotPosterProps,
+  DotReadingProgress,
+  type DotReadingProgressProps,
+  DotReveal,
+  type DotRevealProps,
+  DotScramble,
+  type DotScrambleProps,
   DotScroll,
   type DotScrollProps,
   DotSpectrum,
   type DotSpectrumProps,
+  DotTicker,
+  type DotTickerProps,
   DotTrail,
   type DotTrailProps,
   DotTransition,
-  type DotTransitionProps
+  type DotTransitionProps,
+  DotTypography,
+  type DotTypographyProps
 } from './dot-effects.js'
 export {
   DotChart,
@@ -116,6 +136,7 @@ export * from './terminal.js'
 export * from './testimonial.js'
 export * from './text-roll.js'
 export { ThemeScript, type ThemeScriptProps } from './theme-script.js'
+export { Thread, type ThreadProps } from './thread.js'
 export { Timer, type TimerProps } from './timer.js'
 export { ToastProvider } from './toast-provider.js'
 export * from './use-motion-toggle.js'

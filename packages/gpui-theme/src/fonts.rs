@@ -12,7 +12,7 @@ pub const fn font_for_preset(preset: LumenPreset) -> LumenFontFace {
         LumenPreset::Luminous => MANROPE,
         LumenPreset::Signal => BRICOLAGE_GROTESQUE,
         LumenPreset::Classic => MONTSERRAT,
-        LumenPreset::Aura => GEIST,
+        LumenPreset::Aura | LumenPreset::Dots => GEIST,
         LumenPreset::Mono => JETBRAINS_MONO,
         LumenPreset::Default | LumenPreset::Studio | LumenPreset::Paper | LumenPreset::Voltage => {
             INTER

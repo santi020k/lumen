@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import '../styles/foundation.css'
+import '../styles/components/dot-poster.css'
+import { type LumenDotTone, resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Stable key for the composition. */
+  seed: string
+  /** Theme color of the dots. */
+  tone?: LumenDotTone
+}
+
+const { class: classProp = '', className = '', seed, tone = 'brand', ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-poster'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="dot-poster"
+  data-ui-dots="effect"
+  data-seed={seed}
+  data-tone={tone}
+  aria-hidden="true"
+  {...passthrough}
+></div>

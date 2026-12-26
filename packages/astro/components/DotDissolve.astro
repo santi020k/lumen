@@ -1,0 +1,24 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import '../styles/foundation.css'
+import '../styles/components/dot-dissolve.css'
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Change the key to replay the effect. */
+  phase?: string
+}
+
+const { class: classProp = '', className = '', phase, ...rest } = Astro.props
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-dissolve'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="dot-dissolve"
+  data-ui-dots="effect"
+  data-phase={phase}
+  {...passthrough}
+><slot /></div>

@@ -90,6 +90,16 @@ export default ({ h, L }) => ({
     paths:
       'M10 20H90V80H10ZM10 35H90M32 35V80M42 68L55 50L64 59L78 43|M31 7H69Q74 7 74 12V88Q74 93 69 93H31Q26 93 26 88V12Q26 7 31 7ZM40 14H60M42 86H58'
   }),
+  'dot-counter': h(L.DotCounter, { value: 280 }),
+  'dot-dissolve': h(L.DotDissolve, null, 'Explore'),
+  'dot-magnet': h(L.DotMagnet, { text: 'Lumen' }),
+  'dot-page-transition': h(L.DotPageTransition, { text: 'Guides', from: 'Docs' }),
+  'dot-poster': h(L.DotPoster, { seed: 'Aurora' }),
+  'dot-reading-progress': h(L.DotReadingProgress, null),
+  'dot-reveal': h(L.DotReveal, null, 'Explore'),
+  'dot-scramble': h(L.DotScramble, { text: 'Hello' }),
+  'dot-ticker': h(L.DotTicker, { text: 'Design · Build · Share ·' }),
+  'dot-typography': h(L.DotTypography, { text: 'Hello world' }),
   'dot-spectrum': h(L.DotSpectrum, { speed: 1.5 }),
   'dot-trail': h(L.DotTrail, { path: 'M4 73C19 73 17 15 40 24S56 94 78 52L96 19' }),
   'dot-transition': h(L.DotTransition, null, 'Explore'),
@@ -316,6 +326,16 @@ export default ({ h, L }) => ({
     text: 'Hi'
   }),
   'text-roll-line': h(L.TextRoll, { text: 'Read more' }),
+  'thread-dashed': h(L.Thread, { from: 'source', to: 'target', variant: 'dashed' }),
+  'thread-default': h(L.Thread, { from: 'save', to: 'saved' }),
+  'thread-options': h(L.Thread, {
+    className: 'extra',
+    from: 'plan "a"',
+    motion: 'flow',
+    to: 'plan <b>',
+    variant: 'glow'
+  }),
+  'thread-still': h(L.Thread, { from: 'source', motion: 'none', to: 'target', variant: 'dotted' }),
   'view-progress-default': h(L.ViewProgress, null, 'Bar'),
   'view-progress-exit': h(L.ViewProgress, { className: 'extra', range: 'exit' }, 'Bar'),
   'visual-effect-default': h(L.VisualEffect, null, 'Hero'),

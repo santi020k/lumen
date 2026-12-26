@@ -147,6 +147,32 @@ Keep the action and its result independent of motion. The label and actual progr
 at once. Reduced motion skips the waves and moves the indicator directly to the selected tab.
 Dioxus Native keeps the controls usable without the browser effects.
 
+## Threads
+
+Use a `Thread` to show how an action relates to another part of the page. Place it beside both
+endpoints in a positioned container. Pass their unique IDs without a leading `#`.
+
+```astro
+<div style="position: relative; display: flex; justify-content: space-between">
+  <Button id="save">Save to favorites</Button>
+  <Thread from="save" to="saved" variant="dotted" />
+  <Badge id="saved" role="status">Favorites 3</Badge>
+</div>
+```
+
+The line follows the controls through scrolling and resizing. It disappears if an endpoint is
+missing or hidden. `variant` takes `solid`, `dotted`, `dashed` or `glow`. The default `motion="pulse"`
+sends a signal when the source is activated, including with a keyboard. A pulse shows the direction
+of the action. The application still updates the count and announces whether the save succeeded.
+
+Set `motion="none"` for a static line or `motion="flow"` for a continuous signal between workflow
+steps. Provide a [pause control](#pause-motion) for continuous movement. Reduced motion keeps
+only the line. The entire effect is decorative, so make the relationship clear without the drawing.
+
+React accepts the same props. Elements uses
+`<lumen-thread from="save" to="saved" variant="dotted"></lumen-thread>`. With granular styles, import
+`styles/components/thread.css` alongside the foundation. Use [DotTrail](#interactive-dots) for a fixed route.
+
 ## Visual effects
 
 `VisualEffect` supports `mesh`, `aurora`, `spotlight`, `grain`, `border`, `draw`, and `depth`.
@@ -161,7 +187,7 @@ and resets on pointer leave. Forced colors hide decoration while retaining the c
 
 ## Dots
 
-Twenty-two components share a dot motif. On the web, all but `DotStatus` and `DotTransition`
+Thirty-two components share a dot motif. On the web, all but `DotStatus`, `DotTransition`, `DotReveal` and `DotDissolve`
 draw on a canvas that loads after the page, stops off
 screen and in hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced
 colors, each one shows its text, its content, a plain shape or a native control instead.
@@ -169,12 +195,30 @@ colors, each one shows its text, its content, a plain shape or a native control 
 Astro runs them through `UIPrimitives`. React and Elements load the drawing code on demand from
 `@santi020k/lumen-core/dots`. Use one large drawing per view.
 
-Dioxus has all twenty-two. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
+Dioxus has all thirty-two. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
 `DotStatus` and `DotShape`. See [native dots](native-components.md#dots) for what differs on each
 platform.
 
 On the web, set `--ui-dot-tone` to an HSL channel triple, such as `262 83% 58%`, to use a color
 outside the `brand`, `accent` and `neutral` tones.
+
+### Dotted lettering and artwork
+
+- `DotTypography text` draws the words in the current typeface and follows the line breaks.
+  Set `--ui-dot-type-size` on the root to size the sample. Changing the text reforms the letters.
+- `DotScramble` resolves a short word from scattered dots. `DotMagnet` draws dots toward the
+  pointer and scatters them when pressed. Keep important actions on a link or button.
+- `DotPageTransition text="Guides" from="Docs"` starts from the previous heading. It leaves
+  navigation, focus, scroll position and history to the router.
+- `DotCounter value` draws a number. `DotTicker text` moves a line at the given `speed`
+  (0.25 to 2). Give moving displays a nearby `MotionToggle`. Keep the names available as text.
+- `DotPoster seed` gives each article a repeatable design. Use a stable key such as a slug.
+  `DotReadingProgress target` takes an element ID without a hash and follows that section. Omit
+  `target` to follow the entire document.
+- Wrap a preview in `DotReveal` to bring it into view through dots, or in `DotDissolve` to break
+  it into dots on hover or focus. Change `phase` to replay the reveal. The content stays in place.
+- `DotDrawing` uses a square grid. Add `data-dot-stretch` to spread the same 36 by 36 cells across
+  a rectangular drawing surface.
 
 ### Dot text, changing marks and pointer trails
 
@@ -190,8 +234,17 @@ ignores touch and reduced motion, and never takes clicks from the content undern
 ### Interactive dots
 
 [Dot Studio](https://lumen.santi020k.com/dots) previews patterns, words, drawings and SVG silhouettes.
-SVG files stay on the device. Sharing a preset copies a link with the text or a 36 × 36 grid of
-cells in the fragment. Only share a link if you want its recipient to see that content.
+Choose **Add scene** to duplicate the current scene and edit its source. Each of the six possible
+scenes has its own fade, wipe or zoom and transition duration. **Play** runs the sequence once.
+With reduced motion or motion paused, **Next** advances one scene at a time. Copying code uses the selected scene. Sharing a
+preset includes all scenes, including their text and 36 × 36 drawing grids, in the URL fragment.
+The original SVG file stays on the device.
+
+**PNG** captures the visible frame. If the canvas has stopped drawing off screen, it saves a
+settled frame instead. **SVG** exports a transparent vector, **Social card** renders a 1200 × 630
+PNG on the dark stage, and **Print** prints the selected scene. Text in a static SVG uses a system
+font, so its letter shapes can vary. Decorative fields and ribbons thin out when rendering
+slows down. The pause setting restores full detail. Data drawings keep every item.
 
 - Wrap an action in `DotBorder` for hover and focus or `DotBurst` for activation. Keep the
   action's own focus and success feedback.

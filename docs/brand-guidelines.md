@@ -63,7 +63,7 @@ Lumen Classic is the opt-in previous identity: warm paper, deep cyan/teal action
 and 6/10/12px corners. Use `data-lumen-preset="classic"` to retain that appearance.
 
 These are the default foundations, not a docs-only preset. The same semantic palette and font
-mapping reach the web and native adapters. Paper, Luminous, Voltage, Signal, Classic, Studio, Aura
+mapping reach the web and native adapters. Paper, Luminous, Voltage, Signal, Classic, Studio, Aura, Dots
 and the santi020k themes retain their separate identities. Product colors come from generated palettes
 rather than new color-only themes; see [custom palettes](appearance-presets.md#custom-palettes).
 The docs shell follows the selected Lumen typography; santi020k modes retain Theme 4 typography.

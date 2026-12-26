@@ -74,6 +74,8 @@ pub enum LumenPreset {
     /// filled brand surfaces, brand-tinted glow elevation, and Geist type. A renderer that
     /// cannot draw the gradient shows the solid brand color.
     Aura,
+    /// Porcelain and near-black surfaces, orange actions and pill controls.
+    Dots,
 }
 
 impl LumenPreset {
@@ -89,6 +91,7 @@ impl LumenPreset {
             Self::Studio => "studio",
             Self::Mono => "mono",
             Self::Aura => "aura",
+            Self::Dots => "dots",
         }
     }
 }
@@ -172,6 +175,20 @@ mod tests {
         assert_eq!(LumenPreset::Studio.as_str(), "studio");
         assert_eq!(LumenPreset::Mono.as_str(), "mono");
         assert_eq!(LumenPreset::Aura.as_str(), "aura");
+        assert_eq!(LumenPreset::Dots.as_str(), "dots");
+    }
+
+    #[test]
+    fn dots_includes_both_schemes() {
+        let css = crate::LUMEN_CSS;
+        assert!(css.contains(r#"[data-lumen-preset="dots"]"#));
+        for scheme in [LumenScheme::Light, LumenScheme::Dark] {
+            let html = dioxus_ssr::render_element(rsx! {
+                LumenTheme { scheme, preset: LumenPreset::Dots, "Sync" }
+            });
+            assert!(html.contains(r#"data-lumen-preset="dots""#), "{html}");
+            assert!(html.contains(&format!(r#"data-lumen-scheme="{}""#, scheme.as_str())));
+        }
     }
 
     #[test]

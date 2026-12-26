@@ -42,6 +42,7 @@ const measurements = [
   // The budgets keep about 5% headroom over the December 2026 sizes.
   // The binder has one loader for each drawing.
   { file: 'packages/core/dist/dots.js', gzip: 960, packageName: '@santi020k/lumen-core', raw: 2_700 },
+  { file: 'packages/core/dist/dot-clock.js', gzip: 1_850, packageName: '@santi020k/lumen-core', raw: 5_800 },
   { file: 'packages/core/dist/dot-engine.js', gzip: 3_200, packageName: '@santi020k/lumen-core', raw: 9_450 },
   { file: 'packages/core/dist/dot-model.js', gzip: 5_000, packageName: '@santi020k/lumen-core', raw: 14_600 },
   { file: 'packages/core/dist/dot-status-lattice.js', gzip: 950, packageName: '@santi020k/lumen-core', raw: 2_550 },

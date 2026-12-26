@@ -80,6 +80,13 @@ export const siteThemeFamilies = [
     colors: readingThemeColors('aura')
   },
   {
+    label: 'Dots',
+    value: 'dots',
+    preset: 'dots',
+    description: 'Orange actions, pill controls and a fine dot grid.',
+    colors: readingThemeColors('dots')
+  },
+  {
     label: 'Signal',
     value: 'signal',
     preset: 'signal',

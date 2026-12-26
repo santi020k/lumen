@@ -1,5 +1,15 @@
 ---
-import { Badge, ButtonLink, Card, Icon, Image, Link, VisuallyHidden } from '@santi020k/lumen-astro'
+import {
+  Badge,
+  ButtonLink,
+  Card,
+  DotPageTransition,
+  DotTicker,
+  Icon,
+  Image,
+  Link,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
 
 import NewsletterSignup from '../components/NewsletterSignup.astro'
 import SiteDotArt from '../components/SiteDotArt.astro'
@@ -51,7 +61,7 @@ const waysToJoin = [
       <SiteDotArt pattern="knot" />
       <div class="community-hero__inner">
         <div class="community-hero__copy">
-          <Badge variant="outline">The Lumen community</Badge>
+          <DotPageTransition class="route-word route-word--long" data-route-word data-sweep="center" text="Community" />
           <h1>Show what you built.</h1>
           <p>
             Share an app, report a rough edge, or suggest a missing component. Your experience
@@ -107,6 +117,7 @@ const waysToJoin = [
       </div>
     </section>
 
+    <DotTicker class="community-names" text={showcaseProjects.map(project => project.name).join('   ·   ')} speed={0.55} aria-hidden="true" />
     <section class="community-section" id="showcase" aria-labelledby="community-showcase-title">
       <header class="community-section__heading">
         <div>
@@ -270,7 +281,7 @@ const waysToJoin = [
     max-width: 12ch;
     margin-top: 1.25rem;
     color: hsl(var(--ink));
-    font-size: clamp(3.4rem, 7vw, 5.2rem);
+    font-size: clamp(2rem, 4vw, 3.25rem);
     font-weight: 740;
     letter-spacing: -0.05em;
     line-height: 1.04;

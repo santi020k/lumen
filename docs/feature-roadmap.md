@@ -111,7 +111,9 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### Lumen 7.1 dots
 
-Lumen 7.1 adds `DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`,
+Lumen 7.1 adds `DotTypography`, `DotScramble`, `DotTicker`, `DotCounter`, `DotMagnet`, `DotReveal`,
+`DotDissolve`, `DotPoster`, `DotReadingProgress`, `DotPageTransition`,
+`DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`,
 `DotTrail`, `DotTransition`, `DotCursor`, `DotText`, `DotMorph`, `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `DotImage`,
 `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`, `SeatMap`,
 `SecretValue dots`, `ThemeToggle transition="dots"`, and `WorldMap` with `animated="assemble"` and
@@ -147,6 +149,12 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
   `DotWave` to the native packages once an app needs one. Share the models in `packages/core/src`.
 - **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its
   stylesheets and the Dioxus port, and turn the `deprecated-particles` doctor notice into an error.
+
+### Lumen 7.1 threads
+
+[Thread](visual-interactions.md#threads) connects live controls in Astro, React, Elements and Dioxus.
+
+- **P2: Figma design.** Add Thread and its four stroke styles to the Lumen UI Library and record its key.
 
 ### Lumen 7.1 forms
 
