@@ -212,6 +212,30 @@ Follow the [recipe or component rule](../CONTRIBUTING.md#recipe-or-component) fo
   Respect [paused motion](visual-interactions.md#pause-motion) and system reduced motion. Compare
   English and Spanish in both themes on desktop and phone, and measure frame times on a phone.
 
+### Lumen 7.2 component and motion review
+
+Review every component and animation in each adapter that ships it. Start with the
+[December source inventory](archive/component-motion-2026-12.md) and refresh it for 7.2.
+Cover Astro, React, Elements, Dioxus, React Native, SwiftUI, Compose, ArkUI and both GPUI
+editions. Include standalone effects and the new 7.2 work above.
+
+- **P1. Check both directions.** Start with the nested “How to play” and “Trip rules” example.
+  Watch the body, indicator and surrounding rows together. Reverse the action mid-transition,
+  resize the content and repeat it quickly. Check presses and releases, selection, validation,
+  loading, overlays, list changes and navigation. Keep deliberate instant feedback.
+- **P1. Review the animations themselves.** Include icons, text, charts, dots, scroll effects,
+  route changes and continuous loops. Compare timing and easing against the motion tokens.
+  Capture intermediate frames on desktop and phone with motion enabled. Check light and dark
+  themes, long translations and large text. Measure frame times on devices.
+- **P1. Check accessibility.** Try each supported intensity, then change reduced motion or pause
+  during playback. Confirm that controls remain usable, hidden content leaves the focus order,
+  and assistive technology announces the result once. Check touch, pointer and keyboard input.
+
+Record the component or effect, adapter, interaction, expected behavior and evidence at the
+reviewed revision. Mark each result as verified, intentionally static, blocked or needing a fix.
+Track unresolved cases here and add a regression test for each fix. Reconcile the results with
+the live catalogs before closing the review.
+
 ### V6 rendered design follow-up
 
 The composition passes and default-foundation redesign implement curated visual directions, role-based materials, independent
