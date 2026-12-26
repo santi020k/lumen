@@ -169,6 +169,14 @@
       "types": "./dist/dots.d.ts",
       "import": "./dist/dots.js"
     },
+    "./liquid-button": {
+      "types": "./dist/liquid-button.d.ts",
+      "import": "./dist/liquid-button.js"
+    },
+    "./voice-recorder": {
+      "types": "./dist/voice-recorder.d.ts",
+      "import": "./dist/voice-recorder.js"
+    },
     "./motion-intensity": {
       "types": "./dist/motion-intensity.d.ts",
       "import": "./dist/motion-intensity.js"

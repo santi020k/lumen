@@ -616,6 +616,10 @@ its authentication service. See the [login and Auth integration reference](https
 
 ## Visual interactions and product blocks
 
+The [liquid interactions](https://lumen.santi020k.com/docs/motion-playground#liquid)
+on `Button`, `Tabs`, `Progress` and `DotTransition` are opt-in. Each takes `liquid` and
+respects reduced motion.
+
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
 

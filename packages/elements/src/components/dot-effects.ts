@@ -1,6 +1,7 @@
 import { normalizeLumenDotTone } from '@santi020k/lumen-core'
 
 import { type LumenElementConfig, setAttributeIfChanged } from '../element-base.js'
+import { syncLumenLiquid } from '../liquid.js'
 import { LumenDotElement, setDotData } from './dots.js'
 
 export const lumenDotBorderElementConfig = {
@@ -131,7 +132,7 @@ export class LumenDotTrailElement extends LumenDotElement {
 export const lumenDotTransitionElementConfig = {
   baseClassName: 'ui-dot-transition',
   defaults: { 'data-slot': 'dot-transition' },
-  observedAttributes: ['phase'],
+  observedAttributes: ['phase', 'liquid'],
   tagName: 'lumen-dot-transition'
 } as const satisfies LumenElementConfig
 
@@ -141,6 +142,9 @@ export class LumenDotTransitionElement extends LumenDotElement {
 
   protected override render(): void {
     setDotData(this, 'phase', this.getAttribute('phase') ?? undefined)
+
+    // The binder reads `data-ui-liquid` live, so a change needs no restart.
+    syncLumenLiquid(this)
   }
 }
 

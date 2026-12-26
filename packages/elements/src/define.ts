@@ -471,6 +471,10 @@ import {
   lumenVisualEffectElementConfig
 } from './components/visual-interactions.js'
 import {
+  LumenVoiceRecorderElement as GranularLumenVoiceRecorderElement,
+  lumenVoiceRecorderElementConfig
+} from './components/voice-recorder.js'
+import {
   LumenWorkspacePanelElement as GranularLumenWorkspacePanelElement,
   lumenWorkspacePanelElementConfig
 } from './components/workspace-panel.js'
@@ -527,6 +531,14 @@ import {
   type LumenElementConstructor,
   setAttributeIfChanged
 } from './element-base.js'
+import { syncLumenLiquid } from './liquid.js'
+import {
+  clearLumenLivingIcon,
+  hasLumenLivingIcon,
+  lumenLivingIconAttributes,
+  readLumenLivingIcon,
+  syncLumenLivingIcon
+} from './living-icon.js'
 import { lumenMotionDurationClasses, lumenRevealDistanceClasses } from './motion-classes.js'
 import {
   observedAttributeNames,
@@ -1070,6 +1082,7 @@ const elementConfigs = {
     defaults: { 'data-ui-input-otp': '', 'data-ui-input-otp-length': '6' },
     tagName: 'lumen-input-otp'
   },
+  VoiceRecorder: lumenVoiceRecorderElementConfig,
   SeatMap: lumenSeatMapElementConfig,
   NumberField: {
     baseClassName: 'ui-input ui-number-field',
@@ -1210,7 +1223,7 @@ const elementConfigs = {
       role: 'progressbar',
       value: '0'
     },
-    observedAttributes: ['value-label'],
+    observedAttributes: ['value-label', 'liquid'],
     tagName: 'lumen-progress'
   },
   Prose: {
@@ -1326,7 +1339,7 @@ const elementConfigs = {
     attributeClasses: glassAttributeClasses('ui-tabs--glass'),
     baseClassName: 'ui-tabs',
     defaults: { 'data-ui-tabs': '' },
-    observedAttributes: ['glass', 'indicator'],
+    observedAttributes: ['glass', 'indicator', 'liquid'],
     tagName: 'lumen-tabs'
   },
   TagGroup: {
@@ -4953,6 +4966,10 @@ class LumenListBoxBehaviorElement extends LumenElement {
 }
 
 class LumenIconBehaviorElement extends LumenElement {
+  static override get observedAttributes(): string[] {
+    return [...new Set([...observedAttributeNames, ...lumenLivingIconAttributes])]
+  }
+
   override connectedCallback() {
     super.connectedCallback()
 
@@ -4963,7 +4980,7 @@ class LumenIconBehaviorElement extends LumenElement {
     super.attributeChangedCallback(name, previous, value)
 
     // Server artwork belongs to the first name, even if its request is still pending.
-    if (name === 'name' && previous && previous !== value) this.replaceChildren()
+    if (name === 'name' && previous && previous !== value && !hasLumenLivingIcon(this)) this.replaceChildren()
 
     this.#renderIcon()
   }
@@ -4984,16 +5001,25 @@ class LumenIconBehaviorElement extends LumenElement {
   async #loadIcon(name: string) {
     await loadLumenIcon(name)
 
-    // An unknown name, or an icon that can't load, leaves the element empty.
-    if (this.getAttribute('name') === name) this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
+    // An unknown name, or an icon that can't load, leaves the element empty. A Living Icon owns the
+    // children once `living` is set.
+    if (this.getAttribute('name') === name && !hasLumenLivingIcon(this))
+      this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
   }
 
   #renderIcon() {
     const name = this.getAttribute('name')
     const label = this.getAttribute('label') ?? this.getAttribute('aria-label')
     const isDecorative = this.hasAttribute('decorative') || !label
+    const livingIcon = readLumenLivingIcon(this)
 
-    if (name) this.#showIcon(name)
+    if (livingIcon) {
+      syncLumenLivingIcon(this, livingIcon)
+    } else {
+      clearLumenLivingIcon(this)
+
+      if (name) this.#showIcon(name)
+    }
 
     if (isDecorative) {
       setAttributeIfChanged(this, 'aria-hidden', 'true')
@@ -5465,6 +5491,11 @@ class LumenDisclosureBehaviorElement extends LumenElement {
 }
 
 class LumenTabsBehaviorElement extends LumenElement {
+  // The behavior class factory supplies the shared attributes. Watch the tab options as well.
+  static override get observedAttributes(): string[] {
+    return [...new Set([...observedAttributeNames, ...elementConfigs.Tabs.observedAttributes])]
+  }
+
   private indicatorCleanup: (() => void) | undefined
   private abortController: AbortController | undefined
 
@@ -5499,13 +5530,17 @@ class LumenTabsBehaviorElement extends LumenElement {
   }
 
   private updateIndicator(): void {
+    // Liquid tabs imply the moving indicator. The binder watches `data-ui-liquid` and redraws the
+    // marker when it changes, so a bound indicator only stops when neither attribute asks for it.
+    // The marker attribute is written before binding so a first bind already reads the liquid motion.
+    const liquid = syncLumenLiquid(this)
+    const show = liquid || (this.hasAttribute('indicator') && this.getAttribute('indicator') !== 'false')
+
+    if (show === (this.indicatorCleanup !== undefined)) return
+
     this.indicatorCleanup?.()
 
-    this.indicatorCleanup = undefined
-
-    if (this.hasAttribute('indicator') && this.getAttribute('indicator') !== 'false') {
-      this.indicatorCleanup = bindLumenTabIndicator(this)
-    }
+    this.indicatorCleanup = show ? bindLumenTabIndicator(this) : undefined
   }
 
   #setupTabs(signal: AbortSignal): void {
@@ -8117,7 +8152,7 @@ class LumenFileUploadBehaviorElement extends LumenElement {
 class LumenProgressBehaviorElement extends LumenElement {
   static override config: LumenElementConfig = {
     ...elementConfigs.Progress,
-    observedAttributes: [...observedAttributeNames, 'show-value']
+    observedAttributes: [...observedAttributeNames, 'show-value', 'liquid']
   }
 
   /** The `aria-valuetext` this element set from `value-label`, so an authored value survives. */
@@ -8154,6 +8189,9 @@ class LumenProgressBehaviorElement extends LumenElement {
     this.setAttribute('aria-valuemax', String(max))
 
     this.setAttribute('aria-valuenow', String(value))
+
+    // The liquid fill is styled by CSS alone.
+    syncLumenLiquid(this)
 
     indicator.style.width = `${percentage}%`
 
@@ -12441,6 +12479,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DotVeil: GranularLumenDotVeilElement,
   DotWave: GranularLumenDotWaveElement,
   MotionToggle: GranularLumenMotionToggleElement,
+  VoiceRecorder: GranularLumenVoiceRecorderElement,
   SeatMap: GranularLumenSeatMapElement,
   ChoiceList: GranularLumenChoiceListElement,
   FieldGroup: GranularLumenFieldGroupElement,
@@ -12756,6 +12795,7 @@ export const LumenIconElement = elementClasses.Icon
 export const LumenInputElement = elementClasses.Input
 export const LumenInputGroupElement = elementClasses.InputGroup
 export const LumenInputOTPElement = elementClasses.InputOTP
+export const LumenVoiceRecorderElement = GranularLumenVoiceRecorderElement
 export const LumenSeatMapElement = GranularLumenSeatMapElement
 export const LumenNumberFieldElement = elementClasses.NumberField
 export const LumenItemElement = elementClasses.Item

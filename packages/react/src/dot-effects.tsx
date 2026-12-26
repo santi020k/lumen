@@ -222,12 +222,16 @@ export const DotTrail = ({ className, path, tone = 'brand', ...props }: DotTrail
 export interface DotTransitionProps extends ComponentPropsWithoutRef<'div'> {
   /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */
   phase?: string
+  /** Reveals through the liquid effect instead of the dot pattern. */
+  liquid?: boolean
 }
 
 /** Reveals updated content through an expanding pattern of dots. */
-export const DotTransition = ({ className, phase, ...props }: DotTransitionProps) => {
+export const DotTransition = ({ className, liquid = false, phase, ...props }: DotTransitionProps) => {
   const ref = useRef<HTMLDivElement>(null)
+  const isLiquid = liquid
 
+  // The binder reads `data-ui-liquid` live to pick the liquid effect, so a change needs no restart.
   useDots(ref, 'bindLumenDotEffect')
 
   return (
@@ -237,6 +241,7 @@ export const DotTransition = ({ className, phase, ...props }: DotTransitionProps
       className={composeClassName('ui-dot-transition', className)}
       data-slot="dot-transition"
       data-phase={phase}
+      {...(isLiquid ? { 'data-ui-liquid': 'true' } : undefined)}
     />
   )
 }

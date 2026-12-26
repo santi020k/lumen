@@ -450,6 +450,13 @@ concerns alongside the controlled value. `useLanguageToggle` exposes the same co
 `value`, `currentLocale`, `nextLocale`, and `selectNext` for custom controls. Both forms use English
 and Spanish defaults when `locales` is omitted.
 
+## Voice notes
+
+Import `@santi020k/lumen-react/styles/components/voice-recorder.css` and render
+`<VoiceRecorder name="voice" label="Voice note" onRecordingChange={({ file }) => setNote(file)} />`.
+Use a multipart form to submit the file. Discarding a note clears it.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Forms
 
 Give `Form` a `submit` function and it runs the whole form: validation, errors, pending state and
@@ -1378,6 +1385,11 @@ import { Icon, Search } from '@santi020k/lumen-react/icons'
 ;<Icon icon={Search} label="Search" />
 ```
 
+For a [living icon](../../docs/visual-interactions.md#living-icons), pass the current state
+to the root `Icon`, for example `<Icon living="bookmark" state={saved ? 'saved' : 'idle'} decorative />`.
+With the static entry point, import `Icon` and `bookmarkLivingIcons` from
+`@santi020k/lumen-react/icons` and pass `livingIcons={bookmarkLivingIcons}` as well.
+
 The root `Icon name="search"` still takes runtime-selected names and icon packs. Since Lumen 7 it
 loads a map with the first named icon and fetches each definition on demand. It shows its children
 until the icon arrives. The root `Icon` also takes `icon={Search}` to draw
@@ -2001,6 +2013,11 @@ import { DeviceFrame } from '@santi020k/lumen-react/components/device-frame'
 This component uses a client effect to maintain the scaled iframe viewport.
 
 ## Visual interactions
+
+Pass `liquid` to `Button`, `Tabs`, `Progress` or `DotTransition` for press waves, a stretching
+selection underline, a rising water level or a flowing reveal. Keep the wrapper mounted when
+updating the children of `DotTransition`.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
 
 `MotionGroup`, `ChartMotion`, `VisualEffect`, `PromptComposer`, `StreamMessage`, `SourceCitation`,
 `ToolActivity`, and `ApprovalCard` are exported by the main package. `Tabs` accepts `indicator` for

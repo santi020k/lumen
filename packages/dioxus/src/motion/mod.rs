@@ -2,7 +2,7 @@
 //! `DotCounter`, `DotDissolve`, `DotMagnet`, `DotPageTransition`, `DotPoster`, `DotReadingProgress`, `DotReveal`, `DotScramble`, `DotTicker`, `DotTypography`,
 //! `DotBorder`, `DotBurst`, `DotConstellation`, `DotDrawing`, `DotScroll`, `DotSpectrum`, `DotTrail`, `DotTransition`,
 //! `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`,
-//! `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `Thread`, `MotionToggle`,
+//! `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `Thread`, `VoiceRecorder`, `MotionToggle`,
 //! `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`, `ViewProgress`,
 //! `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`,
 //! `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
@@ -38,6 +38,7 @@ mod split_text;
 mod text_roll;
 mod thread;
 mod transition;
+mod voice_recorder;
 
 pub(crate) use dot_canvas::{DotCanvas, use_dot_canvas};
 pub(crate) use list::{ListMotion, use_list_motion};
@@ -98,3 +99,4 @@ pub use shared::MotionDuration;
 pub use split_text::{SplitText, SplitTextBy, SplitTextElement, SplitTextProps, SplitTextTrigger};
 pub use text_roll::{TextRoll, TextRollMode, TextRollProps};
 pub use thread::{Thread, ThreadMotion, ThreadProps, ThreadVariant};
+pub use voice_recorder::{VoiceRecorder, VoiceRecorderProps};

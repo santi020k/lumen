@@ -32,7 +32,7 @@ await Promise.all(['CO', 'GB', 'US'].map(region => flags.loadLumenPhoneFlagSourc
 // Named icons load on demand the same way; load the ones the Icon and SpeedDial cases name.
 const icons = await import(pathToFileURL(join(reactRoot, 'packages/core/dist/icon-loader.js')).href)
 
-await Promise.all(['pencil', 'search', 'trash'].map(name => icons.loadLumenIcon(name)))
+await Promise.all(['check', 'copy', 'pencil', 'search', 'trash'].map(name => icons.loadLumenIcon(name)))
 // So does the phone engine, which PhoneInput needs to render on the server.
 const phone = await import(pathToFileURL(join(reactRoot, 'packages/core/dist/phone-loader.js')).href)
 

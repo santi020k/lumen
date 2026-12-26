@@ -61,6 +61,36 @@ In Dioxus, browsers and webviews animate `ToastViewport`, sorted tables with up 
 records, tag removals and keyed `MotionGroup` children. Dioxus Native and reduced motion apply
 the new order immediately.
 
+### Living icons
+
+Set `living` on `Icon` and let the control supply the current `state`. The glyph stays decorative
+beside a visible label. Keep that label in sync, especially for a play button that becomes Pause.
+
+| Preset       | States in order                   |
+| ------------ | --------------------------------- |
+| `copy`       | `idle`, `copied`                  |
+| `download`   | `idle`, `progress`, `complete`    |
+| `play`       | `paused`, `playing`               |
+| `bookmark`   | `idle`, `saved`                   |
+| `microphone` | `idle`, `listening`, `processing` |
+
+```tsx
+;<Button onClick={togglePlayback}>
+  <Icon decorative living="play" state={playing ? 'playing' : 'paused'} />
+  {playing ? 'Pause' : 'Play'}
+</Button>
+```
+
+In Astro, change `data-ui-living-state` on the rendered icon. In React update the prop.
+In Elements update the `state` attribute of `lumen-icon`. For a download, pass `progress`
+from 0 to 100 during the progress state. Leave it out when the total is unknown.
+The host owns the operation, its accessible progress and its announcements.
+
+For custom artwork, pass names such as `living={['sun', 'moon']}` and choose a name or index
+in `state`. Elements accepts `living="sun moon"`. For direct updates to custom Astro layers
+use an index, starting at `0`. Choose `fade`, `scale`, `rotate`, `slide`, `drop`, `draw` or `pop` as the
+`transition`. The icon stays in place when motion is reduced. Set `paused` to stop loops.
+
 ### Shared elements and loading
 
 Give `Card`, `CardTitle`, `Image`, `MediaThumbnail` or `Avatar` a `transitionName` in Astro or React
@@ -123,6 +153,29 @@ Import `@santi020k/lumen/styles/motion.css` to opt into native disclosure resizi
 immediately. Existing button loading and status compositions provide pending/success feedback.
 All animation respects the system reduced-motion preference. A subtree with `data-ui-motion="reduce"`
 provides an additional static preview; it never overrides a system preference to enable motion.
+
+## Liquid interactions
+
+Try the [water tracker](https://lumen.santi020k.com/docs/motion-playground#liquid) in Aura or
+Luminous. Each effect is independent. Use the `liquid` prop in Astro and React, the `liquid`
+attribute in Elements, or `liquid: true` in Dioxus.
+
+- `Button` sends one wave from the press location. Enter and Space start it in the center.
+- `Tabs` stretches the selection underline as the active tab changes. It includes `indicator`.
+- `Progress` fills a circle from the bottom up. Set `--ui-liquid-size` to change its diameter
+  from `7rem`. Keep a visible count beside the circle or use `showValue`.
+- `DotTransition` reveals changed text, children or `phase` with a wave from the reading edge.
+  Focusing content inside the wrapper shows it immediately.
+
+```astro
+<Button liquid>Add a glass</Button>
+<Progress liquid value={3} max={8} showValue valueLabel="3 of 8 glasses" aria-label="Water" />
+<DotTransition liquid><p>3 glasses today</p></DotTransition>
+```
+
+Keep the action and its result independent of motion. The label and actual progress value update
+at once. Reduced motion skips the waves and moves the indicator directly to the selected tab.
+Dioxus Native keeps the controls usable without the browser effects.
 
 ## Threads
 
@@ -430,6 +483,48 @@ adjust gesture to move through them. Escape closes the label.
 
 Only the fields you name reach the page. In Astro, list the others a script will use in `fields`,
 then set `data-group-by` on the root.
+
+### Voice recorder
+
+Offer a text field next to `VoiceRecorder` so a denied microphone request never blocks a reply.
+The browser asks for permission only when someone starts recording. Use HTTPS or localhost and
+mount `UIPrimitives` in Astro. Recordings stay on the device until your application submits them.
+
+```astro
+<Form method="post" enctype="multipart/form-data" action="/messages">
+  <Label for="message">Message</Label>
+  <Textarea id="message" name="message" />
+  <VoiceRecorder name="voice" label="Voice note" maxSeconds={60} />
+  <Button type="submit">Send</Button>
+</Form>
+```
+
+Pause and resume as needed, then stop to review the clip with `DotWave`. Trim the beginning or
+end to replace the attached file with the edited audio. The default limit is two minutes and the
+maximum is five. Discarding the note or resetting the form clears it. The multipart field holds
+a mono PCM WAV. Check the file's size, format and duration on the server.
+
+In a React chat, keep the name of the attachment visible in the composer. Read the actual file
+from the form when sending. The user can still send just the prompt.
+
+```tsx
+import { useState } from 'react'
+import { Attachment, PromptComposer, VoiceRecorder } from '@santi020k/lumen-react'
+
+function MessageDraft() {
+  const [note, setNote] = useState<File | null>(null)
+  return (
+    <PromptComposer action="/chat" encType="multipart/form-data" label="Message">
+      <VoiceRecorder name="voice" label="Add a voice note" onRecordingChange={({ file }) => setNote(file)} />
+      {note && <Attachment>{note.name}</Attachment>}
+    </PromptComposer>
+  )
+}
+```
+
+Astro and Elements emit `ui:voice-recorder-change` on the recorder. Its detail includes `file`,
+`duration` in seconds and `peaks` for a later `DotWave` preview. A cleared recording has a null
+file. Include a transcript alongside voice messages that other people will play.
 
 ### Dot wave
 

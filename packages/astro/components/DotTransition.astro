@@ -9,16 +9,19 @@ import { resolveLumenAstroProps } from '@santi020k/lumen-core'
 interface Props extends HTMLAttributes<'div'> {
   class?: string | null
   className?: string
+  /** Reveals changed content with a flowing edge instead of a dot pattern. */
+  liquid?: boolean
   /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */
   phase?: string
 }
 
-const { class: classProp = '', className = '', phase, ...rest } = Astro.props
+const { class: classProp = '', className = '', liquid = false, phase, ...rest } = Astro.props
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-transition'], classProp, className)
 ---
 
 <div
   class:list={classList}
+  data-ui-liquid={liquid ? 'true' : undefined}
   data-slot="dot-transition"
   data-ui-dots="effect"
   data-phase={phase}

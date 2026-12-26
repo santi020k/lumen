@@ -1490,6 +1490,11 @@
     "parts": ["visually-hidden"],
     "dependencies": []
   },
+  "VoiceRecorder": {
+    "stylesheet": "styles/components/voice-recorder.css",
+    "parts": ["button", "spinner", "dot-wave", "voice-recorder", "icon"],
+    "dependencies": ["Button", "DotWave"]
+  },
   "WaterfallChart": {
     "stylesheet": "styles/components/waterfall-chart.css",
     "parts": ["chart", "line-chart", "chart-tone", "bar-chart"],

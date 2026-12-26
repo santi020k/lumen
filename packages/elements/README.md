@@ -380,6 +380,13 @@ It applies the saved choice, or the system preference when nothing is saved, bef
 Its options match the Astro `ThemeScript`: `lightTheme`, `darkTheme`, `storageKey`, `defaultTheme`,
 `themes`, `aliases` and `themeColor`.
 
+## Voice notes
+
+Register `VoiceRecorder`, import `@santi020k/lumen-elements/styles/components/voice-recorder.css`
+and place `<lumen-voice-recorder name="voice" label="Voice note"></lumen-voice-recorder>` inside a
+multipart form. Listen for `ui:voice-recorder-change` to update the attachment preview.
+See [recording and attaching voice notes](../../docs/visual-interactions.md#voice-recorder).
+
 ## Forms
 
 Use a native `<form data-ui-form>` as the container. Scalar Lumen controls are form-associated
@@ -540,6 +547,10 @@ give each menu its own `aria-label` instead.
 ```
 
 See the [Elements form guide](https://lumen.santi020k.com/docs/forms/elements).
+
+Set `living="play"` on `lumen-icon` and change its `state` attribute between `paused` and `playing`.
+Update the control's label at the same time. For a pair of your own, use `living="sun moon"`
+and `state="moon"`. See [living icons](../../docs/visual-interactions.md#living-icons).
 
 Use `lumen-icon` for Lucide icons by name across framework adapters.
 
@@ -1872,6 +1883,11 @@ Register with `defineLumenElements(['DeviceFrame'])` or `defineLumenDeviceFrame(
 append later content to `.ui-device-frame__screen`.
 
 ## Visual interactions and product blocks
+
+Add `liquid` to `lumen-button`, `lumen-tabs`, `lumen-progress` or `lumen-dot-transition` for
+press waves, a stretching selection underline, a rising water level or a flowing reveal.
+Remove the attribute or set `liquid="false"` to turn the effect off.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.

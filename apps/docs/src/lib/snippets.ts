@@ -871,6 +871,23 @@ export function Example() {
   )
 }
 `,
+  VoiceRecorder: `'use client'
+
+import { useState } from 'react'
+import { Attachment, PromptComposer, VoiceRecorder } from '@santi020k/lumen-react'
+
+export function Example() {
+  const [note, setNote] = useState<File | null>(null)
+
+  return (
+    <PromptComposer action="/messages" encType="multipart/form-data" label="Message">
+      <VoiceRecorder label="Voice note" name="voice" maxSeconds={60}
+        onRecordingChange={({ file }) => setNote(file)} />
+      {note && <Attachment>{note.name}</Attachment>}
+    </PromptComposer>
+  )
+}
+`,
   ReorderableList: `'use client'
 
 import { ReorderableList } from '@santi020k/lumen-react'
@@ -2162,6 +2179,16 @@ const elementsOverrides: Record<string, string> = {
     cart.textContent = 'Cart ' + count
   })
 </script>`,
+  VoiceRecorder: `${elementsHeader}
+
+<form method="post" action="/messages" enctype="multipart/form-data">
+  <lumen-field label="Message">
+    <lumen-textarea name="message"></lumen-textarea>
+  </lumen-field>
+  <lumen-voice-recorder label="Voice note" name="voice" max-seconds="60"></lumen-voice-recorder>
+  <lumen-button type="submit">Send</lumen-button>
+</form>
+`,
   SiteFooter: `${elementsHeader}
 
 <lumen-site-footer nav-label="Example footer">

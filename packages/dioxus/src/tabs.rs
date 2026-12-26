@@ -9,6 +9,7 @@ use dioxus::prelude::*;
 use crate::class::{Glass, Orientation, compose};
 use crate::hooks::use_unique_id;
 use crate::inputs::number_field_host::use_scripting;
+use crate::liquid::{WebBehavior, use_web_behavior};
 
 #[derive(Clone)]
 struct TabsContext {
@@ -81,6 +82,14 @@ pub struct TabsProps {
     /// Glass intensity.
     #[props(default, into)]
     pub glass: Glass,
+    /// Draws a decorative underline that moves to the selected tab and sets
+    /// `data-ui-tab-indicator="true"`, like lumen-react. Browsers and webviews only.
+    #[props(default)]
+    pub indicator: bool,
+    /// Opts into the liquid style and sets `data-ui-liquid="true"`. Implies `indicator`, whose
+    /// underline stretches across both tabs as it moves.
+    #[props(default)]
+    pub liquid: bool,
     /// Extra classes appended after the Lumen classes.
     #[props(into)]
     pub class: Option<String>,
@@ -116,11 +125,21 @@ pub fn Tabs(props: TabsProps) -> Element {
         on_change.set(handler);
     }));
 
+    let indicator = props.indicator || props.liquid;
+    let behavior = use_web_behavior(indicator.then_some(WebBehavior::TabIndicator));
     let glass = props.glass.class("ui-tabs");
     let class = compose([Some("ui-tabs"), glass.as_deref(), props.class.as_deref()]);
 
     rsx! {
-        div { "data-ui-tabs": "true", class, ..props.attributes, {props.children} }
+        div {
+            "data-ui-tabs": "true",
+            class,
+            "data-ui-tab-indicator": indicator.then_some("true"),
+            "data-ui-liquid": props.liquid.then_some("true"),
+            "data-ui-dioxus-behavior": behavior,
+            ..props.attributes,
+            {props.children}
+        }
     }
 }
 

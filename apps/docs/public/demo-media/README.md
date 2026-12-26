@@ -21,7 +21,7 @@ sample or generative audio model was used, so it has no C2PA manifest.
 | `portrait-curly.webp`   | Avatar, component stress test                                                                                       |
 | `portrait-glasses.webp` | Avatar, component stress test                                                                                       |
 | `workspace-desk.webp`   | CoverImage                                                                                                          |
-| `chime.mp3`             | DotWave                                                                                                             |
+| `chime.mp3`             | DotWave, VoiceRecorder                                                                                              |
 
 The [layout guide](../../src/pages/guides/design-with-lumen.astro),
 [Design playground](../../src/pages/guides/design-playground.astro) and

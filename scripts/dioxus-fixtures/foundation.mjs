@@ -36,6 +36,7 @@ export default ({ h, L }) => ({
   'field-span-half': h(L.Field, { controlId: 'expiry', span: 'half' }, 'x'),
   'field-span-third': h(L.Field, { span: 'third' }, 'x'),
   'icon-decorative': h(L.Icon, { name: 'trash' }),
+  'icon-living-copy': h(L.Icon, { living: 'copy', state: 'copied', label: 'Copied' }),
   'icon-labelled-lg': h(L.Icon, { label: 'Search', name: 'search', size: 'lg' }),
   'icon-missing-children': h(L.Icon, { className: 'extra', name: 'not-an-icon' }, '*'),
   'input-default': h(L.Input, { id: 'email' }),

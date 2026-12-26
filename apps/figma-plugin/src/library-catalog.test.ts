@@ -296,6 +296,7 @@ describe('library catalog data', () => {
       'SeatMap',
       'SiteFooterGroup',
       'Thread',
+      'VoiceRecorder',
       'WorkspacePanel'
     ]
 

@@ -50,6 +50,7 @@ mod button;
 mod class;
 mod feedback;
 mod form;
+mod liquid;
 mod number;
 mod surface;
 mod tabs;
@@ -93,7 +94,9 @@ pub use tabs::{
     TabsTriggerProps,
 };
 
-pub use icons::{Icon, IconData, IconProps, IconSize};
+pub use icons::{
+    Icon, IconData, IconProps, IconSize, LivingIcon, LivingIconPreset, LivingIconTransition,
+};
 pub use theme::{LumenPreset, LumenScheme, LumenTheme, LumenThemeProps};
 
 pub use charts::*;
@@ -141,7 +144,9 @@ pub fn LumenStyles() -> Element {
 /// Everything needed to build a Lumen interface: components, their props and option enums,
 /// icons, and [`LumenStyles`].
 pub mod prelude {
-    pub use crate::icons::{self, Icon, IconData, IconSize};
+    pub use crate::icons::{
+        self, Icon, IconData, IconSize, LivingIcon, LivingIconPreset, LivingIconTransition,
+    };
     pub use crate::{
         Alert, AlertVariant, Avatar, AvatarSize, Badge, BadgeVariant, Button, ButtonSize,
         ButtonTone, ButtonVariant, Card, CardContent, CardDensity, CardDescription, CardFooter,

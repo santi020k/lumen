@@ -4,7 +4,7 @@ import { bindDotDrawing } from './dot-drawing.js'
 import { createDotLayer, type DotFrame, type DotScene } from './dot-engine.js'
 import { bindDotLettering } from './dot-lettering.js'
 import { bindDotPoster, bindDotReading, bindDotSurfaceEffect } from './dot-scenes.js'
-import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
+import { getLumenWorkflowTiming, isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
 const turn = 2 * Math.PI
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
@@ -275,11 +275,32 @@ const bindAction = (root: HTMLElement, border: boolean) => {
   }
 }
 
+// A wave with matching vertex counts can interpolate smoothly at any aspect ratio.
+const liquidReveal = (rtl: boolean): Keyframe[] => {
+  const edge = rtl ? '100%' : '0%'
+
+  return [-10, 28, 72, 110].map((progress, index) => {
+    const points = Array.from({ length: 25 }, (_, i) => {
+      const position = progress + 8 * Math.sin(turn * (i / 24 - index / 3))
+      return `${(rtl ? 100 - position : position).toFixed(2)}% ${(100 * i) / 24}%`
+    })
+    return { clipPath: `polygon(${edge} 0%, ${points.join(', ')}, ${edge} 100%)` }
+  })
+}
+
 const bindTransition = (root: HTMLElement) => {
   let animation: Animation | undefined
   const observer = new MutationObserver(() => {
     animation?.cancel()
     if (isLumenWorkflowMotionReduced(root) || typeof root.animate !== 'function') return
+
+    if (root.hasAttribute('data-ui-liquid')) {
+      if (root.matches(':focus-within')) return
+      const timing = getLumenWorkflowTiming(root, 'slow')
+      const rtl = root.ownerDocument.defaultView?.getComputedStyle(root).direction === 'rtl'
+      animation = root.animate(liquidReveal(rtl), timing)
+      return
+    }
 
     animation = root.animate(
       Array.from({ length: 16 }, (_, i) => ({
@@ -291,9 +312,14 @@ const bindTransition = (root: HTMLElement) => {
     )
   })
 
+  const revealFocus = () => {
+    if (root.hasAttribute('data-ui-liquid')) animation?.cancel()
+  }
+  root.addEventListener('focusin', revealFocus)
   observer.observe(root, { attributeFilter: ['data-phase'], childList: true, subtree: true, characterData: true })
   return () => {
     observer.disconnect()
+    root.removeEventListener('focusin', revealFocus)
     animation?.cancel()
   }
 }
