@@ -5,7 +5,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
-// cspell:words ohpmrc netrc
+// cspell:words ohpmrc netrc deveco
 
 const execute = promisify(execFile)
 const defaultRepositoryRoot = fileURLToPath(new URL('../../..', import.meta.url))
@@ -38,8 +38,11 @@ const write = async (path, content) => {
   await writeFile(path, content)
 }
 
-/** Snapshot versioned inputs and files not ignored; exclude dependencies, signing material, and old output. */
-export const prepareArkUIProject = async ({ repositoryRoot = defaultRepositoryRoot } = {}) => {
+/**
+ * Snapshot versioned inputs and files not ignored; exclude dependencies, signing material, and old output.
+ * `preview` marks a DevEco Previewer-only snapshot that release checks reject.
+ */
+export const prepareArkUIProject = async ({ repositoryRoot = defaultRepositoryRoot, preview = false } = {}) => {
   const [revision, initialStatus, listedFiles] = await Promise.all([
     git(repositoryRoot, ['rev-parse', 'HEAD']),
     git(repositoryRoot, ['status', '--porcelain=v1', '--untracked-files=all']),
@@ -90,7 +93,7 @@ export const prepareArkUIProject = async ({ repositoryRoot = defaultRepositoryRo
 
   await mkdir(outputRoot, { recursive: true })
 
-  const directory = await mkdtemp(join(outputRoot, 'run-'))
+  const directory = await mkdtemp(join(outputRoot, preview ? 'preview-' : 'run-'))
   const libraryProject = join(directory, 'library')
   const consumerProject = join(directory, 'consumer')
   const evidencePath = join(directory, 'evidence.json')
@@ -136,7 +139,8 @@ export const prepareArkUIProject = async ({ repositoryRoot = defaultRepositoryRo
     sourceFiles,
     target: { compileSdk: '6.1.1(24)', targetSdk: '6.1.1(24)', compatibleSdk: '5.0.0(12)' },
     nodeVersion: process.version,
-    status: 'prepared',
+    ...(preview && { purpose: 'deveco-previewer' }),
+    status: preview ? 'preview-only' : 'prepared',
     deviceVerification: 'not-performed',
     stages: [],
     artifacts: []
@@ -145,7 +149,7 @@ export const prepareArkUIProject = async ({ repositoryRoot = defaultRepositoryRo
   await write(
     join(consumerProject, 'entry/src/main/ets/BuildEvidence.ets'),
     `export const sourceRevision: string = '${evidence.sourceRevision}'\n` +
-      `export const snapshotSha256: string = '${snapshotSha256}'\n` +
+      `export const snapshotSha256: string = '${preview ? 'previewer-only ' : ''}${snapshotSha256}'\n` +
       `export const workingTreeDirty: boolean = ${workingTreeDirty}\n`
   )
   await write(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`)
