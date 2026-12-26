@@ -74,6 +74,7 @@ test('the engine exposes one behavior per canvas component and loads once', cont
 
   assert.deepEqual(Object.keys(behaviors).sort(), [
     'chart',
+    'cursor',
     'field',
     'flow',
     'globe',

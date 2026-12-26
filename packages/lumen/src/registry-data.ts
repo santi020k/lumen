@@ -3538,11 +3538,49 @@ export const lumenRegistry = {
       dependencies: ['styles', 'runtime']
     },
     {
+      name: 'DotCursor',
+      type: 'component',
+      category: 'Layout',
+      description: 'Draws a short, fading trail behind a mouse or pen inside one region.',
+      contract: {
+        imports: {
+          astro: "import { DotCursor } from '@santi020k/lumen-astro'",
+          react: "import { DotCursor } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<DotCursor>Move your pointer here</DotCursor>',
+          react: '<DotCursor>Move your pointer here</DotCursor>',
+          elements: '<lumen-dot-cursor>Move your pointer here</lumen-dot-cursor>'
+        },
+        props: [
+          {
+            name: 'tone',
+            type: 'brand | accent | neutral',
+            default: 'brand'
+          }
+        ]
+      },
+      files: [
+        'packages/astro/components/DotCursor.astro',
+        'packages/astro/runtime/controllers/dots.ts',
+        'packages/react/src/dot-art.tsx',
+        'packages/elements/src/components/dot-art.ts',
+        'packages/elements/src/components/dots.ts',
+        'packages/core/src/dot-cursor.ts',
+        'packages/core/src/dots.ts',
+        'packages/core/src/dot-engine.ts',
+        'packages/core/src/dot-model.ts',
+        'packages/core/src/dot-options.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
       name: 'DotField',
       type: 'component',
       category: 'Layout',
-      description:
-        'Fills a hero or an empty area with a lattice of dots that a slow wave moves through. The dots keep clear of text and pictures, follow the pointer, and stay still under reduced motion.',
+      description: 'Draws a lattice, knot, orbit or wave that follows the pointer and keeps clear of content.',
       contract: {
         imports: {
           astro: "import { DotField } from '@santi020k/lumen-astro'",
@@ -3576,6 +3614,16 @@ export const lumenRegistry = {
             default: 'true'
           },
           {
+            name: 'pattern',
+            type: 'lattice | knot | orbit | wave',
+            default: 'lattice'
+          },
+          {
+            name: 'speed',
+            type: 'number',
+            default: '1'
+          },
+          {
             name: 'tone',
             type: 'brand | accent | neutral',
             default: 'brand'
@@ -3588,6 +3636,7 @@ export const lumenRegistry = {
         'packages/react/src/dots.tsx',
         'packages/elements/src/components/dots.ts',
         'packages/core/src/dot-field.ts',
+        'packages/core/src/dot-field-pattern.ts',
         'packages/core/src/dot-regions.ts',
         'packages/core/src/dots.ts',
         'packages/core/src/dot-engine.ts',
@@ -3801,6 +3850,70 @@ export const lumenRegistry = {
         'packages/core/src/dot-image-options.ts',
         'packages/core/src/dots.ts',
         'packages/core/src/dot-engine.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
+      name: 'DotMorph',
+      type: 'component',
+      category: 'Data display',
+      description: 'Moves a set of dots between filled SVG paths as the mark changes.',
+      contract: {
+        imports: {
+          astro: "import { DotMorph } from '@santi020k/lumen-astro'",
+          react: "import { DotMorph } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" />',
+          react: '<DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" />',
+          elements: '<lumen-dot-morph label="Diamond" path="M12 1 23 12 12 23 1 12Z"></lumen-dot-morph>'
+        },
+        props: [
+          {
+            name: 'label',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'path',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'viewBox',
+            type: 'string',
+            default: '0 0 24 24'
+          },
+          {
+            name: 'count',
+            type: 'number',
+            default: '640'
+          },
+          {
+            name: 'interactive',
+            type: 'boolean',
+            default: 'true'
+          },
+          {
+            name: 'tone',
+            type: 'brand | accent | neutral',
+            default: 'brand'
+          }
+        ]
+      },
+      files: [
+        'packages/astro/components/DotMorph.astro',
+        'packages/astro/runtime/controllers/dots.ts',
+        'packages/react/src/dot-art.tsx',
+        'packages/elements/src/components/dot-art.ts',
+        'packages/elements/src/components/dots.ts',
+        'packages/core/src/dot-shape.ts',
+        'packages/core/src/dots.ts',
+        'packages/core/src/dot-engine.ts',
+        'packages/core/src/dot-model.ts',
+        'packages/core/src/dot-options.ts',
         'packages/astro/styles/lumen.css'
       ],
       dependencies: ['styles', 'runtime']
@@ -4027,6 +4140,64 @@ export const lumenRegistry = {
         'packages/core/src/dot-engine.ts',
         'packages/core/src/dot-model.ts',
         'packages/core/src/dot-status-lattice.ts',
+        'packages/core/src/dot-options.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
+      name: 'DotText',
+      type: 'component',
+      category: 'Data display',
+      description: 'Reveals a short word or number in dots while keeping the text selectable.',
+      contract: {
+        imports: {
+          astro: "import { DotText } from '@santi020k/lumen-astro'",
+          react: "import { DotText } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<DotText text="Hello" />',
+          react: '<DotText text="Hello" />',
+          elements: '<lumen-dot-text text="Hello"></lumen-dot-text>'
+        },
+        props: [
+          {
+            name: 'text',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'reveal',
+            type: 'sweep | rise',
+            default: 'sweep'
+          },
+          {
+            name: 'count',
+            type: 'number'
+          },
+          {
+            name: 'interactive',
+            type: 'boolean',
+            default: 'true'
+          },
+          {
+            name: 'tone',
+            type: 'brand | accent | neutral',
+            default: 'brand'
+          }
+        ]
+      },
+      files: [
+        'packages/astro/components/DotText.astro',
+        'packages/astro/runtime/controllers/dots.ts',
+        'packages/react/src/dot-art.tsx',
+        'packages/elements/src/components/dot-art.ts',
+        'packages/elements/src/components/dots.ts',
+        'packages/core/src/dot-shape.ts',
+        'packages/core/src/dots.ts',
+        'packages/core/src/dot-engine.ts',
+        'packages/core/src/dot-model.ts',
         'packages/core/src/dot-options.ts',
         'packages/astro/styles/lumen.css'
       ],

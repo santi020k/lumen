@@ -26,6 +26,7 @@ export * from './data-table-view.js'
 export * from './date-range-calendar.js'
 export * from './date-range-input.js'
 export { DeviceFrame, type DeviceFrameProps } from './device-frame.js'
+export { DotCursor, type DotCursorProps, DotMorph, type DotMorphProps, DotText, type DotTextProps } from './dot-art.js'
 export {
   DotChart,
   type DotChartProps,

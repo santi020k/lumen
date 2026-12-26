@@ -23,6 +23,15 @@ fn dioxus_markup_matches_lumen_react() {
 
 fn dot_cases() -> Vec<(&'static str, Element)> {
     vec![
+        ("dot-cursor", rsx! { DotCursor { "Move here" } }),
+        (
+            "dot-morph",
+            rsx! { DotMorph { label: "Diamond", path: "M12 1 23 12 12 23 1 12Z" } },
+        ),
+        (
+            "dot-text",
+            rsx! { DotText { reveal: DotTextReveal::Rise, text: "Hello" } },
+        ),
         (
             "dot-field-backdrop",
             rsx! { DotField { backdrop: true, calm: false, density: DotDensity::Low, interactive: false } },
@@ -31,7 +40,7 @@ fn dot_cases() -> Vec<(&'static str, Element)> {
         (
             "dot-field-options",
             rsx! {
-                DotField { class: "extra", density: DotDensity::High, id: "hero", pattern: DotFieldPattern::Knot, tone: DotTone::Accent,
+                DotField { class: "extra", density: DotDensity::High, id: "hero", pattern: DotFieldPattern::Knot, speed: 1.5, tone: DotTone::Accent,
                     h2 { "Hero" }
                 }
             },

@@ -87,6 +87,7 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
   let age = 0
   let dots: DotShapeDot[] = []
   let gap = 6
+  let requested = ''
   let picture: { image: HTMLImageElement; source: string } | undefined
   let pointerX = Number.NaN
   let pointerY = Number.NaN
@@ -105,17 +106,19 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
   }
 
   const requestPicture = async (element: SVGSVGElement, source: string): Promise<void> => {
+    requested = source
+
     try {
       const image = await loadSvg(element)
 
-      if (disposed) return
+      if (disposed || requested !== source || element.outerHTML !== source) return
 
       picture = { image, source }
 
       layer?.refresh()
     } catch {
       // Without the image, for example under a strict content policy, the SVG itself stays visible.
-      fallBack()
+      if (!disposed && requested === source && element.outerHTML === source) fallBack()
     }
   }
 
@@ -170,6 +173,19 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
     else age = Number.POSITIVE_INFINITY
 
     dots = gatherDotShape(layout.points, dots, { height, width }, random)
+
+    // A word reads in order. Delay by the letter position, independent of the sampling density.
+    const reveal = root.dataset.dotReveal
+
+    if (reveal) {
+      for (const dot of dots) {
+        const fraction = reveal === 'rise' ? 1 - dot.homeY / height : dot.homeX / width
+
+        dot.delay = fraction * dotShapeMotion.longestDelay
+      }
+    }
+
+    if (dots.length === 0) fallBack()
   }
 
   const scene: DotScene = {
@@ -252,7 +268,7 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
   })
 
   observer.observe(root, {
-    attributeFilter: ['data-count', 'data-tone', 'd', 'viewBox'],
+    attributeFilter: ['data-count', 'data-tone', 'data-dot-reveal', 'd', 'viewBox'],
     attributes: true,
     characterData: true,
     childList: true,

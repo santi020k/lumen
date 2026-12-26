@@ -82,11 +82,14 @@ export default ({ h, L }) => ({
     data: Array.from({ length: 8 }, (_, day) => ({ day })),
     label: 'Days'
   }),
+  'dot-cursor': h(L.DotCursor, null, 'Move here'),
+  'dot-morph': h(L.DotMorph, { label: 'Diamond', path: 'M12 1 23 12 12 23 1 12Z' }),
+  'dot-text': h(L.DotText, { reveal: 'rise', text: 'Hello' }),
   'dot-field-backdrop': h(L.DotField, { backdrop: true, calm: false, density: 'low', interactive: false }),
   'dot-field-default': h(L.DotField),
   'dot-field-options': h(
     L.DotField,
-    { className: 'extra', density: 'high', id: 'hero', pattern: 'knot', tone: 'accent' },
+    { className: 'extra', density: 'high', id: 'hero', pattern: 'knot', speed: 1.5, tone: 'accent' },
     h('h2', null, 'Hero')
   ),
   'dot-flow-default': h(L.DotFlow, { from: dotFlowSources, label: 'Budget', to: dotFlowTargets }),

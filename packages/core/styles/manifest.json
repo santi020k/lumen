@@ -399,6 +399,11 @@
     "parts": ["dot-chart"],
     "dependencies": []
   },
+  "DotCursor": {
+    "stylesheet": "styles/components/dot-cursor.css",
+    "parts": ["dot-cursor"],
+    "dependencies": []
+  },
   "DotField": {
     "stylesheet": "styles/components/dot-field.css",
     "parts": ["dot-field"],
@@ -419,6 +424,11 @@
     "parts": ["dot-image"],
     "dependencies": []
   },
+  "DotMorph": {
+    "stylesheet": "styles/components/dot-morph.css",
+    "parts": ["dot-shape", "dot-morph"],
+    "dependencies": ["DotShape"]
+  },
   "DotProgress": {
     "stylesheet": "styles/components/dot-progress.css",
     "parts": ["dot-progress"],
@@ -438,6 +448,11 @@
     "stylesheet": "styles/components/dot-surface.css",
     "parts": ["dot-surface"],
     "dependencies": []
+  },
+  "DotText": {
+    "stylesheet": "styles/components/dot-text.css",
+    "parts": ["dot-shape", "dot-text"],
+    "dependencies": ["DotShape"]
   },
   "DotVeil": {
     "stylesheet": "styles/components/dot-veil.css",

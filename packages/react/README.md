@@ -2008,6 +2008,12 @@ file for each component you use. All but `DotStatus` load their drawing code aft
 [dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
 [pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
 
+`<DotText text="Hello" reveal="rise" />` draws a short word from the baseline up. The default
+`sweep` goes from left to right. For a changing mark, pass a filled SVG path to
+`<DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" />`. Change `path` and `label` together to update the mark. Keep the component mounted across changes.
+Wrap a region in `DotCursor` to trace a mouse or pen. Touch and reduced motion skip the trail.
+`DotField` accepts `speed` from 0.25 to 2, with a default of 1.
+
 Use `<DotField pattern="knot" />` for a trefoil, `pattern="orbit"` for a ring or
 `pattern="wave"` for a wide section. The default is `lattice`. Give a knot or ring a roughly
 square area. With reduced motion the field draws a still frame. Without the runtime it keeps the

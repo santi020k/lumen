@@ -1,0 +1,26 @@
+---
+import { Button, DotMorph } from '@santi020k/lumen-astro'
+---
+
+<div data-morph-example style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2rem;">
+  <DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" style="font-size: 8rem;" />
+  <Button data-morph-change variant="outline">Change shape</Button>
+</div>
+
+<script>
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return
+
+    const group = event.target.closest('[data-morph-change]')?.closest('[data-morph-example]')
+    const mark = group?.querySelector('[data-slot="dot-morph"]')
+
+    if (!mark) return
+
+    const diamond = mark.getAttribute('aria-label') === 'Diamond'
+
+    mark.setAttribute('aria-label', diamond ? 'Star' : 'Diamond')
+    mark.querySelector('path')?.setAttribute('d', diamond
+      ? 'M12 1 15 8 23 9 17 15 19 23 12 19 5 23 7 15 1 9 9 8Z'
+      : 'M12 1 23 12 12 23 1 12Z')
+  })
+</script>

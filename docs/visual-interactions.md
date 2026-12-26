@@ -138,7 +138,7 @@ and resets on pointer leave. Forced colors hide decoration while retaining the c
 
 ## Dots
 
-Eleven components share one visual line: loose dots mean something is pending or covered, settled dots
+Fourteen components share one visual line: loose dots mean something is pending or covered, settled dots
 mean it's there. On the web, all but `DotStatus` draw on a canvas that loads after the page, stops off
 screen and in hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced
 colors, each one shows its text, its content, a plain shape or a native control instead.
@@ -146,14 +146,29 @@ colors, each one shows its text, its content, a plain shape or a native control 
 Astro runs them through `UIPrimitives`. React and Elements load the drawing code on demand from
 `@santi020k/lumen-core/dots`. Use one large drawing per view.
 
-Dioxus has all eleven. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
+Dioxus has all fourteen. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
 `DotStatus` and `DotShape`. See [native dots](native-components.md#dots) for what differs on each
 platform.
 
 On the web, set `--ui-dot-tone` to an HSL channel triple, such as `262 83% 58%`, to use a color
 outside the `brand`, `accent` and `neutral` tones.
 
+### Dot text, changing marks and pointer trails
+
+Use `DotText` for a short, selectable word. Its dots arrive from left to right by default or
+from the baseline up with `reveal="rise"`. For a changing icon or logo, use `DotMorph` with a
+filled SVG `path`, a `viewBox` (default `0 0 24 24`) and an accessible `label`. Update the path
+and label together on the same root. The default 640 dots move to the new positions.
+With reduced motion the text and mark settle immediately.
+
+`DotCursor` traces a mouse or pen inside one region. It leaves the system pointer visible,
+ignores touch and reduced motion, and never takes clicks from the content underneath.
+
 ### Dot field
+
+Adjust `speed` from 0.25 to 2 for slower or faster ambient motion. The default is 1. The
+[dot playground](https://lumen.santi020k.com/docs/motion-playground#dots) lets you copy the
+current pattern, density, tone, speed and interaction settings.
 
 `DotField` is a lattice behind content. `density` sets the space between dots. `calm`, on by
 default, thins the dots behind the text so it stays easy to read. `interactive`, also on, moves

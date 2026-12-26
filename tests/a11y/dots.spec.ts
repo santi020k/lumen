@@ -48,6 +48,57 @@ test('home patterns change by keyboard while motion is paused', async ({ page })
   expect(await canvasPixels(page, selector)).toBe(wave)
 })
 
+test('the dot playground follows keyboard settings and copies the visible code', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/docs/motion-playground?pattern=orbit#dots')
+
+  const lab = page.locator('#dots.dot-lab')
+  const field = lab.locator('[data-slot="dot-field"]')
+
+  await expect(field).toHaveAttribute('data-pattern', 'orbit')
+  await lab.getByRole('radio', { name: 'Orbit' }).press('ArrowRight')
+  await lab.getByRole('radio', { name: 'Brand' }).press('ArrowRight')
+  await lab.getByRole('slider').press('ArrowRight')
+  await lab.locator('[name="dot-interaction"]').press('Space')
+  await expect(field).toHaveAttribute('data-pattern', 'wave')
+  await expect(field).toHaveAttribute('data-tone', 'accent')
+  await expect(field).toHaveAttribute('data-speed', '1.25')
+  await expect(field).toHaveAttribute('data-interactive', 'false')
+  await expect(lab.locator('[data-dot-hint]')).toHaveText('Motion paused')
+  await lab.getByRole('radio', { name: 'Astro' }).press('ArrowRight')
+  await expect(lab.locator('code')).toContainText('interactive={false} speed={1.25}')
+  await lab.getByRole('button', { name: 'Copy DotField' }).click()
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(await lab.locator('code').textContent())
+  await lab.getByRole('button', { name: 'Reset' }).click()
+  await expect(field).toHaveAttribute('data-pattern', 'knot')
+})
+
+test('one live catalog preview can change shape, close and return to the filtered list', async ({ page }) => {
+  await page.goto('/docs/components')
+
+  const input = page.locator('[data-component-filter]')
+  const trigger = page.getByRole('button', { name: 'Preview DotMorph', exact: true })
+  const dialog = page.locator('#catalog-preview')
+  const preview = dialog.frameLocator('iframe').locator('.component-doc-preview').first()
+
+  await input.fill('DotMorph')
+  await expect(dialog.locator('iframe')).toHaveCount(0)
+  await trigger.press('Enter')
+  await preview.getByRole('button', { name: 'Change shape' }).click()
+  await expect(preview.getByRole('img', { name: 'Star' })).toHaveAttribute('data-dots', 'live')
+  await page.keyboard.press('Escape')
+  await expect(dialog.locator('iframe')).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await expect(input).toHaveValue('DotMorph')
+  await input.fill('no matches here')
+  await page.locator('[data-clear-filter]').click()
+  await expect(input).toBeFocused()
+  await expect(input).toHaveValue('')
+})
+
 test('a dot surface hides pending content, announces the change and shows the finished content', async ({ page }) => {
   const preview = await showPreview(page, 'dot-surface')
   const surface = preview.locator('.ui-dot-surface')

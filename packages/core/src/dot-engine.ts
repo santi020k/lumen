@@ -184,6 +184,7 @@ const scopeAttributes = [
   'data-lumen-preset',
   'data-lumen-scheme',
   'data-theme',
+  'data-tone',
   'data-ui-motion',
   'style'
 ]

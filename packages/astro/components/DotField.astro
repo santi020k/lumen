@@ -23,6 +23,8 @@ interface Props extends HTMLAttributes<'div'> {
   interactive?: boolean
   /** The default lattice, a three-dimensional knot or orbit, or a wide wave. */
   pattern?: LumenDotFieldPattern
+  /** Ambient motion multiplier, from 0.25 to 2. */
+  speed?: number
   tone?: LumenDotTone
 }
 
@@ -34,6 +36,7 @@ const {
   density = 'medium',
   interactive = true,
   pattern,
+  speed,
   tone = 'brand',
   ...rest
 } = Astro.props
@@ -49,6 +52,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-field']
   data-interactive={String(interactive)}
   data-pattern={pattern}
   data-slot="dot-field"
+  data-speed={speed}
   data-tone={tone}
   data-ui-dots="field"
   {...passthrough}

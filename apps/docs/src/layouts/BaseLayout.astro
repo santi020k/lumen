@@ -3,7 +3,7 @@ import { ClientRouter } from 'astro:transitions'
 
 import '../styles/global.css'
 
-import { Link, SkipLink } from '@santi020k/lumen-astro'
+import { DotStatus, Link, SkipLink } from '@santi020k/lumen-astro'
 import UIPrimitives from '@santi020k/lumen-astro/runtime'
 import { lumenMotionPausedValue, lumenMotionStorageKey } from '@santi020k/lumen-core'
 import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
@@ -269,6 +269,9 @@ const structuredData = composeJsonLd(
   </head>
   <body class:list={[templatePreview && 'docs-template-preview']}>
     <UIPrimitives />
+    <div class="docs-loading" hidden>
+      <DotStatus pattern="ripple" label="Loading page" />
+    </div>
     <SkipLink class="docs-skip-link" href={`#${skipTargetId}`}>Skip to main content</SkipLink>
     <slot name="header">
       {templatePreview ? <TemplatePreviewToolbar title={templatePreview} /> : <SiteHeader />}
@@ -532,6 +535,23 @@ const structuredData = composeJsonLd(
   })
 
   document.addEventListener('astro:before-preparation', event => {
+    const indicator = document.querySelector<HTMLElement>('.docs-loading')
+
+    if (indicator && 'loader' in event && typeof event.loader === 'function') {
+      const load = event.loader
+
+      event.loader = async () => {
+        const timer = window.setTimeout(() => { indicator.hidden = false }, 220)
+
+        try {
+          await load()
+        } finally {
+          window.clearTimeout(timer)
+          indicator.hidden = true
+        }
+      }
+    }
+
     if (!('sourceElement' in event) || !isDocsNavigation(event.sourceElement)) {
       shouldScrollDocsContentToTop = false
 

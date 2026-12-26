@@ -1005,7 +1005,8 @@ own.
 
 ## Dots and paused motion
 
-`@santi020k/lumen-core/dots` holds the canvas controllers behind DotField, DotShape, DotSurface,
+`@santi020k/lumen-core/dots` holds the canvas controllers behind DotCursor, DotField, DotShape,
+DotMorph, DotText, DotSurface,
 DotVeil, DotImage, DotProgress, DotGlobe, DotFlow, DotChart, DotWave, a SecretValue with `dots` and the
 assembling WorldMap. Each `bindLumenDotField(root)`-style function starts one root and returns its
 cleanup; `bindLumenDots(root)` picks the function from `data-ui-dots`. The adapters load this entry on

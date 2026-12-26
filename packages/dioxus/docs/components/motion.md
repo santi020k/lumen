@@ -30,6 +30,7 @@ and hidden from assistive technology.
 | `calm`        | `bool`            | `true`    | Keeps dots away from text and pictures                          |
 | `density`     | `DotDensity`      | `Medium`  | `Low`, `Medium`, or `High`                                      |
 | `interactive` | `bool`            | `true`    | The pointer pushes dots, and a click sends a ripple             |
+| `speed`       | `f64`             | `1.0`     | Playback rate from 0.25 to 2 in browsers and webviews           |
 | `pattern`     | `DotFieldPattern` | `Lattice` | `Lattice`, `Knot`, `Orbit`, or `Wave` in browsers and webviews  |
 | `tone`        | `DotTone`         | `Brand`   | `Brand`, `Accent`, or `Neutral`                                 |
 | `children`    | `Element`         |           | Content placed over the dots                                    |
@@ -147,6 +148,40 @@ rsx! {
 
 Renderer notes: CSS animates it, so it needs no script. Reduced motion and Dioxus Native show the
 pattern as dots of different sizes. On Native its colors follow the nearest `LumenTheme`.
+
+## DotCursor
+
+Wrap a region to trace mouse or pen motion in its `tone`. The native cursor stays visible.
+Touch, reduced motion and Dioxus Native leave the children unchanged.
+
+```rust
+rsx! {
+    DotCursor { tone: DotTone::Accent, p { "Move here" } }
+}
+```
+
+## DotMorph
+
+Pass a filled SVG `path` and an accessible `label`. Update both when the mark changes.
+The default `view_box` is `0 0 24 24`. In browsers, the same dots move between shapes.
+Set `count` (default 640), `tone`, or `interactive` as for `DotShape`.
+
+```rust
+rsx! {
+    DotMorph { label: "Diamond", path: "M12 1 23 12 12 23 1 12Z" }
+}
+```
+
+## DotText
+
+Use short, selectable `text` with a `Sweep` (default) or `Rise` reveal.
+The optional `count`, `interactive`, and `tone` work as for `DotShape`.
+
+```rust
+rsx! {
+    DotText { text: "Hello", reveal: DotTextReveal::Rise }
+}
+```
 
 ## DotShape
 

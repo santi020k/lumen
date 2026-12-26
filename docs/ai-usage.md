@@ -514,6 +514,9 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   [dots](visual-interactions.md#dots). Native apps have the same four as `LumenDotField`,
   `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape`. `Particles` is deprecated since Lumen 7.1;
   use `DotField` in new work.
+- On the web and in Dioxus, use `DotText` for an ordered word reveal, `DotMorph` for a changing
+  filled SVG path with an accessible label, and `DotCursor` for a mouse or pen trail in one region.
+  Use `DotField speed={0.5}` for half-speed motion. Keep the motion toggle available.
 - Use `DotVeil` to cover a spoiler, a quiz answer or a guest Wi-Fi password until someone asks for it.
   Name what is covered with `label="the ending"`; the button adds "Show" or "Hide". It hides content
   from view and does not protect it, because the page contains it, so use `SecretValue` for a value that

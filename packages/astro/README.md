@@ -1041,6 +1041,12 @@ and `DotStatus` is a loader that settles into a check or a cross with CSS alone.
 lattice, its text or its content without JavaScript. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`,
 `DotChart` and `DotWave` draw pictures, amounts, routes and sound the same way.
 
+`<DotText text="Hello" reveal="rise" />` draws a short word from the baseline up. The default
+`sweep` goes from left to right. For a changing mark, pass a filled SVG path to
+`<DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" />`. Change the child path's `d` and the mark's `aria-label` together to update the mark.
+Wrap a region in `DotCursor` to trace a mouse or pen. Touch and reduced motion skip the trail.
+`DotField` accepts `speed` from 0.25 to 2, with a default of 1.
+
 Use `<DotField pattern="knot" />` for a trefoil, `pattern="orbit"` for a ring or
 `pattern="wave"` for a wide section. The default is `lattice`. Give a knot or ring a roughly
 square area. With reduced motion the field draws a still frame. Without the runtime it keeps the

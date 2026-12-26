@@ -11,8 +11,8 @@ const patterns = [
 <figure class="dot-demo" data-dot-demo>
   <DotField aria-hidden="true" calm={false} class="dot-demo__art" density="high" pattern="knot" />
   <figcaption>
-    <Link class="dot-demo__link" href="/docs/components/dot-field">
-      DotField <Icon decorative name="arrow-up-right" size="sm" />
+    <Link class="dot-demo__link" href="/docs/motion-playground#dots">
+      Playground <Icon decorative name="arrow-up-right" size="sm" />
     </Link>
     <Segmented aria-label="Dot pattern" name="hero-pattern" options={patterns} value="knot" visualSize="sm" />
     <MotionToggle title="Pause motion" />
@@ -20,6 +20,16 @@ const patterns = [
 </figure>
 
 <script>
+  const compact = window.matchMedia('(max-width: 40rem)')
+  const resizeDemo = () => {
+    const field = document.querySelector<HTMLElement>('[data-dot-demo] [data-slot="dot-field"]')
+
+    if (field) field.dataset.density = compact.matches ? 'medium' : 'high'
+  }
+
+  compact.addEventListener('change', resizeDemo)
+  document.addEventListener('astro:page-load', resizeDemo)
+
   document.addEventListener('change', event => {
     const radio = event.target
 
@@ -27,7 +37,10 @@ const patterns = [
 
     const field = radio.closest('[data-dot-demo]')?.querySelector<HTMLElement>('[data-slot="dot-field"]')
 
+    const link = radio.closest('[data-dot-demo]')?.querySelector<HTMLAnchorElement>('.dot-demo__link')
+
     if (field) field.dataset.pattern = radio.value
+    if (link) link.search = new URLSearchParams({ pattern: radio.value }).toString()
   })
 </script>
 
@@ -89,6 +102,19 @@ const patterns = [
   @media (scripting: none), (forced-colors: active), print {
     .dot-demo {
       display: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .dot-demo {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dot-demo figcaption {
+      order: -1;
+      gap: .5rem;
+      margin: .25rem 0 .5rem;
     }
   }
 

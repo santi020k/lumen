@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } fr
 import { defineLumenElements } from './index.js'
 
 const binders = vi.hoisted(() => ({
+  bindLumenDotCursor: vi.fn(),
   bindLumenDotField: vi.fn(),
   bindLumenDotShape: vi.fn(),
   bindLumenDotSurface: vi.fn(),
@@ -47,6 +48,28 @@ afterEach(() => {
 })
 
 describe('dot elements', () => {
+  it('keeps the existing SVG and text nodes when a mark or its label changes', async () => {
+    const region = await mount(
+      '<lumen-dot-cursor><lumen-dot-morph label="Triangle" path="M0 0H8V8Z"></lumen-dot-morph><lumen-dot-text text="Hello"></lumen-dot-text></lumen-dot-cursor>'
+    )
+    const mark = region.querySelector('lumen-dot-morph')
+    const text = region.querySelector('lumen-dot-text')
+    const path = mark?.querySelector('path')
+
+    expect(mark?.getAttribute('data-count')).toBe('640')
+    expect(text?.textContent).toBe('Hello')
+    mark?.setAttribute('path', 'M0 0H8V8H0Z')
+    mark?.setAttribute('label', 'Square')
+    text?.setAttribute('text', '<World>')
+    text?.setAttribute('reveal', 'rise')
+    expect(path?.getAttribute('d')).toBe('M0 0H8V8H0Z')
+    expect(mark?.getAttribute('aria-label')).toBe('Square')
+    expect(text?.textContent).toBe('<World>')
+    expect(text?.getAttribute('data-dot-reveal')).toBe('rise')
+    expect(binders.bindLumenDotCursor).toHaveBeenCalledExactlyOnceWith(region)
+    expect(binders.bindLumenDotShape).toHaveBeenCalledTimes(2)
+  })
+
   it('binds a field once, follows its attributes and releases it', async () => {
     const field = await mount('<lumen-dot-field density="high" calm="false">Trips</lumen-dot-field>')
 
@@ -58,6 +81,8 @@ describe('dot elements', () => {
 
     field.setAttribute('backdrop', '')
 
+    field.setAttribute('speed', '1.5')
+    expect(field.dataset.speed).toBe('1.5')
     field.setAttribute('pattern', 'wave')
 
     expect(field.dataset.pattern).toBe('wave')

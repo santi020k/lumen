@@ -111,7 +111,7 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### Lumen 7.1 dots
 
-Lumen 7.1 adds `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `DotImage`,
+Lumen 7.1 adds `DotCursor`, `DotText`, `DotMorph`, `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `DotImage`,
 `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`, `SeatMap`,
 `SecretValue dots`, `ThemeToggle transition="dots"`, and `WorldMap` with `animated="assemble"` and
 `routes` on the web and in Dioxus, and deprecates `Particles`. `DotField`, `DotSurface`, `DotStatus`
@@ -121,8 +121,8 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
 [map routes](world-map.md#routes).
 
 - **P1: Finish the 7.1 docs assets.** Build the docs to add the social images of `SeatMap`, `DotVeil`
-  and the six new dot drawings, add the catalog thumbnails of `SeatMap` and `DotVeil`, and record
-  visual baselines for the thirteen new component pages. Capture `DotField`, `DotSurface`, `DotStatus`
+  and the new dot drawings, add the catalog thumbnails of `SeatMap` and `DotVeil`, and record
+  visual baselines for the new component pages. Capture `DotField`, `DotSurface`, `DotStatus`
   and `DotShape` in React Native, SwiftUI and Compose: the docs already list them, so
   `native-component-captures.test.ts` and `native-live-preview.test.ts` fail until the images exist.
 - **P1: Measure the dots on phones.** Record frame times for `DotField density="high"`, a

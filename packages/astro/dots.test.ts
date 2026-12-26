@@ -38,6 +38,9 @@ afterEach(() => {
 describe('dot component sources', () => {
   it.each([
     ['DotChart', 'chart'],
+    ['DotCursor', 'cursor'],
+    ['DotMorph', 'shape'],
+    ['DotText', 'shape'],
     ['DotField', 'field'],
     ['DotFlow', 'flow'],
     ['DotGlobe', 'globe'],

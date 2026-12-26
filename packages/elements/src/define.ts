@@ -190,6 +190,14 @@ import {
   lumenDialogFormElementConfig
 } from './components/dialog-form.js'
 import {
+  LumenDotCursorElement as GranularLumenDotCursorElement,
+  LumenDotMorphElement as GranularLumenDotMorphElement,
+  LumenDotTextElement as GranularLumenDotTextElement,
+  lumenDotCursorElementConfig,
+  lumenDotMorphElementConfig,
+  lumenDotTextElementConfig
+} from './components/dot-art.js'
+import {
   LumenDotChartElement as GranularLumenDotChartElement,
   LumenDotFlowElement as GranularLumenDotFlowElement,
   LumenDotGlobeElement as GranularLumenDotGlobeElement,
@@ -1366,14 +1374,17 @@ const elementConfigs = {
   },
   Particles: { baseClassName: 'ui-particles', tagName: 'lumen-particles' },
   DotChart: lumenDotChartElementConfig,
+  DotCursor: lumenDotCursorElementConfig,
   DotField: lumenDotFieldElementConfig,
   DotFlow: lumenDotFlowElementConfig,
   DotGlobe: lumenDotGlobeElementConfig,
   DotImage: lumenDotImageElementConfig,
+  DotMorph: lumenDotMorphElementConfig,
   DotProgress: lumenDotProgressElementConfig,
   DotShape: lumenDotShapeElementConfig,
   DotStatus: lumenDotStatusElementConfig,
   DotSurface: lumenDotSurfaceElementConfig,
+  DotText: lumenDotTextElementConfig,
   DotVeil: lumenDotVeilElementConfig,
   DotWave: lumenDotWaveElementConfig,
   MotionToggle: lumenMotionToggleElementConfig,
@@ -12339,14 +12350,17 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Testimonial: GranularLumenTestimonialElement,
   TestimonialGroup: GranularLumenTestimonialGroupElement,
   DotChart: GranularLumenDotChartElement,
+  DotCursor: GranularLumenDotCursorElement,
   DotField: GranularLumenDotFieldElement,
   DotFlow: GranularLumenDotFlowElement,
   DotGlobe: GranularLumenDotGlobeElement,
   DotImage: GranularLumenDotImageElement,
+  DotMorph: GranularLumenDotMorphElement,
   DotProgress: GranularLumenDotProgressElement,
   DotShape: GranularLumenDotShapeElement,
   DotStatus: GranularLumenDotStatusElement,
   DotSurface: GranularLumenDotSurfaceElement,
+  DotText: GranularLumenDotTextElement,
   DotVeil: GranularLumenDotVeilElement,
   DotWave: GranularLumenDotWaveElement,
   MotionToggle: GranularLumenMotionToggleElement,
@@ -12715,14 +12729,17 @@ export const LumenLanguageToggleElement = elementClasses.LanguageToggle
 /** @deprecated Use `LumenDotFieldElement` and `<lumen-dot-field>`. */
 export const LumenParticlesElement = elementClasses.Particles
 export const LumenDotChartElement = GranularLumenDotChartElement
+export const LumenDotCursorElement = GranularLumenDotCursorElement
 export const LumenDotFieldElement = GranularLumenDotFieldElement
 export const LumenDotFlowElement = GranularLumenDotFlowElement
 export const LumenDotGlobeElement = GranularLumenDotGlobeElement
 export const LumenDotImageElement = GranularLumenDotImageElement
+export const LumenDotMorphElement = GranularLumenDotMorphElement
 export const LumenDotProgressElement = GranularLumenDotProgressElement
 export const LumenDotShapeElement = GranularLumenDotShapeElement
 export const LumenDotStatusElement = GranularLumenDotStatusElement
 export const LumenDotSurfaceElement = GranularLumenDotSurfaceElement
+export const LumenDotTextElement = GranularLumenDotTextElement
 export const LumenDotVeilElement = GranularLumenDotVeilElement
 export const LumenDotWaveElement = GranularLumenDotWaveElement
 export const LumenMotionToggleElement = GranularLumenMotionToggleElement

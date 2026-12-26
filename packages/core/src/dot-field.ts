@@ -95,15 +95,24 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
   const layerHost = root.querySelector<HTMLElement>(':scope > .ui-dot-field__dots') ?? root
   const isOn = (name: 'calm' | 'interactive'): boolean => root.dataset[name] !== 'false'
   let ripples: DotFieldRipple[] = []
+  let phase: number | undefined
   let field: ReturnType<typeof layoutDotField | typeof layoutDotPattern> = { dots: [], gap: 16 }
   let pointerX = Number.NaN
   let pointerY = Number.NaN
 
   const scene: DotScene = {
-    draw: ({ color, elapsed, still, time }, batch) => {
+    draw: ({ color, elapsed, still, time: clock }, batch) => {
+      // Integrate speed changes so moving the slider never jumps to another position.
+      const speed = Number(root.dataset.speed)
+      const rate = Number.isFinite(speed) ? Math.max(0.25, Math.min(2, speed)) : 1
+
+      phase = still ? clock : (phase ?? clock) + elapsed * rate
+
+      const time = phase
+
       markDots(root, 'live')
 
-      if ('project' in field) field.project(elapsed, time, still)
+      if ('project' in field) field.project(elapsed * rate, time, still)
 
       const { dots, gap } = field
       const tone = color('ui-dot-tone')

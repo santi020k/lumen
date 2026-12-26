@@ -1,0 +1,247 @@
+---
+import {
+  Button,
+  Code,
+  CopyButton,
+  DotField,
+  Icon,
+  Label,
+  Link,
+  MotionToggle,
+  Segmented,
+  Slider,
+  Switch
+} from '@santi020k/lumen-astro'
+
+const options = (values: string[]) => values.map(label => ({ label, value: label.toLowerCase() }))
+---
+
+<section id="dots" class="dot-lab" aria-labelledby="dot-lab-title">
+  <header>
+    <div>
+      <h2 id="dot-lab-title">Dot playground</h2>
+      <p>Shape a <Link href="/docs/components/dot-field">DotField</Link> and copy it into your project.</p>
+    </div>
+    <Button data-reset-dots variant="ghost" size="sm">
+      <Icon name="rotate-ccw" size="sm" decorative /> Reset
+    </Button>
+  </header>
+  <div class="dot-lab__editor">
+    <div class="dot-lab__stage">
+      <DotField aria-hidden="true" calm={false} class="dot-lab__field" density="medium" pattern="knot" />
+      <div class="dot-lab__legend">
+        <span data-dot-hint>Tap the field to send a ripple</span>
+        <MotionToggle title="Pause motion" />
+      </div>
+    </div>
+    <div class="dot-lab__controls">
+      <div>
+        <span id="dots-pattern">Pattern</span>
+        <Segmented aria-labelledby="dots-pattern" name="dot-pattern" options={options(['Knot','Orbit','Wave','Lattice'])} value="knot" visualSize="sm" />
+      </div>
+      <div>
+        <span id="dots-density">Density</span>
+        <Segmented aria-labelledby="dots-density" name="dot-density" options={options(['Low','Medium','High'])} value="medium" visualSize="sm" />
+      </div>
+      <div>
+        <span id="dots-tone">Color</span>
+        <Segmented aria-labelledby="dots-tone" name="dot-tone" options={options(['Brand','Accent','Neutral'])} value="brand" visualSize="sm" />
+      </div>
+      <div>
+        <div class="dot-lab__row">
+          <Label for="dot-speed">Speed</Label>
+          <output for="dot-speed">1×</output>
+        </div>
+        <Slider id="dot-speed" name="dot-speed" min="0.25" max="2" step="0.25" value="1" />
+      </div>
+      <Label class="dot-lab__row">
+        Pointer interaction
+        <Switch checked name="dot-interaction" />
+      </Label>
+    </div>
+  </div>
+  <div class="dot-lab__snippet">
+    <div class="dot-lab__row">
+      <Segmented aria-label="Code framework" name="dot-target" options={options(['Astro','React','Elements'])} value="astro" visualSize="sm" />
+      <CopyButton size="sm" target="#dot-example code" label="Copy DotField" recoveryLabel="Select and copy your DotField">
+        <Icon decorative name="copy" size="sm" /> Copy
+        <Fragment slot="copied"><Icon decorative name="check" size="sm" /> Copied</Fragment>
+      </CopyButton>
+    </div>
+    <Code id="dot-example" variant="block" code={'<DotField calm={false} pattern="knot" />'} wrap />
+  </div>
+  <p class="dot-lab__more">Explore
+    <Link href="/docs/components/dot-text">DotText</Link>
+    <Link href="/docs/components/dot-morph">DotMorph</Link>
+    <Link href="/docs/components/dot-cursor">DotCursor</Link>
+  </p>
+</section>
+
+<script>
+  import { normalizeLumenDotFieldPattern, normalizeLumenDotDensity, normalizeLumenDotTone } from '@santi020k/lumen-core'
+
+  const initDotPlayground = () => {
+    const lab = document.querySelector<HTMLElement>('#dots.dot-lab')
+    const field = lab?.querySelector<HTMLElement>('[data-slot="dot-field"]')
+    const slider = lab?.querySelector<HTMLInputElement>('#dot-speed')
+    const toggle = lab?.querySelector<HTMLInputElement>('input[name="dot-interaction"]')
+    const result = lab?.querySelector('code')
+    const output = lab?.querySelector('output')
+    const hint = lab?.querySelector<HTMLElement>('[data-dot-hint]')
+
+    if (!lab || !field || !slider || !toggle || !result || !output || !hint) return
+
+    const radios = lab.querySelectorAll<HTMLInputElement>('input[type="radio"]')
+    const read = (name: string) => lab.querySelector<HTMLInputElement>(`input[name="dot-${name}"]:checked`)?.value
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+    const refresh = () => {
+      const pattern = normalizeLumenDotFieldPattern(read('pattern'))
+      const density = normalizeLumenDotDensity(read('density'))
+      const tone = normalizeLumenDotTone(read('tone'))
+      const speed = slider.valueAsNumber
+      const interactive = toggle.checked
+      const paused = preference.matches || lab.closest('[data-ui-motion="reduce"]')
+
+      // Only write changed options. A pattern or density mutation rebuilds the projection.
+      if (field.dataset.pattern !== pattern) field.dataset.pattern = pattern
+      if (field.dataset.density !== density) field.dataset.density = density
+      if (field.dataset.tone !== tone) field.dataset.tone = tone
+
+      field.dataset.speed = String(speed)
+      field.dataset.interactive = String(interactive)
+      output.value = `${speed}×`
+      hint.textContent = paused ? 'Motion paused' : interactive ? 'Tap the field to send a ripple' : 'Pointer interaction off'
+
+      const attributes = `pattern="${pattern}" density="${density}" tone="${tone}"`
+      const props = `calm={false} interactive={${interactive}} speed={${speed}}`
+
+      result.textContent = read('target') === 'elements'
+        ? `<lumen-dot-field ${attributes}\n  calm="false" interactive="${interactive}" speed="${speed}"\n  style="height: 22rem"></lumen-dot-field>`
+        : `<DotField ${attributes}\n  ${props}\n  ${read('target') === 'react' ? "style={{ height: '22rem' }}" : 'style="height: 22rem"'} />`
+    }
+
+    const pick = (name: string, value: string) => {
+      for (const radio of radios) {
+        if (radio.name === name && radio.value === value) radio.checked = true
+      }
+    }
+
+    const initial = new URLSearchParams(location.search).get('pattern')
+
+    if (initial) pick('dot-pattern', normalizeLumenDotFieldPattern(initial))
+
+    lab.querySelector('[data-reset-dots]')?.addEventListener('click', () => {
+      pick('dot-pattern', 'knot')
+      pick('dot-density', 'medium')
+      pick('dot-tone', 'brand')
+      slider.value = '1'
+      toggle.checked = true
+      refresh()
+    })
+
+    lab.addEventListener('input', refresh)
+    lab.addEventListener('change', refresh)
+
+    const observer = new MutationObserver(refresh)
+
+    for (const root of [document.documentElement, lab.closest('[data-motion-playground]')]) {
+      if (root) observer.observe(root, { attributeFilter: ['data-ui-motion'] })
+    }
+
+    preference.addEventListener('change', refresh)
+    document.addEventListener('astro:before-swap', () => {
+      observer.disconnect()
+      preference.removeEventListener('change', refresh)
+    }, { once: true })
+    refresh()
+  }
+
+  document.addEventListener('astro:page-load', initDotPlayground)
+</script>
+
+<style>
+  .dot-lab {
+    display: grid;
+    min-width: 0;
+    gap: 1.25rem;
+    scroll-margin-top: 7rem;
+    container-type: inline-size;
+  }
+
+  .dot-lab header, .dot-lab :global(.dot-lab__row), .dot-lab__legend, .dot-lab__more {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  .dot-lab h2 {
+    font-size: clamp(1.5rem, 4cqi, 2rem);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -.045em;
+    margin-bottom: .35rem;
+  }
+
+  .dot-lab p {
+    color: hsl(var(--ink-soft));
+    font-size: .9rem;
+  }
+
+  .dot-lab__editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 39%);
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    background: hsl(var(--surface));
+  }
+
+  .dot-lab__stage {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    padding: .75rem;
+    background: radial-gradient(ellipse, hsl(var(--brand) / .065), transparent 72%), hsl(var(--surface-muted) / .55);
+    border-radius: inherit;
+  }
+
+  .dot-lab__stage :global(.dot-lab__field) {
+    min-height: 16rem;
+    height: 100%;
+  }
+
+  .dot-lab__stage :global([data-interactive="true"]) { cursor: crosshair; }
+
+  .dot-lab__legend, .dot-lab output {
+    font: 500 .75rem var(--docs-font-mono);
+    color: hsl(var(--ink-soft));
+  }
+
+  .dot-lab__legend { padding-inline-start: .5rem; }
+  .dot-lab__controls, .dot-lab__controls > div, .dot-lab__snippet {
+    display: grid;
+    min-width: 0;
+    gap: .625rem;
+  }
+
+  .dot-lab__controls {
+    padding: 1.25rem;
+    gap: 1.25rem;
+    border-inline-start: 1px solid hsl(var(--line));
+    font-size: .875rem;
+    font-weight: 600;
+  }
+
+  .dot-lab__controls :global(.ui-segmented) { width: 100%; }
+  .dot-lab__controls :global(.ui-segmented > *) { flex: 1; }
+  .dot-lab__snippet .dot-lab__row { flex-wrap: wrap; }
+  .dot-lab__more { flex-wrap: wrap; justify-content: flex-start; }
+
+  @container (width < 40rem) {
+    .dot-lab__editor { grid-template-columns: minmax(0, 1fr); }
+    .dot-lab__controls { border-block-start: 1px solid hsl(var(--line)); border-inline-start: 0; padding: 1rem; gap: 1rem; }
+    .dot-lab__stage :global(.dot-lab__field) { min-height: clamp(11rem, 64cqi, 19rem); }
+    .dot-lab header { align-items: flex-start; }
+    .dot-lab__controls :global(.ui-segmented) { flex-wrap: wrap; }
+  }
+</style>

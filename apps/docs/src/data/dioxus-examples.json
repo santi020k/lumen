@@ -655,6 +655,18 @@
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut status = use_signal(DotStatusState::default);\n\n    rsx! {\n        DotStatus {\n            label: match status() {\n                DotStatusState::Success => \"Published\",\n                _ => \"Publishing\",\n            },\n            pattern: DotStatusPattern::Orbit,\n            status: status(),\n        }\n        Button { onclick: move |_| status.set(DotStatusState::Success), \"Finish\" }\n    }\n}",
     "group": "motion"
   },
+  "DotCursor": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotCursor { tone: DotTone::Accent, p { \"Move here\" } }\n    }\n}",
+    "group": "motion"
+  },
+  "DotMorph": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotMorph { label: \"Diamond\", path: \"M12 1 23 12 12 23 1 12Z\" }\n    }\n}",
+    "group": "motion"
+  },
+  "DotText": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotText { text: \"Hello\", reveal: DotTextReveal::Rise }\n    }\n}",
+    "group": "motion"
+  },
   "DotShape": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut attendees = use_signal(|| 248);\n\n    rsx! {\n        DotShape { style: \"font-size: 96px; font-weight: 800;\", text: attendees().to_string() }\n        Button { onclick: move |_| attendees += 1, \"Add an attendee\" }\n    }\n}",
     "group": "motion"

@@ -30,6 +30,8 @@ export interface DotFieldProps extends ComponentPropsWithoutRef<'div'> {
   interactive?: boolean
   /** The default lattice, a three-dimensional knot or orbit, or a wide wave. */
   pattern?: LumenDotFieldPattern
+  /** Ambient motion multiplier, from 0.25 to 2. */
+  speed?: number
   tone?: LumenDotTone
 }
 
@@ -42,6 +44,7 @@ export const DotField = ({
   density = 'medium',
   interactive = true,
   pattern,
+  speed,
   tone = 'brand',
   ...props
 }: DotFieldProps) => {
@@ -60,6 +63,7 @@ export const DotField = ({
       data-interactive={interactive}
       data-pattern={pattern}
       data-slot="dot-field"
+      data-speed={speed}
       data-tone={tone}
     >
       <span aria-hidden="true" className="ui-dot-field__dots" data-slot="dot-field-dots" />

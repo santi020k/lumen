@@ -4050,6 +4050,63 @@ mod examples {
         }
     }
 
+    mod motion_dot_cursor {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotCursor { tone: DotTone::Accent, p { "Move here" } }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotCursor example rendered nothing");
+        }
+    }
+
+    mod motion_dot_morph {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotMorph { label: "Diamond", path: "M12 1 23 12 12 23 1 12Z" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotMorph example rendered nothing");
+        }
+    }
+
+    mod motion_dot_text {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotText { text: "Hello", reveal: DotTextReveal::Rise }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotText example rendered nothing");
+        }
+    }
+
     mod motion_dot_shape {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

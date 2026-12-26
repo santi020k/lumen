@@ -360,14 +360,17 @@ const figmaNodeIdByComponent = {
   DialogTitle: '610:3087',
   Direction: '51:127',
   DotChart: undefined,
+  DotCursor: undefined,
   DotField: undefined,
   DotFlow: undefined,
   DotGlobe: undefined,
   DotImage: undefined,
+  DotMorph: undefined,
   DotProgress: undefined,
   DotShape: undefined,
   DotStatus: undefined,
   DotSurface: undefined,
+  DotText: undefined,
   DotVeil: undefined,
   DotWave: undefined,
   Drawer: '45:34',
@@ -754,6 +757,9 @@ export const componentCollections: ComponentCollection[] = [
       'Use one dot style for backgrounds, waiting, covered content, pictures, amounts, routes and sound, with a control that pauses the page’s motion.',
     names: [
       'DotField',
+      'DotText',
+      'DotMorph',
+      'DotCursor',
       'DotSurface',
       'DotVeil',
       'DotStatus',
@@ -6179,6 +6185,12 @@ const apiReferenceByComponent = {
       '"lattice"',
       'Use a knot or a ring in a square area, or a wave across a wide section. Without JavaScript every pattern shows the CSS lattice.'
     ),
+    apiRow(
+      'speed',
+      'number',
+      '1',
+      'Multiplies the ambient animation speed, clamped between 0.25 and 2. Reduced motion always wins.'
+    ),
     apiRow('density', '"low" | "medium" | "high"', '"medium"', 'Sets the distance between dots.'),
     apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
   ],
@@ -6264,6 +6276,30 @@ const apiReferenceByComponent = {
       '"semantic"',
       'semantic uses the brand, success and danger colors; inherit uses the text color, for buttons and colored surfaces.'
     )
+  ],
+  DotCursor: [
+    apiRow('children / default slot', 'content', '-', 'The region in which the trail appears.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotMorph: [
+    apiRow('label', 'string', 'required', 'Accessible name of the current mark.'),
+    apiRow(
+      'path',
+      'string',
+      'required',
+      'Filled SVG path data. Change it in place to move the dots into another icon or logo.'
+    ),
+    apiRow('viewBox', 'string', '0 0 24 24', 'The coordinate system of the path. Elements uses view-box.'),
+    apiRow('count', 'number', '640', 'Dot count from 40 to 5,000.'),
+    apiRow('interactive', 'boolean', 'true', 'Lets a pointer push the dots apart.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
+  ],
+  DotText: [
+    apiRow('text', 'string', 'required', 'A short word or number, kept as real text.'),
+    apiRow('reveal', 'sweep | rise', 'sweep', 'Reveal dots from left to right or from the baseline up.'),
+    apiRow('count', 'number', 'from the size', 'Exact dot count from 40 to 5,000.'),
+    apiRow('interactive', 'boolean', 'true', 'Lets a pointer push the dots apart.'),
+    apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
   ],
   DotShape: [
     apiRow(
@@ -8326,6 +8362,20 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Spinner for a plain wait with no result, StatusDot for a lasting state and Progress for a measured task. Pair the check or cross with text when the result matters.'
   },
+  DotCursor: {
+    when: 'Use for an optional pointer effect on a demo or illustration.',
+    distinction:
+      'DotField moves existing dots. DotCursor leaves the pointer visible and stays off for touch or reduced motion.'
+  },
+  DotMorph: {
+    when: 'Use for a mark that changes with a choice, such as a favorite or a saved item.',
+    distinction: 'DotShape takes inline SVGs or text. DotMorph takes path data and keeps its dot count across changes.'
+  },
+  DotText: {
+    when: 'Use for one short display word or a number at a large size.',
+    distinction:
+      'Use regular text for paragraphs. DotText orders the arrival of the dots, while DotShape scatters them.'
+  },
   DotShape: {
     when: 'Use for a milestone number, a version or a simple mark that deserves a moment, such as a member count or a launch page.',
     distinction:
@@ -10253,6 +10303,12 @@ export const componentDocs: ComponentDoc[] = (
       "<DotChart label=\"Replies by city\" groupBy=\"city\" colorBy=\"reply\" data={[{ city: 'Bogotá', reply: 'Yes' }, { city: 'Cali', reply: 'No' }]} />"
     ],
     [
+      'DotCursor',
+      'Layout',
+      'Draws a short, fading trail behind a mouse or pen inside one region.',
+      '<DotCursor>Move your pointer here</DotCursor>'
+    ],
+    [
       'DotField',
       'Layout',
       'Draws a lattice, knot, orbit or wave of dots that follows the pointer and keeps clear of text.',
@@ -10277,6 +10333,12 @@ export const componentDocs: ComponentDoc[] = (
       '<DotImage src="/demo-media/lake-dusk.webp" alt="A mountain lake at dusk" width={1440} height={960} />'
     ],
     [
+      'DotMorph',
+      'Data display',
+      'Moves a set of dots between filled SVG paths as the mark changes.',
+      '<DotMorph label="Diamond" path="M12 1 23 12 12 23 1 12Z" />'
+    ],
+    [
       'DotProgress',
       'Feedback',
       'Fills a circle or your own shape with one dot for each part of a goal, and keeps what is on its way loose.',
@@ -10299,6 +10361,12 @@ export const componentDocs: ComponentDoc[] = (
       'Feedback',
       'Scatters a card or panel into dots while it is pending and settles them into the finished content.',
       '<DotSurface status="pending" label="Adding your card"><Card>Lumen Pay •••• 4821</Card></DotSurface>'
+    ],
+    [
+      'DotText',
+      'Data display',
+      'Reveals a short word or number in dots while keeping the text selectable.',
+      '<DotText text="Hello" />'
     ],
     [
       'DotVeil',

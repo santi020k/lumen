@@ -2528,11 +2528,14 @@
     .ui-dialog,
     .ui-direction,
     .ui-dot-chart,
+    .ui-dot-cursor,
     .ui-dot-field,
     .ui-dot-flow,
     .ui-dot-globe,
     .ui-dot-image,
     .ui-dot-progress,
+    .ui-dot-morph,
+    .ui-dot-text,
     .ui-dot-shape,
     .ui-dot-status,
     .ui-dot-surface,
@@ -5588,7 +5591,8 @@ lumen-button-link {
     animation: ui-particle-drift var(--ui-particle-duration) ease-in-out var(--ui-particle-delay) infinite;
   }
 
-.ui-dot-field__dots > canvas,
+.ui-dot-cursor > canvas,
+  .ui-dot-field__dots > canvas,
   .ui-dot-surface > canvas,
   .ui-dot-chart__plot > canvas,
   .ui-dot-flow__plot > canvas,
@@ -5603,6 +5607,25 @@ lumen-button-link {
     display: block;
     max-width: none;
     pointer-events: none;
+  }
+
+.ui-dot-cursor {
+    position: relative;
+    display: block;
+    isolation: isolate;
+  }
+
+.ui-dot-cursor > canvas {
+    z-index: 1;
+  }
+
+.ui-dot-text {
+    user-select: text;
+  }
+
+.ui-dot-morph {
+    width: 1em;
+    vertical-align: middle;
   }
 
 .ui-dot-field {
@@ -5654,7 +5677,8 @@ lumen-button-link {
     background-size: var(--ui-dot-field-gap, 9px) var(--ui-dot-field-gap, 9px);
   }
 
-.ui-dot-field,
+.ui-dot-cursor,
+  .ui-dot-field,
   .ui-dot-surface,
   .ui-dot-chart,
   .ui-dot-flow,
@@ -5679,7 +5703,8 @@ lumen-button-link {
     --ui-dot-tone: var(--accent);
   }
 
-.ui-dot-field[data-tone="accent"],
+.ui-dot-cursor[data-tone="accent"],
+  .ui-dot-field[data-tone="accent"],
   .ui-dot-surface[data-tone="accent"],
   .ui-dot-chart[data-tone="accent"],
   .ui-dot-flow[data-tone="accent"],
@@ -5691,7 +5716,8 @@ lumen-button-link {
     --ui-dot-tone: var(--accent);
   }
 
-.ui-dot-field[data-tone="neutral"],
+.ui-dot-cursor[data-tone="neutral"],
+  .ui-dot-field[data-tone="neutral"],
   .ui-dot-surface[data-tone="neutral"],
   .ui-dot-chart[data-tone="neutral"],
   .ui-dot-flow[data-tone="neutral"],
@@ -5797,6 +5823,11 @@ lumen-button-link {
     width: auto;
     height: 1em;
     max-width: 100%;
+  }
+
+.ui-dot-morph > svg {
+    width: 100%;
+    height: auto;
   }
 
 .ui-dot-shape[data-dots] > .ui-dot-shape__text {
@@ -6413,6 +6444,7 @@ lumen-button-link {
   }
 
 @media (forced-colors: active) {
+    .ui-dot-cursor > canvas,
     .ui-dot-field__dots,
     .ui-dot-surface > canvas,
     .ui-dot-chart__plot > canvas,
@@ -6470,6 +6502,7 @@ lumen-button-link {
   }
 
 @media print {
+    .ui-dot-cursor > canvas,
     .ui-dot-field__dots,
     .ui-dot-surface > canvas,
     .ui-dot-image > canvas,

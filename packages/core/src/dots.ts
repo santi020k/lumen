@@ -51,6 +51,8 @@ const lazy =
 
 export const bindLumenDotChart: DotBinder = lazy(async () => (await import('./dot-chart.js')).bindLumenDotChart)
 
+export const bindLumenDotCursor: DotBinder = lazy(async () => (await import('./dot-cursor.js')).bindLumenDotCursor)
+
 export const bindLumenDotFlow: DotBinder = lazy(async () => (await import('./dot-flow.js')).bindLumenDotFlow)
 
 export const bindLumenDotGlobe: DotBinder = lazy(async () => (await import('./dot-globe.js')).bindLumenDotGlobe)
@@ -65,6 +67,7 @@ export const bindLumenDotWave: DotBinder = lazy(async () => (await import('./dot
 
 const binders: Readonly<Record<string, DotBinder>> = {
   chart: bindLumenDotChart,
+  cursor: bindLumenDotCursor,
   field: bindLumenDotField,
   flow: bindLumenDotFlow,
   globe: bindLumenDotGlobe,

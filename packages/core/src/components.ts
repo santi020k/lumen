@@ -167,14 +167,17 @@ export const lumenComponentNames = [
   'LanguageToggle',
   'Particles',
   'DotChart',
+  'DotCursor',
   'DotField',
   'DotFlow',
   'DotGlobe',
   'DotImage',
+  'DotMorph',
   'DotProgress',
   'DotShape',
   'DotStatus',
   'DotSurface',
+  'DotText',
   'DotVeil',
   'DotWave',
   'MotionToggle',
@@ -433,14 +436,17 @@ export const lumenComponentBehavior = {
   Parallax: { astro: 'none', elements: 'registered-element', react: 'component' },
   Particles: { astro: 'none', elements: 'registered-element', react: 'component' },
   DotChart: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  DotCursor: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotField: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotFlow: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotGlobe: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotImage: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  DotMorph: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotProgress: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotShape: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotStatus: { astro: 'none', elements: 'registered-element', react: 'component' },
   DotSurface: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  DotText: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotVeil: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotWave: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   MotionToggle: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
@@ -745,6 +751,12 @@ export const lumenStylingContracts = {
     rootSlot: 'dot-chart',
     stability: 'stable'
   },
+  DotCursor: {
+    customProperties: [],
+    parts: [],
+    rootSlot: 'dot-cursor',
+    stability: 'stable'
+  },
   DotField: {
     customProperties: ['--ui-dot-field-gap'],
     parts: ['dot-field-dots'],
@@ -767,6 +779,12 @@ export const lumenStylingContracts = {
     customProperties: ['--ui-dot-image-radius'],
     parts: ['dot-image-image'],
     rootSlot: 'dot-image',
+    stability: 'stable'
+  },
+  DotMorph: {
+    customProperties: ['--ui-dot-shape-size'],
+    parts: ['dot-morph-mark'],
+    rootSlot: 'dot-morph',
     stability: 'stable'
   },
   DotProgress: {
@@ -797,6 +815,12 @@ export const lumenStylingContracts = {
     customProperties: [],
     parts: ['dot-surface-content', 'dot-surface-status'],
     rootSlot: 'dot-surface',
+    stability: 'stable'
+  },
+  DotText: {
+    customProperties: ['--ui-dot-shape-size'],
+    parts: ['dot-text-value'],
+    rootSlot: 'dot-text',
     stability: 'stable'
   },
   DotVeil: {

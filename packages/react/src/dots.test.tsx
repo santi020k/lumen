@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { DotCursor, DotMorph, DotText } from './dot-art.js'
 import { DotField, DotShape, DotStatus, DotSurface, DotVeil } from './dots.js'
 import { MotionToggle } from './motion-toggle.js'
 import { SecretValue } from './secret-value.js'
@@ -11,6 +12,7 @@ import { useMotionToggle } from './use-motion-toggle.js'
 import { WorldMap } from './world-map.js'
 
 const binders = vi.hoisted(() => ({
+  bindLumenDotCursor: vi.fn(),
   bindLumenDotField: vi.fn(),
   bindLumenDotShape: vi.fn(),
   bindLumenDotSurface: vi.fn(),
@@ -109,6 +111,30 @@ describe('dot components', () => {
     expect(markup).not.toContain('data-ui-dots')
   })
 
+  it('keeps labels, marks and text available before enhancement and updates them in place', async () => {
+    const renderMark = (path: string, label: string) => (
+      <DotCursor>
+        <DotText text="Hello" reveal="rise" />
+        <DotMorph label={label} path={path} />
+      </DotCursor>
+    )
+    const first = renderMark('M0 0H8V8Z', 'Triangle')
+    const html = renderToStaticMarkup(first)
+
+    expect(html).toContain('data-dot-reveal="rise"')
+    expect(html).toContain('>Hello</span>')
+    expect(html).toContain('aria-label="Triangle"')
+    expect(html).toContain('data-count="640"')
+
+    await render(first)
+    await render(renderMark('M0 0H8V8H0Z', 'Square'))
+
+    expect(element('.ui-dot-morph').getAttribute('aria-label')).toBe('Square')
+    expect(element('.ui-dot-morph').querySelector('path')?.getAttribute('d')).toBe('M0 0H8V8H0Z')
+    expect(binders.bindLumenDotCursor).toHaveBeenCalledExactlyOnceWith(element('.ui-dot-cursor'))
+    expect(binders.bindLumenDotShape).toHaveBeenCalledTimes(2)
+  })
+
   it('renders the field defaults and its options', () => {
     const plain = renderToStaticMarkup(<DotField>Trips</DotField>)
 
@@ -118,6 +144,7 @@ describe('dot components', () => {
     expect(plain).not.toContain('data-backdrop')
     expect(plain).not.toContain('data-pattern')
     expect(renderToStaticMarkup(<DotField pattern="orbit" />)).toContain('data-pattern="orbit"')
+    expect(renderToStaticMarkup(<DotField speed={1.5} />)).toContain('data-speed="1.5"')
     expect(plain).toContain('<span aria-hidden="true" class="ui-dot-field__dots"')
 
     const backdrop = renderToStaticMarkup(<DotField backdrop calm={false} interactive={false} tone="neutral" />)

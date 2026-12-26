@@ -18,6 +18,7 @@ import { LumenElement, type LumenElementConfig, setAttributeIfChanged } from '..
 
 export type LumenDotBinder =
   | 'bindLumenDotChart'
+  | 'bindLumenDotCursor'
   | 'bindLumenDotField'
   | 'bindLumenDotFlow'
   | 'bindLumenDotGlobe'
@@ -109,7 +110,7 @@ export abstract class LumenDotElement extends LumenElement {
 export const lumenDotFieldElementConfig = {
   baseClassName: 'ui-dot-field',
   defaults: { 'data-slot': 'dot-field' },
-  observedAttributes: ['backdrop', 'calm', 'density', 'interactive', 'pattern', 'tone'],
+  observedAttributes: ['backdrop', 'calm', 'density', 'interactive', 'pattern', 'speed', 'tone'],
   tagName: 'lumen-dot-field'
 } as const satisfies LumenElementConfig
 
@@ -135,6 +136,8 @@ export class LumenDotFieldElement extends LumenDotElement {
     setDotData(this, 'density', normalizeLumenDotDensity(this.getAttribute('density')))
 
     setDotData(this, 'interactive', String(isDotOptionOn(this, 'interactive')))
+
+    setDotData(this, 'speed', this.getAttribute('speed') ?? undefined)
 
     const pattern = this.getAttribute('pattern')
 

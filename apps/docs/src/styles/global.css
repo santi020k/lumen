@@ -1042,11 +1042,6 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-weight: 800;
 }
 
-.docs-search__empty-lu {
-  width: 2.5rem;
-  height: auto;
-}
-
 @container (max-width: 20rem) {
   .docs-global-search-dialog .docs-search__icon {
     display: none;
@@ -2830,4 +2825,68 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.docs-loading {
+  position: fixed;
+  z-index: 100;
+  inset-block-start: 1rem;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid hsl(var(--line));
+  border-radius: 999px;
+  background: hsl(var(--surface));
+  pointer-events: none;
+}
+
+.docs-loading:not([hidden]) {
+  display: flex;
+}
+
+/* Grow the holes in the outgoing snapshot to reveal the new page underneath it. */
+@property --docs-dot-radius {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+
+@keyframes docs-dot-dissolve {
+  from {
+    --docs-dot-radius: 0px;
+    opacity: 1;
+  }
+  to {
+    --docs-dot-radius: 7px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root:not([data-ui-motion="reduce"])::view-transition-old(root) {
+    z-index: 1;
+    mask-image: radial-gradient(circle, transparent var(--docs-dot-radius), black calc(var(--docs-dot-radius) + 1px));
+    mask-size: 10px 10px;
+    mix-blend-mode: normal;
+    animation: docs-dot-dissolve 240ms ease-out both;
+  }
+
+  :root:not([data-ui-motion="reduce"])::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  :root::view-transition-group(*),
+  :root::view-transition-old(*),
+  :root::view-transition-new(*) {
+    animation: none;
+  }
+}
+
+:root[data-ui-motion="reduce"]::view-transition-group(*),
+:root[data-ui-motion="reduce"]::view-transition-old(*),
+:root[data-ui-motion="reduce"]::view-transition-new(*) {
+  animation: none;
 }

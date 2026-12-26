@@ -1,4 +1,5 @@
-//! Motion, brand, and decoration: `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`,
+//! Motion, brand, and decoration: `DotCursor`, `DotMorph`, `DotText`,
+//! `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`,
 //! `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`,
 //! `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`, `ViewProgress`,
 //! `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`,
@@ -61,8 +62,9 @@ pub use dot_status::{
 };
 pub use dot_wave::{DotWave, DotWaveLabels, DotWavePreload, DotWaveProps};
 pub use dots::{
-    DotDensity, DotField, DotFieldPattern, DotFieldProps, DotShape, DotShapeProps, DotSurface,
-    DotSurfaceProps, DotSurfaceStatus, DotTone, DotVeil, DotVeilLabels, DotVeilProps,
+    DotCursor, DotCursorProps, DotDensity, DotField, DotFieldPattern, DotFieldProps, DotMorph,
+    DotMorphProps, DotShape, DotShapeProps, DotSurface, DotSurfaceProps, DotSurfaceStatus, DotText,
+    DotTextProps, DotTextReveal, DotTone, DotVeil, DotVeilLabels, DotVeilProps,
 };
 pub use effects::{
     MotionGroup, MotionGroupDuration, MotionGroupProps, VisualEffect, VisualEffectProps,

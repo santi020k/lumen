@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { bindLumenDotCursor } from './dot-cursor.js'
 import { DotBatch } from './dot-engine.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
 import { bindLumenDots } from './dots.js'
@@ -337,6 +338,33 @@ describe('dot layers', () => {
     bindLumenDots(root)
 
     expect(root.dataset.dots).toBe('settled')
+  })
+
+  it('allocates a cursor only on mouse or pen movement and rests after the trail fades', () => {
+    const root = mount('<div data-ui-dots="cursor">Move here</div>')
+    const cleanup = bindLumenDotCursor(root)
+    const move = (pointerType: string) => {
+      const event = new MouseEvent('pointermove', { clientX: 72, clientY: 36 })
+
+      Object.defineProperty(event, 'pointerType', { value: pointerType })
+      root.dispatchEvent(event)
+    }
+
+    move('touch')
+    reduced = true
+    move('mouse')
+    expect(root.querySelector('canvas')).toBeNull()
+
+    reduced = false
+    move('pen')
+    show(true)
+    expect(root.querySelector('canvas')?.getAttribute('aria-hidden')).toBe('true')
+    expect(run(1)).toBeGreaterThan(1)
+    expect(run(1)).toBe(0)
+
+    cleanup()
+    move('mouse')
+    expect(root.querySelector('canvas')).toBeNull()
   })
 
   it('stops drawing while it is off screen', () => {

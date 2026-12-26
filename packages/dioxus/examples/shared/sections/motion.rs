@@ -1,4 +1,5 @@
-//! Gallery section: motion, brand, and decoration: `DotField`, `DotSurface`, `DotVeil`,
+//! Gallery section: motion, brand, and decoration: `DotCursor`, `DotText`, `DotMorph`,
+//! `DotField`, `DotSurface`, `DotVeil`,
 //! `DotStatus`, `DotShape`, `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`,
 //! `DotWave`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
 //! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`,
@@ -176,6 +177,14 @@ fn Dots() -> Element {
             p { "The lighthouse keeper wrote every letter." }
         }
 
+        DotCursor { style: ROW,
+            DotText { text: "Lumen", reveal: DotTextReveal::Rise, style: "font-size: 64px;" }
+            DotMorph {
+                style: "width: 96px;",
+                label: if step() % 2 == 0 { "Diamond" } else { "Square" },
+                path: if step() % 2 == 0 { "M12 1 23 12 12 23 1 12Z" } else { "M2 2H22V22H2Z" },
+            }
+        }
         div { style: ROW,
             DotShape { style: "font-size: 72px; font-weight: 800;", text: attendees().to_string() }
             Button { onclick: move |_| attendees += 1, "Add an attendee" }

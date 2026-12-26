@@ -1,4 +1,4 @@
-//! Dot-lattice components: `DotField`, `DotSurface`, `DotVeil`, and `DotShape`. Browsers and
+//! Dot fields, surfaces, veils, text, marks and pointer trails. Browsers and
 //! webviews draw them on a canvas; the markup under it is the complete fallback everywhere else.
 
 use dioxus::prelude::*;
@@ -126,6 +126,8 @@ pub struct DotFieldProps {
     /// Shape of the dot field in a browser or webview.
     #[props(default)]
     pub pattern: DotFieldPattern,
+    /// Playback rate in browsers and webviews, clamped to 0.25–2.
+    pub speed: Option<f64>,
     /// Color of the lit dots.
     #[props(default)]
     pub tone: DotTone,
@@ -157,6 +159,7 @@ pub fn DotField(props: DotFieldProps) -> Element {
             "data-interactive": "{props.interactive}",
             "data-pattern": props.pattern.as_str(),
             "data-slot": "dot-field",
+            "data-speed": props.speed.map(|value| value.to_string()),
             "data-tone": props.tone.as_str(),
             "data-ui-dots-root": canvas,
             ..props.attributes,
@@ -394,6 +397,155 @@ pub fn DotShape(props: DotShapeProps) -> Element {
                 span { class: "ui-dot-shape__text", "data-slot": "dot-shape-text", "{text}" }
             } else {
                 {props.children}
+            }
+        }
+    }
+}
+
+/// Props for [`DotCursor`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotCursorProps {
+    /// Color of the lit dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+    /// Region in which to trace mouse or pen movements.
+    pub children: Element,
+}
+
+/// A short pointer trail that leaves the system cursor and hit testing intact.
+#[component]
+pub fn DotCursor(props: DotCursorProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Cursor));
+    let class = compose([Some("ui-dot-cursor"), props.class.as_deref()]);
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-cursor",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            {props.children}
+        }
+    }
+}
+
+/// Order in which [`DotText`] reveals the letters.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum DotTextReveal {
+    /// Travel from left to right.
+    #[default]
+    Sweep,
+    /// Start at the baseline.
+    Rise,
+}
+
+/// Props for [`DotText`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotTextProps {
+    /// Short display text.
+    #[props(into)]
+    pub text: String,
+    /// Order in which dots appear.
+    #[props(default)]
+    pub reveal: DotTextReveal,
+    /// Exact number of dots, clamped to 40..=5000, for example to show a count of people. Unset or
+    /// 0 uses what the size needs.
+    pub count: Option<u32>,
+    /// Lets the pointer push the dots apart.
+    #[props(default = true)]
+    pub interactive: bool,
+    /// Color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<span>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = span)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// Selectable text with an ordered dot entrance in browsers and webviews.
+#[component]
+pub fn DotText(props: DotTextProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Shape));
+    let class = compose([Some("ui-dot-text ui-dot-shape"), props.class.as_deref()]);
+    let reveal = match props.reveal {
+        DotTextReveal::Sweep => "sweep",
+        DotTextReveal::Rise => "rise",
+    };
+    rsx! {
+        span {
+            class,
+            "data-count": normalize_dot_count(props.count).map(|count| count.to_string()),
+            "data-dot-reveal": reveal,
+            "data-interactive": props.interactive.then_some(""),
+            "data-slot": "dot-text",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            ..props.attributes,
+            span { class: "ui-dot-shape__text", "data-slot": "dot-text-value", "{props.text}" }
+        }
+    }
+}
+
+/// Props for [`DotMorph`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotMorphProps {
+    /// Accessible name for the current mark.
+    #[props(into)]
+    pub label: String,
+    /// Filled SVG path data.
+    #[props(into)]
+    pub path: String,
+    /// Coordinate system of the path.
+    #[props(default = "0 0 24 24".to_string(), into)]
+    pub view_box: String,
+    /// Exact number of dots, clamped to 40..=5000, for example to show a count of people. Defaults to 640. Set to 0 for automatic sizing.
+    pub count: Option<u32>,
+    /// Lets the pointer push the dots apart.
+    #[props(default = true)]
+    pub interactive: bool,
+    /// Color of the dots.
+    #[props(default)]
+    pub tone: DotTone,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<span>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = span)]
+    pub attributes: Vec<Attribute>,
+}
+
+/// An accessible SVG mark. Changing the path moves the dots to the new outline.
+#[component]
+pub fn DotMorph(props: DotMorphProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Shape));
+    let class = compose([Some("ui-dot-morph ui-dot-shape"), props.class.as_deref()]);
+    let count = normalize_dot_count(props.count.or(Some(640)));
+    rsx! {
+        span {
+            aria_label: props.label,
+            class,
+            "data-count": count.map(|count| count.to_string()),
+            "data-interactive": props.interactive.then_some(""),
+            "data-slot": "dot-morph",
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            role: "img",
+            ..props.attributes,
+            svg {
+                aria_hidden: "true",
+                "data-slot": "dot-morph-mark",
+                fill: "currentColor",
+                "viewBox": props.view_box,
+                path { d: props.path, "fill-rule": "evenodd" }
             }
         }
     }

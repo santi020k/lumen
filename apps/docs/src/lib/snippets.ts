@@ -1627,6 +1627,24 @@ export const Example = () => (
   DialogBody: compoundDialogReactExample,
   DialogFooter: compoundDialogReactExample,
   DialogClose: compoundDialogReactExample,
+  DotMorph: `'use client'
+
+import { useState } from 'react'
+import { Button, DotMorph } from '@santi020k/lumen-react'
+
+export function Example() {
+  const [star, setStar] = useState(false)
+
+  return (
+    <>
+      <DotMorph
+        label={star ? 'Star' : 'Diamond'}
+        path={star ? 'M12 1 15 8 23 9 17 15 19 23 12 19 5 23 7 15 1 9 9 8Z' : 'M12 1 23 12 12 23 1 12Z'}
+      />
+      <Button onClick={() => setStar(current => !current)}>Change shape</Button>
+    </>
+  )
+}`,
   DialogForm: `'use client'
 
 import { useState } from 'react'
@@ -3173,6 +3191,23 @@ if (chart instanceof LumenBulletChartElement) {
   DialogBody: compoundDialogElementsExample,
   DialogFooter: compoundDialogElementsExample,
   DialogClose: compoundDialogElementsExample,
+  DotMorph: `<lumen-dot-morph id="mark" label="Diamond" path="M12 1 23 12 12 23 1 12Z"></lumen-dot-morph>
+<lumen-button id="change-mark">Change shape</lumen-button>
+
+<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements(['Button', 'DotMorph'])
+
+  const mark = document.querySelector('#mark')
+
+  document.querySelector('#change-mark').addEventListener('click', () => {
+    const star = mark.getAttribute('label') === 'Diamond'
+
+    mark.setAttribute('label', star ? 'Star' : 'Diamond')
+    mark.setAttribute('path', star ? 'M12 1 15 8 23 9 17 15 19 23 12 19 5 23 7 15 1 9 9 8Z' : 'M12 1 23 12 12 23 1 12Z')
+  })
+</script>`,
   DialogForm: `<script type="module">
   import { defineLumenElements } from '@santi020k/lumen-elements/define'
 
