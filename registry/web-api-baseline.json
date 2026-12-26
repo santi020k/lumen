@@ -1048,6 +1048,7 @@
         },
         "./dot-model": {
           "import": "./dist/dot-model.js",
+          "react-native": "./dist/dot-model.js",
           "types": "./dist/dot-model.d.ts"
         },
         "./dot-studio": {
