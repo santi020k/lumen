@@ -7,6 +7,8 @@ const binders = vi.hoisted(() => ({
   bindLumenDotField: vi.fn(),
   bindLumenDotShape: vi.fn(),
   bindLumenDotSurface: vi.fn(),
+  bindLumenDotVeil: vi.fn(),
+  bindLumenSecretValueDots: vi.fn(),
   bindLumenWorldMapDots: vi.fn()
 }))
 
@@ -86,6 +88,85 @@ describe('dot elements', () => {
     await Promise.resolve()
 
     expect(content?.querySelector('footer')).not.toBeNull()
+  })
+
+  it('opens and closes a veil from its button and its attribute', async () => {
+    const veil = await mount(
+      '<lumen-dot-veil label="the ending" tone="accent"><p>The butler did it.</p></lumen-dot-veil>'
+    )
+    const button = veil.querySelector('button')
+    const content = veil.querySelector('.ui-dot-veil__frame > .ui-dot-veil__content')
+    const changes: unknown[] = []
+
+    veil.addEventListener('ui:dot-veil-change', event => {
+      if (event instanceof CustomEvent) changes.push(event.detail)
+    })
+
+    expect(binders.bindLumenDotVeil).toHaveBeenCalledExactlyOnceWith(veil)
+    expect(content?.textContent).toBe('The butler did it.')
+    expect(veil.dataset.state).toBe('closed')
+    expect(veil.dataset.tone).toBe('accent')
+    expect(button?.textContent).toBe('Show the ending')
+    expect(button?.getAttribute('aria-expanded')).toBe('false')
+    expect(button?.getAttribute('aria-controls')).toBe(content?.id)
+
+    button?.click()
+
+    expect(veil.hasAttribute('open')).toBe(true)
+    expect(veil.dataset.state).toBe('open')
+    expect(button?.textContent).toBe('Hide the ending')
+    expect(changes).toEqual([{ open: true }])
+
+    // The page already knows about a change it makes itself.
+    veil.removeAttribute('open')
+
+    expect(veil.dataset.state).toBe('closed')
+    expect(button?.getAttribute('aria-expanded')).toBe('false')
+    expect(changes).toHaveLength(1)
+
+    veil.setAttribute('show-label', 'Ver {label}')
+
+    expect(button?.textContent).toBe('Ver the ending')
+  })
+
+  it('keeps one set of parts when a veil moves and takes children that arrive later', async () => {
+    const veil = await mount('<lumen-dot-veil label="the answer">42</lumen-dot-veil>')
+
+    veil.append(document.createElement('footer'))
+
+    await Promise.resolve()
+
+    document.body.append(document.createElement('main'))
+
+    document.querySelector('main')?.append(veil)
+
+    await vi.dynamicImportSettled()
+
+    expect(veil.querySelectorAll('.ui-dot-veil__frame')).toHaveLength(1)
+    expect(veil.querySelectorAll('button')).toHaveLength(1)
+    expect(veil.querySelector('.ui-dot-veil__content > footer')).not.toBeNull()
+
+    veil.querySelector('button')?.click()
+
+    expect(veil.dataset.state).toBe('open')
+  })
+
+  it('draws a secret value mask in dots while the attribute is set', async () => {
+    const secret = await mount('<lumen-secret-value label="API key" mask-length="6"></lumen-secret-value>')
+
+    expect(binders.bindLumenSecretValueDots).not.toHaveBeenCalled()
+
+    secret.setAttribute('dots', '')
+
+    await vi.dynamicImportSettled()
+
+    expect(binders.bindLumenSecretValueDots).toHaveBeenCalledExactlyOnceWith(secret)
+    expect(secret.dataset.mask).toBe('dots')
+
+    secret.setAttribute('dots', 'false')
+
+    expect(secret.hasAttribute('data-mask')).toBe(false)
+    expect(release).toHaveBeenCalledTimes(1)
   })
 
   it('redraws a status without the canvas code', async () => {

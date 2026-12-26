@@ -76,8 +76,10 @@ pub enum WorldMapEntrance {
     /// The countries fade in while the markers pulse twice.
     #[default]
     Standard,
-    /// Dots gather into the countries once, and choosing a country sends a ripple from it. It
-    /// needs the dotted variant and a browser or webview; elsewhere the map is simply there.
+    /// Dots gather into the countries once, and choosing a country sends a ripple from it. Then
+    /// each route draws from its start, the dots of a planned one drift toward its end, and they
+    /// settle into a solid line when its status changes to done. It needs the dotted variant and a
+    /// browser or webview; elsewhere the map and its routes are simply there.
     Assemble,
 }
 

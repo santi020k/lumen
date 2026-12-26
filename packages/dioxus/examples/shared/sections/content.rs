@@ -441,7 +441,7 @@ fn Social() -> Element {
     }
 }
 
-/// `SecretValue` with a supplied value and with a loader.
+/// `SecretValue` with a supplied value, drawn in dots, and with a loader.
 #[component]
 fn Secrets() -> Element {
     let mut state = use_signal(|| "hidden".to_string());
@@ -452,6 +452,7 @@ fn Secrets() -> Element {
                 label: "API key",
                 value: "sk_test_example_key_1234",
                 auto_hide_after: 10_000.0,
+                dots: true,
                 on_state_change: move |next: SecretValueState| state.set(next.as_str().to_string()),
             }
             SecretValue {

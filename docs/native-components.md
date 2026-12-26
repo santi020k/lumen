@@ -1660,7 +1660,7 @@ retain the host-controlled reveal value. Only reveal mode exposes an adjustable 
 
 Four components share one visual line: loose dots mean work is pending, settled dots mean it's done.
 Every adapter draws the same lattice with the same timing as the web components in
-[Dots](visual-interactions.md#dots).
+[Dots](visual-interactions.md#dots). [`DotVeil`](visual-interactions.md#dot-veil) has no native port yet.
 
 | Contract    | React Native      | SwiftUI           | Compose           | ArkUI (pilot)     |
 | ----------- | ----------------- | ----------------- | ----------------- | ----------------- |

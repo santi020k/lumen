@@ -1,3 +1,5 @@
+import { insertLumenMention, matchLumenMention } from '@santi020k/lumen-core'
+
 import { queryScope } from '../scope.js'
 
 import { getLoopedIndex, shouldIgnoreKeydown } from './shared.js'
@@ -13,7 +15,6 @@ const bindMentions = (root: HTMLElement): void => {
   root.dataset.uiBound = 'true'
 
   const trigger = root.dataset.uiMentionsTrigger ?? '@'
-  const escapedTrigger = trigger.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const options = [...list.querySelectorAll<HTMLButtonElement>('[data-ui-mentions-option]')]
   const navigableOptions = (): HTMLButtonElement[] =>
     options.filter(option => !option.matches(':disabled') && !option.closest('[hidden], [inert]'))
@@ -47,8 +48,7 @@ const bindMentions = (root: HTMLElement): void => {
   }
 
   const filter = (): void => {
-    const caret = input.selectionStart
-    const match = new RegExp(`${escapedTrigger}(\\w*)$`).exec(input.value.slice(0, caret))
+    const match = matchLumenMention(input.value, input.selectionStart, trigger)
 
     if (!match) {
       close()
@@ -56,7 +56,7 @@ const bindMentions = (root: HTMLElement): void => {
       return
     }
 
-    const query = (match[1] ?? '').toLowerCase()
+    const query = match.query.toLowerCase()
 
     for (const option of options) {
       const visible = (option.dataset.value ?? '').toLowerCase().startsWith(query)
@@ -76,14 +76,13 @@ const bindMentions = (root: HTMLElement): void => {
   }
 
   const insert = (value: string): void => {
-    const caret = input.selectionStart
-    const before = input.value.slice(0, caret).replace(new RegExp(`${escapedTrigger}\\w*$`), `${trigger}${value} `)
+    const next = insertLumenMention(input.value, input.selectionStart, trigger, value)
 
-    input.value = before + input.value.slice(caret)
+    input.value = next.text
 
     input.focus()
 
-    input.setSelectionRange(before.length, before.length)
+    input.setSelectionRange(next.caret, next.caret)
 
     close()
 

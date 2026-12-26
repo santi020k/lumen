@@ -170,6 +170,7 @@ export const lumenComponentNames = [
   'DotShape',
   'DotStatus',
   'DotSurface',
+  'DotVeil',
   'MotionToggle',
   'ChoiceList',
   'FieldGroup',
@@ -429,6 +430,7 @@ export const lumenComponentBehavior = {
   DotShape: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   DotStatus: { astro: 'none', elements: 'registered-element', react: 'component' },
   DotSurface: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  DotVeil: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   MotionToggle: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   ChoiceList: { astro: 'none', elements: 'registered-element', react: 'component' },
   FieldGroup: { astro: 'none', elements: 'registered-element', react: 'component' },
@@ -446,7 +448,12 @@ export const lumenComponentBehavior = {
   QRCode: { astro: 'none', elements: 'registered-element', react: 'component' },
   RadioCard: { astro: 'none', elements: 'registered-element', react: 'component' },
   RadioGroup: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
-  Rating: { astro: 'none', elements: 'registered-element', react: 'component' },
+  Rating: {
+    astro: 'ui-primitives',
+    astroRuntimeBypass: 'readonly',
+    elements: 'registered-element',
+    react: 'component'
+  },
   ReorderableList: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Resizable: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   RevealGroup: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
@@ -748,6 +755,12 @@ export const lumenStylingContracts = {
     customProperties: [],
     parts: ['dot-surface-content', 'dot-surface-status'],
     rootSlot: 'dot-surface',
+    stability: 'stable'
+  },
+  DotVeil: {
+    customProperties: [],
+    parts: ['dot-veil-frame', 'dot-veil-content'],
+    rootSlot: 'dot-veil',
     stability: 'stable'
   },
   MotionToggle: {

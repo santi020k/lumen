@@ -75,6 +75,8 @@ const renderSelectOptions = (select: HTMLSelectElement, listbox: HTMLElement): v
 
       item.dataset.value = option.value
 
+      item.tabIndex = -1
+
       item.textContent = option.label
 
       if (isOptionDisabled(option)) {
@@ -263,6 +265,22 @@ const focusSelectedItem = (root: HTMLElement): void => {
   item?.focus()
 }
 
+/** Rebuilds the list when the page adds, removes or changes options after setup. */
+const observeSelectOptions = (select: HTMLSelectElement, onChange: () => void): void => {
+  new MutationObserver(records => {
+    if (records.some(record => record.type !== 'attributes' || record.target !== select)) onChange()
+  }).observe(select, {
+    attributeFilter: ['disabled', 'label', 'value'],
+    attributes: true,
+    characterData: true,
+    childList: true,
+    subtree: true
+  })
+}
+
+const getEventSelectItem = (event: Event): HTMLElement | null =>
+  event.target instanceof Element ? event.target.closest<HTMLElement>('[data-ui-select-option]') : null
+
 const bindSelects = (root: HTMLElement): void => {
   if (root.dataset.uiBound === 'true' || isOwnedByAnotherAdapter(root)) return
 
@@ -291,6 +309,7 @@ const bindSelects = (root: HTMLElement): void => {
 
   syncSelectLabels(select, trigger, listbox)
 
+  let renderingOptions = false
   let typeahead = ''
   let typeaheadTimer = 0
 
@@ -337,7 +356,30 @@ const bindSelects = (root: HTMLElement): void => {
 
   closeSelect(root)
 
+  observeSelectOptions(select, () => {
+    const active = getScopeActiveElement(root)
+    const focusedValue = getSelectItems(root).find(item => item === active)?.dataset.value
+
+    renderingOptions = true
+
+    renderSelectOptions(select, listbox)
+
+    renderingOptions = false
+
+    syncSelectValue(root)
+
+    if (focusedValue === undefined) return
+
+    const nextItem = getEnabledSelectItems(root).find(item => item.dataset.value === focusedValue)
+
+    if (nextItem) nextItem.focus()
+    else trigger.focus({ preventScroll: true })
+  })
+
   root.addEventListener('focusout', event => {
+    // Replacing the focused option also blurs it, but the list stays open.
+    if (renderingOptions) return
+
     if (event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return
 
     typeahead = ''
@@ -405,47 +447,47 @@ const bindSelects = (root: HTMLElement): void => {
     })
   })
 
-  for (const item of getSelectItems(root)) {
-    item.tabIndex = -1
+  listbox.addEventListener('click', event => {
+    const item = getEventSelectItem(event)
 
-    item.addEventListener('click', () => {
-      selectSelectOption(root, item)
-    })
+    if (item) selectSelectOption(root, item)
+  })
 
-    item.addEventListener('keydown', event => {
-      if (event.defaultPrevented || event.isComposing) return
+  listbox.addEventListener('keydown', event => {
+    const item = getEventSelectItem(event)
 
-      if (handleTypeahead(event, item)) return
+    if (!item || event.defaultPrevented || event.isComposing) return
 
-      if (event.key === 'Escape' && !listbox.hidden) {
-        event.preventDefault()
+    if (handleTypeahead(event, item)) return
 
-        closeSelect(root)
-
-        trigger.focus({ preventScroll: true })
-
-        return
-      }
-
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault()
-
-        selectSelectOption(root, item)
-
-        return
-      }
-
-      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-
+    if (event.key === 'Escape' && !listbox.hidden) {
       event.preventDefault()
 
-      typeahead = ''
+      closeSelect(root)
 
-      window.clearTimeout(typeaheadTimer)
+      trigger.focus({ preventScroll: true })
 
-      focusSelectOption(root, event.key, item)
-    })
-  }
+      return
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+
+      selectSelectOption(root, item)
+
+      return
+    }
+
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+
+    event.preventDefault()
+
+    typeahead = ''
+
+    window.clearTimeout(typeaheadTimer)
+
+    focusSelectOption(root, event.key, item)
+  })
 }
 
 export const initSelects = (scope: ParentNode): void => {

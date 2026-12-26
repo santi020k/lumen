@@ -1665,6 +1665,41 @@ behaviorTest(
 )
 
 behaviorTest(
+  ['DotVeil'],
+  'DotVeil keeps its content out of reach until someone opens it, and covers it again',
+  async ({ page }) => {
+    await openPreview(page, 'dot-veil')
+
+    const root = page.locator('.component-doc-preview [data-ui-dot-veil]')
+    const content = root.locator('[data-slot="dot-veil-content"]')
+    const show = root.getByRole('button', { name: 'Show the ending', exact: true })
+    const hide = root.getByRole('button', { name: 'Hide the ending', exact: true })
+
+    await root.evaluate(element => {
+      element.addEventListener('ui:dot-veil-change', event => {
+        if (event instanceof CustomEvent) element.setAttribute('data-last-change', JSON.stringify(event.detail))
+      })
+    })
+    await expect(root).toHaveAttribute('data-state', 'closed')
+    await expect(content).toBeHidden()
+    await expect(show).toHaveAttribute('aria-expanded', 'false')
+
+    // The button opens it from the keyboard, keeps focus and changes its name.
+    await show.focus()
+    await page.keyboard.press('Enter')
+    await expect(content).toBeVisible()
+    await expect(hide).toBeFocused()
+    await expect(hide).toHaveAttribute('aria-expanded', 'true')
+    await expect(root).toHaveAttribute('data-last-change', '{"open":true}')
+
+    await page.keyboard.press('Space')
+    await expect(content).toBeHidden()
+    await expect(show).toBeFocused()
+    await expect(root).toHaveAttribute('data-last-change', '{"open":false}')
+  }
+)
+
+behaviorTest(
   ['InlineEdit'],
   'InlineEdit edits in place, cancels with Escape, keeps an invalid value open, and announces a save',
   async ({ page }) => {

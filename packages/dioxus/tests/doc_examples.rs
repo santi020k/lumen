@@ -1402,7 +1402,11 @@ mod examples {
             let mut rating = use_signal(|| 3.0);
 
             rsx! {
-                Rating { value: rating(), on_value_change: move |next| rating.set(next) }
+                Rating {
+                    aria_label: "Your rating",
+                    value: rating(),
+                    on_value_change: move |next| rating.set(next),
+                }
             }
         }
 
@@ -3997,6 +4001,27 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the DotSurface example rendered nothing");
+        }
+    }
+
+    mod motion_dot_veil {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotVeil { label: "the ending",
+                    p { "The lighthouse keeper wrote every letter." }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotVeil example rendered nothing");
         }
     }
 

@@ -40,6 +40,7 @@ export const runtimeBehaviorComponentNames = [
   'Dialog',
   'DialogClose',
   'DialogForm',
+  'DotVeil',
   'Drawer',
   'DropdownMenu',
   'Field',

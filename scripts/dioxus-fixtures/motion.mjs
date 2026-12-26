@@ -59,6 +59,19 @@ export default ({ h, L }) => ({
     tone: 'neutral'
   }),
   'dot-surface-ready': h(L.DotSurface, { label: 'Card added', status: 'ready', tone: 'accent' }, 'Card'),
+  'dot-veil-default': h(L.DotVeil, { label: 'the ending' }, h('p', null, 'It was a dream.')),
+  'dot-veil-open': h(
+    L.DotVeil,
+    {
+      className: 'extra',
+      defaultOpen: true,
+      id: 'answer',
+      label: 'the answer',
+      labels: { hide: 'Cover {label} again', show: 'Reveal {label}' },
+      tone: 'accent'
+    },
+    '42'
+  ),
   'graphic-default': h(L.Graphic, null, 'G'),
   'graphic-labelled': h(L.Graphic, { label: 'Logo', size: 'lg', tone: 'accent', variant: 'grid' }, 'G'),
   'illustration-default': h(L.Illustration),

@@ -81,7 +81,8 @@ const createContext = () => ({
   measureText: vi.fn(() => ({ fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 2 })),
   rect: vi.fn(),
   roundRect: vi.fn(),
-  setTransform: vi.fn()
+  setTransform: vi.fn(),
+  stroke: vi.fn()
 })
 
 class FakePath {
@@ -564,5 +565,418 @@ describe('dot layers', () => {
     expect(frames).toHaveLength(0)
 
     cleanup()
+  })
+
+  const veilHtml = (state: string): string =>
+    `<div class="ui-dot-veil" data-state="${state}" data-ui-dots="veil"><div class="ui-dot-veil__frame"><div class="ui-dot-veil__content"><p>The butler did it.</p></div></div><button class="ui-dot-veil__toggle" type="button">Show</button></div>`
+
+  const part = (root: HTMLElement, selector: string): HTMLElement => {
+    const element = root.querySelector(selector)
+
+    if (!(element instanceof HTMLElement)) throw new Error(`The fixture has no ${selector}.`)
+
+    return element
+  }
+
+  it('covers a closed veil and clears it once it opens', async () => {
+    const root = mount(veilHtml('closed'))
+    const content = part(root, '.ui-dot-veil__content')
+    const cleanup = bindLumenDots(root)
+
+    expect(content.hasAttribute('inert')).toBe(true)
+
+    show(true)
+
+    expect(run(1)).toBeGreaterThan(20)
+    expect(root.dataset.dots).toBe('live')
+
+    root.dataset.state = 'open'
+
+    await Promise.resolve()
+
+    // Assistive technology and the keyboard reach the content right away; only the picture opens slowly.
+    expect(content.hasAttribute('inert')).toBe(false)
+    expect(content.style.getPropertyValue('clip-path')).toContain('circle(0px')
+
+    run(0.3)
+
+    expect(root.dataset.dots).toBe('live')
+    expect(content.style.getPropertyValue('clip-path')).not.toContain('circle(0px')
+
+    run(2)
+
+    expect(root.dataset.dots).toBe('settled')
+    expect(content.style.getPropertyValue('clip-path')).toBe('')
+    expect(frames).toHaveLength(0)
+
+    root.dataset.state = 'closed'
+
+    await Promise.resolve()
+
+    expect(content.hasAttribute('inert')).toBe(true)
+    expect(run(1)).toBeGreaterThan(20)
+    expect(root.dataset.dots).toBe('live')
+
+    cleanup()
+
+    expect(root.dataset.dots).toBeUndefined()
+    expect(content.hasAttribute('inert')).toBe(false)
+  })
+
+  it('presses the button of a veil for a press on its dots, only while it is closed', () => {
+    const root = mount(veilHtml('closed'))
+    const frame = part(root, '.ui-dot-veil__frame')
+    const pressed = vi.fn()
+
+    part(root, '.ui-dot-veil__toggle').addEventListener('click', pressed)
+
+    const cleanup = bindLumenDots(root)
+
+    frame.click()
+
+    expect(pressed).toHaveBeenCalledTimes(1)
+
+    root.dataset.state = 'open'
+
+    frame.click()
+
+    expect(pressed).toHaveBeenCalledTimes(1)
+
+    root.dataset.state = 'closed'
+
+    cleanup()
+
+    frame.click()
+
+    expect(pressed).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a veil working without a canvas', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+
+    const root = mount(veilHtml('closed'))
+    const content = part(root, '.ui-dot-veil__content')
+
+    bindLumenDots(root)
+
+    expect(root.dataset.dots).toBeUndefined()
+
+    root.dataset.state = 'open'
+
+    await Promise.resolve()
+
+    expect(content.hasAttribute('inert')).toBe(false)
+    expect(content.style.getPropertyValue('clip-path')).toBe('')
+  })
+
+  it.each(['reduced motion', 'off screen'])('opens a veil at once with %s', async reason => {
+    reduced = reason === 'reduced motion'
+
+    const root = mount(veilHtml('closed'))
+    const content = part(root, '.ui-dot-veil__content')
+
+    bindLumenDots(root)
+
+    show(reduced)
+
+    root.dataset.state = 'open'
+
+    await Promise.resolve()
+
+    expect(root.dataset.dots).toBe('settled')
+    expect(content.style.getPropertyValue('clip-path')).toBe('')
+    expect(frames).toHaveLength(0)
+  })
+
+  it('draws a secret value mask in dots and never reads the value', async () => {
+    const root = mount(
+      '<div data-state="hidden" data-ui-dots="secret"><span class="ui-secret-value__display"><span class="ui-secret-value__mask">••••</span><span class="ui-secret-value__text" hidden></span></span><span class="ui-secret-value__actions"></span></div>'
+    )
+    const mask = part(root, '.ui-secret-value__mask')
+    const text = part(root, '.ui-secret-value__text')
+    const ranges = vi.spyOn(Range.prototype, 'selectNodeContents')
+    const cleanup = bindLumenDots(root)
+
+    show(true)
+
+    run(1)
+
+    expect(root.dataset.dots).toBe('live')
+
+    root.dataset.state = 'loading'
+
+    await Promise.resolve()
+
+    run(0.2)
+
+    expect(root.dataset.dots).toBe('live')
+
+    mask.hidden = true
+
+    text.hidden = false
+
+    text.textContent = 'a much longer secret value'
+
+    root.dataset.state = 'revealed'
+
+    await Promise.resolve()
+
+    run(2)
+
+    expect(root.dataset.dots).toBe('settled')
+    expect(ranges).toHaveBeenCalled()
+    expect(ranges.mock.calls.every(([node]) => mask.contains(node))).toBe(true)
+
+    cleanup()
+
+    expect(root.querySelector('canvas')).toBeNull()
+  })
+
+  describe('routes on a map', () => {
+    const mapHtml = (dots: string, ...statuses: string[]): string =>
+      `<figure ${dots} class="ui-world-map" data-ui-dots="map" data-variant="dotted"><div class="ui-world-map__frame"><svg class="ui-world-map__plot">${statuses
+        .map(
+          (status, index) =>
+            `<path class="ui-world-map__route" d="M10 ${20 + index}Q60 0 110.5 ${20 + index}" data-status="${status}"></path>`
+        )
+        .join('')}</svg></div></figure>`
+
+    const mountMap = (dots: string, ...statuses: string[]) => {
+      const root = mount(mapHtml(dots, ...statuses))
+      const plot = root.querySelector('svg')
+
+      if (!plot) throw new Error('The map has no plot.')
+
+      // jsdom has no geometry: one view box unit is one pixel.
+      Object.defineProperty(plot, 'viewBox', { value: { baseVal: { height: 200, width: 320, x: 0, y: 0 } } })
+
+      plot.getBoundingClientRect = () => new DOMRect(0, 0, 320, 200)
+
+      const moving = (): boolean[] =>
+        Array.from(root.querySelectorAll('.ui-world-map__route'), route => route.hasAttribute('data-dots'))
+
+      return { cleanup: bindLumenDots(root), moving, plot, root }
+    }
+
+    beforeEach(() => {
+      vi.stubGlobal(
+        'DOMRect',
+        class {
+          readonly bottom: number
+          readonly right: number
+
+          constructor(
+            readonly left: number,
+            readonly top: number,
+            readonly width: number,
+            readonly height: number
+          ) {
+            this.bottom = top + height
+
+            this.right = left + width
+          }
+        }
+      )
+    })
+
+    it('rests with done routes and keeps moving with a planned one', () => {
+      const still = mountMap('', 'done', 'done')
+
+      show(true)
+
+      run(8)
+
+      expect(still.root.dataset.dots).toBe('settled')
+      expect(still.moving()).toEqual([false, false])
+      expect(frames).toHaveLength(0)
+
+      still.cleanup()
+
+      const { cleanup, moving } = mountMap('', 'planned', 'done')
+
+      show(true)
+
+      run(8)
+
+      expect(moving()).toEqual([true, false])
+      expect(frames).toHaveLength(1)
+
+      cleanup()
+
+      expect(moving()).toEqual([false, false])
+    })
+
+    it('hides the lines until the land has arrived', () => {
+      const { cleanup, moving, root } = mountMap('', 'done')
+
+      show(true)
+
+      run(1)
+
+      expect(root.dataset.dots).toBe('live')
+      expect(moving()).toEqual([true])
+
+      cleanup()
+    })
+
+    it('settles a planned route that is done and then rests', async () => {
+      const { cleanup, moving, root } = mountMap('data-dots="settled"', 'planned')
+
+      show(true)
+
+      run(1)
+
+      expect(moving()).toEqual([true])
+
+      root.querySelector('.ui-world-map__route')?.setAttribute('data-status', 'done')
+
+      await Promise.resolve()
+
+      run(0.5)
+
+      expect(moving()).toEqual([true])
+
+      run(4)
+
+      expect(moving()).toEqual([false])
+      expect(frames).toHaveLength(0)
+
+      cleanup()
+    })
+
+    it('reads the land again for a ripple only when the routes left it other room', async () => {
+      const { cleanup, plot, root } = mountMap('data-dots="settled"', 'planned', 'planned')
+      const [first, second] = root.querySelectorAll('.ui-world-map__route')
+
+      show(true)
+
+      run(1)
+
+      context.getImageData.mockClear()
+
+      first?.setAttribute('data-status', 'done')
+
+      await Promise.resolve()
+
+      run(3)
+
+      expect(context.getImageData).not.toHaveBeenCalled()
+
+      const room = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+
+      room.setAttribute('class', 'ui-world-map__route-room')
+
+      room.setAttribute('d', 'M0 0L10 10')
+
+      plot.append(room)
+
+      second?.setAttribute('data-status', 'done')
+
+      await Promise.resolve()
+
+      run(3)
+
+      expect(context.getImageData).toHaveBeenCalledTimes(1)
+
+      cleanup()
+    })
+
+    it('settles a route whose line was replaced', async () => {
+      const { cleanup, moving, root } = mountMap('data-dots="settled"', 'planned')
+      const line = root.querySelector('.ui-world-map__route')
+
+      line?.setAttribute('data-ui-world-map-route', 'CO-JP')
+
+      await Promise.resolve()
+
+      show(true)
+
+      run(1)
+
+      const next = line?.cloneNode() as Element
+
+      next.removeAttribute('data-dots')
+
+      next.setAttribute('data-status', 'done')
+
+      line?.replaceWith(next)
+
+      await Promise.resolve()
+
+      // A route that only settles takes less time than one that draws itself again.
+      run(0.5)
+
+      expect(moving()).toEqual([true])
+
+      run(0.6)
+
+      expect(moving()).toEqual([false])
+
+      cleanup()
+    })
+
+    it('draws a route that is added later', async () => {
+      const { cleanup, moving, plot } = mountMap('data-dots="settled"', 'done')
+
+      show(true)
+
+      run(1)
+
+      expect(moving()).toEqual([false])
+
+      const added = plot.querySelector('.ui-world-map__route')?.cloneNode() as Element
+
+      added.setAttribute('d', 'M20 90Q80 40 140 90')
+
+      plot.append(added)
+
+      await Promise.resolve()
+
+      run(0.5)
+
+      expect(moving()).toEqual([false, true])
+
+      run(3)
+
+      expect(moving()).toEqual([false, false])
+
+      cleanup()
+    })
+
+    it.each(['reduced motion', 'off screen'])('leaves a done route to the SVG with %s', async reason => {
+      reduced = reason === 'reduced motion'
+
+      const { cleanup, moving, root } = mountMap('data-dots="settled"', 'planned')
+
+      show(true)
+
+      run(0.5)
+
+      if (!reduced) show(false)
+
+      expect(moving()).toEqual([!reduced])
+
+      root.querySelector('.ui-world-map__route')?.setAttribute('data-status', 'done')
+
+      await Promise.resolve()
+
+      expect(moving()).toEqual([false])
+
+      cleanup()
+    })
+
+    it('ignores a route it cannot read', () => {
+      const { cleanup, plot } = mountMap('data-dots="settled"', 'planned')
+
+      plot.querySelector('.ui-world-map__route')?.setAttribute('d', 'M1 2')
+
+      cleanup()
+
+      const root = mount(mapHtml('data-dots="settled"', 'planned').replace(/ d="[^"]*"/u, ''))
+
+      expect(() => {
+        bindLumenDots(root)()
+      }).not.toThrow()
+    })
   })
 })
