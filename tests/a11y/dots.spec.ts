@@ -239,8 +239,14 @@ test('a dot flow has room for its streams in a centered grid on a phone', async 
     element.before(grid)
     grid.append(element)
   })
+  await flow.getByText('Freelance').evaluate(label => {
+    label.textContent = 'Reimbursements'
+  })
+  await flow.getByText('Rent', { exact: true }).evaluate(label => {
+    label.textContent = 'Transportation'
+  })
   await expect(flow).toHaveAttribute('data-dots', 'live')
-  await expect(flow.locator('.ui-dot-flow__plot')).toBeVisible()
+  await expect.poll(() => flow.locator('.ui-dot-flow__plot').evaluate(plot => plot.clientWidth)).toBeGreaterThan(40)
   await expect.poll(() => flow.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
 })
 
