@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 
 import { useFormValidation } from './hooks.js'
+import { SeatMap } from './seat-map.js'
 
 let container: HTMLDivElement
 let root: Root
@@ -22,6 +23,19 @@ const Fixture = () => {
         <p data-ui-field-error id="name-error">
           Name already taken
         </p>
+      </div>
+    </form>
+  )
+}
+
+const SeatFixture = () => {
+  const { formProps } = useFormValidation()
+
+  return (
+    <form {...formProps}>
+      <div data-ui-field>
+        <SeatMap label="Choose your seats" name="seats" plan="oo" required />
+        <p data-ui-field-error hidden id="seats-error" />
       </div>
     </form>
   )
@@ -112,4 +126,24 @@ test('clears generated errors only when a reset is accepted', async () => {
   expect(get('#email').hasAttribute('aria-invalid')).toBe(false)
   expect(get('#email-error').hidden).toBe(true)
   expect(get('#name-error').textContent).toBe('Name already taken')
+})
+
+test('clears a required SeatMap error when another seat is chosen', async () => {
+  act(() => {
+    root.render(<SeatFixture />)
+  })
+
+  act(() => {
+    getForm().requestSubmit()
+  })
+
+  expect(get('#seats-error').textContent).toBe('Choose a seat')
+
+  await act(async () => {
+    get('input[value="A2"]').click()
+
+    await new Promise(resolve => setTimeout(resolve, 0))
+  })
+
+  expect(get('#seats-error').hidden).toBe(true)
 })

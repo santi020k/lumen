@@ -27,6 +27,8 @@ mod scale;
 mod scatter;
 mod sparkline;
 
+pub(crate) use format::json_string;
+
 pub use activation::ChartDatumActivation;
 pub use bar::{BarChart, BarChartProps};
 pub use combo::{ComboChart, ComboChartMark, ComboChartProps, ComboChartSeries};

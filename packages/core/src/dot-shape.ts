@@ -12,7 +12,7 @@ import {
 } from './dot-model.js'
 import { normalizeLumenDotCount } from './dot-options.js'
 
-const maskFrom = (context: CanvasRenderingContext2D, width: number, height: number): DotMask | undefined => {
+export const maskFrom = (context: CanvasRenderingContext2D, width: number, height: number): DotMask | undefined => {
   try {
     const { data } = context.getImageData(0, 0, width, height)
 
@@ -22,7 +22,7 @@ const maskFrom = (context: CanvasRenderingContext2D, width: number, height: numb
   }
 }
 
-const maskContext = (root: HTMLElement): CanvasRenderingContext2D | null => {
+export const maskContext = (root: HTMLElement): CanvasRenderingContext2D | null => {
   const canvas = root.ownerDocument.createElement('canvas')
 
   canvas.width = Math.max(1, root.clientWidth)
@@ -59,7 +59,7 @@ const drawText = (context: CanvasRenderingContext2D, root: HTMLElement, text: HT
 }
 
 /** Turns an inline SVG into an image, since canvas can't draw elements. */
-const loadSvg = async (svg: SVGSVGElement): Promise<HTMLImageElement> => {
+export const loadSvg = async (svg: SVGSVGElement): Promise<HTMLImageElement> => {
   const { height, width } = svg.getBoundingClientRect()
   const copy = svg.cloneNode(true) as SVGSVGElement
 

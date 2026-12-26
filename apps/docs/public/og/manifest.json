@@ -7396,6 +7396,23 @@
       "pathname": "/docs/components/direction",
       "title": "Direction Component for Astro, React & Web Components - Lumen UI"
     },
+    "/docs/components/dot-chart": {
+      "alt": "Dot Chart Component for Astro, React & Web Components — Web components social preview from Lumen UI",
+      "description": "Dot Chart: Shows one dot for each item and moves the same dots into new groups when the question changes. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-chart.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-chart.webp?v=24d38e9cf72c",
+          "version": "24d38e9cf72c",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-chart",
+      "title": "Dot Chart Component for Astro, React & Web Components - Lumen UI"
+    },
     "/docs/components/dot-field": {
       "alt": "Dot Field Component for Astro, React & Web Components — Web components social preview from Lumen UI",
       "description": "Fills a hero or an empty area with a lattice of dots that keeps clear of its content and follows the pointer. Examples for Astro, React, and Web Components.",
@@ -7412,6 +7429,74 @@
       ],
       "pathname": "/docs/components/dot-field",
       "title": "Dot Field Component for Astro, React & Web Components - Lumen UI"
+    },
+    "/docs/components/dot-flow": {
+      "alt": "Dot Flow Component for Astro, React & Web Components — Web components social preview from Lumen UI",
+      "description": "Dot Flow: Joins amounts into one stream of dots and splits it by where they go. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-flow.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-flow.webp?v=f827d84b6f55",
+          "version": "f827d84b6f55",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-flow",
+      "title": "Dot Flow Component for Astro, React & Web Components - Lumen UI"
+    },
+    "/docs/components/dot-globe": {
+      "alt": "Dot Globe Component for Astro, React & Web Components — Web components social preview from Lumen UI",
+      "description": "Dot Globe: Draws a globe of dots with settled lines for done routes and moving ones for planned routes. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-globe.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-globe.webp?v=5992bc678d1b",
+          "version": "5992bc678d1b",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-globe",
+      "title": "Dot Globe Component for Astro, React & Web Components - Lumen UI"
+    },
+    "/docs/components/dot-image": {
+      "alt": "Dot Image Component for Astro, React & Web Components — Web components social preview from Lumen UI",
+      "description": "Dot Image: Gathers loose dots into a picture, or keeps the picture as a halftone in its own colors or a theme color. Astro, React, and Web Components examples.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-image.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-image.webp?v=a631e3fc5192",
+          "version": "a631e3fc5192",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-image",
+      "title": "Dot Image Component for Astro, React & Web Components - Lumen UI"
+    },
+    "/docs/components/dot-progress": {
+      "alt": "Dot Progress Component for Astro & React — Web components social preview from Lumen UI",
+      "description": "Fills a circle or your own shape with one dot for each part of a goal, and keeps what is on its way loose. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-progress.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-progress.webp?v=584f9330c404",
+          "version": "584f9330c404",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-progress",
+      "title": "Dot Progress Component for Astro & React - Lumen UI"
     },
     "/docs/components/dot-shape": {
       "alt": "Dot Shape Component for Astro, React & Web Components — Web components social preview from Lumen UI",
@@ -7480,6 +7565,23 @@
       ],
       "pathname": "/docs/components/dot-veil",
       "title": "Dot Veil Component for Astro, React & Web Components - Lumen UI"
+    },
+    "/docs/components/dot-wave": {
+      "alt": "Dot Wave Component for Astro, React & Web Components — Web components social preview from Lumen UI",
+      "description": "Dot Wave: Plays a sound with a wave of dots that settles as you listen. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-wave.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-wave.webp?v=47d757c1efc2",
+          "version": "47d757c1efc2",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-wave",
+      "title": "Dot Wave Component for Astro, React & Web Components - Lumen UI"
     },
     "/docs/components/drawer": {
       "alt": "Drawer Component for Astro, React & Web Components — Web components social preview from Lumen UI",
@@ -14844,15 +14946,15 @@
     },
     "/": {
       "alt": "A shared language. Every interface. — Lumen UI social preview from Lumen UI",
-      "description": "Build with AI using 253 accessible primitives, agent skills, and focused MCP context. One UI library for Astro, React, SwiftUI, Compose, and React Native.",
+      "description": "Build with AI using 259 accessible primitives, agent skills, and focused MCP context. One UI library for Astro, React, SwiftUI, Compose, and React Native.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "index.webp",
           "primary": true,
-          "url": "/og/pages/index.webp?v=b27cc12e4cfe",
-          "version": "b27cc12e4cfe",
+          "url": "/og/pages/index.webp?v=2143407db882",
+          "version": "2143407db882",
           "width": 1200
         }
       ],

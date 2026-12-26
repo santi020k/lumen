@@ -10,7 +10,8 @@ import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
  */
 
 /** Theme colors by custom property. `ui-dot-tone` is the tone the CSS fallback draws with, so one override recolors both. */
-export type DotColor = 'accent' | 'brand' | 'danger' | 'ink-muted' | 'ink-soft' | 'line' | 'success' | 'ui-dot-tone'
+export type DotColor =
+  'accent' | 'brand' | 'canvas' | 'danger' | 'ink' | 'ink-muted' | 'ink-soft' | 'line' | 'success' | 'ui-dot-tone'
 
 /** `rest` stops the loop, `drift` runs at about 30 frames a second, and `move` runs at full rate. */
 export type DotPace = 'drift' | 'move' | 'rest'

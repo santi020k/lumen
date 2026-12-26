@@ -272,6 +272,21 @@ test('the host follows a form that validates its native control', async () => {
   expect(host.hasAttribute('aria-invalid')).toBe(false)
 })
 
+test('the host follows an error a form returns for a value that passes its own checks', async () => {
+  const { control, host } = mountHost('<lumen-input name="email" value="taken@example.com"></lumen-input>')
+
+  control.setAttribute('aria-invalid', 'true')
+  control.dataset.uiValidationInvalid = 'true'
+  await observed()
+  expect(host.getAttribute('aria-invalid')).toBe('true')
+
+  control.removeAttribute('aria-invalid')
+  delete control.dataset.uiValidationInvalid
+  await observed()
+  expect(host.hasAttribute('aria-invalid')).toBe(false)
+  expect(control.hasAttribute('aria-invalid')).toBe(false)
+})
+
 test('the host drops a page error once a form clears it on the native control', async () => {
   const { control, host } = mountHost('<lumen-input aria-invalid="true" name="field" value="taken"></lumen-input>')
 

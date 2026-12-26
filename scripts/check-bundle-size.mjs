@@ -40,7 +40,8 @@ const measurements = [
   // Lumen 7.1 loads the dot modules on demand: the binder and engine, then one module per component.
   // dot-model holds the math they share with the native adapters.
   // The budgets keep about 5% headroom over the December 2026 sizes.
-  { file: 'packages/core/dist/dots.js', gzip: 600, packageName: '@santi020k/lumen-core', raw: 1_300 },
+  // The binder has one loader for each drawing.
+  { file: 'packages/core/dist/dots.js', gzip: 960, packageName: '@santi020k/lumen-core', raw: 2_700 },
   { file: 'packages/core/dist/dot-engine.js', gzip: 3_200, packageName: '@santi020k/lumen-core', raw: 9_450 },
   { file: 'packages/core/dist/dot-model.js', gzip: 5_000, packageName: '@santi020k/lumen-core', raw: 14_600 },
   { file: 'packages/core/dist/dot-status-lattice.js', gzip: 950, packageName: '@santi020k/lumen-core', raw: 2_550 },
@@ -51,15 +52,45 @@ const measurements = [
   { file: 'packages/core/dist/dot-route-model.js', gzip: 1_450, packageName: '@santi020k/lumen-core', raw: 3_550 },
   { file: 'packages/core/dist/dot-veil.js', gzip: 2_400, packageName: '@santi020k/lumen-core', raw: 7_400 },
   { file: 'packages/core/dist/dot-veil-model.js', gzip: 1_550, packageName: '@santi020k/lumen-core', raw: 3_750 },
+  { file: 'packages/core/dist/dot-image.js', gzip: 4_150, packageName: '@santi020k/lumen-core', raw: 13_650 },
+  { file: 'packages/core/dist/dot-progress.js', gzip: 2_750, packageName: '@santi020k/lumen-core', raw: 8_400 },
+  { file: 'packages/core/dist/dot-progress-model.js', gzip: 610, packageName: '@santi020k/lumen-core', raw: 1_300 },
+  { file: 'packages/core/dist/dot-globe.js', gzip: 5_120, packageName: '@santi020k/lumen-core', raw: 17_350 },
+  { file: 'packages/core/dist/dot-globe-model.js', gzip: 1_410, packageName: '@santi020k/lumen-core', raw: 4_100 },
+  {
+    file: 'packages/core/dist/dot-globe-land.generated.js',
+    gzip: 2_600,
+    packageName: '@santi020k/lumen-core',
+    raw: 6_200
+  },
+  {
+    file: 'packages/core/dist/dot-globe-places.generated.js',
+    gzip: 4_050,
+    packageName: '@santi020k/lumen-core',
+    raw: 9_850
+  },
+  { file: 'packages/core/dist/dot-flow.js', gzip: 2_900, packageName: '@santi020k/lumen-core', raw: 8_550 },
+  { file: 'packages/core/dist/dot-flow-model.js', gzip: 1_100, packageName: '@santi020k/lumen-core', raw: 2_550 },
+  { file: 'packages/core/dist/dot-chart.js', gzip: 3_800, packageName: '@santi020k/lumen-core', raw: 12_650 },
+  { file: 'packages/core/dist/dot-chart-model.js', gzip: 1_720, packageName: '@santi020k/lumen-core', raw: 4_650 },
+  { file: 'packages/core/dist/dot-wave.js', gzip: 3_020, packageName: '@santi020k/lumen-core', raw: 9_200 },
+  { file: 'packages/core/dist/dot-wave-options.js', gzip: 810, packageName: '@santi020k/lumen-core', raw: 1_750 },
   { file: 'packages/core/dist/dot-regions.js', gzip: 2_350, packageName: '@santi020k/lumen-core', raw: 6_450 },
   { file: 'packages/core/dist/dot-status.js', gzip: 750, packageName: '@santi020k/lumen-core', raw: 1_750 },
   { file: 'packages/core/dist/motion-pause.js', gzip: 1_250, packageName: '@santi020k/lumen-core', raw: 3_500 },
   { file: 'packages/react/dist/dots.js', gzip: 1_800, packageName: '@santi020k/lumen-react', raw: 5_600 },
+  { file: 'packages/react/dist/dot-views.js', gzip: 2_780, packageName: '@santi020k/lumen-react', raw: 10_500 },
   {
     file: 'packages/elements/dist/components/dots.js',
     gzip: 3_050,
     packageName: '@santi020k/lumen-elements',
     raw: 13_500
+  },
+  {
+    file: 'packages/elements/dist/components/dot-views.js',
+    gzip: 4_400,
+    packageName: '@santi020k/lumen-elements',
+    raw: 20_900
   },
   { file: 'packages/astro/runtime/controllers/dots.ts', gzip: 500, packageName: '@santi020k/lumen-astro', raw: 900 },
   {

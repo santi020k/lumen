@@ -337,6 +337,59 @@ maintains `--ui-site-header-offset` on the header’s parent and restores it on 
 `lumenPackageManagers` for the available choices. The web adapters share the page’s preference
 through `readLumenInstallManager`, `selectLumenInstallManager` and `subscribeLumenInstallManager`.
 
+## Form workflow
+
+`enhanceLumenForm(form)` from the root entry or `@santi020k/lumen-core/form-controller` runs the Lumen
+form workflow on a native `<form>`: validation on blur and while an error shows, a filled
+`ErrorSummary`, focus, pending state and returned errors. Astro and Elements call it for every
+`data-ui-form`, so use it only in a custom adapter. The same entry exports `focusLumenFormErrors`,
+`followLumenFormErrorLink`, `linkLumenFormErrors` and `readLumenFormSubmitDetail`.
+
+### Rules across fields
+
+`setLumenFormValidator(form, validator)` gives an enhanced form rules that involve more than one
+field. The validator receives the `FormData` and returns field or form errors, or nothing:
+
+```ts
+import { setLumenFormValidator } from '@santi020k/lumen-core/form-controller'
+
+setLumenFormValidator(form, values => {
+  const start = String(values.get('start'))
+  const end = String(values.get('end'))
+
+  return { end: start && end && end < start ? 'Choose an end date after the start date.' : null }
+})
+```
+
+- Its field errors work like native constraints. They show when a field is left or a submit fails,
+  next to the native ones, and leave as soon as any edit fixes them. A control that breaks its own
+  constraint, such as `required`, reports that first.
+- Errors under `form`, and errors for a field without an editable control, show in the `ErrorSummary`.
+- It also runs while fields are still empty, so skip values that aren't there yet.
+- It runs on every edit and answers synchronously. Return errors that need a request from the
+  submission. A validator that throws blocks the submit and shows the failure message.
+- A `formnovalidate` button skips it. Pass `null` to remove it.
+
+`createLumenSchemaValidator(schema, toInput?)` makes a validator from a Zod, Valibot, ArkType or
+other [Standard Schema](https://standardschema.dev). The same function works on a server that receives
+the `FormData`. `toInput` maps repeated names, checkboxes, numbers or nested values for the schema.
+
+A custom adapter calls `runLumenFormValidator(form)` before `form.checkValidity()`. It returns the
+errors no control can show.
+
+### Validation messages for a form
+
+A browser writes its messages in its own language, which may not be the page's.
+`resolveLumenValidationMessages(locale, overrides?)` returns messages for native constraints in
+English, Spanish, French, Portuguese and Arabic. Pass them to `Form messages` in Astro or React, or
+write them on any `<form>` with `getLumenValidationMessageAttributes(messages)`.
+
+A form accepts every `data-error-*` attribute, plus `data-error-email`, `data-error-url`,
+`data-error-earliest` and `data-error-latest`. An attribute on a control or its `Field` wins.
+`{min}`, `{max}`, `{minlength}`, `{maxlength}` and `{step}` are replaced by the control's own
+attributes, with numbers and dates written for the nearest `lang`. They work in every `data-error-*`
+attribute.
+
 ## Date Helpers
 
 Calendar adapters share `parseLumenDate`, `isLumenDateBoundsValid`, and
@@ -951,14 +1004,16 @@ own.
 
 ## Dots and paused motion
 
-`@santi020k/lumen-core/dots` holds the canvas controllers behind DotField, DotShape, DotSurface, DotVeil,
-a SecretValue with `dots` and the assembling WorldMap. Each `bindLumenDotField(root)`-style function starts one root and returns its
+`@santi020k/lumen-core/dots` holds the canvas controllers behind DotField, DotShape, DotSurface,
+DotVeil, DotImage, DotProgress, DotGlobe, DotFlow, DotChart, DotWave, a SecretValue with `dots` and the
+assembling WorldMap. Each `bindLumenDotField(root)`-style function starts one root and returns its
 cleanup; `bindLumenDots(root)` picks the function from `data-ui-dots`. The adapters load this entry on
 demand, so import it only to drive markup they don't render. It needs a browser.
 
 The root entry exports the rest, which is safe on a server: the option normalizers,
 `createLumenDotStatusModel` for the DotStatus paths, `resolveLumenDotVeilLabels` for the DotVeil button
-text, and the helpers behind MotionToggle:
+text, the models that validate the data of the other components, such as `createLumenDotFlowModel`,
+`createLumenDotGlobeModel` and `createLumenDotChartModel`, and the helpers behind MotionToggle:
 `commitLumenMotionPause` pauses or resumes and saves the choice, `restoreLumenMotionPause` applies a
 saved one, and `isLumenMotionPaused` and `observeLumenMotionPause` read the page. See
 [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots).

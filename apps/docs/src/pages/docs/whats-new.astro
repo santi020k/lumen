@@ -114,7 +114,7 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
       <h3 id="lumen-7-1">Lumen 7.1{!lumen71Published && ' · Preview'}</h3>
       <p>
         Lumen 7.1 draws pending work as loose dots that settle when it's done, and gives forms four looks. The{' '}
-        <Link href="/#platforms-title">home page</Link> uses each dot component in a real section.
+        <Link href="/#platforms-title">home page</Link> uses the first dot components in real sections.
       </p>
       <ul>
         <li>
@@ -133,6 +133,21 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
           content from view and does not protect it. For a value that must not be in the page, use{' '}
           <Link href="/docs/components/secret-value#secret-value-dots">SecretValue</Link>, which can now
           draw its mask in <code>dots</code>.
+        </li>
+        <li>
+          Settle a picture from dots with <Link href="/docs/components/dot-image">DotImage</Link>, and
+          fill a goal with <Link href="/docs/components/dot-progress">DotProgress</Link>, which keeps
+          the amount on its way loose.
+        </li>
+        <li>
+          Show where things go: routes on a{' '}
+          <Link href="/docs/components/dot-globe">DotGlobe</Link>, one total split in a{' '}
+          <Link href="/docs/components/dot-flow">DotFlow</Link>, and one dot for each item in a{' '}
+          <Link href="/docs/components/dot-chart">DotChart</Link>.
+        </li>
+        <li>
+          Play a recording with <Link href="/docs/components/dot-wave">DotWave</Link>. The part you
+          have heard is settled.
         </li>
         <li>
           Put <Link href="/docs/components/dot-field">DotField</Link> behind a hero. It replaces{' '}

@@ -1,0 +1,22 @@
+---
+import { DotImage } from '@santi020k/lumen-astro'
+---
+
+<div
+  style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; width: 100%;"
+>
+  <DotImage
+    alt="A mountain lake at dusk, in colored dots"
+    height={960}
+    src="/demo-media/lake-dusk.webp"
+    variant="dots"
+    width={1440}
+  />
+  <DotImage
+    alt="A rocky coast at sunrise, in dots of one color"
+    height={960}
+    src="/demo-media/coast-morning.webp"
+    variant="theme"
+    width={1440}
+  />
+</div>

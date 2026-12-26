@@ -934,6 +934,99 @@ export function Example() {
   )
 }
 `,
+  DotProgress: `'use client'
+
+import { useState } from 'react'
+import { Button, DotProgress } from '@santi020k/lumen-react'
+
+const euros = new Intl.NumberFormat('en', { currency: 'EUR', maximumFractionDigits: 0, style: 'currency' })
+
+export function Example() {
+  const [{ pending, saved }, setSavings] = useState({ pending: 80, saved: 620 })
+  const waiting = pending > 0 ? \`, \${euros.format(pending)} on the way\` : ''
+
+  return (
+    <>
+      <DotProgress
+        label="Trip savings"
+        max={1000}
+        pending={pending}
+        value={saved}
+        valueLabel={\`\${euros.format(saved)} of \${euros.format(1000)}\${waiting}\`}
+      />
+      <Button onClick={() => setSavings({ pending: 0, saved: 700 })}>Confirm €80</Button>
+      <Button onClick={() => setSavings({ pending: 0, saved: 1000 })} variant="secondary">Reach the goal</Button>
+      <Button onClick={() => setSavings({ pending: 80, saved: 620 })} variant="ghost">Start again</Button>
+    </>
+  )
+}
+`,
+  DotGlobe: `'use client'
+
+import { useState } from 'react'
+import type { LumenDotGlobeRoute } from '@santi020k/lumen-core'
+import { Button, DotGlobe } from '@santi020k/lumen-react'
+
+const routes: LumenDotGlobeRoute[] = [
+  { from: 'CO', to: 'ES', status: 'done' },
+  { from: 'CO', to: 'PE', status: 'done' },
+  { from: 'ES', to: 'MA', status: 'done' },
+  { from: 'CO', to: 'JP', status: 'planned' },
+  { from: 'JP', to: 'AU', status: 'planned' }
+]
+
+export function Example() {
+  const [selected, setSelected] = useState<string>()
+
+  return (
+    <>
+      <DotGlobe label="Trips so far and next" routes={routes} selected={selected} />
+      <Button onClick={() => setSelected('CO-ES')} variant="secondary">Spain</Button>
+      <Button onClick={() => setSelected('CO-JP')} variant="secondary">Japan</Button>
+    </>
+  )
+}
+`,
+  DotChart: `'use client'
+
+import { useState } from 'react'
+import { DotChart, Segmented } from '@santi020k/lumen-react'
+
+const replies = [
+  { city: 'Bogotá', label: 'Ana', reply: 'Yes' },
+  { city: 'Bogotá', label: 'Luis', reply: 'No' },
+  { city: 'Bogotá', label: 'Sofía', pending: true, reply: 'Yes' },
+  { city: 'Medellín', label: 'Marco', reply: 'Yes' },
+  { city: 'Medellín', label: 'Emma', reply: 'Maybe' },
+  { city: 'Cali', label: 'Lucía', reply: 'Yes' }
+]
+
+export function Example() {
+  const [groupBy, setGroupBy] = useState('city')
+
+  return (
+    <>
+      <DotChart
+        colorBy="reply"
+        data={replies}
+        groupBy={groupBy === 'none' ? undefined : groupBy}
+        label="Replies to the invitation"
+      />
+      <Segmented
+        aria-label="Group the replies"
+        name="reply-groups"
+        onValueChange={setGroupBy}
+        options={[
+          { label: 'By city', value: 'city' },
+          { label: 'By reply', value: 'reply' },
+          { label: 'All together', value: 'none' }
+        ]}
+        value={groupBy}
+      />
+    </>
+  )
+}
+`,
   DotVeil: `import { Card, CardContent, CardDescription, CardHeader, CardTitle, DotVeil } from '@santi020k/lumen-react'
 
 // The page contains the covered text. Use SecretValue for a value that must not be in the page.
@@ -1464,6 +1557,31 @@ const Example = () => (
   <WorldMap countries={lumenWorldMapCountries} label="Sample destinations"
     highlightedCountries={['CO', 'JP', 'PT']} variant="dotted"
     markers={[{ id: 'bogota', label: 'Bogotá', latitude: 4.71, longitude: -74.07 }]} />
+)`,
+  Field: `import { Button, Field, Form, Input } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Form submit={async values => requestAccess(values)}>
+    <Field hint="We only use this for release notes." label="Email" name="email" required>
+      <Input data-error-required="Add an email address." type="email" />
+    </Field>
+    <Button type="submit">Request access</Button>
+  </Form>
+)`,
+  Form: `import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-react'
+
+export const Example = () => (
+  <Form submit={async values => saveWorkspace(values)}>
+    {({ pending }) => (
+      <>
+        <ErrorSummary />
+        <Field label="Workspace name" name="name" required>
+          <Input data-error-required="Enter a workspace name." />
+        </Field>
+        <Button loading={pending} type="submit">Save workspace</Button>
+      </>
+    )}
+  </Form>
 )`,
   AmountField: `import { AmountField } from '@santi020k/lumen-react'
 
@@ -2094,6 +2212,92 @@ const elementsOverrides: Record<string, string> = {
   document.getElementById('finish-card')?.addEventListener('click', () => {
     surface?.setAttribute('label', 'Card added')
     surface?.setAttribute('status', 'ready')
+  })
+</script>
+`,
+  DotProgress: `${elementsHeader}
+
+<lumen-dot-progress
+  id="trip-savings"
+  label="Trip savings"
+  max="1000"
+  pending="80"
+  value="620"
+  value-label="€620 of €1,000, €80 on the way"
+></lumen-dot-progress>
+<lumen-button id="confirm-savings">Confirm €80</lumen-button>
+
+<script type="module">
+  const savings = document.getElementById('trip-savings')
+
+  // Update the amounts from your own data instead of this button.
+  document.getElementById('confirm-savings')?.addEventListener('click', () => {
+    savings?.setAttribute('pending', '0')
+    savings?.setAttribute('value', '700')
+    savings?.setAttribute('value-label', '€700 of €1,000')
+  })
+</script>
+`,
+  DotGlobe: `${elementsHeader}
+
+<lumen-dot-globe id="trips" label="Trips so far and next"></lumen-dot-globe>
+<lumen-button id="show-japan">Japan</lumen-button>
+
+<script type="module">
+  const trips = document.getElementById('trips')
+
+  trips.routes = [
+    { from: 'CO', to: 'ES', status: 'done' },
+    { from: 'CO', to: 'PE', status: 'done' },
+    { from: 'ES', to: 'MA', status: 'done' },
+    { from: 'CO', to: 'JP', status: 'planned' },
+    { from: 'JP', to: 'AU', status: 'planned' }
+  ]
+
+  document.getElementById('show-japan')?.addEventListener('click', () => {
+    trips.selected = 'CO-JP'
+  })
+</script>
+`,
+  DotFlow: `${elementsHeader}
+
+<lumen-dot-flow from-label="Money in" id="july-budget" label="Budget for July" to-label="Money out"></lumen-dot-flow>
+
+<script type="module">
+  const budget = document.getElementById('july-budget')
+
+  budget.from = [
+    { label: 'Salary', value: 3200, valueLabel: '€3,200' },
+    { label: 'Freelance', value: 900, valueLabel: '€900' }
+  ]
+  budget.to = [
+    { label: 'Rent', value: 1400, valueLabel: '€1,400' },
+    { label: 'Savings', value: 1000, valueLabel: '€1,000' },
+    { label: 'Travel', status: 'pending', value: 800, valueLabel: '€800' },
+    { label: 'Food', value: 650, valueLabel: '€650' },
+    { label: 'Other', value: 250, valueLabel: '€250' }
+  ]
+</script>
+`,
+  DotChart: `${elementsHeader}
+
+<lumen-dot-chart color-by="reply" group-by="city" id="replies" label="Replies to the invitation"></lumen-dot-chart>
+<lumen-button id="group-by-reply">By reply</lumen-button>
+
+<script type="module">
+  const chart = document.getElementById('replies')
+
+  chart.data = [
+    { city: 'Bogotá', label: 'Ana', reply: 'Yes' },
+    { city: 'Bogotá', label: 'Luis', reply: 'No' },
+    { city: 'Bogotá', label: 'Sofía', pending: true, reply: 'Yes' },
+    { city: 'Medellín', label: 'Marco', reply: 'Yes' },
+    { city: 'Medellín', label: 'Emma', reply: 'Maybe' },
+    { city: 'Cali', label: 'Lucía', reply: 'Yes' }
+  ]
+
+  document.getElementById('group-by-reply')?.addEventListener('click', () => {
+    chart.setAttribute('group-by', 'reply')
   })
 </script>
 `,
@@ -3215,10 +3419,26 @@ const accent = "hsl(var(--accent))";</code></pre>
   <div class="ui-combobox__empty" data-message="No countries match" data-state="closed" data-ui-combobox-empty role="status"></div>
 </lumen-combobox>
 `,
+  Field: `${elementsHeader}
+
+<form data-ui-form>
+  <lumen-field label="Email" hint="We only use this for release notes." required>
+    <lumen-input name="email" type="email" data-error-required="Add an email address."></lumen-input>
+  </lumen-field>
+  <lumen-button type="submit">Request access</lumen-button>
+</form>
+`,
   Form: `${elementsHeader}
 
 <form data-ui-form>
-  <lumen-button type="submit">Save changes</lumen-button>
+  <section class="ui-error-summary" data-ui-error-summary hidden tabindex="-1" aria-labelledby="form-errors-heading">
+    <h2 id="form-errors-heading">There is a problem</h2>
+    <ul></ul>
+  </section>
+  <lumen-field label="Workspace name" required>
+    <lumen-input name="name" data-error-required="Enter a workspace name."></lumen-input>
+  </lumen-field>
+  <lumen-button type="submit">Save workspace</lumen-button>
 </form>
 `
 }

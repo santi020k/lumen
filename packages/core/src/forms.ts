@@ -1,3 +1,19 @@
+import {
+  fieldErrorSelector,
+  fieldRootSelector,
+  hasReturnedError,
+  isFormElement,
+  isFormHtmlElement,
+  isNativeFormControl,
+  isPromiseLike,
+  type NativeFormControl,
+  readControlGroup,
+  readReturnedError,
+  releaseReturnedError
+} from './form-dom.js'
+import { readControlMessage, readValidityMessage } from './form-messages.js'
+import { readFormRules, restoreRuleMessage } from './form-rules.js'
+
 export const lumenFormStatuses = ['idle', 'validating', 'submitting', 'success', 'error'] as const
 
 export type LumenFormStatus = (typeof lumenFormStatuses)[number]
@@ -5,8 +21,22 @@ export type LumenFormStatus = (typeof lumenFormStatuses)[number]
 export interface LumenFieldError {
   code?: string
   controlId?: string
+  /**
+   * Names the field in an ErrorSummary when the message doesn't, as with the browser's own "Please
+   * fill out this field". A FieldError shows the message alone.
+   */
+  label?: string
   message: string
   name: string
+}
+
+/** The attributes a labelled Field gives its control. Spread them on the control. */
+export interface LumenFieldControl {
+  'aria-describedby': string
+  'aria-invalid'?: 'true'
+  id: string
+  name?: string
+  required?: true
 }
 
 export interface LumenFormErrors {
@@ -28,8 +58,14 @@ export interface LumenFormFailure {
 
 export type LumenFormResult<Data = unknown> = LumenFormFailure | LumenFormSuccess<Data>
 
+interface StructuredFormErrors {
+  fields: readonly LumenFieldError[]
+  form?: readonly string[] | string | null | undefined
+}
+
+/** Errors by field name, a list of them, or `LumenFormErrors`, whose `form` can be left out. */
 export type LumenFormErrorInput =
-  | LumenFormErrors
+  | StructuredFormErrors
   | Record<string, readonly string[] | string | null | undefined>
   | readonly LumenFieldError[]
   | null
@@ -49,6 +85,8 @@ const isLumenFieldError = (value: unknown): value is LumenFieldError => {
 
   if ('code' in value && !isOptionalString(value.code)) return false
 
+  if ('label' in value && !isOptionalString(value.label)) return false
+
   return !('controlId' in value) || isOptionalString(value.controlId)
 }
 
@@ -67,14 +105,13 @@ const compactMessages = (value: readonly string[] | string | null | undefined): 
   return value.map(message => message.trim()).filter(Boolean)
 }
 
-const isLumenFormErrors = (value: LumenFormErrorInput): value is LumenFormErrors =>
+// A field can be called `fields` too, but its messages are text, never objects.
+const isStructuredFormErrors = (value: LumenFormErrorInput): value is StructuredFormErrors =>
   Boolean(
     value &&
       !Array.isArray(value) &&
       'fields' in value &&
       isLumenFieldErrorArray(value.fields) &&
-      'form' in value &&
-      isStringArray(value.form) &&
       (value.fields.length > 0 || Object.keys(value).every(name => name === 'fields' || name === 'form'))
   )
 
@@ -87,6 +124,7 @@ const normalizeFieldError = (error: LumenFieldError): LumenFieldError | undefine
   return {
     ...(error.code ? { code: error.code } : {}),
     ...(error.controlId ? { controlId: error.controlId } : {}),
+    ...(error.label ? { label: error.label } : {}),
     message,
     name
   }
@@ -102,7 +140,7 @@ export const normalizeLumenFormErrors = (input: LumenFormErrorInput): LumenFormE
     }
   }
 
-  if (isLumenFormErrors(input)) {
+  if (isStructuredFormErrors(input)) {
     return {
       fields: input.fields.map(normalizeFieldError).filter((error): error is LumenFieldError => Boolean(error)),
       form: compactMessages(input.form)
@@ -133,6 +171,10 @@ export const normalizeLumenFormErrors = (input: LumenFormErrorInput): LumenFormE
 
 export const getLumenFieldErrors = (errors: LumenFormErrors, name: string): LumenFieldError[] =>
   errors.fields.filter(error => error.name === name)
+
+/** What an ErrorSummary says about one error: its message, after the field's label when it has one. */
+export const getLumenErrorSummaryMessage = ({ label, message }: { label?: string; message: string }): string =>
+  label ? `${label}: ${message}` : message
 
 export const createLumenFormSuccess = <Data>(data: Data): LumenFormSuccess<Data> => ({ data, success: true })
 
@@ -210,8 +252,34 @@ export const normalizeLumenSchemaIssues = (
   return { fields, form }
 }
 
-const fieldRootSelector = '[data-ui-field], .ui-field, lumen-field'
-const fieldErrorSelector = '[data-ui-field-error], .ui-field__error, lumen-field-error'
+/** The part of a Standard Schema that Lumen calls. Zod, Valibot and ArkType schemas have it. */
+export interface LumenStandardSchema {
+  readonly '~standard': {
+    readonly validate: (value: unknown) => LumenSchemaResult | PromiseLike<LumenSchemaResult>
+  }
+}
+
+export interface LumenSchemaResult {
+  readonly issues?: readonly LumenSchemaIssue[] | undefined
+}
+
+/**
+ * Turns a Standard Schema into a form validator, for `Form validate`, `setLumenFormValidator` or a
+ * server that received the same `FormData`. The schema reads one entry per field name, the last one
+ * when a name repeats; pass `toInput` for lists, numbers, checkboxes or nested values. It throws for
+ * a schema that answers with a promise.
+ */
+export const createLumenSchemaValidator =
+  (schema: LumenStandardSchema, toInput: (values: FormData) => unknown = values => Object.fromEntries(values)) =>
+  (values: FormData): LumenFormErrors => {
+    const result = schema['~standard'].validate(toInput(values))
+
+    if (isPromiseLike(result)) {
+      throw new TypeError('This schema answers with a promise. Run its asynchronous rules in the submission instead.')
+    }
+
+    return normalizeLumenSchemaIssues(result.issues)
+  }
 
 /**
  * Whether the control's field already shows a Lumen error message. Form workflows focus such a
@@ -230,9 +298,67 @@ export const isLumenFieldErrorShown = (control: Element): boolean => {
   return false
 }
 
-type NativeFormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+/** Why a control validates: it lost focus, or it changed while its error was showing. */
+export type LumenFormValidationReason = 'blur' | 'edit'
 
-const formBlurCallbacks = new WeakMap<HTMLFormElement, (control: NativeFormControl) => void>()
+export interface LumenFormBlurValidationOptions {
+  /**
+   * Whether a control's error is showing, so an edit should check it again. Defaults to the marks
+   * {@link setLumenFieldValidity} leaves on the control.
+   */
+  hasError?: (control: NativeFormControl) => boolean
+  /**
+   * Receives the errors a form's validator no longer reports and no control could show, such as a
+   * form message, so the page can take them down. See `setLumenFormValidator`.
+   */
+  onSettled?: (errors: LumenFormErrors) => void
+}
+
+interface FormBlurBinding {
+  hasError: (control: NativeFormControl) => boolean
+  onSettled: ((errors: LumenFormErrors) => void) | undefined
+  validate: (control: NativeFormControl, reason: LumenFormValidationReason) => void
+}
+
+const isErrorMarked = (control: NativeFormControl): boolean =>
+  control.dataset.uiValidationInvalid === 'true' || hasReturnedError(control)
+
+/**
+ * The native controls an edit event is about. A custom element such as `lumen-input` stops its
+ * control's events and dispatches its own, so the target is the element around the control.
+ */
+const readEditedControls = (target: EventTarget | null): NativeFormControl[] => {
+  if (isNativeFormControl(target)) return readControlGroup(target)
+
+  return isFormHtmlElement(target) && target.localName.includes('-')
+    ? [...target.querySelectorAll('input, select, textarea')].filter(isNativeFormControl)
+    : []
+}
+
+/**
+ * Runs the form's validator once, then checks `controls` and every control whose shown error the run
+ * changed, such as an end date that a new start date made valid.
+ */
+const checkControls = (
+  form: HTMLFormElement,
+  binding: FormBlurBinding,
+  controls: readonly NativeFormControl[],
+  reason: LumenFormValidationReason
+): void => {
+  const run = readFormRules(form)?.run()
+
+  for (const control of controls) binding.validate(control, reason)
+
+  if (!run) return
+
+  for (const control of run.changed) {
+    if (!controls.includes(control) && binding.hasError(control)) binding.validate(control, 'edit')
+  }
+
+  if (run.settled.fields.length || run.settled.form.length) binding.onSettled?.(run.settled)
+}
+
+const formBlurCallbacks = new WeakMap<HTMLFormElement, FormBlurBinding>()
 const formBlurDocuments = new WeakSet<Document>()
 
 interface FormSubmitPointer {
@@ -243,33 +369,25 @@ interface FormSubmitPointer {
   submitter: HTMLButtonElement | HTMLInputElement
 }
 
-const isFormElement = (target: EventTarget | null): target is Element => {
-  try {
-    return target !== null && Element.prototype.matches.call(target, '*')
-  } catch {
-    return false
-  }
-}
-
-const isNativeFormControl = (target: EventTarget | null): target is NativeFormControl =>
-  isFormElement(target) &&
-  target.namespaceURI === 'http://www.w3.org/1999/xhtml' &&
-  target.matches('input, select, textarea')
-
 const getFormPointerId = (event: Event): number | undefined =>
   'pointerId' in event && typeof event.pointerId === 'number' ? event.pointerId : undefined
 
 /**
- * Runs blur validation without moving a native submit button during its pointer press. The first
- * adapter to bind a form owns the callback; Astro and Elements can share the same document. A
- * canceled or abandoned press still validates the current value after release. Native submission
- * and accepted reset discard pending blur work because they handle the form as a whole.
+ * Validates a control when it loses focus and, once its error shows, on every edit, so the message
+ * goes away as soon as the value is fixed. A field that hasn't failed yet stays quiet while someone
+ * types.
+ *
+ * Blur validation never moves a native submit button during its pointer press. The first adapter to
+ * bind a form owns the callback; Astro and Elements can share the same document. A canceled or
+ * abandoned press still validates the current value after release. Native submission and accepted
+ * reset discard pending blur work because they handle the form as a whole.
  */
 export const bindLumenFormBlurValidation = (
   form: HTMLFormElement,
-  validate: (control: NativeFormControl) => void
+  validate: (control: NativeFormControl, reason: LumenFormValidationReason) => void,
+  { hasError = isErrorMarked, onSettled }: LumenFormBlurValidationOptions = {}
 ): void => {
-  if (!formBlurCallbacks.has(form)) formBlurCallbacks.set(form, validate)
+  if (!formBlurCallbacks.has(form)) formBlurCallbacks.set(form, { hasError, onSettled, validate })
 
   const ownerDocument = form.ownerDocument
 
@@ -286,19 +404,18 @@ export const bindLumenFormBlurValidation = (
 
     if (pending.settled) return
 
-    const callback = formBlurCallbacks.get(pending.form)
+    const binding = formBlurCallbacks.get(pending.form)
 
-    for (const control of pending.controls) {
-      if (
+    const controls = [...pending.controls].filter(
+      control =>
         control.isConnected &&
         control.ownerDocument === ownerDocument &&
         control.form === pending.form &&
         !control.matches(':disabled') &&
         ownerDocument.activeElement !== control
-      ) {
-        callback?.(control)
-      }
-    }
+    )
+
+    if (binding && controls.length) checkControls(pending.form, binding, controls, 'blur')
   }
 
   const begin = (event: MouseEvent): void => {
@@ -381,39 +498,64 @@ export const bindLumenFormBlurValidation = (
     // validation, so keep its last error.
     if (!isNativeFormControl(control) || !control.form || control.matches(':disabled')) return
 
-    const callback = formBlurCallbacks.get(control.form)
+    const binding = formBlurCallbacks.get(control.form)
 
-    if (!callback) return
+    if (!binding) return
 
     if (pointer?.form === control.form && !pointer.settled) pointer.controls.add(control)
-    else callback(control)
+    else checkControls(control.form, binding, [control], 'blur')
   })
-}
 
-const validityMessageAttributes = [
-  ['valueMissing', 'data-error-required'],
-  ['typeMismatch', 'data-error-type'],
-  ['patternMismatch', 'data-error-pattern'],
-  ['tooShort', 'data-error-too-short'],
-  ['tooLong', 'data-error-too-long'],
-  ['rangeUnderflow', 'data-error-min'],
-  ['rangeOverflow', 'data-error-max'],
-  ['stepMismatch', 'data-error-step'],
-  ['badInput', 'data-error-bad-input'],
-  ['customError', 'data-error-custom']
-] as const
+  const edited = new Set<NativeFormControl>()
 
-/** The `data-error-*` message for the first failing constraint, else the browser's message. */
-const getValidationMessage = (control: NativeFormControl): string => {
-  const field = control.closest(fieldRootSelector)
+  const checkEdited = (): void => {
+    const controls = [...edited].filter(control => control.isConnected && !control.matches(':disabled'))
 
-  for (const [validityKey, attributeName] of validityMessageAttributes) {
-    if (!control.validity[validityKey]) continue
+    edited.clear()
 
-    return control.getAttribute(attributeName) ?? field?.getAttribute(attributeName) ?? control.validationMessage
+    for (const form of new Set(controls.map(control => control.form))) {
+      const binding = form ? formBlurCallbacks.get(form) : undefined
+
+      if (!form || !binding) continue
+
+      const reported = controls.filter(control => control.form === form && binding.hasError(control))
+
+      checkControls(form, binding, reported, 'edit')
+    }
   }
 
-  return control.validationMessage
+  const queueEdited = (event: Event): void => {
+    for (const control of readEditedControls(event.target)) {
+      const { form } = control
+      const binding = form ? formBlurCallbacks.get(form) : undefined
+
+      if (!form || !binding) continue
+
+      // With a validator, an edit in one field can fix the error another one shows.
+      if (!binding.hasError(control) && !readFormRules(form)) continue
+
+      // Text inputs report `change` as a submit press takes their focus; keep the button in place.
+      if (pointer?.form === form && !pointer.settled) pointer.controls.add(control)
+      else edited.add(control)
+    }
+
+    // A later task sees the validity a control or its framework sets while it handles the same event.
+    if (edited.size) globalThis.setTimeout(checkEdited)
+  }
+
+  ownerDocument.addEventListener('input', queueEdited)
+  ownerDocument.addEventListener('change', queueEdited)
+}
+
+/** The message of the first control in a Field that is still marked as invalid. */
+const readFieldMessage = (field: HTMLElement): string => {
+  for (const control of field.querySelectorAll('[data-ui-validation-invalid="true"]')) {
+    const message = isNativeFormControl(control) ? readControlMessage(control) : ''
+
+    if (message) return message
+  }
+
+  return ''
 }
 
 /**
@@ -436,20 +578,25 @@ export const setLumenFieldValidity = (control: NativeFormControl, invalid: boole
 
   if (!field) return
 
-  field.dataset.invalid = String(invalid)
+  // A Field can hold several controls, such as a code and a number. Fixing one leaves the other's error.
+  const shown = invalid ? message : readFieldMessage(field)
+
+  field.dataset.invalid = String(invalid || shown !== '')
 
   for (const error of field.querySelectorAll<HTMLElement>(fieldErrorSelector)) {
     error.dataset.uiValidationErrorBound = 'true'
 
-    error.hidden = !invalid
+    error.hidden = !shown
 
-    error.textContent = invalid ? message : ''
+    error.textContent = shown
   }
 }
 
 /** Clears only what validation generated, so an error the page rendered survives a reset. */
 const resetControlValidity = (control: NativeFormControl): void => {
   if (control.dataset.uiValidationInvalid !== 'true') return
+
+  releaseReturnedError(control)
 
   control.removeAttribute('aria-invalid')
 
@@ -497,6 +644,8 @@ export const handleLumenFormReset = (form: HTMLFormElement, event: Event, onAcce
 
     if (event.defaultPrevented) return
 
+    readFormRules(form)?.release()
+
     onAccepted?.()
 
     for (const element of form.elements) {
@@ -511,7 +660,8 @@ export const handleLumenFormReset = (form: HTMLFormElement, event: Event, onAcce
 
 /**
  * Validates one control: dispatches `ui:validate`, runs `onValidate`, then shows or clears the
- * result. A valid control that validation never marked keeps an error the page or server rendered.
+ * result. A valid control that validation never marked keeps an error the page or server rendered,
+ * and an error a submission returned stays until the control's value changes.
  */
 export const validateLumenFormControl = (
   control: NativeFormControl,
@@ -526,11 +676,27 @@ export const validateLumenFormControl = (
 
   onValidate?.(detail)
 
-  const invalid = !control.validity.valid
+  // A listener that clears its own custom validity would take the form validator's message with it.
+  restoreRuleMessage(control)
 
-  if (invalid || control.dataset.uiValidationInvalid === 'true') {
-    setLumenFieldValidity(control, invalid, invalid ? getValidationMessage(control) : '')
+  if (!control.validity.valid) {
+    releaseReturnedError(control)
+
+    setLumenFieldValidity(control, true, readValidityMessage(control))
+
+    return false
   }
 
-  return !invalid
+  if (hasReturnedError(control)) {
+    if (readReturnedError(control) !== undefined) return true
+
+    releaseReturnedError(control)
+
+    // The page may have rendered this error itself; its mark goes with the value it described.
+    control.dataset.uiValidationInvalid = 'true'
+  }
+
+  if (control.dataset.uiValidationInvalid === 'true') setLumenFieldValidity(control, false)
+
+  return true
 }

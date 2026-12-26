@@ -1,0 +1,94 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-flow.css'
+
+import {
+  createLumenDotFlowModel,
+  type LumenDotFlowItem,
+  type LumenDotTone,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Amounts that come in. */
+  from: readonly LumenDotFlowItem[]
+  /** Names the list of incoming amounts. */
+  fromLabel?: string
+  /** Lets people choose a target to follow its stream. */
+  interactive?: boolean
+  /** Names the whole flow, such as "Budget for July". */
+  label: string
+  /** Shown under an amount that hasn't moved yet. */
+  pendingLabel?: string
+  /** Amounts that go out. */
+  to: readonly LumenDotFlowItem[]
+  /** Names the list of outgoing amounts. */
+  toLabel?: string
+  tone?: LumenDotTone
+  /** Value of one dot. Without it, the total decides. */
+  unit?: number
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  from,
+  fromLabel = 'From',
+  interactive = true,
+  label,
+  pendingLabel = 'Pending',
+  to,
+  toLabel = 'To',
+  tone = 'brand',
+  unit,
+  ...rest
+} = Astro.props
+
+const model = createLumenDotFlowModel({ from, to, unit })
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-flow'], classProp, className)
+const Target = interactive ? 'button' : 'span'
+const targetAttributes = interactive ? { 'aria-pressed': 'false', type: 'button' } : {}
+---
+
+<div
+  aria-label={label}
+  class:list={classList}
+  data-dot-count={model.dots}
+  data-slot="dot-flow"
+  data-tone={tone}
+  data-ui-dots="flow"
+  role="group"
+  {...passthrough}
+>
+  <ul aria-label={fromLabel} class="ui-dot-flow__sources" data-slot="dot-flow-sources" role="list">
+    {
+      model.sources.map(band => (
+        <li data-share={band.share} data-status={band.status} style={`--ui-dot-flow-share:${band.share}`}>
+          <span class="ui-dot-flow__item">
+            <span class="ui-dot-flow__label">{band.label}</span>
+            <span class="ui-dot-flow__value">{band.valueLabel}</span>
+            {band.status === 'pending' && <span class="ui-dot-flow__status">{pendingLabel}</span>}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+  <div aria-hidden="true" class="ui-dot-flow__plot" data-slot="dot-flow-plot"></div>
+  <ul aria-label={toLabel} class="ui-dot-flow__targets" data-slot="dot-flow-targets" role="list">
+    {
+      model.targets.map(band => (
+        <li data-share={band.share} data-status={band.status} style={`--ui-dot-flow-share:${band.share}`}>
+          <Target class="ui-dot-flow__item" {...targetAttributes}>
+            <span class="ui-dot-flow__label">{band.label}</span>
+            <span class="ui-dot-flow__value">{band.valueLabel}</span>
+            {band.status === 'pending' && <span class="ui-dot-flow__status">{pendingLabel}</span>}
+          </Target>
+        </li>
+      ))
+    }
+  </ul>
+</div>

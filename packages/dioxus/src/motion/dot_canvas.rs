@@ -14,24 +14,36 @@ const DOT_ENGINE: &str = include_str!("../../assets/lumen-dots.generated.js");
 /// Which component a canvas belongs to.
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum DotCanvas {
+    Chart,
     Field,
+    Flow,
+    Globe,
+    Image,
     Map,
+    Progress,
     Secret,
     Shape,
     Surface,
     Veil,
+    Wave,
 }
 
 impl DotCanvas {
     /// The key in the engine's `lumenDioxusDots` object.
     fn as_str(self) -> &'static str {
         match self {
+            Self::Chart => "chart",
             Self::Field => "field",
+            Self::Flow => "flow",
+            Self::Globe => "globe",
+            Self::Image => "image",
             Self::Map => "map",
+            Self::Progress => "progress",
             Self::Secret => "secret",
             Self::Shape => "shape",
             Self::Surface => "surface",
             Self::Veil => "veil",
+            Self::Wave => "wave",
         }
     }
 }

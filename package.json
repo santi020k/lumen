@@ -112,6 +112,7 @@
     "generate:dioxus-pickers-phone": "node scripts/generate-dioxus-pickers-phone.mjs",
     "generate:dioxus-unit-locales": "node scripts/generate-dioxus-unit-locales.mjs",
     "generate:dot-fixtures": "node scripts/generate-dot-fixtures.mjs",
+    "generate:dot-globe": "node scripts/generate-dot-globe.mjs",
     "generate:gpui-icons": "node scripts/generate-gpui-icons.mjs",
     "generate:gpui-theme": "node scripts/generate-gpui-theme.mjs",
     "generate:native-playground-catalogs": "node scripts/generate-native-playground-catalogs.mjs",
