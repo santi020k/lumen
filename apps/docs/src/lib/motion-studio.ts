@@ -133,7 +133,26 @@ ${heroTag}  <ViewProgress as="section" data-curve="${edge}" data-surface="${surf
     preview.scrollTop = sheet.getBoundingClientRect().top - preview.getBoundingClientRect().top + preview.scrollTop - 24
     render()
   })
-  document.addEventListener('astro:before-swap', () => cleanup?.(), { once: true })
+  // Keep the visible section in place when a preference removes or restores the pinned hero.
+  const track = preview.querySelector<HTMLElement>('.hero-track')
+  let height = track?.offsetHeight ?? 0
+  const observer = new ResizeObserver(() => {
+    if (!track) return
+    const next = track.offsetHeight
+    if (height > 0 && next > 0 && preview.scrollTop + preview.clientHeight > height) {
+      preview.scrollTop += next - height
+    }
+    height = next
+  })
+  if (track) observer.observe(track)
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      observer.disconnect()
+      cleanup?.()
+    },
+    { once: true }
+  )
   render()
   const boundary = sheet.getBoundingClientRect().top - preview.getBoundingClientRect().top
   preview.scrollTop = Math.max(0, boundary - preview.clientHeight * 0.58)

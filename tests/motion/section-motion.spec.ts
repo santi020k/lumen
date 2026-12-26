@@ -29,7 +29,16 @@ test('the curved section follows scrolling in both directions and holds a static
     await position(-0.1)
     await expect.poll(radius).toBe('50% 96px')
   }
+  await position(0.6)
+  const offset = () =>
+    section.evaluate(node => {
+      const parent = node.parentElement
+      if (!parent) throw new Error('Missing preview')
+      return Math.round(node.getBoundingClientRect().top - parent.getBoundingClientRect().top)
+    })
+  const before = await offset()
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(async () => Math.abs((await offset()) - before)).toBeLessThanOrEqual(1)
   await expect.poll(() => section.evaluate(node => getComputedStyle(node, '::before').animationName)).toBe('none')
   const still = await radius()
   await position(0.8)
