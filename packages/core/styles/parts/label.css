@@ -42,6 +42,27 @@
 }
 
 @layer lumen.components {
+  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+    .ui-label {
+      --_ui-field-bg: initial;
+      --_ui-field-rest-edge: initial;
+      --_ui-field-hover-edge: initial;
+      --_ui-field-frame: initial;
+      --_ui-field-shadow: initial;
+      --_ui-field-focus-shadow: initial;
+      --_ui-field-radius: initial;
+      --_ui-field-padding: initial;
+      --_ui-field-border-width: initial;
+      --_ui-field-addon-bg: initial;
+      --_ui-field-label-inset: initial;
+      --_ui-field-hover-bg: initial;
+      --_ui-field-textarea-offset: initial;
+      --_ui-search-radius: initial;
+    }
+  }
+}
+
+@layer lumen.components {
   @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
     .ui-label {
       --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
@@ -65,6 +86,23 @@
     .ui-label {
       --_ui-field-bg: transparent;
       --_ui-field-padding: 0.5rem;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+      --_ui-field-radius: var(--ui-radius);
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
     }
   }
 }

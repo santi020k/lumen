@@ -1,7 +1,7 @@
 import type { LumenFieldVariant } from '@santi020k/lumen-core/form-appearance'
 import type { BoxShadowValue, ViewStyle } from 'react-native'
 
-import { resolveLumenFieldEdge, resolveLumenFieldFill } from './form-look-recipes.js'
+import { lumenFieldInsetShadow, resolveLumenFieldEdge, resolveLumenFieldFill } from './form-look-recipes.js'
 import { mixLumenColors, withLumenAlpha } from './recipes.js'
 import type { LumenTheme } from './theme.js'
 import { lumenColorMix, lumenControlMetrics } from './tokens.generated.js'
@@ -105,6 +105,13 @@ export const resolveLumenOTPCellLook = (
 
   const edge: ViewStyle =
     state.active || state.invalid ? {} : { borderColor: resolveLumenFieldEdge(colors), boxShadow: [] }
+
+  if (variant === 'inset') {
+    return state.active || state.invalid || state.disabled ? null : { boxShadow: lumenFieldInsetShadow(theme) }
+  }
+
+  if (variant === 'soft')
+    return { ...edge, backgroundColor: resolveLumenFieldFill(colors), borderRadius: theme.radii.md }
 
   if (variant === 'filled') return { ...edge, backgroundColor: resolveLumenFieldFill(colors) }
 

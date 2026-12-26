@@ -101,6 +101,32 @@ describe('field looks', () => {
     }
   })
 
+  it('keeps soft fields rounded and inset fields recessed without hiding state feedback', () => {
+    for (const theme of [lumenLightTheme, lumenDarkTheme]) {
+      const frame = (variant: LumenFieldVariant, state = rest) =>
+        resolveLumenFieldFrame(theme, state, look(variant)).container
+
+      expect(frame('soft')).toMatchObject({
+        borderColor: 'transparent',
+        borderRadius: theme.radii.md,
+        backgroundColor: resolveLumenFieldFill(theme.colors)
+      })
+      expect(frame('soft')).not.toHaveProperty('borderBottomWidth')
+      expect(frame('inset').boxShadow[0]).toMatchObject({ inset: true })
+      for (const variant of ['soft', 'inset'] as const) {
+        expect(frame(variant, { ...rest, focused: true }).boxShadow).toEqual(
+          frame('outline', { ...rest, focused: true }).boxShadow
+        )
+        expect(frame(variant, { ...rest, invalid: true }).borderColor).toBe(
+          frame('outline', { ...rest, invalid: true }).borderColor
+        )
+        expect(frame(variant, { ...rest, disabled: true }).boxShadow).toEqual([])
+        const cell = resolveLumenOTPCellLook(theme, { active: false, disabled: false, invalid: false }, variant)
+        expect(cell).not.toHaveProperty('borderBottomWidth')
+      }
+    }
+  })
+
   it('keeps the filled line width in every state so focus never moves the text', () => {
     const widths = states.map(state => resolveLumenFieldFrame(lumenLightTheme, state, look('filled')).bottomEdge)
 

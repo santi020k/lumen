@@ -543,9 +543,10 @@ as the second argument for lists, numbers, checkboxes or nested values. `DialogF
 `validate` and `messages` too. For steps, repeatable rows or draft tracking, use the
 [workflow hooks](../../docs/powerful-forms.md).
 
-Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and
-`labelPlacement` (`top`, `inside` or `start`). Another container takes `data-ui-field-variant` and
-`data-ui-label-placement`. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
+Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
+`inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
+`data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.
+Set `outline` to keep a box across themes. `FieldGroup` joins short fields in one frame, `FormSection` titles part of
 a long form, `FormActions` holds its buttons and status, and `ChoiceList` shows selection cards as
 rows. The four are also in the `/server` entry. Import `styles/components/field-group.css` and the
 matching file for each one you use. See [form looks](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#form-looks).

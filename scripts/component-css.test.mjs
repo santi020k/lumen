@@ -1491,6 +1491,32 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
       assert.ok(underline.includes('--_ui-field-focus-shadow: 0 1.5px 0 hsl(var(--_ui-field-ring));'))
       assert.ok(quiet.includes('--_ui-field-frame: transparent;'))
       assert.ok(quiet.includes('--_ui-field-shadow: none;'))
+
+      // Soft is a tinted, rounded field with no frame at rest; inset keeps the frame and adds a well.
+      const soft = variant('soft')
+      const inset = variant('inset')
+
+      assert.ok(soft.includes('--_ui-field-frame: transparent;'), `${path}: soft ${field} drops the frame`)
+      assert.ok(soft.includes('--_ui-field-radius: var(--ui-radius);'), `${path}: soft ${field} is rounded`)
+      assert.ok(soft.includes('--_ui-field-shadow: none;'), `${path}: soft ${field} is flat`)
+      assert.match(soft, /--_ui-field-bg: color-mix\(in srgb, hsl\(var\(--brand-soft\)\)/u)
+      assert.match(inset, /--_ui-field-shadow: var\(\s*--_ui-field-well,\s*inset 0 1px 2px/u)
+      assert.ok(!inset.includes('--_ui-field-frame: transparent;'), `${path}: inset ${field} keeps its frame`)
+
+      // Any explicit look first clears the values a theme preset sets as its default look.
+      const resetScope = '@scope ([data-ui-field-variant]) to ([data-ui-field-variant])'
+      const reset = rules.find(rule => rule.selectors.includes(field) && rule.ancestors.includes(resetScope))
+      const firstLook = rules.find(
+        rule =>
+          rule.selectors.includes(field) &&
+          rule.ancestors.includes('@scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant])')
+      )
+
+      assert.ok(reset && rules.indexOf(reset) < rules.indexOf(firstLook), `${path}: explicit looks reset ${field}`)
+
+      for (const value of ['bg', 'frame', 'shadow', 'focus-shadow', 'radius', 'rest-edge', 'border-width']) {
+        assert.ok(reset.body.includes(`--_ui-field-${value}: initial;`), `${path}: reset clears --_ui-field-${value}`)
+      }
     }
 
     // The old inset well and the violet hover are gone; hover yields to focus.
@@ -1517,6 +1543,137 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
     await read('packages/core/styles/effects/glass.css'),
     /0 0 0 1px hsl\(var\(--_ui-field-ring, var\(--brand\)\)\)/u
   )
+})
+
+test('theme presets give unnamed fields their own look and yield to any explicit look', async () => {
+  const looks = {
+    paper: ['--_ui-field-border-width: 0 0 1.5px;', '--_ui-field-shadow: none;'],
+    luminous: ['--_ui-field-radius: var(--ui-radius);', 'hsl(var(--brand-soft))'],
+    signal: ['--_ui-field-border-width: 2px;', '4px 4px 0 hsl(var(--_ui-field-ring))'],
+    voltage: ['--_ui-field-hover-edge: hsl(var(--ink-soft));', '--_ui-field-shadow: none;'],
+    aura: ['--_ui-field-frame: transparent;', '--_ui-field-radius: var(--ui-radius);'],
+    dots: ['--_ui-field-radius: var(--ui-radius);', '0 0 0 2px hsl(var(--surface))'],
+    mono: ['--_ui-field-shadow: none;', '--_ui-field-focus-shadow: 0 0 0 1px hsl(var(--_ui-field-ring));'],
+    studio: ['--_ui-field-shadow: var(--_ui-field-well);', '0 0 0 3px hsl(var(--_ui-field-ring) / 0.16)']
+  }
+
+  // The formatter may wrap a long scope header, so compare headers with their whitespace collapsed.
+  const normalize = header => header.replaceAll(/\s+/gu, ' ').replaceAll('( ', '(').replaceAll(' )', ')')
+
+  for (const [preset, expected] of Object.entries(looks)) {
+    for (const path of [`packages/lumen/styles/themes/${preset}.css`, `packages/core/styles/themes/${preset}.css`]) {
+      const rules = rulesWithAncestors(await read(path))
+      // The root skips an element that names a look, and the scope stops at one inside it.
+      const scope = `@scope ([data-lumen-preset="${preset}"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant])`
+      const defaults = rules.filter(
+        rule =>
+          rule.ancestors[0] === '@layer lumen.components.field-defaults' &&
+          rule.ancestors.map(normalize).includes(scope) &&
+          rule.selectors.includes('.ui-input')
+      )
+      const body = defaults.map(rule => rule.body.replaceAll(/\s+/gu, ' ')).join('\n')
+
+      assert.ok(defaults.length > 0, `${path}: default field look`)
+
+      for (const declaration of expected) assert.ok(body.includes(declaration), `${path}: ${declaration}`)
+
+      // Theme defaults only set private values, so --ui-field-* overrides and state rules keep working.
+      assert.doesNotMatch(body, /(?:^|[\s;])(?:border|background|box-shadow|border-radius)(?:-[\w-]+)?:/u)
+    }
+  }
+
+  const css = await read('packages/lumen/styles.css')
+
+  // Frameless looks bring their frame back when more contrast is requested or colors are forced.
+  assert.match(
+    css,
+    /@media \(prefers-contrast: more\), \(forced-colors: active\) \{\s*@scope \(\[data-ui-field-variant="soft"\]\) to \(\[data-ui-field-variant\]\) \{[^}]*--_ui-field-frame: initial;/u
+  )
+})
+
+test('pickers, search, dates and passwords show their action cues', async () => {
+  const css = await read('packages/lumen/styles.css')
+  const rules = styleRules(css)
+  // A selector can also appear in shared lists, such as the font roots, so read every rule naming it.
+  const body = selector =>
+    rules
+      .filter(rule => rule.selectors.includes(selector))
+      .map(rule => rule.body)
+      .join('\n')
+
+  // Select and Combobox share a heavier chevron in a private ink that state rules darken.
+  for (const selector of ['.ui-select', '.ui-combobox > .ui-input[role="combobox"]']) {
+    const chevron = body(selector)
+
+    assert.ok(chevron.includes('--_ui-field-chevron-ink: var(--ink-soft);'), `${selector} chevron ink`)
+    assert.ok(chevron.includes('hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px)'), `${selector} chevron weight`)
+    assert.match(chevron, /background-size:\s*0\.35rem 0\.35rem,\s*0\.35rem 0\.35rem;/u)
+  }
+
+  assert.ok(
+    rules.some(
+      rule =>
+        rule.selectors.some(selector => selector.startsWith('.ui-select:not(') && selector.includes(':hover')) &&
+        rule.body.includes('--_ui-field-chevron-ink: var(--ink);')
+    )
+  )
+
+  // An authored InputGroup icon replaces the standalone magnifier.
+  const search = body('input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *))')
+
+  assert.ok(search.includes('--_ui-field-radius: var(--_ui-search-radius, 999px);'))
+  assert.match(search, /radial-gradient\(\s*circle closest-side,/u)
+  assert.match(search, /background-position:\s*var\(--_ui-search-side, left\)/u)
+  assert.match(search, /padding-inline: calc\(var\(--_ui-search-inset\) \+ 1\.5rem\)/u)
+  assert.deepEqual(
+    selectorFamilies('input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *))'),
+    ['search-field']
+  )
+
+  assert.ok(search.includes("stroke='CanvasText'"))
+  assert.ok(body('.ui-number-field__stepper > button[type="button"]').includes('grid-area: 1 / 1;'))
+  assert.ok(
+    body('.ui-number-field__stepper:has(> button:not([hidden])) > .ui-number-field').includes('text-align: center;')
+  )
+
+  // The glyph keeps its shape in RTL; only its side and offsets change with the nearest dir attribute.
+  for (const [direction, side] of [
+    ['rtl', 'right'],
+    ['ltr', 'left']
+  ]) {
+    assert.ok(body(`[dir="${direction}"]`).includes(`--_ui-search-side: ${side};`), `${direction} search side`)
+  }
+
+  // A line can't follow a pill, so underline squares the search field.
+  const underline = rulesWithAncestors(css).find(
+    rule =>
+      rule.selectors.includes('.ui-search-field') &&
+      rule.ancestors.includes('@scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant])')
+  )
+
+  assert.ok(underline?.body.includes('--_ui-search-radius: 0px;'))
+
+  // The DatePicker glyph sits on its own tile, which turns brand while the calendar is open.
+  const icon = body('.ui-date-picker__icon')
+
+  assert.ok(icon.includes('background: hsl(var(--surface-muted));'))
+  assert.ok(icon.includes('color: hsl(var(--ink-soft));'))
+  assert.ok(
+    body('.ui-date-picker__trigger[aria-expanded="true"] .ui-date-picker__icon').includes(
+      'background: hsl(var(--brand-soft));'
+    )
+  )
+
+  // The password toggle reads as a button at rest and takes the brand tint once the value shows.
+  assert.ok(body('.ui-password-field__control > .ui-button').includes('background: hsl(var(--ink) / 0.06);'))
+  assert.ok(
+    body('.ui-password-field__control > .ui-button[aria-pressed="true"]:not(:disabled)').includes(
+      'background: hsl(var(--brand-soft));'
+    )
+  )
+
+  // A plain text field gains no glyph or tile: only search and pickers draw background images.
+  assert.doesNotMatch(body('.ui-input'), /background-image:\s*(?:radial|linear)-gradient/u)
 })
 
 test('generated theme wrappers expose exactly the declared public theme imports', async () => {

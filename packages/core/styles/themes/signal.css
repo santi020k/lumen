@@ -264,3 +264,23 @@
     }
   }
 }
+
+/* Carry the poster outline and offset focus block through to unstyled fields. */
+@layer lumen.components.field-defaults {
+  @scope ([data-lumen-preset="signal"]:not([data-ui-field-variant])) to ([data-lumen-preset], [data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-rest-edge: hsl(var(--ink));
+      --_ui-field-border-width: 2px;
+      --_ui-field-shadow: none;
+      --_ui-field-focus-shadow: 4px 4px 0 hsl(var(--_ui-field-ring));
+    }
+
+    .ui-label {
+      --_ui-field-label-inset: 2px;
+    }
+  }
+}
