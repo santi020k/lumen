@@ -1,10 +1,27 @@
-import { decodeScenes, encodeScenes, readScene } from './dot-studio-scenes.js'
+import {
+  decodeScenes,
+  encodeScenes,
+  hasPackedImage,
+  maxImageSceneChars,
+  maxLegacyFragmentChars,
+  maxSceneChars,
+  maxStudioFragmentChars,
+  packedImageChars,
+  readStudioScene,
+  type StudioScene
+} from './dot-studio-scenes.js'
 import { initialScene, presetProject, presets, type StudioLayer, type StudioProject } from './studio-presets.js'
 
 export const maxStudioLayers = 3
-export const maxProjectBytes = 650000
-const maxFragment = 590000
-const maxLayer = 85000
+/** Local project file limit. Anything beyond the legacy limit must be packed image data. */
+export const maxProjectBytes = 1900000
+export const maxLegacyProjectBytes = 650000
+
+const packedChars = (scenes: readonly StudioScene[]) => scenes.reduce((sum, scene) => sum + packedImageChars(scene), 0)
+
+/** Characters of packed image data in a project, counted once per scene or layer. */
+export const packedProjectChars = ({ scenes, layers }: StudioProject) =>
+  packedChars(scenes) + packedChars(layers.map(layer => layer.scene))
 
 export interface StudioState extends StudioProject {
   selected: number
@@ -42,13 +59,15 @@ const encodeLayer = (layer: StudioLayer) => {
 }
 
 const decodeLayer = (value: string, index: number): StudioLayer | undefined => {
-  if (!value.startsWith('mode=') || value.length > maxLayer) return
+  if (!value.startsWith('mode=') || value.length > maxImageSceneChars) return
   const params = new URLSearchParams(value)
+  const scene = readStudioScene(params)
+  if (!scene || (value.length > maxSceneChars && !hasPackedImage(scene))) return
   const name = (params.get('name') ?? '').trim().slice(0, 40)
   return {
     id: `layer-${index}`,
     name: name || `Layer ${index + 1}`,
-    scene: readScene(params),
+    scene,
     locked: params.get('locked') === '1',
     hidden: params.get('hidden') === '1'
   }
@@ -63,8 +82,7 @@ export const encodeStudioProject = (project: StudioProject) => {
   return extra.size ? `${base}&${extra.toString()}` : base
 }
 
-export const decodeStudioProject = (raw: string): StudioProject => {
-  const source = raw.slice(0, maxFragment)
+const decodeFragment = (source: string): StudioProject => {
   const params = new URLSearchParams(source.replace(/^#/u, ''))
   const layers: StudioLayer[] = []
   for (const [i, value] of params.getAll('layer').slice(0, maxStudioLayers).entries()) {
@@ -74,10 +92,17 @@ export const decodeStudioProject = (raw: string): StudioProject => {
   return { scenes: decodeScenes(source), layers }
 }
 
+export const decodeStudioProject = (raw: string): StudioProject => {
+  const source = raw.slice(0, maxStudioFragmentChars)
+  const project = decodeFragment(source)
+  if (source.length - packedProjectChars(project) <= maxLegacyFragmentChars) return project
+  return decodeFragment(source.slice(0, maxLegacyFragmentChars))
+}
+
 export const initialProject = (host: StudioHost, url: URL): StudioProject => {
   if (host.initialScenes) return decodeStudioProject(host.initialScenes)
   const route = studioRoute(host, url.origin)
-  if (route.origin === url.origin && path(route) === path(url) && url.search.length <= maxFragment) {
+  if (route.origin === url.origin && path(route) === path(url) && url.search.length <= maxLegacyFragmentChars) {
     const preset = presets.find(item => item.id && item.id === url.searchParams.get('preset'))
     if (preset) return presetProject(preset)
     if (url.searchParams.has('mode')) return decodeStudioProject(url.search)
@@ -119,7 +144,7 @@ export const readStudioFile = (text: string): StudioState | undefined => {
     !('scenes' in data) ||
     typeof data.scenes !== 'string' ||
     !data.scenes.startsWith('#mode=') ||
-    data.scenes.length > maxFragment
+    data.scenes.length > maxStudioFragmentChars
   )
     return
   const scenes = decodeScenes(data.scenes)
@@ -139,5 +164,10 @@ export const readStudioFile = (text: string): StudioState | undefined => {
       if (layer && !layer.hidden && !layer.locked) activeLayer = data.activeLayer
     }
   }
+  if (
+    data.scenes.length - packedChars(scenes) > maxLegacyFragmentChars ||
+    text.length - packedProjectChars({ scenes, layers }) > maxLegacyProjectBytes
+  )
+    return
   return { scenes, layers, selected, activeLayer }
 }

@@ -1024,6 +1024,11 @@ Import `readDotProject`, `dotFrameAt`, `createDotRenderer` and `bindDotCompositi
 and layer counts, timings, colors, shape, media samples and keyframes. Call
 `createDotRenderer(project)(canvas, seconds)` to render an individual frame in a browser.
 The component adapters handle visibility, reduced motion, pointer interaction and cleanup.
+For image scenes, `encodePicture(samples)` packs up to `maxPictureDots` samples into `pixels`.
+Each sample has `x` and `y` in a 1024 × 1024 square, a `radius` of 0.5 to 5.5 and a numeric
+`rgb` color from 0 to 0xffffff. `pictureCount(pixels)` returns the number of samples or zero
+for invalid data or earlier formats. Studio still renders earlier image projects.
+
 See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
 
 ## Dots and paused motion

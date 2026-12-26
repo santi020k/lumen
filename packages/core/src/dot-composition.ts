@@ -1,4 +1,5 @@
 import { clampDot } from './dot-model.js'
+import { maxDotConfigLength, pictureCount } from './dot-picture.js'
 
 export const dotArtPatterns = [
   'spectrum',
@@ -73,6 +74,12 @@ export interface DotComposition extends DotParameters {
   align: 'left' | 'center' | 'right'
   cells: string
   pixels: string
+  exposure?: number
+  contrast?: number
+  cutoff?: number
+  tint?: number
+  backdrop?: number
+  dispersion?: number
   levels: number[]
   seconds: number
   keyframes: DotKeyframe[]
@@ -103,7 +110,10 @@ export const dotProperties = Object.keys(dotFrameRanges).filter((key): key is Do
 export const dotFonts = ['system-ui', 'Georgia', 'monospace', 'Arial', 'cursive', 'serif'] as const
 export const normalizeDotComposition = (value: unknown): DotComposition => {
   const obj = record(value)
+  const pixels = typeof obj.pixels === 'string' ? obj.pixels : ''
+  const detail = obj.pattern === 'image' ? pictureCount(pixels) : 0
   const scalar = (key: DotProperty, value: unknown) => {
+    if (key === 'density' && detail) return bounded(value, Math.min(80, detail), detail, detail)
     const [lo, hi, initial] = dotFrameRanges[key]
     return bounded(value, lo, hi, initial)
   }
@@ -120,7 +130,6 @@ export const normalizeDotComposition = (value: unknown): DotComposition => {
     for (const color of obj.colors.slice(0, 6)) {
       if (typeof color === 'string' && /^#[0-9a-f]{6}$/iu.test(color)) colors.push(color)
     }
-  const pixels = str(obj.pixels, 24000)
   const cells = str(obj.cells, 2592)
   return {
     pattern: option(dotArtPatterns, obj.pattern, 'spectrum'),
@@ -144,7 +153,18 @@ export const normalizeDotComposition = (value: unknown): DotComposition => {
     weight: bounded(obj.weight, 100, 900, 800),
     spacing: bounded(obj.spacing, -5, 24, 0),
     align: option(['left', 'center', 'right'], obj.align, 'center'),
-    pixels: pixels.length % 10 === 0 && /^[a-f0-9]+$/iu.test(pixels) ? pixels : '',
+    pixels:
+      detail || (pixels.length <= 24000 && pixels.length % 10 === 0 && /^[a-f0-9]+$/iu.test(pixels)) ? pixels : '',
+    ...(detail
+      ? {
+          exposure: bounded(obj.exposure, 0.25, 3, 1),
+          contrast: bounded(obj.contrast, 0.5, 2, 1),
+          cutoff: bounded(obj.cutoff, 0, 1, 0),
+          tint: bounded(obj.tint, 0, 1, 0),
+          backdrop: bounded(obj.backdrop, 0, 1, 0),
+          dispersion: bounded(obj.dispersion, 0, 1, 0)
+        }
+      : {}),
     cells: cells.length % 2 === 0 && /^[a-z0-9]+$/u.test(cells) ? cells : '',
     levels: Array.isArray(obj.levels) ? obj.levels.slice(0, 2400).map((n: unknown) => bounded(n, 0, 1, 0)) : [],
     seconds: bounded(obj.seconds, 0.5, 240, 3),
@@ -162,7 +182,7 @@ export const readDotProject = (raw: unknown): DotProject => {
   let value: unknown = raw
   if (typeof raw === 'string') {
     try {
-      value = JSON.parse(raw.slice(0, 350000))
+      value = raw.length <= maxDotConfigLength ? JSON.parse(raw) : {}
     } catch {
       value = {}
     }

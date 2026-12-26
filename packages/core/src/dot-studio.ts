@@ -1,10 +1,12 @@
 import { type DotCompositionInput, readDotProject } from './dot-composition.js'
 import { clampDot } from './dot-model.js'
+import { maxDotConfigLength } from './dot-picture.js'
 import { createDotRenderer } from './dot-renderer.js'
 import { watchDotTap } from './dot-tap.js'
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
 export * from './dot-composition.js'
+export { encodePicture, maxPictureDots, type PictureSample, pictureCount } from './dot-picture.js'
 export { createDotRenderer, type DotInk } from './dot-renderer.js'
 
 const defaults: Record<string, DotCompositionInput> = {
@@ -24,7 +26,7 @@ const settings = (root: HTMLElement) => {
   const fallback = slot === 'dot-sequence' ? dotSequenceExample : defaults[slot]
   const raw = root.dataset.config
   if (!raw) return readDotProject(fallback)
-  if (raw.length <= 350000) {
+  if (raw.length <= maxDotConfigLength) {
     try {
       const value: unknown = JSON.parse(raw)
       if (value && typeof value === 'object') return readDotProject({ ...defaults[slot], ...value })

@@ -101,7 +101,7 @@ export const downloadArt = async (
   const art = project.scenes[selected]
   const draw = createDotRenderer(
     !animated && art ? { ...project, scenes: [art] } : project,
-    format === 'Animated SVG' ? 550 : 4000
+    format === 'Animated SVG' ? 550 : undefined
   )
   const paint = (time: number) => {
     const points = draw(canvas, time, undefined, format.endsWith('SVG'))

@@ -43,7 +43,7 @@ Give the element a size. The animation fills it and follows it when it resizes.
 Choose a scene or a project.
 
 - A single scene, such as `{ pattern: 'text', text: 'Lumen', colors: ['#9281ff', '#60efe4'] }`.
-- A Studio project with up to six `scenes` played in turn, up to three `layers` drawn on top and a
+- A Studio project with up to six `scenes` played in turn, up to three background `layers` and a
   `playback` of `loop`, `reverse`, `ping-pong` or `once`.
 - Either one encoded as JSON. The Studio project file uses its own format. Paste a share link into the [web guide](https://dots.santi020k.com/docs#web) to get a ready-to-use example.
 
@@ -55,7 +55,14 @@ mountDots(element, {
 })
 ```
 
-Every field is optional. Lumen supplies defaults and clamps numeric values to their ranges. Config text longer than 350,000 characters, or an object that
+Image scenes made in Studio carry up to 20,000 colored dots in `pixels`. Change `exposure` (0.25–3)
+or `contrast` (0.5–2) to adjust their colors. Raise `cutoff` (0–1) to hide dark dots. Increase
+`tint` (0–1) to mix in the scene palette. Use `backdrop` (0–1) to fade similar colors connected
+to the edges of a plain background and `dispersion` (0–1) to scatter dots toward the right.
+These adjustments leave the sampled colors and positions intact.
+
+Every field is optional. Lumen supplies defaults and clamps numeric values to their ranges.
+Config text longer than 1,800,000 characters, or an object that
 can't become JSON, draws the default scene. The TypeScript types (`DotsScene`, `DotsProject`,
 `DotsConfig` and the option unions) list every field.
 

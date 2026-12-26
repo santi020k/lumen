@@ -19,6 +19,9 @@ test('ignores unrelated links and quotes untrusted scene text for the code sampl
 })
 
 test('previews the same layers and scenes as Studio for both gallery and shared links', () => {
+  const portrait = readSharedProject('/studio?preset=afterglow')
+  expect(portrait?.scenes[0]).toMatchObject({ pattern: 'image', density: 20000, gesture: 'swirl' })
+  expect(portrait?.layers.map(layer => layer.pattern)).toEqual(['fireflies', 'starfield'])
   const art = readSharedProject('/studio?preset=cosmic-lumen')
   expect(art?.layers.map(layer => layer.pattern)).toEqual(['starfield', 'galaxy'])
   expect(readSharedProject('/studio?preset=lumen-in-motion')?.scenes.length).toBeGreaterThan(1)

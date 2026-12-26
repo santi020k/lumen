@@ -1,7 +1,7 @@
 ---
 import { Button, ButtonLink, Code, CopyButton, Label, Link, Textarea } from '@santi020k/lumen-astro'
 import SiteLayout from '../layouts/SiteLayout.astro'
-import { exampleScene, webExample } from '../lib/web-example'
+import { exampleScene, maxSharedLinkChars, webExample } from '../lib/web-example'
 ---
 <SiteLayout title="Getting started" description="Create artwork in Dot Studio, put it on a web page with mountDots, or use the dot components built into Lumen.">
   <div class="shell">
@@ -25,6 +25,7 @@ import { exampleScene, webExample } from '../lib/web-example'
             <li>Choose <strong>Add scene</strong> to build a sequence. Set the scene length, choose a transition, then play it back. Focus a scene and press Alt with the left or right arrow to move it.</li>
             <li>Use the folder button to save a project you can edit later. Choose <strong>Export</strong> for a still image, video, or interactive HTML file.</li>
           </ol>
+          <p>Try <Link href="/studio?preset=afterglow">Afterglow</Link>, the portrait on the homepage. Replace the image with your own JPEG, PNG or WebP. Studio samples up to 20,000 dots on your device. For a portrait against a plain wall, raise <strong>Fade background</strong> until the wall disappears. Try <strong>Disperse right</strong> to trail particles away from the face. Tune the light and palette under Source, then open Style to change the size and glow.</p>
           <p><strong>Share</strong> puts the scene after the # in a link. That part stays out of HTTP requests. Anyone with the full link can read it, including sampled images or drawings. Keep sensitive work in a local project file.</p>
           <div><ButtonLink href="/studio" showArrow>Open Studio</ButtonLink></div>
         </section>
@@ -34,10 +35,10 @@ import { exampleScene, webExample } from '../lib/web-example'
           <Code variant="block" copy label="Terminal" code="pnpm add @santi020k/lumen-dots" />
           <Code variant="block" copy label="HTML" wrap code={'<div id="hero" style="height: 22rem"></div>'} />
           <h3>Try your own scene</h3>
-          <p>Paste a Studio share link to generate the JavaScript for your artwork. The preview reads the link on this device.</p>
+          <p>Paste a Studio share link to generate the JavaScript for your artwork. The preview reads the link on this device. Image links can be long, so copy the entire link.</p>
           <div class="paste">
             <Label for="shared-scene">Studio share link</Label>
-            <Textarea id="shared-scene" rows={2} maxlength={600000} placeholder="Paste a link from Share" autocomplete="off" spellcheck="false" />
+            <Textarea id="shared-scene" rows={2} maxlength={maxSharedLinkChars} placeholder="Paste a link from Share" autocomplete="off" spellcheck="false" />
             <div class="actions">
               <Button data-apply>Preview scene</Button>
               <Button variant="ghost" data-restore>Reset</Button>

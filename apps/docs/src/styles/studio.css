@@ -279,6 +279,14 @@
   & [data-tab] {
     gap: 1.25rem;
   }
+  & [data-options="image"]:has([data-photo-grading]:not([hidden])) .ui-file-upload {
+    min-height: 6rem;
+    padding: 0.9rem;
+    gap: 0.4rem;
+  }
+  & [data-photo-grading] .setting {
+    gap: 0.3rem;
+  }
   & .setting audio {
     max-width: 100%;
   }

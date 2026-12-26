@@ -1,22 +1,10 @@
 ---
-import { getImage } from 'astro:assets'
-import { Button, ButtonLink, DotImage, DotScene, Icon, Link } from '@santi020k/lumen-astro'
-import afterglow from '../assets/afterglow.png'
-import { studies } from '../data/art'
+import { Button, ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
+import { galleryPresets, studies } from '../data/art'
 
-const portrait = await getImage({ src: afterglow, widths: [640, 960, afterglow.width], format: 'webp', quality: 89 })
-const exhibits = [
-  { name: 'Afterglow', href: '/components/dot-image', config: '', label: 'Learn how to use DotImage' },
-  ...studies.map(study => ({ ...study, label: `Remix ${study.name} in Studio` }))
-]
-const embers = JSON.stringify({
-  pattern: 'fireflies',
-  colors: ['#ff663b', '#ce504e', '#ffa484', '#d769ec'],
-  speed: 0.38,
-  density: 140,
-  size: 1.25,
-  gesture: 'none'
-})
+const portrait = galleryPresets.find(item => item.name === 'Afterglow')
+if (!portrait) throw new Error('Missing Afterglow preset')
+const exhibits = [portrait, ...studies]
 ---
 <section class="showcase" aria-labelledby="headline" data-exhibit>
   <div class="shell stage">
@@ -30,12 +18,8 @@ const embers = JSON.stringify({
     </div>
     <figure class="exhibit">
       <div class="field">
-        <div class="portrait" data-portrait>
-          <DotImage variant="photo" src={portrait.src} srcset={portrait.srcSet.attribute}
-            sizes="(max-width: 48rem) 100vw, (max-width: 100rem) 54vw, 864px"
-            width={afterglow.width} height={afterglow.height} fetchpriority="high" loading="eager"
-            alt="A face sculpted from glowing coral and violet dots, dissolving into the dark." />
-          <DotScene config={embers} class="embers" />
+        <div class="portrait" data-portrait role="img" aria-label="A face sculpted from glowing coral and violet dots, dissolving into the dark.">
+          <DotScene config={portrait.config} />
         </div>
         <div class="sculpture" data-sculpture hidden>
           <DotScene config={studies[0].config} data-work />
@@ -44,9 +28,9 @@ const embers = JSON.stringify({
       <figcaption>
         <div aria-live="polite" aria-atomic="true">
           {exhibits.map((item, index) => (
-            <Link href={item.href} data-study={item.config} hidden={index !== 0} variant="inherit" aria-label={`${item.name} · ${item.label}`} title={item.label}>
+            <Link href={item.href} data-study={index ? item.config : ''} hidden={index !== 0} variant="inherit" aria-label={`Remix ${item.name} in Studio`} title={`Remix ${item.name} in Studio`}>
               <span class="counter">0{index + 1} <span>/ 0{exhibits.length}</span></span>
-              {item.name} <Icon name="arrow-up-right" size="sm" decorative />
+              Remix {item.name} <Icon name="arrow-up-right" size="sm" decorative />
             </Link>
           ))}
         </div>
@@ -164,16 +148,13 @@ const embers = JSON.stringify({
     cursor: crosshair;
   }
   .portrait {
-    --canvas: 0 0% 0%;
-    --ink-muted: 12 87% 54%;
-    --ui-dot-image-radius: 0;
     position: absolute;
     inset: 0 0 auto;
     aspect-ratio: 1;
     mix-blend-mode: screen;
     mask-image: linear-gradient(black 66%, transparent 100%);
   }
-  .portrait :global(.embers) {position:absolute;inset:0;pointer-events:none}
+  .portrait :global([data-slot="dot-scene"]) {position:absolute;inset:0}
   .sculpture {position:absolute;inset:0 4% 12% -3%}
   figcaption, figcaption :global(a), .stage :global(.jump) {
     display:flex;

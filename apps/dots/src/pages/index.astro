@@ -3,7 +3,7 @@ import { ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
 import ArtGrid from '../components/ArtGrid.astro'
 import Playground from '../components/Playground.astro'
 import Showcase from '../components/Showcase.astro'
-import { galleryPresets, studies } from '../data/art'
+import { galleryPresets, openArt, studies } from '../data/art'
 import SiteLayout from '../layouts/SiteLayout.astro'
 import { dotsCatalog } from '../lib/dots-catalog'
 
@@ -20,15 +20,15 @@ const resources = [
     note: `Try ${dotsCatalog.length} live examples and find the code for your framework.`
   }
 ]
-const wave = JSON.stringify({
-  pattern: 'wave',
+const wave = {
+  pattern: 'wave' as const,
   colors: ['#0c0907', '#551a09'],
   density: 1600,
   size: 2.25,
   speed: 0.6,
   amplitude: 1.3,
-  gesture: 'ripple'
-})
+  gesture: 'ripple' as const
+}
 ---
 <SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Turn text, images, and sound into interactive dot art. Try a live wordmark, remix a preset, and export stills, video, or code from Dot Studio.">
   <Showcase />
@@ -52,9 +52,9 @@ const wave = JSON.stringify({
       <div class="invitation">
         <h2 id="create">Make it <em>yours.</em></h2>
         <p>Export a PNG, SVG, GIF, or video. To keep your art interactive, save it as HTML or copy the code.</p>
-        <ButtonLink href="/studio">Open Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+        <ButtonLink href={openArt(wave)}>Remix this wave <Icon name="arrow-up-right" decorative /></ButtonLink>
       </div>
-      <DotScene config={wave} class="ripple" />
+      <DotScene config={JSON.stringify(wave)} class="ripple" />
     </div>
   </section>
 </SiteLayout>

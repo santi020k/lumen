@@ -39,6 +39,7 @@ import { interfaceCatalog } from '../data/icon-catalogs'
 import '../styles/studio.css'
 import { maxStudioScenes } from '../lib/dot-studio-scenes'
 import type { StudioHost } from '../lib/studio-document'
+import { photoControls } from '../lib/studio-photo-controls'
 import { presets } from '../lib/studio-presets'
 import StudioLayers from './StudioLayers.astro'
 
@@ -138,7 +139,15 @@ const { initialScenes, studioUrl, embedUrl } = Astro.props
       </div>
       <div class="setting" data-options="image" hidden>
        <FileUpload id="studio-image" accept="image/jpeg,image/png,image/webp" label="Choose an image" hint="JPEG, PNG or WebP · up to 8 MB" />
-       <p>Only the sampled dots are stored in the preset.</p>
+       <p data-photo-tip>Turn an image into up to 20,000 dots. Only sampled dots are saved.</p>
+       <div class="setting" data-photo-grading hidden>
+        {photoControls.map(({ key, label, min, max, initial }) => (
+          <div class="setting">
+           <div class="studio-row"><Label for={`studio-${key}`}>{label}</Label><output for={`studio-${key}`}>{initial}</output></div>
+           <Slider id={`studio-${key}`} min={min} max={max} step={0.01} value={initial} />
+          </div>
+        ))}
+       </div>
       </div>
       <div class="setting" data-options="icon" hidden>
        <Label for="studio-icon">Search icons</Label>

@@ -9,7 +9,8 @@ import {
   type DotComposition,
   type DotProject,
   dotPlayback,
-  normalizeDotComposition
+  normalizeDotComposition,
+  pictureCount
 } from '@santi020k/lumen-core/dot-studio'
 
 export const maxStudioScenes = 6
@@ -29,22 +30,52 @@ export interface StudioScene {
   playback?: DotProject['playback']
 }
 
+const packedImagePrefix = 'p1_'
+/** Decoded `design` JSON limits. Only packed images may use the larger one. */
+export const maxDesignChars = 52000
+export const maxImageDesignChars = 170000
+/** Encoded scene or layer limits. Only packed images may use the larger one. */
+export const maxSceneChars = 85000
+export const maxImageSceneChars = 180000
+/** Fragment limits. Content beyond the legacy limit must be packed image data. */
+export const maxLegacyFragmentChars = 590000
+export const maxStudioFragmentChars = 1800000
+
+export const hasPackedImage = (scene: StudioScene) =>
+  scene.mode === 'image' && scene.design?.pattern === 'image' && pictureCount(scene.design.pixels) > 0
+
+/** Characters of packed image data a scene carries. Shared links and files may exceed legacy caps only by this. */
+export const packedImageChars = (scene: StudioScene) => (hasPackedImage(scene) ? (scene.design?.pixels.length ?? 0) : 0)
+
 const bounded = (value: string | null, min: number, max: number, fallback: number, step: number) => {
   const n = Number(value)
   return Number.isFinite(n) && n >= min && n <= max ? Number((Math.round(n / step) * step).toFixed(2)) : fallback
 }
 
-export const readScene = (params: URLSearchParams): StudioScene => {
-  const cells = params.get('cells') ?? ''
-  const encoded = params.get('design')
-  let design: DotComposition | undefined
-  if (encoded && encoded.length <= 52000) {
-    try {
-      design = normalizeDotComposition(JSON.parse(encoded))
-    } catch {
-      design = undefined
-    }
+const parseDesign = (encoded: string) => {
+  try {
+    const raw: unknown = JSON.parse(encoded)
+    const pixels = typeof raw === 'object' && raw !== null && 'pixels' in raw ? raw.pixels : undefined
+    return { design: normalizeDotComposition(raw), pixels }
+  } catch {
+    // Ignore malformed design JSON while keeping the other scene settings.
   }
+}
+
+/** `false` marks packed image data that is corrupt, oversized or outside an image scene. */
+const readDesign = (mode: string | null, encoded: string | null): DotComposition | undefined | false => {
+  if (!encoded) return
+  if (encoded.length > (mode === 'image' ? maxImageDesignChars : maxDesignChars)) return false
+  const parsed = parseDesign(encoded)
+  if (!parsed) return
+  const { design, pixels } = parsed
+  if (typeof pixels !== 'string' || !pixels.startsWith(packedImagePrefix))
+    return encoded.length <= maxDesignChars ? design : undefined
+  return mode === 'image' && design.pattern === 'image' && design.pixels === pixels ? design : false
+}
+
+const buildScene = (params: URLSearchParams, design: DotComposition | undefined): StudioScene => {
+  const cells = params.get('cells') ?? ''
   const playback = dotPlayback.find(option => option === params.get('playback'))
   return {
     ...(design ? { design } : {}),
@@ -62,18 +93,34 @@ export const readScene = (params: URLSearchParams): StudioScene => {
   }
 }
 
+/** Read a scene, or return nothing when it carries corrupt packed image data. */
+export const readStudioScene = (params: URLSearchParams): StudioScene | undefined => {
+  const design = readDesign(params.get('mode'), params.get('design'))
+  return design === false ? undefined : buildScene(params, design)
+}
+
+/** Read a scene. Corrupt packed image data is dropped whole, never truncated. */
+export const readScene = (params: URLSearchParams): StudioScene =>
+  readStudioScene(params) ?? buildScene(params, undefined)
+
+const scenePixels = ({ mode, design }: StudioScene) => {
+  if (!design) return ''
+  if (design.pixels.startsWith(packedImagePrefix))
+    return mode === 'image' && design.pattern === 'image' && pictureCount(design.pixels) ? design.pixels : ''
+  return mode === 'image' || mode === 'icon' || mode === 'signature' ? design.pixels : ''
+}
+
 const serializeScene = (scene: StudioScene) => {
   const params = new URLSearchParams({ mode: scene.mode, tone: scene.tone })
   if (scene.design) {
     const { mode, design } = scene
-    const picture = mode === 'image' || mode === 'icon' || mode === 'signature'
     params.set(
       'design',
       JSON.stringify({
         ...design,
         text: mode === 'text' || mode === 'signature' ? scene.word : 'Lumen',
         cells: '',
-        pixels: picture ? design.pixels : '',
+        pixels: scenePixels(scene),
         levels: mode === 'audio' ? design.levels : []
       })
     )
@@ -98,13 +145,33 @@ export const encodeScenes = (scenes: readonly StudioScene[]) => {
   return `#${params.toString()}`
 }
 
-export const decodeScenes = (hash: string) => {
-  const params = new URLSearchParams(hash.slice(0, 590000).replace(/^#/u, ''))
+const readNextScene = (value: string) => {
+  if (!value.startsWith('mode=')) return
+  if (value.length <= maxSceneChars) return readStudioScene(new URLSearchParams(value))
+  if (value.length <= maxImageSceneChars) {
+    const scene = readStudioScene(new URLSearchParams(value))
+    if (scene && hasPackedImage(scene)) return scene
+  }
+  // Oversized image scenes are rejected whole. Other scenes keep the legacy cap.
+  if (value.startsWith('mode=image&')) return
+  return readScene(new URLSearchParams(value.slice(0, maxSceneChars)))
+}
+
+const parseScenes = (source: string) => {
+  const params = new URLSearchParams(source.replace(/^#/u, ''))
   const scenes = [readScene(params)]
   for (const value of params.getAll('next').slice(0, maxStudioScenes - 1)) {
-    if (value.startsWith('mode=')) scenes.push(readScene(new URLSearchParams(value.slice(0, 85000))))
+    const scene = readNextScene(value)
+    if (scene) scenes.push(scene)
   }
   return scenes
+}
+
+export const decodeScenes = (hash: string) => {
+  const source = hash.slice(0, maxStudioFragmentChars)
+  const scenes = parseScenes(source)
+  if (source.length <= maxLegacyFragmentChars || scenes.some(hasPackedImage)) return scenes
+  return parseScenes(source.slice(0, maxLegacyFragmentChars))
 }
 
 export const sceneTitle = (scene: StudioScene) => {

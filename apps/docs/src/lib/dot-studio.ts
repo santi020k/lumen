@@ -12,7 +12,8 @@ import {
   dotPlaybackPosition,
   dotProjectDuration,
   dotProperties,
-  normalizeDotComposition
+  normalizeDotComposition,
+  pictureCount
 } from '@santi020k/lumen-core/dot-studio'
 import { maxStudioScenes, modes, type StudioScene, sceneTitle } from './dot-studio-scenes.js'
 import { createCatalogSvg, filterIconEntries, type IconEntry, parseIconEntries } from './icon-catalog.js'
@@ -27,8 +28,9 @@ import {
   saveStudioFile,
   studioLinks
 } from './studio-document.js'
-import { importMark, sampleAudio, samplePicture } from './studio-input.js'
+import { importMark, sampleAudio, samplePhoto, samplePicture } from './studio-input.js'
 import { bindStudioLayers } from './studio-layers.js'
+import { photoControls } from './studio-photo-controls.js'
 import {
   initialScene,
   presetProject,
@@ -192,9 +194,11 @@ export const initDotStudio = () => {
     const prop = dotProperties.find(name => name === field('key-property').value) ?? 'size'
     const slider = control('#key-value', HTMLInputElement)
     const [lo, hi] = dotFrameRanges[prop]
-    slider.min = String(lo)
-    slider.max = String(hi)
-    slider.step = prop === 'density' ? '10' : '.05'
+    const count = prop === 'density' ? pictureCount(art.pixels) : 0
+    slider.min = String(count ? Math.min(lo, count) : lo)
+    slider.max = String(count || hi)
+    const densityStep = count ? '1' : '10'
+    slider.step = prop === 'density' ? densityStep : '.05'
     slider.value = String(art[prop])
     output('key-value', slider.value)
     const holder = find('[data-keys]')
@@ -297,6 +301,20 @@ export const initDotStudio = () => {
     pick('align', art.align)
     pick('effect', scene.effect)
     for (const section of all('[data-options]')) section.hidden = section.dataset.options !== mode
+    const detail = mode === 'image' ? pictureCount(art.pixels) : 0
+    find('[data-photo-grading]').hidden = !detail
+    find('[data-photo-tip]').hidden = Boolean(detail)
+    const density = control('#art-density', HTMLInputElement)
+    density.min = String(detail ? Math.min(detail, 80) : 80)
+    density.max = String(detail || dotFrameRanges.density[1])
+    density.step = detail ? '1' : '10'
+    if (detail) {
+      for (const { key, initial } of photoControls) {
+        const value = art[key] ?? initial
+        set(`studio-${key}`, value)
+        output(`studio-${key}`, key === 'exposure' || key === 'contrast' ? `${value}×` : `${Math.round(value * 100)}%`)
+      }
+    }
     const colorInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-color]'))
     colorInputs.forEach((input, index) => {
       input.value = art.colors[index] ?? art.colors.at(-1) ?? '#ffffff'
@@ -681,7 +699,15 @@ export const initDotStudio = () => {
       { signal }
     )
   }
-  upload('image', async file => ({ pixels: await samplePicture(file), density: 2304 }))
+  upload('image', async file => {
+    const data = await samplePhoto(file)
+    // Replacing a detailed source preserves edits to its style and motion.
+    const previousImage = studioArt(current())
+    const count = pictureCount(previousImage.pixels)
+    return count
+      ? { ...data, density: Math.round((data.density * previousImage.density) / count) }
+      : { ...data, scale: 1.2, size: 1.5, glow: 2, gesture: 'swirl' }
+  })
   upload('file', async file => ({ cells: await importMark(file) }))
   upload('audio', sampleAudio)
   audio.addEventListener(

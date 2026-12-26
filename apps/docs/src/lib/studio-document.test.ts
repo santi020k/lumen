@@ -52,7 +52,7 @@ test('configured routes strip queries and only send artwork in fragments', () =>
 
 test('each layered preset remixes independently and paints backgrounds from back to front', () => {
   const layered = presets.filter(item => item.layers)
-  expect(layered).toHaveLength(6)
+  expect(layered).toHaveLength(7)
   for (const item of layered) {
     if (!item.id) throw new Error('A layered preset needs a public ID.')
     const project = initialProject(host, new URL(`/studio?preset=${item.id}`, origin))

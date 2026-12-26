@@ -99,7 +99,19 @@ export interface DotsScene {
   spacing?: number
   align?: 'left' | 'center' | 'right'
   cells?: string
+  /** Sampled image, icon or signature data from Dot Studio. */
   pixels?: string
+  /** Detailed images support exposure (0.25–3) and contrast (0.5–2). */
+  exposure?: number
+  contrast?: number
+  /** Hide dark samples below this brightness, from 0 to 1. */
+  cutoff?: number
+  /** Mix in the scene palette, from 0 (original colors) to 1 (fully tinted). */
+  tint?: number
+  /** Color tolerance for fading a plain background connected to the image edges (0–1). */
+  backdrop?: number
+  /** Disperse samples toward the right edge, from 0 (still) to 1 (full spread). */
+  dispersion?: number
   levels?: number[]
   /** How long the scene plays before the next one, in seconds. */
   seconds?: number
@@ -113,7 +125,7 @@ export interface DotsScene {
   duration?: number
 }
 
-/** A Dot Studio project: up to six scenes played in turn and up to three layers drawn on top. */
+/** A Dot Studio project: up to six scenes played in turn and up to three background layers. */
 export interface DotsProject {
   scenes?: DotsScene[]
   layers?: DotsScene[]

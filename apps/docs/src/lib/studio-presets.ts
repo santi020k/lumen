@@ -4,6 +4,7 @@ import {
   type DotProject,
   normalizeDotComposition
 } from '@santi020k/lumen-core/dot-studio'
+import afterglow from '../data/afterglow.json'
 import { readScene, type StudioScene } from './dot-studio-scenes.js'
 
 export interface StudioLayer {
@@ -187,6 +188,51 @@ export const presets: StudioPreset[] = [
       {
         name: 'Foliage',
         art: { pattern: 'terrain', opacity: 0.4, speed: 0.5, density: 1200, colors: ['#11a98c', '#4eccc8', '#aad23b'] }
+      }
+    ]
+  },
+  {
+    id: 'afterglow',
+    name: 'Afterglow',
+    art: {
+      pattern: 'image',
+      pixels: afterglow.pixels,
+      gesture: 'swirl',
+      colors: ['#680570', '#e81b67', '#ff2908'],
+      size: 1.45,
+      scale: 1.2,
+      exposure: 0.98,
+      contrast: 1.1,
+      tint: 0.34,
+      glow: 5,
+      effect: 'fade',
+      duration: 0.6
+    },
+    layers: [
+      {
+        name: 'Distant sparks',
+        art: {
+          pattern: 'starfield',
+          gesture: 'none',
+          colors: ['#ff7831', '#d63861', '#a158fa'],
+          size: 0.85,
+          density: 220,
+          opacity: 0.6,
+          speed: 0.3
+        }
+      },
+      {
+        name: 'Floating embers',
+        art: {
+          pattern: 'fireflies',
+          gesture: 'none',
+          colors: ['#ff5227', '#ff9941', '#fc7ed7'],
+          size: 1.65,
+          density: 170,
+          opacity: 0.8,
+          glow: 3,
+          speed: 0.4
+        }
       }
     ]
   },

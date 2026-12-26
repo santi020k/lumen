@@ -5,6 +5,7 @@ import { readDotProject } from './dot-composition.js'
 import { bindLumenDotCursor } from './dot-cursor.js'
 import { DotBatch } from './dot-engine.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
+import { encodePicture } from './dot-picture.js'
 import { createDotRenderer } from './dot-renderer.js'
 import { bindLumenDots } from './dots.js'
 
@@ -211,6 +212,19 @@ describe('dot layers', () => {
     Reflect.deleteProperty(Range.prototype, 'getClientRects')
 
     vi.unstubAllGlobals()
+  })
+
+  it('swirls detailed samples around the pointer without hollowing out the image', () => {
+    const pixels = encodePicture([{ x: 600, y: 510, radius: 2.5, rgb: 0xff6644 }])
+    const render = createDotRenderer(readDotProject({ pattern: 'image', pixels, gesture: 'swirl' }))
+    const canvas = document.createElement('canvas')
+    const [before] = render(canvas, 0, undefined, true)
+    const [active] = render(canvas, 0, { x: 0.5, y: 0.5, age: -1 }, true)
+    if (!before || !active) throw new Error('Missing sample')
+    const distance = (x: number, y: number) => Math.hypot(x - canvas.width / 2, y - canvas.height / 2)
+    expect(active.x).not.toBeCloseTo(before.x)
+    expect(distance(active.x, active.y)).toBeCloseTo(distance(before.x, before.y))
+    expect(render(canvas, 1, undefined, true)).toEqual([before])
   })
 
   it('seeks background keyframes with the foreground during reverse playback', () => {
