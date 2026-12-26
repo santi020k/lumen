@@ -40,7 +40,7 @@ const controls = [
 const images = ['coast-morning', 'highland-path', 'lake-dusk', 'workspace-desk'].map(id => `/demo-media/${id}.webp`)
 ---
 
-<section id="motion-studio" aria-labelledby="studio-title">
+<section id="motion-studio" aria-labelledby="studio-title" data-hero-images={JSON.stringify(images)}>
   <header>
     <h2 id="studio-title">Motion Studio</h2>
     <MotionToggle />
@@ -88,6 +88,7 @@ const images = ['coast-morning', 'highland-path', 'lake-dusk', 'workspace-desk']
     <strong>Astro</strong>
     <CopyButton target="#studio-code code" label="Copy motion example" recoveryLabel="Select the example" size="sm">Copy example</CopyButton>
   </div>
+  <p>Save the hero recipe below as <code>MotionHero.astro</code> beside your page. For Mosaic, replace the sample image paths with your own.</p>
   <Code id="studio-code" variant="block" code="Choose a heading to generate an example." wrap />
   <Collapsible><summary>Hero recipe · MotionHero.astro</summary>
     <Code variant="block" language="astro" code={heroSource} copy />
