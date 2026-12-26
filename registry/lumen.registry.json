@@ -3990,6 +3990,63 @@
       "dependencies": ["styles", "runtime"]
     },
     {
+      "name": "DotVeil",
+      "type": "component",
+      "category": "Data display",
+      "description": "Covers a spoiler, a code or an answer with loose dots until someone asks for it. The page still contains the content, so it hides from view and does not protect.",
+      "contract": {
+        "imports": {
+          "astro": "import { DotVeil } from '@santi020k/lumen-astro'",
+          "react": "import { DotVeil } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<DotVeil label=\"the ending\"><p>The butler did it.</p></DotVeil>",
+          "react": "<DotVeil label=\"the ending\"><p>The butler did it.</p></DotVeil>",
+          "elements": "<lumen-dot-veil label=\"the ending\"><p>The butler did it.</p></lumen-dot-veil>"
+        },
+        "props": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": "false"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<LumenDotVeilLabels>"
+          },
+          {
+            "name": "tone",
+            "type": "neutral | brand | accent",
+            "default": "neutral"
+          }
+        ],
+        "events": ["ui:dot-veil-change"]
+      },
+      "files": [
+        "packages/astro/components/DotVeil.astro",
+        "packages/astro/runtime/controllers/dot-veil.ts",
+        "packages/astro/runtime/controllers/dots.ts",
+        "packages/react/src/dots.tsx",
+        "packages/elements/src/components/dots.ts",
+        "packages/core/src/dot-veil.ts",
+        "packages/core/src/dot-veil-options.ts",
+        "packages/core/src/dot-veil-model.ts",
+        "packages/core/src/dot-regions.ts",
+        "packages/core/src/dots.ts",
+        "packages/core/src/dot-engine.ts",
+        "packages/core/src/dot-model.ts",
+        "packages/core/src/dot-status-lattice.ts",
+        "packages/core/src/dot-options.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["Button", "styles", "runtime"]
+    },
+    {
       "name": "DotWave",
       "type": "component",
       "category": "Media",
@@ -5122,6 +5179,11 @@
             "name": "maskLength",
             "type": "number",
             "default": "8"
+          },
+          {
+            "name": "dots",
+            "type": "boolean",
+            "default": "false"
           },
           {
             "name": "labels",

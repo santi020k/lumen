@@ -80,8 +80,10 @@ test('the engine exposes one behavior per canvas component and loads once', cont
     'image',
     'map',
     'progress',
+    'secret',
     'shape',
     'surface',
+    'veil',
     'wave'
   ])
 

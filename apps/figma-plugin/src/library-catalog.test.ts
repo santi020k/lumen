@@ -266,6 +266,7 @@ describe('library catalog data', () => {
       'DotShape',
       'DotStatus',
       'DotSurface',
+      'DotVeil',
       'DotWave',
       'FieldGroup',
       'FormActions',

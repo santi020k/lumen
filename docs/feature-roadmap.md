@@ -111,32 +111,37 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### Lumen 7.1 dots
 
-Lumen 7.1 adds `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `DotImage`, `DotProgress`,
-`DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`, `SeatMap`,
-`ThemeToggle transition="dots"`, and `WorldMap` with `animated="assemble"` and `routes` on the web
-and in Dioxus, and deprecates `Particles`. The first four dot components also ship for React Native,
-SwiftUI, Compose, ArkUI and GPUI. `SeatMap capacity` also covers the idea of one dot per person.
+Lumen 7.1 adds `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`, `DotImage`,
+`DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`, `SeatMap`,
+`SecretValue dots`, `ThemeToggle transition="dots"`, and `WorldMap` with `animated="assemble"` and
+`routes` on the web and in Dioxus, and deprecates `Particles`. `DotField`, `DotSurface`, `DotStatus`
+and `DotShape` also ship for React Native, SwiftUI, Compose, ArkUI and GPUI. `SeatMap capacity` also
+covers the idea of one dot per person.
 See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps) and
 [map routes](world-map.md#routes).
 
-- **P1: Finish the 7.1 dots.** `DotVeil`, which covers a spoiler, a Wi-Fi code or an answer with
-  loose dots until someone asks for it, and dots that move along a `WorldMap` route.
-- **P1: Finish the 7.1 docs assets.** Build the docs to add the social images of `SeatMap` and the
-  six new dot drawings, add the catalog thumbnail of `SeatMap`, and record visual baselines for the
-  twelve new component pages.
+- **P1: Finish the 7.1 docs assets.** Build the docs to add the social images of `SeatMap`, `DotVeil`
+  and the six new dot drawings, add the catalog thumbnails of `SeatMap` and `DotVeil`, and record
+  visual baselines for the thirteen new component pages. Capture `DotField`, `DotSurface`, `DotStatus`
+  and `DotShape` in React Native, SwiftUI and Compose: the docs already list them, so
+  `native-component-captures.test.ts` and `native-live-preview.test.ts` fail until the images exist.
 - **P1: Measure the dots on phones.** Record frame times for `DotField density="high"`, a
-  full-width `DotSurface`, a full-width `DotImage`, a turning `DotGlobe` and an assembling map on a
-  mid-range Android phone and an older iPhone. Lower the dot limits if a frame takes longer than 8 ms.
+  full-width `DotSurface`, a `DotVeil` over a long text, a full-width `DotImage`, a turning `DotGlobe`
+  and an assembling map with planned routes on a mid-range Android phone and an older iPhone. Lower the
+  dot limits if a frame takes longer than 8 ms.
 - **P1: Check the status announcements.** With VoiceOver, NVDA and TalkBack, confirm that a
-  `DotSurface` says each `label` once and that its pending content can't be reached. Check that
-  `DotProgress` reads its `valueLabel` and that the `DotWave` position reads as time.
+  `DotSurface` says each `label` once and that its pending content can't be reached, and that a
+  `DotVeil` reads nothing under the dots until its button opens it. Check that `DotProgress` reads its
+  `valueLabel` and that the `DotWave` position reads as time.
 - **P1: Check `SeatMap` on devices.** Choose, refuse and reset seats with VoiceOver, NVDA and
   TalkBack, in Firefox, on a phone, and in the Dioxus desktop and Native galleries. So far it was
   tested in Chromium and WebKit, and the Dioxus port only in headless tests.
 - **P2: Migrate the first consumers.** Two sibling sites stretch `Particles` behind a hero with
   classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
-- **P2: Figma designs.** Add the ten dot components, `MotionToggle` and `SeatMap` to the Lumen UI
+- **P2: Figma designs.** Add the eleven dot components, `MotionToggle` and `SeatMap` to the Lumen UI
   Library, record their keys and mark the Particles asset as deprecated.
+- **P2: Native `DotVeil`.** Port it to React Native, SwiftUI, Compose, ArkUI and GPUI, with covered
+  content out of reach of the platform's screen reader.
 - **P3: Native dot drawings.** Port `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and
   `DotWave` to the native packages once an app needs one. Share the models in `packages/core/src`.
 - **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its

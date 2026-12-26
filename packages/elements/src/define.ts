@@ -202,10 +202,12 @@ import {
   LumenDotShapeElement as GranularLumenDotShapeElement,
   LumenDotStatusElement as GranularLumenDotStatusElement,
   LumenDotSurfaceElement as GranularLumenDotSurfaceElement,
+  LumenDotVeilElement as GranularLumenDotVeilElement,
   lumenDotFieldElementConfig,
   lumenDotShapeElementConfig,
   lumenDotStatusElementConfig,
-  lumenDotSurfaceElementConfig
+  lumenDotSurfaceElementConfig,
+  lumenDotVeilElementConfig
 } from './components/dots.js'
 import {
   LumenChoiceListElement as GranularLumenChoiceListElement,
@@ -1372,6 +1374,7 @@ const elementConfigs = {
   DotShape: lumenDotShapeElementConfig,
   DotStatus: lumenDotStatusElementConfig,
   DotSurface: lumenDotSurfaceElementConfig,
+  DotVeil: lumenDotVeilElementConfig,
   DotWave: lumenDotWaveElementConfig,
   MotionToggle: lumenMotionToggleElementConfig,
   ChoiceList: lumenChoiceListElementConfig,
@@ -12419,6 +12422,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DotShape: GranularLumenDotShapeElement,
   DotStatus: GranularLumenDotStatusElement,
   DotSurface: GranularLumenDotSurfaceElement,
+  DotVeil: GranularLumenDotVeilElement,
   DotWave: GranularLumenDotWaveElement,
   MotionToggle: GranularLumenMotionToggleElement,
   SeatMap: GranularLumenSeatMapElement,
@@ -12795,6 +12799,7 @@ export const LumenDotProgressElement = GranularLumenDotProgressElement
 export const LumenDotShapeElement = GranularLumenDotShapeElement
 export const LumenDotStatusElement = GranularLumenDotStatusElement
 export const LumenDotSurfaceElement = GranularLumenDotSurfaceElement
+export const LumenDotVeilElement = GranularLumenDotVeilElement
 export const LumenDotWaveElement = GranularLumenDotWaveElement
 export const LumenMotionToggleElement = GranularLumenMotionToggleElement
 export const LumenAnimatedNumberElement = elementClasses.AnimatedNumber

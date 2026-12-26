@@ -97,10 +97,10 @@ Each line bends toward the top of the map, and the land under it gives way so it
 a highlighted country. The way back, or another trip between the same places, takes its own curve.
 Routes never wrap around the edge of the map: a route from Fiji to Samoa crosses all of it.
 
-Routes work in both variants and need no JavaScript in Astro. They have no motion of their own and
-don't react to the pointer, so a press selects the country below. Screen readers get a list with one
-sentence for each route, such as "Colombia to Japan, planned". Country names come from `labels`, and
-`routeLabels` translates the rest:
+Routes work in both variants and need no JavaScript in Astro. They are still unless you [set them in
+motion](#moving-routes), and they don't react to the pointer, so a press selects the country below.
+Screen readers get a list with one sentence for each route, such as "Colombia to Japan, planned".
+Country names come from `labels`, and `routeLabels` translates the rest:
 
 ```tsx
 routeLabels={{
@@ -119,6 +119,32 @@ already taken. The map reads the first 300 entries.
 
 Elements takes the `routes` property or JSON attribute, and `route-labels` JSON. New `routes`,
 `markers` or `countries` keep the zoom, the selection and the keyboard focus.
+
+### Moving routes
+
+Set `animated="assemble"` on a dotted map to move its routes too:
+
+- The dots of a planned route drift slowly from `from` to `to`.
+- A new route draws from its start. On the first view it waits until the land has arrived.
+- When the `status` of a route changes to `done`, its dots settle into a solid line and one ripple
+  leaves its end. A done route is still.
+
+```tsx
+;<WorldMap
+  animated="assemble"
+  countries={lumenWorldMapCountries}
+  label="My trips"
+  routes={[{ from: 'CO', to: 'JP', status: hasLanded ? 'done' : 'planned' }]}
+/>
+```
+
+A map without planned routes stops drawing once the land, the lines and any ripple have settled, so it
+costs nothing at rest. Planned routes keep it drawing, at about 30 frames a second, while the map is on
+screen. It stops off screen and in hidden tabs. Planned routes have no end, so give the page a
+[pause control](visual-interactions.md#pause-motion).
+
+Reduced motion, print, forced colors and pages without JavaScript show the complete lines. A solid map
+has no moving routes.
 
 ## Colors and localization
 

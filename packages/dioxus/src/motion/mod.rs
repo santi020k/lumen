@@ -1,7 +1,7 @@
-//! Motion, brand, and decoration: `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `DotImage`,
-//! `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`, `RevealGroup`,
-//! `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`, `ViewProgress`, `MotionGroup`,
-//! `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`,
+//! Motion, brand, and decoration: `DotField`, `DotSurface`, `DotVeil`, `DotStatus`, `DotShape`,
+//! `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`,
+//! `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`, `ViewProgress`,
+//! `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`,
 //! `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
 //!
 //! These components share classes, data attributes, and CSS properties with
@@ -62,7 +62,7 @@ pub use dot_status::{
 pub use dot_wave::{DotWave, DotWaveLabels, DotWavePreload, DotWaveProps};
 pub use dots::{
     DotDensity, DotField, DotFieldProps, DotShape, DotShapeProps, DotSurface, DotSurfaceProps,
-    DotSurfaceStatus, DotTone,
+    DotSurfaceStatus, DotTone, DotVeil, DotVeilLabels, DotVeilProps,
 };
 pub use effects::{
     MotionGroup, MotionGroupDuration, MotionGroupProps, VisualEffect, VisualEffectProps,

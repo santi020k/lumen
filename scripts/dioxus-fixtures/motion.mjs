@@ -174,6 +174,19 @@ export default ({ h, L }) => ({
     tone: 'neutral'
   }),
   'dot-surface-ready': h(L.DotSurface, { label: 'Card added', status: 'ready', tone: 'accent' }, 'Card'),
+  'dot-veil-default': h(L.DotVeil, { label: 'the ending' }, h('p', null, 'It was a dream.')),
+  'dot-veil-open': h(
+    L.DotVeil,
+    {
+      className: 'extra',
+      defaultOpen: true,
+      id: 'answer',
+      label: 'the answer',
+      labels: { hide: 'Cover {label} again', show: 'Reveal {label}' },
+      tone: 'accent'
+    },
+    '42'
+  ),
   'dot-wave-default': h(L.DotWave, { label: 'Rain', src: 'rain.mp3' }),
   'dot-wave-options': h(L.DotWave, {
     className: 'extra',

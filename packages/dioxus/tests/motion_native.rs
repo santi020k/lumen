@@ -114,6 +114,8 @@ fn dots_keep_their_fallback_without_a_script() {
             }
             DotChart { data: vec![DotChartItem::new()], label: "Replies" }
             DotWave { label: "Rain", src: "rain.mp3" }
+            DotVeil { label: "the ending", "It was a dream." }
+            SecretValue { dots: true, label: "PIN", mask: "****", value: "1234" }
             WorldMap {
                 entrance: WorldMapEntrance::Assemble,
                 countries: world_map_countries()[..2].to_vec(),
@@ -149,6 +151,8 @@ fn dots_keep_their_fallback_without_a_script() {
         "Rent",
         "Total",
         "0:00 of 0:00",
+        "Show the ending",
+        "****",
         r#"data-animated="assemble""#,
     ] {
         assert!(html.contains(text), "{text} is missing from {html}");

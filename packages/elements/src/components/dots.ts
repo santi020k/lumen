@@ -1,5 +1,7 @@
 import {
   createLumenDotStatusModel,
+  type LumenDotVeilChangeDetail,
+  lumenDotVeilChangeEvent,
   normalizeLumenDotCount,
   normalizeLumenDotDensity,
   normalizeLumenDotStatus,
@@ -7,7 +9,8 @@ import {
   normalizeLumenDotStatusSize,
   normalizeLumenDotStatusTone,
   normalizeLumenDotSurfaceStatus,
-  normalizeLumenDotTone
+  normalizeLumenDotTone,
+  resolveLumenDotVeilLabels
 } from '@santi020k/lumen-core'
 
 import { LumenElement, type LumenElementConfig, setAttributeIfChanged } from '../element-base.js'
@@ -21,7 +24,9 @@ export type LumenDotBinder =
   | 'bindLumenDotProgress'
   | 'bindLumenDotShape'
   | 'bindLumenDotSurface'
+  | 'bindLumenDotVeil'
   | 'bindLumenDotWave'
+  | 'bindLumenSecretValueDots'
   | 'bindLumenWorldMapDots'
 
 /**
@@ -209,6 +214,151 @@ export class LumenDotSurfaceElement extends LumenDotElement {
     if (content.parentNode !== this) this.prepend(content)
 
     if (status.parentNode !== this) content.after(status)
+  }
+}
+
+export const lumenDotVeilElementConfig = {
+  baseClassName: 'ui-dot-veil',
+  defaults: { 'data-slot': 'dot-veil' },
+  observedAttributes: ['hide-label', 'label', 'open', 'show-label', 'tone'],
+  tagName: 'lumen-dot-veil'
+} as const satisfies LumenElementConfig
+
+let nextDotVeilId = 0
+
+/**
+ * `<lumen-dot-veil label="the ending">` covers its content with loose dots until someone presses its
+ * button. `open` shows the content and follows the button, which also dispatches `ui:dot-veil-change`.
+ * The page still contains the content, so this hides it from view and does not protect it.
+ */
+export class LumenDotVeilElement extends LumenDotElement {
+  static override config = lumenDotVeilElementConfig
+
+  protected readonly binder = 'bindLumenDotVeil'
+
+  #content: HTMLElement | undefined
+  #frame: HTMLElement | undefined
+  #observer: MutationObserver | undefined
+  #toggle: HTMLElement | undefined
+
+  get open(): boolean {
+    return this.hasAttribute('open') && isDotOptionOn(this, 'open')
+  }
+
+  set open(value: boolean) {
+    this.toggleAttribute('open', value)
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback()
+
+    // The parser and client renderers can add authored children after the host connects.
+    this.#observer ??= new MutationObserver(() => {
+      this.#collect()
+    })
+
+    this.#observer.observe(this, { childList: true })
+  }
+
+  override disconnectedCallback(): void {
+    this.#observer?.disconnect()
+
+    super.disconnectedCallback()
+  }
+
+  protected override render(): void {
+    this.#collect()
+
+    const { open } = this
+    const { hide, show } = resolveLumenDotVeilLabels(this.getAttribute('label') ?? '', {
+      hide: this.getAttribute('hide-label'),
+      show: this.getAttribute('show-label')
+    })
+    const label = this.#toggle?.querySelector('[data-slot="dot-veil-toggle-label"]')
+    const text = open ? hide : show
+
+    setDotData(this, 'state', open ? 'open' : 'closed')
+
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone') ?? 'neutral'))
+
+    if (this.#toggle) setAttributeIfChanged(this.#toggle, 'aria-expanded', String(open))
+
+    if (label && label.textContent !== text) label.textContent = text
+  }
+
+  readonly #onToggle = (): void => {
+    this.open = !this.open
+
+    this.dispatchEvent(
+      new CustomEvent<LumenDotVeilChangeDetail>(lumenDotVeilChangeEvent, {
+        bubbles: true,
+        composed: true,
+        detail: { open: this.open }
+      })
+    )
+  }
+
+  #createToggle(contentId: string): HTMLElement {
+    const toggle = this.ownerDocument.createElement('button')
+
+    toggle.type = 'button'
+
+    toggle.className = 'ui-button ui-button--outline ui-button--sm ui-dot-veil__toggle'
+
+    toggle.dataset.slot = 'button'
+
+    toggle.setAttribute('aria-controls', contentId)
+
+    toggle.append(createSpan(this, '', 'dot-veil-toggle-label'))
+
+    return toggle
+  }
+
+  /** Moves authored children into the content part, which the dots cover. */
+  #collect(): void {
+    if (!this.#frame || !this.#content || !this.#toggle) {
+      const div = (slot: string, className: string): HTMLElement => {
+        const part = this.querySelector<HTMLElement>(`:scope [data-slot="${slot}"]`)
+        const element = part?.closest('lumen-dot-veil') === this ? part : this.ownerDocument.createElement('div')
+
+        element.dataset.slot = slot
+
+        element.className = className
+
+        return element
+      }
+
+      const frame = div('dot-veil-frame', 'ui-dot-veil__frame')
+      const content = div('dot-veil-content', 'ui-dot-veil__content')
+
+      if (!content.id) {
+        nextDotVeilId += 1
+
+        content.id = `${this.id || `lumen-dot-veil-${nextDotVeilId}`}-content`
+      }
+
+      if (content.parentNode !== frame) frame.prepend(content)
+
+      const toggle = this.querySelector<HTMLElement>(':scope > .ui-dot-veil__toggle') ?? this.#createToggle(content.id)
+
+      toggle.addEventListener('click', this.#onToggle)
+
+      this.#content = content
+
+      this.#frame = frame
+
+      this.#toggle = toggle
+    }
+
+    const frame = this.#frame
+    const toggle = this.#toggle
+    const authored = [...this.childNodes].filter(node => node !== frame && node !== toggle)
+
+    if (authored.length > 0) this.#content.append(...authored)
+
+    if (frame.parentNode !== this) this.prepend(frame)
+
+    if (toggle.parentNode !== this) frame.after(toggle)
   }
 }
 

@@ -78,6 +78,43 @@ Renderer notes: the dots need a browser or webview. On Dioxus Native the surface
 until it is ready, then its content. Blitz skips that lattice on surfaces over about 40,000 square
 pixels, so put a `DotStatus` next to a large one.
 
+## DotVeil
+
+Loose dots over a spoiler, a code, or an answer until someone asks for it. The content keeps its
+size, and a button below it shows and hides it. Pressing the dots does the same.
+
+It hides content from view and does not protect it: the content is in the page source. For a value
+that must not be in the page, use [`SecretValue`](content.md#secretvalue) with `load_value`.
+
+| Prop             | Type                         | Default   | Description                                                   |
+| ---------------- | ---------------------------- | --------- | ------------------------------------------------------------- |
+| `label`          | `String`                     | required  | Names what is covered. The button says "Show" or "Hide" first |
+| `labels`         | `DotVeilLabels`              | English   | Replaces the button text; `{label}` stands for the label      |
+| `open`           | `Option<bool>`               |           | Controls the veil. Update it from `on_open_change`            |
+| `default_open`   | `bool`                       | `false`   | Shows the content from the start when `open` is not set       |
+| `on_open_change` | `Option<EventHandler<bool>>` |           | Receives the requested state                                  |
+| `tone`           | `DotTone`                    | `Neutral` | `Neutral`, `Brand`, or `Accent`                               |
+| `id`             | `Option<String>`             | generated | Id of the veil, and the start of its content's id             |
+| `children`       | `Element`                    |           | The covered content                                           |
+
+```rust
+rsx! {
+    DotVeil { label: "the ending",
+        p { "The lighthouse keeper wrote every letter." }
+    }
+}
+```
+
+While it is closed, the content can't be seen, focused, or read by a screen reader. To change the
+button text, pass
+`DotVeilLabels { show: Some("Reveal {label}".into()), hide: Some("Cover {label}".into()) }`.
+
+Renderer notes: the dots need a browser or webview, where they follow the lines of text and clear from
+the pressed point. Reduced motion shows still dots and opens at once. On Dioxus Native a CSS lattice
+covers the content, and Blitz skips that lattice on content over about 18,000 square pixels, such as
+300 by 60, so a larger area looks empty until it opens. Controls under a closed veil still take focus
+and presses there, so cover only text and pictures.
+
 ## DotStatus
 
 A loader whose dots become the check or the cross, so a result replaces the loader without moving

@@ -954,8 +954,8 @@ System reduced motion shortens both panel and backdrop transitions.
 
 ## Dots and pausing motion
 
-`DotField`, `DotSurface` and `DotShape` draw a lattice of dots that `UIPrimitives` animates, and
-`DotStatus` is a loader that settles into a check or a cross with CSS alone. Each one shows a CSS
+`DotField`, `DotSurface`, `DotVeil` and `DotShape` draw a lattice of dots that `UIPrimitives` animates,
+and `DotStatus` is a loader that settles into a check or a cross with CSS alone. Each one shows a CSS
 lattice, its text or its content without JavaScript. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`,
 `DotChart` and `DotWave` draw pictures, amounts, routes and sound the same way. Change `data-status`
 and the text of `[data-slot="dot-surface-status"]` to move a rendered surface on:
@@ -985,6 +985,15 @@ import { DotSurface } from '@santi020k/lumen-astro'
 Move the others with one attribute on their root: `aria-valuenow` and `data-pending` for `DotProgress`,
 `data-selected` for `DotGlobe`, and `data-group-by` or `data-color-by` for `DotChart`. List the extra
 fields a script will use in `DotChart fields`, because no other field reaches the page.
+
+`DotVeil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It hides
+content from view and does not protect it, because the page contains it; use
+[`SecretValue`](#secret-values) for a value that must not be in the page. `label` completes the "Show"
+and "Hide" button, `open` starts it open, and `ui:dot-veil-change` reports `detail.open`:
+
+```astro
+<DotVeil label="the ending"><p>The keeper wrote every letter herself.</p></DotVeil>
+```
 
 `MotionToggle` pauses motion on the whole page and saves the choice. Pass
 `motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before first paint. See
@@ -1542,7 +1551,8 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 `value` requires `embedValue`, which writes the value into page source inside an inert template;
 use it only for values every viewer may read. Loaded values are discarded on hide unless
 `cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
-value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners. `dots`
+draws the mask as loose dots, as wide as `mask` or `maskLength` makes it.
 
 ## Seat maps
 
@@ -1846,7 +1856,8 @@ The component bundles its resize behavior; `UIPrimitives` is not required for th
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Adopted maps emit selection events in their current document; reinitialization follows
 interaction mode changes without duplicating listeners or resetting zoom. Import geography explicitly from

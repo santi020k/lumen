@@ -138,15 +138,15 @@ and resets on pointer leave. Forced colors hide decoration while retaining the c
 
 ## Dots
 
-Ten components share one visual line: loose dots mean work is pending, settled dots mean it's done.
-On the web, all but `DotStatus` draw on a canvas that loads after the page, stops off screen and in
-hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced colors, each one
-shows its text, its content, a plain shape or a native control instead.
+Eleven components share one visual line: loose dots mean something is pending or covered, settled dots
+mean it's there. On the web, all but `DotStatus` draw on a canvas that loads after the page, stops off
+screen and in hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced
+colors, each one shows its text, its content, a plain shape or a native control instead.
 
 Astro runs them through `UIPrimitives`. React and Elements load the drawing code on demand from
 `@santi020k/lumen-core/dots`. Use one large drawing per view.
 
-Dioxus has all ten. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
+Dioxus has all eleven. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
 `DotStatus` and `DotShape`. See [native dots](native-components.md#dots) for what differs on each
 platform.
 
@@ -197,6 +197,43 @@ dots take the size and corners of the content, then settle into its colors.
   beside the surface.
 
 Keep `Skeleton` for ordinary page loading, and `Progress` when you know how much is done.
+
+### Dot veil
+
+`DotVeil` covers content that is already on the page, such as a spoiler, a quiz answer or a guest
+Wi-Fi password, until someone asks for it. The dots follow the lines of text and the pictures inside.
+
+```astro
+<DotVeil label="the ending">
+  <p>The keeper wrote every letter herself.</p>
+</DotVeil>
+```
+
+It hides content from view and does not protect it, because the page contains the content. Use
+[`SecretValue`](https://lumen.santi020k.com/docs/components/secret-value) for a value that must not be
+in the page; it requests the value when someone reveals it.
+
+- `label` names what is covered. The button adds "Show" or "Hide" to it, so write "the ending" or
+  "password". `labels={{ show: 'Reveal {label}', hide: 'Cover {label}' }}` replaces the text. Elements
+  takes `show-label` and `hide-label`.
+- Covered content keeps its size but can't be seen, focused, read by a screen reader or found in the
+  page. Pressing the dots does the same as pressing the button.
+- Opening the veil puts the content within reach at once. Only the dots take 0.7 seconds to clear.
+- `open` starts it open in Astro. React takes `defaultOpen`, or `open` with `onOpenChange`. In Elements,
+  `open` follows the button. Astro and Elements send `ui:dot-veil-change` with `detail.open`.
+- Without JavaScript the content shows and the button is hidden. In forced colors and in print, a closed
+  veil is an empty dashed outline.
+
+Set `dots` on `SecretValue` to draw its mask the same way. The dots take the place of the mask
+characters, so `mask` or `maskLength` sets their width and they say nothing about the length of the
+value. The value is still requested only when someone reveals it.
+
+```tsx
+;<SecretValue dots label="Recovery code" loadValue={loadCode} maskLength={12} />
+```
+
+The dots of a closed veil and of a mask move slowly while they are on screen, so give the page a
+[pause control](#pause-motion). With reduced motion they are still and clear at once.
 
 ### Dot status
 

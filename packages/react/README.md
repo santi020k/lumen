@@ -1920,10 +1920,10 @@ an optional moving selection underline. See [visual interactions](https://github
 Install `motion` 14 or 15 only when using `@santi020k/lumen-react/motion`; its Motion wrappers remain
 separate from normal imports.
 
-`DotField`, `DotSurface`, `DotStatus` and `DotShape` draw in dots, and `MotionToggle` pauses motion on
-the whole page. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and `DotWave` draw
-pictures, amounts, routes and sound. Import `styles/components/dot-field.css` and the matching file for
-each component you use. All but `DotStatus` load their drawing code after they mount. See
+`DotField`, `DotSurface`, `DotVeil`, `DotStatus` and `DotShape` draw in dots, and `MotionToggle` pauses
+motion on the whole page. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and `DotWave`
+draw pictures, amounts, routes and sound. Import `styles/components/dot-field.css` and the matching
+file for each component you use. All but `DotStatus` load their drawing code after they mount. See
 [dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
 [pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
 
@@ -1936,6 +1936,17 @@ each component you use. All but `DotStatus` load their drawing code after they m
 
 Keep `routes`, `from`, `to`, `data` and `peaks` in a constant or `useMemo`, so a render that doesn't
 change them does no work.
+
+`DotVeil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It hides
+content from view and does not protect it, because the page contains it; use
+[`SecretValue`](#secret-values) for a value that must not be in the page. It keeps its own state from
+`defaultOpen`, or takes `open` with `onOpenChange(open)`. `label` completes the "Show" and "Hide" button:
+
+```tsx
+;<DotVeil label="the ending">
+  <p>The keeper wrote every letter herself.</p>
+</DotVeil>
+```
 
 `Reasoning`, `MessageActions`, and `PromptSuggestions` complete the assistant surfaces and render the
 same markup as their Astro counterparts. `Reasoning` opens while `status="streaming"` and closes once
@@ -1991,7 +2002,8 @@ small client binder, so a band without `velocity` still renders on the server.
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the
@@ -2041,7 +2053,8 @@ const loadKey = async (): Promise<string> => {
 
 Loaded values are discarded on hide unless `cacheOnHide` is set, and in-flight loads are ignored
 after hiding or unmounting. Lumen never logs the value or the load error; `onLoadError` lets the
-application decide how to report failures. `labels` localizes every visible and announced string.
+application decide how to report failures. `labels` localizes every visible and announced string. `dots`
+draws the mask as loose dots, as wide as `mask` or `maskLength` makes it.
 
 ## Inline editing
 

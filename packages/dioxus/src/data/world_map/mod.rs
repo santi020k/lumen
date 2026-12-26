@@ -109,7 +109,7 @@ pub struct WorldMapProps {
     /// Plays the entrance and marker animations (reduced motion turns them off).
     #[props(default = true)]
     pub animated: bool,
-    /// How the map arrives while `animated` is set.
+    /// How the map arrives, and whether its planned routes move, while `animated` is set.
     #[props(default)]
     pub entrance: WorldMapEntrance,
     /// Controlled selected country id.

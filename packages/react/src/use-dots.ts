@@ -11,7 +11,9 @@ type DotBinder =
   | 'bindLumenDotProgress'
   | 'bindLumenDotShape'
   | 'bindLumenDotSurface'
+  | 'bindLumenDotVeil'
   | 'bindLumenDotWave'
+  | 'bindLumenSecretValueDots'
   | 'bindLumenWorldMapDots'
 
 /** Loads the canvas code once a dot component mounts, so pages without one never download it. */

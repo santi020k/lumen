@@ -17,9 +17,14 @@ published Lumen package.
   coordinates, `DotFlow` shows where an amount comes from and goes, `DotChart` gathers one dot for each
   item by any field, and `DotWave` plays a sound. Loose dots are pending and settled dots are done.
   Dioxus Native shows their picture, text or CSS, and disables the player.
+- Added `DotVeil`, which covers a spoiler, a code or an answer with loose dots until someone presses
+  the dots or its button. It hides content from view and doesn't protect it, because the content is
+  in the page.
+- `SecretValue` takes `dots` to draw its mask as loose dots that clear when the value is revealed.
 - Added `MotionToggle` and `use_motion_toggle`, which pause every Lumen animation on the page and
   remember the choice.
 - `WorldMap` takes `entrance: WorldMapEntrance::Assemble` to gather the dotted map from loose dots.
+  The dots of its planned routes drift toward their end and settle into a line once the trip is done.
 - `WorldMap` takes `routes` to draw lines between countries or coordinates: dotted while a trip is
   planned, solid once it's done, and listed for screen readers. `route_labels` translates their copy.
 - Added `SeatMap`, a plan of seats to choose from: rows, an arc around a stage, a cabin or round

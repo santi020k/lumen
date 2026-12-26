@@ -14,7 +14,7 @@ export type DotColor =
   'accent' | 'brand' | 'canvas' | 'danger' | 'ink' | 'ink-muted' | 'ink-soft' | 'line' | 'success' | 'ui-dot-tone'
 
 /** `rest` stops the loop, `drift` runs at about 30 frames a second, and `move` runs at full rate. */
-type DotPace = 'drift' | 'move' | 'rest'
+export type DotPace = 'drift' | 'move' | 'rest'
 
 export interface DotFrame {
   color: (name: DotColor) => string
@@ -56,7 +56,7 @@ const driftInterval = 32
 const maxPixels = 6_000_000
 
 /** Collects dots by color and opacity, so thousands of them take a handful of fills. */
-class DotBatch {
+export class DotBatch {
   readonly #paths = new Map<string, (Path2D | undefined)[]>()
 
   add(color: string, alpha: number, x: number, y: number, radius: number, flatness = 1, angle = 0): void {

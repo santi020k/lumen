@@ -1,6 +1,6 @@
-//! Gallery section: motion, brand, and decoration: `DotField`, `DotSurface`, `DotStatus`,
-//! `DotShape`, `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`,
-//! `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
+//! Gallery section: motion, brand, and decoration: `DotField`, `DotSurface`, `DotVeil`,
+//! `DotStatus`, `DotShape`, `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`,
+//! `DotWave`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
 //! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`,
 //! `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
 
@@ -170,6 +170,10 @@ fn Dots() -> Element {
                 DotStatus { key: "{pattern.as_str()}", pattern, status }
             }
             Button { onclick: move |_| step += 1, "Next status" }
+        }
+
+        DotVeil { label: "the ending", style: "max-width: 260px;",
+            p { "The lighthouse keeper wrote every letter." }
         }
 
         div { style: ROW,

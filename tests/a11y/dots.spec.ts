@@ -54,6 +54,53 @@ test('a dot surface settles at once with reduced motion', async ({ page }) => {
   await expect(surface).toHaveAttribute('data-dots', 'settled')
 })
 
+test('a dot veil opens from a press on its dots', async ({ page }) => {
+  const preview = await showPreview(page, 'dot-veil')
+  const veil = preview.locator('.ui-dot-veil')
+  const content = veil.locator('[data-slot="dot-veil-content"]')
+
+  await expect(veil).toHaveAttribute('data-dots', 'live')
+  await expect(content).toHaveAttribute('inert', '')
+  await expect(content).toBeHidden()
+
+  await veil.locator('[data-slot="dot-veil-frame"]').click()
+  await expect(content).toBeVisible()
+  await expect(content).not.toHaveAttribute('inert', '')
+  await expect(veil.getByRole('button', { name: 'Hide the ending' })).toHaveAttribute('aria-expanded', 'true')
+  await expect(veil).toHaveAttribute('data-dots', 'settled')
+})
+
+test('a dot veil keeps its dots still and clears them at once with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+
+  const preview = await showPreview(page, 'dot-veil')
+  const veil = preview.locator('.ui-dot-veil')
+
+  await expect(veil).toHaveAttribute('data-dots', 'live')
+
+  const before = await canvasPixels(page, '.component-doc-preview .ui-dot-veil')
+
+  await page.waitForTimeout(300)
+  expect(await canvasPixels(page, '.component-doc-preview .ui-dot-veil')).toBe(before)
+
+  await veil.getByRole('button', { name: 'Show the ending' }).click()
+  await expect(veil).toHaveAttribute('data-dots', 'settled')
+})
+
+test('a dotted secret value draws its mask and shows the value it requests', async ({ page }) => {
+  await openPreview(page, 'secret-value')
+
+  const root = page.locator('.component-doc-variant-preview .ui-secret-value[data-mask="dots"]')
+
+  await root.scrollIntoViewIfNeeded()
+  await expect(root).toHaveAttribute('data-dots', 'live')
+  await expect(root).not.toContainText('demo-0000-0000')
+
+  await root.getByRole('button', { name: 'Show Recovery code' }).click()
+  await expect(root.locator('[data-slot="secret-value-text"]')).toHaveText('demo-0000-0000')
+  await expect(root).toHaveAttribute('data-dots', 'settled')
+})
+
 test('the motion toggle pauses the page, survives a reload and resumes', async ({ page }) => {
   const preview = await showPreview(page, 'motion-toggle')
   const toggle = preview.getByRole('button', { name: 'Pause motion' })
@@ -195,6 +242,26 @@ test('a dot wave plays, pauses and moves from the keyboard', async ({ page }) =>
   await expect(position).toHaveAttribute('aria-valuetext', '0:00 of 0:09')
 })
 
+test('planned routes move on an assembled map and finished routes rest', async ({ page }) => {
+  await page.goto('/docs/components/world-map')
+
+  const map = page.locator('.component-doc-variant-preview .ui-world-map').filter({
+    has: page.locator('.ui-world-map__route')
+  })
+  const planned = map.locator('.ui-world-map__route[data-status="planned"]')
+  const done = map.locator('.ui-world-map__route[data-status="done"]').first()
+
+  await map.scrollIntoViewIfNeeded()
+  await expect(map).toHaveAttribute('data-dots', 'settled')
+  await expect(done).not.toHaveAttribute('data-dots', '')
+  await expect(planned).toHaveAttribute('data-dots', '')
+
+  // The canvas draws the moving dots only while motion is allowed.
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(planned).not.toHaveAttribute('data-dots', '')
+  await expect(planned).toHaveCSS('opacity', '1')
+})
+
 test('dots give way to text and content in forced colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' })
 
@@ -207,6 +274,13 @@ test('dots give way to text and content in forced colors', async ({ page }) => {
 
   await expect(field.locator('.ui-dot-field canvas')).toBeHidden()
   await expect(field.getByRole('button', { name: 'Start a trip' })).toBeVisible()
+
+  const covered = await showPreview(page, 'dot-veil')
+
+  await expect(covered.locator('.ui-dot-veil canvas')).toBeHidden()
+  await expect(covered.locator('[data-slot="dot-veil-frame"]')).toHaveCSS('outline-style', 'dashed')
+  await covered.getByRole('button', { name: 'Show the ending' }).click()
+  await expect(covered.locator('[data-slot="dot-veil-content"]')).toBeVisible()
 })
 
 test.describe('without JavaScript', () => {
@@ -238,5 +312,14 @@ test.describe('without JavaScript', () => {
     await page.goto('/docs/components/dot-wave')
     await expect(preview.locator('audio')).toBeVisible()
     await expect(preview.locator('.ui-dot-wave__play')).toBeHidden()
+  })
+
+  test('a dot veil shows its content and no button', async ({ page }) => {
+    await page.goto('/docs/components/dot-veil')
+
+    const veil = page.locator('.component-doc-preview .ui-dot-veil')
+
+    await expect(veil.locator('[data-slot="dot-veil-content"]')).toBeVisible()
+    await expect(veil.getByRole('button')).toHaveCount(0)
   })
 })

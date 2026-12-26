@@ -5,8 +5,9 @@ import { checkBundleSize } from './lib/bundle-size.mjs'
 const measurements = [
   // 7ac2ff6f7 formatting (+469 raw bytes), the 426042152 reduced-motion zoom fit (+230), and the
   // 7ef2dd51f zoom toolbar with country chips (+3,114), each with a changeset. Lumen 7.1 adds the canvas
-  // layer of animated="assemble" with its print and forced-colors fallbacks (+655).
-  { file: 'packages/lumen/styles/world-map.css', gzip: 2_050, packageName: '@santi020k/lumen', raw: 8_200 },
+  // layer of animated="assemble" with its print and forced-colors fallbacks (+655), then planned and done
+  // routes, their room in the land and the lines a canvas draws instead (+870).
+  { file: 'packages/lumen/styles/world-map.css', gzip: 2_350, packageName: '@santi020k/lumen', raw: 9_200 },
   { file: 'packages/core/dist/world-map-pan.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-navigation.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
   { file: 'packages/core/dist/world-map-zoom.js', gzip: 1_000, packageName: '@santi020k/lumen-core', raw: 3_000 },
@@ -17,12 +18,13 @@ const measurements = [
     raw: 225_000
   },
   // tsc keeps source line breaks here; 7ac2ff6f7 formatting alone moved it from 13,981 to 14,369 raw bytes.
-  // Lumen 7.1 loads the dot module for animated="assemble" and stops it on removal: 15,337 raw bytes.
+  // Lumen 7.1 loads the dot module for animated="assemble" and stops it on removal: 15,337 raw bytes. Routes,
+  // and countries and markers that update without a new map, take it to 20,486.
   {
     file: 'packages/elements/dist/components/world-map.js',
-    gzip: 3_700,
+    gzip: 4_700,
     packageName: '@santi020k/lumen-elements',
-    raw: 16_000
+    raw: 21_000
   },
   { file: 'packages/core/dist/motion.js', gzip: 1_500, packageName: '@santi020k/lumen-core', raw: 4_500 },
   // 7ac2ff6f7 formatting and lint comments (+600 raw bytes) and the b90ac3742 reveal mask fix (+508, with a changeset).
@@ -39,14 +41,17 @@ const measurements = [
   // dot-model holds the math they share with the native adapters.
   // The budgets keep about 5% headroom over the December 2026 sizes.
   // The binder has one loader for each drawing.
-  { file: 'packages/core/dist/dots.js', gzip: 940, packageName: '@santi020k/lumen-core', raw: 2_560 },
+  { file: 'packages/core/dist/dots.js', gzip: 960, packageName: '@santi020k/lumen-core', raw: 2_700 },
   { file: 'packages/core/dist/dot-engine.js', gzip: 3_200, packageName: '@santi020k/lumen-core', raw: 9_450 },
   { file: 'packages/core/dist/dot-model.js', gzip: 5_000, packageName: '@santi020k/lumen-core', raw: 14_600 },
   { file: 'packages/core/dist/dot-status-lattice.js', gzip: 950, packageName: '@santi020k/lumen-core', raw: 2_550 },
   { file: 'packages/core/dist/dot-field.js', gzip: 2_100, packageName: '@santi020k/lumen-core', raw: 5_850 },
   { file: 'packages/core/dist/dot-surface.js', gzip: 2_050, packageName: '@santi020k/lumen-core', raw: 5_950 },
   { file: 'packages/core/dist/dot-shape.js', gzip: 3_100, packageName: '@santi020k/lumen-core', raw: 8_900 },
-  { file: 'packages/core/dist/dot-map.js', gzip: 2_400, packageName: '@santi020k/lumen-core', raw: 6_550 },
+  { file: 'packages/core/dist/dot-map.js', gzip: 4_700, packageName: '@santi020k/lumen-core', raw: 14_850 },
+  { file: 'packages/core/dist/dot-route-model.js', gzip: 1_450, packageName: '@santi020k/lumen-core', raw: 3_550 },
+  { file: 'packages/core/dist/dot-veil.js', gzip: 2_400, packageName: '@santi020k/lumen-core', raw: 7_400 },
+  { file: 'packages/core/dist/dot-veil-model.js', gzip: 1_550, packageName: '@santi020k/lumen-core', raw: 3_750 },
   { file: 'packages/core/dist/dot-image.js', gzip: 4_150, packageName: '@santi020k/lumen-core', raw: 13_650 },
   { file: 'packages/core/dist/dot-progress.js', gzip: 2_750, packageName: '@santi020k/lumen-core', raw: 8_400 },
   { file: 'packages/core/dist/dot-progress-model.js', gzip: 610, packageName: '@santi020k/lumen-core', raw: 1_300 },
@@ -73,13 +78,13 @@ const measurements = [
   { file: 'packages/core/dist/dot-regions.js', gzip: 2_350, packageName: '@santi020k/lumen-core', raw: 6_450 },
   { file: 'packages/core/dist/dot-status.js', gzip: 750, packageName: '@santi020k/lumen-core', raw: 1_750 },
   { file: 'packages/core/dist/motion-pause.js', gzip: 1_250, packageName: '@santi020k/lumen-core', raw: 3_500 },
-  { file: 'packages/react/dist/dots.js', gzip: 1_550, packageName: '@santi020k/lumen-react', raw: 4_600 },
+  { file: 'packages/react/dist/dots.js', gzip: 1_800, packageName: '@santi020k/lumen-react', raw: 5_600 },
   { file: 'packages/react/dist/dot-views.js', gzip: 2_780, packageName: '@santi020k/lumen-react', raw: 10_500 },
   {
     file: 'packages/elements/dist/components/dots.js',
-    gzip: 2_200,
+    gzip: 3_050,
     packageName: '@santi020k/lumen-elements',
-    raw: 9_300
+    raw: 13_500
   },
   {
     file: 'packages/elements/dist/components/dot-views.js',
@@ -88,6 +93,12 @@ const measurements = [
     raw: 20_900
   },
   { file: 'packages/astro/runtime/controllers/dots.ts', gzip: 500, packageName: '@santi020k/lumen-astro', raw: 900 },
+  {
+    file: 'packages/astro/runtime/controllers/dot-veil.ts',
+    gzip: 1_000,
+    packageName: '@santi020k/lumen-astro',
+    raw: 2_100
+  },
   { file: 'packages/core/dist/chart-activation.js', gzip: 1_300, packageName: '@santi020k/lumen-core', raw: 4_500 },
   { file: 'packages/react/dist/chart-recipes.js', gzip: 700, packageName: '@santi020k/lumen-react', raw: 1_800 },
   {

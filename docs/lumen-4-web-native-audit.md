@@ -16,7 +16,7 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-The 252 reviewed web entries include 145 counterparts, 55 compositions,
+The 253 reviewed web entries include 145 counterparts, 56 compositions,
 50 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
 counterparts, ten everyday counterparts, eleven workflow counterparts and eight utility counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
 behavior checks. Full catalog captures and combined
@@ -215,6 +215,7 @@ or store update is implied by this audit.
 | `DotFlow`             | Composition     | Native lists or charts with the same amounts; no matching standalone export.                                                                                          |
 | `DotChart`            | Composition     | Native charts with the same counts; no matching standalone export.                                                                                                    |
 | `DotWave`             | Platform / host | Web and Dioxus player; native apps use their platform media player.                                                                                                   |
+| `DotVeil`             | Composition     | `surface` and `button` plus host open state and hidden content; no matching standalone export.                                                                        |
 | `MotionToggle`        | Platform / host | Page-wide web preference; native apps follow the system reduced-motion setting.                                                                                       |
 | `ChoiceList`          | Counterpart     | `choice-list`; rows of checkbox or radio cards; host owns selection.                                                                                                  |
 | `FieldGroup`          | Counterpart     | `field-set` (`LumenFieldSet`); the native `field-group` is the label around one field.                                                                                |

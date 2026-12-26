@@ -48,7 +48,9 @@ export {
   DotStatus,
   type DotStatusProps,
   DotSurface,
-  type DotSurfaceProps
+  type DotSurfaceProps,
+  DotVeil,
+  type DotVeilProps
 } from './dots.js'
 export * from './editable-records.js'
 export { IconButton, type IconButtonProps } from './editorial-controls.js'

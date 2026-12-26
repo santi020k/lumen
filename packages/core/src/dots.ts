@@ -7,8 +7,16 @@ import { bindLumenDotField } from './dot-field.js'
 import { bindLumenWorldMapDots } from './dot-map.js'
 import { bindLumenDotShape } from './dot-shape.js'
 import { bindLumenDotSurface } from './dot-surface.js'
+import { bindLumenDotVeil, bindLumenSecretValueDots } from './dot-veil.js'
 
-export { bindLumenDotField, bindLumenDotShape, bindLumenDotSurface, bindLumenWorldMapDots }
+export {
+  bindLumenDotField,
+  bindLumenDotShape,
+  bindLumenDotSurface,
+  bindLumenDotVeil,
+  bindLumenSecretValueDots,
+  bindLumenWorldMapDots
+}
 
 type DotBinder = (root: HTMLElement) => () => void
 
@@ -63,8 +71,10 @@ const binders: Readonly<Record<string, DotBinder>> = {
   image: bindLumenDotImage,
   map: bindLumenWorldMapDots,
   progress: bindLumenDotProgress,
+  secret: bindLumenSecretValueDots,
   shape: bindLumenDotShape,
   surface: bindLumenDotSurface,
+  veil: bindLumenDotVeil,
   wave: bindLumenDotWave
 }
 

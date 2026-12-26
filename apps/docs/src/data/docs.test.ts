@@ -219,6 +219,7 @@ describe('component docs snippets', () => {
       'DotShape',
       'DotStatus',
       'DotSurface',
+      'DotVeil',
       'DotWave',
       'FeatureGrid',
       'FieldGroup',

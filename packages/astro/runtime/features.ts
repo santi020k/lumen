@@ -521,6 +521,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./controllers/dots.js').then(m => m.runtimeController)
   },
   {
+    name: 'dot-veil',
+    selector: '[data-ui-dot-veil]',
+    load: () => import('./controllers/dot-veil.js').then(m => m.runtimeController)
+  },
+  {
     name: 'motion-toggle',
     selector: '[data-ui-motion-toggle]',
     load: () => import('./controllers/motion-toggle.js').then(m => m.runtimeController)

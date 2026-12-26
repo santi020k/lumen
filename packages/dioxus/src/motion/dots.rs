@@ -1,10 +1,13 @@
-//! Dot-lattice components: `DotField`, `DotSurface`, and `DotShape`. Browsers and webviews draw
-//! them on a canvas; the markup under it is the complete fallback everywhere else.
+//! Dot-lattice components: `DotField`, `DotSurface`, `DotVeil`, and `DotShape`. Browsers and
+//! webviews draw them on a canvas; the markup under it is the complete fallback everywhere else.
 
 use dioxus::prelude::*;
 
 use super::dot_canvas::{DotCanvas, use_dot_canvas};
 use crate::class::compose;
+use crate::hooks::{use_controllable, use_id_or};
+use crate::navigation::util::format_template;
+use crate::{Button, ButtonSize, ButtonVariant};
 
 /// Color of the dots in every dot component except [`DotStatus`](super::DotStatus).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -181,6 +184,123 @@ pub fn DotSurface(props: DotSurfaceProps) -> Element {
     }
 }
 
+/// Button text of a [`DotVeil`]. `{label}` stands for the label of the veil. Unset or blank fields
+/// keep the English default.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct DotVeilLabels {
+    /// Text while the content shows. Default: "Hide {label}".
+    pub hide: Option<String>,
+    /// Text while the dots cover the content. Default: "Show {label}".
+    pub show: Option<String>,
+}
+
+impl DotVeilLabels {
+    /// The button text for one state, like `resolveLumenDotVeilLabels`.
+    fn text(&self, open: bool, label: &str) -> String {
+        let (custom, fallback) = if open {
+            (&self.hide, "Hide {label}")
+        } else {
+            (&self.show, "Show {label}")
+        };
+        let template = custom
+            .as_deref()
+            .filter(|text| !text.trim().is_empty())
+            .unwrap_or(fallback);
+
+        format_template(template, &[("label", label)])
+            .trim()
+            .to_string()
+    }
+}
+
+/// Props for [`DotVeil`].
+#[derive(Props, Clone, PartialEq)]
+pub struct DotVeilProps {
+    /// Names what the veil covers, such as "the ending". The button text adds "Show" or "Hide".
+    #[props(into)]
+    pub label: String,
+    /// Replaces the button text, for example to translate it.
+    #[props(default)]
+    pub labels: DotVeilLabels,
+    /// Controls the veil. Update it from `on_open_change`.
+    pub open: Option<bool>,
+    /// Shows the content from the start when `open` is not set.
+    #[props(default)]
+    pub default_open: bool,
+    /// Called with the requested state when someone presses the button or the dots.
+    pub on_open_change: Option<EventHandler<bool>>,
+    /// Color of the loose dots. They stand for text, so they start with the soft ink color.
+    #[props(default = DotTone::Neutral)]
+    pub tone: DotTone,
+    /// Id of the veil. The id of its content, which the button controls, starts with it.
+    #[props(into)]
+    pub id: Option<String>,
+    /// Extra classes appended after the Lumen class.
+    #[props(into)]
+    pub class: Option<String>,
+    /// Any other `<div>` or global attribute.
+    #[props(extends = GlobalAttributes, extends = div)]
+    pub attributes: Vec<Attribute>,
+    /// The covered content. It keeps its size while the dots cover it.
+    pub children: Element,
+}
+
+/// Loose dots over a spoiler, a code, or an answer until someone asks for it.
+///
+/// This hides content from view and does not protect it: the page still contains the content, so
+/// anyone can read it in the page source. Use [`SecretValue`](crate::SecretValue) with
+/// `load_value` for a value that must not be in the page.
+///
+/// While the veil is closed, the content can't be seen or read by assistive technology, and the
+/// button below it says what it shows. Pressing the dots does the same as pressing the button.
+#[component]
+pub fn DotVeil(props: DotVeilProps) -> Element {
+    let canvas = use_dot_canvas(Some(DotCanvas::Veil));
+    let content_id = format!("{}-content", use_id_or(props.id.as_deref()));
+    let state = use_controllable(props.open, || props.default_open, props.on_open_change);
+    let open = state.get();
+    let text = props.labels.text(open, &props.label);
+    let class = compose([Some("ui-dot-veil"), props.class.as_deref()]);
+    // The canvas script presses the button for a press on the dots. Without it, the frame opens.
+    let has_script = canvas.is_some();
+
+    rsx! {
+        div {
+            class,
+            "data-slot": "dot-veil",
+            "data-state": if open { "open" } else { "closed" },
+            "data-tone": props.tone.as_str(),
+            "data-ui-dots-root": canvas,
+            id: props.id,
+            ..props.attributes,
+            div {
+                class: "ui-dot-veil__frame",
+                "data-slot": "dot-veil-frame",
+                onclick: move |_| {
+                    if !has_script {
+                        state.set(true);
+                    }
+                },
+                div {
+                    class: "ui-dot-veil__content",
+                    "data-slot": "dot-veil-content",
+                    id: content_id,
+                    {props.children}
+                }
+            }
+            Button {
+                aria_controls: content_id.clone(),
+                aria_expanded: if open { "true" } else { "false" },
+                class: "ui-dot-veil__toggle",
+                onclick: move |_| state.set(!state.peek()),
+                size: ButtonSize::Sm,
+                variant: ButtonVariant::Outline,
+                span { "data-slot": "dot-veil-toggle-label", {text} }
+            }
+        }
+    }
+}
+
 /// The dots a [`DotShape`] or a [`DotProgress`](super::DotProgress) draws for a requested `count`,
 /// like `normalizeLumenDotCount`: 0 lets the size decide, and other values stay between 40 and
 /// 5000.
@@ -250,7 +370,7 @@ pub fn DotShape(props: DotShapeProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::normalize_dot_count;
+    use super::{DotVeilLabels, normalize_dot_count};
 
     #[test]
     fn counts_stay_inside_the_core_bounds() {
@@ -259,5 +379,24 @@ mod tests {
         assert_eq!(normalize_dot_count(Some(1)), Some(40));
         assert_eq!(normalize_dot_count(Some(248)), Some(248));
         assert_eq!(normalize_dot_count(Some(u32::MAX)), Some(5000));
+    }
+
+    #[test]
+    fn veil_labels_name_the_content_once() {
+        let labels = DotVeilLabels {
+            hide: Some("  ".into()),
+            show: Some(" {label}: reveal {label} {other} ".into()),
+        };
+
+        assert_eq!(
+            DotVeilLabels::default().text(false, "the ending"),
+            "Show the ending"
+        );
+        assert_eq!(labels.text(true, "the ending"), "Hide the ending");
+        // The label is text, so a placeholder inside it stays as written.
+        assert_eq!(
+            labels.text(false, "{label}"),
+            "{label}: reveal {label} {other}"
+        );
     }
 }

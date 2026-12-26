@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { runtimeController as dotVeil } from './runtime/controllers/dot-veil.js'
 import { runtimeController as dots } from './runtime/controllers/dots.js'
 import { runtimeController as motionToggle } from './runtime/controllers/motion-toggle.js'
 
@@ -27,6 +28,8 @@ beforeEach(() => {
 afterEach(() => {
   dots.cleanup()
 
+  dotVeil.cleanup()
+
   motionToggle.cleanup()
 
   document.body.replaceChildren()
@@ -42,12 +45,20 @@ describe('dot component sources', () => {
     ['DotProgress', 'progress'],
     ['DotShape', 'shape'],
     ['DotSurface', 'surface'],
+    ['DotVeil', 'veil'],
     ['DotWave', 'wave']
   ])('marks %s for the runtime', async (name, kind) => {
     const source = await read(`./components/${name}.astro`)
 
     expect(source).toContain(`data-ui-dots="${kind}"`)
     expect(source).not.toContain('<script')
+  })
+
+  it('draws a secret value mask in dots only on request', async () => {
+    const source = await read('./components/SecretValue.astro')
+
+    expect(source).toContain("data-ui-dots={dots ? 'secret' : undefined}")
+    expect(source).toContain("data-mask={dots ? 'dots' : undefined}")
   })
 
   it('assembles a map only on request', async () => {
@@ -85,6 +96,60 @@ describe('dots runtime', () => {
     dots.cleanup()
 
     expect(release).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('dot veil runtime', () => {
+  const veil = (label: string, content = ''): string =>
+    `<div data-state="closed" data-ui-dot-veil data-ui-dot-veil-hide-label="Hide ${label}" data-ui-dot-veil-show-label="Show ${label}"><div>${content}</div><button aria-expanded="false" data-ui-dot-veil-toggle type="button"><span data-slot="dot-veil-toggle-label">Show ${label}</span></button></div>`
+
+  const isOpen = (root: Element | null | undefined): boolean => root?.getAttribute('data-state') === 'open'
+
+  it('opens and closes a veil and says so', () => {
+    document.body.innerHTML = veil('the ending')
+
+    dotVeil.init(document)
+
+    dotVeil.init(document)
+
+    const root = document.body.firstElementChild
+    const button = document.querySelector('button')
+    const changes: unknown[] = []
+
+    document.body.addEventListener('ui:dot-veil-change', event => {
+      if (event instanceof CustomEvent) changes.push(event.detail)
+    })
+
+    button?.click()
+
+    expect(isOpen(root)).toBe(true)
+    expect(button?.getAttribute('aria-expanded')).toBe('true')
+    expect(button?.textContent).toBe('Hide the ending')
+
+    button?.click()
+
+    expect(isOpen(root)).toBe(false)
+    expect(button?.textContent).toBe('Show the ending')
+    expect(changes).toEqual([{ open: true }, { open: false }])
+
+    dotVeil.cleanup()
+
+    button?.click()
+
+    expect(isOpen(root)).toBe(false)
+  })
+
+  it('keeps a veil inside another one separate', () => {
+    document.body.innerHTML = veil('the plot', veil('the ending'))
+
+    dotVeil.init(document)
+
+    const [outer, inner] = document.querySelectorAll('[data-ui-dot-veil]')
+
+    inner?.querySelector('button')?.click()
+
+    expect(isOpen(inner)).toBe(true)
+    expect(isOpen(outer)).toBe(false)
   })
 })
 

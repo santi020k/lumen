@@ -1074,8 +1074,8 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 <lumen-animated-number grouping="false" value="2026" variant="odometer"></lumen-animated-number>
 ```
 
-`lumen-dot-field`, `lumen-dot-surface` and `lumen-dot-shape` draw a lattice of dots, and
-`lumen-dot-status` is a loader that settles into a check or a cross. Set `status` and `label`
+`lumen-dot-field`, `lumen-dot-surface`, `lumen-dot-veil` and `lumen-dot-shape` draw a lattice of dots,
+and `lumen-dot-status` is a loader that settles into a check or a cross. Set `status` and `label`
 together to move a surface or a status on. `lumen-dot-image`, `lumen-dot-progress`,
 `lumen-dot-globe`, `lumen-dot-flow`, `lumen-dot-chart` and `lumen-dot-wave` draw pictures, amounts,
 routes and sound. Lists such as `routes`, `from`, `to`, `data` and `peaks` are properties, and also
@@ -1085,10 +1085,17 @@ JSON attributes. `calm="false"` and `interactive="false"` turn those defaults of
 
 ```html
 <lumen-dot-surface status="pending" label="Adding your card"><p>•••• 4242</p></lumen-dot-surface>
+<lumen-dot-veil label="the ending"><p>The keeper wrote every letter herself.</p></lumen-dot-veil>
 <lumen-dot-progress label="Trip savings" max="1000" pending="80" value="620"></lumen-dot-progress>
 <lumen-dot-globe label="Trips" routes='[{"from":"CO","to":"ES","status":"done"}]' selected="CO-ES"></lumen-dot-globe>
 <lumen-motion-toggle></lumen-motion-toggle>
 ```
+
+`lumen-dot-veil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It
+hides content from view and does not protect it, because the page contains it; use
+[`lumen-secret-value`](#secret-values) for a value that must not be in the page. `label` completes the
+"Show" and "Hide" button, and `show-label` and `hide-label` replace its text. The `open` attribute
+follows the button, and `ui:dot-veil-change` reports `detail.open`.
 
 `lumen-split-text` splits its `text` attribute (or initial text content) into masked word or
 character spans with one visually hidden accessible copy. Place it inside the heading; `trigger`
@@ -1648,7 +1655,8 @@ synchronously with a string or a Promise; `preventDefault()` cancels the reveal.
 An authored `<template data-slot="secret-value-source">` child supplies a value without a request,
 but its content is present in page source. Hidden values leave the DOM and accessibility tree;
 `cache-on-hide`, `mask`, `mask-length`, `copy="false"`, and `show-label`/`hide-label` with the
-other `*-label` attributes configure the element. `ui:secret-value-change` reports
+other `*-label` attributes configure the element. `dots` draws the mask as loose dots, as wide as
+`mask` or `mask-length` makes it. `ui:secret-value-change` reports
 `{ state }` and never includes the value. The element also exposes `reveal()` and `hide()`.
 
 ### Chart datum actions
@@ -1842,7 +1850,8 @@ registers the `lumen-copy-button` it composes. Localize every label in the appli
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `routes` draws planned and done trips between countries or coordinates.
+`animated="assemble"` gathers a dotted map from loose dots and moves the dots of planned routes. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the

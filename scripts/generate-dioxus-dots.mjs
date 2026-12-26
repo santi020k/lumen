@@ -27,6 +27,7 @@ import { bindLumenWorldMapDots } from './dot-map.ts'
 import { bindLumenDotProgress } from './dot-progress.ts'
 import { bindLumenDotShape } from './dot-shape.ts'
 import { bindLumenDotSurface } from './dot-surface.ts'
+import { bindLumenDotVeil, bindLumenSecretValueDots } from './dot-veil.ts'
 import { bindLumenDotWave } from './dot-wave.ts'
 
 globalThis.lumenDioxusDots ??= {
@@ -37,8 +38,10 @@ globalThis.lumenDioxusDots ??= {
   image: bindLumenDotImage,
   map: bindLumenWorldMapDots,
   progress: bindLumenDotProgress,
+  secret: bindLumenSecretValueDots,
   shape: bindLumenDotShape,
   surface: bindLumenDotSurface,
+  veil: bindLumenDotVeil,
   wave: bindLumenDotWave
 }
 `
