@@ -269,6 +269,7 @@ let mode = Segmented::new("view")
 | `Segmented`        | Use the same `SelectOption` values in the full and compact layouts.                                         |
 | `Switch`           | Supply `checked` and handle the next state in `on_change`.                                                  |
 | `Input`            | Keep an `InputState` in the view. Set `visual_size`, `field_variant` and `invalid` as needed.               |
+| `LumenTextField`   | Give an `Input` a visible label, `hint`, `required` mark and inline `error`.                                |
 | `LumenFieldSet`    | Join related inputs in one frame. Give an item a half or third row with `span`.                             |
 | `LumenFormSection` | Set a title and description beside the fields. Pass `divider(false)` to the last section.                   |
 | `LumenFormActions` | Close a form with its buttons and an announced `status`.                                                    |
@@ -336,6 +337,91 @@ fn actions() -> LumenFormActions {
     LumenFormActions::new("actions")
         .status("Unsaved changes")
         .child(Button::new("save").label("Save"))
+}
+```
+
+### Labelled fields, errors and submit
+
+`LumenTextField` puts a visible label above an `Input`, with an optional `hint`, a `required`
+asterisk and an inline `error`. The label names the input and pressing it focuses the text. The error
+replaces the hint, turns the frame to the danger color in every look and is announced when it
+appears. Screen readers get the error, hint and required state as the field's description.
+
+`LumenFormState` holds a form's errors and its pending submit, while your app keeps the values,
+the validation and the request. `submit` takes your validation result and starts at most one
+submit, so a double click or a held Enter sends once. `finish` and `fail` end it with the server's
+result and ignore a result the form no longer waits for, after `reset` or a newer submit. `edit`
+clears a field's errors when the person changes it. `first_invalid_field` names the field to focus
+after a failed submit, and `first_error` is the message to show first. The state module is shared
+with `lumen-gpui-ce` word for word. Pass localized text to `LumenTextField::required_label`.
+
+```rust
+use gpui_kit::{AppContext as _, Context, Entity, ParentElement as _, Window};
+use lumen_gpui::prelude::*;
+
+struct Signup {
+    email: Entity<InputState>,
+    form: LumenFormState,
+}
+
+impl Signup {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let email = cx.new(|cx| InputState::new(window, cx));
+        cx.subscribe(&email, |signup, _, event: &InputEvent, cx| match event {
+            InputEvent::Change => {
+                if signup.form.edit("email") {
+                    cx.notify();
+                }
+            }
+            InputEvent::PressEnter { .. } => signup.submit(cx),
+            _ => {}
+        })
+        .detach();
+        Self { email, form: LumenFormState::new() }
+    }
+
+    fn submit(&mut self, cx: &mut Context<Self>) {
+        let email = self.email.read(cx).value().trim().to_owned();
+        let mut validation = LumenFormErrors::new();
+        if !email.contains('@') {
+            validation = validation.field("email", "Enter an email address.");
+        }
+        if let LumenFormSubmit::Started(submission) = self.form.submit(validation) {
+            cx.spawn(async move |signup, cx| {
+                // Your request: no errors on success, or the server's field and form errors.
+                let result = LumenFormErrors::new().field("email", "That address is taken.");
+                signup
+                    .update(cx, |signup, cx| {
+                        signup.form.finish(submission, result);
+                        cx.notify();
+                    })
+                    .ok();
+            })
+            .detach();
+        }
+        cx.notify();
+    }
+
+    fn fields(&self, cx: &mut Context<Self>) -> LumenFormSection {
+        LumenFormSection::new("account", "Account")
+            .divider(false)
+            .child(
+                LumenTextField::new("email", "Email", Input::new(&self.email))
+                    .required(true)
+                    .hint("We send one message a month.")
+                    .error(self.form.field_error("email")),
+            )
+            .child(
+                LumenFormActions::new("actions")
+                    .status(self.form.first_error().unwrap_or_default().to_owned())
+                    .child(
+                        Button::new("subscribe")
+                            .label("Subscribe")
+                            .loading(self.form.is_pending())
+                            .on_click(cx.listener(|signup, _, _, cx| signup.submit(cx))),
+                    ),
+            )
+    }
 }
 ```
 

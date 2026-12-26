@@ -152,10 +152,9 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
 Lumen 7.1 lets `Form` and `Field` run a whole form in Astro, React and Elements. See
 [powerful forms](powerful-forms.md#start-with-form).
 
-- **P1: Port the workflow to Dioxus.** `Field` and `Form` in `lumen-dioxus` still render markup only.
-  Add `label`, `hint`, `error` and a submit handler with the same rules.
-- **P2: Native labelled fields.** Compare the SwiftUI, Compose and React Native field components with
-  the web contract and add what is missing for returned errors.
+Dioxus supports labelled fields and managed submission. React Native, SwiftUI, Compose, ArkUI
+and both GPUI editions can show returned errors and track a pending save. See
+[native and Rust forms](form-controls.md#native-and-rust-forms).
 
 Lumen 7.1 adds four field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
 `ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. All
@@ -171,8 +170,6 @@ of it is opt-in. See [form looks](form-controls.md#form-looks).
   and a way to keep `outline`.
 - **P2: Figma designs.** Add the four components, the field looks and the tile and chip cards to the
   Lumen UI Library and record their keys.
-- **P3: Form looks in GPUI Community Edition.** `lumen-gpui-ce` has no form input yet. Add the looks
-  together with its first one.
 
 ### V6 rendered design follow-up
 
@@ -210,7 +207,7 @@ composition when needed. Toast can disable its own announcement for a host-owned
 
 ### ArkUI graduation
 
-The ArkUI pilot has source coverage for all 128 phone/tablet components, the shared icon
+The ArkUI pilot has source coverage for all 129 phone/tablet components, the shared icon
 catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
 [native consumer harness](../apps/playground-arkui/README.md). The
 [6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the

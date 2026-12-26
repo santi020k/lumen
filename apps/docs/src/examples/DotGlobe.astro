@@ -1,5 +1,5 @@
 ---
-import { Button, DotGlobe } from '@santi020k/lumen-astro'
+import { DotGlobe, Toggle } from '@santi020k/lumen-astro'
 
 const routes = [
   { from: 'CO', to: 'ES', status: 'done' },
@@ -12,20 +12,30 @@ const routes = [
 
 <div style="display: grid; gap: 1rem; justify-items: center;">
   <DotGlobe id="demo-dot-globe" label="Trips so far and next" routes={routes} />
-  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
-    <Button data-dot-globe-route="CO-ES" size="sm" variant="secondary">Spain</Button>
-    <Button data-dot-globe-route="ES-MA" size="sm" variant="secondary">Morocco</Button>
-    <Button data-dot-globe-route="CO-JP" size="sm" variant="secondary">Japan</Button>
-    <Button data-dot-globe-route="JP-AU" size="sm" variant="secondary">Australia</Button>
+  <div aria-label="Highlight a trip" role="group" style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+    <Toggle controlled data-dot-globe-route="CO-ES">Spain</Toggle>
+    <Toggle controlled data-dot-globe-route="CO-PE">Peru</Toggle>
+    <Toggle controlled data-dot-globe-route="ES-MA">Morocco</Toggle>
+    <Toggle controlled data-dot-globe-route="CO-JP">Japan</Toggle>
+    <Toggle controlled data-dot-globe-route="JP-AU">Australia</Toggle>
   </div>
 </div>
 
 <script>
   const globe = document.getElementById('demo-dot-globe')
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-dot-globe-route]')
 
-  for (const button of document.querySelectorAll<HTMLElement>('[data-dot-globe-route]')) {
+  for (const button of toggles) {
     button.addEventListener('click', () => {
-      globe?.setAttribute('data-selected', button.dataset.dotGlobeRoute ?? '')
+      const route = button.dataset.dotGlobeRoute
+
+      if (!globe || !route) return
+
+      if (globe.dataset.selected === route) delete globe.dataset.selected
+      else globe.dataset.selected = route
+
+      for (const toggle of toggles)
+        toggle.setAttribute('aria-pressed', String(toggle.dataset.dotGlobeRoute === globe.dataset.selected))
     })
   }
 </script>

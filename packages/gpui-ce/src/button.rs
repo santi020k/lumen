@@ -258,16 +258,20 @@ fn button_colors(variant: ButtonVariant, theme: &LumenTheme) -> ButtonColors {
 
 /// The focus ring Lumen draws around a focused control: a solid ring plus a soft halo.
 pub(crate) fn focus_ring(theme: &LumenTheme) -> Vec<BoxShadow> {
+    focus_ring_in(theme, theme.colors.brand)
+}
+
+/// [`focus_ring`] in `color`, such as the danger color around an invalid field.
+pub(crate) fn focus_ring_in(theme: &LumenTheme, color: Hsla) -> Vec<BoxShadow> {
     let ring = px(theme.control.focus_ring_width);
     let halo = px(theme.control.focus_halo_width);
-    let brand = theme.colors.brand;
 
     vec![
-        BoxShadow::new(px(0.), px(0.), brand).spread_radius(ring),
+        BoxShadow::new(px(0.), px(0.), color).spread_radius(ring),
         BoxShadow::new(
             px(0.),
             px(0.),
-            brand.opacity(theme.control.focus_halo_opacity),
+            color.opacity(theme.control.focus_halo_opacity),
         )
         .spread_radius(ring + halo),
     ]

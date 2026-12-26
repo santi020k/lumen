@@ -9,6 +9,15 @@ All notable changes to `lumen-gpui-ce` are documented in this file.
 - Added `DotField`, a background of moving dots, `DotSurface`, which shows loose dots until its
   content is ready, `DotStatus`, a loading mark that settles into a check or a cross, and
   `DotShape`, which draws text or an SVG in dots. They stay still with reduced motion.
+- Added `Input`, a single-line text field kept in an `InputState`, in the `Outline`, `Filled`,
+  `Underline` and `Quiet` looks of `LumenFieldVariant`. It reports `InputEvent::Change` and
+  `InputEvent::PressEnter`, and `Tab` moves focus.
+- Added `LumenTextField`, which gives an `Input` a visible label, a hint, a required mark and an
+  inline error that is announced and read as the input's description.
+- Added `LumenFormState`, `LumenFormErrors` and `LumenFieldError` in the new `form` module. The form
+  state takes the app's validation and request results, normalizes field and whole-form errors,
+  sends one submit at a time, ignores stale results, clears a field's errors when it is edited, and
+  names the first error and the first field to focus.
 
 ## 7.0.0
 

@@ -6,6 +6,7 @@ import { encodeLumenDotChartData } from './dot-chart-model.js'
 import { bindLumenDotFlow } from './dot-flow.js'
 import { bindLumenDotGlobe } from './dot-globe.js'
 import { bindLumenDotImage, isDarkDotCanvas } from './dot-image.js'
+import { bindLumenDotProgress } from './dot-progress.js'
 import { bindLumenDotWave } from './dot-wave.js'
 import { bindLumenDots } from './dots.js'
 
@@ -37,7 +38,7 @@ const createContext = () => ({
 
 class FakePath {
   arc = vi.fn()
-  ellipse = vi.fn()
+  bezierCurveTo = vi.fn()
   moveTo = vi.fn()
 }
 
@@ -237,8 +238,15 @@ describe('every new drawing', () => {
     ['globe', globeHtml, bindLumenDotGlobe],
     ['wave', waveHtml, bindLumenDotWave]
   ])('stops asking for frames once a %s is off screen or motion is reduced', (_, html, bind) => {
-    const root = mount(html)
-    const cleanup = bind(root)
+    const start = () => {
+      const root = mount(html)
+      const audio = root.querySelector('audio')
+
+      if (audio) Object.defineProperty(audio, 'paused', { value: false })
+
+      return { cleanup: bind(root), root }
+    }
+    const { cleanup, root } = start()
 
     show(true)
 
@@ -255,13 +263,38 @@ describe('every new drawing', () => {
 
     reduced = true
 
-    const still = bind(mount(html))
+    const still = start()
 
     show(true)
 
     expect(run(1)).toBeLessThan(5)
 
-    still()
+    still.cleanup()
+  })
+})
+
+describe('dot progress without canvas', () => {
+  it('keeps the fallback level and pending amount in sync with the accessible values', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+
+    const root = mount(progressHtml)
+    const cleanup = bindLumenDotProgress(root)
+
+    root.setAttribute('aria-valuemax', '200')
+    root.setAttribute('aria-valuenow', '150')
+
+    await Promise.resolve()
+
+    expect(root.style.getPropertyValue('--ui-dot-progress-value')).toBe('75%')
+    expect(root.style.getPropertyValue('--ui-dot-progress-waiting')).toBe('80%')
+
+    root.dataset.pending = '100'
+
+    await Promise.resolve()
+
+    expect(root.style.getPropertyValue('--ui-dot-progress-waiting')).toBe('100%')
+
+    cleanup()
   })
 })
 
@@ -433,6 +466,59 @@ describe('dot wave in the page', () => {
     expect(seek.getAttribute('aria-valuetext')).toBe('0:45 / 1:00')
 
     cleanup()
+  })
+
+  it('rests before playback and after pausing, and repaints once on a paused seek', () => {
+    const { button, root, seek } = setup()
+    const cleanup = bindLumenDotWave(root)
+
+    show(true)
+
+    expect(run(1)).toBe(1)
+
+    button.click()
+
+    expect(run(1)).toBeGreaterThan(5)
+
+    button.click()
+
+    expect(run(1)).toBe(1)
+
+    seek.value = '1.25'
+    seek.dispatchEvent(new Event('input'))
+
+    expect(run(1)).toBe(1)
+    expect(seek.valueAsNumber).toBe(1.25)
+
+    cleanup()
+  })
+
+  it('seeks one second per arrow, respecting direction, bounds and modified keys', () => {
+    const { audio, root, seek } = setup()
+    const cleanup = bindLumenDotWave(root)
+    const press = (key: string, options: KeyboardEventInit = {}) =>
+      seek.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, ...options }))
+
+    expect(press('ArrowRight')).toBe(false)
+    expect(audio.currentTime).toBe(1)
+    expect(seek.getAttribute('aria-valuetext')).toBe('0:01 / 1:00')
+    expect(press('ArrowRight', { altKey: true })).toBe(true)
+    expect(press('End')).toBe(true)
+
+    seek.style.direction = 'rtl'
+    press('ArrowRight')
+    press('ArrowDown')
+    expect(audio.currentTime).toBe(0)
+
+    seek.value = '59.75'
+    press('ArrowLeft')
+    expect(audio.currentTime).toBe(60)
+    press('ArrowDown')
+    expect(audio.currentTime).toBe(59)
+
+    cleanup()
+
+    expect(press('ArrowUp')).toBe(true)
   })
 
   it('downloads the sound only when the page gives no peaks', () => {

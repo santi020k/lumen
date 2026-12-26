@@ -281,13 +281,36 @@ rsx! {
 Groups a label, a control, and its validation message. An invalid field sets `aria-invalid` on its
 control and links the `FieldError` with `aria-describedby`.
 
-| Prop           | Type             | Default | Description                                             |
-| -------------- | ---------------- | ------- | ------------------------------------------------------- |
-| `control_id`   | `Option<String>` | `None`  | Id of the control the field labels and validates        |
-| `invalid`      | `bool`           | `false` | Marks the field and its control as invalid              |
-| `described_by` | `Option<String>` | `None`  | Extra description ids                                   |
-| `glass`        | `Glass`          | `Off`   | Glass intensity                                         |
-| `span`         | `FieldSpan`      | `Full`  | Share of a `FieldGroup` row: `Full`, `Half`, or `Third` |
+| Prop           | Type                                       | Default | Description                                                     |
+| -------------- | ------------------------------------------ | ------- | --------------------------------------------------------------- |
+| `control_id`   | `Option<String>`                           | `None`  | Id of the control; a labelled field generates one               |
+| `invalid`      | `bool`                                     | `false` | Marks the field and its control as invalid                      |
+| `described_by` | `Option<String>`                           | `None`  | Extra description ids                                           |
+| `label`        | `Option<String>`                           | `None`  | Renders the label, required mark, hint and error                |
+| `hint`         | `Option<String>`                           | `None`  | Help text of a labelled field, linked with `aria-describedby`   |
+| `error`        | `Option<String>`                           | `None`  | Explicit message; wins over the form's error for `name`         |
+| `name`         | `Option<String>`                           | `None`  | Field name in a `Form`; a labelled field also names its control |
+| `required`     | `bool`                                     | `false` | Required mark and flag; checked by a managed `Form`             |
+| `validate`     | `Option<Callback<String, Option<String>>>` | `None`  | The field's own rule in a managed `Form`                        |
+| `value`        | `Option<String>`                           | `None`  | Controlled value of a control that doesn't report to the form   |
+| `glass`        | `Glass`                                    | `Off`   | Glass intensity                                                 |
+| `span`         | `FieldSpan`                                | `Full`  | Share of a `FieldGroup` row: `Full`, `Half`, or `Third`         |
+
+With a `label`, the field renders its own `Label`, a required mark, the `hint` and a `FieldError`,
+and gives its control the `id`, `name`, `required` and `aria-describedby` it needs, like
+lumen-react's labelled `Field`. The control's own props win. Inside a `Form`, the field shows the
+form's error for its `name`; see [Form](inputs.md#run-the-whole-form) for the whole workflow.
+
+```rust
+rsx! {
+    Field { error: "Use at least 3 characters.", hint: "People see this on your profile.",
+        label: "Username", name: "username", required: true,
+        Input { value: "a" }
+    }
+}
+```
+
+Without a `label`, the field renders only its children:
 
 ```rust
 let mut name = use_signal(String::new);

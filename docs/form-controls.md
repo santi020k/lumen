@@ -4,6 +4,26 @@ Astro, React, and Elements share form behavior while retaining each framework's 
 Applications own submitted data, validation policy, persistence, and requests. Native adapters use
 platform bindings and validation flows rather than HTML form association.
 
+## Native and Rust forms
+
+Keep a stable name for each field, such as `email`. Use that name for local validation, server
+errors and focus, even when the visible label is translated. Keep the draft in the app. A rejected
+save leaves the values in place. Report edits so that correcting one field clears its message
+and a late response cannot overwrite the new draft.
+
+| Adapter                                                                                                                                 | Start a save                                                               | Show a field error and report edits                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [React Native](../packages/react-native/README.md#validate-and-submit-a-form)                                                           | `useLumenForm` and `form.submit()`                                         | Spread `form.field(name)` on `LumenFieldGroup` and call `form.edit(name)`                          |
+| [SwiftUI](../packages/swift/README.md#submit-a-form-with-lumenformstate)                                                                | `await form.submit` on `LumenFormState`                                    | Pass `form.message(for: name)` and use `form.binding(for: name, $value)`                           |
+| [Compose](../packages/compose/README.md#submit-a-form-with-lumenformstate)                                                              | `rememberLumenFormState()` and `form.submit`                               | Pass `form.message(name)` and call `form.onFieldChange(name)`                                      |
+| [HarmonyOS](../packages/arkui/README.md#validate-and-submit-a-form)                                                                     | `LumenFormState.submit`                                                    | Pass `form.message(name)`, call `form.edit(name)` and connect `LumenErrorSummary` to focus targets |
+| [Dioxus](../packages/dioxus/docs/components/inputs.md#form)                                                                             | Give `Form` a `submit` callback                                            | Use a named `Field` with a label and a reporting control such as `Input`                           |
+| [GPUI](../packages/gpui/README.md#labelled-fields-errors-and-submit) and [GPUI CE](../packages/gpui-ce/README.md#text-fields-and-forms) | Match `LumenFormSubmit::Started` and pass its handle to `finish` or `fail` | Pass `form.field_error(name)` to `LumenTextField` and call `form.edit(name)`                       |
+
+A second press while a submission is pending cannot start another save. Reset clears errors and
+invalidates the current attempt. The app decides whether to clear controlled values. An ignored
+reply can still correspond to a write on the server, so make retries safe there too.
+
 ## Visual sizing
 
 Input, NativeSelect, Select, PhoneInput and Segmented use `visualSize` in Astro/React and
