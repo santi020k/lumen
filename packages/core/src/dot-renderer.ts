@@ -91,14 +91,13 @@ const morph = (art: DotComposition, p: DotParticle, amount: number) => {
 export const createDotRenderer = (project: DotProject, limit = 4000) => {
   const samples = new Map<DotComposition, { points: DotParticle[]; palette: string[] }>()
   const length = dotProjectDuration(project)
-  const count = Math.min(
-    limit,
-    Math.max(
-      ...project.scenes.map(item =>
-        Math.max(item.density, ...item.keyframes.filter(k => k.property === 'density').map(k => k.value))
-      )
+  const capacity = (item: DotComposition) =>
+    Math.min(
+      limit,
+      Math.ceil(Math.max(item.density, ...item.keyframes.filter(k => k.property === 'density').map(k => k.value)))
     )
-  )
+  const count = Math.max(...project.scenes.map(capacity))
+  const backgrounds = project.layers.map(art => ({ art, capacity: capacity(art) }))
   const cache = (art: DotComposition, n: number) => {
     const existing = samples.get(art)
     if (existing) return existing
@@ -117,14 +116,21 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
     const pixels = clampDot(width / 550, 0.5, 5)
     context.clearRect(0, 0, width, height)
     const progress = head ?? dotPlaybackPosition(time, length, project.playback)
-    let local = progress * length
+    const elapsed = progress * length
+    let local = elapsed
     let index = 0
     for (const scene of project.scenes) {
       if (local < scene.seconds || index + 1 >= project.scenes.length) break
       local -= scene.seconds
       index++
     }
-    const paint = (first: DotComposition, second: DotComposition | undefined, at: number, n: number) => {
+    const paint = (
+      first: DotComposition,
+      second: DotComposition | undefined,
+      at: number,
+      n: number,
+      background = false
+    ) => {
       const a = dotFrameAt(first, at / first.seconds)
       const b = second ? dotFrameAt(second, 0) : a
       const fraction = second ? clampDot(1 - (a.seconds - at) / Math.min(a.seconds, b.duration)) : 0
@@ -133,7 +139,7 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
       const size = (a.size + (b.size - a.size) * fraction) * pixels
       const density = Math.min(n, a.density + (b.density - a.density) * fraction)
       const isNetwork = a.pattern === 'network'
-      const continuous = project.scenes.length === 1 && head === undefined && project.playback === 'loop'
+      const continuous = !background && project.scenes.length === 1 && head === undefined && project.playback === 'loop'
       const now = continuous ? time : at
       const nodes: DotInk[] = []
       context.save()
@@ -206,7 +212,11 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
       }
       context.restore()
     }
-    for (const layer of project.layers) paint(layer, undefined, time % layer.seconds, Math.min(limit, layer.density))
+    // A manual seek, reverse playback and exported frames all use the same project time.
+    for (const { art, capacity } of backgrounds) {
+      const at = elapsed % art.seconds
+      paint(art, undefined, progress === 1 && at === 0 ? art.seconds : at, capacity, true)
+    }
     const scene = project.scenes[index]
     const next =
       project.scenes[index + 1] ??
