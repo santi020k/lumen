@@ -90,7 +90,7 @@ test('packages canonical HTML routes while preserving assets, embedded previews,
   }
 })
 
-test('compares each public route with v6.1 and counts each compressed stylesheet once', async () => {
+test('applies shared and route-specific gzip limits and counts each stylesheet once', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'lumen-page-sizes-'))
   const link = '<link rel="stylesheet" href="/_astro/button.css">'
   const html = `<head>${link}${link}<link rel="preload" as="style" href="/_astro/button.css"></head>`
@@ -101,13 +101,17 @@ test('compares each public route with v6.1 and counts each compressed stylesheet
       await mkdir(path.join(root, folder))
     }
     await writeFile(path.join(root, '_astro/button.css'), css)
+    await writeFile(path.join(root, 'index.html'), html)
     await writeFile(path.join(root, 'starters/astro.html'), html)
     await writeFile(path.join(root, 'internal/demo.html'), html)
     await writeFile(path.join(root, 'native-previews/index.html'), html)
 
-    expect(await measurePageSizes(root)).toEqual([
-      { route: '/starters/astro', bytes: gzipSync(html).length + gzipSync(css).length, limit: 83683 }
-    ])
+    const bytes = gzipSync(html).length + gzipSync(css).length
+    const pages = await measurePageSizes(root)
+
+    expect(pages).toHaveLength(2)
+    expect(pages).toContainEqual({ route: '/', bytes, limit: 132036 })
+    expect(pages).toContainEqual({ route: '/starters/astro', bytes, limit: 87950 })
     expect(lcpLimits.get('/')).toBeLessThan(2253)
     expect(lcpLimits.get('/starters/astro/blog/accessible-defaults')).toBe(1203)
   } finally {
