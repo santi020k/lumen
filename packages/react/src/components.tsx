@@ -4,6 +4,7 @@ import {
   alignLumenChartSeries,
   bindLumenRecordTable,
   bindLumenTabIndicator,
+  blockLumenDisabledFileDrag,
   composeClassName,
   createLumenBarGeometry,
   createLumenChartDatumActivation,
@@ -18,9 +19,11 @@ import {
   createLumenRangeGeometry,
   createLumenScatterGeometry,
   createLumenScatterReferences,
+  dropLumenFiles,
   formatLumenChartSummary,
   formatLumenChartTicks,
   formatLumenLanguageLabel,
+  formatLumenRatingStarLabel,
   resolveLumenLocale as getCalendarLocale,
   getLumenChartAxisDomain,
   getLumenChartCategories,
@@ -32,9 +35,11 @@ import {
   getLumenHeatmapColor,
   getLumenLocalePair,
   getLumenPieChartVariantClassName,
+  getLumenRatingKeyStar,
   getLumenStatToneClassName,
   hasLumenChartData,
   hasLumenPieData,
+  insertLumenMention,
   type LumenAnimatedNumberVariant,
   type LumenBarChartLayout,
   type LumenBreadcrumbItem,
@@ -75,6 +80,8 @@ import {
   lumenCodeTokenClassNames,
   lumenDataTableDefaults,
   lumenIllustrations,
+  lumenRatingDefaults,
+  matchLumenMention,
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenButtonLinkVariant,
   normalizeLumenFormErrors,
@@ -89,6 +96,7 @@ import {
   resolveLumenLanguageLinks,
   scaleLumenChartValue,
   splitLumenOdometer,
+  syncLumenDateRangeBounds,
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
 import {
@@ -138,6 +146,7 @@ import {
   cloneElement,
   createContext,
   createElement,
+  type DragEvent,
   type ElementType,
   Fragment,
   type FulfilledReactPromise,
@@ -190,6 +199,7 @@ import {
   readReactChartDatumActivation
 } from './chart-recipes.js'
 import { DataTableViewTableContext } from './data-table-view-context.js'
+import { useControllableState } from './dialog-controller.js'
 import { Button, type ButtonChildProps, type ButtonProps, type LumenGlassProp } from './editorial-controls.js'
 import { useFloatingPanel } from './floating-panel.js'
 import { Checkbox, Field, FieldError } from './form-primitives.js'
@@ -3494,11 +3504,6 @@ export type DateRangePickerProps = ComponentPropsWithoutRef<'div'> & {
   onRangeChange?: (range: { end?: string; start?: string }) => void
 }
 
-const setDateRangeConstraint = (input: HTMLInputElement, property: 'max' | 'min', value: string): void => {
-  if (value) input[property] = value
-  else input.removeAttribute(property)
-}
-
 const getDateRangeState = (start: string, end: string): string => {
   if (!start) return 'empty'
 
@@ -3519,9 +3524,7 @@ const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start
 
   datePickers[datePickers.length - 1]?.setAttribute('data-range-part', 'end')
 
-  setDateRangeConstraint(end, 'min', start.value)
-
-  setDateRangeConstraint(start, 'max', end.value)
+  syncLumenDateRangeBounds(start, end)
 
   root.dataset.rangeState = getDateRangeState(start.value, end.value)
 
@@ -3536,10 +3539,28 @@ const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start
 
 export const DateRangePicker = ({ className, onInput, onRangeChange, ...props }: DateRangePickerProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const [, countReset] = useState(0)
 
   useEffect(() => {
     if (rootRef.current) syncDateRangePickerElement(rootRef.current)
   })
+
+  useEffect(() => {
+    const form = rootRef.current?.querySelector<HTMLInputElement>('[data-ui-date-picker-native]')?.form
+
+    const reset = (event: Event): void => {
+      // Render again once the date pickers restored their dates, so the effect above reads them.
+      globalThis.setTimeout(() => {
+        if (!event.defaultPrevented) countReset(count => count + 1)
+      })
+    }
+
+    form?.addEventListener('reset', reset)
+
+    return () => {
+      form?.removeEventListener('reset', reset)
+    }
+  }, [])
 
   return (
     <div
@@ -3548,7 +3569,9 @@ export const DateRangePicker = ({ className, onInput, onRangeChange, ...props }:
       onInput={event => {
         onInput?.(event)
 
-        onRangeChange?.(syncDateRangePickerElement(event.currentTarget))
+        const range = syncDateRangePickerElement(event.currentTarget)
+
+        onRangeChange?.(range)
       }}
       ref={rootRef}
       {...props}
@@ -4225,7 +4248,17 @@ const usePasswordVisibility = (inputRef: RefObject<HTMLInputElement | null>) => 
       if (form.dataset.status === 'success') setVisible(false)
     }
 
+    // Listening above the form runs after validation, which can still cancel the submission. An accepted
+    // one hides the password, so the browser saves it as a password and not as text.
+    const hideAfterSubmit = (event: Event) => {
+      if (event.target === form && !event.defaultPrevented) setVisible(false)
+    }
+
+    const scope = form.getRootNode()
+
     form.addEventListener('reset', handleReset)
+
+    scope.addEventListener('submit', hideAfterSubmit)
 
     const observer = new MutationObserver(hideAfterSuccess)
 
@@ -4236,6 +4269,8 @@ const usePasswordVisibility = (inputRef: RefObject<HTMLInputElement | null>) => 
 
     return () => {
       form.removeEventListener('reset', handleReset)
+
+      scope.removeEventListener('submit', hideAfterSubmit)
 
       observer.disconnect()
     }
@@ -4279,9 +4314,12 @@ const PasswordFieldControl = ({
 }: PasswordFieldControlProps) => (
   <div className="ui-password-field__control" data-ui-password-field>
     <Input
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
       {...inputProps}
       aria-describedby={describedBy}
-      aria-invalid={error ? true : undefined}
+      aria-invalid={error ? true : inputProps['aria-invalid']}
       id={controlId}
       name={name}
       ref={node => {
@@ -4296,6 +4334,7 @@ const PasswordFieldControl = ({
       aria-label={visible ? hideLabel : showLabel}
       aria-pressed={visible}
       data-ui-password-toggle
+      disabled={inputProps.disabled}
       onClick={toggleVisibility}
       size="icon"
       type="button"
@@ -7968,35 +8007,144 @@ export const Note = ({ className, label, borderPosition = 'left', children, ...p
   </div>
 )
 
-export interface RatingProps extends ComponentPropsWithoutRef<'div'> {
-  value?: number
+export interface RatingProps extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue'> {
+  defaultValue?: number
   max?: number
+  /** Submits the selected score under this name. */
+  name?: string
+  onValueChange?: (value: number) => void
   readonly?: boolean
+  /** Names each star, with `{star}` and `{max}` placeholders. */
+  starLabel?: string
+  value?: number
 }
-export const Rating = ({ className, value = 0, max = 5, readonly = false, ...props }: RatingProps) => {
+
+const getRatingStars = (root: HTMLElement): HTMLButtonElement[] => [
+  ...root.querySelectorAll<HTMLButtonElement>('.ui-rating__star')
+]
+
+export const Rating = ({
+  className,
+  defaultValue = 0,
+  max = lumenRatingDefaults.max,
+  name,
+  onValueChange,
+  readonly = false,
+  starLabel,
+  value,
+  ...props
+}: RatingProps) => {
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  const [score, setScore, restoreScore] = useControllableState<number>({ defaultValue, onChange: onValueChange, value })
+  const checkedStar = Math.floor(score)
+  // One tab stop: the selected star, or the first one while nothing is selected.
+  const tabStop = Math.max(1, checkedStar)
   const stars = Array.from({ length: max }, (_, i) => i + 1)
 
+  useEffect(() => {
+    const form = rootRef.current?.closest('form')
+    let resetTimer: ReturnType<typeof globalThis.setTimeout> | undefined
+
+    const reset = (event: Event): void => {
+      globalThis.clearTimeout(resetTimer)
+
+      resetTimer = globalThis.setTimeout(() => {
+        if (!event.defaultPrevented) restoreScore(defaultValue)
+      })
+    }
+
+    form?.addEventListener('reset', reset)
+
+    return () => {
+      globalThis.clearTimeout(resetTimer)
+
+      form?.removeEventListener('reset', reset)
+    }
+  }, [defaultValue, restoreScore])
+
+  const select = (star: number): void => {
+    if (star !== score) setScore(star)
+  }
+
+  const handleStarKeyDown = (event: KeyboardEvent<HTMLButtonElement>, star: number): void => {
+    const root = rootRef.current
+
+    if (!root || event.defaultPrevented || event.nativeEvent.isComposing) return
+
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+
+    const next = getLumenRatingKeyStar(root, event.key, star, max)
+
+    if (next === undefined) return
+
+    event.preventDefault()
+
+    select(next)
+
+    getRatingStars(root)[next - 1]?.focus()
+  }
+
+  const rootProps = {
+    className: composeClassName('ui-rating', readonly && 'ui-rating--readonly', className),
+    'data-ui-owner': 'react',
+    'data-ui-rating': true,
+    'data-value': score,
+    'data-max': max,
+    'data-readonly': readonly ? 'true' : 'false'
+  }
+
+  const formInput = name && <input data-ui-rating-input disabled={score <= 0} name={name} type="hidden" value={score} />
+
+  if (readonly) {
+    return (
+      <div
+        aria-label={props['aria-labelledby'] ? undefined : `${score} out of ${max}`}
+        {...rootProps}
+        role="img"
+        {...props}
+        ref={rootRef}
+      >
+        {stars.map(star => (
+          <button
+            key={star}
+            type="button"
+            className="ui-rating__star"
+            data-active={star <= score ? 'true' : 'false'}
+            disabled
+            aria-label={formatLumenRatingStarLabel(starLabel, star, max)}
+          >
+            <IconView icon={Star} />
+          </button>
+        ))}
+        {formInput}
+      </div>
+    )
+  }
+
   return (
-    <div
-      className={composeClassName('ui-rating', readonly && 'ui-rating--readonly', className)}
-      data-ui-rating
-      data-value={value}
-      data-max={max}
-      data-readonly={readonly ? 'true' : 'false'}
-      {...props}
-    >
+    <div {...rootProps} role="radiogroup" {...props} ref={rootRef}>
       {stars.map(star => (
+        // biome-ignore lint/a11y/useSemanticElements: the stars are buttons styled as a row; the group adds the arrow keys and form value of radio buttons.
         <button
           key={star}
           type="button"
           className="ui-rating__star"
-          data-active={star <= value ? 'true' : 'false'}
-          disabled={readonly}
-          aria-label={`Rate ${star} out of ${max}`}
+          data-active={star <= score ? 'true' : 'false'}
+          role="radio"
+          aria-checked={star === checkedStar}
+          aria-label={formatLumenRatingStarLabel(starLabel, star, max)}
+          onClick={event => {
+            if (!event.defaultPrevented) select(star)
+          }}
+          onKeyDown={event => {
+            handleStarKeyDown(event, star)
+          }}
+          tabIndex={star === tabStop ? 0 : -1}
         >
           <IconView icon={Star} />
         </button>
       ))}
+      {formInput}
     </div>
   )
 }
@@ -8271,6 +8419,8 @@ export interface FileUploadProps
   hint?: ReactNode
   inputClassName?: string
   label?: ReactNode
+  /** Announced when a drop includes files that `accept` excludes. */
+  rejectedFilesLabel?: string
   selectedFilesLabel?: string
 }
 export const FileUpload = ({
@@ -8280,6 +8430,7 @@ export const FileUpload = ({
   id,
   inputClassName,
   label = 'Choose a file or drag it here',
+  rejectedFilesLabel = 'Files of other types were not added',
   selectedFilesLabel = '{count} files selected',
   onChange,
   ref,
@@ -8288,6 +8439,8 @@ export const FileUpload = ({
   const generatedId = useId()
   const inputId = id ?? `ui-file-upload-${generatedId.replaceAll(':', '')}`
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
+  const [dragging, setDragging] = useState(false)
+  const [rejected, setRejected] = useState(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the form prop changes which form resets the control.
@@ -8299,7 +8452,11 @@ export const FileUpload = ({
       if (event.target !== inputRef.current?.form) return
 
       queueMicrotask(() => {
-        if (active && !event.defaultPrevented) setSelectedFiles([])
+        if (!active || event.defaultPrevented) return
+
+        setSelectedFiles([])
+
+        setRejected(false)
       })
     }
 
@@ -8317,12 +8474,39 @@ export const FileUpload = ({
       ? selectedFilesLabel.replaceAll('{count}', String(selectedFiles.length))
       : (selectedFiles[0] ?? '')
 
+  const selectionState = selectedFiles.length > 0 ? 'selected' : 'idle'
+
+  const isBlocked = (event: DragEvent<HTMLLabelElement>): boolean =>
+    !inputRef.current || blockLumenDisabledFileDrag(inputRef.current, event.nativeEvent)
+
   return (
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: dropping files is a pointer shortcut; the file input inside is the keyboard path.
     <label
       className={composeClassName('ui-file-upload', className)}
-      data-state={selectedFiles.length > 0 ? 'selected' : 'idle'}
+      data-state={dragging ? 'drag-over' : selectionState}
       data-ui-file-upload
       htmlFor={inputId}
+      onDragLeave={event => {
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
+
+        setDragging(false)
+      }}
+      onDragOver={event => {
+        if (isBlocked(event)) return
+
+        event.preventDefault()
+
+        setDragging(true)
+      }}
+      onDrop={event => {
+        setDragging(false)
+
+        if (event.defaultPrevented || !inputRef.current || isBlocked(event)) return
+
+        event.preventDefault()
+
+        setRejected(dropLumenFiles(inputRef.current, event.dataTransfer.files).rejected)
+      }}
     >
       <input
         className={composeClassName('ui-file-upload__input', inputClassName)}
@@ -8330,6 +8514,8 @@ export const FileUpload = ({
         id={inputId}
         onChange={event => {
           setSelectedFiles([...(event.currentTarget.files ?? [])].map(file => file.name))
+
+          setRejected(false)
 
           onChange?.(event)
         }}
@@ -8349,7 +8535,7 @@ export const FileUpload = ({
       <span className="ui-file-upload__prompt">{children ?? label}</span>
       {hint && <span className="ui-file-upload__hint">{hint}</span>}
       <span aria-live="polite" className="ui-file-upload__files" data-ui-file-upload-files>
-        {selectedFileText}
+        {[selectedFileText, rejected && rejectedFilesLabel].filter(Boolean).join('. ')}
       </span>
     </label>
   )
@@ -9084,6 +9270,7 @@ const TransferState = ({
     <div
       {...props}
       className={composeClassName('ui-transfer', className)}
+      data-ui-owner="react"
       data-ui-transfer
       data-ui-transfer-name={name}
       ref={rootRef}
@@ -9986,7 +10173,6 @@ export const Mentions = ({
   }, [currentValue])
 
   const listId = `ui-mentions-${generatedId}-list`
-  const escapedTrigger = trigger.replaceAll(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const normalizedOptions = options.map(normalizeOption)
 
   const visibleOptions =
@@ -10013,13 +10199,11 @@ export const Mentions = ({
   const insertMention = (mention: string): void => {
     const caret = inputRef.current?.selectionStart ?? currentValue.length
 
-    const before = currentValue.slice(0, caret).replace(new RegExp(`${escapedTrigger}\\w*$`), `${trigger}${mention} `)
+    const next = insertLumenMention(currentValue, caret, trigger, mention)
 
-    const nextValue = before + currentValue.slice(caret)
+    pendingCaretRef.current = { position: next.caret, value: next.text }
 
-    pendingCaretRef.current = { position: before.length, value: nextValue }
-
-    setNextValue(nextValue)
+    setNextValue(next.text)
 
     closeList()
   }
@@ -10084,11 +10268,9 @@ export const Mentions = ({
 
           const nextValue = event.currentTarget.value
 
-          const match = new RegExp(`${escapedTrigger}(\\w*)$`).exec(
-            nextValue.slice(0, event.currentTarget.selectionStart)
-          )
+          const match = matchLumenMention(nextValue, event.currentTarget.selectionStart, trigger)
 
-          const nextQuery = match ? (match[1] ?? '').toLowerCase() : null
+          const nextQuery = match ? match.query.toLowerCase() : null
 
           setNextValue(nextValue)
 

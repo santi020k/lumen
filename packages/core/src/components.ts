@@ -438,7 +438,12 @@ export const lumenComponentBehavior = {
   QRCode: { astro: 'none', elements: 'registered-element', react: 'component' },
   RadioCard: { astro: 'none', elements: 'registered-element', react: 'component' },
   RadioGroup: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
-  Rating: { astro: 'none', elements: 'registered-element', react: 'component' },
+  Rating: {
+    astro: 'ui-primitives',
+    astroRuntimeBypass: 'readonly',
+    elements: 'registered-element',
+    react: 'component'
+  },
   ReorderableList: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Resizable: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   RevealGroup: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },

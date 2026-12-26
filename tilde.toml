@@ -269,6 +269,7 @@ words = [
     "Mediana",
     "constexpr",
     "Layoutable",
+    "autocapitalize",
     "autocorrection",
     "Comparación",
     "Ciudad",

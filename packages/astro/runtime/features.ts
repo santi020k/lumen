@@ -1,4 +1,11 @@
-import { amountFieldScope, comboboxScope, scrollCueScope, shareButtonScope } from './scope.js'
+import {
+  amountFieldScope,
+  comboboxScope,
+  ratingScope,
+  scrollCueScope,
+  shareButtonScope,
+  transferScope
+} from './scope.js'
 import type { LumenRuntimeFeature } from './types.js'
 
 // Keep cleanup and dismissal hooks in the lazy modules so unrelated pages only pay for the lookup.
@@ -380,8 +387,18 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
     load: () => import('./features/tour.js').then(m => m.runtimeController)
   },
   {
+    name: 'rating',
+    ...ratingScope,
+    load: () =>
+      import('./features/rating.js').then(m => ({
+        init: scope => {
+          m.initRatings(scope)
+        }
+      }))
+  },
+  {
     name: 'transfer',
-    selector: '[data-ui-transfer]',
+    ...transferScope,
     load: () =>
       import('./features/transfer.js').then(m => ({
         init: scope => {

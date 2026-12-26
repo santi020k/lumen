@@ -11,6 +11,14 @@ const closeTreeSelectPanel = (trigger: HTMLElement | null, panel: HTMLElement | 
   if (restoreFocus) trigger.focus({ preventScroll: true })
 }
 
+const markTreeSelectItem = (items: readonly HTMLElement[], selected: HTMLElement | undefined): void => {
+  for (const item of items) {
+    item.setAttribute('aria-selected', String(item === selected))
+
+    item.dataset.active = String(item === selected)
+  }
+}
+
 const bindTreeSelects = (root: HTMLElement): void => {
   if (root.dataset.uiTreeSelectBound === 'true') return
 
@@ -38,9 +46,7 @@ const bindTreeSelects = (root: HTMLElement): void => {
 
     const value = item.dataset.value ?? ''
 
-    for (const candidate of items) {
-      candidate.setAttribute('aria-selected', String(candidate === item))
-    }
+    markTreeSelectItem(items, item)
 
     if (valueLabel) {
       valueLabel.textContent = item.textContent.trim()
@@ -53,6 +59,24 @@ const bindTreeSelects = (root: HTMLElement): void => {
     closeTreeSelectPanel(trigger, panel)
 
     root.dispatchEvent(new CustomEvent('ui:tree-select-change', { bubbles: true, detail: { value } }))
+  })
+
+  const form = input ? input.form : root.closest('form')
+  const initialItem = items.find(item => item.getAttribute('aria-selected') === 'true')
+  const initialLabel = valueLabel?.textContent ?? ''
+  const initialValue = input?.value ?? ''
+
+  // The browser leaves hidden inputs and page text alone when it resets a form.
+  form?.addEventListener('reset', event => {
+    globalThis.setTimeout(() => {
+      if (event.defaultPrevented || !root.isConnected) return
+
+      markTreeSelectItem(items, initialItem)
+
+      if (valueLabel) valueLabel.textContent = initialLabel
+
+      if (input) input.value = initialValue
+    })
   })
 }
 

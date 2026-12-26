@@ -38,8 +38,6 @@ test('radio navigation skips disabled endpoints and options while preserving for
   form.addEventListener('input', onInput)
   form.addEventListener('change', onChange)
   initRovingGroups(document)
-  expect(input('first').tabIndex).toBe(-1)
-  expect(input('personal').tabIndex).toBe(0)
   expect(onInput).not.toHaveBeenCalled()
   expect(onChange).not.toHaveBeenCalled()
   input('personal').focus()
@@ -59,7 +57,6 @@ test('radio navigation skips disabled endpoints and options while preserving for
     expect(press(current, key).defaultPrevented).toBe(true)
     current = input(id)
     expect(document.activeElement).toBe(current)
-    expect(current.tabIndex).toBe(0)
     expect(current.checked).toBe(true)
     expect(new FormData(form).get('plan')).toBe(id)
     expect(onInput).toHaveBeenCalledTimes(index + 1)
@@ -68,7 +65,6 @@ test('radio navigation skips disabled endpoints and options while preserving for
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ target: current }))
     for (const blocked of ['first', 'unavailable', 'organization']) {
       expect(input(blocked).checked).toBe(false)
-      expect(input(blocked).tabIndex).toBe(-1)
     }
   }
 })
@@ -106,8 +102,6 @@ test('radio navigation rechecks disabled destinations and the focused source', (
   expect(
     [...form.querySelectorAll('input')].filter(radio => radio.tabIndex === 0 && !radio.matches(':disabled'))
   ).toEqual([])
-  expect(input('second').tabIndex).toBe(0)
-
   input('first').disabled = false
   press(input('second'), 'Home')
   expect(document.activeElement).toBe(input('first'))
@@ -127,7 +121,6 @@ test('native fieldset disabling respects its first legend controls', () => {
   const inheritedGroup = required(document.querySelector('fieldset'))
 
   initRovingGroups(document)
-  expect(input('legend').tabIndex).toBe(0)
   expect(input('inherited').disabled).toBe(false)
   expect(input('inherited').matches(':disabled')).toBe(true)
   input('outside').focus()
@@ -167,11 +160,8 @@ test('an entirely disabled native group has no tab stop or selection events and 
   expect(onChange).not.toHaveBeenCalled()
 
   group.disabled = false
-  // Availability changes restore the entry point before any navigation event.
-  expect(input('first').tabIndex).toBe(0)
-  expect(
-    [...form.querySelectorAll('input')].filter(radio => radio.tabIndex === 0 && !radio.matches(':disabled'))
-  ).toEqual([input('first')])
+  // Once enabled, the browser's own radio group decides the entry point.
+  expect(form.querySelector('input[tabindex]')).toBeNull()
   expect(onInput).not.toHaveBeenCalled()
   expect(onChange).not.toHaveBeenCalled()
   press(input('first'), 'End')

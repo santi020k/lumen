@@ -1249,6 +1249,12 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Space', 'Select the focused choice.']
   ),
   RadioGroup: rovingGroupKeyboardInteractions,
+  Rating: keyboardRows(
+    ['Tab', 'Move to the selected star, or to the first star while nothing is selected.'],
+    ['Arrow keys', 'Select the next or previous star, wrapping at the ends and following the reading direction.'],
+    ['Home, End', 'Select the lowest or highest score.'],
+    ['Enter, Space', 'Select the focused star.']
+  ),
   ReorderableList: keyboardRows(
     ['Enter, Space on a handle', 'Grab the item, or drop a grabbed item at its current position.'],
     ['Arrow Up, Arrow Down', 'Move the grabbed item one position. Home and End move it to the first or last position.'],
@@ -1406,6 +1412,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:popconfirm-cancel',
     target: 'Astro or Elements Popconfirm root ([data-ui-popconfirm])',
     when: 'Bubbles when the enabled Cancel action is activated, before the panel closes. Call preventDefault() synchronously to keep the panel open. Escape and outside dismissal do not emit this event.'
+  },
+  {
+    detail: '{ value: number }',
+    name: 'change',
+    target: 'Astro or Elements Rating root ([data-ui-rating] or lumen-rating)',
+    when: 'Bubbles after someone selects a different star. React uses onValueChange instead.'
   },
   {
     detail: '{ from: string, to: string, values: string[] }',
@@ -1653,6 +1665,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   ThemeToggle: runtimeEvents.filter(
     event => event.name === 'ui:theme-change' && event.target.startsWith('ThemeToggle')
   ),
+  Rating: runtimeEvents.filter(event => event.name === 'change'),
   Transfer: runtimeEvents.filter(event => event.name === 'ui:transfer-change'),
   TreeSelect: runtimeEvents.filter(event => event.name === 'ui:tree-select-change'),
   Toast: runtimeEvents.filter(
@@ -6381,9 +6394,38 @@ const apiReferenceByComponent = {
     apiRow('locale', 'BCP 47 string', '"en"', 'Formats the numbers in the value text.')
   ],
   Rating: [
-    apiRow('value', 'number', '0', 'Sets the selected or displayed score.'),
+    apiRow(
+      'value',
+      'number',
+      '0',
+      'Sets the initial or displayed score. In React it controls the score; use defaultValue for an initial one.'
+    ),
+    apiRow('defaultValue', 'number (React)', '0', 'Sets the initial score when React does not control it.'),
+    apiRow(
+      'onValueChange',
+      '(value: number) => void (React)',
+      '-',
+      'Runs when someone selects a star. Astro and Elements dispatch a change event with detail.value instead.'
+    ),
     apiRow('max', 'number', '5', 'Sets the highest available score.'),
-    apiRow('readonly', 'boolean', 'false', 'Presents the rating without interactive score controls.')
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Submits the score with a form under this name. An empty rating submits nothing, and a form reset restores the initial score.'
+    ),
+    apiRow(
+      'readonly',
+      'boolean',
+      'false',
+      'Presents the score as an image. Its accessible name is "{value} out of {max}" unless you set aria-label.'
+    ),
+    apiRow(
+      'starLabel, star-label',
+      'string',
+      '"Rate {star} out of {max}"',
+      'Localizes the accessible name of each star. Use starLabel in Astro/React and star-label in Elements.'
+    )
   ],
   Timeline: [
     apiRow(
@@ -6509,6 +6551,12 @@ const apiReferenceByComponent = {
       '"{count} files selected"',
       'Localizes the multiple-file announcement. Use {count} for the count; Elements uses selected-files-label.'
     ),
+    apiRow(
+      'rejectedFilesLabel',
+      'string',
+      '"Files of other types were not added"',
+      'Localizes the message shown when a drop includes files that accept excludes. Elements uses rejected-files-label.'
+    ),
     apiRow('label', 'string', '"Choose a file"', 'Sets the visible upload action label.'),
     apiRow('hint', 'string', '-', 'Adds supporting file type or size guidance.'),
     apiRow(
@@ -6567,7 +6615,12 @@ const apiReferenceByComponent = {
       'Defines the mutually exclusive visible options.'
     ),
     apiRow('value, defaultValue', 'string', '-', 'Controls or initializes the selected value.'),
-    apiRow('name', 'string', '-', 'Sets the submitted form field name.'),
+    apiRow(
+      'name',
+      'string',
+      '"segmented"',
+      'Sets the submitted form field name. Give each control in a form its own name.'
+    ),
     apiRow(
       'visualSize / visual-size',
       '"default" | "sm" | "lg"',
@@ -6643,7 +6696,12 @@ const apiReferenceByComponent = {
       '"No items"',
       'Text shown in a list with no items. Pass a translated label for other locales.'
     ),
-    apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Submits one value per selected item under this name. A form reset restores the initial arrangement.'
+    ),
     apiRow(
       'value, defaultValue, onValueChange',
       'React target key state',
@@ -6679,21 +6737,32 @@ const apiReferenceByComponent = {
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
     apiRow('placeholder', 'string', '"Select"', 'Sets the trigger text before a node is selected.'),
     apiRow(
-      'value, defaultValue, onValueChange',
-      'React string selection state',
-      'unselected',
-      'React supports controlled or uncontrolled node selection, keyboard navigation, and named form submission.'
+      'value',
+      'string',
+      '-',
+      'Sets the initial selection in Astro and controls it in React. A form reset restores the initial selection.'
+    ),
+    apiRow(
+      'defaultValue, onValueChange',
+      'string, (value: string) => void (React)',
+      '-',
+      'Sets the initial selection and reports changes in React.'
     ),
     apiRow(
       'disabled, treeData[].disabled',
-      'boolean (React)',
+      'boolean',
       'false',
       'Disables the control or a node and its descendants. Disabled controls do not submit a form value.'
     )
   ],
   Mentions: [
     apiRow('options', 'Array<string | { label, value }>', '[]', 'Defines the mention suggestions.'),
-    apiRow('trigger', 'string', '"@"', 'Sets the character that opens suggestions.'),
+    apiRow(
+      'trigger',
+      'string',
+      '"@"',
+      'Sets the text that opens suggestions. Names can use letters, digits, _ and - in any script. An @ inside an email address opens nothing.'
+    ),
     apiRow('name, placeholder', 'string', '-', 'Sets the native textarea field name and hint.'),
     apiRow('label', 'string', '"Mentions"', 'Provides the textarea accessible name.')
   ],

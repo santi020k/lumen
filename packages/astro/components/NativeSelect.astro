@@ -14,18 +14,27 @@ interface Option {
 
 type SelectOption = Option | string
 
-interface Props extends Omit<HTMLAttributes<'select'>, 'size'> {
+interface Props extends Omit<HTMLAttributes<'select'>, 'size' | 'value'> {
   class?: string | null
   className?: string
   size?: HTMLAttributes<'select'>['size']
   options?: SelectOption[]
   placeholder?: string
+  value?: string | null
   visualSize?: LumenControlVisualSize
 }
 
-const { class: classProp = '', className = '', options = [], placeholder, size, visualSize, ...rest } = Astro.props
+const {
+  class: classProp = '',
+  className = '',
+  options = [],
+  placeholder,
+  size,
+  value,
+  visualSize,
+  ...rest
+} = Astro.props
 
-const hasValue = Object.hasOwn(rest, 'value')
 const normalizedOptions = options.map(option =>
   typeof option === 'string' ? { label: option, value: option } : option
 )
@@ -40,9 +49,11 @@ const { classList, passthrough } = resolveLumenAstroProps(
 ---
 
 <select class:list={classList} size={size} {...passthrough}>
-  {placeholder && <option disabled selected={!hasValue} value="">{placeholder}</option>}
+  {placeholder && <option disabled selected={!value} value="">{placeholder}</option>}
   <slot />
   {normalizedOptions.map(option => (
-    <option disabled={option.disabled} value={option.value}>{option.label}</option>
+    <option disabled={option.disabled} selected={value === option.value} value={option.value}>
+      {option.label}
+    </option>
   ))}
 </select>

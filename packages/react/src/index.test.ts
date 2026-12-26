@@ -710,6 +710,7 @@ describe('@santi020k/lumen-react', () => {
       })
     )
     const input = {
+      ownerDocument: { activeElement: null },
       selectionStart: 6,
       value: '12ab34'
     } as HTMLInputElement

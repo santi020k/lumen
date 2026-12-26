@@ -19,13 +19,13 @@ const key = (target: HTMLElement, value: string, init: KeyboardEventInit = {}): 
 test('keeps an entry point for a group that is revealed after it binds', () => {
   document.body.innerHTML = `
     <form hidden>
-      <fieldset data-ui-radio-group>
-        <input type="radio" name="route" value="cliff" />
-        <input type="radio" name="route" value="forest" />
-      </fieldset>
+      <div data-ui-radio-group>
+        <button type="button" role="radio" aria-checked="false">Cliff</button>
+        <button type="button" role="radio" aria-checked="false">Forest</button>
+      </div>
     </form>`
   const form = document.querySelector('form')
-  const [cliff, forest] = document.querySelectorAll<HTMLInputElement>('input')
+  const [cliff, forest] = document.querySelectorAll('button')
   if (!form || !cliff || !forest) throw new Error('Expected hidden group fixture')
 
   initRovingGroups(document)
@@ -33,6 +33,54 @@ test('keeps an entry point for a group that is revealed after it binds', () => {
 
   expect(cliff.tabIndex).toBe(0)
   expect(forest.tabIndex).toBe(-1)
+})
+
+test('leaves the tab stop of native radios that share a name to the browser', () => {
+  document.body.innerHTML = `
+    <form>
+      <fieldset data-ui-radio-group>
+        <input type="radio" name="route" value="cliff" />
+        <input type="radio" name="route" value="forest" checked />
+        <input type="radio" name="route" value="river" />
+      </fieldset>
+    </form>`
+  const form = document.querySelector('form')
+  const radios = [...document.querySelectorAll('input')]
+  const [cliff, forest, river] = radios
+  if (!form || !cliff || !forest || !river) throw new Error('Expected native radio fixture')
+
+  initRovingGroups(document)
+  forest.focus()
+  key(forest, 'ArrowRight')
+  expect(document.activeElement).toBe(river)
+  expect(river.checked).toBe(true)
+
+  // A tabindex on any of them would keep Tab away from the choice a click or a reset makes later.
+  form.reset()
+  cliff.click()
+  expect(radios.every(radio => !radio.hasAttribute('tabindex'))).toBe(true)
+})
+
+test('starts radios without native behavior on the checked one and follows focus', () => {
+  document.body.innerHTML = `
+    <div data-ui-radio-group>
+      <button type="button" role="radio" aria-checked="false">Cliff</button>
+      <button type="button" role="radio" aria-checked="true">Forest</button>
+      <button type="button" role="radio" aria-checked="false">River</button>
+    </div>
+    <div data-ui-toolbar>
+      <button type="button">Bold</button>
+      <button type="button">Italic</button>
+    </div>`
+  initRovingGroups(document)
+  const [cliff, forest, river, bold, italic] = document.querySelectorAll('button')
+  if (!cliff || !forest || !river || !bold || !italic) throw new Error('Expected roving fixture')
+
+  expect([cliff, forest, river].map(radio => radio.tabIndex)).toEqual([-1, 0, -1])
+  expect([bold, italic].map(button => button.tabIndex)).toEqual([0, -1])
+
+  italic.focus()
+  expect([bold, italic].map(button => button.tabIndex)).toEqual([-1, 0])
 })
 
 test('skips native disabled, hidden, and inert items dynamically and blocks disabled radio activation', () => {
@@ -56,9 +104,6 @@ test('skips native disabled, hidden, and inert items dynamically and blocks disa
     throw new Error('Expected radio group inputs')
   }
 
-  expect(disabledFirst.tabIndex).toBe(-1)
-  expect(free.tabIndex).toBe(0)
-
   const proChange = vi.fn()
 
   pro.addEventListener('change', proChange)
@@ -70,8 +115,6 @@ test('skips native disabled, hidden, and inert items dynamically and blocks disa
   expect(proChange).not.toHaveBeenCalled()
   expect(document.activeElement).toBe(team)
   expect(team.checked).toBe(true)
-  expect(team.tabIndex).toBe(0)
-  expect(free.tabIndex).toBe(-1)
 
   // Re-enabling an item dynamically makes it reachable on subsequent keydown.
   pro.disabled = false
@@ -226,14 +269,9 @@ test('re-enabled native groups retain an owned visible entry point and leave dis
 
   initRovingGroups(document)
   expect(group.dataset.uiBound).toBe('true')
-  expect(first.tabIndex).toBe(0)
-  expect(last.tabIndex).toBe(-1)
   expect(foreign.hasAttribute('tabindex')).toBe(false)
 
   group.disabled = false
-  expect(first.tabIndex).toBe(0)
-  expect(last.tabIndex).toBe(-1)
-
   first.focus()
   first.setAttribute('aria-disabled', 'true')
   key(first, 'ArrowRight')
