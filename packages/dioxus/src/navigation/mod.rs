@@ -76,6 +76,6 @@ pub use swipe_card::{
 };
 pub use theme::{
     LanguageToggle, LanguageToggleLocale, LanguageToggleProps, ThemeToggle, ThemeToggleProps,
-    language_toggle_default_locales, language_toggle_locales, language_toggle_pair,
-    theme_toggle_is_dark,
+    ThemeToggleTransition, language_toggle_default_locales, language_toggle_locales,
+    language_toggle_pair, theme_toggle_is_dark,
 };

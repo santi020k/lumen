@@ -15,6 +15,14 @@ published Lumen package.
 - Added `MotionToggle` and `use_motion_toggle`, which pause every Lumen animation on the page and
   remember the choice.
 - `WorldMap` takes `entrance: WorldMapEntrance::Assemble` to gather the dotted map from loose dots.
+- `WorldMap` takes `routes` to draw lines between countries or coordinates: dotted while a trip is
+  planned, solid once it's done, and listed for screen readers. `route_labels` translates their copy.
+- Added `SeatMap`, a plan of seats to choose from: rows, an arc around a stage, a cabin or round
+  tables. Each seat is a checkbox that submits with its form, arrow keys follow the drawn plan, and
+  `max` limits the selection. `create_seat_rows`, `parse_seat_plan`, `create_seat_capacity`,
+  `count_seats` and `suggest_seats` build and read the plans.
+- `ThemeToggle` takes `transition: ThemeToggleTransition::Dots` to spread the new theme from the button
+  as a halftone of dots, on the web and desktop.
 
 ### Deprecated
 

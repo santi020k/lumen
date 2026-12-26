@@ -3,7 +3,7 @@
 // packages/dioxus/tests/fixtures/inputs.json and checked by tests/parity_inputs.rs.
 // Components whose Dioxus markup deliberately differs from lumen-react (ARIA-button controls,
 // in-tree panels, the Native slider) are asserted in tests/inputs_*.rs instead.
-// cspell:words Queda Quedan
+// cspell:words Asiento asientos Escenario libres Queda Quedan
 const listBoxFruit = ['Apple', { disabled: true, label: 'Banana', value: 'banana' }, 'Cherry']
 
 const listBoxReviewers = [
@@ -17,6 +17,40 @@ const nativeSelectStatus = [
   { label: 'Published', value: 'published' },
   { disabled: true, label: 'Archived', value: 'archived' }
 ]
+
+const seatMapLegroom = { id: 'legroom', label: 'Extra legroom', price: '$24', tone: 'accent' }
+const seatMapStatuses = { '12A': 'taken', '12D': 'held', '14B': 'taken', '14D': 'blocked' }
+
+const seatMapCabin = [12, 13, 14].map(row => ({
+  label: String(row),
+  note: row === 13 ? 'Exit' : undefined,
+  seats: ['A', 'B', ' ', 'D', 'E'].map(letter =>
+    letter === ' '
+      ? null
+      : {
+          accessible: `${row}${letter}` === '14E',
+          id: `${row}${letter}`,
+          label: letter,
+          status: seatMapStatuses[`${row}${letter}`],
+          tier: row < 14 ? 'legroom' : undefined
+        }
+  ),
+  spaceBefore: row === 13
+}))
+
+const seatMapTables = ['Aurora', ''].map((label, table) => ({
+  id: `table-${table}`,
+  label,
+  rows: [
+    {
+      seats: Array.from({ length: 4 + table }, (_, seat) => ({
+        id: `${table}-${seat + 1}`,
+        label: String(seat + 1),
+        status: seat === 1 ? 'taken' : 'available'
+      }))
+    }
+  ]
+}))
 
 const selectPlans = ['Free', 'Pro', { disabled: true, label: 'Team', value: 'team' }]
 const comboboxFrameworks = ['Astro', 'React', 'Web Components']
@@ -448,6 +482,69 @@ export default ({ h, L }) => ({
     type: 'text'
   }),
   'search-field-default': h(L.SearchField, { 'aria-label': 'Search' }),
+  'seat-map-arc-localized': h(L.SeatMap, {
+    defaultValue: ['A2'],
+    label: 'Elige tus asientos',
+    labels: {
+      none: 'Ningún asiento',
+      rowSummary: 'Fila {row}: {available} de {total} libres',
+      seat: 'Asiento {seat}',
+      stage: 'Escenario'
+    },
+    layout: 'arc',
+    plan: 'oooo\nooxxoo\n\noooWoooo',
+    showKey: false,
+    showSummary: false
+  }),
+  'seat-map-cabin': h(L.SeatMap, {
+    className: 'extra',
+    defaultValue: ['13A', '12B', '12A'],
+    id: 'flight',
+    label: 'Choose your seats',
+    layout: 'cabin',
+    max: 3,
+    name: 'seats',
+    required: true,
+    rows: seatMapCabin,
+    tiers: [seatMapLegroom, { id: 'club', label: 'Club', tone: 'neutral' }]
+  }),
+  'seat-map-cabin-read-only': h(L.SeatMap, {
+    label: 'Flight 12',
+    layout: 'cabin',
+    readOnly: true,
+    rows: seatMapCabin,
+    size: 'lg',
+    stage: 'Front',
+    tiers: [seatMapLegroom]
+  }),
+  'seat-map-capacity': h(L.SeatMap, {
+    capacity: { held: 8, taken: 52, total: 80 },
+    className: 'extra',
+    label: 'Main hall',
+    size: 'sm'
+  }),
+  'seat-map-capacity-arc': h(L.SeatMap, {
+    capacity: { blocked: 12, rows: 9, taken: 210, total: 360 },
+    label: 'Arena',
+    layout: 'arc',
+    stage: false
+  }),
+  'seat-map-empty': h(L.SeatMap, { label: 'Seats', rows: [] }),
+  'seat-map-plan': h(L.SeatMap, {
+    disabled: true,
+    form: 'booking',
+    label: 'Theater seats',
+    name: 'seat',
+    plan: 'oox_oo\noo__ho\n\nVIP: o#Wo\n12: oo',
+    stage: 'Screen',
+    value: ['VIP1']
+  }),
+  'seat-map-tables': h(L.SeatMap, {
+    defaultValue: ['1-3'],
+    label: 'Choose a place at a table',
+    layout: 'tables',
+    sections: seatMapTables
+  }),
   'select-aria': h(L.Select, {
     'aria-describedby': 'plan-hint',
     'aria-errormessage': 'plan-error',

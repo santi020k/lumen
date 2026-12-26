@@ -1782,6 +1782,10 @@ mod examples {
                     highlighted_countries: vec!["CO".to_string(), "BR".to_string()],
                     label: "Offices",
                     markers: vec![WorldMapMarker { id: "bog".into(), label: "Bogotá".into(), latitude: 4.7, longitude: -74.1 }],
+                    routes: vec![
+                        WorldMapRoute::new("CO", "BR").with_status(WorldMapRouteStatus::Done),
+                        WorldMapRoute::new("CO", (38.7, -9.1, "Lisbon")),
+                    ],
                 }
             }
         }
@@ -3044,6 +3048,47 @@ mod examples {
             let html = dioxus_ssr::render_element(rsx! { Example {} });
 
             assert!(!html.trim().is_empty(), "the SearchField example rendered nothing");
+        }
+    }
+
+    mod inputs_seat_map {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut seats = use_signal(Vec::<String>::new);
+            let rows = create_seat_rows(
+                &SeatRowsOptions::new("ABC DEF", 12)
+                    .with_note(6, "Exit")
+                    .with_space_before([6])
+                    .with_taken(["1A", "4C", "4D"])
+                    .with_tier("legroom", 6..=6),
+            );
+
+            rsx! {
+                SeatMap {
+                    label: "Choose up to 2 seats",
+                    layout: SeatMapLayout::Cabin,
+                    max: 2,
+                    name: "seats",
+                    on_value_change: move |change: SeatMapChange| seats.set(change.value),
+                    rows,
+                    tiers: vec![
+                        SeatTier::new("legroom", "Extra legroom").with_price("$24").with_tone(SeatTierTone::Accent),
+                    ],
+                    value: seats(),
+                }
+                SeatMap { label: "Screen 2", layout: SeatMapLayout::Arc, plan: "ooooo\nooxxooo\nooooooooo" }
+                SeatMap { capacity: SeatCapacity::new(80).with_taken(52), label: "Main hall" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the SeatMap example rendered nothing");
         }
     }
 

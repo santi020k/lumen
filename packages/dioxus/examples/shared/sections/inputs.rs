@@ -48,6 +48,8 @@ pub fn InputsSection() -> Element {
             RadioGroupDemo {}
             h3 { class: "ui-label", "SearchField" }
             SearchFieldDemo {}
+            h3 { class: "ui-label", "SeatMap" }
+            SeatMapDemo {}
             h3 { class: "ui-label", "Segmented" }
             SegmentedDemo {}
             h3 { class: "ui-label", "Select" }
@@ -762,6 +764,56 @@ const SEARCH_DEMO_COMPONENTS: [&str; 7] = [
     "SearchField",
     "SettingsRow",
 ];
+
+/// A cabin to choose from, a theater drawn as text and how full a hall is.
+#[component]
+fn SeatMapDemo() -> Element {
+    let mut seats = use_signal(|| vec!["12C".to_string()]);
+    let rows = use_hook(|| {
+        create_seat_rows(
+            &SeatRowsOptions::new("ABC DEF", 6)
+                .with_start(10)
+                .with_accessible(["15F"])
+                .with_held(["13D", "13E"])
+                .with_note(12, "Exit")
+                .with_space_before([12])
+                .with_taken(["10A", "10F", "11B", "13A", "14D", "15A", "15B"])
+                .with_tier("legroom", 12..=12),
+        )
+    });
+    let suggested = suggest_seats(&[SeatSection::new("cabin", rows.clone())], 2, None);
+
+    rsx! {
+        div { style: "display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));",
+            div { style: "display: grid; gap: 12px; justify-items: start;",
+                SeatMap {
+                    label: "Choose up to 2 seats",
+                    layout: SeatMapLayout::Cabin,
+                    max: 2,
+                    name: "seats",
+                    on_value_change: move |change: SeatMapChange| seats.set(change.value),
+                    rows,
+                    tiers: vec![
+                        SeatTier::new("legroom", "Extra legroom").with_price("$24").with_tone(SeatTierTone::Accent),
+                    ],
+                    value: seats(),
+                }
+                Button { onclick: move |_| seats.set(suggested.clone()), "Suggest two seats together" }
+            }
+            SeatMap {
+                label: "Theater seats",
+                layout: SeatMapLayout::Arc,
+                plan: "oooooooo\nooxxoooooo\nooooooxxoooo\nooohhooooooooo",
+                size: SeatMapSize::Sm,
+            }
+            SeatMap {
+                capacity: SeatCapacity::new(80).with_held(8).with_taken(52),
+                label: "Main hall",
+                size: SeatMapSize::Sm,
+            }
+        }
+    }
+}
 
 #[component]
 fn SearchFieldDemo() -> Element {

@@ -131,6 +131,64 @@ pub(crate) fn apply_root_theme(theme: String, dark: bool) {
     let _ = eval.send((theme, dark));
 }
 
+/// Starts the dots of a theme change from the button marked with `origin`, like lumen-core's
+/// `runLumenThemeDots`. Resolves to `true` once the theme should change: when the browser has its
+/// picture of the old page, or at once where the dots cannot run. Resolves to `false` when the
+/// press is ignored because dots are already running.
+pub(crate) async fn start_theme_dots(origin: String) -> bool {
+    let eval = document::eval(THEME_DOTS_SCRIPT);
+
+    if eval.send(origin).is_err() {
+        return true;
+    }
+
+    eval.join::<bool>().await.unwrap_or(true)
+}
+
+// The browser holds rendering while the update callback runs, and a webview applies Rust's edits in a
+// frame, so the callback answers at once instead of waiting for them. The dots show the live page, so
+// the theme can land a moment after they start.
+const THEME_DOTS_SCRIPT: &str = r#"
+const origin = await dioxus.recv();
+const root = document.documentElement;
+const attribute = 'data-ui-theme-dots';
+const properties = ['--ui-theme-dots-x', '--ui-theme-dots-y', '--ui-theme-dots-reach'];
+if (root.hasAttribute(attribute)) return false;
+const control = document.querySelector(`[data-ui-theme-dots-origin="${origin}"]`);
+const matches = query => typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+if (
+  !control ||
+  typeof document.startViewTransition !== 'function' ||
+  control.closest('[data-ui-motion="reduce"]') ||
+  matches('(prefers-reduced-motion: reduce)') ||
+  matches('(forced-colors: active)')
+) return true;
+const rect = control.getBoundingClientRect();
+const x = Math.round(rect.left + rect.width / 2);
+const y = Math.round(rect.top + rect.height / 2);
+const reach = Math.ceil(Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)));
+[x, y, reach].forEach((value, index) => root.style.setProperty(properties[index], `${value}px`));
+root.setAttribute(attribute, '');
+return await new Promise(resolve => {
+  let settled = false;
+  const settle = () => {
+    if (settled) return;
+    settled = true;
+    root.removeAttribute(attribute);
+    for (const property of properties) root.style.removeProperty(property);
+    if (!root.getAttribute('style')) root.removeAttribute('style');
+    resolve(true);
+  };
+  try {
+    const transition = document.startViewTransition(() => { resolve(true); });
+    transition.ready.catch(settle);
+    transition.finished.then(settle, settle);
+  } catch {
+    settle();
+  }
+});
+"#;
+
 /// Sets the document language, like lumen-react's language toggle.
 pub(crate) fn apply_root_lang(lang: String) {
     let eval = document::eval("document.documentElement.lang = await dioxus.recv();");
