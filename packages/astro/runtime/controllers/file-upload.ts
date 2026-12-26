@@ -1,3 +1,5 @@
+import { blockLumenDisabledFileDrag, dropLumenFiles } from '@santi020k/lumen-core'
+
 import { queryScope } from '../scope.js'
 
 const renderers = new WeakMap<HTMLInputElement, () => void>()
@@ -43,32 +45,32 @@ export const initFileUploadControllers = (scope: ParentNode): void => {
 
     const files = root.querySelector<HTMLElement>('[data-ui-file-upload-files]')
 
-    const renderFiles = (): void => {
-      const selectedFiles = input.files ? [...input.files] : []
+    const getSummary = (): string => {
+      const count = input.files?.length ?? 0
 
-      root.dataset.state = selectedFiles.length > 0 ? 'selected' : 'idle'
+      if (count < 2) return input.files?.[0]?.name ?? ''
+
+      return (root.dataset.uiSelectedFilesLabel ?? '{count} files selected').replaceAll('{count}', String(count))
+    }
+
+    const renderFiles = (rejected = false): void => {
+      root.dataset.state = input.files?.length ? 'selected' : 'idle'
 
       if (!files) return
 
-      if (selectedFiles.length === 1) {
-        files.textContent = selectedFiles[0]?.name ?? ''
-      } else {
-        files.textContent =
-          selectedFiles.length > 1
-            ? (root.dataset.uiSelectedFilesLabel ?? '{count} files selected').replaceAll(
-                '{count}',
-                String(selectedFiles.length)
-              )
-            : ''
-      }
+      const rejection = root.dataset.uiRejectedFilesLabel ?? 'Files of other types were not added'
+
+      files.textContent = [getSummary(), rejected && rejection].filter(Boolean).join('. ')
     }
 
-    input.addEventListener('change', renderFiles)
+    input.addEventListener('change', () => {
+      renderFiles()
+    })
 
     renderers.set(input, renderFiles)
 
     root.addEventListener('dragover', event => {
-      if (input.matches(':disabled')) return
+      if (blockLumenDisabledFileDrag(input, event)) return
 
       event.preventDefault()
 
@@ -82,33 +84,11 @@ export const initFileUploadControllers = (scope: ParentNode): void => {
     })
 
     root.addEventListener('drop', event => {
-      if (input.matches(':disabled')) return
+      if (blockLumenDisabledFileDrag(input, event)) return
 
       event.preventDefault()
 
-      let list = event.dataTransfer?.files
-
-      if (list && !input.multiple && list.length > 1) {
-        try {
-          const transfer = new DataTransfer()
-
-          if (list[0]) transfer.items.add(list[0])
-
-          list = transfer.files
-        } catch {
-          list = undefined
-        }
-      }
-
-      if (!list?.length) {
-        renderFiles()
-
-        return
-      }
-
-      input.files = list
-
-      input.dispatchEvent(new Event('change', { bubbles: true }))
+      renderFiles(dropLumenFiles(input, event.dataTransfer?.files).rejected)
     })
 
     renderFiles()

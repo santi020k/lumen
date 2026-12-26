@@ -9,11 +9,14 @@ import {
   type LumenDotStatusTone,
   type LumenDotSurfaceStatus,
   type LumenDotTone,
-  normalizeLumenDotCount
+  type LumenDotVeilLabels,
+  normalizeLumenDotCount,
+  resolveLumenDotVeilLabels
 } from '@santi020k/lumen-core'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
-import { type ComponentPropsWithoutRef, type CSSProperties, useMemo, useRef } from 'react'
+import { type ComponentPropsWithoutRef, type CSSProperties, useId, useMemo, useRef, useState } from 'react'
 
+import { Button } from './editorial-controls.js'
 import { useDots } from './use-dots.js'
 
 export interface DotFieldProps extends ComponentPropsWithoutRef<'div'> {
@@ -96,6 +99,78 @@ export const DotSurface = ({
       <span className="ui-sr-only" data-slot="dot-surface-status" role="status">
         {label}
       </span>
+    </div>
+  )
+}
+
+export interface DotVeilProps extends ComponentPropsWithoutRef<'div'> {
+  /** Shows the content from the start when `open` is not set. */
+  defaultOpen?: boolean
+  /** Names what the veil covers, such as "the ending". The button text adds "Show" or "Hide". */
+  label: string
+  /** Replaces the button text. `{label}` stands for the label. */
+  labels?: Partial<LumenDotVeilLabels>
+  onOpenChange?: (open: boolean) => void
+  /** Controls the veil. Update it from `onOpenChange`. */
+  open?: boolean
+  tone?: LumenDotTone
+}
+
+/**
+ * Loose dots over a spoiler, a code or an answer until someone asks for it. The page still contains
+ * the content, so this hides it from view and does not protect it; use `SecretValue` for a value
+ * that must not be in the page.
+ */
+export const DotVeil = ({
+  children,
+  className,
+  defaultOpen = false,
+  id,
+  label,
+  labels,
+  onOpenChange,
+  open,
+  tone = 'neutral',
+  ...props
+}: DotVeilProps) => {
+  const ref = useRef<HTMLDivElement>(null)
+  const generatedId = useId()
+  const contentId = `${id ?? generatedId}-content`
+  const [localOpen, setLocalOpen] = useState(defaultOpen)
+  const isOpen = open ?? localOpen
+  const { hide, show } = resolveLumenDotVeilLabels(label, labels)
+
+  useDots(ref, 'bindLumenDotVeil')
+
+  return (
+    <div
+      {...props}
+      ref={ref}
+      className={composeClassName('ui-dot-veil', className)}
+      data-slot="dot-veil"
+      data-state={isOpen ? 'open' : 'closed'}
+      data-tone={tone}
+      id={id}
+    >
+      <div className="ui-dot-veil__frame" data-slot="dot-veil-frame">
+        <div className="ui-dot-veil__content" data-slot="dot-veil-content" id={contentId}>
+          {children}
+        </div>
+      </div>
+      <Button
+        aria-controls={contentId}
+        aria-expanded={isOpen}
+        className="ui-dot-veil__toggle"
+        onClick={() => {
+          setLocalOpen(!isOpen)
+
+          onOpenChange?.(!isOpen)
+        }}
+        size="sm"
+        variant="outline"
+      >
+        <span data-slot="dot-veil-toggle-label">{isOpen ? hide : show}</span>
+      </Button>
     </div>
   )
 }

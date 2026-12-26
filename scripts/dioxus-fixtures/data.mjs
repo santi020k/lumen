@@ -170,6 +170,7 @@ export default ({ h, L }) => ({
     target: 'composer'
   }),
   'rating-default': h(L.Rating, { value: 3 }),
+  'rating-form': h(L.Rating, { 'aria-label': 'Score', name: 'score', starLabel: '{star}/{max}', value: 0 }),
   'rating-readonly': h(L.Rating, { className: 'extra', max: 3, readonly: true, value: 2 }),
   'reasoning-complete': h(L.Reasoning, { className: 'extra', label: 'Thought for 12 seconds' }, 'Checked the totals'),
   'reasoning-default-open': h(

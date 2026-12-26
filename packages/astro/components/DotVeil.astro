@@ -1,0 +1,70 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-veil.css'
+
+import {
+  type LumenDotTone,
+  type LumenDotVeilLabels,
+  resolveLumenAstroProps,
+  resolveLumenDotVeilLabels
+} from '@santi020k/lumen-core'
+
+import Button from './Button.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Names what the veil covers, such as "the ending". The button text adds "Show" or "Hide". */
+  label: string
+  /** Replaces the button text. `{label}` stands for the label. */
+  labels?: Partial<LumenDotVeilLabels>
+  /** Shows the content from the start. */
+  open?: boolean
+  tone?: LumenDotTone
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  id,
+  label,
+  labels,
+  open = false,
+  tone = 'neutral',
+  ...rest
+} = Astro.props
+
+const { hide, show } = resolveLumenDotVeilLabels(label, labels)
+const baseId = id ?? `ui-dot-veil-${crypto.randomUUID()}`
+const contentId = `${baseId}-content`
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-veil'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-slot="dot-veil"
+  data-state={open ? 'open' : 'closed'}
+  data-tone={tone}
+  data-ui-dot-veil
+  data-ui-dot-veil-hide-label={hide}
+  data-ui-dot-veil-show-label={show}
+  data-ui-dots="veil"
+  id={baseId}
+  {...passthrough}
+>
+  <div class="ui-dot-veil__frame" data-slot="dot-veil-frame">
+    <div class="ui-dot-veil__content" data-slot="dot-veil-content" id={contentId}><slot /></div>
+  </div>
+  <Button
+    aria-controls={contentId}
+    aria-expanded={open ? 'true' : 'false'}
+    class="ui-dot-veil__toggle"
+    data-ui-dot-veil-toggle
+    size="sm"
+    variant="outline"
+  >
+    <span data-slot="dot-veil-toggle-label">{open ? hide : show}</span>
+  </Button>
+</div>

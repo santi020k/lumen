@@ -104,6 +104,8 @@ fn dots_keep_their_fallback_without_a_script() {
             }
             DotSurface { status: DotSurfaceStatus::Ready, "Card" }
             DotShape { text: "Lumen" }
+            DotVeil { label: "the ending", "It was a dream." }
+            SecretValue { dots: true, label: "PIN", mask: "****", value: "1234" }
             WorldMap {
                 entrance: WorldMapEntrance::Assemble,
                 countries: world_map_countries()[..2].to_vec(),
@@ -129,7 +131,14 @@ fn dots_keep_their_fallback_without_a_script() {
     assert!(!html.contains("data-dots="), "{html}");
     assert!(html.contains(r#"class="ui-dot-field__dots""#));
 
-    for text in ["Hero", "Card", "Lumen", r#"data-animated="assemble""#] {
+    for text in [
+        "Hero",
+        "Card",
+        "Lumen",
+        "Show the ending",
+        "****",
+        r#"data-animated="assemble""#,
+    ] {
         assert!(html.contains(text), "{text} is missing from {html}");
     }
 }

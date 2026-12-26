@@ -363,6 +363,12 @@
 }
 
 @layer lumen.components {
+  .ui-world-map__route[data-dots] {
+    opacity: 0;
+  }
+}
+
+@layer lumen.components {
   .ui-world-map[data-dots="settled"] .ui-world-map__markers {
     transition: opacity 0.4s;
   }
@@ -418,6 +424,14 @@
 @layer lumen.components {
   @media print, (forced-colors: active) {
     .ui-world-map[data-dots="live"] :is(.ui-world-map__countries, .ui-world-map__markers) {
+      opacity: 1;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media print, (forced-colors: active) {
+    .ui-world-map__route[data-dots] {
       opacity: 1;
     }
   }

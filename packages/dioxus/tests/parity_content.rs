@@ -540,6 +540,9 @@ fn cases() -> Vec<Case> {
                 }
             }
         }),
+        ("secret-value-dots", || {
+            rsx! { SecretValue { dots: true, label: "API key", value: "sk_test_123" } }
+        }),
         ("secret-value-mask", || {
             rsx! { SecretValue { label: "PIN", mask: "****", value: "1234" } }
         }),

@@ -4,8 +4,9 @@ import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
-import { DotField, DotShape, DotStatus, DotSurface } from './dots.js'
+import { DotField, DotShape, DotStatus, DotSurface, DotVeil } from './dots.js'
 import { MotionToggle } from './motion-toggle.js'
+import { SecretValue } from './secret-value.js'
 import { useMotionToggle } from './use-motion-toggle.js'
 import { WorldMap } from './world-map.js'
 
@@ -13,6 +14,8 @@ const binders = vi.hoisted(() => ({
   bindLumenDotField: vi.fn(),
   bindLumenDotShape: vi.fn(),
   bindLumenDotSurface: vi.fn(),
+  bindLumenDotVeil: vi.fn(),
+  bindLumenSecretValueDots: vi.fn(),
   bindLumenWorldMapDots: vi.fn()
 }))
 
@@ -97,6 +100,8 @@ describe('dot components', () => {
         <DotField />
         <DotSurface />
         <DotShape text="100" />
+        <DotVeil label="the ending">The butler did it.</DotVeil>
+        <SecretValue dots label="API key" value="sample" />
         <WorldMap animated="assemble" countries={[]} label="Trips" />
       </>
     )
@@ -172,6 +177,84 @@ describe('dot components', () => {
     expect(mark).toContain('aria-label="Star"')
     expect(mark).toContain('role="img"')
     expect(mark).not.toContain('data-interactive')
+  })
+
+  it('opens and closes a veil from its button', async () => {
+    const onOpenChange = vi.fn()
+
+    await render(
+      <DotVeil label="the ending" onOpenChange={onOpenChange}>
+        <a href="/ending">The butler did it.</a>
+      </DotVeil>
+    )
+
+    const veil = element('.ui-dot-veil')
+    const button = element('.ui-dot-veil button')
+
+    expect(binders.bindLumenDotVeil).toHaveBeenCalledExactlyOnceWith(veil)
+    expect(veil.dataset.state).toBe('closed')
+    expect(veil.dataset.tone).toBe('neutral')
+    expect(button.textContent).toBe('Show the ending')
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(button.getAttribute('aria-controls')).toBe(element('.ui-dot-veil__content').id)
+
+    act(() => {
+      button.click()
+    })
+
+    expect(veil.dataset.state).toBe('open')
+    expect(button.textContent).toBe('Hide the ending')
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(onOpenChange).toHaveBeenLastCalledWith(true)
+
+    act(() => {
+      button.click()
+    })
+
+    expect(veil.dataset.state).toBe('closed')
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+    // The canvas follows data-state, so it isn't bound again.
+    expect(binders.bindLumenDotVeil).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves a controlled veil to its owner', async () => {
+    const onOpenChange = vi.fn()
+    const veil = (open: boolean): ReactNode => (
+      <DotVeil label="el final" labels={{ hide: 'Ocultar {label}' }} onOpenChange={onOpenChange} open={open}>
+        Text
+      </DotVeil>
+    )
+
+    await render(veil(false))
+
+    act(() => {
+      element('button').click()
+    })
+
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true)
+    expect(element('.ui-dot-veil').dataset.state).toBe('closed')
+
+    await render(veil(true))
+
+    expect(element('.ui-dot-veil').dataset.state).toBe('open')
+    expect(element('button').textContent).toBe('Ocultar el final')
+  })
+
+  it('draws a secret value mask in dots only on request', async () => {
+    await render(<SecretValue label="API key" value="sample" />)
+
+    expect(binders.bindLumenSecretValueDots).not.toHaveBeenCalled()
+    expect(element('.ui-secret-value').hasAttribute('data-mask')).toBe(false)
+
+    await render(<SecretValue dots label="API key" value="sample" />)
+
+    expect(binders.bindLumenSecretValueDots).toHaveBeenCalledExactlyOnceWith(element('.ui-secret-value'))
+    expect(element('.ui-secret-value').dataset.mask).toBe('dots')
+    expect(host.innerHTML).not.toContain('sample')
+
+    await render(<SecretValue label="API key" value="sample" />)
+
+    expect(release).toHaveBeenCalledTimes(1)
   })
 
   it('draws dots on a map only when it assembles', async () => {

@@ -93,4 +93,9 @@ const targetTitleId = `${baseId}-target-title`
     </ul>
     <p class="ui-transfer__empty" data-ui-transfer-empty="target" hidden={targetItems.length > 0}>{emptyLabel}</p>
   </div>
+  {name && (
+    <span data-ui-transfer-values hidden>
+      {targetItems.map(item => <input name={name} type="hidden" value={item.key} />)}
+    </span>
+  )}
 </div>

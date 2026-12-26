@@ -1,3 +1,5 @@
+import { syncLumenDateRangeBounds } from '@santi020k/lumen-core'
+
 import { queryScope } from '../scope.js'
 
 const getRangeState = (start: string, end: string): string => {
@@ -24,17 +26,7 @@ const bindDateRangePickers = (root: HTMLElement): void => {
 
     datePickers[datePickers.length - 1]?.setAttribute('data-range-part', 'end')
 
-    if (start.value) {
-      end.min = start.value
-    } else {
-      end.removeAttribute('min')
-    }
-
-    if (end.value) {
-      start.max = end.value
-    } else {
-      start.removeAttribute('max')
-    }
+    syncLumenDateRangeBounds(start, end)
 
     if (start.value && end.value && end.value < start.value) {
       end.value = start.value
@@ -48,6 +40,13 @@ const bindDateRangePickers = (root: HTMLElement): void => {
   start.addEventListener('change', syncRange)
 
   end.addEventListener('change', syncRange)
+
+  // The browser restores the dates after the reset event, without a change event.
+  start.form?.addEventListener('reset', event => {
+    globalThis.setTimeout(() => {
+      if (!event.defaultPrevented && root.isConnected) syncRange()
+    })
+  })
 
   syncRange()
 }
