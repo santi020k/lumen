@@ -112,6 +112,18 @@
     "body": "LumenBackdrop({variant:LumenBackdropVariant.Aurora}) {\n  Column({space:12}) {\n    LumenText({text:'Make room for your next idea',variant:LumenTextVariant.Title})\n    LumenText({text:'A static decorative backdrop keeps text and actions accessible.'})\n  }.padding(24)\n}"
   },
   {
+    "id": "dot-field",
+    "imports": ["LumenDotField", "LumenDotDensity", "LumenToggleButton", "LumenText", "LumenTextVariant"],
+    "state": ["@State reducedMotion:boolean=true"],
+    "body": "LumenDotField({density:LumenDotDensity.Medium,reducedMotion:this.reducedMotion}) {\n  Column({space:12}) {\n    LumenText({text:'Ship calmly',variant:LumenTextVariant.Title})\n    LumenText({text:'Press the lattice to send a ripple.'})\n  }.padding(24)\n}\nLumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})"
+  },
+  {
+    "id": "dot-shape",
+    "imports": ["LumenDotShape", "LumenButton", "LumenToggleButton"],
+    "state": ["@State reducedMotion:boolean=true", "@State people:number=12"],
+    "body": "LumenDotShape({text:`${this.people}`,label:`${this.people} people`,reducedMotion:this.reducedMotion})\nLumenDotShape({path:'M12 21L3 12a5.5 5.5 0 0 1 9 -7a5.5 5.5 0 0 1 9 7Z',label:'Favorite',reducedMotion:this.reducedMotion})\nLumenButton({label:'Add a person',onPress:()=>{this.people++}})\nLumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})"
+  },
+  {
     "id": "illustration",
     "imports": ["LumenIllustration", "LumenIllustrationVariant", "LumenArtworkSize"],
     "state": [],

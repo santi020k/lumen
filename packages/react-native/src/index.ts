@@ -1,4 +1,13 @@
 export type {
+  LumenDotDensity,
+  LumenDotStatus as LumenDotStatusState,
+  LumenDotStatusPattern,
+  LumenDotStatusSize,
+  LumenDotStatusTone,
+  LumenDotSurfaceStatus,
+  LumenDotTone
+} from '@santi020k/lumen-core'
+export type {
   LumenApprovalStatus,
   LumenMessageFeedback,
   LumenPromptSuggestion,
@@ -191,6 +200,15 @@ export type {
   LumenGraphicSize,
   LumenIllustrationSize
 } from './content-recipes.js'
+export { LumenDotField, type LumenDotFieldProps } from './dot-field-components.js'
+export {
+  LumenDotShape,
+  type LumenDotShapePathProps,
+  type LumenDotShapeProps,
+  type LumenDotShapeTextProps
+} from './dot-shape-components.js'
+export { LumenDotStatus, type LumenDotStatusProps } from './dot-status-components.js'
+export { LumenDotSurface, type LumenDotSurfaceProps } from './dot-surface-components.js'
 export { LumenEntrance, type LumenEntranceProps } from './entrance-components.js'
 export {
   LumenCheckboxCard,

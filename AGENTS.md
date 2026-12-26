@@ -104,6 +104,9 @@ and visual guidance.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
   Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
   commit both generated resources and notices.
+- Treat `packages/core/src/dot-model.ts` as the canonical dot math. After changing it, run
+  `pnpm run generate:dot-fixtures` and `generate:dioxus-dots`, then port the change to the Swift, Compose, ArkUI and GPUI
+  models, whose tests read the generated values. Keep `src/dots/model.rs` identical in both GPUI crates.
 - Treat `registry/arkui-examples/` as the canonical ArkUI consumer examples. Run
   `pnpm run generate:arkui-examples` after changing examples or public ArkUI properties, then
   regenerate the MCP snapshot. This updates both native examples and documentation API data.

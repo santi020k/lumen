@@ -10,6 +10,9 @@
 //!   live; widgets read the [`LumenTheme`] through [`ActiveTheme::theme`].
 //! - [`LumenAssets`] serves the Lucide catalog, and [`LumenIcon`] draws an icon from it.
 //! - [`Button`], [`Badge`], and [`Spinner`] are the primitives the widgets share.
+//! - Dot components draw with moving dots: [`DotField`] behind a welcome screen, [`DotSurface`] in
+//!   place of pending content, [`DotStatus`] for loading and its result, and [`DotShape`] for text
+//!   or a mark. They stay still when the app asks for reduced motion.
 //! - [`LumenThemePicker`] switches presets and light or dark mode.
 //! - The [`ai`] widgets ([`Reasoning`], [`ToolActivity`], [`ApprovalCard`], [`StreamMessage`],
 //!   [`PromptComposer`]) and [`Stat`] match Lumen's web, Dioxus, `lumen-gpui`, and native
@@ -60,6 +63,7 @@ pub mod ai;
 mod assets;
 mod badge;
 mod button;
+mod dots;
 mod icon;
 mod picker;
 mod spinner;
@@ -81,6 +85,10 @@ pub use ai::{
 pub use assets::{LumenAssets, LumenAssetsWith};
 pub use badge::{Badge, BadgeTone};
 pub use button::{Button, ButtonSize, ButtonVariant};
+pub use dots::{
+    DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
+    DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
+};
 pub use icon::LumenIcon;
 pub use picker::LumenThemePicker;
 pub use spinner::Spinner;
@@ -206,6 +214,10 @@ pub mod prelude {
         ReasoningDisclosure, Spinner, Stat, StatTone, StatTrendTone, StatVariant, StreamMessage,
         StreamMessageStatus, ToolActivity, ToolActivityStatus, apply_palette, apply_preset,
         current_theme, set_preset, set_scheme, toggle_scheme,
+    };
+    pub use crate::{
+        DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
+        DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
     };
     pub use crate::{
         MessageAction, MessageActions, MessageFeedback, PromptSuggestion, PromptSuggestionDetail,

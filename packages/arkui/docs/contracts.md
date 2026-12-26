@@ -1,6 +1,6 @@
 # ArkUI component contracts
 
-ArkUI has source implementations for all 120 phone/tablet components in the Lumen 6 native
+ArkUI has source implementations for all 124 phone/tablet components in the native
 catalog. [Install the published pilot with ohpm](../README.md#install) or use a pinned source
 checkout for Lumen 7. It remains a pilot until the final release revision passes native
 builds plus phone rendering and accessibility verification, and later releases ship through an
@@ -35,6 +35,11 @@ failures fall back to the system font and call `onFontRegistrationError`. Platfo
 The complete 2,782-icon catalog shares the canonical vector source. Graphic, Backdrop and
 Illustration use native vector artwork; decorative content stays outside the accessibility tree.
 Images retain native loading/error callbacks and explicit accessible labels.
+
+The dot components keep their math in `DotModel.ts` and their decisions, scenes and frame loop in
+`Dots.ts`, both without UI. `DotCanvas.ets` connects them to one Canvas and a DisplaySync, which runs only
+while the component is visible, the app is in the foreground and a scene asks for more frames. Hidden
+DotSurface content keeps its size but leaves hit testing, focus and the accessibility tree.
 
 ## Forms, dates, phone numbers and colors
 

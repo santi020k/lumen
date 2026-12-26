@@ -13,7 +13,9 @@
         "icon-button",
         "graphic",
         "backdrop",
+        "dot-field",
         "illustration",
+        "dot-shape",
         "image"
       ]
     },
@@ -91,10 +93,12 @@
         "badge",
         "divider",
         "spinner",
+        "dot-status",
         "alert",
         "toast",
         "progress",
         "skeleton",
+        "dot-surface",
         "empty-state",
         "error-state",
         "banner",

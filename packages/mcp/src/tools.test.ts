@@ -697,8 +697,8 @@ describe('native component tools', () => {
         .map(component => component.id)
     )
 
-    expect(result.data.count).toBe(120)
-    expect(new Set(ids).size).toBe(120)
+    expect(result.data.count).toBe(124)
+    expect(new Set(ids).size).toBe(124)
     expect(ids).toEqual(
       expect.arrayContaining([
         'theme',
@@ -1779,7 +1779,7 @@ describe('catalog freshness and diagnostics', () => {
     const result = diagnose()
 
     expect(result.data.status).toBe('healthy')
-    expect(result.data.nativeCoverage.harmonyos).toBe(120)
+    expect(result.data.nativeCoverage.harmonyos).toBe(124)
     expect(Object.keys(result.data.nativeCoverage).sort()).toEqual(['compose', 'harmonyos', 'react-native', 'swiftui'])
     expect(result.data.nativeCoverage.compose).toBe(
       data.nativeComponents.filter(component => component.implementations.compose).length
@@ -1787,7 +1787,7 @@ describe('catalog freshness and diagnostics', () => {
     expect(result.text).toContain(
       `Native coverage — React Native: ${result.data.nativeCoverage['react-native']}, ` +
         `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
-        'ArkUI (pilot): 120'
+        'ArkUI (pilot): 124'
     )
   })
 

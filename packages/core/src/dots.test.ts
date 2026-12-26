@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
-import { layoutDotField } from './dot-field.js'
-import { distanceToDotRects } from './dot-regions.js'
-import { layoutDotShape } from './dot-shape.js'
-import { layoutDotSurface } from './dot-surface.js'
+import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
 import { bindLumenDots } from './dots.js'
 
 const everywhere = (): boolean => true
@@ -72,7 +69,7 @@ const createContext = () => ({
   clearRect: vi.fn(),
   createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
   drawImage: vi.fn(),
-  fill: vi.fn(),
+  fill: vi.fn<(path: unknown) => void>(),
   fillRect: vi.fn(),
   fillStyle: '',
   fillText: vi.fn(),
@@ -392,5 +389,180 @@ describe('dot layers', () => {
     cleanup()
 
     expect(root.dataset.dots).toBeUndefined()
+  })
+
+  it('gathers a shape that is laid out again before its first frame', async () => {
+    // Every shape is: its fonts are ready soon after it binds.
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { ready: Promise.resolve() } })
+
+    const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
+    const cleanup = bindLumenDots(root)
+    const drawnDots = (): number[][] => {
+      const path: unknown = context.fill.mock.calls.at(-1)?.[0]
+
+      if (!(path instanceof FakePath)) throw new Error('Nothing was drawn.')
+
+      return path.arc.mock.calls.map((call: number[]) => call.slice(0, 2))
+    }
+
+    await Promise.resolve()
+
+    show(true)
+
+    // The dots appear one after another, so only some of them are on their way by now.
+    run(0.4)
+
+    const loose = drawnDots()
+
+    run(3)
+
+    const landed = drawnDots()
+
+    expect(landed).toHaveLength(120)
+    expect(loose.length).toBeLessThan(landed.length)
+    expect(landed).not.toEqual(expect.arrayContaining(loose))
+    expect(frames).toHaveLength(0)
+
+    cleanup()
+
+    Reflect.deleteProperty(document, 'fonts')
+  })
+
+  it('fades in the first dots of a shape that had nothing to draw at first', async () => {
+    const filled = context.getImageData.getMockImplementation()
+
+    context.getImageData.mockImplementation((_x, _y, width, height) => ({
+      data: new Uint8ClampedArray(width * height * 4)
+    }))
+
+    const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">1</span></span>')
+    const cleanup = bindLumenDots(root)
+    const dotsInNextFrame = (): number => {
+      context.fill.mockClear()
+
+      run(0.04)
+
+      return context.fill.mock.calls.reduce(
+        (sum, [path]) => sum + (path instanceof FakePath ? path.arc.mock.calls.length : 0),
+        0
+      )
+    }
+
+    show(true)
+
+    run(3)
+
+    expect(dotsInNextFrame()).toBe(0)
+
+    if (filled) context.getImageData.mockImplementation(filled)
+
+    root.querySelector('.ui-dot-shape__text')?.replaceChildren('2')
+
+    await Promise.resolve()
+
+    run(0.4)
+
+    const appearing = dotsInNextFrame()
+
+    expect(appearing).toBeGreaterThan(0)
+    expect(appearing).toBeLessThan(120)
+
+    run(1.2)
+
+    expect(dotsInNextFrame()).toBe(120)
+
+    cleanup()
+  })
+
+  it('keeps dots that already appeared when a shape is laid out again in its first flight', async () => {
+    let ready = (): void => undefined
+
+    Object.defineProperty(document, 'fonts', {
+      configurable: true,
+      value: {
+        ready: new Promise<void>(resolve => {
+          ready = resolve
+        })
+      }
+    })
+
+    const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
+    const cleanup = bindLumenDots(root)
+    const dotsInNextFrame = (): number => {
+      context.fill.mockClear()
+
+      run(0.04)
+
+      return context.fill.mock.calls.reduce(
+        (sum, [path]) => sum + (path instanceof FakePath ? path.arc.mock.calls.length : 0),
+        0
+      )
+    }
+
+    show(true)
+
+    run(1)
+
+    const before = dotsInNextFrame()
+
+    expect(before).toBeGreaterThan(60)
+
+    ready()
+
+    await Promise.resolve()
+
+    expect(dotsInNextFrame()).toBeGreaterThanOrEqual(before)
+
+    cleanup()
+
+    Reflect.deleteProperty(document, 'fonts')
+  })
+
+  it('grows the dots of a landed shape with the shape', () => {
+    let resize = (): void => undefined
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        disconnect = vi.fn()
+        observe = vi.fn()
+
+        constructor(callback: () => void) {
+          resize = callback
+        }
+      }
+    )
+
+    const root = mount('<span data-count="120" data-ui-dots="shape"><span class="ui-dot-shape__text">100</span></span>')
+    const cleanup = bindLumenDots(root)
+    const radius = (): number => {
+      const path: unknown = context.fill.mock.calls.at(-1)?.[0]
+
+      if (!(path instanceof FakePath)) throw new Error('Nothing was drawn.')
+
+      return Number(path.arc.mock.calls[0]?.[2])
+    }
+
+    show(true)
+
+    run(5)
+
+    const small = radius()
+
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(640)
+
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(400)
+
+    // The shape is read from the canvas, so it has to double as well.
+    context.canvas = { height: 400, width: 640 }
+
+    resize()
+
+    run(5)
+
+    expect(radius() / small).toBeCloseTo(2, 1)
+    expect(frames).toHaveLength(0)
+
+    cleanup()
   })
 })

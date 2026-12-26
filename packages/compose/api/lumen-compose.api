@@ -140,6 +140,14 @@ public final class com/santi020k/lumen/ControlContentKt {
 	public static final fun LumenControlContent-Iv8Zu3U (JLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
 }
 
+public final class com/santi020k/lumen/DotComponentsKt {
+	public static final fun LumenDotField (Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenDotDensity;Lcom/santi020k/lumen/LumenDotTone;ZZLandroidx/compose/ui/Alignment;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenDotShape--b7W0Lw (Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Landroidx/compose/ui/Modifier;FLjava/lang/Integer;Lcom/santi020k/lumen/LumenDotTone;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun LumenDotShape-Q5rqk8k (Ljava/lang/String;Landroidx/compose/ui/Modifier;JLjava/lang/Integer;Lcom/santi020k/lumen/LumenDotTone;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun LumenDotStatus (Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenDotStatusState;Ljava/lang/String;Lcom/santi020k/lumen/LumenDotStatusPattern;Lcom/santi020k/lumen/LumenDotStatusSize;Lcom/santi020k/lumen/LumenDotStatusTone;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LumenDotSurface-zX9VqPk (Landroidx/compose/ui/Modifier;Lcom/santi020k/lumen/LumenDotSurfaceStatus;Ljava/lang/String;Lcom/santi020k/lumen/LumenDotTone;Landroidx/compose/ui/unit/Dp;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/santi020k/lumen/EditingComponentsKt {
 	public static final fun LumenDialogForm (ZLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Landroidx/compose/ui/focus/FocusRequester;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
 	public static final fun LumenInlineEdit (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
@@ -1379,6 +1387,69 @@ public final class com/santi020k/lumen/LumenDisclosureVariant : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenDisclosureVariant;
 	public static fun values ()[Lcom/santi020k/lumen/LumenDisclosureVariant;
+}
+
+public final class com/santi020k/lumen/LumenDotDensity : java/lang/Enum {
+	public static final field High Lcom/santi020k/lumen/LumenDotDensity;
+	public static final field Low Lcom/santi020k/lumen/LumenDotDensity;
+	public static final field Medium Lcom/santi020k/lumen/LumenDotDensity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenDotDensity;
+	public static fun values ()[Lcom/santi020k/lumen/LumenDotDensity;
+}
+
+public final class com/santi020k/lumen/LumenDotStatusPattern : java/lang/Enum {
+	public static final field Orbit Lcom/santi020k/lumen/LumenDotStatusPattern;
+	public static final field Ripple Lcom/santi020k/lumen/LumenDotStatusPattern;
+	public static final field Scan Lcom/santi020k/lumen/LumenDotStatusPattern;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenDotStatusPattern;
+	public static fun values ()[Lcom/santi020k/lumen/LumenDotStatusPattern;
+}
+
+public final class com/santi020k/lumen/LumenDotStatusSize : java/lang/Enum {
+	public static final field Lg Lcom/santi020k/lumen/LumenDotStatusSize;
+	public static final field Md Lcom/santi020k/lumen/LumenDotStatusSize;
+	public static final field Sm Lcom/santi020k/lumen/LumenDotStatusSize;
+	public final fun getDimension-D9Ej5fM ()F
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenDotStatusSize;
+	public static fun values ()[Lcom/santi020k/lumen/LumenDotStatusSize;
+}
+
+public final class com/santi020k/lumen/LumenDotStatusState : java/lang/Enum {
+	public static final field Error Lcom/santi020k/lumen/LumenDotStatusState;
+	public static final field Pending Lcom/santi020k/lumen/LumenDotStatusState;
+	public static final field Success Lcom/santi020k/lumen/LumenDotStatusState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenDotStatusState;
+	public static fun values ()[Lcom/santi020k/lumen/LumenDotStatusState;
+}
+
+public final class com/santi020k/lumen/LumenDotStatusTone : java/lang/Enum {
+	public static final field Inherit Lcom/santi020k/lumen/LumenDotStatusTone;
+	public static final field Semantic Lcom/santi020k/lumen/LumenDotStatusTone;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenDotStatusTone;
+	public static fun values ()[Lcom/santi020k/lumen/LumenDotStatusTone;
+}
+
+public final class com/santi020k/lumen/LumenDotSurfaceStatus : java/lang/Enum {
+	public static final field Error Lcom/santi020k/lumen/LumenDotSurfaceStatus;
+	public static final field Pending Lcom/santi020k/lumen/LumenDotSurfaceStatus;
+	public static final field Ready Lcom/santi020k/lumen/LumenDotSurfaceStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenDotSurfaceStatus;
+	public static fun values ()[Lcom/santi020k/lumen/LumenDotSurfaceStatus;
+}
+
+public final class com/santi020k/lumen/LumenDotTone : java/lang/Enum {
+	public static final field Accent Lcom/santi020k/lumen/LumenDotTone;
+	public static final field Brand Lcom/santi020k/lumen/LumenDotTone;
+	public static final field Neutral Lcom/santi020k/lumen/LumenDotTone;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/santi020k/lumen/LumenDotTone;
+	public static fun values ()[Lcom/santi020k/lumen/LumenDotTone;
 }
 
 public final class com/santi020k/lumen/LumenElevation {

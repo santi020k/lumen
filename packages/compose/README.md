@@ -46,6 +46,7 @@
 - [Tables](#tables)
 - [Tree](#tree)
 - [QRCode and Cascader](#qrcode-and-cascader)
+- [Dots](#dots)
 - [Maintainer checks](#maintainer-checks)
 - [Resources](#resources)
 
@@ -495,7 +496,7 @@ The native set includes Text, Icon, IconButton, Surface, Button, ButtonGroup, Te
 FieldGroup, Toggle, SettingsRow, SearchField, DateField, DateRangeField, TimeField, Autocomplete,
 NumberField, PullToRefresh, PhoneInput, Checkbox, RadioGroup,
 SegmentedControl, Tabs, Chip, Picker, Slider, Badge, Divider, Spinner, Card, Alert, Toast, Progress,
-Skeleton, Graphic, Backdrop,
+Skeleton, Graphic, Backdrop, DotField, DotSurface, DotStatus, DotShape,
 Illustration, Image, Disclosure, Gauge, and Avatar.
 `LumenAlertDialog`, `LumenSheet`, `LumenMenu`, and `LumenShareButton` add Material-native controlled
 presentation and Android share-sheet integration while application state remains host-owned.
@@ -1499,6 +1500,52 @@ Box(Modifier.fillMaxSize()) {
     LumenToastViewport(toasts)
 }
 ```
+
+## Dots
+
+Four composables share one visual line: loose dots mean work is pending, settled dots mean it's
+done. Their colors come from the theme. They draw without recomposing, stop when they are off screen
+or the app is in the background, and show one still frame while Android's Remove animations setting
+is on. Use one large field or surface per screen.
+
+- `LumenDotField` is a lattice behind content. `density` sets the space between dots, `calm` thins
+  them out around the content, and `interactive` sends a ripple from each tap and moves dots away
+  from a mouse or stylus. It never takes a tap or a scroll from the content or its parents. Without
+  content it is a background for a `Box`.
+- `LumenDotSurface` wraps content that arrives after a wait. Until `status` is `Ready` the content
+  keeps its space but can't be seen, touched, focused or read. From Android 9 the dots settle in the
+  colors of the content; earlier releases settle in the `tone`. Set `cornerRadius` when the content
+  doesn't use the large radius of the theme. On `Error` the dots hold their shape in the danger
+  color, so put the reason and a retry button beside the surface.
+- `LumenDotStatus` is a loader that settles into a check or a cross. Without a `label` it is
+  decoration. Use `LumenDotStatusTone.Inherit` inside a button.
+- `LumenDotShape` draws a short text or one `Painter`, such as a vector drawable, and sends the same
+  dots to the next one. `count` fixes the number of dots, from 40 to 5,000. The text follows the font
+  size setting. A painter needs a `label` unless it is decoration.
+
+```kotlin
+LumenDotField(Modifier.fillMaxWidth(), density = LumenDotDensity.Low, tone = LumenDotTone.Accent) {
+    LumenText("Where I have been", variant = LumenTextVariant.Title)
+}
+
+LumenDotSurface(
+    status = if (added) LumenDotSurfaceStatus.Ready else LumenDotSurfaceStatus.Pending,
+    label = if (added) "Card added" else "Adding your card"
+) {
+    PaymentCard(card)
+}
+
+LumenButton(onClick = { save() }) {
+    LumenDotStatus(status = saveStatus, size = LumenDotStatusSize.Sm, tone = LumenDotStatusTone.Inherit)
+    LumenText("Save")
+}
+
+LumenDotShape("320")
+LumenDotShape(painterResource(LumenIcons.Star.id), label = "Star", height = 120.dp)
+```
+
+`LumenDotSurface` announces its `label` politely when it changes; update it together with `status`,
+and set both from the real request instead of a timer.
 
 ## Maintainer checks
 

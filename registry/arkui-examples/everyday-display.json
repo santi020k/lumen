@@ -30,5 +30,32 @@
     "imports": ["LumenStatusDot", "LumenStatusDotTone", "LumenToggleButton", "LumenText"],
     "state": ["@State reducedMotion:boolean=true"],
     "body": "Row({space:12}) {\n  LumenStatusDot({tone:LumenStatusDotTone.Success,label:'Connected',pulse:true,reducedMotion:this.reducedMotion})\n  LumenText({text:'Connected to the workspace'})\n}\nLumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})\nLumenText({text:'This example starts with reduced motion. Turn it off to inspect the pulse.'})"
+  },
+  {
+    "id": "dot-status",
+    "imports": [
+      "LumenDotStatus",
+      "LumenDotStatusPattern",
+      "LumenDotStatusSize",
+      "LumenDotStatusState",
+      "LumenButton",
+      "LumenToggleButton",
+      "LumenText"
+    ],
+    "state": ["@State reducedMotion:boolean=true", "@State status:LumenDotStatusState=LumenDotStatusState.Pending"],
+    "body": "Row({space:16}) {\n  LumenDotStatus({status:this.status,label:this.status===LumenDotStatusState.Pending?'Saving':'Saved',reducedMotion:this.reducedMotion})\n  LumenDotStatus({status:this.status,pattern:LumenDotStatusPattern.Orbit,statusSize:LumenDotStatusSize.Sm,reducedMotion:this.reducedMotion})\n}\nLumenButton({label:this.status===LumenDotStatusState.Pending?'Finish saving':'Save again',onPress:()=>{this.status=this.status===LumenDotStatusState.Pending?LumenDotStatusState.Success:LumenDotStatusState.Pending}})\nLumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})\nLumenText({text:'This example starts with reduced motion. Turn it off to see the dots move.'})"
+  },
+  {
+    "id": "dot-surface",
+    "imports": [
+      "LumenDotSurface",
+      "LumenDotSurfaceStatus",
+      "LumenCard",
+      "LumenButton",
+      "LumenToggleButton",
+      "LumenText"
+    ],
+    "state": ["@State reducedMotion:boolean=true", "@State status:LumenDotSurfaceStatus=LumenDotSurfaceStatus.Pending"],
+    "body": "LumenDotSurface({status:this.status,label:this.status===LumenDotSurfaceStatus.Pending?'Adding card':'Card added',reducedMotion:this.reducedMotion}) {\n  LumenCard({fillsWidth:true}) { LumenText({text:'Card ending in 4242'}) }\n}\nLumenButton({label:this.status===LumenDotSurfaceStatus.Pending?'Finish adding':'Start again',onPress:()=>{this.status=this.status===LumenDotSurfaceStatus.Pending?LumenDotSurfaceStatus.Ready:LumenDotSurfaceStatus.Pending}})\nLumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})"
   }
 ]

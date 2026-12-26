@@ -470,8 +470,9 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   page loading and `Progress` for a known share. Use `DotStatus` as a small loader that settles into a
   check or a cross, `DotShape` once per page for a number, word or SVG mark, and `DotField backdrop`
   for a quiet lattice behind a hero. Don't stack several fields or write a canvas for this look; see
-  [dots](visual-interactions.md#dots). `Particles` is deprecated since
-  Lumen 7.1; use `DotField` in new work.
+  [dots](visual-interactions.md#dots). Native apps have the same four as `LumenDotField`,
+  `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape`. `Particles` is deprecated since Lumen 7.1;
+  use `DotField` in new work.
 - Add one `MotionToggle` to the header or footer of a page that keeps moving for more than five
   seconds, and pass `motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before
   first paint. Don't write `data-ui-motion` by hand for a pause button.

@@ -18,6 +18,12 @@ import { ColorPickerParityExample } from './ColorPickerParityExample'
 import { CommandParityExample } from './CommandParityExample'
 import { DataTableParityExample } from './DataTableParityExample'
 import {
+  DotFieldParityExample,
+  DotShapeParityExample,
+  DotStatusParityExample,
+  DotSurfaceParityExample
+} from './DotParityExamples'
+import {
   AccordionParityExample,
   CheckboxCardParityExample,
   CheckboxGroupParityExample,
@@ -269,6 +275,30 @@ export const catalogParityExamples = [
     description: 'Expandable hierarchical items with selection.',
     name: 'Tree',
     slug: 'tree'
+  },
+  {
+    Component: DotFieldParityExample,
+    description: 'A calm lattice of dots behind content, with a ripple where it is tapped.',
+    name: 'Dot field',
+    slug: 'dot-field'
+  },
+  {
+    Component: DotShapeParityExample,
+    description: 'Text or a vector path drawn in dots that move to each new value.',
+    name: 'Dot shape',
+    slug: 'dot-shape'
+  },
+  {
+    Component: DotStatusParityExample,
+    description: 'A loader whose dots become the check or the cross.',
+    name: 'Dot status',
+    slug: 'dot-status'
+  },
+  {
+    Component: DotSurfaceParityExample,
+    description: 'A surface that comes apart into dots while it is pending and settles into its content.',
+    name: 'Dot surface',
+    slug: 'dot-surface'
   },
   {
     Component: QRCodeParityExample,

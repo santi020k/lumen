@@ -902,6 +902,10 @@
           "import": "./dist/dialog-form.js",
           "types": "./dist/dialog-form.d.ts"
         },
+        "./dot-model": {
+          "import": "./dist/dot-model.js",
+          "types": "./dist/dot-model.d.ts"
+        },
         "./dots": {
           "import": "./dist/dots.js",
           "types": "./dist/dots.d.ts"

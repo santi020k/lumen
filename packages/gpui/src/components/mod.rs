@@ -48,7 +48,7 @@ pub use switch::Switch;
 pub use text::{Eyebrow, Kbd};
 pub use tree::{Tree, TreeNode};
 
-fn non_blank(text: impl Into<SharedString>) -> Option<SharedString> {
+pub(crate) fn non_blank(text: impl Into<SharedString>) -> Option<SharedString> {
     let text = text.into();
     (!text.trim().is_empty()).then_some(text)
 }

@@ -112,7 +112,8 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 ### Lumen 7.1 dots
 
 Lumen 7.1 adds `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle` and
-`WorldMap animated="assemble"` on the web and in Dioxus, and deprecates `Particles`. See
+`WorldMap animated="assemble"` on the web and in Dioxus, and deprecates `Particles`. The four dot
+components also ship for React Native, SwiftUI, Compose, ArkUI and GPUI. See
 [dots](visual-interactions.md#dots).
 
 - **P1: Finish the 7.1 docs assets.** Build the docs to refresh the social images, and record visual
@@ -129,8 +130,6 @@ Lumen 7.1 adds `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle`
 - **P2: More dot components.** `DotProgress` for a known share, `DotImage` for a photo that resolves
   from dots, and `DotChart` for unit charts. Each needs a consumer that would use it, under the
   [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component).
-- **P3: Native dots.** Port `DotStatus` and `DotSurface` to SwiftUI, Compose and React Native once
-  a native app needs them. Share the lattice from `packages/core/src/dot-status.ts`.
 - **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its
   stylesheets and the Dioxus port, and turn the `deprecated-particles` doctor notice into an error.
 
@@ -170,7 +169,7 @@ composition when needed. Toast can disable its own announcement for a host-owned
 
 ### ArkUI graduation
 
-The ArkUI pilot has source coverage for all 120 incoming phone/tablet components, the shared icon
+The ArkUI pilot has source coverage for all 124 phone/tablet components, the shared icon
 catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
 [native consumer harness](../apps/playground-arkui/README.md). The
 [6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the

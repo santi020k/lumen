@@ -1,4 +1,5 @@
-import { clampDot, createDotLayer, createDotRandom, type DotScene, easeDot, markDots, peakDot } from './dot-engine.js'
+import { createDotLayer, type DotScene, markDots } from './dot-engine.js'
+import { clampDot, createDotRandom, easeDot, peakDot } from './dot-model.js'
 import { LUMEN_WORLD_MAP_VIEW_BOX } from './world-map.js'
 
 const countrySelector = '.ui-world-map__country'

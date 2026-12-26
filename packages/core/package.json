@@ -157,6 +157,10 @@
       "types": "./dist/timer.d.ts",
       "import": "./dist/timer.js"
     },
+    "./dot-model": {
+      "types": "./dist/dot-model.d.ts",
+      "import": "./dist/dot-model.js"
+    },
     "./dots": {
       "types": "./dist/dots.d.ts",
       "import": "./dist/dots.js"

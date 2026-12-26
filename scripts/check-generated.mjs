@@ -23,6 +23,7 @@ export const generatedChecks = [
   ['Dioxus icons', 'scripts/generate-dioxus-icons.mjs'],
   ['Dioxus docs', 'scripts/generate-dioxus-docs.mjs'],
   ['Dioxus dots', 'scripts/generate-dioxus-dots.mjs'],
+  ['dot reference values', 'scripts/generate-dot-fixtures.mjs'],
   ['Dioxus illustrations', 'scripts/generate-dioxus-motion-illustrations.mjs'],
   ['Dioxus world map', 'scripts/generate-dioxus-data-world-map.mjs'],
   ['Dioxus phone metadata', 'scripts/generate-dioxus-pickers-phone.mjs'],
