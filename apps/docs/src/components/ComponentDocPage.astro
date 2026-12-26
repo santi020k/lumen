@@ -19,6 +19,7 @@ import { componentExampleVariants } from '../data/component-example-variants'
 import { deviceFrameQuickStart } from '../data/device-frame'
 import { componentCollections, componentDocs, frameworkSetups, getFigmaComponentUrl } from '../data/docs'
 import { astroImageOptimizationExample } from '../data/snippets/component-image'
+import { iconSnippet, threadSnippet } from '../data/snippets/interactions'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { componentOutline } from '../lib/component-outline'
 import { getWebComponentMetadata } from '../lib/component-seo'
@@ -59,7 +60,13 @@ const variantExamples = (componentExampleVariants[component.name] ?? []).map(var
 
   return { ...variant, VariantExample, snippets: buildSnippets(variant.example, variantSource, { dioxus: false }) }
 })
-const snippets = buildSnippets(component.name, component.name === 'DeviceFrame' ? deviceFrameQuickStart : source)
+// Keep the copyable examples independent of the docs site's interactive controls.
+const starters: Partial<Record<string, string>> = {
+  DeviceFrame: deviceFrameQuickStart,
+  Icon: iconSnippet(),
+  Thread: threadSnippet()
+}
+const snippets = buildSnippets(component.name, starters[component.name] ?? source)
 const snippetFrameworks = snippets.map(snippet => snippet.label)
 const frameworkChoices = new Intl.ListFormat('en', { type: 'disjunction' }).format(snippetFrameworks)
 const registryEntry = getLumenRegistryItem(component.name)
