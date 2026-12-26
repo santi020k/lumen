@@ -514,6 +514,11 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   [dots](visual-interactions.md#dots). Native apps have the same four as `LumenDotField`,
   `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape`. `Particles` is deprecated since Lumen 7.1;
   use `DotField` in new work.
+- Use `DotVeil` to cover a spoiler, a quiz answer or a guest Wi-Fi password until someone asks for it.
+  Name what is covered with `label="the ending"`; the button adds "Show" or "Hide". It hides content
+  from view and does not protect it, because the page contains it, so use `SecretValue` for a value that
+  must not be in the page. Don't blur text or write your own reveal button for this. It has no native
+  port yet. See [dot veil](visual-interactions.md#dot-veil).
 - Add one `MotionToggle` to the header or footer of a page that keeps moving for more than five
   seconds, and pass `motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before
   first paint. Don't write `data-ui-motion` by hand for a pause button.
@@ -524,12 +529,14 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   ask for a number with `NumberField`. A selection is not a reservation, so check and hold every seat
   on the server. See [seat maps](form-controls.md#seat-maps).
 - Draw trips on a `WorldMap` with `routes`: each one has `from`, `to` and a `planned` or `done`
-  status. Don't lay your own SVG over the map. See [routes](world-map.md#routes).
+  status. Add `animated="assemble"` to move the dots of planned routes, together with a `MotionToggle`,
+  because they keep moving. Don't lay your own SVG over the map. See [routes](world-map.md#routes).
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
 - Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal
   (`loadValue` in React, `ui:secret-value-request` in Astro and Elements) instead of rendering it
   into page source, and use obviously fake values in examples. Do not build a mask from `ui-*` classes.
+  Add `dots` to draw the mask as loose dots.
 - Use public `asChild` composition when a semantic link needs button styling. Disable nested form
   controls separately. On Input, native numeric `size` and Lumen `visualSize` have different meanings.
 - Map the complete semantic theme in light and dark modes, including `brand-solid`/`on-brand` and

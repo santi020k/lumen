@@ -8,7 +8,8 @@ import {
   readLumenSecretValueLabels
 } from '@santi020k/lumen-core'
 
-import { LumenElement, type LumenElementConfig } from '../element-base.js'
+import { LumenElement, type LumenElementConfig, setAttributeIfChanged } from '../element-base.js'
+import { startLumenDots } from './dots.js'
 
 const labelAttributeNames = Object.values(lumenSecretValueLabelAttributes)
 
@@ -20,7 +21,7 @@ const labelAttributeNames = Object.values(lumenSecretValueLabelAttributes)
 export const lumenSecretValueElementConfig = {
   baseClassName: 'ui-secret-value',
   defaults: { 'data-slot': 'secret-value', 'data-state': 'hidden', 'data-ui-secret-value': '', role: 'group' },
-  observedAttributes: ['label', 'mask', 'mask-length', 'copy', ...labelAttributeNames],
+  observedAttributes: ['label', 'mask', 'mask-length', 'copy', 'dots', ...labelAttributeNames],
   tagName: 'lumen-secret-value'
 } as const satisfies LumenElementConfig
 
@@ -29,6 +30,7 @@ let nextSecretValueId = 0
 export class LumenSecretValueElement extends LumenElement {
   static override config = lumenSecretValueElementConfig
   private controller: LumenSecretValueController | undefined
+  #stopDots: (() => void) | undefined
   /** The copy action removed by `copy="false"`, kept so `copy` can restore it. */
   #detachedCopy: HTMLElement | undefined
 
@@ -50,18 +52,45 @@ export class LumenSecretValueElement extends LumenElement {
     this.controller?.destroy()
 
     this.controller = createLumenSecretValueController(this)
+
+    this.#syncDots()
   }
 
   override disconnectedCallback(): void {
     this.controller?.destroy()
 
     this.controller = undefined
+
+    this.#stopDots?.()
+
+    this.#stopDots = undefined
   }
 
   override attributeChangedCallback(name?: string, previousValue?: string | null, value?: string | null): void {
     super.attributeChangedCallback(name, previousValue, value)
 
-    if (this.isConnected && previousValue !== value) this.#sync()
+    if (!this.isConnected || previousValue === value) return
+
+    this.#sync()
+
+    if (name === 'dots') this.#syncDots()
+  }
+
+  /** Draws the mask as loose dots while `dots` is set. */
+  #syncDots(): void {
+    const dots = this.hasAttribute('dots') && this.getAttribute('dots') !== 'false'
+
+    setAttributeIfChanged(this, 'data-mask', dots ? 'dots' : null)
+
+    if (dots) {
+      this.#stopDots ??= startLumenDots(this, 'bindLumenSecretValueDots')
+
+      return
+    }
+
+    this.#stopDots?.()
+
+    this.#stopDots = undefined
   }
 
   #labels(): LumenSecretValueLabels {

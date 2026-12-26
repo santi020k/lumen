@@ -109,7 +109,7 @@ export interface LumenDotSurfaceCell extends LumenDotSurfaceLayer {
 }
 
 /** Vertical bands of the surface, because its right edge lets go first. */
-export const countLumenDotSurfaceBands = (width: number): number => clampDot(Math.round(width / 70), 1, 5)
+const countLumenDotSurfaceBands = (width: number): number => clampDot(Math.round(width / 70), 1, 5)
 
 /** Splits the loose dots by column and group. */
 export const createLumenDotSurfaceCells = (layout: LumenDotSurfaceLayout): LumenDotSurfaceCell[] => {

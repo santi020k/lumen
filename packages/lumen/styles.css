@@ -671,6 +671,7 @@
     .ui-dot-shape,
     .ui-dot-status,
     .ui-dot-surface,
+    .ui-dot-veil,
     .ui-drawer,
     .ui-empty,
     .ui-error-state,
@@ -3707,7 +3708,9 @@
      fallback, so each component stays complete without the script. */
   .ui-dot-field__dots > canvas,
   .ui-dot-surface > canvas,
-  .ui-dot-shape > canvas {
+  .ui-dot-shape > canvas,
+  .ui-dot-veil__frame > canvas,
+  .ui-secret-value__display > canvas {
     position: absolute;
     display: block;
     max-width: none;
@@ -3757,7 +3760,8 @@
   }
 
   .ui-dot-field:not([data-dots]) > .ui-dot-field__dots,
-  .ui-dot-surface:not([data-dots]):not([data-status="ready"])::before {
+  .ui-dot-surface:not([data-dots]):not([data-status="ready"])::before,
+  .ui-dot-veil[data-state="closed"]:not([data-dots]) > .ui-dot-veil__frame::before {
     background-image: radial-gradient(circle, hsl(var(--ui-dot-tone) / 0.32) 1.2px, transparent 1.8px);
     background-position: center;
     background-size: var(--ui-dot-field-gap, 9px) var(--ui-dot-field-gap, 9px);
@@ -3767,6 +3771,20 @@
   .ui-dot-surface,
   .ui-dot-shape {
     --ui-dot-tone: var(--brand);
+  }
+
+  /* A veil and a dotted mask stand for text, so they start with a text color. */
+  .ui-dot-veil,
+  .ui-secret-value[data-mask="dots"] {
+    --ui-dot-tone: var(--ink-soft);
+  }
+
+  .ui-dot-veil[data-tone="brand"] {
+    --ui-dot-tone: var(--brand);
+  }
+
+  .ui-dot-veil[data-tone="accent"] {
+    --ui-dot-tone: var(--accent);
   }
 
   .ui-dot-field[data-tone="accent"],
@@ -3813,6 +3831,54 @@
     visibility: hidden;
     opacity: 0;
     transition: none;
+  }
+
+  .ui-dot-veil {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .ui-dot-veil__frame {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame {
+    cursor: pointer;
+  }
+
+  .ui-dot-veil[data-state="closed"]:not([data-dots]) > .ui-dot-veil__frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--ui-radius-sm);
+    background-size: 6px 6px;
+  }
+
+  /* Covered content keeps its size but can't be seen, focused or read. */
+  .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame > .ui-dot-veil__content {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  /* Nothing could open the veil, so the page shows what it covers. */
+  @media (scripting: none) {
+    .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame {
+      cursor: auto;
+    }
+
+    .ui-dot-veil[data-state="closed"]:not([data-dots]) > .ui-dot-veil__frame::before,
+    .ui-dot-veil > .ui-dot-veil__toggle {
+      display: none;
+    }
+
+    .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame > .ui-dot-veil__content {
+      visibility: visible;
+      opacity: 1;
+    }
   }
 
   .ui-dot-shape {
@@ -3986,11 +4052,13 @@
   @media (forced-colors: active) {
     .ui-dot-field__dots,
     .ui-dot-surface > canvas,
-    .ui-dot-shape > canvas {
+    .ui-dot-shape > canvas,
+    .ui-dot-veil__frame > canvas {
       display: none;
     }
 
-    .ui-dot-surface:not([data-status="ready"]) {
+    .ui-dot-surface:not([data-status="ready"]),
+    .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame {
       outline: 1px dashed CanvasText;
     }
 
@@ -4007,8 +4075,14 @@
     .ui-dot-field__dots,
     .ui-dot-surface > canvas,
     .ui-dot-shape > canvas,
+    .ui-dot-veil__frame > canvas,
+    .ui-dot-veil__toggle,
     .ui-motion-toggle {
       display: none;
+    }
+
+    .ui-dot-veil[data-state="closed"] > .ui-dot-veil__frame {
+      outline: 1px dashed;
     }
 
     .ui-dot-surface[data-status="ready"] > .ui-dot-surface__content {
@@ -19300,6 +19374,25 @@
     color: hsl(var(--ink-muted));
     letter-spacing: 0.12em;
     user-select: none;
+  }
+
+  /* Loose dots take the place of the characters once a script draws them. */
+  .ui-secret-value[data-mask="dots"] .ui-secret-value__display {
+    position: relative;
+  }
+
+  .ui-secret-value[data-mask="dots"][data-dots] .ui-secret-value__mask {
+    color: transparent;
+  }
+
+  @media print, (forced-colors: active) {
+    .ui-secret-value__display > canvas {
+      display: none;
+    }
+
+    .ui-secret-value[data-mask="dots"][data-dots] .ui-secret-value__mask {
+      color: CanvasText;
+    }
   }
 
   .ui-secret-value__text {

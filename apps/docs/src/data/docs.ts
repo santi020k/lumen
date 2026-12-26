@@ -363,6 +363,7 @@ const figmaNodeIdByComponent = {
   DotShape: undefined,
   DotStatus: undefined,
   DotSurface: undefined,
+  DotVeil: undefined,
   Drawer: '45:34',
   DropdownMenu: '45:82',
   DumbbellChart: '610:6237',
@@ -744,8 +745,8 @@ export const componentCollections: ComponentCollection[] = [
   {
     title: 'Dots',
     description:
-      'Use one dot style for backgrounds, waiting, results and small marks, with a control that pauses the page’s motion.',
-    names: ['DotField', 'DotSurface', 'DotStatus', 'DotShape', 'MotionToggle']
+      'Use one dot style for backgrounds, waiting, covered content, results and small marks, with a control that pauses the page’s motion.',
+    names: ['DotField', 'DotSurface', 'DotVeil', 'DotStatus', 'DotShape', 'MotionToggle']
   },
   {
     title: 'Assistant conversations',
@@ -1122,6 +1123,10 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Enter, Space', 'Request more items, or retry after an error. Focus stays on the button while loading.'],
     ['Tab', 'After a load with focusNewItems, focus starts at the first new item.']
   ),
+  DotVeil: keyboardRows(
+    ['Tab', 'Focus the button. While the veil is closed, links and controls under it are skipped.'],
+    ['Enter, Space', 'Show or hide the content. Focus stays on the button.']
+  ),
   MotionToggle: keyboardRows(['Enter, Space', 'Pause or resume every Lumen animation on the page.']),
   WorldMap: keyboardRows(
     ['Tab', 'Focus the country picker.'],
@@ -1258,6 +1263,12 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
     ['Space', 'Select the focused choice.']
   ),
   RadioGroup: rovingGroupKeyboardInteractions,
+  Rating: keyboardRows(
+    ['Tab', 'Move to the selected star, or to the first star while nothing is selected.'],
+    ['Arrow keys', 'Select the next or previous star, wrapping at the ends and following the reading direction.'],
+    ['Home, End', 'Select the lowest or highest score.'],
+    ['Enter, Space', 'Select the focused star.']
+  ),
   ReorderableList: keyboardRows(
     ['Enter, Space on a handle', 'Grab the item, or drop a grabbed item at its current position.'],
     ['Arrow Up, Arrow Down', 'Move the grabbed item one position. Home and End move it to the first or last position.'],
@@ -1381,6 +1392,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after the reveal state changes. The event never includes the value.'
   },
   {
+    detail: 'LumenDotVeilChangeDetail: { open: boolean }',
+    name: 'ui:dot-veil-change',
+    target: 'DotVeil root ([data-ui-dot-veil] or lumen-dot-veil)',
+    when: 'Bubbles after the button, or a press on the dots, shows or hides the content. Opening the veil from code does not fire it. React uses onOpenChange instead.'
+  },
+  {
     detail: 'LumenInlineEditChangeDetail: { name: string, previousValue: string, value: string, revert(): void }',
     name: 'ui:inline-edit-change',
     target: 'InlineEdit root ([data-ui-inline-edit] or lumen-inline-edit)',
@@ -1415,6 +1432,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     name: 'ui:popconfirm-cancel',
     target: 'Astro or Elements Popconfirm root ([data-ui-popconfirm])',
     when: 'Bubbles when the enabled Cancel action is activated, before the panel closes. Call preventDefault() synchronously to keep the panel open. Escape and outside dismissal do not emit this event.'
+  },
+  {
+    detail: '{ value: number }',
+    name: 'change',
+    target: 'Astro or Elements Rating root ([data-ui-rating] or lumen-rating)',
+    when: 'Bubbles after someone selects a different star. React uses onValueChange instead.'
   },
   {
     detail: '{ from: string, to: string, values: string[] }',
@@ -1592,6 +1615,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   Heatmap: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   RangeChart: runtimeEvents.filter(event => event.name === 'ui:chart-datum-activate'),
   AttachmentPreview: runtimeEvents.filter(event => event.name === 'ui:attachment-preview-change'),
+  DotVeil: runtimeEvents.filter(event => event.name === 'ui:dot-veil-change'),
   MotionToggle: runtimeEvents.filter(event => event.name === 'ui:motion-change'),
   WorldMap: [
     {
@@ -1670,6 +1694,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   ThemeToggle: runtimeEvents.filter(
     event => event.name === 'ui:theme-change' && event.target.startsWith('ThemeToggle')
   ),
+  Rating: runtimeEvents.filter(event => event.name === 'change'),
   Transfer: runtimeEvents.filter(event => event.name === 'ui:transfer-change'),
   TreeSelect: runtimeEvents.filter(event => event.name === 'ui:tree-select-change'),
   Toast: runtimeEvents.filter(
@@ -3393,7 +3418,7 @@ const apiReferenceByComponent = {
       'routes',
       'readonly LumenWorldMapRoute[]',
       '[]',
-      'Lines between places as { from, to, status, label, id }. A place is the id of a country in countries, or { label, latitude, longitude }. A planned route is dotted and a done route is solid; planned is the default. Screen readers get the routes as a list. Elements accepts a property or a JSON attribute.'
+      'Lines between places as { from, to, status, label, id }. A place is the id of a country in countries, or { label, latitude, longitude }. A planned route is dotted and a done route is solid; planned is the default. With animated="assemble" on a dotted map, the dots of a planned route move along it and a done route stays still. Screen readers get the routes as a list. Elements accepts a property or a JSON attribute.'
     ),
     apiRow(
       'routeLabels',
@@ -3406,7 +3431,7 @@ const apiReferenceByComponent = {
       'animated',
       'boolean | "assemble"',
       'true',
-      'Enables motion. "assemble" gathers dots into the countries the first time a dotted map is seen and sends a ripple from each chosen country. Reduced motion shows the finished map.'
+      'Enables motion. "assemble" gathers dots into the countries the first time a dotted map is seen, sends a ripple from each chosen country and moves the dots of planned routes. Those keep moving, so add a MotionToggle to the page. Reduced motion shows the finished map.'
     ),
     apiRow(
       'onCountrySelect',
@@ -6134,6 +6159,41 @@ const apiReferenceByComponent = {
     ),
     apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
   ],
+  DotVeil: [
+    apiRow(
+      'children / default slot',
+      'content',
+      'required',
+      'The spoiler, code or answer to cover. The dots follow its text and pictures. It stays in the page source, so the veil hides it from view and does not protect it.'
+    ),
+    apiRow(
+      'label',
+      'string',
+      'required',
+      'Names what the veil covers, such as "the ending". The button then reads "Show the ending" or "Hide the ending".'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenDotVeilLabels>',
+      '"Show {label}", "Hide {label}"',
+      'Replaces the show and hide text of the button. {label} stands for the label. Elements uses show-label and hide-label.'
+    ),
+    apiRow(
+      'open',
+      'boolean',
+      'false',
+      'Shows the content. In Astro it is the starting state. In React it controls the veil. In Elements the attribute and property follow the button.'
+    ),
+    apiRow('defaultOpen', 'boolean', 'false', 'Shows the content from the start when open is not set.', ['react']),
+    apiRow(
+      'onOpenChange',
+      '(open: boolean) => void',
+      '-',
+      'Runs when the button, or a press on the dots, asks for a change. Update open from it. Astro and Elements emit ui:dot-veil-change.',
+      ['react']
+    ),
+    apiRow('tone', '"brand" | "accent" | "neutral"', '"neutral"', 'Chooses the theme color the dots use.')
+  ],
   DotStatus: [
     apiRow(
       'status',
@@ -6450,9 +6510,38 @@ const apiReferenceByComponent = {
     apiRow('locale', 'BCP 47 string', '"en"', 'Formats the numbers in the value text.')
   ],
   Rating: [
-    apiRow('value', 'number', '0', 'Sets the selected or displayed score.'),
+    apiRow(
+      'value',
+      'number',
+      '0',
+      'Sets the initial or displayed score. In React it controls the score; use defaultValue for an initial one.'
+    ),
+    apiRow('defaultValue', 'number (React)', '0', 'Sets the initial score when React does not control it.'),
+    apiRow(
+      'onValueChange',
+      '(value: number) => void (React)',
+      '-',
+      'Runs when someone selects a star. Astro and Elements dispatch a change event with detail.value instead.'
+    ),
     apiRow('max', 'number', '5', 'Sets the highest available score.'),
-    apiRow('readonly', 'boolean', 'false', 'Presents the rating without interactive score controls.')
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Submits the score with a form under this name. An empty rating submits nothing, and a form reset restores the initial score.'
+    ),
+    apiRow(
+      'readonly',
+      'boolean',
+      'false',
+      'Presents the score as an image. Its accessible name is "{value} out of {max}" unless you set aria-label.'
+    ),
+    apiRow(
+      'starLabel, star-label',
+      'string',
+      '"Rate {star} out of {max}"',
+      'Localizes the accessible name of each star. Use starLabel in Astro/React and star-label in Elements.'
+    )
   ],
   Timeline: [
     apiRow(
@@ -6578,6 +6667,12 @@ const apiReferenceByComponent = {
       '"{count} files selected"',
       'Localizes the multiple-file announcement. Use {count} for the count; Elements uses selected-files-label.'
     ),
+    apiRow(
+      'rejectedFilesLabel',
+      'string',
+      '"Files of other types were not added"',
+      'Localizes the message shown when a drop includes files that accept excludes. Elements uses rejected-files-label.'
+    ),
     apiRow('label', 'string', '"Choose a file"', 'Sets the visible upload action label.'),
     apiRow('hint', 'string', '-', 'Adds supporting file type or size guidance.'),
     apiRow(
@@ -6636,7 +6731,12 @@ const apiReferenceByComponent = {
       'Defines the mutually exclusive visible options.'
     ),
     apiRow('value, defaultValue', 'string', '-', 'Controls or initializes the selected value.'),
-    apiRow('name', 'string', '-', 'Sets the submitted form field name.'),
+    apiRow(
+      'name',
+      'string',
+      '"segmented"',
+      'Sets the submitted form field name. Give each control in a form its own name.'
+    ),
     apiRow(
       'visualSize / visual-size',
       '"default" | "sm" | "lg"',
@@ -6712,7 +6812,12 @@ const apiReferenceByComponent = {
       '"No items"',
       'Text shown in a list with no items. Pass a translated label for other locales.'
     ),
-    apiRow('name', 'string', '-', 'Sets the submitted values field name.'),
+    apiRow(
+      'name',
+      'string',
+      '-',
+      'Submits one value per selected item under this name. A form reset restores the initial arrangement.'
+    ),
     apiRow(
       'value, defaultValue, onValueChange',
       'React target key state',
@@ -6748,21 +6853,32 @@ const apiReferenceByComponent = {
     apiRow('name', 'string', '-', 'Sets the submitted field name.'),
     apiRow('placeholder', 'string', '"Select"', 'Sets the trigger text before a node is selected.'),
     apiRow(
-      'value, defaultValue, onValueChange',
-      'React string selection state',
-      'unselected',
-      'React supports controlled or uncontrolled node selection, keyboard navigation, and named form submission.'
+      'value',
+      'string',
+      '-',
+      'Sets the initial selection in Astro and controls it in React. A form reset restores the initial selection.'
+    ),
+    apiRow(
+      'defaultValue, onValueChange',
+      'string, (value: string) => void (React)',
+      '-',
+      'Sets the initial selection and reports changes in React.'
     ),
     apiRow(
       'disabled, treeData[].disabled',
-      'boolean (React)',
+      'boolean',
       'false',
       'Disables the control or a node and its descendants. Disabled controls do not submit a form value.'
     )
   ],
   Mentions: [
     apiRow('options', 'Array<string | { label, value }>', '[]', 'Defines the mention suggestions.'),
-    apiRow('trigger', 'string', '"@"', 'Sets the character that opens suggestions.'),
+    apiRow(
+      'trigger',
+      'string',
+      '"@"',
+      'Sets the text that opens suggestions. Names can use letters, digits, _ and - in any script. An @ inside an email address opens nothing.'
+    ),
     apiRow('name, placeholder', 'string', '-', 'Sets the native textarea field name and hint.'),
     apiRow('label', 'string', '"Mentions"', 'Provides the textarea accessible name.')
   ],
@@ -7132,6 +7248,12 @@ const apiReferenceByComponent = {
       'string, number',
       '-, 8',
       'Sets the fixed placeholder shown while hidden. The mask never reflects the length of the secret. Elements uses mask and mask-length.'
+    ),
+    apiRow(
+      'dots',
+      'boolean',
+      'false',
+      'Draws the mask as loose dots that clear when the value is revealed. They take the place of the mask characters, so mask and maskLength set their width and they say nothing about the length of the secret.'
     ),
     apiRow(
       'labels',
@@ -7947,6 +8069,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'Use Skeleton for page content that loads in ordinary requests, Progress when you can measure the task, and DotStatus for a small indicator. Always pass a label, because the dots alone say nothing to a screen reader.'
   },
+  DotVeil: {
+    when: 'Use to keep a spoiler, a quiz answer or a guest Wi-Fi password out of view until someone asks for it.',
+    distinction:
+      'It hides content from view and does not protect it, because the page contains it. Use SecretValue for a value that must not be in the page, Collapsible for extra detail that needs no cover, and DotSurface for content that is still loading.'
+  },
   DotStatus: {
     when: 'Use for a short task that ends in success or failure, such as saving, syncing or verifying, inside a button, a row or a card.',
     distinction:
@@ -7980,7 +8107,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   SecretValue: {
     when: 'Use to show a stored credential, PIN, or key that people reveal only when needed. Load the value on reveal so the page source never contains it; the hidden state removes it from the DOM and accessibility tree.',
     distinction:
-      'Use PasswordField when people enter a secret. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners.'
+      'Use PasswordField when people enter a secret, and DotVeil for page content that only needs to stay out of view. Embedding a server-rendered value with embedValue puts it in page source, and a revealed value is readable by page scripts, including ui:copy-success listeners. Set dots to draw the mask as loose dots.'
   },
   InlineEdit: {
     when: 'Use to change one value where people read it, such as a project name or description on a details page. Each save is its own change, and focus returns to Edit afterward.',
@@ -8738,6 +8865,16 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'Elements',
       text: 'Set the status and label attributes on lumen-dot-surface as your request changes. Its children stay in place.'
+    }
+  ],
+  DotVeil: [
+    {
+      framework: 'React',
+      text: 'DotVeil keeps its own state. Use defaultOpen for the starting state, or open with onOpenChange when your state decides.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Set label on lumen-dot-veil, and show-label or hide-label to replace the button text. Its children move inside the covered part, and the open attribute follows the button.'
     }
   ],
   MotionToggle: [
@@ -9874,6 +10011,12 @@ export const componentDocs: ComponentDoc[] = (
       'Feedback',
       'Scatters a card or panel into dots while it is pending and settles them into the finished content.',
       '<DotSurface status="pending" label="Adding your card"><Card>Lumen Pay •••• 4821</Card></DotSurface>'
+    ],
+    [
+      'DotVeil',
+      'Data display',
+      'Covers a spoiler, a code or an answer with loose dots until someone asks for it. It hides content from view and does not protect it.',
+      '<DotVeil label="the ending"><p>The butler did it.</p></DotVeil>'
     ],
     [
       'MotionToggle',

@@ -96,6 +96,9 @@ export const onScalarFormControlReady = (element: Element, ready: () => void): v
   else Reflect.set(element, controlState, [ready])
 }
 
+/** Tells an `aria-invalid` the element wrote from one the page wrote, also on a clone of the element. */
+const generatedInvalidAttribute = 'data-ui-generated-invalid'
+
 export class LumenScalarFormControlElement extends LumenElement {
   static formAssociated = true
   static nativeTagName: 'input' | 'select' | 'textarea' = 'input'
@@ -106,6 +109,11 @@ export class LumenScalarFormControlElement extends LumenElement {
   private eventController: AbortController | undefined
   private internals: ElementInternals | undefined
   private formDisabledState = false
+  /** The page's own `aria-invalid`, as last repeated on the native control. */
+  private repeatedInvalid: string | null = null
+  private validationObserver: MutationObserver | undefined
+  /** Whether someone finished an edit or a form checked the control. Until then it isn't an error yet. */
+  private validityChecked = false
 
   constructor() {
     super()
@@ -257,6 +265,10 @@ export class LumenScalarFormControlElement extends LumenElement {
     this.eventController?.abort()
 
     this.eventController = undefined
+
+    this.validationObserver?.disconnect()
+
+    this.validationObserver = undefined
   }
 
   override attributeChangedCallback(name: string, previousValue: string | null, value: string | null) {
@@ -313,6 +325,8 @@ export class LumenScalarFormControlElement extends LumenElement {
     if (this.control instanceof HTMLInputElement) {
       this.control.checked = this.defaultCheckedState
     }
+
+    this.validityChecked = false
 
     this.#syncFormState()
   }
@@ -403,6 +417,11 @@ export class LumenScalarFormControlElement extends LumenElement {
         event => {
           event.stopPropagation()
 
+          // Like `:user-invalid`, wait for `change`: a value someone is still typing isn't wrong yet.
+          if (eventName === 'change') this.validityChecked = true
+
+          this.#clearReturnedError(control)
+
           this.#syncFormState()
 
           this.dispatchEvent(new Event(eventName, { bubbles: true, composed: true }))
@@ -410,6 +429,54 @@ export class LumenScalarFormControlElement extends LumenElement {
         { signal: this.eventController.signal }
       )
     }
+
+    // `checkValidity()`, `reportValidity()` and a submission report a failed check with this event. The
+    // form attribute can put this element and its native control in different forms, so follow both.
+    for (const target of [control, this]) {
+      target.addEventListener(
+        'invalid',
+        () => {
+          this.validityChecked = true
+
+          this.#syncFormState()
+        },
+        { signal: this.eventController.signal }
+      )
+    }
+
+    this.validationObserver?.disconnect()
+
+    if (typeof MutationObserver === 'undefined') return
+
+    this.validationObserver = new MutationObserver(() => {
+      this.#followFormValidation(control)
+    })
+
+    this.validationObserver.observe(control, {
+      attributeFilter: ['aria-invalid', 'data-ui-validation-invalid'],
+      attributes: true
+    })
+  }
+
+  /** A form that validates the native control marks it there, and clears the mark once it is fixed. */
+  #followFormValidation(control: LumenScalarNativeControl): void {
+    if (control.dataset.uiValidationInvalid === 'true') this.validityChecked = true
+    else if (this.repeatedInvalid !== null && !control.hasAttribute('aria-invalid')) {
+      this.repeatedInvalid = null
+
+      this.removeAttribute('aria-invalid')
+    }
+
+    this.#syncInvalidState(control)
+  }
+
+  /** An error a submission returned for this element is about the value that was sent. */
+  #clearReturnedError(control: LumenScalarNativeControl): void {
+    if (this.dataset.uiValidationInvalid !== 'true' || !control.validity.valid) return
+
+    delete this.dataset.uiValidationInvalid
+
+    this.removeAttribute('aria-invalid')
   }
 
   #forwardControlAttributes(control: LumenScalarNativeControl): void {
@@ -470,11 +537,44 @@ export class LumenScalarFormControlElement extends LumenElement {
       }
     }
 
-    if (control.validity.valid) {
-      this.removeAttribute('aria-invalid')
-    } else {
+    this.#syncInvalidState(control)
+  }
+
+  /**
+   * Shows a failed check, or an error a form returned for the native control, on the element. An error
+   * the page marked itself stays as it is.
+   */
+  #syncInvalidState(control: LumenScalarNativeControl): void {
+    const returned = control.dataset.uiValidationInvalid === 'true'
+    const invalid = returned || (this.validityChecked && !control.validity.valid)
+    const generated = this.hasAttribute(generatedInvalidAttribute)
+
+    if (invalid && !generated && (this.getAttribute('aria-invalid') ?? 'false') === 'false') {
+      // Changing `aria-invalid` runs this method again, so mark whose value it is first.
+      this.setAttribute(generatedInvalidAttribute, '')
+
       this.setAttribute('aria-invalid', 'true')
+    } else if (!invalid && generated) {
+      this.removeAttribute(generatedInvalidAttribute)
+
+      this.removeAttribute('aria-invalid')
     }
+
+    this.#repeatPageInvalid(control)
+  }
+
+  /** Screen readers read the native control, so an error the page marks on the element is repeated there. */
+  #repeatPageInvalid(control: LumenScalarNativeControl): void {
+    if (control.dataset.uiValidationInvalid === 'true') return
+
+    const invalid = this.hasAttribute(generatedInvalidAttribute) ? null : this.getAttribute('aria-invalid')
+
+    if (invalid === this.repeatedInvalid) return
+
+    this.repeatedInvalid = invalid
+
+    if (invalid === null) control.removeAttribute('aria-invalid')
+    else control.setAttribute('aria-invalid', invalid)
   }
 
   #multipleValue(control: HTMLSelectElement): FormData | null {

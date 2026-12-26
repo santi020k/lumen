@@ -5,6 +5,7 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 use super::input_form::{FormSignals, use_form_signals};
+use super::number_field_host::has_flag;
 use crate::class::compose;
 use crate::hooks::use_unique_id;
 use crate::icons::{icon_svg, lucide};
@@ -99,6 +100,7 @@ pub fn PasswordField(props: PasswordFieldProps) -> Element {
         props.show_label
     };
     let (oninput, onchange) = (props.oninput, props.onchange);
+    let toggle_disabled = has_flag(&props.attributes, "disabled");
 
     rsx! {
         Field {
@@ -111,9 +113,13 @@ pub fn PasswordField(props: PasswordFieldProps) -> Element {
                 input {
                     aria_describedby: described_by,
                     aria_invalid,
+                    // Phone keyboards must not change what is typed while the password is visible.
+                    "autocapitalize": "none",
+                    "autocorrect": "off",
                     class: "ui-input",
                     id: control_id.clone(),
                     name: props.name,
+                    spellcheck: "false",
                     r#type: if visible { "text" } else { "password" },
                     onmounted: move |event| input.set(Some(event.data())),
                     oninput: move |event| {
@@ -133,6 +139,7 @@ pub fn PasswordField(props: PasswordFieldProps) -> Element {
                     aria_label: toggle_label,
                     aria_pressed: if visible { "true" } else { "false" },
                     "data-ui-password-toggle": "true",
+                    disabled: toggle_disabled,
                     size: ButtonSize::Icon,
                     variant: ButtonVariant::Ghost,
                     onclick: move |event: MouseEvent| {

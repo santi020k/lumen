@@ -316,6 +316,7 @@
     { "pattern": "animated profile or hero portrait", "components": ["AnimatedPortrait"] },
     { "pattern": "dotted lattice or particle background decoration", "components": ["DotField"] },
     { "pattern": "content drawn as scattered dots while it is being added or verified", "components": ["DotSurface"] },
+    { "pattern": "spoiler, code or answer covered with dots until it is opened", "components": ["DotVeil"] },
     { "pattern": "small dotted loader, check or cross", "components": ["DotStatus"] },
     { "pattern": "number, word or mark drawn in dots", "components": ["DotShape"] },
     { "pattern": "button that pauses page motion", "components": ["MotionToggle"] },

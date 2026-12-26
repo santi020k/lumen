@@ -12,9 +12,14 @@ published Lumen package.
   dots while work is pending and settles into it when it's ready, `DotStatus` is a small loader that
   settles into a check or a cross, `DotShape` draws a short text or an SVG mark, and `DotField` is a
   lattice for heroes. Dioxus Native shows their CSS, text or finished content.
+- Added `DotVeil`, which covers a spoiler, a code or an answer with loose dots until someone presses
+  the dots or its button. It hides content from view and doesn't protect it, because the content is
+  in the page.
+- `SecretValue` takes `dots` to draw its mask as loose dots that clear when the value is revealed.
 - Added `MotionToggle` and `use_motion_toggle`, which pause every Lumen animation on the page and
   remember the choice.
 - `WorldMap` takes `entrance: WorldMapEntrance::Assemble` to gather the dotted map from loose dots.
+  The dots of its planned routes drift toward their end and settle into a line once the trip is done.
 - `WorldMap` takes `routes` to draw lines between countries or coordinates: dotted while a trip is
   planned, solid once it's done, and listed for screen readers. `route_labels` translates their copy.
 - Added `SeatMap`, a plan of seats to choose from: rows, an arc around a stage, a cabin or round
@@ -37,11 +42,18 @@ published Lumen package.
   row. `ChoiceList` shows `CheckboxCard` or `RadioCard` choices as rows, `FormSection` titles a part
   of a form, and `FormActions` holds the status and the buttons.
 - `CheckboxCard` and `RadioCard` take the `Tile` and `Chip` variants.
+- `Rating` takes `name` to submit its score with a form and `star_label` to translate its stars.
 
 ### Changed
 
 - `QRCode` uses spare room for stronger error correction, so the pattern for the same value can
   differ from 7.0.0. A value that does not fit shows `error_label` when there are no children.
+- `Rating` is now one radio group with a single Tab stop, arrow keys, `Home` and `End`. A read-only
+  rating is exposed as an image named after its score, such as `4 out of 5`.
+- `Mentions` accepts letters, digits and marks of any script, plus hyphens, and no longer opens inside
+  an email address. An empty `trigger` never opens it.
+- `PasswordField` turns off automatic capitalization, correction and spell checking, and `disabled`
+  also disables its toggle.
 
 ### Fixed
 

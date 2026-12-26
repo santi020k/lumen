@@ -550,6 +550,12 @@ fn display_cases() -> Vec<(&'static str, Element)> {
     vec![
         ("rating-default", rsx! { Rating { value: 3.0 } }),
         (
+            "rating-form",
+            rsx! {
+                Rating { aria_label: "Score", name: "score", star_label: "{{star}}/{{max}}", value: 0.0 }
+            },
+        ),
+        (
             "rating-readonly",
             rsx! { Rating { class: "extra", max: 3, readonly: true, value: 2.0 } },
         ),

@@ -848,8 +848,9 @@ rsx! {
 }
 ```
 
-Typing the trigger followed by ASCII letters, digits, or underscores lists the options whose value
-starts with that text, ignoring case. `ArrowDown` and `ArrowUp` move through them (wrapping),
+Typing the trigger followed by letters, digits, underscores, or hyphens in any script lists the
+options whose value starts with that text, ignoring case. An `@` inside an email address opens
+nothing. `ArrowDown` and `ArrowUp` move through them (wrapping),
 `Home` and `End` jump to the ends, `Enter` (with or without Shift) or a click inserts
 `{trigger}{value} `, and `Escape`, `Tab`, blur, or a click outside closes the list.
 
@@ -984,7 +985,8 @@ rsx! {
 | `oninput`, `onchange`      | `EventHandler<FormEvent>` | none                               | Input events.                                |
 
 `class` goes on the `ui-field ui-password-field` wrapper and every other attribute (`value`,
-`autocomplete`, `required`) goes on the input, like lumen-react. The toggle switches the input
+`autocomplete`, `required`) goes on the input, like lumen-react. `disabled` also disables the toggle, and
+automatic capitalization, correction, and spell checking are off unless you set them. The toggle switches the input
 between `type="password"` and `type="text"` in Rust, so it works on every renderer, and keeps
 `aria-label` and `aria-pressed` in step. On web and desktop the click moves focus back to the input;
 on Dioxus Native, which never fires `onmounted`, the click keeps focus where it was. Label, hint,

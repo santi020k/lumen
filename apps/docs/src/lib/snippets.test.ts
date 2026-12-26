@@ -369,6 +369,13 @@ test("keeps Rating's own readonly prop while native fields take React's readOnly
   expect(code).toContain('<input readOnly />')
 })
 
+test('starts an editable React Rating from defaultValue', () => {
+  const code = buildSnippets('Rating', '<Rating value={3} max={5} />\n<Rating value={4} readonly />')[1]?.code
+
+  expect(code).toContain('<Rating defaultValue={3} max={5} />')
+  expect(code).toContain('<Rating value={4} readonly />')
+})
+
 test('maps the CopyButton copied and error slots to React content props', () => {
   const source = readFileSync(new URL('../examples/CopyButton.astro', import.meta.url), 'utf8')
   const code = buildSnippets('CopyButton', source)[1]?.code

@@ -1,5 +1,6 @@
 //! The scripts behind the dot components and the motion toggle: what each mounted root sends to
-//! a browser or webview, and that nothing keeps running after it unmounts.
+//! a browser or webview, and that nothing keeps running after it unmounts. `DotVeil` also keeps
+//! its state in Rust, so its presses are dispatched through the virtual DOM.
 // cspell:words Unsync
 
 mod support;
@@ -8,8 +9,19 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::task::{Context, Poll};
 
-use dioxus::core::NoOpMutations;
-use dioxus::document::{Document, Eval, EvalError, Evaluator};
+use dioxus::dioxus_core::{ElementId, Event, Mutation};
+use dioxus::document::{Document, Eval, EvalError, Evaluator, NoOpDocument};
+use dioxus::html::geometry::{ClientPoint, ElementPoint, PagePoint, ScreenPoint};
+use dioxus::html::input_data::{MouseButton, MouseButtonSet};
+use dioxus::html::point_interaction::{
+    InteractionElementOffset, InteractionLocation, ModifiersInteraction, PointerInteraction,
+};
+use dioxus::html::{
+    AnimationData, CancelData, ClipboardData, CompositionData, DragData, FocusData, FormData,
+    HasMouseData, HtmlEventConverter, ImageData, KeyboardData, MediaData, MountedData, MouseData,
+    PlatformEventData, PointerData, ResizeData, ScrollData, SelectionData, ToggleData, TouchData,
+    TransitionData, VisibleData, WheelData,
+};
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
 use serde_json::{Value, json};
@@ -75,9 +87,94 @@ impl Evaluator for Script {
     }
 }
 
+struct TestMouse;
+
+impl InteractionLocation for TestMouse {
+    fn client_coordinates(&self) -> ClientPoint {
+        ClientPoint::zero()
+    }
+
+    fn screen_coordinates(&self) -> ScreenPoint {
+        ScreenPoint::zero()
+    }
+
+    fn page_coordinates(&self) -> PagePoint {
+        PagePoint::zero()
+    }
+}
+
+impl InteractionElementOffset for TestMouse {
+    fn element_coordinates(&self) -> ElementPoint {
+        ElementPoint::zero()
+    }
+}
+
+impl ModifiersInteraction for TestMouse {
+    fn modifiers(&self) -> Modifiers {
+        Modifiers::empty()
+    }
+}
+
+impl PointerInteraction for TestMouse {
+    fn trigger_button(&self) -> Option<MouseButton> {
+        Some(MouseButton::Primary)
+    }
+
+    fn held_buttons(&self) -> MouseButtonSet {
+        MouseButtonSet::empty()
+    }
+}
+
+impl HasMouseData for TestMouse {
+    fn as_any(&self) -> &dyn std::any::Any {
+        self
+    }
+}
+
+/// Converts the test clicks, the only events these tests dispatch.
+struct ClickConverter;
+
+macro_rules! other_events {
+    ($($convert:ident: $data:ident),* $(,)?) => {
+        $(fn $convert(&self, _: &PlatformEventData) -> $data {
+            unreachable!("only clicks are dispatched")
+        })*
+    };
+}
+
+impl HtmlEventConverter for ClickConverter {
+    fn convert_mouse_data(&self, _: &PlatformEventData) -> MouseData {
+        MouseData::new(TestMouse)
+    }
+
+    other_events! {
+        convert_animation_data: AnimationData,
+        convert_cancel_data: CancelData,
+        convert_clipboard_data: ClipboardData,
+        convert_composition_data: CompositionData,
+        convert_drag_data: DragData,
+        convert_focus_data: FocusData,
+        convert_form_data: FormData,
+        convert_image_data: ImageData,
+        convert_keyboard_data: KeyboardData,
+        convert_media_data: MediaData,
+        convert_mounted_data: MountedData,
+        convert_pointer_data: PointerData,
+        convert_resize_data: ResizeData,
+        convert_scroll_data: ScrollData,
+        convert_selection_data: SelectionData,
+        convert_toggle_data: ToggleData,
+        convert_touch_data: TouchData,
+        convert_transition_data: TransitionData,
+        convert_visible_data: VisibleData,
+        convert_wheel_data: WheelData,
+    }
+}
+
 /// Mounts `app` in a browser that records its scripts. `step` drives the app's state.
 struct Page {
     dom: VirtualDom,
+    edits: Vec<Mutation>,
     scripts: Scripts,
     step: Signal<usize>,
 }
@@ -85,25 +182,78 @@ struct Page {
 impl Page {
     fn new(app: fn() -> Element, first_report: Option<Value>) -> Self {
         let scripts = Scripts::default();
-        let dom = VirtualDom::new(app);
-        let step = dom.in_scope(ScopeId::ROOT, || Signal::new(0_usize));
-        dom.provide_root_context(step);
-        dom.provide_root_context(Rc::new(Browser {
+        let browser = Browser {
             owner: UnsyncStorage::owner(),
             scripts: scripts.clone(),
             first_report,
-        }) as Rc<dyn Document>);
+        };
 
-        let mut page = Self { dom, scripts, step };
-        page.dom.rebuild_in_place();
+        Self::mount(app, Rc::new(browser), scripts)
+    }
+
+    /// Mounts `app` with a document that answers no script, as Dioxus Native does.
+    fn native(app: fn() -> Element) -> Self {
+        Self::mount(app, Rc::new(NoOpDocument), Scripts::default())
+    }
+
+    fn mount(app: fn() -> Element, document: Rc<dyn Document>, scripts: Scripts) -> Self {
+        dioxus::html::set_event_converter(Box::new(ClickConverter));
+
+        let mut dom = VirtualDom::new(app);
+        let step = dom.in_scope(ScopeId::ROOT, || Signal::new(0_usize));
+        dom.provide_root_context(step);
+        dom.provide_root_context(document);
+
+        let edits = dom.rebuild_to_vec().edits;
+        let mut page = Self {
+            dom,
+            edits,
+            scripts,
+            step,
+        };
         page.settle();
         page
     }
 
     fn settle(&mut self) {
         for _ in 0..64 {
-            self.dom.render_immediate(&mut NoOpMutations);
+            let mutations = self.dom.render_immediate_to_vec();
+            self.edits.extend(mutations.edits);
         }
+    }
+
+    /// The first element with an `aria-expanded` state, which is the button of a veil or a secret.
+    fn toggle(&self) -> ElementId {
+        self.edits
+            .iter()
+            .find_map(|edit| match edit {
+                Mutation::SetAttribute { name, id, .. } if *name == "aria-expanded" => Some(*id),
+                _ => None,
+            })
+            .expect("a button with aria-expanded")
+    }
+
+    /// The first element that listens to clicks and is not the button, which is a veil's frame.
+    fn frame(&self) -> ElementId {
+        let toggle = self.toggle();
+
+        self.edits
+            .iter()
+            .find_map(|edit| match edit {
+                Mutation::NewEventListener { name, id } if name == "click" && *id != toggle => {
+                    Some(*id)
+                }
+                _ => None,
+            })
+            .expect("a frame that listens to clicks")
+    }
+
+    fn click(&mut self, target: ElementId) {
+        let data: Rc<dyn std::any::Any> = Rc::new(PlatformEventData::new(Box::new(TestMouse)));
+        self.dom
+            .runtime()
+            .handle_event("click", Event::new(data, true), target);
+        self.settle();
     }
 
     fn go(&mut self, step: usize) {
@@ -148,6 +298,7 @@ fn dots() -> Element {
             DotField { id: "hero" }
             DotSurface { status, "Card" }
             DotShape { text: "Lumen" }
+            DotVeil { label: "the ending", "It was a dream." }
         }
     }
 }
@@ -156,9 +307,9 @@ fn dots() -> Element {
 fn each_root_binds_its_canvas_once_and_stops_it_on_unmount() {
     let mut page = Page::new(dots, None);
     let html = page.html();
-    let roots: Vec<String> = ["div", "div", "span"]
+    let roots: Vec<String> = ["div", "div", "span", "div"]
         .iter()
-        .zip(["dot-field", "dot-surface", "dot-shape"])
+        .zip(["dot-field", "dot-surface", "dot-shape", "dot-veil"])
         .map(|(tag, slot)| {
             opening_tags(&html, tag)
                 .iter()
@@ -169,7 +320,7 @@ fn each_root_binds_its_canvas_once_and_stops_it_on_unmount() {
         .collect();
     let bound: Vec<Vec<Value>> = roots
         .iter()
-        .zip(["field", "surface", "shape"])
+        .zip(["field", "surface", "shape", "veil"])
         .map(|(id, kind)| vec![json!([id, kind])])
         .collect();
 
@@ -228,6 +379,159 @@ fn a_map_only_runs_a_canvas_while_it_assembles() {
 
     page.go(2);
     assert!(page.html().contains(r#"data-animated="false""#));
+    assert!(!page.html().contains("data-ui-dots-root"));
+    assert_eq!(page.canvases()[0].last(), Some(&json!("stop")));
+}
+
+thread_local! {
+    static REQUESTS: RefCell<Vec<bool>> = const { RefCell::new(Vec::new()) };
+}
+
+fn request(open: bool) {
+    REQUESTS.with(|requests| requests.borrow_mut().push(open));
+}
+
+fn requests() -> Vec<bool> {
+    REQUESTS.with(|requests| requests.borrow().clone())
+}
+
+/// The state of a veil with the id `ending`, its `aria-expanded` value, and its button text.
+fn veil_state(page: &Page) -> (String, String, String) {
+    let html = page.html();
+    let (divs, buttons) = (opening_tags(&html, "div"), opening_tags(&html, "button"));
+
+    // The button names the content it controls, whether or not the dots cover it.
+    assert_eq!(
+        attribute(&buttons[0], "aria-controls").as_deref(),
+        Some("ending-content")
+    );
+    assert!(
+        divs.iter()
+            .any(|tag| attribute(tag, "id").as_deref() == Some("ending-content"))
+    );
+    assert!(html.contains("It was a dream."), "{html}");
+
+    let text = html
+        .split_once(r#"data-slot="dot-veil-toggle-label">"#)
+        .and_then(|(_, rest)| rest.split_once("</span>"))
+        .map(|(text, _)| text.to_string());
+
+    (
+        attribute(&divs[0], "data-state").unwrap_or_default(),
+        attribute(&buttons[0], "aria-expanded").unwrap_or_default(),
+        text.unwrap_or_default(),
+    )
+}
+
+fn covered() -> (String, String, String) {
+    ("closed".into(), "false".into(), "Show the ending".into())
+}
+
+fn uncovered() -> (String, String, String) {
+    ("open".into(), "true".into(), "Hide the ending".into())
+}
+
+fn spoiler() -> Element {
+    rsx! {
+        DotVeil { id: "ending", label: "the ending", on_open_change: request, "It was a dream." }
+    }
+}
+
+#[test]
+fn a_veil_opens_and_closes_from_its_button() {
+    let mut page = Page::new(spoiler, None);
+    let bound = page.canvases();
+    let toggle = page.toggle();
+    assert_eq!(veil_state(&page), covered());
+
+    page.click(toggle);
+    assert_eq!(veil_state(&page), uncovered());
+
+    page.click(toggle);
+    assert_eq!(veil_state(&page), covered());
+    assert_eq!(requests(), [true, false]);
+
+    // The running script reads the state from the root, so nothing starts again.
+    assert_eq!(bound.len(), 1);
+    assert_eq!(page.canvases(), bound);
+}
+
+#[test]
+fn a_controlled_veil_waits_for_its_owner() {
+    fn app() -> Element {
+        let step = use_context::<Signal<usize>>()();
+
+        rsx! {
+            DotVeil {
+                default_open: true,
+                id: "ending",
+                label: "the ending",
+                on_open_change: request,
+                open: step == 1,
+                "It was a dream."
+            }
+        }
+    }
+
+    let mut page = Page::new(app, None);
+    let toggle = page.toggle();
+
+    page.click(toggle);
+    assert_eq!(veil_state(&page), covered());
+    assert_eq!(requests(), [true]);
+
+    page.go(1);
+    assert_eq!(veil_state(&page), uncovered());
+
+    page.click(toggle);
+    assert_eq!(veil_state(&page), uncovered());
+    assert_eq!(requests(), [true, false]);
+}
+
+#[test]
+fn a_press_on_the_dots_opens_a_veil_once() {
+    // The script presses the button for the dots, so the frame leaves the press to it.
+    let mut page = Page::new(spoiler, None);
+    page.click(page.frame());
+    assert_eq!(veil_state(&page), covered());
+    assert_eq!(requests(), Vec::<bool>::new());
+
+    // Without a script the frame opens the veil itself, and never closes it.
+    let mut page = Page::native(spoiler);
+    for _ in 0..2 {
+        page.click(page.frame());
+        assert_eq!(veil_state(&page), uncovered());
+    }
+    assert_eq!(requests(), [true]);
+
+    page.click(page.toggle());
+    assert_eq!(veil_state(&page), covered());
+}
+
+#[test]
+fn a_secret_only_runs_a_canvas_with_dots() {
+    fn app() -> Element {
+        let step = use_context::<Signal<usize>>()();
+
+        rsx! {
+            SecretValue { dots: step == 0, label: "API key", value: "sk_test_123" }
+        }
+    }
+
+    let mut page = Page::new(app, None);
+    let bound = page.canvases();
+    assert!(page.html().contains(r#"data-mask="dots""#));
+    assert!(!page.html().contains("sk_test_123"));
+    assert_eq!(bound.len(), 1);
+    assert_eq!(bound[0][0][1], json!("secret"));
+
+    // The dots clear while the value shows, and the same script draws them again.
+    page.click(page.toggle());
+    assert!(page.html().contains("sk_test_123"));
+    assert_eq!(page.canvases(), bound);
+
+    page.go(1);
+    assert!(!page.html().contains("data-mask"));
     assert!(!page.html().contains("data-ui-dots-root"));
     assert_eq!(page.canvases()[0].last(), Some(&json!("stop")));
 }

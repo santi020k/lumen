@@ -1,7 +1,8 @@
-//! Gallery section: motion, brand, and decoration: `DotField`, `DotSurface`, `DotStatus`,
-//! `DotShape`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
-//! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`,
-//! `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
+//! Gallery section: motion, brand, and decoration: `DotField`, `DotSurface`, `DotVeil`,
+//! `DotStatus`, `DotShape`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`,
+//! `Marquee`, `Parallax`, `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`,
+//! `Backdrop`, `Graphic`, `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated
+//! `Particles`.
 
 use dioxus::prelude::*;
 use lumen_dioxus::prelude::*;
@@ -63,6 +64,10 @@ fn Dots() -> Element {
                 DotStatus { key: "{pattern.as_str()}", pattern, status }
             }
             Button { onclick: move |_| step += 1, "Next status" }
+        }
+
+        DotVeil { label: "the ending", style: "max-width: 260px;",
+            p { "The lighthouse keeper wrote every letter." }
         }
 
         div { style: ROW,

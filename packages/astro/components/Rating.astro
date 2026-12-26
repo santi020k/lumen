@@ -4,27 +4,52 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/rating.css'
 
-import { composeClassName } from '@santi020k/lumen-core'
+import { composeClassName, formatLumenRatingStarLabel, lumenRatingDefaults } from '@santi020k/lumen-core'
 
 import Icon from './Icon.astro'
 
 export interface Props extends HTMLAttributes<'div'> {
   value?: number
   max?: number
+  /** Submits the selected score under this name. */
+  name?: string
   readonly?: boolean
+  /** Names each star, with `{star}` and `{max}` placeholders. */
+  starLabel?: string
 }
 
-const { class: className, value = 0, max = 5, readonly = false, ...props } = Astro.props
+const {
+  'aria-label': ariaLabel,
+  class: className,
+  value = 0,
+  max = lumenRatingDefaults.max,
+  name,
+  readonly = false,
+  starLabel,
+  ...props
+} = Astro.props
 
+const checkedStar = Math.floor(value)
+// One tab stop: the selected star, or the first one while nothing is selected.
+const tabStop = Math.max(1, checkedStar)
 const stars = Array.from({ length: max }, (_, i) => i + 1)
+const getRadioProps = (star: number) =>
+  ({
+    'aria-checked': star === checkedStar ? 'true' : 'false',
+    role: 'radio',
+    tabindex: star === tabStop ? 0 : -1
+  }) as const
+const readonlyLabel = readonly && !props['aria-labelledby'] ? `${value} out of ${max}` : undefined
 ---
 
 <lumen-rating
+  aria-label={ariaLabel ?? readonlyLabel}
   class={composeClassName('ui-rating', readonly && 'ui-rating--readonly', className)}
   data-ui-rating
   data-value={value}
   data-max={max}
   data-readonly={readonly ? 'true' : 'false'}
+  role={readonly ? 'img' : 'radiogroup'}
   {...props}
 >
   {stars.map(star => (
@@ -33,9 +58,11 @@ const stars = Array.from({ length: max }, (_, i) => i + 1)
       class="ui-rating__star"
       data-active={star <= value ? 'true' : 'false'}
       disabled={readonly}
-      aria-label={`Rate ${star} out of ${max}`}
+      aria-label={formatLumenRatingStarLabel(starLabel, star, max)}
+      {...(readonly ? {} : getRadioProps(star))}
     >
       <Icon name="star" />
     </button>
   ))}
+  {name && <input data-ui-rating-input disabled={value <= 0} name={name} type="hidden" value={value} />}
 </lumen-rating>

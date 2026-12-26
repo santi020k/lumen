@@ -706,6 +706,7 @@ rsx! {
 | `copy`                | `bool`                                    | `true`  | Copy action while revealed.                                       |
 | `auto_hide_after`     | `Option<f64>`                             | none    | Milliseconds before hiding again.                                 |
 | `mask`, `mask_length` | `Option<String>`, `Option<u32>`           | 8 dots  | Fixed mask that does not reveal the length.                       |
+| `dots`                | `bool`                                    | `false` | Draws the mask as loose dots that clear on reveal.                |
 | `labels`              | `SecretValueLabels`                       | English | Action and status text.                                           |
 | `on_load_error`       | `Option<EventHandler<String>>`            | none    | Receives load errors; Lumen never logs them.                      |
 | `on_state_change`     | `Option<EventHandler<SecretValueState>>`  | none    | Hidden, loading, revealed, or error.                              |
@@ -721,6 +722,9 @@ rsx! {
     }
 }
 ```
+
+`dots` covers the mask characters, so the dots say nothing about the value or its length. They need
+a browser or webview; Dioxus Native shows the characters.
 
 While hidden, the value is not in the markup. Retry returns focus to the toggle on the web and
 desktop; when an automatic hide removes the copy action, focus is not moved.
