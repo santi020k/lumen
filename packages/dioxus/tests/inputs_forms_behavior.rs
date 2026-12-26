@@ -1230,6 +1230,47 @@ fn an_implicit_select_default_is_reported_without_changing_the_markup() {
     assert_eq!(take_log(), ["free"]);
 }
 
+/// Holds state the form can't see, so only a remount can clear it.
+#[component]
+fn LocalTally() -> Element {
+    let mut taps = use_signal(|| 0_u32);
+
+    rsx! {
+        button {
+            r#type: "button",
+            "data-test": test_id("tally"),
+            onclick: move |_| taps += 1,
+            "{taps}"
+        }
+    }
+}
+
+fn remount_app() -> Element {
+    rsx! {
+        Form {
+            validate: move |_: FormValues| FormErrors::default(),
+            LocalTally {}
+        }
+    }
+}
+
+#[test]
+fn a_managed_reset_remounts_the_content_every_time() {
+    let mut harness = Harness::new(remount_app);
+    let form = harness.find("onreset", None);
+
+    for _ in 0..2 {
+        let tally = harness.find("onclick", Some(("data-test", "tally")));
+
+        harness.click(tally);
+        harness.click(tally);
+        assert_eq!(text_after(&harness.html(), "data-test", "tally"), "2");
+
+        harness.form_event(form, "reset");
+        assert_eq!(text_after(&harness.html(), "data-test", "tally"), "0");
+    }
+}
+
 fn picker_app() -> Element {
     let mut plan = use_signal(|| None::<String>);
     rsx! {
