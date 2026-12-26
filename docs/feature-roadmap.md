@@ -119,17 +119,20 @@ person. See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#se
 
 - **P1: Finish the 7.1 dots.** `DotVeil`, which covers a spoiler, a Wi-Fi code or an answer with
   loose dots until someone asks for it, and dots that move along a `WorldMap` route.
-- **P1: Finish the 7.1 docs assets.** Build the docs to refresh the social images, and record visual
-  baselines for the six new component pages.
+- **P1: Finish the 7.1 docs assets.** Build the docs to add the social image and the catalog
+  thumbnail of `SeatMap`, and record visual baselines for the six new component pages.
 - **P1: Measure the dots on phones.** Record frame times for `DotField density="high"`, a
   full-width `DotSurface` and an assembling map on a mid-range Android phone and an older iPhone.
   Lower the dot limits if a frame takes longer than 8 ms.
 - **P1: Check the status announcements.** With VoiceOver, NVDA and TalkBack, confirm that a
   `DotSurface` says each `label` once and that its pending content can't be reached.
+- **P1: Check `SeatMap` on devices.** Choose, refuse and reset seats with VoiceOver, NVDA and
+  TalkBack, in Firefox, on a phone, and in the Dioxus desktop and Native galleries. So far it was
+  tested in Chromium and WebKit, and the Dioxus port only in headless tests.
 - **P2: Migrate the first consumers.** Two sibling sites stretch `Particles` behind a hero with
   classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
-- **P2: Figma designs.** Add `DotField`, `DotSurface`, `DotStatus`, `DotShape` and `MotionToggle`
-  to the Lumen UI Library, record their keys and mark the Particles asset as deprecated.
+- **P2: Figma designs.** Add `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle` and
+  `SeatMap` to the Lumen UI Library, record their keys and mark the Particles asset as deprecated.
 - **P2: More dot components.** `DotProgress` for a known share, `DotImage` for a photo that resolves
   from dots, and `DotChart` for unit charts beyond the places that `SeatMap capacity` draws. Each
   needs a consumer that would use it, under the
@@ -194,9 +197,9 @@ catalog, six bundled font families, paired named palettes, and generated example
 - **P2: Publish the scheduled blog drafts.** Four posts in `apps/docs/src/data/blog.ts` are drafts
   planned for 2026-12-10, 2027-01-14, 2027-02-11, and 2027-03-11. Before removing each `draft`
   flag, confirm the Lumen 6 packages, Figma library, and plugin claims match what has shipped, and
-  that every linked route is live. Known gaps: "Six themes, one set of roles" leaves out Aura,
-  the seventh named theme, and its cover and `coverAlt` still show the retired Field and Clay
-  themes. "From Figma to code without a second palette" lists Field, Clay and Kinjar as Figma modes.
+  that every linked route is live. Known gap: the light cover of
+  `six-themes-one-set-of-roles` still says "Six themes" and shows the retired Field and Clay themes,
+  while the post now covers eight. Redraw the cover, check the dark one, then update `coverAlt`.
 
 ### Rust and Dioxus
 
@@ -227,6 +230,11 @@ Renderer-independent number localization is included in the
 
 Carried from the [native consumer backlog](archive/native-consumer-backlog-v4.md). Items marked
 Recipe need examples and interaction tests, not a new primitive.
+
+- **P2: Localize the Compose carousel labels.** `LumenCarouselLabels` keeps English defaults because a
+  plain data class can't read string resources. Give `LumenCarousel` localized defaults without
+  breaking the published constructor. Tooltip, TreeSelect, Cascader, Popover, Accordion, Workflow,
+  Chart and Content also hard-code "Expanded" and "Collapsed".
 
 #### Final native acceptance for 7.0.0
 

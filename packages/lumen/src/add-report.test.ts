@@ -721,6 +721,16 @@ describe.skipIf(!existsSync(distCliPath))('lumen CLI', () => {
     expect(await listFiles(cwd)).toEqual(['registry.json'])
   }, 30_000)
 
+  test('keeps stdout empty when show --json does not know the name', async () => {
+    const failure = execFileAsync(process.execPath, [binPath, 'show', 'not-a-recipe', '--json'])
+
+    await expect(failure).rejects.toMatchObject({
+      code: 1,
+      stderr: 'Unknown Lumen registry item: not-a-recipe\n',
+      stdout: ''
+    })
+  }, 30_000)
+
   test('lists React recipes as text and JSON and rejects an unknown filter', async () => {
     const text = await execFileAsync(process.execPath, [binPath, 'list', 'recipes', '--target', 'react'])
 

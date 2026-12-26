@@ -20,6 +20,7 @@ import {
   resolveLumenControlBorderWidth,
   resolveLumenFontFamilyStyle
 } from './recipes.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
 import {
   lumenSegmentDisabledOpacity,
   resolveLumenCheckboxBox,
@@ -494,6 +495,8 @@ export const LumenTabs = ({
   const tabLayoutsRef = useRef(new Map<number, { width: number; x: number }>())
   const tabListRef = useRef<ComponentRef<typeof ScrollView>>(null)
   const viewportWidthRef = useRef(0)
+  const reducedMotion = useLumenReducedMotion()
+  const reducedMotionRef = useRef(reducedMotion)
 
   const scrollTabIntoView = useCallback((index: number, animated: boolean): void => {
     const layout = tabLayoutsRef.current.get(index)
@@ -505,10 +508,15 @@ export const LumenTabs = ({
     tabListRef.current?.scrollTo({ animated, x: Math.max(0, centeredOffset) })
   }, [])
 
+  // Read through a ref so a changed preference doesn't scroll back to the selected tab.
+  useEffect(() => {
+    reducedMotionRef.current = reducedMotion
+  }, [reducedMotion])
+
   useEffect(() => {
     if (selectedIndex < 0) return
 
-    scrollTabIntoView(selectedIndex, true)
+    scrollTabIntoView(selectedIndex, !reducedMotionRef.current)
 
     if (pendingFocusValueRef.current === value) {
       tabInstancesRef.current[selectedIndex]?.focus()

@@ -7008,6 +7008,9 @@ const createDataTableFoldedMeta = (
   return meta
 }
 
+/** Milliseconds an empty status stays mounted before its first text, so Safari registers the region. */
+const dataTableStatusDelay = 100
+
 class LumenDataTableBehaviorElement extends LumenElement {
   static override config = {
     ...elementConfigs.DataTable,
@@ -7031,7 +7034,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
   #columns: readonly LumenDataTableColumn[] | undefined
   #rows: readonly LumenDataTableRow[] | undefined
   #status: HTMLSpanElement | undefined
-  #statusPending = false
+  #statusTimer: ReturnType<typeof globalThis.setTimeout> | undefined
   readonly #stickyRegion = new Map<StickyRegionAttribute, string>()
   #syncingRegion = false
 
@@ -7226,14 +7229,14 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     // Coalesce row, label and loading changes made while the host is connecting.
     // The first text mutation should describe only the load that is still active.
-    if (this.#statusPending) return
+    // A microtask runs before Safari exposes the empty region, so VoiceOver would skip its text.
+    if (this.#statusTimer !== undefined) return
     if (inserted || connecting) {
       if (status.textContent) status.textContent = ''
-      this.#statusPending = true
-      queueMicrotask(() => {
-        this.#statusPending = false
+      this.#statusTimer = globalThis.setTimeout(() => {
+        this.#statusTimer = undefined
         if (this.isConnected && status.parentNode === this) this.#writeStatus(status)
-      })
+      }, dataTableStatusDelay)
     } else this.#writeStatus(status)
   }
 
@@ -7303,6 +7306,10 @@ class LumenDataTableBehaviorElement extends LumenElement {
     this.abortController?.abort()
 
     this.abortController = undefined
+
+    globalThis.clearTimeout(this.#statusTimer)
+
+    this.#statusTimer = undefined
   }
 
   /** A sticky header makes the root a focusable, named region, as on `<lumen-table>`. */

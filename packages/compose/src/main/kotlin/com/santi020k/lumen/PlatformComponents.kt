@@ -57,6 +57,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -246,7 +247,7 @@ fun <Value> LumenNavigationBar(
     onValueChange: (Value) -> Unit,
     modifier: Modifier = Modifier,
     onReselect: ((Value) -> Unit)? = null,
-    accessibilityLabel: String = "Primary navigation",
+    accessibilityLabel: String = stringResource(R.string.lumen_primary_navigation),
     scrollState: LumenNavigationBarScrollState? = null
 ) {
     val colors = LocalLumenTheme.current.colors
@@ -393,6 +394,7 @@ fun <Value> LumenAdaptiveNavigationScaffold(
         NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfoV2())
     )
     val railScroll = rememberScrollState()
+    val navigationLabel = stringResource(R.string.lumen_primary_navigation)
     val navigationItems: NavigationSuiteScope.() -> Unit = {
         items.forEach { navigationItem ->
             val selected = navigationItem.value == selectedValue
@@ -435,7 +437,7 @@ fun <Value> LumenAdaptiveNavigationScaffold(
                             .fillMaxHeight()
                             .windowInsetsPadding(NavigationRailDefaults.windowInsets)
                             .verticalScroll(railScroll)
-                    } else Modifier).semantics { contentDescription = "Primary navigation" },
+                    } else Modifier).semantics { contentDescription = navigationLabel },
                     content = navigationItems
                 )
             }

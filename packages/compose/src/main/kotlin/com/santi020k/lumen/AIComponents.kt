@@ -80,6 +80,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -243,7 +244,7 @@ private fun MessageAvatar(avatar: @Composable () -> Unit) {
 fun LumenStreamMessage(
     statusLabel: String,
     modifier: Modifier = Modifier,
-    label: String = "Assistant",
+    label: String = stringResource(R.string.lumen_assistant),
     status: LumenStreamStatus = LumenStreamStatus.Idle,
     actions: (@Composable () -> Unit)? = null,
     sources: (@Composable () -> Unit)? = null,
@@ -384,9 +385,9 @@ fun LumenPromptComposer(
     onValueChange: (String) -> Unit,
     onSubmit: (String) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Message",
-    sendLabel: String = "Send",
-    stopLabel: String = "Stop",
+    label: String = stringResource(R.string.lumen_message),
+    sendLabel: String = stringResource(R.string.lumen_send),
+    stopLabel: String = stringResource(R.string.lumen_stop),
     maxLength: Int = LumenPromptDefaultLimit,
     enabled: Boolean = true,
     pending: Boolean = false,
@@ -539,8 +540,8 @@ fun LumenReasoning(
     collapseOnComplete: Boolean = true,
     expanded: Boolean? = null,
     onExpandedChange: ((Boolean) -> Unit)? = null,
-    expandedLabel: String = "Expanded",
-    collapsedLabel: String = "Collapsed",
+    expandedLabel: String = stringResource(R.string.lumen_expanded),
+    collapsedLabel: String = stringResource(R.string.lumen_collapsed),
     content: @Composable () -> Unit
 ) {
     val colors = LocalLumenTheme.current.colors
@@ -714,18 +715,18 @@ private enum class CopyFeedback { Idle, Copied, Failed }
 fun LumenMessageActions(
     messageId: String,
     modifier: Modifier = Modifier,
-    label: String = "Message actions",
+    label: String = stringResource(R.string.lumen_message_actions),
     copyValue: String? = null,
-    copyLabel: String = "Copy",
-    copiedLabel: String = "Copied",
-    copyErrorLabel: String = "Could not copy",
+    copyLabel: String = stringResource(R.string.lumen_copy),
+    copiedLabel: String = stringResource(R.string.lumen_copied),
+    copyErrorLabel: String = stringResource(R.string.lumen_copy_failed),
     onCopy: ((messageId: String, value: String) -> Unit)? = null,
     retry: Boolean = false,
-    retryLabel: String = "Retry",
+    retryLabel: String = stringResource(R.string.lumen_retry),
     onRetry: (messageId: String) -> Unit = {},
     showFeedback: Boolean = true,
-    positiveLabel: String = "Good response",
-    negativeLabel: String = "Bad response",
+    positiveLabel: String = stringResource(R.string.lumen_good_response),
+    negativeLabel: String = stringResource(R.string.lumen_bad_response),
     feedback: LumenMessageFeedback? = null,
     onFeedback: (messageId: String, feedback: LumenMessageFeedback?) -> Unit = { _, _ -> },
     enabled: Boolean = true,
@@ -733,11 +734,12 @@ fun LumenMessageActions(
 ) {
     val disabled = !enabled
     val inactive = isLumenMessageActionsInactive(disabled, messageId)
-    var copyFeedback by remember { mutableStateOf(CopyFeedback.Idle) }
-    var copyAttempt by remember { mutableIntStateOf(0) }
+    // A toolbar can stay in place while its message changes; the copy result belongs to one message.
+    var copyFeedback by remember(messageId) { mutableStateOf(CopyFeedback.Idle) }
+    var copyAttempt by remember(messageId) { mutableIntStateOf(0) }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    LaunchedEffect(copyAttempt) {
+    LaunchedEffect(messageId, copyAttempt) {
         if (copyFeedback != CopyFeedback.Idle) {
             delay(LumenCopyFeedbackMillis)
             copyFeedback = CopyFeedback.Idle
@@ -841,7 +843,7 @@ fun LumenPromptSuggestions(
     suggestions: List<LumenPromptSuggestion>,
     onSuggestionSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Suggested prompts",
+    label: String = stringResource(R.string.lumen_suggested_prompts),
     enabled: Boolean = true,
     content: (@Composable () -> Unit)? = null
 ) {
@@ -916,8 +918,8 @@ fun LumenToolActivity(
     status: LumenToolStatus = LumenToolStatus.Queued,
     expanded: Boolean? = null,
     onExpandedChange: ((Boolean) -> Unit)? = null,
-    expandedLabel: String = "Expanded",
-    collapsedLabel: String = "Collapsed",
+    expandedLabel: String = stringResource(R.string.lumen_expanded),
+    collapsedLabel: String = stringResource(R.string.lumen_collapsed),
     content: (@Composable () -> Unit)? = null
 ) {
     val theme = LocalLumenTheme.current
@@ -1014,8 +1016,8 @@ fun LumenApprovalCard(
     onResponse: (requestId: String, response: LumenApprovalResponse) -> Unit,
     modifier: Modifier = Modifier,
     status: LumenApprovalStatus = LumenApprovalStatus.Pending,
-    approveLabel: String = "Approve",
-    rejectLabel: String = "Reject",
+    approveLabel: String = stringResource(R.string.lumen_approve),
+    rejectLabel: String = stringResource(R.string.lumen_reject),
     enabled: Boolean = true,
     content: (@Composable () -> Unit)? = null
 ) {

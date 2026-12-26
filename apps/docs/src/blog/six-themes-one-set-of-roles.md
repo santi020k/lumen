@@ -1,4 +1,4 @@
-Paper, Luminous, Voltage, Signal, Studio and Classic are Lumen 6's six named themes, and they look nothing alike on purpose. Every one of them is built from the same seventeen semantic roles, so a component never needs to know which theme it is in. This post covers where the themes are stored, what each one changes and how they stay readable in light and dark.
+Paper, Luminous, Voltage, Signal, Studio, Classic, Mono and Aura are Lumen's eight named themes, and they look nothing alike on purpose. Every one of them is built from the same seventeen semantic roles, so a component never needs to know which theme it is in. This post covers where the themes are stored, what each one changes and how they stay readable in light and dark.
 
 ## Roles, not colors
 
@@ -30,9 +30,9 @@ The themes live in the canonical token document, `tokens/lumen.tokens.json`, und
 
 `pnpm run generate:platform-tokens` reads that extension and writes the generated blocks in `packages/lumen/styles/themes/<name>.css`, the SwiftUI `LumenNamedTheme` definitions, the Compose `LumenNamedThemes` object and the React Native theme entries. The generator rejects an unknown theme name, a color that isn't an opaque HSL value, an invalid radius, a font missing from the catalog, or a heading weight outside that font's range. A check mode fails when a generated file has drifted from the source.
 
-Paper arrived in Lumen 5. Luminous, Voltage and Signal are new in Lumen 6, Studio returns as a full product theme instead of a color-only preset, and Classic keeps the Lumen 5 default look as an opt-in theme. All six follow the same rules.
+Paper arrived in Lumen 5. Luminous, Voltage and Signal are new in Lumen 6, Studio returns as a full product theme instead of a color-only preset, and Classic keeps the Lumen 5 default look as an opt-in theme. Aura and Mono complete the set. All eight follow the same rules.
 
-## Six characters
+## Eight characters
 
 **Paper** is for reading: warm ivory surfaces, a burgundy action color and nearly square corners of about 3.5px. Headings in Prose and Typography, card titles and dialog titles switch to a serif stack. Tabs lose their filled track and mark the selected tab with an underline, so the text leads. Dark mode moves to espresso surfaces with a rose action.
 
@@ -46,19 +46,23 @@ Paper arrived in Lumen 5. Luminous, Voltage and Signal are new in Lumen 6, Studi
 
 **Classic** is the Lumen 5 default, kept as an opt-in theme: warm paper neutrals, deep teal actions, Montserrat headings at weight 700 and 6/10/12px corners.
 
+**Mono** sets the interface in JetBrains Mono: gray surfaces, near-black primary actions, a teal brand for selection, square corners, flat cards and compact controls that keep 44px targets on coarse pointers.
+
+**Aura** is the lit one: a faintly violet canvas, a violet-to-blue gradient on filled brand surfaces, a coral accent, Geist headings at weight 600, 8/12/20px corners and a brand-tinted glow for elevation.
+
 The brand guidelines treat three of these as starting points for whole screens: Voltage or the default for product work, Paper for editorial pages and Signal for expressive surfaces. They are directions, not additional theme names.
 
 ## Type and shape
 
-After color, typography is the most visible way a theme changes character, and it is also where a theme most easily leaks into its surroundings. Lumen keeps fonts in a separate catalog, `fonts/lumen.fonts.json`. It lists Inter, Manrope, Bricolage Grotesque and Montserrat, each under the SIL Open Font License and each with SHA-256 checksums for its variable font and its latin and latin-ext WOFF2 subsets. A theme refers to a font by catalog id, never by file path.
+After color, typography is the most visible way a theme changes character, and it is also where a theme most easily leaks into its surroundings. Lumen keeps fonts in a separate catalog, `fonts/lumen.fonts.json`. It lists Inter, Manrope, Bricolage Grotesque, Montserrat, Geist and JetBrains Mono, each under the SIL Open Font License and each with SHA-256 checksums for its variable font and its latin and latin-ext WOFF2 subsets. A theme refers to a font by catalog id, never by file path.
 
 On the web, each themed stylesheet declares its face under a private family name such as `Lumen Manrope`, with `font-display: swap`. An app that already loads Manrope keeps its own copy, and the browser fetches a theme's font only when text in that theme renders. SwiftUI and Compose bundle the same variable fonts. React Native ships the files and leaves registration to the host app; until then, and on Android without registered static weights, text uses the system font.
 
-Shape follows the same pattern. Control shape (rounded or pill), elevation (soft, ring or offset), border width and density each accept a short list of values that the generator validates. When you nest another preset inside Luminous, Voltage or Signal, the nested section starts again from the foundation font, borders, shadows and density instead of inheriting half of its parent's personality.
+Shape follows the same pattern. Control shape (rounded or pill), elevation (soft, ring, offset or glow), border width and density each accept a short list of values that the generator validates. When you nest another preset inside Luminous, Voltage or Signal, the nested section starts again from the foundation font, borders, shadows and density instead of inheriting half of its parent's personality.
 
 ## Contrast in both schemes
 
-Each theme defines its own dark palette; none is an automatic inversion. Some decisions only make sense in the dark. Five of the six switch `on-brand` to a dark label in dark mode, because their dark actions are lighter fills; Classic keeps the white label Lumen 5 used. Signal draws its offset shadows in the `line` color, so the same graphic edge becomes a pale offset on charcoal.
+Each theme defines its own dark palette; none is an automatic inversion. Some decisions only make sense in the dark. Seven of the eight switch `on-brand` to a dark label in dark mode, because their dark actions are lighter fills; Classic keeps the white label Lumen 5 used. Signal draws its offset shadows in the `line` color, so the same graphic edge becomes a pale offset on charcoal.
 
 `scripts/named-themes.test.mjs` checks every named theme in both schemes. It requires 4.5:1 for `ink` on `canvas`, `surface` and `surface-muted`, for `ink-soft` and `ink-muted` on `surface`, for the labels on brand, danger and success fills, and for success, warning and danger text on `surface`. It measures the 8-bit hex values the native adapters receive rather than the HSL source, so rounding can't push a pair below the threshold.
 
