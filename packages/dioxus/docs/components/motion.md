@@ -234,6 +234,7 @@ rsx! {
 Reveals updated content through an expanding pattern of dots. Keep the wrapper mounted while changing its children. Use MotionGroup for list reordering.
 
 - `phase` Change this key to reveal the current content. Text and child changes also trigger a reveal.
+- `liquid` Reveals through the liquid effect instead of the dot pattern and sets `data-ui-liquid="true"`. Off by default. Dioxus Native shows the content without a canvas either way.
 
 ```rust
 rsx! {

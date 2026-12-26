@@ -482,6 +482,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'liquid-button',
+    selector: 'button[data-ui-liquid-button]',
+    load: () => import('./controllers/liquid-button.js').then(m => m.runtimeController)
+  },
+  {
     name: 'tab-indicator',
     selector: '[data-ui-tab-indicator]',
     load: () =>

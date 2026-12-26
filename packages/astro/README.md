@@ -1908,6 +1908,10 @@ document adoption to register destination reset delegation without duplicate inp
 
 ## Visual interactions and product blocks
 
+Pass `liquid` to `Button`, `Tabs`, `Progress` or `DotTransition` for press waves, a stretching
+selection underline, a rising water level or a flowing reveal. Mount `UIPrimitives` once.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
+
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
 Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to opt into native

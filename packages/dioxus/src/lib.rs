@@ -50,6 +50,7 @@ mod button;
 mod class;
 mod feedback;
 mod form;
+mod liquid;
 mod number;
 mod surface;
 mod tabs;

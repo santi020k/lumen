@@ -169,6 +169,10 @@
       "types": "./dist/dots.d.ts",
       "import": "./dist/dots.js"
     },
+    "./liquid-button": {
+      "types": "./dist/liquid-button.d.ts",
+      "import": "./dist/liquid-button.js"
+    },
     "./motion-intensity": {
       "types": "./dist/motion-intensity.d.ts",
       "import": "./dist/motion-intensity.js"

@@ -19,7 +19,7 @@
       "BarChart": "3d3545c9c5272fcd8c6022aec3b3e0db55890f97ae22406d9beed44f7d75dfde",
       "Breadcrumb": "05d0dbd86e5248bef8210e64ffed0b7f2f026fc90f0438fc53a1de5674c2e60d",
       "Bubble": "396ce7a13b2aeff530c374235693e81de1cc654e4a9e13902daf9bd3142de625",
-      "Button": "65e32e6be8da65b4e88ee7464c115c0f95858678cb6f6ef4f2c9e55afc22f1d6",
+      "Button": "344b67d1f2591442d98193748f1d88eac41c033ba3b8802104add1644877d3a7",
       "ButtonGroup": "bd4ac2db88ba628f0dc0a077692b3b506895b5d6d279614933485b7ba800e29c",
       "Calendar": "e3708b05bdf69605c2f329a146cfe82f864f76b96ce625ee7a71c48d0f4dcb05",
       "Callout": "f7c2ace32f1dcf29a220074e0d2a2e9ccc9b7a06333b328101028c9fe17249f9",
@@ -53,7 +53,7 @@
       "DialogTitle": "d6242bb3799102fdc8455f7fa8deffe24a37f9d4a1e8982e087ad26e38ca2b1a",
       "DialogBody": "925980a6d722285a601a4c793865176e18accddb89de9b3399d7367d244685b8",
       "DialogFooter": "6cede4fe3ee009589efbbb80d551c6dd53c9f39fb2994c3491a973a9df7c694f",
-      "DialogClose": "9c80275d7f89b601e7708e991dc18f591be30d16ca8b588a8f8e2ee77890c655",
+      "DialogClose": "c1698f052963de9e8a6b39566c6fce58b5a90828360c3c5c31f8fcc3ea44ec5e",
       "DialogForm": "7611ff1bfbd500e262b87d6222ac2947e7ccdd47a01e1e66754a4302128f9fbe",
       "Direction": "04f50df986d48050886b69f6645fcd322a7012a51f1837c5b66675bfd16540b0",
       "Drawer": "a04ffd16819cda973b74d335d5bc7adcc21aa5742d245e75fe530977b0e59e7c",
@@ -78,7 +78,7 @@
       "DeviceFrame": "94df7c81c718f2e3b741e56fc8caecc3bffc3148ebb0801fddb13ccefa91a480",
       "ImageComparison": "466dc83a485ecc3eaca523b40333e4a768a8d878adc895b55949c8ac0246a339",
       "MediaViewport": "fe2284a4e2b1aa3963666dc5277a0fea6b2178c833421b1d420a364a2d5331a9",
-      "MediaThumbnail": "676d10e1a77fa5b1b3754011308f6e6f629a8b465bbe94aa2f350dec9f2f989a",
+      "MediaThumbnail": "da9dc4390563df5900bb14e10eec3e3959c0349eaae18c175843c20dc413635d",
       "MediaFilmstrip": "60143309a77984ffef23ccc5e5ff6878dcce7f893e65c99e952b4204f31d31d8",
       "Illustration": "8cd8eb049826978649039dd611fcb1bcfa62f2f6ac7aa90d65f1e0289290f2b5",
       "InlineEdit": "f383f53851d4a2d6008868c9d4fd47fbda6d5531074d704480cd4b5b8c5d43ff",
@@ -111,8 +111,8 @@
       "PhoneInput": "e64ee10c1ef8a457777ac6d113812f635d6b372deea79f2585394a580992ec75",
       "PieChart": "3a8c18d4d3a7bf95a540495b1e9744903f32f7db517b23aa083d2243e1ce5389",
       "Pill": "08ab9f2c9e7304b1e302558aab8b5ffe6ee7b2d6e30388eeb801007a8dd799c2",
-      "Popover": "0ba94daf4392e963a29e47f7fbc88f8a10cf0802c65d932a0e1b0ac4747fd436",
-      "Progress": "7d79f7b80f7f33544c5eca53533c1876b8c9c052e39838e4ad2e805e927a5126",
+      "Popover": "3fd638bff4c7648cbf656adb57005bc2b221e74aa74b74648feb0a26da72b407",
+      "Progress": "d4d025fa1b5c29fb251ac8daa17b9212ad9181996e59b97e8c9119205e922c26",
       "Prose": "c8a211670102b47a2dd29b7ef151e27ce38b0c698cd5aeb5cedcd2ac22d7bba2",
       "RadioCard": "cfc03e04eb18e09c8d5b1d77b36b619b7f7ad3bfbb3adf79bc2f31bd4a98b684",
       "RadioGroup": "24efa1ca8d8bad4612880faaa17aa2dd3ddc7eb378a080b441dc5db39073f8b6",
@@ -147,7 +147,7 @@
       "SwipeCard": "fcaf7b4267ceca0a10eb9c3916243a2127f53268c7ada58ed524c19b617507ba",
       "Switch": "ff19f031c6d42031e3d3415701e156f21fe1cde074f96b587439f9786e02de43",
       "Table": "206682b14a1afddce2105a7c293da940b1180f488ed682f87f4c99218aae6459",
-      "Tabs": "c77936da5713b6bc61be7b86af0c6e142856b872ea0434dc62672f86c402a6dc",
+      "Tabs": "6277270dc4134d954b62548657c5dd0ee1efdce8572e098bd782cccd01d8f83e",
       "TagGroup": "b9a7ede4dc080fc04ef404a66028a8444795d1b0d573edd392e8e13503d5c023",
       "Terminal": "d31534543faa71a52cae2120ab9a14ca6e194ebd2a28ac92a48b1dba94816df1",
       "Textarea": "d130ffcee57abfc0131487517556ecf23f7e18ca2043266effb9440db92e4316",
@@ -169,11 +169,11 @@
       "DotBorder": "b0c209d288bf9cb998eaeb98ddad7a56e73e38bcd931392b61d4914657c3176b",
       "DotBurst": "7644bc8368efcc612ca79080c50f53919865152892a1fc908852f5d0f61b2784",
       "DotConstellation": "4fe0549ec9697dae9651644339ec0a4ab7d18ef21d54c3d714aeded207a2bd3d",
-      "DotDrawing": "507d9913269760e0c993c632ac15c9748bc5ebb4f0dc7550f37dedeb5dcf7be2",
+      "DotDrawing": "7ee84e0b444aa08de530fcb7109cdea9ec91a067a70a0460d14dcbc4e023dd8a",
       "DotScroll": "1bf878508d8f144b944e2ba1c7d456aff83e9216daacc4446c7efb021d362bc9",
       "DotSpectrum": "1f6de0e21441be961db7130cd254cfc1845795e9186da9db27097e859baa9483",
       "DotTrail": "6d24250746941c3442ff806e986a2165d1235b412381e900e14b416375d338f5",
-      "DotTransition": "081110622eaac2e49ccf1a2465674bb4ded569650f48fae4ace176f2f1a7e384",
+      "DotTransition": "4fe19a930b5cf9486faf13cf71be264ec2b169c42d1eee0ddfc10caa34a3395b",
       "DotCursor": "92d4f6b67a761cc1a5d2845d81a51b332a669d2b61908aeba6a80699949fd1b5",
       "DotField": "bef17819a4f877d4d75f756997f17ac0af778e3d55b8bdb4ec6f93e65f8889c9",
       "DotFlow": "62d83146be996cabb3ba8be54a6bdc0b63c6085c937a7f7ab7012fe2ce2ffa69",
@@ -5424,6 +5424,12 @@
     {
       "apiReference": [
         {
+          "attribute": "liquid",
+          "defaultValue": "false",
+          "description": "Sends a wave from the press location or the center for keyboard activation.",
+          "values": "boolean"
+        },
+        {
           "attribute": "tone",
           "defaultValue": "undefined",
           "description": "Optional semantic color independent of variant emphasis. Explicit tone takes precedence over the legacy destructive color; it does not change behavior or accessible naming.",
@@ -5472,7 +5478,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/button.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /**\n   * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the\n   * UIPrimitives runtime blocks its activation.\n   */\n  loading?: boolean\n  size?: 'default' | 'sm' | 'lg' | 'icon'\n  tone?: 'danger' | 'success'\n  variant?: 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  disabled,\n  loading = false,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst isDisabled = Boolean(disabled)\n\n// The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles\n// the button. A `ui-button--disabled` class here would outlive the attribute.\n// Loading uses `aria-disabled` instead of the native attribute: the browser drops focus from a\n// disabled button, so a keyboard user would land on the page body mid-request. The UIPrimitives\n// runtime cancels activation of an `aria-disabled` button; scripts toggle the same state with\n// `setLumenButtonLoading` from `@santi020k/lumen-core`.\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-button',\n    tone && `ui-button--tone-${tone}`,\n    variant === 'default' && 'ui-button--default',\n    variant === 'destructive' && 'ui-button--destructive',\n    variant === 'ghost' && 'ui-button--ghost',\n    variant === 'link' && 'ui-button--link',\n    variant === 'outline' && 'ui-button--outline',\n    variant === 'secondary' && 'ui-button--secondary',\n    size === 'default' && 'ui-button--default-size',\n    size === 'sm' && 'ui-button--sm',\n    size === 'lg' && 'ui-button--lg',\n    size === 'icon' && 'ui-button--icon',\n    loading && 'ui-button--loading'\n  ],\n  classProp,\n  className\n)\n\n// Astro writes a spread attribute next to a literal one instead of replacing it, and the parser\n// keeps the first copy, so a composed button (DialogClose, SidebarTrigger) passes its slot here.\nconst { 'data-slot': slotProp, ...attributes } = passthrough\nconst slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'\n---\n\n<button\n  aria-busy={loading || undefined}\n  aria-disabled={loading ? 'true' : undefined}\n  class:list={classList}\n  data-slot={slot}\n  disabled={isDisabled || undefined}\n  type={type}\n  {...attributes}\n>\n  {loading && <span aria-hidden=\"true\" class=\"ui-spinner\"></span>}\n  <span class=\"ui-button__content\"><slot /></span>\n</button>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/button.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /** Sends a wave from the press location or the center for keyboard activation. */\n  liquid?: boolean\n  /**\n   * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the\n   * UIPrimitives runtime blocks its activation.\n   */\n  loading?: boolean\n  size?: 'default' | 'sm' | 'lg' | 'icon'\n  tone?: 'danger' | 'success'\n  variant?: 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  disabled,\n  loading = false,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst isDisabled = Boolean(disabled)\n\n// The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles\n// the button. A `ui-button--disabled` class here would outlive the attribute.\n// Loading uses `aria-disabled` instead of the native attribute: the browser drops focus from a\n// disabled button, so a keyboard user would land on the page body mid-request. The UIPrimitives\n// runtime cancels activation of an `aria-disabled` button; scripts toggle the same state with\n// `setLumenButtonLoading` from `@santi020k/lumen-core`.\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-button',\n    tone && `ui-button--tone-${tone}`,\n    variant === 'default' && 'ui-button--default',\n    variant === 'destructive' && 'ui-button--destructive',\n    variant === 'ghost' && 'ui-button--ghost',\n    variant === 'link' && 'ui-button--link',\n    variant === 'outline' && 'ui-button--outline',\n    variant === 'secondary' && 'ui-button--secondary',\n    size === 'default' && 'ui-button--default-size',\n    size === 'sm' && 'ui-button--sm',\n    size === 'lg' && 'ui-button--lg',\n    size === 'icon' && 'ui-button--icon',\n    loading && 'ui-button--loading'\n  ],\n  classProp,\n  className\n)\n\n// Astro writes a spread attribute next to a literal one instead of replacing it, and the parser\n// keeps the first copy, so a composed button (DialogClose, SidebarTrigger) passes its slot here.\nconst { 'data-slot': slotProp, ...attributes } = passthrough\nconst slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'\n---\n\n<button\n  aria-busy={loading || undefined}\n  aria-disabled={loading ? 'true' : undefined}\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-ui-liquid-button={liquid || undefined}\n  data-slot={slot}\n  disabled={isDisabled || undefined}\n  type={type}\n  {...attributes}\n>\n  {loading && <span aria-hidden=\"true\" class=\"ui-spinner\"></span>}\n  <span class=\"ui-button__content\"><slot /></span>\n</button>\n",
       "category": "Actions",
       "collections": [
         "Buttons and actions"
@@ -5510,6 +5516,11 @@
               "type": "string"
             },
             {
+              "name": "liquid",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "loading",
               "optional": true,
               "type": "boolean"
@@ -5531,7 +5542,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'button'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/button.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /**\n   * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the\n   * UIPrimitives runtime blocks its activation.\n   */\n  loading?: boolean\n  size?: 'default' | 'sm' | 'lg' | 'icon'\n  tone?: 'danger' | 'success'\n  variant?: 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  disabled,\n  loading = false,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst isDisabled = Boolean(disabled)\n\n// The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles\n// the button. A `ui-button--disabled` class here would outlive the attribute.\n// Loading uses `aria-disabled` instead of the native attribute: the browser drops focus from a\n// disabled button, so a keyboard user would land on the page body mid-request. The UIPrimitives\n// runtime cancels activation of an `aria-disabled` button; scripts toggle the same state with\n// `setLumenButtonLoading` from `@santi020k/lumen-core`.\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-button',\n    tone && `ui-button--tone-${tone}`,\n    variant === 'default' && 'ui-button--default',\n    variant === 'destructive' && 'ui-button--destructive',\n    variant === 'ghost' && 'ui-button--ghost',\n    variant === 'link' && 'ui-button--link',\n    variant === 'outline' && 'ui-button--outline',\n    variant === 'secondary' && 'ui-button--secondary',\n    size === 'default' && 'ui-button--default-size',\n    size === 'sm' && 'ui-button--sm',\n    size === 'lg' && 'ui-button--lg',\n    size === 'icon' && 'ui-button--icon',\n    loading && 'ui-button--loading'\n  ],\n  classProp,\n  className\n)\n\n// Astro writes a spread attribute next to a literal one instead of replacing it, and the parser\n// keeps the first copy, so a composed button (DialogClose, SidebarTrigger) passes its slot here.\nconst { 'data-slot': slotProp, ...attributes } = passthrough\nconst slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'\n---\n\n<button\n  aria-busy={loading || undefined}\n  aria-disabled={loading ? 'true' : undefined}\n  class:list={classList}\n  data-slot={slot}\n  disabled={isDisabled || undefined}\n  type={type}\n  {...attributes}\n>\n  {loading && <span aria-hidden=\"true\" class=\"ui-spinner\"></span>}\n  <span class=\"ui-button__content\"><slot /></span>\n</button>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/button.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'button'> {\n  class?: string | null\n  className?: string\n  /** Sends a wave from the press location or the center for keyboard activation. */\n  liquid?: boolean\n  /**\n   * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the\n   * UIPrimitives runtime blocks its activation.\n   */\n  loading?: boolean\n  size?: 'default' | 'sm' | 'lg' | 'icon'\n  tone?: 'danger' | 'success'\n  variant?: 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  disabled,\n  loading = false,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...rest\n} = Astro.props\n\nconst isDisabled = Boolean(disabled)\n\n// The disabled look comes from `:disabled`, so a script that toggles `button.disabled` restyles\n// the button. A `ui-button--disabled` class here would outlive the attribute.\n// Loading uses `aria-disabled` instead of the native attribute: the browser drops focus from a\n// disabled button, so a keyboard user would land on the page body mid-request. The UIPrimitives\n// runtime cancels activation of an `aria-disabled` button; scripts toggle the same state with\n// `setLumenButtonLoading` from `@santi020k/lumen-core`.\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-button',\n    tone && `ui-button--tone-${tone}`,\n    variant === 'default' && 'ui-button--default',\n    variant === 'destructive' && 'ui-button--destructive',\n    variant === 'ghost' && 'ui-button--ghost',\n    variant === 'link' && 'ui-button--link',\n    variant === 'outline' && 'ui-button--outline',\n    variant === 'secondary' && 'ui-button--secondary',\n    size === 'default' && 'ui-button--default-size',\n    size === 'sm' && 'ui-button--sm',\n    size === 'lg' && 'ui-button--lg',\n    size === 'icon' && 'ui-button--icon',\n    loading && 'ui-button--loading'\n  ],\n  classProp,\n  className\n)\n\n// Astro writes a spread attribute next to a literal one instead of replacing it, and the parser\n// keeps the first copy, so a composed button (DialogClose, SidebarTrigger) passes its slot here.\nconst { 'data-slot': slotProp, ...attributes } = passthrough\nconst slot = typeof slotProp === 'string' && slotProp ? slotProp : 'button'\n---\n\n<button\n  aria-busy={loading || undefined}\n  aria-disabled={loading ? 'true' : undefined}\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-ui-liquid-button={liquid || undefined}\n  data-slot={slot}\n  disabled={isDisabled || undefined}\n  type={type}\n  {...attributes}\n>\n  {loading && <span aria-hidden=\"true\" class=\"ui-spinner\"></span>}\n  <span class=\"ui-button__content\"><slot /></span>\n</button>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -5540,6 +5551,7 @@
             "aria-disabled",
             "data-slot",
             "disabled",
+            "liquid",
             "loading",
             "role",
             "size",
@@ -5562,7 +5574,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenButtonElementConfig = {\n  attributeClasses: {\n    tone: { danger: 'ui-button--tone-danger', success: 'ui-button--tone-success' },\n    variant: {\n      default: 'ui-button--default',\n      destructive: 'ui-button--destructive',\n      ghost: 'ui-button--ghost',\n      link: 'ui-button--link',\n      outline: 'ui-button--outline',\n      secondary: 'ui-button--secondary'\n    },\n    size: {\n      default: 'ui-button--default-size',\n      icon: 'ui-button--icon',\n      lg: 'ui-button--lg',\n      sm: 'ui-button--sm'\n    },\n    disabled: { true: 'ui-button--disabled' },\n    loading: { true: 'ui-button--loading' }\n  },\n  baseClassName: 'ui-button',\n  defaults: {\n    'data-slot': 'button',\n    role: 'button',\n    size: 'default',\n    tabindex: '0',\n    variant: 'default'\n  },\n  observedAttributes: ['tone', 'variant', 'size', 'disabled', 'loading', 'aria-busy', 'aria-disabled'],\n  role: 'button',\n  tagName: 'lumen-button'\n} as const satisfies LumenElementConfig",
+          "source": "lumenButtonElementConfig = {\n  attributeClasses: {\n    tone: { danger: 'ui-button--tone-danger', success: 'ui-button--tone-success' },\n    variant: {\n      default: 'ui-button--default',\n      destructive: 'ui-button--destructive',\n      ghost: 'ui-button--ghost',\n      link: 'ui-button--link',\n      outline: 'ui-button--outline',\n      secondary: 'ui-button--secondary'\n    },\n    size: {\n      default: 'ui-button--default-size',\n      icon: 'ui-button--icon',\n      lg: 'ui-button--lg',\n      sm: 'ui-button--sm'\n    },\n    disabled: { true: 'ui-button--disabled' },\n    loading: { true: 'ui-button--loading' }\n  },\n  baseClassName: 'ui-button',\n  defaults: {\n    'data-slot': 'button',\n    role: 'button',\n    size: 'default',\n    tabindex: '0',\n    variant: 'default'\n  },\n  observedAttributes: ['tone', 'variant', 'size', 'disabled', 'loading', 'liquid', 'aria-busy', 'aria-disabled'],\n  role: 'button',\n  tagName: 'lumen-button'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-button"
         },
@@ -5575,6 +5587,11 @@
           "props": [
             {
               "name": "asChild",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "liquid",
               "optional": true,
               "type": "boolean"
             },
@@ -5600,7 +5617,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithRef<'button'>",
-          "source": "export interface ButtonProps extends ComponentPropsWithRef<'button'> {\n  asChild?: boolean\n  loading?: boolean\n  size?: ButtonSize\n  tone?: 'danger' | 'success'\n  variant?: ButtonVariant\n}\n\nexport const Button = ({\n  asChild = false,\n  children,\n  className,\n  disabled,\n  loading = false,\n  ref,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...props\n}: ButtonProps) => {\n  const isDisabled = disabled === true\n  // A native button styles through `:disabled`, which follows the attribute when a script toggles\n  // it. Only a slotted child, which may not support `disabled`, needs the class.\n  const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone)\n\n  if (asChild)\n    return (\n      <SlottedButton className={classes} disabled={isDisabled} loading={loading} forwardedRef={ref} props={props}>\n        {children}\n      </SlottedButton>\n    )\n\n  // Loading uses aria-disabled rather than the native attribute: the browser drops focus from a\n  // disabled button, so a keyboard user would land on the page body mid-request. Activation is\n  // blocked here instead, and an explicit `disabled` stays native.\n  return (\n    <button\n      className={classes}\n      data-slot=\"button\"\n      disabled={isDisabled}\n      ref={ref}\n      type={type}\n      {...props}\n      aria-busy={loading ? true : props['aria-busy']}\n      aria-disabled={loading ? true : props['aria-disabled']}\n      onClickCapture={loading ? blockActivation : props.onClickCapture}\n    >\n      {loading && <span aria-hidden=\"true\" className=\"ui-spinner\" />}\n      <span className=\"ui-button__content\">{children}</span>\n    </button>\n  )\n}",
+          "source": "export interface ButtonProps extends ComponentPropsWithRef<'button'> {\n  asChild?: boolean\n  /** Adds the liquid press highlight. It changes no events or semantics. */\n  liquid?: boolean\n  loading?: boolean\n  size?: ButtonSize\n  tone?: 'danger' | 'success'\n  variant?: ButtonVariant\n}\n\nexport const Button = ({\n  asChild = false,\n  children,\n  className,\n  disabled,\n  liquid = false,\n  loading = false,\n  ref,\n  size = 'default',\n  type = 'button',\n  tone,\n  variant = 'default',\n  ...props\n}: ButtonProps) => {\n  const isDisabled = disabled === true\n  const isLiquid = liquid === true\n  // A native button styles through `:disabled`, which follows the attribute when a script toggles\n  // it. Only a slotted child, which may not support `disabled`, needs the class.\n  const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone)\n\n  if (asChild)\n    return (\n      <SlottedButton\n        className={classes}\n        disabled={isDisabled}\n        liquid={isLiquid}\n        loading={loading}\n        forwardedRef={ref}\n        props={props}\n      >\n        {children}\n      </SlottedButton>\n    )\n\n  // Loading uses aria-disabled rather than the native attribute: the browser drops focus from a\n  // disabled button, so a keyboard user would land on the page body mid-request. Activation is\n  // blocked here instead, and an explicit `disabled` stays native.\n  return (\n    <NativeButton\n      className={classes}\n      data-slot=\"button\"\n      disabled={isDisabled}\n      liquid={isLiquid}\n      ref={ref}\n      type={type}\n      {...props}\n      aria-busy={loading ? true : props['aria-busy']}\n      aria-disabled={loading ? true : props['aria-disabled']}\n      onClickCapture={loading ? blockActivation : props.onClickCapture}\n    >\n      {loading && <span aria-hidden=\"true\" className=\"ui-spinner\" />}\n      <span className=\"ui-button__content\">{children}</span>\n    </NativeButton>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "parts": [
             {
@@ -5616,7 +5633,7 @@
             }
           ],
           "types": {
-            "ButtonProps": "interface ButtonProps extends ComponentPropsWithRef<'button'> { asChild?: boolean; loading?: boolean; size?: ButtonSize; tone?: 'danger' | 'success'; variant?: ButtonVariant; }",
+            "ButtonProps": "interface ButtonProps extends ComponentPropsWithRef<'button'> { asChild?: boolean; liquid?: boolean; loading?: boolean; size?: ButtonSize; tone?: 'danger' | 'success'; variant?: ButtonVariant; }",
             "ButtonSize": "type ButtonSize = 'default' | 'icon' | 'lg' | 'sm';",
             "ButtonVariant": "type ButtonVariant = 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary';"
           }
@@ -5694,6 +5711,11 @@
           "name": "className",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "liquid",
+          "optional": true,
+          "type": "boolean"
         },
         {
           "name": "loading",
@@ -5906,7 +5928,10 @@
         "importStatement": "use lumen_dioxus::prelude::*;",
         "install": "cargo add lumen-dioxus",
         "language": "rust",
-        "notes": [],
+        "notes": [
+          "With `liquid`, a primary pointer press starts the highlight where it lands, and Enter or Space start it in the center. Key repeats don't restart it. Clicks, focus and the button's role stay the same.",
+          "Browsers and webviews animate the press. Dioxus Native keeps the regular button."
+        ],
         "props": [
           {
             "default": "Default",
@@ -5939,6 +5964,12 @@
             "type": "bool"
           },
           {
+            "default": "false",
+            "description": "Liquid press highlight; sets `data-ui-liquid=\"true\"`",
+            "name": "liquid",
+            "type": "bool"
+          },
+          {
             "default": "\"button\"",
             "description": "The native button type",
             "name": "r#type",
@@ -5951,9 +5982,7 @@
             "type": "EventHandler<MouseEvent>"
           }
         ],
-        "rendererNotes": [
-          "Renderer notes: identical on every renderer."
-        ],
+        "rendererNotes": [],
         "setup": "Render `LumenStyles` once near the root, wrap the app in `LumenTheme`, and use the components from the prelude.",
         "sourceFile": "packages/dioxus/src/button.rs",
         "sourceUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/src/button.rs"
@@ -16939,6 +16968,11 @@
               "type": "boolean"
             },
             {
+              "name": "liquid",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "loading",
               "optional": true,
               "type": "boolean"
@@ -16960,7 +16994,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithRef<'button'>",
-          "source": "export interface ButtonProps extends ComponentPropsWithRef<'button'> {\n  asChild?: boolean\n  loading?: boolean\n  size?: ButtonSize\n  tone?: 'danger' | 'success'\n  variant?: ButtonVariant\n}\n\nexport type DialogCloseProps = ButtonProps\n\nexport const DialogClose = ({ className, disabled, onClick, ...props }: DialogCloseProps) => {\n  const close = use(DialogCloseContext)\n  const pending = use(DialogFormPendingContext)\n\n  return (\n    <Button\n      {...props}\n      className={composeClassName('ui-dialog-close', className)}\n      data-slot=\"dialog-close\"\n      disabled={(disabled ?? false) || pending}\n      onClick={event => {\n        onClick?.(event)\n\n        if (event.defaultPrevented) return\n\n        const dialog = event.currentTarget.closest('dialog')\n\n        if (isLumenDialogDismissLocked(dialog)) return\n\n        if (close) close()\n        else dialog?.close()\n      }}\n    />\n  )\n}",
+          "source": "export interface ButtonProps extends ComponentPropsWithRef<'button'> {\n  asChild?: boolean\n  /** Adds the liquid press highlight. It changes no events or semantics. */\n  liquid?: boolean\n  loading?: boolean\n  size?: ButtonSize\n  tone?: 'danger' | 'success'\n  variant?: ButtonVariant\n}\n\nexport type DialogCloseProps = ButtonProps\n\nexport const DialogClose = ({ className, disabled, onClick, ...props }: DialogCloseProps) => {\n  const close = use(DialogCloseContext)\n  const pending = use(DialogFormPendingContext)\n\n  return (\n    <Button\n      {...props}\n      className={composeClassName('ui-dialog-close', className)}\n      data-slot=\"dialog-close\"\n      disabled={(disabled ?? false) || pending}\n      onClick={event => {\n        onClick?.(event)\n\n        if (event.defaultPrevented) return\n\n        const dialog = event.currentTarget.closest('dialog')\n\n        if (isLumenDialogDismissLocked(dialog)) return\n\n        if (close) close()\n        else dialog?.close()\n      }}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -25897,7 +25931,7 @@
           "source": "export interface MediaThumbnailProps extends Omit<ButtonProps, 'asChild'> {\n  label: string\n  mediaId?: string\n  order?: number\n  selected?: boolean\n  state?: 'ready' | 'loading' | 'error'\n  stateLabel?: string\n  /**\n   * Names the element for shared-element view transitions. The element with the same name on the\n   * next page or view morphs from this one; names must be unique on a page.\n   */\n  transitionName?: string\n}\n\nexport const MediaThumbnail = ({\n  children,\n  className,\n  disabled,\n  label,\n  mediaId,\n  order,\n  selected = false,\n  state = 'ready',\n  stateLabel,\n  style,\n  transitionName,\n  ...props\n}: MediaThumbnailProps) => {\n  const position = resolveLumenMediaOrder(order)\n  const status = formatLumenMediaThumbnailState(state, stateLabel)\n\n  return (\n    <Button\n      {...props}\n      style={withLumenTransitionName(style, transitionName)}\n      className={composeClassName('ui-media-thumbnail', className)}\n      variant=\"outline\"\n      aria-busy={state === 'loading' || undefined}\n      aria-pressed={selected}\n      disabled={disabled === true || state !== 'ready'}\n      data-state={state}\n      data-media-id={mediaId}\n    >\n      <span className=\"ui-media-thumbnail__media\" aria-hidden=\"true\">\n        {children}\n      </span>\n      <span className=\"ui-media-thumbnail__label\">{label}</span>\n      {position !== undefined && <span className=\"ui-media-thumbnail__order\">{position}</span>}\n      {state !== 'ready' && <span className=\"ui-media-thumbnail__state\">{status}</span>}\n    </Button>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
-            "ButtonProps": "interface ButtonProps extends ComponentPropsWithRef<'button'> { asChild?: boolean; loading?: boolean; size?: ButtonSize; tone?: 'danger' | 'success'; variant?: ButtonVariant; }",
+            "ButtonProps": "interface ButtonProps extends ComponentPropsWithRef<'button'> { asChild?: boolean; liquid?: boolean; loading?: boolean; size?: ButtonSize; tone?: 'danger' | 'success'; variant?: ButtonVariant; }",
             "ButtonSize": "type ButtonSize = 'default' | 'icon' | 'lg' | 'sm';",
             "ButtonVariant": "type ButtonVariant = 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary';"
           }
@@ -37574,6 +37608,11 @@
                   "type": "boolean"
                 },
                 {
+                  "name": "liquid",
+                  "optional": true,
+                  "type": "boolean"
+                },
+                {
                   "name": "loading",
                   "optional": true,
                   "type": "boolean"
@@ -37744,6 +37783,12 @@
     {
       "apiReference": [
         {
+          "attribute": "liquid",
+          "defaultValue": "false",
+          "description": "Fills a circle from the bottom up. The level follows the value. Set --ui-liquid-size to change its 7rem diameter.",
+          "values": "boolean"
+        },
+        {
           "attribute": "value",
           "defaultValue": "0",
           "description": "Sets the current progress value, clamped between 0 and max.",
@@ -37786,7 +37831,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/progress.css'\n\nimport { normalizeLumenProgress, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  max?: number\n  /** Shows the value beside the bar; the root keeps its progressbar role and values. */\n  showValue?: boolean\n  value?: number\n  /** With `showValue`, the visible value and `aria-valuetext`. Defaults to the rounded percentage. */\n  valueLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  max = 100,\n  showValue = false,\n  value = 0,\n  valueLabel,\n  ...rest\n} = Astro.props\nconst { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)\n// An empty label falls back to the percentage, as in Elements, instead of an empty aria-valuetext.\nconst label = valueLabel === '' ? undefined : valueLabel\nconst barStyle = `width: ${percentage}%`\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-progress', showValue && 'ui-progress--with-value'],\n  classProp,\n  className\n)\n---\n\n<div\n  aria-valuemax={safeMax}\n  aria-valuemin=\"0\"\n  aria-valuenow={safeValue}\n  aria-valuetext={showValue ? label : undefined}\n  class:list={classList}\n  data-ui-progress\n  role=\"progressbar\"\n  {...passthrough}\n>\n  {showValue ?\n  (\n    <Fragment>\n      <span class=\"ui-progress__track\">\n        <span class=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={barStyle}></span>\n      </span>\n      <span class=\"ui-progress__value\" aria-hidden=\"true\">{label ?? `${Math.round(percentage)}%`}</span>\n    </Fragment>\n  ) :\n  (\n    <span class=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={barStyle}></span>\n  )}\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/progress.css'\n\nimport { normalizeLumenProgress, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Fills a circle from the bottom up. Its water level follows the current value. */\n  liquid?: boolean\n  max?: number\n  /** Shows the value beside the bar; the root keeps its progressbar role and values. */\n  showValue?: boolean\n  value?: number\n  /** With `showValue`, the visible value and `aria-valuetext`. Defaults to the rounded percentage. */\n  valueLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  max = 100,\n  showValue = false,\n  value = 0,\n  valueLabel,\n  ...rest\n} = Astro.props\nconst { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)\n// An empty label falls back to the percentage, as in Elements, instead of an empty aria-valuetext.\nconst label = valueLabel === '' ? undefined : valueLabel\nconst barStyle = `width: ${percentage}%`\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-progress', showValue && 'ui-progress--with-value'],\n  classProp,\n  className\n)\n---\n\n<div\n  aria-valuemax={safeMax}\n  aria-valuemin=\"0\"\n  aria-valuenow={safeValue}\n  aria-valuetext={showValue ? label : undefined}\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-ui-progress\n  role=\"progressbar\"\n  {...passthrough}\n>\n  {showValue ?\n  (\n    <Fragment>\n      <span class=\"ui-progress__track\">\n        <span class=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={barStyle}></span>\n      </span>\n      <span class=\"ui-progress__value\" aria-hidden=\"true\">{label ?? `${Math.round(percentage)}%`}</span>\n    </Fragment>\n  ) :\n  (\n    <span class=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={barStyle}></span>\n  )}\n</div>\n",
       "category": "Feedback",
       "collections": [],
       "contract": null,
@@ -37828,6 +37873,11 @@
               "type": "string"
             },
             {
+              "name": "liquid",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "max",
               "optional": true,
               "type": "number"
@@ -37849,7 +37899,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/progress.css'\n\nimport { normalizeLumenProgress, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  max?: number\n  /** Shows the value beside the bar; the root keeps its progressbar role and values. */\n  showValue?: boolean\n  value?: number\n  /** With `showValue`, the visible value and `aria-valuetext`. Defaults to the rounded percentage. */\n  valueLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  max = 100,\n  showValue = false,\n  value = 0,\n  valueLabel,\n  ...rest\n} = Astro.props\nconst { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)\n// An empty label falls back to the percentage, as in Elements, instead of an empty aria-valuetext.\nconst label = valueLabel === '' ? undefined : valueLabel\nconst barStyle = `width: ${percentage}%`\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-progress', showValue && 'ui-progress--with-value'],\n  classProp,\n  className\n)\n---\n\n<div\n  aria-valuemax={safeMax}\n  aria-valuemin=\"0\"\n  aria-valuenow={safeValue}\n  aria-valuetext={showValue ? label : undefined}\n  class:list={classList}\n  data-ui-progress\n  role=\"progressbar\"\n  {...passthrough}\n>\n  {showValue ?\n  (\n    <Fragment>\n      <span class=\"ui-progress__track\">\n        <span class=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={barStyle}></span>\n      </span>\n      <span class=\"ui-progress__value\" aria-hidden=\"true\">{label ?? `${Math.round(percentage)}%`}</span>\n    </Fragment>\n  ) :\n  (\n    <span class=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={barStyle}></span>\n  )}\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/progress.css'\n\nimport { normalizeLumenProgress, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Fills a circle from the bottom up. Its water level follows the current value. */\n  liquid?: boolean\n  max?: number\n  /** Shows the value beside the bar; the root keeps its progressbar role and values. */\n  showValue?: boolean\n  value?: number\n  /** With `showValue`, the visible value and `aria-valuetext`. Defaults to the rounded percentage. */\n  valueLabel?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  max = 100,\n  showValue = false,\n  value = 0,\n  valueLabel,\n  ...rest\n} = Astro.props\nconst { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)\n// An empty label falls back to the percentage, as in Elements, instead of an empty aria-valuetext.\nconst label = valueLabel === '' ? undefined : valueLabel\nconst barStyle = `width: ${percentage}%`\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  ['ui-progress', showValue && 'ui-progress--with-value'],\n  classProp,\n  className\n)\n---\n\n<div\n  aria-valuemax={safeMax}\n  aria-valuemin=\"0\"\n  aria-valuenow={safeValue}\n  aria-valuetext={showValue ? label : undefined}\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-ui-progress\n  role=\"progressbar\"\n  {...passthrough}\n>\n  {showValue ?\n  (\n    <Fragment>\n      <span class=\"ui-progress__track\">\n        <span class=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={barStyle}></span>\n      </span>\n      <span class=\"ui-progress__value\" aria-hidden=\"true\">{label ?? `${Math.round(percentage)}%`}</span>\n    </Fragment>\n  ) :\n  (\n    <span class=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={barStyle}></span>\n  )}\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -37858,6 +37908,7 @@
             "aria-valuemin",
             "aria-valuenow",
             "data-ui-progress",
+            "liquid",
             "max",
             "role",
             "show-value",
@@ -37881,7 +37932,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Progress: {\n    attributeClasses: { 'show-value': { true: 'ui-progress--with-value' } },\n    baseClassName: 'ui-progress',\n    defaults: {\n      'aria-valuemax': '100',\n      'aria-valuemin': '0',\n      'aria-valuenow': '0',\n      'data-ui-progress': '',\n      max: '100',\n      role: 'progressbar',\n      value: '0'\n    },\n    observedAttributes: ['value-label'],\n    tagName: 'lumen-progress'\n  }",
+          "source": "Progress: {\n    attributeClasses: { 'show-value': { true: 'ui-progress--with-value' } },\n    baseClassName: 'ui-progress',\n    defaults: {\n      'aria-valuemax': '100',\n      'aria-valuemin': '0',\n      'aria-valuenow': '0',\n      'data-ui-progress': '',\n      max: '100',\n      role: 'progressbar',\n      value: '0'\n    },\n    observedAttributes: ['value-label', 'liquid'],\n    tagName: 'lumen-progress'\n  }",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-progress"
         },
@@ -37896,6 +37947,11 @@
           "language": "tsx",
           "packageName": "@santi020k/lumen-react",
           "props": [
+            {
+              "name": "liquid",
+              "optional": true,
+              "type": "boolean"
+            },
             {
               "name": "max",
               "optional": true,
@@ -37918,7 +37974,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface ProgressProps extends ComponentPropsWithoutRef<'div'> {\n  max?: number\n  /** Shows the value beside the bar; the root keeps its progressbar role and values. */\n  showValue?: boolean\n  value?: number\n  /** With `showValue`, the visible value and `aria-valuetext`. Defaults to the rounded percentage. */\n  valueLabel?: string\n}\n\nexport const Progress = ({\n  className,\n  max = 100,\n  showValue = false,\n  value = 0,\n  valueLabel,\n  ...props\n}: ProgressProps) => {\n  const { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)\n  // An empty label falls back to the percentage, as in Elements, instead of an empty aria-valuetext.\n  const label = valueLabel === '' ? undefined : valueLabel\n  const bar = <span className=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={{ width: `${percentage}%` }} />\n\n  return (\n    <div\n      aria-valuemax={safeMax}\n      aria-valuemin={0}\n      aria-valuenow={safeValue}\n      aria-valuetext={showValue ? label : undefined}\n      className={composeClassName('ui-progress', showValue && 'ui-progress--with-value', className)}\n      role=\"progressbar\"\n      {...props}\n    >\n      {showValue ? (\n        <>\n          <span className=\"ui-progress__track\">{bar}</span>\n          <span aria-hidden=\"true\" className=\"ui-progress__value\">\n            {label ?? `${Math.round(percentage)}%`}\n          </span>\n        </>\n      ) : (\n        bar\n      )}\n    </div>\n  )\n}",
+          "source": "export interface ProgressProps extends ComponentPropsWithoutRef<'div'> {\n  /** Adds the liquid fill style. It is CSS only and changes no values or semantics. */\n  liquid?: boolean\n  max?: number\n  /** Shows the value beside the bar; the root keeps its progressbar role and values. */\n  showValue?: boolean\n  value?: number\n  /** With `showValue`, the visible value and `aria-valuetext`. Defaults to the rounded percentage. */\n  valueLabel?: string\n}\n\nexport const Progress = ({\n  className,\n  liquid = false,\n  max = 100,\n  showValue = false,\n  value = 0,\n  valueLabel,\n  ...props\n}: ProgressProps) => {\n  const { max: safeMax, percentage, value: safeValue } = normalizeLumenProgress(max, value)\n  // An empty label falls back to the percentage, as in Elements, instead of an empty aria-valuetext.\n  const label = valueLabel === '' ? undefined : valueLabel\n  const bar = <span className=\"ui-progress__bar\" data-slot=\"progress-indicator\" style={{ width: `${percentage}%` }} />\n\n  return (\n    <div\n      aria-valuemax={safeMax}\n      aria-valuemin={0}\n      aria-valuenow={safeValue}\n      aria-valuetext={showValue ? label : undefined}\n      className={composeClassName('ui-progress', showValue && 'ui-progress--with-value', className)}\n      role=\"progressbar\"\n      {...props}\n      {...(liquid === true ? { 'data-ui-liquid': 'true' } : undefined)}\n    >\n      {showValue ? (\n        <>\n          <span className=\"ui-progress__track\">{bar}</span>\n          <span aria-hidden=\"true\" className=\"ui-progress__value\">\n            {label ?? `${Math.round(percentage)}%`}\n          </span>\n        </>\n      ) : (\n        bar\n      )}\n    </div>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -37977,6 +38033,11 @@
           "name": "className",
           "optional": true,
           "type": "string"
+        },
+        {
+          "name": "liquid",
+          "optional": true,
+          "type": "boolean"
         },
         {
           "name": "max",
@@ -38058,6 +38119,12 @@
             "description": "With `show_value`, the visible value and `aria-valuetext`; defaults to the rounded percentage",
             "name": "value_label",
             "type": "Option<String>"
+          },
+          {
+            "default": "false",
+            "description": "Fills a circle from the bottom up, following the measured value",
+            "name": "liquid",
+            "type": "bool"
           }
         ],
         "rendererNotes": [],
@@ -49513,6 +49580,12 @@
           "values": "boolean | \"subtle\" | \"strong\""
         },
         {
+          "attribute": "liquid",
+          "defaultValue": "false",
+          "description": "Stretches the selection marker between tabs. Includes the indicator.",
+          "values": "boolean"
+        },
+        {
           "attribute": "indicator",
           "defaultValue": "false",
           "description": "Adds a decorative moving marker to the selected tab. System and local reduced motion keep selection immediate.",
@@ -49567,7 +49640,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tabs.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  indicator?: boolean\n  initialValue?: string\n  storageKey?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  glass = false,\n  indicator = false,\n  initialValue,\n  storageKey,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-tabs',\n    glass && 'ui-tabs--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong'\n  ],\n  classProp,\n  className\n)\n---\n\n<div\n  data-ui-tab-indicator={indicator || undefined}\n  data-initial-value={initialValue}\n  data-storage-key={storageKey}\n  data-ui-tabs\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tabs.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Stretches the selection marker between tabs. Includes the indicator. */\n  liquid?: boolean\n  glass?: boolean | 'subtle' | 'strong'\n  indicator?: boolean\n  initialValue?: string\n  storageKey?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  glass = false,\n  indicator = false,\n  initialValue,\n  storageKey,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-tabs',\n    glass && 'ui-tabs--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong'\n  ],\n  classProp,\n  className\n)\n---\n\n<div\n  data-ui-tab-indicator={indicator || liquid || undefined}\n  data-initial-value={initialValue}\n  data-storage-key={storageKey}\n  data-ui-tabs\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
       "category": "Navigation",
       "collections": [
         "Disclosure and navigation"
@@ -49611,6 +49684,11 @@
               "type": "string"
             },
             {
+              "name": "liquid",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "glass",
               "optional": true,
               "type": "boolean | 'subtle' | 'strong'"
@@ -49632,7 +49710,7 @@
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tabs.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  glass?: boolean | 'subtle' | 'strong'\n  indicator?: boolean\n  initialValue?: string\n  storageKey?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  glass = false,\n  indicator = false,\n  initialValue,\n  storageKey,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-tabs',\n    glass && 'ui-tabs--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong'\n  ],\n  classProp,\n  className\n)\n---\n\n<div\n  data-ui-tab-indicator={indicator || undefined}\n  data-initial-value={initialValue}\n  data-storage-key={storageKey}\n  data-ui-tabs\n  class:list={classList}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/tabs.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Stretches the selection marker between tabs. Includes the indicator. */\n  liquid?: boolean\n  glass?: boolean | 'subtle' | 'strong'\n  indicator?: boolean\n  initialValue?: string\n  storageKey?: string\n}\n\nconst {\n  class: classProp = '',\n  className = '',\n  liquid = false,\n  glass = false,\n  indicator = false,\n  initialValue,\n  storageKey,\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(\n  rest,\n  [\n    'ui-tabs',\n    glass && 'ui-tabs--glass',\n    glass === 'subtle' && 'ui-glass-subtle',\n    glass === 'strong' && 'ui-glass-strong'\n  ],\n  classProp,\n  className\n)\n---\n\n<div\n  data-ui-tab-indicator={indicator || liquid || undefined}\n  data-initial-value={initialValue}\n  data-storage-key={storageKey}\n  data-ui-tabs\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -49640,6 +49718,7 @@
             "data-ui-tabs",
             "glass",
             "indicator",
+            "liquid",
             "[role=\"tablist\"]",
             "[role=\"tab\"]",
             "[role=\"tabpanel\"]",
@@ -49661,7 +49740,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "Tabs: {\n    attributeClasses: glassAttributeClasses('ui-tabs--glass'),\n    baseClassName: 'ui-tabs',\n    defaults: { 'data-ui-tabs': '' },\n    observedAttributes: ['glass', 'indicator'],\n    tagName: 'lumen-tabs'\n  }",
+          "source": "Tabs: {\n    attributeClasses: glassAttributeClasses('ui-tabs--glass'),\n    baseClassName: 'ui-tabs',\n    defaults: { 'data-ui-tabs': '' },\n    observedAttributes: ['glass', 'indicator', 'liquid'],\n    tagName: 'lumen-tabs'\n  }",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-tabs"
         },
@@ -49682,13 +49761,18 @@
               "type": "boolean"
             },
             {
+              "name": "liquid",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "glass",
               "optional": true,
               "type": "LumenGlassProp"
             }
           ],
           "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>, Omit<TabsOptions, 'id'>",
-          "source": "export interface TabsProps\n  extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,\n    Omit<TabsOptions, 'id'> {\n  indicator?: boolean\n  glass?: LumenGlassProp\n}\n\nexport const Tabs = ({\n  children,\n  className,\n  defaultValue,\n  glass = false,\n  indicator = false,\n  onValueChange,\n  orientation,\n  value,\n  ...props\n}: TabsProps) => {\n  const tabs = useTabs({ defaultValue, onValueChange, orientation, value })\n\n  useEffect(() => {\n    if (indicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)\n  }, [indicator, tabs.rootRef])\n\n  return (\n    <TabsContext value={tabs}>\n      <div\n        {...tabs.rootProps}\n        {...props}\n        className={composeClassName('ui-tabs', glassClass('ui-tabs', glass), className)}\n        data-ui-tab-indicator={indicator || undefined}\n      >\n        {children}\n      </div>\n    </TabsContext>\n  )\n}",
+          "source": "export interface TabsProps\n  extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,\n    Omit<TabsOptions, 'id'> {\n  indicator?: boolean\n  /** Adds the liquid indicator motion. It implies `indicator` and changes no events or semantics. */\n  liquid?: boolean\n  glass?: LumenGlassProp\n}\n\nexport const Tabs = ({\n  children,\n  className,\n  defaultValue,\n  glass = false,\n  indicator = false,\n  liquid = false,\n  onValueChange,\n  orientation,\n  value,\n  ...props\n}: TabsProps) => {\n  const tabs = useTabs({ defaultValue, onValueChange, orientation, value })\n  const isLiquid = liquid === true\n  const showIndicator = indicator || isLiquid\n\n  // The binder reads `data-ui-liquid` live, so only `showIndicator` starts or stops it.\n  useEffect(() => {\n    if (showIndicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)\n  }, [showIndicator, tabs.rootRef])\n\n  return (\n    <TabsContext value={tabs}>\n      <div\n        {...tabs.rootProps}\n        {...props}\n        className={composeClassName('ui-tabs', glassClass('ui-tabs', glass), className)}\n        data-ui-tab-indicator={showIndicator || undefined}\n        {...(isLiquid ? { 'data-ui-liquid': 'true' } : undefined)}\n      >\n        {children}\n      </div>\n    </TabsContext>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "parts": [
             {
@@ -49786,6 +49870,11 @@
           "type": "string"
         },
         {
+          "name": "liquid",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
           "name": "glass",
           "optional": true,
           "type": "boolean | 'subtle' | 'strong'"
@@ -49826,7 +49915,9 @@
         "importStatement": "use lumen_dioxus::prelude::*;",
         "install": "cargo add lumen-dioxus",
         "language": "rust",
-        "notes": [],
+        "notes": [
+          "The `indicator` underline follows the selected tab. With `liquid`, it stretches across both tabs on the way. Reduced motion, from `data-ui-motion=\"reduce\"` or the system setting, moves it at once. It is decorative: selection, focus and keyboard behavior are unchanged."
+        ],
         "props": [
           {
             "default": "\"\"",
@@ -49851,6 +49942,18 @@
             "description": "Glass intensity",
             "name": "glass",
             "type": "Glass"
+          },
+          {
+            "default": "false",
+            "description": "Moving selection underline",
+            "name": "indicator",
+            "type": "bool"
+          },
+          {
+            "default": "false",
+            "description": "Liquid style; implies `indicator`",
+            "name": "liquid",
+            "type": "bool"
           }
         ],
         "rendererNotes": [],
@@ -56376,7 +56479,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotDrawingProps extends ComponentPropsWithoutRef<'div'> {\n  /** Name the drawing area and provide keyboard instructions. */\n  label: string\n  /** Pairs of base-36 column and row digits. Listen for ui:dot-drawing-change for the new value and SVG path. */\n  value?: string\n  /** Called when a stroke or keyboard edit changes the drawing. */\n  onDrawingChange?: (detail: LumenDotDrawingChangeDetail) => void\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotDrawing = ({\n  className,\n  label,\n  onDrawingChange,\n  tabIndex = 0,\n  value,\n  tone = 'brand',\n  ...props\n}: DotDrawingProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  useEffect(() => {\n    const pad = ref.current\n\n    if (!pad || !onDrawingChange) return\n    const change = (event: Event) => {\n      if (!(event instanceof CustomEvent) || event.target !== pad) return\n      const detail: unknown = event.detail\n\n      if (\n        detail &&\n        typeof detail === 'object' &&\n        'value' in detail &&\n        'path' in detail &&\n        typeof detail.value === 'string' &&\n        typeof detail.path === 'string'\n      ) {\n        onDrawingChange({ value: detail.value, path: detail.path })\n      }\n    }\n\n    pad.addEventListener(lumenDotDrawingChangeEvent, change)\n    return () => { pad.removeEventListener(lumenDotDrawingChangeEvent, change); }\n  }, [onDrawingChange])\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-drawing', className)}\n      data-slot=\"dot-drawing\"\n      data-value={value}\n      data-tone={tone}\n      aria-label={label}\n      role=\"application\"\n      tabIndex={tabIndex}\n    />\n  )\n}",
+          "source": "export interface DotDrawingProps extends ComponentPropsWithoutRef<'div'> {\n  /** Name the drawing area and provide keyboard instructions. */\n  label: string\n  /** Pairs of base-36 column and row digits. Listen for ui:dot-drawing-change for the new value and SVG path. */\n  value?: string\n  /** Called when a stroke or keyboard edit changes the drawing. */\n  onDrawingChange?: (detail: LumenDotDrawingChangeDetail) => void\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotDrawing = ({\n  className,\n  label,\n  onDrawingChange,\n  tabIndex = 0,\n  value,\n  tone = 'brand',\n  ...props\n}: DotDrawingProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  useEffect(() => {\n    const pad = ref.current\n\n    if (!pad || !onDrawingChange) return\n    const change = (event: Event) => {\n      if (!(event instanceof CustomEvent) || event.target !== pad) return\n      const detail: unknown = event.detail\n\n      if (\n        detail &&\n        typeof detail === 'object' &&\n        'value' in detail &&\n        'path' in detail &&\n        typeof detail.value === 'string' &&\n        typeof detail.path === 'string'\n      ) {\n        onDrawingChange({ value: detail.value, path: detail.path })\n      }\n    }\n\n    pad.addEventListener(lumenDotDrawingChangeEvent, change)\n    return () => {\n      pad.removeEventListener(lumenDotDrawingChangeEvent, change)\n    }\n  }, [onDrawingChange])\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-drawing', className)}\n      data-slot=\"dot-drawing\"\n      data-value={value}\n      data-tone={tone}\n      aria-label={label}\n      role=\"application\"\n      tabIndex={tabIndex}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotDrawingChangeDetail": "interface LumenDotDrawingChangeDetail { value: string; path: string; }",
@@ -57365,6 +57468,12 @@
     {
       "apiReference": [
         {
+          "attribute": "liquid",
+          "defaultValue": "false",
+          "description": "Reveals changed content with a flowing edge instead of a dot pattern.",
+          "values": "boolean"
+        },
+        {
           "attribute": "children / default slot",
           "defaultValue": "-",
           "description": "Keep the wrapper mounted while changing its children. Use MotionGroup for list reordering.",
@@ -57389,7 +57498,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-transition.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */\n  phase?: string\n}\n\nconst { class: classProp = '', className = '', phase, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-transition'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-transition\"\n  data-ui-dots=\"effect\"\n  data-phase={phase}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-transition.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Reveals changed content with a flowing edge instead of a dot pattern. */\n  liquid?: boolean\n  /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */\n  phase?: string\n}\n\nconst { class: classProp = '', className = '', liquid = false, phase, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-transition'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-slot=\"dot-transition\"\n  data-ui-dots=\"effect\"\n  data-phase={phase}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
       "category": "Layout",
       "collections": [
         "Dots"
@@ -57461,18 +57570,24 @@
               "type": "string"
             },
             {
+              "name": "liquid",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
               "name": "phase",
               "optional": true,
               "type": "string"
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-transition.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */\n  phase?: string\n}\n\nconst { class: classProp = '', className = '', phase, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-transition'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-transition\"\n  data-ui-dots=\"effect\"\n  data-phase={phase}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-transition.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** Reveals changed content with a flowing edge instead of a dot pattern. */\n  liquid?: boolean\n  /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */\n  phase?: string\n}\n\nconst { class: classProp = '', className = '', liquid = false, phase, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-transition'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-ui-liquid={liquid ? 'true' : undefined}\n  data-slot=\"dot-transition\"\n  data-ui-dots=\"effect\"\n  data-phase={phase}\n  {...passthrough}\n>\n  <slot />\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
           "attributes": [
             "data-slot",
+            "liquid",
             "phase",
             "children / default slot",
             "class, className",
@@ -57490,7 +57605,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenDotTransitionElementConfig = {\n  baseClassName: 'ui-dot-transition',\n  defaults: { 'data-slot': 'dot-transition' },\n  observedAttributes: ['phase'],\n  tagName: 'lumen-dot-transition'\n} as const satisfies LumenElementConfig",
+          "source": "lumenDotTransitionElementConfig = {\n  baseClassName: 'ui-dot-transition',\n  defaults: { 'data-slot': 'dot-transition' },\n  observedAttributes: ['phase', 'liquid'],\n  tagName: 'lumen-dot-transition'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-dot-transition"
         },
@@ -57509,10 +57624,15 @@
               "name": "phase",
               "optional": true,
               "type": "string"
+            },
+            {
+              "name": "liquid",
+              "optional": true,
+              "type": "boolean"
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotTransitionProps extends ComponentPropsWithoutRef<'div'> {\n  /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */\n  phase?: string\n}\n\nexport const DotTransition = ({ className, phase, ...props }: DotTransitionProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-transition', className)}\n      data-slot=\"dot-transition\"\n      data-phase={phase}\n    />\n  )\n}",
+          "source": "export interface DotTransitionProps extends ComponentPropsWithoutRef<'div'> {\n  /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */\n  phase?: string\n  /** Reveals through the liquid effect instead of the dot pattern. */\n  liquid?: boolean\n}\n\nexport const DotTransition = ({ className, liquid = false, phase, ...props }: DotTransitionProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  const isLiquid = liquid === true\n\n  // The binder reads `data-ui-liquid` live to pick the liquid effect, so a change needs no restart.\n  useDots(ref, 'bindLumenDotEffect')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-transition', className)}\n      data-slot=\"dot-transition\"\n      data-phase={phase}\n      {...(isLiquid ? { 'data-ui-liquid': 'true' } : undefined)}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -57581,6 +57701,11 @@
           "type": "string"
         },
         {
+          "name": "liquid",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
           "name": "phase",
           "optional": true,
           "type": "string"
@@ -57600,7 +57725,8 @@
         "install": "cargo add lumen-dioxus",
         "language": "rust",
         "notes": [
-          "`phase` Change this key to reveal the current content. Text and child changes also trigger a reveal."
+          "`phase` Change this key to reveal the current content. Text and child changes also trigger a reveal.",
+          "`liquid` Reveals through the liquid effect instead of the dot pattern and sets `data-ui-liquid=\"true\"`. Off by default. Dioxus Native shows the content without a canvas either way."
         ],
         "props": [],
         "rendererNotes": [],
@@ -94549,7 +94675,7 @@
     }
   },
   "meta": {
-    "catalogHash": "31bbc640cd019f29848336c8704315ed8f60e73419b27f03ed4bb616487f364a",
+    "catalogHash": "d7d8fc52a087b9a458fb12f1bae1d9d02a8390692971b67800e3852a80b43e53",
     "componentCount": 270,
     "nativeComponentCount": 184,
     "packages": [

@@ -1523,6 +1523,39 @@
   }
   /* biome-ignore-end lint/style/noDescendingSpecificity: context rule above; no cascade-safe reorder */
 
+  @keyframes ui-liquid-press {
+    from {
+      opacity: 0.32;
+      clip-path: circle(0% at var(--ui-liquid-x, 50%) var(--ui-liquid-y, 50%));
+    }
+    to {
+      opacity: 0;
+      clip-path: circle(145% at var(--ui-liquid-x, 50%) var(--ui-liquid-y, 50%));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-button[data-ui-liquid][data-ui-liquid-press]:not(
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      [data-ui-motion="reduce"],
+      [data-ui-motion="reduce"] *
+    )::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle farthest-corner at var(--ui-liquid-x, 50%) var(--ui-liquid-y, 50%),
+        currentColor,
+        transparent
+      );
+      content: "";
+      pointer-events: none;
+      animation: ui-liquid-press calc(var(--ui-duration-slow) * 1.5) var(--ui-ease) both;
+    }
+  }
+
   /* Loading keeps its label so the action stays readable; icon-only buttons swap the icon for the spinner. */
   .ui-button--loading {
     cursor: progress;
@@ -6977,6 +7010,82 @@
     overflow: hidden;
     border-radius: 999px;
     background: hsl(var(--surface-strong));
+  }
+
+  /* A square track turns the existing measured width into a level from the bottom up.
+     The two waves are clipped to that level, including at zero and at full capacity. */
+  .ui-progress[data-ui-liquid]:not(.ui-progress--with-value),
+  .ui-progress[data-ui-liquid] > .ui-progress__track {
+    position: relative;
+    width: min(100%, var(--ui-liquid-size, 7rem));
+    min-width: 0;
+    height: auto;
+    flex: 0 1 var(--ui-liquid-size, 7rem);
+    aspect-ratio: 1;
+    container-type: inline-size;
+    border-radius: 50%;
+    background: hsl(var(--brand-soft));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  }
+
+  .ui-progress[data-ui-liquid].ui-progress--with-value {
+    display: flex;
+  }
+
+  .ui-progress[data-ui-liquid] .ui-progress__bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    overflow: hidden;
+    border-radius: 0;
+    background-image: linear-gradient(to right, hsl(var(--brand-solid)), hsl(var(--accent) / 0.55));
+    transform: rotate(-90deg) translateY(100%);
+    transform-origin: bottom left;
+    transition: none;
+  }
+
+  .ui-progress[data-ui-liquid] .ui-progress__bar::before,
+  .ui-progress[data-ui-liquid] .ui-progress__bar::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(0px, min(90%, 100cqi - 100%), var(--_liquid-wave, 0.85rem));
+    height: 100%;
+    background: hsl(var(--brand-soft));
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'%3E%3Cpath d='M5 0Q-4 25 5 50T5 100H10V0Z'/%3E%3C/svg%3E")
+      0 0 / 100% 50% repeat-y;
+    content: "";
+  }
+
+  .ui-progress[data-ui-liquid] .ui-progress__bar::after {
+    --_liquid-wave: 1.3rem;
+    transform: scaleY(-1);
+    opacity: 0.36;
+  }
+
+  @keyframes ui-liquid-level {
+    to {
+      mask-position: 0 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar {
+      transition: width var(--ui-duration-slow) var(--ui-ease);
+    }
+
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::before,
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::after {
+      animation: ui-liquid-level calc(4 * var(--ui-duration-slow)) linear 3;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .ui-progress[data-ui-liquid] .ui-progress__bar {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
   }
 
   .ui-progress__value {

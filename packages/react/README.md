@@ -1995,6 +1995,11 @@ This component uses a client effect to maintain the scaled iframe viewport.
 
 ## Visual interactions
 
+Pass `liquid` to `Button`, `Tabs`, `Progress` or `DotTransition` for press waves, a stretching
+selection underline, a rising water level or a flowing reveal. Keep the wrapper mounted when
+updating the children of `DotTransition`.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
+
 `MotionGroup`, `ChartMotion`, `VisualEffect`, `PromptComposer`, `StreamMessage`, `SourceCitation`,
 `ToolActivity`, and `ApprovalCard` are exported by the main package. `Tabs` accepts `indicator` for
 an optional moving selection underline. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).

@@ -658,6 +658,10 @@ pub struct DotTransitionProps {
     /// Change this key to reveal the current content. Text and child changes also trigger a reveal.
     #[props(into)]
     pub phase: Option<String>,
+    /// Reveals through the liquid effect instead of the dot pattern and sets
+    /// `data-ui-liquid="true"`. The same canvas runs both; Dioxus Native shows the content as it is.
+    #[props(default)]
+    pub liquid: bool,
     /// Content of the region.
     pub children: Element,
     /// Extra classes appended after the Lumen class.
@@ -668,7 +672,7 @@ pub struct DotTransitionProps {
     pub attributes: Vec<Attribute>,
 }
 
-/// Reveals updated content through an expanding pattern of dots.
+/// Reveals updated content through an expanding pattern of dots, or the liquid effect with `liquid`.
 #[component]
 pub fn DotTransition(props: DotTransitionProps) -> Element {
     let canvas = use_dot_canvas(Some(DotCanvas::Effect));
@@ -678,6 +682,7 @@ pub fn DotTransition(props: DotTransitionProps) -> Element {
             class,
             "data-slot": "dot-transition",
             "data-phase": props.phase,
+            "data-ui-liquid": props.liquid.then_some("true"),
             "data-ui-dots-root": canvas,
             ..props.attributes,
             {props.children}

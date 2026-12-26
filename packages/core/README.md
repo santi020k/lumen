@@ -1005,6 +1005,11 @@ own.
 
 ## Dots and paused motion
 
+The web adapters bind a liquid button with `bindLumenLiquidButton(root)` from
+`@santi020k/lumen-core/liquid-button`. Call the returned cleanup on removal. With
+`data-ui-liquid="true"` on their roots, `bindLumenTabIndicator` stretches the marker and
+`bindLumenDotEffect` reveals the changed contents of a DotTransition with a wave.
+
 `bindLumenDotEffect(root)` from `@santi020k/lumen-core/dots` reads the root's `data-slot`
 and loads the behavior for DotBorder, DotBurst, DotConstellation, DotDrawing, DotScroll,
 DotSpectrum, DotTrail or DotTransition. Call the returned function when removing the root.

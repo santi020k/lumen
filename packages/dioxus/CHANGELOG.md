@@ -8,6 +8,8 @@ published Lumen package.
 
 ### Added
 
+- `Button`, `Tabs`, `Progress` and `DotTransition` accept `liquid: true` for a press wave,
+  a stretching underline, a rising water level and a flowing reveal.
 - `Skeleton` accepts `pattern: SkeletonPattern::Dots` for a dotted fill on any shape.
 - Added `DotField`, `DotSurface`, `DotStatus` and `DotShape`. `DotSurface` shows its content as loose
   dots while work is pending and settles into it when it's ready, `DotStatus` is a small loader that

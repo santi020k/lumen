@@ -2141,6 +2141,7 @@ const apiReferenceByComponent = {
     )
   ],
   Button: [
+    apiRow('liquid', 'boolean', 'false', 'Sends a wave from the press location or the center for keyboard activation.'),
     apiRow(
       'tone',
       '"danger" | "success"',
@@ -4832,6 +4833,12 @@ const apiReferenceByComponent = {
   ],
   Popover: [disclosureTriggerApiRow],
   Progress: [
+    apiRow(
+      'liquid',
+      'boolean',
+      'false',
+      'Fills a circle from the bottom up. The level follows the value. Set --ui-liquid-size to change its 7rem diameter.'
+    ),
     apiRow('value', 'number', '0', 'Sets the current progress value, clamped between 0 and max.'),
     apiRow('max', 'number', '100', 'Sets the upper bound for progress.'),
     apiRow(
@@ -5928,6 +5935,7 @@ const apiReferenceByComponent = {
     )
   ],
   Tabs: [
+    apiRow('liquid', 'boolean', 'false', 'Stretches the selection marker between tabs. Includes the indicator.'),
     apiRow(
       'indicator',
       'boolean',
@@ -6355,6 +6363,7 @@ const apiReferenceByComponent = {
     apiRow('tone', 'brand | accent | neutral', 'brand', 'Theme color of the dots.')
   ],
   DotTransition: [
+    apiRow('liquid', 'boolean', 'false', 'Reveals changed content with a flowing edge instead of a dot pattern.'),
     apiRow(
       'children / default slot',
       'content',

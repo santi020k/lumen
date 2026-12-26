@@ -124,6 +124,29 @@ immediately. Existing button loading and status compositions provide pending/suc
 All animation respects the system reduced-motion preference. A subtree with `data-ui-motion="reduce"`
 provides an additional static preview; it never overrides a system preference to enable motion.
 
+## Liquid interactions
+
+Try the [water tracker](https://lumen.santi020k.com/docs/motion-playground#liquid) in Aura or
+Luminous. Each effect is independent. Use the `liquid` prop in Astro and React, the `liquid`
+attribute in Elements, or `liquid: true` in Dioxus.
+
+- `Button` sends one wave from the press location. Enter and Space start it in the center.
+- `Tabs` stretches the selection underline as the active tab changes. It includes `indicator`.
+- `Progress` fills a circle from the bottom up. Set `--ui-liquid-size` to change its diameter
+  from `7rem`. Keep a visible count beside the circle or use `showValue`.
+- `DotTransition` reveals changed text, children or `phase` with a wave from the reading edge.
+  Focusing content inside the wrapper shows it immediately.
+
+```astro
+<Button liquid>Add a glass</Button>
+<Progress liquid value={3} max={8} showValue valueLabel="3 of 8 glasses" aria-label="Water" />
+<DotTransition liquid><p>3 glasses today</p></DotTransition>
+```
+
+Keep the action and its result independent of motion. The label and actual progress value update
+at once. Reduced motion skips the waves and moves the indicator directly to the selected tab.
+Dioxus Native keeps the controls usable without the browser effects.
+
 ## Visual effects
 
 `VisualEffect` supports `mesh`, `aurora`, `spotlight`, `grain`, `border`, `draw`, and `depth`.

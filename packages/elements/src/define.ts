@@ -506,6 +506,7 @@ import {
   type LumenElementConstructor,
   setAttributeIfChanged
 } from './element-base.js'
+import { syncLumenLiquid } from './liquid.js'
 import { lumenMotionDurationClasses, lumenRevealDistanceClasses } from './motion-classes.js'
 import {
   observedAttributeNames,
@@ -1189,7 +1190,7 @@ const elementConfigs = {
       role: 'progressbar',
       value: '0'
     },
-    observedAttributes: ['value-label'],
+    observedAttributes: ['value-label', 'liquid'],
     tagName: 'lumen-progress'
   },
   Prose: {
@@ -1305,7 +1306,7 @@ const elementConfigs = {
     attributeClasses: glassAttributeClasses('ui-tabs--glass'),
     baseClassName: 'ui-tabs',
     defaults: { 'data-ui-tabs': '' },
-    observedAttributes: ['glass', 'indicator'],
+    observedAttributes: ['glass', 'indicator', 'liquid'],
     tagName: 'lumen-tabs'
   },
   TagGroup: {
@@ -5433,6 +5434,11 @@ class LumenDisclosureBehaviorElement extends LumenElement {
 }
 
 class LumenTabsBehaviorElement extends LumenElement {
+  // The behavior class factory supplies the shared attributes. Watch the tab options as well.
+  static override get observedAttributes(): string[] {
+    return [...new Set([...observedAttributeNames, ...elementConfigs.Tabs.observedAttributes])]
+  }
+
   private indicatorCleanup: (() => void) | undefined
   private abortController: AbortController | undefined
 
@@ -5467,13 +5473,17 @@ class LumenTabsBehaviorElement extends LumenElement {
   }
 
   private updateIndicator(): void {
+    // Liquid tabs imply the moving indicator. The binder watches `data-ui-liquid` and redraws the
+    // marker when it changes, so a bound indicator only stops when neither attribute asks for it.
+    // The marker attribute is written before binding so a first bind already reads the liquid motion.
+    const liquid = syncLumenLiquid(this)
+    const show = liquid || (this.hasAttribute('indicator') && this.getAttribute('indicator') !== 'false')
+
+    if (show === (this.indicatorCleanup !== undefined)) return
+
     this.indicatorCleanup?.()
 
-    this.indicatorCleanup = undefined
-
-    if (this.hasAttribute('indicator') && this.getAttribute('indicator') !== 'false') {
-      this.indicatorCleanup = bindLumenTabIndicator(this)
-    }
+    this.indicatorCleanup = show ? bindLumenTabIndicator(this) : undefined
   }
 
   #setupTabs(signal: AbortSignal): void {
@@ -8085,7 +8095,7 @@ class LumenFileUploadBehaviorElement extends LumenElement {
 class LumenProgressBehaviorElement extends LumenElement {
   static override config: LumenElementConfig = {
     ...elementConfigs.Progress,
-    observedAttributes: [...observedAttributeNames, 'show-value']
+    observedAttributes: [...observedAttributeNames, 'show-value', 'liquid']
   }
 
   /** The `aria-valuetext` this element set from `value-label`, so an authored value survives. */
@@ -8122,6 +8132,9 @@ class LumenProgressBehaviorElement extends LumenElement {
     this.setAttribute('aria-valuemax', String(max))
 
     this.setAttribute('aria-valuenow', String(value))
+
+    // The liquid fill is styled by CSS alone.
+    syncLumenLiquid(this)
 
     indicator.style.width = `${percentage}%`
 

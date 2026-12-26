@@ -1860,6 +1860,11 @@ append later content to `.ui-device-frame__screen`.
 
 ## Visual interactions and product blocks
 
+Add `liquid` to `lumen-button`, `lumen-tabs`, `lumen-progress` or `lumen-dot-transition` for
+press waves, a stretching selection underline, a rising water level or a flowing reveal.
+Remove the attribute or set `liquid="false"` to turn the effect off.
+[Try the four effects](https://lumen.santi020k.com/docs/motion-playground#liquid).
+
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
 

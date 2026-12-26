@@ -6839,6 +6839,8 @@ export interface TabsProps
   extends Omit<ComponentPropsWithoutRef<'div'>, 'defaultValue' | 'id' | 'onChange'>,
     Omit<TabsOptions, 'id'> {
   indicator?: boolean
+  /** Adds the liquid indicator motion. It implies `indicator` and changes no events or semantics. */
+  liquid?: boolean
   glass?: LumenGlassProp
 }
 export const Tabs = ({
@@ -6847,16 +6849,20 @@ export const Tabs = ({
   defaultValue,
   glass = false,
   indicator = false,
+  liquid = false,
   onValueChange,
   orientation,
   value,
   ...props
 }: TabsProps) => {
   const tabs = useTabs({ defaultValue, onValueChange, orientation, value })
+  const isLiquid = liquid
+  const showIndicator = indicator || isLiquid
 
+  // The binder reads `data-ui-liquid` live, so only `showIndicator` starts or stops it.
   useEffect(() => {
-    if (indicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)
-  }, [indicator, tabs.rootRef])
+    if (showIndicator && tabs.rootRef.current) return bindLumenTabIndicator(tabs.rootRef.current)
+  }, [showIndicator, tabs.rootRef])
 
   return (
     <TabsContext value={tabs}>
@@ -6864,7 +6870,8 @@ export const Tabs = ({
         {...tabs.rootProps}
         {...props}
         className={composeClassName('ui-tabs', glassClass('ui-tabs', glass), className)}
-        data-ui-tab-indicator={indicator || undefined}
+        data-ui-tab-indicator={showIndicator || undefined}
+        {...(isLiquid ? { 'data-ui-liquid': 'true' } : undefined)}
       >
         {children}
       </div>
