@@ -1187,6 +1187,18 @@ motion, so make 1 the intended static appearance.
 }
 ```
 
+For a full-width curved edge, set `data-curve="top"`, `"bottom"` or `"both"`. Edges reserve
+space for their deepest point, follow scrolling independently and stay curved when motion is off.
+Use [Motion Studio](https://lumen.santi020k.com/docs/motion-playground#motion-studio) to tune the
+shape and preview `SplitText` effects. Choose `trigger="visible"` for a single entrance or combine
+`trigger="none"` and `data-scrub="true"` to follow the scroll in both directions.
+
+```astro
+<ViewProgress as="section" data-curve="top" data-surface="surface" style="--ui-curve-depth: 6rem; --ui-curve-range: 80vh">
+  <SplitText as="h2" text="Selected work" by="char" data-effect="wave" trigger="visible" />
+</ViewProgress>
+```
+
 ## Route motion
 
 Page changes through `ClientRouter` can read as one connected map. Import the opt-in presets and

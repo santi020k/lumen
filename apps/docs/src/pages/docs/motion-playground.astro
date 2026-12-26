@@ -31,6 +31,7 @@ import LiquidPlayground from '../../components/LiquidPlayground.astro'
 import MotionCoverPicker from '../../components/MotionCoverPicker.astro'
 import coverSource from '../../components/MotionCoverPicker.astro?raw'
 import MotionPlaygroundVisual from '../../components/MotionPlaygroundVisual.astro'
+import MotionStudio from '../../components/MotionStudio.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
 const examples = [
@@ -86,6 +87,7 @@ const relatedComponents = [
 
     <Stack direction="horizontal" gap="group" wrap>
       <Link href="/playground">Interaction playground <Icon decorative name="arrow-up-right" size="sm" /></Link>
+      <Link href="#motion-studio">Motion Studio <Icon decorative name="arrow-down" size="sm" /></Link>
       <Link href="#liquid">Try liquid interactions <Icon decorative name="arrow-down" size="sm" /></Link>
       <Link href="#dots">Jump to the dot playground <Icon decorative name="arrow-down" size="sm" /></Link>
     </Stack>
@@ -252,6 +254,7 @@ const relatedComponents = [
       </Card>
     </Grid>
 
+    <MotionStudio />
     <LiquidPlayground />
     <DotPlayground />
 

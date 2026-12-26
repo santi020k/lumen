@@ -135,7 +135,8 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-seat-map-held') return 'seat-map'
 
-  if (header === '@keyframes ui-split-text-rise') return 'split-text'
+  if (/^@keyframes ui-split-text-(?:rise|fade|wave|ripple|cascade|blur|roll|scatter|dots)$/u.test(header))
+    return 'split-text'
 
   if (/^@keyframes ui-marquee-scroll(?:-rtl|-y)?$/u.test(header)) return 'marquee'
 
@@ -146,6 +147,9 @@ const keyframeFamily = header => {
 
   // The registration travels with the only component that animates the property.
   if (header === '@keyframes ui-view-progress' || header === '@property --ui-view-progress') return 'view-progress'
+
+  // Curved edges register and animate their own progress next to ViewProgress.
+  if (/^@(?:keyframes ui-|property --_ui-)view-progress-curve-(?:top|bottom)$/u.test(header)) return 'view-progress'
 
   if (header === '@keyframes ui-theme-toggle-border-spin' || header === '@property --_ui-theme-toggle-border-angle')
     return 'theme-toggle'

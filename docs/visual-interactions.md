@@ -67,6 +67,33 @@ In Dioxus, browsers and webviews animate `ToastViewport`, sorted tables with up 
 records, tag removals and keyed `MotionGroup` children. Dioxus Native and reduced motion apply
 the new order immediately.
 
+### Curved sections and headings
+
+Try [Motion Studio](https://lumen.santi020k.com/docs/motion-playground#motion-studio) with your
+own heading. Start with a regular section and add a curve to its top, bottom or both edges.
+
+```astro
+<ViewProgress as="section" data-curve="both" data-surface="surface"
+  style="--ui-curve-depth: 8rem; --ui-curve-rest: 1rem; --ui-curve-range: 80vh">
+  <SplitText as="h2" text="Selected work" by="char" trigger="visible"
+    data-effect="wave" duration="entrance" stagger={25} maxDelay={900} />
+</ViewProgress>
+```
+
+Use `canvas`, `surface` or `surface-muted` to match the surrounding theme. Each edge changes
+depth as it travels up the screen and reverses on the way back. Set `--ui-curve-overlap` only
+where the previous section has enough empty space. Inside a scrolling preview, use a length
+relative to that preview for `--ui-curve-range`. Keep the heading and its controls in normal flow.
+The [optional Astro hero](../apps/docs/src/components/MotionHero.astro) takes a title and an
+array of local image URLs. It keeps the images hidden on phones and with motion paused.
+
+Choose `wave`, `ripple`, `cascade`, `blur`, `roll`, `scatter` or `dots` for `data-effect`.
+Use `data-direction="reverse"` to change the order. Choose `trigger="load"` for an opening or
+`trigger="visible"` for a one-time entrance. For reversible scroll motion, use `trigger="none"`
+and `data-scrub="true"` on the same heading. Keep a single accessible text label. With reduced
+motion, headings stay readable and the curve stays still. One-time reveals in the shared web
+controller also skip delays after a fast window scroll or anchor jump.
+
 ### Living icons
 
 Set `living` on `Icon` and let the control supply the current `state`. The glyph stays decorative

@@ -1,4 +1,5 @@
 import { trackLumenPointerInput } from './pointer-input.js'
+import { acquireLumenRevealCatchUp, type LumenRevealCatchUp } from './reveal-catch-up.js'
 
 /** Entrance styles shared by ScrollReveal and RevealGroup across web adapters. */
 export type LumenRevealAnimation = 'fade' | 'slide-up' | 'scale' | 'curtain' | 'rule'
@@ -150,12 +151,28 @@ export const createLumenRevealController = (
   const pointerInput = trackLumenPointerInput(root.ownerDocument)
   const observers: { intersection?: IntersectionObserver; resize?: ResizeObserver | undefined } = {}
   let finished = false
+  let catchUp: LumenRevealCatchUp | undefined
+  let cancelHold: (() => void) | undefined
 
   const stopObserving = (): void => {
     observers.intersection?.disconnect()
 
     observers.resize?.disconnect()
   }
+
+  const releaseCatchUp = (): void => {
+    cancelHold?.()
+
+    cancelHold = undefined
+
+    catchUp?.release()
+
+    catchUp = undefined
+  }
+
+  // A pressed target must stay where the press landed, so catch-up leaves its entrance running.
+  const isPressed = (): boolean =>
+    (pointerInput() && root.contains(root.ownerDocument.activeElement)) || root.matches(':active')
 
   const showWithoutAnimation = (): void => {
     finished = true
@@ -165,6 +182,15 @@ export const createLumenRevealController = (
     delete root.dataset.uiScrollRevealBound
 
     stopObserving()
+
+    releaseCatchUp()
+  }
+
+  /** Finishes an entrance that had just started when a fling, jump or anchor landing began. */
+  const finishEntrance = (): void => {
+    cancelHold = undefined
+
+    if (!isPressed()) showWithoutAnimation()
   }
 
   /**
@@ -179,6 +205,8 @@ export const createLumenRevealController = (
     root.classList.add('is-revealed')
 
     stopObserving()
+
+    releaseCatchUp()
   }
 
   const onFocusIn = (): void => {
@@ -235,12 +263,28 @@ export const createLumenRevealController = (
 
         const visible = isRevealing(entry, threshold)
 
+        // Content reached during a fling, jump or anchor landing shows at once, without its delays.
+        if (visible && once && catchUp?.active() === true && !isPressed()) {
+          showWithoutAnimation()
+
+          return
+        }
+
         root.classList.toggle('is-revealed', visible)
 
         if (visible && once) {
           finished = true
 
           stopObserving()
+
+          // The running entrance can still be finished by a catch-up that begins shortly after.
+          if (catchUp) {
+            cancelHold = catchUp.hold(finishEntrance)
+
+            catchUp.release()
+
+            catchUp = undefined
+          }
         }
       },
       { threshold: revealRatios(threshold, viewportRatio) }
@@ -264,6 +308,8 @@ export const createLumenRevealController = (
 
     stopObserving()
 
+    releaseCatchUp()
+
     root.removeEventListener('focusin', onFocusIn)
 
     view?.removeEventListener('resize', onResize)
@@ -284,6 +330,9 @@ export const createLumenRevealController = (
   }
 
   if (checkGeometry()) return { destroy }
+
+  // Repeating reveals keep their entrances; only one-shot reveals catch up with a fast scroll.
+  if (once) catchUp = acquireLumenRevealCatchUp(root.ownerDocument)
 
   observe()
 

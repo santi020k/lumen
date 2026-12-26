@@ -441,6 +441,42 @@ test('scroll-linked keyframes and the progress registration travel with their co
   assert.doesNotMatch(foundation, /ui-parallax|ui-view-progress/u)
 })
 
+test('section curves and split text effects stay in their component parts', () => {
+  const result = partitionComponentCss([
+    `@layer lumen.components {
+    @property --_ui-view-progress-curve-top { syntax: "<number>"; inherits: false; initial-value: 0.5; }
+    .ui-view-progress[data-curve]::before { content: ""; }
+    :is([data-ui-motion="reduce"] .ui-view-progress, [data-ui-motion="reduce"].ui-view-progress)[data-curve]::before { animation: none; }
+    @keyframes ui-view-progress-curve-bottom { to { --_ui-view-progress-curve-bottom: 1; } }
+    .ui-split-text[data-effect="wave"] { --_ui-split-effect: ui-split-text-wave; }
+    @media screen and (prefers-reduced-motion: no-preference) {
+      [data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text[data-effect]:not(:where([data-ui-motion="reduce"])) .ui-split-text__item { animation: none; }
+    }
+    @keyframes ui-split-text-scatter { to { opacity: 1; } }
+  }`
+  ])
+
+  assert.equal(result.foundation, '')
+
+  const curve = result.parts.get('view-progress')
+
+  for (const rule of [
+    '@property --_ui-view-progress-curve-top',
+    '@keyframes ui-view-progress-curve-bottom',
+    '[data-curve]::before'
+  ])
+    assert(curve.includes(rule), rule)
+
+  const split = result.parts.get('split-text')
+
+  for (const rule of [
+    '@keyframes ui-split-text-scatter',
+    '[data-effect="wave"]',
+    '.is-revealed .ui-split-text[data-effect]'
+  ])
+    assert(split.includes(rule), rule)
+})
+
 test('component keyframes and property registrations stay out of the shared foundation', async () => {
   const shared = partitionComponentCss([
     await read('packages/lumen/styles/world-map.css'),
@@ -468,7 +504,19 @@ test('component keyframes and property registrations stay out of the shared foun
     'dialog-header': ['@keyframes ui-dialog-edge-start'],
     'install-command': ['@property --_ui-install-command-fade-start', '@keyframes ui-install-command-fade-end'],
     'message-scroller': ['@property --_ui-message-scroller-fade-end', '@keyframes ui-message-scroller-fade-start'],
+    'split-text': [
+      '@keyframes ui-split-text-fade',
+      ...['wave', 'ripple', 'cascade', 'blur', 'roll', 'scatter', 'dots'].map(
+        name => `@keyframes ui-split-text-${name}`
+      )
+    ],
     table: ['@keyframes ui-table-pinned-edge'],
+    'view-progress': [
+      '@property --_ui-view-progress-curve-top',
+      '@property --_ui-view-progress-curve-bottom',
+      '@keyframes ui-view-progress-curve-top',
+      '@keyframes ui-view-progress-curve-bottom'
+    ],
     'visual-effect': ['@keyframes ui-aurora', '@keyframes ui-path-draw', '@keyframes ui-effect-depth']
   }
 
