@@ -110,7 +110,9 @@ export function QuestionForm({ action, children }: QuestionFormProps) {
       method="post"
       noValidate={hydrated}
       onKeyDown={pressKey}
-      onReset={() => { setCurrent(0); }}
+      onReset={() => {
+        setCurrent(0)
+      }}
       onSubmit={submit}
       ref={form}
     >
@@ -148,7 +150,13 @@ export function QuestionForm({ action, children }: QuestionFormProps) {
 
       <div className="lumen-question-form__actions">
         {hydrated && current > 0 && (
-          <Button onClick={() => { show(current - 1); }} type="button" variant="ghost">
+          <Button
+            onClick={() => {
+              show(current - 1)
+            }}
+            type="button"
+            variant="ghost"
+          >
             Back
           </Button>
         )}

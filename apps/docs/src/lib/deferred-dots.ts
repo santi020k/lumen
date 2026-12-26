@@ -21,8 +21,20 @@ const pictureLoaded = async (surface: HTMLElement): Promise<void> => {
   if (!shown || shown.complete) return
 
   await new Promise<void>(resolve => {
-    shown.addEventListener('load', () => { resolve(); }, { once: true })
-    shown.addEventListener('error', () => { resolve(); }, { once: true })
+    shown.addEventListener(
+      'load',
+      () => {
+        resolve()
+      },
+      { once: true }
+    )
+    shown.addEventListener(
+      'error',
+      () => {
+        resolve()
+      },
+      { once: true }
+    )
   })
 }
 

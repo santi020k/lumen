@@ -44,6 +44,8 @@ test('updates the callback without restarting the recording and releases it on u
   expect(listener).toHaveBeenCalledExactlyOnceWith(detail)
   expect(bind).toHaveBeenCalledExactlyOnceWith(host.firstElementChild)
 
-  act(() => { root.unmount(); })
+  act(() => {
+    root.unmount()
+  })
   expect(cleanup).toHaveBeenCalledOnce()
 })

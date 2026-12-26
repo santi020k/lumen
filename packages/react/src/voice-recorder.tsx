@@ -60,7 +60,9 @@ export const VoiceRecorder = ({
 
     root.addEventListener('ui:voice-recorder-change', notify)
 
-    return () => { root.removeEventListener('ui:voice-recorder-change', notify); }
+    return () => {
+      root.removeEventListener('ui:voice-recorder-change', notify)
+    }
   }, [onRecordingChange])
 
   useEffect(() => {

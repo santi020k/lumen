@@ -73,7 +73,13 @@ export const bindQuestionForm = (form: HTMLFormElement): (() => void) => {
   // The browser can't focus a required field inside a hidden question, so each step validates its own.
   form.noValidate = true
 
-  back.addEventListener('click', () => { show(current - 1); }, { signal })
+  back.addEventListener(
+    'click',
+    () => {
+      show(current - 1)
+    },
+    { signal }
+  )
   next.addEventListener('click', advance, { signal })
 
   // Browsers submit on Enter only when they find a native submit button, so handle the key here.
@@ -113,7 +119,13 @@ export const bindQuestionForm = (form: HTMLFormElement): (() => void) => {
     { capture: true, signal }
   )
 
-  form.addEventListener('reset', () => { show(0); }, { signal })
+  form.addEventListener(
+    'reset',
+    () => {
+      show(0)
+    },
+    { signal }
+  )
 
   show(0, false)
 
