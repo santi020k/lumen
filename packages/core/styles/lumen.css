@@ -16,6 +16,7 @@
 @import "./themes/studio.css";
 @import "./themes/mono.css";
 @import "./themes/aura.css";
+@import "./themes/dots.css";
 
 /* The default face is self-hosted; it loads only when an interface uses it. */
 @font-face {

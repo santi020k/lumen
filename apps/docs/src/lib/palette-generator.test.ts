@@ -58,6 +58,7 @@ describe('palette generator page model', () => {
       'studio',
       'mono',
       'aura',
+      'dots',
       'signal',
       'classic'
     ])

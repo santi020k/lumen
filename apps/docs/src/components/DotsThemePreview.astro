@@ -1,0 +1,83 @@
+---
+import { Button, Card, DotProgress, DotStatus, Separator, Stack } from '@santi020k/lumen-astro'
+---
+
+<div class="dots-preview">
+  {(['light', 'dark'] as const).map(scheme => (
+    <figure data-dots-preview data-lumen-preset="dots" data-lumen-scheme={scheme}>
+      <figcaption>Dots · {scheme}</figcaption>
+      <Card>
+        <Stack gap="group">
+          <Stack direction="horizontal" justify="between" align="center" gap="related">
+            <strong>Photo backup</strong>
+            <DotStatus pattern="scan" size="sm" />
+          </Stack>
+          <DotProgress
+            label="Photos backed up"
+            style="align-self: center; --ui-dot-progress-size: 12rem;"
+            value={72}
+          >
+            <svg aria-hidden="true" viewBox="0 0 32 22">
+              <path d="M8 21a7 7 0 0 1-1-14 9 9 0 0 1 17.5 2A6 6 0 0 1 25 21Z" />
+            </svg>
+          </DotProgress>
+          <Separator />
+          <span role="status" aria-atomic="true">72 of 100 photos backed up</span>
+          <Button data-complete-backup><span data-backup-label>Finish backup</span></Button>
+        </Stack>
+      </Card>
+    </figure>
+  ))}
+</div>
+
+<script>
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return
+    const button = event.target.closest('[data-complete-backup]')
+    if (!button) return
+    const preview = button.closest('[data-dots-preview]')
+    const progress = preview?.querySelector('[role="progressbar"]')
+    const indicator = preview?.querySelector<HTMLElement>('[data-slot="dot-status"]')
+    const message = preview?.querySelector('[role="status"]')
+    const label = button.querySelector('[data-backup-label]')
+    if (!progress || !indicator || !message || !label) return
+
+    const complete = progress.getAttribute('aria-valuenow') !== '100'
+    progress.setAttribute('aria-valuenow', complete ? '100' : '72')
+    indicator.dataset.status = complete ? 'success' : 'pending'
+    message.textContent = complete ? 'All 100 photos backed up' : '72 of 100 photos backed up'
+    label.textContent = complete ? 'Reset example' : 'Finish backup'
+  })
+</script>
+
+<style>
+  .dots-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+  }
+
+  figure {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    margin: 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    color: hsl(var(--ink));
+    background-color: hsl(var(--canvas));
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    font-family: var(--ui-font);
+  }
+
+  figcaption {
+    font-size: var(--ui-text-body-sm);
+    color: hsl(var(--ink-soft));
+  }
+
+  [role="status"] {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--ui-text-body-sm);
+  }
+</style>

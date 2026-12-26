@@ -437,6 +437,7 @@ mod tests {
             LumenPreset::Studio,
             LumenPreset::Mono,
             LumenPreset::Aura,
+            LumenPreset::Dots,
         ];
 
         for preset in presets {

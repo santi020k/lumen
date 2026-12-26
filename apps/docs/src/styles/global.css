@@ -10,6 +10,7 @@
 @import "@santi020k/lumen-astro/styles/themes/studio.css";
 @import "@santi020k/lumen-astro/styles/themes/mono.css";
 @import "@santi020k/lumen-astro/styles/themes/aura.css";
+@import "@santi020k/lumen-astro/styles/themes/dots.css";
 @import "@santi020k/lumen-astro/styles/themes/santi020k.css";
 @import "@santi020k/lumen-astro/styles/effects/glass.css";
 @import "@santi020k/lumen/tailwind.css";
@@ -172,7 +173,7 @@
 
 html {
   overflow-x: clip;
-  background: hsl(var(--theme-bg));
+  background-color: hsl(var(--theme-bg));
   color: hsl(var(--ink));
   font-family: var(--font-sans);
 }
@@ -182,7 +183,7 @@ body {
   overflow-x: clip;
   min-height: 100vh;
   margin: 0;
-  background: hsl(var(--theme-bg));
+  background-color: hsl(var(--theme-bg));
 }
 
 .docs-site-content:focus {

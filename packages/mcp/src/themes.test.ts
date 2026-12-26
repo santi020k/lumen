@@ -58,6 +58,7 @@ describe('lumen_get_tokens themes', () => {
     ).toEqual([
       'aura',
       'classic',
+      'dots',
       'luminous',
       'mono',
       'paper',
@@ -256,7 +257,7 @@ describe('lumen_get_tokens themes', () => {
         .filter(theme => theme.native.some(entry => entry.platform === 'dioxus'))
         .map(theme => theme.id)
         .sort()
-    ).toEqual(['aura', 'classic', 'default', 'luminous', 'mono', 'paper', 'signal', 'studio', 'voltage'])
+    ).toEqual(['aura', 'classic', 'default', 'dots', 'luminous', 'mono', 'paper', 'signal', 'studio', 'voltage'])
 
     for (const declaration of declarations) expect(declaration.source).toContain(declaration.text)
 

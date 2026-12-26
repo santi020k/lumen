@@ -163,7 +163,8 @@ test('all web packages resolve the public appearance styles', async () => {
       'themes/classic',
       'themes/studio',
       'themes/mono',
-      'themes/aura'
+      'themes/aura',
+      'themes/dots'
     ]) {
       const path = resolve(`${name}/styles/${entry}.css`)
       const css = await readFile(path, 'utf8')
@@ -179,7 +180,8 @@ test('all web packages resolve the public appearance styles', async () => {
             'themes/classic',
             'themes/studio',
             'themes/mono',
-            'themes/aura'
+            'themes/aura',
+            'themes/dots'
           ].includes(entry))
       )
         assert.match(css, /@layer lumen\.(?:tokens|glass) \{/u)
@@ -936,7 +938,7 @@ test('starter templates and docs read only custom properties that Lumen or the p
 
 test('theme font faces point at packaged woff2 files in the umbrella and Core packages', async () => {
   for (const pkg of ['lumen', 'core']) {
-    for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura']) {
+    for (const theme of ['luminous', 'voltage', 'signal', 'classic', 'studio', 'mono', 'aura', 'dots']) {
       const path = new URL(`../packages/${pkg}/styles/themes/${theme}.css`, import.meta.url)
       const css = await readFile(path, 'utf8')
       const urls = [...css.matchAll(/url\("([^"]+)"\)/gu)].map(match => match[1])
