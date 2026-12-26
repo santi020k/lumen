@@ -150,6 +150,12 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
 - **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its
   stylesheets and the Dioxus port, and turn the `deprecated-particles` doctor notice into an error.
 
+### Lumen 7.1 threads
+
+[Thread](visual-interactions.md#threads) connects live controls in Astro, React, Elements and Dioxus.
+
+- **P2: Figma design.** Add Thread and its four stroke styles to the Lumen UI Library and record its key.
+
 ### Lumen 7.1 forms
 
 Lumen 7.1 lets `Form` and `Field` run a whole form in Astro, React and Elements. See

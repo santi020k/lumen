@@ -958,6 +958,12 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
 The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
 
+## Threads
+
+Use `<Thread from="save" to="saved" />` in a positioned container with both endpoints. Mount `UIPrimitives` once.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
+
 ## Motion
 
 Use the shared `fast`, `standard`, and `slow` duration vocabulary across motion primitives, and

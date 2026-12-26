@@ -261,6 +261,7 @@
       "ChangeSummary": "a4f4c7cbcbb6c7af79899ded67dddc37e1b5da8d8ca73e77c04cf9192adfa989",
       "FilterBar": "4a0dc36ee90d5db07293b928d2cf7b3f7409331e838665146c0365a7025a4153",
       "ChartMotion": "5d222f08453506e483e7c9809f8410a3f2a103f3f186d3aea096d8a52a4d106e",
+      "Thread": "e268982e1945632418d3938db66840206d6c7c0170d5f892c7dcfb777899afa7",
       "MotionGroup": "44f7f1e370b77a9f45dc4463058f681ed116839811f012ee02dfc47d4f3e1e1e",
       "VisualEffect": "537981996dfc055d5a90bb4963551b879de6ba3ac173655c24dc9805e265cc3e",
       "ApprovalCard": "e73f841cdeb0423463989b59a39da203c566dd0ef5557a2d528b3225bb5d8266",
@@ -86066,6 +86067,348 @@
     {
       "apiReference": [
         {
+          "attribute": "from",
+          "defaultValue": "required",
+          "description": "ID of the source control, without a leading #.",
+          "values": "string"
+        },
+        {
+          "attribute": "to",
+          "defaultValue": "required",
+          "description": "ID of the destination, without a leading #.",
+          "values": "string"
+        },
+        {
+          "attribute": "variant",
+          "defaultValue": "solid",
+          "description": "Choose the stroke of the connecting line.",
+          "values": "solid | dotted | dashed | glow"
+        },
+        {
+          "attribute": "motion",
+          "defaultValue": "pulse",
+          "description": "Send a pulse on activation, flow continuously or keep the line still. Provide a MotionToggle for continuous movement.",
+          "values": "pulse | flow | none"
+        },
+        {
+          "attribute": "class, className",
+          "defaultValue": "\"\"",
+          "description": "Merges custom classes with the generated ui-* root classes.",
+          "values": "string"
+        },
+        {
+          "attribute": "...native attributes",
+          "defaultValue": "-",
+          "description": "Forwards standard attributes to the root element unless the component consumes them.",
+          "values": "HTML attributes"
+        }
+      ],
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/thread.css'\n\nimport { type LumenThreadMotion, type LumenThreadVariant, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** ID of the source control, without a leading #. */\n  from: string\n  /** ID of the destination, without a leading #. */\n  to: string\n  /** Draw a solid, dotted, dashed or glowing line. */\n  variant?: LumenThreadVariant\n  /** Pulse on source activation, flow continuously or keep the line still. */\n  motion?: LumenThreadMotion\n}\n\nconst { class: classProp = '', className, from, to, variant = 'solid', motion = 'pulse', ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-thread'], classProp, className)\n---\n\n<div\n  {...passthrough}\n  class:list={classList}\n  data-slot=\"thread\"\n  data-ui-thread\n  data-from={from}\n  data-to={to}\n  data-variant={variant}\n  data-motion={motion}\n  aria-hidden=\"true\"\n></div>\n",
+      "category": "Layout",
+      "collections": [],
+      "contract": {
+        "imports": {
+          "astro": "import { Thread } from '@santi020k/lumen-astro'",
+          "react": "import { Thread } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<Thread from=\"save\" to=\"saved\" variant=\"dotted\" />",
+          "react": "<Thread from=\"save\" to=\"saved\" variant=\"dotted\" />",
+          "elements": "<lumen-thread from=\"save\" to=\"saved\" variant=\"dotted\"></lumen-thread>"
+        },
+        "props": [
+          {
+            "name": "from",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "variant",
+            "type": "solid | dotted | dashed | glow",
+            "default": "solid"
+          },
+          {
+            "name": "motion",
+            "type": "pulse | flow | none",
+            "default": "pulse"
+          }
+        ]
+      },
+      "dependencies": [
+        "styles",
+        "runtime"
+      ],
+      "description": "Connects two elements with a line that follows their positions.",
+      "behavior": {
+        "astro": "ui-primitives",
+        "elements": "registered-element",
+        "react": "component"
+      },
+      "files": [
+        "packages/astro/components/Thread.astro",
+        "packages/astro/runtime/controllers/thread.ts",
+        "packages/react/src/thread.tsx",
+        "packages/elements/src/components/thread.ts",
+        "packages/core/src/thread.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "frameworkDetails": {
+        "astro": {
+          "available": true,
+          "behavior": {
+            "mode": "runtime",
+            "setup": "Mount UIPrimitives once in the application's root layout; do not mount it beside each component."
+          },
+          "example": "<Thread from=\"save\" to=\"saved\" variant=\"dotted\" />",
+          "importStatement": "import { Thread } from '@santi020k/lumen-astro'",
+          "language": "astro",
+          "packageName": "@santi020k/lumen-astro",
+          "props": [
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string | null"
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string"
+            },
+            {
+              "name": "from",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "to",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "LumenThreadVariant"
+            },
+            {
+              "name": "motion",
+              "optional": true,
+              "type": "LumenThreadMotion"
+            }
+          ],
+          "propsExtends": "HTMLAttributes<'div'>",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/thread.css'\n\nimport { type LumenThreadMotion, type LumenThreadVariant, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** ID of the source control, without a leading #. */\n  from: string\n  /** ID of the destination, without a leading #. */\n  to: string\n  /** Draw a solid, dotted, dashed or glowing line. */\n  variant?: LumenThreadVariant\n  /** Pulse on source activation, flow continuously or keep the line still. */\n  motion?: LumenThreadMotion\n}\n\nconst { class: classProp = '', className, from, to, variant = 'solid', motion = 'pulse', ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-thread'], classProp, className)\n---\n\n<div\n  {...passthrough}\n  class:list={classList}\n  data-slot=\"thread\"\n  data-ui-thread\n  data-from={from}\n  data-to={to}\n  data-variant={variant}\n  data-motion={motion}\n  aria-hidden=\"true\"\n></div>\n",
+          "styleImport": "import '@santi020k/lumen-astro/styles.css'"
+        },
+        "elements": {
+          "attributes": [
+            "aria-hidden",
+            "data-slot",
+            "from",
+            "motion",
+            "to",
+            "variant",
+            "class, className",
+            "...native attributes"
+          ],
+          "available": true,
+          "behavior": {
+            "mode": "registration",
+            "setup": "Call defineLumenElements() once before rendering Lumen custom elements. Registration includes this component’s interactive behavior."
+          },
+          "example": "<lumen-thread from=\"save\" to=\"saved\" variant=\"dotted\"></lumen-thread>",
+          "importStatement": "import { defineLumenElements } from '@santi020k/lumen-elements/define'",
+          "language": "html",
+          "packageName": "@santi020k/lumen-elements",
+          "props": [],
+          "propsExtends": "HTMLElement attributes",
+          "registration": "defineLumenElements()",
+          "source": "lumenThreadElementConfig = {\n  baseClassName: 'ui-thread',\n  defaults: { 'data-slot': 'thread', 'aria-hidden': 'true' },\n  observedAttributes: ['from', 'to', 'motion', 'variant'],\n  tagName: 'lumen-thread'\n} as const satisfies LumenElementConfig",
+          "styleImport": "import '@santi020k/lumen-elements/styles.css'",
+          "tagName": "lumen-thread"
+        },
+        "react": {
+          "available": true,
+          "behavior": {
+            "mode": "built-in",
+            "setup": "Interactive behavior is implemented by the React component; do not mount Astro UIPrimitives."
+          },
+          "example": "<Thread from=\"save\" to=\"saved\" variant=\"dotted\" />",
+          "importStatement": "import { Thread } from '@santi020k/lumen-react'",
+          "language": "tsx",
+          "packageName": "@santi020k/lumen-react",
+          "props": [
+            {
+              "name": "from",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "to",
+              "optional": false,
+              "type": "string"
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "LumenThreadVariant"
+            },
+            {
+              "name": "motion",
+              "optional": true,
+              "type": "LumenThreadMotion"
+            }
+          ],
+          "propsExtends": "Omit<ComponentPropsWithoutRef<'div'>, 'children'>",
+          "source": "export interface ThreadProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {\n  /** ID of the source control, without a leading #. */\n  from: string\n  /** ID of the destination, without a leading #. */\n  to: string\n  /** Draw a solid, dotted, dashed or glowing line. */\n  variant?: LumenThreadVariant\n  /** Pulse on source activation, flow continuously or keep the line still. */\n  motion?: LumenThreadMotion\n}\n\nexport const Thread = ({ className, from, to, variant = 'solid', motion = 'pulse', ...props }: ThreadProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useEffect(() => {\n    if (ref.current) return bindLumenThread(ref.current)\n  }, [])\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-thread', className)}\n      data-slot=\"thread\"\n      data-from={from}\n      data-to={to}\n      data-variant={variant}\n      data-motion={motion}\n      aria-hidden=\"true\"\n    />\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "types": {
+            "LumenThreadMotion": "type LumenThreadMotion = 'pulse' | 'flow' | 'none';",
+            "LumenThreadVariant": "type LumenThreadVariant = 'solid' | 'dotted' | 'dashed' | 'glow';"
+          }
+        }
+      },
+      "frameworks": {
+        "astro": true,
+        "elements": true,
+        "react": true
+      },
+      "guidance": {
+        "when": "Connect two live elements to show where an action takes effect.",
+        "distinction": "Place both endpoints and the thread inside a positioned parent. Keep action labels, results and focus on the controls. Use DotTrail for a fixed SVG path."
+      },
+      "kebab": "thread",
+      "keyboardInteractions": [],
+      "keywords": [
+        "action",
+        "and",
+        "both",
+        "connect",
+        "connects",
+        "controls",
+        "dottrail",
+        "effect",
+        "elements",
+        "endpoints",
+        "fixed",
+        "focus",
+        "follows",
+        "for",
+        "inside",
+        "keep",
+        "labels",
+        "layout",
+        "line",
+        "live",
+        "parent",
+        "path",
+        "place",
+        "positioned",
+        "positions",
+        "results",
+        "show",
+        "svg",
+        "takes",
+        "that",
+        "the",
+        "their",
+        "thread",
+        "two",
+        "use",
+        "where",
+        "with"
+      ],
+      "name": "Thread",
+      "props": [
+        {
+          "name": "class",
+          "optional": true,
+          "type": "string | null"
+        },
+        {
+          "name": "className",
+          "optional": true,
+          "type": "string"
+        },
+        {
+          "name": "from",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "to",
+          "optional": false,
+          "type": "string"
+        },
+        {
+          "name": "variant",
+          "optional": true,
+          "type": "LumenThreadVariant"
+        },
+        {
+          "name": "motion",
+          "optional": true,
+          "type": "LumenThreadMotion"
+        }
+      ],
+      "propsExtends": "HTMLAttributes<'div'>",
+      "recipes": [],
+      "runtimeEvents": [],
+      "dioxus": {
+        "available": true,
+        "crate": "lumen-dioxus",
+        "description": "A decorative line from one element to another, such as from an action to its result. Put the two elements and the thread in one positioned container. The line is hidden from assistive technology, so presses and focus stay with the connected controls.",
+        "docsUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#thread",
+        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut favorites = use_signal(|| 0);\n\n    rsx! {\n        div { style: \"position: relative; display: flex; gap: 96px; align-items: center;\",\n            Button { id: \"save\", onclick: move |_| favorites += 1, \"Save\" }\n            Badge { id: \"saved\", role: \"status\", \"Favorites {favorites}\" }\n            Thread { from: \"save\", to: \"saved\" }\n        }\n    }\n}",
+        "group": "motion",
+        "importStatement": "use lumen_dioxus::prelude::*;",
+        "install": "cargo add lumen-dioxus",
+        "language": "rust",
+        "notes": [
+          "Use the ids of elements in the same document, and keep both ends visible while the thread is shown."
+        ],
+        "props": [
+          {
+            "default": "required",
+            "description": "Id of the element where the line starts",
+            "name": "from",
+            "type": "String"
+          },
+          {
+            "default": "required",
+            "description": "Id of the element where the line ends",
+            "name": "to",
+            "type": "String"
+          },
+          {
+            "default": "Solid",
+            "description": "`Solid`, `Dotted`, `Dashed`, or `Glow`",
+            "name": "variant",
+            "type": "ThreadVariant"
+          },
+          {
+            "default": "Pulse",
+            "description": "`Pulse` on a click of the source, `Flow` continuously, or `None`",
+            "name": "motion",
+            "type": "ThreadMotion"
+          }
+        ],
+        "rendererNotes": [
+          "Renderer notes: browsers and webviews draw the line as an SVG after mount and redraw it when the layout changes. Dioxus Native runs no script and shows no line. Describe the connection in text when it matters."
+        ],
+        "setup": "Render `LumenStyles` once near the root, wrap the app in `LumenTheme`, and use the components from the prelude.",
+        "sourceFile": "packages/dioxus/src/motion/thread.rs",
+        "sourceUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/src/motion/thread.rs"
+      }
+    },
+    {
+      "apiReference": [
+        {
           "attribute": "duration",
           "defaultValue": "\"standard\"",
           "description": "Uses the shared duration and easing tokens for keyed layout updates.",
@@ -97309,8 +97652,8 @@
     }
   },
   "meta": {
-    "catalogHash": "affe8c9fc33f34d05de0552cb21fe0196f60d134fe3710e89f46f3775d5417c7",
-    "componentCount": 280,
+    "catalogHash": "04d14c28eb4eaec28b65fb5b1ee5dd23b355ca58c6de78447d0797f87f7349a1",
+    "componentCount": 281,
     "nativeComponentCount": 184,
     "packages": [
       "@santi020k/lumen-astro",
@@ -136727,6 +137070,7 @@
       "ChangeSummary": "styles/components/change-summary.css",
       "FilterBar": "styles/components/filter-bar.css",
       "ChartMotion": "styles/components/chart-motion.css",
+      "Thread": "styles/components/thread.css",
       "MotionGroup": "styles/components/motion-group.css",
       "VisualEffect": "styles/components/visual-effect.css",
       "ApprovalCard": "styles/components/approval-card.css",

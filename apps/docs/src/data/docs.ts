@@ -539,6 +539,7 @@ const figmaNodeIdByComponent = {
   ThemeBuilder: '53:126',
   ThemeToggle: '278:33',
   TimeField: '42:13',
+  Thread: undefined,
   Timeline: '296:4',
   Timer: undefined,
   Toast: '51:30',
@@ -7782,6 +7783,17 @@ const apiReferenceByComponent = {
       'Shared timing for decorative SVG updates. Accessible data updates immediately.'
     )
   ],
+  Thread: [
+    apiRow('from', 'string', 'required', 'ID of the source control, without a leading #.'),
+    apiRow('to', 'string', 'required', 'ID of the destination, without a leading #.'),
+    apiRow('variant', 'solid | dotted | dashed | glow', 'solid', 'Choose the stroke of the connecting line.'),
+    apiRow(
+      'motion',
+      'pulse | flow | none',
+      'pulse',
+      'Send a pulse on activation, flow continuously or keep the line still. Provide a MotionToggle for continuous movement.'
+    )
+  ],
   MotionGroup: [
     apiRow(
       'duration',
@@ -8575,6 +8587,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   DotSpectrum: {
     when: 'Draws a flowing ribbon of dots in a gradient of theme colors.',
     distinction: 'Place this decorative wave away from reading text. DotField supports a quiet zone behind content.'
+  },
+  Thread: {
+    when: 'Connect two live elements to show where an action takes effect.',
+    distinction:
+      'Place both endpoints and the thread inside a positioned parent. Keep action labels, results and focus on the controls. Use DotTrail for a fixed SVG path.'
   },
   DotTrail: {
     when: 'Traces an SVG path with a stream of fading dots.',
@@ -11094,6 +11111,12 @@ export const componentDocs: ComponentDoc[] = (
       'Data display',
       'Animates stable SVG marks without delaying accessible chart values.',
       '<ChartMotion><LineChart heading="Weekly progress" series={[{ id: "completed", label: "Completed tasks", data: [{ id: "mon", x: "Mon", y: 12 }, { id: "tue", x: "Tue", y: 18 }] }]} /></ChartMotion>'
+    ],
+    [
+      'Thread',
+      'Layout',
+      'Connects two elements with a line that follows their positions.',
+      '<Thread from="save" to="saved" variant="dotted" />'
     ],
     [
       'MotionGroup',

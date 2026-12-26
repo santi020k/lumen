@@ -985,6 +985,7 @@
       "parts": ["input", "time-field"],
       "dependencies": []
     },
+    "Thread": { "parts": ["thread"], "dependencies": [] },
     "Timeline": {
       "parts": ["timeline"],
       "dependencies": ["TimelineItem"]

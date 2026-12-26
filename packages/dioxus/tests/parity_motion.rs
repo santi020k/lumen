@@ -18,7 +18,36 @@ fn dioxus_markup_matches_lumen_react() {
     all.extend(dot_status_cases());
     all.extend(dot_view_cases());
     all.extend(dot_chart_cases());
+    all.extend(thread_cases());
     support::assert_group(FIXTURES, all);
+}
+
+fn thread_cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "thread-dashed",
+            rsx! { Thread { from: "source", to: "target", variant: ThreadVariant::Dashed } },
+        ),
+        ("thread-default", rsx! { Thread { from: "save", to: "saved" } }),
+        (
+            "thread-options",
+            rsx! {
+                Thread {
+                    class: "extra",
+                    from: "plan \"a\"",
+                    motion: ThreadMotion::Flow,
+                    to: "plan <b>",
+                    variant: ThreadVariant::Glow,
+                }
+            },
+        ),
+        (
+            "thread-still",
+            rsx! {
+                Thread { from: "source", motion: ThreadMotion::None, to: "target", variant: ThreadVariant::Dotted }
+            },
+        ),
+    ]
 }
 
 fn dot_cases() -> Vec<(&'static str, Element)> {

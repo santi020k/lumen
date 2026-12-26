@@ -1210,6 +1210,7 @@ export {
   normalizeLumenThemeTransition,
   runLumenThemeDots
 } from './theme-transition.js'
+export { bindLumenThread, type LumenThreadMotion, type LumenThreadVariant } from './thread.js'
 export {
   createLumenTimerController,
   createLumenTimerFormatter,

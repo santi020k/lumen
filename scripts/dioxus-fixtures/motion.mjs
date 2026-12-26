@@ -326,6 +326,16 @@ export default ({ h, L }) => ({
     text: 'Hi'
   }),
   'text-roll-line': h(L.TextRoll, { text: 'Read more' }),
+  'thread-dashed': h(L.Thread, { from: 'source', to: 'target', variant: 'dashed' }),
+  'thread-default': h(L.Thread, { from: 'save', to: 'saved' }),
+  'thread-options': h(L.Thread, {
+    className: 'extra',
+    from: 'plan "a"',
+    motion: 'flow',
+    to: 'plan <b>',
+    variant: 'glow'
+  }),
+  'thread-still': h(L.Thread, { from: 'source', motion: 'none', to: 'target', variant: 'dotted' }),
   'view-progress-default': h(L.ViewProgress, null, 'Bar'),
   'view-progress-exit': h(L.ViewProgress, { className: 'extra', range: 'exit' }, 'Bar'),
   'visual-effect-default': h(L.VisualEffect, null, 'Hero'),

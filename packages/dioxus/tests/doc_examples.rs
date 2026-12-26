@@ -4641,6 +4641,31 @@ mod examples {
         }
     }
 
+    mod motion_thread {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut favorites = use_signal(|| 0);
+
+            rsx! {
+                div { style: "position: relative; display: flex; gap: 96px; align-items: center;",
+                    Button { id: "save", onclick: move |_| favorites += 1, "Save" }
+                    Badge { id: "saved", role: "status", "Favorites {favorites}" }
+                    Thread { from: "save", to: "saved" }
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the Thread example rendered nothing");
+        }
+    }
+
     mod motion_motion_toggle {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

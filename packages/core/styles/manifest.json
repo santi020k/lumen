@@ -1375,6 +1375,11 @@
     "parts": ["icon", "theme-toggle"],
     "dependencies": ["Icon"]
   },
+  "Thread": {
+    "stylesheet": "styles/components/thread.css",
+    "parts": ["thread"],
+    "dependencies": []
+  },
   "TimeField": {
     "stylesheet": "styles/components/time-field.css",
     "parts": ["input", "time-field"],

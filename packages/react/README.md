@@ -1261,6 +1261,12 @@ or `'failed'`. A callback returning or its promise resolving never implies succe
 include `columnLabel` and `itemLabel`, and always use their own move detail instead of the latest request.
 See [Kanban feedback](https://github.com/santi020k/lumen/blob/main/docs/kanban.md#keyboard-moves-and-announcements).
 
+## Threads
+
+Use `<Thread from="save" to="saved" />` in a positioned container with both endpoints.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
+
 ## Motion
 
 Use `ScrollReveal` for one entrance, `RevealGroup` for tokenized child staggering, and

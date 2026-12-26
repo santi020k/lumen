@@ -1,7 +1,7 @@
 //! Gallery section: motion, brand, and decoration: `DotCursor`, `DotText`, `DotMorph`,
 //! `DotField`, `DotSurface`, `DotVeil`,
 //! `DotStatus`, `DotShape`, `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`,
-//! `DotWave`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
+//! `DotWave`, `Thread`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
 //! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`,
 //! `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
 
@@ -135,6 +135,7 @@ fn DotViews() -> Element {
 fn Dots() -> Element {
     let mut step = use_signal(|| 0usize);
     let mut attendees = use_signal(|| 248);
+    let mut favorites = use_signal(|| 0);
     let (status, surface, label) = match step() % 3 {
         0 => (
             DotStatusState::Pending,
@@ -194,6 +195,21 @@ fn Dots() -> Element {
         DotTypography { text: "Hello world" }
         DotSpectrum { speed: 1.5 }
         DotTrail { path: "M4 73C19 73 17 15 40 24S56 94 78 52L96 19" }
+        div { style: "position: relative; display: flex; gap: 96px; align-items: center;",
+            Button { id: "gallery-thread-save", onclick: move |_| favorites += 1, "Save" }
+            Badge { id: "gallery-thread-saved", role: "status", "Favorites {favorites}" }
+            Thread { from: "gallery-thread-save", to: "gallery-thread-saved" }
+        }
+        div { style: "position: relative; display: flex; gap: 96px; align-items: center;",
+            Badge { id: "gallery-thread-source", "Source" }
+            Badge { id: "gallery-thread-target", "Target" }
+            Thread {
+                from: "gallery-thread-source",
+                to: "gallery-thread-target",
+                variant: ThreadVariant::Dotted,
+                motion: ThreadMotion::Flow,
+            }
+        }
         DotTransition { p { "{label}" } }
         DotCursor { style: ROW,
             DotText { text: "Lumen", reveal: DotTextReveal::Rise, style: "font-size: 64px;" }

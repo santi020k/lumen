@@ -31,6 +31,7 @@ import { bindLumenDotShape } from './dot-shape.ts'
 import { bindLumenDotSurface } from './dot-surface.ts'
 import { bindLumenDotVeil, bindLumenSecretValueDots } from './dot-veil.ts'
 import { bindLumenDotWave } from './dot-wave.ts'
+import { bindLumenThread } from './thread.ts'
 
 globalThis.lumenDioxusDots ??= {
   chart: bindLumenDotChart,
@@ -45,6 +46,7 @@ globalThis.lumenDioxusDots ??= {
   secret: bindLumenSecretValueDots,
   shape: bindLumenDotShape,
   surface: bindLumenDotSurface,
+  thread: bindLumenThread,
   veil: bindLumenDotVeil,
   wave: bindLumenDotWave
 }

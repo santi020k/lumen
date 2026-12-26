@@ -125,6 +125,8 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-particle-drift') return 'particles'
 
+  if (header === '@keyframes ui-thread-travel') return 'thread'
+
   if (header === '@keyframes ui-dot-status-pulse') return 'dot-status'
 
   if (header === '@keyframes ui-seat-map-held') return 'seat-map'

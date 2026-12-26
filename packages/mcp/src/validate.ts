@@ -1829,6 +1829,7 @@ const motionComponents = new Set([
   'RevealGroup',
   'ScrollReveal',
   'SplitText',
+  'Thread',
   'TextRoll',
   'ViewProgress',
   'VisualEffect'

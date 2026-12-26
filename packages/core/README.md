@@ -933,6 +933,12 @@ exported from the main package without an animation SDK. See [visual interaction
 The optional `@santi020k/lumen-core/rive` entry requires the optional peer `@rive-app/canvas@^2.44.0`.
 It owns playback, data bindings, reduced motion, visibility, and cleanup for a consumer-owned asset.
 
+## Threads
+
+Call `bindLumenThread(root)` on a positioned overlay with `data-from` and `data-to` set to the endpoint IDs. Run the returned cleanup function on unmount.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
+
 ## Presence motion
 
 `animateLumenPresence(element, options)` animates a mounted DOM reference using the browser's Web
