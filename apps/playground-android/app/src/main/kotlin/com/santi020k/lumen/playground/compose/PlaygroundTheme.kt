@@ -68,6 +68,12 @@ internal enum class PlaygroundThemePreset(
         "Geist, violet-to-blue gradient actions, glow elevation",
         resolveNamed = { LumenNamedThemes.Aura }
     ),
+    Dots(
+        "dots",
+        "Dots",
+        "Porcelain or near-black surfaces, orange actions, pill controls",
+        resolveNamed = { LumenNamedThemes.Dots }
+    ),
     Santi020k(
         "santi020k",
         "santi020k",

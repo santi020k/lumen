@@ -312,6 +312,14 @@ const recipeItems: DocsSearchItem[] = [
   },
   {
     category: 'Themes',
+    description: 'Preview Dots in light and dark with orange actions, a halftone edge and live progress.',
+    href: '/docs/web#dots-theme',
+    keywords: normalizeKeywords('dots theme dot matrix halftone orange geist pill progress status'),
+    title: 'Dots theme',
+    type: 'Recipe'
+  },
+  {
+    category: 'Themes',
     description:
       'Use the Aura theme for AI and developer tools, or layer a brand gradient over filled brand controls with --ui-brand-fill.',
     href: '/docs/web#brand-gradient-fills',

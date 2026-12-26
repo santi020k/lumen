@@ -32,7 +32,7 @@ The app starts on port **4322**. Open `/templates` for the gallery or `/template
 `/templates/editorial`, `/templates/analytics-dashboard`, or `/templates/auth-onboarding`.
 Use the port printed by Astro if the preferred port is occupied.
 
-The preview toolbar selects Lumen, Classic, Paper, Luminous, Voltage, Studio, Aura, Signal,
+The preview toolbar selects Lumen, Classic, Paper, Luminous, Voltage, Studio, Aura, Dots, Signal,
 Glass, Santi020k or Santi020k Mono. Each family supports light and dark modes through the
 canonical Lumen styles; the showcase adds no palette overrides. The selected family and mode
 persist across template pages, and the mode buttons inside the product examples control that same

@@ -99,6 +99,10 @@
     "./themes/aura": {
       "types": "./dist/themes/aura.d.ts",
       "import": "./dist/themes/aura.js"
+    },
+    "./themes/dots": {
+      "types": "./dist/themes/dots.d.ts",
+      "import": "./dist/themes/dots.js"
     }
   },
   "main": "./dist/index.js",

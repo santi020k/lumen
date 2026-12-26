@@ -18,7 +18,7 @@ import Testing
 
 private let switchNamedThemes: [String: LumenNamedTheme] = [
     "paper": .paper, "luminous": .luminous, "voltage": .voltage, "signal": .signal, "classic": .classic,
-    "studio": .studio, "mono": .mono, "aura": .aura, "santi020k": .santi020k
+    "studio": .studio, "mono": .mono, "aura": .aura, "dots": .dots, "santi020k": .santi020k
 ]
 
 /// The WCAG contrast ratio between two opaque colors.

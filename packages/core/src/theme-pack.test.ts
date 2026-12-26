@@ -276,6 +276,17 @@ describe('editable native theme output', () => {
   })
 })
 
+test('exports the Dots palette, type and corners for both schemes', () => {
+  const pack = createLumenReadingThemePack('dots')
+  expect(pack.modes.light['brand-solid']).toBe('22 96% 38%')
+  expect(pack.modes.dark['brand-solid']).toBe('26 100% 60%')
+  for (const mode of exportLumenThemePackFigma(pack).modes) {
+    expect(mode.textStyles[0]?.fontFamily).toBe('Geist')
+    expect(mode.variables.find(variable => variable.name === 'appearance/ui/radius')?.value).toBe(14)
+    expect(mode.paintStyles).toEqual([])
+  }
+})
+
 test('exports Aura paint stops, scheme-specific glow layers and text roles beside the variables', () => {
   const collection = exportLumenThemePackFigma(createLumenReadingThemePack('aura'))
   for (const mode of collection.modes) {

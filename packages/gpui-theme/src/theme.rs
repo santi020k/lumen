@@ -64,6 +64,8 @@ pub enum LumenPreset {
     /// Bright, expressive preset for AI products and developer tools, with Geist typography and
     /// glow elevation. Its web brand gradient falls back to the solid `brand_solid` color here.
     Aura,
+    /// Porcelain and near-black surfaces, orange actions and pill controls.
+    Dots,
 }
 
 impl LumenPreset {
@@ -80,6 +82,7 @@ impl LumenPreset {
         Self::Signal,
         Self::Classic,
         Self::Aura,
+        Self::Dots,
     ];
 
     /// Lowercase preset identifier matching `data-lumen-preset` and theme filenames.
@@ -94,6 +97,7 @@ impl LumenPreset {
             Self::Signal => "signal",
             Self::Classic => "classic",
             Self::Aura => "aura",
+            Self::Dots => "dots",
         }
     }
 
@@ -109,6 +113,7 @@ impl LumenPreset {
             Self::Signal => "Signal",
             Self::Classic => "Classic",
             Self::Aura => "Aura",
+            Self::Dots => "Dots",
         }
     }
 
@@ -124,6 +129,7 @@ impl LumenPreset {
             "signal" => Some(Self::Signal),
             "classic" => Some(Self::Classic),
             "aura" => Some(Self::Aura),
+            "dots" => Some(Self::Dots),
             _ => None,
         }
     }
