@@ -141,6 +141,25 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
 - **P3: Remove `Particles` in the next major.** Delete the component, `lumen-particles`, its
   stylesheets and the Dioxus port, and turn the `deprecated-particles` doctor notice into an error.
 
+### Lumen 7.1 forms
+
+Lumen 7.1 adds four field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
+`ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. All
+of it is opt-in. See [form looks](form-controls.md#form-looks).
+
+- **P1: Finish the 7.1 docs assets.** Capture the four component thumbnails, refresh the social
+  images, and record visual baselines for the form, choice list, field group and form section pages.
+- **P1: Check the looks with people's settings.** Test the four looks and inside labels with forced
+  colors, 200% text and browser autofill in Chrome, Safari and Firefox, and listen to `FormActions`
+  status changes in VoiceOver, NVDA and TalkBack.
+- **P2: Default look per theme, in the next major.** Let a named theme choose its own look, such as
+  underline for Paper and filled for Aura. This changes existing forms, so it needs a migration note
+  and a way to keep `outline`.
+- **P2: Figma designs.** Add the four components, the field looks and the tile and chip cards to the
+  Lumen UI Library and record their keys.
+- **P3: Form looks in GPUI Community Edition.** `lumen-gpui-ce` has no form input yet. Add the looks
+  together with its first one.
+
 ### V6 rendered design follow-up
 
 The composition passes and default-foundation redesign implement curated visual directions, role-based materials, independent
@@ -177,7 +196,7 @@ composition when needed. Toast can disable its own announcement for a host-owned
 
 ### ArkUI graduation
 
-The ArkUI pilot has source coverage for all 124 phone/tablet components, the shared icon
+The ArkUI pilot has source coverage for all 128 phone/tablet components, the shared icon
 catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
 [native consumer harness](../apps/playground-arkui/README.md). The
 [6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the

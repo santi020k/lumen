@@ -954,6 +954,67 @@ export const lumenRegistry = {
       }
     },
     {
+      name: 'question-form',
+      description:
+        'A form that asks one question at a time, with progress, Back and Next, and every question visible without JavaScript',
+      type: 'recipe',
+      components: ['Button', 'ChoiceList', 'Form', 'Input', 'Progress', 'RadioCard', 'Textarea'],
+      files: ['docs/form-recipes.md'],
+      setup: {
+        astro: {
+          dependencies: ['@santi020k/lumen-astro'],
+          instructions: [
+            'Render question-form.astro with a unique id and your action URL, then replace the sample questions.',
+            'Keep data-question on each question, and validate every answer on the server.'
+          ]
+        },
+        react: {
+          dependencies: ['@santi020k/lumen-react', 'react', 'react-dom'],
+          instructions: [
+            'Render QuestionForm with your action URL and import the foundation stylesheet once. Update questionCount when you add or remove a question.',
+            'Validate every answer on the server.'
+          ]
+        },
+        elements: {
+          dependencies: ['@santi020k/lumen-elements'],
+          instructions: [
+            'Import the foundation stylesheet and question-form.ts. Replace the action URL and the sample questions in question-form.html.',
+            'Call bindQuestionForm(form) for forms you add later, and validate every answer on the server.'
+          ]
+        }
+      }
+    },
+    {
+      name: 'sentence-form',
+      description: 'A short form written as sentences, with the fields inline in the text',
+      type: 'recipe',
+      components: ['Button', 'FieldError', 'Form', 'Input', 'NativeSelect'],
+      files: ['docs/form-recipes.md'],
+      setup: {
+        astro: {
+          dependencies: ['@santi020k/lumen-astro'],
+          instructions: [
+            'Render sentence-form.astro with a unique id and your action URL.',
+            'Validate on the server and return values and errors when the request fails.'
+          ]
+        },
+        react: {
+          dependencies: ['@santi020k/lumen-react', 'react', 'react-dom'],
+          instructions: [
+            'Render SentenceForm with your action URL and import the foundation stylesheet once.',
+            'Validate on the server and return values and errors when the request fails.'
+          ]
+        },
+        elements: {
+          dependencies: ['@santi020k/lumen-elements'],
+          instructions: [
+            'Import the foundation stylesheet and sentence-form.ts. Replace the action URL in sentence-form.html.',
+            'Validate on the server. Keep an aria-label on every field, because the sentence around it is not its name.'
+          ]
+        }
+      }
+    },
+    {
       name: 'operational-records',
       description: 'Responsive records table with sort buttons, expandable rows, row action menu and edit dialog',
       type: 'recipe',
@@ -4821,6 +4882,38 @@ export const lumenRegistry = {
         'packages/astro/styles/lumen.css'
       ],
       dependencies: ['styles']
+    },
+    {
+      name: 'ChoiceList',
+      type: 'component',
+      description: 'Shows checkbox or radio cards as rows in one frame under a shared question.',
+      category: 'Forms',
+      files: ['packages/astro/components/ChoiceList.astro', 'packages/astro/styles/lumen.css'],
+      dependencies: ['CheckboxCard', 'RadioCard', 'styles']
+    },
+    {
+      name: 'FieldGroup',
+      type: 'component',
+      description: 'Joins related fields, such as card number, expiry and code, in one frame.',
+      category: 'Forms',
+      files: ['packages/astro/components/FieldGroup.astro', 'packages/astro/styles/lumen.css'],
+      dependencies: ['Field', 'styles']
+    },
+    {
+      name: 'FormActions',
+      type: 'component',
+      description: 'Closes a form with its buttons and an optional announced status, and can stick to the viewport.',
+      category: 'Forms',
+      files: ['packages/astro/components/FormActions.astro', 'packages/astro/styles/lumen.css'],
+      dependencies: ['Button', 'styles']
+    },
+    {
+      name: 'FormSection',
+      type: 'component',
+      description: 'Titles a part of a form and sets its description beside the fields when there is room.',
+      category: 'Forms',
+      files: ['packages/astro/components/FormSection.astro', 'packages/astro/styles/lumen.css'],
+      dependencies: ['Field', 'styles']
     }
   ]
 } as const satisfies LumenRegistry

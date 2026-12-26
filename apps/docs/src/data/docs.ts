@@ -330,6 +330,7 @@ const figmaNodeIdByComponent = {
   Checkbox: '15:6',
   CheckboxCard: undefined,
   CheckboxGroup: '512:213',
+  ChoiceList: undefined,
   Code: '53:28',
   CodeTabs: '472:2',
   Collapsible: '67:36',
@@ -372,12 +373,15 @@ const figmaNodeIdByComponent = {
   FeatureGrid: undefined,
   Field: '14:22',
   FieldError: '508:5',
+  FieldGroup: undefined,
   FileUpload: '290:22',
   FilterBar: '610:3427',
   FloatingBadge: '272:39',
   Form: '513:30',
+  FormActions: undefined,
   FormattedDate: '259:6',
   FormattedNumber: undefined,
+  FormSection: undefined,
   FunnelChart: '610:5903',
   GradientDivider: '250:7',
   Graphic: '610:1670',
@@ -731,6 +735,11 @@ export const componentCollections: ComponentCollection[] = [
       'Parallax',
       'ViewProgress'
     ]
+  },
+  {
+    title: 'Form layout',
+    description: 'Give a form its own look, group related fields, split long forms and present choices.',
+    names: ['Form', 'FieldGroup', 'FormSection', 'FormActions', 'ChoiceList', 'RadioCard', 'CheckboxCard']
   },
   {
     title: 'Dots',
@@ -2252,9 +2261,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"outline" | "soft"',
+      '"outline" | "soft" | "tile" | "chip"',
       '"outline"',
-      'Sets the unselected surface; selection remains visible through the native indicator and border.'
+      'outline and soft set the unselected surface. tile stacks a large icon over the text. chip is a compact pill for a label and an icon, whose fill shows the selection. All of them keep the native checkbox.'
     ),
     apiRow(
       'icon / icon slot',
@@ -2298,9 +2307,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'variant',
-      '"outline" | "soft"',
+      '"outline" | "soft" | "tile" | "chip"',
       '"outline"',
-      'Sets the unselected surface without replacing native radio selection behavior.'
+      'outline and soft set the unselected surface. tile stacks a large icon over the text. chip is a compact pill for a label and an icon, whose fill shows the selection. All of them keep the native radio.'
     ),
     apiRow(
       'icon / icon slot',
@@ -3620,6 +3629,12 @@ const apiReferenceByComponent = {
   Field: [
     apiRow('controlId', 'string', '-', 'Connects the field to a control elsewhere in the field root.'),
     apiRow('describedBy', 'space-separated ids', '-', 'Adds ids to the control aria-describedby value.'),
+    apiRow(
+      'span',
+      '"full" | "half" | "third"',
+      '"full"',
+      'Share of the row inside a FieldGroup. Elements uses data-ui-field-span on lumen-field.'
+    ),
     apiRow('data-ui-form', 'boolean attribute', '-', 'Opts a form into native Constraint Validation API enhancement.'),
     apiRow(
       'data-error-required, data-error-pattern, data-error-min, data-error-max, data-error-custom',
@@ -6809,7 +6824,113 @@ const apiReferenceByComponent = {
       'true',
       'Enables Lumen constraint-validation enhancement. An invalid submit focuses the first invalid control, or a visible ErrorSummary in Astro. The browser validation bubble appears only when that control has no visible FieldError message.'
     ),
-    apiRow('status', '"idle" | "submitting" | "success" | "error"', '"idle"', 'Exposes submission state and aria-busy.')
+    apiRow(
+      'status',
+      '"idle" | "submitting" | "success" | "error"',
+      '"idle"',
+      'Exposes submission state and aria-busy.'
+    ),
+    apiRow(
+      'fieldVariant',
+      '"outline" | "filled" | "underline" | "quiet"',
+      '-',
+      'Sets the look of every field in the form. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; In Elements, put it on the native form. The nearest container wins.'
+    ),
+    apiRow(
+      'labelPlacement',
+      '"top" | "inside" | "start"',
+      '-',
+      'Puts labels above their field, inside its frame or beside it. start moves labels back on top in narrow containers. Any other container takes data-ui-label-placement; in Elements, put it on the native form.'
+    )
+  ],
+  FieldGroup: [
+    apiRow(
+      'legend',
+      'string | ReactNode / legend slot',
+      '-',
+      'Names the group. Without it, pass aria-label or aria-labelledby.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'children / default slot',
+      'Field',
+      'required',
+      'The fields to join. Give a Field span="half" or span="third" to share a row; a row holds six sixths.'
+    ),
+    apiRow(
+      'field-group-legend, field-group-fields',
+      'data-slot children',
+      'required',
+      'Author both parts as children, and point aria-labelledby at the legend.',
+      ['elements']
+    )
+  ],
+  FormSection: [
+    apiRow('title', 'string | ReactNode / title slot', 'required', 'Names the section and labels its region.', [
+      'astro',
+      'react'
+    ]),
+    apiRow(
+      'description',
+      'string | ReactNode / description slot',
+      '-',
+      'Supporting sentence under the title. It sits beside the fields when the section is at least 40rem wide.',
+      ['astro', 'react']
+    ),
+    apiRow('headingLevel', '1 | 2 | 3 | 4 | 5 | 6', '2', 'Sets the heading element of the title.', ['astro', 'react']),
+    apiRow('children / default slot', 'Field, FieldGroup or ChoiceList', 'required', 'The fields of this section.'),
+    apiRow(
+      'form-section-header, form-section-title, form-section-description, form-section-fields',
+      'data-slot children',
+      'required',
+      'Author the parts as children, and point aria-labelledby at the title.',
+      ['elements']
+    )
+  ],
+  FormActions: [
+    apiRow(
+      'status',
+      'string | ReactNode / status slot',
+      '-',
+      'Short state before the buttons, such as "Unsaved changes". Changes are announced politely. Pass an empty string while there is nothing to say, so the live region already exists.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'sticky',
+      'boolean',
+      'false',
+      'Keeps the row at the bottom of the viewport while a long form scrolls. Set --ui-form-actions-background when the form is on a colored surface.'
+    ),
+    apiRow('children / default slot', 'Button', 'required', 'The actions, with the primary one last.'),
+    apiRow(
+      'form-actions-status',
+      'data-slot child',
+      '-',
+      'An optional first child with role="status" for the state text.',
+      ['elements']
+    )
+  ],
+  ChoiceList: [
+    apiRow(
+      'legend',
+      'string | ReactNode / legend slot',
+      '-',
+      'The question or name of the choices. Without it, pass aria-label or aria-labelledby.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'children / default slot',
+      'RadioCard | CheckboxCard',
+      'required',
+      'One card per row. Radio cards share a name; the native inputs keep their keyboard behavior.'
+    ),
+    apiRow(
+      'choice-list-legend, choice-list-items',
+      'data-slot children',
+      'required',
+      'Author both parts as children, and point aria-labelledby at the legend.',
+      ['elements']
+    )
   ],
   Grid: [
     apiRow('as', '"div" | "ol" | "section" | "ul"', '"div"', 'Changes the semantic root.'),
@@ -7685,6 +7806,31 @@ const apiReferenceByComponent = {
 } satisfies Record<LumenComponentName, readonly ComponentApiRow[]>
 
 const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
+  Form: {
+    when: 'Use around fields that submit together. Set fieldVariant and labelPlacement here once, so every field in the form shares one look.',
+    distinction:
+      'Outline suits most forms. Use filled for short public forms, underline for editorial pages, and quiet only for editing content that already exists, because an empty quiet field is hard to find.'
+  },
+  FieldGroup: {
+    when: 'Use for a few short fields people read as one thing, such as card details, an address or a date range.',
+    distinction:
+      'Use FormSection to split a long form into titled parts, and InputGroup to attach a prefix, unit or button to a single input.'
+  },
+  FormSection: {
+    when: 'Use in settings and long forms where each part needs a title and a sentence of context.',
+    distinction:
+      'Use SettingsRow when each setting is one control that applies on its own, and FieldGroup for short fields that belong in one frame.'
+  },
+  FormActions: {
+    when: 'Use as the last child of a form for its submit and cancel buttons. Add sticky when the form is taller than the screen.',
+    distinction:
+      'Use DialogFooter inside a Dialog and SelectionBar for actions on selected rows. FormActions only lays out buttons; saving stays in your form.'
+  },
+  ChoiceList: {
+    when: 'Use for three or more options that need a description, such as plans, delivery methods or permissions.',
+    distinction:
+      'Use tile cards when a picture helps people choose, chip cards for short labels, and Select when the list is long and needs no description.'
+  },
   Particles: {
     when: 'Keep it only where a Lumen 7 page already uses it. It is deprecated, and it still works for the rest of Lumen 7.',
     distinction:
@@ -8982,6 +9128,30 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Groups labels, controls, descriptions, and errors.',
       '<Field><Label for="email">Email</Label><Input id="email" type="email" /></Field>'
+    ],
+    [
+      'FieldGroup',
+      'Forms',
+      'Joins related fields, such as card number, expiry and code, in one frame.',
+      '<FieldGroup legend="Card details"><Field><Label for="card-number">Card number</Label><Input id="card-number" name="number" /></Field><Field span="half"><Label for="card-expiry">Expiry</Label><Input id="card-expiry" name="expiry" /></Field><Field span="half"><Label for="card-code">Code</Label><Input id="card-code" name="code" /></Field></FieldGroup>'
+    ],
+    [
+      'FormSection',
+      'Forms',
+      'Titles a part of a form and sets its description beside the fields when there is room.',
+      '<FormSection title="Profile" description="People see this on your public page."><Field><Label for="display-name">Display name</Label><Input id="display-name" name="name" /></Field></FormSection>'
+    ],
+    [
+      'FormActions',
+      'Forms',
+      'Closes a form with its buttons and an optional announced status, and can stick to the viewport.',
+      '<FormActions status="Unsaved changes"><Button type="reset" variant="ghost">Discard</Button><Button type="submit">Save changes</Button></FormActions>'
+    ],
+    [
+      'ChoiceList',
+      'Forms',
+      'Shows checkbox or radio cards as rows in one frame under a shared question.',
+      '<ChoiceList legend="Delivery"><RadioCard name="delivery" value="standard" label="Standard" description="Arrives in 3 to 5 days." /><RadioCard name="delivery" value="express" label="Express" description="Arrives tomorrow." /></ChoiceList>'
     ],
     [
       'FieldError',

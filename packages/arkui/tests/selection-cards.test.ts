@@ -2,14 +2,20 @@ import { describe, expect, test as it } from 'vitest'
 
 import type { LumenFormOption } from '../src/main/ets/components/FormControls'
 import {
+  LumenSelectionCardLayout,
   LumenSelectionCardVariant,
   lumenCheckboxGroupProposal,
   lumenSelectionCardColors,
   lumenSelectionCardDimension,
+  lumenSelectionCardInset,
+  lumenSelectionCardLayout,
+  lumenSelectionCardRegion,
   lumenSelectionCardShouldNotify
 } from '../src/main/ets/components/SelectionCards'
 import { LumenColors } from '../src/main/ets/tokens/Tokens.generated'
 import { contrastRatio } from './color-contrast'
+
+const transparent = '#00000000'
 
 const options: LumenFormOption[] = [
   { value: 'one', label: 'One' },
@@ -81,5 +87,76 @@ describe('native selection cards', () => {
       expect(contrastRatio(unselected.border, unselected.background)).toBeGreaterThanOrEqual(3)
       expect(contrastRatio(selected.indicatorForeground, selected.indicatorBackground)).toBeGreaterThanOrEqual(3)
     }
+  })
+
+  it('lets a choice list decide the layout before the variant does', () => {
+    expect(lumenSelectionCardLayout(LumenSelectionCardVariant.Outline, false)).toBe(LumenSelectionCardLayout.Card)
+    expect(lumenSelectionCardLayout(LumenSelectionCardVariant.Soft, false)).toBe(LumenSelectionCardLayout.Card)
+    expect(lumenSelectionCardLayout(LumenSelectionCardVariant.Tile, false)).toBe(LumenSelectionCardLayout.Tile)
+    expect(lumenSelectionCardLayout(LumenSelectionCardVariant.Chip, false)).toBe(LumenSelectionCardLayout.Chip)
+    expect(lumenSelectionCardLayout(LumenSelectionCardVariant.Chip, true)).toBe(LumenSelectionCardLayout.Row)
+  })
+
+  it('draws tile icons in brand and mutes them when disabled', () => {
+    const colors = LumenColors.light
+    const { Tile } = LumenSelectionCardVariant
+
+    expect(lumenSelectionCardColors(colors, false, Tile, false, false, false).icon).toBe(colors.brand)
+    expect(lumenSelectionCardColors(colors, false, Tile, false, true, false).icon).toBe(colors.inkMuted)
+    expect(lumenSelectionCardColors(colors, false, LumenSelectionCardVariant.Outline, false, false, false).icon).toBe(
+      colors.inkSoft
+    )
+  })
+
+  it('shows a chip selection with its fill and keeps errors and focus visible', () => {
+    const { Chip } = LumenSelectionCardVariant
+
+    for (const colors of [LumenColors.light, LumenColors.dark]) {
+      const rest = lumenSelectionCardColors(colors, false, Chip, false, false, false)
+      const selected = lumenSelectionCardColors(colors, true, Chip, false, false, false)
+
+      expect(contrastRatio(rest.border, rest.background)).toBeGreaterThanOrEqual(3)
+      expect(contrastRatio(selected.label, selected.background)).toBeGreaterThanOrEqual(4.5)
+      expect(selected).toMatchObject({ background: colors.brandSolid, label: colors.onBrand, icon: colors.onBrand })
+      expect(selected).toMatchObject({ indicatorBackground: transparent, indicatorBorder: transparent })
+      expect(lumenSelectionCardColors(colors, true, Chip, true, false, true)).toMatchObject({
+        background: colors.brandSoft,
+        border: colors.danger,
+        borderWidth: 2,
+        label: colors.ink
+      })
+      expect(lumenSelectionCardColors(colors, false, Chip, false, false, true)).toMatchObject({
+        border: colors.brand,
+        borderWidth: 2
+      })
+      expect(lumenSelectionCardColors(colors, true, Chip, false, false, true).border).not.toBe(colors.brandSolid)
+    }
+  })
+
+  it('removes the row edge in a choice list without losing selection, focus or errors', () => {
+    const colors = LumenColors.light
+    const row = (selected: boolean, invalid: boolean, disabled: boolean, focused: boolean) =>
+      lumenSelectionCardColors(colors, selected, LumenSelectionCardVariant.Outline, invalid, disabled, focused, true)
+
+    expect(row(false, false, false, false)).toMatchObject({ border: transparent, indicatorBorder: colors.inkMuted })
+    expect(row(true, false, false, false)).toMatchObject({ border: transparent, background: colors.brandSoft })
+    expect(row(false, false, false, true).border).toBe(colors.brandSolid)
+    expect(row(false, true, false, false).border).toBe(colors.danger)
+    // The dividers are drawn behind the rows, so a disabled row can't be see-through.
+    expect(row(false, false, true, false)).toMatchObject({ opacity: 1, label: colors.inkMuted })
+  })
+
+  it('stretches the native control over the card from its measured position', () => {
+    expect(lumenSelectionCardRegion(246, 17, 280, 120)).toEqual({ x: -246, y: -17, width: 280, height: 120 })
+    expect(lumenSelectionCardRegion(Number.NaN, Number.NaN, Number.NaN, 20)).toEqual({
+      x: 0,
+      y: 0,
+      width: 44,
+      height: 44
+    })
+  })
+
+  it('keeps the content still when the edge gets thicker', () => {
+    expect(lumenSelectionCardInset(1) + 1).toBe(lumenSelectionCardInset(2) + 2)
   })
 })

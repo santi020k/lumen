@@ -194,6 +194,16 @@ import {
   lumenDotSurfaceElementConfig
 } from './components/dots.js'
 import {
+  LumenChoiceListElement as GranularLumenChoiceListElement,
+  LumenFieldGroupElement as GranularLumenFieldGroupElement,
+  LumenFormActionsElement as GranularLumenFormActionsElement,
+  LumenFormSectionElement as GranularLumenFormSectionElement,
+  lumenChoiceListElementConfig,
+  lumenFieldGroupElementConfig,
+  lumenFormActionsElementConfig,
+  lumenFormSectionElementConfig
+} from './components/form-layout.js'
+import {
   LumenCardContentElement as GranularLumenCardContentElement,
   LumenCardDescriptionElement as GranularLumenCardDescriptionElement,
   LumenCardFooterElement as GranularLumenCardFooterElement,
@@ -1344,6 +1354,10 @@ const elementConfigs = {
   DotStatus: lumenDotStatusElementConfig,
   DotSurface: lumenDotSurfaceElementConfig,
   MotionToggle: lumenMotionToggleElementConfig,
+  ChoiceList: lumenChoiceListElementConfig,
+  FieldGroup: lumenFieldGroupElementConfig,
+  FormActions: lumenFormActionsElementConfig,
+  FormSection: lumenFormSectionElementConfig,
   AnimatedNumber: {
     attributeClasses: {
       duration: lumenMotionDurationClasses,
@@ -12382,6 +12396,10 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DotSurface: GranularLumenDotSurfaceElement,
   MotionToggle: GranularLumenMotionToggleElement,
   SeatMap: GranularLumenSeatMapElement,
+  ChoiceList: GranularLumenChoiceListElement,
+  FieldGroup: GranularLumenFieldGroupElement,
+  FormActions: GranularLumenFormActionsElement,
+  FormSection: GranularLumenFormSectionElement,
   TextRoll: GranularLumenTextRollElement,
   Parallax: GranularLumenParallaxElement,
   ViewProgress: GranularLumenViewProgressElement,
@@ -12823,9 +12841,13 @@ export const LumenSplitTextElement = elementClasses.SplitText
 export {
   GranularLumenAppHeaderElement as LumenAppHeaderElement,
   GranularLumenCharacterCountElement as LumenCharacterCountElement,
+  GranularLumenChoiceListElement as LumenChoiceListElement,
   GranularLumenDialogFormElement as LumenDialogFormElement,
   GranularLumenFeatureGridElement as LumenFeatureGridElement,
+  GranularLumenFieldGroupElement as LumenFieldGroupElement,
+  GranularLumenFormActionsElement as LumenFormActionsElement,
   GranularLumenFormattedNumberElement as LumenFormattedNumberElement,
+  GranularLumenFormSectionElement as LumenFormSectionElement,
   GranularLumenHeadingAnchorElement as LumenHeadingAnchorElement,
   GranularLumenHeroElement as LumenHeroElement,
   GranularLumenInlineEditElement as LumenInlineEditElement,

@@ -25,6 +25,7 @@ import { ArkUICheckboxExample } from './ArkUICheckboxExample'
 import { ArkUICheckboxCardExample } from './ArkUICheckboxCardExample'
 import { ArkUICheckboxGroupExample } from './ArkUICheckboxGroupExample'
 import { ArkUIChipExample } from './ArkUIChipExample'
+import { ArkUIChoiceListExample } from './ArkUIChoiceListExample'
 import { ArkUIColorPickerExample } from './ArkUIColorPickerExample'
 import { ArkUIComboChartExample } from './ArkUIComboChartExample'
 import { ArkUICommandExample } from './ArkUICommandExample'
@@ -42,6 +43,9 @@ import { ArkUIDumbbellChartExample } from './ArkUIDumbbellChartExample'
 import { ArkUIEmptyStateExample } from './ArkUIEmptyStateExample'
 import { ArkUIErrorStateExample } from './ArkUIErrorStateExample'
 import { ArkUIFieldGroupExample } from './ArkUIFieldGroupExample'
+import { ArkUIFieldSetExample } from './ArkUIFieldSetExample'
+import { ArkUIFormActionsExample } from './ArkUIFormActionsExample'
+import { ArkUIFormSectionExample } from './ArkUIFormSectionExample'
 import { ArkUIFunnelChartExample } from './ArkUIFunnelChartExample'
 import { ArkUIGaugeExample } from './ArkUIGaugeExample'
 import { ArkUIGraphicExample } from './ArkUIGraphicExample'
@@ -152,6 +156,7 @@ export struct ArkUICatalog {
     { value: 'checkbox-card', label: 'CheckboxCard' },
     { value: 'checkbox-group', label: 'CheckboxGroup' },
     { value: 'chip', label: 'Chip' },
+    { value: 'choice-list', label: 'ChoiceList' },
     { value: 'color-picker', label: 'ColorPicker' },
     { value: 'combo-chart', label: 'ComboChart' },
     { value: 'command', label: 'Command' },
@@ -169,6 +174,9 @@ export struct ArkUICatalog {
     { value: 'empty-state', label: 'EmptyState' },
     { value: 'error-state', label: 'ErrorState' },
     { value: 'field-group', label: 'FieldGroup' },
+    { value: 'field-set', label: 'FieldSet' },
+    { value: 'form-actions', label: 'FormActions' },
+    { value: 'form-section', label: 'FormSection' },
     { value: 'funnel-chart', label: 'FunnelChart' },
     { value: 'gauge', label: 'Gauge' },
     { value: 'graphic', label: 'Graphic' },
@@ -328,6 +336,9 @@ export struct ArkUICatalog {
       else if (this.selected === 'chip') {
         ArkUIChipExample()
       }
+      else if (this.selected === 'choice-list') {
+        ArkUIChoiceListExample()
+      }
       else if (this.selected === 'color-picker') {
         ArkUIColorPickerExample()
       }
@@ -378,6 +389,15 @@ export struct ArkUICatalog {
       }
       else if (this.selected === 'field-group') {
         ArkUIFieldGroupExample()
+      }
+      else if (this.selected === 'field-set') {
+        ArkUIFieldSetExample()
+      }
+      else if (this.selected === 'form-actions') {
+        ArkUIFormActionsExample()
+      }
+      else if (this.selected === 'form-section') {
+        ArkUIFormSectionExample()
       }
       else if (this.selected === 'funnel-chart') {
         ArkUIFunnelChartExample()

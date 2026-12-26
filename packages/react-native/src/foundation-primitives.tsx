@@ -18,6 +18,9 @@ import {
 import { LumenBrandGradientFill } from './brand-fill.js'
 import { LumenControlContentContext, useLumenControlContentColor } from './control-content-context.js'
 import { type LumenFieldContextValue, useLumenFieldContext, useLumenFieldFocus } from './field-context.js'
+import { useLumenFieldFrame } from './field-frame-hook.js'
+import { LumenFieldFrameLabel } from './field-layout.js'
+import { lumenMultilineLabelSpace } from './form-look-recipes.js'
 import type { LumenActivityIndicatorRef, LumenTextInputRef, LumenTextRef, LumenViewRef } from './native-ref-types.js'
 import { useLumenPressedContent } from './pressed-content.js'
 import {
@@ -30,7 +33,6 @@ import {
   resolveLumenControlMinHeight,
   resolveLumenControlPaddingVertical,
   resolveLumenControlRadius,
-  resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
   resolveLumenPressableStyle,
   resolveLumenSurfaceColor,
@@ -333,44 +335,39 @@ const LumenTextFieldControl = ({
   const accessibility = resolveLumenTextFieldAccessibility(props, field, ariaRequired)
   const describedBy = resolveLumenTextFieldDescribedBy(ariaDescribedBy, field)
   const isInvalid = error || (field?.error ?? false)
-  const borderWidth = resolveLumenControlBorderWidth(theme)
-  const minHeight = resolveLumenControlMinHeight(size)
 
-  const chrome = resolveLumenFieldChrome(theme, {
-    disabled: !editable,
-    focused: focus.focused,
-    invalid: isInvalid,
-    readOnly
-  })
+  const frame = useLumenFieldFrame(
+    { disabled: !editable, focused: focus.focused, invalid: isInvalid, readOnly },
+    resolveLumenControlMinHeight(size)
+  )
 
-  const frame = {
-    backgroundColor: chrome.backgroundColor,
-    borderColor: chrome.borderColor,
-    borderRadius: theme.radii.sm,
-    borderWidth,
-    boxShadow: chrome.boxShadow,
-    minHeight
-  } satisfies ViewStyle
+  const container = { ...frame.container, minHeight: frame.minHeight } satisfies ViewStyle
 
   // Field text is 16pt at every size, matching web touch fields and avoiding browser zoom on focus.
   const text = {
-    color: chrome.color,
+    color: frame.color,
     fontSize: theme.fontSizes.md,
-    paddingHorizontal: theme.spacing.md,
+    paddingHorizontal: frame.inset,
     paddingVertical: resolveLumenControlPaddingVertical(theme)
   } satisfies TextStyle
 
-  const hasAccessory = leading !== undefined || trailing !== undefined
+  // Accessories and an inside label need a frame around the input.
+  const framed = leading !== undefined || trailing !== undefined || frame.hostsLabel
+  const paddingEnd = trailing === undefined ? frame.inset : 0
+  const paddingStart = leading === undefined ? frame.inset : frame.prefixGap
+  const multiline = props.multiline ?? false
+  const labelSpace = multiline && frame.insideLabel !== null ? lumenMultilineLabelSpace : frame.labelSpace
 
   // Inside an accessory frame the text keeps the field inset only on sides without an accessory.
-  const accessoryText = {
-    color: chrome.color,
-    flex: 1,
+  const framedText = {
+    color: frame.color,
+    ...(frame.hostsLabel ? {} : { flex: 1 }),
     fontSize: theme.fontSizes.md,
-    minHeight: minHeight - borderWidth * 2,
-    paddingEnd: trailing === undefined ? theme.spacing.md : 0,
-    paddingStart: leading === undefined ? theme.spacing.md : theme.spacing.sm,
-    paddingVertical: resolveLumenControlPaddingVertical(theme)
+    minHeight: frame.contentMinHeight,
+    paddingEnd,
+    paddingStart,
+    paddingVertical: resolveLumenControlPaddingVertical(theme),
+    ...labelSpace
   } satisfies TextStyle
 
   const input = (
@@ -392,22 +389,31 @@ const LumenTextFieldControl = ({
       placeholderTextColor={placeholderTextColor ?? theme.colors.inkMuted}
       // React Native lets a defined `readOnly` override `editable`, so pass it only when set.
       readOnly={readOnly || undefined}
-      style={[
-        hasAccessory ? accessoryText : { ...frame, ...text },
-        resolveLumenFontFamilyStyle(theme, Platform.OS),
-        style
-      ]}
+      style={[framed ? framedText : { ...container, ...text }, resolveLumenFontFamilyStyle(theme, Platform.OS), style]}
     />
   )
 
-  if (!hasAccessory) return input
+  if (!framed) return input
 
   return (
-    <View style={{ ...frame, alignItems: 'center', flexDirection: 'row' }}>
-      {leading === undefined ? null : <View style={{ marginStart: theme.spacing.md }}>{leading}</View>}
-      {input}
+    <View style={{ ...container, alignItems: 'center', flexDirection: 'row' }}>
+      {leading === undefined ? null : (
+        <View style={{ marginStart: frame.inset, ...(frame.labelShift > 0 ? { paddingTop: frame.labelShift } : {}) }}>
+          {leading}
+        </View>
+      )}
+      {frame.hostsLabel ? (
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <LumenFieldFrameLabel end={paddingEnd} multiline={multiline} start={paddingStart}>
+            {frame.insideLabel}
+          </LumenFieldFrameLabel>
+          {input}
+        </View>
+      ) : (
+        input
+      )}
       {/* The accessory keeps its full touch target by overlapping the frame's own border. */}
-      {trailing === undefined ? null : <View style={{ marginVertical: -borderWidth }}>{trailing}</View>}
+      {trailing === undefined ? null : <View style={{ marginVertical: -frame.container.borderWidth }}>{trailing}</View>}
     </View>
   )
 }

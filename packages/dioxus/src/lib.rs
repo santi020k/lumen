@@ -80,8 +80,8 @@ pub use feedback::{
     SeparatorProps, Spinner, SpinnerProps, normalize_progress,
 };
 pub use form::{
-    Checkbox, CheckboxProps, ControlSize, Field, FieldError, FieldErrorProps, FieldProps, Input,
-    InputProps, Label, LabelProps, Switch, SwitchProps, Textarea, TextareaProps,
+    Checkbox, CheckboxProps, ControlSize, Field, FieldError, FieldErrorProps, FieldProps,
+    FieldSpan, Input, InputProps, Label, LabelProps, Switch, SwitchProps, Textarea, TextareaProps,
 };
 pub use surface::{
     Alert, AlertProps, AlertVariant, Badge, BadgeProps, BadgeVariant, Card, CardContent,
@@ -145,9 +145,9 @@ pub mod prelude {
     pub use crate::{
         Alert, AlertVariant, Avatar, AvatarSize, Badge, BadgeVariant, Button, ButtonSize,
         ButtonTone, ButtonVariant, Card, CardContent, CardDensity, CardDescription, CardFooter,
-        CardHeader, CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError, Glass, Input,
-        Label, LumenStyles, Orientation, Progress, Separator, Spinner, Switch, Tabs, TabsList,
-        TabsPanel, TabsTrigger, Textarea,
+        CardHeader, CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError, FieldSpan,
+        Glass, Input, Label, LumenStyles, Orientation, Progress, Separator, Spinner, Switch, Tabs,
+        TabsList, TabsPanel, TabsTrigger, Textarea,
     };
     pub use crate::{LumenPreset, LumenScheme, LumenTheme};
 

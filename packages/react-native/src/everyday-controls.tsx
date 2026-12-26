@@ -1,19 +1,22 @@
-import { type ReactElement, type ReactNode, useState } from 'react'
+import type { LumenSelectionCardVariant } from '@santi020k/lumen-core/form-appearance'
+import { type ReactElement, type ReactNode, use, useState } from 'react'
 import { Platform, Pressable, type PressableProps, View, type ViewProps, type ViewStyle } from 'react-native'
 
 import { resolveLumenToggleAccessibility } from './ai-recipes.js'
 import { assertLumenUniqueValues } from './everyday-recipes.js'
+import { LumenChoiceRowContext } from './form-appearance-context.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenIcon, LumenText } from './primitives.js'
 import { resolveLumenKeyName, useLumenRadioKeyboard } from './radio-keyboard.js'
+import { mixLumenColors, resolveLumenBorderWidth, resolveLumenIconSize } from './recipes.js'
 import {
-  mixLumenColors,
-  resolveLumenBorderWidth,
-  resolveLumenCardBorderColor,
-  resolveLumenIconSize
-} from './recipes.js'
+  type LumenSelectionCardLayout,
+  lumenSelectionCardMetrics,
+  resolveLumenSelectionCard,
+  resolveLumenSelectionCardContentStyle
+} from './selection-card-recipes.js'
 import { LumenCheckbox, type LumenSelectionOption } from './selection-components.js'
 import { resolveLumenCheckboxBox } from './selection-recipes.js'
 import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
@@ -31,7 +34,7 @@ const resolveSelectionListStyle = (orientation: 'vertical' | 'horizontal'): View
   gap: 12
 })
 // Selection cards align to the top like web; centre each leading glyph on the label's first line.
-const selectionIndicatorSize = 18
+const selectionIndicatorSize = lumenSelectionCardMetrics.indicatorSize
 const resolveFirstLineOffset = (theme: LumenTheme, size: number): number =>
   Math.max(0, (theme.fontSizes.md * 1.5 - size) / 2)
 // Card marks follow web `accent-color: brand`; standalone checkboxes keep the brand-solid box.
@@ -296,6 +299,17 @@ interface GroupHeadingProps {
   required?: boolean
   requiredLabel?: string
 }
+const GroupError = ({ children }: { children: string }): ReactElement => {
+  const theme = useLumenTheme()
+  // Helper and error text stay at the label's 14px so neither outranks the group label.
+  const helperText = { fontSize: theme.fontSizes.sm, lineHeight: theme.fontSizes.sm * 1.5 }
+  return (
+    <LumenText accessibilityLiveRegion="polite" style={[helperText, { color: theme.colors.danger }]}>
+      {children}
+    </LumenText>
+  )
+}
+
 const GroupHeading = ({
   label,
   description,
@@ -304,7 +318,6 @@ const GroupHeading = ({
   requiredLabel = 'Required'
 }: GroupHeadingProps): ReactElement => {
   const theme = useLumenTheme()
-  // Helper and error text stay at the label's 14px so neither outranks the group label.
   const helperText = { fontSize: theme.fontSizes.sm, lineHeight: theme.fontSizes.sm * 1.5 }
   return (
     <View style={{ gap: 4 }}>
@@ -319,11 +332,7 @@ const GroupHeading = ({
           {description}
         </LumenText>
       ) : null}
-      {errorMessage ? (
-        <LumenText accessibilityLiveRegion="polite" style={[helperText, { color: theme.colors.danger }]}>
-          {errorMessage}
-        </LumenText>
-      ) : null}
+      {errorMessage ? <GroupError>{errorMessage}</GroupError> : null}
     </View>
   )
 }
@@ -401,12 +410,73 @@ interface SelectionCardProps extends Omit<PressableProps, 'children' | 'disabled
   icon?: LumenIconGraphic
   /** Non-interactive supporting content; the entire card is one selection control. */
   addon?: ReactNode
-  variant?: 'outline' | 'soft'
+  /**
+   * `tile` stacks a larger icon over the text with the mark in the corner. `chip` is a compact pill with only its
+   * label and icon: the description becomes its accessibility hint, and `addon` isn't drawn.
+   */
+  variant?: LumenSelectionCardVariant
   invalid?: boolean
   disabled?: boolean
   ref?: LumenViewRef
 }
 export type LumenCheckboxCardProps = SelectionCardProps
+
+// Tiles pin the mark to their top trailing corner; rows centre it with the text.
+const resolveSelectionIndicatorPlacement = (theme: LumenTheme, layout: LumenSelectionCardLayout): ViewStyle => {
+  if (layout === 'tile') {
+    return { end: lumenSelectionCardMetrics.padding, position: 'absolute', top: lumenSelectionCardMetrics.padding }
+  }
+  return layout === 'row' ? {} : { marginTop: resolveFirstLineOffset(theme, selectionIndicatorSize) }
+}
+
+interface SelectionCardIndicatorProps {
+  checked: boolean
+  layout: LumenSelectionCardLayout
+  radio: boolean
+}
+
+const SelectionCardIndicator = ({ checked, layout, radio }: SelectionCardIndicatorProps): ReactElement => {
+  const theme = useLumenTheme()
+  const mark = radio ? (
+    <View style={{ height: 8, width: 8, borderRadius: 4, backgroundColor: theme.colors.onBrand }} />
+  ) : (
+    <LumenGlyphIcon icon={LumenCheckIconGraphic} size={12} color={theme.colors.onBrand} />
+  )
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: selectionIndicatorSize,
+        height: selectionIndicatorSize,
+        borderRadius: radio ? selectionIndicatorSize / 2 : Math.min(4, theme.radii.sm),
+        borderWidth: 1,
+        ...resolveSelectionIndicatorPlacement(theme, layout),
+        ...resolveSelectionCardMark(theme, checked)
+      }}
+    >
+      {checked ? mark : null}
+    </View>
+  )
+}
+
+interface SelectionCardIconProps {
+  color: string
+  icon: LumenIconGraphic
+  layout: LumenSelectionCardLayout
+}
+
+const SelectionCardIcon = ({ color, icon, layout }: SelectionCardIconProps): ReactElement => {
+  const theme = useLumenTheme()
+  if (layout === 'tile' || layout === 'chip') {
+    const size = layout === 'tile' ? lumenSelectionCardMetrics.tileIconSize : lumenSelectionCardMetrics.chipIconSize
+    return <LumenGlyphIcon icon={icon} color={color} size={size} />
+  }
+  const offset = layout === 'row' ? 0 : resolveFirstLineOffset(theme, resolveLumenIconSize('md'))
+  return <LumenIcon icon={icon} color={color} style={{ marginTop: offset }} />
+}
 
 const SelectionCard = ({
   label,
@@ -425,17 +495,10 @@ const SelectionCard = ({
   ...props
 }: SelectionCardProps & { radio?: boolean }): ReactElement => {
   const theme = useLumenTheme()
-  let borderColor = resolveLumenCardBorderColor(theme)
-  if (checked) borderColor = theme.colors.brand
-  if (invalid) borderColor = theme.colors.danger
-  let backgroundColor = variant === 'soft' ? theme.colors.surfaceMuted : theme.colors.surface
-  if (checked) backgroundColor = theme.colors.brandSoft
-  if (disabled) backgroundColor = theme.colors.surfaceMuted
-  const indicator = radio ? (
-    <View style={{ height: 8, width: 8, borderRadius: 4, backgroundColor: theme.colors.onBrand }} />
-  ) : (
-    <LumenGlyphIcon icon={LumenCheckIconGraphic} size={12} color={theme.colors.onBrand} />
-  )
+  const layout: LumenSelectionCardLayout = use(LumenChoiceRowContext) ? 'row' : variant
+  const chip = layout === 'chip'
+  const recipe = resolveLumenSelectionCard(theme, { checked, disabled, invalid }, layout)
+  const indicator = <SelectionCardIndicator checked={checked} layout={layout} radio={radio} />
   return (
     <Pressable
       {...props}
@@ -458,54 +521,31 @@ const SelectionCard = ({
           onCheckedChange(radio || !checked)
       }}
       style={state => [
-        {
-          minHeight: touchSize(),
-          flexDirection: 'row',
-          alignItems: 'flex-start',
-          gap: 8,
-          padding: 16,
-          borderRadius: theme.radii.lg,
-          borderWidth: checked ? Math.max(2, resolveLumenBorderWidth(theme)) : resolveLumenBorderWidth(theme),
-          borderColor,
-          backgroundColor,
-          opacity: disabled ? 0.6 : 1
-        },
+        { minHeight: touchSize(), ...recipe.container },
         typeof style === 'function' ? style(state) : style
       ]}
     >
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={{
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: selectionIndicatorSize,
-          height: selectionIndicatorSize,
-          marginTop: resolveFirstLineOffset(theme, selectionIndicatorSize),
-          borderRadius: radio ? selectionIndicatorSize / 2 : Math.min(4, theme.radii.sm),
-          borderWidth: 1,
-          ...resolveSelectionCardMark(theme, checked)
-        }}
-      >
-        {checked ? indicator : null}
-      </View>
-      {icon ? (
-        <LumenIcon
-          icon={icon}
-          color={theme.colors.inkSoft}
-          style={{ marginTop: resolveFirstLineOffset(theme, resolveLumenIconSize('md')) }}
-        />
-      ) : null}
-      <View style={{ flex: 1, gap: 4 }}>
-        <LumenText style={{ color: theme.colors.ink, fontWeight: '600' }}>{label}</LumenText>
-        {description ? (
+      {chip || layout === 'row' ? null : indicator}
+      {icon ? <SelectionCardIcon color={recipe.iconColor} icon={icon} layout={layout} /> : null}
+      <View style={resolveLumenSelectionCardContentStyle(layout, Boolean(icon))}>
+        <LumenText
+          style={{
+            color: recipe.labelColor,
+            fontWeight: '600',
+            ...(chip ? { fontSize: theme.fontSizes.sm, lineHeight: theme.fontSizes.sm * 1.5 } : {})
+          }}
+        >
+          {label}
+        </LumenText>
+        {description && !chip ? (
           // Web selection-card description: ink-soft at 14px with a 1.5 line height.
           <LumenText tone="soft" style={{ fontSize: theme.fontSizes.sm, lineHeight: theme.fontSizes.sm * 1.5 }}>
             {description}
           </LumenText>
         ) : null}
       </View>
-      {addon}
+      {chip ? null : addon}
+      {layout === 'row' ? indicator : null}
     </Pressable>
   )
 }
@@ -519,11 +559,51 @@ export interface LumenRadioCardGroupProps extends Omit<ViewProps, 'children'> {
   options: readonly LumenRadioCardOption[]
   value: string
   onValueChange: (value: string) => void
-  variant?: 'outline' | 'soft'
+  variant?: LumenSelectionCardVariant
   orientation?: 'vertical' | 'horizontal'
   errorMessage?: string
   disabled?: boolean
 }
+
+interface RadioCardListProps {
+  children: readonly ReactElement[]
+  errorMessage: string | undefined
+  label: string
+  orientation: 'vertical' | 'horizontal'
+}
+
+// Inside a choice list the cards are its rows, so the group's label and error keep the rows' padding.
+const RadioCardList = ({ children, errorMessage, label, orientation }: RadioCardListProps): ReactElement => {
+  const theme = useLumenTheme()
+  const list = use(LumenChoiceRowContext)
+  if (!list) {
+    return (
+      <>
+        <GroupHeading label={label} errorMessage={errorMessage} />
+        <View style={resolveSelectionListStyle(orientation)}>{children}</View>
+      </>
+    )
+  }
+  const divider = { borderTopColor: theme.colors.line, borderTopWidth: resolveLumenBorderWidth(theme) }
+  // The list's legend already shows what the choice is about, so only an error still needs its own line.
+  let heading: ReactElement | null = <GroupHeading label={label} errorMessage={errorMessage} />
+  if (list.legend) heading = errorMessage ? <GroupError>{errorMessage}</GroupError> : null
+  return (
+    <>
+      {heading ? (
+        <View style={{ paddingHorizontal: lumenSelectionCardMetrics.padding, paddingVertical: theme.spacing.md }}>
+          {heading}
+        </View>
+      ) : null}
+      {children.map((child, index) => (
+        <View key={child.key} style={heading !== null || index > 0 ? divider : undefined}>
+          {child}
+        </View>
+      ))}
+    </>
+  )
+}
+
 export const LumenRadioCardGroup = ({
   label,
   options,
@@ -544,18 +624,23 @@ export const LumenRadioCardGroup = ({
     }
   )
   assertLumenUniqueValues(options, 'LumenRadioCardGroup')
+  const joined = use(LumenChoiceRowContext) !== null
   const selectedEnabled = options.findIndex(option => option.value === value && !option.disabled)
   const firstEnabled = options.findIndex(option => !option.disabled)
+  // Tiles share a horizontal row evenly instead of hugging their text.
+  const tileStyle =
+    variant === 'tile' && orientation === 'horizontal' && !joined
+      ? { flexBasis: lumenSelectionCardMetrics.tileMinWidth, flexGrow: 1, flexShrink: 1 }
+      : null
   return (
     <View
       {...props}
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
       accessibilityHint={errorMessage}
-      style={[{ gap: 12 }, style]}
+      style={[joined ? null : { gap: 12 }, style]}
     >
-      <GroupHeading label={label} errorMessage={errorMessage} />
-      <View style={resolveSelectionListStyle(orientation)}>
+      <RadioCardList errorMessage={errorMessage} label={label} orientation={orientation}>
         {options.map((option, index) => (
           <SelectionCard
             key={option.value}
@@ -567,6 +652,7 @@ export const LumenRadioCardGroup = ({
             disabled={disabled || option.disabled === true}
             variant={variant}
             invalid={Boolean(errorMessage)}
+            style={tileStyle}
             tabIndex={
               disabled || option.disabled || index !== (selectedEnabled >= 0 ? selectedEnabled : firstEnabled) ? -1 : 0
             }
@@ -581,7 +667,7 @@ export const LumenRadioCardGroup = ({
             }}
           />
         ))}
-      </View>
+      </RadioCardList>
     </View>
   )
 }

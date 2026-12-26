@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/form-actions.css'
+
+import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /**
+   * Short state before the actions, such as "Unsaved changes". Changes are announced politely; pass an
+   * empty string while there is nothing to say. The `status` slot replaces it.
+   */
+  status?: string
+  /** Keeps the actions at the bottom of the viewport while the form scrolls. */
+  sticky?: boolean
+}
+
+const { class: classProp = '', className = '', status, sticky = false, ...rest } = Astro.props
+const hasStatus = status !== undefined || Astro.slots.has('status')
+
+const { classList, passthrough } = resolveLumenAstroProps(
+  rest,
+  ['ui-form-actions', sticky && 'ui-form-actions--sticky'],
+  classProp,
+  className
+)
+---
+
+<div
+  class:list={classList}
+  data-slot="form-actions"
+  {...passthrough}
+>
+  {hasStatus && <p data-slot="form-actions-status" role="status"><slot name="status">{status}</slot></p>}
+  <slot />
+</div>

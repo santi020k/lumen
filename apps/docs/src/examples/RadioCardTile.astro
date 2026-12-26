@@ -1,0 +1,18 @@
+---
+import { Grid, Icon, RadioCard, RadioGroup } from '@santi020k/lumen-astro'
+---
+
+<RadioGroup>
+  <legend>Who is this workspace for?</legend>
+  <Grid columns="auto" gap="md" minItemWidth="11rem">
+    <RadioCard checked description="Just you." label="Personal" name="workspace-size" value="personal" variant="tile">
+      <Icon slot="icon" name="user" decorative />
+    </RadioCard>
+    <RadioCard description="Up to 20 people." label="Team" name="workspace-size" value="team" variant="tile">
+      <Icon slot="icon" name="users" decorative />
+    </RadioCard>
+    <RadioCard description="More than 20 people." label="Company" name="workspace-size" value="company" variant="tile">
+      <Icon slot="icon" name="building" decorative />
+    </RadioCard>
+  </Grid>
+</RadioGroup>

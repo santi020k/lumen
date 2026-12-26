@@ -37,6 +37,9 @@ const alias = {
   '@santi020k/lumen-core/content-lists': fileURLToPath(
     new URL('./packages/core/src/content-lists.ts', import.meta.url)
   ),
+  '@santi020k/lumen-core/form-appearance': fileURLToPath(
+    new URL('./packages/core/src/form-appearance.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/forms': fileURLToPath(new URL('./packages/core/src/forms.ts', import.meta.url)),
   '@santi020k/lumen-core/list-box': fileURLToPath(new URL('./packages/core/src/list-box.ts', import.meta.url)),
   '@santi020k/lumen-core/calendar': fileURLToPath(new URL('./packages/core/src/calendar.ts', import.meta.url)),

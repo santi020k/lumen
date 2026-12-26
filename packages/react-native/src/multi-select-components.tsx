@@ -3,6 +3,7 @@ import { FlatList, Platform, type PressableProps, type TextInput, View } from 'r
 
 import { LumenChip, LumenFieldGroup } from './additional-components.js'
 import type { LumenAutocompleteOption } from './advanced-form-components.js'
+import { useLumenFieldCellInset } from './field-frame-hook.js'
 import { LumenSearchField } from './form-components.js'
 import { LumenButton } from './foundation-primitives.js'
 import { LumenListBoxOptionRow, LumenListBoxStatus } from './list-box.js'
@@ -139,12 +140,13 @@ const Results = (props: LumenMultiSelectProps): ReactElement => {
 
 const SelectedValues = (props: LumenMultiSelectProps & { editable: boolean }): ReactElement | null => {
   const theme = useLumenTheme()
+  const inset = useLumenFieldCellInset()
   const removeLabel = props.removeLabel ?? (label => `Remove ${label}`)
 
   if (props.values.size === 0) return null
 
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm, ...inset }}>
       {Array.from(props.values, value => {
         const option = props.options.find(candidate => candidate.value === value)
         const label = option?.label ?? value

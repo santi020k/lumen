@@ -65,6 +65,8 @@ const tagGroupRemovable = (h, value, label) =>
   )
 
 const characterCountLocale = 'en'
+const formFieldVariants = ['outline', 'filled', 'underline', 'quiet']
+const formLabelPlacements = ['top', 'inside', 'start']
 const settingsRowControl = h => control => h('input', { ...control, type: 'checkbox' })
 
 export default ({ h, L }) => ({
@@ -142,6 +144,19 @@ export default ({ h, L }) => ({
     h('span', null, 'Monday')
   ),
   'checkbox-group-no-legend': h(L.CheckboxGroup, { legend: '' }, 'Choices'),
+  // CheckboxCard and RadioCard rows render ARIA buttons, so tests/inputs_choices_markup.rs covers them.
+  'choice-list-default': h(
+    L.ChoiceList,
+    { legend: 'Delivery' },
+    h('span', null, 'Standard'),
+    h('span', null, 'Express')
+  ),
+  'choice-list-disabled-class': h(
+    L.ChoiceList,
+    { 'aria-label': 'Topics', className: 'extra', disabled: true },
+    h('span', null, 'Design')
+  ),
+  'choice-list-no-legend': h(L.ChoiceList, { legend: '' }, 'Choices'),
   'combobox-aria-label': h(L.Combobox, {
     'aria-label': 'Framework',
     list: 'framework-aria',
@@ -261,6 +276,42 @@ export default ({ h, L }) => ({
   'error-summary-record': h(L.ErrorSummary, {
     errors: { email: 'Enter an email address.', form: 'Try again later.', name: '  ', root: 'Session expired.' }
   }),
+  'field-group-class-disabled': h(
+    L.FieldGroup,
+    { 'aria-label': 'Address', className: 'extra', disabled: true, id: 'address' },
+    h(L.Field, null, 'Street')
+  ),
+  'field-group-default': h(
+    L.FieldGroup,
+    { legend: 'Card details' },
+    h(
+      L.Field,
+      { controlId: 'card-number' },
+      h(L.Label, { htmlFor: 'card-number' }, 'Card number'),
+      h(L.Input, { id: 'card-number' })
+    ),
+    h(
+      L.Field,
+      { controlId: 'card-expiry', span: 'half' },
+      h(L.Label, { htmlFor: 'card-expiry' }, 'Expiry'),
+      h(L.Input, { id: 'card-expiry' })
+    ),
+    h(
+      L.Field,
+      { controlId: 'card-code', span: 'half' },
+      h(L.Label, { htmlFor: 'card-code' }, 'Code'),
+      h(L.Input, { id: 'card-code' })
+    )
+  ),
+  'field-group-no-legend': h(L.FieldGroup, { legend: '' }, 'Fields'),
+  'form-actions-default': h(L.FormActions, null, h(L.Button, { type: 'submit' }, 'Save')),
+  'form-actions-empty-status': h(L.FormActions, { status: '' }, 'Save'),
+  'form-actions-sticky-status-class': h(
+    L.FormActions,
+    { className: 'extra', id: 'actions', status: 'Unsaved changes', sticky: true },
+    h(L.Button, { type: 'reset', variant: 'ghost' }, 'Discard'),
+    h(L.Button, { type: 'submit' }, 'Save changes')
+  ),
   'form-busy-override': h(L.Form, { 'aria-busy': false, status: 'submitting' }, 'Saving'),
   'form-default': h(L.Form, null, h(L.Button, { type: 'submit' }, 'Save')),
   'form-enhanced-success-class': h(
@@ -269,6 +320,33 @@ export default ({ h, L }) => ({
     'Saved'
   ),
   'form-error': h(L.Form, { status: 'error' }, 'Failed'),
+  ...Object.fromEntries(
+    formFieldVariants.map(fieldVariant => [`form-field-variant-${fieldVariant}`, h(L.Form, { fieldVariant }, 'Fields')])
+  ),
+  'form-filled-inside': h(
+    L.Form,
+    { className: 'extra', enhance: true, fieldVariant: 'filled', labelPlacement: 'inside' },
+    'Fields'
+  ),
+  ...Object.fromEntries(
+    formLabelPlacements.map(labelPlacement => [
+      `form-label-placement-${labelPlacement}`,
+      h(L.Form, { labelPlacement }, 'Fields')
+    ])
+  ),
+  'form-section-default': h(L.FormSection, { title: 'Profile' }, h(L.Field, null, 'Name')),
+  'form-section-empty-description': h(L.FormSection, { description: '', headingLevel: 9, title: 'Contact' }, 'Fields'),
+  'form-section-options': h(
+    L.FormSection,
+    {
+      className: 'extra',
+      description: 'People see this on your public page.',
+      headingLevel: 3,
+      id: 'profile',
+      title: 'Profile'
+    },
+    h(L.Field, null, 'Name')
+  ),
   'form-submitting': h(L.Form, { status: 'submitting' }, 'Saving'),
   'inline-edit-constraints': h(L.InlineEdit, {
     label: 'Code',

@@ -1,7 +1,16 @@
 #if os(iOS) || os(macOS) || os(visionOS)
 import SwiftUI
 
-public enum LumenSelectionCardVariant: Sendable { case outline, soft }
+/// How a selection card draws its frame and mark. Cards in a `LumenChoiceList` draw rows instead.
+public enum LumenSelectionCardVariant: Sendable {
+    case outline
+    case soft
+    /// A large icon above the text, with the check or radio mark in the top trailing corner.
+    case tile
+    /// A pill for a short choice: the label and an optional icon, filled when selected. Its
+    /// description is still the accessibility hint, but neither it nor an addon is drawn.
+    case chip
+}
 
 /// Shared data for a toggle group or selection card, with application-localized copy.
 public struct LumenSelectionCardOption: Identifiable, Equatable, Sendable {
@@ -269,6 +278,7 @@ public extension LumenCheckboxCard where Addon == EmptyView {
 public struct LumenRadioCardGroup: View {
     @Binding private var selection: String
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.lumenChoiceListScope) private var choiceList
     @Environment(\.lumenTheme) private var theme
     private let label: String
     private let options: [LumenSelectionCardOption]
@@ -285,32 +295,129 @@ public struct LumenRadioCardGroup: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.md) {
-            Text(verbatim: label).font(theme.font(.callout, weight: .semibold))
-                .foregroundStyle(errorMessage == nil ? theme.colors.ink : theme.statusText(theme.colors.danger))
-            LumenEverydayOptionLayout(orientation: orientation) {
-                ForEach(lumenEverydayValidIDs(options.map(\.id)) ? options : []) { option in
-                    Button { if isEnabled && !disabled && !option.isDisabled { selection = option.id } } label: {
-                        LumenEverydaySelectionCard(label: option.label, description: option.description, icon: option.icon,
-                            selected: selection == option.id, radio: true, variant: variant, invalid: errorMessage != nil,
-                            disabled: disabled || option.isDisabled) { EmptyView() }
+        Group {
+            if let choiceList {
+                rows(drawsLabel: !choiceList.hasLegend)
+            } else {
+                VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                    visibleLabel
+                    if variant == .chip {
+                        LumenFlowLayout(spacing: LumenSpacing.sm) { choices }
+                    } else {
+                        LumenEverydayOptionLayout(orientation: orientation) { choices }
                     }
-                    .buttonStyle(.plain).disabled(disabled || option.isDisabled)
-                    .accessibilityLabel(Text(verbatim: option.label))
-                    .accessibilityHint(Text(verbatim: option.description ?? ""))
-                    .accessibilityValue(Text(selection == option.id ? "Selected" : "Not selected"))
-                    .accessibilityAddTraits(selection == option.id ? .isSelected : [])
+                    errorText
                 }
             }
-            if let errorMessage { Text(verbatim: errorMessage).font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.statusText(theme.colors.danger)) }
         }
         .disabled(disabled).accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityHint(Text(verbatim: errorMessage ?? ""))
     }
+
+    /// The choices as rows of the surrounding list, with the same hairlines as its other rows.
+    private func rows(drawsLabel: Bool) -> some View {
+        LumenFieldSetLayout(gap: theme.controlBorderWidth, stacked: true) {
+            if drawsLabel { visibleLabel.modifier(LumenChoiceListText()) }
+            // Disabled rows are translucent, so the hairline color must not show through them.
+            choices.background(theme.colors.surface, in: Rectangle())
+            if errorMessage != nil { errorText.modifier(LumenChoiceListText()) }
+        }
+        .background(theme.colors.line, in: Rectangle())
+    }
+
+    private var visibleLabel: some View {
+        Text(verbatim: label).font(theme.font(.callout, weight: .semibold))
+            .foregroundStyle(errorMessage == nil ? theme.colors.ink : theme.statusText(theme.colors.danger))
+    }
+
+    private var choices: some View {
+        ForEach(lumenEverydayValidIDs(options.map(\.id)) ? options : []) { option in
+            Button { if isEnabled && !disabled && !option.isDisabled { selection = option.id } } label: {
+                LumenEverydaySelectionCard(label: option.label, description: option.description, icon: option.icon,
+                    selected: selection == option.id, radio: true, variant: variant, invalid: errorMessage != nil,
+                    disabled: disabled || option.isDisabled) { EmptyView() }
+            }
+            .buttonStyle(.plain).disabled(disabled || option.isDisabled)
+            .accessibilityLabel(Text(verbatim: option.label))
+            .accessibilityHint(Text(verbatim: option.description ?? ""))
+            .accessibilityValue(Text(selection == option.id ? "Selected" : "Not selected"))
+            .accessibilityAddTraits(selection == option.id ? .isSelected : [])
+        }
+    }
+
+    @ViewBuilder private var errorText: some View {
+        if let errorMessage {
+            Text(verbatim: errorMessage).font(theme.font(.caption, weight: .regular))
+                .foregroundStyle(theme.statusText(theme.colors.danger))
+        }
+    }
+}
+
+/// A label or message that takes a row of a choice list.
+private struct LumenChoiceListText: ViewModifier {
+    @Environment(\.lumenTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, LumenSpacing.lg)
+            .padding(.vertical, LumenSpacing.md)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme.colors.surface, in: Rectangle())
+    }
+}
+
+/// `.ui-selection-card` sizes for tiles and chips.
+enum LumenSelectionCardMetrics {
+    static let tileIcon: CGFloat = 28
+    /// Keeps a tile's title clear of its mark when it has no icon above it.
+    static let tileMarkInset: CGFloat = 28
+    static let chipIcon: CGFloat = 18
+    static let chipVerticalPadding: CGFloat = 6
+    static let compactChipHeight: CGFloat = 40
+
+    /// Chips keep the platform's touch target. Compact windows use the web's 40 points.
+    static func chipMinHeight(_ density: LumenControlDensity) -> CGFloat {
+        density == .compact ? compactChipHeight : LumenQuietControlMetrics.hitTarget
+    }
+}
+
+/// The colors and edge of a selection card.
+struct LumenSelectionCardChrome: Equatable {
+    let fill: Color
+    let border: Color
+    let borderWidth: CGFloat
+    let label: Color
+    let icon: Color
+
+    /// - Parameter row: Whether a choice list draws the frame, which leaves the row only its fill and
+    ///   an error ring.
+    static func resolve(theme: LumenTheme, variant: LumenSelectionCardVariant, selected: Bool, invalid: Bool,
+                        inactive: Bool, row: Bool = false) -> Self {
+        let colors = theme.colors
+        let muted = inactive || variant == .soft && !selected
+        let fill = muted ? colors.surfaceMuted : selected ? colors.brandSoft : colors.surface
+        if row {
+            return Self(fill: fill, border: invalid ? colors.danger : .clear,
+                        borderWidth: invalid ? LumenFieldCellMetrics.invalidWidth : 0, label: colors.ink,
+                        icon: colors.inkSoft)
+        }
+        if variant == .chip {
+            // Without a mark the fill is the only sign of the state, so a disabled chip keeps it.
+            return Self(fill: selected ? colors.brandSolid : fill,
+                        border: invalid ? colors.danger : selected ? colors.brandSolid : LumenFieldLook.restingEdge(theme),
+                        borderWidth: selected && invalid ? 2 : 1, label: selected ? colors.onBrand : colors.ink,
+                        icon: selected ? colors.onBrand : colors.ink)
+        }
+        return Self(fill: fill, border: invalid ? colors.danger : selected ? colors.brand : colors.line,
+                    borderWidth: selected ? 2 : 1, label: colors.ink,
+                    icon: variant == .tile ? colors.brand : colors.inkSoft)
+    }
 }
 
 private struct LumenEverydaySelectionCard<Addon: View>: View {
+    @Environment(\.lumenChoiceListScope) private var choiceList
+    @Environment(\.lumenControlDensity) private var density
     @Environment(\.lumenTheme) private var theme
     @Environment(\.isEnabled) private var isEnabled
     let label: String
@@ -325,27 +432,79 @@ private struct LumenEverydaySelectionCard<Addon: View>: View {
 
     var body: some View {
         let inactive = disabled || !isEnabled
-        let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.lg), style: .continuous)
-        HStack(alignment: .top, spacing: LumenSpacing.sm) {
-            // Card marks use the brand, as the web selection card's accent color does.
-            if radio {
-                LumenRadioIndicator(selected: selected, tint: theme.colors.brand)
-            } else {
-                LumenCheckIndicator(checked: selected, tint: theme.colors.brand)
+        let row = choiceList != nil
+        let chrome = LumenSelectionCardChrome.resolve(theme: theme, variant: variant, selected: selected,
+                                                      invalid: invalid, inactive: inactive, row: row)
+        let shape = RoundedRectangle(cornerRadius: cornerRadius(row: row), style: .continuous)
+        content(chrome: chrome, row: row)
+            .background(shape.fill(chrome.fill))
+            .overlay(shape.strokeBorder(chrome.border, lineWidth: chrome.borderWidth))
+            .opacity(inactive ? 0.6 : 1).contentShape(shape)
+    }
+
+    private func cornerRadius(row: Bool) -> CGFloat {
+        if row { return 0 }
+        return variant == .chip ? LumenRadius.full : theme.surfaceRadius(.lg)
+    }
+
+    @ViewBuilder
+    private func content(chrome: LumenSelectionCardChrome, row: Bool) -> some View {
+        if row {
+            HStack(spacing: LumenSpacing.sm) {
+                if let icon { LumenIcon(icon, size: .sm, color: chrome.icon) }
+                text(chrome)
+                mark
             }
-            if let icon { LumenIcon(icon, size: .sm, color: theme.colors.inkSoft) }
-            VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                Text(verbatim: label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(theme.colors.ink)
-                if let description { Text(verbatim: description).font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft) }
-                addon().font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.colors.inkMuted)
+            .padding(LumenSpacing.lg).frame(minHeight: 44, alignment: .leading)
+        } else if variant == .chip {
+            HStack(spacing: LumenSpacing.sm) {
+                if let icon {
+                    LumenGlyph(icon, size: LumenSelectionCardMetrics.chipIcon, relativeTo: .callout, color: chrome.icon)
+                }
+                title(chrome)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, LumenSpacing.lg)
+            .padding(.vertical, LumenSelectionCardMetrics.chipVerticalPadding)
+            .frame(minHeight: LumenSelectionCardMetrics.chipMinHeight(density))
+        } else if variant == .tile {
+            VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                if let icon {
+                    LumenGlyph(icon, size: LumenSelectionCardMetrics.tileIcon, relativeTo: .title, color: chrome.icon)
+                }
+                text(chrome).padding(.trailing, icon == nil ? LumenSelectionCardMetrics.tileMarkInset : 0)
+            }
+            .overlay(alignment: .topTrailing) { mark }
+            .padding(LumenSpacing.lg).frame(minHeight: 44, alignment: .leading)
+        } else {
+            HStack(alignment: .top, spacing: LumenSpacing.sm) {
+                mark
+                if let icon { LumenIcon(icon, size: .sm, color: chrome.icon) }
+                text(chrome)
+            }
+            .padding(LumenSpacing.lg).frame(minHeight: 44, alignment: .leading)
         }
-        .padding(LumenSpacing.lg).frame(minHeight: 44, alignment: .leading)
-        .background(shape.fill(inactive || variant == .soft && !selected ? theme.colors.surfaceMuted : selected ? theme.colors.brandSoft : theme.colors.surface))
-        .overlay(shape.strokeBorder(invalid ? theme.colors.danger : selected ? theme.colors.brand : theme.colors.line,
-                                   lineWidth: selected ? 2 : 1))
-        .opacity(inactive ? 0.6 : 1).contentShape(shape)
+    }
+
+    /// Card marks use the brand, as the web selection card's accent color does.
+    @ViewBuilder private var mark: some View {
+        if radio {
+            LumenRadioIndicator(selected: selected, tint: theme.colors.brand)
+        } else {
+            LumenCheckIndicator(checked: selected, tint: theme.colors.brand)
+        }
+    }
+
+    private func title(_ chrome: LumenSelectionCardChrome) -> some View {
+        Text(verbatim: label).font(theme.font(.callout, weight: .semibold)).foregroundStyle(chrome.label)
+    }
+
+    private func text(_ chrome: LumenSelectionCardChrome) -> some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.xs) {
+            title(chrome)
+            if let description { Text(verbatim: description).font(theme.font(.callout, weight: .regular)).foregroundStyle(theme.colors.inkSoft) }
+            addon().font(theme.font(.caption, weight: .regular)).foregroundStyle(theme.colors.inkMuted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 #endif

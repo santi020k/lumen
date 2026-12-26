@@ -193,6 +193,10 @@
       "types": "./dist/content-lists.d.ts",
       "import": "./dist/content-lists.js"
     },
+    "./form-appearance": {
+      "types": "./dist/form-appearance.d.ts",
+      "import": "./dist/form-appearance.js"
+    },
     "./forms": {
       "types": "./dist/forms.d.ts",
       "import": "./dist/forms.js"

@@ -1,8 +1,8 @@
 # Form recipes
 
-These recipes cover five gaps that consumer projects kept rebuilding: a character counter, a captcha
-slot, schema validation, feedback and a form inside a dialog. Only the counter is a library component. The
-rest are editable recipes built from public Lumen components. Captcha fields support Astro,
+These recipes cover gaps that consumer projects kept rebuilding: a character counter, a captcha
+slot, schema validation, feedback, a form inside a dialog, and two layouts for short public forms.
+Only the counter is a library component. The rest are editable recipes built from public Lumen components. Captcha fields support Astro,
 React and Elements. See the [live examples](https://lumen.santi020k.com/docs/web/consumer-workflows).
 
 ```bash
@@ -11,6 +11,8 @@ lumen add form-dialog --target react
 lumen add captcha-field --target react
 lumen add captcha-field --target astro
 lumen add captcha-field --target elements
+lumen add question-form --target astro
+lumen add sentence-form --target astro
 ```
 
 Every recipe leaves requests, authorization, idempotency, and business rules to the application.
@@ -327,6 +329,40 @@ export function mountResend(container: HTMLElement, request: RequestCode, availa
 Run the returned cleanup function when the screen unmounts. It aborts a pending request and
 stops the timer. Supply localized strings in `data-wait` (with `{seconds}`), `data-sent` and
 `data-failed` on the controls. Enforce the resend deadline on the server too.
+
+## One question at a time
+
+`lumen add question-form` installs a form that shows a single question with Back and Next. It suits
+onboarding, surveys and short applications. Use a normal form when people compare or edit
+their answers. Choose `astro`, `react` or `elements` with `--target`.
+
+- Without JavaScript every question and the submit button are visible, so the form still works.
+- Next and Enter check the current question with the browser's own validation before moving on.
+- Focus moves to the new question's field, so its text is announced.
+- Submitting returns to the first question that isn't valid. Answers stay in one native form.
+
+Edit the questions in place. In Astro and Elements, keep `data-question` on each one; in React,
+update `questionCount`. For forms added after the page loads in Elements, call `bindQuestionForm`:
+
+```ts
+import { bindQuestionForm } from './lumen/question-form'
+
+const form = document.querySelector<HTMLFormElement>('#project-questions')
+
+if (form) bindQuestionForm(form)
+```
+
+## Fill in the sentence
+
+`lumen add sentence-form` installs a contact form written as two sentences, with underlined fields
+that grow with their content. It works for up to about five short answers. Each field keeps an
+`aria-label`, because the words around it don't name it. Pass `values` and `errors` back to the Astro
+or React form when the server rejects it; messages appear under the text and are linked to their
+field.
+
+The project choice is a `NativeSelect`, so it can sit in a line of text and size to its option.
+Translate the sentences as a whole: word order changes between languages, so don't translate the
+fragments between the fields one by one.
 
 ## Support feedback
 

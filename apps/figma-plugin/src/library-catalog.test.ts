@@ -256,10 +256,14 @@ describe('library catalog data', () => {
     // Families still waiting for a Lumen UI Library asset; docs/feature-roadmap.md tracks them.
     const awaitingLibraryAsset = [
       'Banner',
+      'ChoiceList',
       'DotField',
       'DotShape',
       'DotStatus',
       'DotSurface',
+      'FieldGroup',
+      'FormActions',
+      'FormSection',
       'MotionToggle',
       'SeatMap',
       'SiteFooterGroup',

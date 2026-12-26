@@ -20,6 +20,12 @@ export type {
   LumenComparisonDatum,
   LumenFunnelDatum
 } from '@santi020k/lumen-core/charts'
+export type {
+  LumenFieldSpan,
+  LumenFieldVariant,
+  LumenLabelPlacement,
+  LumenSelectionCardVariant
+} from '@santi020k/lumen-core/form-appearance'
 export type { LumenMediaViewportValue } from '@santi020k/lumen-core/media-workspace'
 export type { LumenAnimatedNumberVariant } from '@santi020k/lumen-core/odometer'
 export type { LumenSecretValueLabels, LumenSecretValueState } from '@santi020k/lumen-core/secret-value'
@@ -248,6 +254,20 @@ export {
   LumenToggle,
   type LumenToggleProps
 } from './form-components.js'
+export {
+  LumenChoiceList,
+  type LumenChoiceListProps,
+  LumenFieldSet,
+  LumenFieldSetItem,
+  type LumenFieldSetItemProps,
+  type LumenFieldSetProps,
+  LumenFormActions,
+  type LumenFormActionsProps,
+  LumenFormAppearance,
+  type LumenFormAppearanceProps,
+  LumenFormSection,
+  type LumenFormSectionProps
+} from './form-layout.js'
 export {
   LumenDialogForm,
   type LumenDialogFormProps,

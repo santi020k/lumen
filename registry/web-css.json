@@ -195,6 +195,7 @@
       "parts": ["checkbox-group"],
       "dependencies": []
     },
+    "ChoiceList": { "parts": ["choice-list"], "dependencies": [] },
     "Code": {
       "parts": ["code", "scroll-cue"],
       "dependencies": ["Icon", "Textarea"]
@@ -371,6 +372,7 @@
       "parts": ["field-error"],
       "dependencies": []
     },
+    "FieldGroup": { "parts": ["field-group"], "dependencies": [] },
     "FileUpload": {
       "parts": ["file-upload"],
       "dependencies": ["Icon"]
@@ -387,6 +389,8 @@
       "parts": ["form"],
       "dependencies": []
     },
+    "FormActions": { "parts": ["form-actions"], "dependencies": [] },
+    "FormSection": { "parts": ["form-section"], "dependencies": [] },
     "FormattedDate": {
       "parts": ["formatted-date"],
       "dependencies": []

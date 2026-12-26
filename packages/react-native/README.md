@@ -213,6 +213,61 @@ when invalid and focus in danger, and fill read-only and disabled fields with th
 at full opacity. `LumenTextField` treats `readOnly` as read-only, not disabled. The password field
 toggles visibility with an eye icon button inside the field.
 
+## Form looks and layout
+
+Wrap a form, or the whole app, in `LumenFormAppearance` to change how every framed field looks.
+Nothing changes without it, the nearest one wins, and an omitted prop keeps the outer value.
+
+- `fieldVariant`: `outline` (default), `filled`, `underline` or `quiet`. Focus, errors, and disabled
+  and read-only fields stay visible in every look. One-time-code cells always keep an edge.
+- `labelPlacement`: `top` (default), `inside` the frame, or `start`, beside the control from 400
+  points of field width. `start` returns to the top in narrow fields and at accessibility text
+  sizes. Checkboxes, switches, choices and code cells keep their label on top.
+
+`LumenFieldSet` joins related fields in one frame. Wrap a field in `LumenFieldSetItem` to give it a
+`half` or `third` of a row. `LumenFieldGroup` is still the label, description and error around one field.
+`LumenFormSection` puts its title beside the fields from 640 points of width, and `LumenFormActions` ends
+the form.
+
+```tsx
+;<LumenFormAppearance fieldVariant="filled" labelPlacement="inside">
+  <LumenFormSection description="Printed on every invoice." divider={false} title="Billing address">
+    <LumenFieldSet legend="Address">
+      <LumenFieldGroup label="Street">
+        <LumenTextField onChangeText={setStreet} value={street} />
+      </LumenFieldGroup>
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="City">
+          <LumenTextField onChangeText={setCity} value={city} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+      <LumenFieldSetItem span="half">
+        <LumenFieldGroup label="Postcode">
+          <LumenTextField onChangeText={setPostcode} value={postcode} />
+        </LumenFieldGroup>
+      </LumenFieldSetItem>
+    </LumenFieldSet>
+  </LumenFormSection>
+  <LumenFormActions status={status}>
+    <LumenButton onPress={save}>Save</LumenButton>
+  </LumenFormActions>
+</LumenFormAppearance>
+```
+
+Status changes are announced politely. `sticky` draws `LumenFormActions` as a bar with safe-area padding;
+render it below your `ScrollView`. In the `footer` of `LumenScreen`, which already clears the safe area,
+leave it off.
+
+`LumenCheckboxCard` and `LumenRadioCardGroup` also take `variant="tile"`, with a larger icon over the text,
+and `variant="chip"`, a compact pill with a label and icon. `LumenChoiceList` joins either one as rows in a
+single frame:
+
+```tsx
+;<LumenChoiceList legend="Delivery speed">
+  <LumenRadioCardGroup label="Delivery speed" onValueChange={setSpeed} options={speeds} value={speed} />
+</LumenChoiceList>
+```
+
 ## Option lists, codes and display states
 
 Picker, Autocomplete results and Mentions suggestions open an option list on the surface with the

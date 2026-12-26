@@ -942,6 +942,13 @@ When using Tailwind, import Lumen's layer order before either stylesheet:
 @import "@santi020k/lumen/styles/motion.css";
 ```
 
+## Form looks
+
+`@santi020k/lumen-core/form-appearance` holds the values the adapters accept for field looks, label
+placement, field spans and selection cards, with `resolveLumenFormAppearance`, which turns them into
+`data-ui-field-variant` and `data-ui-label-placement`. Use it when you write a form container of your
+own.
+
 ## Dots and paused motion
 
 `@santi020k/lumen-core/dots` holds the canvas controllers behind DotField, DotShape, DotSurface and

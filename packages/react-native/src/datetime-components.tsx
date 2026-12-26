@@ -2,6 +2,8 @@ import { DateTimePickerAndroid, type DateTimePickerChangeEvent } from '@react-na
 import { type ChangeEvent, createElement, type ReactElement, useEffect, useRef, useState } from 'react'
 import { Platform, Pressable, Text, type TextStyle, View, type ViewProps } from 'react-native'
 
+import { useLumenFieldFrame } from './field-frame-hook.js'
+import { LumenFieldFrameLabel, LumenFieldLayout } from './field-layout.js'
 import {
   clampLumenDate,
   formatLumenDateDisplayValue,
@@ -20,8 +22,6 @@ import { NativeDatePicker, type NativeDatePickerProps } from './native-date-pick
 import {
   resolveLumenAriaInvalid,
   resolveLumenButtonOpacity,
-  resolveLumenControlBorderWidth,
-  resolveLumenFieldChrome,
   resolveLumenFontFamilyStyle,
   resolveLumenValidationHint
 } from './recipes.js'
@@ -144,6 +144,71 @@ export interface LumenDateFieldProps extends Omit<ViewProps, 'children'> {
   value: Date | null
 }
 
+interface DateFieldTriggerProps {
+  accessibilityHint: string | undefined
+  /** The formatted date, or the placeholder without one. */
+  displayValue: string
+  enabled: boolean
+  expanded: boolean
+  invalid: boolean
+  label: string
+  onPress: () => void
+  placeholder: boolean
+}
+
+const DateFieldTrigger = ({
+  accessibilityHint,
+  displayValue,
+  enabled,
+  expanded,
+  invalid,
+  label,
+  onPress,
+  placeholder
+}: DateFieldTriggerProps): ReactElement => {
+  const theme = useLumenTheme()
+
+  // An open inline picker reads as the field's focus, so the trigger draws the focus ring.
+  const frame = useLumenFieldFrame({ disabled: !enabled, focused: expanded, invalid, readOnly: false }, 44)
+
+  return (
+    <Pressable
+      accessibilityHint={accessibilityHint}
+      accessibilityLabel={`${label}, ${displayValue}`}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !enabled, expanded }}
+      aria-invalid={invalid || undefined}
+      disabled={!enabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        ...frame.container,
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        minHeight: frame.minHeight,
+        opacity: resolveLumenButtonOpacity(false, enabled && pressed),
+        paddingHorizontal: frame.inset,
+        ...frame.labelSpace
+      })}
+    >
+      <LumenFieldFrameLabel end={frame.inset} start={frame.inset}>
+        {frame.insideLabel}
+      </LumenFieldFrameLabel>
+      <Text
+        style={{
+          color: placeholder ? theme.colors.inkMuted : frame.color,
+          flex: 1,
+          fontSize: theme.fontSizes.md,
+          ...resolveLumenFontFamilyStyle(theme, Platform.OS)
+        }}
+      >
+        {displayValue}
+      </Text>
+      <LumenGlyphIcon color={theme.colors.inkMuted} icon={LumenCalendarIconGraphic} size={dateTriggerIconSize} />
+    </Pressable>
+  )
+}
+
 const LumenDateFieldControl = ({
   description,
   enabled = true,
@@ -173,14 +238,6 @@ const LumenDateFieldControl = ({
 
   const pickerBounds = resolveLumenDateBounds(minimumDate, maximumDate)
   const fontFamily = resolveLumenFontFamilyStyle(theme, Platform.OS)
-
-  // An open inline picker reads as the field's focus, so the trigger draws the focus ring.
-  const chrome = resolveLumenFieldChrome(theme, {
-    disabled: !enabled,
-    focused: pickerExpanded,
-    invalid: Boolean(errorMessage),
-    readOnly: false
-  })
 
   useEffect(
     () => () => {
@@ -247,51 +304,40 @@ const LumenDateFieldControl = ({
   }
 
   return (
-    <View {...props} style={[{ gap: theme.spacing.xs }, style]}>
-      <Text
-        style={{
-          color: errorMessage ? resolveStatusText(theme, 'danger') : theme.colors.ink,
-          fontSize: theme.fontSizes.sm,
-          fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
-          ...fontFamily
-        }}
-      >
-        {label}
-      </Text>
-      <Pressable
-        accessibilityHint={resolveLumenValidationHint(errorMessage, description)}
-        accessibilityLabel={`${label}, ${displayValue}`}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !enabled, expanded: pickerExpanded }}
-        aria-invalid={resolveLumenAriaInvalid(errorMessage)}
-        disabled={!enabled}
-        onPress={openPicker}
-        style={({ pressed }) => ({
-          alignItems: 'center',
-          backgroundColor: chrome.backgroundColor,
-          borderColor: chrome.borderColor,
-          borderRadius: theme.radii.sm,
-          borderWidth: resolveLumenControlBorderWidth(theme),
-          boxShadow: chrome.boxShadow,
-          flexDirection: 'row',
-          gap: theme.spacing.md,
-          minHeight: 44,
-          opacity: resolveLumenButtonOpacity(false, enabled && pressed),
-          paddingHorizontal: theme.spacing.md
-        })}
-      >
+    <LumenFieldLayout
+      {...props}
+      error={
+        description || errorMessage ? (
+          <DateSupportingText {...(description ? { description } : {})} {...(errorMessage ? { errorMessage } : {})} />
+        ) : null
+      }
+      gap={theme.spacing.xs}
+      label={caption => (
         <Text
+          numberOfLines={caption ? 1 : undefined}
           style={{
-            color: validValue ? chrome.color : theme.colors.inkMuted,
-            flex: 1,
-            fontSize: theme.fontSizes.md,
-            ...fontFamily
+            color: errorMessage ? resolveStatusText(theme, 'danger') : theme.colors.ink,
+            fontSize: theme.fontSizes.sm,
+            fontWeight: String(theme.fontWeights.semibold) as TextStyle['fontWeight'],
+            ...fontFamily,
+            ...caption
           }}
         >
-          {displayValue}
+          {label}
         </Text>
-        <LumenGlyphIcon color={theme.colors.inkMuted} icon={LumenCalendarIconGraphic} size={dateTriggerIconSize} />
-      </Pressable>
+      )}
+      style={style}
+    >
+      <DateFieldTrigger
+        accessibilityHint={resolveLumenValidationHint(errorMessage, description)}
+        displayValue={displayValue}
+        enabled={enabled}
+        expanded={pickerExpanded}
+        invalid={Boolean(errorMessage)}
+        label={label}
+        onPress={openPicker}
+        placeholder={validValue === null}
+      />
       <NativeDatePickerDisclosure
         {...pickerBounds}
         accentColor={theme.colors.brandSolid}
@@ -308,8 +354,7 @@ const LumenDateFieldControl = ({
         value={pickerValue}
         webValue={validValue}
       />
-      <DateSupportingText {...(description ? { description } : {})} {...(errorMessage ? { errorMessage } : {})} />
-    </View>
+    </LumenFieldLayout>
   )
 }
 

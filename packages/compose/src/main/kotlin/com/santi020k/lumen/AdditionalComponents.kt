@@ -33,7 +33,9 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -54,11 +56,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -87,6 +91,11 @@ fun LumenButtonGroup(
     }
 }
 
+/**
+ * Labels one control, with an optional description and error. The label follows
+ * [LumenFormAppearance]: at the start it takes the leading column, and inside it moves into the frame
+ * of a [LumenPicker], [LumenInputGroup] or phone input. Other content keeps the label on top.
+ */
 @Composable
 fun LumenFieldGroup(
     label: String,
@@ -97,35 +106,96 @@ fun LumenFieldGroup(
     requiredLabel: String = "required",
     content: @Composable () -> Unit
 ) {
-    val colors = LocalLumenTheme.current.colors
+    val look = lumenFieldLook()
+    if (look.placement != LumenLabelPlacement.Top) {
+        LumenPlacedFieldGroup(label, look, modifier, description, errorMessage, required, requiredLabel, content)
+        return
+    }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
-        Text(
-            text = if (required) "$label *" else label,
-            modifier = if (required) {
-                Modifier.clearAndSetSemantics { contentDescription = "$label, $requiredLabel" }
-            } else {
-                Modifier
-            },
-            color = colors.ink,
-            style = lumenFieldLabelStyle()
-        )
-        if (description != null) {
-            Text(description, color = colors.inkMuted, style = MaterialTheme.typography.bodySmall)
-        }
+        LumenFieldGroupLabel(label, required, requiredLabel)
+        if (description != null) LumenFieldGroupDescription(description)
         content()
-        if (errorMessage != null) {
-            Text(
-                errorMessage,
-                modifier = Modifier.semantics {
-                    error(errorMessage)
-                    liveRegion = LiveRegionMode.Polite
-                },
-                color = lumenStatusTextColor(colors.danger),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
+        if (errorMessage != null) LumenFieldGroupError(errorMessage)
     }
+}
+
+/**
+ * The group with its label inside the control or beside it. The control composes first, so it can
+ * ask for the label before the group draws it; without such a control the label stays on top.
+ */
+@Composable
+private fun LumenPlacedFieldGroup(
+    label: String,
+    look: LumenFieldLook,
+    modifier: Modifier,
+    description: String?,
+    errorMessage: String?,
+    required: Boolean,
+    requiredLabel: String,
+    content: @Composable () -> Unit
+) {
+    val slot = remember { LumenFieldSlot(labelled = true) }
+    SideEffect { slot.groupInvalid = errorMessage != null }
+
+    LumenFieldStack(
+        label = {
+            LumenFieldGroupLabel(label, required, requiredLabel, inside = look.cell || (look.labelInside && slot.claimed))
+        },
+        field = {
+            CompositionLocalProvider(LocalLumenFieldSlot provides slot) {
+                Column(verticalArrangement = Arrangement.spacedBy(LumenFieldGap)) { content() }
+            }
+        },
+        message = {
+            Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
+                if (description != null) LumenFieldGroupDescription(description)
+                if (errorMessage != null) LumenFieldGroupError(errorMessage)
+            }
+        },
+        // The label overlaps its control, so it asks to be read first within the group.
+        modifier = modifier
+            .lumenFieldCell(if (look.cell) slot else null)
+            .semantics { isTraversalGroup = true },
+        look = look,
+        labelInside = { look.labelInside && slot.claimed },
+        insetsField = true,
+        fieldFirst = true
+    )
+}
+
+@Composable
+private fun LumenFieldGroupLabel(label: String, required: Boolean, requiredLabel: String, inside: Boolean = false) {
+    LumenFieldLabel(
+        text = if (required) "$label *" else label,
+        modifier = when {
+            required -> Modifier.clearAndSetSemantics {
+                contentDescription = "$label, $requiredLabel"
+                if (inside) traversalIndex = -1f
+            }
+            inside -> Modifier.semantics { traversalIndex = -1f }
+            else -> Modifier
+        },
+        inside = inside
+    )
+}
+
+@Composable
+private fun LumenFieldGroupDescription(text: String) {
+    Text(text, color = LocalLumenTheme.current.colors.inkMuted, style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun LumenFieldGroupError(text: String) {
+    Text(
+        text,
+        modifier = Modifier.semantics {
+            error(text)
+            liveRegion = LiveRegionMode.Polite
+        },
+        color = lumenStatusTextColor(LocalLumenTheme.current.colors.danger),
+        style = MaterialTheme.typography.bodySmall
+    )
 }
 
 /** A multiline text field with its label above the container and its description or error below. */
@@ -374,17 +444,19 @@ fun <T> LumenPicker(
     val selectedLabel = options.firstOrNull { it.value == value }?.label ?: value.toString()
     val controlEnabled = enabled && options.isNotEmpty()
     val open = expanded && controlEnabled
+    val cell = rememberLumenFieldCell(lumenFieldLook())
 
     LaunchedEffect(controlEnabled) {
         if (!controlEnabled) expanded = false
     }
 
-    Box(modifier = modifier.onSizeChanged { anchorWidth = it.width }) {
+    Box(modifier = modifier.lumenFieldCell(cell).onSizeChanged { anchorWidth = it.width }) {
         LumenFieldTrigger(
             text = selectedLabel,
             trailingIcon = LumenChromeIcons.ChevronDown,
             expanded = open,
             enabled = controlEnabled,
+            cell = cell,
             onClick = { expanded = !expanded },
             modifier = Modifier.semantics {
                 contentDescription = label

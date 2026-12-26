@@ -147,22 +147,52 @@ internal fun lumenOtpRowMaxWidth(length: Int): Dp {
 internal fun lumenOtpActiveCell(filled: Int, length: Int, focused: Boolean, enabled: Boolean): Int? =
     if (!focused || !enabled || length <= 0) null else filled.coerceIn(0, length - 1)
 
-/** The edge of one code cell; [halo] is transparent unless the cell is active. */
+/**
+ * The edge of one code cell; [halo] is transparent unless the cell is active. An opt-in field look
+ * replaces the surface [fill], and an underlined cell draws a bottom [line] instead of its border.
+ */
 @Immutable
 internal data class LumenOtpCellChrome(
     val border: Color,
     val halo: Color,
-    val raised: Boolean
+    val raised: Boolean,
+    val fill: Color? = null,
+    val line: Color = Color.Transparent,
+    val lineWidth: Dp = 0.dp
 )
 
 /**
  * Web code cells: a line edge on the small shadow, a danger-mixed edge when invalid, and a brand
  * edge with a brand halo on the active cell, which wins over the invalid edge as on the web.
+ *
+ * Every [variant] keeps an edge on each cell, so the number of characters stays visible.
  */
-internal fun lumenOtpCellChrome(colors: LumenColorPalette, active: Boolean, invalid: Boolean): LumenOtpCellChrome = when {
-    active -> LumenOtpCellChrome(colors.brand, colors.brand.copy(alpha = LumenControlMetrics.FocusHaloOpacity), raised = false)
-    invalid -> LumenOtpCellChrome(lumenColorMix(colors.danger, colors.line, LumenColorMix.InvalidBorder), Color.Transparent, raised = true)
-    else -> LumenOtpCellChrome(colors.line, Color.Transparent, raised = true)
+internal fun lumenOtpCellChrome(
+    colors: LumenColorPalette,
+    active: Boolean,
+    invalid: Boolean,
+    variant: LumenFieldVariant = LumenFieldVariant.Outline
+): LumenOtpCellChrome {
+    val box = when {
+        active -> LumenOtpCellChrome(colors.brand, colors.brand.copy(alpha = LumenControlMetrics.FocusHaloOpacity), raised = false)
+        invalid -> LumenOtpCellChrome(lumenColorMix(colors.danger, colors.line, LumenColorMix.InvalidBorder), Color.Transparent, raised = true)
+        else -> LumenOtpCellChrome(colors.line, Color.Transparent, raised = true)
+    }
+    if (variant == LumenFieldVariant.Outline) return box
+
+    val edge = if (active || invalid) box.border else lumenFieldEdgeColor(colors)
+    return when (variant) {
+        LumenFieldVariant.Underline -> LumenOtpCellChrome(
+            border = Color.Transparent,
+            halo = Color.Transparent,
+            raised = false,
+            fill = Color.Transparent,
+            line = edge,
+            lineWidth = if (active) LumenFieldFocusLineWidth else LumenFieldLineWidth
+        )
+        LumenFieldVariant.Filled -> box.copy(border = edge, raised = false, fill = lumenFieldFillColor(colors))
+        else -> box.copy(border = edge, raised = false, fill = colors.surfaceMuted)
+    }
 }
 
 /** The character a filled cell shows: the digit, or a bullet while [masked]. */
@@ -194,7 +224,10 @@ fun LumenInputOTP(
     val colors = LocalLumenTheme.current.colors
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val frame = lumenFieldFrame()
+    // Each character has its own cell, so the label stays above them in every placement.
+    val look = lumenFieldLook(framed = false)
+    val cellSlot = rememberLumenFieldCell(look)
+    val frame = lumenFieldFrame(look.copy(cell = false))
     val invalid = errorMessage != null
     val activeCell = lumenOtpActiveCell(value.length, length, focused, enabled)
     val message = lumenFieldSupportingText(description, errorMessage)
@@ -216,7 +249,8 @@ fun LumenInputOTP(
             }
         }
     }
-    val field = modifier.semantics {
+    LumenFieldStateReport(cellSlot, focused = false, invalid = false, muted = !editable)
+    val field = modifier.lumenFieldCell(cellSlot).semantics {
         contentType = ContentType.SmsOtpCode
         maxTextLength = length
         if (masked) password()
@@ -226,7 +260,7 @@ fun LumenInputOTP(
     val keyboard = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = ImeAction.Done)
     val decoration = TextFieldDecorator { innerTextField ->
         LumenFieldStack(
-            label = { LumenFieldLabel(label) },
+            label = { LumenFieldLabel(label, inside = look.cell) },
             field = {
                 Box {
                     // The native input stays composed for focus, IME, paste, and autofill, but draws nothing.
@@ -253,7 +287,7 @@ fun LumenInputOTP(
                                 val cell = index
                                 LumenOtpCell(
                                     text = lumenOtpCellText(value, cell, masked),
-                                    chrome = lumenOtpCellChrome(colors, active = cell == activeCell, invalid = invalid),
+                                    chrome = lumenOtpCellChrome(colors, active = cell == activeCell, invalid = invalid, variant = look.variant),
                                     frame = frame,
                                     modifier = Modifier.weight(1f, fill = false)
                                 )
@@ -264,7 +298,9 @@ fun LumenInputOTP(
                 }
             },
             message = { if (message != null) LumenFieldMessage(message, isError = invalid) },
-            textFitsField = false
+            textFitsField = false,
+            look = look,
+            insetsField = true
         )
     }
     if (masked) {
@@ -295,8 +331,9 @@ private fun LumenOtpCell(text: String, chrome: LumenOtpCellChrome, frame: LumenF
             .heightIn(min = LumenOtpCellMinHeight)
             .lumenFocusHalo(chrome.halo, frame.cornerRadius)
             .lumenDepth(if (chrome.raised) frame.depth else LumenDepth.None, frame.shape)
-            .background(colors.surface, frame.shape)
-            .border(frame.restBorderWidth, chrome.border, frame.shape),
+            .background(chrome.fill ?: colors.surface, frame.shape)
+            .border(frame.restBorderWidth, chrome.border, frame.shape)
+            .lumenFieldLine(chrome.line, chrome.lineWidth, frame.shape),
         contentAlignment = Alignment.Center
     ) {
         Text(

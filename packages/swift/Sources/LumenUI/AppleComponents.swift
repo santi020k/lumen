@@ -89,22 +89,21 @@ struct LumenFieldTrigger: View {
     let text: String
     let isPlaceholder: Bool
     let icon: LumenIconSource
-    let chrome: LumenFieldChrome
+    let state: LumenFieldState
 
     var body: some View {
         HStack(spacing: LumenSpacing.sm) {
             Text(verbatim: text)
                 .font(theme.font(.callout, weight: .regular))
-                .foregroundStyle(isPlaceholder ? theme.colors.inkMuted : chrome.foreground)
+                .foregroundStyle(isPlaceholder ? theme.colors.inkMuted : state.foreground(theme))
                 .lineLimit(1)
                 .minimumScaleFactor(LumenFieldTriggerMetrics.minimumTextScale)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .modifier(LumenFieldValueInset())
             LumenGlyph(icon, size: LumenQuietControlMetrics.ghostGlyphSize, relativeTo: .callout,
                        color: theme.colors.inkMuted)
         }
-        .padding(.horizontal, LumenSpacing.md)
-        .frame(minHeight: LumenFieldMetrics.minHeight(.md, density: density))
-        .modifier(LumenFieldChromeModifier(chrome: chrome, cornerRadius: theme.controlRadius))
+        .modifier(LumenFieldFrame(state, minHeight: LumenFieldMetrics.minHeight(.md, density: density)))
         .contentShape(Rectangle())
     }
 }
@@ -139,6 +138,9 @@ private func lumenDatePicker(
 #if os(macOS)
 /// macOS keeps its native date field, which already reads as a form field, under the visible label.
 private struct LumenDatePickerTrigger: View {
+    /// The system draws the field, so a label can't sit in its frame.
+    static let labelOnTop = true
+
     @Binding var selection: Date
     @Environment(\.lumenTheme) private var theme
     let label: LumenTextContent
@@ -160,11 +162,12 @@ private struct LumenDatePickerTrigger: View {
 /// graphical calendar for dates and wheels for a time. Picks apply at once, as the compact system
 /// picker's do, and the field keeps its focus ring while the picker is open.
 private struct LumenDatePickerTrigger: View {
+    static let labelOnTop = false
+
     @Binding var selection: Date
     @Environment(\.calendar) private var calendar
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.locale) private var locale
-    @Environment(\.lumenTheme) private var theme
     @Environment(\.timeZone) private var timeZone
     @State private var presented = false
     let label: LumenTextContent
@@ -176,10 +179,9 @@ private struct LumenDatePickerTrigger: View {
     var body: some View {
         let text = LumenDateFieldText.format(selection, components: components, locale: locale, calendar: calendar,
                                              timeZone: timeZone)
-        let chrome = LumenFieldChrome.resolve(theme: theme, focused: presented, invalid: invalid, readOnly: false,
-                                              disabled: !isEnabled)
+        let state = LumenFieldState(focused: presented, invalid: invalid, disabled: !isEnabled)
         Button { presented = true } label: {
-            LumenFieldTrigger(text: text, isPlaceholder: false, icon: components.icon, chrome: chrome)
+            LumenFieldTrigger(text: text, isPlaceholder: false, icon: components.icon, state: state)
         }
         .buttonStyle(LumenFieldTriggerButtonStyle())
         .accessibilityLabel(label.text)
@@ -328,35 +330,46 @@ public struct LumenDateField: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+        Group {
             if let title {
-                title.text
-                    .lumenFieldLabel()
-
-                LumenDatePickerTrigger(
-                    selection: boundedSelection,
-                    label: title,
-                    bounds: bounds,
-                    components: components,
-                    invalid: errorMessage != nil,
-                    hint: errorMessage ?? description
-                )
-            } else {
-                HStack(spacing: LumenSpacing.sm) {
-                    label
-                        .accessibilityHidden(true)
-                    // A native Text label preserves the picker's own control roles and values.
-                    lumenDatePicker(accessibilityTitle, selection: boundedSelection, bounds: bounds, components: components)
-                        .labelsHidden()
-                        .tint(theme.colors.brandSolid)
-                        .lumenAccessibilityHint(errorMessage ?? description)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
+                LumenFieldStack(LumenFieldLabel(content: title), labelOnTop: LumenDatePickerTrigger.labelOnTop) {
+                    LumenDatePickerTrigger(
+                        selection: boundedSelection,
+                        label: title,
+                        bounds: bounds,
+                        components: components,
+                        invalid: errorMessage != nil,
+                        hint: errorMessage ?? description
+                    )
+                } footer: {
+                    LumenDateFieldMessage(description: description, errorMessage: errorMessage)
                 }
+            } else {
+                customLabelField
             }
-
-            LumenDateFieldMessage(description: description, errorMessage: errorMessage)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// Caller-owned label content keeps its place beside the compact system picker in every look.
+    private var customLabelField: some View {
+        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+            HStack(spacing: LumenSpacing.sm) {
+                label
+                    .accessibilityHidden(true)
+                // A native Text label preserves the picker's own control roles and values.
+                lumenDatePicker(accessibilityTitle, selection: boundedSelection, bounds: bounds, components: components)
+                    .labelsHidden()
+                    .tint(theme.colors.brandSolid)
+                    .lumenAccessibilityHint(errorMessage ?? description)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .modifier(LumenFieldCellRow())
+
+            LumenDateFieldMessage(description: description, errorMessage: errorMessage)
+                .modifier(LumenFieldCellInset())
+        }
+        .modifier(LumenFieldCell())
     }
 
     private var boundedSelection: Binding<Date> {
@@ -407,10 +420,8 @@ public struct LumenDateRangeField: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: LumenSpacing.sm) {
-            Text(title)
-                .lumenFieldLabel()
-
+        // Two fields have no single frame for a label to sit in or beside.
+        LumenFieldStack(LumenFieldLabel(content: .localized(title)), labelOnTop: true) {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: LumenSpacing.sm) {
                     startField
@@ -424,7 +435,7 @@ public struct LumenDateRangeField: View {
                     endField
                 }
             }
-
+        } footer: {
             LumenDateFieldMessage(description: description.map(LumenTextContent.localized),
                                   errorMessage: errorMessage.map(LumenTextContent.localized))
         }

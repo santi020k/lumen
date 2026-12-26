@@ -104,6 +104,7 @@ const fileFacades = new Set([
   'EditingComponentsKt',
   'EverydayControlsKt',
   'EverydayDataKt',
+  'FormLayoutComponentsKt',
   'KanbanBoardComponentsKt',
   'KanbanColumnComponentsKt',
   'MentionsComponentsKt',

@@ -4,7 +4,7 @@
 
 A native ArkTS consumer for `packages/arkui`, separate from the React Native
 [HarmonyOS playground](../playground-harmony/README.md). It exercises every public ArkUI component,
-including all 124 phone/tablet catalog examples, selection, editable fields, native overlays, charts,
+including all 128 phone/tablet catalog examples, selection, editable fields, native overlays, charts,
 media, AI surfaces, bundled fonts, and changes between system, light, and dark appearance.
 
 This is verification infrastructure for a pilot adapter. A successful unsigned build establishes

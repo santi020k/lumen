@@ -69,25 +69,39 @@ struct LumenOTPCellStyle: Equatable {
     let shadow: LumenResolvedShadow?
     let foreground: Color
     let opacity: Double
+    var bottomLine: LumenFieldLine? = nil
+    /// Whether the cell drops its rounded corners.
+    var square = false
 
-    static func resolve(theme: LumenTheme, active: Bool, invalid: Bool, disabled: Bool) -> Self {
+    /// Cells stay separate marks, so every look keeps an edge around or under each of them.
+    static func resolve(theme: LumenTheme, active: Bool, invalid: Bool, disabled: Bool,
+                        variant: LumenFieldVariant = .outline) -> Self {
         let active = active && !disabled
         let border: Color = if active {
             theme.colors.brand
         } else if invalid {
             lumenColorMix(theme.colors.danger, LumenColorMix.invalidBorder, theme.colors.line)
         } else {
-            theme.colors.line
+            variant == .outline ? theme.colors.line : LumenFieldLook.restingEdge(theme)
         }
         // Flat appearances and outline themes draw no blurred depth.
         let shadow = theme.depthShadow(.sm) == nil || active ? nil
             : LumenResolvedShadow(color: theme.colors.ink, opacity: LumenOTPMetrics.shadowOpacity, radius: 1, x: 0, y: 1)
-        return Self(fill: theme.colors.surface,
-                    border: border,
+        let fill: Color = switch variant {
+        case .outline: theme.colors.surface
+        case .filled: LumenFieldLook.tint(theme)
+        case .underline, .quiet: .clear
+        }
+        let underlined = variant == .underline
+        let lineWidth = active ? LumenFieldLook.focusedLineWidth : LumenFieldLook.lineWidth
+        return Self(fill: fill,
+                    border: underlined ? .clear : border,
                     borderWidth: theme.controlBorderWidth,
-                    haloColor: active ? theme.colors.brand : nil,
-                    shadow: shadow,
+                    haloColor: active && !underlined ? theme.colors.brand : nil,
+                    shadow: variant == .outline ? shadow : nil,
                     foreground: theme.colors.ink,
-                    opacity: disabled ? LumenControlMetrics.disabledOpacity : 1)
+                    opacity: disabled ? LumenControlMetrics.disabledOpacity : 1,
+                    bottomLine: underlined ? LumenFieldLine(color: border, width: lineWidth) : nil,
+                    square: underlined)
     }
 }

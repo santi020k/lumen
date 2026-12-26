@@ -9,6 +9,8 @@
 
 @layer lumen.components {
   .ui-input-group {
+    --_ui-field-edge: var(--ui-field-border-color, var(--_ui-field-rest-edge, hsl(var(--line))));
+
     display: flex;
     min-height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
@@ -17,21 +19,26 @@
     align-items: center;
     gap: 0.5rem;
     overflow: hidden;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius-sm);
-    background: hsl(var(--surface));
+    border: 0 solid var(--_ui-field-frame, var(--_ui-field-edge));
+    border-width: var(--ui-field-border-width, var(--_ui-field-border-width, var(--ui-border-width, 1px)));
+    border-radius: var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm)));
+    background: var(--ui-field-bg, var(--_ui-field-bg, hsl(var(--surface))));
     color: hsl(var(--ink-soft));
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05);
+    box-shadow: var(--ui-field-shadow, var(--_ui-field-shadow, 0 1px 2px hsl(0 0% 0% / 0.05)));
     font-size: var(--ui-text-body-sm);
   }
 }
 
 @layer lumen.components {
   .ui-input-group:focus-within {
-    border-color: hsl(var(--brand));
-    box-shadow:
-      0 0 0 1px hsl(var(--brand)),
-      0 0 0 4px hsl(var(--brand) / 0.18);
+    --_ui-field-ring: var(--brand);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
+    border-color: hsl(var(--_ui-field-ring));
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
   }
 }
 
@@ -41,7 +48,7 @@
     align-self: stretch;
     align-items: center;
     padding-inline: 0.75rem;
-    background: hsl(var(--surface-muted));
+    background: var(--_ui-field-addon-bg, hsl(var(--surface-muted)));
     color: hsl(var(--ink-muted));
     white-space: nowrap;
   }
@@ -69,7 +76,9 @@
 
 @layer lumen.components {
   .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
-    border-color: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+    --_ui-field-edge: color-mix(in srgb, hsl(var(--danger)) 70%, hsl(var(--line)));
+
+    border-color: var(--_ui-field-edge);
   }
 }
 
@@ -88,9 +97,125 @@
 
 @layer lumen.components {
   .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)):focus-within {
+    --_ui-field-ring: var(--danger);
+    --_ui-field-edge: hsl(var(--_ui-field-ring));
+
     border-color: hsl(var(--danger));
-    box-shadow:
-      0 0 0 1px hsl(var(--danger)),
-      0 0 0 4px hsl(var(--danger) / 0.18);
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
+    );
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+      --_ui-field-addon-bg: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+      --_ui-field-shadow: inset 0 -1.5px 0 var(--_ui-field-edge);
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-field-bg: transparent;
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+      --_ui-field-border-width: 0 0 1.5px;
+      --_ui-field-radius: 0;
+      --_ui-field-padding: 0;
+      --_ui-field-shadow: none;
+      --_ui-field-focus-shadow: 0 1.5px 0 hsl(var(--_ui-field-ring));
+      --_ui-field-addon-bg: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+    .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker):first-child {
+      padding-inline-start: 0;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-field-bg: transparent;
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-padding: 0.5rem;
+      --_ui-field-shadow: none;
+      --_ui-field-addon-bg: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+    .ui-input-group:not(:focus-within, :has(> :disabled)):hover {
+      --_ui-field-bg: hsl(var(--surface-muted));
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+    @media (hover: none) {
+      .ui-input-group {
+        --_ui-field-bg: hsl(var(--surface-muted));
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-contrast: more) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-input-group {
+        --_ui-field-frame: initial;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    .ui-field > .ui-input-group {
+      --_ui-field-addon-bg: transparent;
+
+      min-height: var(--_ui-field-inside-height);
+      grid-area: 1 / 1;
+      padding-block-start: 1.45rem;
+    }
+  }
+}
+
+@layer lumen.components {
+  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
+    .ui-field > .ui-input-group > :where(span, strong):not(.ui-icon, .ui-phone-input__picker) {
+      border-color: transparent;
+    }
   }
 }
