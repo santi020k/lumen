@@ -346,6 +346,7 @@ pub fn Transfer(props: TransferProps) -> Element {
     rsx! {
         div {
             class,
+            "data-ui-owner": "dioxus",
             "data-ui-transfer": "true",
             "data-ui-transfer-name": props.name.clone(),
             ..props.attributes,

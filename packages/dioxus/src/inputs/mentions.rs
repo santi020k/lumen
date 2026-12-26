@@ -7,6 +7,7 @@ use std::rc::Rc;
 use dioxus::prelude::*;
 
 use super::SelectOption;
+use super::character_count_graphemes::is_mark;
 use crate::class::compose;
 use crate::hooks::{Controllable, use_controllable, use_unique_id};
 use crate::overlay::{DismissLayer, focus_element};
@@ -47,37 +48,54 @@ pub struct MentionsProps {
     pub attributes: Vec<Attribute>,
 }
 
-/// Whether a byte is a JavaScript `\w` word character: an ASCII letter, digit, or underscore.
-fn is_word_byte(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_'
+/// Whether a character can be part of a mention: a letter, digit, or combining mark of any script,
+/// `_`, or `-`.
+fn is_mention_character(character: char) -> bool {
+    character.is_alphanumeric() || matches!(character, '_' | '-') || is_mark(character)
+}
+
+/// Whether a character can come right before the `@` of an email address.
+fn is_email_character(character: char) -> bool {
+    character.is_ascii_alphanumeric() || matches!(character, '_' | '.' | '%' | '+' | '-')
 }
 
 /// Byte index where the mention that ends `text` starts: the leftmost `trigger` followed only by
-/// word characters up to the end, as lumen-react's `${trigger}\w*$` regular expression finds it.
+/// mention characters up to the end, as `matchLumenMention` in lumen-core finds it. An `@` inside
+/// an email address such as `ana@example` starts no mention.
 ///
-/// One backward scan finds the trailing run of word characters; a match must end inside that run,
-/// so a single forward substring search from just before it settles the answer in linear time.
+/// One backward scan finds the trailing run of mention characters; a match must end inside that
+/// run, so a single forward substring search from just before it settles the answer in linear time.
 fn mention_start(text: &str, trigger: &str) -> Option<usize> {
-    let bytes = text.as_bytes();
-    let mut run_start = bytes.len();
-
-    while run_start > 0 && is_word_byte(bytes[run_start - 1]) {
-        run_start -= 1;
+    if trigger.is_empty() {
+        return None;
     }
 
+    let run_start = text
+        .char_indices()
+        .rev()
+        .take_while(|(_, character)| is_mention_character(*character))
+        .last()
+        .map_or(text.len(), |(index, _)| index);
     let mut from = run_start.saturating_sub(trigger.len());
 
     while !text.is_char_boundary(from) {
         from += 1;
     }
 
-    text[from..].find(trigger).map(|offset| from + offset)
+    let start = from + text[from..].find(trigger)?;
+    let in_email = trigger == "@"
+        && text[..start]
+            .chars()
+            .next_back()
+            .is_some_and(is_email_character);
+
+    (!in_email).then_some(start)
 }
 
 /// The lowercase query typed after the trigger at the end of `text`, or `None` when `text` does
 /// not end in a mention. `Some("")` means the trigger was just typed.
 pub(crate) fn mentions_query(text: &str, trigger: &str) -> Option<String> {
-    mention_start(text, trigger).map(|start| text[start + trigger.len()..].to_ascii_lowercase())
+    mention_start(text, trigger).map(|start| text[start + trigger.len()..].to_lowercase())
 }
 
 /// Replaces the mention that ends `text[..caret]` with `{trigger}{mention} ` and returns the new
@@ -192,7 +210,7 @@ impl MentionsState {
 }
 
 /// A textarea that suggests mentions: typing the trigger (`@` by default) followed by letters,
-/// digits, or underscores lists the matching options.
+/// digits, underscores, or hyphens in any script lists the matching options.
 ///
 /// `ArrowDown` and `ArrowUp` move through the suggestions (wrapping), `Home` and `End` jump to the
 /// ends, `Enter` or a click inserts `{trigger}{value} `, and `Escape` closes the list, as in
@@ -365,19 +383,34 @@ mod tests {
         assert_eq!(mentions_query("Hello @", "@").as_deref(), Some(""));
         assert_eq!(mentions_query("@a_1", "@").as_deref(), Some("a_1"));
         assert_eq!(mentions_query("Hello @al ", "@"), None);
-        assert_eq!(mentions_query("Hello @al-x", "@"), None);
+        assert_eq!(mentions_query("Hello @al-x", "@").as_deref(), Some("al-x"));
         assert_eq!(mentions_query("Hello", "@"), None);
         assert_eq!(mentions_query("", "@"), None);
-        assert_eq!(mentions_query("a@b@cd", "@").as_deref(), Some("cd"));
         assert_eq!(mentions_query("#topic", "#").as_deref(), Some("topic"));
         assert_eq!(mentions_query("@topic", "#"), None);
     }
 
     #[test]
-    fn non_ascii_letters_end_a_mention_like_javascript_word_characters() {
-        assert_eq!(mentions_query("@café", "@"), None);
+    fn mentions_accept_letters_and_marks_of_any_script() {
+        assert_eq!(mentions_query("@CAFÉ", "@").as_deref(), Some("café"));
+        assert_eq!(
+            mentions_query("@jose\u{301}", "@").as_deref(),
+            Some("jose\u{301}")
+        );
+        assert_eq!(mentions_query("@मीरा", "@").as_deref(), Some("मीरा"));
+        assert_eq!(mentions_query("@प्रिया", "@").as_deref(), Some("प्रिया"));
+        assert_eq!(mentions_query("你好@小明", "@").as_deref(), Some("小明"));
+        assert_eq!(mentions_query("@ana😀", "@"), None);
         assert_eq!(mentions_query("café @jo", "@").as_deref(), Some("jo"));
         assert_eq!(mentions_query("→@x", "@").as_deref(), Some("x"));
+    }
+
+    #[test]
+    fn email_addresses_are_not_mentions() {
+        assert_eq!(mentions_query("write to ana@example", "@"), None);
+        assert_eq!(mentions_query("a@b@cd", "@"), None);
+        assert_eq!(mentions_query("(@ana", "@").as_deref(), Some("ana"));
+        assert_eq!(mentions_query("a#topic", "#").as_deref(), Some("topic"));
     }
 
     #[test]
@@ -389,9 +422,8 @@ mod tests {
         // A word-character trigger can start inside the trailing word run.
         assert_eq!(mention_start("zoo", "o"), Some(1));
         assert_eq!(mentions_query("zoo", "o").as_deref(), Some("o"));
-        // An empty trigger matches the trailing word run, like `\w*$`.
-        assert_eq!(mentions_query("hi there", "").as_deref(), Some("there"));
-        assert_eq!(mentions_query("hi ", "").as_deref(), Some(""));
+        // An empty trigger never starts a mention.
+        assert_eq!(mentions_query("hi there", ""), None);
         // A multi-byte trigger.
         assert_eq!(mentions_query("ping ＠ana", "＠").as_deref(), Some("ana"));
         assert_eq!(mentions_query("é＠", "＠").as_deref(), Some(""));

@@ -982,6 +982,10 @@ fn cases() -> Vec<(&'static str, Element)> {
             "password-field-default",
             rsx! { PasswordField { id: "password", name: "password" } },
         ),
+        (
+            "password-field-disabled",
+            rsx! { PasswordField { disabled: true, id: "password" } },
+        ),
         ("password-field-generated-id", rsx! { PasswordField {} }),
         (
             "password-field-hint-error",

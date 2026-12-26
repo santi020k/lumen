@@ -29,11 +29,18 @@ published Lumen package.
 - `QRCode` draws six module shapes and four position marker styles, with colors, gradients and a
   center logo. It also takes `label`, `caption`, `show_value`, `correction`, `quiet_zone` and
   `error_label`. Colors that scanners can't read fall back to black on white.
+- `Rating` takes `name` to submit its score with a form and `star_label` to translate its stars.
 
 ### Changed
 
 - `QRCode` uses spare room for stronger error correction, so the pattern for the same value can
   differ from 7.0.0. A value that does not fit shows `error_label` when there are no children.
+- `Rating` is now one radio group with a single Tab stop, arrow keys, `Home` and `End`. A read-only
+  rating is exposed as an image named after its score, such as `4 out of 5`.
+- `Mentions` accepts letters, digits and marks of any script, plus hyphens, and no longer opens inside
+  an email address. An empty `trigger` never opens it.
+- `PasswordField` turns off automatic capitalization, correction and spell checking, and `disabled`
+  also disables its toggle.
 
 ### Deprecated
 

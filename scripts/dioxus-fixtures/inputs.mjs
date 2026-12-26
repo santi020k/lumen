@@ -444,6 +444,7 @@ export default ({ h, L }) => ({
     value: '7'
   }),
   'password-field-default': h(L.PasswordField, { id: 'password', name: 'password' }),
+  'password-field-disabled': h(L.PasswordField, { disabled: true, id: 'password' }),
   'password-field-generated-id': h(L.PasswordField, null),
   'password-field-hint-error': h(L.PasswordField, {
     'aria-describedby': 'pw-policy',

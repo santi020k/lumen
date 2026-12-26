@@ -161,26 +161,33 @@ fallback bar of other renderers can differ.
 
 ## Rating
 
-A row of star buttons named `Rate {star} out of {max}`.
+A row of stars that works as one radio group: a click or an arrow key selects a star.
 
-| Prop              | Type                | Default | Description                      |
-| ----------------- | ------------------- | ------- | -------------------------------- |
-| `value`           | `Option<f64>`       | `None`  | Controlled rating                |
-| `default_value`   | `f64`               | `0`     | Initial rating when uncontrolled |
-| `max`             | `u32`               | `5`     | Number of stars                  |
-| `readonly`        | `bool`              | `false` | Disables the stars               |
-| `on_value_change` | `EventHandler<f64>` |         | Called with the picked star      |
+| Prop              | Type                | Default                    | Description                                        |
+| ----------------- | ------------------- | -------------------------- | -------------------------------------------------- |
+| `value`           | `Option<f64>`       | `None`                     | Controlled rating                                  |
+| `default_value`   | `f64`               | `0`                        | Initial rating when uncontrolled                   |
+| `max`             | `u32`               | `5`                        | Number of stars                                    |
+| `name`            | `Option<String>`    | `None`                     | Submits the score with a form                      |
+| `readonly`        | `bool`              | `false`                    | Shows the score as an image that nobody can change |
+| `star_label`      | `String`            | `Rate {star} out of {max}` | Accessible name of each star                       |
+| `on_value_change` | `EventHandler<f64>` |                            | Called with the picked star                        |
 
 ```rust
 let mut rating = use_signal(|| 3.0);
 
 rsx! {
-    Rating { value: rating(), on_value_change: move |next| rating.set(next) }
+    Rating {
+        aria_label: "Your rating",
+        value: rating(),
+        on_value_change: move |next| rating.set(next),
+    }
 }
 ```
 
-Renderer notes: lumen-react renders the stars without behavior; lumen-dioxus sets the rating on
-click so it works without the web runtime. Identical on every renderer.
+Renderer notes: the horizontal arrow keys follow a `dir: "rtl"` attribute on the rating, because
+Dioxus can't read an inherited direction. A form reset does not restore `default_value`; reset through
+the controlled `value` prop.
 
 ## Timeline
 
