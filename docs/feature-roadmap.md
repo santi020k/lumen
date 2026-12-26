@@ -351,14 +351,14 @@ Carried from the 6.0 release review; check each against the current branch befor
   instructions and conflict previews. Check that JSON preserves the original values.
 - Verify large MCP project and integration diagnostic reports against the output limits.
   Confirm that partial reports identify omissions and validation compares every scanned component.
-- Fix the initial loading announcement in the data-driven Elements `DataTable`. In macOS Safari,
-  VoiceOver skipped “Loading orders” when the table connected with `loading` set, then read
-  “Refreshing orders” when the label changed on the mounted table. Verify one announcement for
-  an active load and silence for a load cancelled during connection.
-- Fix the Astro `Combobox` empty-result announcement. In the Country example, filter to `ja`,
-  then `zz`, then `ja`, then `zzz`. Safari exposed both “No countries match” messages, but
-  VoiceOver announced the list state and skipped the messages. Recheck both components with
-  VoiceOver, NVDA and TalkBack.
+- Recheck the data-driven Elements `DataTable` with VoiceOver in Safari, NVDA and TalkBack.
+  It now waits for a rendering frame before scheduling its first loading message. Listen for
+  “Loading orders” once when the table connects with `loading` set, then “Refreshing orders”
+  when the label changes. A load cancelled during connection should stay silent.
+- Recheck the Astro `Combobox` with the same screen readers. It now announces empty results in a
+  separate status after typing pauses. In the Country example, filter to `ja`, then `zz`, then `ja`,
+  then `zzz`. Listen for “No countries match” once per empty search and check that returning to
+  `ja` immediately cancels a pending message.
 - Confirm the Dioxus `Table` scroll cue in a browser and desktop webview. The new observer
   tracks child row changes and table replacements. Verify that the hint appears and clears
   without a parent render, and that disabling the cue stops observation.

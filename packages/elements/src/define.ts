@@ -6690,6 +6690,7 @@ class LumenDataTableBehaviorElement extends LumenElement {
   #columns: readonly LumenDataTableColumn[] | undefined
   #rows: readonly LumenDataTableRow[] | undefined
   #status: HTMLSpanElement | undefined
+  #statusFrame: number | undefined
   #statusTimer: ReturnType<typeof globalThis.setTimeout> | undefined
   readonly #stickyRegion = new Map<StickyRegionAttribute, string>()
   #syncingRegion = false
@@ -6883,17 +6884,25 @@ class LumenDataTableBehaviorElement extends LumenElement {
       else this.append(status)
     }
 
-    // Coalesce row, label and loading changes made while the host is connecting.
-    // The first text mutation should describe only the load that is still active.
-    // A microtask runs before Safari exposes the empty region, so VoiceOver would skip its text.
-    if (this.#statusTimer !== undefined) return
-    if (inserted || connecting) {
-      if (status.textContent) status.textContent = ''
+    // Coalesce row, label and loading changes until the empty region has rendered.
+    if (this.#statusFrame !== undefined || this.#statusTimer !== undefined) return
+    if (!inserted && !connecting) {
+      this.#writeStatus(status)
+      return
+    }
+
+    if (status.textContent) status.textContent = ''
+    // A busy page can exhaust a timer started on connection before Safari renders the region.
+    const deferStatus = (): void => {
+      this.#statusFrame = undefined
       this.#statusTimer = globalThis.setTimeout(() => {
         this.#statusTimer = undefined
         if (this.isConnected && status.parentNode === this) this.#writeStatus(status)
       }, dataTableStatusDelay)
-    } else this.#writeStatus(status)
+    }
+
+    if (typeof requestAnimationFrame === 'function') this.#statusFrame = requestAnimationFrame(deferStatus)
+    else deferStatus()
   }
 
   #writeStatus(status: HTMLSpanElement): void {
@@ -6963,8 +6972,10 @@ class LumenDataTableBehaviorElement extends LumenElement {
 
     this.abortController = undefined
 
-    globalThis.clearTimeout(this.#statusTimer)
+    if (this.#statusFrame !== undefined) cancelAnimationFrame(this.#statusFrame)
+    this.#statusFrame = undefined
 
+    globalThis.clearTimeout(this.#statusTimer)
     this.#statusTimer = undefined
   }
 

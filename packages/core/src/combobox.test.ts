@@ -826,6 +826,77 @@ const partsFixture = ({ mode = 'text', value = '' }: { mode?: 'select' | 'text';
   return { root, input, clear, status, list, controller }
 }
 
+const announcementFixture = () => {
+  vi.useFakeTimers()
+  const { root, status: popup, ...parts } = partsFixture({ mode: 'select', value: 'co' })
+  popup.removeAttribute('role')
+  popup.setAttribute('aria-hidden', 'true')
+  const status = document.createElement('span')
+  status.dataset.uiComboboxStatus = ''
+  status.setAttribute('role', 'status')
+  root.append(status)
+  parts.input.focus()
+  return { ...parts, popup, status }
+}
+
+describe('Combobox with a separate live region', () => {
+  it('shows the popup immediately and announces once per uninterrupted run of empty results', () => {
+    const { input, popup, status } = announcementFixture()
+    const observer = new MutationObserver(() => undefined)
+    observer.observe(status, { childList: true })
+
+    for (const query of ['zz', 'zzz']) {
+      type(input, 'ja')
+      expect(status.textContent).toBe('')
+      expect(popup.textContent).toBe('')
+      observer.takeRecords()
+
+      type(input, query)
+      expect(popup.textContent).toBe('No countries match')
+      expect(status.textContent).toBe('')
+      vi.runAllTimers()
+      expect(status.textContent).toBe('No countries match')
+
+      type(input, `${query}z`)
+      vi.runAllTimers()
+      expect(observer.takeRecords()).toHaveLength(1)
+    }
+    observer.disconnect()
+  })
+
+  it('drops the pending announcement if a matching option arrives', async () => {
+    const { input, list, status } = announcementFixture()
+    type(input, 'italy')
+    list.insertAdjacentHTML('beforeend', '<button role="option" data-value="it">Italy</button>')
+    await Promise.resolve()
+    vi.runAllTimers()
+    expect(list.hidden).toBe(false)
+    expect(status.textContent).toBe('')
+  })
+
+  it.each(['escape', 'blur', 'clear', 'destroy', 'handoff'])('cancels the pending status on %s', action => {
+    const { input, clear, controller, status } = announcementFixture()
+    type(input, 'zz')
+    if (action === 'escape') press(input, 'Escape')
+    else if (action === 'blur') input.blur()
+    else if (action === 'clear') clear.click()
+    else controller.destroy({ preserveDOM: action === 'handoff' })
+    vi.runAllTimers()
+    expect(status.textContent).toBe('')
+  })
+
+  it('waits for composition to finish before announcing a new empty result', () => {
+    const { input, status } = announcementFixture()
+    type(input, 'zz')
+    input.dispatchEvent(new Event('compositionstart'))
+    vi.runAllTimers()
+    expect(status.textContent).toBe('')
+    input.dispatchEvent(new Event('compositionend'))
+    vi.runAllTimers()
+    expect(status.textContent).toBe('No countries match')
+  })
+})
+
 describe('Combobox clear button and no-match status', () => {
   it('shows the clear button only while an editable field has text', async () => {
     const { input, clear } = partsFixture()

@@ -7645,6 +7645,12 @@ lumen-button-link {
     opacity: 0.55;
   }
 
+.ui-combobox__list,
+  .ui-combobox__empty {
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+
 .ui-combobox__list[popover],
   .ui-combobox__empty[popover] {
     width: var(--ui-floating-trigger-width, 100%);

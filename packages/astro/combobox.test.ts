@@ -255,6 +255,7 @@ test('clearLabel renders a hidden clear button and emptyMessage an empty status'
   expect(source).toContain("renderLumenIconDataSvg(X, { className: 'ui-combobox__clear-icon' })")
   expect(source).toContain('data-message={message}')
   expect(source).toContain('data-ui-combobox-empty')
+  expect(source).toContain('data-ui-combobox-status')
   expect(source).not.toContain('@santi020k/lumen-core/icon-data')
 })
 

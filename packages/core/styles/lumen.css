@@ -5845,6 +5845,12 @@
     opacity: 0.55;
   }
 
+  .ui-combobox__list,
+  .ui-combobox__empty {
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+
   .ui-combobox__list[popover],
   .ui-combobox__empty[popover] {
     width: var(--ui-floating-trigger-width, 100%);
@@ -6227,7 +6233,7 @@
     width: 100%;
   }
 
-  /* The no-match status stays mounted as a polite live region and draws the popup only while shown. */
+  /* Only draw the no-match popup while it has a message. */
   .ui-combobox__empty[data-state="open"] {
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius);
