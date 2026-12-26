@@ -538,6 +538,7 @@ export class LumenDotChartElement extends LumenDotElement {
         const item = this.ownerDocument.createElement('li')
         const amount = this.ownerDocument.createElement('strong')
         const text = this.ownerDocument.createElement('span')
+        const description = this.ownerDocument.createElement('span')
 
         item.dataset.count = String(count)
 
@@ -545,11 +546,16 @@ export class LumenDotChartElement extends LumenDotElement {
 
         item.style.setProperty('--ui-dot-chart-count', String(count))
 
+        amount.setAttribute('aria-hidden', 'true')
         amount.textContent = String(count)
 
+        text.setAttribute('aria-hidden', 'true')
         text.textContent = name
 
-        item.append(amount, ' ', text)
+        description.className = 'ui-sr-only'
+        description.textContent = `${count} ${name}`
+
+        item.append(amount, ' ', text, description)
 
         return item
       })

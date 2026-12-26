@@ -174,7 +174,8 @@ describe('dot drawings', () => {
   })
 
   it('writes the counts and the legend as text and regroups on request', async () => {
-    const groups = () => [...host.querySelectorAll('.ui-dot-chart__groups > li')].map(item => item.textContent)
+    const groups = () =>
+      [...host.querySelectorAll('.ui-dot-chart__groups > li > .ui-sr-only')].map(item => item.textContent)
 
     await render(<DotChart colorBy="reply" data={guests} groupBy="city" label="Replies" />)
 

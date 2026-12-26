@@ -10,7 +10,8 @@ import {
   MotionToggle,
   Segmented,
   Slider,
-  Switch
+  Switch,
+  VisuallyHidden
 } from '@santi020k/lumen-astro'
 
 const options = (values: string[]) => values.map(label => ({ label, value: label.toLowerCase() }))
@@ -26,9 +27,12 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
       <Icon name="rotate-ccw" size="sm" decorative /> Reset
     </Button>
   </header>
+  <VisuallyHidden data-dot-reset-status role="status" aria-atomic="true" />
   <div class="dot-lab__editor">
     <div class="dot-lab__stage">
-      <DotField aria-hidden="true" calm={false} class="dot-lab__field" density="medium" pattern="knot" />
+      <DotField calm={false} class="dot-lab__field" density="medium" pattern="knot">
+        <Button aria-label="Send a ripple" data-dot-ripple hidden variant="ghost" />
+      </DotField>
       <div class="dot-lab__legend">
         <span data-dot-hint>Tap the field to send a ripple</span>
         <MotionToggle title="Pause motion" />
@@ -49,14 +53,14 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
       </div>
       <div>
         <div class="dot-lab__row">
-          <Label for="dot-speed">Speed</Label>
-          <output for="dot-speed">1×</output>
+          <Label for="dot-speed" id="dot-speed-label" aria-hidden="true">Speed</Label>
+          <output for="dot-speed" aria-hidden="true">1×</output>
         </div>
-        <Slider id="dot-speed" name="dot-speed" min="0.25" max="2" step="0.25" value="1" />
+        <Slider id="dot-speed" aria-labelledby="dot-speed-label" aria-valuetext="Normal speed" name="dot-speed" min="0.25" max="2" step="0.25" value="1" />
       </div>
       <Label class="dot-lab__row">
-        Pointer interaction
-        <Switch checked name="dot-interaction" />
+        <span id="dot-interaction-label" aria-hidden="true">Pointer interaction</span>
+        <Switch aria-labelledby="dot-interaction-label" checked name="dot-interaction" />
       </Label>
     </div>
   </div>
@@ -88,8 +92,10 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     const result = lab?.querySelector('code')
     const output = lab?.querySelector('output')
     const hint = lab?.querySelector<HTMLElement>('[data-dot-hint]')
+    const ripple = field?.querySelector<HTMLButtonElement>('[data-dot-ripple]')
+    const status = lab?.querySelector<HTMLElement>('[data-dot-reset-status]')
 
-    if (!lab || !field || !slider || !toggle || !result || !output || !hint) return
+    if (!lab || !field || !slider || !toggle || !result || !output || !hint || !ripple || !status) return
 
     const radios = lab.querySelectorAll<HTMLInputElement>('input[type="radio"]')
     const read = (name: string) => lab.querySelector<HTMLInputElement>(`input[name="dot-${name}"]:checked`)?.value
@@ -101,16 +107,21 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
       const tone = normalizeLumenDotTone(read('tone'))
       const speed = slider.valueAsNumber
       const interactive = toggle.checked
-      const paused = preference.matches || lab.closest('[data-ui-motion="reduce"]')
+      const paused = preference.matches || Boolean(lab.closest('[data-ui-motion="reduce"]'))
 
       // Only write changed options. A pattern or density mutation rebuilds the projection.
       if (field.dataset.pattern !== pattern) field.dataset.pattern = pattern
       if (field.dataset.density !== density) field.dataset.density = density
       if (field.dataset.tone !== tone) field.dataset.tone = tone
 
-      field.dataset.speed = String(speed)
       field.dataset.interactive = String(interactive)
-      output.value = `${speed}×`
+      if (field.dataset.speed !== slider.value) {
+        field.dataset.speed = slider.value
+        output.value = `${speed}×`
+        slider.setAttribute('aria-valuetext', speed === 1 ? 'Normal speed' : `${speed} times normal speed`)
+      }
+      ripple.hidden = paused || !interactive
+      hint.setAttribute('aria-hidden', String(!ripple.hidden))
       hint.textContent = paused ? 'Motion paused' : interactive ? 'Tap the field to send a ripple' : 'Pointer interaction off'
 
       const attributes = `pattern="${pattern}" density="${density}" tone="${tone}"`
@@ -138,10 +149,13 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
       slider.value = '1'
       toggle.checked = true
       refresh()
+      status.textContent = 'Dot settings reset to defaults.'
     })
 
-    lab.addEventListener('input', refresh)
-    lab.addEventListener('change', refresh)
+    lab.addEventListener('input', () => {
+      status.textContent = ''
+      refresh()
+    })
 
     const observer = new MutationObserver(refresh)
 
@@ -210,7 +224,13 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     height: 100%;
   }
 
-  .dot-lab__stage :global([data-interactive="true"]) { cursor: crosshair; }
+  .dot-lab__stage :global([data-dot-ripple]) {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    cursor: crosshair;
+    outline-offset: -3px;
+  }
 
   .dot-lab__legend, .dot-lab output {
     font: 500 .75rem var(--docs-font-mono);
@@ -232,10 +252,28 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     font-weight: 600;
   }
 
+  .dot-lab :global(.ui-segmented) { max-width: 100%; flex-wrap: wrap; }
   .dot-lab__controls :global(.ui-segmented) { width: 100%; }
-  .dot-lab__controls :global(.ui-segmented > *) { flex: 1; }
+  .dot-lab :global(.ui-segmented__option) { flex: 1 1 auto; min-width: 2.75rem; max-width: 100%; }
+  .dot-lab :global(.ui-segmented__label) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
+    padding-inline: .375rem;
+  }
+  #dot-interaction-label { min-width: 0; overflow-wrap: anywhere; }
+  .dot-lab__controls :global(.ui-switch) { flex-shrink: 0; }
   .dot-lab__snippet .dot-lab__row { flex-wrap: wrap; }
   .dot-lab__more { flex-wrap: wrap; justify-content: flex-start; }
+
+  @media (any-pointer: coarse), (max-width: 47.99rem) {
+    .dot-lab { --ui-density-target-min: 2.75rem; }
+    .dot-lab :global(.ui-segmented__option),
+    .dot-lab :global(#dot-speed),
+    .dot-lab :global(label.dot-lab__row) { min-height: 2.75rem; }
+  }
 
   @media (max-width: 47.99rem) {
     .dot-lab { scroll-margin-top: 5rem; }
@@ -246,6 +284,5 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     .dot-lab__controls { border-block-start: 1px solid hsl(var(--line)); border-inline-start: 0; padding: 1rem; gap: 1rem; }
     .dot-lab__stage :global(.dot-lab__field) { min-height: clamp(11rem, 60cqi, 19rem); }
     .dot-lab header { align-items: flex-start; }
-    .dot-lab__controls :global(.ui-segmented) { flex-wrap: wrap; }
   }
 </style>

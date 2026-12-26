@@ -248,9 +248,10 @@ pub fn DotChart(props: DotChartProps) -> Element {
                             "data-count": "{count}",
                             "data-group": "{name}",
                             style: "--ui-dot-chart-count: {count}",
-                            strong { "{count}" }
+                            strong { aria_hidden: "true", "{count}" }
                             " "
-                            span { "{name}" }
+                            span { aria_hidden: "true", "{name}" }
+                            span { class: "ui-sr-only", "{count} {name}" }
                         }
                     }
                 }
