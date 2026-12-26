@@ -93,20 +93,24 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
     return length > 0 ? clampDot(audio.currentTime / length) : 0
   }
 
-  const describe = (): void => {
+  const describe = (tick = false): void => {
     const length = duration()
     const position = formatLumenMessageTemplate(root.dataset.positionLabel ?? lumenDotWaveLabels.position, {
       current: formatLumenDotWaveTime(audio.currentTime),
       duration: formatLumenDotWaveTime(length)
     })
 
+    if (clock && clock.textContent !== position) clock.textContent = position
+
+    // TalkBack reads every automatic change to a focused slider over the recording.
+    // Keep the focused position stable until a seek, pause, end or focus change.
+    if (tick && !audio.paused && !audio.ended && seek.matches(':focus')) return
+
     seek.max = String(length || 1)
 
     seek.value = String(audio.currentTime)
 
     if (seek.getAttribute('aria-valuetext') !== position) seek.setAttribute('aria-valuetext', position)
-
-    if (clock && clock.textContent !== position) clock.textContent = position
   }
 
   const showState = (): void => {
@@ -246,9 +250,10 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
 
       const reversed = horizontal && getComputedStyle(seek).direction === 'rtl'
       const forward = (key === 'ArrowUp' || key === 'ArrowRight') !== reversed
-      const next = clampDot(seek.valueAsNumber + (forward ? 1 : -1), 0, length)
+      const current = audio.paused ? seek.valueAsNumber : audio.currentTime
+      const next = clampDot(current + (forward ? 1 : -1), 0, length)
 
-      if (next === seek.valueAsNumber) return
+      if (next === current) return
 
       seek.valueAsNumber = next
       seek.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
@@ -267,7 +272,18 @@ export const bindLumenDotWave = (root: HTMLElement): (() => void) => {
     { signal }
   )
 
-  for (const type of ['play', 'pause', 'ended', 'loadedmetadata', 'durationchange', 'timeupdate', 'emptied'] as const)
+  seek.addEventListener('focus', () => { describe(); }, { signal })
+  seek.addEventListener('blur', () => { describe(); }, { signal })
+  audio.addEventListener(
+    'timeupdate',
+    () => {
+      describe(true)
+      layer?.wake()
+    },
+    { signal }
+  )
+
+  for (const type of ['play', 'pause', 'ended', 'loadedmetadata', 'durationchange', 'emptied'] as const)
     audio.addEventListener(type, showState, { signal })
 
   const observer = new MutationObserver(() => {

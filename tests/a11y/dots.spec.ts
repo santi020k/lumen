@@ -199,6 +199,7 @@ test('a dot goal reports its amounts and moves with the page', async ({ page }) 
   await expect(confirmAmount).toBeDisabled()
   await expect(preview.getByText('€700 of €1,000', { exact: true })).toBeVisible()
   await expect(progress).toHaveAttribute('aria-valuetext', '€700 of €1,000')
+  await expect(preview.getByRole('status')).toHaveText('Trip savings, €700 of €1,000, €300 to go')
 
   await preview.getByRole('button', { name: 'Reach the goal' }).click()
   await expect(progress).toHaveAttribute('aria-valuenow', '1000')
@@ -249,10 +250,14 @@ test('a dot globe lists its routes, turns with the arrow keys and names the chos
 
   await japan.click()
   await expect(japan).toHaveAttribute('aria-pressed', 'true')
+  await expect(preview.getByRole('status')).toHaveText('Colombia to Japan, planned')
+  await expect(globe.locator('[aria-current="true"]')).toHaveText('Colombia to Japan, planned')
   await expect(globe.locator('.ui-dot-globe__tag')).toHaveText('Japan, planned')
 
   await japan.press('Enter')
   await expect(japan).toHaveAttribute('aria-pressed', 'false')
+  await expect(globe.locator('[aria-current="true"]')).toHaveCount(0)
+  await expect(preview.getByRole('status')).toHaveText('Choose a trip to see its route')
   await expect(globe.locator('.ui-dot-globe__tag')).toBeHidden()
 })
 
@@ -300,9 +305,48 @@ test('a dot chart answers another question with the same dots', async ({ page })
   await expect(groups).toHaveCount(4)
   await expect(chart).toHaveAttribute('data-dots', 'live')
 
+  const inspect = chart.getByRole('slider', { name: 'Replies to the invitation' })
+  const tag = chart.locator('.ui-dot-chart__tag')
+
+  await inspect.focus()
+  await expect(tag).toHaveText('Guest 1, Bogotá, Yes')
+  await inspect.press('ArrowRight')
+  await expect(inspect).toHaveAttribute('aria-valuetext', 'Guest 2, Medellín, Yes')
+  await expect(tag).toBeVisible()
+  await inspect.press('Escape')
+  await expect(tag).toBeHidden()
+
   await preview.getByRole('radio', { name: 'By reply' }).check()
   await expect(groups).toHaveCount(3)
   await expect(groups.first()).toContainText('Yes')
+  await expect(preview.getByRole('status')).toHaveText('58 Yes, 19 Maybe, 19 No')
+})
+
+test.describe('touch inspection', () => {
+  test.use({ hasTouch: true, viewport: { height: 780, width: 320 } })
+
+  test('a tap pins the nearest guest and a second tap dismisses it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+
+    const preview = await showPreview(page, 'dot-chart')
+    await expect(preview.getByRole('figure')).toHaveAttribute('data-dots', 'live')
+    const plot = preview.locator('.ui-dot-chart__plot')
+    const tag = plot.locator('.ui-dot-chart__tag')
+    const position = await plot.evaluate(element => {
+      const group = element.querySelector('[data-group]')?.getBoundingClientRect()
+      const bounds = element.getBoundingClientRect()
+
+      if (!group) throw new Error('Expected a group label below the dots.')
+
+      return { x: group.left + group.width / 2 - bounds.left, y: group.top - bounds.top - 60 }
+    })
+
+    await plot.tap({ position })
+    await expect(tag).toBeVisible()
+    await expect(tag).toContainText('Bogotá')
+    await plot.tap({ position })
+    await expect(tag).toBeHidden()
+  })
 })
 
 test('a dot wave plays, pauses and moves from the keyboard', async ({ page }) => {

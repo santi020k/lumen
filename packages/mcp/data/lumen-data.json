@@ -165,7 +165,7 @@
       "VirtualList": "e9d3adc5c6d7e42caefd19eb893b2939b3ed8de255e7453f49159ebd3b32e40d",
       "LanguageToggle": "8bd7a713c52ca6b1fbc68939d2270c11482cba3b376c1bb39b61e7df20e7b0df",
       "Particles": "6ef3d5160b7ceee58b4d90755e038613a4c2eae0a7f1c6ca306867c5722e0ea0",
-      "DotChart": "bfa7e8dbc517dd3851b0a24b37470af32563a44fea3f591ab40418742e47192a",
+      "DotChart": "3bd871d0fdcadc37963027b1db5400c2cb1eaffff9165b0b59bdec29d2979a17",
       "DotField": "5a10476a365cab10e714b30cd5bd5f429b538a569a230e8348c9ea18908bdd33",
       "DotFlow": "62d83146be996cabb3ba8be54a6bdc0b63c6085c937a7f7ab7012fe2ce2ffa69",
       "DotGlobe": "4b4996660c8d7121e13f8cc70fe08a15e46ad8f742dbfd55a79840bf0940d5ad",
@@ -54882,7 +54882,7 @@
         {
           "attribute": "data",
           "defaultValue": "required",
-          "description": "One dot for each item, up to 2,000. label names a dot under the pointer, and pending: true keeps it loose. Elements accepts JSON or the property.",
+          "description": "One dot for each item, up to 2,000. Give each item a label to explore dots by touch, pointer or keyboard. pending: true keeps a dot loose. Elements accepts JSON or the property.",
           "values": "readonly LumenDotChartItem[]"
         },
         {
@@ -91323,7 +91323,7 @@
     }
   },
   "meta": {
-    "catalogHash": "77e2b47431cde57b67324075557202d9ab0c681fd5c0483e0706d0307342c5d2",
+    "catalogHash": "b333c6ac93a8dfc23db65909da2bb2e37fbf14e10eab9edb63716ac2c43f628c",
     "componentCount": 259,
     "nativeComponentCount": 184,
     "packages": [

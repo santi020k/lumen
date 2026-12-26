@@ -1,5 +1,5 @@
 ---
-import { DotChart, Segmented } from '@santi020k/lumen-astro'
+import { DotChart, Segmented, VisuallyHidden } from '@santi020k/lumen-astro'
 
 const cities = ['Bogotá', 'Medellín', 'Bogotá', 'Cali', 'Medellín', 'Bogotá', 'Barranquilla']
 const answers = ['Yes', 'Yes', 'No', 'Yes', 'Maybe']
@@ -14,6 +14,7 @@ const replies = Array.from({ length: 96 }, (_, index) => ({
 
 <div style="display: grid; gap: 1rem; width: 100%;">
   <DotChart colorBy="reply" data={replies} groupBy="city" id="demo-dot-chart" label="Replies to the invitation" />
+  <VisuallyHidden id="demo-dot-counts" role="status" aria-atomic="true" />
   <Segmented
     aria-label="Group the replies"
     defaultValue="city"
@@ -28,8 +29,31 @@ const replies = Array.from({ length: 96 }, (_, index) => ({
   />
 </div>
 
+<style>
+  #demo-dot-chart-groups :global(label) {
+    min-height: 2.75rem;
+  }
+
+  #demo-dot-chart-groups :global(label > span) {
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+</style>
+
 <script>
   const chart = document.getElementById('demo-dot-chart')
+  const counts = chart?.querySelector('[data-slot="dot-chart-groups"]')
+  const summary = document.getElementById('demo-dot-counts')
+
+  // Speak the counts together. Separate announcements can lose repeated numbers.
+  if (counts && summary) {
+    const observer = new MutationObserver(() => {
+      summary.textContent = Array.from(counts.querySelectorAll('li'), item => item.textContent).join(', ')
+    })
+
+    observer.observe(counts, { childList: true })
+  }
 
   document.getElementById('demo-dot-chart-groups')?.addEventListener('change', event => {
     if (!(event.target instanceof HTMLInputElement)) return

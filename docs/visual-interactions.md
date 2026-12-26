@@ -283,7 +283,8 @@ number of dots, so one can stand for one seat. Reaching `max` sends one ripple.
 
 Show the confirmed and pending amounts beside the drawing and include both in `valueLabel`.
 Without it, screen readers only hear the percentage. In Astro, update the visible amounts together
-with `aria-valuenow`, `aria-valuetext` and `data-pending` on the root.
+with `aria-valuenow`, `aria-valuetext` and `data-pending` on the root. When a button changes the
+amount, announce the result in a nearby status so people can keep focus on the button.
 
 ### Dot globe
 
@@ -303,6 +304,8 @@ of a route to turn to it.
 ```
 
 People turn it by dragging or with the arrow keys. The same routes are a list for screen readers.
+The selected route has `aria-current="true"`. When people choose a trip, show its full route and
+status beside the globe so they can still read it after turning the destination out of view.
 Its land is a small dot map in the package, so it needs no geography import. Use `WorldMap` when
 people have to choose or compare countries.
 
@@ -327,8 +330,10 @@ larger side sets the scale. `status: 'pending'` keeps a stream loose until the m
 
 `DotChart` draws one dot for each item, up to 2,000. `groupBy` gathers them, `colorBy` picks their
 color and shape, and a new `groupBy` moves the same dots to their new groups. The counts and the
-legend are text. `label` on an item names its dot under the pointer, and `pending: true` keeps it
-loose.
+legend are text. A dot with `pending: true` stays loose. Give items a `label` so people can tap
+or hover over a dot to see its name, group and series. Tap again to dismiss it. The chart adds
+one slider for all labeled items in their original order. Use the arrow keys or a screen reader's
+adjust gesture to move through them. Escape closes the label.
 
 ```tsx
 ;<DotChart colorBy="reply" data={replies} groupBy="city" label="Replies to the invitation" />
