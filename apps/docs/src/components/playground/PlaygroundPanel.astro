@@ -16,7 +16,7 @@ const examples = { threads: threadSnippet, liquid: liquidSnippet, icons: iconSni
 const code = id === 'dots' ? undefined : examples[id]()
 ---
 
-<Card as="section" class="playground-panel" id={id} aria-labelledby={`${id}-title`}>
+<Card as="section" class={code ? 'playground-panel playground-split' : 'playground-panel'} id={id} aria-labelledby={`${id}-title`}>
   <div class="intro">
     <div class="title">
       <h2 id={`${id}-title`}><span aria-hidden="true">{number}</span>{title}</h2>
@@ -26,7 +26,7 @@ const code = id === 'dots' ? undefined : examples[id]()
     </div>
     <p>{description}</p>
   </div>
-  <slot />
+  <div class="demo"><slot /></div>
   {code && (
     <Collapsible data-interaction-code>
       <summary>Use this in Astro</summary>
@@ -85,6 +85,8 @@ const code = id === 'dots' ? undefined : examples[id]()
           attributeFilter: ['aria-pressed', 'aria-valuenow', 'data-ui-living-state', 'data-liquid-demo', 'data-max-seconds', 'hidden']
         })
       })
+      // Wide layouts put the code beside the demo. Keep it folded below the demo on phones.
+      if (window.matchMedia('(min-width: 62rem)').matches) details.open = true
       document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true })
     }
   })
@@ -99,13 +101,27 @@ const code = id === 'dots' ? undefined : examples[id]()
     padding: clamp(1.125rem, 2.1vw, 1.875rem);
     gap: 1.4rem;
     border-radius: 1.5rem;
-    scroll-margin-top: 6.5rem;
+    scroll-margin-top: calc(var(--playground-top, 6rem) + 15rem);
     box-shadow: 0 .25rem 1rem hsl(var(--ink) / .025);
     background-color: hsl(var(--surface));
   }
-  :global(.playground-panel.ui-card:has([data-interaction-code])) {
-    grid-template-rows: auto 1fr auto;
-    align-items: start;
+  .demo { min-width: 0; }
+  .demo :global(.thread-basics) { grid-template-columns: minmax(0, 1fr); }
+  .demo :global(.thread-demo), .demo :global(.voice-demo) { inline-size: 100%; }
+  @media (min-width: 62rem) {
+    :global(.playground-split.ui-card) {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: clamp(1.75rem, 3vw, 3rem);
+      min-height: 29rem;
+      align-items: start;
+    }
+    :global(.playground-split) .intro { grid-column: 2; }
+    :global(.playground-split) .demo {
+      grid-row: 1 / 3;
+      grid-column: 1;
+      align-self: center;
+    }
   }
   :global(.playground-panel [data-interaction-code]) {
     --ui-disclosure-inset: 0px;
@@ -118,6 +134,7 @@ const code = id === 'dots' ? undefined : examples[id]()
     font-size: .875rem;
   }
   :global(.playground-panel [data-interaction-code] > summary) { padding-block: 1rem .75rem; }
+  :global(.playground-panel [data-interaction-code] code) { font-size: .8125rem; }
   :global(.playground-panel [data-interaction-code] pre) { overflow-wrap: anywhere; }
   .title, h2, .title :global(a) { display: flex; align-items: center; }
   .title { flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
