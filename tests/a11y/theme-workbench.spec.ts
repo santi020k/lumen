@@ -133,7 +133,9 @@ test('appearance gallery compares every scoped Lumen theme in light and dark', a
   const tiles = gallery.locator('li[data-lumen-preset]')
 
   await expect(gallery).toHaveAttribute('data-ready', 'true')
-  await expect(tiles).toHaveCount(10)
+  await expect(tiles).toHaveCount(11)
+  const dots = gallery.locator('li[data-lumen-preset="dots"]')
+  await expect(dots).toHaveCSS('--canvas', '36 20% 97%')
   await expect(gallery.getByRole('heading', { level: 3, name: 'Mono', exact: true })).toBeVisible()
   await expect(gallery.getByRole('heading', { level: 3, name: 'Classic' })).toBeVisible()
   await expect(gallery.locator('li[data-lumen-preset="signal"]')).toHaveAttribute('data-lumen-scheme', 'light')
@@ -148,6 +150,7 @@ test('appearance gallery compares every scoped Lumen theme in light and dark', a
     await expect(tile).toHaveCSS('color-scheme', 'dark')
   }
 
+  await expect(dots).toHaveCSS('--canvas', '24 8% 5%')
   const paperCanvas = await gallery
     .locator('li[data-lumen-preset="paper"]')
     .evaluate(node => getComputedStyle(node).getPropertyValue('--canvas').trim())

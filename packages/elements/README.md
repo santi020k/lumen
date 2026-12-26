@@ -128,7 +128,7 @@ for component imports, CSS and editable recipes.
 
 ### Styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#custom-palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 The full stylesheet remains available as a convenient alternative:
 
@@ -142,7 +142,7 @@ complete stylesheet for the full element catalog.
 
 The foundation self-hosts variable Inter with `font-display: swap`; the normal stylesheet import
 loads its font declarations automatically. Luminous uses bundled Manrope, Voltage and
-Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura uses Geist. Browsers fetch the faces and
+Studio use Inter, Signal uses Bricolage Grotesque, Classic uses Montserrat, and Aura and Dots use Geist. Browsers fetch the faces and
 Latin or Latin Extended subsets only when used. No font-service request or separate font setup is
 required for these appearances.
 
@@ -1090,6 +1090,12 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
 The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+
+## Threads
+
+Register `Thread` and place `<lumen-thread from="save" to="saved"></lumen-thread>` in a positioned container with both endpoints.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
 
 ## Motion
 

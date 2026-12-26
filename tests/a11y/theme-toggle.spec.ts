@@ -89,6 +89,7 @@ const palettes = [
   { label: 'Studio', light: '0 0% 98%', dark: '0 0% 4%' },
   { label: 'Mono', light: '0 0% 98%', dark: '0 0% 4%' },
   { label: 'Aura', light: '248 33% 98%', dark: '246 30% 6%' },
+  { label: 'Dots', light: '36 20% 97%', dark: '24 8% 5%' },
   { label: 'Signal', light: '40 50% 97%', dark: '24 14% 7%' },
   { label: 'Lumen Classic', light: '45 24% 95%', dark: '190 14% 8%' },
   { label: 'Glass', light: '240 20% 98%', dark: '240 12% 7%' },

@@ -397,6 +397,56 @@ public extension LumenNamedTheme {
         brandGradient: LumenBrandGradient(angle: 135, light: [Color(red: 0.427451, green: 0.172549, blue: 0.866667), Color(red: 0.298039, green: 0.247059, blue: 0.850980), Color(red: 0.082353, green: 0.309804, blue: 0.835294)], dark: [Color(red: 0.701961, green: 0.549020, blue: 0.972549), Color(red: 0.576471, green: 0.568627, blue: 0.968627), Color(red: 0.431373, green: 0.592157, blue: 0.968627)])
     ).withMotionIntensity(.expressive)
 
+    static let dots = LumenNamedTheme(
+        light: LumenColorPalette(
+            canvas: Color(red: 0.976471, green: 0.972549, blue: 0.964706),
+            surface: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+            surfaceMuted: Color(red: 0.960784, green: 0.952941, blue: 0.941176),
+            surfaceStrong: Color(red: 0.901961, green: 0.890196, blue: 0.878431),
+            line: Color(red: 0.549020, green: 0.521569, blue: 0.490196),
+            ink: Color(red: 0.098039, green: 0.086275, blue: 0.082353),
+            inkSoft: Color(red: 0.298039, green: 0.278431, blue: 0.262745),
+            inkMuted: Color(red: 0.400000, green: 0.376471, blue: 0.360784),
+            brand: Color(red: 0.745098, green: 0.282353, blue: 0.015686),
+            brandSolid: Color(red: 0.745098, green: 0.282353, blue: 0.015686),
+            brandSoft: Color(red: 1.000000, green: 0.945098, blue: 0.898039),
+            onBrand: Color(red: 1.000000, green: 1.000000, blue: 1.000000),
+            accent: Color(red: 0.050980, green: 0.356863, blue: 0.466667),
+            success: Color(red: 0.090196, green: 0.411765, blue: 0.258824),
+            warning: Color(red: 0.549020, green: 0.368627, blue: 0.011765),
+            danger: Color(red: 0.729412, green: 0.109804, blue: 0.172549),
+            onDanger: Color(red: 1.000000, green: 1.000000, blue: 1.000000)
+        ),
+        dark: LumenColorPalette(
+            canvas: Color(red: 0.054902, green: 0.050980, blue: 0.047059),
+            surface: Color(red: 0.086275, green: 0.078431, blue: 0.074510),
+            surfaceMuted: Color(red: 0.117647, green: 0.109804, blue: 0.101961),
+            surfaceStrong: Color(red: 0.168627, green: 0.156863, blue: 0.152941),
+            line: Color(red: 0.447059, green: 0.419608, blue: 0.396078),
+            ink: Color(red: 0.968627, green: 0.960784, blue: 0.952941),
+            inkSoft: Color(red: 0.796078, green: 0.780392, blue: 0.760784),
+            inkMuted: Color(red: 0.662745, green: 0.639216, blue: 0.619608),
+            brand: Color(red: 1.000000, green: 0.545098, blue: 0.200000),
+            brandSolid: Color(red: 1.000000, green: 0.545098, blue: 0.200000),
+            brandSoft: Color(red: 0.223529, green: 0.121569, blue: 0.054902),
+            onBrand: Color(red: 0.129412, green: 0.062745, blue: 0.031373),
+            accent: Color(red: 0.388235, green: 0.756863, blue: 0.890196),
+            success: Color(red: 0.329412, green: 0.788235, blue: 0.560784),
+            warning: Color(red: 0.968627, green: 0.760784, blue: 0.270588),
+            danger: Color(red: 0.964706, green: 0.435294, blue: 0.470588),
+            onDanger: Color(red: 0.149020, green: 0.050980, blue: 0.058824)
+        ),
+        radii: .init(sm: 8, md: 14, lg: 22), serifHeadings: false, inkActions: false,
+        lightChartBrand: nil, darkChartBrand: nil,
+        lightOnSuccess: nil, darkOnSuccess: nil,
+        lightStatusText: nil, darkStatusText: nil,
+        typography: .init(family: "Geist", headingWeight: 600, headingTracking: -0.02),
+        controlShape: .pill,
+        elevation: .ring,
+        borderWidth: 1,
+        density: .comfortable
+    )
+
     static let santi020k = LumenNamedTheme(
         light: LumenColorPalette(
             canvas: Color(red: 0.980392, green: 0.980392, blue: 0.980392),

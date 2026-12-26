@@ -103,7 +103,7 @@ fn color_packing_matches_gpui_rgb_and_rgba_conventions() {
 fn preset_list_is_a_slice_with_each_preset_once() {
     // A slice rather than a fixed-length array, so a minor release can add a preset.
     let presets: &'static [LumenPreset] = LumenPreset::ALL;
-    assert_eq!(presets.len(), 9);
+    assert_eq!(presets.len(), 10);
 
     for (index, preset) in presets.iter().enumerate() {
         assert!(
@@ -142,11 +142,21 @@ fn mono_preserves_square_controls_and_monospaced_type() {
 }
 
 #[test]
+fn dots_uses_pill_controls_in_both_schemes() {
+    assert_eq!(LumenPreset::from_slug(" Dots "), Some(LumenPreset::Dots));
+    assert_eq!(LumenPreset::Dots.display_name(), "Dots");
+    for scheme in LumenScheme::ALL {
+        let spec = LumenPreset::Dots.spec(scheme);
+        assert_eq!(spec.typography.sans_family, "Geist");
+        assert_eq!(spec.appearance.control_shape, LumenControlShape::Pill);
+    }
+}
+
+#[test]
 fn aura_preset_glows_with_geist_and_a_solid_brand_fill() {
     assert_eq!(LumenPreset::from_slug(" Aura "), Some(LumenPreset::Aura));
     assert_eq!(LumenPreset::Aura.slug(), "aura");
     assert_eq!(LumenPreset::Aura.display_name(), "Aura");
-    assert_eq!(LumenPreset::ALL.last(), Some(&LumenPreset::Aura));
 
     let json = LumenPreset::Aura.theme_set_json();
     assert!(json.contains("\"name\": \"Lumen Aura\""));

@@ -235,7 +235,7 @@ impl Render for LumenShowcase {
                             .child(
                                 Alert::success(
                                     "alert-success",
-                                    "Preview 18 light and dark themes across nine presets.",
+                                    "Preview 20 light and dark themes across ten presets.",
                                 )
                                 .title("Semantic tokens"),
                             ),

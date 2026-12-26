@@ -526,6 +526,37 @@ Offer a transcript next to a sound with speech.
 Renderer notes: the player needs a browser or webview, where it drives an `<audio>` element. Dioxus
 Native has no audio element, so it shows the controls disabled.
 
+## Thread
+
+A decorative line from one element to another, such as from an action to its result. Put the two
+elements and the thread in one positioned container. The line is hidden from assistive technology,
+so presses and focus stay with the connected controls.
+
+| Prop      | Type            | Default  | Description                                                      |
+| --------- | --------------- | -------- | ---------------------------------------------------------------- |
+| `from`    | `String`        | required | Id of the element where the line starts                          |
+| `to`      | `String`        | required | Id of the element where the line ends                            |
+| `variant` | `ThreadVariant` | `Solid`  | `Solid`, `Dotted`, `Dashed`, or `Glow`                           |
+| `motion`  | `ThreadMotion`  | `Pulse`  | `Pulse` on a click of the source, `Flow` continuously, or `None` |
+
+```rust
+let mut favorites = use_signal(|| 0);
+
+rsx! {
+    div { style: "position: relative; display: flex; gap: 96px; align-items: center;",
+        Button { id: "save", onclick: move |_| favorites += 1, "Save" }
+        Badge { id: "saved", role: "status", "Favorites {favorites}" }
+        Thread { from: "save", to: "saved" }
+    }
+}
+```
+
+Use the ids of elements in the same document, and keep both ends visible while the thread is shown.
+
+Renderer notes: browsers and webviews draw the line as an SVG after mount and redraw it when the
+layout changes. Dioxus Native runs no script and shows no line. Describe the connection in text
+when it matters.
+
 ## MotionToggle
 
 A button that pauses every Lumen animation on the page and remembers the choice. Offer one on pages

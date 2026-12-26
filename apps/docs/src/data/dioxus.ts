@@ -173,7 +173,8 @@ export const dioxusThemePresets = [
   'Signal',
   'Studio',
   'Mono',
-  'Aura'
+  'Aura',
+  'Dots'
 ] as const
 
 export const dioxusThemeExample = `use dioxus::prelude::*;

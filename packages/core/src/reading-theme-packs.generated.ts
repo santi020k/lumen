@@ -425,5 +425,56 @@ export const readingThemePacks = {
         ]
       }
     }
+  },
+  "dots": {
+    "name": "Dots",
+    "modes": {
+      "light": {
+        "brand": "22 96% 38%",
+        "canvas": "36 20% 97%",
+        "surface": "0 0% 100%",
+        "surface-muted": "36 18% 95%",
+        "surface-strong": "34 12% 89%",
+        "line": "30 6% 52%",
+        "ink": "24 10% 9%",
+        "ink-soft": "24 6% 28%",
+        "ink-muted": "24 5% 38%",
+        "brand-solid": "22 96% 38%",
+        "brand-soft": "28 100% 95%",
+        "on-brand": "0 0% 100%",
+        "accent": "196 80% 26%",
+        "danger": "354 74% 42%",
+        "on-danger": "0 0% 100%",
+        "success": "152 64% 25%",
+        "warning": "40 96% 28%",
+        "ui-font": "Geist",
+        "ui-radius-sm": "8px",
+        "ui-radius": "14px",
+        "ui-radius-lg": "22px"
+      },
+      "dark": {
+        "brand": "26 100% 60%",
+        "canvas": "24 8% 5%",
+        "surface": "24 7% 8%",
+        "surface-muted": "24 6% 11%",
+        "surface-strong": "24 5% 16%",
+        "line": "28 6% 42%",
+        "ink": "36 20% 96%",
+        "ink-soft": "32 8% 78%",
+        "ink-muted": "30 6% 64%",
+        "brand-solid": "26 100% 60%",
+        "brand-soft": "24 60% 14%",
+        "on-brand": "20 60% 8%",
+        "accent": "196 70% 64%",
+        "danger": "356 88% 70%",
+        "on-danger": "354 50% 10%",
+        "success": "150 52% 56%",
+        "warning": "42 92% 62%",
+        "ui-font": "Geist",
+        "ui-radius-sm": "8px",
+        "ui-radius": "14px",
+        "ui-radius-lg": "22px"
+      }
+    }
   }
 } as const

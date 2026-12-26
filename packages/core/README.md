@@ -194,7 +194,7 @@ phones.
 
 ## Shared web styles
 
-The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
+The selective foundation ships Lumen light and dark. Add only the style presets you use from your adapter: `styles/themes/paper.css`, `styles/themes/luminous.css`, `styles/themes/voltage.css`, `styles/themes/signal.css`, `styles/themes/classic.css`, `styles/themes/studio.css`, `styles/themes/mono.css`, `styles/themes/aura.css`, `styles/themes/dots.css`, `styles/themes/santi020k.css`, or `styles/effects/glass.css`. Full `styles.css` includes every style preset. For brand colors, generate a [palette](#palettes) instead of a theme. Aura paints filled brand surfaces with a gradient, and a palette can opt into one with `brandGradient`; see [brand gradient fills](https://github.com/santi020k/lumen/blob/main/docs/appearance-presets.md#brand-gradient-fills).
 
 Core publishes the generated web foundation, full stylesheet, and component CSS. Adapter exports
 forward these files without installing CLI tooling. `styles/manifest.json` records component style
@@ -932,6 +932,12 @@ Coordinated DOM motion, chart continuity, safe citation URLs, and prompt/approva
 exported from the main package without an animation SDK. See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md).
 The optional `@santi020k/lumen-core/rive` entry requires the optional peer `@rive-app/canvas@^2.44.0`.
 It owns playback, data bindings, reduced motion, visibility, and cleanup for a consumer-owned asset.
+
+## Threads
+
+Call `bindLumenThread(root)` on a positioned overlay with `data-from` and `data-to` set to the endpoint IDs. Run the returned cleanup function on unmount.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
 
 ## Presence motion
 

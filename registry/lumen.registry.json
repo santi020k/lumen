@@ -5435,6 +5435,55 @@
       "dependencies": ["styles"]
     },
     {
+      "name": "Thread",
+      "type": "component",
+      "category": "Layout",
+      "description": "Connects two elements with a line that follows their positions.",
+      "contract": {
+        "imports": {
+          "astro": "import { Thread } from '@santi020k/lumen-astro'",
+          "react": "import { Thread } from '@santi020k/lumen-react'",
+          "elements": "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        "usage": {
+          "astro": "<Thread from=\"save\" to=\"saved\" variant=\"dotted\" />",
+          "react": "<Thread from=\"save\" to=\"saved\" variant=\"dotted\" />",
+          "elements": "<lumen-thread from=\"save\" to=\"saved\" variant=\"dotted\"></lumen-thread>"
+        },
+        "props": [
+          {
+            "name": "from",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "to",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "variant",
+            "type": "solid | dotted | dashed | glow",
+            "default": "solid"
+          },
+          {
+            "name": "motion",
+            "type": "pulse | flow | none",
+            "default": "pulse"
+          }
+        ]
+      },
+      "files": [
+        "packages/astro/components/Thread.astro",
+        "packages/astro/runtime/controllers/thread.ts",
+        "packages/react/src/thread.tsx",
+        "packages/elements/src/components/thread.ts",
+        "packages/core/src/thread.ts",
+        "packages/astro/styles/lumen.css"
+      ],
+      "dependencies": ["styles", "runtime"]
+    },
+    {
       "name": "MotionGroup",
       "type": "component",
       "category": "Interaction",

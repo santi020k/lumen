@@ -7,7 +7,8 @@ const themes = [
   { name: 'studio', light: '0 0% 9%', dark: '0 0% 95%' },
   { name: 'aura', light: '245 67% 55%', dark: '241 87% 77%' },
   { name: 'signal', light: '12 88% 42%', dark: '16 100% 64%' },
-  { name: 'classic', light: '192 72% 24%', dark: '189 66% 30%' }
+  { name: 'classic', light: '192 72% 24%', dark: '189 66% 30%' },
+  { name: 'dots', light: '22 96% 38%', dark: '26 100% 60%' }
 ] as const
 
 for (const adapter of ['react', 'elements'] as const) {
@@ -51,6 +52,11 @@ for (const adapter of ['react', 'elements'] as const) {
         if (theme.name === 'aura') {
           await expect(host).toHaveCSS('--ui-radius', /^0?\.75rem$/u)
           await expect(host).toHaveCSS('--ui-brand-fill', /^linear-gradient\(/u)
+        }
+        // Dots' 8/14/22px radii and tabular figures reach both adapters the same way.
+        if (theme.name === 'dots') {
+          await expect(host).toHaveCSS('--ui-radius', /^0?\.875rem$/u)
+          await expect(host).toHaveCSS('font-variant-numeric', 'tabular-nums')
         }
         for (const scheme of ['light', 'dark'] as const) {
           await host.evaluate((element, mode) => {

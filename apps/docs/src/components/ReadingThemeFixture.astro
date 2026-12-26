@@ -15,7 +15,7 @@ import Prose from '@santi020k/lumen-astro/components/Prose'
 import Stack from '@santi020k/lumen-astro/components/Stack'
 
 interface Props {
-  preset: 'paper' | 'luminous' | 'voltage' | 'studio' | 'mono' | 'aura' | 'signal' | 'classic'
+  preset: 'paper' | 'luminous' | 'voltage' | 'studio' | 'mono' | 'aura' | 'dots' | 'signal' | 'classic'
 }
 
 const { preset } = Astro.props
@@ -65,7 +65,7 @@ const { preset } = Astro.props
 <style>
   article h1 { font-size: clamp(1.85rem, 5vw, 2.75rem); line-height: 1.1; }
   article h2 { font-size: 1.3rem; }
-  body { margin: 0; padding-block: var(--ui-space-section); background: hsl(var(--canvas)); color: hsl(var(--ink)); font-family: var(--ui-font); }
+  body { margin: 0; padding-block: var(--ui-space-section); background-color: hsl(var(--canvas)); color: hsl(var(--ink)); font-family: var(--ui-font); }
 </style>
 <script>
   const form = document.querySelector<HTMLFormElement>('#save-form')

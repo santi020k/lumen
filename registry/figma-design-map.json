@@ -330,6 +330,7 @@
     },
     { "pattern": "moves dots between svg outlines as the page scrolls", "components": ["DotScroll"] },
     { "pattern": "draws a flowing ribbon of dots in a gradient of theme colors", "components": ["DotSpectrum"] },
+    { "pattern": "connects two elements with a line that follows their positions", "components": ["Thread"] },
     { "pattern": "traces an svg path with a stream of fading dots", "components": ["DotTrail"] },
     { "pattern": "reveals updated content through an expanding pattern of dots", "components": ["DotTransition"] },
     { "pattern": "fading pointer trail inside a region", "components": ["DotCursor"] },

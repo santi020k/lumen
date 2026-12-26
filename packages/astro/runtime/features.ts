@@ -492,6 +492,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'thread',
+    selector: '[data-ui-thread]',
+    load: () => import('./controllers/thread.js').then(m => m.runtimeController)
+  },
+  {
     name: 'motion-groups',
     selector: '[data-ui-chart-motion], [data-ui-motion-group]',
     load: () =>

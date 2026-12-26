@@ -124,6 +124,32 @@ immediately. Existing button loading and status compositions provide pending/suc
 All animation respects the system reduced-motion preference. A subtree with `data-ui-motion="reduce"`
 provides an additional static preview; it never overrides a system preference to enable motion.
 
+## Threads
+
+Use a `Thread` to show how an action relates to another part of the page. Place it beside both
+endpoints in a positioned container. Pass their unique IDs without a leading `#`.
+
+```astro
+<div style="position: relative; display: flex; justify-content: space-between">
+  <Button id="save">Save to favorites</Button>
+  <Thread from="save" to="saved" variant="dotted" />
+  <Badge id="saved" role="status">Favorites 3</Badge>
+</div>
+```
+
+The line follows the controls through scrolling and resizing. It disappears if an endpoint is
+missing or hidden. `variant` takes `solid`, `dotted`, `dashed` or `glow`. The default `motion="pulse"`
+sends a signal when the source is activated, including with a keyboard. A pulse shows the direction
+of the action. The application still updates the count and announces whether the save succeeded.
+
+Set `motion="none"` for a static line or `motion="flow"` for a continuous signal between workflow
+steps. Provide a [pause control](#pause-motion) for continuous movement. Reduced motion keeps
+only the line. The entire effect is decorative, so make the relationship clear without the drawing.
+
+React accepts the same props. Elements uses
+`<lumen-thread from="save" to="saved" variant="dotted"></lumen-thread>`. With granular styles, import
+`styles/components/thread.css` alongside the foundation. Use [DotTrail](#interactive-dots) for a fixed route.
+
 ## Visual effects
 
 `VisualEffect` supports `mesh`, `aurora`, `spotlight`, `grain`, `border`, `draw`, and `depth`.

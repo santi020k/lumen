@@ -799,6 +799,7 @@ second series, Inter, 4/6/8 dp radii and compact control padding. Its cards are 
 overlays keep the ring outline. `LumenNamedThemes.Aura` is an expressive product theme: Geist,
 8/12/20 dp radii, an indigo brand between violet and blue gradient stops, and glow elevation.
 `LumenNamedThemes.Mono` uses JetBrains Mono, compact controls, flat cards and calm motion.
+`LumenNamedThemes.Dots` pairs Geist and pill controls with orange actions on porcelain or near-black surfaces.
 These seven themes apply their
 heading weight and tracking to display, headline and large title styles. Themes draw the system
 font by default. To draw a theme's own family, add `lumen-compose-fonts` and call

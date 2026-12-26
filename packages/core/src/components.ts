@@ -252,6 +252,7 @@ export const lumenComponentNames = [
   'ChangeSummary',
   'FilterBar',
   'ChartMotion',
+  'Thread',
   'MotionGroup',
   'VisualEffect',
   'ApprovalCard',
@@ -294,6 +295,7 @@ export const lumenComponentBehavior = {
   MessageActions: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   PromptSuggestions: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   ChartMotion: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
+  Thread: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   MotionGroup: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   VisualEffect: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   AmountField: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
@@ -895,6 +897,7 @@ export const lumenStylingContracts = {
     rootSlot: 'theme-toggle',
     stability: 'stable'
   },
+  Thread: { customProperties: [], parts: [], rootSlot: 'thread', stability: 'stable' },
   Timeline: {
     customProperties: [],
     parts: ['timeline-item', 'timeline-item-tail', 'timeline-item-dot', 'timeline-item-content'],

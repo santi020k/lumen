@@ -31,7 +31,7 @@ fn SaveAction() -> Element {
 - Lumen 7 uses system fonts by default. Enable the crate's `fonts` feature for `LumenStyles` to
   include the bundled faces. If you embed `LUMEN_CSS` directly, also include `LUMEN_FONTS_CSS`.
 - `LumenTheme` takes `scheme` and `preset` (`LumenPreset::Default`, `Classic`, `Paper`, `Luminous`,
-  `Voltage`, `Signal`, `Studio`, `Mono`, or `Aura`) and can be nested to theme one section.
+  `Voltage`, `Signal`, `Studio`, `Mono`, `Aura`, or `Dots`) and can be nested to theme one section.
   Mono uses JetBrains Mono with `fonts`. Glass stays opt-in per component through `glass`.
   For Native SVG colors, pass the same `ThemeBuilderTokens` to the theme's
   `native_svg_palette` and `theme_builder_style`.
