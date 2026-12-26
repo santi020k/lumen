@@ -270,7 +270,11 @@ test('Dots pairs Geist, pill controls and ring elevation with a solid orange bra
 })
 
 test('Dots keeps its dot treatments in its own stylesheet with solid focus and forced-color fallbacks', async () => {
-  const css = await readFile(new URL('../packages/lumen/styles/themes/dots.css', import.meta.url), 'utf8')
+  // Documentation comments may name properties such as outline, so assertions read only active CSS.
+  const css = (await readFile(new URL('../packages/lumen/styles/themes/dots.css', import.meta.url), 'utf8')).replaceAll(
+    /\/\*[\s\S]*?\*\//gu,
+    ''
+  )
 
   assert.match(css, /@scope \(\[data-lumen-preset="dots"\]\) to \(\[data-lumen-preset\]\)/u)
   assert.match(css, /font-variant-numeric: tabular-nums;/u)
