@@ -1,4 +1,5 @@
 import { auraTheme } from '@santi020k/lumen-react-native/themes/aura'
+import { dotsTheme } from '@santi020k/lumen-react-native/themes/dots'
 import { monoTheme } from '@santi020k/lumen-react-native/themes/mono'
 import { santi020kTheme } from '@santi020k/lumen-react-native/themes/santi020k'
 import { studioTheme } from '@santi020k/lumen-react-native/themes/studio'
@@ -26,6 +27,7 @@ describe('playground appearance', () => {
       'Studio',
       'Mono',
       'Aura',
+      'Dots',
       'santi020k'
     ])
     for (const option of themePresetOptions) expect(isThemePreset(option.value)).toBe(true)
@@ -33,6 +35,7 @@ describe('playground appearance', () => {
     expect(isThemePreset('studio')).toBe(true)
     expect(isThemePreset('mono')).toBe(true)
     expect(isThemePreset('aura')).toBe(true)
+    expect(isThemePreset('dots')).toBe(true)
     expect(isThemePreset('field')).toBe(false)
     expect(isThemePreset('clay')).toBe(false)
     expect(isThemePreset('kinjar')).toBe(false)
@@ -88,6 +91,15 @@ test('Studio keeps flat compact cards, ink actions and a blue chart brand in bot
     })
     expect(studio.colors.brandSolid).toBe(studio.colors.ink)
     expect(studio.chartColors.series1).toBe(studioTheme.chartBrand[scheme])
+  }
+})
+
+test('Dots uses the matching palette and pill controls in each scheme', () => {
+  for (const scheme of ['light', 'dark'] as const) {
+    const theme = createPlaygroundTheme('dots', scheme)
+
+    expect(theme.colors).toEqual(dotsTheme[scheme])
+    expect(theme.appearance?.controlShape).toBe('pill')
   }
 })
 

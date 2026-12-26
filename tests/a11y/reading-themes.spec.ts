@@ -10,12 +10,13 @@ const brands = {
   luminous: { light: '186 94% 26%', dark: '178 76% 56%' },
   voltage: { light: '236 80% 54%', dark: '234 100% 76%' },
   studio: { light: '0 0% 9%', dark: '0 0% 95%' },
+  dots: { light: '22 96% 38%', dark: '26 100% 60%' },
   aura: { light: '245 67% 55%', dark: '241 87% 77%' },
   signal: { light: '12 88% 42%', dark: '16 100% 64%' },
   classic: { light: '192 72% 24%', dark: '189 66% 30%' }
 }
 
-for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'aura', 'signal', 'classic'] as const) {
+for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'aura', 'dots', 'signal', 'classic'] as const) {
   for (const scheme of ['light', 'dark'] as const) {
     for (const width of [390, 1440]) {
       test(`${theme} article and form in ${scheme} at ${width}px`, async ({ page }, testInfo) => {
@@ -71,7 +72,7 @@ for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'aura', 'signal',
   }
 }
 
-for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'aura', 'signal', 'classic'] as const) {
+for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'aura', 'dots', 'signal', 'classic'] as const) {
   test(`${theme} follows the nearest scheme and respects a nested default preset`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -97,7 +98,7 @@ for (const theme of ['paper', 'luminous', 'voltage', 'studio', 'aura', 'signal',
   })
 }
 
-for (const theme of ['luminous', 'voltage', 'studio', 'aura', 'signal'] as const) {
+for (const theme of ['luminous', 'voltage', 'studio', 'aura', 'dots', 'signal'] as const) {
   test(`a preset nested inside ${theme} starts again from the foundation appearance`, async ({ page }) => {
     await page.goto(`/internal/reading-themes/${theme}`)
     await page.evaluate(preset => {
@@ -121,7 +122,7 @@ for (const theme of ['luminous', 'voltage', 'studio', 'aura', 'signal'] as const
   })
 }
 
-for (const theme of ['luminous', 'voltage', 'studio', 'aura', 'signal'] as const) {
+for (const theme of ['luminous', 'voltage', 'studio', 'aura', 'dots', 'signal'] as const) {
   test(`${theme} gives phones readable fields, 44px targets and wider card content`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/internal/reading-themes/${theme}`)
@@ -134,7 +135,14 @@ for (const theme of ['luminous', 'voltage', 'studio', 'aura', 'signal'] as const
 
     await page.setViewportSize({ width: 1280, height: 900 })
     // Voltage is compact on fine pointers, so its desktop cards already use the phone inset.
-    const desktopPadding = { luminous: '24px', voltage: '16px', studio: '12px', aura: '24px', signal: '24px' }[theme]
+    const desktopPadding = {
+      luminous: '24px',
+      voltage: '16px',
+      studio: '12px',
+      aura: '24px',
+      dots: '24px',
+      signal: '24px'
+    }[theme]
     await expect(page.getByRole('article')).toHaveCSS('padding-left', desktopPadding)
   })
 }
@@ -237,4 +245,30 @@ test('voltage keeps an explicit density on the same element and shields reduced 
   await page.mouse.down()
   await expect(button).toHaveCSS('translate', 'none')
   await page.mouse.up()
+})
+
+test('Dots pairs independent progress and status changes with each local scheme', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/docs/web#dots-theme')
+  const previews = page.locator('[data-dots-preview]')
+
+  for (const scheme of ['light', 'dark'] as const) {
+    const preview = page.locator(`[data-dots-preview][data-lumen-scheme="${scheme}"]`)
+    const button = preview.getByRole('button', { name: 'Finish backup' })
+    const progress = preview.getByRole('progressbar', { name: 'Photos backed up' })
+
+    await expect(preview).toHaveCSS('--brand-solid', brands.dots[scheme])
+    await expect(progress).toHaveAttribute('aria-valuenow', '72')
+    await button.focus()
+    await page.keyboard.press('Enter')
+    await expect(progress).toHaveAttribute('aria-valuenow', '100')
+    await expect(preview.getByRole('status')).toHaveText('All 100 photos backed up')
+    await expect(preview.locator('[data-slot="dot-status"]')).toHaveAttribute('data-status', 'success')
+    await expect(previews.getByRole('button', { name: 'Finish backup' })).toHaveCount(1)
+    await page.keyboard.press('Space')
+    await expect(progress).toHaveAttribute('aria-valuenow', '72')
+  }
+
+  await page.emulateMedia({ forcedColors: 'active' })
+  await expect(previews.first().locator('[data-slot="card"]')).toHaveCSS('background-image', 'none')
 })

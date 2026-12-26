@@ -145,11 +145,9 @@ impl FieldFrame {
                 px(0.),
             ),
             LumenFieldVariant::Quiet if framed => (boxed, None, QUIET_INSET),
-            LumenFieldVariant::Quiet => (
-                FieldEdge::Hidden,
-                (!disabled).then_some(clear),
-                QUIET_INSET,
-            ),
+            LumenFieldVariant::Quiet => {
+                (FieldEdge::Hidden, (!disabled).then_some(clear), QUIET_INSET)
+            }
         };
         let (side, bottom) = match edge {
             FieldEdge::Kit | FieldEdge::Danger { .. } => (BORDER, BORDER),

@@ -884,7 +884,7 @@ Swift, and Xcode baselines, and use the
 
 Use `.lumenThemeScope(.paper)`, `.lumenThemeScope(.luminous)`, `.lumenThemeScope(.voltage)`,
 `.lumenThemeScope(.signal)`, `.lumenThemeScope(.classic)`, `.lumenThemeScope(.studio)`,
-`.lumenThemeScope(.aura)`, or `.lumenThemeScope(.santi020k)` on a view.
+`.lumenThemeScope(.aura)`, `.lumenThemeScope(.dots)`, or `.lumenThemeScope(.santi020k)` on a view.
 At the root the view follows the system. A nested scope follows the nearest Lumen theme.
 Pass `scheme: .system` to follow SwiftUI's local appearance when the parent uses a different
 Lumen palette. Pass
@@ -921,7 +921,7 @@ struct ReadingNotes: View {
 Paper uses a scalable serif title and tighter corners. The santi020k theme gives primary
 buttons an ink fill and uses violet for links and charts. Its status labels in light mode use readable ink while icons and borders carry their status colors.
 
-Luminous, Voltage, Signal, Studio, Aura and Mono also bundle a font family and component treatments. Luminous
+Luminous, Voltage, Signal, Studio, Aura, Dots and Mono also bundle a font family and component treatments. Luminous
 uses Manrope, pill buttons, and soft brand-tinted card shadows. Voltage uses Inter, hairline ink
 rings, and compact button chrome that keeps the full hit target. Signal uses Bricolage Grotesque,
 1.5 pt outlines, and solid offset shadows on cards and outlined actions. Classic keeps the Lumen 5 default look: warm paper neutrals, a deep teal brand, Montserrat,
@@ -956,6 +956,7 @@ struct ExampleApp: App {
 ```
 
 The default and Glass presets and the santi020k theme then use Inter, as on the web.
+`LumenTheme(.dots, scheme: .system)` pairs Geist and pill controls with orange actions.
 `LumenTheme(.mono, scheme: .system)` uses JetBrains Mono. An app that
 bundles a face itself can call `LumenFontRegistry.enable(family:)` after registering it. Text keeps
 Dynamic Type scaling either way. The fonts are licensed under the SIL Open Font License; see

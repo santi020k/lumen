@@ -3573,6 +3573,13 @@
           "experimental": [],
           "deprecated": []
         },
+        "./themes/dots": {
+          "maturity": "stable",
+          "entrypoint": "packages/react-native/src/themes/dots.ts",
+          "supported": ["dotsTheme"],
+          "experimental": [],
+          "deprecated": []
+        },
         "./fonts": {
           "maturity": "stable",
           "entrypoint": "packages/react-native/src/fonts.ts",

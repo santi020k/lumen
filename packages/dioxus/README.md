@@ -170,7 +170,8 @@ rsx! {
 ```
 
 Presets: `Default`, `Classic` (the Lumen 5 look), `Paper`, `Luminous`, `Voltage`, `Signal`,
-`Studio` (dense and quiet, for pro tools), `Mono` (JetBrains Mono and square corners), and
+`Studio` (dense and quiet, for pro tools), `Mono` (JetBrains Mono and square corners),
+`Dots` (Geist, orange actions and pill controls), and
 `Aura` (a violet-to-blue gradient on filled brand
 surfaces, brand-tinted glow elevation, and Geist type, for AI products and developer tools). Glass
 surfaces are opt-in per component with `glass`.
