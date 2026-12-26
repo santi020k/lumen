@@ -1,0 +1,33 @@
+{
+  "name": "@santi020k/lumen-dots-site",
+  "version": "7.2.0",
+  "private": true,
+  "description": "Lumen Dots website, creative guides and Dot Studio.",
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "dev": "astro dev --host 127.0.0.1 --port 4527",
+    "preview": "astro preview",
+    "test": "vitest run --config ../../vitest.config.ts --project dots-site",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "catalog:",
+    "@santi020k/lumen-astro": "workspace:^",
+    "@santi020k/lumen-core": "workspace:^",
+    "@santi020k/lumen-dots": "workspace:^",
+    "@santi020k/lumen-icons-brand": "workspace:^",
+    "astro": "catalog:"
+  },
+  "devDependencies": {
+    "@astrojs/check": "catalog:",
+    "@santi020k/site": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

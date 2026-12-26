@@ -6,6 +6,7 @@ import {
   dotProjectDuration
 } from './dot-composition.js'
 import { clampDot, easeDot } from './dot-model.js'
+import { maxPictureDots } from './dot-picture.js'
 import { type DotParticle, projectDot, sampleDotParticles } from './dot-points.js'
 
 export interface DotInk {
@@ -88,21 +89,25 @@ const morph = (art: DotComposition, p: DotParticle, amount: number) => {
 }
 
 /** A canvas, SVG snapshot and exported animation all sample the same scene clock. */
-export const createDotRenderer = (project: DotProject, limit = 4000) => {
+export const createDotRenderer = (project: DotProject, limit = maxPictureDots) => {
   const samples = new Map<DotComposition, { points: DotParticle[]; palette: string[] }>()
+  // Reuse a still particle layer behind live effects. Keep a single surface per renderer.
+  let surface: HTMLCanvasElement | undefined
+  let halo: HTMLCanvasElement | undefined
+  let still: { art: DotComposition; x: number | undefined; y: number | undefined } | undefined
   const length = dotProjectDuration(project)
-  const count = Math.min(
-    limit,
-    Math.max(
-      ...project.scenes.map(item =>
-        Math.max(item.density, ...item.keyframes.filter(k => k.property === 'density').map(k => k.value))
-      )
+  const capacity = (item: DotComposition) =>
+    Math.min(
+      limit,
+      Math.ceil(Math.max(item.density, ...item.keyframes.filter(k => k.property === 'density').map(k => k.value)))
     )
-  )
+  const count = Math.max(...project.scenes.map(capacity))
+  const backgrounds = project.layers.map(art => ({ art, capacity: capacity(art) }))
   const cache = (art: DotComposition, n: number) => {
     const existing = samples.get(art)
-    if (existing) return existing
-    const entry = { points: sampleDotParticles(art, Math.round(n)), palette: gradient(art.colors) }
+    if (existing && existing.points.length === n) return existing
+    const palette = gradient(art.colors)
+    const entry = { points: sampleDotParticles(art, n, palette), palette }
     samples.set(art, entry)
     return entry
   }
@@ -117,31 +122,75 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
     const pixels = clampDot(width / 550, 0.5, 5)
     context.clearRect(0, 0, width, height)
     const progress = head ?? dotPlaybackPosition(time, length, project.playback)
-    let local = progress * length
+    const elapsed = progress * length
+    let local = elapsed
     let index = 0
     for (const scene of project.scenes) {
       if (local < scene.seconds || index + 1 >= project.scenes.length) break
       local -= scene.seconds
       index++
     }
-    const paint = (first: DotComposition, second: DotComposition | undefined, at: number, n: number) => {
+    const paint = (
+      first: DotComposition,
+      second: DotComposition | undefined,
+      at: number,
+      budget: number,
+      background = false
+    ) => {
       const a = dotFrameAt(first, at / first.seconds)
       const b = second ? dotFrameAt(second, 0) : a
       const fraction = second ? clampDot(1 - (a.seconds - at) / Math.min(a.seconds, b.duration)) : 0
+      const n = !fraction && budget > 4000 ? capacity(first) : budget
       const layer = cache(first, n)
       const target = second && fraction > 0 ? cache(second, n) : layer
       const size = (a.size + (b.size - a.size) * fraction) * pixels
       const density = Math.min(n, a.density + (b.density - a.density) * fraction)
       const isNetwork = a.pattern === 'network'
-      const continuous = project.scenes.length === 1 && head === undefined && project.playback === 'loop'
+      const continuous = !background && project.scenes.length === 1 && head === undefined && project.playback === 'loop'
       const now = continuous ? time : at
       const nodes: DotInk[] = []
-      context.save()
-      const glow = a.glow * pixels
-      if (glow) {
-        context.shadowBlur = glow
-        context.shadowColor = a.colors[0] ?? '#9281ff'
+      const detailed = layer.points[0]?.radius !== undefined
+      const pointer = a.gesture === 'none' ? undefined : touch
+      const reusable =
+        detailed &&
+        !fraction &&
+        !collect &&
+        !a.keyframes.length &&
+        !a.gravity &&
+        !a.turbulence &&
+        (!pointer || pointer.age < 0) &&
+        (background || project.layers.length > 0 || project.scenes.length > 1)
+      if (
+        reusable &&
+        still?.art === first &&
+        still.x === pointer?.x &&
+        still.y === pointer?.y &&
+        surface?.width === width &&
+        surface.height === height
+      ) {
+        context.drawImage(surface, 0, 0)
+        return
       }
+      const glow = a.glow * (detailed ? Math.min(width, height) / 550 : pixels)
+      let pen = context
+      if (reusable || (detailed && glow && !collect)) {
+        surface ??= canvas.ownerDocument.createElement('canvas')
+        if (surface.width !== width) surface.width = width
+        if (surface.height !== height) surface.height = height
+        const layerContext = surface.getContext('2d')
+        if (layerContext) {
+          pen = layerContext
+          pen.clearRect(0, 0, width, height)
+        }
+        still = reusable && layerContext ? { art: first, x: pointer?.x, y: pointer?.y } : undefined
+      }
+      pen.save()
+      if (glow && !detailed) {
+        pen.shadowBlur = glow
+        pen.shadowColor = a.colors[0] ?? '#9281ff'
+      }
+      const age = Math.max(0, pointer?.age ?? 0)
+      const response = Math.exp(-age * (1 + 4 * a.friction)) * (1 + a.elasticity * Math.sin(age * 16))
       for (const [i, p] of layer.points.entries()) {
         if (p.a * n > density) continue
         const q = target.points[i] ?? p
@@ -152,7 +201,9 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
         let x = width * 0.5 + unit * (old.x + (next.x - old.x) * f + scatter * (p.b - 0.5) * 3)
         let y = height * 0.5 + unit * (old.y + (next.y - old.y) * f + scatter * (p.c - 0.5) * 3)
         const z = old.z + (next.z - old.z) * f
-        const intensity = clampDot(0.75 + z * 0.35)
+        const point = f > p.b ? q : p
+        if (point.radius === 0) continue
+        const intensity = point.radius === undefined ? clampDot(0.75 + z * 0.35) : 1
         let alpha = clampDot((a.opacity + (b.opacity - a.opacity) * f) * intensity)
         if (fraction && b.effect === 'zoom') {
           x += (x - width / 2) * scatter * 3
@@ -161,33 +212,57 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
         if (fraction && b.effect === 'fade') alpha *= Math.abs(2 * fraction - 1)
         if (fraction && b.effect === 'wipe') alpha *= clampDot(Math.abs(fraction - p.u) * 9)
         if (z <= -1.99 || alpha < 0.01) continue
-        const radius = Math.max(0.15, size * (0.82 + p.c * 0.29 + z * 0.32))
-        if (touch && a.gesture !== 'none') {
-          const dx = x - touch.x * width,
-            dy = y - touch.y * height,
+        const radius =
+          point.radius === undefined
+            ? Math.max(0.15, size * (0.82 + p.c * 0.29 + z * 0.32))
+            : Math.max(
+                0.22,
+                ((point.radius * unit * (a.scale + (b.scale - a.scale) * f)) / 511.5) *
+                  (size / pixels / 1.8) *
+                  Math.sqrt(Math.max(1, a.density / n))
+              )
+        if (pointer) {
+          const dx = x - pointer.x * width,
+            dy = y - pointer.y * height,
             d = Math.hypot(dx, dy) || 1
-          // A negative age denotes a hovering pointer, before the release animation starts.
-          const age = Math.max(0, touch.age),
-            fade = Math.exp(-age * (1 + 4 * a.friction))
           const near = Math.exp(-((d / unit) ** 2) * 3)
-          let force = near * 0.32 * unit
-          if (a.gesture === 'ripple') force = unit * 0.13 * Math.exp(-(((d / unit - age * 1.85) * 7) ** 2))
-          if (a.gesture === 'magnet') force = -Math.min(force, d * 0.85)
-          if (a.gesture === 'attract') force = -near * d * 1.12
-          if (a.gesture === 'explode') force = near * unit * 1.65 * (0.6 + p.a)
-          const magnitude = (force * fade * (1 + a.elasticity * Math.sin(age * 16))) / d
-          x += (a.gesture === 'swirl' ? -dy : dx) * magnitude
-          y += (a.gesture === 'swirl' ? dx : dy) * magnitude
+          if (detailed && a.gesture === 'swirl') {
+            // Rotate about the pointer without punching a hole through the image.
+            const angle = 1.85 * near * near * near * response
+            const cos = Math.cos(angle)
+            const sin = Math.sin(angle)
+            x += dx * (cos - 1) - dy * sin
+            y += dx * sin + dy * (cos - 1)
+          } else {
+            let force = near * 0.32 * unit
+            if (a.gesture === 'ripple') force = unit * 0.13 * Math.exp(-(((d / unit - age * 1.85) * 7) ** 2))
+            if (a.gesture === 'magnet') force = -Math.min(force, d * 0.85)
+            if (a.gesture === 'attract') force = -near * d * 1.12
+            if (a.gesture === 'explode') force = near * unit * 1.65 * (0.6 + p.a)
+            const magnitude = (force * response) / d
+            x += (a.gesture === 'swirl' ? -dy : dx) * magnitude
+            y += (a.gesture === 'swirl' ? dx : dy) * magnitude
+          }
         }
-        const ramp = clampDot(
-          0.5 + 0.39 * (x / width - 0.5) * 2 + 0.17 * (y / height - 0.5) + 0.14 * Math.sin(p.u * tau + now * 0.35)
-        )
         const source = f > p.b ? target : layer
-        const color = (f > p.b ? q : p).color ?? source.palette[Math.round(100 * ramp)] ?? '#ffffff'
+        const color =
+          point.color ??
+          source.palette[
+            Math.round(
+              100 *
+                clampDot(
+                  0.5 +
+                    0.39 * (x / width - 0.5) * 2 +
+                    0.17 * (y / height - 0.5) +
+                    0.14 * Math.sin(p.u * tau + now * 0.35)
+                )
+            )
+          ] ??
+          '#ffffff'
         const ink = { x, y, radius, alpha, paint: color, shape: f > 0.5 ? b.shape : a.shape }
         if (collect) inks.push(ink)
         if (isNetwork && nodes.length < 100) nodes.push(ink)
-        draw(context, ink)
+        draw(pen, ink)
       }
       if (isNetwork) {
         context.globalAlpha = 0.22
@@ -204,9 +279,34 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
           }
         context.stroke()
       }
-      context.restore()
+      pen.restore()
+      if (surface && pen !== context) {
+        // Bloom the complete dot field in its own colors. One downsample replaces
+        // thousands of separate shadow passes, including during pointer motion.
+        if (glow) {
+          halo ??= canvas.ownerDocument.createElement('canvas')
+          const span = Math.max(2, glow * 1.6)
+          halo.width = Math.max(1, Math.round(width / span))
+          halo.height = Math.max(1, Math.round(height / span))
+          const blur = halo.getContext('2d')
+          if (blur) {
+            blur.imageSmoothingQuality = 'high'
+            blur.drawImage(surface, 0, 0, halo.width, halo.height)
+            pen.save()
+            pen.globalCompositeOperation = 'lighter'
+            pen.globalAlpha = Math.min(0.95, a.glow * 0.14)
+            pen.drawImage(halo, 0, 0, width, height)
+            pen.restore()
+          }
+        }
+        context.drawImage(surface, 0, 0)
+      }
     }
-    for (const layer of project.layers) paint(layer, undefined, time % layer.seconds, Math.min(limit, layer.density))
+    // A manual seek, reverse playback and exported frames all use the same project time.
+    for (const { art, capacity } of backgrounds) {
+      const at = elapsed % art.seconds
+      paint(art, undefined, progress === 1 && at === 0 ? art.seconds : at, capacity, true)
+    }
     const scene = project.scenes[index]
     const next =
       project.scenes[index + 1] ??

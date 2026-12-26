@@ -1,11 +1,13 @@
 import type { DotComposition } from './dot-composition.js'
 import { clampDot, createDotRandom } from './dot-model.js'
+import { pictureCount, pictureMatte, pictureSample } from './dot-picture.js'
 
 export interface DotPoint {
   x: number
   y: number
   z: number
   color?: string
+  radius?: number
 }
 export interface DotParticle extends DotPoint {
   fit: number
@@ -70,10 +72,49 @@ const raster = (art: DotComposition) => {
   return points
 }
 
-export const sampleDotParticles = (art: DotComposition, count: number) => {
+const picturePoint = (
+  art: DotComposition,
+  index: number,
+  palette: string[],
+  matte?: ReturnType<typeof pictureMatte>
+): DotPoint => {
+  const { x, y, radius, rgb } = pictureSample(art.pixels, index)
+  const red = rgb >>> 16,
+    green = (rgb >>> 8) & 255,
+    blue = rgb & 255
+  const light = Math.max(red, green, blue) / 255
+  const tint = art.tint ?? 0
+  const mapping = palette[Math.round(light * 100)] ?? '#ffffff'
+  const grade = (v: number, offset: number) => {
+    const target = tint ? Number.parseInt(mapping.slice(offset, offset + 2), 16) * light : 0
+    const value = (v * (1 - tint) + target * tint) / 255
+    return Math.round(255 * clampDot(((value - 0.5) * (art.contrast ?? 1) + 0.5) * (art.exposure ?? 1)))
+  }
+  const color = (grade(red, 1) << 16) + (grade(green, 3) << 8) + grade(blue, 5)
+  const mask = light < (art.cutoff ?? 0) ? 0 : (matte?.(x, y, red, green, blue) ?? 1)
+  // The same sample keeps its position as density changes. Most dots stay
+  // close to the image and a few trail off along the right-hand contour.
+  let spread = 0
+  if (art.dispersion) {
+    const drift = ((Math.imul(index + 1, 2654435761) >>> 0) / 4294967296) ** 6
+    spread = art.dispersion ** 2 * drift * clampDot((x - 380) / 420) ** 2
+  }
+  const rise = spread ? spread * (Math.sin(index * 37) * 0.22 - 0.14) : 0
+  return {
+    x: x / 511.5 - 1 + spread,
+    y: y / 511.5 - 1 + rise,
+    z: 0,
+    radius: radius * mask * (1 - 0.65 * spread),
+    color: `#${color.toString(16).padStart(6, '0')}`
+  }
+}
+
+export const sampleDotParticles = (art: DotComposition, count: number, palette: string[] = []) => {
   const random = createDotRandom(7567)
   let source: DotPoint[] = []
-  if (art.pattern === 'image' || art.pattern === 'icon' || art.pattern === 'signature') {
+  const detail = art.pattern === 'image' ? pictureCount(art.pixels) : 0
+  const matte = detail && art.backdrop ? pictureMatte(art.pixels, detail, art.backdrop) : undefined
+  if (!detail && (art.pattern === 'image' || art.pattern === 'icon' || art.pattern === 'signature')) {
     for (let j = 0; j < art.pixels.length; j += 10) {
       const point = {
         x: Number.parseInt(art.pixels.slice(j, j + 2), 16) / 127.5 - 1,
@@ -101,7 +142,9 @@ export const sampleDotParticles = (art: DotComposition, count: number) => {
       a = random(),
       b = random(),
       c = random()
-    const original = source[Math.floor(((i + a) * source.length) / count)]
+    const original = detail
+      ? picturePoint(art, Math.floor(((i + a) * detail) / count), palette, matte)
+      : source[Math.floor(((i + a) * source.length) / count)]
     return { x: 0, y: 0, z: 0, ...original, fit: 1 / height, u, a, b, c }
   })
 }
@@ -115,6 +158,7 @@ export const projectDot = (
   time: number,
   aspect: number
 ): DotPoint => {
+  if (p.radius !== undefined && !art.turbulence && !art.gravity) return { x: art.scale * p.x, y: art.scale * p.y, z: 0 }
   const { a, b, c, u } = p
   const t = time * art.speed,
     angle = t * art.rotation

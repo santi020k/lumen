@@ -47,6 +47,10 @@
         "examples/astro-starter/src/**/*.{astro,css,ts}"
       ]
     },
+    "apps/dots": {
+      "entry": ["src/pages/**/*.{astro,ts}", "src/components/ComponentGuide.astro"],
+      "project": ["src/**/*.{astro,css,ts}"]
+    },
     "apps/docs": {
       "entry": [
         "src/pages/**/*.astro",
@@ -86,6 +90,10 @@
     },
     "packages/core": {
       "project": ["src/**/*.ts"]
+    },
+    "packages/dots": {
+      "entry": ["src/index.ts", "scripts/bundle.mjs"],
+      "project": ["src/**/*.ts", "scripts/*.mjs"]
     },
     "packages/elements": {
       "project": ["src/**/*.ts"]

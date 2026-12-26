@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { readDotProject } from './dot-composition.js'
 import { bindLumenDotCursor } from './dot-cursor.js'
 import { DotBatch } from './dot-engine.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
+import { encodePicture } from './dot-picture.js'
+import { createDotRenderer } from './dot-renderer.js'
 import { bindLumenDots } from './dots.js'
 
 const everywhere = (): boolean => true
@@ -83,6 +86,8 @@ const createContext = () => ({
   measureText: vi.fn(() => ({ fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 2 })),
   rect: vi.fn(),
   roundRect: vi.fn(),
+  save: vi.fn(),
+  restore: vi.fn(),
   setTransform: vi.fn(),
   stroke: vi.fn()
 })
@@ -207,6 +212,39 @@ describe('dot layers', () => {
     Reflect.deleteProperty(Range.prototype, 'getClientRects')
 
     vi.unstubAllGlobals()
+  })
+
+  it('swirls detailed samples around the pointer without hollowing out the image', () => {
+    const pixels = encodePicture([{ x: 600, y: 510, radius: 2.5, rgb: 0xff6644 }])
+    const render = createDotRenderer(readDotProject({ pattern: 'image', pixels, gesture: 'swirl' }))
+    const canvas = document.createElement('canvas')
+    const [before] = render(canvas, 0, undefined, true)
+    const [active] = render(canvas, 0, { x: 0.5, y: 0.5, age: -1 }, true)
+    if (!before || !active) throw new Error('Missing sample')
+    const distance = (x: number, y: number) => Math.hypot(x - canvas.width / 2, y - canvas.height / 2)
+    expect(active.x).not.toBeCloseTo(before.x)
+    expect(distance(active.x, active.y)).toBeCloseTo(distance(before.x, before.y))
+    expect(render(canvas, 1, undefined, true)).toEqual([before])
+  })
+
+  it('seeks background keyframes with the foreground during reverse playback', () => {
+    const project = readDotProject({
+      scenes: [{ pattern: 'orbit', density: 80, seconds: 4 }],
+      layers: [
+        {
+          pattern: 'galaxy',
+          density: 80,
+          seconds: 4,
+          keyframes: [{ property: 'density', at: 1, value: 400 }]
+        }
+      ],
+      playback: 'reverse'
+    })
+    const render = createDotRenderer(project)
+    const canvas = document.createElement('canvas')
+    const seek = (head: number) => render(canvas, 0, undefined, true, head)
+    expect(render(canvas, 1, undefined, true)).toEqual(seek(0.75))
+    expect(seek(1).length).toBeGreaterThan(seek(0).length + 200)
   })
 
   it('ignores roots it does not know', () => {

@@ -1,0 +1,153 @@
+---
+import { Button, ButtonLink, DotScene, Icon, Input, Label } from '@santi020k/lumen-astro'
+import { palettes, sampleWord, wordmark } from '../lib/wordmark'
+
+const sample = wordmark(sampleWord, 0)
+---
+<section id="playground" class="playground" aria-labelledby="playground-title">
+  <div class="intro">
+    <h2 id="playground-title">Your words, <em>in motion.</em></h2>
+    <p>Type a word and pick a palette. Open Studio to layer effects, add scenes, or export a loop.</p>
+  </div>
+  <div class="screen">
+    <DotScene config={sample.config} data-lettering />
+    <span class="hint"><Icon name="mouse-pointer-2" decorative size="sm" /> Touch the letters</span>
+  </div>
+  <div class="settings">
+    <div class="entry">
+      <div class="word">
+        <Label for="sample-word">Your text</Label>
+        <Input id="sample-word" value={sampleWord} placeholder={sampleWord} maxlength={20} autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="colors" role="group" aria-label="Color palette">
+        {palettes.map(({name,colors},index) => (
+          <Button variant="ghost" size="icon" data-palette={index} aria-label={name} aria-pressed={index === 0} title={name}>
+            <span style={{ background: `linear-gradient(125deg, ${colors.join(', ')})` }}></span>
+          </Button>
+        ))}
+      </div>
+    </div>
+    <ButtonLink class="edit" href={sample.href} data-edit-wordmark>Continue in Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+  </div>
+</section>
+
+<script>
+  import { wordmark } from '../lib/wordmark'
+
+  document.addEventListener('astro:page-load', () => {
+    const input = document.querySelector<HTMLInputElement>('#sample-word')
+    const preview = document.querySelector<HTMLElement>('[data-lettering]')
+    const edit = document.querySelector<HTMLAnchorElement>('[data-edit-wordmark]')
+    if (!input || !preview || !edit) return
+    const swatches = document.querySelectorAll<HTMLButtonElement>('#playground [data-palette]')
+    let palette = 0
+    const update = () => {
+      const { config, href } = wordmark(input.value, palette)
+      preview.dataset.config = config
+      edit.href = href
+    }
+    for (const swatch of swatches) {
+      swatch.addEventListener('click', () => {
+        palette = Number(swatch.dataset.palette)
+        for (const option of swatches) option.setAttribute('aria-pressed', String(swatch === option))
+        update()
+      })
+    }
+    input.addEventListener('input', update)
+    if (input.value !== input.defaultValue) update()
+  })
+</script>
+
+<style>
+  .playground {
+    display:grid;
+    grid-template-columns:minmax(0, 40fr) minmax(0, 55fr);
+    column-gap:5%;
+    row-gap:2rem;
+    align-items:center;
+    padding-block:clamp(4.25rem,8vw,8.5rem);
+  }
+  .intro {align-self:end}
+  h2 em {display:block}
+  p {max-width:22em;margin-top:1.5rem}
+  .screen {
+    --ui-dot-height: 100%;
+    position:relative;
+    grid-area:1/2/3;
+    align-self:stretch;
+    min-height:clamp(23rem,34vw,34rem);
+    background:radial-gradient(circle,#ffffff22 .7px,transparent 1px) center / 21px 21px, var(--night);
+    overflow:clip;
+    border-radius:1rem;
+    cursor:crosshair;
+  }
+  .screen :global([data-lettering]) {position:absolute;inset:0}
+  .hint {
+    position:absolute;
+    inset:auto 0 1.5rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.55rem;
+    color:#cbc8c7;
+    font:500 .75rem var(--mono);
+    pointer-events:none;
+  }
+  :global([data-ui-motion="reduce"]) .hint {display:none}
+  @media(prefers-reduced-motion:reduce) {.hint {display:none}}
+  .settings {display:grid;gap:1.6rem;align-self:start;justify-items:start}
+  .entry {display:flex;flex-wrap:wrap;gap:1.1rem;align-items:end;width:100%}
+  .word {display:grid;gap:.6rem;width:min(100%,14rem)}
+  .word :global(label) {font-size:.94rem}
+  .word :global(input) {
+    width:100%;
+    background:transparent;
+    border:1px solid hsl(var(--ink) / .35);
+    border-radius:.65rem;
+    height:3.1rem;
+    padding-inline:1rem;
+    font-size:1.1rem;
+  }
+  .colors {display:flex;gap:.25rem;height:3.1rem;align-items:center}
+  .colors :global(button) {
+    width:2.75rem;
+    height:2.75rem;
+    padding:.25rem;
+    border:2px solid transparent;
+    border-radius:50%;
+    box-shadow:none;
+  }
+  .colors :global(button:hover) {border-color:hsl(var(--ink) / .35)}
+  .colors :global(button[aria-pressed=true]) {border-color:hsl(var(--ink))}
+  .colors span {display:block;width:2rem;height:2rem;border-radius:50%}
+  .settings :global(.edit) {
+    background:hsl(var(--ink));
+    border-color:transparent;
+    color:hsl(var(--canvas));
+    min-height:3.35rem;
+    padding-inline:1.5rem;
+    border-radius:3rem;
+    letter-spacing:-.02em;
+    gap:.8rem;
+  }
+  .settings :global(.edit:hover) {background:var(--coral);color:var(--night)}
+  @media(max-width:75rem) {
+    .word {width:100%}
+    .entry {gap:.6rem}
+    .playground,.settings {row-gap:1.3rem}
+  }
+  @media(max-width:48rem) {
+    .playground {grid-template-columns:100%;padding-block:3.65rem}
+    h2 em {display:inline}
+    p {max-width:30em;margin-top:.8rem}
+    .screen {grid-area:auto;min-height:0;aspect-ratio:1.75}
+    .entry {gap:1rem}
+    .word {width:auto;flex:1 1 9rem}
+    .hint {bottom:1rem}
+  }
+  @media(max-width:26rem) {
+    .entry {gap:.75rem}
+    .word {flex-basis:100%}
+    .settings :global(.edit) {width:100%}
+  }
+</style>

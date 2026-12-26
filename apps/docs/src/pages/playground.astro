@@ -1,6 +1,5 @@
 ---
 import { Icon, MotionToggle, Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-astro'
-
 import DotStudio from '../components/DotStudio.astro'
 import FormPlayground from '../components/playground/FormPlayground.astro'
 import LiquidDemo from '../components/playground/LiquidDemo.astro'
@@ -10,6 +9,7 @@ import VoiceRecorderDemo from '../components/VoiceRecorderDemo.astro'
 import Thread from '../examples/Thread.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { encodeScenes, readScene } from '../lib/dot-studio-scenes'
+import { dotsOrigin, studioHref } from '../lib/dots-site'
 
 const first = readScene(new URLSearchParams())
 const sequence = encodeScenes([
@@ -75,9 +75,9 @@ const interactions = [
         </PlaygroundPanel>
       </TabsPanel>
       <TabsPanel value="dots">
-        <PlaygroundPanel number="05" id="dots" title="Dot Studio" href="/dots"
+        <PlaygroundPanel number="05" id="dots" title="Dot Studio" href={studioHref()}
           description="Play the three scenes, edit the text or draw a mark. Share your sequence or copy the code for a scene.">
-          <DotStudio initialScenes={sequence} />
+          <DotStudio initialScenes={sequence} {...(dotsOrigin ? {studioUrl: studioHref(),embedUrl: `${dotsOrigin}/studio/embed`} : {})} />
         </PlaygroundPanel>
       </TabsPanel>
       <TabsPanel value="forms">

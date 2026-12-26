@@ -15,6 +15,7 @@ const astroStarter = /^examples\/astro-starter\//u
 const publicPackageNames = new Map([
   ['astro', '@santi020k/lumen-astro'],
   ['core', '@santi020k/lumen-core'],
+  ['dots', '@santi020k/lumen-dots'],
   ['elements', '@santi020k/lumen-elements'],
   ['icons-brand', '@santi020k/lumen-icons-brand'],
   ['lumen', '@santi020k/lumen'],
@@ -62,7 +63,7 @@ const appleScopeRules = [
   { pattern: /^(?:packages\/react-native\/|apps\/playground-react-native\/)/u, checks: ['react-native', 'visual'] },
   { pattern: /^(?:apps\/playground-(?:arkui|harmony)|packages\/arkui)\//u, checks: [] },
   {
-    pattern: /^packages\/(?:astro|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
+    pattern: /^packages\/(?:astro|dots|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
     checks: webAppleChecks
   },
   {
@@ -74,7 +75,7 @@ const appleScopeRules = [
   { pattern: /^apps\/next-smoke\//u, checks: ['framework-visual'] },
   {
     pattern:
-      /^(?:apps\/(?:figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u,
+      /^(?:apps\/(?:dots|figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u,
     checks: webAppleChecks
   },
   // The docs show the Compose and Rust packages; no Apple build compiles them.
@@ -182,7 +183,7 @@ export const classifyChangedNpmPackages = paths => {
 export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   const compatibility = matchesAny(paths, [
     /^apps\/(next-smoke|templates)\//u,
-    /^packages\/(astro|core|elements|icons-brand|lumen|mcp|react|react-hook-form|templates|tokens)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|mcp|react|react-hook-form|templates|tokens)\//u,
     /^registry\//u,
     /^scripts\/lib\/bundle-size\.mjs$/u,
     /^scripts\/(check-bundle-size(?:\.test)?|check-framework-contracts|check-publish-dry-run|smoke-consumer-packages|react-hook-form-consumer|sync-registry|validate-registry)\.mjs$/u,
@@ -223,8 +224,8 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   const playwright = matchesAny(paths, [
     astroStarter,
     /^\.github\/actions\/setup-playwright\//u,
-    /^apps\/(docs|figma-plugin|motion|templates)\//u,
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
+    /^apps\/(docs|dots|figma-plugin|motion|templates)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
     /^tests\/(a11y|editorial|product-workflows|rendered-audit|figma|motion|visual)\//u,
     /^tests\/fixtures\/(editorial|product-workflows|portable-editorial|delivery)\//u,
     /^playwright(?:\.[^/]*)?\.config\.ts$/u,
@@ -292,7 +293,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   ])
 
   const consumerPackages = matchesAny(paths, [
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form)\//u,
     /^scripts\/smoke-consumer-packages\.mjs$/u,
     sharedConfiguration
   ])
@@ -351,8 +352,8 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     consumerStaging,
     astroStarter,
     /^\.github\/actions\/setup-playwright\//u,
-    /^packages\/(astro|core|elements|icons-brand|lumen|mcp|react|react-hook-form|react-native|templates|tokens)\//u,
-    /^apps\/(docs|next-smoke|playground-react-native|templates)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|mcp|react|react-hook-form|react-native|templates|tokens)\//u,
+    /^apps\/(docs|dots|next-smoke|playground-react-native|templates)\//u,
     /^docs\/(native-compatibility|native-device-validation|playgrounds|web-consumer-validation)\.md$/u,
     swiftApiBaseline,
     /^registry\/(compose-api-classification|lumen-[67]-contract|native-api-baseline|release-manifest|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
@@ -392,8 +393,8 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     astroStarter,
     /^\.github\/workflows\/release-canary\.yml$/u,
     /^\.github\/actions\/setup-playwright\//u,
-    /^apps\/(docs|templates)\//u,
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form|templates|tokens)\//u,
+    /^apps\/(docs|dots|templates)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form|templates|tokens)\//u,
     /^tests\/(a11y|editorial|product-workflows|rendered-audit|motion|visual)\//u,
     /^tests\/fixtures\/(editorial|product-workflows|portable-editorial|delivery)\//u,
     /^playwright(?:\.[^/]*)?\.config\.ts$/u,
@@ -402,14 +403,14 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
   ])
 
   const consumerPackages = matchesAny(paths, [
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form)\//u,
     /^scripts\/smoke-consumer-packages\.mjs$/u,
     sharedConfiguration
   ])
 
   const webContracts = matchesAny(paths, [
     consumerStaging,
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form)\//u,
     /^registry\/(web-api-baseline|web-consumer-evidence)\.json$/u,
     /^scripts\/check-web-(api-baseline|consumer-evidence)(?:\.test)?\.mjs$/u,
     sharedConfiguration

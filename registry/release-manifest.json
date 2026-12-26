@@ -46,6 +46,10 @@
           },
           "version": "7.1.0"
         },
+        "@santi020k/lumen-dots": {
+          "peerDependencies": {},
+          "version": "7.1.0"
+        },
         "@santi020k/lumen-elements": {
           "peerDependencies": {},
           "version": "7.1.0"

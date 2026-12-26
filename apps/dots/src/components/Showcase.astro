@@ -1,0 +1,230 @@
+---
+import { Button, ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
+import { galleryPresets, studies } from '../data/art'
+
+const portrait = galleryPresets.find(item => item.name === 'Afterglow')
+if (!portrait) throw new Error('Missing Afterglow preset')
+const exhibits = [portrait, ...studies]
+---
+<section class="showcase" aria-labelledby="headline" data-exhibit>
+  <div class="shell stage">
+    <div class="copy">
+      <h1 id="headline">Make dots <em>move<span>.</span></em></h1>
+      <p>Turn text, images, and sound into interactive dot art. Free to use, right in your browser.</p>
+      <div class="hero-actions">
+        <ButtonLink href="/studio" class="start">Open Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+        <ButtonLink href="/explore" variant="outline" class="browse"><Icon name="layout-grid" decorative /> Explore presets</ButtonLink>
+      </div>
+    </div>
+    <figure class="exhibit">
+      <div class="field">
+        <div class="portrait" data-portrait role="img" aria-label="A face sculpted from glowing coral and violet dots, dissolving into the dark.">
+          <DotScene config={portrait.config} />
+        </div>
+        <div class="sculpture" data-sculpture hidden>
+          <DotScene config={studies[0].config} data-work />
+        </div>
+      </div>
+      <figcaption>
+        <div aria-live="polite" aria-atomic="true">
+          {exhibits.map((item, index) => (
+            <Link href={item.href} data-study={index ? item.config : ''} hidden={index !== 0} variant="inherit" aria-label={`Remix ${item.name} in Studio`} title={`Remix ${item.name} in Studio`}>
+              <span class="counter">0{index + 1} <span>/ 0{exhibits.length}</span></span>
+              Remix {item.name} <Icon name="arrow-up-right" size="sm" decorative />
+            </Link>
+          ))}
+        </div>
+        <Button size="icon" variant="outline" data-step="-1" aria-label="Previous artwork"><Icon name="arrow-left" decorative /></Button>
+        <Button size="icon" variant="outline" data-step="1" aria-label="Next artwork"><Icon name="arrow-right" decorative /></Button>
+      </figcaption>
+    </figure>
+    <Link variant="inherit" class="jump" href="#playground"><Icon name="arrow-down" decorative /> Try it live</Link>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const exhibit = document.querySelector('[data-exhibit]')
+    const portrait = exhibit?.querySelector<HTMLElement>('[data-portrait]')
+    const sculpture = exhibit?.querySelector<HTMLElement>('[data-sculpture]')
+    const scene = sculpture?.querySelector<HTMLElement>('[data-work]')
+    if (!exhibit || !portrait || !sculpture || !scene) return
+    const links = Array.from(exhibit.querySelectorAll<HTMLElement>('[data-study]'))
+    let index = 0
+    for (const button of exhibit.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+      button.addEventListener('click', () => {
+        index = (index + Number(button.dataset.step) + links.length) % links.length
+        const config = links[index]?.dataset.study
+        portrait.hidden = Boolean(config)
+        sculpture.hidden = !config
+        if (config) scene.dataset.config = config
+        for (const [i, link] of links.entries()) link.hidden = i !== index
+      })
+    }
+  })
+</script>
+
+<style>
+  .showcase {
+    --ui-dot-height: 100%;
+    overflow: clip;
+    background: var(--night);
+    color: white;
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 47% 53%;
+    grid-template-rows: 1fr auto;
+    min-height: clamp(40rem, 53vw, 53rem);
+    padding-bottom: clamp(1.75rem, 3vw, 3rem);
+  }
+  .copy {
+    position: relative;
+    z-index: 1;
+    align-self: center;
+    padding-block: 4rem;
+  }
+  h1 {
+    margin-left: -.045em;
+    font-size: clamp(4.3rem, 8.55vw, 8.2rem);
+    font-weight: 550;
+    letter-spacing: -.06em;
+    word-spacing: .018em;
+    line-height: .9;
+    white-space: nowrap;
+  }
+  em {
+    display: block;
+    font: italic 400 1.29em/.75 "Times New Roman", Times, serif;
+    letter-spacing: -.053em;
+  }
+  em span {
+    display: inline-block;
+    margin-left: .055em;
+    width: .135em;
+    height: .135em;
+    border-radius: 50%;
+    overflow: hidden;
+    color: transparent;
+    background: var(--coral);
+  }
+  .copy p {
+    max-width: 21.5em;
+    margin: clamp(1.8rem, 2.5vw, 2.5rem) 0 clamp(2rem, 2.7vw, 2.75rem);
+    color: #c5c2c2;
+    font-size: clamp(1.12rem, 1.55vw, 1.48rem);
+    line-height: 1.46;
+    letter-spacing: -.027em;
+    text-wrap: balance;
+  }
+  .hero-actions {display:flex;flex-wrap:wrap;gap:.85rem}
+  .hero-actions :global(a) {
+    min-height: 3.6rem;
+    padding-inline: 1.6rem;
+    gap: .7rem;
+    font-size: 1.05rem;
+    font-weight: 570;
+    letter-spacing: -.023em;
+  }
+  .hero-actions :global(.start) {background:var(--coral);color:var(--night);border-color:transparent}
+  .hero-actions :global(.start:hover) {background:#ff956a}
+  .hero-actions :global(.browse), figcaption :global(button) {
+    background: transparent;
+    color: white;
+    border: 1px solid #ffffff50;
+    box-shadow: none;
+  }
+  .hero-actions :global(.browse:hover), figcaption :global(button:hover) {
+    background: #ffffff19;
+    border-color: #ffffff90;
+  }
+  .exhibit {display:contents}
+  .field {
+    position: absolute;
+    inset: 0 -7% 0 47%;
+    isolation: isolate;
+    background: var(--night);
+    cursor: crosshair;
+  }
+  .portrait {
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 1;
+    mix-blend-mode: screen;
+    mask-image: linear-gradient(black 66%, transparent 100%);
+  }
+  .portrait :global([data-slot="dot-scene"]) {position:absolute;inset:0}
+  .sculpture {position:absolute;inset:0 4% 12% -3%}
+  figcaption, figcaption :global(a), .stage :global(.jump) {
+    display:flex;
+    align-items:center;
+    text-decoration:none;
+  }
+  figcaption {
+    position:relative;
+    grid-area:2/2;
+    justify-self:end;
+    gap:.6rem;
+  }
+  figcaption :global(a) {
+    gap:.45rem;
+    min-height:2.8rem;
+    padding-right:1.1rem;
+    font-size:.98rem;
+    font-weight:520;
+    letter-spacing:-.02em;
+  }
+  .counter {
+    font: 500 .76rem var(--mono);
+    letter-spacing: .01em;
+    margin-right: .9rem;
+  }
+  .counter span {color:#a9a6ab}
+  figcaption :global(button) {width:2.9rem;height:2.9rem;border-radius:50%}
+  .stage :global(.jump) {
+    grid-area:2/1;
+    justify-self:start;
+    gap:.65rem;
+    color:#ccc8c8;
+    font-size:.95rem;
+    font-weight:500;
+    min-height:2.8rem;
+    letter-spacing:-.02em;
+  }
+  figcaption :global(a:hover), .stage :global(.jump:hover) {color:var(--coral)}
+  @media(min-width:100rem) {
+    .field {right:-12%;mask-image:linear-gradient(to left,transparent,black 10%)}
+  }
+  @media(max-width:65rem) {
+    .hero-actions :global(a) {min-height:3.3rem;padding-inline:1.2rem;font-size:.98rem;gap:.5rem}
+    .stage {min-height:36rem}
+    .copy p {max-width:21em}
+    .field {right:-8%}
+  }
+  @media(max-width:56rem) {
+    .hero-actions {gap:.55rem}
+    .hero-actions :global(a) {min-height:3rem;padding-inline:.95rem;font-size:.91rem}
+    .copy p {font-size:1.05rem;max-width:18em}
+    .stage {min-height:31rem}
+  }
+  @media(max-width:48rem) {
+    .stage {display:block;padding-bottom:1.4rem}
+    .stage :global(.jump) {display:none}
+    .copy {padding:2.5rem 0 0 1vw}
+    h1 {font-size:clamp(3.65rem,17vw,6.5rem)}
+    .copy p {font-size:clamp(1.025rem,4.2vw,1.18rem);max-width:24em;margin:1.35rem 0}
+    .field {position:relative;inset:auto;margin:.65rem -12% 0 3%;aspect-ratio:1.2}
+    .portrait {mask-image:linear-gradient(transparent,black 16%,black 57%,transparent 92%)}
+    .sculpture {inset:0 8% 0 -4%}
+    figcaption {width:100%;justify-self:auto}
+    figcaption > div {margin-right:auto}
+    figcaption :global(a) {padding-right:0;font-size:.92rem}
+    .counter {font-size:.71rem;margin-right:.35rem}
+    figcaption :global(button) {height:2.75rem;width:2.75rem}
+  }
+  @media(max-width:23rem) {
+    .counter {display:none}
+    .hero-actions :global(a) {padding-inline:.75rem;font-size:.84rem;gap:.3rem}
+  }
+</style>

@@ -13,6 +13,7 @@ import {
   Switch,
   VisuallyHidden
 } from '@santi020k/lumen-astro'
+import { studioHref } from '../lib/dots-site'
 
 const options = (values: string[]) => values.map(label => ({ label, value: label.toLowerCase() }))
 ---
@@ -75,7 +76,7 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
     <Code id="dot-example" variant="block" code={'<DotField calm={false} pattern="knot" />'} wrap />
   </div>
   <p class="dot-lab__more">Explore{' '}
-    <Link href="/dots">Dot Studio</Link>
+    <Link href={studioHref()}>Dot Studio</Link>
     <Link href="/docs/components/dot-text">DotText</Link>
     <Link href="/docs/components/dot-morph">DotMorph</Link>
     <Link href="/docs/components/dot-cursor">DotCursor</Link>

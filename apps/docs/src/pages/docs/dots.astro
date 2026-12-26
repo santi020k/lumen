@@ -17,9 +17,9 @@ import {
   Stack,
   VisuallyHidden
 } from '@santi020k/lumen-astro'
-
 import CodeBlock from '../../components/CodeBlock.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
+import { studioHref } from '../../lib/dots-site'
 
 const albums = [
   { name: 'Andes', count: 42, icon: 'mountain' },
@@ -95,7 +95,7 @@ const setup = `import '@santi020k/lumen-astro/styles/themes/dots.css'`
       <p>Use <Link href="/docs/components/dot-text">DotText</Link> for short titles,{' '}
         <Link href="/docs/components/dot-progress">DotProgress</Link> for quantities and{' '}
         <Link href="/docs/components/dot-status">DotStatus</Link> for feedback.
-        Explore more patterns in <Link href="/dots">Dot Studio</Link>.</p>
+        Explore more patterns in <Link href={studioHref()}>Dot Studio</Link>.</p>
     </Stack>
     <Stack gap="related">
       <h2>Use Dots in your app</h2>

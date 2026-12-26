@@ -1,0 +1,63 @@
+import { expect, test } from 'vitest'
+import { normalizeDotComposition, readDotProject } from './dot-composition.js'
+import { encodePicture, maxPictureDots, pictureCount, pictureSample } from './dot-picture.js'
+import { sampleDotParticles } from './dot-points.js'
+
+const samples = [
+  { x: 0, y: 1023, radius: 0.5, rgb: 0x102030 },
+  { x: 1023, y: 0, radius: 5.5, rgb: 0xff9045 }
+]
+const pixels = encodePicture(samples)
+
+test('positions, radii and color survive packing without spilling into adjacent fields', () => {
+  expect(pictureCount(pixels)).toBe(2)
+  expect(samples.map((_, i) => pictureSample(pixels, i))).toEqual(samples)
+  const clipped = encodePicture([{ x: -1, y: 1400, radius: 8, rgb: 0xffffff }])
+  expect(pictureSample(clipped, 0)).toEqual({ x: 0, y: 1023, radius: 5.5, rgb: 0xffffff })
+  expect(pictureCount(`p1_${'AbC-_9xy'.repeat(maxPictureDots)}`)).toBe(maxPictureDots)
+  for (const invalid of ['p1_', 'p1_AbC+_9xy', pixels.slice(0, -1), 'p2_AbC-_9xy', `p1_${'x'.repeat(1000000)}`])
+    expect(pictureCount(invalid)).toBe(0)
+})
+
+test('only detailed images extend density ranges, including their animation keys', () => {
+  const image = {
+    pattern: 'image',
+    pixels: `p1_${'AbC-_9xy'.repeat(maxPictureDots)}`,
+    keyframes: [{ property: 'density', value: 99999, at: 1 }]
+  }
+  const project = readDotProject(JSON.stringify({ scenes: [image, image, image], layers: [image] }))
+  expect(project.scenes[2]?.density).toBe(maxPictureDots)
+  expect(project.layers[0]?.keyframes[0]?.value).toBe(maxPictureDots)
+  expect(normalizeDotComposition({ ...image, pattern: 'icon' }).pixels).toBe('')
+  const legacy = normalizeDotComposition({ ...image, pixels: '00ff102030', density: 5000 })
+  expect(legacy.density).toBe(4000)
+  expect(sampleDotParticles(legacy, 1)[0]).toMatchObject({ x: -1, y: 1, color: '#102030' })
+})
+
+test('grading preserves the original colors, hides dark points and tints highlights', () => {
+  const original = normalizeDotComposition({ pattern: 'image', pixels })
+  const graded = normalizeDotComposition({ ...original, exposure: 9, contrast: -1, cutoff: 0.25, tint: 3 })
+  expect(graded).toMatchObject({ pixels, density: 2, exposure: 3, contrast: 0.5, tint: 1 })
+  expect(sampleDotParticles(graded, 2)[0]?.radius).toBe(0)
+  const palette = Array.from({ length: 101 }, () => '#ff0055')
+  expect(sampleDotParticles({ ...original, tint: 1 }, 2, palette)[1]?.color).toBe('#ff0055')
+  expect(sampleDotParticles(original, 2)[0]).toMatchObject({ x: -1, y: 1, radius: 0.5, color: '#102030' })
+})
+
+test('a connected backdrop fades without erasing a matching highlight inside the subject', () => {
+  const points = Array.from({ length: 64 * 64 }, (_, i) => {
+    const x = i % 64
+    const y = Math.floor(i / 64)
+    const border = Math.max(Math.abs(x - 32), Math.abs(y - 32)) === 10
+    return { x: x * 16, y: y * 16, radius: 2.5, rgb: border ? 0x331122 : 0xfafafa }
+  })
+  const art = normalizeDotComposition({ pattern: 'image', pixels: encodePicture(points), backdrop: 0.25 })
+  const masked = sampleDotParticles(art, points.length)
+  expect(masked[0]?.radius).toBe(0)
+  expect(masked[32 * 64 + 32]?.radius).toBe(2.5)
+  const restored = sampleDotParticles({ ...art, backdrop: 0 }, points.length)
+  expect(restored[0]?.radius).toBe(2.5)
+  const wind = sampleDotParticles({ ...art, backdrop: 0, dispersion: 1 }, points.length)
+  expect(wind[0]).toEqual(restored[0])
+  expect(wind.some((p, i) => p.x > (restored[i]?.x ?? p.x))).toBe(true)
+})

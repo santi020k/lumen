@@ -1,0 +1,29 @@
+---
+import { ClientRouter } from 'astro:transitions'
+import { Link } from '@santi020k/lumen-astro'
+
+interface Props {
+  origin?: string
+}
+const { origin } = Astro.props
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open Dot Studio</title>
+    <ClientRouter />
+  </head>
+  <body><main><p><Link href={origin ? new URL('/studio', origin).href : '/studio'} data-studio-destination>Open Dot Studio</Link></p>
+<script>
+  import { legacyStudioPath } from '../lib/studio-links'
+  document.addEventListener('astro:page-load', () => {
+    const link = document.querySelector<HTMLAnchorElement>('[data-studio-destination]')
+    if (!link) return
+    const path = legacyStudioPath(new URL(location.href))
+    if (path) location.replace(new URL(path, link.origin))
+  })
+</script>
+</main></body>
+</html>

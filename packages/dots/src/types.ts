@@ -1,0 +1,139 @@
+// Public option types. They are written out here, not re-exported from Lumen core, so the published
+// declarations stand alone. `types.test.ts` keeps them equal to the core Dot Studio model.
+
+/** A Dot Studio pattern. */
+export type DotsPattern =
+  | 'spectrum'
+  | 'knot'
+  | 'orbit'
+  | 'wave'
+  | 'sphere'
+  | 'torus'
+  | 'galaxy'
+  | 'helix'
+  | 'terrain'
+  | 'heart'
+  | 'globe'
+  | 'aurora'
+  | 'black-hole'
+  | 'network'
+  | 'liquid'
+  | 'starfield'
+  | 'fingerprint'
+  | 'fireflies'
+  | 'rain'
+  | 'magnet'
+  | 'breathing'
+  | 'fireworks'
+  | 'audio'
+  | 'text'
+  | 'image'
+  | 'icon'
+  | 'svg'
+  | 'draw'
+  | 'signature'
+  | 'dashboard'
+  | 'code'
+  | 'phone'
+  | 'palette'
+  | 'book'
+  | 'layers'
+
+/** The brush each dot is drawn with. */
+export type DotsShape = 'circle' | 'square' | 'diamond' | 'star' | 'cross' | 'ring'
+
+/** How the dots answer a pointer or a tap. */
+export type DotsGesture = 'ripple' | 'magnet' | 'repel' | 'explode' | 'swirl' | 'attract' | 'none'
+
+/** How a project with several scenes plays. */
+export type DotsPlayback = 'loop' | 'reverse' | 'ping-pong' | 'once'
+
+/** A numeric scene property that keyframes can animate. */
+export type DotsProperty =
+  | 'size'
+  | 'density'
+  | 'opacity'
+  | 'glow'
+  | 'gravity'
+  | 'turbulence'
+  | 'friction'
+  | 'elasticity'
+  | 'rotation'
+  | 'amplitude'
+  | 'speed'
+  | 'scale'
+
+/** Moves one property to `value` at `at`, a position from 0 to 1 within the scene. */
+export interface DotsKeyframe {
+  at: number
+  property: DotsProperty
+  value: number
+}
+
+/**
+ * One scene. Every field is optional; Lumen fills in defaults and clamps each value to its range,
+ * including for custom scenes.
+ */
+export interface DotsScene {
+  pattern?: DotsPattern
+  shape?: DotsShape
+  gesture?: DotsGesture
+  /** Up to six `#rrggbb` colors. */
+  colors?: string[]
+  size?: number
+  density?: number
+  opacity?: number
+  glow?: number
+  gravity?: number
+  turbulence?: number
+  friction?: number
+  elasticity?: number
+  rotation?: number
+  amplitude?: number
+  speed?: number
+  scale?: number
+  /** Text drawn by the `text` pattern. */
+  text?: string
+  font?: string
+  weight?: number
+  spacing?: number
+  align?: 'left' | 'center' | 'right'
+  cells?: string
+  /** Sampled image, icon or signature data from Dot Studio. */
+  pixels?: string
+  /** Detailed images support exposure (0.25–3) and contrast (0.5–2). */
+  exposure?: number
+  contrast?: number
+  /** Hide dark samples below this brightness, from 0 to 1. */
+  cutoff?: number
+  /** Mix in the scene palette, from 0 (original colors) to 1 (fully tinted). */
+  tint?: number
+  /** Color tolerance for fading a plain background connected to the image edges (0–1). */
+  backdrop?: number
+  /** Disperse samples toward the right edge, from 0 (still) to 1 (full spread). */
+  dispersion?: number
+  levels?: number[]
+  /** How long the scene plays before the next one, in seconds. */
+  seconds?: number
+  keyframes?: DotsKeyframe[]
+  /** The transition into this scene. */
+  effect?: 'morph' | 'fade' | 'zoom' | 'wipe'
+  ease?: 'smooth' | 'linear' | 'spring' | 'out'
+  direction?: 'left' | 'right' | 'center' | 'random'
+  scatter?: number
+  stagger?: number
+  duration?: number
+}
+
+/** A Dot Studio project: up to six scenes played in turn and up to three background layers. */
+export interface DotsProject {
+  scenes?: DotsScene[]
+  layers?: DotsScene[]
+  playback?: DotsPlayback
+}
+
+/** A single scene, a Studio project, or either one encoded as JSON. */
+export type DotsConfig = DotsScene | DotsProject | string
+
+/** Stops the animation and restores the element. Calling it again does nothing. */
+export type DotsCleanup = () => void

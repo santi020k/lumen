@@ -1,0 +1,58 @@
+---
+import { Breadcrumb, Link } from '@santi020k/lumen-astro'
+
+import SiteLayout from '../../layouts/SiteLayout.astro'
+import { dotsCatalog, dotsCatalogByCategory } from '../../lib/dots-catalog'
+import { studioComponents } from '../../lib/studio-remix'
+
+import '../../styles/guide.css'
+
+// The index renders no live examples, so it loads none of the components' styles or controllers.
+const groups = dotsCatalogByCategory()
+const withStudio = new Set(studioComponents())
+const toId = (category: string) => `category-${category.toLowerCase().replaceAll(/[^a-z0-9]+/gu, '-')}`
+---
+
+<SiteLayout
+  title="Components"
+  description={`All ${dotsCatalog.length} Dot components, each with a live example and code for Astro, React and Web Components.`}
+>
+  <div class="shell dots-index">
+    <Breadcrumb class="dots-guide__trail" items={[{ href: '/', label: 'Dots' }, { label: 'Components' }]} />
+
+    <header class="dots-guide__header">
+      <p class="dots-guide__eyebrow"><span>Index</span><span>{dotsCatalog.length} components</span></p>
+      <h1 class="dots-guide__title"><span class="dots-guide__prefix">Dot</span> components</h1>
+      <p class="dots-guide__lede">
+        Lumen components drawn in dots. Each page has a live example and code to copy.
+      </p>
+    </header>
+
+    <nav class="dots-index__jump" aria-label="Categories">
+      <ul>
+        {groups.map(({ category, entries }) => (
+          <li><Link href={`#${toId(category)}`} variant="inherit">{category} <span>{entries.length}</span></Link></li>
+        ))}
+      </ul>
+    </nav>
+
+    {groups.map(({ category, entries }) => (
+      <section class="dots-index__group" aria-labelledby={toId(category)}>
+        <h2 class="dots-guide__label" id={toId(category)}>{category}</h2>
+        <ul class="dots-index__list">
+          {entries.map(entry => (
+            <li class="dots-index__item">
+              <Link class="dots-index__link" href={entry.dotsPath} variant="inherit">
+                <span class="dots-index__name">
+                  <span class="dots-guide__prefix">Dot</span>{entry.name.replace(/^Dot/u, '')}
+                </span>
+                <span class="dots-index__description">{entry.description}</span>
+                {withStudio.has(entry.name) && <span class="dots-index__tag">Opens in Studio</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</SiteLayout>

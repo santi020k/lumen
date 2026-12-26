@@ -1,5 +1,6 @@
 ---
 import { DotScroll, Icon, Link } from '@santi020k/lumen-astro'
+import { studioHref } from '../lib/dots-site'
 
 const chapters = [
   {
@@ -19,7 +20,7 @@ const chapters = [
   },
   {
     title: 'Make it yours',
-    href: '/dots',
+    href: studioHref(),
     description: 'Turn your own words, sketches and logos into dots in Dot Studio.'
   }
 ]

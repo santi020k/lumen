@@ -18,7 +18,6 @@ import {
   Switch,
   Tabs
 } from '@santi020k/lumen-astro'
-
 import CatalogPreview from '../../../components/CatalogPreview.astro'
 import DotSearchMark from '../../../components/DotSearchMark.astro'
 import componentThumbnailSlugs from '../../../data/component-thumbnails.json'
@@ -26,6 +25,7 @@ import { componentCategories, componentCollections, componentDocs } from '../../
 import { lumen7 } from '../../../data/release-state'
 import { primaryPageMetadata } from '../../../data/site-metadata'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
+import { studioHref, universeHref } from '../../../lib/dots-site'
 import { toSlug } from '../../../lib/routes'
 
 const componentThumbnails = new Set<string>(componentThumbnailSlugs)
@@ -76,7 +76,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
           Every primitive includes a live preview, usage examples, and a complete API reference.
         </p>
         <p>
-          <Link href="/dots#universe">Explore the component universe</Link> or browse by category.
+          <Link href={universeHref}>Explore the component universe</Link> or browse by category.
           This catalog includes <Link href="/docs/whats-new/v7">{lumen7.title}</Link>.
           Check your installed adapter before using new props or components.
         </p>
@@ -141,7 +141,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
             </div>
             <div class="category-remix" data-remix-source>
               <DotIllustration data-small-art data-site-art={art[category]} />
-              <Link href="/dots" data-remix-art aria-label={`Remix the ${category} illustration in Studio`} title="Remix in Studio"><Icon name="sliders-horizontal" size="sm" decorative /></Link>
+              <Link href={studioHref()} data-remix-art aria-label={`Remix the ${category} illustration in Studio`} title="Remix in Studio"><Icon name="sliders-horizontal" size="sm" decorative /></Link>
             </div>
             <p>{categoryDescriptions[category]}</p>
           </div>

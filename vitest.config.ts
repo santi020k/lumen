@@ -176,6 +176,8 @@ export default defineConfig({
     maxWorkers: suiteWorkers,
     projects: [
       project('core', 'packages/core'),
+      project('dots', 'packages/dots', { environment: 'jsdom' }),
+      project('dots-site', 'apps/dots'),
       project('lumen', 'packages/lumen'),
       project('mcp', 'packages/mcp'),
       project('react', 'packages/react', { include: ['src/**/*.test.ts', 'src/**/*.test.tsx'] }),

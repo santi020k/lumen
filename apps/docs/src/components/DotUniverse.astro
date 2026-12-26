@@ -5,7 +5,14 @@ import { componentCategories, componentDocs } from '../data/docs'
 import { toSlug } from '../lib/routes'
 import CatalogPreview from './CatalogPreview.astro'
 
-const components = componentCategories.flatMap(category => componentDocs.filter(item => item.category === category))
+interface Props {
+  entries?: { category: string; name: string; summary: string }[]
+  catalogHref?: string
+}
+const { entries, catalogHref = '/docs/components' } = Astro.props
+const components =
+  entries ?? componentCategories.flatMap(category => componentDocs.filter(item => item.category === category))
+const categories = entries ? Array.from(new Set(entries.map(item => item.category))).sort() : componentCategories
 const first = components[0]
 ---
 
@@ -21,7 +28,7 @@ const first = components[0]
     </div>
     <div>
       <Label for="star-category">Category</Label>
-      <Select id="star-category" value="all" options={[{ label:'All categories', value:'all' },...componentCategories.map(category => ({ label:category, value:category }))]} />
+      <Select id="star-category" value="all" options={[{ label:'All categories', value:'all' },...categories.map(category => ({ label:category, value:category }))]} />
     </div>
     <output aria-live="polite" for="star-search star-category">{components.length} components</output>
   </div>
@@ -34,7 +41,7 @@ const first = components[0]
             class="universe-star"
             data-dot-group={component.category}
             data-preview-name={component.name}
-            data-preview-href={`/docs/components/${toSlug(component.name)}`}
+            data-preview-href={`${catalogHref}/${toSlug(component.name)}`}
             data-summary={component.summary}
             data-ui-dialog-trigger="catalog-preview"
             aria-label={component.name}
@@ -49,14 +56,14 @@ const first = components[0]
         <span data-group>{first?.category}</span>
         <h3>{first?.name}</h3>
         <p data-description>{first?.summary}</p>
-        <Button data-open-star data-ui-dialog-trigger="catalog-preview" data-preview-name={first?.name} data-preview-href={`/docs/components/${toSlug(first?.name ?? '')}`}>Live preview</Button>
+        <Button data-open-star data-ui-dialog-trigger="catalog-preview" data-preview-name={first?.name} data-preview-href={`${catalogHref}/${toSlug(first?.name ?? '')}`}>Live preview</Button>
       </div>
       <div data-no-star hidden>
         <h3>No matches</h3>
         <p>Try another name or category.</p>
         <Button data-reset-stars>Clear filters</Button>
       </div>
-      <Link href="/docs/components">Browse the catalog ↗</Link>
+      <Link href={catalogHref}>Browse the catalog ↗</Link>
     </div>
   </div>
   <CatalogPreview />

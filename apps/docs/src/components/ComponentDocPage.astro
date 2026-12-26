@@ -23,11 +23,11 @@ import { iconSnippet, threadSnippet } from '../data/snippets/interactions'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { componentOutline } from '../lib/component-outline'
 import { getWebComponentMetadata } from '../lib/component-seo'
-import { encodeScenes, presetHref } from '../lib/dot-studio-scenes'
+import { remixScenes } from '../lib/component-studio-presets'
+import { dotsOrigin, studioHref } from '../lib/dots-site'
 import { createExampleLookup, type LiveExamples } from '../lib/examples'
 import { toSlug } from '../lib/routes'
 import { buildSnippets } from '../lib/snippets'
-import { motionScenes, sceneFromArt } from '../lib/studio-presets'
 import ChartUsageDetails from './ChartUsageDetails.astro'
 import CodeBlock from './CodeBlock.astro'
 import CommunityFeedback from './CommunityFeedback.astro'
@@ -172,22 +172,9 @@ export function HeroImage() {
     />
   )
 }`
-const remix: Record<string, string> = {
-  DotSequence: encodeScenes(motionScenes()),
-  DotScene: '#mode=field',
-  DotField: '#mode=field&pattern=knot',
-  DotSpectrum: '#mode=field',
-  DotText: '#mode=text',
-  DotAudio: '#mode=audio',
-  DotSignature: '#mode=signature',
-  DotImage: '#mode=image',
-  DotDrawing: '#mode=draw',
-  DotGeometry: encodeScenes([sceneFromArt({ pattern: 'torus' })]),
-  DotGradient: encodeScenes([sceneFromArt({ pattern: 'aurora' })]),
-  DotPhysics: encodeScenes([sceneFromArt({ pattern: 'sphere', gesture: 'repel', turbulence: 0.45 })]),
-  DotIllustration: encodeScenes([sceneFromArt({ pattern: 'dashboard' })])
-}
-const studioLink = remix[component.name]
+const studioLink = remixScenes[component.name]
+const dotGuide =
+  dotsOrigin && /^Dot[A-Z]/u.test(component.name) ? `${dotsOrigin}/components/${componentSlug}` : undefined
 ---
 
 <DocsLayout
@@ -271,7 +258,14 @@ undefined}
       </div>
     </header>
 
-    {studioLink && <p><Link href={presetHref(studioLink)}>Remix in Studio ↗</Link></p>}
+    {component.name === 'DotScene' && (
+      <p id="standalone">
+        For a standalone web page, use <code>mountDots</code> from <code>@santi020k/lumen-dots</code>.{' '}
+        <Link href={dotsOrigin ? `${dotsOrigin}/docs#web` : 'https://github.com/santi020k/lumen/tree/main/packages/dots#readme'}>See the JavaScript setup ↗</Link>
+      </p>
+    )}
+    {dotGuide && <p><Link href={dotGuide}>Open the {component.name} guide in Lumen Dots ↗</Link></p>}
+    {studioLink && <p><Link href={studioHref(studioLink)}>Remix in Studio ↗</Link></p>}
     {['Form', 'Field', 'ChoiceList', 'CheckboxCard', 'RadioCard'].includes(component.name) && (
       <p><Link href="/playground#forms">Open the form playground</Link> to try field styles, label positions and states on four example forms.</p>
     )}
