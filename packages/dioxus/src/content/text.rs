@@ -28,9 +28,37 @@ pub fn Eyebrow(props: EyebrowProps) -> Element {
     }
 }
 
+/// The corner of its positioned parent that a [`FloatingBadge`] hangs over.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum FloatingBadgePlacement {
+    /// Top edge, inline start side.
+    TopStart,
+    /// Top edge, inline end side.
+    TopEnd,
+    /// Bottom edge, inline start side.
+    BottomStart,
+    /// Bottom edge, inline end side.
+    BottomEnd,
+}
+
+impl FloatingBadgePlacement {
+    /// The `data-placement` value and class suffix.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::TopStart => "top-start",
+            Self::TopEnd => "top-end",
+            Self::BottomStart => "bottom-start",
+            Self::BottomEnd => "bottom-end",
+        }
+    }
+}
+
 /// Props for [`FloatingBadge`].
 #[derive(Props, Clone, PartialEq)]
 pub struct FloatingBadgeProps {
+    /// Corner to pin the badge to. Leave it out to place the badge yourself.
+    pub placement: Option<FloatingBadgePlacement>,
     /// Extra classes appended after the Lumen class.
     #[props(into)]
     pub class: Option<String>,
@@ -41,13 +69,26 @@ pub struct FloatingBadgeProps {
     pub children: Element,
 }
 
-/// A badge pinned to the corner of a positioned parent, such as an avatar or icon button.
+/// A notification badge for a positioned parent, such as an avatar or icon button. Set
+/// `placement` to pin it over a corner.
 #[component]
 pub fn FloatingBadge(props: FloatingBadgeProps) -> Element {
-    let class = compose([Some("ui-floating-badge"), props.class.as_deref()]);
+    let placement = props
+        .placement
+        .map(|placement| format!("ui-floating-badge--{}", placement.as_str()));
+    let class = compose([
+        Some("ui-floating-badge"),
+        placement.as_deref(),
+        props.class.as_deref(),
+    ]);
 
     rsx! {
-        span { class, ..props.attributes, {props.children} }
+        span {
+            class,
+            "data-placement": props.placement.map(FloatingBadgePlacement::as_str),
+            ..props.attributes,
+            {props.children}
+        }
     }
 }
 
@@ -174,6 +215,10 @@ pub struct MarkerProps {
 }
 
 /// A small numbered or labelled point, such as a step or map pin label.
+#[deprecated(
+    since = "7.1.0",
+    note = "use `Badge` with `dot`, or `StatusDot` beside plain text"
+)]
 #[component]
 pub fn Marker(props: MarkerProps) -> Element {
     let variant = (props.variant != MarkerVariant::Default)
@@ -238,6 +283,7 @@ pub struct NoteProps {
 }
 
 /// An editorial aside with an optional label and an accent border.
+#[deprecated(since = "7.1.0", note = "use `Callout`, which takes the same label")]
 #[component]
 pub fn Note(props: NoteProps) -> Element {
     let border = format!("ui-note--border-{}", props.border_position.as_str());

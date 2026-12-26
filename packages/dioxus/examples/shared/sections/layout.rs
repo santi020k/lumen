@@ -137,6 +137,7 @@ fn DisclosureDemo() -> Element {
     }
 }
 
+#[allow(deprecated)]
 #[component]
 fn StructureDemo() -> Element {
     let mut right_to_left = use_signal(|| false);

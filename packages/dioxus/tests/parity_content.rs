@@ -114,7 +114,7 @@ fn testimonial_items() -> Vec<TestimonialGroupItem> {
     ]
 }
 
-#[allow(clippy::too_many_lines)]
+#[allow(clippy::too_many_lines, deprecated)]
 fn cases() -> Vec<Case> {
     vec![
         ("agenda-default", || {
@@ -255,6 +255,10 @@ fn cases() -> Vec<Case> {
         (
             "floating-badge",
             || rsx! { FloatingBadge { class: "extra", "3" } },
+        ),
+        (
+            "floating-badge-placement",
+            || rsx! { FloatingBadge { placement: FloatingBadgePlacement::TopEnd, "3" } },
         ),
         ("formatted-date", || {
             rsx! { FormattedDate { date_time: "2026-12-01", "Dec 1, 2026" } }

@@ -5,7 +5,6 @@ import Card from '@santi020k/lumen-astro/components/Card'
 import FormattedDate from '@santi020k/lumen-astro/components/FormattedDate'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 import Link from '@santi020k/lumen-astro/components/Link'
-import Marker from '@santi020k/lumen-astro/components/Marker'
 
 import { authorInitials, type BlogPost, formatPostDate, postDateTime, readingMinutes } from '../../lib/posts'
 import PostCover from './PostCover.astro'
@@ -42,7 +41,7 @@ const Heading = featured ? 'h2' : 'h3'
   />
   <div class="starter-post-card-body">
     <p class="starter-post-card-tags">
-      {featured && <Marker variant="success">Featured</Marker>}
+      {featured && <Badge dot variant="success">Featured</Badge>}
       {tags.map(tag => <Badge variant="outline">{tag}</Badge>)}
     </p>
     <Heading class="starter-post-card-title" data-starter-motion-part="title">

@@ -16,8 +16,8 @@ icon, and accessibility conventions.
 - Search or suggestion input: `SearchField`, `Autocomplete`, `Combobox`, `Command`
 - Searchable choice that submits an option value: `Combobox` with `mode="select"`
 - Boolean or mode choice: `Checkbox`, `Switch`, `Toggle`, `ToggleGroup`, `RadioGroup`
-- Compact metadata or status: `Badge`, `Marker`, `Pill`, `TagGroup`
-- Inline guidance or feedback: `Alert`, `Callout`, `Note`, `Progress`, `ScrollProgress`, `Spinner`,
+- Compact metadata or status: `Badge` (with `dot`), `StatusDot`, `Pill`, `TagGroup`
+- Inline guidance or feedback: `Alert`, `Callout`, `Progress`, `ScrollProgress`, `Spinner`,
   `Skeleton`
 - Transient feedback: `Toast`, `ToastViewport`
 - Blocking decision: `Dialog`, `AlertDialog`

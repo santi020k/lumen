@@ -1,5 +1,5 @@
 ---
-import { Breadcrumb, Card, Link, Note, Table } from '@santi020k/lumen-astro'
+import { Breadcrumb, Callout, Card, Link, Table } from '@santi020k/lumen-astro'
 
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
@@ -61,13 +61,13 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
       </Fragment>
     </DocsPageHero>
 
-    <Note>
+    <Callout>
       <p>
         Lumen works inside <strong>Tauri v2</strong> today with your existing React, Web Components, or
         Dioxus packages. Building a GPU-rendered native desktop app with Zed’s GPUI instead? See the
         dedicated <Link href="/docs/frameworks/gpui">GPUI guide</Link> for <code>lumen-gpui-theme</code>.
       </p>
-    </Note>
+    </Callout>
 
     <section class="docs-section space-y-4" aria-labelledby="stacks-title">
       <div class="docs-section-heading">

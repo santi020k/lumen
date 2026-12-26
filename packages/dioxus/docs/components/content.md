@@ -251,18 +251,22 @@ Takes `class`, global attributes, and children. Renders identically on every ren
 
 ## FloatingBadge
 
-A badge pinned to the corner of a positioned parent.
+A notification badge for a positioned parent. Set `placement` to pin it over a corner.
 
 ```rust
 rsx! {
     span { style: "position: relative; display: inline-flex;",
         Avatar { fallback: "SM" }
-        FloatingBadge { "3" }
+        FloatingBadge { placement: FloatingBadgePlacement::TopEnd, "3" }
     }
 }
 ```
 
-Takes `class`, global attributes, and children. Renders identically on every renderer.
+| Prop        | Type                             | Default | Notes                                                             |
+| ----------- | -------------------------------- | ------- | ----------------------------------------------------------------- |
+| `placement` | `Option<FloatingBadgePlacement>` | `None`  | A corner of the parent. Without it, your layout places the badge. |
+
+Also takes `class`, global attributes, and children. Renders identically on every renderer.
 
 ## FormattedDate
 
@@ -439,6 +443,9 @@ Takes `class`, global attributes, and children. Renders identically on every ren
 
 ## Marker
 
+**Deprecated since 7.1.** Use `Badge` with `dot`, or `StatusDot` beside plain text. Marker works for
+the rest of Lumen 7.
+
 A small numbered or labelled point, such as a step.
 
 ```rust
@@ -557,6 +564,9 @@ rsx! {
 Renders identically on every renderer.
 
 ## Note
+
+**Deprecated since 7.1.** Use `Callout`, which takes the same `label`. Note works for the rest of
+Lumen 7.
 
 An editorial aside with an optional label and an accent border.
 

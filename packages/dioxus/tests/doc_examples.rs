@@ -719,7 +719,7 @@ mod examples {
             rsx! {
                 span { style: "position: relative; display: inline-flex;",
                     Avatar { fallback: "SM" }
-                    FloatingBadge { "3" }
+                    FloatingBadge { placement: FloatingBadgePlacement::TopEnd, "3" }
                 }
             }
         }
@@ -5054,8 +5054,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                Callout {
-                    strong { "Heads up. " }
+                Callout { label: "Heads up",
                     "Billing moves to the new plan on the first of next month."
                 }
             }

@@ -15,11 +15,16 @@ published Lumen package.
 - Added `MotionToggle` and `use_motion_toggle`, which pause every Lumen animation on the page and
   remember the choice.
 - `WorldMap` takes `entrance: WorldMapEntrance::Assemble` to gather the dotted map from loose dots.
+- `Callout` takes a `label`, shown above its content.
+- `FloatingBadge` takes a `placement` that pins it over a corner of its positioned parent. Without
+  one, your layout still places the badge.
 
 ### Deprecated
 
 - `Particles` keeps working and is deprecated in favor of `DotField`, which takes the same densities
   through `DotDensity`.
+- `Affix`, `AnimatedPortrait`, `Marker` and `Note` keep working for the rest of Lumen 7. Use
+  `position: sticky`, `Image` with `Badge`, `Badge` with `dot` or `StatusDot`, and `Callout` instead.
 
 ## 7.0.0
 

@@ -327,6 +327,7 @@ pub struct AnimatedPortraitProps {
 ///
 /// Like lumen-react, it is a wrapper whose entrance is a CSS animation that stops under reduced
 /// motion; compose the image and decorative parts as children.
+#[deprecated(since = "7.1.0", note = "compose `Image` with `Badge`")]
 #[component]
 pub fn AnimatedPortrait(props: AnimatedPortraitProps) -> Element {
     let class = compose([

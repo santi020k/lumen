@@ -183,6 +183,10 @@ fn cases() -> Vec<(&'static str, Element)> {
             "callout-labelled",
             rsx! { Callout { aria_label: "Tip", class: "extra", "Tip" } },
         ),
+        (
+            "callout-with-label",
+            rsx! { Callout { label: "Compatibility", "Requires Safari 16.4 or newer." } },
+        ),
         ("context-menu-controlled", rsx! { ContextMenuCase {} }),
         (
             "context-menu-glass",

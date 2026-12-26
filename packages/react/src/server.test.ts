@@ -20,6 +20,7 @@ import {
   CardHeader,
   CardTitle,
   Container,
+  // biome-ignore lint/suspicious/noDeprecatedImports: Direction keeps its coverage for the rest of Lumen 7.
   Direction,
   Grid,
   Input,

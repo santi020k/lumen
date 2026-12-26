@@ -25,14 +25,14 @@ close controls and the component's keyboard paths remain available.
 
 A highlighted note set apart from the surrounding content.
 
-| Prop       | Type      | Default | Description     |
-| ---------- | --------- | ------- | --------------- |
-| `children` | `Element` |         | Callout content |
+| Prop       | Type             | Default | Description                           |
+| ---------- | ---------------- | ------- | ------------------------------------- |
+| `label`    | `Option<String>` | `None`  | Emphasized label shown above the text |
+| `children` | `Element`        |         | Callout content                       |
 
 ```rust
 rsx! {
-    Callout {
-        strong { "Heads up. " }
+    Callout { label: "Heads up",
         "Billing moves to the new plan on the first of next month."
     }
 }

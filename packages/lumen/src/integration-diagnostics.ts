@@ -13,6 +13,7 @@ import {
 import { componentCssName } from '@santi020k/lumen-core/component-delivery'
 import type { ImportDeclaration, ImportSpecifier, JsxAttribute, Node, SourceFile, Statement } from 'typescript'
 
+import { findDeprecatedComponentUses } from './component-deprecations.js'
 import { readComponentImports } from './component-imports.js'
 import { readCssImports } from './css-imports.js'
 import { type DeliveryVersion, getDeliveryVersion } from './delivery-version.js'
@@ -590,7 +591,16 @@ const collectCompatibilityFindings = (root: string, sources: SourceEntry[]): Lum
           removal.kind === 'theme-import' ? 'error' : 'advisory'
         )
       ),
-      ...findParticlesUses(item.source, bindings).map(use => particlesFinding(file, use))
+      ...findParticlesUses(item.source, bindings).map(use => particlesFinding(file, use)),
+      ...findDeprecatedComponentUses(item.source, bindings).map(use =>
+        finding(
+          file,
+          'deprecated-component',
+          `${use.found} still works, but Lumen 7.1 deprecated ${use.component}.`,
+          use.replacement,
+          'advisory'
+        )
+      )
     ]
   })
 

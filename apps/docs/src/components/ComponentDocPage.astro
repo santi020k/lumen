@@ -1,6 +1,6 @@
 ---
 import { getLumenRegistryItem } from '@santi020k/lumen/registry'
-import { Badge, Breadcrumb, Code, Icon, Link, Note, Pagination, Separator, Tabs } from '@santi020k/lumen-astro'
+import { Badge, Breadcrumb, Callout, Code, Icon, Link, Pagination, Separator, Tabs } from '@santi020k/lumen-astro'
 import { lumenComponentBehavior, lumenStylingContracts } from '@santi020k/lumen-core'
 import { chartGuides, getChartGuide } from '../data/chart-guides'
 import { componentExampleVariants } from '../data/component-example-variants'
@@ -280,14 +280,14 @@ undefined}
         </>
       ))}
       {component.adapterNotes && (
-        <Note label="Framework differences">
+        <Callout label="Framework differences">
           {component.adapterNotes.map(note => (
             <p>
               <Link href={`/docs/frameworks/${note.framework.toLowerCase()}`}>{note.framework}</Link>
               {`: ${note.text}`}
             </p>
           ))}
-        </Note>
+        </Callout>
       )}
     </section>
 

@@ -39,6 +39,7 @@ import {
   ContextMenu,
   ContextNavigation,
   CopyButton,
+  // biome-ignore lint/suspicious/noDeprecatedImports: Direction keeps its coverage for the rest of Lumen 7.
   Direction,
   Drawer,
   Empty,
@@ -56,6 +57,7 @@ import {
   Label,
   LineChart,
   Link,
+  // biome-ignore lint/suspicious/noDeprecatedImports: Marker keeps its coverage for the rest of Lumen 7.
   Marker,
   Message,
   MessageScroller,

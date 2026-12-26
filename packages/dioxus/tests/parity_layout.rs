@@ -68,7 +68,7 @@ fn entity_mapping_keeps_named_entities() {
     assert_eq!(named_entities("&quot;"), "&quot;");
 }
 
-#[allow(clippy::too_many_lines)]
+#[allow(clippy::too_many_lines, deprecated)]
 fn cases() -> Vec<(&'static str, Element)> {
     vec![
         (

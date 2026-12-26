@@ -1,5 +1,5 @@
 ---
-import { Badge, Card, FormattedDate, Icon, Link, Marker, TextRoll } from '@santi020k/lumen-astro'
+import { Badge, Card, FormattedDate, Icon, Link, TextRoll } from '@santi020k/lumen-astro'
 
 import { type BlogPostMetadata, formatBlogDate, getBlogPostHref } from '../data/blog'
 import BlogCover from './BlogCover.astro'
@@ -40,7 +40,7 @@ const Heading = featured ? 'h2' : 'h3'
   />
   <div class="blog-card__body">
     <p class="blog-card__meta">
-      {featured && <Marker variant="success">Latest post</Marker>}
+      {featured && <Badge dot variant="success">Latest post</Badge>}
       {post.draft && <Badge variant="secondary">Draft</Badge>}
       <Badge variant="outline">{post.tags[0]}</Badge>
       <span>{post.readingTime}</span>

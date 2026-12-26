@@ -1,5 +1,5 @@
 ---
-import { Badge, ButtonLink, Card, Icon, Marker } from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, Card, Icon } from '@santi020k/lumen-astro'
 
 import { guideDestinations } from '../../data/guides'
 import BaseLayout from '../../layouts/BaseLayout.astro'
@@ -24,7 +24,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
         </ButtonLink>
       </div>
       <Card class="guides-hero__path" glass="subtle">
-        <Marker variant="success">Recommended first</Marker>
+        <Badge dot variant="success">Recommended first</Badge>
         <h2>Evaluate Lumen on one representative screen.</h2>
         <p>Forms, feedback, layout, tokens, and keyboard behavior in one bounded exercise.</p>
         <ButtonLink href="/guides/ship-a-settings-screen" showArrow>

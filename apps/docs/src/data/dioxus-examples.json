@@ -112,7 +112,7 @@
     "group": "content"
   },
   "FloatingBadge": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        span { style: \"position: relative; display: inline-flex;\",\n            Avatar { fallback: \"SM\" }\n            FloatingBadge { \"3\" }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        span { style: \"position: relative; display: inline-flex;\",\n            Avatar { fallback: \"SM\" }\n            FloatingBadge { placement: FloatingBadgePlacement::TopEnd, \"3\" }\n        }\n    }\n}",
     "group": "content"
   },
   "FormattedDate": {
@@ -836,7 +836,7 @@
     "group": "navigation"
   },
   "Callout": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Callout {\n            strong { \"Heads up. \" }\n            \"Billing moves to the new plan on the first of next month.\"\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Callout { label: \"Heads up\",\n            \"Billing moves to the new plan on the first of next month.\"\n        }\n    }\n}",
     "group": "overlays"
   },
   "Empty": {

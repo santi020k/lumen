@@ -66,6 +66,13 @@ describe('@santi020k/lumen-elements primitives', () => {
     )
   })
 
+  it('pins a floating badge only when it has a placement', () => {
+    expect(classesOf(connect('lumen-floating-badge'))).toEqual(['ui-floating-badge'])
+    expect(classesOf(connect('lumen-floating-badge', { placement: 'top-end' }))).toEqual(
+      ['ui-floating-badge', 'ui-floating-badge--top-end'].sort()
+    )
+  })
+
   it('omits marker modifier for the default variant', () => {
     expect(classesOf(connect('lumen-marker'))).toEqual(['ui-marker'])
     expect(classesOf(connect('lumen-marker', { variant: 'success' }))).toEqual(

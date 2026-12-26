@@ -4491,10 +4491,12 @@ export const Item = ({ as = 'div', className, glass = false, ...props }: ItemPro
     ...props
   })
 
+/** @deprecated Use `BadgeProps` with `Badge`. */
 export interface MarkerProps extends ComponentPropsWithoutRef<'span'> {
   variant?: MarkerVariant
 }
 
+/** @deprecated Use `Badge` with `dot`, or `StatusDot` beside plain text. */
 export const Marker = ({ className, variant = 'default', ...props }: MarkerProps) => (
   <span
     className={composeClassName('ui-marker', variantClass('ui-marker', variant), className)}
@@ -7275,9 +7277,21 @@ export const BackToTop = ({
   )
 }
 
-export type CalloutProps = ComponentPropsWithoutRef<'aside'>
-export const Callout = ({ className, ...props }: CalloutProps) => (
-  <aside className={composeClassName('ui-callout', className)} {...props} />
+export interface CalloutProps extends ComponentPropsWithoutRef<'aside'> {
+  /** Adds an emphasized label above the content. */
+  label?: string
+}
+export const Callout = ({ children, className, label, ...props }: CalloutProps) => (
+  <aside className={composeClassName('ui-callout', className)} {...props}>
+    {label ? (
+      <>
+        <p className="ui-callout__label">{label}</p>
+        <div className="ui-callout__content">{children}</div>
+      </>
+    ) : (
+      children
+    )}
+  </aside>
 )
 
 export type EyebrowProps = ComponentPropsWithoutRef<'p'>
@@ -7285,9 +7299,16 @@ export const Eyebrow = ({ className, ...props }: EyebrowProps) => (
   <p className={composeClassName('ui-eyebrow', className)} {...props} />
 )
 
-export type FloatingBadgeProps = ComponentPropsWithoutRef<'span'>
-export const FloatingBadge = ({ className, ...props }: FloatingBadgeProps) => (
-  <span className={composeClassName('ui-floating-badge', className)} {...props} />
+export interface FloatingBadgeProps extends ComponentPropsWithoutRef<'span'> {
+  /** Pins the badge over a corner of its nearest positioned ancestor. Omit it to place the badge yourself. */
+  placement?: 'bottom-end' | 'bottom-start' | 'top-end' | 'top-start'
+}
+export const FloatingBadge = ({ className, placement, ...props }: FloatingBadgeProps) => (
+  <span
+    className={composeClassName('ui-floating-badge', placement && `ui-floating-badge--${placement}`, className)}
+    data-placement={placement}
+    {...props}
+  />
 )
 
 export type FormattedDateProps = ComponentPropsWithoutRef<'time'>
@@ -7935,10 +7956,12 @@ export const StatTrend = ({ className, tone = 'neutral', ...props }: StatTrendPr
   />
 )
 
+/** @deprecated Use `CalloutProps` with `Callout`. */
 export interface NoteProps extends ComponentPropsWithoutRef<'div'> {
   label?: string
   borderPosition?: 'left' | 'right' | 'none'
 }
+/** @deprecated Use `Callout`, which takes the same `label`. */
 export const Note = ({ className, label, borderPosition = 'left', children, ...props }: NoteProps) => (
   <div className={composeClassName('ui-note', `ui-note--border-${borderPosition}`, className)} {...props}>
     {label && <p className="ui-note__label">{label}</p>}
@@ -8073,7 +8096,9 @@ export const Backdrop = ({
   </div>
 )
 
+/** @deprecated Compose `Image` with `Badge` for the facts around it. */
 export type AnimatedPortraitProps = ComponentPropsWithoutRef<'div'>
+/** @deprecated Compose `Image` with `Badge` for the facts around it. */
 export const AnimatedPortrait = ({ className, ...props }: AnimatedPortraitProps) => (
   <div
     className={composeClassName(
@@ -10203,12 +10228,14 @@ export const Watermark = ({
   )
 }
 
+/** @deprecated Use `position: sticky` with an inset in your own CSS. */
 export interface AffixProps extends ComponentPropsWithoutRef<'div'> {
   offset?: number
   offsetBottom?: number
   offsetTop?: number
   position?: 'bottom' | 'top'
 }
+/** @deprecated Use `position: sticky` with an inset in your own CSS. */
 export const Affix = ({
   className,
   offset = 0,

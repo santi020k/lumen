@@ -1,6 +1,6 @@
 ---
 import { lumenRegistry } from '@santi020k/lumen/registry'
-import { Badge, Breadcrumb, Card, Link, Note, Table } from '@santi020k/lumen-astro'
+import { Badge, Breadcrumb, Callout, Card, Link, Table } from '@santi020k/lumen-astro'
 
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
@@ -81,7 +81,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
       </Fragment>
     </DocsPageHero>
 
-    <Note>
+    <Callout>
       <p>
         The installation examples follow the release manifest. Check crates.io for the matching version.
         In v7, <code>LUMEN_CSS</code> uses system fonts by default. Enable the{' '}
@@ -91,7 +91,7 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
         For localized sites, review the{' '}
         <Link href="/docs/migrations/v6-to-v7#dioxus-language-routes">language route changes</Link>.
       </p>
-    </Note>
+    </Callout>
 
     <section class="docs-section space-y-4" aria-labelledby="install-title">
       <div class="docs-section-heading">
@@ -298,12 +298,12 @@ const crateMajor = dioxusCrate.requirement.split('.')[0]
           </Card>
         ))}
       </dl>
-      <Note>
+      <Callout>
         <p>
           The <Link href="https://github.com/santi020k/lumen/tree/main/packages/dioxus">crate README</Link>{' '}
           tracks the current Blitz gaps as Dioxus Native support grows.
         </p>
-      </Note>
+      </Callout>
     </section>
 
     <section class="docs-section mt-10 space-y-4" aria-labelledby="examples-title">

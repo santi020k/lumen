@@ -1663,3 +1663,58 @@ describe('Lumen 7 moved React Native imports', () => {
     expect(rules).not.toContain('moved-react-native-export')
   })
 })
+
+describe('components deprecated in Lumen 7.1', () => {
+  const inspectFile = async (name: string, source: string): Promise<LumenDiagnosticFinding[]> => {
+    const root = await mkdtemp(join(tmpdir(), 'lumen-doctor-deprecated-components-'))
+
+    try {
+      await writeFile(join(root, 'package.json'), '{"name":"site"}\n')
+      await writeFile(join(root, name), source)
+
+      const report = await inspectLumenIntegration(root)
+
+      return report.findings.filter(item => item.rule === 'deprecated-component')
+    } finally {
+      await rm(root, { force: true, recursive: true })
+    }
+  }
+
+  it.each([
+    ['@santi020k/lumen-astro', 'Marker', 'StatusDot'],
+    ['@santi020k/lumen-react', 'Note', 'Callout'],
+    ['@santi020k/lumen-react', 'AffixProps', 'position: sticky'],
+    ['@santi020k/lumen-react/server', 'Direction', 'dir attribute'],
+    ['@santi020k/lumen-elements', 'LumenAnimatedPortraitElement', 'Image with Badge'],
+    ['@santi020k/lumen-elements/components/foundations', 'LumenDirectionElement', 'dir attribute']
+  ])('suggests a replacement for an aliased %s %s import without failing the check', async (moduleName, name, hint) => {
+    const findings = await inspectFile('page.ts', `import { ${name} as Old } from '${moduleName}'\n`)
+
+    expect(findings).toHaveLength(1)
+    expect(findings[0]?.severity).toBe('advisory')
+    expect(findings[0]?.message).toContain('still works')
+    expect(findings[0]?.remediation).toContain(hint)
+  })
+
+  it('finds the direct Astro import, the element and the stylesheet', async () => {
+    const astro = "---\nimport Aside from '@santi020k/lumen-astro/components/Note.astro'\n---\n<Aside />\n"
+
+    expect(await inspectFile('page.astro', astro)).toHaveLength(1)
+    expect(await inspectFile('page.html', '<lumen-affix offset="8"></lumen-affix>')).toHaveLength(1)
+    expect(await inspectFile('app.css', "@import '@santi020k/lumen-react/styles/components/marker.css';")).toHaveLength(
+      1
+    )
+  })
+
+  it('leaves the replacements, other elements and other libraries alone', async () => {
+    const source = [
+      "import { Badge, Callout, StatusDot } from '@santi020k/lumen-react'",
+      "import { Marker } from 'react-map-gl'",
+      "import { Direction } from './compass'",
+      'export const view = <lumen-note-card />',
+      ''
+    ].join('\n')
+
+    expect(await inspectFile('page.tsx', source)).toEqual([])
+  })
+})

@@ -666,6 +666,7 @@ pub struct AffixProps {
 }
 
 /// Keeps content stuck to an edge while its scroll container moves, with `position: sticky`.
+#[deprecated(since = "7.1.0", note = "use `position: sticky` in your own CSS")]
 #[component]
 pub fn Affix(props: AffixProps) -> Element {
     let position = props.position.unwrap_or(if props.offset_bottom.is_some() {
