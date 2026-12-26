@@ -3896,20 +3896,37 @@ public final class com/santi020k/lumen/PrimitivesKt {
 }
 
 public final class com/santi020k/lumen/R$string {
+	public static field lumen_approve I
+	public static field lumen_assistant I
+	public static field lumen_bad_response I
 	public static field lumen_cancel I
 	public static field lumen_clear_search I
 	public static field lumen_close I
+	public static field lumen_close_tour I
+	public static field lumen_collapsed I
 	public static field lumen_confirm I
+	public static field lumen_copied I
 	public static field lumen_copy I
+	public static field lumen_copy_failed I
 	public static field lumen_dismiss I
 	public static field lumen_done I
 	public static field lumen_edit I
+	public static field lumen_expanded I
+	public static field lumen_finish I
+	public static field lumen_good_response I
+	public static field lumen_invalid_tour_step I
 	public static field lumen_invalid_value I
 	public static field lumen_loading I
+	public static field lumen_loading_tour I
+	public static field lumen_message I
+	public static field lumen_message_actions I
 	public static field lumen_next I
 	public static field lumen_no_results I
+	public static field lumen_no_tour_steps I
 	public static field lumen_previous I
+	public static field lumen_primary_navigation I
 	public static field lumen_progress I
+	public static field lumen_reject I
 	public static field lumen_remove I
 	public static field lumen_retry I
 	public static field lumen_save I
@@ -3917,8 +3934,13 @@ public final class com/santi020k/lumen/R$string {
 	public static field lumen_search I
 	public static field lumen_search_unavailable I
 	public static field lumen_searching I
+	public static field lumen_send I
 	public static field lumen_share I
+	public static field lumen_stop I
+	public static field lumen_suggested_prompts I
+	public static field lumen_target_unavailable I
 	public static field lumen_today I
+	public static field lumen_tour_step_unavailable I
 }
 
 public final class com/santi020k/lumen/RangeSliderComponentsKt {

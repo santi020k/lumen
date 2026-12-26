@@ -9638,30 +9638,6 @@ export const componentDocs: ComponentDoc[] = (
       '<Field><Label for="email">Email</Label><Input id="email" type="email" /></Field>'
     ],
     [
-      'FieldGroup',
-      'Forms',
-      'Joins related fields, such as card number, expiry and code, in one frame.',
-      '<FieldGroup legend="Card details"><Field><Label for="card-number">Card number</Label><Input id="card-number" name="number" /></Field><Field span="half"><Label for="card-expiry">Expiry</Label><Input id="card-expiry" name="expiry" /></Field><Field span="half"><Label for="card-code">Code</Label><Input id="card-code" name="code" /></Field></FieldGroup>'
-    ],
-    [
-      'FormSection',
-      'Forms',
-      'Titles a part of a form and sets its description beside the fields when there is room.',
-      '<FormSection title="Profile" description="People see this on your public page."><Field><Label for="display-name">Display name</Label><Input id="display-name" name="name" /></Field></FormSection>'
-    ],
-    [
-      'FormActions',
-      'Forms',
-      'Closes a form with its buttons and an optional announced status, and can stick to the viewport.',
-      '<FormActions status="Unsaved changes"><Button type="reset" variant="ghost">Discard</Button><Button type="submit">Save changes</Button></FormActions>'
-    ],
-    [
-      'ChoiceList',
-      'Forms',
-      'Shows checkbox or radio cards as rows in one frame under a shared question.',
-      '<ChoiceList legend="Delivery"><RadioCard name="delivery" value="standard" label="Standard" description="Arrives in 3 to 5 days." /><RadioCard name="delivery" value="express" label="Express" description="Arrives tomorrow." /></ChoiceList>'
-    ],
-    [
       'FieldError',
       'Forms',
       'Displays an error connected to a form control.',
@@ -10329,6 +10305,30 @@ export const componentDocs: ComponentDoc[] = (
       'Actions',
       'Pauses every Lumen animation on the page and remembers the choice.',
       '<MotionToggle />'
+    ],
+    [
+      'ChoiceList',
+      'Forms',
+      'Shows checkbox or radio cards as rows in one frame under a shared question.',
+      '<ChoiceList legend="Delivery"><RadioCard name="delivery" value="standard" label="Standard" description="Arrives in 3 to 5 days." /><RadioCard name="delivery" value="express" label="Express" description="Arrives tomorrow." /></ChoiceList>'
+    ],
+    [
+      'FieldGroup',
+      'Forms',
+      'Joins related fields, such as card number, expiry and code, in one frame.',
+      '<FieldGroup legend="Card details"><Field><Label for="card-number">Card number</Label><Input id="card-number" name="number" /></Field><Field span="half"><Label for="card-expiry">Expiry</Label><Input id="card-expiry" name="expiry" /></Field><Field span="half"><Label for="card-code">Code</Label><Input id="card-code" name="code" /></Field></FieldGroup>'
+    ],
+    [
+      'FormActions',
+      'Forms',
+      'Closes a form with its buttons and an optional announced status, and can stick to the viewport.',
+      '<FormActions status="Unsaved changes"><Button type="reset" variant="ghost">Discard</Button><Button type="submit">Save changes</Button></FormActions>'
+    ],
+    [
+      'FormSection',
+      'Forms',
+      'Titles a part of a form and sets its description beside the fields when there is room.',
+      '<FormSection title="Profile" description="People see this on your public page."><Field><Label for="display-name">Display name</Label><Input id="display-name" name="name" /></Field></FormSection>'
     ],
     [
       'AnimatedNumber',

@@ -45,29 +45,36 @@ export function SentenceForm({ action, children, errors = {}, values = {} }: Sen
           required
         />{' '}
         and I'd like help with{' '}
-        <NativeSelect
-          aria-label="Project type"
-          defaultValue={values.project ?? 'website'}
-          name="project"
-          options={projects}
-        />
-        .
+        <span className="lumen-sentence-form__blank">
+          <NativeSelect
+            aria-label="Project type"
+            defaultValue={values.project ?? 'website'}
+            name="project"
+            options={projects}
+          />
+          .
+        </span>
       </p>
       <p>
-        I'd like to start by <Input aria-label="Start date" defaultValue={values.start} name="start" type="date" />. You
-        can reach me at{' '}
-        <Input
-          aria-describedby={errors.email ? `${id}-email-error` : undefined}
-          aria-invalid={errors.email ? true : undefined}
-          aria-label="Your email"
-          autoComplete="email"
-          defaultValue={values.email}
-          name="email"
-          placeholder="name@example.com"
-          required
-          type="email"
-        />
-        .
+        I'd like to start by{' '}
+        <span className="lumen-sentence-form__blank">
+          <Input aria-label="Start date" defaultValue={values.start} name="start" type="date" />.
+        </span>{' '}
+        You can reach me at{' '}
+        <span className="lumen-sentence-form__blank">
+          <Input
+            aria-describedby={errors.email ? `${id}-email-error` : undefined}
+            aria-invalid={errors.email ? true : undefined}
+            aria-label="Your email"
+            autoComplete="email"
+            defaultValue={values.email}
+            name="email"
+            placeholder="name@example.com"
+            required
+            type="email"
+          />
+          .
+        </span>
       </p>
       {errors.name && <FieldError id={`${id}-name-error`} message={errors.name} />}
       {errors.email && <FieldError id={`${id}-email-error`} message={errors.email} />}

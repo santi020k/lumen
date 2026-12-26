@@ -955,8 +955,7 @@ export const lumenRegistry = {
     },
     {
       name: 'question-form',
-      description:
-        'A form that asks one question at a time, with progress, Back and Next, and every question visible without JavaScript',
+      description: 'A form that asks one question at a time, with progress and Back and Next buttons',
       type: 'recipe',
       components: ['Button', 'ChoiceList', 'Form', 'Input', 'Progress', 'RadioCard', 'Textarea'],
       files: ['docs/form-recipes.md'],
@@ -4197,6 +4196,38 @@ export const lumenRegistry = {
       dependencies: ['styles', 'runtime']
     },
     {
+      name: 'ChoiceList',
+      type: 'component',
+      description: 'Shows checkbox or radio cards as rows in one frame under a shared question.',
+      category: 'Forms',
+      files: ['packages/astro/components/ChoiceList.astro', 'packages/astro/styles/lumen.css'],
+      dependencies: ['CheckboxCard', 'RadioCard', 'styles']
+    },
+    {
+      name: 'FieldGroup',
+      type: 'component',
+      description: 'Joins related fields, such as card number, expiry and code, in one frame.',
+      category: 'Forms',
+      files: ['packages/astro/components/FieldGroup.astro', 'packages/astro/styles/lumen.css'],
+      dependencies: ['Field', 'styles']
+    },
+    {
+      name: 'FormActions',
+      type: 'component',
+      description: 'Closes a form with its buttons and an optional announced status, and can stick to the viewport.',
+      category: 'Forms',
+      files: ['packages/astro/components/FormActions.astro', 'packages/astro/styles/lumen.css'],
+      dependencies: ['Button', 'styles']
+    },
+    {
+      name: 'FormSection',
+      type: 'component',
+      description: 'Titles a part of a form and sets its description beside the fields when there is room.',
+      category: 'Forms',
+      files: ['packages/astro/components/FormSection.astro', 'packages/astro/styles/lumen.css'],
+      dependencies: ['Field', 'styles']
+    },
+    {
       name: 'AnimatedNumber',
       type: 'component',
       category: 'Data display',
@@ -5355,38 +5386,6 @@ export const lumenRegistry = {
         'packages/astro/styles/lumen.css'
       ],
       dependencies: ['styles']
-    },
-    {
-      name: 'ChoiceList',
-      type: 'component',
-      description: 'Shows checkbox or radio cards as rows in one frame under a shared question.',
-      category: 'Forms',
-      files: ['packages/astro/components/ChoiceList.astro', 'packages/astro/styles/lumen.css'],
-      dependencies: ['CheckboxCard', 'RadioCard', 'styles']
-    },
-    {
-      name: 'FieldGroup',
-      type: 'component',
-      description: 'Joins related fields, such as card number, expiry and code, in one frame.',
-      category: 'Forms',
-      files: ['packages/astro/components/FieldGroup.astro', 'packages/astro/styles/lumen.css'],
-      dependencies: ['Field', 'styles']
-    },
-    {
-      name: 'FormActions',
-      type: 'component',
-      description: 'Closes a form with its buttons and an optional announced status, and can stick to the viewport.',
-      category: 'Forms',
-      files: ['packages/astro/components/FormActions.astro', 'packages/astro/styles/lumen.css'],
-      dependencies: ['Button', 'styles']
-    },
-    {
-      name: 'FormSection',
-      type: 'component',
-      description: 'Titles a part of a form and sets its description beside the fields when there is room.',
-      category: 'Forms',
-      files: ['packages/astro/components/FormSection.astro', 'packages/astro/styles/lumen.css'],
-      dependencies: ['Field', 'styles']
     }
   ]
 } as const satisfies LumenRegistry

@@ -531,6 +531,15 @@ const elementsHeader = `<script type="module">
   defineLumenElements()
 </script>`
 
+const elementsRegistration = (registrations?: string[]): string =>
+  registrations
+    ? `<script type="module">
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements([${registrations.map(name => `'${name}'`).join(', ')}])
+</script>`
+    : elementsHeader
+
 const elementsTagName = (name: string): string => {
   if (name === 'Form') return 'form'
 
@@ -635,15 +644,7 @@ const toElementsSnippet = (body: string, registrations?: string[]): string => {
     return { end: tag.end, text: cell.text }
   })
 
-  const header = registrations
-    ? `<script type="module">
-  import { defineLumenElements } from '@santi020k/lumen-elements/define'
-
-  defineLumenElements([${registrations.map(name => `'${name}'`).join(', ')}])
-</script>`
-    : elementsHeader
-
-  return `${header}\n\n${output}\n`
+  return `${elementsRegistration(registrations)}\n\n${output}\n`
 }
 
 const elementsDataCharts = new Set([
@@ -2279,7 +2280,7 @@ const elementsOverrides: Record<string, string> = {
   ]
 </script>
 `,
-  DotChart: `${elementsHeader}
+  DotChart: `${elementsRegistration(['DotChart', 'Button'])}
 
 <lumen-dot-chart color-by="reply" group-by="city" id="replies" label="Replies to the invitation"></lumen-dot-chart>
 <lumen-button id="group-by-reply">By reply</lumen-button>

@@ -28,7 +28,7 @@ const projects = [
   method="post"
 >
   <p>
-    Hi, I'm
+    Hi, I'm{' '}
     <Input
       aria-describedby={errors.name ? `${id}-name-error` : undefined}
       aria-invalid={errors.name ? 'true' : undefined}
@@ -38,28 +38,35 @@ const projects = [
       placeholder="your name"
       required
       value={values.name}
-    />
-    and I'd like help with
-    <NativeSelect aria-label="Project type" name="project">
-      {projects.map(({ label, value }) => (
-        <option selected={value === values.project} value={value}>{label}</option>
-      ))}
-    </NativeSelect>.
+    />{' '}
+    and I'd like help with{' '}
+    <span class="lumen-sentence-form__blank">
+      <NativeSelect aria-label="Project type" name="project">
+        {projects.map(({ label, value }) => (
+          <option selected={value === values.project} value={value}>{label}</option>
+        ))}
+      </NativeSelect>.
+    </span>
   </p>
   <p>
-    I'd like to start by
-    <Input aria-label="Start date" name="start" type="date" value={values.start} />. You can reach me at
-    <Input
-      aria-describedby={errors.email ? `${id}-email-error` : undefined}
-      aria-invalid={errors.email ? 'true' : undefined}
-      aria-label="Your email"
-      autocomplete="email"
-      name="email"
-      placeholder="name@example.com"
-      required
-      type="email"
-      value={values.email}
-    />.
+    I'd like to start by{' '}
+    <span class="lumen-sentence-form__blank">
+      <Input aria-label="Start date" name="start" type="date" value={values.start} />.
+    </span>{' '}
+    You can reach me at{' '}
+    <span class="lumen-sentence-form__blank">
+      <Input
+        aria-describedby={errors.email ? `${id}-email-error` : undefined}
+        aria-invalid={errors.email ? 'true' : undefined}
+        aria-label="Your email"
+        autocomplete="email"
+        name="email"
+        placeholder="name@example.com"
+        required
+        type="email"
+        value={values.email}
+      />.
+    </span>
   </p>
   {errors.name && <FieldError id={`${id}-name-error`} message={errors.name} />}
   {errors.email && <FieldError id={`${id}-email-error`} message={errors.email} />}
