@@ -119,17 +119,20 @@ person. See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#se
 
 - **P1: Finish the 7.1 dots.** `DotVeil`, which covers a spoiler, a Wi-Fi code or an answer with
   loose dots until someone asks for it, and dots that move along a `WorldMap` route.
-- **P1: Finish the 7.1 docs assets.** Build the docs to refresh the social images, and record visual
-  baselines for the six new component pages.
+- **P1: Finish the 7.1 docs assets.** Build the docs to add the social image and the catalog
+  thumbnail of `SeatMap`, and record visual baselines for the six new component pages.
 - **P1: Measure the dots on phones.** Record frame times for `DotField density="high"`, a
   full-width `DotSurface` and an assembling map on a mid-range Android phone and an older iPhone.
   Lower the dot limits if a frame takes longer than 8 ms.
 - **P1: Check the status announcements.** With VoiceOver, NVDA and TalkBack, confirm that a
   `DotSurface` says each `label` once and that its pending content can't be reached.
+- **P1: Check `SeatMap` on devices.** Choose, refuse and reset seats with VoiceOver, NVDA and
+  TalkBack, in Firefox, on a phone, and in the Dioxus desktop and Native galleries. So far it was
+  tested in Chromium and WebKit, and the Dioxus port only in headless tests.
 - **P2: Migrate the first consumers.** Two sibling sites stretch `Particles` behind a hero with
   classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
-- **P2: Figma designs.** Add `DotField`, `DotSurface`, `DotStatus`, `DotShape` and `MotionToggle`
-  to the Lumen UI Library, record their keys and mark the Particles asset as deprecated.
+- **P2: Figma designs.** Add `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle` and
+  `SeatMap` to the Lumen UI Library, record their keys and mark the Particles asset as deprecated.
 - **P2: More dot components.** `DotProgress` for a known share, `DotImage` for a photo that resolves
   from dots, and `DotChart` for unit charts beyond the places that `SeatMap capacity` draws. Each
   needs a consumer that would use it, under the
