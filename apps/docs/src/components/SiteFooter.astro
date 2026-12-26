@@ -1,5 +1,5 @@
 ---
-import { ButtonLink, Icon, Link, Separator, SiteFooter, SiteFooterGroup } from '@santi020k/lumen-astro'
+import { ButtonLink, Icon, Link, MotionToggle, Separator, SiteFooter, SiteFooterGroup } from '@santi020k/lumen-astro'
 
 import LumenLogo from './LumenLogo.astro'
 
@@ -141,6 +141,7 @@ const primaryAction = getPrimaryAction(currentPath)
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
         <span>Accessible by default</span>
+        <MotionToggle title="Pause motion" />
       </div>
     </SiteFooter>
   </div>

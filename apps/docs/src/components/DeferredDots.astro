@@ -1,0 +1,41 @@
+---
+interface Props {
+  /** Repeats the dots for readers without JavaScript. Leave it out when still content is already there. */
+  fallback?: boolean
+  /** How far from the screen the dots start to load, as an observer margin. */
+  margin?: string
+}
+
+const { fallback = false, margin = '400px' } = Astro.props
+---
+
+{/* Holds dot components back until their parent is near the screen, so the page doesn't load the
+    drawing code first. A sibling marked data-dots-still shows until then. */}
+<template data-deferred-dots={margin}><slot /></template>
+{fallback && <noscript class="deferred-dots-fallback"><slot /></noscript>}
+
+<script>
+  import { watchDeferredDots } from '../lib/deferred-dots'
+
+  let stop: (() => void) | undefined
+
+  const watch = (): void => {
+    stop?.()
+
+    stop = watchDeferredDots(document)
+  }
+
+  watch()
+
+  document.addEventListener('astro:page-load', watch)
+</script>
+
+<style>
+  /* Without scripts this element would take a cell of its parent's grid. With scripts it has to stay
+     hidden, or its markup shows as text. Astro doesn't scope noscript elements, so it's global. */
+  @media (scripting: none) {
+    :global(.deferred-dots-fallback) {
+      display: contents;
+    }
+  }
+</style>

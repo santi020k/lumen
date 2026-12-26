@@ -1,5 +1,5 @@
 ---
-import { Badge, Button, ButtonLink, Card, Icon, Image, Spinner } from '@santi020k/lumen-astro'
+import { Badge, Button, ButtonLink, Card, DotSurface, Icon, Image } from '@santi020k/lumen-astro'
 
 import { getNativeComponentCapture } from '../data/native-component-captures'
 import type { NativeComponentDoc, NativePlatformId } from '../data/native-components'
@@ -62,7 +62,16 @@ const poster = resolvePoster()
         </div>
       ) :
 (
-        <div class="native-live-preview__screen" data-native-live-preview="poster">
+        <DotSurface
+          aria-label={labels.frameTitle}
+          class="native-live-preview__screen"
+          data-loaded-label={labels.loadedLabel}
+          data-loading-label={labels.loadingLabel}
+          data-native-live-preview="poster"
+          role="group"
+          status="ready"
+          tabindex="-1"
+        >
           <div class="native-live-preview__poster" data-native-live-preview-poster>
             <div class="native-live-preview__media">
               {poster ?
@@ -102,10 +111,6 @@ const poster = resolvePoster()
               </Button>
             </div>
           </div>
-          <span aria-hidden="true" class="native-live-preview__loading">
-            <Spinner />
-            <span>Loading interactive preview</span>
-          </span>
           <template data-native-live-preview-frame>
             <iframe
               allow="clipboard-read; clipboard-write"
@@ -114,7 +119,10 @@ const poster = resolvePoster()
               title={labels.frameTitle}
             ></iframe>
           </template>
-        </div>
+        </DotSurface>
+      )}
+      {!autoload && (
+        <span aria-hidden="true" class="native-live-preview__loading">Loading interactive preview</span>
       )}
     </div>
   </Card>
@@ -137,6 +145,7 @@ const poster = resolvePoster()
   }
 
   .native-live-preview__canvas {
+    position: relative;
     display: grid;
     place-items: center;
     min-height: 38rem;
@@ -147,7 +156,7 @@ const poster = resolvePoster()
   }
 
   /* The poster and the iframe share this box, so loading the preview never shifts the layout. */
-  .native-live-preview__screen {
+  :global(.native-live-preview__screen) {
     position: relative;
     overflow: hidden;
     width: min(100%, 30rem);
@@ -158,7 +167,12 @@ const poster = resolvePoster()
     box-shadow: 0 1.5rem 4rem hsl(var(--docs-shadow-color) / 0.16);
   }
 
-  .native-live-preview__screen > :global(iframe) {
+  :global(.native-live-preview__screen > [data-slot="dot-surface-content"]) {
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  :global(.native-live-preview__screen iframe) {
     display: block;
     width: 100%;
     height: 100%;
@@ -168,7 +182,7 @@ const poster = resolvePoster()
   }
 
   /* The screen clips overflow, so draw the focus ring inside the iframe instead of around it. */
-  .native-live-preview__screen > :global(iframe:focus-visible) {
+  :global(.native-live-preview__screen iframe:focus-visible) {
     outline: 2px solid hsl(var(--brand));
     outline-offset: -2px;
   }
@@ -246,25 +260,26 @@ const poster = resolvePoster()
     font-weight: 700;
   }
 
-  /* Covers the iframe's blank document until the Expo web build has loaded. */
+  /* Says in words what the loose dots show. It sits outside the surface, which hides its content. */
   .native-live-preview__loading {
     position: absolute;
     z-index: 1;
-    inset: 0;
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 0.75rem;
+    inset: auto auto 3rem 50%;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-sm);
     background: hsl(var(--canvas));
     color: hsl(var(--ink-soft));
     font-size: 0.8rem;
     font-weight: 700;
     opacity: 0;
     pointer-events: none;
+    translate: -50% 0;
     visibility: hidden;
+    white-space: nowrap;
   }
 
-  [data-native-live-preview='loading'] > .native-live-preview__loading {
+  :global([data-native-live-preview='loading']) + .native-live-preview__loading {
     opacity: 1;
     visibility: visible;
   }
@@ -283,7 +298,7 @@ const poster = resolvePoster()
       padding: 0.5rem;
     }
 
-    .native-live-preview__screen {
+    :global(.native-live-preview__screen) {
       height: 38rem;
       border-radius: 1rem;
     }

@@ -28,6 +28,17 @@ const focusNextIcon = (grid: HTMLElement, index: number): void => {
   if (next instanceof HTMLButtonElement) next.focus({ preventScroll: true })
 }
 
+type IconActivity = 'error' | 'pending' | 'success'
+
+/** Shows the dots beside the status text while a request or a copy has something to report. */
+const showActivity = (indicator: HTMLElement | null, activity: IconActivity | undefined): void => {
+  if (!indicator) return
+
+  indicator.hidden = activity === undefined
+
+  if (activity) indicator.dataset.status = activity
+}
+
 export const setupIconCatalogs = (): void => {
   for (const catalog of document.querySelectorAll<HTMLElement>('[data-icon-catalog]')) {
     if (catalog.dataset.iconCatalogReady === 'true') continue
@@ -35,6 +46,7 @@ export const setupIconCatalogs = (): void => {
     const grid = catalog.querySelector<HTMLElement>('[data-icon-grid]')
     const search = catalog.querySelector<HTMLInputElement>('[data-icon-search]')
     const status = catalog.querySelector<HTMLElement>('[data-icon-status]')
+    const activity = catalog.querySelector<HTMLElement>('[data-icon-activity]')
     const empty = catalog.querySelector<HTMLElement>('[data-icon-empty]')
     const more = catalog.querySelector<HTMLButtonElement>('[data-icon-more]')
     const template = catalog.querySelector<HTMLTemplateElement>('[data-icon-template]')
@@ -49,6 +61,7 @@ export const setupIconCatalogs = (): void => {
     more.hidden = false
 
     let pending: Promise<IconEntry[]> | undefined
+    let isLoaded = false
     let visible = iconPageSize
     let revision = 0
 
@@ -72,10 +85,13 @@ export const setupIconCatalogs = (): void => {
 
     const update = async (append: boolean): Promise<void> => {
       const current = ++revision
+      const isRequest = !isLoaded
 
       visible = append ? visible + iconPageSize : iconPageSize
 
       status.textContent = 'Loading icons…'
+
+      showActivity(activity, isRequest ? 'pending' : undefined)
 
       more.disabled = true
 
@@ -83,6 +99,8 @@ export const setupIconCatalogs = (): void => {
 
       try {
         const entries = await load()
+
+        isLoaded = true
 
         if (!isCurrent()) return
 
@@ -95,6 +113,8 @@ export const setupIconCatalogs = (): void => {
 
         status.textContent = `Showing ${Math.min(visible, matches.length)} of ${matches.length} icons${search.value.trim() ? ` matching “${search.value.trim()}”` : ''}`
 
+        showActivity(activity, isRequest ? 'success' : undefined)
+
         empty.hidden = matches.length !== 0
 
         more.hidden = visible >= matches.length
@@ -102,6 +122,8 @@ export const setupIconCatalogs = (): void => {
         if (append && hadMoreFocus) focusNextIcon(grid, firstNewIndex)
       } catch {
         if (!isCurrent()) return
+
+        showActivity(activity, 'error')
 
         status.textContent = 'Could not load icons. Try again, or browse all icon names below.'
 
@@ -141,11 +163,15 @@ export const setupIconCatalogs = (): void => {
 
         status.textContent = `Copied ${name}.`
 
+        showActivity(activity, 'success')
+
         window.setTimeout(() => {
           label.textContent = name
         }, 1000)
       } catch {
         status.textContent = `Could not copy. Icon name: ${name}`
+
+        showActivity(activity, 'error')
       }
     }
 

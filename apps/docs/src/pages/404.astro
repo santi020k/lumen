@@ -1,5 +1,5 @@
 ---
-import { ButtonLink, Card, Image } from '@santi020k/lumen-astro'
+import { ButtonLink, Card, DotShape, Image } from '@santi020k/lumen-astro'
 
 import luThinking from '../assets/lu/lu-thinking.webp'
 import BaseLayout from '../layouts/BaseLayout.astro'
@@ -13,10 +13,13 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 >
   <main class="not-found-page">
     <Card class="not-found-card" glass="subtle">
-      <span class="not-found-lu" aria-hidden="true">
-        <Image src={luThinking} alt="" width={320} height={352} fit="contain" radius="none" loading="eager" />
-      </span>
-      <p>404 · Page not found</p>
+      <div class="not-found-code">
+        <span class="not-found-lu" aria-hidden="true">
+          <Image src={luThinking} alt="" width={320} height={352} fit="contain" radius="none" loading="eager" />
+        </span>
+        <DotShape class="not-found-dots" text="404" />
+      </div>
+      <p>Page not found</p>
       <h1>This path has gone dark.</h1>
       <p>
         The page may have moved or the address may be incomplete. Search the documentation or
@@ -47,11 +50,23 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     text-align: center;
   }
 
-  /* Lu holds the only light on a lost path: a still thinking pose, decorative beside the heading. */
+  .not-found-code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.75rem, 3vw, 1.5rem);
+  }
+
+  /* Lu holds the only light on a lost path: a still thinking pose, decorative beside the code. */
   .not-found-lu {
     display: block;
-    width: clamp(7rem, 26vw, 10rem);
-    margin-inline: auto;
+    flex: none;
+    width: clamp(5rem, 20vw, 8rem);
+  }
+
+  :global(.not-found-dots.ui-dot-shape) {
+    font-size: clamp(5rem, 22vw, 9rem);
+    letter-spacing: 0;
   }
 
   .not-found-lu :global(img) {
@@ -60,7 +75,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     height: auto;
   }
 
-  .not-found-card > p:first-of-type {
+  .not-found-code + p {
     margin-top: 1.5rem;
     color: hsl(var(--brand));
     font-size: 0.78rem;
