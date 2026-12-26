@@ -413,11 +413,11 @@ packages, except for the ArkUI pilot. Keep an existing app on its major until it
 | React Hook Form composites | `@santi020k/lumen-react-hook-form` with Lumen React and `react-hook-form`   | `@santi020k/lumen-react-hook-form`           | Uses React styles                                |
 | Web Components             | `@santi020k/lumen-elements`                                                 | `@santi020k/lumen-elements/define`           | Foundation + component CSS, or full `styles.css` |
 | React Native / Expo        | `@santi020k/lumen-react-native react-native-svg`                            | `@santi020k/lumen-react-native`              | Not applicable                                   |
-| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen-swift`, pinned to `7.0.0` | `LumenUI`                                    | Not applicable                                   |
+| Apple / SwiftUI            | Swift Package `https://github.com/santi020k/lumen-swift`, pinned to `7.1.0` | `LumenUI`                                    | Not applicable                                   |
 | Apple widgets / WidgetKit  | Same Swift package, link `LumenWidgetUI` to the widget extension            | `LumenWidgetUI`                              | Not applicable                                   |
-| Android / Compose          | Maven Central `com.santi020k:lumen-compose:7.0.0`                           | `com.santi020k.lumen`                        | Not applicable                                   |
-| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:7.0.0`                      | `com.santi020k.lumen`                        | Not applicable                                   |
-| Rust / Dioxus              | crates.io `lumen-dioxus = "7.0"`                                            | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
+| Android / Compose          | Maven Central `com.santi020k:lumen-compose:7.1.0`                           | `com.santi020k.lumen`                        | Not applicable                                   |
+| Wear OS / Compose          | Maven Central `com.santi020k:lumen-compose-wear:7.1.0`                      | `com.santi020k.lumen`                        | Not applicable                                   |
+| Rust / Dioxus              | crates.io `lumen-dioxus = "7.1"`                                            | `lumen_dioxus::prelude`                      | `LumenStyles` once near the root                 |
 | Rust / GPUI theme          | `cargo add lumen-gpui-theme`                                                | `lumen_gpui_theme::prelude`                  | Use a preset or a custom palette                 |
 | Rust / gpui-kit            | `cargo add lumen-gpui`                                                      | `lumen_gpui::prelude`                        | Initialize Lumen before opening windows          |
 | Rust / GPUI CE             | `cargo add lumen-gpui-ce`                                                   | `lumen_gpui_ce::prelude`                     | Initialize Lumen before opening windows          |
@@ -438,7 +438,7 @@ or compatible release-version rule, and apply `.lumenTheme(...)` near the root. 
 `LumenPhone` for phone fields, `LumenIcons` for the icon catalog and `LumenFonts` for bundled fonts.
 
 For Compose, install
-`com.santi020k:lumen-compose:7.0.0` from Maven Central and wrap content in `LumenTheme`. Add
+`com.santi020k:lumen-compose:7.1.0` from Maven Central and wrap content in `LumenTheme`. Add
 `lumen-compose-icons`, `lumen-compose-phone`, `lumen-compose-qr` or `lumen-compose-fonts` at the same
 version for catalog icons, `LumenPhoneInput`, `LumenQRCode` or the bundled fonts. Native adapters
 do not load CSS or the Astro runtime.
@@ -459,7 +459,7 @@ import DOM-dependent hooks from `@santi020k/lumen-react` into a native bundle. S
 in an application workspace package and keep the Lumen rendering adapter at each app boundary.
 
 For watchOS, use the focused `LumenWatch*` contracts from the same Swift package. For Wear OS,
-install `com.santi020k:lumen-compose-wear:7.0.0` and wrap wearable content in `LumenWearTheme`
+install `com.santi020k:lumen-compose-wear:7.1.0` and wrap wearable content in `LumenWearTheme`
 inside the application-owned Wear Material theme. Keep complications, tiles, rotary input,
 Always On behavior, haptics, synchronization, navigation, and health or safety logic app-owned.
 
@@ -934,7 +934,7 @@ container.
 
 Use `lumen-dioxus` for Rust apps built with Dioxus 0.7 on the web, desktop, mobile, or Dioxus
 Native. It covers the complete component catalog with the same markup as the React adapter and
-runs interactions in Rust. Add `lumen-dioxus = "7.0"` to `Cargo.toml`, keep the renderer choice in
+runs interactions in Rust. Add `lumen-dioxus = "7.1"` to `Cargo.toml`, keep the renderer choice in
 the app's own `dioxus` dependency, render `LumenStyles` once, and wrap the app in `LumenTheme`:
 
 ```rust
@@ -984,7 +984,7 @@ use Lumen's existing web or Rust frontend adapters inside the system webview:
   into WASM inside Tauri's webview when sharing Rust types across frontend and backend.
 
 For native GPU-rendered Rust desktop apps built with Zed's **GPUI** and `gpui-kit` /
-`gpui-component`, use `lumen-gpui-theme = "7.0"` (zero required runtime dependencies): typed tokens
+`gpui-component`, use `lumen-gpui-theme = "7.1"` (zero required runtime dependencies): typed tokens
 for all ten presets (`Default`, `Studio`, `Mono`, `Paper`, `Luminous`, `Voltage`, `Signal`, `Classic`, `Aura`, `Dots`) in
 light and dark modes, 100+ `gpui-component` `ThemeConfigColors` tokens + harmonized Zed/GPUI
 syntax highlighting (`preset.theme_set_json()`), pure-Rust WCAG AA/AAA custom palettes
@@ -992,7 +992,7 @@ syntax highlighting (`preset.theme_set_json()`), pure-Rust WCAG AA/AAA custom pa
 SVG assets (`icons` feature). For `gpui-kit` 1.0 apps, the companion `lumen-gpui` crate adds
 one-line setup, live theme switching, a theme picker, controls, and AI workbench widgets. `gpui-kit`
 uses Zed's `gpui` 0.3, so GPUI Community Edition (`gpui-ce` 0.3) apps use `lumen-gpui-ce` for the
-same widgets instead: add `lumen-gpui-ce = "7.0"` next to `gpui-ce`, as its
+same widgets instead: add `lumen-gpui-ce = "7.1"` next to `gpui-ce`, as its
 [README](../packages/gpui-ce/README.md) shows. With Lumen MCP, call
 `lumen_get_setup(target: "gpui")` for the theme crate. Include
 `components: ["Button", "Tree"]` for the corresponding `gpui-kit` controls, imports and setup.

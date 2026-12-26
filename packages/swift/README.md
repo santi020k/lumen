@@ -131,7 +131,7 @@ https://github.com/santi020k/lumen-swift
 
 In Xcode, choose **File → Add Package Dependencies** and paste
 `https://github.com/santi020k/lumen-swift`. Choose **Exact Version**
-`7.0.0` for reproducible builds or **Up to Next Major Version** from `7.0.0` to accept compatible
+`7.1.0` for reproducible builds or **Up to Next Major Version** from `7.1.0` to accept compatible
 updates. Add `LumenUI` to your application target and use `import LumenUI` in your view. No npm
 package, CocoaPod, or copied source is required.
 
@@ -143,7 +143,7 @@ Merge these entries into your existing package and target dependencies.
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen-swift",
-        exact: "7.0.0"
+        exact: "7.1.0"
     )
 ],
 targets: [
@@ -170,11 +170,11 @@ Link `LumenIcons`, `LumenPhone` or `LumenFonts` to include their files.
 `LumenIcons`, `LumenPhone` and `LumenFonts` depend on `LumenUI`. `LumenUI` and `LumenWidgetUI` share
 one token module, so `LumenColors`, `LumenSpacing` and `LumenRadius` are the same types in both.
 
-To accept compatible updates, use `.package(url: "https://github.com/santi020k/lumen-swift", from: "7.0.0")`.
+To accept compatible updates, use `.package(url: "https://github.com/santi020k/lumen-swift", from: "7.1.0")`.
 Commit `Package.resolved` for applications, generated Xcode projects and CI builds. With an exact
-pin, verify its `version` is `7.0.0` and its `revision` matches the mirror's `v7.0.0` tag before
+pin, verify its `version` is `7.1.0` and its `revision` matches the mirror's `v7.1.0` tag before
 shipping. XcodeGen projects use the same policy in
-`project.yml` with `version: 7.0.0` for compatible updates or `exactVersion: 7.0.0` for an exact
+`project.yml` with `version: 7.1.0` for compatible updates or `exactVersion: 7.1.0` for an exact
 pin. Deterministic project generators should declare the requirement in their checked-in source
 and regenerate the project instead of patching the generated `.xcodeproj`.
 

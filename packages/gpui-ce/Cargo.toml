@@ -17,7 +17,7 @@ include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LI
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_ce_elements = "0.3"
-lumen-gpui-theme = { version = "7.0", path = "../gpui-theme", features = ["widget-icons"] }
+lumen-gpui-theme = { version = "7.1", path = "../gpui-theme", features = ["widget-icons"] }
 log = "0.4"
 
 [dev-dependencies]

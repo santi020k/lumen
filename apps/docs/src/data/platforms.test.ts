@@ -73,8 +73,8 @@ describe('platform documentation', () => {
     const guide = getPlatformGuide('android')
     const examples = guide.codeExamples.map(example => example.code).join('\n')
 
-    expect(examples).toContain('com.santi020k:lumen-compose:7.0.0')
-    expect(examples).toContain('com.santi020k:lumen-compose-wear:7.0.0')
+    expect(examples).toContain('com.santi020k:lumen-compose:7.1.0')
+    expect(examples).toContain('com.santi020k:lumen-compose-wear:7.1.0')
     expect(examples).not.toContain('repositories {')
     expect(guide.setupSteps?.[0]?.description).toContain('settings.gradle.kts')
     expect(guide.installNote).toContain('only to a Wear OS module')

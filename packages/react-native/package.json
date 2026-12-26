@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react-native",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "description": "Native React foundations and primitives for Lumen UI.",
   "keywords": [
     "accessible-ui",

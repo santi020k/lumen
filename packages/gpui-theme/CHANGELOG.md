@@ -6,8 +6,8 @@ All notable changes to `lumen-gpui-theme` are documented in this file.
 
 ## 7.1.0
 
-- Added the Dots preset, `LumenPreset::Dots`, in light and dark: porcelain or near-black surfaces,
-  orange actions, pill controls and Geist typography. Its specs are `DOTS_LIGHT` and `DOTS_DARK`,
+- Added the Dots preset, `LumenPreset::Dots`, in light and dark. It pairs porcelain or near-black
+  surfaces with orange actions, pill controls and Geist typography. Its specs are `DOTS_LIGHT` and `DOTS_DARK`,
   and its `ThemeSet` is `themes/lumen-dots.json`. Code that matches on `LumenPreset` already needs
   a wildcard arm, because the enum is `#[non_exhaustive]`.
 

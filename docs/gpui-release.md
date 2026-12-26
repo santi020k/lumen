@@ -21,14 +21,14 @@ Most apps depend on the theme crate directly.
 
 ```toml
 [dependencies]
-lumen-gpui-theme = "7.0"
+lumen-gpui-theme = "7.1"
 ```
 
 Enable variable TrueType fonts and Lucide SVG assets with Cargo features.
 
 ```toml
 [dependencies]
-lumen-gpui-theme = { version = "7.0", features = ["fonts", "icons"] }
+lumen-gpui-theme = { version = "7.1", features = ["fonts", "icons"] }
 ```
 
 ## Versioning
@@ -98,7 +98,7 @@ Consumers depend on it with `gpui-kit`:
 ```toml
 [dependencies]
 gpui-kit = "1.0"
-lumen-gpui = "7.0"
+lumen-gpui = "7.1"
 ```
 
 ### lumen-gpui versioning
@@ -146,7 +146,7 @@ Consumers depend on it with `gpui-ce`, which they rename to `gpui`:
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = "7.0"
+lumen-gpui-ce = "7.1"
 ```
 
 ### lumen-gpui-ce versioning

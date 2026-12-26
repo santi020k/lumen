@@ -3,7 +3,7 @@
 ## 7.0.1
 
 The generated palette notice in the export settings uses `Callout` instead of the deprecated `Note`.
-It looks the same, and the exports are unchanged.
+The exported colors are unchanged.
 
 ## 7.0.0
 

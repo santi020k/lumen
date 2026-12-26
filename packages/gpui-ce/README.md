@@ -50,7 +50,7 @@ The examples call `gpui-ce` and `gpui_ce_platform` by their aliases below.
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = "7.0"
+lumen-gpui-ce = "7.1"
 ```
 
 The default features are `fonts` and `icons`. Set `default-features = false` for system fonts and

@@ -204,7 +204,7 @@ external state.
 
 The local candidate uses portable `plugin.json` and `mcp.json` manifests and generated Codex/Claude
 wrappers. Both client manifests carry version 7.0.0.
-The local stdio configuration pins `@santi020k/lumen-mcp@7.0.0`. Publish that package before
+The local stdio configuration pins `@santi020k/lumen-mcp@7.1.0`. Publish that package before
 distributing the plugin update.
 
 The public upload includes three skills and connects to 19 read-only tools. Only the local

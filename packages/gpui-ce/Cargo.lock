@@ -3288,7 +3288,7 @@ dependencies = [
 
 [[package]]
 name = "lumen-gpui-ce"
-version = "7.0.0"
+version = "7.1.0"
 dependencies = [
  "gpui-ce",
  "gpui_ce_elements",
@@ -3303,7 +3303,7 @@ version = "7.0.0"
 
 [[package]]
 name = "lumen-gpui-theme"
-version = "7.0.0"
+version = "7.1.0"
 dependencies = [
  "lumen-gpui-fonts",
 ]

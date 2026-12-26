@@ -33,7 +33,7 @@ Install the version available in the repository marketplace with this command.
 /plugin install lumen-ui --marketplace santi020k/lumen
 ```
 
-The candidate pins `@santi020k/lumen-mcp@7.0.0`. The plugin shares the Lumen major
+The candidate pins `@santi020k/lumen-mcp@7.1.0`. The plugin shares the Lumen major
 version and has independent minor and patch versions. Stable releases also update the Claude
 directory mirror with workflows for the hosted catalog. Directory listing updates need separate
 approval. See the

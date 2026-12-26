@@ -16,7 +16,7 @@ include = ["src/**", "examples/**", "tests/**", "README.md", "CHANGELOG.md", "LI
 
 [dependencies]
 gpui-kit = "1.0"
-lumen-gpui-theme = { version = "7.0", path = "../gpui-theme" }
+lumen-gpui-theme = { version = "7.1", path = "../gpui-theme" }
 log = "0.4"
 serde_json = "1"
 

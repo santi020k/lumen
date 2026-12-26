@@ -51,8 +51,8 @@ These examples target Lumen 7. For v6, keep the original `santi020k/lumen` repos
 for the new repository, product names and font registration.
 
 In Xcode, choose **File → Add Package Dependencies**, paste
-`https://github.com/santi020k/lumen-swift`, and choose **Exact Version** `7.0.0` for a reproducible
-production build. Use **Up to Next Major Version** from `7.0.0` only when the application accepts
+`https://github.com/santi020k/lumen-swift`, and choose **Exact Version** `7.1.0` for a reproducible
+production build. Use **Up to Next Major Version** from `7.1.0` only when the application accepts
 compatible updates. Add the `LumenUI` product to the application target. The package is a mirror
 that each release updates with only the Swift sources, so no CocoaPod or npm package is involved.
 
@@ -62,12 +62,12 @@ Projects with their own Swift package manifest can declare the dependency direct
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen-swift",
-        exact: "7.0.0"
+        exact: "7.1.0"
     )
 ]
 ```
 
-Use `from: "7.0.0"` instead of `exact: "7.0.0"` for a compatible-version policy. Commit
+Use `from: "7.1.0"` instead of `exact: "7.1.0"` for a compatible-version policy. Commit
 `Package.resolved` for application and CI builds and verify that its version and revision match the
 intended release tag. XcodeGen and other deterministic project generators should keep the package
 requirement in their checked-in configuration and regenerate project files from that source.
@@ -145,7 +145,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.santi020k:lumen-compose:7.0.0")
+    implementation("com.santi020k:lumen-compose:7.1.0")
 }
 ```
 
@@ -220,7 +220,7 @@ contracts. Its application module requires Android API 30 or newer:
 
 ```kotlin
 dependencies {
-    implementation("com.santi020k:lumen-compose-wear:7.0.0")
+    implementation("com.santi020k:lumen-compose-wear:7.1.0")
 }
 ```
 

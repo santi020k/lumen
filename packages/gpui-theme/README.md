@@ -30,7 +30,7 @@ The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use th
 
 ```toml
 [dependencies]
-lumen-gpui-theme = "7.0"
+lumen-gpui-theme = "7.1"
 ```
 
 Optional Cargo features:
@@ -42,7 +42,7 @@ Optional Cargo features:
 
 ```toml
 [dependencies]
-lumen-gpui-theme = { version = "7.0", features = ["fonts", "icons"] }
+lumen-gpui-theme = { version = "7.1", features = ["fonts", "icons"] }
 ```
 
 The optional `lumen-gpui-fonts` crate holds Inter, Manrope, Bricolage Grotesque, Montserrat,
@@ -169,7 +169,7 @@ To style plain `gpui-ce` elements yourself, use the typed tokens:
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-theme = { version = "7.0", features = ["fonts", "icons"] }
+lumen-gpui-theme = { version = "7.1", features = ["fonts", "icons"] }
 ```
 
 ```rust
