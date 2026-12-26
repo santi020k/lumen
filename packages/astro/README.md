@@ -956,8 +956,9 @@ System reduced motion shortens both panel and backdrop transitions.
 
 `DotField`, `DotSurface` and `DotShape` draw a lattice of dots that `UIPrimitives` animates, and
 `DotStatus` is a loader that settles into a check or a cross with CSS alone. Each one shows a CSS
-lattice, its text or its content without JavaScript. Change `data-status` and the text of
-`[data-slot="dot-surface-status"]` to move a rendered surface on:
+lattice, its text or its content without JavaScript. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`,
+`DotChart` and `DotWave` draw pictures, amounts, routes and sound the same way. Change `data-status`
+and the text of `[data-slot="dot-surface-status"]` to move a rendered surface on:
 
 ```astro
 ---
@@ -980,6 +981,10 @@ import { DotSurface } from '@santi020k/lumen-astro'
   })
 </script>
 ```
+
+Move the others with one attribute on their root: `aria-valuenow` and `data-pending` for `DotProgress`,
+`data-selected` for `DotGlobe`, and `data-group-by` or `data-color-by` for `DotChart`. List the extra
+fields a script will use in `DotChart fields`, because no other field reaches the page.
 
 `MotionToggle` pauses motion on the whole page and saves the choice. Pass
 `motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before first paint. See

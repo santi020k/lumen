@@ -1,6 +1,8 @@
 //! Markup parity with `@santi020k/lumen-react` for the motion group: dots, the motion toggle,
 //! reveals, effects, marquee, scroll motion, text motion, animated numbers, and brand decoration. See
 //! `tests/support/mod.rs` for the normalization rules.
+// cspell:words Ahorro crossorigin Escuchar España fetchpriority figcaption hecho llegar Lluvia Machu
+// cspell:words Otra Pausar Picchu Presupuesto Respuestas Rutas Todas Vuelos
 
 mod support;
 
@@ -14,6 +16,8 @@ fn dioxus_markup_matches_lumen_react() {
     let mut all = cases();
     all.extend(dot_cases());
     all.extend(dot_status_cases());
+    all.extend(dot_view_cases());
+    all.extend(dot_chart_cases());
     support::assert_group(FIXTURES, all);
 }
 
@@ -84,6 +88,246 @@ fn dot_cases() -> Vec<(&'static str, Element)> {
         (
             "motion-toggle-options",
             rsx! { MotionToggle { class: "extra", id: "motion", label: "Stop the dots", storage_key: "site" } },
+        ),
+    ]
+}
+
+/// The same amounts, routes and items as `scripts/dioxus-fixtures/motion.mjs`.
+fn flow_sources() -> Vec<DotFlowItem> {
+    vec![
+        DotFlowItem::new("Salary", 3200.0).with_value_label("€3,200"),
+        DotFlowItem::new("Refund", 140.5).with_status(DotFlowStatus::Pending),
+        DotFlowItem::new(" ", 9.0),
+    ]
+}
+
+fn flow_targets() -> Vec<DotFlowItem> {
+    vec![
+        DotFlowItem::new("Rent", 1100.0).with_id("home"),
+        DotFlowItem::new("Food", 480.0),
+        DotFlowItem::new("Food", 1.0 / 3.0),
+        DotFlowItem::new("Nothing", 0.0),
+    ]
+}
+
+fn globe_routes() -> Vec<DotGlobeRoute> {
+    vec![
+        DotGlobeRoute::new("co", "JP").with_status(DotGlobeRouteStatus::Done),
+        DotGlobeRoute::new("CO", "ES"),
+        DotGlobeRoute::new(
+            DotGlobePlace::at(4.6097, -74.0817),
+            DotGlobePlace::named("Oslo", 59.91, 10.75),
+        ),
+        DotGlobeRoute::new("CO", "PE")
+            .with_id("trip")
+            .with_label("Machu Picchu")
+            .with_status(DotGlobeRouteStatus::Done),
+        DotGlobeRoute::new("CO", "AR").with_id("trip"),
+        DotGlobeRoute::new("CO", "CO"),
+        DotGlobeRoute::new("CO", "XX"),
+    ]
+}
+
+fn chart_items() -> Vec<DotChartItem> {
+    let reply = |city: &str, answer: &str| {
+        DotChartItem::new()
+            .with_field("city", city)
+            .with_field("answer", answer)
+    };
+
+    vec![
+        reply("Bogotá", "yes").with_label("Ana \"A\""),
+        reply("Lima", "no").with_label("Luis"),
+        reply("Quito", "yes").with_pending(true),
+        DotChartItem::new().with_field("city", "Lima"),
+        reply("", "maybe <later>").with_label("Eva"),
+    ]
+}
+
+#[allow(clippy::too_many_lines)]
+fn dot_view_cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "dot-flow-default",
+            rsx! { DotFlow { from: flow_sources(), label: "Budget", to: flow_targets() } },
+        ),
+        (
+            "dot-flow-empty",
+            rsx! { DotFlow { from: vec![], label: "Budget", to: vec![] } },
+        ),
+        (
+            "dot-flow-options",
+            rsx! {
+                DotFlow {
+                    class: "extra",
+                    from: flow_sources(),
+                    from_label: "Entra",
+                    id: "budget",
+                    interactive: false,
+                    label: "Presupuesto",
+                    pending_label: "Por llegar",
+                    to: vec![DotFlowItem::new("Ahorro", 5000.0).with_status(DotFlowStatus::Pending)],
+                    to_label: "Sale",
+                    tone: DotTone::Neutral,
+                    unit: 12.5,
+                }
+            },
+        ),
+        (
+            "dot-globe-default",
+            rsx! { DotGlobe { label: "Flights", routes: globe_routes() } },
+        ),
+        (
+            "dot-globe-options",
+            rsx! {
+                DotGlobe {
+                    class: "extra",
+                    country_labels: vec![
+                        ("ES".to_string(), "España".to_string()),
+                        ("JP".to_string(), " ".to_string()),
+                    ],
+                    interactive: false,
+                    label: "Vuelos",
+                    labels: DotGlobeLabels {
+                        done: "hecho".into(),
+                        list: "Rutas".into(),
+                        planned: " ".into(),
+                        route: "{from} → {to} ({status})".into(),
+                        ..DotGlobeLabels::default()
+                    },
+                    routes: globe_routes(),
+                    selected: "CO-JP",
+                    tone: DotTone::Accent,
+                }
+            },
+        ),
+        (
+            "dot-image-default",
+            rsx! { DotImage { alt: "Harbor", src: "harbor.jpg" } },
+        ),
+        (
+            "dot-image-options",
+            rsx! {
+                DotImage {
+                    alt: "",
+                    class: "extra",
+                    crossorigin: "anonymous",
+                    decoding: "sync",
+                    fetchpriority: "high",
+                    height: "480",
+                    id: "cover",
+                    interactive: false,
+                    loading: ImageLoading::Eager,
+                    sizes: "100vw",
+                    src: "https://example.com/a.jpg?w=640&q=80",
+                    srcset: "a.jpg 1x, b.jpg 2x",
+                    tone: DotTone::Accent,
+                    variant: DotImageVariant::Theme,
+                    width: "640",
+                }
+            },
+        ),
+        ("dot-progress-default", rsx! { DotProgress {} }),
+        (
+            "dot-progress-pending",
+            rsx! {
+                DotProgress {
+                    count: 12,
+                    label: "Trip savings",
+                    max: 900.0,
+                    pending: 80.0,
+                    style: "color: red",
+                    tone: DotTone::Accent,
+                    value: 620.0,
+                    value_label: "€620 of €900, €80 on the way",
+                }
+            },
+        ),
+        (
+            "dot-progress-svg",
+            rsx! {
+                DotProgress { class: "extra", max: -4.0, pending: 90.0, value: 33.3,
+                    svg { "viewBox": "0 0 24 24",
+                        path { d: "M4 4h16v16H4z" }
+                    }
+                }
+            },
+        ),
+        (
+            "dot-wave-default",
+            rsx! { DotWave { label: "Rain", src: "rain.mp3" } },
+        ),
+        (
+            "dot-wave-options",
+            rsx! {
+                DotWave {
+                    class: "extra",
+                    duration: 3723.4,
+                    id: "rain",
+                    label: "Lluvia",
+                    labels: DotWaveLabels {
+                        pause: "Pausar".into(),
+                        play: "Escuchar".into(),
+                        position: "{current} de {duration}".into(),
+                        seek: " ".into(),
+                    },
+                    peaks: vec![0.0, 0.126, 1.0 / 3.0, 1.0, 7.0, -2.0, f64::NAN],
+                    preload: DotWavePreload::None,
+                    src: "rain.mp3",
+                    tone: DotTone::Neutral,
+                }
+            },
+        ),
+    ]
+}
+
+fn dot_chart_cases() -> Vec<(&'static str, Element)> {
+    vec![
+        (
+            "dot-chart-children",
+            rsx! {
+                DotChart { class: "extra", data: vec![], group_by: "city", id: "empty", label: "Replies",
+                    figcaption { "No replies yet" }
+                }
+            },
+        ),
+        (
+            "dot-chart-default",
+            rsx! { DotChart { data: chart_items()[..2].to_vec(), label: "Replies" } },
+        ),
+        (
+            "dot-chart-fields",
+            rsx! {
+                DotChart { color_by: "answer", data: chart_items(), group_by: "city", label: "Replies" }
+            },
+        ),
+        (
+            "dot-chart-labels",
+            rsx! {
+                DotChart {
+                    color_by: "answer",
+                    data: chart_items(),
+                    label: "Respuestas",
+                    other_label: "Otra",
+                    pending_label: "Pendiente",
+                    tone: DotTone::Accent,
+                    total_label: "Todas",
+                }
+            },
+        ),
+        (
+            "dot-chart-same-field",
+            rsx! { DotChart { color_by: "city", data: chart_items(), group_by: "city", label: "Replies" } },
+        ),
+        (
+            "dot-chart-styles",
+            rsx! {
+                DotChart {
+                    color_by: "day",
+                    data: (0..8).map(|day| DotChartItem::new().with_field("day", day)).collect::<Vec<_>>(),
+                    label: "Days",
+                }
+            },
         ),
     ]
 }

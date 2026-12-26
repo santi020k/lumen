@@ -165,6 +165,33 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       ]
     }
   ],
+  DotImage: [
+    {
+      example: 'DotImageHalftone',
+      id: 'dot-image-halftone',
+      title: 'Keep the dots',
+      description: [
+        { code: 'variant="dots"' },
+        ' stays a halftone in the colors of the picture, and ',
+        { code: 'variant="theme"' },
+        ' uses one theme color, so a cover follows the page. On a dark page the larger dots mark the bright areas, so the picture never looks like a negative.'
+      ]
+    }
+  ],
+  DotProgress: [
+    {
+      example: 'DotProgressShape',
+      id: 'dot-progress-shape',
+      title: 'Your own shape and count',
+      description: [
+        'Pass one inline SVG to fill it instead of the circle, and ',
+        { code: 'count' },
+        ' to draw an exact number of dots, such as one for each seat. ',
+        { code: '--ui-dot-progress-size' },
+        ' sets the size.'
+      ]
+    }
+  ],
   SeatMap: [
     {
       example: 'SeatMapPlane',

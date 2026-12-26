@@ -104,6 +104,16 @@ fn dots_keep_their_fallback_without_a_script() {
             }
             DotSurface { status: DotSurfaceStatus::Ready, "Card" }
             DotShape { text: "Lumen" }
+            DotImage { alt: "Harbor", src: "harbor.jpg" }
+            DotProgress { label: "Savings", value: 62.0 }
+            DotGlobe { label: "Trips", routes: vec![DotGlobeRoute::new("CO", "JP")] }
+            DotFlow {
+                from: vec![DotFlowItem::new("Salary", 3200.0)],
+                label: "Budget",
+                to: vec![DotFlowItem::new("Rent", 1100.0)],
+            }
+            DotChart { data: vec![DotChartItem::new()], label: "Replies" }
+            DotWave { label: "Rain", src: "rain.mp3" }
             WorldMap {
                 entrance: WorldMapEntrance::Assemble,
                 countries: world_map_countries()[..2].to_vec(),
@@ -129,7 +139,18 @@ fn dots_keep_their_fallback_without_a_script() {
     assert!(!html.contains("data-dots="), "{html}");
     assert!(html.contains(r#"class="ui-dot-field__dots""#));
 
-    for text in ["Hero", "Card", "Lumen", r#"data-animated="assemble""#] {
+    for text in [
+        "Hero",
+        "Card",
+        "Lumen",
+        "harbor.jpg",
+        r#"offset="62%""#,
+        "Colombia to Japan, planned",
+        "Rent",
+        "Total",
+        "0:00 of 0:00",
+        r#"data-animated="assemble""#,
+    ] {
         assert!(html.contains(text), "{text} is missing from {html}");
     }
 }

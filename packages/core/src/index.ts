@@ -309,8 +309,14 @@ export {
   setLumenDialogDismissLock
 } from './dialog-form.js'
 export { getLumenDirectionalKey } from './direction.js'
+export * from './dot-chart-model.js'
+export * from './dot-flow-model.js'
+export * from './dot-globe-model.js'
+export * from './dot-image-options.js'
 export * from './dot-options.js'
+export * from './dot-progress-model.js'
 export * from './dot-status.js'
+export * from './dot-wave-options.js'
 export {
   type LumenErrorStateAnnouncement,
   type LumenErrorStateContent,

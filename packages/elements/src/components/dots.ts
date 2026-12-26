@@ -12,7 +12,17 @@ import {
 
 import { LumenElement, type LumenElementConfig, setAttributeIfChanged } from '../element-base.js'
 
-export type LumenDotBinder = 'bindLumenDotField' | 'bindLumenDotShape' | 'bindLumenDotSurface' | 'bindLumenWorldMapDots'
+export type LumenDotBinder =
+  | 'bindLumenDotChart'
+  | 'bindLumenDotField'
+  | 'bindLumenDotFlow'
+  | 'bindLumenDotGlobe'
+  | 'bindLumenDotImage'
+  | 'bindLumenDotProgress'
+  | 'bindLumenDotShape'
+  | 'bindLumenDotSurface'
+  | 'bindLumenDotWave'
+  | 'bindLumenWorldMapDots'
 
 /**
  * Loads the canvas code once a dot element connects and runs it. Without that code the lattice, the
@@ -41,11 +51,11 @@ export const startLumenDots = (root: HTMLElement, binder: LumenDotBinder): (() =
   }
 }
 
-const setData = (root: HTMLElement, name: string, value: string | undefined): void => {
+export const setDotData = (root: HTMLElement, name: string, value: string | undefined): void => {
   setAttributeIfChanged(root, `data-${name}`, value ?? null)
 }
 
-const isOn = (root: HTMLElement, name: string): boolean => root.getAttribute(name) !== 'false'
+export const isDotOptionOn = (root: HTMLElement, name: string): boolean => root.getAttribute(name) !== 'false'
 
 const createSpan = (root: HTMLElement, className: string, slot: string): HTMLSpanElement => {
   const element = root.ownerDocument.createElement('span')
@@ -57,7 +67,7 @@ const createSpan = (root: HTMLElement, className: string, slot: string): HTMLSpa
   return element
 }
 
-abstract class LumenDotElement extends LumenElement {
+export abstract class LumenDotElement extends LumenElement {
   #stop: (() => void) | undefined
 
   protected abstract readonly binder: LumenDotBinder
@@ -112,15 +122,15 @@ export class LumenDotFieldElement extends LumenDotElement {
       this.prepend(dots)
     }
 
-    setData(this, 'backdrop', this.hasAttribute('backdrop') && isOn(this, 'backdrop') ? '' : undefined)
+    setDotData(this, 'backdrop', this.hasAttribute('backdrop') && isDotOptionOn(this, 'backdrop') ? '' : undefined)
 
-    setData(this, 'calm', String(isOn(this, 'calm')))
+    setDotData(this, 'calm', String(isDotOptionOn(this, 'calm')))
 
-    setData(this, 'density', normalizeLumenDotDensity(this.getAttribute('density')))
+    setDotData(this, 'density', normalizeLumenDotDensity(this.getAttribute('density')))
 
-    setData(this, 'interactive', String(isOn(this, 'interactive')))
+    setDotData(this, 'interactive', String(isDotOptionOn(this, 'interactive')))
 
-    setData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
   }
 }
 
@@ -161,9 +171,9 @@ export class LumenDotSurfaceElement extends LumenDotElement {
   protected override render(): void {
     this.#collect()
 
-    setData(this, 'status', normalizeLumenDotSurfaceStatus(this.getAttribute('status')))
+    setDotData(this, 'status', normalizeLumenDotSurfaceStatus(this.getAttribute('status')))
 
-    setData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
 
     const label = this.getAttribute('label') ?? ''
 
@@ -219,11 +229,11 @@ export class LumenDotShapeElement extends LumenDotElement {
     const label = this.getAttribute('label')
     const text = this.getAttribute('text')
 
-    setData(this, 'count', normalizeLumenDotCount(this.getAttribute('count'))?.toString())
+    setDotData(this, 'count', normalizeLumenDotCount(this.getAttribute('count'))?.toString())
 
-    setData(this, 'interactive', isOn(this, 'interactive') ? '' : undefined)
+    setDotData(this, 'interactive', isDotOptionOn(this, 'interactive') ? '' : undefined)
 
-    setData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
+    setDotData(this, 'tone', normalizeLumenDotTone(this.getAttribute('tone')))
 
     if (label !== null) {
       this.setAttribute('role', 'img')
@@ -278,13 +288,13 @@ export class LumenDotStatusElement extends LumenElement {
     const pattern = normalizeLumenDotStatusPattern(this.getAttribute('pattern'))
     const size = normalizeLumenDotStatusSize(this.getAttribute('size'))
 
-    setData(this, 'pattern', pattern)
+    setDotData(this, 'pattern', pattern)
 
-    setData(this, 'size', size)
+    setDotData(this, 'size', size)
 
-    setData(this, 'status', normalizeLumenDotStatus(this.getAttribute('status')))
+    setDotData(this, 'status', normalizeLumenDotStatus(this.getAttribute('status')))
 
-    setData(this, 'tone', normalizeLumenDotStatusTone(this.getAttribute('tone')))
+    setDotData(this, 'tone', normalizeLumenDotStatusTone(this.getAttribute('tone')))
 
     // The same paths stay in place when only the status changes, so the dots move into the mark.
     if (this.#drawn !== `${pattern}-${size}`) {

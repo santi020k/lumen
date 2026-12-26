@@ -1,0 +1,84 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-image.css'
+
+import {
+  type LumenDotImageVariant,
+  type LumenDotTone,
+  normalizeLumenDotImageVariant,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+type ImageAttributes = HTMLAttributes<'img'>
+
+interface Props extends HTMLAttributes<'div'> {
+  /** Describes the picture. Use an empty string when it is decoration. */
+  alt: string
+  class?: string | null
+  className?: string
+  /** Needed to read the colors of a picture from another origin, which must also allow it. */
+  crossorigin?: ImageAttributes['crossorigin']
+  decoding?: ImageAttributes['decoding']
+  fetchpriority?: ImageAttributes['fetchpriority']
+  height?: ImageAttributes['height']
+  /** Lets the pointer pull the dots apart around it. */
+  interactive?: boolean
+  loading?: ImageAttributes['loading']
+  sizes?: ImageAttributes['sizes']
+  src: string
+  srcset?: ImageAttributes['srcset']
+  /** Color of the `theme` variant. */
+  tone?: LumenDotTone
+  /** `photo` settles into the picture, `dots` keeps its colors as dots, `theme` uses one theme color. */
+  variant?: LumenDotImageVariant
+  width?: ImageAttributes['width']
+}
+
+const {
+  alt,
+  class: classProp = '',
+  className = '',
+  crossorigin,
+  decoding = 'async',
+  fetchpriority,
+  height,
+  interactive = true,
+  loading = 'lazy',
+  sizes,
+  src,
+  srcset,
+  tone = 'brand',
+  variant = 'photo',
+  width,
+  ...rest
+} = Astro.props
+
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-image'], classProp, className)
+---
+
+<div
+  class:list={classList}
+  data-interactive={interactive ? '' : undefined}
+  data-slot="dot-image"
+  data-tone={tone}
+  data-ui-dots="image"
+  data-variant={normalizeLumenDotImageVariant(variant)}
+  {...passthrough}
+>
+  <img
+    alt={alt}
+    class="ui-dot-image__image"
+    crossorigin={crossorigin}
+    data-slot="dot-image-image"
+    decoding={decoding}
+    fetchpriority={fetchpriority}
+    height={height}
+    loading={loading}
+    sizes={sizes}
+    src={src}
+    srcset={srcset}
+    width={width}
+  />
+</div>

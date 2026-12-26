@@ -1,12 +1,13 @@
 # Motion components
 
-<!-- cspell:words onvisible -->
+<!-- cspell:words crossorigin fetchpriority onvisible srcset -->
 
 Dots, a motion toggle, reveals, effects, marquee, scroll motion, text motion, animated numbers, and
 brand decoration. Most of Lumen's motion is CSS-driven: these components render the same classes,
 data attributes, and custom properties as `@santi020k/lumen-react`, and the shared stylesheet
-animates them. `DotField`, `DotSurface`, and `DotShape` draw on a canvas with the same code as the
-other Lumen adapters, which the crate embeds. Every example below compiles as a test and appears on the Lumen documentation site.
+animates them. Every dot component except `DotStatus` draws on a canvas with the same code as the
+other Lumen adapters, which the crate embeds. Every example below compiles as a test and appears on
+the Lumen documentation site.
 
 Behavior that needs browser observers runs on the web and desktop and mobile webviews through
 Dioxus's `onvisible`, `onpointermove`, and `document::eval`. Dioxus Native (Blitz) runs no
@@ -134,6 +135,231 @@ rsx! {
 
 Renderer notes: the dots need a browser or webview. Dioxus Native and server-rendered pages show the
 text or SVG as it is.
+
+## DotImage
+
+A picture that arrives as loose dots and settles into the photo. It can also stay in dots, in its
+own colors or in one theme color. The `<img>` stays in the page for assistive technology.
+
+| Prop            | Type              | Default   | Description                                                             |
+| --------------- | ----------------- | --------- | ----------------------------------------------------------------------- |
+| `src`           | `String`          |           | Image URL                                                               |
+| `alt`           | `String`          |           | Describes the picture. Use an empty string when it is decoration        |
+| `variant`       | `DotImageVariant` | `Photo`   | `Photo` settles, `Dots` keeps its colors, `Theme` uses the `tone`       |
+| `tone`          | `DotTone`         | `Brand`   | Color of the `Theme` dots                                               |
+| `interactive`   | `bool`            | `true`    | The pointer pulls the dots apart around it                              |
+| `width`         | `Option<String>`  |           | Intrinsic width, so the page keeps the space                            |
+| `height`        | `Option<String>`  |           | Intrinsic height                                                        |
+| `loading`       | `ImageLoading`    | `Lazy`    | `Lazy` or `Eager`                                                       |
+| `decoding`      | `String`          | `"async"` | `decoding` attribute                                                    |
+| `fetchpriority` | `Option<String>`  |           | `fetchpriority` attribute, such as `high`                               |
+| `srcset`        | `Option<String>`  |           | `srcset` attribute                                                      |
+| `sizes`         | `Option<String>`  |           | `sizes` attribute                                                       |
+| `crossorigin`   | `Option<String>`  |           | Needed for a picture from another origin, which must also allow reading |
+
+```rust
+rsx! {
+    DotImage { alt: "Boats in the harbor", height: "800", src: "/images/harbor.jpg", width: "1200" }
+}
+```
+
+Renderer notes: the dots need a browser or webview that can read the picture's colors. Otherwise, as
+on Dioxus Native, the picture shows as it is in every variant.
+
+## DotProgress
+
+A goal that fills with dots. The dots of a pending amount stay loose above the level.
+
+| Prop          | Type             | Default | Description                                                             |
+| ------------- | ---------------- | ------- | ----------------------------------------------------------------------- |
+| `label`       | `Option<String>` |         | Names what is filling up                                                |
+| `value`       | `f64`            | `0`     | Current amount, clamped to `0..=max`                                    |
+| `max`         | `f64`            | `100`   | Maximum amount                                                          |
+| `pending`     | `f64`            | `0`     | Amount on its way. It never passes what is left                         |
+| `value_label` | `Option<String>` |         | Spoken value. Defaults to the percentage                                |
+| `count`       | `Option<u32>`    |         | Exact number of dots, clamped to 40..=5000. 0 uses the default          |
+| `tone`        | `DotTone`        | `Brand` | `Brand`, `Accent`, or `Neutral`                                         |
+| `children`    | `Element`        |         | One inline `svg` to fill instead of the circle                          |
+| `style`       | `Option<String>` |         | Inline style. `--ui-dot-progress-size` sets the width, 18rem by default |
+
+```rust
+let mut saved = use_signal(|| 620.0);
+
+rsx! {
+    DotProgress {
+        label: "Trip savings",
+        max: 1000.0,
+        pending: 80.0,
+        value: saved(),
+        value_label: "€{saved} of €1000, €80 on the way",
+    }
+    Button { onclick: move |_| saved += 40.0, "Save €40" }
+}
+```
+
+Renderer notes: without a canvas a CSS mask shows the level. Dioxus Native draws no masks, so there
+the default circle fills with a gradient, and an `svg` of your own shows without a level. Add the
+amount as text next to it.
+
+## DotGlobe
+
+A globe of dots with routes. Done routes are settled lines, and planned ones flow. Places are
+country ids, as in `WorldMap`, or coordinates.
+
+| Prop             | Type                    | Default | Description                                              |
+| ---------------- | ----------------------- | ------- | -------------------------------------------------------- |
+| `label`          | `String`                |         | Names the globe                                          |
+| `routes`         | `Vec<DotGlobeRoute>`    |         | Up to 300 routes. Unknown places are left out            |
+| `selected`       | `Option<String>`        |         | Id of the route to turn to, such as `CO-JP`              |
+| `interactive`    | `bool`                  | `true`  | People can drag the globe or turn it with the arrow keys |
+| `tone`           | `DotTone`               | `Brand` | Color of the done routes                                 |
+| `country_labels` | `Vec<(String, String)>` |         | Country names by id, for other languages                 |
+| `labels`         | `DotGlobeLabels`        |         | Copy for the routes and their status                     |
+
+Build a route with `DotGlobeRoute::new(from, to)` and `with_status`, `with_label`, or `with_id`. For
+a coordinate use `DotGlobePlace::at(latitude, longitude)` or
+`DotGlobePlace::named("Oslo", 59.9, 10.8)`.
+
+```rust
+let mut selected = use_signal(|| "CO-JP".to_string());
+
+rsx! {
+    DotGlobe {
+        label: "Trips this year",
+        routes: vec![
+            DotGlobeRoute::new("CO", "ES").with_status(DotGlobeRouteStatus::Done),
+            DotGlobeRoute::new("CO", "JP"),
+        ],
+        selected: selected(),
+    }
+    Button { onclick: move |_| selected.set("CO-ES".to_string()), "Show Spain" }
+}
+```
+
+Renderer notes: the globe needs a browser or webview. Assistive technology reads the routes as a
+list, and Dioxus Native shows that list instead of the globe.
+
+## DotFlow
+
+Where an amount comes from and where it goes, as one stream of dots. A pending amount stays loose.
+Both sides are lists, so the figures don't depend on the drawing.
+
+| Prop            | Type               | Default     | Description                                     |
+| --------------- | ------------------ | ----------- | ----------------------------------------------- |
+| `label`         | `String`           |             | Names the whole flow                            |
+| `from`          | `Vec<DotFlowItem>` |             | Up to 24 amounts that come in                   |
+| `to`            | `Vec<DotFlowItem>` |             | Up to 24 amounts that go out                    |
+| `from_label`    | `String`           | `"From"`    | Names the list of incoming amounts              |
+| `to_label`      | `String`           | `"To"`      | Names the list of outgoing amounts              |
+| `pending_label` | `String`           | `"Pending"` | Shown under an amount that hasn't moved         |
+| `interactive`   | `bool`             | `true`      | People can choose a target to follow its stream |
+| `unit`          | `Option<f64>`      |             | Value of one dot. Without it, the total decides |
+| `tone`          | `DotTone`          | `Brand`     | Color of the settled dots                       |
+
+Build an amount with `DotFlowItem::new(label, value)` and `with_value_label`, `with_status`, or
+`with_id`. Amounts without a label or above zero are left out.
+
+```rust
+rsx! {
+    DotFlow {
+        label: "Budget for July",
+        from: vec![
+            DotFlowItem::new("Salary", 3200.0).with_value_label("€3,200"),
+            DotFlowItem::new("Refund", 140.0)
+                .with_status(DotFlowStatus::Pending)
+                .with_value_label("€140"),
+        ],
+        to: vec![
+            DotFlowItem::new("Rent", 1100.0).with_value_label("€1,100"),
+            DotFlowItem::new("Food", 640.0).with_value_label("€640"),
+            DotFlowItem::new("Savings", 1600.0).with_value_label("€1,600"),
+        ],
+    }
+}
+```
+
+Renderer notes: the stream needs a browser or webview. Dioxus Native shows both lists beside a CSS
+lattice, and its targets are text instead of buttons.
+
+## DotChart
+
+One dot for each item, gathered by any of the items' fields. A new `group_by` sends the same dots to
+their new groups, so people can follow who moved where.
+
+| Prop            | Type                | Default     | Description                                                |
+| --------------- | ------------------- | ----------- | ---------------------------------------------------------- |
+| `label`         | `String`            |             | Names the chart                                            |
+| `data`          | `Vec<DotChartItem>` |             | One dot for each item, up to 2,000                         |
+| `group_by`      | `Option<String>`    |             | Field that gathers the dots. Without it there is one group |
+| `color_by`      | `Option<String>`    |             | Field that picks each dot's color and shape                |
+| `other_label`   | `String`            | `"Other"`   | Group for the items without the field                      |
+| `pending_label` | `String`            | `"Pending"` | Explains the loose dots in the legend                      |
+| `total_label`   | `String`            | `"Total"`   | Name of the single group                                   |
+| `tone`          | `DotTone`           | `Brand`     | Main color. The second one is the accent, or the brand     |
+| `children`      | `Element`           |             | Content after the legend, such as a `figcaption`           |
+
+Build an item with `DotChartItem::new()` and `with_field(name, value)`, `with_label` for the text
+under the pointer, or `with_pending(true)`. Only the fields that `group_by` and `color_by` name, the
+labels and the pending state reach the page.
+
+```rust
+let mut group_by = use_signal(|| "city");
+let guest = |name: &str, city: &str, answer: &str| {
+    DotChartItem::new()
+        .with_label(name)
+        .with_field("city", city)
+        .with_field("answer", answer)
+};
+
+rsx! {
+    DotChart {
+        label: "Guests",
+        color_by: "answer",
+        data: vec![
+            guest("Ana", "Bogotá", "Yes"),
+            guest("Luis", "Lima", "No"),
+            guest("Eva", "Lima", "Yes"),
+            guest("Tom", "Quito", "Maybe").with_pending(true),
+        ],
+        group_by: group_by(),
+    }
+    Button { onclick: move |_| group_by.set("answer"), "Group by answer" }
+}
+```
+
+Renderer notes: the moving dots need a browser or webview. Dioxus Native shows each group's count and
+name under a disc of dots sized by CSS. Blitz skips that disc for groups of more than about 350
+items.
+
+## DotWave
+
+An audio player whose wave is dots. The part you have heard is settled.
+
+| Prop       | Type             | Default    | Description                                                                    |
+| ---------- | ---------------- | ---------- | ------------------------------------------------------------------------------ |
+| `label`    | `String`         |            | Names the sound                                                                |
+| `src`      | `String`         |            | Sound URL                                                                      |
+| `duration` | `f64`            | `0`        | Length in seconds, to show it before the sound has loaded                      |
+| `peaks`    | `Vec<f64>`       |            | Loudness from 0 to 1. Without it the browser downloads the sound to measure it |
+| `preload`  | `DotWavePreload` | `Metadata` | `Auto`, `Metadata`, or `None`                                                  |
+| `tone`     | `DotTone`        | `Brand`    | `Brand`, `Accent`, or `Neutral`                                                |
+| `labels`   | `DotWaveLabels`  |            | Copy for the button and the position control                                   |
+
+```rust
+rsx! {
+    DotWave {
+        duration: 42.0,
+        label: "Rain in the old town",
+        peaks: vec![0.1, 0.4, 0.7, 0.5, 0.9, 0.6, 0.3, 0.2],
+        src: "/audio/rain.mp3",
+    }
+}
+```
+
+Offer a transcript next to a sound with speech.
+
+Renderer notes: the player needs a browser or webview, where it drives an `<audio>` element. Dioxus
+Native has no audio element, so it shows the controls disabled.
 
 ## MotionToggle
 

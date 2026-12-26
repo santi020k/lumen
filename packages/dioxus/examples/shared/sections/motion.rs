@@ -1,5 +1,6 @@
 //! Gallery section: motion, brand, and decoration: `DotField`, `DotSurface`, `DotStatus`,
-//! `DotShape`, `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
+//! `DotShape`, `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`,
+//! `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
 //! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`,
 //! `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
 
@@ -21,6 +22,112 @@ const ILLUSTRATIONS: [(IllustrationVariant, &str); 4] = [
 ];
 
 const ROW: &str = "display: flex; flex-wrap: wrap; gap: 12px; align-items: center;";
+
+/// A picture the gallery can draw without a network request.
+const PICTURE: &str = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' \
+    viewBox='0 0 480 320' width='480' height='320'><rect width='480' height='320' fill='%230f766e'/>\
+    <circle cx='340' cy='110' r='56' fill='%23fde68a'/>\
+    <path d='M0 320 150 130 270 260 340 190 480 320z' fill='%231e293b'/></svg>";
+
+/// An empty sound. The peaks and the length come from the example.
+const SOUND: &str =
+    "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+
+/// The guests of the `DotChart`, as name, city, and answer. Two haven't answered yet.
+const GUESTS: [(&str, &str, &str); 8] = [
+    ("Ana", "Bogotá", "Yes"),
+    ("Luis", "Lima", "No"),
+    ("Eva", "Lima", "Yes"),
+    ("Tom", "Quito", ""),
+    ("Mia", "Lima", "Yes"),
+    ("Leo", "Bogotá", ""),
+    ("Ida", "Quito", "Yes"),
+    ("Sam", "Lima", "No"),
+];
+
+/// The dot components that show data, a picture, or a sound.
+#[component]
+fn DotViews() -> Element {
+    let mut saved = use_signal(|| 620.0);
+    let mut by_answer = use_signal(|| false);
+    let mut selected = use_signal(|| "CO-JP");
+    let guests: Vec<DotChartItem> = GUESTS
+        .iter()
+        .map(|(name, city, answer)| {
+            DotChartItem::new()
+                .with_label(*name)
+                .with_field("city", city)
+                .with_field("answer", answer)
+                .with_pending(answer.is_empty())
+        })
+        .collect();
+
+    rsx! {
+        div { style: "display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;",
+            DotImage { alt: "Sun over two hills", height: "320", src: PICTURE, width: "480" }
+            DotProgress {
+                label: "Trip savings",
+                max: 1000.0,
+                pending: 80.0,
+                value: saved(),
+                value_label: "€{saved} of €1000, €80 on the way",
+            }
+        }
+        div { style: ROW,
+            Button { onclick: move |_| saved += 40.0, "Save €40" }
+            Button {
+                variant: ButtonVariant::Secondary,
+                onclick: move |_| {
+                    let next = if selected() == "CO-JP" { "CO-ES" } else { "CO-JP" };
+                    selected.set(next);
+                },
+                "Next trip"
+            }
+            Button {
+                variant: ButtonVariant::Secondary,
+                onclick: move |_| by_answer.toggle(),
+                if by_answer() { "Group by city" } else { "Group by answer" }
+            }
+        }
+        DotGlobe {
+            label: "Trips this year",
+            routes: vec![
+                DotGlobeRoute::new("CO", "ES").with_status(DotGlobeRouteStatus::Done),
+                DotGlobeRoute::new("CO", "JP"),
+            ],
+            selected: selected(),
+        }
+        DotFlow {
+            from: vec![
+                DotFlowItem::new("Salary", 3200.0).with_value_label("€3,200"),
+                DotFlowItem::new("Refund", 140.0)
+                    .with_status(DotFlowStatus::Pending)
+                    .with_value_label("€140"),
+            ],
+            label: "Budget for July",
+            to: vec![
+                DotFlowItem::new("Rent", 1100.0).with_value_label("€1,100"),
+                DotFlowItem::new("Food", 640.0).with_value_label("€640"),
+                DotFlowItem::new("Savings", 1600.0).with_value_label("€1,600"),
+            ],
+        }
+        DotChart {
+            color_by: "answer",
+            data: guests,
+            group_by: if by_answer() { "answer" } else { "city" },
+            label: "Guests",
+            other_label: "No answer",
+        }
+        DotWave {
+            duration: 42.0,
+            label: "Rain in the old town",
+            peaks: (0..90_u8)
+                .map(|step| 0.55 + 0.4 * (f64::from(step) * 0.7).sin() * (f64::from(step) * 0.13).cos())
+                .collect::<Vec<_>>(),
+            src: SOUND,
+        }
+    }
+}
 
 /// The dot components, with one status driving the loader and the surface.
 #[component]
@@ -164,6 +271,7 @@ pub fn MotionSection() -> Element {
             }
 
             Dots {}
+            DotViews {}
 
             Particles { density: ParticlesDensity::Low,
                 div { style: "padding: 24px;", "Particles drift behind this content." }

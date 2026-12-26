@@ -1,0 +1,89 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-wave.css'
+
+import {
+  formatLumenDotWavePeaks,
+  formatLumenDotWaveTime,
+  formatLumenMessageTemplate,
+  type LumenDotTone,
+  type LumenDotWaveLabels,
+  lumenDotWaveLabels,
+  resolveLumenAstroProps,
+  resolveLumenMessageOverrides
+} from '@santi020k/lumen-core'
+
+import Icon from './Icon.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Length in seconds, to show it before the sound has loaded. */
+  duration?: number
+  /** Names the sound, such as "Rain in the old town". */
+  label: string
+  labels?: Partial<LumenDotWaveLabels>
+  /** Loudness from 0 to 1 along the sound. Without it the browser downloads the sound to measure it. */
+  peaks?: readonly number[]
+  preload?: 'auto' | 'metadata' | 'none'
+  src: string
+  tone?: LumenDotTone
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  duration = 0,
+  label,
+  labels: labelOverrides,
+  peaks,
+  preload = 'metadata',
+  src,
+  tone = 'brand',
+  ...rest
+} = Astro.props
+
+const labels = resolveLumenMessageOverrides({ ...lumenDotWaveLabels }, labelOverrides)
+const position = formatLumenMessageTemplate(labels.position, {
+  current: formatLumenDotWaveTime(0),
+  duration: formatLumenDotWaveTime(duration)
+})
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-wave'], classProp, className)
+---
+
+<div
+  aria-label={label}
+  class:list={classList}
+  data-duration={duration > 0 ? duration : undefined}
+  data-pause-label={labels.pause}
+  data-peaks={formatLumenDotWavePeaks(peaks)}
+  data-play-label={labels.play}
+  data-position-label={labels.position}
+  data-slot="dot-wave"
+  data-tone={tone}
+  data-ui-dots="wave"
+  role="group"
+  {...passthrough}
+>
+  <button aria-label={labels.play} class="ui-dot-wave__play" data-slot="dot-wave-play" type="button">
+    <Icon aria-hidden="true" class="ui-dot-wave__play-icon" name="play" />
+    <Icon aria-hidden="true" class="ui-dot-wave__pause-icon" name="pause" />
+  </button>
+  <div class="ui-dot-wave__track" data-slot="dot-wave-track">
+    <input
+      aria-label={labels.seek}
+      aria-valuetext={position}
+      class="ui-dot-wave__seek"
+      data-slot="dot-wave-seek"
+      max={duration > 0 ? duration : 1}
+      min="0"
+      step="any"
+      type="range"
+      value="0"
+    />
+  </div>
+  <span aria-hidden="true" class="ui-dot-wave__time" data-slot="dot-wave-time">{position}</span>
+  <audio class="ui-dot-wave__audio" controls data-slot="dot-wave-audio" preload={preload} src={src}></audio>
+</div>

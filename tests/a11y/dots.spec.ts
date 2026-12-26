@@ -95,6 +95,106 @@ test('an assembling map settles into the real map', async ({ page }) => {
   await expect(map.locator('.ui-world-map__countries').first()).toHaveCSS('opacity', '1')
 })
 
+test('a dot image settles into the photo and keeps its alternative text', async ({ page }) => {
+  const preview = await showPreview(page, 'dot-image')
+  const image = preview.getByRole('img', { name: 'A mountain lake at dusk' })
+
+  await expect(image).toBeVisible()
+  await expect(preview.locator('.ui-dot-image')).toHaveAttribute('data-dots', 'settled')
+})
+
+test('a dot goal reports its amounts and moves with the page', async ({ page }) => {
+  const preview = await showPreview(page, 'dot-progress')
+  const progress = preview.getByRole('progressbar', { name: 'Trip savings' })
+
+  await expect(progress).toHaveAttribute('aria-valuetext', '€620 of €1,000, €80 on the way')
+
+  await preview.getByRole('button', { name: 'Reach the goal' }).click()
+  await expect(progress).toHaveAttribute('aria-valuenow', '1000')
+  await expect(progress).toHaveAttribute('aria-valuetext', '€1,000 of €1,000')
+})
+
+test('a dot goal keeps its level visible in forced colors and in print', async ({ page }) => {
+  const preview = await showPreview(page, 'dot-progress')
+  const progress = preview.getByRole('progressbar', { name: 'Trip savings' })
+  const shape = progress.locator(':scope > svg')
+
+  await expect(progress).toHaveAttribute('data-dots', /./)
+  await expect(shape).toHaveCSS('opacity', '0')
+
+  await page.emulateMedia({ forcedColors: 'active' })
+  await expect(shape).toHaveCSS('opacity', '1')
+
+  await page.emulateMedia({ forcedColors: 'none', media: 'print' })
+  await expect(shape).toHaveCSS('opacity', '1')
+})
+
+test('a dot globe lists its routes, turns with the arrow keys and names the chosen place', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+
+  const preview = await showPreview(page, 'dot-globe')
+  const globe = preview.getByRole('group', { name: 'Trips so far and next' })
+  const pixels = () => canvasPixels(page, '.component-doc-preview .ui-dot-globe')
+
+  await expect(globe).toHaveAttribute('data-dots', 'live')
+  await expect(globe.getByRole('listitem')).toHaveCount(5)
+  await expect(globe.getByRole('listitem').first()).toHaveText('Colombia to Spain, done')
+
+  const before = await pixels()
+
+  await globe.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(pixels).not.toBe(before)
+
+  await preview.getByRole('button', { name: 'Japan' }).click()
+  await expect(globe.locator('.ui-dot-globe__tag')).toHaveText('Japan, planned')
+})
+
+test('a dot flow follows one amount from the keyboard', async ({ page }) => {
+  const preview = await showPreview(page, 'dot-flow')
+  const savings = preview.getByRole('list', { name: 'Money out' }).getByRole('button', { name: /Savings/ })
+
+  await savings.focus()
+  await page.keyboard.press('Enter')
+  await expect(savings).toHaveAttribute('aria-pressed', 'true')
+
+  await page.keyboard.press('Space')
+  await expect(savings).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('a dot chart answers another question with the same dots', async ({ page }) => {
+  const preview = await showPreview(page, 'dot-chart')
+  const chart = preview.getByRole('figure', { name: 'Replies to the invitation' })
+  const groups = chart.locator('.ui-dot-chart__groups > li')
+
+  await expect(groups).toHaveCount(4)
+  await expect(chart).toHaveAttribute('data-dots', 'live')
+
+  await preview.getByRole('radio', { name: 'By reply' }).check()
+  await expect(groups).toHaveCount(3)
+  await expect(groups.first()).toContainText('Yes')
+})
+
+test('a dot wave plays, pauses and moves from the keyboard', async ({ page }) => {
+  const preview = await showPreview(page, 'dot-wave')
+  const player = preview.getByRole('group', { name: 'Arrival chime' })
+  const position = player.getByRole('slider', { name: 'Position' })
+
+  await expect(player).toHaveAttribute('data-dots', 'live')
+  await player.locator('audio').evaluate(audio => {
+    if (audio instanceof HTMLAudioElement) audio.muted = true
+  })
+
+  await player.getByRole('button', { name: 'Play' }).click()
+  await expect(player.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await player.getByRole('button', { name: 'Pause' }).click()
+  await expect(player.getByRole('button', { name: 'Play' })).toBeVisible()
+
+  await position.focus()
+  await page.keyboard.press('Home')
+  await expect(position).toHaveAttribute('aria-valuetext', '0:00 of 0:09')
+})
+
 test('dots give way to text and content in forced colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' })
 
@@ -118,5 +218,25 @@ test.describe('without JavaScript', () => {
 
     await page.goto('/docs/components/dot-field')
     await expect(page.locator('.component-doc-preview').getByRole('heading').first()).toBeVisible()
+  })
+
+  test('dot drawings keep their picture, amounts, counts and player', async ({ page }) => {
+    const preview = page.locator('.component-doc-preview').first()
+
+    await page.goto('/docs/components/dot-image')
+    await expect(preview.getByRole('img', { name: 'A mountain lake at dusk' })).toBeVisible()
+
+    await page.goto('/docs/components/dot-globe')
+    await expect(preview.getByText('Colombia to Spain, done')).toBeVisible()
+
+    await page.goto('/docs/components/dot-flow')
+    await expect(preview.getByText('€1,400')).toBeVisible()
+
+    await page.goto('/docs/components/dot-chart')
+    await expect(preview.locator('.ui-dot-chart__groups')).toContainText('Bogotá')
+
+    await page.goto('/docs/components/dot-wave')
+    await expect(preview.locator('audio')).toBeVisible()
+    await expect(preview.locator('.ui-dot-wave__play')).toBeHidden()
   })
 })

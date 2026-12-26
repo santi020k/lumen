@@ -1,0 +1,31 @@
+---
+import { Button, DotGlobe } from '@santi020k/lumen-astro'
+
+const routes = [
+  { from: 'CO', to: 'ES', status: 'done' },
+  { from: 'CO', to: 'PE', status: 'done' },
+  { from: 'ES', to: 'MA', status: 'done' },
+  { from: 'CO', to: 'JP', status: 'planned' },
+  { from: 'JP', to: 'AU', status: 'planned' }
+] as const
+---
+
+<div style="display: grid; gap: 1rem; justify-items: center;">
+  <DotGlobe id="demo-dot-globe" label="Trips so far and next" routes={routes} />
+  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;">
+    <Button data-dot-globe-route="CO-ES" size="sm" variant="secondary">Spain</Button>
+    <Button data-dot-globe-route="ES-MA" size="sm" variant="secondary">Morocco</Button>
+    <Button data-dot-globe-route="CO-JP" size="sm" variant="secondary">Japan</Button>
+    <Button data-dot-globe-route="JP-AU" size="sm" variant="secondary">Australia</Button>
+  </div>
+</div>
+
+<script>
+  const globe = document.getElementById('demo-dot-globe')
+
+  for (const button of document.querySelectorAll<HTMLElement>('[data-dot-globe-route]')) {
+    button.addEventListener('click', () => {
+      globe?.setAttribute('data-selected', button.dataset.dotGlobeRoute ?? '')
+    })
+  }
+</script>

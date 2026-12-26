@@ -27,6 +27,20 @@ export * from './date-range-calendar.js'
 export * from './date-range-input.js'
 export { DeviceFrame, type DeviceFrameProps } from './device-frame.js'
 export {
+  DotChart,
+  type DotChartProps,
+  DotFlow,
+  type DotFlowProps,
+  DotGlobe,
+  type DotGlobeProps,
+  DotImage,
+  type DotImageProps,
+  DotProgress,
+  type DotProgressProps,
+  DotWave,
+  type DotWaveProps
+} from './dot-views.js'
+export {
   DotField,
   type DotFieldProps,
   DotShape,

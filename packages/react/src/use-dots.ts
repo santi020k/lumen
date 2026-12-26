@@ -2,7 +2,17 @@
 
 import { type RefObject, useEffect } from 'react'
 
-type DotBinder = 'bindLumenDotField' | 'bindLumenDotShape' | 'bindLumenDotSurface' | 'bindLumenWorldMapDots'
+type DotBinder =
+  | 'bindLumenDotChart'
+  | 'bindLumenDotField'
+  | 'bindLumenDotFlow'
+  | 'bindLumenDotGlobe'
+  | 'bindLumenDotImage'
+  | 'bindLumenDotProgress'
+  | 'bindLumenDotShape'
+  | 'bindLumenDotSurface'
+  | 'bindLumenDotWave'
+  | 'bindLumenWorldMapDots'
 
 /** Loads the canvas code once a dot component mounts, so pages without one never download it. */
 export const useDots = <Root extends HTMLElement>(

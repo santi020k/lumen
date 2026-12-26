@@ -1,7 +1,8 @@
-//! Motion, brand, and decoration: `DotField`, `DotSurface`, `DotStatus`, `DotShape`,
-//! `MotionToggle`, `RevealGroup`, `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`,
-//! `ViewProgress`, `MotionGroup`, `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`,
-//! `Graphic`, `AnimatedLogo`, `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
+//! Motion, brand, and decoration: `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `DotImage`,
+//! `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart`, `DotWave`, `MotionToggle`, `RevealGroup`,
+//! `ScrollReveal`, `VisualEffect`, `Marquee`, `Parallax`, `ViewProgress`, `MotionGroup`,
+//! `TextRoll`, `SplitText`, `AnimatedNumber`, `Backdrop`, `Graphic`, `AnimatedLogo`,
+//! `AnimatedPortrait`, `Illustration`, and the deprecated `Particles`.
 //!
 //! These components share classes, data attributes, and CSS properties with
 //! `@santi020k/lumen-react`. Behavior that needs browser observers (scroll reveals, counting
@@ -10,7 +11,15 @@
 mod animated_number;
 mod decoration;
 mod dot_canvas;
+mod dot_chart;
+mod dot_flow;
+mod dot_globe;
+#[rustfmt::skip]
+mod dot_globe_places;
+mod dot_image;
+mod dot_progress;
 mod dot_status;
+mod dot_wave;
 mod dots;
 mod effects;
 #[rustfmt::skip]
@@ -40,9 +49,17 @@ pub use decoration::{
     GraphicSize, GraphicTone, GraphicVariant, Illustration, IllustrationProps, IllustrationSize,
     IllustrationTone,
 };
+pub use dot_chart::{DotChart, DotChartItem, DotChartProps};
+pub use dot_flow::{DotFlow, DotFlowItem, DotFlowProps, DotFlowStatus};
+pub use dot_globe::{
+    DotGlobe, DotGlobeLabels, DotGlobePlace, DotGlobeProps, DotGlobeRoute, DotGlobeRouteStatus,
+};
+pub use dot_image::{DotImage, DotImageProps, DotImageVariant};
+pub use dot_progress::{DotProgress, DotProgressProps};
 pub use dot_status::{
     DotStatus, DotStatusPattern, DotStatusProps, DotStatusSize, DotStatusState, DotStatusTone,
 };
+pub use dot_wave::{DotWave, DotWaveLabels, DotWavePreload, DotWaveProps};
 pub use dots::{
     DotDensity, DotField, DotFieldProps, DotShape, DotShapeProps, DotSurface, DotSurfaceProps,
     DotSurfaceStatus, DotTone,

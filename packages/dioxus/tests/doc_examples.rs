@@ -4051,6 +4051,176 @@ mod examples {
         }
     }
 
+    mod motion_dot_image {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotImage { alt: "Boats in the harbor", height: "800", src: "/images/harbor.jpg", width: "1200" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotImage example rendered nothing");
+        }
+    }
+
+    mod motion_dot_progress {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut saved = use_signal(|| 620.0);
+
+            rsx! {
+                DotProgress {
+                    label: "Trip savings",
+                    max: 1000.0,
+                    pending: 80.0,
+                    value: saved(),
+                    value_label: "€{saved} of €1000, €80 on the way",
+                }
+                Button { onclick: move |_| saved += 40.0, "Save €40" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotProgress example rendered nothing");
+        }
+    }
+
+    mod motion_dot_globe {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut selected = use_signal(|| "CO-JP".to_string());
+
+            rsx! {
+                DotGlobe {
+                    label: "Trips this year",
+                    routes: vec![
+                        DotGlobeRoute::new("CO", "ES").with_status(DotGlobeRouteStatus::Done),
+                        DotGlobeRoute::new("CO", "JP"),
+                    ],
+                    selected: selected(),
+                }
+                Button { onclick: move |_| selected.set("CO-ES".to_string()), "Show Spain" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotGlobe example rendered nothing");
+        }
+    }
+
+    mod motion_dot_flow {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotFlow {
+                    label: "Budget for July",
+                    from: vec![
+                        DotFlowItem::new("Salary", 3200.0).with_value_label("€3,200"),
+                        DotFlowItem::new("Refund", 140.0)
+                            .with_status(DotFlowStatus::Pending)
+                            .with_value_label("€140"),
+                    ],
+                    to: vec![
+                        DotFlowItem::new("Rent", 1100.0).with_value_label("€1,100"),
+                        DotFlowItem::new("Food", 640.0).with_value_label("€640"),
+                        DotFlowItem::new("Savings", 1600.0).with_value_label("€1,600"),
+                    ],
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotFlow example rendered nothing");
+        }
+    }
+
+    mod motion_dot_chart {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            let mut group_by = use_signal(|| "city");
+            let guest = |name: &str, city: &str, answer: &str| {
+                DotChartItem::new()
+                    .with_label(name)
+                    .with_field("city", city)
+                    .with_field("answer", answer)
+            };
+
+            rsx! {
+                DotChart {
+                    label: "Guests",
+                    color_by: "answer",
+                    data: vec![
+                        guest("Ana", "Bogotá", "Yes"),
+                        guest("Luis", "Lima", "No"),
+                        guest("Eva", "Lima", "Yes"),
+                        guest("Tom", "Quito", "Maybe").with_pending(true),
+                    ],
+                    group_by: group_by(),
+                }
+                Button { onclick: move |_| group_by.set("answer"), "Group by answer" }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotChart example rendered nothing");
+        }
+    }
+
+    mod motion_dot_wave {
+        use dioxus::prelude::*;
+        use lumen_dioxus::prelude::*;
+
+        #[component]
+        fn Example() -> Element {
+            rsx! {
+                DotWave {
+                    duration: 42.0,
+                    label: "Rain in the old town",
+                    peaks: vec![0.1, 0.4, 0.7, 0.5, 0.9, 0.6, 0.3, 0.2],
+                    src: "/audio/rain.mp3",
+                }
+            }
+        }
+
+        #[test]
+        fn renders() {
+            let html = dioxus_ssr::render_element(rsx! { Example {} });
+
+            assert!(!html.trim().is_empty(), "the DotWave example rendered nothing");
+        }
+    }
+
     mod motion_motion_toggle {
         use dioxus::prelude::*;
         use lumen_dioxus::prelude::*;

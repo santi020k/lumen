@@ -668,10 +668,16 @@
     .ui-device-frame,
     .ui-dialog,
     .ui-direction,
+    .ui-dot-chart,
     .ui-dot-field,
+    .ui-dot-flow,
+    .ui-dot-globe,
+    .ui-dot-image,
+    .ui-dot-progress,
     .ui-dot-shape,
     .ui-dot-status,
     .ui-dot-surface,
+    .ui-dot-wave,
     .ui-drawer,
     .ui-empty,
     .ui-error-state,
@@ -3708,6 +3714,12 @@
      fallback, so each component stays complete without the script. */
   .ui-dot-field__dots > canvas,
   .ui-dot-surface > canvas,
+  .ui-dot-chart__plot > canvas,
+  .ui-dot-flow__plot > canvas,
+  .ui-dot-globe > canvas,
+  .ui-dot-image > canvas,
+  .ui-dot-progress > canvas,
+  .ui-dot-wave__track > canvas,
   .ui-dot-shape > canvas {
     position: absolute;
     display: block;
@@ -3766,18 +3778,36 @@
 
   .ui-dot-field,
   .ui-dot-surface,
+  .ui-dot-chart,
+  .ui-dot-flow,
+  .ui-dot-globe,
+  .ui-dot-image,
+  .ui-dot-progress,
+  .ui-dot-wave,
   .ui-dot-shape {
     --ui-dot-tone: var(--brand);
   }
 
   .ui-dot-field[data-tone="accent"],
   .ui-dot-surface[data-tone="accent"],
+  .ui-dot-chart[data-tone="accent"],
+  .ui-dot-flow[data-tone="accent"],
+  .ui-dot-globe[data-tone="accent"],
+  .ui-dot-image[data-tone="accent"],
+  .ui-dot-progress[data-tone="accent"],
+  .ui-dot-wave[data-tone="accent"],
   .ui-dot-shape[data-tone="accent"] {
     --ui-dot-tone: var(--accent);
   }
 
   .ui-dot-field[data-tone="neutral"],
   .ui-dot-surface[data-tone="neutral"],
+  .ui-dot-chart[data-tone="neutral"],
+  .ui-dot-flow[data-tone="neutral"],
+  .ui-dot-globe[data-tone="neutral"],
+  .ui-dot-image[data-tone="neutral"],
+  .ui-dot-progress[data-tone="neutral"],
+  .ui-dot-wave[data-tone="neutral"],
   .ui-dot-shape[data-tone="neutral"] {
     --ui-dot-tone: var(--ink-soft);
   }
@@ -3840,6 +3870,471 @@
 
   .ui-dot-shape:where([data-dots]) > svg {
     opacity: 0;
+  }
+
+  /* The picture stays in the page. It only gives way while its dots are on the move. */
+  .ui-dot-image {
+    position: relative;
+    display: block;
+    min-width: 0;
+    overflow: clip;
+    border-radius: var(--ui-dot-image-radius, var(--ui-radius-lg));
+    isolation: isolate;
+  }
+
+  .ui-dot-image__image {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ui-dot-image[data-dots="live"] > .ui-dot-image__image {
+    opacity: 0;
+  }
+
+  .ui-dot-progress {
+    --ui-dot-progress-value: 0%;
+    --ui-dot-progress-waiting: 0%;
+
+    position: relative;
+    display: block;
+    width: min(100%, var(--ui-dot-progress-size, 18rem));
+    color: hsl(var(--ui-dot-tone));
+  }
+
+  .ui-dot-progress > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    fill: currentColor;
+  }
+
+  /* Under the dots the shape fills like a level, with the pending part half as strong. */
+  .ui-dot-progress > svg {
+    mask-image: linear-gradient(
+      to top,
+      rgb(0 0 0) var(--ui-dot-progress-value),
+      rgb(0 0 0 / 0.45) var(--ui-dot-progress-value) var(--ui-dot-progress-waiting),
+      rgb(0 0 0 / 0.14) var(--ui-dot-progress-waiting)
+    );
+  }
+
+  .ui-dot-progress:where([data-dots]) > svg {
+    opacity: 0;
+  }
+
+  .ui-dot-globe {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: var(--ui-dot-globe-size, 40rem);
+    aspect-ratio: 1;
+    border-radius: var(--ui-radius-lg);
+    isolation: isolate;
+  }
+
+  .ui-dot-globe[data-interactive][data-dots] {
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .ui-dot-globe[data-interactive][data-dots]:active {
+    cursor: grabbing;
+  }
+
+  .ui-dot-globe:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-dot-globe:not([data-dots])::before {
+    content: "";
+    position: absolute;
+    inset: 7.5%;
+    border-radius: 50%;
+    background-color: hsl(var(--ink) / 0.035);
+    background-image: radial-gradient(circle, hsl(var(--ink-muted) / 0.42) 1.6px, transparent 2.2px);
+    background-position: center;
+    background-size: 11px 11px;
+  }
+
+  /* The drawing can't be read, so the routes stay in the page as a list for screen readers. */
+  .ui-dot-globe__routes {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .ui-dot-globe__tag,
+  .ui-dot-chart__tag {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    padding: 0.3rem 0.625rem;
+    border-radius: var(--ui-radius-sm);
+    background-color: hsl(var(--ink));
+    color: hsl(var(--canvas));
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .ui-dot-globe__tag[hidden],
+  .ui-dot-chart__tag[hidden] {
+    display: none;
+  }
+
+  /* The labels are the layout: each one takes its share of the height, and the canvas reads them. */
+  .ui-dot-flow {
+    display: grid;
+    min-height: var(--ui-dot-flow-height, 26rem);
+    grid-template-columns: fit-content(32%) minmax(0, 1fr) fit-content(38%);
+    column-gap: clamp(0.5rem, 2vw, 1rem);
+  }
+
+  .ui-dot-flow__plot {
+    position: relative;
+    min-width: 0;
+    grid-area: 1 / 2;
+  }
+
+  .ui-dot-flow:not([data-dots]) > .ui-dot-flow__plot {
+    background-image: radial-gradient(circle, hsl(var(--ui-dot-tone) / 0.4) 1.6px, transparent 2.2px);
+    background-position: center;
+    background-size: 10px 10px;
+    clip-path: polygon(0 0, 42% 17%, 100% 0, 100% 100%, 42% 83%, 0 100%);
+  }
+
+  .ui-dot-flow__sources,
+  .ui-dot-flow__targets {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-dot-flow__sources {
+    grid-area: 1 / 1;
+    text-align: end;
+  }
+
+  .ui-dot-flow__targets {
+    grid-area: 1 / 3;
+  }
+
+  .ui-dot-flow__sources > :where(li),
+  .ui-dot-flow__targets > :where(li) {
+    display: flex;
+    min-height: 2.75rem;
+    flex: var(--ui-dot-flow-share, 1) 1 0;
+    align-items: center;
+  }
+
+  .ui-dot-flow__sources > :where(li) {
+    justify-content: flex-end;
+  }
+
+  .ui-dot-flow__item {
+    display: grid;
+    width: 100%;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: none;
+    color: hsl(var(--ink-soft));
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-align: inherit;
+  }
+
+  .ui-dot-flow__item:where(button) {
+    min-height: 2.75rem;
+    align-content: center;
+    cursor: pointer;
+    text-align: start;
+    transition: background-color 0.2s ease;
+  }
+
+  .ui-dot-flow__item:where(button):hover,
+  .ui-dot-flow__item[aria-pressed="true"] {
+    background-color: hsl(var(--ink) / 0.07);
+  }
+
+  .ui-dot-flow__item:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-dot-flow__value {
+    color: hsl(var(--ink));
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .ui-dot-flow__status {
+    color: hsl(var(--ink-muted));
+    font-size: 0.8125rem;
+  }
+
+  .ui-dot-chart {
+    --ui-dot-chart-second: var(--accent);
+
+    display: block;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .ui-dot-chart[data-tone="accent"] {
+    --ui-dot-chart-second: var(--brand);
+  }
+
+  .ui-dot-chart__plot {
+    position: relative;
+    display: grid;
+    min-height: var(--ui-dot-chart-height, 28rem);
+    align-items: center;
+  }
+
+  .ui-dot-chart__groups,
+  .ui-dot-chart__legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ui-dot-chart__groups {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .ui-dot-chart__groups > :where(li) {
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .ui-dot-chart__groups > :where(li) > :where(strong) {
+    display: block;
+    color: hsl(var(--ink));
+    font-size: 1.625rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  /* Without the script each group is a disc whose area follows its count. */
+  :where(.ui-dot-chart:not([data-dots])) .ui-dot-chart__groups > :where(li)::before {
+    content: "";
+    display: block;
+    width: calc(sqrt(var(--ui-dot-chart-count, 1)) * 0.75rem);
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin: 0 auto 0.5rem;
+    border-radius: 50%;
+    background-image: radial-gradient(circle, hsl(var(--ui-dot-tone) / 0.7) 3px, transparent 3.6px);
+    background-position: center;
+    background-size: 10px 10px;
+  }
+
+  .ui-dot-chart[data-dots] .ui-dot-chart__groups {
+    display: contents;
+  }
+
+  .ui-dot-chart[data-dots] .ui-dot-chart__groups > :where(li) {
+    position: absolute;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .ui-dot-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.125rem;
+    margin-top: 0.875rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+  }
+
+  .ui-dot-chart__legend > :where(li) {
+    --ui-dot-chart-key: var(--ui-dot-tone);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+  }
+
+  .ui-dot-chart__legend > :where(li)::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+    border: 0.15625rem solid hsl(var(--ui-dot-chart-key));
+    border-radius: 50%;
+    background-color: hsl(var(--ui-dot-chart-key));
+  }
+
+  .ui-dot-chart__legend > :where([data-style="1"], [data-style="4"])::before {
+    background-color: transparent;
+  }
+
+  .ui-dot-chart__legend > [data-style="2"] {
+    --ui-dot-chart-key: var(--ink-muted);
+  }
+
+  .ui-dot-chart__legend > :is([data-style="3"], [data-style="4"]) {
+    --ui-dot-chart-key: var(--ui-dot-chart-second);
+  }
+
+  .ui-dot-chart__legend > [data-style="5"] {
+    --ui-dot-chart-key: var(--ink-soft);
+  }
+
+  /* Loose dots are smaller, and so is their key. */
+  .ui-dot-chart__legend > [data-style="pending"]::before {
+    border-width: 0;
+    background-color: transparent;
+    background-image: radial-gradient(circle, hsl(var(--ui-dot-tone)) 3px, transparent 3.5px);
+  }
+
+  .ui-dot-wave {
+    display: grid;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem clamp(0.75rem, 3vw, 1.5rem);
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ui-dot-wave__play {
+    display: grid;
+    width: var(--ui-dot-wave-button-size, 3.5rem);
+    height: var(--ui-dot-wave-button-size, 3.5rem);
+    padding: 0;
+    cursor: pointer;
+    place-items: center;
+    border: 0;
+    border-radius: 9999px;
+    background-color: hsl(var(--brand-solid));
+    color: hsl(var(--on-brand));
+  }
+
+  .ui-dot-wave__play:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+
+  .ui-dot-wave__play-icon,
+  .ui-dot-wave__pause-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    grid-area: 1 / 1;
+  }
+
+  .ui-dot-wave__play-icon > svg,
+  .ui-dot-wave__pause-icon > svg {
+    fill: currentColor;
+  }
+
+  .ui-dot-wave:not([data-playing="true"]) .ui-dot-wave__pause-icon,
+  .ui-dot-wave[data-playing="true"] .ui-dot-wave__play-icon {
+    visibility: hidden;
+  }
+
+  .ui-dot-wave__track {
+    position: relative;
+    display: grid;
+    height: var(--ui-dot-wave-height, 8rem);
+    min-width: 0;
+    align-items: center;
+  }
+
+  .ui-dot-wave__seek {
+    width: 100%;
+    min-height: 1.5rem;
+    margin: 0;
+    accent-color: hsl(var(--ui-dot-tone));
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  /* The wave is the visible position control; the range input over it keeps the pointer and keyboard. */
+  .ui-dot-wave[data-dots] .ui-dot-wave__seek {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+  }
+
+  .ui-dot-wave__track:has(> .ui-dot-wave__seek:focus-visible) {
+    border-radius: var(--ui-radius-sm);
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 4px;
+  }
+
+  .ui-dot-wave__time {
+    color: hsl(var(--ink-soft));
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+    grid-column: 2;
+    line-height: 1.3;
+  }
+
+  .ui-dot-wave__audio {
+    display: none;
+    width: 100%;
+    grid-column: 1 / -1;
+  }
+
+  @media (scripting: none) {
+    .ui-dot-globe {
+      display: grid;
+      max-width: none;
+      aspect-ratio: auto;
+    }
+
+    .ui-dot-globe:not([data-dots])::before {
+      content: none;
+    }
+
+    .ui-dot-globe__routes {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    .ui-dot-wave__play,
+    .ui-dot-wave__track,
+    .ui-dot-wave__time {
+      display: none;
+    }
+
+    .ui-dot-wave__audio {
+      display: block;
+    }
   }
 
   /* Each path holds the dots that share a step. Stroke width is the dot size, in lattice cells. */
@@ -3987,8 +4482,43 @@
   @media (forced-colors: active) {
     .ui-dot-field__dots,
     .ui-dot-surface > canvas,
+    .ui-dot-chart__plot > canvas,
+    .ui-dot-flow__plot > canvas,
+    .ui-dot-globe > canvas,
+    .ui-dot-globe__tag,
+    .ui-dot-image > canvas,
+    .ui-dot-progress > canvas,
+    .ui-dot-wave__track > canvas,
     .ui-dot-shape > canvas {
       display: none;
+    }
+
+    /* The canvas keeps its own colors, so the text and native controls take over. */
+    .ui-dot-globe {
+      aspect-ratio: auto;
+    }
+
+    .ui-dot-globe__routes {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      clip-path: none;
+      white-space: normal;
+    }
+
+    .ui-dot-wave[data-dots] .ui-dot-wave__seek {
+      position: static;
+      height: auto;
+      opacity: 1;
+    }
+
+    .ui-dot-image[data-dots="live"] > .ui-dot-image__image {
+      opacity: 1;
+    }
+
+    .ui-dot-progress > svg {
+      opacity: 1;
     }
 
     .ui-dot-surface:not([data-status="ready"]) {
@@ -4007,9 +4537,19 @@
   @media print {
     .ui-dot-field__dots,
     .ui-dot-surface > canvas,
+    .ui-dot-image > canvas,
+    .ui-dot-progress > canvas,
     .ui-dot-shape > canvas,
     .ui-motion-toggle {
       display: none;
+    }
+
+    .ui-dot-image[data-dots="live"] > .ui-dot-image__image {
+      opacity: 1;
+    }
+
+    .ui-dot-progress > svg {
+      opacity: 1;
     }
 
     .ui-dot-surface[data-status="ready"] > .ui-dot-surface__content {

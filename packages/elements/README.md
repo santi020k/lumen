@@ -1076,13 +1076,17 @@ The elements adapter exposes the same motion vocabulary as Astro and React. Use
 
 `lumen-dot-field`, `lumen-dot-surface` and `lumen-dot-shape` draw a lattice of dots, and
 `lumen-dot-status` is a loader that settles into a check or a cross. Set `status` and `label`
-together to move a surface or a status on. `calm="false"` and `interactive="false"` turn those
-defaults off. `lumen-motion-toggle` pauses motion on the whole page and saves the choice. See
+together to move a surface or a status on. `lumen-dot-image`, `lumen-dot-progress`,
+`lumen-dot-globe`, `lumen-dot-flow`, `lumen-dot-chart` and `lumen-dot-wave` draw pictures, amounts,
+routes and sound. Lists such as `routes`, `from`, `to`, `data` and `peaks` are properties, and also
+JSON attributes. `calm="false"` and `interactive="false"` turn those defaults off. `lumen-motion-toggle` pauses motion on the whole page and saves the choice. See
 [dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
 [pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
 
 ```html
 <lumen-dot-surface status="pending" label="Adding your card"><p>•••• 4242</p></lumen-dot-surface>
+<lumen-dot-progress label="Trip savings" max="1000" pending="80" value="620"></lumen-dot-progress>
+<lumen-dot-globe label="Trips" routes='[{"from":"CO","to":"ES","status":"done"}]' selected="CO-ES"></lumen-dot-globe>
 <lumen-motion-toggle></lumen-motion-toggle>
 ```
 

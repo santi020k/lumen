@@ -190,6 +190,77 @@ fn each_root_binds_its_canvas_once_and_stops_it_on_unmount() {
 }
 
 #[test]
+fn every_dot_view_binds_its_own_canvas() {
+    fn app() -> Element {
+        rsx! {
+            DotImage { alt: "Harbor", src: "harbor.jpg" }
+            DotProgress { label: "Savings", value: 62.0 }
+            DotGlobe { label: "Trips", routes: vec![DotGlobeRoute::new("CO", "JP")] }
+            DotFlow {
+                from: vec![DotFlowItem::new("Salary", 3200.0)],
+                label: "Budget",
+                to: vec![DotFlowItem::new("Rent", 1100.0)],
+            }
+            DotChart { data: vec![DotChartItem::new()], label: "Replies" }
+            DotWave { label: "Rain", src: "rain.mp3" }
+        }
+    }
+
+    let page = Page::new(app, None);
+    let html = page.html();
+    let bound: Vec<Vec<Value>> = ["image", "progress", "globe", "flow", "chart", "wave"]
+        .iter()
+        .map(|kind| {
+            let slot = format!("dot-{kind}");
+            let root = ["div", "figure"]
+                .iter()
+                .flat_map(|tag| opening_tags(&html, tag))
+                .find(|tag| attribute(tag, "data-slot").as_ref() == Some(&slot))
+                .and_then(|tag| attribute(&tag, "data-ui-dots-root"))
+                .unwrap_or_else(|| panic!("{slot} is not bound: {html}"));
+
+            vec![json!([root, kind])]
+        })
+        .collect();
+
+    assert_eq!(page.canvases(), bound);
+}
+
+#[test]
+fn new_groups_and_amounts_reach_the_page_without_binding_again() {
+    fn app() -> Element {
+        let step = use_context::<Signal<usize>>()();
+        let data = vec![
+            DotChartItem::new()
+                .with_field("city", "Lima")
+                .with_field("answer", "yes"),
+            DotChartItem::new()
+                .with_field("city", "Quito")
+                .with_field("answer", "yes"),
+        ];
+
+        rsx! {
+            DotChart { data, group_by: if step == 0 { "city" } else { "answer" }, label: "Replies" }
+            DotProgress { value: if step == 0 { 10.0 } else { 60.0 } }
+        }
+    }
+
+    let mut page = Page::new(app, None);
+    let bound = page.canvases();
+    assert!(page.html().contains(r#"data-group="Lima""#));
+
+    page.go(1);
+    let html = page.html();
+    assert!(!html.contains(r#"data-group="Lima""#), "{html}");
+    assert!(
+        html.contains(r#"data-count="2" data-group="yes""#),
+        "{html}"
+    );
+    assert!(html.contains(r#"aria-valuenow="60""#), "{html}");
+    assert_eq!(page.canvases(), bound);
+}
+
+#[test]
 fn a_document_without_the_canvas_code_gets_it_before_the_script_goes_on() {
     let page = Page::new(|| rsx! { DotField {} }, Some(json!(true)));
 
