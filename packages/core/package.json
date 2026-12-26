@@ -197,6 +197,14 @@
       "types": "./dist/forms.d.ts",
       "import": "./dist/forms.js"
     },
+    "./list-box": {
+      "types": "./dist/list-box.d.ts",
+      "import": "./dist/list-box.js"
+    },
+    "./calendar": {
+      "types": "./dist/calendar.d.ts",
+      "import": "./dist/calendar.js"
+    },
     "./selection-bar": {
       "types": "./dist/selection-bar.d.ts",
       "import": "./dist/selection-bar.js"

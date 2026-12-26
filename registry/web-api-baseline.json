@@ -864,6 +864,10 @@
           "import": "./dist/anchor.js",
           "types": "./dist/anchor.d.ts"
         },
+        "./calendar": {
+          "import": "./dist/calendar.js",
+          "types": "./dist/calendar.d.ts"
+        },
         "./character-count": {
           "import": "./dist/character-count.js",
           "types": "./dist/character-count.d.ts"
@@ -939,6 +943,10 @@
           "types": "./dist/language.d.ts"
         },
         "./layers.css": "./styles/layers.css",
+        "./list-box": {
+          "import": "./dist/list-box.js",
+          "types": "./dist/list-box.d.ts"
+        },
         "./loading": {
           "import": "./dist/loading.js",
           "types": "./dist/loading.d.ts"

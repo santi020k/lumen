@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { bindListBoxProxy } from './runtime/controllers/list-box-proxy.js'
+import { bindLumenListBoxProxy } from './list-box.js'
 
 let labelCount = 0
 
@@ -25,7 +25,7 @@ const fixture = (selectAttributes = '') => {
 
   select.selectedIndex = -1
 
-  const resync = bindListBoxProxy(root, select, list, () => `generated-label-${++labelCount}`)
+  const resync = bindLumenListBoxProxy(root, select, list, () => `generated-label-${++labelCount}`)
 
   return { list, resync, root, select }
 }

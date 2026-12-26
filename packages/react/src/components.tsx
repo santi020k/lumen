@@ -108,6 +108,7 @@ import {
   Upload
 } from '@santi020k/lumen-core/component-icons'
 import { getLoadedLumenIcon, loadLumenIcon } from '@santi020k/lumen-core/icon-loader'
+import { isFirstInvalidLumenControl } from '@santi020k/lumen-core/list-box'
 import {
   getLoadedLumenPhoneFlagSource,
   hasLumenPhoneFlag,
@@ -6081,19 +6082,6 @@ const isInsideListBox = (root: HTMLElement | null, target: EventTarget | null): 
   return NodeType !== undefined && target instanceof NodeType && root?.contains(target) === true
 }
 
-// The first invalid control owns focus so several invalid fields do not race for it.
-const isFirstInvalidControl = (select: HTMLSelectElement): boolean => {
-  const form = select.form
-
-  if (!form) return true
-
-  for (const element of form.elements) {
-    if (element.matches(':invalid') && element.tagName !== 'FIELDSET') return element === select
-  }
-
-  return true
-}
-
 const normalizeListBoxProps = ({
   disabled = false,
   emptyMessage = 'No options available',
@@ -6390,7 +6378,7 @@ export const ListBox = (inputProps: ListBoxProps) => {
 
           setGeneratedInvalid(true)
 
-          if (isFirstInvalidControl(event.currentTarget)) listRef.current?.focus()
+          if (isFirstInvalidLumenControl(event.currentTarget)) listRef.current?.focus()
         }}
         ref={node => {
           selectRef.current = node

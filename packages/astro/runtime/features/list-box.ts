@@ -1,4 +1,5 @@
-import { bindListBoxProxy } from '../controllers/list-box-proxy'
+import { bindLumenListBoxProxy } from '@santi020k/lumen-core/list-box'
+
 import { queryScope } from '../scope.js'
 
 import { isOwnedByAnotherAdapter, nextRuntimeId } from './shared.js'
@@ -207,7 +208,7 @@ const bindListBoxes = (root: HTMLElement): void => {
 
   listBoxResyncs.set(
     root,
-    bindListBoxProxy(
+    bindLumenListBoxProxy(
       root,
       select,
       list,
