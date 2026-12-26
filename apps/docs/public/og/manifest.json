@@ -7107,6 +7107,74 @@
       "pathname": "/docs/components/direction",
       "title": "Direction Component for Astro, React & Web Components - Lumen UI"
     },
+    "/docs/components/dot-field": {
+      "alt": "Dot Field Component for Astro, React & Web Components — Web components social preview from Lumen UI",
+      "description": "Fills a hero or an empty area with a lattice of dots that keeps clear of its content and follows the pointer. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-field.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-field.webp?v=d91a203b3089",
+          "version": "d91a203b3089",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-field",
+      "title": "Dot Field Component for Astro, React & Web Components - Lumen UI"
+    },
+    "/docs/components/dot-shape": {
+      "alt": "Dot Shape Component for Astro, React & Web Components — Web components social preview from Lumen UI",
+      "description": "Dot Shape: Draws short text, a number or an inline SVG mark in dots. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-shape.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-shape.webp?v=a4f2c3822557",
+          "version": "a4f2c3822557",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-shape",
+      "title": "Dot Shape Component for Astro, React & Web Components - Lumen UI"
+    },
+    "/docs/components/dot-status": {
+      "alt": "Dot Status Component for Astro, React & Web Components — Web components social preview from Lumen UI",
+      "description": "Dot Status: Shows progress with dots that turn into a check or a cross, without JavaScript. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-status.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-status.webp?v=676887c6911d",
+          "version": "676887c6911d",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-status",
+      "title": "Dot Status Component for Astro, React & Web Components - Lumen UI"
+    },
+    "/docs/components/dot-surface": {
+      "alt": "Dot Surface Component for Astro & React — Web components social preview from Lumen UI",
+      "description": "Dot Surface: Scatters a card or panel into dots while it is pending and settles them into the finished content. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--dot-surface.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--dot-surface.webp?v=0841c31aef04",
+          "version": "0841c31aef04",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/dot-surface",
+      "title": "Dot Surface Component for Astro & React - Lumen UI"
+    },
     "/docs/components/drawer": {
       "alt": "Drawer Component for Astro, React & Web Components — Web components social preview from Lumen UI",
       "description": "Drawer: Slides in supporting navigation, filters, or task panels. Accessible Astro, React, and Web Components examples with API reference and keyboard support.",
@@ -8093,6 +8161,23 @@
       "pathname": "/docs/components/motion-group",
       "title": "Motion Group Component for Astro & React - Lumen UI"
     },
+    "/docs/components/motion-toggle": {
+      "alt": "Motion Toggle Component for Astro & React — Web components social preview from Lumen UI",
+      "description": "Motion Toggle: Pauses every Lumen animation on the page and remembers the choice. Examples for Astro, React, and Web Components.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--components--motion-toggle.webp",
+          "primary": true,
+          "url": "/og/pages/docs--components--motion-toggle.webp?v=d206e42ab209",
+          "version": "d206e42ab209",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/components/motion-toggle",
+      "title": "Motion Toggle Component for Astro & React - Lumen UI"
+    },
     "/docs/components/native-select": {
       "alt": "Native Select Component for Astro & React — Web components social preview from Lumen UI",
       "description": "Native Select: Styles the browser-native select element. Accessible Astro, React, and Web Components examples with API reference and accessibility notes.",
@@ -8231,15 +8316,15 @@
     },
     "/docs/components/particles": {
       "alt": "Particles Component for Astro, React & Web Components — Web components social preview from Lumen UI",
-      "description": "Particles: Adds a density-controlled decorative particle field behind foreground content. Examples for Astro, React, and Web Components.",
+      "description": "Deprecated in favor of DotField. Adds a density-controlled decorative particle field behind foreground content. Examples for Astro, React, and Web Components.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "docs--components--particles.webp",
           "primary": true,
-          "url": "/og/pages/docs--components--particles.webp?v=3360224508bb",
-          "version": "3360224508bb",
+          "url": "/og/pages/docs--components--particles.webp?v=6a13cc02cdab",
+          "version": "6a13cc02cdab",
           "width": 1200
         }
       ],
@@ -10319,6 +10404,23 @@
       ],
       "pathname": "/docs/frameworks/react/hooks/use-language-toggle",
       "title": "useLanguageToggle: React Hook Examples & API - Lumen UI"
+    },
+    "/docs/frameworks/react/hooks/use-motion-toggle": {
+      "alt": "useMotionToggle: React Hook Examples & API — Web frameworks social preview from Lumen UI",
+      "description": "useMotionToggle React hook that pauses motion on the whole page, saves the choice, and stays in step with other motion toggles. Options and a live example.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "docs--frameworks--react--hooks--use-motion-toggle.webp",
+          "primary": true,
+          "url": "/og/pages/docs--frameworks--react--hooks--use-motion-toggle.webp?v=f1b1598cd544",
+          "version": "f1b1598cd544",
+          "width": 1200
+        }
+      ],
+      "pathname": "/docs/frameworks/react/hooks/use-motion-toggle",
+      "title": "useMotionToggle: React Hook Examples & API - Lumen UI"
     },
     "/docs/frameworks/react/hooks/use-popover": {
       "alt": "usePopover: React Hook Examples & API — Web frameworks social preview from Lumen UI",
@@ -14232,15 +14334,15 @@
     },
     "/": {
       "alt": "A shared language. Every interface. — Lumen UI social preview from Lumen UI",
-      "description": "Build with AI using 242 accessible primitives, agent skills, and focused MCP context. One UI library for Astro, React, SwiftUI, Compose, and React Native.",
+      "description": "Build with AI using 247 accessible primitives, agent skills, and focused MCP context. One UI library for Astro, React, SwiftUI, Compose, and React Native.",
       "images": [
         {
           "format": "webp",
           "height": 630,
           "output": "index.webp",
           "primary": true,
-          "url": "/og/pages/index.webp?v=6488d695c564",
-          "version": "6488d695c564",
+          "url": "/og/pages/index.webp?v=6f38a5aad6a6",
+          "version": "6f38a5aad6a6",
           "width": 1200
         }
       ],

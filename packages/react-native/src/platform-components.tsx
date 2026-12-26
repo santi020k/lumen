@@ -30,6 +30,7 @@ import {
 import { LumenIcon, type LumenIconGraphic } from './primitives.js'
 import { resolveLumenKeyName, useLumenRadioKeyboard } from './radio-keyboard.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor, resolveLumenFontFamilyStyle } from './recipes.js'
+import { useLumenReducedMotion } from './reduced-motion.js'
 import type { LumenTheme } from './theme.js'
 import { useLumenTheme } from './theme-context.js'
 import { lumenControlMetrics } from './tokens.generated.js'
@@ -396,9 +397,16 @@ export const LumenCollapsibleNavigationBar = ({
   ...props
 }: LumenCollapsibleNavigationBarProps): ReactElement => {
   const theme = useLumenTheme()
+  const reducedMotion = useLumenReducedMotion()
   const [progress] = useState(() => new Animated.Value(visible ? 1 : 0))
 
   useEffect(() => {
+    if (reducedMotion) {
+      progress.setValue(visible ? 1 : 0)
+
+      return
+    }
+
     const animation = Animated.timing(progress, {
       duration: theme.durations.standard,
       easing: Easing.bezier(0.32, 0.72, 0, 1),
@@ -411,7 +419,7 @@ export const LumenCollapsibleNavigationBar = ({
     return () => {
       animation.stop()
     }
-  }, [progress, theme.durations.standard, visible])
+  }, [progress, reducedMotion, theme.durations.standard, visible])
 
   return (
     <Animated.View

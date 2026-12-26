@@ -474,7 +474,10 @@ const run = async () => {
       if (name) {
         const item = getLumenRegistryItem(name, registry)
 
-        output = json && item ? JSON.stringify(item, undefined, 2) : formatItem(name, registry)
+        // Keep stdout free of text that a JSON consumer cannot parse.
+        if (json && !item) throw new Error(`Unknown Lumen registry item: ${name}`)
+
+        output = json ? JSON.stringify(item, undefined, 2) : formatItem(name, registry)
       }
 
       break

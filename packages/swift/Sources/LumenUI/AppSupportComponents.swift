@@ -357,10 +357,13 @@ public struct LumenFeedbackDraft: Equatable, Sendable {
                         LumenSelectionOption(labels.idea, value: .idea),
                     ]
                 )
+                // Edits made while sending would be missing from the submission and lost on reset.
+                .disabled(isSending)
                 .accessibilityIdentifier("feedback-kind")
 
                 LumenTextField(labels.subject, text: $draft.subject)
                     .focused($focusedField, equals: .subject)
+                    .disabled(isSending)
                     .accessibilityIdentifier("feedback-subject")
                     .modifier(SentenceCapitalization())
 
@@ -370,12 +373,14 @@ public struct LumenFeedbackDraft: Equatable, Sendable {
                     lineLimit: 5 ... 10
                 )
                 .focused($focusedField, equals: .details)
+                .disabled(isSending)
                 .accessibilityIdentifier("feedback-details")
                 .modifier(SentenceCapitalization())
 
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                     LumenTextField(labels.email, text: $draft.email)
                         .focused($focusedField, equals: .email)
+                        .disabled(isSending)
                         .autocorrectionDisabled()
                         .accessibilityIdentifier("feedback-email")
                         .modifier(EmailKeyboard())
@@ -384,6 +389,7 @@ public struct LumenFeedbackDraft: Equatable, Sendable {
 
                 if draft.kind == .bug {
                     attachment
+                        .disabled(isSending)
                 }
 
                 LumenButton(

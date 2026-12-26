@@ -1123,16 +1123,22 @@ describe('@santi020k/lumen-astro package surface', () => {
   })
 
   it('enhances native form validation through Field error slots', async () => {
-    const [runtime, styles] = await Promise.all([readRuntimeSource(), readFile(sharedStylesUrl, 'utf8')])
+    const [runtime, core, styles] = await Promise.all([
+      readRuntimeSource(),
+      readFile(new URL('../core/src/forms.ts', packageRoot), 'utf8'),
+      readFile(sharedStylesUrl, 'utf8')
+    ])
 
     expect(runtime).toContain('form[data-ui-form]')
-    expect(runtime).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:validate'/u)
+    // The control checks and generated messages come from the helper that every web adapter shares.
+    expect(runtime).toContain('validateLumenFormControl(control, form)')
+    expect(core).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:validate'/u)
     expect(runtime).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:invalid'/u)
     expect(runtime).toMatch(/form\.dispatchEvent\(\s*new CustomEvent\('ui:valid'/u)
-    expect(runtime).toContain("'data-error-required'")
-    expect(runtime).toContain("'data-error-pattern'")
-    expect(runtime).toContain("'data-error-custom'")
-    expect(runtime).toContain("control.setAttribute('aria-invalid', 'true')")
+    expect(core).toContain("'data-error-required'")
+    expect(core).toContain("'data-error-pattern'")
+    expect(core).toContain("'data-error-custom'")
+    expect(core).toContain("control.setAttribute('aria-invalid', 'true')")
     expect(runtime).toContain('firstInvalid?.focus({ preventScroll: true })')
     expect(styles).toContain('.ui-field > [data-ui-field-error]')
   })

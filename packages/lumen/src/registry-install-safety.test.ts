@@ -174,3 +174,21 @@ test.each([
 test.each(['QRCode', 'qrcode', 'qr-code'])('resolves the published QRCode component as %s', name => {
   expect(getLumenRegistryItem(name)?.name).toBe('QRCode')
 })
+
+test('names every existing file when a conflict stops the install', async () => {
+  const paths = ['first.txt', 'new.txt', 'second.txt']
+  const registry = recipe(
+    'example',
+    paths.map(path => ({ path, source: 'incoming' }))
+  )
+
+  await writeFile(join(cwd, 'first.txt'), 'keep')
+  await writeFile(join(cwd, 'second.txt'), 'keep')
+
+  for (const dryRun of [true, false]) {
+    await expect(addLumenRegistryItem('example', { conflict: 'error', cwd, dryRun, registry })).rejects.toThrow(
+      'Refusing to overwrite existing files: first.txt, second.txt'
+    )
+    expect((await readdir(cwd)).sort()).toEqual(['first.txt', 'second.txt'])
+  }
+})

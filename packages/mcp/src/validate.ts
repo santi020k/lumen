@@ -2421,9 +2421,6 @@ const checkSetup = (context: ValidationContext): void => {
   }
 }
 
-const countSeverity = (issues: readonly ValidationIssue[], severity: ValidationSeverity): number =>
-  issues.filter(issue => issue.severity === severity).length
-
 const formatReport = (report: ValidationReport): string => {
   const { errors, infos, warnings } = report.summary
   const shown = report.truncated ? ` (first ${maxIssues} shown)` : ''
@@ -2458,6 +2455,8 @@ export const validateCode = (
   const { code, framework, project } = args
   const starts = lineStarts(code)
   const issues: ValidationIssue[] = []
+  // Counts cover every finding, so an error past the issue limit still makes the report invalid.
+  const totals: Record<ValidationSeverity, number> = { error: 0, info: 0, warning: 0 }
   let truncated = false
 
   const context: ValidationContext = {
@@ -2487,6 +2486,7 @@ export const validateCode = (
     nativeChildStacks: new Map(),
     project,
     report: (offset, issue) => {
+      totals[issue.severity]++
       truncated ||= issues.length >= maxIssues
 
       if (!truncated) issues.push({ ...positionOf(starts, offset), ...issue })
@@ -2546,8 +2546,6 @@ export const validateCode = (
 
   issues.sort((left, right) => left.line - right.line || left.column - right.column)
 
-  const errors = countSeverity(issues, 'error')
-
   const report: ValidationReport = {
     catalogVersion: data.meta.serverVersion,
     componentsChecked: [...context.checked].sort((left, right) => left.localeCompare(right)),
@@ -2563,9 +2561,9 @@ export const validateCode = (
           }
         }
       : {}),
-    summary: { errors, infos: countSeverity(issues, 'info'), warnings: countSeverity(issues, 'warning') },
+    summary: { errors: totals.error, infos: totals.info, warnings: totals.warning },
     truncated,
-    valid: errors === 0
+    valid: totals.error === 0
   }
 
   return { data: report, text: formatReport(report) }

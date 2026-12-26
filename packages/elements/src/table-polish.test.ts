@@ -526,6 +526,12 @@ describe('lumen-data-table records', () => {
   })
 })
 
+/** Waits past the delay that separates mounting the status from its first text. */
+const settleStatus = (): Promise<void> =>
+  new Promise(resolve => {
+    setTimeout(resolve, 120)
+  })
+
 describe('lumen-data-table loading and empty states', () => {
   it('renders skeleton rows that are never selectable, sortable or counted', async () => {
     const element = new LumenDataTableElement()
@@ -554,7 +560,7 @@ describe('lumen-data-table loading and empty states', () => {
     expect(element.querySelector('table')?.getAttribute('aria-busy')).toBe('true')
     expect(status.className).toBe('ui-sr-only')
     expect(status.textContent).toBe('')
-    await Promise.resolve()
+    await settleStatus()
     expect(status.textContent).toBe('Loading rows')
     expect(status.nextElementSibling?.tagName).toBe('TABLE')
     expect(skeletons).toHaveLength(3)
@@ -590,6 +596,27 @@ describe('lumen-data-table loading and empty states', () => {
     expect(required(element.querySelector<HTMLInputElement>('[data-ui-datatable-select-all]')).disabled).toBe(false)
   })
 
+  it('announces an active load once, in a later task than the empty region', async () => {
+    const element = new LumenDataTableElement()
+    const announcements: string[] = []
+    element.setAttribute('loading', '')
+    element.setAttribute('loading-label', 'Loading orders')
+    element.columns = [{ key: 'name' }]
+    document.body.append(element)
+    const status = required(element.querySelector('[role="status"]'))
+    const observer = new MutationObserver(() => announcements.push(status.textContent))
+    observer.observe(status, { characterData: true, childList: true, subtree: true })
+    await Promise.resolve()
+    expect(status.textContent).toBe('')
+    await settleStatus()
+    expect(announcements).toEqual(['Loading orders'])
+
+    element.setAttribute('loading-label', 'Refreshing orders')
+    await settleStatus()
+    expect(announcements).toEqual(['Loading orders', 'Refreshing orders'])
+    observer.disconnect()
+  })
+
   it('does not announce a load cancelled during connection', async () => {
     const element = new LumenDataTableElement()
     element.setAttribute('loading', '')
@@ -600,7 +627,7 @@ describe('lumen-data-table loading and empty states', () => {
     element.rows = [{ id: 'a', name: 'Ada' }]
     expect(status.textContent).toBe('')
     element.removeAttribute('loading')
-    await Promise.resolve()
+    await settleStatus()
     expect(element.querySelector('table')?.hasAttribute('aria-busy')).toBe(false)
     expect(status.textContent).toBe('')
     expect(element.querySelector('tbody')?.textContent).toBe('Ada')
@@ -618,13 +645,13 @@ describe('lumen-data-table loading and empty states', () => {
     const table = required(element.querySelector('table'))
     element.setAttribute('loading', '')
     element.remove()
-    await Promise.resolve()
+    await settleStatus()
     expect(status.textContent).toBe('')
 
     element.setAttribute('loading-label', 'Updating plans')
     document.body.append(element)
     expect(status.textContent).toBe('')
-    await Promise.resolve()
+    await settleStatus()
     expect(element.querySelector('[role="status"]')).toBe(status)
     expect(element.firstElementChild).toBe(table)
     expect(status.textContent).toBe('Updating plans')
@@ -657,7 +684,7 @@ describe('lumen-data-table loading and empty states', () => {
     expect(element.querySelectorAll('[role="status"]')).toHaveLength(1)
     const status = required(element.querySelector('[role="status"]'))
     expect(status.textContent).toBe('')
-    await Promise.resolve()
+    await settleStatus()
     expect(status.textContent).toBe('Fetching teammates')
     element.setAttribute('loading-label', 'Still fetching')
     expect(status.textContent).toBe('Still fetching')
@@ -671,7 +698,7 @@ describe('lumen-data-table loading and empty states', () => {
     element.columns = [{ key: 'name' }, { key: 'team' }]
     document.body.append(element)
     element.removeAttribute('loading')
-    await Promise.resolve()
+    await settleStatus()
 
     const empty = required(element.querySelector<HTMLTableCellElement>('tbody td.ui-table__empty'))
     const status = required(element.querySelector('[role="status"]'))

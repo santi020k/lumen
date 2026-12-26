@@ -79,13 +79,13 @@ export const blogPosts: readonly BlogPostMetadata[] = [
     coverAlt:
       'Six cards with the same layout in the Paper, Field, Clay, Luminous, Voltage, and Signal themes, each with its own type, color, and corner radius.',
     description:
-      'How the Lumen 6 Paper, Luminous, Voltage, Signal, Studio and Classic themes change type, radius and color temperature while sharing one set of semantic roles.',
+      'How the eight named Lumen themes, from Paper to Mono and Aura, change type, radius and color temperature while sharing one set of semantic roles.',
     draft: true,
     publishedAt: '2026-12-10',
     readingTime: '6 min read',
     slug: 'six-themes-one-set-of-roles',
     tags: ['Theming', 'Design tokens', 'Typography', 'Dark mode', 'Lumen 6'],
-    title: 'Six themes, one set of roles: designing the Lumen 6 themes'
+    title: 'Eight themes, one set of roles: designing the Lumen themes'
   },
   {
     author,
