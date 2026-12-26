@@ -45,7 +45,13 @@ export const onDemoSubmit = (formId: string, submit: DemoSubmit, signal: AbortSi
       const pending = new AbortController()
 
       // Changing the preview state resets the form, even during a simulated request.
-      detail.form.addEventListener('reset', () => { pending.abort(); }, { once: true, signal: pending.signal })
+      detail.form.addEventListener(
+        'reset',
+        () => {
+          pending.abort()
+        },
+        { once: true, signal: pending.signal }
+      )
       detail.waitUntil(
         settle().then(() => {
           if (signal.aborted || pending.signal.aborted) return

@@ -123,7 +123,7 @@ export const defaultFor = (platform: Platform): ExportTarget => {
 }
 
 /** Lumen 7 minors share the split native resources, the Swift mirror and the Mono preset. */
-export const supportsV7Features = (version: unknown): version is '7.1.0' | '7.0.0' =>
+const supportsV7Features = (version: unknown): version is '7.1.0' | '7.0.0' =>
   version === '7.1.0' || version === '7.0.0'
 
 // Lumen 7 retains the independent tone, appearance and palette controls introduced in v6.

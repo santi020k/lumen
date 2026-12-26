@@ -10,7 +10,6 @@ export type {
   LumenQRCodeCorners,
   LumenQRCodeCorrection,
   LumenQRCodeDrawing,
-  LumenQRCodeDrawingFill,
   LumenQRCodeDrawingGradient,
   LumenQRCodeGradient,
   LumenQRCodeShape
