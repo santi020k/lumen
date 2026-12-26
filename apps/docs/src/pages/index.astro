@@ -24,6 +24,7 @@ import {
 import androidPlaygroundPreview from '../../../playground-android/Store/Screenshots/phone-04-components-dark.png'
 import applePlaygroundPreview from '../../../playground-apple/Store/Screenshots/iphone-02-examples-light.png'
 import DeferredDots from '../components/DeferredDots.astro'
+import HomeDotField from '../components/HomeDotField.astro'
 import HomeParityShowcase from '../components/HomeParityShowcase.astro'
 import HomePlatformDots from '../components/HomePlatformDots.astro'
 import HomeThemes from '../components/HomeThemes.astro'
@@ -103,6 +104,14 @@ const playgroundLinks: readonly PlaygroundLink[] = [
   }
 ]
 
+const platforms = [
+  { href: '/docs/web', icon: 'brand:html5', name: 'Web' },
+  { href: '/docs/frameworks/react', icon: 'brand:react', name: 'React' },
+  { href: '/docs/apple', icon: 'brand:apple', name: 'SwiftUI' },
+  { href: '/docs/android', icon: 'brand:android', name: 'Compose' },
+  { href: '/docs/frameworks/dioxus', icon: 'brand:rust', name: 'Dioxus' }
+]
+
 const useCases = showcaseProjects.slice(0, 3)
 ---
 
@@ -114,20 +123,20 @@ const useCases = showcaseProjects.slice(0, 3)
     <div class="home-hero">
       <Hero class="home-hero__intro">
         <Pill class="home-hero__announce" href="/docs/whats-new/v7" slot="eyebrow" variant="outline">
-          <Badge variant="secondary">New</Badge>
-          <span>{lumen7.title}</span>
+          <span aria-hidden="true" class="home-hero__mark"></span>
+          <span>What’s new in {lumen7.title}</span>
           <Icon decorative name="arrow-right" size="sm" />
         </Pill>
-        <Fragment slot="title">The UI library built for AI.</Fragment>
+        <Fragment slot="title">The UI library <br />built for <span>AI.</span></Fragment>
         <Fragment slot="description">
-          Accessible components for web and native apps, with guidance your coding agent can follow.
+          Accessible components for web and native apps, with docs your coding agent can read.
         </Fragment>
         <Fragment slot="actions">
           <ButtonLink class="home-button-lg" href="/guides/build-ui-with-ai" showArrow variant="primary">
             Build with AI
           </ButtonLink>
-          <ButtonLink class="home-button-lg" href="#playgrounds" variant="secondary">
-            Try the playgrounds
+          <ButtonLink class="home-button-lg" href="/docs/components" variant="secondary">
+            Browse components
           </ButtonLink>
         </Fragment>
         <CodeTabs
@@ -139,9 +148,27 @@ const useCases = showcaseProjects.slice(0, 3)
           items={heroInstallers}
           slot="footnote"
         />
-        <HomeWorkbench slot="aside" />
+        <HomeDotField slot="aside" />
       </Hero>
     </div>
+
+    <nav aria-label="Platform documentation" class="home-adapters home-container">
+      {platforms.map(platform => (
+        <Link href={platform.href}>
+          <Icon decorative name={platform.icon} />
+          {platform.name}
+        </Link>
+      ))}
+      <ButtonLink href="#playgrounds" variant="inline" showArrow>Try the playgrounds</ButtonLink>
+    </nav>
+
+    <section class="home-section home-container home-example" aria-labelledby="example-title">
+      <div class="home-section__head">
+        <Eyebrow>Live example</Eyebrow>
+        <h2 id="example-title">From prompt to dashboard.</h2>
+      </div>
+      <HomeWorkbench />
+    </section>
 
     <section class="home-proof" aria-label="Lumen at a glance">
       <div class="home-container home-proof__inner">
@@ -399,82 +426,120 @@ const useCases = showcaseProjects.slice(0, 3)
     margin-inline: auto;
   }
 
-  /* Hero owns the layout; the active theme supplies the headline weight and tracking. */
   .home-hero__intro {
-    --ui-hero-gap: clamp(2rem, 3vw, 2.5rem);
-    --ui-hero-padding-block: clamp(1.75rem, 3vw, 2.5rem);
+    --ui-hero-gap: clamp(1rem, 2vw, 2rem);
+    --ui-hero-padding-block: clamp(2.5rem, 5vw, 5rem);
     --ui-hero-title-measure: none;
-    --ui-hero-title-size: clamp(2.5rem, 8.4cqi, 6.25rem);
+    --ui-hero-title-size: clamp(2.5rem, 6.65cqi, 5rem);
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr);
     width: min(100% - 2.5rem, 74rem);
     margin-inline: auto;
-    padding-block-end: 0;
   }
 
-  /* Montserrat runs wider, so Classic needs a smaller size to keep the headline on one line. */
   :global(:root[data-lumen-preset="classic"]) .home-hero__intro {
-    --ui-hero-title-size: clamp(2.25rem, 7cqi, 5.2rem);
+    --ui-hero-title-size: clamp(2.25rem, 5.55cqi, 4.125rem);
   }
 
-  /* The headline runs the full width; the copy and the install command share the row below it. */
   .home-hero__intro :global([data-slot="hero-content"]) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(22rem, 34cqi, 25rem));
-    grid-template-rows: auto auto 1fr auto;
-    column-gap: clamp(1.5rem, 4cqi, 3rem);
-    row-gap: .875rem;
-  }
-
-  .home-hero__intro :global([data-slot="hero-title"]) {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    margin-block-end: .5rem;
+    gap: 1.375rem;
   }
 
   .home-hero__intro :global([data-slot="hero-eyebrow"]) {
-    grid-column: 2;
-    grid-row: 2;
     letter-spacing: normal;
     text-transform: none;
   }
 
   .home-hero__announce {
-    gap: .6rem;
-    padding-inline: .5rem .85rem;
+    gap: .625rem;
+    padding: .45rem .825rem;
     font-weight: 500;
   }
 
-  .home-hero__announce :global(.ui-badge) {
-    flex: none;
+  .home-hero__mark {
+    width: .5rem;
+    height: .5rem;
+    border-radius: 50%;
+    background: hsl(var(--brand));
+    box-shadow: 0 0 0 .2rem hsl(var(--brand) / .12);
   }
 
   .home-hero__intro :global([data-slot="hero-title"]) {
     font-family: var(--app-font-display);
+    font-weight: 710;
+    letter-spacing: -.052em;
+    line-height: 1.02;
+  }
+
+  .home-hero__intro :global([data-slot="hero-title"] span) {
+    color: hsl(var(--brand));
   }
 
   .home-hero__intro :global([data-slot="hero-description"]) {
-    grid-column: 1;
-    grid-row: 2 / span 2;
-    max-width: 38rem;
+    max-width: 39ch;
+    color: hsl(var(--ink-soft));
+    font-size: clamp(1.0625rem, 1.65cqi, 1.25rem);
+    line-height: 1.55;
   }
 
   .home-hero__intro :global([data-slot="hero-actions"]) {
-    grid-column: 1;
-    grid-row: 4;
-    margin-block-start: 0;
+    margin-block-start: .25rem;
   }
 
   .home-hero__intro :global([data-slot="hero-footnote"]) {
-    grid-column: 2;
-    grid-row: 3 / span 2;
-    justify-self: stretch;
+    width: min(100%, 26rem);
     color: inherit;
     font-size: inherit;
   }
 
   .home-button-lg {
-    min-height: 3.25rem;
-    padding-inline: 1.55rem;
+    min-height: 3rem;
+    padding-inline: 1.375rem;
+  }
+
+  .home-adapters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.65rem;
+    border-block: 1px solid hsl(var(--line));
+  }
+
+  .home-adapters :global(.ui-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    gap: .55rem;
+    color: hsl(var(--ink-soft));
+    font-size: 1.125rem;
+    font-weight: 620;
+    letter-spacing: -.035em;
+    text-decoration: none;
+  }
+
+  .home-adapters :global(.ui-link:hover) {
+    color: hsl(var(--brand));
+  }
+
+  .home-adapters :global(.ui-icon) {
+    width: 1.4em;
+    height: 1.4em;
+  }
+
+  .home-example .home-section__head {
+    margin-bottom: var(--home-content-gap);
+  }
+
+  @media (scripting: none), (forced-colors: active), print {
+    .home-hero__intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .home-hero__intro :global([data-slot="hero-aside"]) {
+      display: none;
+    }
   }
 
   .home-proof {
@@ -1097,15 +1162,33 @@ const useCases = showcaseProjects.slice(0, 3)
     }
   }
 
-  @media (max-width: 800px) {
-    .home-hero__intro :global([data-slot="hero-content"]) {
+  @media (max-width: 860px) {
+    .home-hero__intro {
+      --ui-hero-title-size: clamp(2.25rem, 14cqi, 4.5rem);
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: none;
+      max-width: 36rem;
+    }
+
+    :global(:root[data-lumen-preset="classic"]) .home-hero__intro {
+      --ui-hero-title-size: clamp(2rem, 11cqi, 4.125rem);
+    }
+
+    .home-hero__intro :global([data-slot="hero-content"]) {
+      gap: 1.125rem;
     }
 
     .home-hero__intro :global([data-slot="hero-content"] > *) {
-      grid-column: auto;
-      grid-row: auto;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+
+    .home-adapters {
+      justify-content: center;
+      gap: .25rem 1.5rem;
+    }
+
+    .home-adapters :global(.ui-link) {
+      font-size: .9375rem;
     }
   }
 

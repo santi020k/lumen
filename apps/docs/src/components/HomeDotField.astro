@@ -1,0 +1,105 @@
+---
+import { DotField, Icon, Link, MotionToggle, Segmented } from '@santi020k/lumen-astro'
+
+const patterns = [
+  { label: 'Knot', value: 'knot' },
+  { label: 'Orbit', value: 'orbit' },
+  { label: 'Wave', value: 'wave' }
+]
+---
+
+<figure class="dot-demo" data-dot-demo>
+  <DotField aria-hidden="true" calm={false} class="dot-demo__art" density="high" pattern="knot" />
+  <figcaption>
+    <Link class="dot-demo__link" href="/docs/components/dot-field">
+      DotField <Icon decorative name="arrow-up-right" size="sm" />
+    </Link>
+    <Segmented aria-label="Dot pattern" name="hero-pattern" options={patterns} value="knot" visualSize="sm" />
+    <MotionToggle title="Pause motion" />
+  </figcaption>
+</figure>
+
+<script>
+  document.addEventListener('change', event => {
+    const radio = event.target
+
+    if (!(radio instanceof HTMLInputElement) || radio.name !== 'hero-pattern') return
+
+    const field = radio.closest('[data-dot-demo]')?.querySelector<HTMLElement>('[data-slot="dot-field"]')
+
+    if (field) field.dataset.pattern = radio.value
+  })
+</script>
+
+<style>
+  .dot-demo {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+  }
+
+  .dot-demo::before {
+    position: absolute;
+    z-index: -1;
+    inset: -10% -15% 0;
+    background: radial-gradient(circle, hsl(var(--brand) / .2) 1px, transparent 1.3px) center / 18px 18px;
+    content: "";
+    mask-image: radial-gradient(ellipse closest-side, transparent 35%, black 70%, transparent);
+    pointer-events: none;
+  }
+
+  .dot-demo :global(.dot-demo__art) {
+    aspect-ratio: 1.17;
+    min-height: 0;
+    cursor: crosshair;
+  }
+
+  .dot-demo figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: .75rem;
+    margin-top: .75rem;
+  }
+
+  .dot-demo :global(.dot-demo__link) {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    color: hsl(var(--ink-soft));
+    font: 500 .8125rem var(--docs-font-mono);
+    text-decoration: none;
+  }
+
+  .dot-demo :global(.dot-demo__link:hover) {
+    color: hsl(var(--brand));
+  }
+
+  .dot-demo :global(.ui-motion-toggle) {
+    --ui-motion-toggle-size: 2.25rem;
+    --ui-motion-toggle-icon-size: .95rem;
+  }
+
+  /* Leave the documentation link available if canvas enhancement doesn't start. */
+  .dot-demo:not(:has([data-dots="live"])) :global(.ui-segmented) {
+    visibility: hidden;
+  }
+
+  @media (scripting: none), (forced-colors: active), print {
+    .dot-demo {
+      display: none;
+    }
+  }
+
+  @media (max-width: 22.5rem) {
+    .dot-demo figcaption {
+      gap: .5rem;
+    }
+
+    .dot-demo :global(.dot-demo__link) {
+      justify-content: center;
+      width: 100%;
+    }
+  }
+</style>

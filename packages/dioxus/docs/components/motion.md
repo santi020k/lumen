@@ -24,14 +24,15 @@ Durations shared by `ScrollReveal`, `RevealGroup`, `SplitText`, and `AnimatedNum
 A lattice of dots with a slow wave through it, for heroes and empty areas. The dots are decorative
 and hidden from assistive technology.
 
-| Prop          | Type         | Default  | Description                                                     |
-| ------------- | ------------ | -------- | --------------------------------------------------------------- |
-| `backdrop`    | `bool`       | `false`  | Fills the parent behind its content instead of wrapping its own |
-| `calm`        | `bool`       | `true`   | Keeps dots away from text and pictures                          |
-| `density`     | `DotDensity` | `Medium` | `Low`, `Medium`, or `High`                                      |
-| `interactive` | `bool`       | `true`   | The pointer pushes dots, and a click sends a ripple             |
-| `tone`        | `DotTone`    | `Brand`  | `Brand`, `Accent`, or `Neutral`                                 |
-| `children`    | `Element`    |          | Content placed over the dots                                    |
+| Prop          | Type              | Default   | Description                                                     |
+| ------------- | ----------------- | --------- | --------------------------------------------------------------- |
+| `backdrop`    | `bool`            | `false`   | Fills the parent behind its content instead of wrapping its own |
+| `calm`        | `bool`            | `true`    | Keeps dots away from text and pictures                          |
+| `density`     | `DotDensity`      | `Medium`  | `Low`, `Medium`, or `High`                                      |
+| `interactive` | `bool`            | `true`    | The pointer pushes dots, and a click sends a ripple             |
+| `pattern`     | `DotFieldPattern` | `Lattice` | `Lattice`, `Knot`, `Orbit`, or `Wave` in browsers and webviews  |
+| `tone`        | `DotTone`         | `Brand`   | `Brand`, `Accent`, or `Neutral`                                 |
+| `children`    | `Element`         |           | Content placed over the dots                                    |
 
 ```rust
 rsx! {

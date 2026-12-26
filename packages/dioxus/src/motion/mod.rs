@@ -61,8 +61,8 @@ pub use dot_status::{
 };
 pub use dot_wave::{DotWave, DotWaveLabels, DotWavePreload, DotWaveProps};
 pub use dots::{
-    DotDensity, DotField, DotFieldProps, DotShape, DotShapeProps, DotSurface, DotSurfaceProps,
-    DotSurfaceStatus, DotTone, DotVeil, DotVeilLabels, DotVeilProps,
+    DotDensity, DotField, DotFieldPattern, DotFieldProps, DotShape, DotShapeProps, DotSurface,
+    DotSurfaceProps, DotSurfaceStatus, DotTone, DotVeil, DotVeilLabels, DotVeilProps,
 };
 pub use effects::{
     MotionGroup, MotionGroupDuration, MotionGroupProps, VisualEffect, VisualEffectProps,

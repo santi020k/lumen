@@ -31,7 +31,7 @@ fn dot_cases() -> Vec<(&'static str, Element)> {
         (
             "dot-field-options",
             rsx! {
-                DotField { class: "extra", density: DotDensity::High, id: "hero", tone: DotTone::Accent,
+                DotField { class: "extra", density: DotDensity::High, id: "hero", pattern: DotFieldPattern::Knot, tone: DotTone::Accent,
                     h2 { "Hero" }
                 }
             },

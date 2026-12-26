@@ -166,7 +166,7 @@
       "LanguageToggle": "8bd7a713c52ca6b1fbc68939d2270c11482cba3b376c1bb39b61e7df20e7b0df",
       "Particles": "6ef3d5160b7ceee58b4d90755e038613a4c2eae0a7f1c6ca306867c5722e0ea0",
       "DotChart": "bfa7e8dbc517dd3851b0a24b37470af32563a44fea3f591ab40418742e47192a",
-      "DotField": "b86bdfded240a8385b73df3dd862a8a3f0e8f1dce2cbb83bd14a417adf37439a",
+      "DotField": "5a10476a365cab10e714b30cd5bd5f429b538a569a230e8348c9ea18908bdd33",
       "DotFlow": "62d83146be996cabb3ba8be54a6bdc0b63c6085c937a7f7ab7012fe2ce2ffa69",
       "DotGlobe": "4b4996660c8d7121e13f8cc70fe08a15e46ad8f742dbfd55a79840bf0940d5ad",
       "DotImage": "27f59ae2fdef5df005ecd42f4b3f9baea133249cbc0a5d7e274ae13b4d6f9c68",
@@ -55439,6 +55439,12 @@
           "values": "boolean"
         },
         {
+          "attribute": "pattern",
+          "defaultValue": "\"lattice\"",
+          "description": "Use a knot or a ring in a square area, or a wave across a wide section. Without JavaScript every pattern shows the CSS lattice.",
+          "values": "\"lattice\" | \"knot\" | \"orbit\" | \"wave\""
+        },
+        {
           "attribute": "density",
           "defaultValue": "\"medium\"",
           "description": "Sets the distance between dots.",
@@ -55463,7 +55469,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-field.css'\n\nimport { type LumenDotDensity, type LumenDotTone, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  /** Fills the parent and stays behind its content instead of wrapping content of its own. */\n  backdrop?: boolean\n  /** Keeps dots away from text and pictures. */\n  calm?: boolean\n  class?: string | null\n  className?: string\n  density?: LumenDotDensity\n  /** Lets the pointer push dots and clicks send ripples. */\n  interactive?: boolean\n  tone?: LumenDotTone\n}\n\nconst {\n  backdrop = false,\n  calm = true,\n  class: classProp = '',\n  className = '',\n  density = 'medium',\n  interactive = true,\n  tone = 'brand',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-field'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-backdrop={backdrop ? '' : undefined}\n  data-calm={String(calm)}\n  data-density={density}\n  data-interactive={String(interactive)}\n  data-slot=\"dot-field\"\n  data-tone={tone}\n  data-ui-dots=\"field\"\n  {...passthrough}\n>\n  <span aria-hidden=\"true\" class=\"ui-dot-field__dots\" data-slot=\"dot-field-dots\"></span>\n  <slot />\n</div>\n",
+      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-field.css'\n\nimport {\n  type LumenDotDensity,\n  type LumenDotFieldPattern,\n  type LumenDotTone,\n  resolveLumenAstroProps\n} from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  /** Fills the parent and stays behind its content instead of wrapping content of its own. */\n  backdrop?: boolean\n  /** Keeps dots away from text and pictures. */\n  calm?: boolean\n  class?: string | null\n  className?: string\n  density?: LumenDotDensity\n  /** Lets the pointer push dots and clicks send ripples. */\n  interactive?: boolean\n  /** The default lattice, a three-dimensional knot or orbit, or a wide wave. */\n  pattern?: LumenDotFieldPattern\n  tone?: LumenDotTone\n}\n\nconst {\n  backdrop = false,\n  calm = true,\n  class: classProp = '',\n  className = '',\n  density = 'medium',\n  interactive = true,\n  pattern,\n  tone = 'brand',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-field'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-backdrop={backdrop ? '' : undefined}\n  data-calm={String(calm)}\n  data-density={density}\n  data-interactive={String(interactive)}\n  data-pattern={pattern}\n  data-slot=\"dot-field\"\n  data-tone={tone}\n  data-ui-dots=\"field\"\n  {...passthrough}\n>\n  <span aria-hidden=\"true\" class=\"ui-dot-field__dots\" data-slot=\"dot-field-dots\"></span>\n  <slot />\n</div>\n",
       "category": "Layout",
       "collections": [
         "Dots"
@@ -55511,7 +55517,7 @@
         "styles",
         "runtime"
       ],
-      "description": "Fills a hero or an empty area with a lattice of dots that keeps clear of its content and follows the pointer.",
+      "description": "Draws a lattice, knot, orbit or wave of dots that follows the pointer and keeps clear of text.",
       "behavior": {
         "astro": "ui-primitives",
         "elements": "registered-element",
@@ -55574,13 +55580,18 @@
               "type": "boolean"
             },
             {
+              "name": "pattern",
+              "optional": true,
+              "type": "LumenDotFieldPattern"
+            },
+            {
               "name": "tone",
               "optional": true,
               "type": "LumenDotTone"
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-field.css'\n\nimport { type LumenDotDensity, type LumenDotTone, resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  /** Fills the parent and stays behind its content instead of wrapping content of its own. */\n  backdrop?: boolean\n  /** Keeps dots away from text and pictures. */\n  calm?: boolean\n  class?: string | null\n  className?: string\n  density?: LumenDotDensity\n  /** Lets the pointer push dots and clicks send ripples. */\n  interactive?: boolean\n  tone?: LumenDotTone\n}\n\nconst {\n  backdrop = false,\n  calm = true,\n  class: classProp = '',\n  className = '',\n  density = 'medium',\n  interactive = true,\n  tone = 'brand',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-field'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-backdrop={backdrop ? '' : undefined}\n  data-calm={String(calm)}\n  data-density={density}\n  data-interactive={String(interactive)}\n  data-slot=\"dot-field\"\n  data-tone={tone}\n  data-ui-dots=\"field\"\n  {...passthrough}\n>\n  <span aria-hidden=\"true\" class=\"ui-dot-field__dots\" data-slot=\"dot-field-dots\"></span>\n  <slot />\n</div>\n",
+          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-field.css'\n\nimport {\n  type LumenDotDensity,\n  type LumenDotFieldPattern,\n  type LumenDotTone,\n  resolveLumenAstroProps\n} from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  /** Fills the parent and stays behind its content instead of wrapping content of its own. */\n  backdrop?: boolean\n  /** Keeps dots away from text and pictures. */\n  calm?: boolean\n  class?: string | null\n  className?: string\n  density?: LumenDotDensity\n  /** Lets the pointer push dots and clicks send ripples. */\n  interactive?: boolean\n  /** The default lattice, a three-dimensional knot or orbit, or a wide wave. */\n  pattern?: LumenDotFieldPattern\n  tone?: LumenDotTone\n}\n\nconst {\n  backdrop = false,\n  calm = true,\n  class: classProp = '',\n  className = '',\n  density = 'medium',\n  interactive = true,\n  pattern,\n  tone = 'brand',\n  ...rest\n} = Astro.props\n\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-field'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-backdrop={backdrop ? '' : undefined}\n  data-calm={String(calm)}\n  data-density={density}\n  data-interactive={String(interactive)}\n  data-pattern={pattern}\n  data-slot=\"dot-field\"\n  data-tone={tone}\n  data-ui-dots=\"field\"\n  {...passthrough}\n>\n  <span aria-hidden=\"true\" class=\"ui-dot-field__dots\" data-slot=\"dot-field-dots\"></span>\n  <slot />\n</div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -55590,6 +55601,7 @@
             "data-slot",
             "density",
             "interactive",
+            "pattern",
             "tone",
             "children / default slot",
             "class, className",
@@ -55607,7 +55619,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenDotFieldElementConfig = {\n  baseClassName: 'ui-dot-field',\n  defaults: { 'data-slot': 'dot-field' },\n  observedAttributes: ['backdrop', 'calm', 'density', 'interactive', 'tone'],\n  tagName: 'lumen-dot-field'\n} as const satisfies LumenElementConfig",
+          "source": "lumenDotFieldElementConfig = {\n  baseClassName: 'ui-dot-field',\n  defaults: { 'data-slot': 'dot-field' },\n  observedAttributes: ['backdrop', 'calm', 'density', 'interactive', 'pattern', 'tone'],\n  tagName: 'lumen-dot-field'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-dot-field"
         },
@@ -55643,18 +55655,25 @@
               "type": "boolean"
             },
             {
+              "name": "pattern",
+              "optional": true,
+              "type": "LumenDotFieldPattern"
+            },
+            {
               "name": "tone",
               "optional": true,
               "type": "LumenDotTone"
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotFieldProps extends ComponentPropsWithoutRef<'div'> {\n  /** Fills the parent and stays behind its content instead of wrapping content of its own. */\n  backdrop?: boolean\n  /** Keeps dots away from text and pictures. */\n  calm?: boolean\n  density?: LumenDotDensity\n  /** Lets the pointer push dots and clicks send ripples. */\n  interactive?: boolean\n  tone?: LumenDotTone\n}\n\nexport const DotField = ({\n  backdrop = false,\n  calm = true,\n  children,\n  className,\n  density = 'medium',\n  interactive = true,\n  tone = 'brand',\n  ...props\n}: DotFieldProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotField')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-field', className)}\n      data-backdrop={backdrop ? '' : undefined}\n      data-calm={calm}\n      data-density={density}\n      data-interactive={interactive}\n      data-slot=\"dot-field\"\n      data-tone={tone}\n    >\n      <span aria-hidden=\"true\" className=\"ui-dot-field__dots\" data-slot=\"dot-field-dots\" />\n      {children}\n    </div>\n  )\n}",
+          "source": "export interface DotFieldProps extends ComponentPropsWithoutRef<'div'> {\n  /** Fills the parent and stays behind its content instead of wrapping content of its own. */\n  backdrop?: boolean\n  /** Keeps dots away from text and pictures. */\n  calm?: boolean\n  density?: LumenDotDensity\n  /** Lets the pointer push dots and clicks send ripples. */\n  interactive?: boolean\n  /** The default lattice, a three-dimensional knot or orbit, or a wide wave. */\n  pattern?: LumenDotFieldPattern\n  tone?: LumenDotTone\n}\n\nexport const DotField = ({\n  backdrop = false,\n  calm = true,\n  children,\n  className,\n  density = 'medium',\n  interactive = true,\n  pattern,\n  tone = 'brand',\n  ...props\n}: DotFieldProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotField')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-field', className)}\n      data-backdrop={backdrop ? '' : undefined}\n      data-calm={calm}\n      data-density={density}\n      data-interactive={interactive}\n      data-pattern={pattern}\n      data-slot=\"dot-field\"\n      data-tone={tone}\n    >\n      <span aria-hidden=\"true\" className=\"ui-dot-field__dots\" data-slot=\"dot-field-dots\" />\n      {children}\n    </div>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotDensity": "type LumenDotDensity = (typeof lumenDotDensities)[number];",
+            "LumenDotFieldPattern": "type LumenDotFieldPattern = (typeof lumenDotFieldPatterns)[number];",
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
             "lumenDotDensities": "const lumenDotDensities = ['low', 'medium', 'high'] as const",
+            "lumenDotFieldPatterns": "const lumenDotFieldPatterns = ['lattice', 'knot', 'orbit', 'wave'] as const",
             "lumenDotTones": "const lumenDotTones = ['brand', 'accent', 'neutral'] as const"
           }
         }
@@ -55673,7 +55692,6 @@
       "keywords": [
         "amounts",
         "and",
-        "area",
         "assistive",
         "backgrounds",
         "behind",
@@ -55689,10 +55707,10 @@
         "dotfield",
         "dots",
         "dotsurface",
+        "draws",
         "empty",
         "enough",
         "field",
-        "fills",
         "follows",
         "for",
         "gradients",
@@ -55700,6 +55718,7 @@
         "hero",
         "its",
         "keeps",
+        "knot",
         "lattice",
         "layout",
         "loading",
@@ -55707,6 +55726,7 @@
         "needs",
         "nothing",
         "one",
+        "orbit",
         "page",
         "pauses",
         "per",
@@ -55729,6 +55749,7 @@
         "use",
         "visualeffect",
         "waiting",
+        "wave",
         "when",
         "with",
         "without"
@@ -55764,6 +55785,11 @@
           "name": "interactive",
           "optional": true,
           "type": "boolean"
+        },
+        {
+          "name": "pattern",
+          "optional": true,
+          "type": "LumenDotFieldPattern"
         },
         {
           "name": "tone",
@@ -55809,6 +55835,12 @@
             "description": "The pointer pushes dots, and a click sends a ripple",
             "name": "interactive",
             "type": "bool"
+          },
+          {
+            "default": "Lattice",
+            "description": "`Lattice`, `Knot`, `Orbit`, or `Wave` in browsers and webviews",
+            "name": "pattern",
+            "type": "DotFieldPattern"
           },
           {
             "default": "Brand",
@@ -91291,7 +91323,7 @@
     }
   },
   "meta": {
-    "catalogHash": "c43f470978a3601e3692789de1035bb0304be6602117a0c528cb4a5cfa9c75da",
+    "catalogHash": "77e2b47431cde57b67324075557202d9ab0c681fd5c0483e0706d0307342c5d2",
     "componentCount": 259,
     "nativeComponentCount": 184,
     "packages": [

@@ -2,6 +2,7 @@
 import { Badge, ButtonLink, Card, Icon, Image, Link, VisuallyHidden } from '@santi020k/lumen-astro'
 
 import NewsletterSignup from '../components/NewsletterSignup.astro'
+import SiteDotArt from '../components/SiteDotArt.astro'
 import { communityLinks } from '../data/community'
 import { showcaseProjects } from '../data/showcase'
 import BaseLayout from '../layouts/BaseLayout.astro'
@@ -47,14 +48,14 @@ const waysToJoin = [
 >
   <main class="community-page">
     <section class="community-hero">
+      <SiteDotArt pattern="knot" />
       <div class="community-hero__inner">
         <div class="community-hero__copy">
           <Badge variant="outline">The Lumen community</Badge>
-          <h1>Build in public. Make the system better.</h1>
+          <h1>Show what you built.</h1>
           <p>
-            Lumen gets sharper every time someone ships a real product, finds an awkward edge, or
-            shares a better way forward. Bring the work. Bring the friction. Help shape what comes
-            next.
+            Share an app, report a rough edge, or suggest a missing component. Your experience
+            helps shape the next release of Lumen.
           </p>
           <div class="community-actions">
             <ButtonLink
@@ -69,15 +70,15 @@ const waysToJoin = [
           </div>
         </div>
         <div class="community-hero__loop" aria-label="How the community improves Lumen">
-          <span>The open loop</span>
+          <span>How to contribute</span>
           <ol>
             <li>
               <span>01</span>
               <div>
                 <Icon decorative name="rocket" />
                 <div>
-                  <strong>Ship something real</strong>
-                  <p>Use Lumen where the constraints are honest.</p>
+                  <strong>Try a component</strong>
+                  <p>Start with a screen in your app.</p>
                 </div>
               </div>
             </li>
@@ -86,7 +87,7 @@ const waysToJoin = [
               <div>
                 <Icon decorative name="message-square-text" />
                 <div>
-                  <strong>Share what bends</strong>
+                  <strong>Tell us what happened</strong>
                   <p>Show the gap, the workaround, or the missing piece.</p>
                 </div>
               </div>
@@ -237,17 +238,14 @@ const waysToJoin = [
   }
 
   .community-hero {
+    isolation: isolate;
     position: relative;
     left: 50%;
     width: 100dvw;
     overflow: hidden;
     margin-left: -50dvw;
     border-bottom: 1px solid hsl(var(--line));
-    background:
-      linear-gradient(hsl(var(--line) / 0.35) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--line) / 0.35) 1px, transparent 1px),
-      radial-gradient(circle at 78% 24%, hsl(var(--brand) / 0.18), transparent 32%);
-    background-size: 4rem 4rem, 4rem 4rem, auto;
+    background: hsl(var(--surface));
   }
 
   .community-hero__inner {
@@ -273,9 +271,9 @@ const waysToJoin = [
     margin-top: 1.25rem;
     color: hsl(var(--ink));
     font-size: clamp(3.4rem, 7vw, 5.2rem);
-    font-weight: 900;
-    letter-spacing: -0.07em;
-    line-height: 0.88;
+    font-weight: 740;
+    letter-spacing: -0.05em;
+    line-height: 1.04;
     text-wrap: balance;
   }
 

@@ -1119,6 +1119,11 @@ JSON attributes. `calm="false"` and `interactive="false"` turn those defaults of
 [dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
 [pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
 
+Use `<lumen-dot-field pattern="knot"></lumen-dot-field>` for a trefoil, `pattern="orbit"` for a ring or
+`pattern="wave"` for a wide section. The default is `lattice`. Give a knot or ring a roughly
+square area. With reduced motion the field draws a still frame. Without the runtime it keeps the
+CSS lattice.
+
 ```html
 <lumen-dot-surface status="pending" label="Adding your card"><p>•••• 4242</p></lumen-dot-surface>
 <lumen-dot-veil label="the ending"><p>The keeper wrote every letter herself.</p></lumen-dot-veil>

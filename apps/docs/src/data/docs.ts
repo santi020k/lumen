@@ -6173,6 +6173,12 @@ const apiReferenceByComponent = {
       'true',
       'Lets the pointer push dots apart and lets a press on an empty spot send a ripple. Elements uses interactive="false".'
     ),
+    apiRow(
+      'pattern',
+      '"lattice" | "knot" | "orbit" | "wave"',
+      '"lattice"',
+      'Use a knot or a ring in a square area, or a wave across a wide section. Without JavaScript every pattern shows the CSS lattice.'
+    ),
     apiRow('density', '"low" | "medium" | "high"', '"medium"', 'Sets the distance between dots.'),
     apiRow('tone', '"brand" | "accent" | "neutral"', '"brand"', 'Chooses the theme color the dots use.')
   ],
@@ -10249,7 +10255,7 @@ export const componentDocs: ComponentDoc[] = (
     [
       'DotField',
       'Layout',
-      'Fills a hero or an empty area with a lattice of dots that keeps clear of its content and follows the pointer.',
+      'Draws a lattice, knot, orbit or wave of dots that follows the pointer and keeps clear of text.',
       '<DotField><h1>Every trip, on one map</h1><Button>Start a trip</Button></DotField>'
     ],
     [

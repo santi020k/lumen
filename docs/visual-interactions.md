@@ -160,6 +160,11 @@ default, thins the dots behind the text so it stays easy to read. `interactive`,
 dots away from the pointer and sends a ripple from each press. `backdrop` fills the parent and
 stays behind its content.
 
+In Astro, React, Elements and Dioxus webviews, `pattern` also accepts `knot`, `orbit` and `wave`.
+Give a knot or orbit a roughly square area. A wave fills a wide section. The default is `lattice`,
+which is also the fallback without JavaScript. Changing between the three shapes moves the dots
+to their new positions. With reduced motion the new shape appears immediately.
+
 ```astro
 <section class="hero">
   <DotField backdrop density="low" tone="accent" />
