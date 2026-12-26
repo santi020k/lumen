@@ -226,6 +226,12 @@ describe('form error helpers', () => {
     expect(readLumenFormValidationErrors(form, [wrapped])).toEqual(expected)
     expect(readLumenFormValidationErrors(form, [host, wrapped])).toEqual(expected)
     expect(readLumenFormValidationErrors(form)).toEqual(expected)
+
+    // Elements give the input they render an ID for its label; it is still the same control.
+    wrapped.id = 'handle-control'
+
+    expect(readLumenFormValidationErrors(form, [wrapped])).toEqual(expected)
+    expect(readLumenFormValidationErrors(form)).toEqual(expected)
   })
 
   it('focuses the first reachable error control, then a visible summary', () => {

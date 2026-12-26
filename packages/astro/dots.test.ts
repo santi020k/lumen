@@ -37,10 +37,16 @@ afterEach(() => {
 
 describe('dot component sources', () => {
   it.each([
+    ['DotChart', 'chart'],
     ['DotField', 'field'],
+    ['DotFlow', 'flow'],
+    ['DotGlobe', 'globe'],
+    ['DotImage', 'image'],
+    ['DotProgress', 'progress'],
     ['DotShape', 'shape'],
     ['DotSurface', 'surface'],
-    ['DotVeil', 'veil']
+    ['DotVeil', 'veil'],
+    ['DotWave', 'wave']
   ])('marks %s for the runtime', async (name, kind) => {
     const source = await read(`./components/${name}.astro`)
 

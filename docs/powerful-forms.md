@@ -1,5 +1,30 @@
 # Composable React form workflows
 
+## Start with Form
+
+Most forms need no hook. `Form` runs validation, errors, focus and the pending state when it gets a
+`submit` function, and `Field` renders its label, hint and error when it gets a `label`:
+
+```tsx
+;<Form submit={async values => saveWorkspace(values)}>
+  <ErrorSummary />
+  <Field label="Workspace name" name="name" required>
+    <Input />
+  </Field>
+  <Button type="submit">Save workspace</Button>
+</Form>
+```
+
+`submit` resolves with field or form errors to show them, or with nothing for success. See the
+[React README](../packages/react/README.md#forms) for every rule, and the Astro and Elements READMEs
+for the same workflow without React.
+
+`Form validate` covers rules that involve more than one field, and whole schemas through
+`createLumenSchemaValidator`. Use the hooks below when a form also needs steps, repeatable rows,
+draft tracking or a reviewed commit.
+
+## Workflow hooks
+
 Lumen's optional `@santi020k/lumen-react/forms` entry point supplies form workflow hooks without
 adding a form-state or schema dependency. It uses React only and does not load styles. Continue
 using the public `Form`, `Field`, `FieldError`, `ErrorSummary`, `Stepper`, and `ChangeSummary`
@@ -31,8 +56,8 @@ With a Standard Schema validator, map its issues with `normalizeLumenSchemaIssue
 `@santi020k/lumen-core`. The [form recipes](form-recipes.md) include a submit-time schema form, a
 form in a dialog, a captcha slot, and `CharacterCount`.
 
-Do not mount this hook and `useFormValidation` or React Hook Form on the same form. Choose one
-validation owner. The existing React Hook Form adapter remains available for applications that
+Do not combine this hook with `Form`'s `submit`, `errors`, `validate` or `messages`,
+`useFormValidation` or React Hook Form on the same form. Choose one validation owner. The existing React Hook Form adapter remains available for applications that
 already use that library.
 
 ## Sections and repeatable rows

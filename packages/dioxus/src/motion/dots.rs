@@ -9,7 +9,7 @@ use crate::hooks::{use_controllable, use_id_or};
 use crate::navigation::util::format_template;
 use crate::{Button, ButtonSize, ButtonVariant};
 
-/// Color of the dots in a [`DotField`], [`DotSurface`], [`DotVeil`], or [`DotShape`].
+/// Color of the dots in every dot component except [`DotStatus`](super::DotStatus).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum DotTone {
@@ -301,9 +301,10 @@ pub fn DotVeil(props: DotVeilProps) -> Element {
     }
 }
 
-/// The dots a [`DotShape`] draws for a requested `count`, like `normalizeLumenDotCount`: 0 lets
-/// the size decide, and other values stay between 40 and 5000.
-fn normalize_dot_count(count: Option<u32>) -> Option<u32> {
+/// The dots a [`DotShape`] or a [`DotProgress`](super::DotProgress) draws for a requested `count`,
+/// like `normalizeLumenDotCount`: 0 lets the size decide, and other values stay between 40 and
+/// 5000.
+pub(super) fn normalize_dot_count(count: Option<u32>) -> Option<u32> {
     count
         .filter(|count| *count > 0)
         .map(|count| count.clamp(40, 5000))

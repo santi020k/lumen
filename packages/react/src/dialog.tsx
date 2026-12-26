@@ -1,13 +1,14 @@
 'use client'
 
+import type { LumenValidationMessages } from '@santi020k/lumen-core'
 import {
   isLumenDialogDismissLocked,
   lumenDialogFormFailureMessage,
-  readLumenFormValidationErrors,
   resolveLumenFormErrorFocusTarget,
   setLumenDialogDismissLock
 } from '@santi020k/lumen-core/dialog-form'
-import { type LumenFormErrorInput, type LumenFormErrors, normalizeLumenFormErrors } from '@santi020k/lumen-core/forms'
+import { getLumenValidationMessageAttributes, type LumenFormValidator } from '@santi020k/lumen-core/form-controller'
+import type { LumenFormErrors } from '@santi020k/lumen-core/forms'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
 import {
   type ComponentPropsWithoutRef,
@@ -16,16 +17,15 @@ import {
   type Dispatch,
   type ReactNode,
   type SetStateAction,
-  type SubmitEvent,
   use,
   useEffect,
   useId,
   useLayoutEffect,
-  useRef,
   useState
 } from 'react'
 import { type DialogOptions, useDialog } from './dialog-controller.js'
 import { Button, type ButtonProps } from './editorial-controls.js'
+import { FormContext } from './form-context.js'
 import {
   composeHandlers,
   composeRefs,
@@ -33,6 +33,7 @@ import {
   resolveSurface,
   type SurfaceProps
 } from './primitive-surface.js'
+import { type FormSubmit, useManagedForm } from './use-managed-form.js'
 
 export type DialogProps = Omit<ComponentPropsWithoutRef<'dialog'>, 'open'> &
   SurfaceProps &
@@ -126,73 +127,74 @@ export type DialogFormProps = Omit<ComponentPropsWithRef<'form'>, 'children'> & 
   children?: ReactNode | ((state: DialogFormState) => ReactNode)
   /** Shown as a form error when `submit` throws or rejects. Entered values stay in place. */
   failureMessage?: string | undefined
+  /**
+   * The text for native constraints, such as `resolveLumenValidationMessages('es')`. Without it the
+   * browser's text shows, in the browser's language. A control's own `data-error-*` attribute wins.
+   */
+  messages?: Partial<LumenValidationMessages> | undefined
   /** Runs after a successful `submit`, once the dialog starts closing. */
   onSuccess?: (() => void) | undefined
   /**
    * Receives the submitted values. Resolve with field or form errors to keep the dialog open and
    * show them; resolve with nothing to close it. Without `submit`, a valid form submits natively.
    */
-  submit?: ((values: FormData) => PromiseLike<LumenFormErrorInput>) | undefined
+  submit?: FormSubmit | undefined
+  /**
+   * Checks the values as a whole, such as an end date against its start date, or a schema through
+   * `createLumenSchemaValidator`. Its errors show with the native ones and leave once any edit fixes
+   * them. It runs on every edit and answers synchronously; return errors that need a request from
+   * `submit`.
+   */
+  validate?: LumenFormValidator | undefined
 }
 
-const emptyErrors: LumenFormErrors = { fields: [], form: [] }
-
-const hasErrors = (errors: LumenFormErrors): boolean => errors.fields.length > 0 || errors.form.length > 0
-
-const resolveStatus = (pending: boolean, errors: LumenFormErrors): 'error' | 'idle' | 'submitting' => {
-  if (pending) return 'submitting'
-
-  return hasErrors(errors) ? 'error' : 'idle'
+const focusFirstError = (form: HTMLFormElement, errors: LumenFormErrors): void => {
+  resolveLumenFormErrorFocusTarget(form, errors)?.focus()
 }
 
-const getSubmitter = (event: Event): HTMLElement | null => {
-  const submitter = 'submitter' in event ? event.submitter : null
-
-  return submitter instanceof HTMLElement ? submitter : null
-}
-
-const readValues = (form: HTMLFormElement, submitter: HTMLElement | null): FormData => {
-  if (submitter) {
-    try {
-      return new FormData(form, submitter)
-    } catch {
-      // A submitter the form doesn't own can't add its value.
-    }
-  }
-
-  return new FormData(form)
+const lockDialog = (form: HTMLFormElement, pending: boolean): void => {
+  setLumenDialogDismissLock(form.closest('dialog'), pending)
 }
 
 /**
  * The form of a Dialog or AlertDialog. Place DialogHeader, DialogBody and DialogFooter inside it.
  * It validates the native controls, then runs `submit`. While that is pending the dialog refuses
  * Escape, outside presses and DialogClose. Returned errors and failures keep the dialog open with
- * every value, and focus moves to the first error's control or the ErrorSummary. Success closes
- * the dialog and calls `onSuccess`; closing clears the errors.
+ * every value, and focus moves to the first error's control or the ErrorSummary. Each error leaves
+ * once its value is fixed. Success closes the dialog and calls `onSuccess`; closing clears the errors.
  */
 export const DialogForm = ({
   'aria-busy': ariaBusy,
   children,
   className,
   failureMessage = lumenDialogFormFailureMessage,
+  messages,
   method = 'dialog',
   onSubmit,
   onSuccess,
   ref,
   submit,
+  validate,
   ...props
 }: DialogFormProps) => {
   const close = use(DialogCloseContext)
-  const formRef = useRef<HTMLFormElement | null>(null)
-  const pendingRef = useRef(false)
-  const [errors, setErrors] = useState<LumenFormErrors>(emptyErrors)
-  const [pending, setPending] = useState(false)
-  const [focusErrors, setFocusErrors] = useState(false)
 
-  // Without script the browser validates and submits natively; once hydrated, the form validates.
-  useLayoutEffect(() => {
-    if (formRef.current) formRef.current.noValidate = true
-  }, [])
+  const { clear, context, formRef, handleSubmit, pendingRef } = useManagedForm({
+    failureMessage,
+    focusErrors: focusFirstError,
+    onPendingChange: lockDialog,
+    onSuccess: form => {
+      if (close) close()
+      else form.closest('dialog')?.close()
+
+      onSuccess?.()
+    },
+    submit,
+    validate,
+    validateOnBlur: false
+  })
+
+  const { errors, pending, status } = context
 
   // Escape, DialogClose and success all close the native dialog, so the next opening starts clean.
   useEffect(() => {
@@ -202,9 +204,7 @@ export const DialogForm = ({
     if (!form || !dialog) return
 
     const reset = (): void => {
-      if (pendingRef.current) return
-
-      setErrors(emptyErrors)
+      if (!pendingRef.current) clear()
     }
 
     dialog.addEventListener('close', reset)
@@ -214,111 +214,32 @@ export const DialogForm = ({
 
       if (pendingRef.current) setLumenDialogDismissLock(dialog, false)
     }
-  }, [])
-
-  // Focus moves after React renders the summary and re-enables the actions.
-  useLayoutEffect(() => {
-    const form = formRef.current
-
-    if (!form || !focusErrors) return
-
-    resolveLumenFormErrorFocusTarget(form, errors)?.focus()
-
-    setFocusErrors(false)
-  }, [errors, focusErrors])
-
-  const settle = async (values: FormData, dialog: HTMLDialogElement | null): Promise<void> => {
-    let next: LumenFormErrors
-
-    try {
-      next = submit ? normalizeLumenFormErrors(await submit(values)) : emptyErrors
-    } catch {
-      next = { fields: [], form: [failureMessage] }
-    } finally {
-      pendingRef.current = false
-
-      setLumenDialogDismissLock(dialog, false)
-
-      setPending(false)
-    }
-
-    if (hasErrors(next)) {
-      setErrors(next)
-
-      setFocusErrors(true)
-
-      return
-    }
-
-    setErrors(emptyErrors)
-
-    if (close) close()
-    else dialog?.close()
-
-    onSuccess?.()
-  }
-
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
-    onSubmit?.(event)
-
-    if (event.defaultPrevented) return
-
-    if (pendingRef.current) {
-      event.preventDefault()
-
-      return
-    }
-
-    const form = event.currentTarget
-    const submitter = getSubmitter(event.nativeEvent)
-
-    if (!submitter?.hasAttribute('formnovalidate') && !form.checkValidity()) {
-      event.preventDefault()
-
-      setErrors(readLumenFormValidationErrors(form))
-
-      setFocusErrors(true)
-
-      return
-    }
-
-    setErrors(emptyErrors)
-
-    // Without a request the form submits natively; `method="dialog"` closes the dialog.
-    if (!submit) return
-
-    event.preventDefault()
-
-    // Capture values before pending UI disables any control.
-    const values = readValues(form, submitter)
-    const dialog = form.closest('dialog')
-
-    pendingRef.current = true
-
-    setLumenDialogDismissLock(dialog, true)
-
-    setPending(true)
-
-    settle(values, dialog).catch(reportError)
-  }
+  }, [clear, formRef, pendingRef])
 
   return (
     <DialogFormPendingContext value={pending}>
-      <form
-        {...props}
-        aria-busy={ariaBusy ?? (pending ? true : undefined)}
-        className={composeClassName('ui-form ui-dialog-form', className)}
-        data-slot="dialog-form"
-        data-status={resolveStatus(pending, errors)}
-        data-ui-dialog-form
-        // The Astro runtime and Elements skip this form; React owns its submit behavior.
-        data-ui-owner="react"
-        method={method}
-        ref={composeRefs(formRef, ref)}
-        onSubmit={handleSubmit}
-      >
-        {typeof children === 'function' ? children({ errors, pending }) : children}
-      </form>
+      <FormContext value={context}>
+        <form
+          {...getLumenValidationMessageAttributes(messages)}
+          {...props}
+          aria-busy={ariaBusy ?? (pending ? true : undefined)}
+          className={composeClassName('ui-form ui-dialog-form', className)}
+          data-slot="dialog-form"
+          data-status={status === 'success' ? 'idle' : status}
+          data-ui-dialog-form
+          // The Astro runtime and Elements skip this form; React owns its submit behavior.
+          data-ui-owner="react"
+          method={method}
+          ref={composeRefs(formRef, ref)}
+          onSubmit={event => {
+            onSubmit?.(event)
+
+            handleSubmit(event)
+          }}
+        >
+          {typeof children === 'function' ? children({ errors, pending }) : children}
+        </form>
+      </FormContext>
     </DialogFormPendingContext>
   )
 }

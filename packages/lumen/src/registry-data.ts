@@ -2137,6 +2137,7 @@ export const lumenRegistry = {
       files: [
         'packages/astro/components/Input.astro',
         'packages/astro/components/Label.astro',
+        'packages/astro/components/FieldError.astro',
         'packages/astro/components/Field.astro',
         'packages/astro/styles/lumen.css'
       ],
@@ -3466,6 +3467,78 @@ export const lumenRegistry = {
       files: ['packages/astro/components/Particles.astro', 'packages/react/src/components.tsx']
     },
     {
+      name: 'DotChart',
+      type: 'component',
+      category: 'Data display',
+      description:
+        'Shows one dot for each item and packs the dots into groups, up to 2,000 items. A new question sends the same dots to their new groups, and loose dots mark the items that are still open.',
+      contract: {
+        imports: {
+          astro: "import { DotChart } from '@santi020k/lumen-astro'",
+          react: "import { DotChart } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<DotChart label="Replies by city" data={guests} groupBy="city" colorBy="reply" />',
+          react: '<DotChart label="Replies by city" data={guests} groupBy="city" colorBy="reply" />',
+          elements:
+            '<lumen-dot-chart label="Replies by city" group-by="city" color-by="reply" data=\'[{"city":"Lisbon","reply":"Yes"},{"city":"Porto","reply":"No"}]\'></lumen-dot-chart>'
+        },
+        props: [
+          {
+            name: 'data',
+            type: 'readonly LumenDotChartItem[]',
+            required: true
+          },
+          {
+            name: 'label',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'groupBy',
+            type: 'string'
+          },
+          {
+            name: 'colorBy',
+            type: 'string'
+          },
+          {
+            name: 'totalLabel',
+            type: 'string',
+            default: 'Total'
+          },
+          {
+            name: 'otherLabel',
+            type: 'string',
+            default: 'Other'
+          },
+          {
+            name: 'pendingLabel',
+            type: 'string',
+            default: 'Pending'
+          },
+          {
+            name: 'tone',
+            type: 'brand | accent | neutral',
+            default: 'brand'
+          }
+        ]
+      },
+      files: [
+        'packages/astro/components/DotChart.astro',
+        'packages/astro/runtime/controllers/dots.ts',
+        'packages/react/src/dot-views.tsx',
+        'packages/elements/src/components/dot-views.ts',
+        'packages/core/src/dot-chart.ts',
+        'packages/core/src/dot-chart-model.ts',
+        'packages/core/src/dots.ts',
+        'packages/core/src/dot-engine.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
       name: 'DotField',
       type: 'component',
       category: 'Layout',
@@ -3522,6 +3595,278 @@ export const lumenRegistry = {
         'packages/core/src/dot-model.ts',
         'packages/core/src/dot-status-lattice.ts',
         'packages/core/src/dot-options.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
+      name: 'DotFlow',
+      type: 'component',
+      category: 'Data display',
+      description:
+        "Shows where an amount comes from and where it goes as one stream of dots, with each band as wide as its share. Amounts that haven't moved stay loose.",
+      contract: {
+        imports: {
+          astro: "import { DotFlow } from '@santi020k/lumen-astro'",
+          react: "import { DotFlow } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<DotFlow label="July budget" from={income} to={costs} />',
+          react: '<DotFlow label="July budget" from={income} to={costs} />',
+          elements:
+            '<lumen-dot-flow label="July budget" from=\'[{"label":"Salary","value":3200}]\' to=\'[{"label":"Rent","value":1400},{"label":"Travel","value":1800,"status":"pending"}]\'></lumen-dot-flow>'
+        },
+        props: [
+          {
+            name: 'from',
+            type: 'readonly LumenDotFlowItem[]',
+            required: true
+          },
+          {
+            name: 'to',
+            type: 'readonly LumenDotFlowItem[]',
+            required: true
+          },
+          {
+            name: 'label',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'unit',
+            type: 'number'
+          },
+          {
+            name: 'fromLabel',
+            type: 'string',
+            default: 'From'
+          },
+          {
+            name: 'toLabel',
+            type: 'string',
+            default: 'To'
+          },
+          {
+            name: 'pendingLabel',
+            type: 'string',
+            default: 'Pending'
+          },
+          {
+            name: 'interactive',
+            type: 'boolean',
+            default: 'true'
+          },
+          {
+            name: 'tone',
+            type: 'brand | accent | neutral',
+            default: 'brand'
+          }
+        ]
+      },
+      files: [
+        'packages/astro/components/DotFlow.astro',
+        'packages/astro/runtime/controllers/dots.ts',
+        'packages/react/src/dot-views.tsx',
+        'packages/elements/src/components/dot-views.ts',
+        'packages/core/src/dot-flow.ts',
+        'packages/core/src/dot-flow-model.ts',
+        'packages/core/src/dots.ts',
+        'packages/core/src/dot-engine.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
+      name: 'DotGlobe',
+      type: 'component',
+      category: 'Data display',
+      description:
+        'Draws a turning globe of dots with routes between countries or coordinates. Done routes are settled lines and planned ones flow as loose dots. People can drag it or use the arrow keys, and screen readers get the routes as a list.',
+      contract: {
+        imports: {
+          astro: "import { DotGlobe } from '@santi020k/lumen-astro'",
+          react: "import { DotGlobe } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro:
+            "<DotGlobe label=\"Trips\" routes={[{ from: 'CO', to: 'JP', status: 'planned' }]} selected=\"CO-JP\" />",
+          react:
+            "<DotGlobe label=\"Trips\" routes={[{ from: 'CO', to: 'JP', status: 'planned' }]} selected=\"CO-JP\" />",
+          elements:
+            '<lumen-dot-globe label="Trips" routes=\'[{"from":"CO","to":"JP","status":"planned"}]\' selected="CO-JP"></lumen-dot-globe>'
+        },
+        props: [
+          {
+            name: 'routes',
+            type: 'readonly LumenDotGlobeRoute[]',
+            required: true
+          },
+          {
+            name: 'label',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'selected',
+            type: 'string'
+          },
+          {
+            name: 'countryLabels',
+            type: 'Readonly<Record<string, string>>'
+          },
+          {
+            name: 'labels',
+            type: 'Partial<LumenDotGlobeLabels>'
+          },
+          {
+            name: 'interactive',
+            type: 'boolean',
+            default: 'true'
+          },
+          {
+            name: 'tone',
+            type: 'brand | accent | neutral',
+            default: 'brand'
+          }
+        ]
+      },
+      files: [
+        'packages/astro/components/DotGlobe.astro',
+        'packages/astro/runtime/controllers/dots.ts',
+        'packages/react/src/dot-views.tsx',
+        'packages/elements/src/components/dot-views.ts',
+        'packages/core/src/dot-globe.ts',
+        'packages/core/src/dot-globe-model.ts',
+        'packages/core/src/dot-globe-land.generated.ts',
+        'packages/core/src/dot-globe-places.generated.ts',
+        'packages/core/src/dots.ts',
+        'packages/core/src/dot-engine.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
+      name: 'DotImage',
+      type: 'component',
+      category: 'Media',
+      description:
+        "Gathers loose dots into a picture while it arrives, then settles into the photo. It can also stay a halftone in the photo's colors or in one theme color.",
+      contract: {
+        imports: {
+          astro: "import { DotImage } from '@santi020k/lumen-astro'",
+          react: "import { DotImage } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<DotImage src="/lisbon.jpg" alt="Rooftops in Lisbon" width={1600} height={900} />',
+          react: '<DotImage src="/lisbon.jpg" alt="Rooftops in Lisbon" width={1600} height={900} />',
+          elements:
+            '<lumen-dot-image src="/lisbon.jpg" alt="Rooftops in Lisbon" width="1600" height="900"></lumen-dot-image>'
+        },
+        props: [
+          {
+            name: 'src',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'alt',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'variant',
+            type: 'photo | dots | theme',
+            default: 'photo'
+          },
+          {
+            name: 'interactive',
+            type: 'boolean',
+            default: 'true'
+          },
+          {
+            name: 'tone',
+            type: 'brand | accent | neutral',
+            default: 'brand'
+          }
+        ]
+      },
+      files: [
+        'packages/astro/components/DotImage.astro',
+        'packages/astro/runtime/controllers/dots.ts',
+        'packages/react/src/dot-views.tsx',
+        'packages/elements/src/components/dot-views.ts',
+        'packages/core/src/dot-image.ts',
+        'packages/core/src/dot-image-options.ts',
+        'packages/core/src/dots.ts',
+        'packages/core/src/dot-engine.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
+      name: 'DotProgress',
+      type: 'component',
+      category: 'Feedback',
+      description:
+        'Fills a circle, or any inline SVG shape, with dots as a goal gets closer. Amounts on their way hover above the level as loose dots, and reaching the goal sends a ripple through the shape.',
+      contract: {
+        imports: {
+          astro: "import { DotProgress } from '@santi020k/lumen-astro'",
+          react: "import { DotProgress } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<DotProgress label="Trip savings" value={620} max={1000} pending={80} />',
+          react: '<DotProgress label="Trip savings" value={620} max={1000} pending={80} />',
+          elements: '<lumen-dot-progress label="Trip savings" value="620" max="1000" pending="80"></lumen-dot-progress>'
+        },
+        props: [
+          {
+            name: 'value',
+            type: 'number'
+          },
+          {
+            name: 'max',
+            type: 'number',
+            default: '100'
+          },
+          {
+            name: 'pending',
+            type: 'number',
+            default: '0'
+          },
+          {
+            name: 'label',
+            type: 'string'
+          },
+          {
+            name: 'valueLabel',
+            type: 'string'
+          },
+          {
+            name: 'count',
+            type: 'number'
+          },
+          {
+            name: 'tone',
+            type: 'brand | accent | neutral',
+            default: 'brand'
+          }
+        ]
+      },
+      files: [
+        'packages/astro/components/DotProgress.astro',
+        'packages/astro/runtime/controllers/dots.ts',
+        'packages/react/src/dot-views.tsx',
+        'packages/elements/src/components/dot-views.ts',
+        'packages/core/src/dot-progress.ts',
+        'packages/core/src/dot-progress-model.ts',
+        'packages/core/src/dot-shape.ts',
+        'packages/core/src/dots.ts',
+        'packages/core/src/dot-engine.ts',
         'packages/astro/styles/lumen.css'
       ],
       dependencies: ['styles', 'runtime']
@@ -3745,6 +4090,71 @@ export const lumenRegistry = {
         'packages/astro/styles/lumen.css'
       ],
       dependencies: ['Button', 'styles', 'runtime']
+    },
+    {
+      name: 'DotWave',
+      type: 'component',
+      category: 'Media',
+      description:
+        "Plays a sound over a wave of dots that settle as you hear them. It has a play button, a position control and the time, and falls back to the browser's own player without JavaScript.",
+      contract: {
+        imports: {
+          astro: "import { DotWave } from '@santi020k/lumen-astro'",
+          react: "import { DotWave } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<DotWave label="Rain in the old town" src="/rain.mp3" />',
+          react: '<DotWave label="Rain in the old town" src="/rain.mp3" />',
+          elements: '<lumen-dot-wave label="Rain in the old town" src="/rain.mp3"></lumen-dot-wave>'
+        },
+        props: [
+          {
+            name: 'src',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'label',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'peaks',
+            type: 'readonly number[]'
+          },
+          {
+            name: 'duration',
+            type: 'number'
+          },
+          {
+            name: 'preload',
+            type: 'none | metadata | auto',
+            default: 'metadata'
+          },
+          {
+            name: 'labels',
+            type: 'Partial<LumenDotWaveLabels>'
+          },
+          {
+            name: 'tone',
+            type: 'brand | accent | neutral',
+            default: 'brand'
+          }
+        ]
+      },
+      files: [
+        'packages/astro/components/DotWave.astro',
+        'packages/astro/runtime/controllers/dots.ts',
+        'packages/react/src/dot-views.tsx',
+        'packages/elements/src/components/dot-views.ts',
+        'packages/core/src/dot-wave.ts',
+        'packages/core/src/dot-wave-options.ts',
+        'packages/core/src/dots.ts',
+        'packages/core/src/dot-engine.ts',
+        'packages/astro/styles/lumen.css'
+      ],
+      dependencies: ['styles', 'runtime']
     },
     {
       name: 'MotionToggle',

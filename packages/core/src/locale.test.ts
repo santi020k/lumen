@@ -1,8 +1,8 @@
-// cspell:words Réessayer Reintentar Nenhum resultado
+// cspell:words Réessayer Reintentar Nenhum resultado Completa
 // cspell:words جارٍ التحميل
 import { describe, expect, test as it } from 'vitest'
 
-import { lumenLocales, resolveLumenLocale, resolveLumenMessages } from './locale.js'
+import { lumenLocales, resolveLumenLocale, resolveLumenMessages, resolveLumenValidationMessages } from './locale.js'
 
 describe('shared component copy', () => {
   it.each(lumenLocales)('provides independent complete %s messages', locale => {
@@ -38,6 +38,31 @@ describe('shared component copy', () => {
     expect(resolveLumenMessages('fr', { retry: 'Reload invoices', error: '' })).toMatchObject({
       retry: 'Reload invoices',
       error: resolveLumenMessages('fr').error
+    })
+  })
+})
+
+describe('validation copy', () => {
+  it.each(lumenLocales)('keeps every limit in the %s messages', locale => {
+    const messages = resolveLumenValidationMessages(locale)
+
+    expect(Object.values(messages)).not.toContain('')
+    expect(messages.required).toBe(resolveLumenMessages(locale).required)
+    expect(messages.min).toContain('{min}')
+    expect(messages.earliest).toContain('{min}')
+    expect(messages.max).toContain('{max}')
+    expect(messages.latest).toContain('{max}')
+    expect(messages.step).toContain('{step}')
+    expect(messages.tooShort).toContain('{minlength}')
+    expect(messages.tooLong).toContain('{maxlength}')
+  })
+
+  it('keeps the default for an empty override', () => {
+    const defaults = resolveLumenValidationMessages('es')
+
+    expect(resolveLumenValidationMessages('es-CO', { email: '', required: 'Completa este campo.' })).toEqual({
+      ...defaults,
+      required: 'Completa este campo.'
     })
   })
 })

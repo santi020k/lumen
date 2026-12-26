@@ -1,0 +1,74 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-progress.css'
+
+import {
+  createLumenDotProgressModel,
+  type LumenDotTone,
+  lumenDotProgressDefaultPath,
+  normalizeLumenDotCount,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+import { appendLumenAstroStyle } from '../internal/style'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Exact number of dots, for example one for each seat. Defaults to what the size needs. */
+  count?: number
+  /** Names what is filling up, such as "Trip savings". */
+  label?: string
+  max?: number
+  /** Amount on its way that hasn't arrived. Its dots stay loose above the level. */
+  pending?: number
+  tone?: LumenDotTone
+  value?: number
+  /** Spoken value, such as "€620 of €1,000, €80 on the way". Defaults to the percentage. */
+  valueLabel?: string
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  count,
+  label,
+  max,
+  pending,
+  style,
+  tone = 'brand',
+  value,
+  valueLabel,
+  ...rest
+} = Astro.props
+
+const model = createLumenDotProgressModel({ max, pending, value })
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-progress'], classProp, className)
+const levelStyle = appendLumenAstroStyle(style, {
+  '--ui-dot-progress-value': `${model.percentage}%`,
+  '--ui-dot-progress-waiting': `${model.percentage + model.pendingPercentage}%`
+})
+---
+
+<div
+  aria-label={label}
+  aria-valuemax={model.max}
+  aria-valuemin={0}
+  aria-valuenow={model.value}
+  aria-valuetext={valueLabel}
+  class:list={classList}
+  data-count={normalizeLumenDotCount(count)}
+  data-pending={model.pending}
+  data-slot="dot-progress"
+  data-tone={tone}
+  data-ui-dots="progress"
+  role="progressbar"
+  style={levelStyle}
+  {...passthrough}
+>
+  <slot>
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d={lumenDotProgressDefaultPath}></path></svg>
+  </slot>
+</div>

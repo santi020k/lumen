@@ -452,9 +452,89 @@ and Spanish defaults when `locales` is omitted.
 
 ## Forms
 
-`Form`, `Field`, `Label`, `FieldError`, and `ErrorSummary` provide the presentation and
-accessibility contract without replacing form state. Native-backed controls forward refs to their
-submitted DOM controls and work directly with React Hook Form's `register()`.
+Give `Form` a `submit` function and it runs the whole form: validation, errors, pending state and
+focus. Give `Field` a `label` and it renders the label, the required mark, the `hint` and the error,
+and wires them to its one control.
+
+```tsx
+import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-react'
+
+export const InviteForm = () => (
+  <Form
+    failureMessage="We could not send the invite. Try again."
+    onSuccess={form => form.reset()}
+    submit={async values => sendInvite(values.get('email'))}
+  >
+    {({ pending }) => (
+      <>
+        <ErrorSummary />
+        <Field hint="We send the invite here." label="Email" name="email" required>
+          <Input type="email" />
+        </Field>
+        <Button loading={pending} type="submit">
+          Send invite
+        </Button>
+      </>
+    )}
+  </Form>
+)
+```
+
+- A control validates when it loses focus. Once its error shows, it validates on every edit.
+- An invalid submit shows every error, fills the `ErrorSummary` and focuses it. Without a summary,
+  focus goes to the first invalid control. `ErrorSummary` reads the form's errors by itself.
+- `submit` receives the `FormData`. Resolve with field or form errors, such as
+  `{ email: 'That email is taken.' }`, to show them; each stays until its value changes. Resolve with
+  nothing for success. A rejection shows `failureMessage` and keeps every value.
+- Repeated submits do nothing while a request is pending.
+- `validate` checks the values as a whole. Its errors show with the native ones and leave once any
+  edit fixes them. See [rules across fields](#rules-across-fields).
+- `messages` replaces the browser's text for native constraints, which follows the browser's language:
+  `<Form messages={resolveLumenValidationMessages('es')}>`. A control's own `data-error-*` attribute wins.
+- For a server action, pass its state as `errors` instead of `submit`: `<Form action={formAction}
+  errors={state.errors}>`. Keep the object's identity between renders, as `useActionState` does.
+
+A `Field` can also take a function child, `{control => <Input {...control} />}`, when the control is
+nested or isn't the only child. Without `label`, `Field` renders only its children. Without
+`submit`, `errors`, `validate`, `messages` or a function child, `Form` is a plain form for `useFormValidation`, React Hook Form
+or your own state. Native-backed controls forward refs to their submitted DOM controls and work
+directly with React Hook Form's `register()`. Choose one validation owner per form.
+
+### Rules across fields
+
+`validate` receives the `FormData` and returns field or form errors, or nothing. Pass a function, or a
+Zod, Valibot or ArkType schema through `createLumenSchemaValidator`:
+
+```tsx
+import { createLumenSchemaValidator } from '@santi020k/lumen-core'
+import { Button, ErrorSummary, Field, Form, Input } from '@santi020k/lumen-react'
+import { z } from 'zod'
+
+const tripSchema = z
+  .object({ end: z.iso.date(), start: z.iso.date() })
+  .refine(trip => trip.end >= trip.start, { message: 'Choose an end date after the start date.', path: ['end'] })
+
+const validateTrip = createLumenSchemaValidator(tripSchema)
+
+export const TripForm = () => (
+  <Form submit={saveTrip} validate={validateTrip}>
+    <ErrorSummary />
+    <Field label="Start" name="start" required>
+      <Input type="date" />
+    </Field>
+    <Field label="End" name="end" required>
+      <Input type="date" />
+    </Field>
+    <Button type="submit">Save trip</Button>
+  </Form>
+)
+```
+
+It runs on every edit and answers synchronously, so return errors that need a request from `submit`.
+It also runs while fields are still empty. The schema reads one entry per field name; pass `toInput`
+as the second argument for lists, numbers, checkboxes or nested values. `DialogForm` accepts
+`validate` and `messages` too. For steps, repeatable rows or draft tracking, use the
+[workflow hooks](../../docs/powerful-forms.md).
 
 Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline` or `quiet`) and
 `labelPlacement` (`top`, `inside` or `start`). Another container takes `data-ui-field-variant` and
@@ -479,7 +559,7 @@ matching file for each one you use. See [form looks](https://github.com/santi020
 
 `useFormValidation` fills each `FieldError` on an invalid submit and focuses the first invalid
 control. The browser's own validation bubble appears only when that control's `FieldError` shows no
-message, so the two never repeat each other.
+message, so the two never repeat each other. A marked control is checked again on every edit.
 
 Validation clears only the errors it added. A message your server rendered stays when its valid field
 loses focus and after a reset; if the field fails a native check, the new message replaces it. An
@@ -1671,7 +1751,7 @@ children can be a function that receives `errors` and `pending`.
 ```
 
 - Client validation runs first. Invalid fields fill the `ErrorSummary`, and focus moves to the
-  first one.
+  first one. A field with a `label` shows its own message, and each error leaves once it is fixed.
 - `submit` receives the `FormData`. Resolve with field or form errors to keep the dialog open and
   focus the first error that has a `controlId`. Resolve with `undefined` to close the dialog, return
   focus to the opener, and call `onSuccess`.
@@ -1921,8 +2001,9 @@ Install `motion` 14 or 15 only when using `@santi020k/lumen-react/motion`; its M
 separate from normal imports.
 
 `DotField`, `DotSurface`, `DotVeil`, `DotStatus` and `DotShape` draw in dots, and `MotionToggle` pauses
-motion on the whole page. Import `styles/components/dot-field.css` and the matching file for each
-component you use. All but `DotStatus` load their drawing code after they mount. See
+motion on the whole page. `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and `DotWave`
+draw pictures, amounts, routes and sound. Import `styles/components/dot-field.css` and the matching
+file for each component you use. All but `DotStatus` load their drawing code after they mount. See
 [dots](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dots) and
 [pause motion](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#pause-motion).
 
@@ -1930,7 +2011,11 @@ component you use. All but `DotStatus` load their drawing code after they mount.
 ;<DotSurface label={added ? 'Card added' : 'Adding your card'} status={added ? 'ready' : 'pending'}>
   <PaymentCard last4="4242" />
 </DotSurface>
+<DotProgress label="Trip savings" max={1000} pending={80} value={620} valueLabel="€620 of €1,000, €80 on the way" />
 ```
+
+Keep `routes`, `from`, `to`, `data` and `peaks` in a constant or `useMemo`, so a render that doesn't
+change them does no work.
 
 `DotVeil` covers a spoiler, an answer or a guest Wi-Fi password until someone asks for it. It hides
 content from view and does not protect it, because the page contains it; use
@@ -2179,7 +2264,7 @@ The subscribe-form components have individual entries under `/components/button`
 
 `components/field` exports Field and FieldError with their prop types; `components/checkbox` exports
 Checkbox and CheckboxProps. These entries share the catalog implementations and preserve native
-form values, refs, error visibility and glass styling. Import the foundation and matching `field.css`,
+form values, refs, error visibility and glass styling. A `Field` with a `label` is a client component. Import the foundation and matching `field.css`,
 `field-error.css`, and `checkbox.css` component styles used by the form. They support server rendering
 without pulling the interactive catalog into the module graph.
 

@@ -315,9 +315,15 @@ export {
   setLumenDialogDismissLock
 } from './dialog-form.js'
 export { getLumenDirectionalKey } from './direction.js'
+export * from './dot-chart-model.js'
+export * from './dot-flow-model.js'
+export * from './dot-globe-model.js'
+export * from './dot-image-options.js'
 export * from './dot-options.js'
+export * from './dot-progress-model.js'
 export * from './dot-status.js'
 export * from './dot-veil-options.js'
+export * from './dot-wave-options.js'
 export {
   type LumenErrorStateAnnouncement,
   type LumenErrorStateContent,
@@ -359,20 +365,43 @@ export {
 } from './floating-panel.js'
 export * from './form-appearance.js'
 export {
+  enhanceLumenForm,
+  focusLumenFormErrors,
+  followLumenFormErrorLink,
+  getLumenValidationMessageAttributes,
+  type LumenFormSubmitDetail,
+  type LumenFormValidator,
+  type LumenFormValidatorOptions,
+  type LumenValidationMessageAttributes,
+  linkLumenFormErrors,
+  lumenFormFailureMessage,
+  lumenFormSubmitEventName,
+  readLumenFormSubmitDetail,
+  runLumenFormValidator,
+  setLumenFormValidator
+} from './form-controller.js'
+export {
   bindLumenFormBlurValidation,
   createLumenFormFailure,
   createLumenFormSuccess,
+  createLumenSchemaValidator,
+  getLumenErrorSummaryMessage,
   getLumenFieldErrors,
   isLumenFieldErrorShown,
+  type LumenFieldControl,
   type LumenFieldError,
+  type LumenFormBlurValidationOptions,
   type LumenFormErrorInput,
   type LumenFormErrors,
   type LumenFormFailure,
   type LumenFormResult,
   type LumenFormStatus,
   type LumenFormSuccess,
+  type LumenFormValidationReason,
   type LumenSchemaIssue,
   type LumenSchemaIssuePathSegment,
+  type LumenSchemaResult,
+  type LumenStandardSchema,
   lumenFormStatuses,
   normalizeLumenFormErrors,
   normalizeLumenSchemaIssues
@@ -532,9 +561,11 @@ export {
 export {
   type LumenLocale,
   type LumenMessages,
+  type LumenValidationMessages,
   lumenLocales,
   resolveLumenLocale,
-  resolveLumenMessages
+  resolveLumenMessages,
+  resolveLumenValidationMessages
 } from './locale.js'
 export {
   bindLumenMarqueeVelocity,

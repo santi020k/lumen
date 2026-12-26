@@ -3,10 +3,16 @@
 import { type RefObject, useEffect } from 'react'
 
 type DotBinder =
+  | 'bindLumenDotChart'
   | 'bindLumenDotField'
+  | 'bindLumenDotFlow'
+  | 'bindLumenDotGlobe'
+  | 'bindLumenDotImage'
+  | 'bindLumenDotProgress'
   | 'bindLumenDotShape'
   | 'bindLumenDotSurface'
   | 'bindLumenDotVeil'
+  | 'bindLumenDotWave'
   | 'bindLumenSecretValueDots'
   | 'bindLumenWorldMapDots'
 

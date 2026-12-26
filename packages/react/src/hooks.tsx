@@ -1541,6 +1541,13 @@ const syncFieldDescription = (field: HTMLElement): void => {
   }
 }
 
+/** Radios and checkboxes that share a name, where any of them can fix the error another one shows. */
+const isSameChoiceGroup = (control: NativeFormControl, edited: NativeFormControl): boolean =>
+  (edited.type === 'radio' || edited.type === 'checkbox') &&
+  control.type === edited.type &&
+  edited.name !== '' &&
+  control.name === edited.name
+
 export const useFormValidation = ({
   onInvalid,
   onValid,
@@ -1611,6 +1618,29 @@ export const useFormValidation = ({
         valid ? 'ui:valid' : 'ui:invalid',
         valid ? { control: event.target, form } : { control: event.target, controls: [event.target], form }
       )
+    },
+    // React's change event follows every edit, so a message goes away as soon as its value is fixed.
+    onChange: event => {
+      const form = event.currentTarget
+      const edited = event.target
+
+      if (!isNativeFormControl(edited) || edited.form !== form) return
+
+      const marked = getControls(form).filter(
+        control =>
+          control.dataset.uiValidationInvalid === 'true' && (control === edited || isSameChoiceGroup(control, edited))
+      )
+
+      if (!marked.length) return
+
+      // The next task sees the validity an application sets while it handles the same event.
+      globalThis.setTimeout(() => {
+        for (const control of marked) {
+          if (control.isConnected && control.form === form && validateControl(control, form)) {
+            emitState('ui:valid', { control, form })
+          }
+        }
+      })
     },
     onReset: event => {
       if (event.target === event.currentTarget) handleLumenFormReset(event.currentTarget, event.nativeEvent)

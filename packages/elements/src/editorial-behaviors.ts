@@ -540,9 +540,13 @@ export class LumenScalarFormControlElement extends LumenElement {
     this.#syncInvalidState(control)
   }
 
-  /** Shows a failed check on the element. An error the page marked itself stays as it is. */
+  /**
+   * Shows a failed check, or an error a form returned for the native control, on the element. An error
+   * the page marked itself stays as it is.
+   */
   #syncInvalidState(control: LumenScalarNativeControl): void {
-    const invalid = this.validityChecked && !control.validity.valid
+    const returned = control.dataset.uiValidationInvalid === 'true'
+    const invalid = returned || (this.validityChecked && !control.validity.valid)
     const generated = this.hasAttribute(generatedInvalidAttribute)
 
     if (invalid && !generated && (this.getAttribute('aria-invalid') ?? 'false') === 'false') {

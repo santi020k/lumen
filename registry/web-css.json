@@ -366,7 +366,7 @@
     },
     "Field": {
       "parts": ["field"],
-      "dependencies": []
+      "dependencies": ["FieldError", "Label"]
     },
     "FieldError": {
       "parts": ["field-error"],
@@ -603,11 +603,17 @@
       "parts": ["particles"],
       "dependencies": []
     },
+    "DotChart": { "parts": ["dot-chart"], "dependencies": [] },
     "DotField": { "parts": ["dot-field"], "dependencies": [] },
+    "DotFlow": { "parts": ["dot-flow"], "dependencies": [] },
+    "DotGlobe": { "parts": ["dot-globe"], "dependencies": [] },
+    "DotImage": { "parts": ["dot-image"], "dependencies": [] },
+    "DotProgress": { "parts": ["dot-progress"], "dependencies": [] },
     "DotShape": { "parts": ["dot-shape"], "dependencies": [] },
     "DotStatus": { "parts": ["dot-status"], "dependencies": [] },
     "DotSurface": { "parts": ["dot-surface"], "dependencies": [] },
     "DotVeil": { "parts": ["dot-veil"], "dependencies": ["Button"] },
+    "DotWave": { "parts": ["dot-wave"], "dependencies": ["Icon"] },
     "MotionToggle": { "parts": ["motion-toggle"], "dependencies": ["Icon"] },
     "PasswordField": {
       "parts": ["field", "password-field"],

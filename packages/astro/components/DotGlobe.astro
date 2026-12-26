@@ -1,0 +1,76 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '../styles/components/dot-globe.css'
+
+import {
+  createLumenDotGlobeModel,
+  type LumenDotGlobeLabels,
+  type LumenDotGlobeRoute,
+  type LumenDotTone,
+  resolveLumenAstroProps
+} from '@santi020k/lumen-core'
+
+interface Props extends HTMLAttributes<'div'> {
+  class?: string | null
+  className?: string
+  /** Country names by id, for other languages. */
+  countryLabels?: Readonly<Record<string, string>>
+  /** Lets people turn the globe by dragging or with the arrow keys. */
+  interactive?: boolean
+  /** Names the globe, such as "Flights this year". */
+  label: string
+  labels?: Partial<LumenDotGlobeLabels>
+  routes: readonly LumenDotGlobeRoute[]
+  /** Id of the route to turn to. */
+  selected?: string
+  tone?: LumenDotTone
+}
+
+const {
+  class: classProp = '',
+  className = '',
+  countryLabels,
+  interactive = true,
+  label,
+  labels,
+  routes,
+  selected,
+  tone = 'brand',
+  ...rest
+} = Astro.props
+
+const model = createLumenDotGlobeModel({ countryLabels, labels, routes })
+const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-globe'], classProp, className)
+---
+
+<div
+  aria-label={label}
+  class:list={classList}
+  data-interactive={interactive ? '' : undefined}
+  data-selected={selected}
+  data-slot="dot-globe"
+  data-tone={tone}
+  data-ui-dots="globe"
+  role="group"
+  {...passthrough}
+>
+  <ul aria-label={model.labels.list} class="ui-dot-globe__routes" data-slot="dot-globe-routes" role="list">
+    {
+      model.routes.map(route => (
+        <li
+          data-from={route.from}
+          data-points={route.points}
+          data-route={route.id}
+          data-status={route.status}
+          data-tag={route.tag}
+          data-to={route.to}
+        >
+          {route.label}
+        </li>
+      ))
+    }
+  </ul>
+  <span aria-hidden="true" class="ui-dot-globe__tag" data-slot="dot-globe-tag" hidden></span>
+</div>

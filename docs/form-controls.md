@@ -111,18 +111,28 @@ required, disabled, read-only, and error descriptions consistent with visible co
 
 ## Field errors and server messages
 
-Astro and Elements forms with `data-ui-form`, and React forms with `useFormValidation`, share these
-rules:
+Astro and Elements forms with `data-ui-form`, and React forms with `Form` or `useFormValidation`,
+share these rules:
 
 | Event                          | Error added by validation                   | Error your server rendered  |
 | ------------------------------ | ------------------------------------------- | --------------------------- |
 | A valid field loses focus      | Clears                                      | Stays                       |
+| The field's value changes      | Is checked again                            | Clears                      |
 | The field fails a native check | Shows the `data-error-*` or browser message | Replaced by the new message |
 | An accepted reset              | Clears                                      | Stays                       |
 | A canceled reset               | Stays                                       | Stays                       |
 
+`useFormValidation` is the exception: it leaves a server message alone when the value changes. An error
+returned from a submission, through `Form submit` or `waitUntil`, also clears on an accepted reset.
+
 A replaced server message does not come back when the field becomes valid. Render it again from the
 next response if it still applies.
+
+An invalid submit fills the form's ErrorSummary and focuses it, even when the summary started hidden.
+Without a summary, focus goes to the first invalid control. In a `DialogForm`, focus goes to the first
+invalid control unless there is a form-level message, which only the summary shows. A pending form is
+`aria-busy` and ignores repeated submits. `useFormValidation` does neither: it focuses the first invalid control and leaves the
+request to you.
 
 An accepted Astro or Elements reset also returns the form's `data-status` to `idle`. In React, call
 `formProps.onReset` from your own `onReset` if you pass one after spreading `formProps`; otherwise the
