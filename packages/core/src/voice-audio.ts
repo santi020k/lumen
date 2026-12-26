@@ -7,7 +7,7 @@ export const lumenVoiceHardLimitSeconds = 300
 /** Speech stays clear at 16 kHz, and five minutes of 16-bit mono fit in under 10 MB. */
 export const lumenVoiceSampleRate = 16_000
 /** The shortest clip a trim can leave, in seconds. */
-export const lumenVoiceShortestTrim = 0.5
+const lumenVoiceShortestTrim = 0.5
 
 /** A page limit in whole seconds, from 1 up to the hard limit. Anything unreadable gives the default. */
 export const resolveLumenVoiceMaxSeconds = (value: unknown): number => {

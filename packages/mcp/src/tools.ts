@@ -652,11 +652,42 @@ const unknownComponent = (name: string, data: LumenData, framework?: LumenCompon
   }
 }
 
-const componentListEntry = (component: LumenComponentSnapshot): ComponentListEntry => {
+// The full catalog listing stays within a context budget; lumen_get_components keeps full descriptions.
+const compactDescriptionLength = 72
+// A clause break this far in keeps a meaningful summary; earlier breaks fall back to a word break.
+const minimumClauseLength = 40
+
+const trimTrailingPunctuation = (text: string): string => {
+  let end = text.length
+
+  while (end > 0 && ',;:'.includes(text.charAt(end - 1))) end -= 1
+
+  return text.slice(0, end)
+}
+
+/** The first sentence, cut at a clause or word break when it is still long. Linear scans only. */
+const compactDescription = (description: string): string => {
+  const sentenceEnd = description.indexOf('. ')
+  const sentence = sentenceEnd > 0 ? description.slice(0, sentenceEnd + 1) : description
+
+  if (sentence.length <= compactDescriptionLength) return sentence
+
+  const head = sentence.slice(0, compactDescriptionLength)
+  const clause = head.lastIndexOf(', ')
+  const word = head.lastIndexOf(' ')
+  let cut = compactDescriptionLength - 1
+
+  if (clause >= minimumClauseLength) cut = clause
+  else if (word > 0) cut = word
+
+  return `${trimTrailingPunctuation(head.slice(0, cut).trimEnd())}…`
+}
+
+const componentListEntry = (component: LumenComponentSnapshot, compact = false): ComponentListEntry => {
   const frameworks = availableComponentFrameworks(component)
 
   return {
-    description: component.description,
+    description: compact ? compactDescription(component.description) : component.description,
     ...(frameworks.length < lumenComponentFrameworks.length ? { frameworks } : {}),
     name: component.name
   }
@@ -735,6 +766,8 @@ export const listComponents = (
     }
   }
 
+  // A query or recipe narrows the list, so those matches keep their full descriptions.
+  const compact = !query && !recipeName
   const listing: ComponentListing =
     detail === 'names'
       ? {
@@ -746,10 +779,12 @@ export const listComponents = (
           detail
         }
       : {
-          categories: groupByCategory(matches, componentListEntry).map(([category, components]) => ({
-            category,
-            components
-          })),
+          categories: groupByCategory(matches, component => componentListEntry(component, compact)).map(
+            ([category, components]) => ({
+              category,
+              components
+            })
+          ),
           count: matches.length,
           detail
         }
@@ -2224,25 +2259,39 @@ const formatBatchShared = (summary: BatchSummary, context: BatchTextContext): st
   ])
 ]
 
+const setupSentences = (text: string): string[] =>
+  text
+    .split('. ')
+    .map((sentence, index, all) => (index < all.length - 1 ? `${sentence}.` : sentence).trim())
+    .filter(Boolean)
+
+/**
+ * Drops sentences the batch setup already covers. Behavior setups repeat all or part of the runtime
+ * summary, such as only its "Call defineLumenElements()" sentence, which would contradict the
+ * explicit registration list in the combined setup.
+ */
+const withoutSharedSetup = (setup: string, sharedSentences: ReadonlySet<string>): string =>
+  sharedSentences.size === 0
+    ? setup
+    : setupSentences(setup)
+        .filter(sentence => !sharedSentences.has(sentence))
+        .join(' ')
+
 const batchTextContext = (
   entries: readonly BatchWebComponent[],
   hooks: Readonly<Record<string, BatchHook>>,
   sharedSetup: string | undefined
-) => ({
-  behaviorSetups: [
-    ...new Set(
-      entries
-        .map(entry => {
-          const setup = entry.behavior?.setup ?? ''
+) => {
+  const sharedSentences = new Set(sharedSetup ? setupSentences(sharedSetup) : [])
 
-          return sharedSetup && setup.startsWith(sharedSetup) ? setup.slice(sharedSetup.length).trim() : setup
-        })
-        .filter(Boolean)
-    )
-  ],
-  concise: sharedSetup !== undefined,
-  usedHooks: new Set(Object.keys(hooks).filter(name => entries.some(entry => exampleUsesHook(entry.example, name))))
-})
+  return {
+    behaviorSetups: [
+      ...new Set(entries.map(entry => withoutSharedSetup(entry.behavior?.setup ?? '', sharedSentences)).filter(Boolean))
+    ],
+    concise: sharedSetup !== undefined,
+    usedHooks: new Set(Object.keys(hooks).filter(name => entries.some(entry => exampleUsesHook(entry.example, name))))
+  }
+}
 
 const formatBatchText = (
   framework: ComponentFrameworkFilter,

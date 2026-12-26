@@ -17,6 +17,7 @@ import {
 import { createLumenTheme } from './theme.js'
 import { auraTheme } from './themes/aura.js'
 import { classicTheme } from './themes/classic.js'
+import { dotsTheme } from './themes/dots.js'
 import { luminousTheme } from './themes/luminous.js'
 import { monoTheme } from './themes/mono.js'
 import { paperTheme } from './themes/paper.js'
@@ -28,6 +29,7 @@ import { voltageTheme } from './themes/voltage.js'
 const namedThemes = {
   aura: auraTheme,
   classic: classicTheme,
+  dots: dotsTheme,
   luminous: luminousTheme,
   mono: monoTheme,
   paper: paperTheme,

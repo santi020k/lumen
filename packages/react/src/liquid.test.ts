@@ -39,7 +39,7 @@ const render = async (element: Parameters<Root['render']>[0]): Promise<void> => 
   })
   // Let the dynamic dot import settle.
   await act(async () => {
-    await new Promise(resolve => setTimeout(resolve, 0))
+    await vi.dynamicImportSettled()
   })
 }
 

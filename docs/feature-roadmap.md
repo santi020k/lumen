@@ -141,8 +141,9 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
   tested in Chromium and WebKit, and the Dioxus port only in headless tests.
 - **P2: Migrate the first consumers.** Two sibling sites stretch `Particles` behind a hero with
   classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
-- **P2: Figma designs.** Add the eleven dot components, `MotionToggle` and `SeatMap` to the Lumen UI
-  Library, record their keys and mark the Particles asset as deprecated.
+- **P2: Figma designs.** Add the dot components, `MotionToggle`, `SeatMap` and the 13 new Studio components
+  to the Lumen UI Library. Record their keys in the [plugin catalog](../apps/figma-plugin/src/library-catalog.ts)
+  and mark the Particles asset as deprecated.
 - **P2: Native `DotVeil`.** Port it to React Native, SwiftUI, Compose, ArkUI and GPUI, with covered
   content out of reach of the platform's screen reader.
 - **P3: Native dot drawings.** Port `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and
