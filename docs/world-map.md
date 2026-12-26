@@ -1,5 +1,7 @@
 # WorldMap
 
+<!-- cspell:words hecho latitud longitud Machu Picchu planeado Viajes -->
+
 WorldMap is a reusable SVG visualization for travel, coverage, or geographic storytelling. The
 consumer owns country selection, labels, destination metadata, and navigation. Lumen provides the
 map appearance and accessible interaction; it does not fetch data, track visitors, or infer visits.
@@ -64,6 +66,60 @@ in forced colors and under reduced motion. A solid map treats `assemble` as `tru
 />
 ```
 
+## Routes
+
+Set `routes` to draw lines between places, such as trips that are planned or done:
+
+```astro
+<WorldMap
+  countries={lumenWorldMapCountries}
+  label="My trips"
+  routes={[
+    { from: 'CO', to: 'JP' },
+    { from: 'CO', to: 'PT', status: 'done' },
+    {
+      from: { label: 'Bogotá', latitude: 4.71, longitude: -74.07 },
+      to: { label: 'Cusco', latitude: -13.53, longitude: -71.97 },
+      label: 'Hike to Machu Picchu'
+    }
+  ]}
+/>
+```
+
+- `from` and `to` take a country ID, or a coordinate with an optional `label`. A country ID must be
+  in `countries`.
+- `status` is `planned` by default and draws a dotted line. `done` draws a solid one, so the status
+  doesn't depend on color.
+- `label` names the route in place of its two places.
+- `id` is optional. Without one, a route gets an ID from its places, such as `CO-JP`.
+
+Each line bends toward the top of the map, and the land under it gives way so it stays visible over
+a highlighted country. The way back, or another trip between the same places, takes its own curve.
+Routes never wrap around the edge of the map: a route from Fiji to Samoa crosses all of it.
+
+Routes work in both variants and need no JavaScript in Astro. They have no motion of their own and
+don't react to the pointer, so a press selects the country below. Screen readers get a list with one
+sentence for each route, such as "Colombia to Japan, planned". Country names come from `labels`, and
+`routeLabels` translates the rest:
+
+```tsx
+routeLabels={{
+  list: 'Viajes',
+  planned: 'planeado',
+  done: 'hecho',
+  route: 'De {from} a {to}, {status}',
+  labeled: '{label}, {status}',
+  coordinates: 'latitud {latitude}, longitud {longitude}'
+}}
+```
+
+`coordinates` names a coordinate without a label. A route is dropped when a country is missing, a
+coordinate is outside the map, both ends are the same place, the status is unknown, or its ID is
+already taken. The map reads the first 300 entries.
+
+Elements takes the `routes` property or JSON attribute, and `route-labels` JSON. New `routes`,
+`markers` or `countries` keep the zoom, the selection and the keyboard focus.
+
 ## Colors and localization
 
 Customize colors on the map or an ancestor:
@@ -73,6 +129,8 @@ Customize colors on the map or an ancestor:
   --ui-world-map-land: #c5c9cf;
   --ui-world-map-highlight: #167d61;
   --ui-world-map-marker: #d34f27;
+  --ui-world-map-route-done: #0f5c47;
+  --ui-world-map-route-planned: #8a5a00;
   --ui-world-map-surface: #f7faf9;
 }
 ```
@@ -116,12 +174,12 @@ if (map instanceof LumenWorldMapElement) {
 <lumen-world-map label="Countries I have visited" variant="dotted"></lumen-world-map>
 ```
 
-Elements supports `countries`, `highlightedCountries`, `markers`, and `labels` properties, or JSON
-attributes (`countries`, `highlighted-countries`, `markers`, `labels`). Prefer properties for large
-geometry. Use `selectedCountry` or `selected-country`, `list-label`, `variant`, `interactive="false"`,
-and `animated="false"`. Malformed JSON becomes an empty collection. Assign properties after
-registration. Content inside the element is replaced by its renderer; put headings and captions
-outside it and provide an authored fallback for JavaScript-disabled pages.
+Elements supports `countries`, `highlightedCountries`, `markers`, `routes`, and `labels` properties,
+or JSON attributes (`countries`, `highlighted-countries`, `markers`, `routes`, `labels`). Prefer
+properties for large geometry. Use `selectedCountry` or `selected-country`, `list-label`, `variant`,
+`interactive="false"`, and `animated="false"`. Malformed JSON becomes an empty collection. Assign
+properties after registration. Content inside the element is replaced by its renderer; put headings
+and captions outside it and provide an authored fallback for JavaScript-disabled pages.
 
 See the [navigation guide](https://lumen.santi020k.com/docs/web/world-map) and
 [destination examples](https://lumen.santi020k.com/docs/web/world-map/destinations) for live regional usage.

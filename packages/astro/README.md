@@ -282,6 +282,10 @@ and the page root is the source of truth, so toggles from any adapter on one pag
   the saved choice, so the page follows the system again. The event then carries `followsSystem: true`.
 - **Controlled:** with `controlled`, the toggle doesn't restore, save or switch the theme. Handle the
   press and set the theme yourself; the toggle still reflects it.
+- **Transition:** by default the old page color shrinks toward the toggle in a `circle`.
+  `transition="dots"` spreads the new theme from the toggle as a halftone, also on touch screens, and
+  `transition="none"` switches at once. See
+  [theme changes](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#theme-changes).
 
 ```astro
 <ThemeToggle darkTheme="paper-dark" lightTheme="paper-light" storageKey="docs-theme" />
@@ -1471,6 +1475,59 @@ Call `event.detail.respondWith()` synchronously with a string or a Promise; call
 use it only for values every viewer may read. Loaded values are discarded on hide unless
 `cacheOnHide` is set. `labels` localizes every visible and announced string. Lumen never logs the
 value, but a revealed value is readable by page scripts, including `ui:copy-success` listeners.
+
+## Seat maps
+
+`SeatMap` picks seats or shows how full a place is. Pass the seats as `sections`, `rows`, or a text
+`plan` with one line per row: `o` is free, `x` taken, `h` held, `#` blocked, `w` a wheelchair place,
+and a space is an aisle. `layout` arranges them in one of four ways:
+
+```astro
+---
+import { SeatMap } from '@santi020k/lumen-astro'
+import { createLumenSeatRows } from '@santi020k/lumen-core'
+
+const cabin = createLumenSeatRows({
+  pattern: 'ABC DEF',
+  rows: 20,
+  notes: { 12: 'Exit' },
+  spaceBefore: [12],
+  taken: ['3A', '3B'],
+  tiers: [{ id: 'legroom', from: 12, to: 13 }]
+})
+
+const tables = [1, 2].map(table => ({
+  id: `table-${table}`,
+  label: String(table),
+  rows: [{ label: '', seats: [1, 2, 3, 4, 5, 6].map(seat => ({ id: `${table}-${seat}`, label: String(seat) })) }]
+}))
+---
+
+<form method="post">
+  <!-- Cinema rows -->
+  <SeatMap label="Choose your seats" name="seats" max={4} stage="Screen" plan={'ooo xxoo\nooo oooo'} />
+
+  <!-- A theater around its stage -->
+  <SeatMap label="Choose your seats" name="stalls" layout="arc" plan={'oooooo\noooooooo'} />
+
+  <!-- A plane or bus, with aisles that line up -->
+  <SeatMap
+    label="Choose your seats"
+    name="cabin"
+    layout="cabin"
+    rows={cabin}
+    tiers={[{ id: 'legroom', label: 'Extra legroom', price: '$24', tone: 'accent' }]}
+  />
+
+  <!-- Round tables, one section each -->
+  <SeatMap label="Choose your table" name="tables" layout="tables" sections={tables} />
+</form>
+```
+
+Each seat is a native checkbox inside a fieldset, so the map works and submits without JavaScript.
+`UIPrimitives` adds arrow keys, `max`, `required`, the live summary, and the `ui:seat-map-change`
+event with `detail.selected`. Check every seat again on the server before booking it. With `readOnly`
+or `capacity={{ total: 80, taken: 52 }}` the map is a figure without controls or a script.
 
 ## Translated pages and install commands in Lumen 7
 

@@ -48,6 +48,7 @@ export const runtimeBehaviorComponentNames = [
   'HoverCard',
   'InlineEdit',
   'InputOTP',
+  'SeatMap',
   'KanbanBoard',
   'LanguageToggle',
   'ListBox',

@@ -1,7 +1,67 @@
 // @vitest-environment jsdom
-import { afterEach, expect, test, vi } from 'vitest'
+// cspell:words Japón planeado Rutas
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+import { experimental_AstroContainer as AstroContainer } from 'astro/container'
+import { afterAll, afterEach, beforeAll, describe, expect, test as it, test, vi } from 'vitest'
 
 import { initWorldMapControllers } from './runtime/controllers/world-map.js'
+
+type AstroComponent = Parameters<AstroContainer['renderToString']>[0]
+
+interface CompilerModule {
+  transform: (source: string, options: Record<string, unknown>) => { code: string }
+}
+
+const isCompilerModule = (value: unknown): value is CompilerModule =>
+  typeof value === 'object' && value !== null && typeof Reflect.get(value, 'transform') === 'function'
+
+const isAstroComponent = (value: unknown): value is AstroComponent =>
+  typeof value === 'function' && Reflect.get(value, 'isAstroComponentFactory') === true
+
+const astroRequire = createRequire(createRequire(import.meta.url).resolve('astro/package.json'))
+
+// Vite rewrites a literal `new URL('./…')` to an asset address in this jsdom suite, so join paths instead.
+const packageDirectory = dirname(fileURLToPath(import.meta.url))
+
+let directory: string
+let container: AstroContainer
+let WorldMap: AstroComponent
+
+/** Compiles a component next to its compiled siblings; stylesheets don't affect markup. */
+const compile = async (compiler: CompilerModule, name: string): Promise<AstroComponent> => {
+  const filename = join(packageDirectory, 'components', `${name}.astro`)
+  // The full icon catalog takes minutes to transform in this jsdom suite, and routes don't use it.
+  const source = name === 'Icon' ? '<svg aria-hidden="true"></svg>' : await readFile(filename, 'utf8')
+  const { code } = compiler.transform(source, {
+    compact: false,
+    filename,
+    internalURL: astroRequire.resolve('@astrojs/runtime/compiler-runtime'),
+    resolvePath: (specifier: string) => specifier
+  })
+  const path = join(directory, `${name}.ts`)
+
+  await writeFile(
+    path,
+    code
+      .replaceAll(/^import ['"][^'"]+\.css['"];?$/gmu, '')
+      .replaceAll(
+        /\bfrom\s+(['"])\.\/(\w+)\.astro\1/gu,
+        (_match, _quote: string, sibling: string) => `from './${sibling}.ts'`
+      )
+  )
+
+  const compiled: unknown = await import(path)
+  const component: unknown =
+    typeof compiled === 'object' && compiled !== null ? Reflect.get(compiled, 'default') : undefined
+
+  if (!isAstroComponent(component)) throw new Error(`Expected ${name} to compile to an Astro component.`)
+
+  return component
+}
 
 afterEach(() => {
   document.body.replaceChildren()
@@ -411,4 +471,93 @@ test('a change listener that rebinds the map lets the new binding own the select
   expect(root.querySelector('.ui-world-map__selection')?.getAttribute('d')).toBe('M0 0L10 0L10 10Z')
   expect(selected).toHaveBeenCalledOnce()
   expect(selected.mock.calls[0]?.[0]).toMatchObject({ detail: { countryId: 'CO' } })
+})
+
+describe('routes markup', () => {
+  const countries = [
+    { id: 'CO', labelX: 300, labelY: 220, name: 'Colombia', path: 'M0 0L10 0L10 10Z' },
+    { id: 'JP', labelX: 820, labelY: 140, name: 'Japan', path: 'M20 0L30 0L30 10Z' }
+  ]
+
+  const renderMap = async (props: Record<string, unknown>): Promise<HTMLElement> => {
+    document.body.innerHTML = await container.renderToString(WorldMap, {
+      props: {
+        countries,
+        label: 'Trips',
+        markers: [{ id: 'bogota', label: 'Bogotá', latitude: 4.711, longitude: -74.072 }],
+        ...props
+      }
+    })
+
+    return required(document.querySelector<HTMLElement>('[data-ui-world-map]'))
+  }
+
+  beforeAll(async () => {
+    const compiler: unknown = await import(pathToFileURL(astroRequire.resolve('@astrojs/compiler-rs')).href)
+
+    if (!isCompilerModule(compiler)) throw new Error('Expected the Astro compiler to export transform.')
+
+    // The jsdom suite only imports modules from inside the repository, which ignores `.tmp-*`.
+    directory = await mkdtemp(join(packageDirectory, '.tmp-world-map-'))
+
+    for (const name of ['Button', 'Icon', 'Label', 'Select']) await compile(compiler, name)
+
+    WorldMap = await compile(compiler, 'WorldMap')
+
+    container = await AstroContainer.create()
+  }, 60_000)
+
+  afterAll(async () => {
+    await rm(directory, { force: true, recursive: true })
+  })
+
+  it.each(['dotted', 'solid'])('draws routes between the land and the markers of a %s map', async variant => {
+    const root = await renderMap({
+      labels: { JP: 'Japón' },
+      routeLabels: { list: 'Rutas', planned: 'planeado' },
+      routes: [
+        { from: 'CO', to: 'JP' },
+        { from: 'JP', id: 'home', label: 'Way home', status: 'done', to: 'CO' },
+        { from: 'CO', to: 'ZZ' }
+      ],
+      variant
+    })
+    const room = required(root.querySelector('mask'))
+    const lines = [...root.querySelectorAll('.ui-world-map__route')]
+    const layers = [...required(root.querySelector('.ui-world-map__plot')).children]
+
+    expect(layers.map(layer => layer.getAttribute('class') ?? layer.localName)).toEqual([
+      ...(variant === 'dotted' ? ['defs'] : []),
+      'mask',
+      'ui-world-map__countries',
+      'ui-world-map__routes',
+      'ui-world-map__markers',
+      'ui-world-map__selection'
+    ])
+    expect(room.id).toBe(`${root.id}-route-room`)
+    expect(root.querySelector('.ui-world-map__countries')?.getAttribute('mask')).toBe(`url(#${room.id})`)
+    expect([...room.querySelectorAll('.ui-world-map__route-room')].map(path => path.getAttribute('d'))).toEqual(
+      lines.map(line => line.getAttribute('d'))
+    )
+    expect(lines.map(line => line.getAttribute('data-ui-world-map-route'))).toEqual(['CO-JP', 'home'])
+    expect(lines.map(line => line.getAttribute('data-status'))).toEqual(['planned', 'done'])
+    expect(lines.flatMap(line => [...line.children])).toEqual([])
+    const list = required(root.querySelector('[aria-label="Rutas"]'))
+
+    expect(list.previousElementSibling?.getAttribute('aria-label')).toBe('Map markers')
+    expect([...list.children].map(item => item.textContent)).toEqual(['Colombia to Japón, planeado', 'Way home, done'])
+
+    // The runtime reads only the country shapes, so the lines don't change selection.
+    initWorldMapControllers(document)
+    root.querySelector('[data-ui-world-map-country="JP"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(root.querySelector('.ui-world-map__selection')?.getAttribute('d')).toBe('M20 0L30 0L30 10Z')
+  })
+
+  it('adds no route markup without a route to draw', async () => {
+    for (const routes of [undefined, [], [{ from: 'CO', to: 'ZZ' }]]) {
+      const root = await renderMap({ routes })
+
+      expect(root.querySelector('mask, .ui-world-map__routes, [mask], [aria-label="Routes"]')).toBeNull()
+    }
+  })
 })

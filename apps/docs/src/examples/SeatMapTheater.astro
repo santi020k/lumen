@@ -1,0 +1,36 @@
+---
+import { SeatMap } from '@santi020k/lumen-astro'
+import { parseLumenSeatPlan } from '@santi020k/lumen-core'
+
+const plan = [
+  'ooo xxxo ooo',
+  'oooo oxxoo oooo',
+  'xxoo ooooo ooxx',
+  'ooooo oooooo ooooo',
+  '',
+  'oooooo oooooo oooooo',
+  'wwoooo oooooo oooohh'
+].join('\n')
+
+const rows = parseLumenSeatPlan(plan, {
+  tiers: [
+    { id: 'front', from: 1, to: 2 },
+    { id: 'stalls', from: 3, to: 4 },
+    { id: 'back', from: 5, to: 6 }
+  ]
+})
+---
+
+<SeatMap
+  label="Choose your seats"
+  layout="arc"
+  max={6}
+  name="seats"
+  rows={rows}
+  size="sm"
+  tiers={[
+    { id: 'front', label: 'Front', price: '$60', tone: 'accent' },
+    { id: 'stalls', label: 'Stalls', price: '$45' },
+    { id: 'back', label: 'Back', price: '$30', tone: 'neutral' }
+  ]}
+/>

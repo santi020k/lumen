@@ -233,6 +233,7 @@ describe('component docs snippets', () => {
       'RouteProgress',
       'SearchDialog',
       'SearchDialogTrigger',
+      'SeatMap',
       'SecretValue',
       'SectionHeader',
       'SelectionBar',

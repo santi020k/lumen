@@ -197,6 +197,11 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
+    name: 'seat-map',
+    selector: '[data-ui-seat-map]',
+    load: () => import('./controllers/seat-map.js').then(m => m.runtimeController)
+  },
+  {
     name: 'data-table',
     selector: '[data-ui-datatable]',
     load: () =>

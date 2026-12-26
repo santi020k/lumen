@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'astro/types'
 import '../styles/foundation.css'
 import '../styles/components/theme-toggle.css'
 
-import { resolveLumenAstroProps } from '@santi020k/lumen-core'
+import { type LumenThemeTransition, normalizeLumenThemeTransition, resolveLumenAstroProps } from '@santi020k/lumen-core'
 
 import Icon from './Icon.astro'
 
@@ -17,6 +17,11 @@ interface Props extends HTMLAttributes<'button'> {
   storageKey?: string
   /** Choosing the theme that matches the system preference forgets the saved choice. */
   system?: boolean
+  /**
+   * How the page moves to the new theme: `circle` shrinks the old page color toward the toggle, `dots`
+   * spreads the new theme from it as a halftone, and `none` switches at once.
+   */
+  transition?: LumenThemeTransition
 }
 
 const {
@@ -27,10 +32,12 @@ const {
   lightTheme = 'light',
   storageKey = 'lumen-theme',
   system = false,
+  transition: transitionProp = 'circle',
   type = 'button',
   ...rest
 } = Astro.props
 
+const transition = normalizeLumenThemeTransition(transitionProp)
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-theme-toggle'], classProp, className)
 ---
 
@@ -41,6 +48,7 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-theme-toggl
   data-slot="theme-toggle"
   data-storage-key={storageKey}
   data-system={system || undefined}
+  data-transition={transition === 'circle' ? undefined : transition}
   data-ui-controlled={controlled || undefined}
   data-ui-theme-toggle
   type={type}

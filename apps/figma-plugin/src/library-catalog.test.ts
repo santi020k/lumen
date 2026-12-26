@@ -261,6 +261,7 @@ describe('library catalog data', () => {
       'DotStatus',
       'DotSurface',
       'MotionToggle',
+      'SeatMap',
       'SiteFooterGroup',
       'WorkspacePanel'
     ]

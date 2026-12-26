@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-The 242 reviewed web entries include 137 counterparts, 54 compositions,
-49 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
+The 248 reviewed web entries include 137 counterparts, 57 compositions,
+52 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
 counterparts, ten everyday counterparts, eleven workflow counterparts and eight utility counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
 behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
@@ -125,6 +125,7 @@ or store update is implied by this audit.
 | `Input`               | Counterpart     | `text-field`                                                                                                                                                          |
 | `InputGroup`          | Counterpart     | `input-group`; host owns the value and validation.                                                                                                                    |
 | `InputOTP`            | Counterpart     | `input-otp`                                                                                                                                                           |
+| `SeatMap`             | Composition     | `checkbox` plus host layout, seat status and selection limit; no matching standalone export.                                                                          |
 | `InstallCommand`      | Platform / host | Native monospaced text with a named LumenButton; host owns the command and the clipboard operation.                                                                   |
 | `Item`                | Counterpart     | `list-row`                                                                                                                                                            |
 | `KanbanBoard`         | Counterpart     | `kanban-board`; Controlled move requests, drag and accessible alternatives; host owns persistence.                                                                    |

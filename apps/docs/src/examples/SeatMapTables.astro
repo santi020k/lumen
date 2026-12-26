@@ -1,0 +1,19 @@
+---
+import { SeatMap } from '@santi020k/lumen-astro'
+import { parseLumenSeatPlan } from '@santi020k/lumen-core'
+
+const tables = ['xxoooooo', 'oooohhoo', 'xxxxxxxx', 'ooooooww', 'oxxooooo'].map((seats, index) => {
+  const label = String(index + 1)
+
+  return { id: `table-${label}`, label, rows: parseLumenSeatPlan(`${label}: ${seats}`) }
+})
+---
+
+<SeatMap
+  label="Choose where you sit"
+  layout="tables"
+  max={2}
+  name="seats"
+  sections={tables}
+  stage="Dance floor"
+/>

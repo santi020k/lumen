@@ -111,12 +111,16 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### Lumen 7.1 dots
 
-Lumen 7.1 adds `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle` and
-`WorldMap animated="assemble"` on the web and in Dioxus, and deprecates `Particles`. See
-[dots](visual-interactions.md#dots).
+Lumen 7.1 adds `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle`, `SeatMap`,
+`ThemeToggle transition="dots"`, and `WorldMap` with `animated="assemble"` and `routes` on the web
+and in Dioxus, and deprecates `Particles`. `SeatMap capacity` also covers the idea of one dot per
+person. See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps) and
+[map routes](world-map.md#routes).
 
+- **P1: Finish the 7.1 dots.** `DotVeil`, which covers a spoiler, a Wi-Fi code or an answer with
+  loose dots until someone asks for it, and dots that move along a `WorldMap` route.
 - **P1: Finish the 7.1 docs assets.** Build the docs to refresh the social images, and record visual
-  baselines for the five new component pages.
+  baselines for the six new component pages.
 - **P1: Measure the dots on phones.** Record frame times for `DotField density="high"`, a
   full-width `DotSurface` and an assembling map on a mid-range Android phone and an older iPhone.
   Lower the dot limits if a frame takes longer than 8 ms.
@@ -127,7 +131,8 @@ Lumen 7.1 adds `DotField`, `DotSurface`, `DotStatus`, `DotShape`, `MotionToggle`
 - **P2: Figma designs.** Add `DotField`, `DotSurface`, `DotStatus`, `DotShape` and `MotionToggle`
   to the Lumen UI Library, record their keys and mark the Particles asset as deprecated.
 - **P2: More dot components.** `DotProgress` for a known share, `DotImage` for a photo that resolves
-  from dots, and `DotChart` for unit charts. Each needs a consumer that would use it, under the
+  from dots, and `DotChart` for unit charts beyond the places that `SeatMap capacity` draws. Each
+  needs a consumer that would use it, under the
   [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component).
 - **P3: Native dots.** Port `DotStatus` and `DotSurface` to SwiftUI, Compose and React Native once
   a native app needs them. Share the lattice from `packages/core/src/dot-status.ts`.

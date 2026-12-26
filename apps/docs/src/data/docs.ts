@@ -458,6 +458,7 @@ const figmaNodeIdByComponent = {
   SearchDialog: undefined,
   SearchDialogTrigger: undefined,
   SearchField: '40:18',
+  SeatMap: undefined,
   SecretValue: undefined,
   SectionHeader: undefined,
   Segmented: '291:28',
@@ -576,7 +577,8 @@ export const componentCollections: ComponentCollection[] = [
       'Checkbox',
       'RadioGroup',
       'Switch',
-      'Segmented'
+      'Segmented',
+      'SeatMap'
     ]
   },
   {
@@ -1187,6 +1189,18 @@ const keyboardInteractionsByComponent: Partial<Record<string, readonly KeyboardI
       'Move the native input selection to the start or end of the current value and sync the visible segments.'
     ]
   ),
+  SeatMap: keyboardRows(
+    [
+      'Tab',
+      'Move to the scrolling plan, then to the first selected seat or the first free one. The seats are one tab stop.'
+    ],
+    [
+      'Arrow keys',
+      'Move to the next free seat in that direction, as the plan is drawn. At an edge, focus stays and the page does not scroll.'
+    ],
+    ['Home, End', 'Move to the first or last free seat of the row or table.'],
+    ['Space', 'Select or clear the focused seat.']
+  ),
   ListBox: keyboardRows(
     ['Arrow Down / Arrow Up', 'Moves the active option, skipping disabled options.'],
     ['Home / End', 'Moves to the first or last enabled option.'],
@@ -1412,6 +1426,12 @@ export const runtimeEvents: RuntimeEventRow[] = [
     when: 'Fires after a tree item is selected and committed to the hidden input.'
   },
   {
+    detail: '{ selected: string[] }',
+    name: 'ui:seat-map-change',
+    target: 'SeatMap root ([data-ui-seat-map])',
+    when: 'Fires after the selection changes: a seat is selected, cleared or replaced, or a selected seat is no longer available. A refused press and a form reset do not fire it.'
+  },
+  {
     detail: '{ values: string[] }',
     name: 'ui:data-table-selection-change',
     target: 'DataTable root ([data-ui-datatable])',
@@ -1623,6 +1643,7 @@ const runtimeEventsByComponent: Partial<Record<string, readonly RuntimeEventRow[
   ),
   RichTextEditor: runtimeEvents.filter(event => event.name.startsWith('ui:editor-')),
   Schedule: runtimeEvents.filter(event => event.name === 'ui:schedule-change'),
+  SeatMap: runtimeEvents.filter(event => event.name === 'ui:seat-map-change'),
   TagGroup: runtimeEvents.filter(event => event.name === 'ui:tag-remove'),
   Tabs: runtimeEvents.filter(event => event.name === 'ui:tabs-change'),
   ThemeBuilder: runtimeEvents.filter(
@@ -3330,6 +3351,18 @@ const apiReferenceByComponent = {
       '-',
       'Initial selection in Astro, reflected selected-country in Elements, controlled selection in React; React also supports defaultSelectedCountry.'
     ),
+    apiRow(
+      'routes',
+      'readonly LumenWorldMapRoute[]',
+      '[]',
+      'Lines between places as { from, to, status, label, id }. A place is the id of a country in countries, or { label, latitude, longitude }. A planned route is dotted and a done route is solid; planned is the default. Screen readers get the routes as a list. Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow(
+      'routeLabels',
+      'Partial<LumenWorldMapRouteLabels>',
+      'English labels',
+      'Localizes list, planned, done, route, labeled and coordinates. Elements accepts route-labels JSON.'
+    ),
     apiRow('interactive', 'boolean', 'true', 'Enables country selection by pointer and with the country picker.'),
     apiRow(
       'animated',
@@ -3352,7 +3385,7 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'CSS variables',
-      '--ui-world-map-land / --ui-world-map-highlight / --ui-world-map-marker / --ui-world-map-surface',
+      '--ui-world-map-land / --ui-world-map-highlight / --ui-world-map-marker / --ui-world-map-surface / --ui-world-map-route-planned / --ui-world-map-route-done',
       'semantic tokens',
       'Accept any CSS color to customize the map while preserving theme defaults.'
     )
@@ -3698,6 +3731,109 @@ const apiReferenceByComponent = {
     apiRow('maxlength', 'number', 'length', 'Overrides the native maximum character count.'),
     apiRow('inputmode', 'HTML inputmode value', '"numeric"', 'Hints the preferred on-screen keyboard.'),
     apiRow('pattern', 'string', '"[0-9]*"', 'Sets the native input pattern for accepted characters.')
+  ],
+  SeatMap: [
+    apiRow('label', 'string', 'required', 'Names the map and its scrolling plan. It is shown above the seats.'),
+    apiRow(
+      'plan',
+      'string',
+      '-',
+      'Text with one line per row: o is available, x taken, h held, # blocked and w a wheelchair place. A space, _ or . is a gap, and an empty line is a walkway. Rows are A, B, C unless a line starts with a label such as "12:". Do not indent the lines, because leading spaces are gaps.'
+    ),
+    apiRow(
+      'rows',
+      'readonly LumenSeatRow[]',
+      '-',
+      'Rows as { label, seats, note, spaceBefore }. A seat is { id, label, status, tier, accessible, note } and null is a gap. createLumenSeatRows builds numbered rows from a pattern such as "ABC DEF". Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow(
+      'sections',
+      'readonly LumenSeatSection[]',
+      '-',
+      'Blocks of rows as { id, label, rows }. In the tables layout each section is one table: label it "1", because its spoken name adds "Table". The map uses the first of sections, rows, plan and capacity that is set. Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow(
+      'capacity',
+      '{ total: number; taken?: number; held?: number; blocked?: number; rows?: number }',
+      '-',
+      'Draws how full a place is from its totals, always read-only. Above 2,000 places the picture is drawn to scale and the text keeps the real numbers. Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow(
+      'layout',
+      '"rows" | "arc" | "cabin" | "tables"',
+      '"rows"',
+      'Straight rows, rows around a stage, a cabin with aisles that line up, or one round table per section.'
+    ),
+    apiRow(
+      'tiers',
+      'readonly { id: string; label: string; price?: string; tone?: "brand" | "accent" | "neutral" }[]',
+      '-',
+      'Price groups that seats name with tier. Each tone has its own mark as well as its own color: a plain ring, a ring with a center dot, or a dashed ring. price is text you already formatted. Elements accepts a property or a JSON attribute.'
+    ),
+    apiRow('name', 'string', '-', 'Form field name. Each selected seat submits its id under it.'),
+    apiRow(
+      'max',
+      'number',
+      '-',
+      'The most seats a visitor can select. With 1, a new seat replaces the old one. With more, a press past the maximum is refused and the summary says why.'
+    ),
+    apiRow(
+      'defaultValue',
+      'readonly string[]',
+      '[]',
+      'Ids of the seats that start selected. A form reset returns to them. Elements uses default-value JSON.',
+      ['astro', 'elements']
+    ),
+    apiRow('value', 'string[] (property)', '-', 'Reads the selected ids, or sets them without firing an event.', [
+      'elements'
+    ]),
+    apiRow(
+      'value / defaultValue',
+      'readonly string[]',
+      '[]',
+      'Pass value with onValueChange to control the selection, or defaultValue to let the component hold it.',
+      ['react']
+    ),
+    apiRow(
+      'onValueChange',
+      '(selected: string[], details: { result: "added" | "removed" | "replaced" | "full" | "unavailable" }) => void',
+      '-',
+      'Runs after every press, with the selected ids in map order. A refused press reports "full" and leaves the selection as it was.',
+      ['react']
+    ),
+    apiRow(
+      'required',
+      'boolean',
+      'false',
+      'Asks for at least one seat before the form submits. Astro and Elements need their script for it.'
+    ),
+    apiRow('disabled', 'boolean', 'false', 'Disables every seat.'),
+    apiRow('form', 'string', '-', 'Id of a form elsewhere on the page that the seats belong to.', ['astro', 'react']),
+    apiRow('readOnly', 'boolean', 'false', 'Shows the map as a figure without controls. Elements uses read-only.'),
+    apiRow(
+      'stage',
+      'string | false',
+      '"Stage" in arc, none in the other layouts',
+      'Text on the stage or screen in front of the seats. Elements hides it with stage="false".'
+    ),
+    apiRow(
+      'showKey, showSummary',
+      'boolean',
+      'true',
+      'Hide the key or the summary. A hidden summary is still announced. Elements uses show-key="false" and show-summary="false".'
+    ),
+    apiRow(
+      'size',
+      '"sm" | "md" | "lg"',
+      '"md"',
+      'Sets the smallest seat target: 1.75, 2.25 or 2.75rem. Set --ui-seat-size for another size. On touch screens, seats grow up to 2.75rem while the plan fits. A read-only map shrinks to fit.'
+    ),
+    apiRow(
+      'labels',
+      'Partial<LumenSeatMapLabels>',
+      'English labels',
+      'Localizes the statuses, the key, the summary, and the row, table and seat names. Elements accepts a property or a JSON attribute.'
+    )
   ],
   Marker: [apiRow('variant', '"default" | "success" | "warning" | "danger"', '"default"', 'Controls the marker tone.')],
   Item: [
@@ -5686,6 +5822,12 @@ const apiReferenceByComponent = {
       'boolean',
       'false',
       'Disables automatic theme changes when the host application owns theme state.'
+    ),
+    apiRow(
+      'transition',
+      '"circle" | "dots" | "none"',
+      '"circle"',
+      'Moves the page to the new theme: circle shrinks the old page color toward the button, dots spreads the new theme from it as a halftone, and none switches at once. In React, pass it to useThemeToggle.'
     )
   ],
   Toast: [
@@ -7806,6 +7948,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction:
       'It defaults to an h2 and a smaller title than PageHeader. Use Eyebrow alone when you only need a label above your own heading.'
   },
+  SeatMap: {
+    when: 'Use when people choose a seat by where it is: a cinema, a theater, a plane or bus, or a table. With capacity, use it to show how full a place is.',
+    distinction:
+      'With fewer than about 10 options and no layout to show, use Checkbox or Select. For general admission, ask how many places with NumberField. A selection is not a reservation: check and hold every seat on the server.'
+  },
   Segmented: {
     when: 'Use for a small set of mutually exclusive views or values that should remain visible at once.',
     distinction:
@@ -8013,6 +8160,16 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
     {
       framework: 'React',
       text: 'The onPaste clipboard handler can call preventDefault to cancel Lumen paste handling. Otherwise sanitized paste invokes onChange and onValueChange once, including controlled and form-controller values.'
+    }
+  ],
+  SeatMap: [
+    {
+      framework: 'React',
+      text: 'onValueChange runs after every press, also when the seat is refused, so read result before you react to it. A form reset does not call it. With React Hook Form, use a Controller and pass field.value and field.onChange as value and onValueChange.'
+    },
+    {
+      framework: 'Elements',
+      text: 'Set rows, sections, tiers, capacity and labels as properties or JSON attributes. The seats are native checkboxes inside the element, so they belong to the form around it. Listen for ui:seat-map-change, which fires only when the selection changes.'
     }
   ],
   LollipopChart: [
@@ -8282,11 +8439,11 @@ const adapterNotesByComponent: Partial<Record<LumenComponentName, readonly Frame
   ThemeToggle: [
     {
       framework: 'React',
-      text: 'Connect the button to useThemeToggle and pass isDark to aria-pressed. The hook takes the same lightTheme, darkTheme, and storageKey options. The Astro controlled prop does not supply React behavior.'
+      text: 'Connect the button to useThemeToggle and pass isDark to aria-pressed. The hook takes the same lightTheme, darkTheme, storageKey, and transition options. The Astro controlled prop does not supply React behavior.'
     },
     {
       framework: 'Elements',
-      text: 'lumen-theme-toggle takes light-theme, dark-theme, and storage-key attributes and follows the same contract as the Astro runtime.'
+      text: 'lumen-theme-toggle takes light-theme, dark-theme, storage-key, and transition attributes and follows the same contract as the Astro runtime.'
     }
   ],
   Toggle: [
@@ -8885,6 +9042,12 @@ export const componentDocs: ComponentDoc[] = (
       'Forms',
       'Collects one-time passcodes and verification codes.',
       '<InputOTP name="code" length={6} inputmode="numeric" />'
+    ],
+    [
+      'SeatMap',
+      'Forms',
+      'Lets people choose seats on a cinema, theater, cabin, or table plan, or shows how full a place is.',
+      `<SeatMap label="Choose your seats" name="seats" max={4} plan={'ooo xxoo\\nooo oooo'} />`
     ],
     [
       'InstallCommand',
@@ -10963,6 +11126,12 @@ export function MotionPreference() {
         'string',
         'lightTheme',
         'Theme reported when the root has no data-theme or dark class, and during server rendering. It is never written to the page.'
+      ),
+      hookApiRow(
+        'transition',
+        '"circle" | "dots" | "none"',
+        '"circle"',
+        'How toggleTheme moves the page to the new theme when given the click: circle shrinks the old page color toward the button, dots spreads the new theme from it as a halftone, and none switches at once.'
       )
     ],
     controller: [

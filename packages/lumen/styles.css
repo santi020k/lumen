@@ -762,6 +762,7 @@
     .ui-search-dialog,
     .ui-search-dialog-trigger,
     .ui-search-field,
+    .ui-seat-map,
     .ui-secret-value,
     .ui-section-header,
     .ui-segmented,
@@ -14377,6 +14378,77 @@
     opacity: 1;
   }
 
+  /* The dots theme transition. The root carries data-ui-theme-dots only while a theme toggle runs it,
+     so a page's own view transitions never match these rules. */
+  html[data-ui-theme-dots]::view-transition-group(root),
+  html[data-ui-theme-dots]::view-transition-old(root) {
+    animation: none;
+  }
+
+  html[data-ui-theme-dots]::view-transition-old(root),
+  html[data-ui-theme-dots]::view-transition-new(root) {
+    mix-blend-mode: normal;
+  }
+
+  /* The new page shows through nested discs around the toggle. The inner disc is solid; past its edge
+     each wider disc shows smaller dots, so they swell and merge as the radius grows over them. */
+  html[data-ui-theme-dots]::view-transition-new(root) {
+    --_ui-theme-dots-origin: circle at var(--ui-theme-dots-x, 50%) var(--ui-theme-dots-y, 0%);
+    /* The bands trail the outer edge by 260px. The rest covers browser bars around a phone's viewport. */
+    --_ui-theme-dots-end: calc(var(--ui-theme-dots-reach, 150vmax) + 340px);
+    /* Open by default, so a page that replaces the animation below still shows its new theme. */
+    --_ui-theme-dots-radius: var(--_ui-theme-dots-end);
+
+    animation: ui-theme-dots 800ms cubic-bezier(0.35, 0.05, 0.5, 1) both;
+    mask:
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 260px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 259px)
+      ),
+      radial-gradient(circle, #000 10px, #0000 10.6px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 195px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 194px)
+      ),
+      radial-gradient(circle, #000 7.4px, #0000 8px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 130px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 129px)
+      ),
+      radial-gradient(circle, #000 5px, #0000 5.6px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 calc(var(--_ui-theme-dots-radius) - 65px),
+        #0000 calc(var(--_ui-theme-dots-radius) - 64px)
+      ),
+      radial-gradient(circle, #000 2.4px, #0000 3px) 0 0 / 16px 16px,
+      radial-gradient(
+        var(--_ui-theme-dots-origin),
+        #000 var(--_ui-theme-dots-radius),
+        #0000 calc(var(--_ui-theme-dots-radius) + 1px)
+      );
+    mask-composite: add, intersect, add, intersect, add, intersect, add, intersect, add;
+  }
+
+  @property --_ui-theme-dots-radius {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes ui-theme-dots {
+    from {
+      --_ui-theme-dots-radius: 0px;
+    }
+
+    to {
+      --_ui-theme-dots-radius: var(--_ui-theme-dots-end);
+    }
+  }
+
   .ui-theme-builder {
     display: grid;
     gap: 1rem;
@@ -18646,6 +18718,415 @@
       .ui-password-field__icon[data-ui-password-icon="hide"] {
       animation: ui-icon-swap-in var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
         var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
+
+  /* Seats are real checkboxes on a plan measured in seats: --ui-seat-x and --ui-seat-y are seat centers. */
+  .ui-seat-map {
+    --_ui-seat-size-min: var(--ui-seat-size, 2.25rem);
+    --_ui-seat-size: var(--_ui-seat-size-min);
+    --_ui-seat-tone: var(--brand);
+
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: hsl(var(--ink));
+  }
+
+  lumen-seat-map {
+    display: block;
+  }
+
+  .ui-seat-map[data-size="sm"] {
+    --_ui-seat-size-min: var(--ui-seat-size, 1.75rem);
+  }
+
+  .ui-seat-map[data-size="lg"] {
+    --_ui-seat-size-min: var(--ui-seat-size, 2.75rem);
+  }
+
+  .ui-seat-map__legend {
+    margin-bottom: 0.75rem;
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .ui-seat-map__viewport {
+    container-type: inline-size;
+    border-radius: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .ui-seat-map__viewport:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  .ui-seat-map__plan {
+    /* Room around the seats, in seats: for a screen in front of the rows or the hull of a cabin. */
+    --_ui-seat-map-top: 0;
+    --_ui-seat-map-side: 0;
+    --_ui-seat-map-bottom: 0;
+
+    position: relative;
+    width: calc((var(--ui-seat-map-width) + 2 * var(--_ui-seat-map-side)) * var(--_ui-seat-size));
+    height: calc(
+      (var(--ui-seat-map-height) + var(--_ui-seat-map-top) + var(--_ui-seat-map-bottom)) *
+      var(--_ui-seat-size)
+    );
+    margin-inline: auto;
+    /* A plan is a picture of a room, so it doesn't mirror in right-to-left pages. */
+    direction: ltr;
+  }
+
+  .ui-seat-map[data-layout="cabin"] .ui-seat-map__plan {
+    --_ui-seat-map-top: 2.6;
+    --_ui-seat-map-side: 0.35;
+    --_ui-seat-map-bottom: 1;
+    --_ui-seat-map-nose: calc(var(--_ui-seat-size) * 5.5);
+    --_ui-seat-map-tail: calc(var(--_ui-seat-size) * 2);
+
+    border-radius:
+      50% 50% 22% 22% / var(--_ui-seat-map-nose) var(--_ui-seat-map-nose) var(--_ui-seat-map-tail)
+      var(--_ui-seat-map-tail);
+    background-color: hsl(var(--surface));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  }
+
+  /* For a finger, seats grow up to 2.75rem while the whole plan still fits. A wider plan scrolls. */
+  @media (pointer: coarse) {
+    .ui-seat-map:where(:not([data-readonly])) .ui-seat-map__plan {
+      /* A plan that nearly fits shrinks by up to a ninth; one that would scroll anyway keeps its full size. */
+      --_ui-seat-size-fit: calc(100cqi / (var(--ui-seat-map-width) + 2 * var(--_ui-seat-map-side)));
+      --_ui-seat-size-small: calc(var(--_ui-seat-size-min) * 8 / 9);
+      --_ui-seat-size: calc(
+        clamp(var(--_ui-seat-size-small), var(--_ui-seat-size-fit), max(2.75rem, var(--_ui-seat-size-min))) +
+        clamp(0px, (var(--_ui-seat-size-small) - var(--_ui-seat-size-fit)) * 9999, var(--_ui-seat-size-min) / 9)
+      );
+    }
+  }
+
+  /* Nobody presses a read-only plan, so it shrinks to fit instead of scrolling. */
+  .ui-seat-map[data-readonly] .ui-seat-map__plan {
+    --_ui-seat-size: clamp(
+      min(0.5rem, var(--_ui-seat-size-min)),
+      100cqi /
+      (var(--ui-seat-map-width) + 2 * var(--_ui-seat-map-side)),
+      var(--_ui-seat-size-min)
+    );
+  }
+
+  .ui-seat-map:is([data-layout="rows"], [data-layout="tables"]) .ui-seat-map__plan:has(> .ui-seat-map__stage) {
+    --_ui-seat-map-top: 1.6;
+  }
+
+  .ui-seat-map__row {
+    display: contents;
+  }
+
+  :is(
+    .ui-seat-map__seat,
+    .ui-seat-map__table,
+    .ui-seat-map__row-label,
+    .ui-seat-map__column-label,
+    .ui-seat-map__note
+  ) {
+    position: absolute;
+    top: calc((var(--ui-seat-y) + var(--_ui-seat-map-top)) * var(--_ui-seat-size));
+    left: calc((var(--ui-seat-x) + var(--_ui-seat-map-side)) * var(--_ui-seat-size));
+    translate: -50% -50%;
+  }
+
+  :is(.ui-seat-map__row-label, .ui-seat-map__column-label, .ui-seat-map__note) {
+    color: hsl(var(--ink-muted));
+    font-size: min(0.8125rem, var(--_ui-seat-size) * 0.75);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .ui-seat-map__note {
+    color: hsl(var(--ink-soft));
+    font-weight: 600;
+  }
+
+  .ui-seat-map__seat {
+    display: grid;
+    width: var(--_ui-seat-size);
+    height: var(--_ui-seat-size);
+    cursor: pointer;
+    place-items: center;
+  }
+
+  .ui-seat-map__seat[data-tier-tone="accent"] {
+    --_ui-seat-tone: var(--accent);
+  }
+
+  .ui-seat-map__seat[data-tier-tone="neutral"] {
+    --_ui-seat-tone: var(--ink-muted);
+  }
+
+  .ui-seat-map__input {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: inherit;
+    inset: 0;
+    opacity: 0;
+    /* Moving with the arrow keys keeps a part of the next seat in view. */
+    scroll-margin-inline: calc(var(--_ui-seat-size) * 0.75);
+  }
+
+  .ui-seat-map__dot {
+    position: relative;
+    display: grid;
+    width: 62%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px hsl(var(--_ui-seat-tone) / 0.75);
+    color: hsl(var(--on-brand));
+    pointer-events: none;
+    place-items: center;
+    transition:
+      width 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+
+  /* The check of a selected seat. */
+  .ui-seat-map__dot::after {
+    width: 46%;
+    height: 24%;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    content: "";
+    opacity: 0;
+    rotate: -45deg;
+    scale: 0.4;
+    transition:
+      opacity 0.16s ease,
+      scale 0.2s ease;
+    translate: 0 -20%;
+  }
+
+  /* Tiers differ by mark as well as color: a plain ring, a ring with a center dot, a dashed ring. */
+  .ui-seat-map__seat:where([data-status="available"][data-tier-tone="accent"]) > .ui-seat-map__dot::before {
+    position: absolute;
+    border-radius: 50%;
+    background-color: hsl(var(--_ui-seat-tone));
+    content: "";
+    inset: 32%;
+  }
+
+  .ui-seat-map__seat:where([data-status="available"][data-tier-tone="neutral"]) > .ui-seat-map__dot {
+    border: 2px dashed hsl(var(--_ui-seat-tone));
+    box-shadow: none;
+  }
+
+  .ui-seat-map__seat:where([data-accessible]) > .ui-seat-map__dot {
+    border-radius: 30%;
+  }
+
+  .ui-seat-map__seat:where([data-status="held"], [data-status="taken"], [data-status="blocked"]) {
+    cursor: not-allowed;
+  }
+
+  .ui-seat-map__seat:where([data-status="taken"]) > .ui-seat-map__dot {
+    background-color: hsl(var(--ink-muted) / 0.55);
+    box-shadow: none;
+  }
+
+  /* Held seats are loose, like every pending dot. Each one sways at its own moment. */
+  .ui-seat-map__seat:where([data-status="held"]) > .ui-seat-map__dot {
+    width: 32%;
+    background-color: hsl(var(--ink-soft));
+    box-shadow: none;
+    animation: ui-seat-map-held 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--ui-seat-x) * -0.37s - var(--ui-seat-y) * 0.23s);
+  }
+
+  .ui-seat-map__seat:where([data-status="blocked"]) > .ui-seat-map__dot {
+    width: 28%;
+    height: 2px;
+    aspect-ratio: auto;
+    border-radius: 1px;
+    background-color: hsl(var(--ink-muted) / 0.6);
+    box-shadow: none;
+  }
+
+  @keyframes ui-seat-map-held {
+    0%,
+    100% {
+      transform: translate(-22%, 12%);
+    }
+
+    35% {
+      transform: translate(24%, -26%);
+    }
+
+    70% {
+      transform: translate(8%, 28%);
+    }
+  }
+
+  .ui-seat-map:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-seat-map__dot,
+  .ui-seat-map:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-seat-map__dot::after {
+    transition: none;
+    animation: none;
+  }
+
+  @media (hover: hover) {
+    .ui-seat-map__seat:where([data-status="available"]):hover > .ui-seat-map__dot {
+      background-color: hsl(var(--_ui-seat-tone) / 0.18);
+    }
+  }
+
+  /* A selected seat looks the same in every tier. */
+  .ui-seat-map__input:checked + .ui-seat-map__dot {
+    width: 82%;
+    border-style: none;
+    background-color: hsl(var(--brand-solid));
+    box-shadow: none;
+  }
+
+  .ui-seat-map__input:checked + .ui-seat-map__dot::after {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .ui-seat-map__input:checked + .ui-seat-map__dot::before {
+    display: none;
+  }
+
+  .ui-seat-map__input:focus-visible + .ui-seat-map__dot {
+    outline: 2px solid hsl(var(--ink));
+    outline-offset: 2px;
+  }
+
+  .ui-seat-map__stage {
+    position: absolute;
+    display: grid;
+    background-color: hsl(var(--ink) / 0.08);
+    color: hsl(var(--ink-soft));
+    font-size: 0.8125rem;
+    font-weight: 600;
+    pointer-events: none;
+    place-items: center;
+  }
+
+  .ui-seat-map[data-layout="arc"] .ui-seat-map__stage {
+    width: calc(var(--_ui-seat-size) * 6);
+    height: calc(var(--_ui-seat-size) * 1.2);
+    border-radius: 50% 50% 0.5rem 0.5rem / 90% 90% 0.5rem 0.5rem;
+    inset: auto 0 0;
+    margin-inline: auto;
+  }
+
+  .ui-seat-map[data-layout="rows"] .ui-seat-map__stage {
+    height: 1.5rem;
+    border-radius: 0.375rem 0.375rem 50% 50% / 0.375rem 0.375rem 60% 60%;
+    inset: 0 6% auto;
+  }
+
+  .ui-seat-map[data-layout="tables"] .ui-seat-map__stage {
+    height: 1.5rem;
+    border-radius: 0.375rem;
+    inset: 0 30% auto;
+  }
+
+  /* The nose of a cabin is already drawn, so its label is only text. */
+  .ui-seat-map[data-layout="cabin"] .ui-seat-map__stage {
+    height: calc(var(--_ui-seat-size) * 1.2);
+    background-color: transparent;
+    color: hsl(var(--ink-muted));
+    inset: calc(var(--_ui-seat-size) * 0.9) 25% auto;
+  }
+
+  .ui-seat-map__table {
+    display: grid;
+    width: calc(var(--ui-seat-radius) * 2 * var(--_ui-seat-size));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: hsl(var(--ink) / 0.06);
+    font-size: 0.875rem;
+    font-weight: 600;
+    pointer-events: none;
+    place-items: center;
+  }
+
+  .ui-seat-map__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 1.125rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.875rem;
+  }
+
+  .ui-seat-map__key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .ui-seat-map__key .ui-seat-map__seat {
+    position: static;
+    width: 1.375rem;
+    height: 1.375rem;
+    cursor: default;
+    translate: none;
+  }
+
+  .ui-seat-map__summary {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  @media print {
+    .ui-seat-map__viewport {
+      overflow: visible;
+    }
+
+    .ui-seat-map__dot {
+      print-color-adjust: exact;
+    }
+  }
+
+  /* Forced colors drop shadows and backgrounds, so every status is drawn with borders and system colors. */
+  @media (forced-colors: active) {
+    .ui-seat-map__dot {
+      border: 2px solid CanvasText;
+      box-shadow: none;
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+
+    .ui-seat-map__seat:where([data-status="available"][data-tier-tone="accent"]) > .ui-seat-map__dot::before,
+    .ui-seat-map__seat:where([data-status="held"]) > .ui-seat-map__dot {
+      background-color: CanvasText;
+    }
+
+    .ui-seat-map__seat:where([data-status="taken"], [data-status="blocked"]) > .ui-seat-map__dot {
+      border-color: GrayText;
+      background-color: GrayText;
+    }
+
+    .ui-seat-map__input:checked + .ui-seat-map__dot {
+      border-style: solid;
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+
+    .ui-seat-map__stage,
+    .ui-seat-map__table {
+      border: 1px solid CanvasText;
     }
   }
 

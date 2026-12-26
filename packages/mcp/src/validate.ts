@@ -1833,6 +1833,7 @@ const formFieldComponents = new Set([
   'RadioGroup',
   'RichTextEditor',
   'SearchField',
+  'SeatMap',
   'Select',
   'Slider',
   'Switch',

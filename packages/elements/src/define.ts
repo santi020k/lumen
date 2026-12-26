@@ -58,6 +58,7 @@ import {
   normalizeLumenAnimatedNumberVariant,
   normalizeLumenLocales,
   normalizeLumenProgress,
+  normalizeLumenThemeTransition,
   normalizeThemeBuilderHex,
   observeLumenRootTheme,
   parseLumenDate as parseCalendarDate,
@@ -79,6 +80,7 @@ import {
   resolveLumenTableRecordSlots,
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme,
+  runLumenThemeDots,
   scoreThemeContrast,
   scrollLumenTabIntoView,
   splitLumenOdometer,
@@ -269,6 +271,7 @@ import {
   lumenSearchDialogElementConfig,
   lumenSearchDialogTriggerElementConfig
 } from './components/search-dialog.js'
+import { LumenSeatMapElement as GranularLumenSeatMapElement, lumenSeatMapElementConfig } from './components/seat-map.js'
 import {
   LumenSecretValueElement as GranularLumenSecretValueElement,
   lumenSecretValueElementConfig
@@ -971,6 +974,7 @@ const elementConfigs = {
     defaults: { 'data-ui-input-otp': '', 'data-ui-input-otp-length': '6' },
     tagName: 'lumen-input-otp'
   },
+  SeatMap: lumenSeatMapElementConfig,
   NumberField: {
     baseClassName: 'ui-input ui-number-field',
     defaults: { type: 'number' },
@@ -11493,9 +11497,19 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
       options
     )
 
+    const transition = normalizeLumenThemeTransition(this.getAttribute('transition'))
+
+    if (transition === 'dots') {
+      runLumenThemeDots(this, source => {
+        this.#commitTheme(newTheme, options, source)
+      })
+
+      return
+    }
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || transition === 'none') {
       this.#commitTheme(newTheme, options)
 
       return
@@ -11504,9 +11518,9 @@ class LumenThemeToggleBehaviorElement extends LumenElement {
     this.#circularReveal(newTheme, options)
   }
 
-  #commitTheme(newTheme: string, options: ResolvedLumenThemeToggleOptions) {
-    // Applies, saves and announces the theme; `ui:theme-change` starts here and bubbles to `window`.
-    commitLumenTheme(this.ownerDocument.documentElement, newTheme, { ...options, source: this })
+  #commitTheme(newTheme: string, options: ResolvedLumenThemeToggleOptions, source: Element = this) {
+    // Applies, saves and announces the theme; `ui:theme-change` starts at `source` and bubbles to `window`.
+    commitLumenTheme(this.ownerDocument.documentElement, newTheme, { ...options, source })
 
     this.#syncChecked()
   }
@@ -12702,6 +12716,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   DotStatus: GranularLumenDotStatusElement,
   DotSurface: GranularLumenDotSurfaceElement,
   MotionToggle: GranularLumenMotionToggleElement,
+  SeatMap: GranularLumenSeatMapElement,
   TextRoll: GranularLumenTextRollElement,
   Parallax: GranularLumenParallaxElement,
   ViewProgress: GranularLumenViewProgressElement,
@@ -13012,6 +13027,7 @@ export const LumenIconElement = elementClasses.Icon
 export const LumenInputElement = elementClasses.Input
 export const LumenInputGroupElement = elementClasses.InputGroup
 export const LumenInputOTPElement = elementClasses.InputOTP
+export const LumenSeatMapElement = GranularLumenSeatMapElement
 export const LumenNumberFieldElement = elementClasses.NumberField
 export const LumenItemElement = elementClasses.Item
 export const LumenKanbanBoardElement = elementClasses.KanbanBoard

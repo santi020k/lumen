@@ -649,6 +649,16 @@ test('dot status keyframes travel with the component instead of the foundation',
   assert.match(result.parts.get('dot-status'), /@keyframes ui-dot-status-pulse/u)
 })
 
+test('held seat keyframes travel with the seat map instead of the foundation', () => {
+  const result = partitionComponentCss([
+    '.ui-seat-map__dot { animation: ui-seat-map-held 1s; } @keyframes ui-seat-map-held { to { opacity: 0; } }'
+  ])
+
+  assert.doesNotMatch(result.foundation, /ui-seat-map-held/u)
+
+  assert.match(result.parts.get('seat-map'), /@keyframes ui-seat-map-held/u)
+})
+
 const stripCssComments = css => css.replaceAll(/\/\*[\s\S]*?\*\//gu, '')
 
 const animationKeywords = new Set([
@@ -747,7 +757,7 @@ test('ThemeToggle ships the glow, angle and spin its hover border references', a
     []
   )
 
-  assert.deepEqual([...animationNames(part)], ['ui-theme-toggle-border-spin'])
+  assert.deepEqual([...animationNames(part)], ['ui-theme-toggle-border-spin', 'ui-theme-dots'])
 
   assert(keyframeNames(part).has('ui-theme-toggle-border-spin'))
 
@@ -778,6 +788,40 @@ test('ThemeToggle ships the glow, angle and spin its hover border references', a
 
     assert.match(css, /@property --_ui-theme-toggle-border-angle\b/u, bundle)
   }
+})
+
+test('the dots theme transition ships with ThemeToggle and leaves other view transitions alone', () => {
+  const root = 'html[data-ui-theme-dots]::view-transition'
+  const result = partitionComponentCss([
+    [
+      '@layer lumen.components {',
+      '.ui-theme-toggle { color: red; }',
+      `${root}-old(root), ${root}-new(root) { mix-blend-mode: normal; }`,
+      `${root}-new(root) { animation: ui-theme-dots 1s; }`,
+      '@property --_ui-theme-dots-radius { syntax: "<length>"; inherits: false; initial-value: 0px; }',
+      '@keyframes ui-theme-dots { to { --_ui-theme-dots-radius: 1px; } }',
+      '}'
+    ].join('\n')
+  ])
+  const part = result.parts.get('theme-toggle')
+
+  assert.doesNotMatch(result.foundation, /theme-dots|view-transition/u)
+
+  assert.match(part, /@property --_ui-theme-dots-radius/u)
+
+  assert.match(part, /@keyframes ui-theme-dots/u)
+})
+
+test('every view transition rule in the shared stylesheet waits for the dots attribute', async () => {
+  const css = stripCssComments(await read('packages/lumen/styles.css'))
+  const selectors = [...css.matchAll(/[^\s,{}]*::view-transition[\w-]*\([^)]*\)/gu)].map(([selector]) => selector)
+
+  assert(selectors.length > 0)
+
+  assert.deepEqual(
+    selectors.filter(selector => !selector.startsWith('html[data-ui-theme-dots]::')),
+    []
+  )
 })
 
 test('Anchor and WorldMap resolve every custom property they read without a fallback', async () => {

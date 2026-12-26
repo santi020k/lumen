@@ -940,12 +940,39 @@ saved one, and `isLumenMotionPaused` and `observeLumenMotionPause` read the page
 ## World map
 
 WorldMap supports highlighted countries, location markers, dotted or solid styles, country selection,
-and theme customization. `animated="assemble"` gathers a dotted map from loose dots. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
+and theme customization. `animated="assemble"` gathers a dotted map from loose dots, and `routes` draws
+planned and done trips between countries or coordinates. Use `initialView="highlighted"` (Elements: `initial-view`) to start with a
 regional view. Zoom toward the cursor with Ctrl/Cmd-scroll, or fit highlighted countries using the
 map controls. Import geography explicitly from
 `@santi020k/lumen-core/world-map-data`; it is excluded from root exports. See the
 [WorldMap usage guide](https://github.com/santi020k/lumen/blob/main/docs/world-map.md) for adapter examples, events, localization,
 accessibility, and customization.
+
+## Seat maps
+
+The root entry exports the model behind SeatMap. It needs no browser, so a server can use it to build
+the seats and to check a submitted selection:
+
+```ts
+import { createLumenSeatRows } from '@santi020k/lumen-core'
+
+const rows = createLumenSeatRows({ pattern: 'ABC DEF', rows: 20, taken: ['3A', '3B'] })
+const free = new Set(rows.flatMap(row => row.seats.flatMap(seat => (seat?.status === 'available' ? [seat.id] : []))))
+
+const canBook = (ids: readonly string[], max: number) =>
+  ids.length > 0 && ids.length <= max && ids.every(id => free.has(id))
+```
+
+- `createLumenSeatRows`, `parseLumenSeatPlan` and `createLumenSeatCapacity` build seats from a pattern
+  of letters, from text, or from totals. `lumenSeatMapLimits` has the limits of a map and a row.
+- `countLumenSeats` counts seats by status, and `suggestLumenSeats` finds free seats next to each other.
+- `toggleLumenSeat`, `moveLumenSeat`, `layoutLumenSeatMap` and `createLumenSeatMapView` hold the
+  selection rules, the arrow keys, the positions and the spoken names that every adapter shares.
+- `bindLumenSeatMap(root)` adds the behavior to rendered markup in a browser and returns its cleanup.
+  Astro and Elements call it for you, and React has its own.
+
+See [seat maps](https://github.com/santi020k/lumen/blob/main/docs/form-controls.md#seat-maps) for the
+text format, the limits and the server check.
 
 ## Studio media workspace
 

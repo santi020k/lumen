@@ -1,0 +1,33 @@
+---
+import { SeatMap } from '@santi020k/lumen-astro'
+import { createLumenSeatRows } from '@santi020k/lumen-core'
+
+const rows = createLumenSeatRows({
+  pattern: 'ABC DEF',
+  start: 10,
+  rows: 8,
+  spaceBefore: [12],
+  notes: { 12: 'Exit' },
+  skip: ['12A', '12F'],
+  taken: ['10A', '10B', '11D', '13C', '14E', '14F', '16A', '16B', '16C', '17D'],
+  held: ['15A'],
+  tiers: [
+    { id: 'standard', from: 10, to: 11 },
+    { id: 'legroom', from: 12, to: 13 },
+    { id: 'standard', from: 14, to: 17 }
+  ]
+})
+---
+
+<SeatMap
+  defaultValue={['15D', '15E']}
+  label="Choose 2 seats"
+  layout="cabin"
+  max={2}
+  name="seats"
+  rows={rows}
+  tiers={[
+    { id: 'standard', label: 'Standard', price: 'Included' },
+    { id: 'legroom', label: 'Extra legroom', price: '$24', tone: 'accent' }
+  ]}
+/>
