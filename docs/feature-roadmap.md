@@ -188,6 +188,33 @@ of it is opt-in. See [form looks](form-controls.md#form-looks).
 - **P2: Figma designs.** Add the four components, the field looks and the tile and chip cards to the
   Lumen UI Library and record their keys.
 
+### Lumen 7.2 motion and typography
+
+Use [santi020k.com](https://santi020k.com/) as the first consumer. Build on Lumen’s existing
+[motion controls](visual-interactions.md#motion-intensity) and [dots](visual-interactions.md#dots).
+Follow the [recipe or component rule](../CONTRIBUTING.md#recipe-or-component) for new APIs.
+
+- **Curved section divider.** As the reader scrolls down, the page background rises over the hero.
+  Its curved top edge flattens as it approaches the top of the viewport and deepens on the way
+  back. Make the curve depth and scroll range adjustable. Keep this usable between any two
+  sections, with a static curve when scroll timelines are unavailable or motion is reduced.
+- **Optional desktop hero transition.** Recreate the homepage sequence as a recipe. Pin the hero
+  and shrink it into a rounded card, revealing a mosaic whose columns drift in opposite directions.
+  Let the curved section rise over it. Skip pinning and loading the mosaic on phones or when motion
+  is off. The site references are `home-stage.ts` and the `mono-sheet` rules in `mono.css`.
+- **Heading effects.** Explore wave, ripple, cascade, blur, roll, scatter and dotted lettering with
+  `SplitText`, `TextRoll` and `ViewProgress`. Support both one-time entrances and effects that
+  follow scrolling in either direction. On the contact panel, let the violet period in “Let’s talk.”
+  send one ripple through the nearby `DotField`.
+- **Motion Studio.** Extend the [motion playground](../apps/docs/src/pages/docs/motion-playground.astro)
+  with a scrollable preview for desktop and phone and copyable examples. Let authors try their
+  own text, split it by character, word or line, and adjust trigger, direction, intensity, duration,
+  stagger and easing. Include the divider and the optional hero backdrop in the preview.
+- **Scrolling and accessibility.** Bring the site’s fast-scroll behavior into Lumen so flings and
+  anchor jumps show content immediately. Keep keyboard focus visible and preserve reading order.
+  Respect [paused motion](visual-interactions.md#pause-motion) and system reduced motion. Compare
+  English and Spanish in both themes on desktop and phone, and measure frame times on a phone.
+
 ### V6 rendered design follow-up
 
 The composition passes and default-foundation redesign implement curated visual directions, role-based materials, independent
