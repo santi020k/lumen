@@ -721,7 +721,7 @@ const rulesWithAncestors = (css, ancestors = []) =>
 
     if (node.header.startsWith('@')) return rulesWithAncestors(node.body, [...ancestors, node.header])
 
-    return [{ ancestors, body: node.body }]
+    return [{ ancestors, body: node.body, selectors: splitCssSelectors(node.header) }]
   })
 
 test('every component stylesheet defines the keyframes its animations run', async () => {
@@ -1266,7 +1266,17 @@ test('surfaces share a softer, overridable line that each element mixes from its
 
   // Controls keep the full line, and the rich text editor is a field.
   assert.match(css, /\.ui-checkbox \{[^}]*border: var\(--ui-border-width, 1px\) solid hsl\(var\(--line\)\);/u)
-  assert.match(css, /\.ui-input-group \{[^}]*border: var\(--ui-border-width, 1px\) solid hsl\(var\(--line\)\);/u)
+  const group = styleRules(css).find(rule => rule.selectors.includes('.ui-input-group'))
+  assert.ok(group)
+  assert.ok(
+    group.body.includes('--_ui-field-edge: var(--ui-field-border-color, var(--_ui-field-rest-edge, hsl(var(--line))));')
+  )
+  assert.ok(group.body.includes('border: 0 solid var(--_ui-field-frame, var(--_ui-field-edge));'))
+  assert.ok(
+    group.body.includes(
+      'border-width: var(--ui-field-border-width, var(--_ui-field-border-width, var(--ui-border-width, 1px)));'
+    )
+  )
   assert.match(css, /\.ui-rich-text-editor \{\s*border-color: hsl\(var\(--line\)\);/u)
 })
 
@@ -1347,6 +1357,18 @@ test('read-only badges stay pills while interactive tags share the control radiu
   )
 })
 
+// A joined field can suppress its own ring and an underline can move it below the field.
+// Otherwise the border, attached ring and halo must all follow the current brand or danger color.
+const assertFieldFocusRing = body => {
+  const shadow = '0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18)'
+  const compact = body.replaceAll(/\s+/gu, ' ').replaceAll(/\( | \)/gu, match => match.trim())
+
+  assert.ok(body.includes('--_ui-field-ring: var(--brand);'))
+  assert.ok(body.includes('--_ui-field-edge: hsl(var(--_ui-field-ring));'))
+  assert.ok(body.includes('border-color: hsl(var(--_ui-field-ring));'))
+  assert.ok(compact.includes(`box-shadow: var(--ui-field-focus-shadow, var(--_ui-field-focus-shadow, ${shadow}));`))
+}
+
 test('open pickers keep the field focus ring', async () => {
   for (const [path, pickers] of [
     ['packages/lumen/styles.css', ['select', 'date-picker']],
@@ -1364,10 +1386,7 @@ test('open pickers keep the field focus ring', async () => {
       )
 
       assert.ok(open, `${path}: ${selector}`)
-      assert.match(
-        open.body,
-        /--_ui-field-ring: var\(--brand\);\s*border-color: hsl\(var\(--_ui-field-ring\)\);\s*box-shadow:\s*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
-      )
+      assertFieldFocusRing(open.body)
 
       // The open ring consumes this variable so invalid pickers retain their danger treatment.
       assert.ok(invalid && rules.indexOf(invalid) > rules.indexOf(open), `${path}: invalid ${picker}`)
@@ -1392,17 +1411,15 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
     ...fields.map(field => [`packages/core/styles/parts/${field}.css`, [field]])
   ]) {
     const css = await read(path)
-    const rules = styleRules(css)
+    const rules = rulesWithAncestors(css)
 
     for (const field of owned.map(name => `.ui-${name}`)) {
       const focus = rules.find(rule => rule.selectors.includes(`${field}:not(.ui-input-group > *):focus-visible`))
 
       assert.ok(focus, `${path}: focus ${field}`)
 
-      assert.match(
-        focus.body,
-        /--_ui-field-ring: var\(--brand\);\s*border-color: hsl\(var\(--_ui-field-ring\)\);\s*outline: 2px solid transparent;\s*outline-offset: 0;\s*box-shadow:\s*0 0 0 1px hsl\(var\(--_ui-field-ring\)\),\s*0 0 0 4px hsl\(var\(--_ui-field-ring\) \/ 0\.18\);/u
-      )
+      assertFieldFocusRing(focus.body)
+      assert.match(focus.body, /outline: 2px solid transparent;\s*outline-offset: 0;/u)
 
       // A Select has no read-only state. Elsewhere the ring must come after the read-only rule, which
       // clears the resting shadow.
@@ -1443,7 +1460,35 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
       if (field === '.ui-input' || field === '.ui-select') {
         assert.ok(exclusions.includes('[aria-expanded="true"]'), `${path}: ${field} hover excludes open pickers`)
       }
-      assert.match(hover.body, /border-color: color-mix\(in srgb, hsl\(var\(--line\)\), hsl\(var\(--ink\)\) 18%\);/u)
+      assert.match(
+        hover.body,
+        /--_ui-field-edge: var\(\s*--ui-field-border-color,\s*var\(--_ui-field-hover-edge, color-mix\(in srgb, hsl\(var\(--line\)\), hsl\(var\(--ink\)\) 18%\)\)\s*\);/u
+      )
+      assert.ok(hover.body.includes('border-color: var(--_ui-field-frame, var(--_ui-field-edge));'))
+
+      const variant = name => {
+        const scope = `@scope ([data-ui-field-variant="${name}"]) to ([data-ui-field-variant])`
+
+        return rules
+          .filter(rule => rule.selectors.includes(field) && rule.ancestors.includes(scope))
+          .map(rule => rule.body)
+          .join('\n')
+      }
+      const filled = variant('filled')
+      const underline = variant('underline')
+      const quiet = variant('quiet')
+
+      for (const body of [filled, underline]) {
+        assert.ok(
+          body.includes('--_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);')
+        )
+      }
+      assert.ok(filled.includes('--_ui-field-frame: transparent;'))
+      assert.ok(filled.includes('--_ui-field-shadow: inset 0 -1.5px 0 var(--_ui-field-edge);'))
+      assert.ok(underline.includes('--_ui-field-border-width: 0 0 1.5px;'))
+      assert.ok(underline.includes('--_ui-field-focus-shadow: 0 1.5px 0 hsl(var(--_ui-field-ring));'))
+      assert.ok(quiet.includes('--_ui-field-frame: transparent;'))
+      assert.ok(quiet.includes('--_ui-field-shadow: none;'))
     }
 
     // The old inset well and the violet hover are gone; hover yields to focus.

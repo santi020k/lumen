@@ -1,6 +1,5 @@
 ---
 import { DotShape, Icon } from '@santi020k/lumen-astro'
-import { renderLumenIconSvg } from '@santi020k/lumen-core/icons'
 
 import DeferredDots from './DeferredDots.astro'
 
@@ -11,15 +10,13 @@ const targets = [
   { detail: 'React Native', icon: 'brand:react', label: 'iOS & Android' },
   { detail: 'Dioxus web, desktop & mobile', icon: 'brand:rust', label: 'Rust' }
 ] as const
-
-const firstMark = renderLumenIconSvg(targets[0].icon)
 ---
 
 <div class="platform-dots" data-platform-dots>
   {/* The list says everything; the dots only redraw the mark of the platform being read. */}
   <div class="platform-dots__stage" aria-hidden="true">
     <DeferredDots>
-      <DotShape class="platform-dots__shape" count={900}><Fragment set:html={firstMark} /></DotShape>
+      <DotShape class="platform-dots__shape" count={900}><svg aria-hidden="true" /></DotShape>
     </DeferredDots>
   </div>
   <ul class="platform-dots__steps" aria-label="Platforms that implement this screen">

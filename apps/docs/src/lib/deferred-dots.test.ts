@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { showDeferredDots, watchDeferredDots } from './deferred-dots'
-import { selectPlatform } from './platform-dots'
+import { selectPlatform, watchPlatformDots } from './platform-dots'
 
 const required = <Value>(value: Value | null | undefined): Value => {
   if (value === null || value === undefined) throw new Error('Expected a value.')
@@ -125,6 +125,32 @@ describe('deferred dots', () => {
 })
 
 describe('platform dots', () => {
+  it('copies the active icon before the first observation and follows the next step after loading', () => {
+    document.body.innerHTML = `
+      <div id="root">
+        <template><span data-slot="dot-shape"><svg></svg></span></template>
+        <ul>
+          <li data-platform-step data-active><span><svg><path d="M0 0h1"/></svg></span></li>
+          <li data-platform-step id="next"><span><svg><circle r="1"/></svg></span></li>
+        </ul>
+      </div>`
+
+    const root = required(document.querySelector<HTMLElement>('#root'))
+    const template = required(root.querySelector('template'))
+    const stop = watchPlatformDots(root)
+
+    expect(template.content.querySelector('svg path')?.getAttribute('d')).toBe('M0 0h1')
+    expect(root.querySelector('[data-active] svg path')).not.toBeNull()
+
+    template.replaceWith(template.content)
+    enter(required(root.querySelector('#next')))
+
+    expect(root.querySelector('[data-slot="dot-shape"] > svg circle')).not.toBeNull()
+    expect(root.querySelector('[data-slot="dot-shape"] > svg path')).toBeNull()
+
+    stop()
+  })
+
   it('sends the mark of the chosen platform to dots that still wait in their template', () => {
     document.body.innerHTML = `
       <div id="root">

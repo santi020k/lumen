@@ -4,6 +4,14 @@ const shapeSelector = '[data-slot="dot-shape"]'
 const findShape = (root: HTMLElement): Element | null | undefined =>
   root.querySelector(shapeSelector) ?? root.querySelector('template')?.content.querySelector(shapeSelector)
 
+/** Use the same SVG as the list, including when the first mark is still in the deferred template. */
+const copyMark = (root: HTMLElement, step: Element): void => {
+  const mark = step.querySelector('svg')
+  const shape = findShape(root)
+
+  if (mark && shape) shape.querySelector(':scope > svg')?.replaceWith(shape.ownerDocument.importNode(mark, true))
+}
+
 /** Marks one platform as the one being read and sends the dots to its mark. */
 export const selectPlatform = (root: HTMLElement, step: HTMLElement): void => {
   if (step.hasAttribute('data-active')) return
@@ -12,14 +20,15 @@ export const selectPlatform = (root: HTMLElement, step: HTMLElement): void => {
 
   step.setAttribute('data-active', '')
 
-  const mark = step.querySelector('svg')
-  const shape = findShape(root)
-
-  if (mark && shape) shape.querySelector(':scope > svg')?.replaceWith(shape.ownerDocument.importNode(mark, true))
+  copyMark(root, step)
 }
 
 /** Follows the platform crossing the middle of the screen. Returns a function that stops following. */
 export const watchPlatformDots = (root: HTMLElement): (() => void) => {
+  const active = root.querySelector('[data-platform-step][data-active]')
+
+  if (active) copyMark(root, active)
+
   const observer = new IntersectionObserver(
     entries => {
       for (const { isIntersecting, target } of entries)

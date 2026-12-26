@@ -48,7 +48,7 @@ export interface LumenFieldLook {
   variant: LumenFieldVariant
 }
 
-export type LumenFieldFrameStyle = ViewStyle & {
+type LumenFieldFrameStyle = ViewStyle & {
   backgroundColor: string
   borderColor: string
   borderRadius: number

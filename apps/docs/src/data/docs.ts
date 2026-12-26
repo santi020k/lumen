@@ -8126,7 +8126,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
     distinction: 'Use Accordion when several related disclosures need shared structure.'
   },
   Combobox: {
-    when: 'Use when people need to search and choose from a controlled list of options. Set mode="select" when the field must submit an option’s value rather than the typed text. The option list opens below the field inside the nearest scrolling ancestor: in a Dialog it extends the dialog’s scroll area, and an ancestor with overflow: hidden clips it.',
+    when: 'Use for a searchable list of options when people need to find and select a value by typing. Set mode="select" to submit the chosen option’s value instead of the typed text. The option list opens below the field inside the nearest scrolling ancestor. It extends a Dialog’s scroll area, but an ancestor with overflow: hidden clips it.',
     distinction: 'Use Select for selection without text search or Autocomplete when free-form values are allowed.'
   },
   ContextNavigation: {
@@ -8480,6 +8480,11 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   TreeGrid: {
     when: 'Use when hierarchical rows also need aligned columns, such as a file tree with size and status.',
     distinction: 'Use Tree for hierarchy without columns and DataTable for flat interactive records.'
+  },
+  VirtualList: {
+    when: 'Use a virtualized list for a large collection of rows that people scroll through in one view.',
+    distinction:
+      'Use data mode to render a window of records. Use mounted mode for existing child elements or Pagination when people need links to individual pages.'
   }
 }
 
