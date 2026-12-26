@@ -166,7 +166,7 @@
       "LanguageToggle": "8bd7a713c52ca6b1fbc68939d2270c11482cba3b376c1bb39b61e7df20e7b0df",
       "Particles": "6ef3d5160b7ceee58b4d90755e038613a4c2eae0a7f1c6ca306867c5722e0ea0",
       "DotChart": "bfa7e8dbc517dd3851b0a24b37470af32563a44fea3f591ab40418742e47192a",
-      "DotCursor": "f9e2de9b00261681ec0d7a32c1050cda7efcf0fa0ea8a67cfe1f15de055181a6",
+      "DotCursor": "92d4f6b67a761cc1a5d2845d81a51b332a669d2b61908aeba6a80699949fd1b5",
       "DotField": "bef17819a4f877d4d75f756997f17ac0af778e3d55b8bdb4ec6f93e65f8889c9",
       "DotFlow": "62d83146be996cabb3ba8be54a6bdc0b63c6085c937a7f7ab7012fe2ce2ffa69",
       "DotGlobe": "4b4996660c8d7121e13f8cc70fe08a15e46ad8f742dbfd55a79840bf0940d5ad",
@@ -176,7 +176,7 @@
       "DotShape": "41b4aa4a93152b1b4a5009163b789169a23dc74d561c0f2f4fccd81f9b9b86c4",
       "DotStatus": "76bbd7c8c105bd4a9a20ed4fbbbe3d91b444b2c81900df77d6373b558f6e0d47",
       "DotSurface": "9adecbd1b217cb300007684339f1d74aeab9e58904bd3a5bd23b425846854308",
-      "DotText": "a394eaddbc10558aedfba195c246cce04a9cebc9001c01b9711133fd87fe5a61",
+      "DotText": "38e8fee0ab3ec408db970649c50beb00c6da3f06b6e4791b193518dc4669334b",
       "DotVeil": "249cd92e91112ccf575f2b9afe7d6e5ae4a4afb8d774edef2323f08483aff80c",
       "DotWave": "f113536c1520c1db1f3afa01a03d3c37e7f6e12bca1cf35f1b66eb1bc3836cd2",
       "MotionToggle": "08a606d31248e401c555ab558bbef936ce9e4959c124303732aece4e13035733",
@@ -55563,7 +55563,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotCursorProps extends ComponentPropsWithoutRef<'div'> {\n  tone?: LumenDotTone\n}\n\nexport const DotCursor = ({ children, className, tone = 'brand', ...props }: DotCursorProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotCursor')\n\n  return (\n    <div {...props} ref={ref} className={composeClassName('ui-dot-cursor', className)} data-slot=\"dot-cursor\" data-tone={tone}>\n      {children}\n    </div>\n  )\n}",
+          "source": "export interface DotCursorProps extends ComponentPropsWithoutRef<'div'> {\n  tone?: LumenDotTone\n}\n\nexport const DotCursor = ({ children, className, tone = 'brand', ...props }: DotCursorProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotCursor')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-cursor', className)}\n      data-slot=\"dot-cursor\"\n      data-tone={tone}\n    >\n      {children}\n    </div>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -60051,7 +60051,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface DotTextProps extends ComponentPropsWithoutRef<'span'> {\n  count?: number\n  interactive?: boolean\n  /** Gather the letters from left to right or from the baseline up. */\n  reveal?: 'sweep' | 'rise'\n  text: string\n  tone?: LumenDotTone\n}\n\nexport const DotText = ({\n  className,\n  count,\n  interactive = true,\n  reveal = 'sweep',\n  text,\n  tone = 'brand',\n  ...props\n}: DotTextProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n\n  useDots(ref, 'bindLumenDotShape')\n\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-text ui-dot-shape', className)}\n      data-count={normalizeLumenDotCount(count)}\n      data-dot-reveal={reveal}\n      data-interactive={interactive ? '' : undefined}\n      data-slot=\"dot-text\"\n      data-tone={tone}\n    >\n      <span className=\"ui-dot-shape__text\" data-slot=\"dot-text-value\">{text}</span>\n    </span>\n  )\n}",
+          "source": "export interface DotTextProps extends ComponentPropsWithoutRef<'span'> {\n  count?: number\n  interactive?: boolean\n  /** Gather the letters from left to right or from the baseline up. */\n  reveal?: 'sweep' | 'rise'\n  text: string\n  tone?: LumenDotTone\n}\n\nexport const DotText = ({\n  className,\n  count,\n  interactive = true,\n  reveal = 'sweep',\n  text,\n  tone = 'brand',\n  ...props\n}: DotTextProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n\n  useDots(ref, 'bindLumenDotShape')\n\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-text ui-dot-shape', className)}\n      data-count={normalizeLumenDotCount(count)}\n      data-dot-reveal={reveal}\n      data-interactive={interactive ? '' : undefined}\n      data-slot=\"dot-text\"\n      data-tone={tone}\n    >\n      <span className=\"ui-dot-shape__text\" data-slot=\"dot-text-value\">\n        {text}\n      </span>\n    </span>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -92355,7 +92355,7 @@
     }
   },
   "meta": {
-    "catalogHash": "628aa788f420e8598dcc892d210789e34e2e7ab324b0a00563a3fd1b4b659c45",
+    "catalogHash": "e6f276e2e91bdc551706ff95732aa8ca2c8bd2fe5704102806421b329d6c34aa",
     "componentCount": 262,
     "nativeComponentCount": 184,
     "packages": [

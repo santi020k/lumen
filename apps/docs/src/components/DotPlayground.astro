@@ -237,10 +237,14 @@ const options = (values: string[]) => values.map(label => ({ label, value: label
   .dot-lab__snippet .dot-lab__row { flex-wrap: wrap; }
   .dot-lab__more { flex-wrap: wrap; justify-content: flex-start; }
 
+  @media (max-width: 47.99rem) {
+    .dot-lab { scroll-margin-top: 5rem; }
+  }
+
   @container (width < 40rem) {
     .dot-lab__editor { grid-template-columns: minmax(0, 1fr); }
     .dot-lab__controls { border-block-start: 1px solid hsl(var(--line)); border-inline-start: 0; padding: 1rem; gap: 1rem; }
-    .dot-lab__stage :global(.dot-lab__field) { min-height: clamp(11rem, 64cqi, 19rem); }
+    .dot-lab__stage :global(.dot-lab__field) { min-height: clamp(11rem, 60cqi, 19rem); }
     .dot-lab header { align-items: flex-start; }
     .dot-lab__controls :global(.ui-segmented) { flex-wrap: wrap; }
   }

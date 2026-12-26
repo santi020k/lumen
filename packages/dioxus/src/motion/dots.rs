@@ -544,8 +544,8 @@ pub fn DotMorph(props: DotMorphProps) -> Element {
                 aria_hidden: "true",
                 "data-slot": "dot-morph-mark",
                 fill: "currentColor",
-                "viewBox": props.view_box,
-                path { d: props.path, "fill-rule": "evenodd" }
+                view_box: props.view_box,
+                path { d: props.path, fill_rule: "evenodd" }
             }
         }
     }
