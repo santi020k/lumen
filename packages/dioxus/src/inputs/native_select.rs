@@ -51,7 +51,7 @@ pub struct NativeSelectProps {
 #[component]
 pub fn NativeSelect(mut props: NativeSelectProps) -> Element {
     let control = use_field_control(&mut props.attributes, None, RequiredAttribute::Native);
-    let mounted = use_control_mount(control.form);
+    let mounted = use_control_mount(control.form.as_ref());
     let placeholder = props.placeholder.clone().filter(|text| !text.is_empty());
     let initial = props
         .default_value
@@ -73,7 +73,7 @@ pub fn NativeSelect(mut props: NativeSelectProps) -> Element {
             .map(|choice| choice.value.clone())
     });
     let report_value = use_report_value(
-        control.form,
+        control.form.as_ref(),
         control.name.clone(),
         reported,
         false,

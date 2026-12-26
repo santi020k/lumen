@@ -90,10 +90,10 @@ pub fn PasswordField(props: PasswordFieldProps) -> Element {
         .clone()
         .filter(|error| !error.is_empty())
         .or(form_error);
-    let mounted = use_control_mount(form_controller);
+    let mounted = use_control_mount(form_controller.as_ref());
 
     let report_value = use_report_value(
-        form_controller,
+        form_controller.as_ref(),
         name.clone(),
         text_attribute(&props.attributes, "value"),
         false,

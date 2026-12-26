@@ -205,7 +205,7 @@ impl FieldFrame {
                 inset,
             ),
         };
-        let (side, bottom) = match edge {
+        let (side_border, bottom_border) = match edge {
             FieldEdge::Kit | FieldEdge::Rest { .. } | FieldEdge::Danger { .. } => (BORDER, BORDER),
             FieldEdge::Line { width, .. } => (px(0.), width),
             FieldEdge::Hidden => (px(0.), px(0.)),
@@ -226,9 +226,9 @@ impl FieldFrame {
             dimmed: variant == LumenFieldVariant::Underline && disabled,
             rounded: variant == LumenFieldVariant::Soft,
             well: (variant == LumenFieldVariant::Inset && !disabled).then_some(colors.well),
-            padding_x: inset - side,
-            padding_top: size.input_py() + BORDER - side,
-            padding_bottom: size.input_py() + BORDER - bottom,
+            padding_x: inset - side_border,
+            padding_top: size.input_py() + BORDER - side_border,
+            padding_bottom: size.input_py() + BORDER - bottom_border,
         }
     }
 }

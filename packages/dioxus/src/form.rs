@@ -251,10 +251,10 @@ pub struct InputProps {
 #[component]
 pub fn Input(mut props: InputProps) -> Element {
     let control = use_field_control(&mut props.attributes, None, RequiredAttribute::Native);
-    let mounted = use_control_mount(control.form);
+    let mounted = use_control_mount(control.form.as_ref());
 
     let report_value = use_report_value(
-        control.form,
+        control.form.as_ref(),
         control.name.clone(),
         text_attribute(&props.attributes, "value"),
         false,
@@ -315,10 +315,10 @@ pub struct TextareaProps {
 #[component]
 pub fn Textarea(mut props: TextareaProps) -> Element {
     let control = use_field_control(&mut props.attributes, None, RequiredAttribute::Native);
-    let mounted = use_control_mount(control.form);
+    let mounted = use_control_mount(control.form.as_ref());
 
     let report_value = use_report_value(
-        control.form,
+        control.form.as_ref(),
         control.name.clone(),
         text_attribute(&props.attributes, "value"),
         false,
@@ -496,7 +496,7 @@ pub fn Field(props: FieldProps) -> Element {
     }
 
     let _ = use_report_value(
-        form,
+        form.as_ref(),
         name.clone().filter(|_| props.value.is_some()),
         props.value.clone(),
         true,
@@ -529,6 +529,7 @@ pub fn Field(props: FieldProps) -> Element {
 
     if let Some(label) = label {
         let id = control_id.unwrap_or_default();
+        let field_control = id.clone();
 
         return rsx! {
             div {
@@ -536,7 +537,7 @@ pub fn Field(props: FieldProps) -> Element {
                 class,
                 "data-invalid": invalid.then_some("true"),
                 "data-ui-field": "true",
-                "data-ui-field-control": id.clone(),
+                "data-ui-field-control": field_control,
                 "data-ui-field-describedby": field_described_by,
                 "data-ui-field-span": props.span.attribute(),
                 ..props.attributes,
@@ -681,12 +682,12 @@ fn checked_control(base: &'static str, role: &'static str, mut props: CheckboxPr
         props.name.clone(),
         RequiredAttribute::Aria,
     );
-    let mounted = use_control_mount(control.form);
+    let mounted = use_control_mount(control.form.as_ref());
     let indeterminate = props.indeterminate;
     let submitted_value = props.value.clone();
 
     let report_value = use_report_value(
-        control.form,
+        control.form.as_ref(),
         control.name.clone(),
         (checked && !indeterminate).then(|| submitted_value.clone()),
         false,

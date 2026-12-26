@@ -15,6 +15,7 @@ const FIXTURES: &str = include_str!("fixtures/motion.json");
 fn dioxus_markup_matches_lumen_react() {
     let mut all = cases();
     all.extend(dot_cases());
+    all.extend(dot_surface_cases());
     all.extend(dot_status_cases());
     all.extend(dot_view_cases());
     all.extend(dot_chart_cases());
@@ -119,6 +120,11 @@ fn dot_cases() -> Vec<(&'static str, Element)> {
             "dot-text",
             rsx! { DotText { reveal: DotTextReveal::Rise, text: "Hello" } },
         ),
+    ]
+}
+
+fn dot_surface_cases() -> Vec<(&'static str, Element)> {
+    vec![
         (
             "dot-field-backdrop",
             rsx! { DotField { backdrop: true, calm: false, density: DotDensity::Low, interactive: false } },

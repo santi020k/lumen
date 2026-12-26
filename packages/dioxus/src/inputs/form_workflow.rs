@@ -205,7 +205,7 @@ pub(crate) fn link_controls(errors: &mut FormErrors, controls: &[(String, String
 }
 
 /// One error per field: the field's own check wins over what `validate` says about it.
-pub(crate) fn merge_checks(checks: Vec<FormFieldError>, rules: FormErrors) -> FormErrors {
+pub(crate) fn merge_checks(checks: Vec<FormFieldError>, rules: &FormErrors) -> FormErrors {
     let rules = rules.normalized();
     let mut fields = checks;
 
@@ -687,7 +687,7 @@ impl FormController {
             .collect();
         let rules = self.run_rules(values);
         let validated = rules.form.clone();
-        let mut errors = merge_checks(checks, rules);
+        let mut errors = merge_checks(checks, &rules);
 
         in_field_order(&mut errors.fields, &names);
         link_controls(&mut errors, &self.control_ids());
@@ -829,12 +829,13 @@ pub(crate) fn use_form_controller() -> Option<FormController> {
 /// the app passes while it is controlled. With `edits`, a later value counts as an edit by the
 /// user, for a [`Field`](crate::Field) `value` that mirrors a control that doesn't report itself.
 pub(crate) fn use_report_value(
-    form: Option<FormController>,
+    form: Option<&FormController>,
     name: Option<String>,
     value: Option<String>,
     edits: bool,
     disabled: bool,
 ) -> Callback<Option<String>> {
+    let form = form.copied();
     let key = use_hook(move || form.map(FormController::next_key));
     let mut last = use_hook(|| CopyValue::new(None::<(String, Option<String>, bool)>));
     let mut mounted = use_hook(|| CopyValue::new(false));
@@ -882,7 +883,8 @@ pub(crate) fn use_report_value(
 
 /// Remembers the id under which a control registered for error focus, and forgets it when the
 /// control unmounts.
-pub(crate) fn use_control_mount(form: Option<FormController>) -> CopyValue<Option<String>> {
+pub(crate) fn use_control_mount(form: Option<&FormController>) -> CopyValue<Option<String>> {
+    let form = form.copied();
     let mounted = use_hook(|| CopyValue::new(None::<String>));
 
     use_drop(move || {
@@ -1022,7 +1024,7 @@ mod tests {
     fn field_checks_win_over_rules_and_rules_add_form_messages() {
         let errors = merge_checks(
             vec![FormFieldError::new("end", "This field is required.")],
-            FormErrors::from(vec![
+            &FormErrors::from(vec![
                 ("end", "Choose an end after the start."),
                 ("start", "Choose a start."),
                 ("form", " Check the dates. "),

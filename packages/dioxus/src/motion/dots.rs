@@ -1586,7 +1586,7 @@ pub fn DotMorph(props: DotMorphProps) -> Element {
             role: "img",
             ..props.attributes,
             svg {
-                aria_hidden: "true",
+                "aria-hidden": "true",
                 "data-slot": "dot-morph-mark",
                 fill: "currentColor",
                 view_box: props.view_box,

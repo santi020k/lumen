@@ -65,6 +65,12 @@ fn rating_key_star(key: &Key, star: u32, max: u32, rtl: bool) -> Option<u32> {
     })
 }
 
+/// A fractional rating selects the whole star immediately below it.
+fn rating_matches_star(value: f64, star: u32) -> bool {
+    let start = f64::from(star);
+    (start..start + 1.0).contains(&value)
+}
+
 /// A row of stars that works as one radio group: a click or an arrow key selects a star, and
 /// `name` submits the score with a form. Name it with `aria_label` or `aria_labelledby`.
 #[component]
@@ -84,8 +90,7 @@ pub fn Rating(props: RatingProps) -> Element {
         .attributes
         .iter()
         .any(|attribute| matches!(attribute.name, "aria-label" | "aria-labelledby"));
-    let checked = value.floor();
-    let tab_stop = checked.max(1.0);
+    let tab_stop = value.max(1.0);
 
     rsx! {
         div {
@@ -101,7 +106,7 @@ pub fn Rating(props: RatingProps) -> Element {
             for star in 1..=max {
                 button {
                     key: "{star}",
-                    aria_checked: (!readonly).then(|| if f64::from(star) == checked { "true" } else { "false" }),
+                    aria_checked: (!readonly).then(|| if rating_matches_star(value, star) { "true" } else { "false" }),
                     aria_label: fill_template(
                         &props.star_label,
                         &[("star", &star.to_string()), ("max", &max.to_string())],
@@ -110,7 +115,7 @@ pub fn Rating(props: RatingProps) -> Element {
                     "data-active": if f64::from(star) <= value { "true" } else { "false" },
                     disabled: readonly,
                     role: (!readonly).then_some("radio"),
-                    tabindex: (!readonly).then(|| if f64::from(star) == tab_stop { "0" } else { "-1" }),
+                    tabindex: (!readonly).then(|| if rating_matches_star(tab_stop, star) { "0" } else { "-1" }),
                     r#type: "button",
                     onclick: move |_| {
                         if !readonly {
@@ -350,7 +355,20 @@ pub fn DescriptionDetail(props: DescriptionDetailProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::{Key, rating_key_star};
+    use super::{Key, rating_key_star, rating_matches_star};
+
+    #[test]
+    fn fractional_ratings_match_only_the_whole_star_below_them() {
+        assert!(rating_matches_star(3.0, 3));
+        assert!(rating_matches_star(3.5, 3));
+        assert!(!rating_matches_star(3.5, 4));
+        assert!(!rating_matches_star(4.0, 3));
+        assert!(!rating_matches_star(0.5, 1));
+        assert!(!rating_matches_star(7.0, 5));
+        assert!(!rating_matches_star(f64::NAN, 1));
+        assert!(!rating_matches_star(f64::INFINITY, 1));
+        assert!(rating_matches_star(f64::from(u32::MAX), u32::MAX));
+    }
 
     #[test]
     fn rating_keys_move_like_native_radios() {

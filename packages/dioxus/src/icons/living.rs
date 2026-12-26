@@ -417,6 +417,13 @@ impl From<LivingIconPreset> for LivingIcon {
     }
 }
 
+// The Dioxus props builder converts directly to the optional field type.
+impl From<LivingIconPreset> for Option<LivingIcon> {
+    fn from(preset: LivingIconPreset) -> Self {
+        Some(LivingIcon::from(preset))
+    }
+}
+
 impl From<Vec<&'static IconData>> for LivingIcon {
     fn from(icons: Vec<&'static IconData>) -> Self {
         Self::icons(icons)

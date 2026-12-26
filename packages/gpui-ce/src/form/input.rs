@@ -198,7 +198,7 @@ impl RenderOnce for Input {
             px(0.)
         } else if frame.rounded && !pill {
             // Halfway between the control and card radii; pill controls are already round.
-            px((theme.radii.md + theme.radii.lg) / 2.)
+            px(f32::midpoint(theme.radii.md, theme.radii.lg))
         } else {
             theme.control_radius()
         };
@@ -239,7 +239,7 @@ impl RenderOnce for Input {
             .when_some(frame.hover, |field, fill| {
                 field.hover(move |style| style.bg(fill))
             })
-            .when_some(ring, |field, ring| field.shadow(ring))
+            .when_some(ring, gpui::Styled::shadow)
             .when(self.disabled, |field| {
                 field.opacity(theme.control.disabled_opacity)
             })
@@ -259,7 +259,10 @@ impl RenderOnce for Input {
             .child(
                 text_input("text")
                     .state(text.downgrade())
-                    .when_some(self.aria_label, |text, label| text.aria_label(label))
+                    .when_some(
+                        self.aria_label,
+                        gpui::StatefulInteractiveElement::aria_label,
+                    )
                     .when_some(self.description, |text, description| {
                         text.aria_description(description)
                     })

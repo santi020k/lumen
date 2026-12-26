@@ -1365,7 +1365,7 @@ async fn a_required_checkbox_reports_its_value_through_the_field() {
         attribute(&tag_with(&html, "button", "id", "terms"), "aria-required").as_deref(),
         Some("true")
     );
-    assert!(take_log().is_empty());
+    assert_eq!(take_log(), Vec::<String>::new());
 
     let terms = harness.find("onclick", Some(("id", "terms")));
 

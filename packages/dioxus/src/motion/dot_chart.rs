@@ -310,8 +310,14 @@ mod tests {
             chart_groups(&items, None, "Other", "Total"),
             [("Total".to_string(), 5)]
         );
-        assert!(chart_groups(&[], None, "Other", "Total").is_empty());
-        assert!(chart_groups(&[], Some("city"), "Other", "Total").is_empty());
+        assert_eq!(
+            chart_groups(&[], None, "Other", "Total"),
+            Vec::<(String, usize)>::new()
+        );
+        assert_eq!(
+            chart_groups(&[], Some("city"), "Other", "Total"),
+            Vec::<(String, usize)>::new()
+        );
     }
 
     #[test]
