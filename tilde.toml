@@ -7,6 +7,8 @@ min-word-length = 4
 ignore-patterns = [
     "luQW2pTQ3jGGxSFPAAsfa9",
     "c2patool",
+    # SeatMap text plans, such as "ooo xxoo".
+    "(?:\\b|\\\\n)[oxhwOXHW]{4,}\\b",
 ]
 words = [
     "fieldset",

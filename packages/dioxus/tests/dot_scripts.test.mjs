@@ -8,15 +8,21 @@ import { runInContext } from 'node:vm'
 import { JSDOM } from 'jsdom'
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
-const [canvasSource, toggleSource, engine] = await Promise.all([
+const [canvasSource, toggleSource, navigationSource, seatMapSource, engine] = await Promise.all([
   read('../src/motion/dot_canvas.rs'),
   read('../src/motion/motion_toggle.rs'),
+  read('../src/navigation/web.rs'),
+  read('../src/inputs/seat_map/bridge.rs'),
   read('../assets/lumen-dots.generated.js')
 ])
 const bindDots = canvasSource.split('const BIND_DOTS: &str = r#"')[1]?.split('"#;')[0]
 const watchMotion = toggleSource.split('const WATCH_MOTION: &str = r"')[1]?.split('\n";')[0]
+const themeDots = navigationSource.split('const THEME_DOTS_SCRIPT: &str = r#"')[1]?.split('"#;')[0]
+const seatMap = seatMapSource.split('const SEAT_MAP_SCRIPT: &str = r#"')[1]?.split('"#;')[0]
 assert.ok(bindDots)
 assert.ok(watchMotion)
+assert.ok(themeDots)
+assert.ok(seatMap)
 
 /** Starts a script with the two ends of a Dioxus eval channel. */
 const start = (dom, script) => {
@@ -158,4 +164,214 @@ test('the motion toggle restores a saved pause', async context => {
 
   await script.send('stop')
   await script.done
+})
+
+const openThemeToggle = context => {
+  const dom = open(context, '<button data-ui-theme-dots-origin="toggle"></button>')
+  const { document } = dom.window
+  const runs = []
+
+  document.querySelector('button').getBoundingClientRect = () => new dom.window.DOMRect(980, 20, 40, 40)
+
+  document.startViewTransition = update => {
+    const finished = Promise.withResolvers()
+    const ready = Promise.withResolvers()
+
+    runs.push({ finish: finished.resolve, skip: () => ready.reject(new Error('Skipped')), update })
+
+    return { finished: finished.promise, ready: ready.promise }
+  }
+
+  return { document, dom, root: document.documentElement, runs }
+}
+
+const press = async dom => {
+  const script = start(dom, themeDots)
+
+  await script.send('toggle')
+
+  return script.done
+}
+
+test('the theme dots answer once the browser has the old page and clear the root after', async context => {
+  const { dom, root, runs } = openThemeToggle(context)
+  const answer = press(dom)
+
+  await setImmediate()
+  assert.equal(root.hasAttribute('data-ui-theme-dots'), true)
+  assert.equal(root.style.getPropertyValue('--ui-theme-dots-x'), '1000px')
+  assert.equal(root.style.getPropertyValue('--ui-theme-dots-y'), '40px')
+  assert.equal(
+    root.style.getPropertyValue('--ui-theme-dots-reach'),
+    `${Math.ceil(Math.hypot(1000, dom.window.innerHeight - 40))}px`
+  )
+
+  // A press while they run changes nothing.
+  assert.equal(await press(dom), false)
+  assert.equal(runs.length, 1)
+
+  runs[0].update()
+  assert.equal(await answer, true)
+  assert.equal(root.hasAttribute('data-ui-theme-dots'), true)
+
+  runs[0].finish()
+  await setImmediate()
+  assert.equal(root.hasAttribute('data-ui-theme-dots'), false)
+  assert.equal(root.hasAttribute('style'), false)
+})
+
+test('the theme dots answer and clear the root when the browser skips or refuses them', async context => {
+  const { document, dom, root, runs } = openThemeToggle(context)
+  const answer = press(dom)
+
+  await setImmediate()
+  runs[0].skip()
+  assert.equal(await answer, true)
+  assert.equal(root.hasAttribute('data-ui-theme-dots'), false)
+
+  document.startViewTransition = () => {
+    throw new Error('Unavailable')
+  }
+  assert.equal(await press(dom), true)
+  assert.equal(root.hasAttribute('data-ui-theme-dots'), false)
+  assert.equal(root.hasAttribute('style'), false)
+})
+
+test('the theme dots answer at once where they cannot run', async context => {
+  const { document, dom, root, runs } = openThemeToggle(context)
+
+  for (const query of ['(prefers-reduced-motion: reduce)', '(forced-colors: active)']) {
+    dom.window.matchMedia = media => ({ matches: media === query })
+    assert.equal(await press(dom), true)
+  }
+
+  dom.window.matchMedia = () => ({ matches: false })
+  root.dataset.uiMotion = 'reduce'
+  assert.equal(await press(dom), true)
+  delete root.dataset.uiMotion
+
+  assert.equal(runs.length, 0)
+
+  document.startViewTransition = undefined
+  assert.equal(await press(dom), true)
+  assert.equal(root.hasAttribute('data-ui-theme-dots'), false)
+})
+
+/** A form with three seats, of which the server chose the first one, and its running script. */
+const openSeatMap = async (context, prepare) => {
+  const seats = ['A1', 'A2', 'A3'].map(
+    (id, index) => `<input class="ui-seat-map__input" type="checkbox" value="${id}"${index === 0 ? ' checked' : ''}>`
+  )
+  const dom = open(
+    context,
+    `<form><fieldset data-ui-seat-map="m"><div class="ui-seat-map__viewport" tabindex="0">${seats.join('')}</div></fieldset></form>`
+  )
+  const { document } = dom.window
+  const inputs = [...document.querySelectorAll('input')]
+
+  prepare?.(inputs)
+
+  const script = start(dom, seatMap)
+
+  await script.send('m')
+
+  return {
+    ...script,
+    document,
+    dom,
+    form: document.querySelector('form'),
+    inputs,
+    // The arrays belong to the page, so a strict comparison needs copies.
+    take: () => structuredClone(script.sent.splice(0))
+  }
+}
+
+/** Lets the timer run that follows a form reset. */
+const afterReset = dom => new Promise(resolve => dom.window.setTimeout(resolve, 5))
+
+test('a seat map reports seats chosen before it was live and writes the answer', async context => {
+  const { done, inputs, send, take } = await openSeatMap(context, seats => {
+    seats[0].checked = false
+    seats[1].checked = true
+  })
+
+  assert.deepEqual(take(), [
+    [
+      'early',
+      [
+        ['A1', false],
+        ['A2', true]
+      ]
+    ]
+  ])
+
+  inputs[2].disabled = true
+  await send(['checks', ['A1', 'A3']])
+  assert.deepEqual(
+    inputs.map(seat => seat.checked),
+    [true, false, false]
+  )
+
+  await send(['stop', null])
+  await done
+})
+
+test('a required seat map keeps its message on one seat', async context => {
+  const { done, form, inputs, send, take } = await openSeatMap(context)
+  const messages = () => inputs.map(seat => seat.validationMessage)
+
+  assert.deepEqual(take(), [])
+
+  await send(['require', ['A2', 'Choose a seat']])
+  assert.deepEqual(messages(), ['', 'Choose a seat', ''])
+  assert.equal(form.checkValidity(), false)
+
+  await send(['require', ['A3', 'Choose a seat']])
+  assert.deepEqual(messages(), ['', '', 'Choose a seat'])
+
+  await send(['require', null])
+  assert.deepEqual(messages(), ['', '', ''])
+  assert.equal(form.checkValidity(), true)
+
+  await send(['stop', null])
+  await done
+})
+
+test('a seat map moves the focus and tells when only the window lost it', async context => {
+  const { document, dom, done, inputs, send, take } = await openSeatMap(context)
+
+  await send(['focus', 'A2'])
+  assert.equal(document.activeElement, inputs[1])
+
+  // The window lost the focus, so the seat is still the active element.
+  inputs[1].dispatchEvent(new dom.window.FocusEvent('blur'))
+  assert.deepEqual(take(), [['away', [['A2', true]]]])
+
+  inputs[2].focus()
+  assert.deepEqual(take(), [])
+
+  await send(['focus', null])
+  assert.equal(document.activeElement.className, 'ui-seat-map__viewport')
+
+  await send(['stop', null])
+  await done
+})
+
+test('a seat map reports a form reset unless the page cancels it', async context => {
+  const { dom, done, form, send, take } = await openSeatMap(context)
+
+  form.reset()
+  await afterReset(dom)
+  assert.deepEqual(take(), [['reset', []]])
+
+  form.addEventListener('reset', event => event.preventDefault(), { once: true })
+  form.reset()
+  await afterReset(dom)
+  assert.deepEqual(take(), [])
+
+  await send(['stop', null])
+  await done
+  form.reset()
+  await afterReset(dom)
+  assert.deepEqual(take(), [])
 })

@@ -250,6 +250,20 @@ export default ({ h, L }) => ({
     labels: { BR: 'Brasil' },
     markers: [{ id: 'bog', label: 'Bogota', latitude: 4.7, longitude: -74.1 }]
   }),
+  'world-map-routes': h(L.WorldMap, {
+    countries: mapCountries,
+    label: 'Trip map',
+    markers: [{ id: 'lis', label: 'Lisbon', latitude: 38.72, longitude: -9.14 }],
+    routes: [
+      { from: 'co', to: 'BR' },
+      {
+        from: { label: 'Lisbon', latitude: 38.72, longitude: -9.14 },
+        label: 'Summer',
+        status: 'done',
+        to: 'PE'
+      }
+    ]
+  }),
   'world-map-solid': h(L.WorldMap, {
     countries: mapCountries,
     interactive: false,

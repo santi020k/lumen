@@ -334,6 +334,7 @@ the same contract as the Astro `ThemeToggle` and the React `useThemeToggle` hook
   Give it another value, such as `storage-key="site-theme"`, to keep a separate choice.
 - `system` makes choosing the theme that matches the system preference forget the saved choice, so
   the page follows the system again. The event then carries `followsSystem: true`.
+- `transition` picks how the page changes: `circle` (the default), `dots` or `none`.
 
 On mount, the toggle only puts back a choice saved under its key. It never writes a default, so a
 `data-theme` your page sets stays as it is until the visitor clicks. Restoring a choice doesn't fire
@@ -360,6 +361,10 @@ updates to match, so toggles from different adapters stay in sync.
 The toggle reveals the new theme with a circular transition that starts at the toggle. The overlay
 uses the page's background from just before the change, so it fits any theme or palette. The theme
 switches at once when the visitor prefers reduced motion or uses a touch screen.
+
+With `transition="dots"`, the new theme spreads from the toggle as a halftone of dots, on touch screens
+too. It needs the View Transitions API and the ThemeToggle styles; without the API, with reduced motion
+or with forced colors, the theme switches at once. `transition="none"` always switches at once.
 
 A custom element defines itself after the page parses, so a visitor who chose dark sees a light
 flash first. Generate the head script with `createLumenThemeScript` from `@santi020k/lumen-core`
@@ -1549,6 +1554,42 @@ the browser's validation message.
 The `value` property returns the committed value. Setting the `value` attribute or property
 replaces it without an event, even with the same text, so either one can also undo a save; the
 element never writes a user's save back to the attribute. `open()` and `cancel()` drive the editor.
+
+## Seat maps
+
+`lumen-seat-map` picks seats or shows how full a place is. Pass the seats as the `sections` or `rows`
+property, as the same data in a JSON attribute, or as a text `plan` with one line per row: `o` is free,
+`x` taken, `h` held, `#` blocked, `w` a wheelchair place, and a space is an aisle. `layout` is `rows`,
+`arc`, `cabin`, or `tables`, where each section is one round table.
+
+```html
+<form method="post">
+  <lumen-seat-map id="seats" label="Choose your seats" name="seats" layout="cabin" max="4"></lumen-seat-map>
+</form>
+
+<script type="module">
+  import { createLumenSeatRows } from '@santi020k/lumen-core'
+
+  const map = document.querySelector('#seats')
+  const plane = { pattern: 'ABC DEF', rows: 20, spaceBefore: [12] }
+
+  map.rows = createLumenSeatRows({ ...plane, taken: ['3A', '3B'] })
+
+  map.addEventListener('ui:seat-map-change', event => {
+    console.log(event.detail.selected)
+  })
+
+  // Later, when someone else takes a seat: the free choices, the focus and the scroll position stay.
+  map.rows = createLumenSeatRows({ ...plane, taken: ['3A', '3B', '4C'] })
+</script>
+```
+
+The seats are native checkboxes in the light DOM, so they submit with the form around the element.
+`value` reads and sets the selected ids without an event, and `default-value='["12A"]'` is what a form
+reset returns to. `tiers`, `labels`, and `capacity` are also properties or JSON attributes. `stage` takes
+text or `false`; `size` is `sm`, `md`, or `lg`; `required` and `disabled` work as on a form control; and
+`show-key="false"` and `show-summary="false"` hide those parts. With `read-only` or a `capacity` such as
+`{ total: 80, taken: 52 }`, the map is a figure without controls.
 
 ## Secret values
 

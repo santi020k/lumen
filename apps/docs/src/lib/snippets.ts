@@ -2211,6 +2211,127 @@ const elementsOverrides: Record<string, string> = {
     }))
   })
 </script>`,
+  SeatMap: `${elementsHeader}
+
+<lumen-seat-map
+  label="Choose your seats"
+  max="4"
+  name="seats"
+  plan="ooo oooooo ooo
+oox oooxxo ooo
+ooo oxxxxo hho
+oxx oooxxo ooo
+
+ooo oooooo ooo
+xxo xxooxx oox
+ooo oohhoo ooo
+ww   oooo   ww"
+  stage="Screen"
+></lumen-seat-map>
+`,
+  SeatMapPlane: `<script type="module">
+  import { createLumenSeatRows } from '@santi020k/lumen-core'
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+
+  document.querySelector('#cabin').rows = createLumenSeatRows({
+    pattern: 'ABC DEF',
+    start: 10,
+    rows: 8,
+    spaceBefore: [12],
+    notes: { 12: 'Exit' },
+    skip: ['12A', '12F'],
+    taken: ['10A', '10B', '11D', '13C', '14E', '14F', '16A', '16B', '16C', '17D'],
+    held: ['15A'],
+    tiers: [
+      { id: 'standard', from: 10, to: 11 },
+      { id: 'legroom', from: 12, to: 13 },
+      { id: 'standard', from: 14, to: 17 }
+    ]
+  })
+</script>
+
+<lumen-seat-map
+  id="cabin"
+  default-value='["15D", "15E"]'
+  label="Choose 2 seats"
+  layout="cabin"
+  max="2"
+  name="seats"
+  tiers='[
+    { "id": "standard", "label": "Standard", "price": "Included" },
+    { "id": "legroom", "label": "Extra legroom", "price": "$24", "tone": "accent" }
+  ]'
+></lumen-seat-map>
+`,
+  SeatMapTheater: `<script type="module">
+  import { parseLumenSeatPlan } from '@santi020k/lumen-core'
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+
+  const plan = [
+    'ooo xxxo ooo',
+    'oooo oxxoo oooo',
+    'xxoo ooooo ooxx',
+    'ooooo oooooo ooooo',
+    '',
+    'oooooo oooooo oooooo',
+    'wwoooo oooooo oooohh'
+  ].join('\\n')
+
+  document.querySelector('#theater').rows = parseLumenSeatPlan(plan, {
+    tiers: [
+      { id: 'front', from: 1, to: 2 },
+      { id: 'stalls', from: 3, to: 4 },
+      { id: 'back', from: 5, to: 6 }
+    ]
+  })
+</script>
+
+<lumen-seat-map
+  id="theater"
+  label="Choose your seats"
+  layout="arc"
+  max="6"
+  name="seats"
+  size="sm"
+  tiers='[
+    { "id": "front", "label": "Front", "price": "$60", "tone": "accent" },
+    { "id": "stalls", "label": "Stalls", "price": "$45" },
+    { "id": "back", "label": "Back", "price": "$30", "tone": "neutral" }
+  ]'
+></lumen-seat-map>
+`,
+  SeatMapTables: `<script type="module">
+  import { parseLumenSeatPlan } from '@santi020k/lumen-core'
+  import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+
+  const tables = ['xxoooooo', 'oooohhoo', 'xxxxxxxx', 'ooooooww', 'oxxooooo']
+
+  document.querySelector('#tables').sections = tables.map((seats, index) => {
+    const label = String(index + 1)
+
+    return { id: 'table-' + label, label, rows: parseLumenSeatPlan(label + ': ' + seats) }
+  })
+</script>
+
+<lumen-seat-map
+  id="tables"
+  label="Choose where you sit"
+  layout="tables"
+  max="2"
+  name="seats"
+  stage="Dance floor"
+></lumen-seat-map>
+`,
+  SeatMapCapacity: `${elementsHeader}
+
+<lumen-seat-map capacity='{ "total": 80, "taken": 52 }' label="Main hall"></lumen-seat-map>
+`,
   DataTable: `${elementsHeader}
 
 <p aria-live="polite"><span data-selected-count>0</span> of 3 selected</p>
@@ -2815,6 +2936,19 @@ elementsOverrides.WorldMapRegions = elementsOverrides.WorldMapSolid.replaceAll(
 elementsOverrides.WorldMapAssemble = (elementsOverrides.WorldMap ?? '').replaceAll(
   '<lumen-world-map label="Sample destinations"',
   '<lumen-world-map animated="assemble" label="Sample destinations"'
+)
+
+elementsOverrides.WorldMapRoutes = (elementsOverrides.WorldMap ?? '').replaceAll(
+  `<lumen-world-map label="Sample destinations" highlighted-countries='["CO", "JP", "PT"]'></lumen-world-map>`,
+  `<lumen-world-map
+  highlighted-countries='["CO", "US", "ES", "JP"]'
+  label="World map showing sample trips"
+  routes='[
+    { "from": "CO", "to": "US", "status": "done" },
+    { "from": "CO", "to": "ES", "status": "done" },
+    { "from": "ES", "to": { "label": "Tokyo", "latitude": 35.68, "longitude": 139.69 } }
+  ]'
+></lumen-world-map>`
 )
 
 const toDioxusSnippets = (name: string, options: BuildSnippetsOptions): FrameworkSnippet[] => {

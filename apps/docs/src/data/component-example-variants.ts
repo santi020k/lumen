@@ -120,6 +120,50 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       ]
     }
   ],
+  SeatMap: [
+    {
+      example: 'SeatMapPlane',
+      id: 'seat-map-cabin',
+      title: 'Plane or bus cabin',
+      description: [
+        { code: 'layout="cabin"' },
+        ' lines up the aisles and letters the columns. ',
+        { code: 'createLumenSeatRows' },
+        ' builds the rows from a pattern, with notes, missing seats and tiers. The tiers differ by their mark as well as their color.'
+      ]
+    },
+    {
+      example: 'SeatMapTheater',
+      id: 'seat-map-theater',
+      title: 'Theater around a stage',
+      description: [
+        { code: 'layout="arc"' },
+        ' bends the rows around the stage, with the first row nearest to it. ',
+        { code: 'parseLumenSeatPlan' },
+        ' reads the same text as ',
+        { code: 'plan' },
+        ' and can also give rows a tier.'
+      ]
+    },
+    {
+      example: 'SeatMapTables',
+      id: 'seat-map-tables',
+      title: 'Round tables',
+      description: [
+        { code: 'layout="tables"' },
+        ' draws one table per section. Label a table "1" instead of "Table 1", because its spoken name already adds the word.'
+      ]
+    },
+    {
+      example: 'SeatMapCapacity',
+      id: 'seat-map-capacity',
+      title: 'How full a place is',
+      description: [
+        { code: 'capacity' },
+        ' draws one dot per place from the totals alone. The map is read-only, so it has no controls, and Astro needs no JavaScript for it.'
+      ]
+    }
+  ],
   WorldMap: [
     {
       example: 'WorldMapAssemble',
@@ -128,6 +172,15 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       description: [
         { code: 'animated="assemble"' },
         ' gathers dots into the countries the first time a dotted map is seen, then sends a ripple from each country people choose. The map is complete without JavaScript and with reduced motion.'
+      ]
+    },
+    {
+      example: 'WorldMapRoutes',
+      id: 'world-map-routes',
+      title: 'Draw routes',
+      description: [
+        { code: 'routes' },
+        ' connects countries or coordinates. Planned routes are dotted and done routes are solid. Screen readers get them as a list, and Astro needs no JavaScript for them.'
       ]
     }
   ]

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// cspell:words Japón planeado Rutas
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 
@@ -287,4 +288,91 @@ test('regional initial view fits highlighted geometry when navigation is enabled
     reset?.click()
   })
   expect(container.querySelector('output')?.textContent).toBe('100%')
+})
+
+const routeProps = {
+  countries,
+  label: 'World map',
+  markers: [{ id: 'bogota', label: 'Bogotá', latitude: 4.711, longitude: -74.072 }]
+}
+
+const listLabels = (): (string | null)[] =>
+  Array.from(container.querySelectorAll('ul.ui-sr-only')).map(list => list.getAttribute('aria-label'))
+
+test.each(['dotted', 'solid'] as const)('draws routes between the land and the markers of a %s map', variant => {
+  act(() => {
+    root.render(
+      createElement(WorldMap, {
+        ...routeProps,
+        routes: [
+          { from: 'CO', to: 'JP' },
+          { from: 'JP', id: 'home', label: 'Way home', status: 'done', to: 'CO' },
+          { from: 'CO', to: 'ZZ' }
+        ],
+        variant
+      })
+    )
+  })
+  const plot = container.querySelector('.ui-world-map__plot')
+  const room = container.querySelector('mask')
+  const lines = Array.from(container.querySelectorAll('.ui-world-map__route'))
+  const roomLines = Array.from(container.querySelectorAll('.ui-world-map__route-room'))
+  const layers = Array.from(plot?.children ?? []).map(layer => layer.getAttribute('class') ?? layer.localName)
+
+  expect(layers).toEqual([
+    ...(variant === 'dotted' ? ['defs'] : []),
+    'mask',
+    'ui-world-map__countries',
+    'ui-world-map__routes',
+    'ui-world-map__markers',
+    'ui-world-map__selection'
+  ])
+  expect(room?.id).toMatch(/-route-room$/u)
+  expect(container.querySelector('.ui-world-map__countries')?.getAttribute('mask')).toBe(`url(#${room?.id})`)
+  expect(room?.querySelector('rect')?.outerHTML).toContain('fill="white" height="400" width="1000"')
+  expect(lines.map(line => [line.getAttribute('data-ui-world-map-route'), line.getAttribute('data-status')])).toEqual([
+    ['CO-JP', 'planned'],
+    ['home', 'done']
+  ])
+  expect(roomLines.map(line => line.getAttribute('d'))).toEqual(lines.map(line => line.getAttribute('d')))
+  expect(container.querySelector('.ui-world-map__routes')?.getAttribute('aria-hidden')).toBe('true')
+  expect(lines.flatMap(line => Array.from(line.children))).toEqual([])
+  expect(listLabels()).toEqual(['Map markers', 'Routes'])
+  expect(Array.from(container.querySelectorAll('[aria-label="Routes"] > li')).map(item => item.textContent)).toEqual([
+    'Colombia to Japan, planned',
+    'Way home, done'
+  ])
+})
+
+test.each([[[]], [[{ from: 'CO', to: 'ZZ' }]]])('adds no route markup without a route to draw: %j', routes => {
+  act(() => {
+    root.render(createElement(WorldMap, { ...routeProps, routes }))
+  })
+  expect(container.querySelector('mask, .ui-world-map__routes, [mask]')).toBeNull()
+  expect(listLabels()).toEqual(['Map markers'])
+})
+
+test('translates routes and updates them without losing the zoom, the selection or focus', () => {
+  const props = {
+    ...routeProps,
+    defaultSelectedCountry: 'CO',
+    labels: { JP: 'Japón' },
+    routeLabels: { list: 'Rutas', planned: 'planeado', route: '{from} a {to}, {status}' }
+  }
+
+  act(() => {
+    root.render(createElement(WorldMap, { ...props, routes: [{ from: 'CO', to: 'JP' }] }))
+  })
+  expect(container.querySelector('[aria-label="Rutas"]')?.textContent).toBe('Colombia a Japón, planeado')
+  const viewport = container.querySelector<HTMLElement>('[data-ui-world-map-viewport]')
+
+  viewport?.focus()
+  act(() => container.querySelector<HTMLButtonElement>('[data-ui-world-map-zoom="in"]')?.click())
+  act(() => {
+    root.render(createElement(WorldMap, { ...props, routes: [{ from: 'JP', status: 'done', to: 'CO' }] }))
+  })
+  expect(container.querySelector('[aria-label="Rutas"]')?.textContent).toBe('Japón a Colombia, done')
+  expect(container.querySelector('output')?.value).toBe('150%')
+  expect(path('CO').classList.contains('ui-world-map__country--selected')).toBe(true)
+  expect(document.activeElement).toBe(viewport)
 })

@@ -9,13 +9,17 @@ import {
   LUMEN_WORLD_MAP_VIEW_BOX,
   type LumenWorldMapCountryGeometry,
   type LumenWorldMapMarker,
+  type LumenWorldMapRoute,
+  type LumenWorldMapRouteLabels,
   type LumenWorldMapVariant,
   normalizeLumenWorldMapCountries,
   normalizeLumenWorldMapHighlightedCountries,
   normalizeLumenWorldMapMarkers,
   projectLumenWorldMapCoordinate,
   resolveLumenAstroProps,
-  resolveLumenWorldMapCountryLabel
+  resolveLumenWorldMapCountryLabel,
+  resolveLumenWorldMapRouteLabels,
+  resolveLumenWorldMapRoutes
 } from '@santi020k/lumen-core'
 import { type LumenWorldMapZoomLabels, lumenWorldMapZoomLabels } from '@santi020k/lumen-core/world-map-zoom'
 
@@ -42,6 +46,10 @@ interface Props extends HTMLAttributes<'figure'> {
   labels?: Readonly<Record<string, string>>
   listLabel?: string
   markers?: readonly LumenWorldMapMarker[]
+  /** Copy for the spoken route labels and the name of their list. */
+  routeLabels?: Partial<LumenWorldMapRouteLabels>
+  /** Lines between places, such as trips that are planned or done. */
+  routes?: readonly LumenWorldMapRoute[]
   selectedCountry?: string
   variant?: LumenWorldMapVariant
 }
@@ -60,6 +68,8 @@ const {
   labels,
   listLabel = 'Choose a country',
   markers,
+  routeLabels,
+  routes,
   selectedCountry,
   variant = 'dotted',
   initialView = 'world',
@@ -72,11 +82,13 @@ const countries = normalizeLumenWorldMapCountries(inputCountries)
 const highlightedIds = normalizeLumenWorldMapHighlightedCountries(highlightedCountries, countries)
 const highlightedSet = new Set(highlightedIds)
 const normalizedMarkers = normalizeLumenWorldMapMarkers(markers)
+const resolvedRoutes = resolveLumenWorldMapRoutes(routes, countries, { countryLabels: labels, labels: routeLabels })
 const selected = findLumenWorldMapCountry(countries, selectedCountry)
 const zoomText = { ...lumenWorldMapZoomLabels, ...zoomLabels }
 const instanceId = `ui-world-map-${crypto.randomUUID()}`
 const neutralPatternId = `${instanceId}-dot-neutral`
 const highlightPatternId = `${instanceId}-dot-highlight`
+const routeRoomId = `${instanceId}-route-room`
 const { height: viewBoxHeight, width: viewBoxWidth } = LUMEN_WORLD_MAP_VIEW_BOX
 const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-world-map'], classProp, className)
 ---
@@ -137,7 +149,18 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-world-map']
             </defs>
           )
         }
-        <g aria-hidden="true" class="ui-world-map__countries">
+        {/* Hides the land under each route, so a line stays visible over a country in its own color. */}
+        {resolvedRoutes.length > 0 && (
+          <mask id={routeRoomId}>
+            <rect fill="white" height={viewBoxHeight} width={viewBoxWidth} />
+            {resolvedRoutes.map(route => <path class="ui-world-map__route-room" d={route.path} />)}
+          </mask>
+        )}
+        <g
+          aria-hidden="true"
+          class="ui-world-map__countries"
+          mask={resolvedRoutes.length > 0 ? `url(#${routeRoomId})` : undefined}
+        >
           {countries.map(country => {
             const isHighlighted = highlightedSet.has(country.id)
             const isSelected = selected?.id === country.id
@@ -167,6 +190,20 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-world-map']
             )
           })}
         </g>
+        {
+          resolvedRoutes.length > 0 && (
+            <g aria-hidden="true" class="ui-world-map__routes">
+              {resolvedRoutes.map(route => (
+                <path
+                  class="ui-world-map__route"
+                  d={route.path}
+                  data-status={route.status}
+                  data-ui-world-map-route={route.id}
+                />
+              ))}
+            </g>
+          )
+        }
         {
           normalizedMarkers.length > 0 && (
             <g aria-hidden="true" class="ui-world-map__markers">
@@ -219,6 +256,11 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-world-map']
   {normalizedMarkers.length > 0 && (
     <ul aria-label="Map markers" class="ui-sr-only">
       {normalizedMarkers.map(marker => <li>{marker.label}</li>)}
+    </ul>
+  )}
+  {resolvedRoutes.length > 0 && (
+    <ul aria-label={resolveLumenWorldMapRouteLabels(routeLabels).list} class="ui-sr-only">
+      {resolvedRoutes.map(route => <li>{route.label}</li>)}
     </ul>
   )}
   {caption && <figcaption>{caption}</figcaption>}

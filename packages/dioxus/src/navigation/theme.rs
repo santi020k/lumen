@@ -4,16 +4,39 @@
 use dioxus::prelude::*;
 
 use crate::class::compose;
-use crate::hooks::use_controllable;
+use crate::hooks::{use_controllable, use_unique_id};
 use crate::icons::{Icon, lucide};
 
 use super::util::{format_template, resolve_safe_href};
-use super::web::{apply_root_lang, apply_root_theme};
+use super::web::{apply_root_lang, apply_root_theme, start_theme_dots};
 
 /// Whether `theme` is a dark theme: the configured dark theme or any `*-dark` preset, like the
 /// Lumen web runtime.
 pub fn theme_toggle_is_dark(theme: &str, dark_theme: &str) -> bool {
     theme == dark_theme || theme.ends_with("-dark")
+}
+
+/// How a [`ThemeToggle`] moves the page to the next theme.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum ThemeToggleTransition {
+    /// Switches at once.
+    #[default]
+    None,
+    /// Spreads the new theme over the page from the button as a halftone of dots. It needs a
+    /// browser or webview with view transitions; elsewhere, with reduced motion and with forced
+    /// colors, the theme switches at once.
+    Dots,
+}
+
+impl ThemeToggleTransition {
+    /// The transition name, like lumen-core's `LumenThemeTransition`.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Dots => "dots",
+        }
+    }
 }
 
 /// Props for [`ThemeToggle`].
@@ -37,6 +60,10 @@ pub struct ThemeToggleProps {
     /// whenever the theme changes. Ignored on Dioxus Native.
     #[props(default)]
     pub apply_to_root: bool,
+    /// How the page moves to the next theme. With [`ThemeToggleTransition::Dots`] the theme changes
+    /// about a frame after the press, and presses are ignored while the dots run.
+    #[props(default)]
+    pub transition: ThemeToggleTransition,
     /// Screen-reader name. Defaults to `Toggle color theme`.
     #[props(default = "Toggle color theme".to_string(), into)]
     pub label: String,
@@ -68,6 +95,20 @@ pub fn ThemeToggle(props: ThemeToggleProps) -> Element {
     let class = compose([Some("ui-theme-toggle"), props.class.as_deref()]);
     let (light_theme, dark_theme) = (props.light_theme.clone(), props.dark_theme.clone());
     let onclick = props.onclick;
+    let dots = props.transition == ThemeToggleTransition::Dots;
+    let origin = use_unique_id();
+    let marker = dots.then(|| origin.clone());
+    // The theme a press asked for, until the page is ready to change.
+    let mut pending = use_hook(|| CopyValue::new(None::<String>));
+
+    // The press can also close the menu around the toggle, which cancels the task below.
+    use_drop(move || {
+        let next = pending.write().take();
+
+        if let Some(next) = next {
+            theme.set(next);
+        }
+    });
 
     use_effect(use_reactive(
         (&current, &dark, &props.apply_to_root),
@@ -83,6 +124,7 @@ pub fn ThemeToggle(props: ThemeToggleProps) -> Element {
             aria_pressed: if dark { "true" } else { "false" },
             class,
             "data-slot": "theme-toggle",
+            "data-ui-theme-dots-origin": marker,
             r#type: "button",
             onclick: move |event| {
                 if let Some(handler) = onclick {
@@ -95,7 +137,27 @@ pub fn ThemeToggle(props: ThemeToggleProps) -> Element {
                     dark_theme.clone()
                 };
 
-                theme.set(next);
+                if !dots {
+                    theme.set(next);
+                    return;
+                }
+
+                if pending.peek().is_some() {
+                    return;
+                }
+
+                pending.set(Some(next));
+
+                let origin = origin.clone();
+
+                spawn(async move {
+                    let ready = start_theme_dots(origin).await;
+                    let next = pending.write().take();
+
+                    if let Some(next) = next.filter(|_| ready) {
+                        theme.set(next);
+                    }
+                });
             },
             ..props.attributes,
             span { class: "ui-sr-only", "{props.label}" }
@@ -324,8 +386,15 @@ pub fn LanguageToggle(props: LanguageToggleProps) -> Element {
 #[cfg(test)]
 mod tests {
     use super::{
-        LanguageToggleLocale, language_toggle_locales, language_toggle_pair, theme_toggle_is_dark,
+        LanguageToggleLocale, ThemeToggleTransition, language_toggle_locales, language_toggle_pair,
+        theme_toggle_is_dark,
     };
+
+    #[test]
+    fn the_theme_switches_at_once_by_default() {
+        assert_eq!(ThemeToggleTransition::default().as_str(), "none");
+        assert_eq!(ThemeToggleTransition::Dots.as_str(), "dots");
+    }
 
     #[test]
     fn dark_themes_include_presets() {

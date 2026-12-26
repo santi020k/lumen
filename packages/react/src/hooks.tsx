@@ -28,7 +28,9 @@ import {
   type LumenThemePreset,
   type LumenThemeToggleOptions,
   type LumenThemeTokens,
+  type LumenThemeTransition,
   normalizeLumenLocales,
+  normalizeLumenThemeTransition,
   observeLumenRootTheme,
   parseLumenDate as parseCalendarDate,
   readLumenRootTheme,
@@ -36,6 +38,7 @@ import {
   resolveLumenNextTheme,
   resolveLumenThemeToggleOptions,
   restoreLumenStoredTheme,
+  runLumenThemeDots,
   scrollLumenTabIntoView
 } from '@santi020k/lumen-core'
 import {
@@ -167,6 +170,12 @@ export interface LanguageToggleController {
 export interface ThemeToggleOptions extends LumenThemeToggleOptions {
   /** Theme reported during server rendering and while the root declares none. Defaults to `lightTheme`. */
   defaultTheme?: string | undefined
+  /**
+   * How `toggleTheme` moves the page to the new theme when given the click: `circle` (the default)
+   * shrinks the old page color toward the button, `dots` spreads the new theme from it as a
+   * halftone, and `none` switches at once.
+   */
+  transition?: LumenThemeTransition | undefined
 }
 
 export interface ThemeToggleController {
@@ -3686,6 +3695,7 @@ const subscribeToRootTheme = (onChange: () => void): (() => void) =>
 export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleController => {
   const { darkTheme, lightTheme, storageKey, system } = resolveLumenThemeToggleOptions(options)
   const defaultTheme = options.defaultTheme || lightTheme
+  const transition = normalizeLumenThemeTransition(options.transition)
   const getSnapshot = useCallback(
     () => readLumenRootTheme(document.documentElement, darkTheme) ?? defaultTheme,
     [darkTheme, defaultTheme]
@@ -3720,11 +3730,19 @@ export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleCon
         lightTheme
       })
 
+      if (transition === 'dots' && event) {
+        runLumenThemeDots(event.currentTarget, source => {
+          commitTheme(newTheme, source)
+        })
+
+        return
+      }
+
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
       const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
-      if (prefersReducedMotion || isTouchDevice || !event) {
+      if (prefersReducedMotion || isTouchDevice || transition === 'none' || !event) {
         commitTheme(newTheme, event?.currentTarget)
 
         return
@@ -3774,7 +3792,7 @@ export const useThemeToggle = (options: ThemeToggleOptions = {}): ThemeToggleCon
         })
       })
     },
-    [commitTheme, darkTheme, lightTheme]
+    [commitTheme, darkTheme, lightTheme, transition]
   )
 
   return { isDark: isLumenDarkTheme(theme, darkTheme), setTheme, theme, toggleTheme }

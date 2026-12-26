@@ -466,7 +466,7 @@ accepted reset clears the added errors, and a canceled one changes nothing. If y
 `onReset` after spreading `formProps`, call `formProps.onReset` from it.
 
 Native form resets defer past the browser's default action and honor a cancelled `reset` event:
-`DatePicker`, `DateRangeInput`, `PhoneInput`, `InputOTP`, and `Combobox` only restore uncontrolled defaults when
+`DatePicker`, `DateRangeInput`, `PhoneInput`, `InputOTP`, `SeatMap`, and `Combobox` only restore uncontrolled defaults when
 the reset is not prevented, and leave a controlled `value` untouched. `DatePicker` calendar
 selection fires the native `onChange` exactly once, matching typed input, and restores trigger focus
 only when the consumer has not moved focus elsewhere or reopened/disabled the control. `DateRangeInput` attaches
@@ -669,7 +669,7 @@ const series = [{
 ## Next.js and server components
 
 React Select (including custom `useSelect` roots), DatePicker, Calendar (including custom
-`useCalendar` roots), InputOTP, ListBox, and a `collapse="sheet"` Sidebar render
+`useCalendar` roots), InputOTP, SeatMap, ListBox, and a `collapse="sheet"` Sidebar render
 `data-ui-owner="react"`. The Astro runtime and Elements enhancers skip owned roots, so React islands
 keep their ids, labels, and state on pages that also load those runtimes.
 
@@ -1062,6 +1062,9 @@ root, saves the visitor's choice under `lumen-theme`, and dispatches a bubbling 
 mount it only restores a saved choice, and it follows changes any other toggle makes. Pass `isDark`
 to the toggle's `aria-pressed`. With `system`, choosing the theme that matches the system preference
 forgets the saved choice, so the page follows the system again.
+Pass the click to `toggleTheme` to start the change at the button. `transition` picks how: `circle`
+(the default) shrinks the old page color toward it, `dots` spreads the new theme from it as a
+halftone, and `none` switches at once.
 Render `ThemeScript` from `@santi020k/lumen-react` or `@santi020k/lumen-react/server` in the
 document head to apply the saved or system theme before first paint. Give it the hook's theme names
 and storage key, and add `suppressHydrationWarning` to `<html>`, because the script sets its
@@ -2225,6 +2228,42 @@ styles the card; the `ref`, `id`, ARIA and remaining input props reach the nativ
 non-interactive. Labels and descriptions receive stable generated IDs; caller-supplied ARIA
 references are preserved. Cards support controlled `checked`/`onChange` or uncontrolled
 `defaultChecked` and are exported from the main React entry, not the server-only entry.
+
+## Seat maps
+
+`SeatMap` shows places to choose from as `rows`, an `arc` around a stage, a `cabin` or round `tables`.
+Every seat is a native checkbox, so the map submits its seat ids under `name`, also before hydration.
+
+```tsx
+import { createLumenSeatRows } from '@santi020k/lumen-core'
+import { SeatMap } from '@santi020k/lumen-react'
+
+const rows = createLumenSeatRows({ pattern: 'ABC DEF', rows: 12, taken: ['1A', '4C'], notes: { 6: 'Exit' } })
+
+;<SeatMap
+  label="Choose your seats"
+  layout="cabin"
+  max={2}
+  name="seats"
+  onValueChange={(selected, { result }) => {
+    setSeats(selected)
+
+    if (result === 'full') showUpgradeOffer()
+  }}
+  rows={rows}
+  value={seats}
+/>
+```
+
+Pass seats as `sections`, `rows` or a text `plan`, or pass `capacity={{ total: 80, taken: 52 }}` for a
+read-only picture of how full a place is. `readOnly` does the same for the other three. Set `value`
+to control the selection, or `defaultValue` to let the component hold it. With `max={1}` a new seat
+replaces the old one. With a higher `max`, a press past it is refused: the selection stays, `result`
+is `full` and the summary says why. `required` blocks the form until a seat is chosen.
+
+The seats are one tab stop. Arrow keys move by the drawn position, and Home and End go to the ends of
+a row. If the focused seat becomes taken, focus moves to the closest free seat. With React Hook Form,
+use a `Controller` and pass `field.value` and `field.onChange` as `value` and `onValueChange`.
 
 ## Record editing and collection workbenches
 

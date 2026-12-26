@@ -950,6 +950,11 @@
     "parts": ["input", "search-field"],
     "dependencies": []
   },
+  "SeatMap": {
+    "stylesheet": "styles/components/seat-map.css",
+    "parts": ["seat-map"],
+    "dependencies": []
+  },
   "SecretValue": {
     "stylesheet": "styles/components/secret-value.css",
     "parts": ["button", "spinner", "textarea", "copy-button", "secret-value"],

@@ -475,6 +475,14 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
 - Add one `MotionToggle` to the header or footer of a page that keeps moving for more than five
   seconds, and pass `motionStorageKey="lumen-motion"` to `ThemeScript` so a saved pause applies before
   first paint. Don't write `data-ui-motion` by hand for a pause button.
+- Use `SeatMap` to let people choose places in a cinema, theater, plane, bus or round tables, and
+  `SeatMap capacity={{ total, taken }}` to show how full a place is. Describe a room with a text
+  `plan`, or build numbered rows with `createLumenSeatRows`. Don't draw seats with a grid of buttons.
+  With fewer than about 10 options and no layout, use `Checkbox` or `Select`; for general admission
+  ask for a number with `NumberField`. A selection is not a reservation, so check and hold every seat
+  on the server. See [seat maps](form-controls.md#seat-maps).
+- Draw trips on a `WorldMap` with `routes`: each one has `from`, `to` and a `planned` or `done`
+  status. Don't lay your own SVG over the map. See [routes](world-map.md#routes).
 - Use `Prose` for ordinary Markdown, `Code`/`CodeTabs` for examples, and `CopyButton` for dynamic
   command output. Localize clipboard success/error feedback; do not swallow rejected writes.
 - Use `SecretValue` for stored credentials, keys, or PINs shown masked. Load the value on reveal
@@ -944,7 +952,7 @@ The shared catalog includes:
 `Container`, `ColorPicker`,
 `ContextMenu`, `DataTable`, `DatePicker`, `DateRangePicker`, `Dialog`, `DialogForm`, `Direction`, `Drawer`,
 `DropdownMenu`, `Empty`, `ErrorState`, `ErrorSummary`, `Field`, `FieldError`, `Form`, `Grid`, `HoverCard`, `Icon`,
-`Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
+`Graphic`, `Backdrop`, `Illustration`, `InlineEdit`, `Input`, `InputGroup`, `InputOTP`, `SeatMap`, `Item`, `KanbanBoard`, `KanbanColumn`, `Kbd`, `Label`, `LineChart`, `ListBox`, `Marker`, `Menubar`,
 `Message`, `MessageScroller`, `NativeSelect`, `ContextNavigation`, `NavigationMenu`, `NumberField`, `Pagination`,
 `PasswordField`, `PieChart`, `Popover`, `Progress`, `QRCode`, `CopyButton`, `RadioGroup`, `Resizable`, `RichTextEditor`,
 `ScrollArea`, `Schedule`, `SearchDialog`, `SearchDialogTrigger`, `SearchField`, `SecretValue`,
@@ -1121,6 +1129,9 @@ The shared catalog includes:
   For `InputOTP`, Astro `UIPrimitives` and registered Web Components render/sync a real native input
   with visual OTP segments; React apps can use the `InputOTP` component or `useInputOTP` for the
   same sanitization, paste handling, and caret navigation.
+  For `SeatMap`, each seat is a native checkbox that submits its id under `name`. Astro
+  `UIPrimitives` and registered Web Components add arrow keys, `max`, `required` and
+  `ui:seat-map-change` with `detail.selected`; React reports `onValueChange(selected, { result })`.
   For `DateRangePicker`, Astro `UIPrimitives` and registered Web Components sync the paired native
   date input `min`/`max` constraints directly; React apps can use `useDateRangePicker` for the same
   start/end syncing props.

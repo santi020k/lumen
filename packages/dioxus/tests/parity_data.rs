@@ -27,19 +27,36 @@ fn cases() -> Vec<(&'static str, Element)> {
 }
 
 fn map_countries() -> Vec<WorldMapCountry> {
-    let country = |id: &'static str, name: &'static str, path: &'static str| WorldMapCountry {
-        id: id.into(),
-        name: name.into(),
-        path: path.into(),
-        label_x: 0.0,
-        label_y: 0.0,
-        bounds: world_map_path_bounds(path).unwrap_or(WorldMapBounds::new(0.0, 0.0, 0.0, 0.0)),
+    let country = |id: &'static str, name: &'static str, label: [f64; 2], path: &'static str| {
+        WorldMapCountry {
+            id: id.into(),
+            name: name.into(),
+            path: path.into(),
+            label_x: label[0],
+            label_y: label[1],
+            bounds: world_map_path_bounds(path).unwrap_or(WorldMapBounds::new(0.0, 0.0, 0.0, 0.0)),
+        }
     };
 
     vec![
-        country("BR", "Brazil", "M300 220L360 220L360 290L300 290Z"),
-        country("CO", "Colombia", "M270 190L295 190L295 215L270 215Z"),
-        country("PE", "Peru", "M260 225L285 225L285 260L260 260Z"),
+        country(
+            "BR",
+            "Brazil",
+            [330.0, 250.0],
+            "M300 220L360 220L360 290L300 290Z",
+        ),
+        country(
+            "CO",
+            "Colombia",
+            [280.0, 200.0],
+            "M270 190L295 190L295 215L270 215Z",
+        ),
+        country(
+            "PE",
+            "Peru",
+            [270.0, 240.0],
+            "M260 225L285 225L285 260L260 260Z",
+        ),
     ]
 }
 
@@ -91,6 +108,27 @@ fn map_cases() -> Vec<(&'static str, Element)> {
                         latitude: 4.7,
                         longitude: -74.1,
                     }],
+                }
+            },
+        ),
+        (
+            "world-map-routes",
+            rsx! {
+                WorldMap {
+                    countries: map_countries(),
+                    label: "Trip map",
+                    markers: vec![WorldMapMarker {
+                        id: "lis".into(),
+                        label: "Lisbon".into(),
+                        latitude: 38.72,
+                        longitude: -9.14,
+                    }],
+                    routes: vec![
+                        WorldMapRoute::new("co", "BR"),
+                        WorldMapRoute::new((38.72, -9.14, "Lisbon"), "PE")
+                            .with_label("Summer")
+                            .with_status(WorldMapRouteStatus::Done),
+                    ],
                 }
             },
         ),

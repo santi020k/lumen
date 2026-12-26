@@ -113,9 +113,134 @@ notifies `onValueChange` once per input. A consumer `onPaste` handler can call `
 to cancel Lumen's paste handling. Uncontrolled InputOTP retains typed digits without requiring
 an `onValueChange` callback.
 
+## Seat maps
+
+SeatMap lets people choose a seat by its position, or shows how full a place is. It draws straight
+`rows`, an `arc` around a stage, a `cabin` or round `tables`. Every seat is a native checkbox that
+submits its id under `name`.
+
+With fewer than about 10 options and no layout to show, use Checkbox or Select. For general
+admission, ask how many places with NumberField: people choose a number there, not a seat.
+
+### Describe the seats
+
+Pass one of `sections`, `rows`, `plan` or `capacity`. If you pass more, the first one in that order is
+used.
+
+`plan` is text with one line per row. Letters can be upper or lower case.
+
+| Character                              | Meaning                     |
+| -------------------------------------- | --------------------------- |
+| `o`                                    | Available                   |
+| `x`                                    | Taken                       |
+| `h`                                    | Held                        |
+| `#`                                    | Blocked                     |
+| `w`                                    | Wheelchair place, available |
+| space, `_`, `.` or any other character | Gap, such as an aisle       |
+| empty line                             | Walkway before the next row |
+
+```astro
+---
+import { SeatMap } from '@santi020k/lumen-astro'
+
+const plan = ['ooo xxoo', 'ooo oooo', '', 'ww  oooo'].join('\n')
+---
+
+<SeatMap label="Choose your seats" name="seats" max={4} stage="Screen" plan={plan} />
+```
+
+Rows are named A, B, C and so on. Start a line with a label and a colon, such as `12: ooo ooo`, to name
+it yourself. Seats are numbered from the left without counting gaps, so ids look like `A1`, or `12-3`
+when the row label ends in a digit. Leading spaces are gaps too, so don't indent the lines. For tiers,
+call `parseLumenSeatPlan(text, { tiers })` and pass the result as `rows`.
+
+`createLumenSeatRows` builds numbered rows, as in a plane or a bus:
+
+```ts
+import { createLumenSeatRows } from '@santi020k/lumen-core'
+
+const rows = createLumenSeatRows({
+  pattern: 'ABC DEF',
+  rows: 20,
+  spaceBefore: [12],
+  notes: { 12: 'Exit' },
+  skip: ['12A', '12F'],
+  taken: ['3A', '3B'],
+  tiers: [{ id: 'legroom', from: 12, to: 13 }]
+})
+```
+
+Ids are the row number and the letter, such as `12A`. `start` sets the first row number, and `held`,
+`blocked` and `accessible` take ids like `taken` does. An id in several lists is blocked before taken,
+and taken before held.
+
+`capacity={{ total: 80, taken: 52 }}` draws one dot per place without a seating plan. It also takes
+`held`, `blocked` and `rows`. The map is always read-only, and its summary says "52 of 80 taken".
+
+A map holds up to 2,000 seats and a row up to 80 places, gaps included. Anything past that is dropped.
+A `capacity` above 2,000 is drawn to scale instead, and its text keeps the real numbers.
+
+`suggestLumenSeats(sections, count)` returns the ids of the best free seats next to each other in one
+row, or an empty list when there are none. It never suggests wheelchair places.
+
+### Check every seat on the server
+
+A selection in the browser is not a reservation. Two people can choose the same seat, and `max` and
+`required` only run in the browser. When the form arrives, read the ids with
+`formData.getAll('seats')`, check that each one exists, is still free and fits the limit, and hold
+them together on the server.
+
+Statuses can also go stale while the page is open. Pass new data to update them: new props in React,
+the property again in Elements, or a new render in Astro. A selected seat that is no longer available
+leaves the selection and is not submitted. If it had the focus, the closest free seat gets it, or the
+plan when no seat is free.
+
+### Keyboard, screen readers and touch
+
+In Astro, choosing and submitting work without a script, and then every seat is a tab stop. The script
+adds one tab stop for all seats, arrow keys that follow the drawing, Home and End for the ends of a row
+or table, `max`, `required` and the live summary. Server-rendered React works the same way before it
+hydrates. Elements draws the map itself, so it needs its script. Space selects a seat, and arrow keys
+skip seats that can't be chosen.
+
+The plan is a named region that scrolls when it is too wide. It is a tab stop of its own, so people can
+scroll it with the keyboard. Each row says its name, how many seats are free and its note, such as "Row
+12, 4 of 4 free, Exit". Each seat says its name, tier, price and status, such as "Seat A, Extra legroom,
+$24, Taken". The key is hidden from screen readers because the seats already say the same.
+
+Tiers and statuses differ by their mark as well as their color. A `brand` tier is a plain ring, `accent`
+has a dot in its center and `neutral` is dashed.
+
+On touch screens, seats grow up to 44px while the whole plan fits, and shrink a little, from 36px to 32px,
+when that keeps a plan from scrolling. A wider plan scrolls and opens at the first selected seat, or else
+at its center. A read-only map always shrinks to fit.
+
+### Differences between frameworks
+
+|                                   | Astro and Elements                                      | React                                                            |
+| --------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------- |
+| Report                            | `ui:seat-map-change` with `detail.selected`             | `onValueChange(selected, { result })`                            |
+| Refused press                     | No event                                                | Runs with `result: 'full'`                                       |
+| Selected seat becomes unavailable | Fires the event                                         | No call, so compare `value` with the new data                    |
+| Form reset                        | Returns to the default seats, no event                  | Returns to `defaultValue` or keeps a controlled `value`, no call |
+| Script                            | `UIPrimitives` in Astro, the element itself in Elements | The component itself                                             |
+
+`result` is `added`, `removed`, `replaced`, `full` or `unavailable`. With `max={1}` a new seat replaces
+the old one.
+
+Elements takes `sections`, `rows`, `tiers`, `capacity` and `labels` as properties or JSON attributes,
+and `default-value='["12A"]'` for the first selection. Its `value` property reads or sets the selected
+ids without an event. With React Hook Form, use a `Controller` and pass `field.value` and
+`field.onChange` as `value` and `onValueChange`.
+
+The `lumen-dioxus` crate has its own `SeatMap` with the same layouts and text plan. Build seats with
+`create_seat_rows`, `parse_seat_plan` or `SeatCapacity`, and read `value` and `result` in
+`on_value_change`. Dioxus Native differs in places; see the
+[Dioxus inputs guide](../packages/dioxus/docs/components/inputs.md#seatmap).
+
 ## Mixed web adapters
 
-React DatePicker, Calendar (including `useCalendar` roots), and InputOTP render
+React DatePicker, Calendar (including `useCalendar` roots), InputOTP, and SeatMap render
 `data-ui-owner="react"`. Astro and Elements enhancers skip those roots, preserving React IDs,
 label associations, and state across hydration. Retain the marker when composing custom roots;
 use each adapter's documented initialization rather than enhancing the same control twice.
@@ -126,11 +251,11 @@ The web package suites cover controlled/uncontrolled values, canceled and accept
 reset cleanup, date validity, phone values, Combobox state, and callback counts. In particular:
 
 - React: `date-controls.test.ts`, `phone-input.test.ts`, `combobox.test.ts`,
-  `image-comparison.test.ts`, `segmented.test.ts`, `select-form-contract.test.ts`,
+  `image-comparison.test.ts`, `seat-map.test.tsx`, `segmented.test.ts`, `select-form-contract.test.ts`,
   `form-validation.test.tsx`, and `state-updates.test.ts`.
 - Elements: `dates.test.ts`, `phone-input.test.ts`, `file-upload.test.ts`,
-  `image-comparison.test.ts`, `index.test.ts`, `form-association.test.ts`, `shadow-scope.test.ts`, and
-  `scalar-form-lifecycle.test.ts`.
+  `image-comparison.test.ts`, `index.test.ts`, `form-association.test.ts`, `shadow-scope.test.ts`,
+  `scalar-form-lifecycle.test.ts`, and `seat-map.test.ts`.
 - Astro: package runtime tests exercise native controls and their shared Core controllers.
 - Browser conformance: `tests/frameworks/framework-conformance.spec.ts` checks real form association,
   callback counts, resets, relocated controls, disabled fieldset containers, and multiple-select submission.

@@ -254,6 +254,36 @@
 }
 
 @layer lumen.components {
+  .ui-world-map__route {
+    fill: none;
+    stroke: var(--ui-world-map-route-done, hsl(var(--brand)));
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-world-map__route[data-status="planned"] {
+    stroke: var(--ui-world-map-route-planned, hsl(var(--accent)));
+    stroke-width: 2.75;
+    stroke-dasharray: 0 5.5;
+  }
+}
+
+@layer lumen.components {
+  .ui-world-map__route-room {
+    fill: none;
+    stroke: #000;
+    stroke-width: 9;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    forced-color-adjust: none;
+  }
+}
+
+@layer lumen.components {
   .ui-world-map__marker {
     fill: hsl(var(--on-brand));
     stroke: var(--ui-world-map-marker, hsl(var(--brand)));
@@ -422,6 +452,14 @@
   @media (forced-colors: active) {
     .ui-world-map__selection {
       stroke: Highlight;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-world-map__route[data-status] {
+      stroke: CanvasText;
     }
   }
 }

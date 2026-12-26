@@ -1,7 +1,7 @@
 //! Markup parity with `@santi020k/lumen-react` for the inputs group. See `tests/support/mod.rs` for
 //! the normalization rules.
 
-// cspell:words Queda Quedan
+// cspell:words Asiento asientos Escenario libres Queda Quedan
 
 mod support;
 
@@ -49,6 +49,49 @@ fn select_plans() -> Vec<SelectOption> {
 
 fn frameworks() -> Vec<SelectOption> {
     vec!["Astro".into(), "React".into(), "Web Components".into()]
+}
+
+fn seat_map_cabin() -> Vec<SeatRow> {
+    create_seat_rows(
+        &SeatRowsOptions::new("AB DE", 3)
+            .with_start(12)
+            .with_accessible(["14E"])
+            .with_blocked(["14D"])
+            .with_held(["12D"])
+            .with_note(13, "Exit")
+            .with_space_before([13])
+            .with_taken(["12A", "14B"])
+            .with_tier("legroom", 12..=13),
+    )
+}
+
+fn seat_map_legroom() -> SeatTier {
+    SeatTier::new("legroom", "Extra legroom")
+        .with_price("$24")
+        .with_tone(SeatTierTone::Accent)
+}
+
+fn seat_map_tables() -> Vec<SeatSection> {
+    ["Aurora", ""]
+        .into_iter()
+        .enumerate()
+        .map(|(table, label)| {
+            let seats = (0..4 + table).map(|seat| {
+                Some(
+                    Seat::new(format!("{table}-{}", seat + 1))
+                        .with_label((seat + 1).to_string())
+                        .with_status(if seat == 1 {
+                            SeatStatus::Taken
+                        } else {
+                            SeatStatus::Available
+                        }),
+                )
+            });
+
+            SeatSection::new(format!("table-{table}"), vec![SeatRow::new("", seats)])
+                .with_label(label)
+        })
+        .collect()
 }
 
 /// Event handlers need the Dioxus runtime, so this case renders inside a component.
@@ -977,6 +1020,111 @@ fn cases() -> Vec<(&'static str, Element)> {
         (
             "search-field-default",
             rsx! { SearchField { aria_label: "Search" } },
+        ),
+        (
+            "seat-map-arc-localized",
+            rsx! {
+                SeatMap {
+                    default_value: vec!["A2".to_string()],
+                    label: "Elige tus asientos",
+                    labels: SeatMapLabels {
+                        none: Some("Ningún asiento".to_string()),
+                        row_summary: Some("Fila {row}: {available} de {total} libres".to_string()),
+                        seat: Some("Asiento {seat}".to_string()),
+                        stage: Some("Escenario".to_string()),
+                        ..SeatMapLabels::default()
+                    },
+                    layout: SeatMapLayout::Arc,
+                    plan: "oooo\nooxxoo\n\noooWoooo",
+                    show_key: false,
+                    show_summary: false,
+                }
+            },
+        ),
+        (
+            "seat-map-cabin",
+            rsx! {
+                SeatMap {
+                    class: "extra",
+                    default_value: vec!["13A".to_string(), "12B".to_string(), "12A".to_string()],
+                    id: "flight",
+                    label: "Choose your seats",
+                    layout: SeatMapLayout::Cabin,
+                    max: 3,
+                    name: "seats",
+                    required: true,
+                    rows: seat_map_cabin(),
+                    tiers: vec![
+                        seat_map_legroom(),
+                        SeatTier::new("club", "Club").with_tone(SeatTierTone::Neutral),
+                    ],
+                }
+            },
+        ),
+        (
+            "seat-map-cabin-read-only",
+            rsx! {
+                SeatMap {
+                    label: "Flight 12",
+                    layout: SeatMapLayout::Cabin,
+                    read_only: true,
+                    rows: seat_map_cabin(),
+                    size: SeatMapSize::Lg,
+                    stage: "Front",
+                    tiers: vec![seat_map_legroom()],
+                }
+            },
+        ),
+        (
+            "seat-map-capacity",
+            rsx! {
+                SeatMap {
+                    capacity: SeatCapacity::new(80).with_held(8).with_taken(52),
+                    class: "extra",
+                    label: "Main hall",
+                    size: SeatMapSize::Sm,
+                }
+            },
+        ),
+        (
+            "seat-map-capacity-arc",
+            rsx! {
+                SeatMap {
+                    capacity: SeatCapacity::new(360).with_blocked(12).with_rows(9).with_taken(210),
+                    label: "Arena",
+                    layout: SeatMapLayout::Arc,
+                    stage: "",
+                }
+            },
+        ),
+        (
+            "seat-map-empty",
+            rsx! { SeatMap { label: "Seats", rows: Vec::new() } },
+        ),
+        (
+            "seat-map-plan",
+            rsx! {
+                SeatMap {
+                    disabled: true,
+                    form: "booking",
+                    label: "Theater seats",
+                    name: "seat",
+                    plan: "oox_oo\noo__ho\n\nVIP: o#Wo\n12: oo",
+                    stage: "Screen",
+                    value: vec!["VIP1".to_string()],
+                }
+            },
+        ),
+        (
+            "seat-map-tables",
+            rsx! {
+                SeatMap {
+                    default_value: vec!["1-3".to_string()],
+                    label: "Choose a place at a table",
+                    layout: SeatMapLayout::Tables,
+                    sections: seat_map_tables(),
+                }
+            },
         ),
         (
             "settings-row-blank-description-class",

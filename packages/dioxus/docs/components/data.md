@@ -643,8 +643,8 @@ from Lumen core: presets, the Figma and design-token JSON exports, and CSS impor
 
 ## WorldMap
 
-An interactive dotted or solid world map with highlighted countries, markers, country selection,
-zoom, and pan. Country data from Natural Earth is bundled and returned by
+An interactive dotted or solid world map with highlighted countries, markers, routes, country
+selection, zoom, and pan. Country data from Natural Earth is bundled and returned by
 `world_map_countries()`.
 
 | Prop                                            | Type                                 | Default    | Description                                        |
@@ -653,6 +653,8 @@ zoom, and pan. Country data from Natural Earth is bundled and returned by
 | `countries`                                     | `Vec<WorldMapCountry>`               | required   | Geometry, usually `world_map_countries().to_vec()` |
 | `highlighted_countries`                         | `Vec<String>`                        | `[]`       | Highlighted ids, case-insensitive                  |
 | `markers`                                       | `Vec<WorldMapMarker>`                | `[]`       | Points of interest                                 |
+| `routes`                                        | `Vec<WorldMapRoute>`                 | `[]`       | Lines between places, planned or done              |
+| `route_labels`                                  | `WorldMapRouteLabels`                | English    | Copy for the spoken route labels and their list    |
 | `variant`                                       | `WorldMapVariant`                    | `Dotted`   | `Dotted` or `Solid`                                |
 | `interactive` / `zoomable`                      | `bool`                               | `true`     | Selection and zoom                                 |
 | `animated`                                      | `bool`                               | `true`     | Entrance and marker motion                         |
@@ -668,9 +670,19 @@ rsx! {
         highlighted_countries: vec!["CO".to_string(), "BR".to_string()],
         label: "Offices",
         markers: vec![WorldMapMarker { id: "bog".into(), label: "Bogotá".into(), latitude: 4.7, longitude: -74.1 }],
+        routes: vec![
+            WorldMapRoute::new("CO", "BR").with_status(WorldMapRouteStatus::Done),
+            WorldMapRoute::new("CO", (38.7, -9.1, "Lisbon")),
+        ],
     }
 }
 ```
+
+A route joins two places. Each one is a country id, or a coordinate with an optional name:
+`(38.7, -9.1)` or `(38.7, -9.1, "Lisbon")`, latitude first. A planned route is dotted and a done one
+is solid, and screen readers get both as a list. `with_label` names a route, and its status is still
+added. Routes with an unknown country, a place outside the map, the same start and end, or a
+repeated id are dropped, and only the first 300 are read.
 
 Renderer notes: zoom and pan change the SVG `viewBox` instead of scrolling a scaled plot, so the
 buttons and the keyboard (`+`, `-`, `0`, and arrows on the focused viewport) work everywhere.
@@ -678,7 +690,8 @@ Ctrl or Cmd with the wheel zooms and dragging pans on the web and desktop; Dioxu
 neither wheel events nor hover, so it relies on the buttons and keys. Like lumen-react, the zoom
 buttons stay disabled until the map is mounted. `WorldMapEntrance::Assemble` needs
 `animated`, the `Dotted` variant, and a browser or webview, and also sends a ripple from each chosen
-country. With reduced motion the finished map shows right away.
+country. With reduced motion the finished map shows right away. Land gives way to a route through an
+SVG mask, which Dioxus Native doesn't support, so there the line is drawn over the land.
 
 ## ApprovalCard
 

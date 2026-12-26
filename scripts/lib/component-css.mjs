@@ -36,6 +36,9 @@ const attributeFamily = selector => {
 
   if (selector.includes('[data-slot="dot-field"]')) return ['dot-field']
 
+  // View transitions are drawn on the root, but only a theme toggle starts this one.
+  if (selector.includes('[data-ui-theme-dots]')) return ['theme-toggle']
+
   const customElement = /(?:^|\s|>)(?:lumen-)([a-z][\w-]*)/.exec(selector)
 
   return customElement ? [normalizeCssFamily(customElement[1])] : []
@@ -124,6 +127,8 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-dot-status-pulse') return 'dot-status'
 
+  if (header === '@keyframes ui-seat-map-held') return 'seat-map'
+
   if (header === '@keyframes ui-split-text-rise') return 'split-text'
 
   if (/^@keyframes ui-marquee-scroll(?:-rtl|-y)?$/u.test(header)) return 'marquee'
@@ -138,6 +143,8 @@ const keyframeFamily = header => {
 
   if (header === '@keyframes ui-theme-toggle-border-spin' || header === '@property --_ui-theme-toggle-border-angle')
     return 'theme-toggle'
+
+  if (header === '@keyframes ui-theme-dots' || header === '@property --_ui-theme-dots-radius') return 'theme-toggle'
 
   if (/^@keyframes ui-(?:aurora|path-draw|effect-depth)$/u.test(header)) return 'visual-effect'
 

@@ -86,6 +86,7 @@ export const lumenComponentNames = [
   'Input',
   'InputGroup',
   'InputOTP',
+  'SeatMap',
   'InstallCommand',
   'Item',
   'KanbanBoard',
@@ -387,6 +388,7 @@ export const lumenComponentBehavior = {
   Input: { astro: 'none', elements: 'registered-element', react: 'component' },
   InputGroup: { astro: 'none', elements: 'registered-element', react: 'component' },
   InputOTP: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
+  SeatMap: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   InstallCommand: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   Item: { astro: 'none', elements: 'registered-element', react: 'component' },
   KanbanBoard: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
@@ -720,6 +722,12 @@ export const lumenStylingContracts = {
     customProperties: ['--ui-dot-shape-size'],
     parts: ['dot-shape-text'],
     rootSlot: 'dot-shape',
+    stability: 'stable'
+  },
+  SeatMap: {
+    customProperties: ['--ui-seat-size'],
+    parts: ['seat-map-viewport', 'seat-map-plan', 'seat-map-key', 'seat-map-summary'],
+    rootSlot: 'seat-map',
     stability: 'stable'
   },
   DotStatus: {

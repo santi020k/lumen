@@ -213,6 +213,26 @@ it's decoration; `text` is already readable.
 <DotShape label="Star"><svg viewBox="0 0 24 24"><path d="…" /></svg></DotShape>
 ```
 
+## Theme changes
+
+`ThemeToggle` takes `transition`: `circle` (the default) shrinks the old page color toward the button,
+`dots` spreads the new theme from the button as a halftone, and `none` switches at once. React passes
+it to `useThemeToggle({ transition: 'dots' })`, and `lumen-theme-toggle` takes a `transition`
+attribute.
+
+```astro
+<ThemeToggle transition="dots" />
+```
+
+The dots use the View Transitions API and take about 0.8 seconds. The theme is saved and announced once,
+about a frame after the press, and presses are ignored until the dots settle. Browsers without the API,
+reduced motion, `data-ui-motion="reduce"` and forced colors switch the theme at once. The styles apply
+only while the root carries `data-ui-theme-dots`, so your own view transitions keep theirs. They live in
+the `lumen.components` layer, like the route motion presets, so unlayered `::view-transition-old(root)`
+or `::view-transition-new(root)` rules override them. An element with its own `view-transition-name`
+fades to the new theme by itself, above the dots. With granular React imports and a button of your own
+instead of `ThemeToggle`, import `@santi020k/lumen-react/styles/components/theme-toggle.css`.
+
 ## Pause motion
 
 Give a page that keeps moving for more than five seconds a way to stop. Place one `MotionToggle`

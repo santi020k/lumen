@@ -2379,6 +2379,123 @@ export const lumenRegistry = {
       dependencies: ['styles', 'runtime']
     },
     {
+      name: 'SeatMap',
+      type: 'component',
+      description:
+        'Picks seats or shows how full a place is: cinema rows, a theater arc, a plane or bus cabin, or round tables, drawn as dots over native checkboxes.',
+      category: 'Forms',
+      contract: {
+        imports: {
+          astro: "import { SeatMap } from '@santi020k/lumen-astro'",
+          react: "import { SeatMap } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro:
+            '<SeatMap label="Choose your seats" name="seats" layout="rows" plan={\'ooo xxoo\\nooo oooo\'} max={4} />',
+          react:
+            '<SeatMap label="Choose your seats" name="seats" plan={\'ooo xxoo\\nooo oooo\'} max={4} onValueChange={selected => setSeats(selected)} />',
+          elements:
+            '<lumen-seat-map label="Choose your seats" name="seats" max="4" plan="ooo xxoo&#10;ooo oooo"></lumen-seat-map>'
+        },
+        props: [
+          {
+            name: 'label',
+            type: 'string',
+            required: true
+          },
+          {
+            name: 'sections',
+            type: 'readonly LumenSeatSection[]'
+          },
+          {
+            name: 'rows',
+            type: 'readonly LumenSeatRow[]'
+          },
+          {
+            name: 'plan',
+            type: 'string'
+          },
+          {
+            name: 'capacity',
+            type: 'LumenSeatCapacityOptions'
+          },
+          {
+            name: 'layout',
+            type: "'rows' | 'arc' | 'cabin' | 'tables'",
+            default: "'rows'"
+          },
+          {
+            name: 'tiers',
+            type: 'readonly LumenSeatTier[]'
+          },
+          {
+            name: 'name',
+            type: 'string'
+          },
+          {
+            name: 'max',
+            type: 'number'
+          },
+          {
+            name: 'defaultValue',
+            type: 'readonly string[]'
+          },
+          {
+            name: 'readOnly',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'required',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'disabled',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'stage',
+            type: 'string | false'
+          },
+          {
+            name: 'showKey',
+            type: 'boolean',
+            default: 'true'
+          },
+          {
+            name: 'showSummary',
+            type: 'boolean',
+            default: 'true'
+          },
+          {
+            name: 'size',
+            type: "'sm' | 'md' | 'lg'",
+            default: "'md'"
+          },
+          {
+            name: 'labels',
+            type: 'Partial<LumenSeatMapLabels>'
+          }
+        ],
+        events: ['ui:seat-map-change'],
+        runtime:
+          'Mount the default export from @santi020k/lumen-astro/runtime once above the component. Seats are native checkboxes that submit under name without it; the runtime adds arrow keys, the maximum, the live summary and the ui:seat-map-change event with detail.selected. Check every seat again on the server before booking it.',
+        stylingParts: ['seat-map', 'seat-map-viewport', 'seat-map-plan', 'seat-map-key', 'seat-map-summary'],
+        tokens: ['ink', 'ink-soft', 'ink-muted', 'surface', 'line', 'brand', 'brand-solid', 'on-brand', 'accent']
+      },
+      files: [
+        'packages/core/src/seat-map.ts',
+        'packages/core/src/seat-map-controller.ts',
+        'packages/astro/components/SeatMap.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['styles', 'runtime']
+    },
+    {
       name: 'InstallCommand',
       type: 'component',
       description:
@@ -3129,6 +3246,46 @@ export const lumenRegistry = {
       type: 'component',
       description: 'Toggles the color theme.',
       category: 'Actions',
+      contract: {
+        imports: {
+          astro: "import { ThemeToggle } from '@santi020k/lumen-astro'",
+          react: "import { ThemeToggle, useThemeToggle } from '@santi020k/lumen-react'",
+          elements: "import { defineLumenElements } from '@santi020k/lumen-elements/define'"
+        },
+        usage: {
+          astro: '<ThemeToggle transition="dots" />',
+          react:
+            "const { isDark, toggleTheme } = useThemeToggle({ transition: 'dots' }); <ThemeToggle aria-pressed={isDark} onClick={toggleTheme} />",
+          elements: '<lumen-theme-toggle transition="dots"></lumen-theme-toggle>'
+        },
+        props: [
+          {
+            name: 'lightTheme',
+            type: 'string',
+            default: 'light'
+          },
+          {
+            name: 'darkTheme',
+            type: 'string',
+            default: 'dark'
+          },
+          {
+            name: 'storageKey',
+            type: 'string',
+            default: 'lumen-theme'
+          },
+          {
+            name: 'system',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'transition',
+            type: 'circle | dots | none',
+            default: 'circle'
+          }
+        ]
+      },
       files: ['packages/astro/components/ThemeToggle.astro', 'packages/astro/styles/lumen.css'],
       dependencies: ['styles']
     },

@@ -920,6 +920,81 @@ rsx! {
 Name it with a `Label`, `aria_label`, or `aria_labelledby`. Wrap it in an element with
 `role: "search"` or a `Form` when it filters or submits a whole page.
 
+## SeatMap
+
+A plan of seats to choose from: straight rows, an arc around a stage, a cabin with aisles, or round
+tables. With `read_only` or `capacity` it is a picture of how full a place is.
+
+```rust
+let mut seats = use_signal(Vec::<String>::new);
+let rows = create_seat_rows(
+    &SeatRowsOptions::new("ABC DEF", 12)
+        .with_note(6, "Exit")
+        .with_space_before([6])
+        .with_taken(["1A", "4C", "4D"])
+        .with_tier("legroom", 6..=6),
+);
+
+rsx! {
+    SeatMap {
+        label: "Choose up to 2 seats",
+        layout: SeatMapLayout::Cabin,
+        max: 2,
+        name: "seats",
+        on_value_change: move |change: SeatMapChange| seats.set(change.value),
+        rows,
+        tiers: vec![
+            SeatTier::new("legroom", "Extra legroom").with_price("$24").with_tone(SeatTierTone::Accent),
+        ],
+        value: seats(),
+    }
+    SeatMap { label: "Screen 2", layout: SeatMapLayout::Arc, plan: "ooooo\nooxxooo\nooooooooo" }
+    SeatMap { capacity: SeatCapacity::new(80).with_taken(52), label: "Main hall" }
+}
+```
+
+| Prop                       | Type                                  | Default  | Notes                                                                               |
+| -------------------------- | ------------------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `label`                    | `String`                              | required | Names the map and its scrolling plan.                                               |
+| `sections`                 | `Option<Vec<SeatSection>>`            | `None`   | Seats in sections, such as cabin classes or tables.                                 |
+| `rows`                     | `Option<Vec<SeatRow>>`                | `None`   | Seats of a map with one section.                                                    |
+| `plan`                     | `Option<String>`                      | `None`   | Seats drawn as text, one line per row.                                              |
+| `capacity`                 | `Option<SeatCapacity>`                | `None`   | A count without individual seats. Always read-only.                                 |
+| `layout`                   | `SeatMapLayout`                       | `Rows`   | `Rows`, `Arc`, `Cabin`, or `Tables`, with one table per section.                    |
+| `tiers`                    | `Vec<SeatTier>`                       | empty    | Kinds of seats with a name, a price and a tone.                                     |
+| `value` / `default_value`  | `Option<Vec<String>>` / `Vec<String>` | none     | Selected seat ids, controlled or uncontrolled.                                      |
+| `on_value_change`          | `Option<EventHandler<SeatMapChange>>` | `None`   | `value` in map order and `result` after every press, refused ones included.         |
+| `max`                      | `Option<usize>`                       | `None`   | The most seats to choose. With `1`, a new seat replaces the old one.                |
+| `name`, `form`             | `Option<String>`                      | `None`   | Each selected seat submits its id under `name`.                                     |
+| `required`                 | `bool`                                | `false`  | Asks for at least one seat before the form submits.                                 |
+| `disabled`, `read_only`    | `bool`                                | `false`  | Disables every seat, or shows the map without inputs.                               |
+| `stage`                    | `Option<String>`                      | `None`   | Text of the stage. `None` draws one in an arc only, and an empty string never does. |
+| `show_key`, `show_summary` | `Option<bool>`                        | shown    | A hidden summary is still announced.                                                |
+| `labels`                   | `SeatMapLabels`                       | English  | Localized copy. Keep the placeholders, such as `{count}`, `{seats}` and `{max}`.    |
+| `size`                     | `SeatMapSize`                         | `Md`     | `Sm`, `Md`, or `Lg`. The `--ui-seat-size` custom property overrides it.             |
+
+When several of `sections`, `rows`, `plan` and `capacity` are set, the first one in that order wins.
+A map draws at most 2,000 seats, with 80 places in a row and 100 tiers, and leaves out the rest.
+
+In a plan, `o` is a free seat, `x` a taken one, `h` a held one, `#` a blocked one and `W` a wheelchair
+place. Anything else is a gap, an empty line is a walkway, and `VIP: ooo` names its row. Rows without
+a name get letters, and an id is the row and the number of the seat, such as `B3`. A row whose name
+ends in a digit adds a hyphen, such as `12-3`. `SeatPlanOptions` adds a prefix or tiers for
+`parse_seat_plan`, and `suggest_seats` finds neighboring free seats for a group.
+
+Each seat is a native checkbox, so a server-rendered map submits with its form without script. The map
+is one tab stop. The arrow keys follow the drawn plan across aisles and past seats that aren't free,
+Home and End go to the ends of the row, and Space chooses the seat. When the focused seat becomes
+taken, the closest free seat gets the focus, or the plan when none is left. A form reset returns to
+`default_value` without calling `on_value_change`.
+
+Deviations on Dioxus Native: Blitz can't uncheck a native checkbox, move the focus or report it. There
+each seat is an ARIA checkbox button with a hidden input for its form, the focus stays on the first
+free seat, and the arrow keys move a drawn ring to the seat that Space or Enter chooses. `required`
+isn't checked before a form submits, a form reset keeps the selection, and a wide plan starts at its
+left edge and doesn't scroll to the ring. A read-only plan scrolls instead of shrinking to fit, and
+the neutral tone is a thin solid ring instead of a dashed one.
+
 ## Segmented
 
 A compact single-choice control drawn as a segmented button.

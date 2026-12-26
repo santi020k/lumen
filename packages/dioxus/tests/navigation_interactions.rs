@@ -778,6 +778,159 @@ fn site_header_panel_runs_no_sheet_script() {
     assert_eq!(app.attributes("header", "data-state"), some(&["open"]));
 }
 
+thread_local! {
+    /// The scripts the theme toggles on this test thread ran, with what each one was sent.
+    static THEME_SENT: RefCell<Vec<(String, serde_json::Value)>> = const { RefCell::new(Vec::new()) };
+    /// The themes the toggles on this test thread asked for, in order.
+    static THEME_CHANGES: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+/// The theme dots script in a browser that answers with `answer`, or never when it is `None`.
+struct ThemeDotsEvaluator {
+    script: String,
+    answer: Option<bool>,
+}
+
+impl Evaluator for ThemeDotsEvaluator {
+    fn send(&self, value: serde_json::Value) -> Result<(), EvalError> {
+        THEME_SENT.with(|sent| sent.borrow_mut().push((self.script.clone(), value)));
+        Ok(())
+    }
+
+    fn poll_recv(&mut self, _: &mut Context<'_>) -> Poll<Result<serde_json::Value, EvalError>> {
+        Poll::Pending
+    }
+
+    fn poll_join(&mut self, _: &mut Context<'_>) -> Poll<Result<serde_json::Value, EvalError>> {
+        self.answer.map_or(Poll::Pending, |answer| {
+            Poll::Ready(Ok(serde_json::Value::Bool(answer)))
+        })
+    }
+}
+
+/// A document whose scripts answer in order; later scripts are unsupported, like Dioxus Native.
+struct ThemeDocument {
+    owner: Owner<UnsyncStorage>,
+    answers: RefCell<VecDeque<Option<bool>>>,
+}
+
+impl Document for ThemeDocument {
+    fn eval(&self, script: String) -> Eval {
+        let evaluator: Box<dyn Evaluator> = match self.answers.borrow_mut().pop_front() {
+            Some(answer) => Box::new(ThemeDotsEvaluator { script, answer }),
+            None => Box::new(Unsupported),
+        };
+
+        Eval::new(self.owner.insert(evaluator))
+    }
+}
+
+fn provide_theme_document(answers: &'static [Option<bool>]) {
+    use_context_provider(|| {
+        Rc::new(ThemeDocument {
+            owner: UnsyncStorage::owner(),
+            answers: RefCell::new(answers.iter().copied().collect()),
+        }) as Rc<dyn Document>
+    });
+}
+
+fn record_theme(next: String) {
+    THEME_CHANGES.with(|changes| changes.borrow_mut().push(next));
+}
+
+fn theme_changes() -> Vec<String> {
+    THEME_CHANGES.with(|changes| changes.borrow().clone())
+}
+
+fn clear_theme_records() {
+    THEME_SENT.with(|sent| sent.borrow_mut().clear());
+    THEME_CHANGES.with(|changes| changes.borrow_mut().clear());
+}
+
+#[test]
+fn theme_toggle_switches_at_once_without_a_transition() {
+    fn app() -> Element {
+        provide_theme_document(&[None]);
+
+        rsx! { ThemeToggle { on_value_change: record_theme } }
+    }
+
+    clear_theme_records();
+    let mut app = Harness::new(app);
+    assert_eq!(
+        app.attributes("button", "data-ui-theme-dots-origin"),
+        vec![None]
+    );
+    app.click(0);
+    assert_eq!(app.attributes("button", "aria-pressed"), some(&["true"]));
+    assert_eq!(theme_changes(), ["dark"]);
+    assert!(THEME_SENT.with(|sent| sent.borrow().is_empty()));
+}
+
+#[test]
+fn theme_toggle_dots_switch_the_theme_when_their_script_answers() {
+    fn app() -> Element {
+        // The browser is ready, then ignores a press, then has no scripts at all.
+        provide_theme_document(&[Some(true), Some(false)]);
+
+        rsx! {
+            ThemeToggle { transition: ThemeToggleTransition::Dots, on_value_change: record_theme }
+        }
+    }
+
+    clear_theme_records();
+    let mut app = Harness::new(app);
+    let origin = app.attributes("button", "data-ui-theme-dots-origin")[0]
+        .clone()
+        .expect("the button marks where the dots start");
+
+    app.click(0);
+    assert_eq!(app.attributes("button", "aria-pressed"), some(&["true"]));
+    assert_eq!(theme_changes(), ["dark"]);
+    // The marker travels through the eval channel, never inside the script.
+    THEME_SENT.with(|sent| {
+        let sent = sent.borrow();
+        assert_eq!(sent.len(), 1);
+        assert!(!sent[0].0.contains(&origin));
+        assert_eq!(sent[0].1, serde_json::json!(origin));
+    });
+
+    app.click(0);
+    assert_eq!(app.attributes("button", "aria-pressed"), some(&["true"]));
+    assert_eq!(theme_changes(), ["dark"]);
+
+    app.click(0);
+    assert_eq!(app.attributes("button", "aria-pressed"), some(&["false"]));
+    assert_eq!(theme_changes(), ["dark", "light"]);
+}
+
+#[test]
+fn theme_toggle_dots_change_the_theme_once_when_the_press_removes_the_toggle() {
+    fn app() -> Element {
+        provide_theme_document(&[None]);
+        let mut shown = use_signal(|| true);
+
+        rsx! {
+            button { onclick: move |_| shown.set(false), "Close menu" }
+            if shown() {
+                ThemeToggle { transition: ThemeToggleTransition::Dots, on_value_change: record_theme }
+            }
+        }
+    }
+
+    clear_theme_records();
+    let mut app = Harness::new(app);
+
+    // A second press while the browser prepares the dots is ignored.
+    app.click(1);
+    app.click(1);
+    assert_eq!(theme_changes(), Vec::<String>::new());
+    assert_eq!(THEME_SENT.with(|sent| sent.borrow().len()), 1);
+
+    app.click(0);
+    assert_eq!(theme_changes(), ["dark"]);
+}
+
 #[test]
 fn theme_and_language_toggles_cycle() {
     fn app() -> Element {

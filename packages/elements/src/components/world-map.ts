@@ -1,4 +1,13 @@
-import { createLumenIconElement, type LumenIconData } from '@santi020k/lumen-core'
+import {
+  createLumenIconElement,
+  type LumenIconData,
+  type LumenResolvedWorldMapRoute,
+  type LumenWorldMapPlace,
+  type LumenWorldMapRoute,
+  lumenWorldMapRouteStatuses,
+  resolveLumenWorldMapRouteLabels,
+  resolveLumenWorldMapRoutes
+} from '@santi020k/lumen-core'
 import { Minus, Plus } from '@santi020k/lumen-core/component-icons'
 import {
   createLumenWorldMapSelectDetail,
@@ -32,6 +41,8 @@ export const lumenWorldMapElementConfig = {
     'labels',
     'list-label',
     'markers',
+    'route-labels',
+    'routes',
     'selected-country',
     'variant',
     'zoomable',
@@ -58,6 +69,33 @@ const parseLabels = (value: unknown): Readonly<Record<string, string>> => {
   return Object.fromEntries(
     Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string')
   )
+}
+
+const isOptionalText = (value: unknown): boolean => value === undefined || typeof value === 'string'
+
+const isPlace = (value: unknown): value is LumenWorldMapPlace => {
+  if (typeof value === 'string') return true
+
+  return (
+    isRecord(value) &&
+    typeof value.latitude === 'number' &&
+    typeof value.longitude === 'number' &&
+    isOptionalText(value.label)
+  )
+}
+
+const isRoute = (value: unknown): value is LumenWorldMapRoute =>
+  isRecord(value) &&
+  isPlace(value.from) &&
+  isPlace(value.to) &&
+  isOptionalText(value.id) &&
+  isOptionalText(value.label) &&
+  (value.status === undefined || lumenWorldMapRouteStatuses.some(status => status === value.status))
+
+const parseRoutes = (value: unknown): readonly LumenWorldMapRoute[] => {
+  const candidates: readonly unknown[] = Array.isArray(value) ? value : []
+
+  return candidates.filter(isRoute)
 }
 
 const svgNode = <K extends keyof SVGElementTagNameMap>(
@@ -113,6 +151,8 @@ export class LumenWorldMapElement extends LumenElement {
   private countryData: readonly LumenWorldMapCountryGeometry[] | undefined
   private highlightedData: readonly string[] | undefined
   private markerData: readonly LumenWorldMapMarker[] | undefined
+  private routeData: readonly LumenWorldMapRoute[] | undefined
+  private routeParts: readonly Element[] = []
   private labelData: Readonly<Record<string, string>> | undefined
   private abortController: AbortController | undefined
   private stopDots: (() => void) | undefined
@@ -125,7 +165,7 @@ export class LumenWorldMapElement extends LumenElement {
   set countries(value: readonly LumenWorldMapCountryGeometry[]) {
     this.countryData = normalizeLumenWorldMapCountries(value)
 
-    this.render()
+    this.updateCountries()
   }
 
   get highlightedCountries(): readonly string[] {
@@ -148,7 +188,17 @@ export class LumenWorldMapElement extends LumenElement {
   set markers(value: readonly LumenWorldMapMarker[]) {
     this.markerData = value
 
-    this.render()
+    this.updateMarkers()
+  }
+
+  get routes(): readonly LumenWorldMapRoute[] {
+    return parseRoutes(this.routeData ?? readJson(this.getAttribute('routes')))
+  }
+
+  set routes(value: readonly LumenWorldMapRoute[]) {
+    this.routeData = value
+
+    this.updateRoutes()
   }
 
   get labels(): Readonly<Record<string, string>> {
@@ -188,21 +238,165 @@ export class LumenWorldMapElement extends LumenElement {
   override attributeChangedCallback(name: string): void {
     super.attributeChangedCallback()
 
-    if (name === 'countries') this.countryData = undefined
-
     if (name === 'highlighted-countries') this.highlightedData = undefined
-
-    if (name === 'markers') this.markerData = undefined
 
     if (name === 'labels') this.labelData = undefined
 
-    if (name === 'selected-country') {
-      this.updateSelection()
+    if (!this.updateAttribute(name)) this.render()
+  }
+
+  /** Updates only the parts an attribute fills, or returns false when the whole map depends on it. */
+  private updateAttribute(name: string): boolean {
+    switch (name) {
+      case 'countries':
+        this.countryData = undefined
+
+        this.updateCountries()
+
+        return true
+
+      case 'markers':
+        this.markerData = undefined
+
+        this.updateMarkers()
+
+        return true
+
+      case 'routes':
+        this.routeData = undefined
+
+        this.updateRoutes()
+
+        return true
+
+      case 'route-labels':
+        this.updateRoutes()
+
+        return true
+
+      case 'selected-country':
+        this.updateSelection()
+
+        return true
+
+      default:
+        return false
+    }
+  }
+
+  /** Swaps the country shapes and choices inside the rendered map, so its zoom, scroll and focus stay. */
+  private updateCountries(): void {
+    if (!this.isConnected) return
+
+    const group = this.querySelector('.ui-world-map__countries')
+    const select = this.querySelector<HTMLSelectElement>('.ui-world-map__select')
+
+    // The first countries a map receives decide its initial view.
+    if (!group?.hasChildNodes()) {
+      this.render()
 
       return
     }
 
-    this.render()
+    group.replaceChildren(...this.countries.map(country => this.countryPath(country)))
+
+    this.querySelector('.ui-world-map__highlights')?.replaceWith(this.highlightList())
+
+    if (select) this.fillChooser(select)
+
+    const fit = this.querySelector<HTMLButtonElement>('[data-ui-world-map-zoom="fit"]')
+
+    if (fit) fit.disabled = !group.querySelector('.ui-world-map__country--highlighted')
+
+    this.updateRoutes()
+
+    this.updateSelection()
+
+    this.restartDots()
+  }
+
+  /** Swaps the lines, the room they leave in the land, and their spoken list. */
+  private updateRoutes(): void {
+    for (const part of this.routeParts) part.remove()
+
+    this.routeParts = []
+
+    const countries = this.querySelector('.ui-world-map__countries')
+    const markerList = this.querySelector('[aria-label="Map markers"]')
+
+    if (!countries || !markerList) return
+
+    countries.removeAttribute('mask')
+
+    const labels = resolveLumenWorldMapRouteLabels(readJson(this.getAttribute('route-labels')))
+    const routes = resolveLumenWorldMapRoutes(this.routeData ?? readJson(this.getAttribute('routes')), this.countries, {
+      countryLabels: this.labels,
+      labels
+    })
+
+    if (routes.length === 0) return
+
+    const room = this.routeRoom(routes)
+    const lines = this.routeLines(routes)
+    const list = this.ownerDocument.createElement('ul')
+
+    list.className = 'ui-sr-only'
+
+    list.ariaLabel = labels.list
+
+    for (const route of routes) {
+      const item = this.ownerDocument.createElement('li')
+
+      item.textContent = route.label
+
+      list.append(item)
+    }
+
+    countries.setAttribute('mask', `url(#${room.id})`)
+
+    countries.before(room)
+
+    countries.after(lines)
+
+    markerList.after(list)
+
+    this.routeParts = [room, lines, list]
+  }
+
+  private routeRoom(routes: readonly LumenResolvedWorldMapRoute[]): SVGMaskElement {
+    const room = svgNode(this.ownerDocument, 'mask', { id: `${this.instanceId}-route-room` })
+
+    room.append(svgNode(this.ownerDocument, 'rect', { fill: 'white', height: '400', width: '1000' }))
+
+    for (const route of routes) {
+      room.append(svgNode(this.ownerDocument, 'path', { class: 'ui-world-map__route-room', d: route.path }))
+    }
+
+    return room
+  }
+
+  private routeLines(routes: readonly LumenResolvedWorldMapRoute[]): SVGGElement {
+    const lines = svgNode(this.ownerDocument, 'g', { 'aria-hidden': 'true', class: 'ui-world-map__routes' })
+
+    for (const route of routes) {
+      lines.append(
+        svgNode(this.ownerDocument, 'path', {
+          class: 'ui-world-map__route',
+          d: route.path,
+          'data-status': route.status,
+          'data-ui-world-map-route': route.id
+        })
+      )
+    }
+
+    return lines
+  }
+
+  private restartDots(): void {
+    this.stopDots?.()
+
+    this.stopDots =
+      this.getAttribute('animated') === 'assemble' ? startLumenDots(this, 'bindLumenWorldMapDots') : undefined
   }
 
   private updateSelection(): void {
@@ -243,6 +437,8 @@ export class LumenWorldMapElement extends LumenElement {
 
     this.stopDots?.()
 
+    this.stopDots = undefined
+
     this.dataset.slot = 'world-map'
 
     this.dataset.interactive = String(this.getAttribute('interactive') !== 'false')
@@ -280,11 +476,18 @@ export class LumenWorldMapElement extends LumenElement {
 
     for (const country of this.countries) group.append(this.countryPath(country))
 
-    plot.append(group)
+    plot.append(
+      group,
+      svgNode(this.ownerDocument, 'g', { 'aria-hidden': 'true', class: 'ui-world-map__markers' }),
+      svgNode(this.ownerDocument, 'path', { 'aria-hidden': 'true', class: 'ui-world-map__selection', d: '' })
+    )
 
-    const markerList = this.appendMarkers(plot)
+    // The list is placed outside the role=img subtree, whose descendants are presentational.
+    const markerList = this.ownerDocument.createElement('ul')
 
-    plot.append(svgNode(this.ownerDocument, 'path', { 'aria-hidden': 'true', class: 'ui-world-map__selection', d: '' }))
+    markerList.className = 'ui-sr-only'
+
+    markerList.ariaLabel = 'Map markers'
 
     const inspection = this.createPart('span', 'inspection')
 
@@ -293,6 +496,10 @@ export class LumenWorldMapElement extends LumenElement {
     frame.append(viewport, inspection, markerList)
 
     this.replaceChildren(frame, this.highlightList())
+
+    this.updateMarkers()
+
+    this.updateRoutes()
 
     this.bindPointer(group, inspection)
 
@@ -304,7 +511,7 @@ export class LumenWorldMapElement extends LumenElement {
 
     this.updateSelection()
 
-    if (animated === 'assemble') this.stopDots = startLumenDots(this, 'bindLumenWorldMapDots')
+    this.restartDots()
   }
 
   private get zoomText() {
@@ -416,13 +623,15 @@ export class LumenWorldMapElement extends LumenElement {
     return list
   }
 
-  private appendMarkers(plot: SVGSVGElement): HTMLUListElement {
-    const group = svgNode(this.ownerDocument, 'g', { 'aria-hidden': 'true', class: 'ui-world-map__markers' })
-    const list = this.ownerDocument.createElement('ul')
+  private updateMarkers(): void {
+    const group = this.querySelector('.ui-world-map__markers')
+    const list = this.querySelector('[aria-label="Map markers"]')
 
-    list.className = 'ui-sr-only'
+    if (!group || !list) return
 
-    list.ariaLabel = 'Map markers'
+    group.replaceChildren()
+
+    list.replaceChildren()
 
     for (const marker of this.markers) {
       const { x, y } = projectLumenWorldMapCoordinate(marker.longitude, marker.latitude)
@@ -445,11 +654,6 @@ export class LumenWorldMapElement extends LumenElement {
 
       list.append(item)
     }
-
-    plot.append(group)
-
-    // The list is placed outside the role=img subtree, whose descendants are presentational.
-    return list
   }
 
   private bindPointer(group: SVGGElement, inspection: HTMLSpanElement): void {
@@ -492,29 +696,18 @@ export class LumenWorldMapElement extends LumenElement {
     )
   }
 
-  private appendChooser(): void {
-    const signal = this.abortController?.signal
+  private get listLabel(): string {
+    return this.getAttribute('list-label') ?? 'Choose a country'
+  }
 
-    if (!signal) return
-
-    const label = this.ownerDocument.createElement('label')
-    const text = this.ownerDocument.createElement('span')
-    const select = this.ownerDocument.createElement('select')
-    const listLabel = this.getAttribute('list-label') ?? 'Choose a country'
-
-    label.className = 'ui-world-map__select-label'
-
-    select.className = 'ui-select ui-world-map__select'
-
-    text.textContent = listLabel
-
+  private fillChooser(select: HTMLSelectElement): void {
     const placeholder = this.ownerDocument.createElement('option')
 
     placeholder.value = ''
 
-    placeholder.textContent = listLabel
+    placeholder.textContent = this.listLabel
 
-    select.append(placeholder)
+    select.replaceChildren(placeholder)
 
     for (const country of this.countries) {
       const option = this.ownerDocument.createElement('option')
@@ -527,6 +720,24 @@ export class LumenWorldMapElement extends LumenElement {
     }
 
     select.value = this.selectedCountry
+  }
+
+  private appendChooser(): void {
+    const signal = this.abortController?.signal
+
+    if (!signal) return
+
+    const label = this.ownerDocument.createElement('label')
+    const text = this.ownerDocument.createElement('span')
+    const select = this.ownerDocument.createElement('select')
+
+    label.className = 'ui-world-map__select-label'
+
+    select.className = 'ui-select ui-world-map__select'
+
+    text.textContent = this.listLabel
+
+    this.fillChooser(select)
 
     select.addEventListener(
       'change',

@@ -745,6 +745,66 @@ export {
   syncLumenSearchDialogTrigger
 } from './search-dialog.js'
 export {
+  countLumenSeats,
+  createLumenSeatCapacity,
+  createLumenSeatMapView,
+  createLumenSeatRows,
+  describeLumenSeat,
+  describeLumenSeatRow,
+  describeLumenSeatSelection,
+  findClosestLumenSeat,
+  type LumenNormalizedSeat,
+  type LumenNormalizedSeatRow,
+  type LumenNormalizedSeatSection,
+  type LumenSeat,
+  type LumenSeatCapacityOptions,
+  type LumenSeatCounts,
+  type LumenSeatDirection,
+  type LumenSeatMapGeometry,
+  type LumenSeatMapInput,
+  type LumenSeatMapLabels,
+  type LumenSeatMapLayout,
+  type LumenSeatMapView,
+  type LumenSeatMapViewGroup,
+  type LumenSeatMapViewKeyItem,
+  type LumenSeatMapViewMark,
+  type LumenSeatMapViewOptions,
+  type LumenSeatMapViewSeat,
+  type LumenSeatMapViewTone,
+  type LumenSeatMark,
+  type LumenSeatPlanOptions,
+  type LumenSeatPosition,
+  type LumenSeatRow,
+  type LumenSeatRowMark,
+  type LumenSeatRowsOptions,
+  type LumenSeatSection,
+  type LumenSeatStatus,
+  type LumenSeatTablePosition,
+  type LumenSeatTier,
+  type LumenSeatTierRange,
+  type LumenSeatToggle,
+  type LumenSeatToggleResult,
+  layoutLumenSeatMap,
+  lumenSeatMapLabels,
+  lumenSeatMapLayouts,
+  lumenSeatMapLimits,
+  lumenSeatStatuses,
+  moveLumenSeat,
+  normalizeLumenSeatMapLayout,
+  normalizeLumenSeatMax,
+  normalizeLumenSeatSections,
+  normalizeLumenSeatStatus,
+  parseLumenSeatPlan,
+  resolveLumenSeatMapLabels,
+  suggestLumenSeats,
+  toggleLumenSeat
+} from './seat-map.js'
+export {
+  bindLumenSeatMap,
+  type LumenSeatMapChangeDetail,
+  lumenSeatMapChangeEvent
+} from './seat-map-controller.js'
+export {
   createLumenSecretValueController,
   createLumenSecretValueMask,
   getLumenSecretValueCopyLabel,
@@ -1094,6 +1154,12 @@ export {
   restoreLumenStoredTheme
 } from './theme-toggle.js'
 export {
+  type LumenThemeTransition,
+  lumenThemeTransitions,
+  normalizeLumenThemeTransition,
+  runLumenThemeDots
+} from './theme-transition.js'
+export {
   createLumenTimerController,
   createLumenTimerFormatter,
   createLumenTimerTicker,
@@ -1193,3 +1259,19 @@ export {
   projectLumenWorldMapCoordinate,
   resolveLumenWorldMapCountryLabel
 } from './world-map.js'
+export {
+  getLumenWorldMapRouteNearest,
+  getLumenWorldMapRoutePoint,
+  type LumenResolvedWorldMapRoute,
+  type LumenWorldMapPlace,
+  type LumenWorldMapRoute,
+  type LumenWorldMapRouteCurve,
+  type LumenWorldMapRouteLabels,
+  type LumenWorldMapRouteNearest,
+  type LumenWorldMapRouteOptions,
+  type LumenWorldMapRouteStatus,
+  lumenWorldMapRouteLabels,
+  lumenWorldMapRouteStatuses,
+  resolveLumenWorldMapRouteLabels,
+  resolveLumenWorldMapRoutes
+} from './world-map-routes.js'

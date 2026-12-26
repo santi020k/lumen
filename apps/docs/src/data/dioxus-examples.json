@@ -296,7 +296,7 @@
     "group": "data"
   },
   "WorldMap": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        WorldMap {\n            entrance: WorldMapEntrance::Assemble,\n            countries: world_map_countries().to_vec(),\n            highlighted_countries: vec![\"CO\".to_string(), \"BR\".to_string()],\n            label: \"Offices\",\n            markers: vec![WorldMapMarker { id: \"bog\".into(), label: \"Bogotá\".into(), latitude: 4.7, longitude: -74.1 }],\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        WorldMap {\n            entrance: WorldMapEntrance::Assemble,\n            countries: world_map_countries().to_vec(),\n            highlighted_countries: vec![\"CO\".to_string(), \"BR\".to_string()],\n            label: \"Offices\",\n            markers: vec![WorldMapMarker { id: \"bog\".into(), label: \"Bogotá\".into(), latitude: 4.7, longitude: -74.1 }],\n            routes: vec![\n                WorldMapRoute::new(\"CO\", \"BR\").with_status(WorldMapRouteStatus::Done),\n                WorldMapRoute::new(\"CO\", (38.7, -9.1, \"Lisbon\")),\n            ],\n        }\n    }\n}",
     "group": "data"
   },
   "ApprovalCard": {
@@ -497,6 +497,10 @@
   },
   "SearchField": {
     "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut query = use_signal(String::new);\n\n    rsx! {\n        SearchField {\n            aria_label: \"Search the docs\",\n            oninput: move |event: FormEvent| query.set(event.value()),\n            placeholder: \"Search\",\n            value: \"{query}\",\n        }\n    }\n}",
+    "group": "inputs"
+  },
+  "SeatMap": {
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut seats = use_signal(Vec::<String>::new);\n    let rows = create_seat_rows(\n        &SeatRowsOptions::new(\"ABC DEF\", 12)\n            .with_note(6, \"Exit\")\n            .with_space_before([6])\n            .with_taken([\"1A\", \"4C\", \"4D\"])\n            .with_tier(\"legroom\", 6..=6),\n    );\n\n    rsx! {\n        SeatMap {\n            label: \"Choose up to 2 seats\",\n            layout: SeatMapLayout::Cabin,\n            max: 2,\n            name: \"seats\",\n            on_value_change: move |change: SeatMapChange| seats.set(change.value),\n            rows,\n            tiers: vec![\n                SeatTier::new(\"legroom\", \"Extra legroom\").with_price(\"$24\").with_tone(SeatTierTone::Accent),\n            ],\n            value: seats(),\n        }\n        SeatMap { label: \"Screen 2\", layout: SeatMapLayout::Arc, plan: \"ooooo\\nooxxooo\\nooooooooo\" }\n        SeatMap { capacity: SeatCapacity::new(80).with_taken(52), label: \"Main hall\" }\n    }\n}",
     "group": "inputs"
   },
   "Segmented": {

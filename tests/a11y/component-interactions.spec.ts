@@ -1129,6 +1129,53 @@ behaviorTest(['InputOTP'], 'InputOTP synchronizes typed digits with its visual s
   await expect(input).toHaveJSProperty('selectionStart', 2)
 })
 
+behaviorTest(['SeatMap'], 'SeatMap moves by the drawn plan and refuses seats past the maximum', async ({ page }) => {
+  await openPreview(page, 'seat-map')
+
+  // The variants on this page show more maps.
+  const root = page.locator('.component-doc-preview [data-ui-seat-map]').first()
+  const seat = (id: string) => root.locator(`input[value="${id}"]`)
+  const summary = root.locator('[data-slot="seat-map-summary"]')
+
+  await expect(root.getByRole('checkbox', { name: 'Seat 1', exact: true }).first()).toHaveValue('A1')
+  await expect(root.locator('input[tabindex="0"]')).toHaveCount(1)
+  await expect(summary).toHaveText('No seats selected')
+
+  await seat('A1').focus()
+  await seat('A1').press('ArrowUp')
+  await expect(seat('A1')).toBeFocused()
+  await seat('A1').press('ArrowRight')
+  await expect(seat('A2')).toBeFocused()
+  await seat('A2').press('ArrowDown')
+  await expect(seat('B2')).toBeFocused()
+  // B3 is taken, so it is skipped.
+  await expect(seat('B3')).toBeDisabled()
+  await seat('B2').press('ArrowRight')
+  await expect(seat('B4')).toBeFocused()
+  await seat('B4').press('End')
+  await expect(seat('B12')).toBeFocused()
+  await seat('B12').press('Home')
+  await expect(seat('B1')).toBeFocused()
+
+  for (const id of ['B1', 'B2', 'B4', 'B5']) {
+    await expect(seat(id)).toBeFocused()
+    await seat(id).press('Space')
+    await expect(seat(id)).toBeChecked()
+    await seat(id).press('ArrowRight')
+  }
+
+  await expect(summary).toHaveText('4 selected: B1, B2, B4, B5')
+  await seat('B6').press('Space')
+  await expect(seat('B6')).not.toBeChecked()
+  await expect(seat('B6')).toBeFocused()
+  await expect(summary).toHaveText('You can choose up to 4')
+  await expect(root.locator('input:checked')).toHaveCount(4)
+
+  await seat('B5').press('Space')
+  await expect(summary).toHaveText('3 selected: B1, B2, B4')
+  await expect(root.locator('input[tabindex="0"]')).toHaveCount(1)
+})
+
 behaviorTest(['DataTable'], 'DataTable sorts records and reports row selection', async ({ page }) => {
   await openPreview(page, 'data-table')
 

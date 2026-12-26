@@ -1,0 +1,17 @@
+---
+import { SeatMap } from '@santi020k/lumen-astro'
+
+const plan = [
+  'ooo oooooo ooo',
+  'oox oooxxo ooo',
+  'ooo oxxxxo hho',
+  'oxx oooxxo ooo',
+  '',
+  'ooo oooooo ooo',
+  'xxo xxooxx oox',
+  'ooo oohhoo ooo',
+  'ww   oooo   ww'
+].join('\n')
+---
+
+<SeatMap label="Choose your seats" max={4} name="seats" plan={plan} stage="Screen" />
