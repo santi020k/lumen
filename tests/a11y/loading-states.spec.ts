@@ -39,3 +39,41 @@ for (const viewport of [
       .toBe(0)
   })
 }
+
+test('dotted Skeletons keep their grid separate from motion and revealed content', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/docs/components/skeleton')
+  const preview = page.locator('.component-doc-variant-preview')
+  const dots = preview.locator('.ui-skeleton--dots')
+  const block = dots.first()
+
+  await expect(dots).toHaveCount(4)
+  await expect(preview.getByRole('status')).toHaveCount(1)
+  await expect(preview.locator('.ui-skeleton--dots[aria-hidden="true"]')).toHaveCount(4)
+  await expect(block).toHaveCSS('animation-name', 'ui-shimmer')
+  await expect(preview.locator('.ui-skeleton--circle')).toHaveCSS('animation-name', 'ui-skeleton-pulse')
+  await expect(preview.locator('.ui-skeleton--static')).toHaveCSS('animation-name', 'none')
+
+  for (const dot of await dots.all()) {
+    await expect(dot).toHaveCSS('mask-image', /radial-gradient/u)
+    await expect(dot).not.toHaveAttribute('pattern', /./u)
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(block).toHaveCSS('animation-name', 'none')
+  await expect(block).toHaveCSS('mask-image', /radial-gradient/u)
+
+  // Simulate the same wrapper changing from loading to loaded without remounting.
+  await block.evaluate(element => {
+    element.dataset.state = 'loading'
+    element.textContent = 'Article'
+  })
+  await expect(block).toHaveCSS('mask-image', 'none')
+  expect(await block.evaluate(element => getComputedStyle(element, '::before').maskImage)).toContain('radial-gradient')
+
+  await block.evaluate(element => {
+    element.dataset.state = 'loaded'
+  })
+  await expect(block).toHaveCSS('mask-image', 'none')
+  expect(await block.evaluate(element => getComputedStyle(element, '::before').visibility)).toBe('hidden')
+})

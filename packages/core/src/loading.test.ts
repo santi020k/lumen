@@ -4,6 +4,7 @@ import {
   normalizeLumenProgress,
   resolveLumenLoadingSemantics,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonPattern,
   resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
   resolveLumenSkeletonSize,
@@ -42,6 +43,9 @@ describe('Skeleton options', () => {
     expect(resolveLumenSkeletonShape(undefined)).toBe('rectangle')
     expect(resolveLumenSkeletonShape('triangle')).toBe('rectangle')
     expect(resolveLumenSkeletonShape('circle')).toBe('circle')
+    expect(resolveLumenSkeletonPattern(undefined)).toBe('solid')
+    expect(resolveLumenSkeletonPattern('stripes')).toBe('solid')
+    expect(resolveLumenSkeletonPattern('dots')).toBe('dots')
     expect(resolveLumenSkeletonAnimation(undefined)).toBe('shimmer')
     expect(resolveLumenSkeletonAnimation('spin')).toBe('shimmer')
     expect(resolveLumenSkeletonAnimation('none')).toBe('none')

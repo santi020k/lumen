@@ -244,6 +244,7 @@ export default ({ h, L }) => {
       width: 48
     }),
     'skeleton-default': h(L.Skeleton),
+    'skeleton-dots': h(L.Skeleton, { animation: 'pulse', loaded: false, pattern: 'dots', shape: 'text' }, 'Ada'),
     'skeleton-text-pulse': h(L.Skeleton, {
       animation: 'pulse',
       className: 'extra',

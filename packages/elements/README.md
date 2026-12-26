@@ -845,7 +845,9 @@ uncanceled form resets clear generated errors while preserving explicit applicat
 `lumen-skeleton` and `lumen-spinner` are decorative (`aria-hidden="true"`) until they have an
 `aria-label` or `aria-labelledby`, then they become `role="status"`; explicit `aria-hidden` and
 `role` values are kept. `lumen-skeleton` and `lumen-progress` render as blocks. Skeleton
-`shape`, `width`, `height`, and `animation` attributes update and reset when changed or removed.
+`shape`, `pattern`, `width`, `height`, and `animation` attributes update and reset when changed or removed.
+Use `<lumen-skeleton pattern="dots"></lumen-skeleton>` for a dotted fill. Removing the attribute
+restores the solid fill.
 A `loading` `lumen-button` also sets `aria-busy="true"`.
 
 `lumen-cascader` supports Arrow Up, Arrow Down, Home, and End within each column. Arrow Right

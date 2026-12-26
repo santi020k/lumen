@@ -1,0 +1,17 @@
+---
+import { Card, Skeleton, Stack, VisuallyHidden } from '@santi020k/lumen-astro'
+---
+
+<Card density="compact" style="width: min(100%, 25rem);">
+  <Stack aria-busy="true" role="status" gap="md">
+    <VisuallyHidden>Loading article</VisuallyHidden>
+    <Skeleton pattern="dots" height="9rem" />
+    <Stack direction="horizontal" gap="sm" align="center">
+      <Skeleton pattern="dots" shape="circle" width={42} animation="pulse" />
+      <Stack gap="xs" style="flex: 1;">
+        <Skeleton pattern="dots" shape="text" height={14} width="72%" />
+        <Skeleton pattern="dots" shape="text" height={10} width="44%" animation="none" />
+      </Stack>
+    </Stack>
+  </Stack>
+</Card>

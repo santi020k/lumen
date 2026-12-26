@@ -8,6 +8,7 @@ published Lumen package.
 
 ### Added
 
+- `Skeleton` accepts `pattern: SkeletonPattern::Dots` for a dotted fill on any shape.
 - Added `DotField`, `DotSurface`, `DotStatus` and `DotShape`. `DotSurface` shows its content as loose
   dots while work is pending and settles into it when it's ready, `DotStatus` is a small loader that
   settles into a check or a cross, `DotShape` draws a short text or an SVG mark, and `DotField` is a

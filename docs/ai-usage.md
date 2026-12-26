@@ -796,10 +796,11 @@ Skeleton and Spinner are decorative (`aria-hidden`) unless named. For a group of
 announce loading once: wrap them in one `role="status"` region with `aria-busy="true"` and a
 `VisuallyHidden` label, and keep the Skeletons unnamed. Size placeholders with `shape`
 (`rectangle`, `text`, `circle`), `width`, and `height`, and use deterministic widths rather than
-random values so server and client markup match. Data fetching and when to show placeholders stay
-in the application. `Pill`
-accepts `neutral`, `brand`, and `outline`
-variants, plus native link and count composition.
+random values so server and client markup match. Use `pattern="dots"` for a dotted fill on any
+shape. The default is `solid`. Both support `animation="shimmer"`, `"pulse"`, or `"none"`.
+The application controls data fetching and when to show placeholders.
+
+`Pill` accepts `neutral`, `brand`, and `outline` variants, plus native link and count composition.
 
 ## React
 

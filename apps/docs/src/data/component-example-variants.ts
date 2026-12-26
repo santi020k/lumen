@@ -263,6 +263,22 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       ]
     }
   ],
+  Skeleton: [
+    {
+      example: 'SkeletonDots',
+      id: 'skeleton-dots',
+      title: 'Dots throughout',
+      description: [
+        'Set ',
+        { code: 'pattern="dots"' },
+        ' on the image, avatar and text lines. The highlight moves across the grid while the dots stay in place. Use ',
+        { code: 'animation="pulse"' },
+        ' for a gentle fade or ',
+        { code: 'animation="none"' },
+        ' for a still placeholder.'
+      ]
+    }
+  ],
   WorldMap: [
     {
       example: 'WorldMapAssemble',

@@ -40,11 +40,13 @@ import {
 import { ArrowLeft, ArrowRight } from '@santi020k/lumen-core/component-icons'
 import {
   type LumenSkeletonAnimation,
+  type LumenSkeletonPattern,
   type LumenSkeletonShape,
   type LumenSkeletonSize,
   normalizeLumenProgress,
   resolveLumenLoadingSemantics,
   resolveLumenSkeletonAnimation,
+  resolveLumenSkeletonPattern,
   resolveLumenSkeletonSemantics,
   resolveLumenSkeletonShape,
   resolveLumenSkeletonSize,
@@ -235,6 +237,8 @@ export interface SkeletonProps extends ComponentPropsWithRef<'div'> {
    * placeholder from it, and `true` crossfades the content in. Leave it unset for a plain placeholder.
    */
   loaded?: boolean
+  /** Fill any shape with a stationary grid of dots, or keep the default solid fill. */
+  pattern?: LumenSkeletonPattern
   shape?: LumenSkeletonShape
   width?: LumenSkeletonSize
 }
@@ -247,6 +251,7 @@ export const Skeleton = ({
   className,
   height,
   loaded,
+  pattern,
   role,
   shape,
   style,
@@ -273,6 +278,7 @@ export const Skeleton = ({
       className={composeClassName(
         'ui-skeleton',
         resolvedShape !== 'rectangle' && `ui-skeleton--${resolvedShape}`,
+        resolveLumenSkeletonPattern(pattern) === 'dots' && 'ui-skeleton--dots',
         resolvedAnimation === 'pulse' && 'ui-skeleton--pulse',
         resolvedAnimation === 'none' && 'ui-skeleton--static',
         className

@@ -5516,13 +5516,15 @@ mod examples {
                 div { style: "display: flex; align-items: center; gap: 12px;",
                     Skeleton {
                         shape: SkeletonShape::Circle,
+                        pattern: SkeletonPattern::Dots,
                         width: 40,
                         height: 40,
                     }
                     div { style: "display: flex; flex: 1; flex-direction: column; gap: 8px;",
-                        Skeleton { shape: SkeletonShape::Text, width: "60%" }
+                        Skeleton { shape: SkeletonShape::Text, pattern: SkeletonPattern::Dots, width: "60%" }
                         Skeleton {
                             shape: SkeletonShape::Text,
+                            pattern: SkeletonPattern::Dots,
                             width: "40%",
                             animation: SkeletonAnimation::Pulse,
                         }

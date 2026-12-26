@@ -525,6 +525,17 @@ impl SkeletonShape {
     }
 }
 
+/// Fill pattern of a [`Skeleton`], independent of shape and animation.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum SkeletonPattern {
+    /// A continuous fill.
+    #[default]
+    Solid,
+    /// A stationary grid of dots.
+    Dots,
+}
+
 /// Loading animation of a [`Skeleton`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
@@ -667,6 +678,9 @@ pub struct SkeletonProps {
     /// Shape.
     #[props(default)]
     pub shape: SkeletonShape,
+    /// Fill pattern.
+    #[props(default)]
+    pub pattern: SkeletonPattern,
     /// Loading animation.
     #[props(default)]
     pub animation: SkeletonAnimation,
@@ -725,6 +739,7 @@ pub fn Skeleton(props: SkeletonProps) -> Element {
     let class = compose([
         Some("ui-skeleton"),
         props.shape.class(),
+        (props.pattern == SkeletonPattern::Dots).then_some("ui-skeleton--dots"),
         (props.animation == SkeletonAnimation::Pulse).then_some("ui-skeleton--pulse"),
         (props.animation == SkeletonAnimation::None).then_some("ui-skeleton--static"),
         props.class.as_deref(),

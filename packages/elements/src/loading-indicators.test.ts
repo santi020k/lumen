@@ -205,6 +205,21 @@ test('lumen-skeleton shape and animation attributes update and reset classes', (
   expect([...skeleton.classList]).toEqual(['ui-skeleton'])
 })
 
+test('lumen-skeleton switches the fill independently of shape, animation and loading state', () => {
+  const skeleton = create('lumen-skeleton', { animation: 'pulse', loaded: 'false', pattern: 'dots', shape: 'circle' })
+
+  expect(skeleton.matches('.ui-skeleton--circle.ui-skeleton--dots.ui-skeleton--pulse')).toBe(true)
+  expect(skeleton.dataset.state).toBe('loading')
+  skeleton.setAttribute('pattern', 'unknown')
+  expect(skeleton.classList.contains('ui-skeleton--dots')).toBe(false)
+  skeleton.setAttribute('pattern', 'dots')
+  skeleton.setAttribute('loaded', 'true')
+  expect(skeleton.dataset.state).toBe('loaded')
+  expect(semantics(skeleton)).toEqual({ hidden: null, role: null })
+  skeleton.removeAttribute('pattern')
+  expect([...skeleton.classList]).toEqual(['ui-skeleton', 'ui-skeleton--pulse', 'ui-skeleton--circle'])
+})
+
 test('lumen-skeleton width and height set validated size variables and clear them on removal', () => {
   const skeleton = create('lumen-skeleton', { height: '8', width: 'calc(var(--Row_width) - 1rem)' })
 

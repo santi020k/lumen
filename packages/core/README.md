@@ -105,8 +105,9 @@ serialized JSON, retaining the first valid occurrence of each key and discarding
 
 Loading helpers are available from the root export for custom web adapters:
 `normalizeLumenProgress(max, value)` produces finite, clamped progress values;
-`resolveLumenSkeletonShape`, `resolveLumenSkeletonAnimation`, and `resolveLumenSkeletonSize`
-normalize placeholder options. Numeric sizes become pixels, and bounded CSS size expressions retain
+`resolveLumenSkeletonShape`, `resolveLumenSkeletonAnimation`, `resolveLumenSkeletonPattern`, and
+`resolveLumenSkeletonSize` normalize placeholder options. The pattern defaults to `solid`
+unless the consumer requests `dots`. Numeric sizes become pixels, and bounded CSS size expressions retain
 custom-property casing. `resolveLumenLoadingSemantics` supplies decorative or named status defaults;
 adapters must preserve explicit consumer ARIA attributes when applying those defaults.
 

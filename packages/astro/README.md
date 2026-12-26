@@ -685,7 +685,8 @@ Valid updates and uncanceled resets clear generated validation feedback while pr
 application errors.
 
 `Skeleton` accepts `shape` (`rectangle`, `text`, `circle`), `width`, `height`, and `animation`
-(`shimmer`, `pulse`, `none`). Numeric sizes are pixels; CSS lengths, percentages, and math or
+(`shimmer`, `pulse`, `none`). Add `pattern="dots"` to any shape for a fixed grid of dots.
+The default pattern is `solid`. Numeric sizes are pixels; CSS lengths, percentages, and math or
 custom-property expressions also work. Explicit styles take precedence. Empty placeholders default
 to 1rem high, while text and element content can grow naturally. Reduced motion stops animations.
 Unnamed Skeletons and Spinners are decorative. Give a standalone indicator an accessible name, or

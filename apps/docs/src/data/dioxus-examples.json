@@ -900,7 +900,7 @@
     "group": "overlays"
   },
   "Skeleton": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        div { style: \"display: flex; align-items: center; gap: 12px;\",\n            Skeleton {\n                shape: SkeletonShape::Circle,\n                width: 40,\n                height: 40,\n            }\n            div { style: \"display: flex; flex: 1; flex-direction: column; gap: 8px;\",\n                Skeleton { shape: SkeletonShape::Text, width: \"60%\" }\n                Skeleton {\n                    shape: SkeletonShape::Text,\n                    width: \"40%\",\n                    animation: SkeletonAnimation::Pulse,\n                }\n            }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        div { style: \"display: flex; align-items: center; gap: 12px;\",\n            Skeleton {\n                shape: SkeletonShape::Circle,\n                pattern: SkeletonPattern::Dots,\n                width: 40,\n                height: 40,\n            }\n            div { style: \"display: flex; flex: 1; flex-direction: column; gap: 8px;\",\n                Skeleton { shape: SkeletonShape::Text, pattern: SkeletonPattern::Dots, width: \"60%\" }\n                Skeleton {\n                    shape: SkeletonShape::Text,\n                    pattern: SkeletonPattern::Dots,\n                    width: \"40%\",\n                    animation: SkeletonAnimation::Pulse,\n                }\n            }\n        }\n    }\n}",
     "group": "overlays"
   },
   "RouteProgress": {

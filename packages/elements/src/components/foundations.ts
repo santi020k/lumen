@@ -303,10 +303,11 @@ export const lumenSeparatorElementConfig = {
 export const lumenSkeletonElementConfig = {
   attributeClasses: {
     animation: { none: 'ui-skeleton--static', pulse: 'ui-skeleton--pulse' },
+    pattern: { dots: 'ui-skeleton--dots' },
     shape: { circle: 'ui-skeleton--circle', text: 'ui-skeleton--text' }
   },
   baseClassName: 'ui-skeleton',
-  observedAttributes: ['animation', 'height', 'loaded', 'shape', 'width', ...loadingSemanticAttributes],
+  observedAttributes: ['animation', 'height', 'loaded', 'pattern', 'shape', 'width', ...loadingSemanticAttributes],
   tagName: 'lumen-skeleton'
 } as const satisfies LumenElementConfig
 

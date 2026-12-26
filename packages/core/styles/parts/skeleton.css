@@ -107,6 +107,84 @@
 }
 
 @layer lumen.components {
+  .ui-skeleton--dots:where(:not([data-state])) {
+    background: radial-gradient(circle, hsl(var(--ink-muted) / 0.5) 0.9px, transparent 1.4px) 0 0 / 5px 5px round;
+  }
+}
+
+@layer lumen.components {
+  .ui-skeleton--dots[data-state]::before {
+    background: radial-gradient(circle, hsl(var(--ink-muted) / 0.5) 0.9px, transparent 1.4px) 0 0 / 5px 5px round;
+  }
+}
+
+@layer lumen.components {
+  .ui-skeleton--dots:where(:not([data-state], .ui-skeleton--pulse)) {
+    animation: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-skeleton--dots[data-state]:where(:not(.ui-skeleton--pulse))::before {
+    animation: none;
+  }
+}
+
+@layer lumen.components {
+  @supports (mask-image: radial-gradient(black, transparent)) {
+    .ui-skeleton--dots:where(:not([data-state])) {
+      mask: radial-gradient(circle, black 0.9px, transparent 1.4px) 0 0 / 5px 5px round;
+      background: hsl(var(--ink-muted) / 0.5);
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (mask-image: radial-gradient(black, transparent)) {
+    .ui-skeleton--dots[data-state]::before {
+      mask: radial-gradient(circle, black 0.9px, transparent 1.4px) 0 0 / 5px 5px round;
+      background: hsl(var(--ink-muted) / 0.5);
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (mask-image: radial-gradient(black, transparent)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-skeleton--dots:where(:not([data-state], .ui-skeleton--pulse, .ui-skeleton--static)) {
+        background: linear-gradient(
+          90deg,
+          hsl(var(--ink-muted) / 0.34) 25%,
+          hsl(var(--ink-muted) / 0.74) 50%,
+          hsl(var(--ink-muted) / 0.34) 75%
+        );
+        background-size: 200% 100%;
+        /* The shared keyframes cover two sweeps. */
+        animation: ui-shimmer 4.4s linear infinite;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (mask-image: radial-gradient(black, transparent)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-skeleton--dots[data-state]:where(:not(.ui-skeleton--pulse, .ui-skeleton--static))::before {
+        background: linear-gradient(
+          90deg,
+          hsl(var(--ink-muted) / 0.34) 25%,
+          hsl(var(--ink-muted) / 0.74) 50%,
+          hsl(var(--ink-muted) / 0.34) 75%
+        );
+        background-size: 200% 100%;
+        /* The shared keyframes cover two sweeps. */
+        animation: ui-shimmer 4.4s linear infinite;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-skeleton[data-state="loading"] {
     color: transparent;
   }

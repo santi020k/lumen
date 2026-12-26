@@ -5557,6 +5557,12 @@ const apiReferenceByComponent = {
       'Numbers are pixels. Strings accept lengths, percentages, and calc() or var() expressions; heights below the 1rem default are allowed.'
     ),
     apiRow(
+      'pattern',
+      '"solid" | "dots"',
+      '"solid"',
+      'Fills any shape with a continuous surface or a grid of dots. The pattern only covers the placeholder while content loads.'
+    ),
+    apiRow(
       'animation',
       '"shimmer" | "pulse" | "none"',
       '"shimmer"',

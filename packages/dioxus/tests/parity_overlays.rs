@@ -465,6 +465,18 @@ fn cases() -> Vec<(&'static str, Element)> {
         ),
         ("skeleton-default", rsx! { Skeleton {} }),
         (
+            "skeleton-dots",
+            rsx! {
+                Skeleton {
+                    animation: SkeletonAnimation::Pulse,
+                    loaded: false,
+                    pattern: SkeletonPattern::Dots,
+                    shape: SkeletonShape::Text,
+                    "Ada"
+                }
+            },
+        ),
+        (
             "skeleton-text-pulse",
             rsx! {
                 Skeleton {

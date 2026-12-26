@@ -9886,6 +9886,32 @@
           "precise": "s:7LumenUI0A15SettingsSectionV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenSkeletonPattern",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSkeletonPattern"
+          ],
+          "precise": "s:7LumenUI0A15SkeletonPatternO"
+        },
+        {
+          "declaration": "case dots",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSkeletonPattern",
+            "dots"
+          ],
+          "precise": "s:7LumenUI0A15SkeletonPatternO4dotsyA2CmF"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSkeletonPattern",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A15SkeletonPatternO5solidyA2CmF"
+        },
+        {
           "declaration": "struct LumenSpeedDialAction",
           "kind": "swift.struct",
           "path": [
@@ -15173,6 +15199,15 @@
             "init(width:height:shape:label:)"
           ],
           "precise": "s:7LumenUI0A8SkeletonV5width6height5shape5labelAC14CoreFoundation7CGFloatVSg_AjA0aC5ShapeOSSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(width: CGFloat? = nil, height: CGFloat = 16, shape: LumenSkeletonShape = .text, pattern: LumenSkeletonPattern, label: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSkeleton",
+            "init(width:height:shape:pattern:label:)"
+          ],
+          "precise": "s:7LumenUI0A8SkeletonV5width6height5shape7pattern5labelAC14CoreFoundation7CGFloatVSg_AkA0aC5ShapeOAA0aC7PatternOSSSgtcfc"
         },
         {
           "declaration": "struct LumenStepItem",
@@ -26971,6 +27006,32 @@
           "precise": "s:7LumenUI0A15SettingsSectionV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenSkeletonPattern",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSkeletonPattern"
+          ],
+          "precise": "s:7LumenUI0A15SkeletonPatternO"
+        },
+        {
+          "declaration": "case dots",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSkeletonPattern",
+            "dots"
+          ],
+          "precise": "s:7LumenUI0A15SkeletonPatternO4dotsyA2CmF"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSkeletonPattern",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A15SkeletonPatternO5solidyA2CmF"
+        },
+        {
           "declaration": "struct LumenSpeedDialAction",
           "kind": "swift.struct",
           "path": [
@@ -32170,6 +32231,15 @@
             "init(width:height:shape:label:)"
           ],
           "precise": "s:7LumenUI0A8SkeletonV5width6height5shape5labelAC14CoreFoundation7CGFloatVSg_AjA0aC5ShapeOSSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(width: CGFloat? = nil, height: CGFloat = 16, shape: LumenSkeletonShape = .text, pattern: LumenSkeletonPattern, label: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSkeleton",
+            "init(width:height:shape:pattern:label:)"
+          ],
+          "precise": "s:7LumenUI0A8SkeletonV5width6height5shape7pattern5labelAC14CoreFoundation7CGFloatVSg_AkA0aC5ShapeOAA0aC7PatternOSSSgtcfc"
         },
         {
           "declaration": "struct LumenStepItem",
@@ -55647,6 +55717,32 @@
           "precise": "s:7LumenUI0A15SettingsSectionV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenSkeletonPattern",
+          "kind": "swift.enum",
+          "path": [
+            "LumenSkeletonPattern"
+          ],
+          "precise": "s:7LumenUI0A15SkeletonPatternO"
+        },
+        {
+          "declaration": "case dots",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSkeletonPattern",
+            "dots"
+          ],
+          "precise": "s:7LumenUI0A15SkeletonPatternO4dotsyA2CmF"
+        },
+        {
+          "declaration": "case solid",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenSkeletonPattern",
+            "solid"
+          ],
+          "precise": "s:7LumenUI0A15SkeletonPatternO5solidyA2CmF"
+        },
+        {
           "declaration": "struct LumenSpeedDialAction",
           "kind": "swift.struct",
           "path": [
@@ -60846,6 +60942,15 @@
             "init(width:height:shape:label:)"
           ],
           "precise": "s:7LumenUI0A8SkeletonV5width6height5shape5labelAC14CoreFoundation7CGFloatVSg_AjA0aC5ShapeOSSSgtcfc"
+        },
+        {
+          "declaration": "@MainActor init(width: CGFloat? = nil, height: CGFloat = 16, shape: LumenSkeletonShape = .text, pattern: LumenSkeletonPattern, label: String? = nil)",
+          "kind": "swift.init",
+          "path": [
+            "LumenSkeleton",
+            "init(width:height:shape:pattern:label:)"
+          ],
+          "precise": "s:7LumenUI0A8SkeletonV5width6height5shape7pattern5labelAC14CoreFoundation7CGFloatVSg_AkA0aC5ShapeOAA0aC7PatternOSSSgtcfc"
         },
         {
           "declaration": "struct LumenStepItem",
