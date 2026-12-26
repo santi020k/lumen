@@ -12,6 +12,7 @@ import {
 
 import { LumenControlContentContext, useLumenControlContentColor } from './control-content-context.js'
 import { assertLumenUniqueValues } from './everyday-recipes.js'
+import { LumenExpandableContent } from './expandable-content.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import { LumenText } from './primitives.js'
 import { resolveLumenBorderWidth, resolveLumenCardBorderColor } from './recipes.js'
@@ -19,7 +20,6 @@ import { useLumenReducedMotion } from './reduced-motion.js'
 import { LumenRotatingGlyph } from './rotating-glyph.js'
 import { LumenChevronDownIconGraphic } from './static-icons/chevron-down.generated.js'
 import { LumenMinusIconGraphic } from './static-icons/minus.generated.js'
-import { LumenPlusIconGraphic } from './static-icons/plus.generated.js'
 import { LumenXIconGraphic } from './static-icons/x.generated.js'
 import { useLumenTheme } from './theme-context.js'
 
@@ -63,7 +63,6 @@ export const LumenAccordion = ({
     <View {...props} style={[{ gap: variant === 'default' ? 12 : 0 }, style]}>
       {items.map((item, index) => {
         const expanded = selected.includes(item.value)
-        const content = expanded ? renderContent(item) : null
         const expandedBackground = expanded ? theme.colors.surfaceStrong : theme.colors.surfaceMuted
         return (
           <View
@@ -104,10 +103,16 @@ export const LumenAccordion = ({
             >
               {({ pressed }) => (
                 <>
-                  {variant === 'flush' && expanded ? (
+                  {variant === 'flush' ? (
+                    // Reserve the marker's space so the title stays still in both writing directions.
                     <View
                       accessible={false}
-                      style={{ width: 3, height: 20, borderRadius: 2, backgroundColor: theme.colors.brand }}
+                      style={{
+                        width: 3,
+                        height: 20,
+                        borderRadius: 2,
+                        backgroundColor: expanded ? theme.colors.brand : 'transparent'
+                      }}
                     />
                   ) : null}
                   <View style={{ flex: 1, gap: 4 }}>
@@ -141,28 +146,45 @@ export const LumenAccordion = ({
                           size={16}
                         />
                       ) : (
-                        <LumenGlyphIcon
-                          icon={expanded ? LumenMinusIconGraphic : LumenPlusIconGraphic}
-                          color={theme.colors.inkMuted}
-                          size={16}
-                        />
+                        // Fold the vertical stroke onto the horizontal one as the panel opens.
+                        <>
+                          <LumenGlyphIcon
+                            icon={LumenMinusIconGraphic}
+                            color={theme.colors.inkMuted}
+                            size={16}
+                            style={{ position: 'absolute' }}
+                          />
+                          <LumenRotatingGlyph
+                            icon={LumenMinusIconGraphic}
+                            color={theme.colors.inkMuted}
+                            degrees={expanded ? 0 : 90}
+                            size={16}
+                          />
+                        </>
                       )}
                     </View>
                   )}
                 </>
               )}
             </Pressable>
-            {expanded ? (
-              <View style={{ paddingHorizontal: inset, paddingBottom: 16 }}>
-                <LumenControlContentContext value={theme.colors.inkSoft}>
-                  {typeof content === 'string' || typeof content === 'number' ? (
-                    <LumenText tone="soft">{content}</LumenText>
-                  ) : (
-                    content
-                  )}
-                </LumenControlContentContext>
-              </View>
-            ) : null}
+            <LumenExpandableContent
+              expanded={expanded}
+              contentContainerStyle={{ paddingHorizontal: inset, paddingBottom: 16 }}
+            >
+              {() => {
+                const content = renderContent(item)
+
+                return (
+                  <LumenControlContentContext value={theme.colors.inkSoft}>
+                    {typeof content === 'string' || typeof content === 'number' ? (
+                      <LumenText tone="soft">{content}</LumenText>
+                    ) : (
+                      content
+                    )}
+                  </LumenControlContentContext>
+                )
+              }}
+            </LumenExpandableContent>
           </View>
         )
       })}

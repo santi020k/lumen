@@ -4,7 +4,6 @@ import {
   Image,
   type ImageSourcePropType,
   Platform,
-  Pressable,
   type PressableProps,
   Text,
   type TextProps,
@@ -15,6 +14,7 @@ import {
 import { Circle, Defs, Pattern, Rect, Svg } from 'react-native-svg'
 
 import { LumenBrandGradientFill } from './brand-fill.js'
+import { LumenPressableCard } from './card-press-motion.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
 import { useLumenIncreasedContrast } from './increased-contrast.js'
@@ -66,6 +66,7 @@ const LumenCardHalftoneLayer = ({ innerRadius }: { innerRadius: number }): React
   return (
     <View
       accessibilityElementsHidden
+      aria-hidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="none"
       style={{
@@ -80,7 +81,7 @@ const LumenCardHalftoneLayer = ({ innerRadius }: { innerRadius: number }): React
         top: 0
       }}
     >
-      <Svg accessible={false} height={band} pointerEvents="none" width="100%">
+      <Svg height={band} pointerEvents="none" width="100%">
         <Defs>
           {rows.map((row, index) => (
             <Pattern height={pitch} id={`${id}-${index}`} key={row.y} patternUnits="userSpaceOnUse" width={pitch}>
@@ -157,7 +158,7 @@ export const LumenCard = ({
   }
 
   return (
-    <Pressable
+    <LumenPressableCard
       ref={ref}
       {...props}
       accessibilityRole={accessibilityRole ?? 'button'}
@@ -179,7 +180,7 @@ export const LumenCard = ({
     >
       {halftone}
       {children}
-    </Pressable>
+    </LumenPressableCard>
   )
 }
 

@@ -15,11 +15,23 @@ import { luminousTheme } from './themes/luminous.js'
 import { signalTheme } from './themes/signal.js'
 import { studioTheme } from './themes/studio.js'
 import { voltageTheme } from './themes/voltage.js'
-import { lumenColorMix, lumenRadii, lumenSpacing } from './tokens.generated.js'
+import { lumenColorMix, lumenRadii, lumenSpacing, lumenSprings } from './tokens.generated.js'
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const nativePlatform = vi.hoisted(() => ({ OS: 'ios' }))
+
+const motion = vi.hoisted(() => ({
+  reduced: false,
+  spring: vi.fn((value: { setValue: (next: number) => void }, config: { toValue: number }) => ({
+    start: () => {
+      value.setValue(config.toValue)
+    },
+    stop: vi.fn()
+  }))
+}))
+
+vi.mock('./reduced-motion.js', () => ({ useLumenReducedMotion: () => motion.reduced }))
 
 // The platform contrast setting and its change listeners, shared with the AccessibilityInfo mock.
 const contrast = vi.hoisted(() => {
@@ -50,9 +62,26 @@ vi.mock('react-native', async () => {
       isHighTextContrastEnabled: () => Promise.resolve(contrast.enabled)
     },
     ActivityIndicator: host('ActivityIndicator'),
+    // Interactive cards press through an animated Pressable.
+    Animated: {
+      createAnimatedComponent: (component: unknown) => component,
+      spring: motion.spring,
+      Value: class {
+        value: number
+
+        constructor(initial: number) {
+          this.value = initial
+        }
+
+        setValue(next: number): void {
+          this.value = next
+        }
+      }
+    },
     Image: host('Image'),
     Platform: nativePlatform,
     Pressable: host('Pressable'),
+    StyleSheet: { flatten: (style: unknown) => flatten(style) },
     Text: host('Text'),
     TextInput: host('TextInput'),
     useColorScheme: () => 'light',
@@ -86,6 +115,8 @@ afterEach(() => {
 
   mountedRoots.length = 0
   nativePlatform.OS = 'ios'
+  motion.reduced = false
+  motion.spring.mockClear()
   contrast.enabled = false
   contrast.listeners.length = 0
 })
@@ -727,6 +758,102 @@ describe('aura brand gradient fills', () => {
   })
 })
 
+describe('interactive card motion', () => {
+  const trigger = (root: Root, name: 'onFocus' | 'onHoverIn' | 'onPressIn' | 'onPressOut'): void => {
+    const handler = (first(root, 'Pressable').props as Record<string, unknown>)[name]
+
+    if (typeof handler !== 'function') throw new Error(`Expected ${name}`)
+
+    act(() => {
+      Reflect.apply(handler, undefined, ['event'])
+    })
+  }
+
+  it('uses the theme spring, preserves pressed translations and forwards both press events', () => {
+    const onPressIn = vi.fn()
+    const onPressOut = vi.fn()
+    const root = render(
+      lightTheme,
+      <LumenCard
+        onPress={vi.fn()}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        style={({ pressed }) => [{ minHeight: 120 }, pressed && { transform: [{ translateY: 2 }] }]}
+      >
+        <LumenText>Score</LumenText>
+      </LumenCard>
+    )
+
+    expect(motion.spring).not.toHaveBeenCalled()
+    trigger(root, 'onPressIn')
+    expect(onPressIn).toHaveBeenCalledWith('event')
+    expect(motion.spring).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ stiffness: lumenSprings.fast.stiffness, toValue: 0.9875, useNativeDriver: true })
+    )
+    expect(styleOf(first(root, 'Pressable'))).toMatchObject({
+      borderColor: lightTheme.colors.brand,
+      minHeight: 120,
+      opacity: 0.84,
+      transform: [{ translateY: 2 }, { scale: { value: 0.9875 } }]
+    })
+
+    trigger(root, 'onPressOut')
+    expect(onPressOut).toHaveBeenCalledWith('event')
+    expect(styleOf(first(root, 'Pressable'))).toMatchObject({ opacity: 1, transform: [{ scale: { value: 1 } }] })
+  })
+
+  it('keeps a caller scale and skips both halves of that press', () => {
+    const root = render(
+      lightTheme,
+      <LumenCard onPress={vi.fn()} style={({ pressed }) => pressed && { transform: [{ scale: 0.95 }] }}>
+        <LumenText>Open</LumenText>
+      </LumenCard>
+    )
+
+    trigger(root, 'onPressIn')
+    expect(styleOf(first(root, 'Pressable')).transform).toEqual([{ scale: 0.95 }])
+    trigger(root, 'onPressOut')
+    expect(motion.spring).not.toHaveBeenCalled()
+  })
+
+  it.each(['disabled', 'reduced'])('resets an active web press when %s', reason => {
+    nativePlatform.OS = 'web'
+
+    const theme = createLumenTheme('light', { motionIntensity: 'expressive' })
+    const style = vi.fn(() => ({ minHeight: 80 }))
+    const onFocus = vi.fn()
+    const card = (disabled: boolean): ReactElement => (
+      <LumenCard disabled={disabled} onFocus={onFocus} onLongPress={vi.fn()} style={style}>
+        <LumenText>Options</LumenText>
+      </LumenCard>
+    )
+    const root = render(theme, card(false))
+
+    trigger(root, 'onFocus')
+    trigger(root, 'onHoverIn')
+    trigger(root, 'onPressIn')
+    expect(onFocus).toHaveBeenCalledWith('event')
+    expect(style).toHaveBeenLastCalledWith({ focused: true, hovered: true, pressed: true })
+    expect(motion.spring).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ stiffness: lumenSprings.bouncy.stiffness, toValue: 0.975, useNativeDriver: false })
+    )
+
+    motion.reduced = reason === 'reduced'
+    act(() => {
+      root.render(<LumenProvider theme={theme}>{card(reason === 'disabled')}</LumenProvider>)
+    })
+
+    expect(styleOf(first(root, 'Pressable')).transform).toBeUndefined()
+    expect(motion.spring.mock.calls[0]?.[0]).toMatchObject({ value: 1 })
+    expect(styleOf(first(root, 'Pressable')).opacity).toBe(motion.reduced ? 0.84 : 0.55)
+
+    trigger(root, 'onPressOut')
+    expect(motion.spring).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('dots card halftone', () => {
   const patternsOf = (root: Root): TestInstance[] => root.container.queryAll(candidate => candidate.type === 'Pattern')
   const circlesOf = (root: Root): Record<string, unknown>[] =>
@@ -759,6 +886,7 @@ describe('dots card halftone', () => {
     expect(styleOf(layer)).toMatchObject({ left: 0, position: 'absolute', right: 0, top: 0 })
     expect(layer.props).toMatchObject({
       accessibilityElementsHidden: true,
+      'aria-hidden': true,
       importantForAccessibility: 'no-hide-descendants'
     })
   })

@@ -332,8 +332,13 @@ stars in the warning tone, with the rest of the scale in the line color.
 `LumenStat` reads label, value and description on a neutral card with an optional icon tile. Its
 `tone` colors the value and tile; the default, `neutral`, keeps the value in ink. `LumenEmptyState`
 is a centered dashed panel, `LumenErrorState` a neutral framed panel whose graphic carries the tone,
-and `LumenDisclosure` a framed panel whose chevron turns in a neutral circle, respecting reduced
-motion.
+and `LumenDisclosure` a framed panel whose chevron turns in a neutral circle.
+
+`LumenDisclosure` and `LumenAccordion` animate height and opacity as they open and close. You can
+nest panels without calling `LayoutAnimation`. An open panel follows its content's natural height.
+Closing hides the content from touch, keyboard focus on web and assistive technology immediately,
+then unmounts it when the animation ends. Interactive `LumenCard` surfaces compress gently on press
+and spring back on release. With reduced motion, panels change immediately and cards stay still.
 
 `mixLumenColors(first, second, weight)` mixes two `#RRGGBB` colors like CSS
 `color-mix(in srgb, first weight, second)`, for product surfaces that match these tones.

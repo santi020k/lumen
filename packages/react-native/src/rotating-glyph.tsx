@@ -36,7 +36,7 @@ export const LumenRotatingGlyph = ({ color, degrees, icon, size }: LumenRotating
     appliedDegrees.current = degrees
 
     const animation =
-      turned && !reducedMotion
+      turned && !reducedMotion && theme.durations.standard > 0
         ? Animated.timing(rotation.value, {
             duration: theme.durations.standard,
             easing: Easing.bezier(...lumenEasings.standard),
