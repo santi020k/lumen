@@ -18,6 +18,7 @@ const packageDirectories = [
   { directory: 'astro', name: '@santi020k/lumen-astro' },
   { directory: 'react', name: '@santi020k/lumen-react' },
   { directory: 'react-hook-form', name: '@santi020k/lumen-react-hook-form' },
+  { directory: 'dots', name: '@santi020k/lumen-dots' },
   { directory: 'elements', name: '@santi020k/lumen-elements' },
   { directory: 'icons-brand', name: '@santi020k/lumen-icons-brand' }
 ]
@@ -214,6 +215,7 @@ import { useForm } from 'react-hook-form'
 import { addLumenRegistryItem, lumen } from '@santi020k/lumen'
 import { lumenComponentNames } from '@santi020k/lumen-core'
 import { renderLumenIconSvg } from '@santi020k/lumen-core/icons'
+import { mountDots } from '@santi020k/lumen-dots'
 import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 import { Badge, Card } from '@santi020k/lumen-react'
 import { ImageComparison } from '@santi020k/lumen-react/components/image-comparison'
@@ -228,6 +230,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import * as yup from 'yup'
 import * as z from 'zod'
 
+assert.equal(typeof mountDots, 'function')
 assert.equal(lumen.name, 'Lumen')
 assert.ok(lumenComponentNames.includes('Card'))
 assert.match(renderToStaticMarkup(createElement(ImageComparison, { label: 'Compare', before: 'Before', after: 'After' })), /ui-image-comparison/)
@@ -579,7 +582,7 @@ export default function Page() {
   await checkHookFormConsumer({ archives, publishedPackageSpecs, temporaryRoot, run })
 
   process.stdout.write(
-    'Packed Core, umbrella, React, React Hook Form, Elements, Astro, Next.js, and brand-icon packages passed clean-consumer smoke tests\n'
+    'Packed Core, Dots, umbrella, React, React Hook Form, Elements, Astro, Next.js, and brand-icon packages passed clean-consumer smoke tests\n'
   )
 }
 

@@ -58,7 +58,7 @@ const restyle = () => {
       const first = options.shift()
       if (first) {
         for (const next of options) first.append('next', next.toString())
-        link.hash = first.toString()
+        link.search = first.toString()
       }
     }
   }

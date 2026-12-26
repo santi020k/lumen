@@ -1,0 +1,305 @@
+@import "@santi020k/lumen-core/fonts/geist.css";
+@import "@santi020k/lumen-core/fonts/jetbrains-mono.css";
+
+:root {
+  --mono: "Lumen JetBrains Mono", monospace;
+  --docs-font-mono: var(--mono);
+  --ui-font: "Lumen Geist", system-ui, sans-serif;
+  --ui-font-mono: var(--mono);
+  --ink: 232 25% 10%;
+  --ink-soft: 231 10% 34%;
+  --ink-muted: 232 8% 40%;
+  --canvas: 235 25% 98%;
+  --surface: 0 0% 100%;
+  --surface-muted: 232 23% 95%;
+  --line: 230 17% 86%;
+  --brand: 244 83% 55%;
+  --brand-solid: 244 92% 60%;
+  --brand-soft: 243 100% 96%;
+  --on-brand: 0 0% 100%;
+  --ui-button-link-radius: 2rem;
+  --ui-button-radius: 2rem;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ink: 232 25% 97%;
+  --ink-soft: 230 12% 79%;
+  --ink-muted: 230 12% 68%;
+  --canvas: 234 19% 8%;
+  --surface: 233 16% 11%;
+  --surface-muted: 232 14% 16%;
+  --line: 230 13% 23%;
+  --brand: 245 100% 79%;
+  --brand-solid: 244 90% 63%;
+  --brand-soft: 242 35% 22%;
+  --on-brand: 0 0% 100%;
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: var(--ui-font);
+  color: hsl(var(--ink));
+  background: hsl(var(--canvas));
+  -webkit-font-smoothing: antialiased;
+}
+:where(h1, h2, h3, p, figure, ul, ol) {
+  margin: 0;
+}
+:where(h1, h2, h3) {
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+:where(p) {
+  line-height: 1.55;
+}
+:where(a, button, input, select, textarea) {
+  font: inherit;
+}
+:where(button, a):focus-visible {
+  outline: 3px solid hsl(var(--brand));
+  outline-offset: 4px;
+}
+:where(a, button) {
+  touch-action: manipulation;
+}
+:where([id]) {
+  scroll-margin-top: 2rem;
+}
+main [data-study][hidden],
+main [data-preset-name][hidden] {
+  display: none;
+}
+.shell {
+  width: min(88%, 83rem);
+  margin-inline: auto;
+}
+.mast {
+  border-bottom: 1px solid hsl(var(--line));
+}
+.mast-row,
+.base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.mast-row {
+  min-height: 5.2rem;
+}
+.mast-row nav,
+.tools,
+.base a,
+a.wordmark {
+  display: flex;
+  align-items: center;
+}
+a.wordmark {
+  font-size: 1.48rem;
+  font-weight: 710;
+  line-height: 1;
+  letter-spacing: -0.062em;
+  gap: 0.58rem;
+  white-space: nowrap;
+  text-decoration: none;
+  color: hsl(var(--ink));
+}
+.symbol {
+  width: 1.9rem;
+  height: 1.9rem;
+  background: hsl(var(--brand));
+  mask: url("/mark.svg") center / contain no-repeat;
+}
+.mast-row nav {
+  gap: clamp(1.25rem, 2.55vw, 2.65rem);
+}
+.tools :is(button, a),
+.hero-actions a {
+  border-radius: 100px;
+}
+.section-title a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+}
+.mast-row nav a,
+.base a:not(.wordmark) {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: hsl(var(--ink-soft));
+  font-size: 0.945rem;
+  font-weight: 525;
+  text-decoration: none;
+  letter-spacing: -0.022em;
+}
+
+.tools {
+  gap: 0.25rem;
+}
+
+.tools button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  border: none;
+  background: transparent;
+  color: hsl(var(--ink));
+}
+.tools button:hover {
+  background: hsl(var(--surface-muted));
+}
+.tools .mast-action {
+  margin-inline-start: 0.95rem;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+}
+.tools .mast-action[href="/studio"] {
+  background: hsl(var(--ink));
+  color: hsl(var(--canvas));
+  border-color: hsl(var(--ink));
+}
+.tools .mast-action:hover {
+  background: hsl(var(--brand-solid));
+  border-color: hsl(var(--brand-solid));
+  color: white;
+}
+.base {
+  border-top: 1px solid hsl(var(--line));
+  padding-block: 2.5rem;
+  margin-top: 5rem;
+  flex-wrap: wrap;
+}
+.base a.wordmark {
+  font-size: 1.15rem;
+}
+.base .symbol {
+  width: 1.36rem;
+  height: 1.36rem;
+}
+.kicker {
+  font: 550 0.74rem / 1.5 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--brand));
+}
+.page-intro {
+  padding: clamp(3rem, 7vw, 6.5rem) 0 clamp(2.5rem, 5vw, 4.5rem);
+  max-width: 54rem;
+}
+.page-intro h1 {
+  font-size: clamp(3.1rem, 7.4vw, 6.9rem);
+  letter-spacing: -0.076em;
+  line-height: 0.99;
+  margin-block: 1rem 1.4rem;
+  font-weight: 620;
+}
+.page-intro p:not(.kicker) {
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  color: hsl(var(--ink-soft));
+  max-width: 37em;
+  letter-spacing: -0.02em;
+}
+.section-title {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 1.7rem;
+}
+.section-title h2 {
+  font-size: clamp(2rem, 3.5vw, 3.15rem);
+  font-weight: 600;
+  letter-spacing: -0.059em;
+}
+.base a:hover,
+.mast-row nav a:is([aria-current], :hover) {
+  color: hsl(var(--brand));
+}
+@media (max-width: 65rem) {
+  .shell {
+    width: 92%;
+  }
+  .mast-row nav {
+    gap: 1.28rem;
+  }
+  .tools .mast-action {
+    margin-left: 0.28rem;
+    padding-inline: 1rem;
+  }
+}
+@media (max-width: 56rem) {
+  .mast-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0;
+    padding-top: 0.75rem;
+  }
+  .mast-row nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-top: 0.45rem;
+  }
+  .mast-row nav a {
+    font-size: 0.89rem;
+  }
+  a.wordmark {
+    font-size: 1.23rem;
+    gap: 0.42rem;
+  }
+  .symbol {
+    width: 1.52rem;
+    height: 1.52rem;
+  }
+  .tools {
+    gap: 0;
+  }
+  .tools .mast-action {
+    font-size: 0.85rem;
+    padding-inline: 0.9rem;
+  }
+  .base {
+    padding-block: 1.5rem;
+    margin-top: 3.5rem;
+  }
+}
+@media (max-width: 27rem) {
+  .tools .mast-action {
+    padding-inline: 0.7rem;
+    font-size: 0.79rem;
+  }
+  .tools .mast-action svg {
+    display: none;
+  }
+}
+@media (max-width: 23rem) {
+  a.wordmark {
+    font-size: 1.09rem;
+  }
+  .tools .mast-action {
+    padding-inline: 0.54rem;
+  }
+  .mast-row nav a {
+    font-size: 0.81rem;
+  }
+  .mast-row .symbol {
+    display: none;
+  }
+}
+@media print {
+  .mast,
+  .base {
+    display: none;
+  }
+}

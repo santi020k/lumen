@@ -1,0 +1,51 @@
+---
+import { Button, ButtonLink, DotBorder, DotBurst, DotTrail, DotTransition, Link } from '@santi020k/lumen-astro'
+
+interface Props {
+  componentPath?: string
+  controlsHref?: string
+}
+const { componentPath = '/docs/components', controlsHref = '/docs/motion-playground#dots' } = Astro.props
+---
+    <section class="studio-effects" id="effects">
+      <h2>Small interactions<span>.</span></h2>
+      <p>Try each effect, then open its component guide for working code.</p>
+      <div class="studio-tiles">
+        <article>
+          <div><DotBorder><ButtonLink href={`${componentPath}/dot-border`} variant="outline">Hover or focus</ButtonLink></DotBorder></div>
+          <Link href={`${componentPath}/dot-border`}>DotBorder ↗</Link>
+        </article>
+        <article>
+          <div><DotBurst><Button>Celebrate</Button></DotBurst></div>
+          <Link href={`${componentPath}/dot-burst`}>DotBurst ↗</Link>
+        </article>
+        <article>
+          <div><DotTransition><Button data-cycle>Change view</Button></DotTransition></div>
+          <Link href={`${componentPath}/dot-transition`}>DotTransition ↗</Link>
+        </article>
+        <article>
+          <div><DotTrail path="M3 74C30 -20 64 119 97 22" style="height: 8rem;" /></div>
+          <Link href={`${componentPath}/dot-trail`}>DotTrail ↗</Link>
+        </article>
+      </div>
+      <ButtonLink href={controlsHref} variant="inline" showArrow>Explore DotField density and pointer controls</ButtonLink>
+    </section>
+<script>
+ document.addEventListener('astro:page-load', () => {
+   const cycle = document.querySelector('[data-cycle]')
+   cycle?.addEventListener('click', () => {
+     cycle.textContent = cycle.textContent?.trim() === 'Change view' ? 'View changed' : 'Change view'
+   })
+ })
+</script>
+
+<style>
+  .studio-effects h2 span {color:hsl(var(--brand))}
+  .studio-effects p {color:hsl(var(--ink-soft)); margin-top:.7rem}
+  .studio-effects { margin-block:6rem; scroll-margin-top:7rem; }
+  .studio-effects > :global(a) { max-width:100%; white-space:normal; text-wrap:balance; }
+  .studio-effects h2 { font-size:clamp(2rem,4vw,3rem); }
+  .studio-tiles { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); margin:2rem 0 1rem; }
+  .studio-tiles article { display:grid; padding:1rem; border-radius:1rem; border:1px solid hsl(var(--line)); background:hsl(var(--surface)); font-size:.875rem; }
+  .studio-tiles article > div { display:grid; place-items:center; min-height:10rem; }
+</style>

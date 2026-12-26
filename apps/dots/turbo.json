@@ -1,0 +1,23 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "env": ["PUBLIC_DOTS_URL"],
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/apps/docs/src/**",
+        "$TURBO_ROOT$/apps/docs/public/demo-media/**",
+        "$TURBO_ROOT$/examples/astro-starter/src/lib/lumen-styles.ts",
+        "$TURBO_ROOT$/registry/lumen.registry.json",
+        "$TURBO_ROOT$/packages/dioxus/assets/lumen-dots.generated.js"
+      ]
+    },
+    "test": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/apps/docs/src/**", "$TURBO_ROOT$/registry/lumen.registry.json"]
+    },
+    "typecheck": {
+      "inputs": ["$TURBO_EXTENDS$", "$TURBO_ROOT$/apps/docs/src/**", "$TURBO_ROOT$/registry/lumen.registry.json"]
+    }
+  }
+}

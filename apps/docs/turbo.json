@@ -5,6 +5,8 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/docs/**",
+        "$TURBO_ROOT$/apps/dots/src/components/StudioRedirect.astro",
+        "$TURBO_ROOT$/apps/dots/src/lib/studio-links.ts",
         "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
         "$TURBO_ROOT$/examples/ai-benchmark/{replicate-results.json,apps/replicates/screenshots/*-r1-*.webp}"
       ],
@@ -13,6 +15,7 @@
         "LUMEN_DOCS_OUT_DIR",
         "PUBLIC_EXPOSURE_ANALYTICS_ENDPOINT",
         "PUBLIC_NEWSLETTER_FORM_ACTION",
+        "PUBLIC_DOTS_URL",
         "PUBLIC_SITE_URL"
       ]
     },

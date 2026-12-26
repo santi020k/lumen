@@ -1,0 +1,89 @@
+# @santi020k/lumen-dots
+
+Put a Lumen Dot Studio animation behind any element on a web page with one function. The package is a
+single ES module with no dependencies and no stylesheet, and importing it changes nothing until you
+call `mountDots`.
+
+It runs the same renderer as Lumen's dot components. Keep your existing Lumen imports if you
+already use an adapter. Native apps continue to use Lumen's platform packages.
+
+## Install
+
+```sh
+pnpm add @santi020k/lumen-dots
+```
+
+## Use
+
+Use a bundler that resolves npm imports. Give the host element a height, then mount the scene
+after the element exists.
+
+```html
+<section id="hero" style="height: 24rem">
+  <h1>Hello</h1>
+</section>
+
+<script type="module">
+  import { mountDots } from '@santi020k/lumen-dots'
+
+  const stop = mountDots(document.getElementById('hero'), { pattern: 'galaxy' })
+  // Later, when the section is removed
+  // stop()
+</script>
+```
+
+`mountDots(element, config)` adds a canvas behind the element's content and returns a function that
+removes it. The element keeps its children and its event listeners. The canvas ignores the pointer, so
+links, buttons and text inside the element still work.
+
+Give the element a size. The animation fills it and follows it when it resizes.
+
+## Config
+
+Choose a scene or a project.
+
+- A single scene, such as `{ pattern: 'text', text: 'Lumen', colors: ['#9281ff', '#60efe4'] }`.
+- A Studio project with up to six `scenes` played in turn, up to three `layers` drawn on top and a
+  `playback` of `loop`, `reverse`, `ping-pong` or `once`.
+- Either one encoded as JSON. The Studio project file uses its own format. Paste a share link into the [web guide](https://dots.santi020k.com/docs#web) to get a ready-to-use example.
+
+```js
+mountDots(element, {
+  scenes: [{ pattern: 'text', text: 'Hi' }, { pattern: 'heart' }],
+  layers: [{ pattern: 'starfield', opacity: 0.4 }],
+  playback: 'ping-pong'
+})
+```
+
+Every field is optional. Lumen supplies defaults and clamps numeric values to their ranges. Config text longer than 350,000 characters, or an object that
+can't become JSON, draws the default scene. The TypeScript types (`DotsScene`, `DotsProject`,
+`DotsConfig` and the option unions) list every field.
+
+Calling `mountDots` again on the same element replaces the earlier animation.
+
+## Motion and pausing
+
+- The animation stops while the element is off screen or the tab is hidden.
+- It holds a still frame when the visitor asks for reduced motion, when the element or an ancestor
+  has `data-ui-motion="reduce"`, or while the element has a `data-paused` attribute.
+- Pointer movement and taps disturb the dots unless motion is reduced. Taps never block scrolling.
+
+## Styling
+
+You don't need any CSS. While mounted, `mountDots` sets `position: relative` on a static element and
+`isolation: isolate` on the element so the canvas can sit behind the content. The cleanup function
+puts back the inline styles and attributes it changed.
+
+The canvas has `aria-hidden="true"`. Describe any meaning the animation carries in the page itself.
+
+Don't mount on an element whose `data-slot` names a Lumen dot component, such as `dot-signature`;
+that slot changes how the dots behave.
+
+## Browser support
+
+Any browser with `ResizeObserver` and `IntersectionObserver`. Where those are missing, or on the
+server, `mountDots` draws nothing and returns a cleanup function that does nothing.
+
+## License
+
+MIT

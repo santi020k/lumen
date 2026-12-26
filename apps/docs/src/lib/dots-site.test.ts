@@ -1,0 +1,18 @@
+import { expect, test } from 'vitest'
+import { dotsSiteLinks } from './dots-site.js'
+
+test('Lumen works on its own until the Dots site is deployed', () => {
+  const links = dotsSiteLinks(' ')
+  expect(links.dotsOrigin).toBeUndefined()
+  expect(links.studioHref()).toBe('/dots')
+  expect(links.studioHref('#mode=text')).toBe('/dots?mode=text')
+  expect(links.universeHref).toBe('/dots#universe')
+})
+
+test('a Dots origin switches navigation and public presets together', () => {
+  const links = dotsSiteLinks('https://dots.example/')
+  expect(links.studioHref()).toBe('https://dots.example/studio')
+  expect(links.studioHref('#mode=text&word=Two+words')).toBe('https://dots.example/studio?mode=text&word=Two+words')
+  expect(links.universeHref).toBe('https://dots.example/explore#universe')
+  expect(() => dotsSiteLinks('file:///bad')).toThrow('PUBLIC_DOTS_URL')
+})

@@ -1,0 +1,67 @@
+---
+import { ClientRouter } from 'astro:transitions'
+import { ButtonLink, Icon, Link, MotionToggle, SkipLink, ThemeToggle } from '@santi020k/lumen-astro'
+import UIPrimitives from '@santi020k/lumen-astro/runtime'
+import ThemeScript from '@santi020k/lumen-astro/theme-script'
+import '../styles/site.css'
+
+interface Props {
+  title: string
+  description: string
+}
+const { title, description } = Astro.props
+const path = Astro.url.pathname
+const studio = path === '/studio'
+const nav = [
+  ['/explore', 'Explore'],
+  ['/components', 'Components'],
+  ['/recipes', 'Recipes'],
+  ['/docs', 'Docs']
+] as const
+const pageTitle = path === '/' ? title : `${title} · Lumen Dots`
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(path, Astro.site)} />
+    <title>{pageTitle}</title>
+    <ThemeScript motionStorageKey="lumen-motion" />
+    <ClientRouter />
+  </head>
+  <body>
+    <UIPrimitives />
+    <SkipLink href="#content">Skip to content</SkipLink>
+    <header class="mast">
+      <div class="shell mast-row">
+        <Link href="/" variant="inherit" class="wordmark" aria-label="Lumen Dots home">
+          <span class="symbol" aria-hidden="true"></span>Lumen Dots
+        </Link>
+        <nav aria-label="Main navigation">
+          {nav.map(([href, label]) => (
+            <Link variant="inherit" href={href} aria-current={path === href ? 'page' : path.startsWith(href + '/') ? 'location' : undefined}>{label}</Link>
+          ))}
+        </nav>
+        <div class="tools">
+          {!studio && <MotionToggle title="Pause motion" />}
+          <ThemeToggle title="Toggle color theme" transition="dots" system />
+          {studio ?
+            <ButtonLink class="mast-action" variant="outline" href="/docs#studio">Studio guide<Icon name="book-open" size="sm" decorative /></ButtonLink> :
+            <ButtonLink class="mast-action" href="/studio">Open Studio<Icon name="arrow-up-right" size="sm" decorative /></ButtonLink>}
+        </div>
+      </div>
+    </header>
+    <main id="content" tabindex="-1"><slot /></main>
+    <footer class="base shell">
+      <Link href="/" class="wordmark" variant="inherit"><span class="symbol" aria-hidden="true"></span>Lumen Dots</Link>
+      <Link href="https://lumen.santi020k.com" variant="inherit">Part of Lumen UI <Icon name="arrow-up-right" decorative size="sm" /></Link>
+    </footer>
+  </body>
+</html>

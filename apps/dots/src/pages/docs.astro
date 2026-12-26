@@ -1,0 +1,118 @@
+---
+import { Button, ButtonLink, Code, CopyButton, Label, Link, Textarea } from '@santi020k/lumen-astro'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { exampleScene, webExample } from '../lib/web-example'
+---
+<SiteLayout title="Getting started" description="Create artwork in Dot Studio, put it on a web page with mountDots, or use the dot components built into Lumen.">
+  <div class="shell">
+    <header class="page-intro">
+      <p class="kicker">Documentation</p>
+      <h1>Getting started</h1>
+      <p>Draw your first scene in Studio or start with a few lines of JavaScript. Both use the same animation engine.</p>
+    </header>
+    <div class="handbook">
+      <nav aria-label="On this page">
+        <Link href="#studio">01 &nbsp; Dot Studio</Link>
+        <Link href="#web">02 &nbsp; Standalone web</Link>
+        <Link href="#lumen">03 &nbsp; Lumen apps</Link>
+      </nav>
+      <div class="chapters">
+        <section id="studio">
+          <h2>Make it in Studio</h2>
+          <ol>
+            <li>Open a <Link href="/explore">preset</Link> or start from <Link href="/studio?mode=text&word=Hello">a word</Link>. Use the inspector to tune the size, colors and motion.</li>
+            <li>Open <strong>Layers</strong> to add up to three backgrounds that stay in place across scenes. Try <Link href="/studio?preset=northern-lights">Northern Lights</Link> and hide the fireflies to see the difference. Hidden layers stay in the saved project and are left out of shared links.</li>
+            <li>Choose <strong>Add scene</strong> to build a sequence. Set the scene length, choose a transition, then play it back. Focus a scene and press Alt with the left or right arrow to move it.</li>
+            <li>Use the folder button to save a project you can edit later. Choose <strong>Export</strong> for a still image, video, or interactive HTML file.</li>
+          </ol>
+          <p><strong>Share</strong> puts the scene after the # in a link. That part stays out of HTTP requests. Anyone with the full link can read it, including sampled images or drawings. Keep sensitive work in a local project file.</p>
+          <div><ButtonLink href="/studio" showArrow>Open Studio</ButtonLink></div>
+        </section>
+        <section id="web">
+          <h2>Add dots to a web page</h2>
+          <p>Install the standalone package in a web project that bundles JavaScript. Give the artwork a container with a height.</p>
+          <Code variant="block" copy label="Terminal" code="pnpm add @santi020k/lumen-dots" />
+          <Code variant="block" copy label="HTML" wrap code={'<div id="hero" style="height: 22rem"></div>'} />
+          <h3>Try your own scene</h3>
+          <p>Paste a Studio share link to generate the JavaScript for your artwork. The preview reads the link on this device.</p>
+          <div class="paste">
+            <Label for="shared-scene">Studio share link</Label>
+            <Textarea id="shared-scene" rows={2} maxlength={600000} placeholder="Paste a link from Share" autocomplete="off" spellcheck="false" />
+            <div class="actions">
+              <Button data-apply>Preview scene</Button>
+              <Button variant="ghost" data-restore>Reset</Button>
+              <output for="shared-scene" aria-live="polite"></output>
+            </div>
+          </div>
+          <div class="preview" data-web-demo aria-hidden="true"></div>
+          <div class="code">
+            <CopyButton label="Copy JavaScript" target="#mount-code" size="sm" recoveryLabel="Select the JavaScript">Copy JavaScript</CopyButton>
+            <Code variant="block" label="JavaScript"><span id="mount-code">{webExample(exampleScene)}</span></Code>
+          </div>
+          <p><code>mountDots(element, config)</code> accepts a scene, a project with scenes and layers, or the same data as JSON. It returns a function that removes the canvas and its listeners. Calling it again on the same element replaces the previous animation.</p>
+          <p>Use <code>data-paused</code> on the container to hold a frame. The renderer respects reduced motion and pauses offscreen. Put any meaningful text in HTML so people can read it with assistive technology.</p>
+        </section>
+        <section id="lumen">
+          <h2>Already using Lumen?</h2>
+          <p>Keep your existing imports. Open a <Link href="/components">component example</Link> for the code in your framework or use <strong>Copy code</strong> in Studio for Astro, React, Web Components or an iframe.</p>
+          <p>The standalone package is for browsers. For native apps, use the <Link href="https://lumen.santi020k.com/docs">Lumen platform guides</Link> and the API reference linked from each component.</p>
+          <div><ButtonLink href="/recipes" variant="outline" showArrow>Try a recipe</ButtonLink></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</SiteLayout>
+
+<script>
+  import { mountDots, type DotsConfig } from '@santi020k/lumen-dots'
+  import { exampleScene, readSharedProject, webExample } from '../lib/web-example'
+
+  document.addEventListener('astro:page-load',()=>{
+    const demo=document.querySelector<HTMLElement>('[data-web-demo]')
+    const input=document.querySelector<HTMLTextAreaElement>('#shared-scene')
+    const status=document.querySelector<HTMLOutputElement>('output[for="shared-scene"]')
+    const code=document.querySelector('#mount-code')
+    if (!demo || !input || !status || !code) return
+    let stop=mountDots(demo,exampleScene)
+    const show=(config:DotsConfig,message:string)=>{
+      stop=mountDots(demo,config)
+      code.textContent=webExample(config)
+      status.value=message
+    }
+    document.querySelector('[data-apply]')?.addEventListener('click',()=>{
+      const config=readSharedProject(input.value.trim())
+      if (config) show(config, 'Preview and code updated.')
+      else {
+        status.value='Paste a link from Studio’s Share button.'
+        input.focus()
+      }
+    })
+    document.querySelector('[data-restore]')?.addEventListener('click',()=>{
+      input.value=''
+      show(exampleScene,'Galaxy restored.')
+    })
+    document.addEventListener('astro:before-swap',()=>stop(),{once:true})
+  })
+</script>
+
+<style>
+ .handbook {display:grid;grid-template-columns:1fr minmax(0,3fr);gap:3rem;max-width:72rem}
+ nav {display:grid;align-self:start;position:sticky;top:2rem}
+ nav :global(a) {min-height:2.75rem;display:flex;align-items:center;color:hsl(var(--ink-soft));text-decoration:none;font-weight:530}
+ nav :global(a:hover){color:hsl(var(--brand))}
+ .chapters,section,.paste,.code {display:grid;gap:1.4rem;min-width:0;grid-template-columns:minmax(0,1fr)}
+ .chapters {gap:4rem}
+ section {padding-top:2rem;border-top:1px solid hsl(var(--line))}
+ h2 {font-size:clamp(2rem,4vw,3.3rem);font-weight:620}
+ h3 {font-size:1.6rem;margin-top:1.45rem}
+ p,li {font-size:1.08rem;line-height:1.7;color:hsl(var(--ink-soft))}
+ ol {padding-left:1.3em;display:grid;gap:1rem}
+ strong,li::marker {color:hsl(var(--ink));font-weight:620}
+ .paste,.code {gap:.75rem}
+ .code :global(button){justify-self:end}
+ .code :global(pre) {max-height:23rem;overflow:auto}
+ .actions {display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+ output {font-size:.9rem}
+ .preview {height:clamp(15rem,34vw,22rem);background:#101028;border-radius:1rem;overflow:hidden}
+ @media(max-width:48rem) {.handbook {grid-template-columns:minmax(0,1fr);gap:1.6rem}nav{position:static}}
+</style>

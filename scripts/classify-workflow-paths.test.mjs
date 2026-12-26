@@ -691,7 +691,9 @@ test('consumer staging changes select the web evidence checks', () => {
 test('publish dry runs target only changed packages unless shared tooling changed', () => {
   assert.deepEqual(classifyChangedNpmPackages(['packages/react/src/Button.tsx']), ['@santi020k/lumen-react'])
 
-  assert.equal(classifyChangedNpmPackages(['package.json']).length, 10)
+  assert.deepEqual(classifyChangedNpmPackages(['packages/dots/src/index.ts']), ['@santi020k/lumen-dots'])
+  assert.deepEqual(classifyChangedNpmPackages(['apps/dots/src/pages/index.astro']), [])
+  assert.equal(classifyChangedNpmPackages(['package.json']).length, 11)
 
   for (const path of [
     'scripts/check-bundle-size.mjs',
@@ -701,7 +703,7 @@ test('publish dry runs target only changed packages unless shared tooling change
     'scripts/react-hook-form-consumer.mjs',
     'scripts/classify-workflow-paths.mjs'
   ]) {
-    assert.equal(classifyChangedNpmPackages([path]).length, 10, path)
+    assert.equal(classifyChangedNpmPackages([path]).length, 11, path)
   }
 })
 

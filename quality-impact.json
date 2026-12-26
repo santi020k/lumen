@@ -39,6 +39,7 @@
     "web": {
       "inputs": [
         "packages/astro/",
+        "packages/dots/",
         "packages/elements/",
         "packages/icons-brand/",
         "packages/lumen/",
@@ -58,6 +59,7 @@
         "typecheck",
         "test",
         "--filter=@santi020k/lumen-astro",
+        "--filter=@santi020k/lumen-dots",
         "--filter=@santi020k/lumen-elements",
         "--filter=@santi020k/lumen-icons-brand",
         "--filter=@santi020k/lumen",
@@ -108,10 +110,19 @@
       "args": ["captures"]
     },
     "docs": {
-      "inputs": ["apps/docs/", "docs/", "packages/react-native/", "apps/playground-react-native/"],
+      "inputs": ["apps/docs/", "apps/dots/", "docs/", "packages/react-native/", "apps/playground-react-native/"],
       "depends_on": ["web"],
       "command": "pnpm",
-      "args": ["exec", "turbo", "run", "build", "typecheck", "test", "--filter=@santi020k/lumen-docs"]
+      "args": [
+        "exec",
+        "turbo",
+        "run",
+        "build",
+        "typecheck",
+        "test",
+        "--filter=@santi020k/lumen-docs",
+        "--filter=@santi020k/lumen-dots-site"
+      ]
     },
     "visual": {
       "inputs": [],

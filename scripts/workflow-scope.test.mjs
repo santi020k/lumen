@@ -560,7 +560,7 @@ test('manual release canaries classify every surface without a pull request base
       assert.equal(outputs[surface], 'true', `${surface} must run for a manual canary`)
     }
 
-    assert.equal(JSON.parse(outputs['npm-packages']).length, 10)
+    assert.equal(JSON.parse(outputs['npm-packages']).length, 11)
   } finally {
     await rm(directory, { recursive: true })
   }

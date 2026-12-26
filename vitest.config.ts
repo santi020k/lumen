@@ -83,6 +83,7 @@ const alias = {
     new URL('./packages/core/src/world-map-data.generated.ts', import.meta.url)
   ),
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
+  '@santi020k/lumen-core/dot-studio': fileURLToPath(new URL('./packages/core/src/dot-studio.ts', import.meta.url)),
   '@santi020k/lumen-core/dot-model': fileURLToPath(new URL('./packages/core/src/dot-model.ts', import.meta.url)),
   '@santi020k/lumen-core/dot-veil-model': fileURLToPath(
     new URL('./packages/core/src/dot-veil-model.ts', import.meta.url)
@@ -175,6 +176,8 @@ export default defineConfig({
     maxWorkers: suiteWorkers,
     projects: [
       project('core', 'packages/core'),
+      project('dots', 'packages/dots', { environment: 'jsdom' }),
+      project('dots-site', 'apps/dots'),
       project('lumen', 'packages/lumen'),
       project('mcp', 'packages/mcp'),
       project('react', 'packages/react', { include: ['src/**/*.test.ts', 'src/**/*.test.tsx'] }),

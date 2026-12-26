@@ -1,5 +1,6 @@
 ---
 import { DotField, DotPageTransition, Icon, Link, MotionToggle, Segmented } from '@santi020k/lumen-astro'
+import { studioHref } from '../lib/dots-site'
 
 const patterns = [
   { label: 'Knot', value: 'knot' },
@@ -12,7 +13,7 @@ const patterns = [
   <DotField aria-hidden="true" calm={false} class="dot-demo__art" density="high" pattern="knot" />
   <DotPageTransition class="dot-demo__return" text="Lumen" data-route-word aria-hidden="true" />
   <figcaption>
-    <Link class="dot-demo__link" href="/dots#mode=field&pattern=knot">
+    <Link class="dot-demo__link" href={studioHref('#mode=field&pattern=knot')}>
       Remix in Studio <Icon decorative name="arrow-up-right" size="sm" />
     </Link>
     <Segmented aria-label="Dot pattern" name="hero-pattern" options={patterns} value="knot" visualSize="sm" />

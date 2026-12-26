@@ -101,6 +101,12 @@ const packageGuidance: Record<string, PackageGuidance> = {
     group: 'integrations',
     href: '/docs/forms/react-hook-form'
   },
+  '@santi020k/lumen-dots': {
+    directory: 'dots',
+    description: 'Mount Dot Studio artwork on any web page with a single JavaScript function.',
+    group: 'integrations',
+    href: '/docs/components/dot-scene#standalone'
+  },
   '@santi020k/lumen-mcp': {
     directory: 'mcp',
     description: 'A Model Context Protocol server that gives coding agents real component contracts.',
@@ -128,6 +134,7 @@ export const packageGuides: PackageGuide[] = [
   ...lumenPackages
     .filter(pkg => pkg.packageName.startsWith('@'))
     .map(pkg => ({ name: pkg.name, packageName: pkg.packageName })),
+  { name: 'Lumen Dots', packageName: '@santi020k/lumen-dots' },
   { name: 'Lumen MCP', packageName: '@santi020k/lumen-mcp' }
 ].map((pkg): PackageGuide => {
   const guide = packageGuidance[pkg.packageName]
@@ -320,6 +327,7 @@ export const packageChoices = [
   { href: '#lumen-arkui', label: 'HarmonyOS NEXT', packageName: '@santi020k/lumen-arkui' },
   { href: '#lumen-dioxus', label: 'A Rust app with Dioxus', packageName: 'lumen-dioxus' },
   { href: '#lumen-gpui-theme', label: 'GPUI or GPUI CE', packageName: 'lumen-gpui-theme' },
+  { href: '#lumen-dots', label: 'Standalone dot art for the web', packageName: '@santi020k/lumen-dots' },
   { href: '#lumen-mcp', label: 'A coding agent', packageName: '@santi020k/lumen-mcp' }
 ] as const
 

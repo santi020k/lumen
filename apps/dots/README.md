@@ -1,34 +1,48 @@
 # Lumen Dots
 
-This directory holds the catalog and link helpers for the planned Dots website.
-The current editor still lives in [Lumen docs](../docs/src/pages/dots.astro).
+The Astro app serves a creative gallery, component guides and the same Dot Studio editor that
+Lumen embeds in its interaction playground. The standalone [web package](../../packages/dots)
+bundles the renderer. Lumen users keep their framework imports and native adapters.
 
-## Component pages
+## Run locally
 
-Read the [catalog](src/lib/dots-catalog.ts) at build time. It selects the Dot components from the
-[Lumen registry](../../registry/lumen.registry.json). Send only the fields a page needs to the
-browser. For example, `DotPageTransition` gets the Dots path `/components/dot-page-transition`
-and a link back to the [Lumen API reference](https://lumen.santi020k.com/docs/components/dot-page-transition).
+From the workspace root, run `pnpm --dir apps/dots dev` and open
+[the local site](http://127.0.0.1:4527). Astro serves the workspace sources directly.
+The static site builds into `apps/dots/dist` with `pnpm --filter @santi020k/lumen-dots-site build`.
 
-## Shared links
+| Page                                           | Source                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Studio](src/pages/studio.astro)               | The shared [editor](../docs/src/components/DotStudio.astro) and project format |
+| [Explore](src/pages/explore.astro)             | Presets, artwork, the component map and interactive effects                    |
+| [Components](src/pages/components/index.astro) | Registry entries and the same live examples and snippets as Lumen              |
+| [Recipes](src/pages/recipes.astro)             | Editable projects with instructions                                            |
+| [Getting started](src/pages/docs.astro)        | The standalone module, a local share preview and platform links                |
 
-When moving the editor, pass the original browser URL to
-[`legacyStudioPath`](src/lib/studio-links.ts). Resolve the returned path against the configured
-Dots origin. Leave the page in Lumen when the function returns `undefined`.
+The [route integration](src/lib/dots-routes.ts) generates one page per Dot component so each
+loads only its own example styles. The [catalog](src/lib/dots-catalog.ts) reads the Lumen registry.
+Keep the full API, accessibility guidance and native setup in Lumen. Creative tutorials live here.
 
-| Existing Lumen URL              | Planned destination               |
-| ------------------------------- | --------------------------------- |
-| `/dots`                         | `/studio`                         |
-| `/dots#mode=field&pattern=knot` | `/studio#mode=field&pattern=knot` |
-| `/dots#universe`                | `/explore#universe`               |
-| `/dots#effects`                 | `/explore#effects`                |
-| `/docs/dots`                    | Dots theme in Lumen               |
+## Connect Lumen
 
-The browser keeps the fragment out of HTTP requests. Preserve it through navigation so Studio can
-restore drawings and sequences with its [scene decoder](../docs/src/lib/dot-studio-scenes.ts).
-No redirects are active yet.
+Build the Dots site first. Its canonical origin defaults to `https://dots.santi020k.com`.
+Set `PUBLIC_DOTS_URL` to the deployed origin when building Lumen docs to enable the new navigation
+and browser redirects. Use `http://127.0.0.1:4527` to preview both sites together locally.
+Leave it unset on Lumen to keep the original Studio page and navigation.
 
-## Tests
+| Existing Lumen link             | Destination with the Dots site configured |
+| ------------------------------- | ----------------------------------------- |
+| `/dots`                         | `/studio`                                 |
+| `/dots?preset=cosmic-lumen`     | `/studio?preset=cosmic-lumen`             |
+| `/dots?mode=field&pattern=knot` | `/studio?mode=field&pattern=knot`         |
+| `/dots#mode=text&word=Hola`     | `/studio#mode=text&word=Hola`             |
+| `/dots#universe`                | `/explore#universe`                       |
+| `/dots#effects`                 | `/explore#effects`                        |
+| `/dots/embed`                   | Existing Lumen embed                      |
+| `/docs/dots`                    | Existing Lumen theme guide                |
 
-The catalog and link tests have a local configuration so they can run before the new site joins
-the workspace test suite. From the repository root, run `pnpm exec vitest run --config apps/dots/vitest.config.ts`.
+The [migration helper](src/lib/studio-links.ts) runs in the browser so the fragment can stay
+out of HTTP requests. Public preset queries and encoded scene fragments travel intact. A shared
+scene takes precedence over a public preset. Dots also accepts legacy share and embed paths
+from the shared editor.
+
+The workspace Vitest projects are `dots-site` and `dots`. The normal push validation covers both.

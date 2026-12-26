@@ -1,6 +1,7 @@
 /// <reference types="astro/client" />
 
 interface ImportMetaEnv {
+  readonly PUBLIC_DOTS_URL?: string
   readonly PUBLIC_EXPOSURE_ANALYTICS_ENDPOINT?: string
   readonly PUBLIC_NEWSLETTER_FORM_ACTION?: string
 }

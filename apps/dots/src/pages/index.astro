@@ -1,0 +1,123 @@
+---
+import { Button, ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
+import ArtGrid from '../components/ArtGrid.astro'
+import { galleryPresets, studies } from '../data/art'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { dotsCatalog } from '../lib/dots-catalog'
+
+const first = studies[0]
+const picks = [0, 1, 4].flatMap(index => galleryPresets[index] ?? [])
+---
+<SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Design with dots in your browser. Remix a preset, animate a logo, or create an interactive scene for your website using Lumen Dots.">
+  <div class="shell">
+    <section class="intro" aria-labelledby="intro-title">
+      <div class="copy">
+        <h1 id="intro-title">Design with <br/>dots<span>.</span></h1>
+        <p>Turn text, images, and sound into interactive dot art. Create in your browser and export to the web.</p>
+        <div class="hero-actions">
+          <ButtonLink href="/studio" class="start">Open Studio<Icon name="arrow-up-right" decorative /></ButtonLink>
+          <ButtonLink href="/explore" variant="outline">Explore presets</ButtonLink>
+        </div>
+      </div>
+      <figure class="exhibit" data-exhibit>
+        <div class="field">
+          <div class="axis" aria-hidden="true"></div>
+          <DotScene class="sculpture" config={first.config} data-work />
+        </div>
+        <figcaption>
+          <div class="pager">
+            <Button size="icon" variant="outline" data-step="-1" aria-label="Previous artwork"><Icon name="arrow-left" size="sm" decorative /></Button>
+            <Button size="icon" variant="outline" data-step="1" aria-label="Next artwork"><Icon name="arrow-right" size="sm" decorative /></Button>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            {studies.map((study,i) => (
+              <Link href={study.href} data-study={study.config} hidden={i!==0} variant="inherit" aria-label={`Remix ${study.name} in Studio`}>
+                <span>0{i+1} / 0{studies.length}</span>{study.name}<Icon name="arrow-up-right" size="sm" decorative />
+              </Link>
+            ))}
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="picks" aria-labelledby="picks">
+      <div class="section-title">
+        <h2 id="picks">Featured presets</h2>
+        <Link href="/explore">View all presets<Icon name="arrow-right" decorative size="sm" /></Link>
+      </div>
+      <ArtGrid items={picks} />
+    </section>
+    <section class="resources" aria-label="Learn Lumen Dots">
+      {[
+        {name:'Getting started', href:'/docs', note:'Create a scene and put it on your site.'},
+        {name:'Components', href:'/components', note:`Try ${dotsCatalog.length} live examples with code.`},
+        {name:'Recipes', href:'/recipes', note:'Follow a project from sketch to export.'}
+      ].map(({name,href,note})=> (
+        <Link variant="inherit" href={href}><h2>{name}<Icon name="arrow-up-right" decorative /></h2><p>{note}</p></Link>
+      ))}
+    </section>
+  </div>
+</SiteLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const exhibit = document.querySelector('[data-exhibit]')
+    if (!exhibit) return
+    const scene = exhibit.querySelector<HTMLElement>('[data-work]')
+    const links = Array.from(exhibit.querySelectorAll<HTMLElement>('[data-study]'))
+    let index = 0
+    for (const button of exhibit.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+      button.addEventListener('click', () => {
+        index = (index + Number(button.dataset.step) + links.length) % links.length
+        const config = links[index]?.dataset.study
+        if (!scene || !config) return
+        scene.dataset.config = config
+        for (const [i, link] of links.entries()) link.hidden = i !== index
+      })
+    }
+  })
+</script>
+
+<style>
+  .intro {display:grid;grid-template-columns:47fr 53fr;align-items:center;padding-block:clamp(2.4rem,4vw,4.6rem) clamp(3rem,5vw,5.25rem)}
+  h1 {font-size:clamp(4.35rem,7.7vw,7.65rem);font-weight:620;letter-spacing:-.068em;line-height:.96;margin:0}
+  h1 span {display:inline-block; width:.15em;height:.15em;margin-left:.04em;color:transparent;background:hsl(var(--brand));border-radius:50%;overflow:hidden;vertical-align:baseline}
+  .copy {padding-bottom:1.4rem}
+  .copy p {margin:1.65rem 0 2.1rem;color:hsl(var(--ink-soft));font-size:clamp(1.13rem,1.5vw,1.36rem);line-height:1.5;letter-spacing:-.025em;max-width:22em;text-wrap:pretty}
+  .hero-actions {display:flex;gap:.8rem;flex-wrap:wrap}
+  .hero-actions :global(a) {font-size:1rem;min-height:3.35rem;padding-inline:1.45rem;letter-spacing:-.025em;gap:.75rem;font-weight:550}
+  .hero-actions :global(.start){background:hsl(var(--brand-solid));color:white;border-color:transparent}
+  .hero-actions :global(.start:hover){background:hsl(var(--brand-solid) / .86)}
+  .exhibit {min-width:0}
+  .field {position:relative;aspect-ratio:1.27;--ui-dot-height:100%;background:radial-gradient(circle at center,hsl(var(--ink) / .14) .8px,transparent .95px) center / 20px 20px}
+  .axis,.axis::before,.axis::after {position:absolute;inset:0;pointer-events:none}
+  .axis::before,.axis::after {content:"";background:linear-gradient(currentColor,currentColor) left center / 100% 1px no-repeat,linear-gradient(currentColor,currentColor) center top / 1px 100% no-repeat;width:13px;height:13px;color:hsl(var(--ink-muted));top:-6px;left:-6px}
+  .axis::after {inset:auto -6px -6px auto}
+  .field :global(.sculpture) {position:absolute;inset:-5% 0;height:110%;cursor:crosshair}
+  figcaption,.pager,figcaption :global(a) {display:flex;align-items:center;gap:.44rem}
+  figcaption {justify-content:space-between;padding-top:1.3rem}
+  .pager :global(button) {width:2.75rem;height:2.75rem;border-radius:50%;background:transparent}
+  .pager :global(button:hover) {background:hsl(var(--surface-muted))}
+  figcaption :global(a) {text-decoration:none;font-weight:560;font-size:.94rem;min-height:2.75rem}
+  figcaption span {margin-right:.68rem;font:500 .74rem var(--mono);color:hsl(var(--ink-muted))}
+  .picks {padding-block:clamp(2.5rem,4vw,4rem);border-top:1px solid hsl(var(--line))}
+  .resources {display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem}
+  .resources :global(a) {text-decoration:none;padding-top:1.7rem;border-top:1px solid hsl(var(--line))}
+  .resources h2 {display:flex;align-items:center;justify-content:space-between;font-size:1.55rem;font-weight:580}
+  .resources p {color:hsl(var(--ink-soft));font-size:1rem;font-weight:400;margin-top:.6rem}
+  @media(max-width:56rem) {
+    .intro {grid-template-columns:1fr;padding-top:3.8rem;gap:2.7rem}
+    h1 {font-size:clamp(3.5rem,15vw,6.5rem)}
+    .copy {padding:0}
+    .copy p {max-width:30em;margin:1.25rem 0 1.55rem}
+    .resources {grid-template-columns:1fr}
+    .field {max-height:29rem;margin:auto;width:100%}
+  }
+  @media(max-width:40rem) {
+    .intro {padding-top:2.9rem;gap:2.2rem}
+    .copy p {font-size:1.08rem}
+    .field {aspect-ratio:1.18}
+    .hero-actions {gap:.55rem}
+    .hero-actions :global(a) {min-height:3rem;padding-inline:clamp(.7rem,3.8vw,1.15rem);font-size:.95rem;gap:.42rem}
+    .picks .section-title {display:block}
+  }
+</style>
