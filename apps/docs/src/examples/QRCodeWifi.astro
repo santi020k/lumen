@@ -1,0 +1,17 @@
+---
+import { ButtonLink, QRCode } from '@santi020k/lumen-astro'
+import { createLumenQRCode, createLumenQRCodeValue } from '@santi020k/lumen-core/qr-code'
+
+const wifi = createLumenQRCodeValue({ type: 'wifi', ssid: 'Harbor Guest', password: 'see-you-soon' })
+const file = createLumenQRCode(wifi, { shape: 'rounded' })
+const download = file.status === 'ready' ? `data:image/svg+xml,${encodeURIComponent(file.svg)}` : undefined
+---
+
+<div style="display: grid; gap: 1rem; justify-items: center;">
+  <QRCode value={wifi} caption="Harbor Guest" label="Join the Harbor Guest Wi-Fi" shape="rounded" size={180} />
+  {download && (
+    <ButtonLink download="harbor-guest-wifi.svg" href={download} variant="secondary">
+      Download SVG
+    </ButtonLink>
+  )}
+</div>

@@ -1,0 +1,27 @@
+---
+import { QRCode } from '@santi020k/lumen-astro'
+---
+
+<div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+  <QRCode
+    value="https://lumen.santi020k.com"
+    caption="Open the Lumen website"
+    color="#0f172a"
+    gradientColor="#b45309"
+    label="Open the Lumen website"
+    logo="/icon.svg"
+    shape="fluid"
+    size={180}
+  />
+  <QRCode
+    value="https://lumen.santi020k.com/docs"
+    background="#faf5ff"
+    caption="Read the docs"
+    color="#4c1d95"
+    cornerColor="#be185d"
+    corners="circle"
+    label="Read the Lumen docs"
+    shape="dots"
+    size={180}
+  />
+</div>

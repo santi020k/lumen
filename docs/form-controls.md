@@ -57,6 +57,25 @@ Use a visible label associated with the focusable input or trigger. Elements hos
 native inputs can have distinct IDs; follow the package's documented association contract. Keep
 required, disabled, read-only, and error descriptions consistent with visible copy.
 
+## Field errors and server messages
+
+Astro and Elements forms with `data-ui-form`, and React forms with `useFormValidation`, share these
+rules:
+
+| Event                          | Error added by validation                   | Error your server rendered  |
+| ------------------------------ | ------------------------------------------- | --------------------------- |
+| A valid field loses focus      | Clears                                      | Stays                       |
+| The field fails a native check | Shows the `data-error-*` or browser message | Replaced by the new message |
+| An accepted reset              | Clears                                      | Stays                       |
+| A canceled reset               | Stays                                       | Stays                       |
+
+A replaced server message does not come back when the field becomes valid. Render it again from the
+next response if it still applies.
+
+An accepted Astro or Elements reset also returns the form's `data-status` to `idle`. In React, call
+`formProps.onReset` from your own `onReset` if you pass one after spreading `formProps`; otherwise the
+added errors stay.
+
 ## ListBox accessibility and validation
 
 Enhanced Astro and Elements ListBox and React ListBox expose one accessible control: the visible
@@ -107,10 +126,11 @@ The web package suites cover controlled/uncontrolled values, canceled and accept
 reset cleanup, date validity, phone values, Combobox state, and callback counts. In particular:
 
 - React: `date-controls.test.ts`, `phone-input.test.ts`, `combobox.test.ts`,
-  `image-comparison.test.ts`, `segmented.test.ts`, `select-form-contract.test.ts`, and
-  `state-updates.test.ts`.
+  `image-comparison.test.ts`, `segmented.test.ts`, `select-form-contract.test.ts`,
+  `form-validation.test.tsx`, and `state-updates.test.ts`.
 - Elements: `dates.test.ts`, `phone-input.test.ts`, `file-upload.test.ts`,
-  `image-comparison.test.ts`, `index.test.ts`, and `scalar-form-lifecycle.test.ts`.
+  `image-comparison.test.ts`, `index.test.ts`, `form-association.test.ts`, `shadow-scope.test.ts`, and
+  `scalar-form-lifecycle.test.ts`.
 - Astro: package runtime tests exercise native controls and their shared Core controllers.
 - Browser conformance: `tests/frameworks/framework-conformance.spec.ts` checks real form association,
   callback counts, resets, relocated controls, disabled fieldset containers, and multiple-select submission.

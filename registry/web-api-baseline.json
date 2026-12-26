@@ -88,7 +88,7 @@
     "ErrorSummary": "250a634033f226cf6a6f80323c783472de039ef6b0bb4f0b28a8699f1c90345a",
     "Eyebrow": "34df7775469ab6642ac792636e446a18d5b5477c27c79d524529e29101cde17d",
     "FeatureGrid": "6d84e17094ffb7944dad3fd1fbf3137247e98be1fe3de18fadc899da2d97fbce",
-    "Field": "5dc7bc82162c3c6beb4218b317bf659e939c85e7be39b443dfe29359ac098e24",
+    "Field": "a08e098c4d70881167d6bc7e50aeabf93051096824c6469c2217c2e03c6a26bb",
     "FieldError": "d32b5be8eecc51bcc7ce43ef911bd0d8dbbdf0e6552060b6e73fc4ef0bbaf998",
     "FileUpload": "dc45b3c88d02cf3aabc1e14aa9394ce76b28e01f8f4c7ccbc16b39149e5f983e",
     "FilterBar": "9c48092714f267f53f43257189e423d95f0ac1e0f85fccc21749aa5e6398f7d2",
@@ -157,7 +157,7 @@
     "PromptComposer": "340c301c12d8d191319a6d49cf249e61d7fc60959dc22b587f76c77de5c01b68",
     "PromptSuggestions": "2b8a351ee84f39536417aec251f550ba00bd17a093afb72058929578d926b044",
     "Prose": "5acb806ff8364ca7d7f64101a05053bfdc084323042176405dbb7d9860af0cc2",
-    "QRCode": "7b0bfea6aebf56b6c783012466c8b4ba1498b79a9f197d6a83b634b755ee613a",
+    "QRCode": "e9c4330e6386c9d507135e151d3af7837ef4e6108708a7c71e78d86133cb95cb",
     "RadioCard": "4f665df6b935f136f55d3d4fb82037bc2722677289962312f722df5499e6f6c4",
     "RadioGroup": "f4e1cb736c488236abf13047ae2c4edc42f18f9dec240bee1edbbd2f4f380f88",
     "RangeChart": "19117072586885f7f114dc4b03867162c61cd501345c86daa08077f0c3cc6fbb",
@@ -972,6 +972,10 @@
         "./phone-loader": {
           "import": "./dist/phone-loader.js",
           "types": "./dist/phone-loader.d.ts"
+        },
+        "./qr-code": {
+          "import": "./dist/qr-code.js",
+          "types": "./dist/qr-code.d.ts"
         },
         "./reveal": {
           "import": "./dist/reveal.js",

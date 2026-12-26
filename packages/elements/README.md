@@ -429,6 +429,11 @@ On an invalid submit, the form focuses a visible `data-ui-error-summary`, or els
 control. That control gets the browser's validation bubble only when no `lumen-field-error` already
 shows its message, so the same error isn't shown twice.
 
+Validation clears only the errors it added. A message your server rendered in `lumen-field-error`
+stays when its valid field loses focus and after a reset; if the field fails a native check, the new
+message replaces it. An accepted reset clears the added errors and returns `data-status` to `idle`. A
+canceled reset changes neither.
+
 ## Breadcrumb trails
 
 Set the `items` property or a JSON `items` attribute to render the ordered trail. The host gains
@@ -802,6 +807,25 @@ React and Elements can share a page. React DatePicker, Calendar, and InputOTP re
 `data-ui-owner="react"` because React owns their behavior, so the document-wide Elements enhancers
 skip them whether elements are registered before or after the React island mounts. Standards-based
 `data-ui-*` markup without an owner, and `lumen-*` elements, are enhanced as before.
+
+Registration finds `data-ui-form` forms and `data-ui-context-menu` menus in the document, not inside
+your own shadow roots. Pass each root to the enhancer it needs:
+
+```ts
+import { defineLumenElements, enhanceLumenContextMenus, enhanceLumenForms } from '@santi020k/lumen-elements/define'
+
+defineLumenElements()
+
+const root = host.attachShadow({ mode: 'open' })
+
+root.append(template.content.cloneNode(true))
+enhanceLumenForms(root)
+enhanceLumenContextMenus(root)
+```
+
+`Field` descriptions and `ErrorSummary` links then find their controls by ID in the same root. A
+context menu trigger looks for its menu in its own root first, then in the document. Arrow keys and
+outside clicks work in open and closed roots; closing on an outside click needs `defineLumenElements()`.
 
 Registering the elements wires behavior-heavy primitives without a framework runtime. DataTable,
 Dialog, Popover, DropdownMenu, ContextMenu, Tabs, Select, ThemeBuilder, Toast, Tooltip, forms,
@@ -2100,6 +2124,30 @@ with accessible text from `sort-priority-label` (default `Sort priority {priorit
 The `{priority}` and `{direction}` placeholders use one-based priority and the localized
 `sort-ascending-label`/`sort-descending-label`, which default to `ascending`/`descending`.
 All copy remains text. Selection and expanded detail rows remain attached to their records.
+
+## QR codes
+
+`<lumen-qr-code>` encodes its `value` in the browser. The encoder loads the first time a code renders.
+
+```html
+<lumen-qr-code
+  value="https://example.com/join"
+  label="Join the workspace"
+  caption="Scan to join"
+  shape="fluid"
+  color="#4c1d95"
+  gradient-color="#be185d"
+  logo="/icon.svg"
+>
+  <a href="https://example.com/join">Join the workspace</a>
+</lumen-qr-code>
+```
+
+`shape`, `corners`, `color`, `corner-color`, `background`, `gradient-color`, `gradient`, `logo`,
+`logo-size`, `correction`, `quiet-zone` and `size` control the drawing. Set `show-value="false"` to
+hide the value under the code. The children show before the element is defined and when the value is
+too long for a QR code; without children, a long value shows `error-label`. Pass `src` to show an
+existing image instead.
 
 ## Page notices
 

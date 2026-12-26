@@ -24,6 +24,25 @@ images need not be identical. Content must decode identically. Remote `src` is
 not accepted: hosts should use the existing Image primitive for already generated
 image assets.
 
+## Differences from the web component
+
+The web and Dioxus `QRCode` components also draw module shapes, position marker styles, colors,
+gradients and a center logo. The native renderers draw plain squares and have no props for those
+designs; the [open backlog](../feature-roadmap.md#open-backlog) tracks the port. The defaults differ too:
+
+| Setting          | Web and Dioxus                                 | Native                  |
+| ---------------- | ---------------------------------------------- | ----------------------- |
+| Error correction | `L`, raised when a stronger level adds no size | `M`                     |
+| Quiet zone       | One module, plus the frame's own padding       | Four modules            |
+| Caption          | `caption`, or the value                        | The value               |
+| Existing image   | `src`                                          | Use the Image primitive |
+
+To encode a Wi-Fi network, contact, email, call, message or place in React Native, pass the text from
+`createLumenQRCodeValue` in `@santi020k/lumen-core/qr-code` as `value`. A Wi-Fi value holds the
+password, so set `showValue` to `false`.
+
+## Parity examples
+
 Dedicated `QRCodeParityExample` fragments in each phone playground expose Unicode,
 empty, oversized and restored values plus English/Spanish labels. Wire them into
 the central example dispatch. Verify a successful scan at narrow widths in light

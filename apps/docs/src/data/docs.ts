@@ -6558,7 +6558,60 @@ const apiReferenceByComponent = {
   QRCode: [
     apiRow('value', 'string', 'required unless src is provided', 'Generates a QR code from the supplied value.'),
     apiRow('src', 'string', '-', 'Uses an existing QR image instead of generating one.'),
-    apiRow('size', 'number', '160', 'Sets the rendered square dimensions.')
+    apiRow('size', 'number', '160', 'Sets the rendered square dimensions.'),
+    apiRow(
+      'label',
+      'string',
+      '"QR code for" and the value',
+      'Sets the accessible name. Say what the code does, such as "Join the guest Wi-Fi".'
+    ),
+    apiRow('caption', 'string', '-', 'Replaces the encoded value under the code.'),
+    apiRow('showValue', 'boolean', 'true', 'Shows the encoded value under the code when there is no caption.'),
+    apiRow(
+      'shape',
+      '"square" | "rounded" | "dots" | "fluid" | "bars" | "leaf"',
+      '"square"',
+      'Selects how the data modules are drawn.'
+    ),
+    apiRow(
+      'corners',
+      '"square" | "rounded" | "circle" | "leaf"',
+      'matches shape',
+      'Selects how the position markers are drawn.'
+    ),
+    apiRow(
+      'color, cornerColor, background',
+      '#rgb | #rrggbb',
+      '"#000000", color, "#ffffff"',
+      'Colors the modules, the position markers and the area behind them. Unreadable pairs fall back to black on white.'
+    ),
+    apiRow('gradientColor', '#rgb | #rrggbb', '-', 'Blends the modules and markers from color to this color.'),
+    apiRow('gradient', '"linear" | "radial"', '"linear"', 'Blends corner to corner, or from the center out.'),
+    apiRow(
+      'logo',
+      'string',
+      '-',
+      'Shows a square image in the center and raises error correction to H. Keep the value under about 120 characters.'
+    ),
+    apiRow('logoSize', 'number', '0.2', 'Sets the logo width as a share of the code, from 0.1 to 0.22.'),
+    apiRow(
+      'correction',
+      '"L" | "M" | "Q" | "H"',
+      '"L"',
+      'Sets the weakest error correction to accept. A stronger level is used when it adds no modules.'
+    ),
+    apiRow(
+      'quietZone',
+      'number',
+      '1',
+      'Sets the light margin in modules, from 0 to 32. The frame adds its own padding around it.'
+    ),
+    apiRow(
+      'errorLabel',
+      'string',
+      '"Unable to generate QR code"',
+      'Replaces the code when the value is too long. Children, or the Astro default slot, replace this text.'
+    )
   ],
   Watermark: [
     apiRow('content, text', 'string', '"Lumen"', 'Sets the repeated watermark text.'),
@@ -9625,8 +9678,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'QRCode',
       'Data display',
-      'Renders a scannable QR code for a URL or other short value.',
-      '<QRCode value="https://example.com" size={160} aria-label="Open example.com" />'
+      'Renders a scannable QR code for a URL or other short value, with module shapes, colors and a logo.',
+      '<QRCode value="https://example.com" label="Open example.com" shape="rounded" size={160} />'
     ],
     [
       'Watermark',
@@ -10381,7 +10434,7 @@ export function App() {
   {
     name: 'useFormValidation',
     description:
-      'Enhances native HTML form validation with custom error messages via data-error-* attributes, live field description syncing, and programmatic validity control.',
+      'Enhances native HTML form validation with custom error messages via data-error-* attributes, live field description syncing, and programmatic validity control. Messages show in the FieldError inside each Field.',
     options: [
       hookApiRow(
         'onValidate',
@@ -10407,7 +10460,7 @@ export function App() {
         'formProps',
         'LumenProps<"form">',
         '-',
-        'Spread onto the <form> element. Adds native validation bypass and submit handler.'
+        'Spread onto the <form> element. Adds native validation bypass and the submit and reset handlers. Call formProps.onReset from your own onReset.'
       ),
       hookApiRow('formRef', 'RefObject<HTMLFormElement>', '-', 'Ref to the form element.'),
       hookApiRow(
@@ -10420,7 +10473,7 @@ export function App() {
         'setFieldValidity',
         '(control, invalid, message?) => void',
         '-',
-        'Programmatically set a field as valid or invalid with a custom message.'
+        'Programmatically set a field as valid or invalid with a custom message. Setting it valid also clears a message the server rendered.'
       ),
       hookApiRow(
         'validateControl',
@@ -10435,8 +10488,14 @@ export function App() {
         'Validate all controls and return the array of invalid controls.'
       )
     ],
-    code: `import { Button, Field, Input, Label } from '@santi020k/lumen-react'
-import { useFormValidation } from '@santi020k/lumen-react'
+    code: `import {
+  Button,
+  Field,
+  FieldError,
+  Input,
+  Label,
+  useFormValidation
+} from '@santi020k/lumen-react'
 
 export function SignupForm() {
   const form = useFormValidation({
@@ -10447,7 +10506,7 @@ export function SignupForm() {
 
   return (
     <form {...form.formProps}>
-      <Field>
+      <Field controlId="email">
         <Label htmlFor="email">Email</Label>
         <Input
           id="email"
@@ -10456,6 +10515,7 @@ export function SignupForm() {
           data-error-required="Please enter your email"
           data-error-type="Enter a valid email address"
         />
+        <FieldError />
       </Field>
       <Button type="submit">Sign up</Button>
     </form>
@@ -11061,12 +11121,12 @@ export const elementsApiReference: ElementsApiDoc[] = [
     name: 'enhanceLumenForms',
     type: 'enhancement',
     description:
-      'Enhances forms marked with [data-ui-form] with native constraint validation, custom error messages via data-error-* attributes, and field description syncing. Works without registering custom elements.',
+      'Enhances forms marked with [data-ui-form] with native constraint validation, custom error messages via data-error-* attributes, and field description syncing. Messages show in the [data-ui-field-error] element inside each [data-ui-field]. Works without registering custom elements.',
     rows: [
       elementsRow(
         'root',
         'ParentNode (optional)',
-        'Root element to search for [data-ui-form] forms. Defaults to document.'
+        'Element or shadow root to search for [data-ui-form] forms. Fields and error summaries link to controls in the same root. Defaults to document.'
       ),
       elementsRow('data-error-required', 'attribute', 'Custom message shown when a required field is empty.'),
       elementsRow(
@@ -11088,17 +11148,55 @@ export const elementsApiReference: ElementsApiDoc[] = [
 </script>
 
 <form data-ui-form>
-  <label for="email">Email</label>
-  <input
-    id="email"
-    type="email"
-    required
-    data-error-required="Please enter your email"
-    data-error-type="Enter a valid email address"
-    class="ui-input"
-  />
+  <div class="ui-field" data-ui-field data-ui-field-control="email">
+    <label class="ui-label" for="email">Email</label>
+    <input
+      id="email"
+      type="email"
+      required
+      data-error-required="Please enter your email"
+      data-error-type="Enter a valid email address"
+      class="ui-input"
+    />
+    <p class="ui-field-error" data-ui-field-error hidden></p>
+  </div>
   <button type="submit" class="ui-button ui-button--default">Sign up</button>
 </form>`
+  },
+  {
+    name: 'enhanceLumenContextMenus',
+    type: 'enhancement',
+    description:
+      'Connects [data-ui-context-menu-trigger] elements to their [data-ui-context-menu] menus. Registration covers the document; call this for menus inside a shadow root.',
+    rows: [
+      elementsRow(
+        'root',
+        'ParentNode (optional)',
+        'Element or shadow root to search for triggers and menus. Defaults to document.'
+      ),
+      elementsRow(
+        'data-ui-context-menu-trigger',
+        'attribute',
+        'ID of the menu to open. The trigger looks in its own shadow root first, then in the document.'
+      ),
+      elementsRow('data-ui-context-menu', 'attribute', 'Marks the menu element.')
+    ],
+    code: `<div id="file-actions">
+  <template shadowrootmode="open">
+    <button data-ui-context-menu-trigger="file-menu">report.pdf</button>
+    <div data-ui-context-menu hidden id="file-menu" role="menu">
+      <button role="menuitem">Rename</button>
+      <button role="menuitem">Delete</button>
+    </div>
+  </template>
+</div>
+
+<script type="module">
+  import { defineLumenElements, enhanceLumenContextMenus } from '@santi020k/lumen-elements/define'
+
+  defineLumenElements()
+  enhanceLumenContextMenus(document.querySelector('#file-actions').shadowRoot)
+</script>`
   },
   {
     name: 'enhanceLumenCalendars',

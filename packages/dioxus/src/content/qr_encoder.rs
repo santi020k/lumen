@@ -20,19 +20,16 @@
 // DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
 // OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-//! Dependency-free QR Code encoder and SVG renderer.
+//! Dependency-free QR Code encoder.
 //!
 //! A port of uqr 0.1.3 (MIT, Anthony Fu), which is based on Project Nayuki's QR Code generator
-//! (MIT). For the same text it produces the same module matrix as uqr's `encode` with
-//! `boostEcc: false`, and the same markup as uqr's `renderSVG` with its default options.
-
-use std::fmt::Write as _;
+//! (MIT). For the same text it produces the same module matrix as uqr's `encode`.
 
 /// Largest UTF-8 input, in bytes, that any QR Code can hold (7089 digits in numeric mode at
 /// version 40 with low error correction). Longer input is rejected before any work is done.
 const MAX_INPUT_BYTES: usize = 7089;
 
-/// Largest quiet zone, in modules, that [`encode_qr`] accepts. It keeps the matrix size bounded.
+/// Largest quiet zone, in modules, that [`encode_text`] accepts. It keeps the matrix size bounded.
 const MAX_BORDER: usize = 256;
 
 /// Smallest QR Code version.
@@ -52,9 +49,6 @@ const PENALTY_N3: usize = 40;
 
 /// Penalty for each 5% step away from an even balance of dark and light modules.
 const PENALTY_N4: usize = 10;
-
-/// Side length, in SVG user units, of one module in [`render_qr_svg`] output.
-const SVG_PIXEL_SIZE: usize = 10;
 
 /// Uppercase hexadecimal digits used by [`encode_uri_component`].
 const HEX_DIGITS: &[u8; 16] = b"0123456789ABCDEF";
@@ -158,58 +152,6 @@ pub(crate) struct QrMatrix {
     pub(crate) modules: Vec<Vec<bool>>,
 }
 
-/// Encodes `value` like uqr's `encode(value, { ecc, boostEcc: false, border })`.
-///
-/// It picks the smallest version from 1 to 40 that fits, chooses the mask with the lowest
-/// penalty, and surrounds the symbol with `border` light modules on every side.
-///
-/// # Errors
-///
-/// Returns [`QrEncodeError::DataTooLong`] when the value doesn't fit in a version 40 symbol, and
-/// [`QrEncodeError::BorderTooLarge`] when `border` is larger than 256.
-pub(crate) fn encode_qr(
-    value: &str,
-    ecc: QrErrorCorrection,
-    border: usize,
-) -> Result<QrMatrix, QrEncodeError> {
-    encode_text(value, ecc, false, border)
-}
-
-/// Renders `value` like uqr's `renderSVG(value)` with its default options: low error
-/// correction, a one-module quiet zone, ten units per module, and white and black fills.
-///
-/// Returns `None` where uqr throws, which is when the value doesn't fit in a QR Code.
-pub(crate) fn render_qr_svg(value: &str) -> Option<String> {
-    let matrix = encode_qr(value, QrErrorCorrection::Low, 1).ok()?;
-    let side = matrix.size * SVG_PIXEL_SIZE;
-    let mut svg = String::with_capacity(160 + matrix.size * matrix.size * 12);
-
-    write!(
-        svg,
-        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {side} {side}"><rect fill="white" width="{side}" height="{side}"/><path fill="black" d=""#
-    )
-    .ok()?;
-
-    for (row, cells) in matrix.modules.iter().enumerate() {
-        for (column, &dark) in cells.iter().enumerate() {
-            if dark {
-                let x = column * SVG_PIXEL_SIZE;
-                let y = row * SVG_PIXEL_SIZE;
-
-                write!(
-                    svg,
-                    "M{x},{y}h{SVG_PIXEL_SIZE}v{SVG_PIXEL_SIZE}h-{SVG_PIXEL_SIZE}z"
-                )
-                .ok()?;
-            }
-        }
-    }
-
-    svg.push_str(r#""/></svg>"#);
-
-    Some(svg)
-}
-
 /// Percent-encodes `value` like JavaScript's `encodeURIComponent`.
 ///
 /// Letters, digits, and `-_.!~*'()` stay as they are; every other UTF-8 byte becomes `%XX` with
@@ -235,12 +177,33 @@ pub(crate) fn encode_uri_component(value: &str) -> String {
     encoded
 }
 
-/// Encodes `value` like uqr's `encode` with an explicit `boostEcc` option.
-fn encode_text(
+impl QrMatrix {
+    /// Ascending alignment mark centers, used on both axes and measured from the first module
+    /// inside the quiet zone.
+    pub(crate) fn alignment_positions(&self) -> Vec<i32> {
+        alignment_positions(self.version)
+            .into_iter()
+            .filter_map(|position| i32::try_from(position).ok())
+            .collect()
+    }
+}
+
+/// Encodes `value` like uqr's `encode(value, { ecc, boostEcc, border, minVersion })`.
+///
+/// It picks the smallest version from `min_version` to 40 that fits, chooses the mask with the
+/// lowest penalty, and surrounds the symbol with `border` light modules on every side.
+/// `boost_ecc` raises the error correction level as far as that version allows.
+///
+/// # Errors
+///
+/// Returns [`QrEncodeError::DataTooLong`] when the value doesn't fit in a version 40 symbol, and
+/// [`QrEncodeError::BorderTooLarge`] when `border` is larger than 256.
+pub(crate) fn encode_text(
     value: &str,
     ecc: QrErrorCorrection,
     boost_ecc: bool,
     border: usize,
+    min_version: u8,
 ) -> Result<QrMatrix, QrEncodeError> {
     if border > MAX_BORDER {
         return Err(QrEncodeError::BorderTooLarge);
@@ -251,7 +214,7 @@ fn encode_text(
     }
 
     let segment = make_segment(value);
-    let symbol = encode_segment(segment.as_ref(), ecc, boost_ecc)?;
+    let symbol = encode_segment(segment.as_ref(), ecc, boost_ecc, min_version)?;
 
     Ok(add_border(&symbol, border))
 }
@@ -442,13 +405,14 @@ fn num_data_codewords(version: u8, ecc: QrErrorCorrection) -> usize {
             * usize::from(NUM_ERROR_CORRECTION_BLOCKS[row][column])
 }
 
-/// Encodes a segment like uqr's `encodeSegments` with versions 1 to 40 and automatic masking.
+/// Encodes a segment like uqr's `encodeSegments` with automatic masking.
 fn encode_segment(
     segment: Option<&Segment>,
     ecc: QrErrorCorrection,
     boost_ecc: bool,
+    min_version: u8,
 ) -> Result<Symbol, QrEncodeError> {
-    let (version, used_bits) = (MIN_VERSION..=MAX_VERSION)
+    let (version, used_bits) = (min_version.max(MIN_VERSION)..=MAX_VERSION)
         .find_map(|version| {
             total_bits(segment, version)
                 .filter(|&used| used <= num_data_codewords(version, ecc) * 8)
@@ -521,6 +485,31 @@ fn add_border(symbol: &Symbol, border: usize) -> QrMatrix {
         mask: symbol.mask,
         modules,
     }
+}
+
+/// Ascending alignment pattern center positions at `version`, used on both axes.
+fn alignment_positions(version: u8) -> Vec<usize> {
+    if version == 1 {
+        return Vec::new();
+    }
+
+    let version = usize::from(version);
+    let size = version * 4 + 17;
+    let num_align = version / 7 + 2;
+    let step = if version == 32 {
+        26
+    } else {
+        (version * 4 + 4).div_ceil(num_align * 2 - 2) * 2
+    };
+    let mut positions = Vec::with_capacity(num_align);
+
+    positions.push(6);
+
+    for offset in (0..num_align - 1).rev() {
+        positions.push(size - 7 - offset * step);
+    }
+
+    positions
 }
 
 /// QR Code symbol without a quiet zone, like uqr's internal `QrCode` class.
@@ -604,7 +593,7 @@ impl Symbol {
         self.draw_finder_pattern(self.size - 4, 3);
         self.draw_finder_pattern(3, self.size - 4);
 
-        let positions = self.alignment_pattern_positions();
+        let positions = alignment_positions(self.version);
         let last = positions.len().saturating_sub(1);
 
         for (column_index, &x) in positions.iter().enumerate() {
@@ -703,30 +692,6 @@ impl Symbol {
                 self.set_function_module(column, row, distance != 1);
             }
         }
-    }
-
-    /// Ascending alignment pattern center positions, used on both axes.
-    fn alignment_pattern_positions(&self) -> Vec<usize> {
-        if self.version == 1 {
-            return Vec::new();
-        }
-
-        let version = usize::from(self.version);
-        let num_align = version / 7 + 2;
-        let step = if version == 32 {
-            26
-        } else {
-            (version * 4 + 4).div_ceil(num_align * 2 - 2) * 2
-        };
-        let mut positions = Vec::with_capacity(num_align);
-
-        positions.push(6);
-
-        for offset in (0..num_align - 1).rev() {
-            positions.push(self.size - 7 - offset * step);
-        }
-
-        positions
     }
 
     /// Splits data codewords into blocks, appends Reed-Solomon codewords, and interleaves them.
@@ -1011,10 +976,16 @@ fn reed_solomon_multiply(x: u8, y: u8) -> u8 {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        QrEncodeError, QrErrorCorrection, QrMatrix, encode_qr, encode_text, encode_uri_component,
-        render_qr_svg,
-    };
+    use super::{QrEncodeError, QrErrorCorrection, QrMatrix, encode_text, encode_uri_component};
+
+    /// Encodes `value` at exactly `ecc`, like uqr's `encode(value, { ecc, border })`.
+    fn encode_qr(
+        value: &str,
+        ecc: QrErrorCorrection,
+        border: usize,
+    ) -> Result<QrMatrix, QrEncodeError> {
+        encode_text(value, ecc, false, border, 1)
+    }
 
     /// Expected uqr 0.1.3 `encode` result, with rows drawn as `#` (dark) and `.` (light).
     struct Expected {
@@ -1243,127 +1214,6 @@ mod tests {
         ],
     };
 
-    /// uqr `renderSVG("Lumen")`.
-    const LUMEN_SVG: &str = concat!(
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 230 230\"><rect fill=\"white\"",
-        " width=\"230\" height=\"230\"/><path fill=\"black\" d=\"M10,10h10v10h-10zM20,10h10v10h-",
-        "10zM30,10h10v10h-10zM40,10h10v10h-10zM50,10h10v10h-10zM60,10h10v10h-10zM70,10h10",
-        "v10h-10zM100,10h10v10h-10zM120,10h10v10h-10zM130,10h10v10h-10zM150,10h10v10h-10z",
-        "M160,10h10v10h-10zM170,10h10v10h-10zM180,10h10v10h-10zM190,10h10v10h-10zM200,10h",
-        "10v10h-10zM210,10h10v10h-10zM10,20h10v10h-10zM70,20h10v10h-10zM90,20h10v10h-10zM",
-        "100,20h10v10h-10zM120,20h10v10h-10zM150,20h10v10h-10zM210,20h10v10h-10zM10,30h10",
-        "v10h-10zM30,30h10v10h-10zM40,30h10v10h-10zM50,30h10v10h-10zM70,30h10v10h-10zM90,",
-        "30h10v10h-10zM100,30h10v10h-10zM130,30h10v10h-10zM150,30h10v10h-10zM170,30h10v10",
-        "h-10zM180,30h10v10h-10zM190,30h10v10h-10zM210,30h10v10h-10zM10,40h10v10h-10zM30,",
-        "40h10v10h-10zM40,40h10v10h-10zM50,40h10v10h-10zM70,40h10v10h-10zM100,40h10v10h-1",
-        "0zM120,40h10v10h-10zM150,40h10v10h-10zM170,40h10v10h-10zM180,40h10v10h-10zM190,4",
-        "0h10v10h-10zM210,40h10v10h-10zM10,50h10v10h-10zM30,50h10v10h-10zM40,50h10v10h-10",
-        "zM50,50h10v10h-10zM70,50h10v10h-10zM90,50h10v10h-10zM130,50h10v10h-10zM150,50h10",
-        "v10h-10zM170,50h10v10h-10zM180,50h10v10h-10zM190,50h10v10h-10zM210,50h10v10h-10z",
-        "M10,60h10v10h-10zM70,60h10v10h-10zM90,60h10v10h-10zM120,60h10v10h-10zM130,60h10v",
-        "10h-10zM150,60h10v10h-10zM210,60h10v10h-10zM10,70h10v10h-10zM20,70h10v10h-10zM30",
-        ",70h10v10h-10zM40,70h10v10h-10zM50,70h10v10h-10zM60,70h10v10h-10zM70,70h10v10h-1",
-        "0zM90,70h10v10h-10zM110,70h10v10h-10zM130,70h10v10h-10zM150,70h10v10h-10zM160,70",
-        "h10v10h-10zM170,70h10v10h-10zM180,70h10v10h-10zM190,70h10v10h-10zM200,70h10v10h-",
-        "10zM210,70h10v10h-10zM90,80h10v10h-10zM100,80h10v10h-10zM110,80h10v10h-10zM120,8",
-        "0h10v10h-10zM130,80h10v10h-10zM10,90h10v10h-10zM20,90h10v10h-10zM40,90h10v10h-10",
-        "zM70,90h10v10h-10zM80,90h10v10h-10zM100,90h10v10h-10zM110,90h10v10h-10zM150,90h1",
-        "0v10h-10zM160,90h10v10h-10zM170,90h10v10h-10zM190,90h10v10h-10zM200,90h10v10h-10",
-        "zM20,100h10v10h-10zM40,100h10v10h-10zM50,100h10v10h-10zM60,100h10v10h-10zM90,100",
-        "h10v10h-10zM110,100h10v10h-10zM150,100h10v10h-10zM210,100h10v10h-10zM10,110h10v1",
-        "0h-10zM30,110h10v10h-10zM50,110h10v10h-10zM70,110h10v10h-10zM80,110h10v10h-10zM9",
-        "0,110h10v10h-10zM100,110h10v10h-10zM110,110h10v10h-10zM130,110h10v10h-10zM140,11",
-        "0h10v10h-10zM180,110h10v10h-10zM190,110h10v10h-10zM210,110h10v10h-10zM20,120h10v",
-        "10h-10zM30,120h10v10h-10zM60,120h10v10h-10zM90,120h10v10h-10zM110,120h10v10h-10z",
-        "M120,120h10v10h-10zM180,120h10v10h-10zM200,120h10v10h-10zM210,120h10v10h-10zM10,",
-        "130h10v10h-10zM20,130h10v10h-10zM30,130h10v10h-10zM40,130h10v10h-10zM50,130h10v1",
-        "0h-10zM60,130h10v10h-10zM70,130h10v10h-10zM80,130h10v10h-10zM90,130h10v10h-10zM1",
-        "30,130h10v10h-10zM150,130h10v10h-10zM170,130h10v10h-10zM200,130h10v10h-10zM90,14",
-        "0h10v10h-10zM120,140h10v10h-10zM160,140h10v10h-10zM170,140h10v10h-10zM190,140h10",
-        "v10h-10zM10,150h10v10h-10zM20,150h10v10h-10zM30,150h10v10h-10zM40,150h10v10h-10z",
-        "M50,150h10v10h-10zM60,150h10v10h-10zM70,150h10v10h-10zM90,150h10v10h-10zM110,150",
-        "h10v10h-10zM140,150h10v10h-10zM160,150h10v10h-10zM190,150h10v10h-10zM200,150h10v",
-        "10h-10zM10,160h10v10h-10zM70,160h10v10h-10zM100,160h10v10h-10zM110,160h10v10h-10",
-        "zM120,160h10v10h-10zM130,160h10v10h-10zM140,160h10v10h-10zM160,160h10v10h-10zM17",
-        "0,160h10v10h-10zM10,170h10v10h-10zM30,170h10v10h-10zM40,170h10v10h-10zM50,170h10",
-        "v10h-10zM70,170h10v10h-10zM110,170h10v10h-10zM120,170h10v10h-10zM150,170h10v10h-",
-        "10zM160,170h10v10h-10zM170,170h10v10h-10zM210,170h10v10h-10zM10,180h10v10h-10zM3",
-        "0,180h10v10h-10zM40,180h10v10h-10zM50,180h10v10h-10zM70,180h10v10h-10zM90,180h10",
-        "v10h-10zM120,180h10v10h-10zM160,180h10v10h-10zM180,180h10v10h-10zM200,180h10v10h",
-        "-10zM210,180h10v10h-10zM10,190h10v10h-10zM30,190h10v10h-10zM40,190h10v10h-10zM50",
-        ",190h10v10h-10zM70,190h10v10h-10zM100,190h10v10h-10zM110,190h10v10h-10zM130,190h",
-        "10v10h-10zM170,190h10v10h-10zM180,190h10v10h-10zM190,190h10v10h-10zM210,190h10v1",
-        "0h-10zM10,200h10v10h-10zM70,200h10v10h-10zM90,200h10v10h-10zM100,200h10v10h-10zM",
-        "140,200h10v10h-10zM150,200h10v10h-10zM160,200h10v10h-10zM10,210h10v10h-10zM20,21",
-        "0h10v10h-10zM30,210h10v10h-10zM40,210h10v10h-10zM50,210h10v10h-10zM60,210h10v10h",
-        "-10zM70,210h10v10h-10zM90,210h10v10h-10zM120,210h10v10h-10zM130,210h10v10h-10zM1",
-        "60,210h10v10h-10zM180,210h10v10h-10zM200,210h10v10h-10z\"/></svg>",
-    );
-
-    /// `data:image/svg+xml;utf8,${encodeURIComponent(renderSVG("Lumen"))}` from Node.js.
-    const LUMEN_DATA_URL: &str = concat!(
-        "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg",
-        "%22%20viewBox%3D%220%200%20230%20230%22%3E%3Crect%20fill%3D%22white%22%20width%3",
-        "D%22230%22%20height%3D%22230%22%2F%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M10%2",
-        "C10h10v10h-10zM20%2C10h10v10h-10zM30%2C10h10v10h-10zM40%2C10h10v10h-10zM50%2C10h",
-        "10v10h-10zM60%2C10h10v10h-10zM70%2C10h10v10h-10zM100%2C10h10v10h-10zM120%2C10h10",
-        "v10h-10zM130%2C10h10v10h-10zM150%2C10h10v10h-10zM160%2C10h10v10h-10zM170%2C10h10",
-        "v10h-10zM180%2C10h10v10h-10zM190%2C10h10v10h-10zM200%2C10h10v10h-10zM210%2C10h10",
-        "v10h-10zM10%2C20h10v10h-10zM70%2C20h10v10h-10zM90%2C20h10v10h-10zM100%2C20h10v10",
-        "h-10zM120%2C20h10v10h-10zM150%2C20h10v10h-10zM210%2C20h10v10h-10zM10%2C30h10v10h",
-        "-10zM30%2C30h10v10h-10zM40%2C30h10v10h-10zM50%2C30h10v10h-10zM70%2C30h10v10h-10z",
-        "M90%2C30h10v10h-10zM100%2C30h10v10h-10zM130%2C30h10v10h-10zM150%2C30h10v10h-10zM",
-        "170%2C30h10v10h-10zM180%2C30h10v10h-10zM190%2C30h10v10h-10zM210%2C30h10v10h-10zM",
-        "10%2C40h10v10h-10zM30%2C40h10v10h-10zM40%2C40h10v10h-10zM50%2C40h10v10h-10zM70%2",
-        "C40h10v10h-10zM100%2C40h10v10h-10zM120%2C40h10v10h-10zM150%2C40h10v10h-10zM170%2",
-        "C40h10v10h-10zM180%2C40h10v10h-10zM190%2C40h10v10h-10zM210%2C40h10v10h-10zM10%2C",
-        "50h10v10h-10zM30%2C50h10v10h-10zM40%2C50h10v10h-10zM50%2C50h10v10h-10zM70%2C50h1",
-        "0v10h-10zM90%2C50h10v10h-10zM130%2C50h10v10h-10zM150%2C50h10v10h-10zM170%2C50h10",
-        "v10h-10zM180%2C50h10v10h-10zM190%2C50h10v10h-10zM210%2C50h10v10h-10zM10%2C60h10v",
-        "10h-10zM70%2C60h10v10h-10zM90%2C60h10v10h-10zM120%2C60h10v10h-10zM130%2C60h10v10",
-        "h-10zM150%2C60h10v10h-10zM210%2C60h10v10h-10zM10%2C70h10v10h-10zM20%2C70h10v10h-",
-        "10zM30%2C70h10v10h-10zM40%2C70h10v10h-10zM50%2C70h10v10h-10zM60%2C70h10v10h-10zM",
-        "70%2C70h10v10h-10zM90%2C70h10v10h-10zM110%2C70h10v10h-10zM130%2C70h10v10h-10zM15",
-        "0%2C70h10v10h-10zM160%2C70h10v10h-10zM170%2C70h10v10h-10zM180%2C70h10v10h-10zM19",
-        "0%2C70h10v10h-10zM200%2C70h10v10h-10zM210%2C70h10v10h-10zM90%2C80h10v10h-10zM100",
-        "%2C80h10v10h-10zM110%2C80h10v10h-10zM120%2C80h10v10h-10zM130%2C80h10v10h-10zM10%",
-        "2C90h10v10h-10zM20%2C90h10v10h-10zM40%2C90h10v10h-10zM70%2C90h10v10h-10zM80%2C90",
-        "h10v10h-10zM100%2C90h10v10h-10zM110%2C90h10v10h-10zM150%2C90h10v10h-10zM160%2C90",
-        "h10v10h-10zM170%2C90h10v10h-10zM190%2C90h10v10h-10zM200%2C90h10v10h-10zM20%2C100",
-        "h10v10h-10zM40%2C100h10v10h-10zM50%2C100h10v10h-10zM60%2C100h10v10h-10zM90%2C100",
-        "h10v10h-10zM110%2C100h10v10h-10zM150%2C100h10v10h-10zM210%2C100h10v10h-10zM10%2C",
-        "110h10v10h-10zM30%2C110h10v10h-10zM50%2C110h10v10h-10zM70%2C110h10v10h-10zM80%2C",
-        "110h10v10h-10zM90%2C110h10v10h-10zM100%2C110h10v10h-10zM110%2C110h10v10h-10zM130",
-        "%2C110h10v10h-10zM140%2C110h10v10h-10zM180%2C110h10v10h-10zM190%2C110h10v10h-10z",
-        "M210%2C110h10v10h-10zM20%2C120h10v10h-10zM30%2C120h10v10h-10zM60%2C120h10v10h-10",
-        "zM90%2C120h10v10h-10zM110%2C120h10v10h-10zM120%2C120h10v10h-10zM180%2C120h10v10h",
-        "-10zM200%2C120h10v10h-10zM210%2C120h10v10h-10zM10%2C130h10v10h-10zM20%2C130h10v1",
-        "0h-10zM30%2C130h10v10h-10zM40%2C130h10v10h-10zM50%2C130h10v10h-10zM60%2C130h10v1",
-        "0h-10zM70%2C130h10v10h-10zM80%2C130h10v10h-10zM90%2C130h10v10h-10zM130%2C130h10v",
-        "10h-10zM150%2C130h10v10h-10zM170%2C130h10v10h-10zM200%2C130h10v10h-10zM90%2C140h",
-        "10v10h-10zM120%2C140h10v10h-10zM160%2C140h10v10h-10zM170%2C140h10v10h-10zM190%2C",
-        "140h10v10h-10zM10%2C150h10v10h-10zM20%2C150h10v10h-10zM30%2C150h10v10h-10zM40%2C",
-        "150h10v10h-10zM50%2C150h10v10h-10zM60%2C150h10v10h-10zM70%2C150h10v10h-10zM90%2C",
-        "150h10v10h-10zM110%2C150h10v10h-10zM140%2C150h10v10h-10zM160%2C150h10v10h-10zM19",
-        "0%2C150h10v10h-10zM200%2C150h10v10h-10zM10%2C160h10v10h-10zM70%2C160h10v10h-10zM",
-        "100%2C160h10v10h-10zM110%2C160h10v10h-10zM120%2C160h10v10h-10zM130%2C160h10v10h-",
-        "10zM140%2C160h10v10h-10zM160%2C160h10v10h-10zM170%2C160h10v10h-10zM10%2C170h10v1",
-        "0h-10zM30%2C170h10v10h-10zM40%2C170h10v10h-10zM50%2C170h10v10h-10zM70%2C170h10v1",
-        "0h-10zM110%2C170h10v10h-10zM120%2C170h10v10h-10zM150%2C170h10v10h-10zM160%2C170h",
-        "10v10h-10zM170%2C170h10v10h-10zM210%2C170h10v10h-10zM10%2C180h10v10h-10zM30%2C18",
-        "0h10v10h-10zM40%2C180h10v10h-10zM50%2C180h10v10h-10zM70%2C180h10v10h-10zM90%2C18",
-        "0h10v10h-10zM120%2C180h10v10h-10zM160%2C180h10v10h-10zM180%2C180h10v10h-10zM200%",
-        "2C180h10v10h-10zM210%2C180h10v10h-10zM10%2C190h10v10h-10zM30%2C190h10v10h-10zM40",
-        "%2C190h10v10h-10zM50%2C190h10v10h-10zM70%2C190h10v10h-10zM100%2C190h10v10h-10zM1",
-        "10%2C190h10v10h-10zM130%2C190h10v10h-10zM170%2C190h10v10h-10zM180%2C190h10v10h-1",
-        "0zM190%2C190h10v10h-10zM210%2C190h10v10h-10zM10%2C200h10v10h-10zM70%2C200h10v10h",
-        "-10zM90%2C200h10v10h-10zM100%2C200h10v10h-10zM140%2C200h10v10h-10zM150%2C200h10v",
-        "10h-10zM160%2C200h10v10h-10zM10%2C210h10v10h-10zM20%2C210h10v10h-10zM30%2C210h10",
-        "v10h-10zM40%2C210h10v10h-10zM50%2C210h10v10h-10zM60%2C210h10v10h-10zM70%2C210h10",
-        "v10h-10zM90%2C210h10v10h-10zM120%2C210h10v10h-10zM130%2C210h10v10h-10zM160%2C210",
-        "h10v10h-10zM180%2C210h10v10h-10zM200%2C210h10v10h-10z%22%2F%3E%3C%2Fsvg%3E",
-    );
-
     // cspell:enable
 
     /// Draws a matrix as one string per row, `#` for dark and `.` for light.
@@ -1412,26 +1262,10 @@ mod tests {
         assert_matches_uqr(&UTF8_HIGH_BORDER_4);
     }
 
-    /// Empty text encodes as a version 1 symbol, as in uqr, and still renders.
+    /// Empty text encodes as a version 1 symbol, as in uqr.
     #[test]
     fn empty_text_matches_uqr() {
         assert_matches_uqr(&EMPTY_LOW_BORDER_1);
-        assert_eq!(render_qr_svg("").map(|svg| svg.len()), Some(4267));
-    }
-
-    /// The SVG markup matches uqr's `renderSVG` byte for byte.
-    #[test]
-    fn svg_matches_uqr() {
-        assert_eq!(render_qr_svg("Lumen").as_deref(), Some(LUMEN_SVG));
-    }
-
-    /// The React component's data URL can be rebuilt byte for byte.
-    #[test]
-    fn data_url_matches_node() {
-        let url = render_qr_svg("Lumen")
-            .map(|svg| format!("data:image/svg+xml;utf8,{}", encode_uri_component(&svg)));
-
-        assert_eq!(url.as_deref(), Some(LUMEN_DATA_URL));
     }
 
     /// `encode_uri_component` matches JavaScript's `encodeURIComponent`.
@@ -1489,7 +1323,7 @@ mod tests {
         ];
 
         for (value, requested, boosted, version, mask) in cases {
-            let actual = encode_text(value, requested, true, 1);
+            let actual = encode_text(value, requested, true, 1, 1);
 
             assert_eq!(actual, encode_qr(value, boosted, 1), "{value:?}");
             assert_eq!(
@@ -1553,8 +1387,6 @@ mod tests {
                 value.len()
             );
         }
-
-        assert_eq!(render_qr_svg(&"a".repeat(2954)), None);
     }
 
     /// Adversarially long inputs are rejected by their byte length before any encoding work.
@@ -1569,7 +1401,6 @@ mod tests {
                 encode_qr(&value, QrErrorCorrection::Low, 1),
                 Err(QrEncodeError::DataTooLong)
             );
-            assert_eq!(render_qr_svg(&value), None);
         }
     }
 
@@ -1588,6 +1419,17 @@ mod tests {
             encode_qr("A", QrErrorCorrection::Low, usize::MAX),
             Err(QrEncodeError::BorderTooLarge)
         );
+    }
+
+    /// A minimum version makes the symbol larger without changing the text, like uqr's `minVersion`.
+    #[test]
+    fn minimum_version_grows_the_symbol() {
+        let version = |min| {
+            encode_text("Lumen", QrErrorCorrection::High, true, 0, min).map(|matrix| matrix.version)
+        };
+
+        assert_eq!(version(1), Ok(1));
+        assert_eq!(version(3), Ok(3));
     }
 
     /// The default error correction level is low, like uqr's `ecc: "L"` default.

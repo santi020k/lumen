@@ -604,24 +604,47 @@ renderer.
 
 ## QRCode
 
-A QR code for a URL or text, with the value as its caption.
+A QR code for a URL or text, with module shapes, colors and a logo.
 
 ```rust
 rsx! {
-    QRCode { value: "https://lumen.santi020k.com", size: 140 }
+    QRCode {
+        value: "https://lumen.santi020k.com",
+        label: "Open the Lumen website",
+        shape: QRCodeShape::Fluid,
+        color: "#4c1d95",
+        gradient_color: "#be185d",
+        size: 140,
+    }
 }
 ```
 
-| Prop       | Type             | Default | Notes                                         |
-| ---------- | ---------------- | ------- | --------------------------------------------- |
-| `value`    | `Option<String>` | none    | Encoded text, also the caption and `alt`.     |
-| `src`      | `Option<String>` | none    | A prebuilt image instead of encoding `value`. |
-| `size`     | `u32`            | `160`   | Pixels.                                       |
-| `children` | `Element`        |         | Shown when there is no image.                 |
+| Prop             | Type                    | Default          | Notes                                                     |
+| ---------------- | ----------------------- | ---------------- | --------------------------------------------------------- |
+| `value`          | `Option<String>`        | none             | Encoded text, also the default caption and `alt`.         |
+| `src`            | `Option<String>`        | none             | A prebuilt image instead of encoding `value`.             |
+| `size`           | `u32`                   | `160`            | Pixels.                                                   |
+| `label`          | `Option<String>`        | none             | Accessible name. Say what the code does.                  |
+| `caption`        | `Option<String>`        | none             | Replaces the value under the code.                        |
+| `show_value`     | `bool`                  | `true`           | Shows the value under the code without a caption.         |
+| `shape`          | `QRCodeShape`           | `Square`         | `Rounded`, `Dots`, `Fluid`, `Bars` or `Leaf`.             |
+| `corners`        | `Option<QRCodeCorners>` | matches `shape`  | `Square`, `Rounded`, `Circle` or `Leaf` position markers. |
+| `color`          | `Option<String>`        | `#000000`        | Hex. Falls back to black below 3:1 contrast.              |
+| `corner_color`   | `Option<String>`        | module color     | Hex color of the position markers.                        |
+| `background`     | `Option<String>`        | `#ffffff`        | Light hex color behind the code.                          |
+| `gradient_color` | `Option<String>`        | none             | Blends the code from `color` to it.                       |
+| `gradient`       | `QRCodeGradient`        | `Linear`         | Or `Radial`, from the center out.                         |
+| `logo`           | `Option<String>`        | none             | Square image in the center. Raises correction to `H`.     |
+| `logo_size`      | `Option<f64>`           | `0.2`            | Share of the code, from 0.1 to 0.22.                      |
+| `correction`     | `QRCodeCorrection`      | `L`              | Weakest level to accept.                                  |
+| `quiet_zone`     | `u32`                   | `1`              | Light margin in modules, inside the frame's padding.      |
+| `error_label`    | `String`                | English sentence | Shown when the value does not fit.                        |
+| `children`       | `Element`               |                  | Shown when there is no image, instead of `error_label`.   |
 
-The code is encoded in Rust by a port of `uqr`, so it renders the same
-SVG `data:` URL as lumen-react on every renderer. `qr_code_data_url` returns it for other uses. A
-value that does not fit in a QR code renders the children instead; lumen-react throws.
+The code is encoded and drawn in Rust, so every renderer shows the same SVG `data:` URL as
+lumen-react. `qr_code_data_url` returns the default design for other uses. Set `label` and `caption`
+for Wi-Fi codes so the password stays out of the text. With a logo, keep values under about 120
+characters.
 
 ## Schedule
 
