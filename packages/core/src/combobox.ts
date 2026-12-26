@@ -22,6 +22,8 @@ export const lumenComboboxValueSelector = 'input[type="hidden"][data-ui-combobox
 // Optional parts, looked up when used so they can arrive after the controller starts.
 const clearSelector = '[data-ui-combobox-clear]'
 const emptySelector = '[data-ui-combobox-empty]'
+const statusSelector = '[data-ui-combobox-status]'
+const announcementDelay = 200
 
 // Hidden inputs have no separate defaultValue. Keep it across controller rebinds.
 const choices = new WeakMap<HTMLInputElement, { initialValue: string; disabledByField: boolean }>()
@@ -70,9 +72,10 @@ const filterOption = (
  * text reverts when the list closes, and emptying the text clears the value. Select mode dispatches
  * `input` and `change` from the hidden input; text mode dispatches them from the field.
  *
- * Two optional parts: a `[data-ui-combobox-clear]` button, shown while an editable field has text,
+ * An optional `[data-ui-combobox-clear]` button, shown while an editable field has text,
  * empties the field or the choice and returns focus to the input. A `[data-ui-combobox-empty]`
- * status shows its `data-message` in place of the list while a typed query matches no option.
+ * popup shows its `data-message` in place of the list while a typed query matches no option.
+ * With a separate `[data-ui-combobox-status]`, only that live region announces the message.
  */
 export const createLumenComboboxController = (root: HTMLElement): LumenComboboxController => {
   const input = root.querySelector<HTMLInputElement>('input[role="combobox"]')
@@ -95,6 +98,7 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
   let edited = false
   const filterHidden = new Set<HTMLElement>()
   let resetTimer: ReturnType<typeof view.setTimeout> | undefined
+  let announcementTimer: ReturnType<typeof view.setTimeout> | undefined
   const eventRoot = root.getRootNode()
   const observerRef: { current?: MutationObserver } = {}
 
@@ -192,11 +196,27 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
     for (const option of [...filterHidden]) writeHidden(option, false)
   }
 
-  // With a message, a typed query that matches no option swaps the list for the status. The status
-  // stays empty while closed, so screen readers announce the message when it appears.
+  // Give the input's collapsed state and the last keystroke time to be announced first.
+  // Keep the visible popup synchronous, including for markup that uses it as the status.
+  const announceEmpty = (popup: HTMLElement, text: string): void => {
+    const status = root.querySelector<HTMLElement>(statusSelector)
+    if (!status) return
+
+    view.clearTimeout(announcementTimer)
+    if (status.textContent === text) return
+    status.textContent = ''
+    if (!text || composing) return
+
+    announcementTimer = view.setTimeout(() => {
+      if (status.isConnected && root.contains(status) && root.contains(popup) && popup.textContent === text) {
+        status.textContent = text
+      }
+    }, announcementDelay)
+  }
+
   const renderPopup = (): void => {
-    const status = root.querySelector<HTMLElement>(emptySelector)
-    const message = status?.dataset.message?.trim() ?? ''
+    const popup = root.querySelector<HTMLElement>(emptySelector)
+    const message = popup?.dataset.message?.trim() ?? ''
 
     const noMatch =
       expanded && message !== '' && filtering && input.value.trim() !== '' && !items().some(item => !item.hidden)
@@ -209,14 +229,16 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
 
     list.dataset.state = listOpen ? 'open' : 'closed'
 
-    if (!status) return
+    if (!popup) return
 
     const state = noMatch ? 'open' : 'closed'
     const text = noMatch ? message : ''
 
-    if (status.dataset.state !== state) status.dataset.state = state
+    if (popup.dataset.state !== state) popup.dataset.state = state
 
-    if (status.textContent !== text) status.textContent = text
+    if (popup.textContent !== text) popup.textContent = text
+
+    announceEmpty(popup, text)
   }
 
   // Server markup renders the clear button hidden, so it appears only where this controller runs.
@@ -380,6 +402,7 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
     'compositionstart',
     () => {
       composing = true
+      view.clearTimeout(announcementTimer)
     },
     { signal }
   )
@@ -552,6 +575,8 @@ export const createLumenComboboxController = (root: HTMLElement): LumenComboboxC
       edited = false
 
       view.clearTimeout(resetTimer)
+
+      view.clearTimeout(announcementTimer)
 
       abort.abort()
 

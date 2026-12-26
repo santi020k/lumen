@@ -154,13 +154,16 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-combobox'],
   </div>
   {
     message && (
-      <div
-        class="ui-combobox__empty"
-        data-message={message}
-        data-state="closed"
-        data-ui-combobox-empty
-        role="status"
-      />
+      <Fragment>
+        <div
+          aria-hidden="true"
+          class="ui-combobox__empty"
+          data-message={message}
+          data-state="closed"
+          data-ui-combobox-empty
+        />
+        <span aria-atomic="true" aria-live="polite" class="ui-sr-only" data-ui-combobox-status role="status" />
+      </Fragment>
     )
   }
 </div>

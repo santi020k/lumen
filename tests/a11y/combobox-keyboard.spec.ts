@@ -28,23 +28,34 @@ for (const width of [390, 1440]) {
   })
 }
 
-test('select mode announces repeated empty searches and preserves keyboard focus when cleared', async ({ page }) => {
+test('select mode keeps one status across repeated empty searches and restores focus on clear', async ({ page }) => {
   await openPreview(page, 'combobox')
   const root = page.locator('.component-doc-preview [data-ui-combobox][data-mode="select"]')
   const input = root.getByRole('combobox', { name: 'Country', exact: true })
   const value = root.locator('input[name="country"]')
-  const status = root.locator('[role="status"]')
+  const status = root.getByRole('status')
+  const popup = root.locator('[data-ui-combobox-empty]')
 
-  for (const query of ['unknown', 'missing']) {
+  await expect(status).toBeEmpty()
+  await expect(popup).toHaveAttribute('aria-hidden', 'true')
+  for (const query of ['zz', 'zzz']) {
+    await input.fill('ja')
+    await expect(root.getByRole('option', { name: 'Japan' })).toBeVisible()
+    const width = await input.evaluate(field => field.getBoundingClientRect().width)
+    await expect.poll(async () => (await root.getByRole('listbox').boundingBox())?.width).toBeCloseTo(width, 0)
+    await expect(status).toBeEmpty()
     await input.fill(query)
+    await expect(popup).toHaveText('No countries match')
+    expect((await popup.boundingBox())?.width).toBeCloseTo(width, 0)
     await expect(status).toHaveText('No countries match')
+    await expect(input).toBeFocused()
     await expect(input).toHaveAttribute('aria-expanded', 'false')
     await expect(input).not.toHaveAttribute('aria-activedescendant')
-    await input.press('Escape')
-    await expect(status).toBeEmpty()
-    await expect(input).toHaveValue('Colombia')
-    await expect(value).toHaveValue('co')
   }
+  await input.press('Escape')
+  await expect(status).toBeEmpty()
+  await expect(input).toHaveValue('Colombia')
+  await expect(value).toHaveValue('co')
 
   await input.fill('jap')
   await input.press('ArrowDown')
