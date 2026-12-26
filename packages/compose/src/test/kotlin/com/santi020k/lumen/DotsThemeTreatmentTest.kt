@@ -87,4 +87,17 @@ class DotsThemeTreatmentTest {
         others.forEach { assertEquals(LumenSkeletonPattern.Solid, lumenDefaultSkeletonPattern(it)) }
         assertEquals(LumenSkeletonPattern.Solid, lumenDefaultSkeletonPattern(null))
     }
+
+    @Test
+    fun increasedContrastTurnsDefaultDotsSkeletonsSolid() {
+        val dots = LumenNamedThemes.Dots
+        val teal = dots.copy(light = dots.light.copy(brandSolid = Color(0xFF0F766E)))
+        for (theme in listOf(dots, teal)) {
+            assertEquals(LumenSkeletonPattern.Dots, lumenDefaultSkeletonPattern(theme, increasedContrast = false))
+            assertEquals(LumenSkeletonPattern.Solid, lumenDefaultSkeletonPattern(theme, increasedContrast = true))
+        }
+        // Other themes stay solid either way.
+        others.forEach { assertEquals(LumenSkeletonPattern.Solid, lumenDefaultSkeletonPattern(it, increasedContrast = true)) }
+        assertEquals(LumenSkeletonPattern.Solid, lumenDefaultSkeletonPattern(null, increasedContrast = true))
+    }
 }

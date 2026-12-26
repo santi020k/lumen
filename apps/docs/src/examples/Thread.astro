@@ -1,101 +1,306 @@
 ---
-import { Badge, Button, Icon, MotionToggle, SourceCitation, Thread } from '@santi020k/lumen-astro'
+import { Badge, Button, Icon, MotionToggle, SourceCitation, Thread, Toggle, ToggleGroup } from '@santi020k/lumen-astro'
+
+interface Props {
+  /** Hide the local pause control when the page already has a global MotionToggle. */
+  compact?: boolean
+}
+
+const { compact = false } = Astro.props
 ---
 
 <div class="thread-demo" data-thread-demo>
-  <div class="thread-row">
-    <Button id="thread-save" size="sm" variant="outline" aria-pressed="false">
-      <Icon name="heart" decorative size="sm" /> Save
-    </Button>
-    <Thread from="thread-save" to="thread-saved" />
-    <Badge id="thread-saved" role="status" variant="secondary">Favorites 0</Badge>
-  </div>
+  <div class="thread-basics">
+    <div class="thread-row">
+      <Button id="thread-save" size="sm" variant="outline" aria-pressed="false">
+        <Icon name="heart" decorative size="sm" /> Save
+      </Button>
+      <Thread from="thread-save" to="thread-saved" />
+      <Badge id="thread-saved" role="status" variant="secondary">Favorites 0</Badge>
+    </div>
 
-  <div class="thread-row">
-    <Button id="thread-add" size="sm">
-      <Icon name="shopping-cart" decorative size="sm" /> Add
-    </Button>
-    <Thread from="thread-add" to="thread-cart" variant="dotted" />
-    <Badge id="thread-cart" role="status">Cart 0</Badge>
-  </div>
+    <div class="thread-row">
+      <Button id="thread-add" size="sm">
+        <Icon name="shopping-cart" decorative size="sm" /> Add
+      </Button>
+      <Thread from="thread-add" to="thread-cart" variant="dotted" />
+      <Badge id="thread-cart" role="status">Cart 0</Badge>
+    </div>
 
-  <div class="thread-row">
-    <SourceCitation id="thread-citation" href={`${Astro.url.pathname}#thread-source`} label="Source 1" />
-    <Thread from="thread-citation" to="thread-source" variant="dashed" />
-    <p id="thread-source" tabindex="-1"><Icon name="file-text" decorative size="sm" /> Field notes</p>
-  </div>
+    <div class="thread-row">
+      <SourceCitation id="thread-citation" href={`${Astro.url.pathname}#thread-source`} label="Source 1" />
+      <Thread from="thread-citation" to="thread-source" variant="dashed" />
+      <p id="thread-source" tabindex="-1"><Icon name="file-text" decorative size="sm" /> Field notes</p>
+    </div>
 
-  <div class="thread-row workflow">
-    <Button id="thread-route" size="sm" variant="secondary" aria-pressed="false">
-      <Icon name="git-branch" decorative size="sm" /> Route
-    </Button>
-    <Thread id="thread-branch" from="thread-route" to="thread-review" variant="glow" motion="flow" />
-    <div class="thread-targets" role="status">
-      <Badge id="thread-review" variant="outline" aria-current="step">Review</Badge>
-      <Badge id="thread-publish" variant="outline">Publish</Badge>
+    <div class="thread-row">
+      <Button id="thread-route" size="sm" variant="secondary" aria-pressed="false">
+        <Icon name="git-branch" decorative size="sm" /> Route
+      </Button>
+      <Thread id="thread-branch" from="thread-route" to="thread-review" variant="glow" motion="flow" />
+      <div class="thread-targets" role="status">
+        <Badge id="thread-review" variant="outline" aria-current="step">Review</Badge>
+        <Badge id="thread-publish" variant="outline">Publish</Badge>
+      </div>
     </div>
   </div>
-  <div class="thread-note">
-    <span>Activate a control or switch the route.</span>
-    <MotionToggle title="Pause motion" />
+
+  <div class="thread-dispatch" role="group" aria-labelledby="thread-dispatch-title">
+    <div class="thread-dispatch-head">
+      <p id="thread-dispatch-title">Dispatch</p>
+      <ToggleGroup class="thread-styles" aria-label="Line style">
+        <Toggle controlled pressed data-thread-style="solid" aria-label="Solid line" title="Solid line">
+          <span class="thread-glyph" data-glyph="solid"></span>
+        </Toggle>
+        <Toggle controlled data-thread-style="dotted" aria-label="Dotted line" title="Dotted line">
+          <span class="thread-glyph" data-glyph="dotted"></span>
+        </Toggle>
+        <Toggle controlled data-thread-style="glow" aria-label="Glowing line" title="Glowing line">
+          <span class="thread-glyph" data-glyph="glow"></span>
+        </Toggle>
+      </ToggleGroup>
+    </div>
+
+    <div class="thread-stage" data-thread-stage>
+      <Button id="thread-send" class="thread-send">
+        <Icon name="send" decorative size="sm" />
+        <span class="thread-send-text">Send <small>Order #2048</small></span>
+      </Button>
+      <Thread id="thread-line-email" from="thread-send" to="thread-dest-email" data-thread-line="email" data-active="true" />
+      <Thread
+        id="thread-line-chat"
+        from="thread-send"
+        to="thread-dest-chat"
+        variant="dashed"
+        motion="none"
+        data-thread-line="chat"
+        data-active="false"
+      />
+      <ToggleGroup class="thread-destinations" aria-label="Delivery channel">
+        <Toggle controlled pressed id="thread-dest-email" class="thread-dest" data-thread-channel="email" data-label="Email">
+          <Icon name="mail" decorative size="sm" /> Email
+          <Badge class="thread-count" variant="secondary" aria-hidden="true" data-thread-count>0</Badge>
+        </Toggle>
+        <Toggle controlled id="thread-dest-chat" class="thread-dest" data-thread-channel="chat" data-label="Chat">
+          <Icon name="message-circle" decorative size="sm" /> Chat
+          <Badge class="thread-count" variant="secondary" aria-hidden="true" data-thread-count>0</Badge>
+        </Toggle>
+      </ToggleGroup>
+    </div>
+
+    <p id="thread-dispatch-status" role="status">Routes to Email. Send to deliver.</p>
   </div>
+
+  {!compact && (
+    <div class="thread-note">
+      <span>Pick a channel, then send.</span>
+      <MotionToggle title="Pause motion" />
+    </div>
+  )}
 </div>
 
 <script>
-  const bindThreadDemo = () => {
-    const demo = document.querySelector('[data-thread-demo]')
-    if (!demo || demo.hasAttribute('data-bound')) return
-    demo.setAttribute('data-bound', '')
-    const save = demo.querySelector('#thread-save')
-    const saved = demo.querySelector('#thread-saved')
-    const cart = demo.querySelector('#thread-cart')
-    const route = demo.querySelector('#thread-route')
-    const branch = demo.querySelector('#thread-branch')
-    let count = 0
+  type Later = (run: () => void, ms: number) => number
 
-    save?.addEventListener('click', () => {
-      const selected = save.getAttribute('aria-pressed') !== 'true'
-      save.setAttribute('aria-pressed', String(selected))
-      if (saved) saved.textContent = selected ? 'Favorites 1' : 'Favorites 0'
+  const bindThreadDemo = (demo: HTMLElement, signal: AbortSignal, later: Later, cancel: (id?: number) => void) => {
+    const find = <T extends HTMLElement = HTMLElement>(selector: string) => demo.querySelector<T>(selector)
+    const all = (selector: string) => [...demo.querySelectorAll<HTMLElement>(selector)]
+    const on = (element: Element | null | undefined, listener: (event: Event) => void) =>
+      element?.addEventListener('click', listener, { signal })
+
+    const save = find('#thread-save')
+    const saved = find('#thread-saved')
+    const cart = find('#thread-cart')
+    const notes = find('#thread-source')
+    const route = find('#thread-route')
+    const branch = find('#thread-branch')
+    let noteTimer: number | undefined
+
+    on(save, () => {
+      const selected = save?.getAttribute('aria-pressed') !== 'true'
+      save?.setAttribute('aria-pressed', String(selected))
+      if (saved) saved.textContent = `Favorites ${selected ? 1 : 0}`
     })
 
-    demo.querySelector('#thread-add')?.addEventListener('click', () => {
-      count += 1
-      if (cart) cart.textContent = `Cart ${count}`
+    on(find('#thread-add'), () => {
+      if (!cart) return
+      const count = Number(cart.dataset.count ?? 0) + 1
+      cart.dataset.count = String(count)
+      cart.textContent = `Cart ${count}`
     })
 
-    route?.addEventListener('click', () => {
-      const publish = route.getAttribute('aria-pressed') !== 'true'
-      route.setAttribute('aria-pressed', String(publish))
+    // Highlight the notes in place: no fragment navigation, scroll jump or history entry.
+    on(find('#thread-citation'), event => {
+      if (!(event instanceof MouseEvent) || event.button !== 0) return
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      notes?.setAttribute('data-highlighted', '')
+      notes?.focus({ preventScroll: true })
+      cancel(noteTimer)
+      noteTimer = later(() => notes?.removeAttribute('data-highlighted'), 2400)
+    })
+
+    on(route, () => {
+      const publish = route?.getAttribute('aria-pressed') !== 'true'
+      route?.setAttribute('aria-pressed', String(publish))
       const next = publish ? 'thread-publish' : 'thread-review'
       branch?.setAttribute('data-to', next)
-      demo.querySelector('[aria-current]')?.removeAttribute('aria-current')
-      demo.querySelector(`#${next}`)?.setAttribute('aria-current', 'step')
+      find('.thread-targets [aria-current]')?.removeAttribute('aria-current')
+      find(`#${next}`)?.setAttribute('aria-current', 'step')
     })
+
+    const send = find('#thread-send')
+    const stage = find('[data-thread-stage]')
+    const status = find('#thread-dispatch-status')
+    const channels = all('[data-thread-channel]')
+    const lines = all('[data-thread-line]')
+    const styles = all('[data-thread-style]')
+    const pressed = (items: HTMLElement[]) => items.find(item => item.getAttribute('aria-pressed') === 'true')
+    const select = (items: HTMLElement[], chosen: HTMLElement) => {
+      for (const item of items) item.setAttribute('aria-pressed', String(item === chosen))
+    }
+    const say = (text: string) => {
+      if (status) status.textContent = text
+    }
+    let ackTimer: number | undefined
+
+    const paint = () => {
+      const channel = pressed(channels)?.dataset.threadChannel
+      const variant = pressed(styles)?.dataset.threadStyle ?? 'solid'
+      for (const line of lines) {
+        const active = line.dataset.threadLine === channel
+        line.dataset.active = String(active)
+        line.dataset.variant = active ? variant : 'dashed'
+        line.dataset.motion = active ? 'pulse' : 'none'
+      }
+    }
+
+    for (const channel of channels) {
+      on(channel, () => {
+        if (channel.getAttribute('aria-pressed') === 'true') return
+        select(channels, channel)
+        paint()
+        say(`Rerouted to ${channel.dataset.label}. Send to deliver.`)
+      })
+    }
+
+    for (const style of styles) {
+      on(style, () => {
+        select(styles, style)
+        paint()
+      })
+    }
+
+    on(send, () => {
+      const target = pressed(channels)
+      if (!send || !stage || !target || send.getAttribute('aria-disabled') === 'true') return
+      const label = target.dataset.label ?? 'Destination'
+      const line = lines.find(item => item.dataset.active === 'true')
+      let done = false
+
+      cancel(ackTimer)
+      for (const channel of channels) channel.removeAttribute('data-state')
+      send.setAttribute('aria-disabled', 'true')
+      stage.dataset.dispatch = 'sending'
+      target.dataset.state = 'receiving'
+      say(`Sending to ${label}…`)
+
+      const deliver = () => {
+        if (done) return
+        done = true
+        const count = Number(target.dataset.count ?? 0) + 1
+        const badge = target.querySelector('[data-thread-count]')
+        target.dataset.count = String(count)
+        if (badge) badge.textContent = String(count)
+        target.dataset.state = 'delivered'
+        stage.dataset.dispatch = 'delivered'
+        send.removeAttribute('aria-disabled')
+        say(`${label} acknowledged · ${count} delivered`)
+        ackTimer = later(() => {
+          target.removeAttribute('data-state')
+          stage.removeAttribute('data-dispatch')
+        }, 1800)
+      }
+
+      // The Thread runtime handles the click first; follow its signal when one is traveling.
+      const travel = line?.hasAttribute('data-pulsing') ? line.querySelector('.ui-thread__signal') : null
+      travel?.addEventListener('animationend', deliver, { once: true, signal })
+      later(deliver, travel ? 1600 : 160)
+    })
+
+    paint()
   }
 
-  bindThreadDemo()
-  document.addEventListener('astro:page-load', bindThreadDemo)
+  let controller: AbortController | undefined
+
+  const bindThreadDemos = () => {
+    controller?.abort()
+    controller = new AbortController()
+    const { signal } = controller
+    const timers = new Set<number>()
+    const cancel = (id?: number) => {
+      if (id === undefined) return
+      window.clearTimeout(id)
+      timers.delete(id)
+    }
+    const later: Later = (run, ms) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id)
+        run()
+      }, ms)
+      timers.add(id)
+      return id
+    }
+
+    signal.addEventListener('abort', () => {
+      for (const id of timers) window.clearTimeout(id)
+      timers.clear()
+    })
+
+    for (const demo of document.querySelectorAll<HTMLElement>('[data-thread-demo]')) {
+      bindThreadDemo(demo, signal, later, cancel)
+    }
+  }
+
+  bindThreadDemos()
+  document.addEventListener('astro:page-load', bindThreadDemos)
+  document.addEventListener('astro:before-swap', () => controller?.abort())
 </script>
 
 <style>
   .thread-demo {
-    width: min(100%, 32rem);
+    --thread-port: .75rem;
+
+    container: thread-demo / inline-size;
+    inline-size: min(100%, 36rem);
+    min-inline-size: 0;
     display: grid;
-    gap: 1.25rem;
+    gap: .75rem;
+    padding: .625rem;
+    border: 1px solid hsl(var(--brand) / .14);
+    border-radius: calc(var(--ui-radius) + .25rem);
+    background:
+      radial-gradient(circle at 1px 1px, hsl(var(--ink) / .13) 1px, transparent 1.5px) 0 0 / 1rem 1rem,
+      linear-gradient(160deg, hsl(var(--brand-soft) / .75), hsl(var(--surface-muted) / .45));
   }
 
-  .thread-row, .thread-note {
+  .thread-basics {
+    display: grid;
+    gap: .5rem 1.5rem;
+  }
+
+  .thread-row, .thread-note, .thread-dispatch-head {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 2rem;
+    min-block-size: 2.5rem;
   }
 
   .thread-targets {
     display: grid;
-    gap: .75rem;
+    gap: .5rem;
   }
 
   .thread-targets :global([aria-current]), .thread-row :global([aria-pressed="true"]) {
@@ -108,19 +313,250 @@ import { Badge, Button, Icon, MotionToggle, SourceCitation, Thread } from '@sant
     display: inline-flex;
     align-items: center;
     gap: .375rem;
-    font-size: .875rem;
-    scroll-margin-block-start: 12rem;
+    margin: 0;
+    padding: .25rem .625rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: 999px;
+    background: hsl(var(--surface));
+    font-size: .8125rem;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
   }
 
-  #thread-source:target {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: .25rem;
+  #thread-source[data-highlighted] {
+    border-color: hsl(var(--brand));
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--brand));
+    outline-color: hsl(var(--brand) / .35);
+  }
+
+  .thread-dispatch {
+    display: grid;
+    gap: .5rem;
+    padding: .5rem .625rem .625rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface) / .72);
+    box-shadow: 0 1px 2px hsl(var(--ink) / .06);
+  }
+
+  .thread-dispatch-head {
+    gap: .5rem;
+    min-block-size: 0;
+  }
+
+  #thread-dispatch-title {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .thread-dispatch :global(.thread-styles) {
+    gap: .125rem;
+    padding: .125rem;
+  }
+
+  .thread-dispatch :global(.thread-styles .ui-toggle) {
+    min-block-size: 1.75rem;
+    min-inline-size: 2rem;
+    padding: 0 .5rem;
+  }
+
+  .thread-glyph {
+    display: block;
+    inline-size: 1rem;
+    border-block-start: 2px solid currentColor;
+    border-radius: 1px;
+  }
+
+  .thread-glyph[data-glyph="dotted"] {
+    border-block-start-style: dotted;
+  }
+
+  .thread-glyph[data-glyph="glow"] {
+    box-shadow: 0 0 6px currentColor;
+  }
+
+  .thread-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(1.75rem, 1fr) auto;
+    align-items: center;
+  }
+
+  .thread-stage :global(.thread-send) {
+    position: relative;
+    grid-column: 1;
+    min-block-size: 3rem;
+    gap: .5rem;
+    padding-inline: .75rem;
+    text-align: start;
+  }
+
+  .thread-send-text {
+    display: grid;
+    line-height: 1.15;
+  }
+
+  .thread-send-text small {
+    font-size: .6875rem;
+    font-weight: 500;
+    opacity: .8;
+  }
+
+  .thread-stage :global(.thread-destinations) {
+    grid-column: 3;
+    display: grid;
+    gap: .5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .thread-stage :global(.thread-dest) {
+    position: relative;
+    justify-content: flex-start;
+    gap: .375rem;
+    min-block-size: 2.5rem;
+    padding-inline: .625rem .5rem;
+    border-color: hsl(var(--line));
+    background: hsl(var(--surface));
+    color: hsl(var(--ink-soft));
+    box-shadow: 0 1px 2px hsl(var(--ink) / .06);
+  }
+
+  .thread-stage :global(.thread-dest[aria-pressed="true"]) {
+    border-color: hsl(var(--brand) / .6);
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--ink));
+  }
+
+  .thread-stage :global(.thread-dest[data-state="delivered"]) {
+    border-color: hsl(var(--success));
+    box-shadow: 0 0 0 3px hsl(var(--success) / .18);
+  }
+
+  .thread-stage :global(.thread-count) {
+    margin-inline-start: auto;
+    min-inline-size: 1.25rem;
+    justify-content: center;
+  }
+
+  .thread-stage :global(.thread-dest[data-state="delivered"] .thread-count) {
+    background: hsl(var(--success));
+    color: hsl(var(--canvas));
+  }
+
+  /* Ports: the ring where each line leaves the source and lands on a destination. */
+  .thread-stage :global(.thread-send)::after, .thread-stage :global(.thread-dest)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 1;
+    box-sizing: border-box;
+    inline-size: var(--thread-port);
+    block-size: var(--thread-port);
+    border: 2px solid hsl(var(--brand));
+    border-radius: 50%;
+    background: hsl(var(--surface));
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  .thread-stage :global(.thread-send)::after {
+    inset-inline-end: calc(var(--thread-port) / -2);
+  }
+
+  .thread-stage :global(.thread-dest)::before {
+    inset-inline-start: calc(var(--thread-port) / -2);
+    border-color: hsl(var(--ink-muted));
+  }
+
+  .thread-stage :global(.thread-dest[aria-pressed="true"])::before {
+    border-color: hsl(var(--brand));
+  }
+
+  .thread-stage :global(.thread-dest[data-state="receiving"])::before {
+    background: hsl(var(--brand));
+  }
+
+  .thread-stage :global(.thread-dest[data-state="delivered"])::before {
+    border-color: hsl(var(--success));
+    background: hsl(var(--success));
+  }
+
+  .thread-stage :global(.ui-thread[data-active="false"]) {
+    color: hsl(var(--ink-muted));
+    opacity: .5;
+  }
+
+  .thread-stage[data-dispatch="delivered"] :global(.ui-thread[data-active="true"]) {
+    color: hsl(var(--success));
+  }
+
+  #thread-dispatch-status {
+    margin: 0;
+    color: hsl(var(--ink-soft));
+    font-size: .75rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .thread-note {
+    gap: 1rem;
+    min-block-size: 0;
+    padding-block-start: .5rem;
+    border-block-start: 1px solid hsl(var(--line));
     color: hsl(var(--ink-soft));
     font-size: .8125rem;
-    border-top: 1px solid hsl(var(--line));
-    padding-top: .75rem;
+  }
+
+  @container thread-demo (width >= 32rem) {
+    .thread-basics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container thread-demo (width < 17rem) {
+    .thread-row {
+      gap: 1.5rem;
+    }
+
+    .thread-stage :global(.thread-count), .thread-send-text small {
+      display: none;
+    }
+
+    .thread-stage :global(.thread-send) {
+      padding-inline: .625rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    #thread-source, .thread-stage :global(.thread-dest), .thread-stage :global(.thread-dest)::before {
+      transition:
+        background-color var(--ui-duration) var(--ui-ease),
+        border-color var(--ui-duration) var(--ui-ease),
+        box-shadow var(--ui-duration) var(--ui-ease);
+    }
+
+    .thread-stage :global(.thread-dest[data-state="receiving"])::before {
+      animation: thread-port-ping calc(2 * var(--ui-duration-slow)) var(--ui-ease) infinite;
+    }
+  }
+
+  :global([data-ui-motion="reduce"]) .thread-demo #thread-source,
+  :global([data-ui-motion="reduce"]) .thread-stage :global(.thread-dest),
+  :global([data-ui-motion="reduce"]) .thread-stage :global(.thread-dest)::before,
+  :global([data-ui-motion="reduce"]) .thread-stage :global(.thread-dest[data-state="receiving"])::before {
+    animation: none;
+    transition: none;
+  }
+
+  @keyframes thread-port-ping {
+    50% {
+      box-shadow: 0 0 0 4px hsl(var(--brand) / .2);
+    }
   }
 </style>

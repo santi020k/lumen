@@ -15386,6 +15386,23 @@
       "pathname": "/",
       "title": "Lumen UI - Accessible Components for AI Coding Agents"
     },
+    "/playground": {
+      "alt": "Interaction Playground – Five Live Examples — Community & resources social preview from Lumen UI",
+      "description": "Try five interactive Lumen examples. Connect controls, track progress, animate icons, trim a voice note and design a sequence in Dot Studio.",
+      "images": [
+        {
+          "format": "webp",
+          "height": 630,
+          "output": "playground.webp",
+          "primary": true,
+          "url": "/og/pages/playground.webp?v=afe3495b75f2",
+          "version": "afe3495b75f2",
+          "width": 1200
+        }
+      ],
+      "pathname": "/playground",
+      "title": "Interaction Playground – Five Live Examples - Lumen UI"
+    },
     "/privacy": {
       "alt": "Privacy Policy: Website, Apps and MCP Server — Community & resources social preview from Lumen UI",
       "description": "How the Lumen website, Playground apps, Figma plugin, packages, and public MCP server handle information, what operational data is processed, and your choices.",

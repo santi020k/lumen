@@ -38,8 +38,8 @@ class LocalizedDefaultLabelsTest {
     @Test
     fun navigationLandmarksUseTheSpanishLabel() {
         val adaptive = mutableStateOf(false)
-        val items = listOf(lumenNavigationItem("home", "Home", LumenChromeIcons.Globe))
         setSpanishContent {
+            val items = listOf(lumenNavigationItem("home", "Home", LumenChromeIcons.Globe))
             if (adaptive.value) {
                 LumenAdaptiveNavigationScaffold(items, "home", {}) { Text("Content") }
             } else {

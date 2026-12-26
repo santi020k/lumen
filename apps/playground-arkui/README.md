@@ -78,8 +78,9 @@ Record observations in `device-verification.md` beside the run's `evidence.json`
 revision, snapshot hash, signed HAP hash, device model, OS version, display size, text scale,
 assistive technology, screenshots, observed failures, and each scenario's result:
 
-1. Switch between system, light, and dark appearance. Confirm all controls update together and the
-   system choice follows an OS appearance change.
+1. Switch between system, light, and dark appearance in both the Default and Dots themes. Confirm
+   all controls update together and the system choice follows an OS appearance change. In the
+   theme preview, the default skeleton is dotted only in Dots and the solid one stays solid.
 2. Activate text buttons, the icon button, and the card with touch and keyboard. Confirm the count
    changes once per activation; disabled actions and loading buttons must not increment it.
 3. Enter and edit both text fields, then toggle errors and disabled state. Verify labels, entered
@@ -204,6 +205,10 @@ Edit `registry/arkui-examples/*.json` and run `pnpm run generate:arkui-examples`
 creates the native example components, the catalog selector and documentation/MCP snippets from
 the same input. Do not edit generated `.ets` examples or the generated documentation API by hand.
 The app provides one root theme and a picker for all five bundled fonts plus the system font.
+A Theme choice switches between the default palette and `LumenNamedThemes.Dots`. `LumenTheme` reads
+`namedTheme` once, so each choice mounts its own root; the scroll position and the catalog's
+selection start over, while the page's own controls keep their values. Dots sets Geist, so the
+font picker is disabled while it is selected.
 EntryAbility publishes its typed context for the native ShareButton example.
 
 The canonical examples use local SVG resources, deterministic chart/data fixtures and explicit

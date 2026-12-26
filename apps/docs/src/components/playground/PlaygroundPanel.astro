@@ -1,0 +1,146 @@
+---
+import { Card, Code, Collapsible, Icon, Link } from '@santi020k/lumen-astro'
+
+import { iconSnippet, liquidSnippet, threadSnippet, voiceSnippet } from '../../data/snippets/interactions'
+
+interface Props {
+  id: 'threads' | 'liquid' | 'icons' | 'voice' | 'dots'
+  number: string
+  title: string
+  description: string
+  href: string
+}
+
+const { id, number, title, description, href } = Astro.props
+const examples = { threads: threadSnippet, liquid: liquidSnippet, icons: iconSnippet, voice: voiceSnippet }
+const code = id === 'dots' ? undefined : examples[id]()
+---
+
+<Card as="section" class="playground-panel" id={id} aria-labelledby={`${id}-title`}>
+  <div class="intro">
+    <div class="title">
+      <h2 id={`${id}-title`}><span aria-hidden="true">{number}</span>{title}</h2>
+      <Link href={href} aria-label={`${title} guide`}>
+        Guide <Icon name="arrow-up-right" size="sm" decorative />
+      </Link>
+    </div>
+    <p>{description}</p>
+  </div>
+  <slot />
+  {code && (
+    <Collapsible data-interaction-code>
+      <summary>Use this in Astro</summary>
+      <Code variant="block" wrap code={code} copy copyLabel="Copy code" codeLabel={`${title} example`} />
+    </Collapsible>
+  )}
+</Card>
+
+<script>
+  import { iconSnippet, liquidSnippet, threadSnippet, voiceSnippet } from '../../data/snippets/interactions'
+
+  // Read the same public state a consumer would inspect. Sample audio and files never enter the snippet.
+  const snippet = (panel: HTMLElement) => {
+    const selected = (selector: string) => panel.querySelector<HTMLInputElement>(`${selector} input:checked`)?.value
+    switch (panel.id) {
+      case 'threads':
+        return threadSnippet(
+          panel.querySelector<HTMLElement>('[data-thread-channel][aria-pressed="true"]')?.dataset.threadChannel,
+          panel.querySelector<HTMLElement>('[data-thread-style][aria-pressed="true"]')?.dataset.threadStyle
+        )
+      case 'icons': {
+        const icon = panel.querySelector<HTMLElement>('[data-living-pair]:not([hidden])')
+        return iconSnippet(icon?.dataset.livingPair, selected('[data-living-transition]'), icon?.dataset.uiLivingState)
+      }
+      case 'voice':
+        return voiceSnippet(selected('[data-limits]'))
+      case 'liquid': {
+        const transfer = selected('[data-liquid-demo-switch]') === 'transfer'
+        const bar = panel.querySelector(transfer ? '[data-transfer-dial] [data-ui-progress]' : '[data-liquid-gauge] [data-ui-progress]')
+        return liquidSnippet(transfer, Number(bar?.getAttribute('aria-valuenow')))
+      }
+      default:
+        return ''
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    for (const details of document.querySelectorAll<HTMLDetailsElement>('[data-interaction-code]')) {
+      const panel = details.closest<HTMLElement>('.playground-panel')
+      const code = details.querySelector('code')
+      if (!panel || !code) continue
+
+      const render = () => {
+        const text = snippet(panel)
+        if (text !== code.textContent) code.textContent = text
+      }
+      const observer = new MutationObserver(render)
+      details.addEventListener('toggle', () => {
+        if (!details.open) {
+          observer.disconnect()
+          return
+        }
+        render()
+        observer.observe(panel, {
+          subtree: true,
+          attributeFilter: ['aria-pressed', 'aria-valuenow', 'data-ui-living-state', 'data-liquid-demo', 'data-max-seconds', 'hidden']
+        })
+      })
+      document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true })
+    }
+  })
+</script>
+
+<style>
+  :global(.playground-panel.ui-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-width: 0;
+    padding: clamp(1.125rem, 2.1vw, 1.875rem);
+    gap: 1.4rem;
+    border-radius: 1.5rem;
+    scroll-margin-top: 6.5rem;
+    box-shadow: 0 .25rem 1rem hsl(var(--ink) / .025);
+    background-color: hsl(var(--surface));
+  }
+  :global(.playground-panel.ui-card:has([data-interaction-code])) {
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+  }
+  :global(.playground-panel [data-interaction-code]) {
+    --ui-disclosure-inset: 0px;
+    border: 0;
+    background: transparent;
+    border-top: 1px solid hsl(var(--line));
+    border-radius: 0;
+    padding: 0;
+    min-width: 0;
+    font-size: .875rem;
+  }
+  :global(.playground-panel [data-interaction-code] > summary) { padding-block: 1rem .75rem; }
+  :global(.playground-panel [data-interaction-code] pre) { overflow-wrap: anywhere; }
+  .title, h2, .title :global(a) { display: flex; align-items: center; }
+  .title { flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
+  h2 { gap: .65rem; font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 740; letter-spacing: -.045em; line-height: 1.2; }
+  h2 span {
+    padding: .4rem .5rem;
+    border-radius: .55rem;
+    background: hsl(var(--brand) / .09);
+    color: hsl(var(--brand));
+    font-size: .75rem;
+    font-weight: 680;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .title :global(a) { gap: .2rem; font-size: .8125rem; min-height: 2rem; }
+  p { color: hsl(var(--ink-soft)); font-size: .925rem; line-height: 1.55; margin-top: .5rem; text-wrap: pretty; }
+  @media (max-width: 38rem) {
+    :global(.playground-panel.ui-card) { padding: 1rem; gap: 1rem; border-radius: 1.125rem; }
+    .title :global(a) { min-height: 2.5rem; }
+    h2 { gap: .5rem; }
+  }
+  @media print {
+    .intro { display: none; }
+    :global(.playground-panel.ui-card) { display: block; border: 0; box-shadow: none; padding: 0; }
+  }
+</style>

@@ -1,0 +1,747 @@
+---
+import '@santi020k/lumen/styles/themes/aura.css'
+import '@santi020k/lumen/styles/themes/luminous.css'
+
+import {
+  Button,
+  DotTransition,
+  Icon,
+  Progress,
+  Segmented,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTrigger
+} from '@santi020k/lumen-astro'
+
+const themes = [
+  { name: 'Aura', value: 'aura' },
+  { name: 'Luminous', value: 'luminous' }
+]
+
+const demos = [
+  { label: 'Water', value: 'water' },
+  { label: 'Transfer', value: 'transfer' }
+]
+
+const goal = 8
+const start = 3
+const ticks = Array.from({ length: goal }, (_, index) => index)
+---
+
+<div class="liquid-lab" data-liquid-lab data-liquid-demo="water">
+  <Tabs liquid initialValue="aura" data-lumen-preset="aura" class="liquid-lab__tabs">
+    <Segmented
+      aria-label="Liquid demo"
+      class="liquid-lab__switch"
+      data-liquid-demo-switch
+      name="liquid-demo"
+      options={demos}
+      value="water"
+      visualSize="sm"
+    />
+    <TabsList aria-label="Liquid demo theme" class="liquid-lab__themes">
+      {themes.map(theme => <TabsTrigger value={theme.value}>{theme.name}</TabsTrigger>)}
+    </TabsList>
+    {themes.map(theme => (
+      <TabsPanel value={theme.value} data-lumen-preset={theme.value} class="liquid-lab__panel">
+        <div class="liquid-stage" data-liquid-example>
+          <div class="liquid-scene liquid-water" data-liquid-scene="water">
+            <div class="liquid-gauge" data-liquid-gauge>
+              <span class="liquid-gauge__ring" aria-hidden="true">
+                {ticks.map(index => (
+                  <span class="liquid-gauge__tick" data-filled={index < start ? '' : undefined} style={`--i: ${index}`}></span>
+                ))}
+              </span>
+              <span class="liquid-gauge__drop" aria-hidden="true" data-liquid-drop></span>
+              <Progress
+                liquid
+                class="liquid-gauge__level"
+                aria-label="Glasses of water"
+                aria-valuetext={`${start} of ${goal} glasses`}
+                max={goal}
+                value={start}
+              />
+            </div>
+            <div class="liquid-readout">
+              <span class="liquid-eyebrow">Today’s water</span>
+              <DotTransition liquid>
+                <strong class="liquid-value" role="status" data-glass-status>{start} of {goal} glasses</strong>
+              </DotTransition>
+              <span class="liquid-note" data-glass-note>
+                <span class="liquid-note__done"><Icon name="check" size="sm" decorative /></span>
+                <span data-glass-note-text>{goal - start} to go</span>
+              </span>
+            </div>
+            <div class="liquid-actions">
+              <Button liquid data-add-glass>
+                <span class="liquid-label"><Icon name="plus" size="sm" decorative /> Add glass</span>
+              </Button>
+              <Button liquid variant="ghost" data-empty-glasses>
+                <span class="liquid-label"><Icon name="rotate-ccw" size="sm" decorative /> Reset</span>
+              </Button>
+            </div>
+          </div>
+
+          <div class="liquid-scene liquid-transfer" data-liquid-scene="transfer" hidden>
+            <div class="liquid-file">
+              <div class="liquid-file__dial" data-transfer-dial>
+                <Progress
+                  liquid
+                  class="liquid-file__level"
+                  aria-label="brand-kit.zip transfer"
+                  aria-valuetext="Not started"
+                  max={100}
+                  value={0}
+                />
+                <span class="liquid-file__chip" aria-hidden="true">
+                  <span data-transfer-icon="idle"><Icon name="arrow-up" decorative /></span>
+                  <span data-transfer-icon="paused" hidden><Icon name="pause" decorative /></span>
+                  <span data-transfer-icon="done" hidden><Icon name="check" decorative /></span>
+                </span>
+              </div>
+              <div class="liquid-readout liquid-readout--start">
+                <span class="liquid-eyebrow liquid-file__name">
+                  <Icon name="file-archive" size="sm" decorative /> brand-kit.zip
+                </span>
+                <DotTransition liquid>
+                  <strong class="liquid-value" role="status" data-transfer-status>Ready to send</strong>
+                </DotTransition>
+                <span class="liquid-note" data-transfer-meta>48 MB · stays on this device</span>
+              </div>
+            </div>
+            <div class="liquid-actions">
+              <Button liquid data-transfer-toggle>
+                <span class="liquid-label" data-transfer-label="idle"><Icon name="send" size="sm" decorative /> Send</span>
+                <span class="liquid-label" data-transfer-label="sending" hidden><Icon name="pause" size="sm" decorative /> Pause</span>
+                <span class="liquid-label" data-transfer-label="paused" hidden><Icon name="play" size="sm" decorative /> Resume</span>
+                <span class="liquid-label" data-transfer-label="done" hidden><Icon name="rotate-ccw" size="sm" decorative /> Send again</span>
+              </Button>
+              <Button liquid variant="ghost" aria-disabled="true" data-transfer-reset>
+                <span class="liquid-label">Cancel</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </TabsPanel>
+    ))}
+  </Tabs>
+</div>
+
+<script>
+  type TransferPhase = 'idle' | 'sending' | 'paused' | 'done'
+
+  const GOAL = 8
+  const FILE_MB = 48
+  const TICK_MS = 180
+  // A fixed rhythm reads like a real connection without randomness in screenshots.
+  const CHUNKS_MB = [1.4, 2.3, 1.1, 2.8, 1.9, 0.9, 2.4, 1.6]
+  const AVERAGE_MB = CHUNKS_MB.reduce((sum, chunk) => sum + chunk, 0) / CHUNKS_MB.length
+
+  const transferStatus: Record<TransferPhase, string> = {
+    idle: 'Ready to send',
+    sending: 'Sending',
+    paused: 'Paused',
+    done: 'Sent'
+  }
+
+  const initialized = new WeakSet<HTMLElement>()
+
+  const setProgress = (progress: Element | null, value: number, max: number, valueText: string) => {
+    if (!(progress instanceof HTMLElement)) return
+
+    progress.setAttribute('aria-valuetext', valueText)
+
+    // Before the runtime binds, write the same state it would so the level never lags.
+    if (progress.dataset.uiProgressBound !== 'true') {
+      const bar = progress.querySelector<HTMLElement>('[data-slot="progress-indicator"]')
+
+      progress.setAttribute('aria-valuenow', String(value))
+      if (bar) bar.style.width = `${(value / max) * 100}%`
+
+      return
+    }
+
+    progress.dispatchEvent(new CustomEvent('ui:progress-change', { detail: { value } }))
+  }
+
+  const setDisabled = (button: Element | null, disabled: boolean) => {
+    if (disabled) button?.setAttribute('aria-disabled', 'true')
+    else button?.removeAttribute('aria-disabled')
+  }
+
+  const initLab = (lab: HTMLElement) => {
+    if (initialized.has(lab)) return
+
+    initialized.add(lab)
+
+    const lifetime = new AbortController()
+    const listen = { signal: lifetime.signal }
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const tabs = lab.querySelector<HTMLElement>('[data-ui-tabs]')
+    const stages = [...lab.querySelectorAll<HTMLElement>('[data-liquid-example]')]
+
+    let count = Number(stages[0]?.querySelector('[data-ui-progress]')?.getAttribute('aria-valuenow') ?? 3)
+    let phase: TransferPhase = 'idle'
+    let sent = 0
+    let chunk = 0
+    let timer = 0
+
+    const reduced = () => preference.matches || Boolean(lab.closest('[data-ui-motion="reduce"]'))
+
+    /* Water */
+
+    const renderWater = (added: boolean) => {
+      const label = `${count} of ${GOAL} glasses`
+      const remaining = GOAL - count
+      const note = remaining === 0 ? 'Goal reached' : `${remaining} to go`
+
+      for (const stage of stages) {
+        const status = stage.querySelector('[data-glass-status]')
+        const noteText = stage.querySelector('[data-glass-note-text]')
+        const gauge = stage.querySelector<HTMLElement>('[data-liquid-gauge]')
+
+        setProgress(stage.querySelector('[data-liquid-gauge] [data-ui-progress]'), count, GOAL, label)
+        if (status && status.textContent !== label) status.textContent = label
+        if (noteText) noteText.textContent = note
+
+        for (const [index, tick] of stage.querySelectorAll<HTMLElement>('.liquid-gauge__tick').entries()) {
+          tick.toggleAttribute('data-filled', index < count)
+        }
+
+        stage.toggleAttribute('data-complete', remaining === 0)
+        setDisabled(stage.querySelector('[data-add-glass]'), remaining === 0)
+        setDisabled(stage.querySelector('[data-empty-glasses]'), count === 0)
+
+        // Restart the falling drop; reduced motion keeps it hidden in CSS as well.
+        if (gauge && added && !reduced()) {
+          gauge.removeAttribute('data-pour')
+          void gauge.offsetWidth
+          gauge.setAttribute('data-pour', '')
+        }
+      }
+    }
+
+    /* Transfer */
+
+    const stopTimer = () => {
+      window.clearTimeout(timer)
+      timer = 0
+    }
+
+    const renderTransfer = () => {
+      const percent = Math.round((sent / FILE_MB) * 100)
+      const left = Math.max(1, Math.ceil(((FILE_MB - sent) / AVERAGE_MB) * (TICK_MS / 1000)))
+      let meta = `${FILE_MB} MB · stays on this device`
+      let valueText = 'Not started'
+
+      if (phase === 'sending') {
+        meta = `${sent.toFixed(1)} of ${FILE_MB} MB · ${left} s left`
+        valueText = `${percent}% sent`
+      } else if (phase === 'paused') {
+        meta = `${sent.toFixed(1)} of ${FILE_MB} MB · paused at ${percent}%`
+        valueText = `Paused at ${percent}%`
+      } else if (phase === 'done') {
+        meta = `${FILE_MB} MB delivered`
+        valueText = 'Sent'
+      }
+
+      for (const stage of stages) {
+        const status = stage.querySelector('[data-transfer-status]')
+        const metaText = stage.querySelector('[data-transfer-meta]')
+        // Sending keeps the upload arrow, which bobs while data moves.
+        const icon = phase === 'sending' ? 'idle' : phase
+
+        setProgress(stage.querySelector('[data-transfer-dial] [data-ui-progress]'), percent, 100, valueText)
+        if (status && status.textContent !== transferStatus[phase]) status.textContent = transferStatus[phase]
+        if (metaText) metaText.textContent = meta
+
+        stage.querySelector<HTMLElement>('[data-transfer-dial]')?.setAttribute('data-phase', phase)
+
+        for (const item of stage.querySelectorAll<HTMLElement>('[data-transfer-icon]')) {
+          item.hidden = item.dataset.transferIcon !== icon
+        }
+
+        for (const item of stage.querySelectorAll<HTMLElement>('[data-transfer-label]')) {
+          item.hidden = item.dataset.transferLabel !== phase
+        }
+
+        setDisabled(stage.querySelector('[data-transfer-reset]'), phase === 'idle')
+      }
+    }
+
+    const step = () => {
+      sent = Math.min(FILE_MB, sent + (CHUNKS_MB[chunk++ % CHUNKS_MB.length] ?? AVERAGE_MB))
+
+      if (sent >= FILE_MB) {
+        phase = 'done'
+        timer = 0
+      } else {
+        timer = window.setTimeout(step, TICK_MS)
+      }
+
+      renderTransfer()
+    }
+
+    const pause = () => {
+      if (phase !== 'sending') return
+
+      stopTimer()
+      phase = 'paused'
+      renderTransfer()
+    }
+
+    const toggleTransfer = () => {
+      if (phase === 'sending') {
+        pause()
+
+        return
+      }
+
+      if (phase === 'done') {
+        sent = 0
+        chunk = 0
+      }
+
+      phase = 'sending'
+      renderTransfer()
+      timer = window.setTimeout(step, TICK_MS)
+    }
+
+    const resetTransfer = () => {
+      stopTimer()
+      phase = 'idle'
+      sent = 0
+      chunk = 0
+      renderTransfer()
+    }
+
+    /* Demo and theme */
+
+    const showDemo = (demo: string) => {
+      const next = demo === 'transfer' ? 'transfer' : 'water'
+
+      // A hidden transfer never runs on its own.
+      if (next !== 'transfer') pause()
+
+      lab.dataset.liquidDemo = next
+
+      for (const scene of lab.querySelectorAll<HTMLElement>('[data-liquid-scene]')) {
+        scene.hidden = scene.dataset.liquidScene !== next
+      }
+    }
+
+    tabs?.addEventListener('ui:tabs-change', () => {
+      tabs.dataset.lumenPreset = tabs.dataset.value === 'luminous' ? 'luminous' : 'aura'
+    }, listen)
+
+    lab.addEventListener('change', event => {
+      if (event.target instanceof HTMLInputElement && event.target.name === 'liquid-demo') showDemo(event.target.value)
+    }, listen)
+
+    lab.addEventListener('click', event => {
+      if (!(event.target instanceof Element)) return
+
+      const button = event.target.closest('button')
+
+      if (!button || button.getAttribute('aria-disabled') === 'true') return
+
+      if (button.matches('[data-add-glass]') && count < GOAL) {
+        count += 1
+        renderWater(true)
+      } else if (button.matches('[data-empty-glasses]') && count > 0) {
+        count = 0
+        renderWater(false)
+      } else if (button.matches('[data-transfer-toggle]')) {
+        toggleTransfer()
+      } else if (button.matches('[data-transfer-reset]')) {
+        resetTransfer()
+      }
+    }, listen)
+
+    lab.addEventListener('animationend', event => {
+      if (event.target instanceof HTMLElement && event.target.matches('[data-liquid-drop]')) {
+        event.target.closest('[data-liquid-gauge]')?.removeAttribute('data-pour')
+      }
+    }, listen)
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pause()
+    }, listen)
+
+    document.addEventListener('astro:before-swap', () => {
+      stopTimer()
+      lifetime.abort()
+      initialized.delete(lab)
+    }, { once: true })
+
+    const checked = lab.querySelector<HTMLInputElement>('input[name="liquid-demo"]:checked')
+
+    showDemo(checked?.value ?? 'water')
+    renderWater(false)
+    renderTransfer()
+  }
+
+  const initLiquid = () => {
+    for (const lab of document.querySelectorAll<HTMLElement>('[data-liquid-lab]')) initLab(lab)
+  }
+
+  initLiquid()
+  document.addEventListener('astro:page-load', initLiquid)
+</script>
+
+<style>
+  .liquid-lab {
+    min-width: 0;
+    container-type: inline-size;
+  }
+
+  /* Demo switch and theme tabs share one toolbar row above the stage. */
+  .liquid-lab :global(.liquid-lab__tabs) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--ui-space-related, 0.75rem) 1rem;
+  }
+
+  .liquid-lab :global(.liquid-lab__switch) {
+    justify-self: start;
+  }
+
+  .liquid-lab :global(.liquid-lab__themes) {
+    justify-self: end;
+  }
+
+  .liquid-lab :global(.liquid-lab__panel) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .liquid-stage {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    padding: clamp(1rem, 6cqi, 1.75rem);
+    overflow: hidden;
+    border-radius: var(--ui-radius-lg);
+    background:
+      radial-gradient(120% 70% at 50% 110%, hsl(var(--brand) / 0.14), transparent 70%),
+      hsl(var(--surface-muted));
+    box-shadow: inset 0 0 0 1px hsl(var(--line) / 0.6);
+    color: hsl(var(--ink));
+  }
+
+  .liquid-scene[hidden] {
+    display: none;
+  }
+
+  .liquid-scene {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  /* Water: one centered instrument with a goal ring around the level. */
+  .liquid-water {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .liquid-gauge {
+    --gauge: clamp(9rem, 48cqi, 11.5rem);
+
+    position: relative;
+    display: grid;
+    width: var(--gauge);
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+  }
+
+  .liquid-gauge :global(.liquid-gauge__level) {
+    --ui-liquid-size: calc(var(--gauge) - 2.25rem);
+
+    box-shadow:
+      inset 0 0 0 1px hsl(var(--line)),
+      0 0.75rem 2rem -1rem hsl(var(--brand) / 0.55);
+  }
+
+  .liquid-gauge__ring {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .liquid-gauge__tick {
+    position: absolute;
+    inset: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: auto;
+    border-radius: 50%;
+    background: hsl(var(--surface-strong));
+    box-shadow: inset 0 0 0 1px hsl(var(--line));
+    transform: rotate(calc(var(--i) * 45deg)) translateY(calc(var(--gauge) / -2 + 0.4rem));
+  }
+
+  .liquid-gauge__tick[data-filled] {
+    background: hsl(var(--brand-solid));
+    box-shadow: 0 0 0 0.2rem hsl(var(--brand) / 0.16);
+  }
+
+  [data-complete] .liquid-gauge__tick {
+    background: hsl(var(--success));
+    box-shadow: 0 0 0 0.2rem hsl(var(--success) / 0.18);
+  }
+
+  .liquid-gauge__drop {
+    position: absolute;
+    top: 0.9rem;
+    left: 50%;
+    z-index: 1;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0 50% 50%;
+    background: hsl(var(--brand-solid));
+    opacity: 0;
+    transform: translateX(-50%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  .liquid-readout {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .liquid-readout--start {
+    justify-items: start;
+    text-align: start;
+  }
+
+  .liquid-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    color: hsl(var(--ink-muted));
+    font-size: var(--ui-text-label);
+    line-height: var(--ui-text-label-leading);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .liquid-value {
+    display: block;
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-title);
+    line-height: var(--ui-text-title-leading);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .liquid-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 1.25rem;
+    color: hsl(var(--ink-soft));
+    font-size: var(--ui-text-body-sm);
+    line-height: var(--ui-text-body-sm-leading);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .liquid-note__done {
+    display: none;
+    color: hsl(var(--success));
+  }
+
+  [data-complete] .liquid-note {
+    color: hsl(var(--ink));
+    font-weight: 600;
+  }
+
+  [data-complete] .liquid-note__done {
+    display: inline-flex;
+  }
+
+  .liquid-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .liquid-label {
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+  }
+
+  .liquid-label[hidden] {
+    display: none;
+  }
+
+  /* Transfer: a horizontal file row with a dial, distinct from the centered tracker. */
+  .liquid-file {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .liquid-file .liquid-readout {
+    flex: 1 1 0;
+  }
+
+  .liquid-file__dial {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+  }
+
+  .liquid-file__dial :global(.liquid-file__level) {
+    --ui-liquid-size: clamp(5.5rem, 26cqi, 7rem);
+  }
+
+  .liquid-file__chip {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: auto;
+    place-items: center;
+    border-radius: 50%;
+    background: hsl(var(--surface));
+    box-shadow: 0 0.25rem 0.75rem -0.25rem hsl(var(--ink) / 0.35), inset 0 0 0 1px hsl(var(--line));
+    color: hsl(var(--brand));
+  }
+
+  .liquid-file__chip > [hidden] {
+    display: none;
+  }
+
+  .liquid-file__chip > span {
+    display: grid;
+    place-items: center;
+  }
+
+  [data-phase="done"] .liquid-file__chip {
+    box-shadow: 0 0 0 0.25rem hsl(var(--success) / 0.2), inset 0 0 0 1px hsl(var(--success));
+    color: hsl(var(--success));
+  }
+
+  .liquid-file__name {
+    max-width: 100%;
+  }
+
+  .liquid-transfer .liquid-actions {
+    justify-content: flex-start;
+  }
+
+  @container (width < 22rem) {
+    .liquid-lab :global(.liquid-lab__tabs) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .liquid-lab :global(.liquid-lab__switch),
+    .liquid-lab :global(.liquid-lab__themes) {
+      justify-self: stretch;
+    }
+
+    .liquid-lab :global(.liquid-lab__switch .ui-segmented__option) {
+      flex: 1 1 0;
+    }
+
+    .liquid-file {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .liquid-file .liquid-readout,
+    .liquid-readout--start {
+      justify-items: center;
+      text-align: center;
+    }
+
+    .liquid-transfer .liquid-actions {
+      justify-content: center;
+    }
+  }
+
+  @media (any-pointer: coarse) {
+    .liquid-lab {
+      --ui-density-target-min: 2.75rem;
+    }
+  }
+
+  @keyframes liquid-pour {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -0.75rem) rotate(45deg) scale(0.6);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, calc(var(--gauge) * 0.42)) rotate(45deg) scale(1);
+    }
+  }
+
+  @keyframes liquid-goal {
+    from {
+      box-shadow: 0 0 0 0 hsl(var(--success) / 0.45);
+    }
+    to {
+      box-shadow: 0 0 0 1.25rem hsl(var(--success) / 0);
+    }
+  }
+
+  @keyframes liquid-bob {
+    50% {
+      transform: translateY(-0.15rem);
+    }
+  }
+
+  /* Every decorative motion is opt-in and stops under reduced motion or a Lumen pause. */
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .liquid-lab:not([data-ui-motion="reduce"] *) .liquid-gauge__tick {
+      transition:
+        background-color var(--ui-duration-slow) var(--ui-ease),
+        box-shadow var(--ui-duration-slow) var(--ui-ease),
+        transform var(--ui-duration-slow) var(--ui-ease);
+    }
+
+    .liquid-lab:not([data-ui-motion="reduce"] *) [data-pour] .liquid-gauge__drop {
+      animation: liquid-pour calc(var(--ui-duration-slow) * 2) var(--ui-ease) both;
+    }
+
+    .liquid-lab:not([data-ui-motion="reduce"] *) [data-complete] .liquid-gauge {
+      animation: liquid-goal calc(var(--ui-duration-slow) * 3) var(--ui-ease) 2;
+    }
+
+    .liquid-lab:not([data-ui-motion="reduce"] *) [data-phase="sending"] .liquid-file__chip > span {
+      animation: liquid-bob calc(var(--ui-duration-slow) * 3) var(--ui-ease) infinite;
+    }
+
+    .liquid-lab:not([data-ui-motion="reduce"] *) .liquid-file__chip {
+      transition:
+        background-color var(--ui-duration-slow) var(--ui-ease),
+        color var(--ui-duration-slow) var(--ui-ease);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .liquid-gauge__tick[data-filled],
+    [data-complete] .liquid-gauge__tick {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+  }
+</style>
