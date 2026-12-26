@@ -1091,6 +1091,12 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
 The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
 
+## Threads
+
+Register `Thread` and place `<lumen-thread from="save" to="saved"></lumen-thread>` in a positioned container with both endpoints.
+The line follows both controls and pulses on source activation. Keep the result accessible without
+the drawing. See [Threads](../../docs/visual-interactions.md#threads) for stroke and motion options.
+
 ## Motion
 
 The elements adapter exposes the same motion vocabulary as Astro and React. Use

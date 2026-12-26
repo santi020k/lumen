@@ -432,6 +432,7 @@ import {
   LumenTextRollElement as GranularLumenTextRollElement,
   lumenTextRollElementConfig
 } from './components/text-roll.js'
+import { LumenThreadElement as GranularLumenThreadElement, lumenThreadElementConfig } from './components/thread.js'
 import {
   LumenTimelineElement as GranularLumenTimelineElement,
   lumenTimelineElementConfig
@@ -1526,6 +1527,7 @@ const elementConfigs = {
     observedAttributes: ['max', 'star-label', 'value'],
     tagName: 'lumen-rating'
   },
+  Thread: lumenThreadElementConfig,
   Timeline: lumenTimelineElementConfig,
   Timer: lumenTimerElementConfig,
   AnimatedLogo: {
@@ -12323,6 +12325,7 @@ const granularElementClasses: Partial<Record<LumenComponentName, LumenElementCon
   Card: GranularLumenCardElement,
   CheckboxCard: LumenCheckboxCardElement,
   RadioCard: LumenRadioCardElement,
+  Thread: GranularLumenThreadElement,
   Timeline: GranularLumenTimelineElement,
   Timer: GranularLumenTimerElement,
   CharacterCount: GranularLumenCharacterCountElement,
@@ -12798,6 +12801,7 @@ export const LumenMeterElement = elementClasses.Meter
 /** @deprecated Use `<lumen-callout>`. */
 export const LumenNoteElement = elementClasses.Note
 export const LumenRatingElement = elementClasses.Rating
+export const LumenThreadElement = GranularLumenThreadElement
 export const LumenTimelineElement = elementClasses.Timeline
 export const LumenAnimatedLogoElement = elementClasses.AnimatedLogo
 /** @deprecated Compose `<lumen-image>` with `<lumen-badge>` for the facts around it. */

@@ -275,6 +275,7 @@ describe('component docs snippets', () => {
       'Testimonial',
       'TestimonialGroup',
       'TextRoll',
+      'Thread',
       'Timer',
       'ViewProgress',
       'WorkspacePanel'

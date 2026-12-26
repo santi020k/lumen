@@ -827,6 +827,7 @@
     .ui-textarea,
     .ui-theme-builder,
     .ui-theme-toggle,
+    .ui-thread,
     .ui-time-field,
     .ui-timeline,
     .ui-timer,
@@ -4964,6 +4965,85 @@
   @media print {
     .ui-animated-number--odometer[data-ui-scroll-reveal-bound="true"]:not(.is-revealed) .ui-animated-number__reel {
       translate: 0 calc(-100% * (var(--ui-odometer-digit, 0) + 10) / 20);
+    }
+  }
+
+  .ui-thread {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: hsl(var(--brand));
+    pointer-events: none;
+  }
+
+  .ui-thread__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+  }
+
+  .ui-thread__line {
+    stroke-width: 1.5;
+    stroke-opacity: 0.48;
+  }
+
+  .ui-thread[data-variant="dotted"] .ui-thread__line {
+    stroke-width: 2.5;
+    stroke-dasharray: 0 6;
+  }
+
+  .ui-thread[data-variant="dashed"] .ui-thread__line {
+    stroke-dasharray: 5 5;
+  }
+
+  .ui-thread[data-variant="glow"] .ui-thread__svg {
+    filter: drop-shadow(0 0 4px currentColor);
+  }
+
+  .ui-thread__signal {
+    display: none;
+    stroke-width: 3;
+    stroke-dasharray: 0.14 1.14;
+  }
+
+  .ui-thread:where([data-connected][data-pulsing], [data-connected][data-motion="flow"]) .ui-thread__signal {
+    display: block;
+    animation: ui-thread-travel calc(2 * var(--ui-duration-slow)) var(--ui-ease) both;
+  }
+
+  .ui-thread[data-motion="flow"] .ui-thread__signal {
+    animation-duration: calc(6 * var(--ui-duration-slow));
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+
+  @keyframes ui-thread-travel {
+    from {
+      stroke-dashoffset: 0.14;
+    }
+    to {
+      stroke-dashoffset: -1;
+    }
+  }
+
+  .ui-thread[data-paused] .ui-thread__signal,
+  [data-ui-motion="reduce"] .ui-thread .ui-thread__signal {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-thread .ui-thread__signal {
+      display: none;
+    }
+  }
+
+  @media print, (forced-colors: active) {
+    .ui-thread {
+      display: none;
     }
   }
 

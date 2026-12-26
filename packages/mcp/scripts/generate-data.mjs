@@ -1531,6 +1531,7 @@ const loadWorkspaceFiles = async p => ({
     await readIfExists(p('packages/elements/src/components/virtual-list.ts')),
     await readIfExists(p('packages/elements/src/components/dashboard.ts')),
     await readIfExists(p('packages/elements/src/components/ai-surfaces.ts')),
+    await readIfExists(p('packages/elements/src/components/thread.ts')),
     await readIfExists(p('packages/elements/src/components/visual-interactions.ts')),
     await readIfExists(p('packages/elements/src/components/marquee.ts')),
     await readIfExists(p('packages/elements/src/components/share-links.ts')),
@@ -1541,6 +1542,7 @@ const loadWorkspaceFiles = async p => ({
   ].join('\n'),
   reactSource: [
     await readIfExists(p('packages/react/src/ai-surfaces.tsx')),
+    await readIfExists(p('packages/react/src/thread.tsx')),
     await readIfExists(p('packages/react/src/visual-interactions.tsx')),
     await readIfExists(p('packages/react/src/attachments.tsx')),
     await readIfExists(p('packages/react/src/amount-field.tsx')),
