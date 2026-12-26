@@ -788,6 +788,7 @@ require-accents = false
 
 [[overrides]]
 files = [
+    "packages/core/src/icon-data.generated.ts",
     "packages/core/src/interface-icons/*.generated.ts",
     "icons/web-icon-words.generated.txt",
 ]
