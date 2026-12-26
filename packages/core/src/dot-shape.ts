@@ -13,6 +13,8 @@ const maxShapeDots = 5000
 /** Seconds until the last dot of a change has landed. */
 const flightSeconds = 0.95
 const longestDelay = 0.8
+/** Seconds an arriving dot takes to appear, so the first frame isn't a full box of loose dots. */
+const appearSeconds = 0.35
 const pushReach = 96
 
 export interface DotPoint {
@@ -168,6 +170,7 @@ interface ShapeDot {
   fromY: number
   homeX: number
   homeY: number
+  opacity: number
   pushX: number
   pushY: number
   x: number
@@ -262,24 +265,28 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
 
     shown = drawn.source
 
-    // A resize keeps the dots in place; a new shape gathers them from where they are now.
-    if (isNew) age = 0
+    // A resize keeps landed dots in place. A new shape gathers them from where they are now, and so
+    // does one that is laid out again in flight, as every shape is when the page's fonts are ready.
+    if (isNew || age < flightSeconds + longestDelay) age = 0
     else age = Number.POSITIVE_INFINITY
 
     dots = points.map((point, index) => {
       const origin = previous[Math.floor((index * previous.length) / points.length)]
+      const fromX = origin?.x ?? width * random()
+      const fromY = origin?.y ?? height * (random() * 1.6 - 0.3)
 
       return {
         bend: (random() - 0.5) * height * 0.7,
         delay: random() * 0.45 + (index / points.length) * 0.35,
-        fromX: origin?.x ?? width * random(),
-        fromY: origin?.y ?? height * (random() * 1.6 - 0.3),
+        fromX,
+        fromY,
         homeX: point.x,
         homeY: point.y,
+        opacity: origin?.opacity ?? 0,
         pushX: 0,
         pushY: 0,
-        x: origin?.x ?? point.x,
-        y: origin?.y ?? point.y
+        x: fromX,
+        y: fromY
       }
     })
   }
@@ -315,7 +322,10 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
 
         if (Math.abs(dot.pushX) + Math.abs(dot.pushY) > 0.1) moving = true
 
-        batch.add(tone, 1, dot.x + dot.pushX, dot.y + dot.pushY, radius)
+        // A dot appears as it sets off, and then stays: another layout never hides it again.
+        dot.opacity = Math.max(dot.opacity, clampDot((age - dot.delay) / appearSeconds))
+
+        batch.add(tone, dot.opacity, dot.x + dot.pushX, dot.y + dot.pushY, radius)
       }
 
       return moving || age < flightSeconds + longestDelay ? 'move' : 'rest'
