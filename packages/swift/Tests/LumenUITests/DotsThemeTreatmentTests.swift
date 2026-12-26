@@ -97,6 +97,27 @@ private let otherNamedThemes: [LumenNamedTheme] = [
     }
 }
 
+@MainActor @Test func increasedContrastDrawsDefaultDotsSkeletonsSolidAndKeepsExplicitPatterns() {
+    let teal = LumenNamedTheme.dots.overridingColors { colors, _ in colors.overriding(brandSolid: .teal) }
+    for scheme in [LumenColorScheme.light, .dark] {
+        for definition in [LumenNamedTheme.dots, teal] {
+            let contrast = LumenTheme(definition, scheme: scheme).increasingContrast()
+            #expect(LumenSkeleton.resolvedPattern(nil, theme: contrast) == .solid)
+            #expect(LumenSkeleton.resolvedPattern(.dots, theme: contrast) == .dots)
+            #expect(LumenSkeleton.resolvedPattern(.solid, theme: contrast) == .solid)
+        }
+        // A system Dots theme resolves to the scheme first, then gains contrast, as the environment does.
+        let system = LumenTheme(.dots, scheme: .system).resolved(for: scheme == .dark ? .dark : .light)
+        #expect(LumenSkeleton.resolvedPattern(nil, theme: system) == .dots)
+        #expect(LumenSkeleton.resolvedPattern(nil, theme: system.increasingContrast()) == .solid)
+        for definition in otherNamedThemes {
+            let contrast = LumenTheme(definition, scheme: scheme).increasingContrast()
+            #expect(LumenSkeleton.resolvedPattern(nil, theme: contrast) == .solid)
+            #expect(LumenSkeleton.resolvedPattern(.dots, theme: contrast) == .dots)
+        }
+    }
+}
+
 @MainActor @Test func dotsCardsAndSkeletonsRenderInBothSchemes() {
     for scheme in [LumenColorScheme.light, .dark] {
         let content = VStack {

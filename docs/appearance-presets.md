@@ -228,9 +228,10 @@ Use `dotsTheme` from `@santi020k/lumen-react-native/themes/dots`, `LumenNamedThe
 `LumenNamedThemes.Dots` in Compose and ArkUI, or `LumenPreset::Dots` in Dioxus and GPUI.
 Native themes use the shared colors and typography with the shape and elevation each adapter
 supports. SwiftUI, Compose, React Native and ArkUI also draw the fading dot band on standard
-cards. Web and these native adapters default to dotted skeletons in Dots. An explicit solid
-or dotted pattern overrides the preset. Only the loading layer gets the pattern, so revealed
-text and images stay clear.
+cards. Web and these native adapters default to dotted skeletons in Dots. In SwiftUI and
+Compose, increasing system contrast removes the card band and makes default skeletons solid.
+An explicit solid or dotted pattern overrides the preset. Only the loading layer gets the
+pattern, so revealed text and images stay clear.
 
 ### Motion character
 

@@ -6403,29 +6403,33 @@
     color: hsl(var(--ink-muted));
   }
 
+  /* Two strokes form a line chevron that matches the stroked icon set. It is drawn a step heavier and
+     darker than the field's muted text, so a picker reads as a picker at a glance, and it darkens
+     with the hover edge. The color is a private value, so a state rule changes it in one place. */
   .ui-select {
+    --_ui-field-chevron-ink: var(--ink-soft);
+
     appearance: none;
     padding-inline-end: 2.4rem;
-    /* Two thin strokes form a line chevron that matches the stroked icon set. */
     background-image:
       linear-gradient(
         45deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       ),
       linear-gradient(
         135deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       );
-    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-position: var(--_ui-select-chevron, calc(100% - 1.1rem) 50%, calc(100% - 0.75rem) 50%);
     background-size:
-      0.3rem 0.3rem,
-      0.3rem 0.3rem;
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
     background-repeat: no-repeat;
   }
 
@@ -6497,40 +6501,57 @@
 
   /* A combobox reads as a picker: it reuses the Select chevron (token-colored, RTL-aware). */
   .ui-combobox > .ui-input[role="combobox"] {
+    --_ui-field-chevron-ink: var(--ink-soft);
+
     padding-inline-end: 2.4rem;
     background-image:
       linear-gradient(
         45deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       ),
       linear-gradient(
         135deg,
-        transparent calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% - 0.75px),
-        hsl(var(--ink-muted)) calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
+        transparent calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% - 0.9px),
+        hsl(var(--_ui-field-chevron-ink)) calc(50% + 0.9px),
+        transparent calc(50% + 0.9px)
       );
-    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-position: var(--_ui-select-chevron, calc(100% - 1.1rem) 50%, calc(100% - 0.75rem) 50%);
     background-size:
-      0.3rem 0.3rem,
-      0.3rem 0.3rem;
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
     background-repeat: no-repeat;
   }
 
+  /* The chevron darkens to ink on hover and while its list is open; disabled pickers keep it soft. */
+  .ui-select:not(:disabled, [aria-disabled="true"]):is(:hover, [aria-expanded="true"]),
+  .ui-combobox > .ui-input[role="combobox"]:not(:disabled, [aria-disabled="true"]):is(:hover, [aria-expanded="true"]) {
+    --_ui-field-chevron-ink: var(--ink);
+  }
+
   /*
- * Keep the chevron inside the inline-end padding. The private property inherits from the nearest
- * explicit `dir` attribute, so nested LTR regions inside RTL work and consumer CSS pipelines that
- * rewrite `:dir()` into language selectors cannot misplace it.
+ * Keep the chevron and the search glyph inside their padding. The private properties inherit from
+ * the nearest explicit `dir` attribute, so nested LTR regions inside RTL work and consumer CSS
+ * pipelines that rewrite `:dir()` into language selectors cannot misplace them. The search glyph
+ * itself is not mirrored; only its side and its offsets change.
  */
   [dir="rtl"] {
-    --_ui-select-chevron: 0.75rem 50%, 1.05rem 50%;
+    --_ui-select-chevron: 0.75rem 50%, 1.1rem 50%;
+    --_ui-picker-side: left;
+    --_ui-search-side: right;
+    --_ui-search-ring-offset: 0.1667rem;
+    --_ui-search-handle-offset: 0.0833rem;
   }
 
   [dir="ltr"] {
-    --_ui-select-chevron: calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%;
+    --_ui-select-chevron: calc(100% - 1.1rem) 50%, calc(100% - 0.75rem) 50%;
+    --_ui-picker-side: right;
+    --_ui-search-side: left;
+    --_ui-search-ring-offset: 0.0833rem;
+    --_ui-search-handle-offset: 0.6667rem;
   }
 
   .ui-label {
@@ -6561,7 +6582,117 @@
     min-width: 0;
   }
 
-  .ui-number-field__stepper,
+  /* A group can provide its own leading icon. Standalone fields draw a magnifier in the
+     text color with a ring and handle, reserving space for the native clear action. */
+  input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *)) {
+    --_ui-search-ink: var(--ink-muted);
+    --_ui-search-inset: var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
+    --_ui-field-radius: var(--_ui-search-radius, 999px);
+
+    padding-inline: calc(var(--_ui-search-inset) + 1.5rem) max(var(--_ui-search-inset), 0.5rem);
+    text-overflow: ellipsis;
+    background-image:
+      radial-gradient(
+        circle closest-side,
+        transparent calc(100% - 1.85px),
+        hsl(var(--_ui-search-ink)) calc(100% - 1.35px),
+        hsl(var(--_ui-search-ink)) calc(100% - 0.35px),
+        transparent 100%
+      ),
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.8px),
+        hsl(var(--_ui-search-ink)) calc(50% - 0.8px),
+        hsl(var(--_ui-search-ink)) calc(50% + 0.8px),
+        transparent calc(50% + 0.8px)
+      );
+    background-position:
+      var(--_ui-search-side, left) calc(var(--_ui-search-inset) + var(--_ui-search-ring-offset, 0.0833rem)) top
+      calc(50% + var(--_ui-search-shift, 0rem) - 0.0417rem),
+      var(--_ui-search-side, left) calc(var(--_ui-search-inset) + var(--_ui-search-handle-offset, 0.6667rem)) top
+      calc(50% + var(--_ui-search-shift, 0rem) + 0.2917rem);
+    background-size:
+      0.75rem 0.75rem,
+      0.25rem 0.25rem;
+    background-repeat: no-repeat;
+  }
+
+  /* The glyph steps up to the field's text color while someone types in it. */
+  input.ui-search-field:focus-visible {
+    --_ui-search-ink: var(--ink-soft);
+  }
+
+  /* WebKit adds its own magnifier slot to search inputs; the gradient glyph replaces it. */
+  .ui-search-field:placeholder-shown::-webkit-search-cancel-button,
+  .ui-search-field::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  /* URL images survive forced colors. System colors follow the user's contrast scheme. */
+  @media (forced-colors: active) {
+    input.ui-search-field:not(:where(.ui-input-group:has(> .ui-icon, > lumen-icon) *)) {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='CanvasText' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m17 17 5 5'/%3E%3C/svg%3E");
+      background-position: var(--_ui-search-side, left) var(--_ui-search-inset) top
+        calc(50% + var(--_ui-search-shift, 0rem));
+      background-size: 1rem;
+    }
+
+    .ui-select,
+    .ui-combobox > .ui-input[role="combobox"] {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='CanvasText' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+      background-position: var(--_ui-picker-side, right) 0.75rem center;
+      background-size: 1rem;
+    }
+  }
+
+  /* The input owns the single frame and the focus ring. The buttons occupy its ends only
+     while enhanced, leaving the native number control usable without JavaScript. */
+  .ui-number-field__stepper {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .ui-number-field__stepper > .ui-number-field,
+  .ui-number-field__stepper > button[type="button"] {
+    grid-area: 1 / 1;
+  }
+
+  .ui-number-field__stepper:has(> button:not([hidden])) > .ui-number-field {
+    padding-inline: min(3rem, 33%);
+    appearance: textfield;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ui-number-field__stepper > button[type="button"] {
+    z-index: 1;
+    justify-self: start;
+    width: min(33%, max(var(--ui-button-min-height), var(--ui-density-target-min, 0rem)));
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: hsl(var(--ink-soft));
+    box-shadow: none;
+    font-size: 1.125rem;
+    line-height: 1;
+  }
+
+  .ui-number-field__stepper > button[type="button"]:last-child {
+    justify-self: end;
+  }
+
+  .ui-number-field__stepper > button[type="button"]:where(:enabled):hover {
+    background: hsl(var(--ink) / 0.07);
+    color: hsl(var(--ink));
+  }
+
+  .ui-number-field__stepper > button[type="button"]:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: -3px;
+  }
+
   .ui-date-picker-field--editable {
     display: flex;
     align-items: center;
@@ -6569,7 +6700,6 @@
   }
 
   .ui-amount-field__group > .ui-amount-field,
-  .ui-number-field__stepper > .ui-number-field,
   .ui-date-picker-field--editable > .ui-date-picker__native {
     flex: 1;
     min-width: 0;
@@ -6581,7 +6711,7 @@
   }
 
   .ui-date-picker-field--editable .ui-date-picker__native::-webkit-calendar-picker-indicator,
-  .ui-number-field__stepper .ui-number-field::-webkit-inner-spin-button {
+  .ui-number-field__stepper:has(> button:not([hidden])) > .ui-number-field::-webkit-inner-spin-button {
     display: none;
   }
 
@@ -6640,15 +6770,45 @@
     color: hsl(var(--ink-muted));
   }
 
+  /* The calendar glyph sits on its own small tile at the inline end, so the field reads as something
+     that opens a calendar rather than plain text. The negative margin keeps the glyph where it was. */
   .ui-date-picker__icon {
+    box-sizing: content-box;
     width: 1.05rem;
     height: 1.05rem;
     flex: 0 0 auto;
-    color: hsl(var(--ink-muted));
+    margin-inline-end: -0.3rem;
+    padding: 0.3rem;
+    border-radius: max(0px, calc(var(--ui-field-radius, var(--_ui-field-radius, var(--ui-radius-sm))) - 0.25rem));
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink-soft));
     stroke: currentColor;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.8;
+    transition:
+      background-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+      color var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
+  }
+
+  .ui-date-picker__trigger:not(:where(:disabled, [aria-disabled="true"])):hover .ui-date-picker__icon {
+    background: hsl(var(--surface-strong));
+    color: hsl(var(--ink));
+  }
+
+  .ui-date-picker__trigger[aria-expanded="true"] .ui-date-picker__icon {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--brand));
+  }
+
+  .ui-date-picker__trigger:is([aria-invalid="true"], :user-invalid) .ui-date-picker__icon {
+    color: color-mix(in srgb, hsl(var(--danger)) 65%, hsl(var(--ink)));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ui-date-picker__icon {
+      transition: none;
+    }
   }
 
   /* An open picker keeps the field focus ring while focus moves into its list or calendar. */
@@ -6887,6 +7047,10 @@
     color: hsl(var(--ink-soft));
     box-shadow: var(--ui-field-shadow, var(--_ui-field-shadow, 0 1px 2px hsl(0 0% 0% / 0.05)));
     font-size: var(--ui-text-body-sm);
+  }
+
+  .ui-input-group:has(> .ui-search-field, > lumen-search-field) {
+    border-radius: var(--ui-field-radius, var(--_ui-search-radius, 999px));
   }
 
   .ui-input-group:focus-within {
@@ -16154,11 +16318,11 @@
         hsl(var(--ink-muted)) calc(50% + 0.75px),
         transparent calc(50% + 0.75px)
       );
-    background-position: var(--_ui-select-chevron, calc(100% - 1.05rem) 50%, calc(100% - 0.75rem) 50%);
+    background-position: var(--_ui-select-chevron, calc(100% - 1.1rem) 50%, calc(100% - 0.75rem) 50%);
     background-repeat: no-repeat;
     background-size:
-      0.3rem 0.3rem,
-      0.3rem 0.3rem;
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
     box-shadow: none;
     color: hsl(var(--ink));
     cursor: pointer;
@@ -20340,7 +20504,10 @@
     padding-inline-end: 2.75rem;
   }
 
-  /* A compact eye toggle inside the field; the accessible name lives on aria-label. */
+  /* A compact eye toggle inside the field; the accessible name lives on aria-label. It sits on a
+     faint ink tile, mixed over whatever fill the field look paints, so it reads as a button and not
+     as part of the value. Revealed, it takes the brand tint; the eye and eye-off glyphs carry the
+     state as well, so color is never the only cue. */
   .ui-password-field__control > .ui-button {
     z-index: 1;
     grid-area: 1 / 1;
@@ -20351,7 +20518,14 @@
     min-block-size: 0;
     margin-inline-end: 0.375rem;
     padding: 0;
-    color: hsl(var(--ink-muted));
+    background: hsl(var(--ink) / 0.06);
+    color: hsl(var(--ink-soft));
+  }
+
+  .ui-password-field__control > .ui-button[aria-pressed="true"]:not(:disabled) {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--brand));
+    box-shadow: inset 0 0 0 1px hsl(var(--brand) / 0.3);
   }
 
   /* Reveal and copy are compact icon buttons inside the field's inline end. Their labels stay in the
@@ -20368,7 +20542,8 @@
     color: hsl(var(--ink-muted));
   }
 
-  .ui-password-field__control > .ui-button:hover {
+  .ui-password-field__control > .ui-button:not(:where(:disabled, [aria-pressed="true"])):hover {
+    background: hsl(var(--ink) / 0.11);
     color: hsl(var(--ink));
   }
 
@@ -25550,6 +25725,39 @@
    private values on each control, so colors follow the control's own theme, state rules above keep
    working, and a nested `outline` returns to the default box. */
 @layer lumen.components {
+  /* Theme presets set their own field look in the lower lumen.components.field-defaults layer. Any
+     explicit look, `outline` included, first clears those values, so a container's choice always
+     wins over the preset, even when the preset root sits inside the container. The looks below
+     come later in this layer and set their own values on top. */
+  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment,
+    .ui-label {
+      --_ui-field-bg: initial;
+      --_ui-field-rest-edge: initial;
+      --_ui-field-hover-edge: initial;
+      --_ui-field-frame: initial;
+      --_ui-field-shadow: initial;
+      --_ui-field-focus-shadow: initial;
+      --_ui-field-radius: initial;
+      --_ui-field-padding: initial;
+      --_ui-field-border-width: initial;
+      --_ui-field-addon-bg: initial;
+      --_ui-field-label-inset: initial;
+      --_ui-field-hover-bg: initial;
+      --_ui-field-textarea-offset: initial;
+      --_ui-search-radius: initial;
+    }
+
+    .ui-field-group {
+      --_ui-field-group-bg: initial;
+    }
+  }
+
   /* A tinted field keeps a full-strength bottom line, so its edge never depends on the tint alone. */
   @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
     .ui-input,
@@ -25583,6 +25791,12 @@
 
     .ui-input-group > .ui-input {
       --_ui-field-bg: transparent;
+    }
+
+    /* The bottom line would curve with a pill, so a filled search field takes the theme's corner. */
+    .ui-input-group,
+    .ui-search-field {
+      --_ui-search-radius: var(--ui-radius);
     }
   }
 
@@ -25623,6 +25837,12 @@
 
     .ui-textarea {
       --_ui-field-textarea-offset: 1.6rem;
+    }
+
+    /* A single line can't follow a pill, so a search field keeps square ends here. */
+    .ui-input-group,
+    .ui-search-field {
+      --_ui-search-radius: 0px;
     }
   }
 
@@ -25675,6 +25895,95 @@
     }
   }
 
+  /* A tinted, rounded field with no frame at rest. Focus draws the usual brand edge and ring, and an
+     error still draws its danger border, so neither state depends on the tint. Hover deepens the
+     tint instead of drawing a frame. */
+  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+      --_ui-field-hover-bg: color-mix(in srgb, hsl(var(--brand-soft)) 55%, hsl(var(--surface-strong)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
+      --_ui-field-radius: var(--ui-radius);
+      --_ui-field-shadow: none;
+      --_ui-field-addon-bg: transparent;
+    }
+
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group {
+      --_ui-field-frame: transparent;
+    }
+
+    /* Segments draw their border from the resting edge, not the frame. */
+    .ui-input-otp__segment {
+      --_ui-field-rest-edge: transparent;
+    }
+
+    .ui-input-group > .ui-input {
+      --_ui-field-bg: transparent;
+    }
+
+    .ui-input:not(:disabled, [readonly], :focus-visible, [aria-expanded="true"], .ui-input-group > *):hover,
+    .ui-textarea:not(:disabled, [readonly], :focus-visible):hover,
+    .ui-select:not(:disabled, :focus-visible, [aria-expanded="true"], .ui-input-group > *):hover,
+    .ui-input-group:not(:focus-within, :has(> :disabled)):hover {
+      --_ui-field-bg: var(--_ui-field-hover-bg);
+    }
+
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+      --_ui-field-radius: var(--ui-radius);
+    }
+
+    .ui-field-group {
+      --_ui-field-group-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
+    }
+  }
+
+  /* The frame stays and the field sits a step into the surface: a muted fill and a soft inner
+     shadow along the top edge. Focus keeps that shadow under the usual ring. */
+  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+    .ui-input,
+    .ui-textarea,
+    .ui-select,
+    .ui-input-otp,
+    .ui-input-group,
+    .ui-input-otp__segment {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
+      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 45%, hsl(var(--line)));
+      --_ui-field-shadow: var(
+        --_ui-field-well,
+        inset 0 1px 2px hsl(0 0% 0% / 0.1),
+        inset 0 0 0 1px hsl(0 0% 0% / 0.02)
+      );
+      --_ui-field-focus-shadow:
+        var(--_ui-field-well, inset 0 1px 2px hsl(0 0% 0% / 0.1)), 0 0 0 1px hsl(var(--_ui-field-ring)),
+        0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
+      --_ui-field-addon-bg: transparent;
+    }
+
+    .ui-label {
+      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
+    }
+
+    .ui-field-group {
+      --_ui-field-group-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
+    }
+
+    .ui-input-group > .ui-input {
+      --_ui-field-bg: transparent;
+    }
+  }
+
+  /* More contrast brings back the full frame. Soft has no edge line at all, so it also brings the
+     frame back under forced colors, where its tint disappears. */
   @media (prefers-contrast: more) {
     @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
       .ui-input,
@@ -25683,6 +25992,22 @@
       .ui-input-otp,
       .ui-input-group {
         --_ui-field-frame: initial;
+      }
+    }
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+      .ui-input,
+      .ui-textarea,
+      .ui-select,
+      .ui-input-otp,
+      .ui-input-group {
+        --_ui-field-frame: initial;
+      }
+
+      .ui-input-otp__segment {
+        --_ui-field-rest-edge: initial;
       }
     }
   }
@@ -25715,10 +26040,11 @@
             .ui-select-field,
             .ui-combobox,
             .ui-date-picker-field:not(.ui-date-picker-field--editable),
+            .ui-number-field__stepper,
             .ui-input-group,
             .ui-password-field__control
           ),
-        > :is(lumen-input, lumen-textarea, lumen-native-select)
+        > :is(lumen-input, lumen-textarea, lumen-native-select, lumen-search-field, lumen-number-field)
       )
       > .ui-label {
       z-index: 1;
@@ -25744,7 +26070,26 @@
       white-space: nowrap;
     }
 
-    :is(.ui-field, .ui-field > lumen-input) > .ui-input {
+    /* Keep the label above the value and out of the two buttons' hit areas. Without
+       enhancement the native number field keeps its usual alignment. */
+    .ui-field:has(
+        > .ui-number-field__stepper > button:not([hidden]),
+        > lumen-number-field > .ui-number-field__stepper > button:not([hidden])
+      )
+      > .ui-label {
+      max-inline-size: calc(100% - min(6rem, 66%));
+      justify-self: center;
+      padding-inline-start: 0;
+      margin-inline-start: 0;
+    }
+
+    .ui-field > .ui-search-field,
+    .ui-field > lumen-search-field > .ui-search-field {
+      --_ui-search-shift: 0.55rem;
+    }
+
+    :is(.ui-field, .ui-field > lumen-input, .ui-field > lumen-search-field, .ui-field > lumen-number-field)
+      > .ui-input {
       height: var(--_ui-field-inside-height);
       grid-area: 1 / 1;
       padding-block: 1.45rem 0.35rem;
@@ -25763,6 +26108,8 @@
       margin-block-start: var(--_ui-field-textarea-offset, 0rem);
     }
 
+    .ui-field > .ui-number-field__stepper,
+    .ui-field > lumen-number-field > .ui-number-field__stepper,
     .ui-field > .ui-select-field,
     .ui-field > .ui-combobox,
     .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable),
@@ -25776,6 +26123,8 @@
       align-self: stretch;
     }
 
+    .ui-field > .ui-number-field__stepper > .ui-number-field,
+    .ui-field > lumen-number-field > .ui-number-field__stepper > .ui-number-field,
     .ui-field > .ui-select-field .ui-select,
     .ui-field > .ui-combobox > .ui-input,
     .ui-field > .ui-password-field__control > .ui-input,

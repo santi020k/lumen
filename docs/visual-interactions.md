@@ -2,6 +2,12 @@
 
 Lumen's web adapters share coordinated motion, optional semantic effects, and AI-facing surfaces.
 Astro is the reference implementation. Native adapters retain their existing platform motion APIs.
+
+Try the [interaction playground](https://lumen.santi020k.com/playground) to route a sample order,
+compare liquid progress for water and file transfers, pair icons, trim a local chime or build a dot
+sequence. Open **Use this in Astro** to copy the current settings. The recorder demo uses sample
+audio. Your own app requests microphone access when the user starts recording.
+
 Start with a focused guide for a live preview, copyable setup and starter code, usage notes, and
 component API links:
 

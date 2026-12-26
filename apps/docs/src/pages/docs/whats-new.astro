@@ -113,7 +113,7 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
       </ul>
       <h3 id="lumen-7-1">Lumen 7.1{!lumen71Published && ' · Preview'}</h3>
       <p>
-        Lumen 7.1 draws pending work as loose dots that settle when it's done, and gives forms four looks. The{' '}
+        Lumen 7.1 draws pending work as loose dots that settle when it's done, and gives forms six looks on the web. The{' '}
         <Link href="/#platforms-title">home page</Link> uses the first dot components in real sections.
       </p>
       <ul>
@@ -187,14 +187,21 @@ const addedComponentCount = componentGroups.reduce((count, group) => count + gro
         </li>
       </ul>
       <p>
-        Forms can look different from one another. Every option is off by default, so existing forms stay
-        as they are.
+        Web forms inherit their theme’s field style. Set <code>fieldVariant="outline"</code> to
+        keep a visible box across presets.
       </p>
       <ul>
         <li>
           Set <code>fieldVariant</code> on a <Link href="/docs/components/form">Form</Link> to use{' '}
-          <code>outline</code>, <code>filled</code>, <code>underline</code> or <code>quiet</code> fields,
-          and <code>labelPlacement</code> to put labels inside the field or beside it.
+          <code>outline</code>, <code>filled</code>, <code>underline</code>, <code>quiet</code>,{' '}
+          <code>soft</code> or <code>inset</code> fields, and <code>labelPlacement</code> to put labels
+          inside the field or beside it. <code>soft</code> fields are tinted and rounded and show a frame
+          on focus or error. <code>inset</code> fields sit in a recessed surface with an inner shadow.
+        </li>
+        <li>
+          SwiftUI, Compose, GPUI and the ArkUI pilot support four looks.{' '}
+          <code>outline</code>, <code>filled</code>, <code>underline</code> and <code>quiet</code>.
+          Dioxus and React Native support all six.
         </li>
         <li>
           Join short fields in a <Link href="/docs/components/field-group">FieldGroup</Link>, split long

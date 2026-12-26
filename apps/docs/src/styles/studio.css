@@ -390,6 +390,7 @@
   }
   & .setting:has(input[name="effect"]) {
     flex-basis: 16rem;
+    max-width: 100%;
   }
   & :is(.timeline-settings, .ui-keyframe-editor) .ui-slider {
     min-height: var(--tool);
@@ -613,6 +614,11 @@
   }
   .studio .ui-dialog {
     padding: 1rem;
+  }
+}
+@media (max-width: 23rem) {
+  .studio--embedded .project-actions .ui-button:not(.ui-button--icon) svg {
+    display: none;
   }
 }
 .studio.studio--embedded {

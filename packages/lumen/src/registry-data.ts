@@ -2751,10 +2751,14 @@ export const lumenRegistry = {
     {
       name: 'NumberField',
       type: 'component',
-      description: 'Captures constrained numeric values.',
+      description: 'Captures constrained numeric values with optional step buttons.',
       category: 'Forms',
-      files: ['packages/astro/components/NumberField.astro', 'packages/astro/styles/lumen.css'],
-      dependencies: ['styles']
+      files: [
+        'packages/astro/components/NumberField.astro',
+        'packages/astro/styles/lumen.css',
+        'packages/astro/runtime/UIPrimitives.astro'
+      ],
+      dependencies: ['Button', 'styles', 'runtime']
     },
     {
       name: 'PageHeader',

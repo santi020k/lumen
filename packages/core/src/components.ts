@@ -464,7 +464,7 @@ export const lumenComponentBehavior = {
   NativeSelect: { astro: 'none', elements: 'registered-element', react: 'component' },
   NavigationMenu: { astro: 'ui-primitives', elements: 'registered-element', react: 'hook' },
   Note: { astro: 'none', elements: 'registered-element', react: 'component' },
-  NumberField: { astro: 'none', elements: 'registered-element', react: 'component' },
+  NumberField: { astro: 'ui-primitives', elements: 'registered-element', react: 'component' },
   PageHeader: { astro: 'none', elements: 'registered-element', react: 'component' },
   PageNav: { astro: 'none', elements: 'registered-element', react: 'component' },
   Pagination: { astro: 'none', elements: 'registered-element', react: 'component' },

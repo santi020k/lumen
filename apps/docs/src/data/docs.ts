@@ -4705,8 +4705,15 @@ const apiReferenceByComponent = {
       'stepper',
       '{ decrement: string, increment: string }',
       '-',
-      'React adds native step buttons with these accessible names. The native min, max and step attributes control each move.',
-      ['react']
+      'Adds step buttons with localized accessible names. Native min, max and step control each move. Astro reveals the buttons when UIPrimitives loads.',
+      ['astro', 'react']
+    ),
+    apiRow(
+      'decrement-label / increment-label',
+      'string',
+      '-',
+      'Supply both accessible names to add step buttons to a number field.',
+      ['elements']
     )
   ],
   PageHeader: [
@@ -7593,9 +7600,9 @@ const apiReferenceByComponent = {
     ),
     apiRow(
       'fieldVariant',
-      '"outline" | "filled" | "underline" | "quiet"',
+      '"outline" | "filled" | "underline" | "quiet" | "soft" | "inset"',
       '-',
-      'Sets the look of every field in the form. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; In Elements, put it on the native form. The nearest container wins.'
+      'Sets the look of every field in the form. Without it, fields use the theme default, which a style preset may change; outline always draws the box. soft is tinted, rounded and frameless until focus or error, and inset is a recessed surface with an inner shadow. Any other container, such as a Card or one Field, takes data-ui-field-variant with the same values; in Elements, put it on the native form. The nearest container wins.'
     ),
     apiRow(
       'labelPlacement',
@@ -8587,7 +8594,7 @@ const componentGuidanceByName: Partial<Record<string, ComponentGuidance>> = {
   Form: {
     when: 'Use around fields that submit together. Set fieldVariant and labelPlacement here once, so every field in the form shares one look.',
     distinction:
-      'Outline suits most forms. Use filled for short public forms, underline for editorial pages, and quiet only for editing content that already exists, because an empty quiet field is hard to find.'
+      'Outline suits most forms. Use filled for short public forms, underline for editorial pages, soft for friendly sign-up and onboarding forms, inset for dense tools and settings panels, and quiet only for editing content that already exists, because an empty quiet field is hard to find.'
   },
   FieldGroup: {
     when: 'Use for a few short fields people read as one thing, such as card details, an address or a date range.',
@@ -10356,8 +10363,8 @@ export const componentDocs: ComponentDoc[] = (
     [
       'NumberField',
       'Forms',
-      'Captures constrained numeric values.',
-      '<NumberField min="1" max="10" step="1" aria-label="Seats" />'
+      'Captures constrained numeric values with optional step buttons.',
+      '<NumberField min="1" max="10" stepper={{ decrement: "Remove a seat", increment: "Add a seat" }} aria-label="Seats" />'
     ],
     [
       'PageHeader',

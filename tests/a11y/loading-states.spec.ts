@@ -82,16 +82,24 @@ test('Dots uses the existing grid by default and respects a solid fill and neste
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/docs/components/skeleton')
   const preview = page.locator('.component-doc-preview')
-  await preview.evaluate(el => { el.setAttribute('data-lumen-preset', 'dots'); })
+  await preview.evaluate(el => {
+    el.setAttribute('data-lumen-preset', 'dots')
+  })
   const circle = preview.locator('.ui-skeleton--circle')
   await expect(circle).toHaveCSS('mask-image', /radial-gradient/u)
   await expect(circle).toHaveCSS('animation-name', 'ui-shimmer')
   await expect(preview.locator('.ui-skeleton--pulse')).toHaveCSS('animation-name', 'ui-skeleton-pulse')
-  await preview.evaluate(el => { el.setAttribute('data-ui-motion', 'reduce'); })
+  await preview.evaluate(el => {
+    el.setAttribute('data-ui-motion', 'reduce')
+  })
   await expect(circle).toHaveCSS('animation-name', 'none')
   await expect(preview.locator('.ui-skeleton--pulse')).toHaveCSS('animation-name', 'none')
-  await preview.evaluate(el => { el.removeAttribute('data-ui-motion'); })
-  await circle.evaluate(el => { el.classList.add('ui-skeleton--solid'); })
+  await preview.evaluate(el => {
+    el.removeAttribute('data-ui-motion')
+  })
+  await circle.evaluate(el => {
+    el.classList.add('ui-skeleton--solid')
+  })
   await expect(circle).toHaveCSS('mask-image', 'none')
   await circle.evaluate(el => {
     el.classList.remove('ui-skeleton--solid')

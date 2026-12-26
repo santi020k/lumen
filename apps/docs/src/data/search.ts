@@ -266,6 +266,16 @@ const recipeItems: DocsSearchItem[] = [
   })),
   {
     category: 'Motion',
+    description: 'Connect controls, move water, animate icons, trim a voice note and design a dot sequence.',
+    href: '/playground',
+    keywords: normalizeKeywords(
+      'interactions animation motion thread liquid living icons voice recorder audio dots studio'
+    ),
+    title: 'Interaction playground',
+    type: 'Recipe'
+  },
+  {
+    category: 'Motion',
     description: 'Preview presence presets, disclosure transitions, feedback, and list changes with reduced motion.',
     href: '/docs/motion-playground',
     keywords: normalizeKeywords('motion animation presence enter exit fade scale slide reduced disclosure list'),

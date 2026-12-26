@@ -324,8 +324,10 @@ non-scaling stroke), and the aurora backdrop draws soft radial glows that fade t
 `LumenCarousel` shows the next slide peeking in at the end edge (`peek`, 40 dp by default; pass
 `0.dp` for a single full-width slide) with outline chevron buttons.
 Use `LumenSkeleton(pattern = LumenSkeletonPattern.Dots)` for a dotted fill on any shape.
-Without a pattern, the fill is dotted in `LumenNamedThemes.Dots` and solid elsewhere; pass
-`LumenSkeletonPattern.Solid` to keep a solid fill there. `LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
+The default fill is dotted in `LumenNamedThemes.Dots` and solid elsewhere. Raising Android's
+contrast level or enabling High contrast text makes the default fill solid in Dots too.
+An explicit `LumenSkeletonPattern.Dots` or `LumenSkeletonPattern.Solid` always wins.
+`LumenSkeleton` pulses slowly and stays still when Android's Remove animations setting is on.
 `LumenSpinner` is a 20 dp brand ring on a line track, and `LumenGauge` draws a 108 dp ring with its
 label below. `LumenAgenda` and `LumenSchedule` sit in one framed panel; agenda rows divide with
 hairlines, and schedule events are brand-soft blocks with a brand tone bar. Kanban columns are
@@ -802,8 +804,8 @@ overlays keep the ring outline. `LumenNamedThemes.Aura` is an expressive product
 `LumenNamedThemes.Mono` uses JetBrains Mono, compact controls, flat cards and calm motion.
 `LumenNamedThemes.Dots` pairs Geist and pill controls with orange actions on porcelain or near-black surfaces.
 Its default cards fade still brand dots over their top 16 dp without changing layout; muted and
-tonal cards stay flat, and a raised Android contrast level or High contrast text removes the dots. A
-`copy` with new palettes keeps these treatments in the new brand.
+tonal cards stay flat, and a raised Android contrast level or High contrast text removes the dots
+from cards and default skeletons. A `copy` with new palettes keeps these treatments in the new brand.
 These seven themes apply their
 heading weight and tracking to display, headline and large title styles. Themes draw the system
 font by default. To draw a theme's own family, add `lumen-compose-fonts` and call

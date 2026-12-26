@@ -173,20 +173,44 @@ Dioxus supports labelled fields and managed submission. React Native, SwiftUI, C
 and both GPUI editions can show returned errors and track a pending save. See
 [native and Rust forms](form-controls.md#native-and-rust-forms).
 
-Lumen 7.1 adds four field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
-`ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. All
-of it is opt-in. See [form looks](form-controls.md#form-looks).
+Lumen 7.1 adds six web field looks, three label positions, `FieldGroup`, `FormSection`, `FormActions`,
+`ChoiceList`, tile and chip selection cards, and the `question-form` and `sentence-form` recipes. A
+form inherits its preset unless it sets a field look. See [form looks](form-controls.md#form-looks).
 
 - **P1: Finish the 7.1 docs assets.** Capture the four component thumbnails, refresh the social
   images, and record visual baselines for the form, choice list, field group and form section pages.
-- **P1: Check the looks with people's settings.** Test the four looks and inside labels with forced
+- **P1: Check the looks with people's settings.** Test the six web looks and inside labels with forced
   colors, 200% text and browser autofill in Chrome, Safari and Firefox, and listen to `FormActions`
   status changes in VoiceOver, NVDA and TalkBack.
-- **P2: Default look per theme, in the next major.** Let a named theme choose its own look, such as
-  underline for Paper and filled for Aura. This changes existing forms, so it needs a migration note
-  and a way to keep `outline`.
 - **P2: Figma designs.** Add the four components, the field looks and the tile and chip cards to the
   Lumen UI Library and record their keys.
+
+### Lumen 7.2 motion and typography
+
+Use [santi020k.com](https://santi020k.com/) as the first consumer. Build on Lumen’s existing
+[motion controls](visual-interactions.md#motion-intensity) and [dots](visual-interactions.md#dots).
+Follow the [recipe or component rule](../CONTRIBUTING.md#recipe-or-component) for new APIs.
+
+- **Curved section divider.** As the reader scrolls down, the page background rises over the hero.
+  Its curved top edge flattens as it approaches the top of the viewport and deepens on the way
+  back. Make the curve depth and scroll range adjustable. Keep this usable between any two
+  sections, with a static curve when scroll timelines are unavailable or motion is reduced.
+- **Optional desktop hero transition.** Recreate the homepage sequence as a recipe. Pin the hero
+  and shrink it into a rounded card, revealing a mosaic whose columns drift in opposite directions.
+  Let the curved section rise over it. Skip pinning and loading the mosaic on phones or when motion
+  is off. The site references are `home-stage.ts` and the `mono-sheet` rules in `mono.css`.
+- **Heading effects.** Explore wave, ripple, cascade, blur, roll, scatter and dotted lettering with
+  `SplitText`, `TextRoll` and `ViewProgress`. Support both one-time entrances and effects that
+  follow scrolling in either direction. On the contact panel, let the violet period in “Let’s talk.”
+  send one ripple through the nearby `DotField`.
+- **Motion Studio.** Extend the [motion playground](../apps/docs/src/pages/docs/motion-playground.astro)
+  with a scrollable preview for desktop and phone and copyable examples. Let authors try their
+  own text, split it by character, word or line, and adjust trigger, direction, intensity, duration,
+  stagger and easing. Include the divider and the optional hero backdrop in the preview.
+- **Scrolling and accessibility.** Bring the site’s fast-scroll behavior into Lumen so flings and
+  anchor jumps show content immediately. Keep keyboard focus visible and preserve reading order.
+  Respect [paused motion](visual-interactions.md#pause-motion) and system reduced motion. Compare
+  English and Spanish in both themes on desktop and phone, and measure frame times on a phone.
 
 ### V6 rendered design follow-up
 
