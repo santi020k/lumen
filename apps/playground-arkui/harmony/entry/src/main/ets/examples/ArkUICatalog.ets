@@ -42,6 +42,7 @@ import { ArkUIDotSurfaceExample } from './ArkUIDotSurfaceExample'
 import { ArkUIDumbbellChartExample } from './ArkUIDumbbellChartExample'
 import { ArkUIEmptyStateExample } from './ArkUIEmptyStateExample'
 import { ArkUIErrorStateExample } from './ArkUIErrorStateExample'
+import { ArkUIErrorSummaryExample } from './ArkUIErrorSummaryExample'
 import { ArkUIFieldGroupExample } from './ArkUIFieldGroupExample'
 import { ArkUIFieldSetExample } from './ArkUIFieldSetExample'
 import { ArkUIFormActionsExample } from './ArkUIFormActionsExample'
@@ -173,6 +174,7 @@ export struct ArkUICatalog {
     { value: 'dumbbell-chart', label: 'DumbbellChart' },
     { value: 'empty-state', label: 'EmptyState' },
     { value: 'error-state', label: 'ErrorState' },
+    { value: 'error-summary', label: 'ErrorSummary' },
     { value: 'field-group', label: 'FieldGroup' },
     { value: 'field-set', label: 'FieldSet' },
     { value: 'form-actions', label: 'FormActions' },
@@ -386,6 +388,9 @@ export struct ArkUICatalog {
       }
       else if (this.selected === 'error-state') {
         ArkUIErrorStateExample()
+      }
+      else if (this.selected === 'error-summary') {
+        ArkUIErrorSummaryExample()
       }
       else if (this.selected === 'field-group') {
         ArkUIFieldGroupExample()

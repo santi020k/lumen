@@ -3,6 +3,7 @@ import { LumenSpacing, LumenTypography } from '../tokens/Tokens.generated'
 import { LumenFieldFrame, LumenFieldVariant, LumenLabelPlacement, lumenFieldFrame, lumenFieldLabelInside } from './FormAppearance'
 import { LumenFieldCell } from './LumenFieldCell'
 import { LumenFieldInsideLabel } from './LumenFieldInsideLabel'
+import { createLumenRadioGroupFallback } from './Selection'
 import { LumenFieldRow } from './LumenFieldRow'
 import {
   LumenControlSize,
@@ -20,6 +21,9 @@ import {
 export struct LumenTextField {
   @Prop value: string = ''
   @Prop label: string = ''
+  /** Focus target for a form summary. Use a unique ID for each mounted input. */
+  @Prop controlId: string = ''
+  private readonly fallbackId: string = createLumenRadioGroupFallback()
   @Prop placeholder: string = ''
   @Prop controlSize: LumenControlSize = LumenControlSize.Md
   @Prop invalid: boolean = false
@@ -61,6 +65,7 @@ export struct LumenTextField {
   control() {
     Stack({ alignContent: Alignment.TopStart }) {
       TextInput({ text: this.value, placeholder: this.placeholder })
+        .id(this.controlId.length > 0 ? this.controlId : this.fallbackId)
         .type(this.inputType)
         .width('100%')
         .constraintSize({ minHeight: this.frame().minHeight })

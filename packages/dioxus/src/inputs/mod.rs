@@ -13,6 +13,7 @@ mod checkbox_group;
 mod combobox;
 mod error_summary;
 mod form_layout;
+pub(crate) mod form_workflow;
 mod inline_edit;
 mod input_form;
 mod input_form_errors;
@@ -57,6 +58,7 @@ pub use form_layout::{
     ChoiceList, ChoiceListProps, FieldGroup, FieldGroupProps, FormActions, FormActionsProps,
     FormSection, FormSectionProps,
 };
+pub use form_workflow::{FormFailure, FormFuture, FormResult, FormState, FormValues};
 pub use inline_edit::{InlineEdit, InlineEditChangeDetail, InlineEditLabels, InlineEditProps};
 pub use input_form::{FieldVariant, Form, FormProps, FormStatus, LabelPlacement};
 pub use input_form_errors::{FormErrors, FormFieldError};

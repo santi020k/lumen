@@ -416,9 +416,9 @@ with Dioxus Native 0.7, has these limits:
 - **Native widgets.** Blitz has no `<select>` popup, so `NativeSelect` does not open there; use
   `Select`. Color and time inputs fall back to text fields, and FileUpload needs Blitz's file input
   support and has no drag and drop.
-- **Form looks.** Blitz drops the `:has()` and `@scope` rules behind `field_variant` and
-  `label_placement`, so fields keep the default box with their labels on top. `FormSection` keeps
-  its text above the fields, because container queries don't apply.
+- **Form looks.** Set `field_variant` and `label_placement` on `Form` itself. Native uses
+  dedicated selectors because Blitz drops `:has()` and `@scope`. `FormSection` keeps its text
+  above the fields because container queries don't apply.
 - **Dismissal.** Blitz lays out `position: fixed` like `absolute`, so a `DismissLayer` covers only
   the nearest positioned ancestor and some outside clicks may not close a panel. Use the panel's
   close controls and documented keyboard paths; focus trapping, focus restoration, document-wide

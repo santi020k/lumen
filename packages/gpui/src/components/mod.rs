@@ -25,6 +25,7 @@ mod status_dot;
 mod step_navigation;
 mod switch;
 mod text;
+mod text_field;
 mod tree;
 
 use gpui_kit::component::{Size, Theme};
@@ -52,6 +53,7 @@ pub use status_dot::{StatusDot, StatusDotTone};
 pub use step_navigation::StepNavigation;
 pub use switch::Switch;
 pub use text::{Eyebrow, Kbd};
+pub use text_field::LumenTextField;
 pub use tree::{Tree, TreeNode};
 
 pub(crate) fn non_blank(text: impl Into<SharedString>) -> Option<SharedString> {

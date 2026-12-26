@@ -146,6 +146,73 @@ LumenDialogForm(
 }
 ```
 
+### Submit a form with `LumenFormState`
+
+`rememberLumenFormState()` gives a whole form opt-in submission state. The values stay in your own
+state. `LumenFormState` keeps the returned errors, the submission status and focus requests.
+
+- `submit(validate, action)` runs your local checks first, including rules that compare fields,
+  then the suspending action. The action returns `LumenFormErrors`, empty for success. A second
+  submission while one runs is ignored, `reset()` drops a result that arrives later, an exception
+  sets `LumenFormStatus.Failed` with `failure`, and cancellation leaves no outcome and propagates.
+- `message(name)` gives a labelled field its messages, and `errors.fields` and `errors.form` feed
+  `LumenErrorSummary`.
+- `onFieldChange(name)` clears a field's errors after an edit. Other fields and form-level
+  messages stay. An edit also discards a late response for the previous draft.
+- `Modifier.lumenFormField(form, name)` registers a field. After rejected input, focus moves to
+  the first field that can take it, one frame after the fields are enabled again. Summary links
+  call `form.focus(name)`.
+
+```kotlin
+@Composable
+fun SignUpForm(api: SignUpApi) {
+    val form = rememberLumenFormState()
+    val scope = rememberCoroutineScope()
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmation by rememberSaveable { mutableStateOf("") }
+    val mismatch = stringResource(R.string.passwords_do_not_match)
+
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        LumenErrorSummary(form.errors.fields, formErrors = form.errors.form,
+                          focusOnAppear = form.errors.firstFocusableField == null, onSelectError = { form.focus(it.name) })
+        LumenTextField(
+            email, { email = it; form.onFieldChange("email") }, "Email",
+            Modifier.lumenFormField(form, "email"),
+            errorMessage = form.message("email"), enabled = !form.isSubmitting
+        )
+        LumenTextField(
+            password, { password = it; form.onFieldChange("password") }, "Password",
+            Modifier.lumenFormField(form, "password"), errorMessage = form.message("password"),
+            enabled = !form.isSubmitting, visualTransformation = PasswordVisualTransformation()
+        )
+        LumenTextField(
+            confirmation, { confirmation = it; form.onFieldChange("confirmation") }, "Confirm password",
+            Modifier.lumenFormField(form, "confirmation"), errorMessage = form.message("confirmation"),
+            enabled = !form.isSubmitting, visualTransformation = PasswordVisualTransformation()
+        )
+        LumenButton(
+            onClick = {
+                scope.launch {
+                    form.submit(
+                        validate = {
+                            if (password == confirmation) LumenFormErrors()
+                            else LumenFormErrors(listOf(LumenFieldError("confirmation", mismatch)))
+                        }
+                    ) { api.signUp(email, password) }
+                }
+            },
+            loading = form.isSubmitting
+        ) { LumenText("Create account") }
+    }
+}
+```
+
+The state adds no copy of its own. Show your own message for `LumenFormStatus.Failed`, and announce
+success in the way your flow needs. In a `LumenDialogForm`, pass `form.isSubmitting` as `pending`
+and attach `lumenFormField` to the fields. The state moves focus itself, so `invalidField` can stay
+unset.
+
 For a single value, `LumenInlineEdit("Name", name, onSave = { name = it })` manages its draft.
 Return a localized error from `validate` or `null` to accept. Escape or Cancel discards edits.
 

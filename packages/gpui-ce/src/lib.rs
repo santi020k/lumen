@@ -10,6 +10,9 @@
 //!   live; widgets read the [`LumenTheme`] through [`ActiveTheme::theme`].
 //! - [`LumenAssets`] serves the Lucide catalog, and [`LumenIcon`] draws an icon from it.
 //! - [`Button`], [`Badge`], and [`Spinner`] are the primitives the widgets share.
+//! - [`Input`] is a single-line text field in four [`LumenFieldVariant`] looks, [`LumenTextField`]
+//!   gives it a visible label, hint, required mark and inline error, and [`LumenFormState`] in the
+//!   [`form`] module tracks a form's errors and pending submit.
 //! - Dot components draw with moving dots: [`DotField`] behind a welcome screen, [`DotSurface`] in
 //!   place of pending content, [`DotStatus`] for loading and its result, and [`DotShape`] for text
 //!   or a mark. They stay still when the app asks for reduced motion.
@@ -64,6 +67,7 @@ mod assets;
 mod badge;
 mod button;
 mod dots;
+pub mod form;
 mod icon;
 mod picker;
 mod spinner;
@@ -88,6 +92,10 @@ pub use button::{Button, ButtonSize, ButtonVariant};
 pub use dots::{
     DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
     DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
+};
+pub use form::{
+    Input, InputEvent, InputState, LUMEN_FORM_FAILURE_MESSAGE, LumenFieldError, LumenFieldVariant,
+    LumenFormErrors, LumenFormState, LumenFormSubmission, LumenFormSubmit, LumenTextField,
 };
 pub use icon::LumenIcon;
 pub use picker::LumenThemePicker;
@@ -218,6 +226,10 @@ pub mod prelude {
     pub use crate::{
         DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
         DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
+    };
+    pub use crate::{
+        Input, InputEvent, InputState, LumenFieldError, LumenFieldVariant, LumenFormErrors,
+        LumenFormState, LumenFormSubmission, LumenFormSubmit, LumenTextField,
     };
     pub use crate::{
         MessageAction, MessageActions, MessageFeedback, PromptSuggestion, PromptSuggestionDetail,
