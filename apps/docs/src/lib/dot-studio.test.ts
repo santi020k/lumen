@@ -3,6 +3,8 @@ import { expect, test } from 'vitest'
 import { studioCode } from './dot-studio.js'
 import { decodeScenes, encodeScenes, maxStudioScenes, readScene, sceneSnapshot } from './dot-studio-scenes.js'
 
+import { motionScenes, projectFor, sceneFromArt } from './studio-presets.js'
+
 const state = {
   mode: 'text',
   word: 'A" <b>&',
@@ -47,4 +49,38 @@ test('incoming presets cap the number, timing and size of scenes', () => {
   expect(scenes).toHaveLength(maxStudioScenes)
   expect(scenes[0]).toMatchObject({ cells: '', duration: 600, effect: 'fade' })
   expect(decodeScenes('#mode=text&word=hola')[0]?.word).toBe('hola')
+})
+
+test('the six-scene preset, keys, text and sampled sources survive a project round trip', () => {
+  const scenes = [
+    {
+      ...sceneFromArt({
+        pattern: 'text',
+        text: 'Lumen\nStudio',
+        speed: 1.15,
+        keyframes: [{ at: 0.7, value: 4, property: 'size' }]
+      }),
+      playback: 'ping-pong' as const
+    },
+    sceneFromArt({ pattern: 'signature', text: 'Luz & Sol', pixels: 'aa33ffffff' }),
+    sceneFromArt({ pattern: 'image', pixels: '0123fadcbb'.repeat(2304) }),
+    sceneFromArt({ pattern: 'audio', levels: [0, 0.4, 0.3, 0.8, 1] }),
+    sceneFromArt({ pattern: 'wave', speed: 0.55 }),
+    sceneFromArt({ pattern: 'heart', duration: 1.1 })
+  ]
+  for (const sequence of [scenes, motionScenes()]) {
+    expect(projectFor(decodeScenes(encodeScenes(sequence)))).toEqual(projectFor(sequence))
+  }
+})
+
+test('untrusted designs cannot smuggle inactive media or markup into a preset', () => {
+  const field = sceneFromArt({ pattern: 'wave', pixels: 'ccbb22ff11', text: 'hidden', levels: [0.128] })
+  const hash = decodeURIComponent(encodeScenes([field]))
+  expect(hash).not.toContain('ccbb22ff11')
+  expect(hash).not.toContain('hidden')
+  expect(hash).not.toContain('.128')
+  expect(decodeScenes('#mode=shape&design=%7Bbad')[0]?.design).toBeUndefined()
+  expect(decodeScenes(`#mode=shape&design=${'a'.repeat(650000)}`)[0]?.design).toBeUndefined()
+  const code = studioCode({ ...state, mode: 'draw', config: '<script>"' })
+  expect(code).toContain('data-config="&lt;script&gt;&quot;"')
 })

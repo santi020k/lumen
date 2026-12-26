@@ -1,0 +1,267 @@
+---
+import {
+  AnimationTimeline,
+  Button,
+  CanvasToolbar,
+  Code,
+  ColorPicker,
+  CopyButton,
+  Dialog,
+  DotDrawing,
+  DotMorph,
+  DotScene,
+  DotSequence,
+  DotSignature,
+  DotText,
+  FileUpload,
+  GradientEditor,
+  Icon,
+  Input,
+  KeyframeEditor,
+  Label,
+  MotionToggle,
+  PresetGallery,
+  Segmented,
+  Select,
+  Slider,
+  Textarea
+} from '@santi020k/lumen-astro'
+import {
+  type DotProperty,
+  dotBrushes,
+  dotFonts,
+  dotFrameRanges,
+  dotGestures,
+  dotProperties
+} from '@santi020k/lumen-core/dot-studio'
+import { interfaceCatalog } from '../data/icon-catalogs'
+import '../styles/studio.css'
+import { maxStudioScenes } from '../lib/dot-studio-scenes'
+import { presets } from '../lib/studio-presets'
+
+const options = (values: string[]) => values.map(label => ({ label, value: label.toLowerCase() }))
+const title = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).replaceAll('-', ' ')
+const choices = (values: readonly string[]) => values.map(value => ({ value, label: title(value) }))
+const sources = ['Field', 'Text', 'SVG', 'Draw', 'Image', 'Icon', 'Shape', 'Audio', 'Signature']
+const symbols = [
+  'grid-3x3',
+  'type',
+  'file-code',
+  'pencil',
+  'image',
+  'shapes',
+  'box',
+  'audio-lines',
+  'signature'
+] as const
+const brushes: DotProperty[] = ['size', 'density', 'opacity', 'glow', 'scale']
+const motion: DotProperty[] = ['gravity', 'turbulence', 'friction', 'elasticity', 'rotation', 'amplitude']
+const exportSizes = ['1200×630', '1080×1080', '1080×1920', '1920×1080', '2560×1440']
+const formats = ['PNG', 'SVG', 'Animated SVG', 'GIF', 'Video', 'HTML']
+
+interface Props {
+  initialScenes?: string
+}
+const { initialScenes } = Astro.props
+---
+<div class:list={['studio', { 'studio--embedded': initialScenes }]} data-dot-studio data-initial-scenes={initialScenes} data-catalog={interfaceCatalog.url}>
+  <header class="studio-head">
+   <div class="studio-title">{!initialScenes && <h1>Dot Studio<span>.</span></h1>}<Button size="sm" variant="outline" data-gallery><Icon name="grid-2x2" decorative size="sm" /> Presets</Button></div>
+   <CanvasToolbar class="project-actions" aria-label="Project actions">
+    <Button variant="ghost" size="icon" data-undo disabled aria-label="Undo" title="Undo"><Icon decorative name="undo-2" /></Button>
+    <Button variant="ghost" size="icon" data-redo disabled aria-label="Redo" title="Redo"><Icon decorative name="redo-2" /></Button>
+    <Button variant="ghost" size="icon" data-project aria-label="Save or open a project" title="Save or open a project"><Icon name="folder-open" decorative /></Button>
+    <span hidden id="studio-link"></span>
+    <CopyButton label="Share preset link" target="#studio-link" recoveryLabel="Copy the preset URL" size="sm">
+     <Icon name="share-2" size="sm" decorative /> Share<Fragment slot="copied">Link copied</Fragment>
+    </CopyButton>
+    <Button data-open-export size="sm"><Icon decorative name="download" size="sm" />Export</Button>
+   </CanvasToolbar>
+  </header>
+  <section class="studio-panel" aria-label="Dot editor" id="mode=field&pattern=knot">
+   <aside class="studio-rail" aria-label="Scene sources">
+    <div class="source-strip">
+     <Segmented aria-label="Source" name="source" options={options(sources)} value="field" visualSize="sm" />
+     <div aria-hidden="true" class="source-icons">{symbols.map(name=><span><Icon name={name} decorative /></span>)}</div>
+    </div>
+   </aside>
+   <div class="studio-stage" data-studio-stage data-ui-studio>
+    <div class="studio-toolbar">
+     <span class="studio-live"><span class="studio-led"></span><span data-scene-name aria-live="polite">Spectrum</span></span>
+     <div class="studio-tools">
+      <Button data-stop-preview variant="outline" size="sm" hidden>Stop sequence</Button>
+      <MotionToggle title="Pause motion" />
+     </div>
+    </div>
+    <div class="studio-art" data-art="scene"><DotScene /></div>
+    <div class="studio-art" data-art="sequence" hidden><DotSequence /></div>
+    <div class="studio-art" data-art="text" hidden><DotText data-composition text="Lumen" count={1500} /></div>
+    <div class="studio-art" data-art="mark" hidden><DotMorph data-composition label="Custom mark" viewBox="0 0 36 36" path="M18 1 35 18 18 35 1 18Z" count={900} /></div>
+    <div class="studio-art" data-art="draw" hidden><DotDrawing label="Draw with the pointer or use arrows and Space. Delete clears the drawing." /></div>
+    <div class="studio-art" data-art="signature" hidden><DotSignature /></div>
+    <div class="studio-stage-bottom">
+     <span data-studio-hint>1,800 dots</span>
+     <Button size="icon" variant="ghost" data-fullscreen aria-label="Expand preview"><Icon decorative name="maximize" size="sm" /></Button>
+    </div>
+   </div>
+   <aside class="studio-controls" aria-label="Inspector">
+    <Button data-handle aria-label="Resize preview" variant="ghost"><Icon decorative name="grip-horizontal" /></Button>
+    <div class="studio-row inspector-title"><h2>Inspector</h2><Button variant="ghost" size="sm" data-reset><Icon name="rotate-ccw" size="sm" decorative /> Reset</Button></div>
+    <Segmented aria-label="Inspector" name="inspector" value="source" options={options(['Source','Style','Motion'])} visualSize="sm" />
+    <div class="inspector-scroll">
+     <div data-tab="source">
+      <div class="setting" data-options="field">
+       <Label for="studio-pattern">Pattern</Label>
+       <Select id="studio-pattern" options={options(['Spectrum','Knot','Orbit','Wave'])} value="spectrum" />
+      </div>
+      <div class="setting" data-options="text" hidden>
+       <Label for="studio-text">Short text</Label>
+       <Textarea id="studio-text" rows={2} maxlength="96">Lumen</Textarea>
+       <Label for="studio-font">Font family</Label>
+       <Select id="studio-font" options={choices(dotFonts)} value="system-ui" />
+       <div class="studio-row"><Label for="studio-weight">Weight</Label><output for="studio-weight">800</output></div>
+       <Slider id="studio-weight" min="100" max="900" step="100" value="800" />
+       <div class="studio-row"><Label for="studio-spacing">Spacing</Label><output for="studio-spacing">0</output></div>
+       <Slider id="studio-spacing" min="-5" max="24" value="0" />
+       <Segmented aria-label="Alignment" name="align" options={options(['Left','Center','Right'])} value="center" visualSize="sm"/>
+      </div>
+      <div class="setting" data-options="svg" hidden>
+       <FileUpload id="studio-file" accept="image/svg+xml,.svg" label="Choose an SVG" hint="Up to 256 KB · processed locally" />
+      </div>
+      <div class="setting" data-options="image" hidden>
+       <FileUpload id="studio-image" accept="image/jpeg,image/png,image/webp" label="Choose an image" hint="JPEG, PNG or WebP · up to 8 MB" />
+       <p>Only the sampled dots are stored in the preset.</p>
+      </div>
+      <div class="setting" data-options="icon" hidden>
+       <Label for="studio-icon">Search icons</Label>
+       <Input id="studio-icon" type="search" placeholder="Search by name…" />
+       <div class="icon-results">{Array.from({length:16},(_,i)=><Button variant="outline" size="icon" data-icon-choice={i} hidden />)}</div>
+       <span data-icon-status role="status"></span>
+      </div>
+      <div class="setting" data-options="shape" hidden>
+       <Label for="studio-shape">Form</Label>
+       <Select id="studio-shape" value="sphere" options={choices(['sphere','torus','galaxy','helix','terrain','heart','globe','knot','book','palette','phone','code','dashboard','layers',...presets.slice(0,12).map(p=>p.art.pattern??'text')])}/>
+      </div>
+      <div class="setting" data-options="audio" hidden>
+       <FileUpload id="studio-audio" accept="audio/*" label="Choose local audio" hint="Up to 12 MB and four minutes" />
+       <audio controls aria-label="Audio preview" hidden></audio>
+       <p>Playback follows your recording. Shared presets and exports contain the levels only.</p>
+      </div>
+      <div class="setting" data-options="signature" hidden>
+       <p>Sign directly on the canvas or type a name.</p><Input id="studio-signature" aria-label="Signature text" value="Lumen" maxlength="24"/>
+       <Button data-clear-signature size="sm" variant="outline">Clear signature</Button>
+      </div>
+      <div class="setting" data-options="draw" hidden>
+       <p>Drag to draw or erase. Use arrows and Space, or hold Shift while moving.</p>
+       <Segmented name="brush" aria-label="Drawing tool" options={options(['Auto','Paint','Erase'])} value="auto" />
+       <div class="studio-row"><Button size="sm" variant="outline" data-clear>Clear</Button><Button size="sm" data-preview-drawing>Animate drawing</Button></div>
+      </div>
+      <div class="setting studio-tone">
+       <h3>Color</h3>
+       <Segmented aria-label="Color" name="tone" options={options(['Brand','Accent','Neutral'])} value="brand" visualSize="sm" />
+       <GradientEditor aria-label="Gradient stops">{['#9581ff','#ff76cd','#60efe4'].map((color,i)=><ColorPicker value={color} data-color={i} aria-label={`Color stop ${i+1}`} />)}</GradientEditor>
+      </div>
+      <div class="setting" data-studio-speed>
+       <div class="studio-row"><Label for="studio-speed">Speed</Label><output for="studio-speed">1×</output></div>
+       <Slider id="studio-speed" min="0.25" max="2" step="0.01" value="1"/>
+      </div>
+      <div class="setting"><Label for="studio-gesture">Interaction</Label><Select id="studio-gesture" value="ripple" options={choices(dotGestures)}/></div>
+     </div>
+     {(['style','motion'] as const).map(tab=><div data-tab={tab} hidden>
+       {tab==='style'&&<div class="setting"><Label for="studio-brush">Dot shape</Label><Select id="studio-brush" options={choices(dotBrushes)} value="circle"/></div>}
+       {(tab==='style'?brushes:motion).map(key=><div class="setting">
+        <div class="studio-row"><Label for={`art-${key}`}>{title(key)}</Label><output for={`art-${key}`}></output></div>
+        <Slider id={`art-${key}`} data-property={key} min={dotFrameRanges[key][0]} max={dotFrameRanges[key][1]} value={dotFrameRanges[key][2]} step={key==='density'?10:.05} />
+       </div>)}
+     </div>)}
+    </div>
+   </aside>
+   <section class="studio-timeline" aria-label="Sequence">
+    <div class="studio-row scene-header">
+     <h2>Scenes <span data-scene-count>1 / 6</span></h2>
+     <div class="studio-tools">
+      <Button data-add-scene variant="outline" size="sm"><Icon decorative name="plus" size="sm" /> Add scene</Button>
+      <Button data-play-scenes size="sm"><Icon decorative name="play" size="sm" /><span data-play-label>Play</span></Button>
+     </div>
+    </div>
+    <AnimationTimeline aria-label="Timeline">
+     <div class="scene-strip" role="group" aria-label="Choose a scene">{Array.from({length:maxStudioScenes},(_,index)=>(
+      <Button variant="outline" data-scene={index} hidden draggable="false" title="Drag to reorder or use Alt and the left or right arrow">
+       <span class="scene-number">{index+1}</span><canvas width="116" height="64" aria-hidden="true"></canvas><span data-scene-title></span>
+      </Button>
+     ))}</div>
+     <div class="timeline-track"><output for="position" data-clock>0.00s</output><Slider id="position" aria-label="Playback position" value="0" min="0" max="1000" step="1"/><output data-length for="position"></output></div>
+    </AnimationTimeline>
+    <div class="timeline-settings">
+     <div class="setting"><Label for="studio-loop">Playback</Label><Select id="studio-loop" value="loop" options={choices(['loop','reverse','ping-pong','once'])}/></div>
+     <div class="setting"><div class="studio-row"><Label for="scene-time">Scene length</Label><output for="scene-time"></output></div><Slider id="scene-time" min=".5" max="15" value="3" step=".1"/></div>
+     <div class="setting" data-multi><h3>Transition</h3><Segmented aria-label="Transition into scene" options={options(['Morph','Fade','Wipe','Zoom'])} name="effect" value="morph" visualSize="sm" /></div>
+     <div class="setting" data-multi><div class="studio-row"><Label for="scene-duration">Duration</Label><output for="scene-duration"></output></div><Slider id="scene-duration" min="200" max="1600" step="10" value="800"/></div>
+     <div class="studio-tools">
+      <Button variant="outline" size="sm" data-toggle-keys aria-expanded="false"><Icon name="sliders-horizontal" size="sm" decorative/> Keyframes</Button>
+      <Button data-remove-scene aria-label="Remove scene" title="Remove scene" variant="ghost" size="icon" data-multi><Icon decorative name="trash" size="sm"/></Button>
+     </div>
+    </div>
+    <div class="timeline-settings" data-transition-options hidden>
+     <div class="setting"><Label for="studio-ease">Easing</Label><Select id="studio-ease" value="smooth" options={options(['Smooth','Linear','Spring','Out'])} /></div>
+     <div class="setting"><Label for="studio-direction">Direction</Label><Select id="studio-direction" value="left" options={options(['Left','Right','Center','Random'])}/></div>
+     {['stagger','scatter'].map(key=><div class="setting">
+      <div class="studio-row"><Label for={`studio-${key}`}>{key==='scatter'?'Randomness':'Stagger'}</Label><output for={`studio-${key}`}></output></div>
+      <Slider id={`studio-${key}`} min="0" max=".9" step=".01" value=".2"/>
+     </div>)}
+     <Button variant="outline" size="sm" data-test-transition>Preview transition</Button>
+    </div>
+    <KeyframeEditor aria-label="Keyframes for this scene" hidden>
+     <div class="setting"><Label for="key-property">Property</Label><Select id="key-property" options={choices(dotProperties)} value="size"/></div>
+     <div class="setting"><div class="studio-row"><Label for="key-position">Position</Label><output for="key-position">50%</output></div><Slider id="key-position" min="0" max="100" value="50" /></div>
+     <div class="setting"><div class="studio-row"><Label for="key-value">Value</Label><output for="key-value"></output></div><Slider id="key-value" min=".4" max="6" step=".05" value="3"/></div>
+     <Button data-key-add size="sm">Set keyframe</Button><div data-keys></div>
+     <template data-key-template><Button variant="outline" size="sm" data-key></Button></template>
+    </KeyframeEditor>
+   </section>
+  </section>
+  <p data-studio-error role="alert" hidden></p>
+  <div class="studio-code">
+   <div class="studio-row">
+    <Segmented aria-label="Code target" name="target" options={options(['Astro','React','Elements','Embed'])} visualSize="sm" value="astro" />
+    <CopyButton label="Copy component code" size="sm" target="#studio-code code" recoveryLabel="Copy the component code">
+     <Icon decorative name="copy" size="sm"/> Copy code<Fragment slot="copied">Copied</Fragment>
+    </CopyButton>
+   </div>
+   <Code id="studio-code" code="<DotScene />" variant="block" wrap />
+  </div>
+  <Dialog id="studio-presets" aria-labelledby="preset-title" layout="responsive">
+   <div class="studio-row"><h2 id="preset-title">Remix a preset</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative/></Button></div>
+   <PresetGallery>
+    <Input type="search" placeholder="Find a preset…" aria-label="Find a preset" />
+    {presets.map((item,index)=><Button data-preset={index} variant="outline"><canvas aria-hidden="true" width="260" height="140"></canvas>{item.name}</Button>)}
+    <p data-no-presets>No matching presets.</p>
+   </PresetGallery>
+  </Dialog>
+  <Dialog id="studio-export" aria-labelledby="export-title" layout="responsive">
+   <div class="studio-row"><h2 id="export-title">Export artwork</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative /></Button></div>
+   <div class="setting"><Label for="export-size">Canvas size</Label><Select id="export-size" options={exportSizes} value={exportSizes[0]}/></div>
+   <div class="setting"><h3>Background</h3><Segmented name="background" aria-label="Export background" options={options(['Midnight','Transparent'])} value="midnight"/></div>
+   <div class="export-actions">
+    {formats.map(format=><Button data-format={format} variant="outline"><Icon name="download" size="sm" decorative/>{format}</Button>)}
+    <Button data-social variant="outline"><Icon decorative name="image" size="sm" />Social card</Button>
+    <Button data-print variant="outline"><Icon decorative name="printer" size="sm"/>Print</Button>
+   </div>
+   <p>PNG and SVG capture the selected scene. HTML keeps the interactions. Video records up to 30 seconds. GIF and animated SVG use a compact preview of the first 8 seconds. Video and GIF use a solid background.</p>
+   <output data-export-status aria-live="polite"></output>
+  </Dialog>
+  <Dialog id="studio-project" aria-labelledby="project-title" layout="responsive">
+    <div class="studio-row"><h2 id="project-title">Local project</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative /></Button></div>
+    <Button data-save><Icon decorative name="save" size="sm"/> Save project</Button>
+    <FileUpload id="studio-open" label="Open project" hint="Choose a Dot Studio JSON file" accept=".json,application/json"/>
+    <p>Project files keep your scenes, keyframes and sampled dots. Original media stays on this device.</p>
+    <output data-project-status aria-live="polite"></output>
+  </Dialog>
+  <div data-print-scene hidden></div>
+</div>
+
+<script>
+  import { initDotStudio } from '../lib/dot-studio'
+
+  document.addEventListener('astro:page-load', initDotStudio)
+</script>

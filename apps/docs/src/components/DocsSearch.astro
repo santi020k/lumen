@@ -1,5 +1,5 @@
 ---
-import { Icon, SearchDialog } from '@santi020k/lumen-astro'
+import { DotShape, Icon, SearchDialog } from '@santi020k/lumen-astro'
 
 import DotSearchMark from './DotSearchMark.astro'
 
@@ -45,13 +45,19 @@ const {
   <Icon decorative name="x" size="sm" slot="close" />
   <Icon class="docs-search__icon" decorative name="search" size="sm" slot="prefix" />
   <Icon decorative name="x" size="sm" slot="clear" />
-  <DotSearchMark slot="empty" />
+  <Fragment slot="empty">
+    <DotSearchMark />
+    <DotShape data-search-preview count={540} interactive={false} hidden aria-hidden="true">
+      <svg viewBox="0 0 100 60" aria-hidden="true"><path d="M10 30H90" fill="none" stroke="currentColor" stroke-width="3" /></svg>
+    </DotShape>
+  </Fragment>
 </SearchDialog>
 
 <script>
   import { bindLumenSearchDialog, type LumenSearchProvider } from '@santi020k/lumen-astro/search-dialog'
   import { isLumenSearchDialogEditableTarget } from '@santi020k/lumen-core'
 
+  import { watchSearchArt } from '../lib/site-particles'
   import { getMatchedSearchItems, normalizeSearchText } from '../lib/docs-search'
   import { createDocsSearchIndexLoader } from '../lib/docs-search-loader'
 
@@ -151,6 +157,7 @@ const {
       if (bound.has(root)) continue
 
       bindLumenSearchDialog(root.id, searchDocs, root)
+      watchSearchArt(root)
       bound.add(root)
       root.querySelector('[data-slot="search-dialog-field"]')?.setAttribute('aria-keyshortcuts', '/')
     }
@@ -184,3 +191,14 @@ const {
     trigger.click()
   })
 </script>
+
+<style>
+ :global(.docs-search [data-search-preview]){--ui-dot-shape-size:4rem;display:block;margin:.75rem auto;pointer-events:none}
+ :global(.docs-search [data-search-preview][hidden]){display:none}
+ @media(prefers-reduced-motion:no-preference){
+   :global(:root:not([data-ui-motion="reduce"]) .docs-search .ui-search-dialog__item){animation:search-in .32s both}
+   :global(.docs-search .ui-search-dialog__item:nth-child(2)){animation-delay:35ms}
+   :global(.docs-search .ui-search-dialog__item:nth-child(3)){animation-delay:65ms}
+   @keyframes search-in {0%{opacity:.3;mask-image:radial-gradient(black 1px,transparent 2px);mask-size:9px 9px} 55%{mask-image:radial-gradient(black 4px,transparent 5px);mask-size:9px 9px}100%{opacity:1;mask-image:none}}
+ }
+</style>

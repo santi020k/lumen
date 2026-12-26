@@ -99,7 +99,10 @@ export const bindDotComposition = (root: HTMLElement) => {
       !scene.keyframes.length &&
       !scene.turbulence &&
       !scene.gravity
-    rest = still || manual || Boolean(fixed && !touch && project.scenes.length === 1 && !project.layers.length)
+    rest =
+      still ||
+      manual ||
+      Boolean(fixed && (!touch || touch.age < 0) && project.scenes.length === 1 && !project.layers.length)
     if (!rest) frame = requestAnimationFrame(tick)
   }
   const wake = () => {
@@ -183,7 +186,9 @@ export const bindDotComposition = (root: HTMLElement) => {
         return
       }
       if (event.pointerType === 'touch' || reduced() || signature) return
-      touch = { ...point(event), age: -1 }
+      touch = { ...point(event), age: 0 }
+      const gesture = project.scenes[0]?.gesture
+      if (gesture !== 'ripple' && gesture !== 'explode') touch.age = -1
       wake()
     },
     { signal, passive: true }
@@ -191,7 +196,10 @@ export const bindDotComposition = (root: HTMLElement) => {
   area.addEventListener(
     'pointerleave',
     () => {
-      if (touch) touch.age = 0
+      if (touch) {
+        touch.age = 0
+        wake()
+      }
     },
     { signal }
   )

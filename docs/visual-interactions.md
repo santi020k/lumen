@@ -310,18 +310,16 @@ ignores touch and reduced motion, and never takes clicks from the content undern
 
 ### Interactive dots
 
-[Dot Studio](https://lumen.santi020k.com/dots) previews patterns, words, drawings and SVG silhouettes.
-Choose **Add scene** to duplicate the current scene and edit its source. Each of the six possible
-scenes has its own fade, wipe or zoom and transition duration. **Play** runs the sequence once.
-With reduced motion or motion paused, **Next** advances one scene at a time. Copying code uses the selected scene. Sharing a
-preset includes all scenes, including their text and 36 × 36 drawing grids, in the URL fragment.
-The original SVG file stays on the device.
+Choose **Add scene** in [Dot Studio](https://lumen.santi020k.com/dots) to duplicate the current
+scene. Edit its source, appearance and motion. Choose a morph, fade, wipe or zoom for each
+transition. Use **Play** to preview the sequence or move the playback slider to a specific time.
+With reduced motion or motion paused, **Next** advances one scene at a time. Copying code includes
+the whole sequence. Remix links open the selected artwork in the editor.
 
-**PNG** captures the visible frame. If the canvas has stopped drawing off screen, it saves a
-settled frame instead. **SVG** exports a transparent vector, **Social card** renders a 1200 × 630
-PNG on the dark stage, and **Print** prints the selected scene. Text in a static SVG uses a system
-font, so its letter shapes can vary. Decorative fields and ribbons thin out when rendering
-slows down. The pause setting restores full detail. Data drawings keep every item.
+**PNG** and **SVG** capture the selected scene with a solid or transparent background.
+**Social card** renders a 1200 × 630 PNG on the dark stage. **Print** prints the selected scene.
+GIF and animated SVG export up to eight seconds at preview resolution. Video records up to
+30 seconds in the format supported by the browser. Choose HTML for an interactive version.
 
 - Wrap an action in `DotBorder` for hover and focus or `DotBurst` for activation. Keep the
   action's own focus and success feedback.

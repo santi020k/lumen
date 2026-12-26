@@ -16,7 +16,11 @@ export interface DotInk {
   paint: string
   shape: DotComposition['shape']
 }
-interface Touch { x: number; y: number; age: number }
+interface Touch {
+  x: number
+  y: number
+  age: number
+}
 const tau = 2 * Math.PI
 const gradient = (colors: string[]) => {
   const stops = colors.map(color => [1, 3, 5].map(i => Number.parseInt(color.slice(i, i + 2), 16)))
@@ -129,7 +133,8 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
       const size = (a.size + (b.size - a.size) * fraction) * pixels
       const density = Math.min(n, a.density + (b.density - a.density) * fraction)
       const isNetwork = a.pattern === 'network'
-      const now = project.scenes.length === 1 && head === undefined ? time : at
+      const continuous = project.scenes.length === 1 && head === undefined && project.playback === 'loop'
+      const now = continuous ? time : at
       const nodes: DotInk[] = []
       context.save()
       const glow = a.glow * pixels
@@ -161,14 +166,15 @@ export const createDotRenderer = (project: DotProject, limit = 4000) => {
           const dx = x - touch.x * width,
             dy = y - touch.y * height,
             d = Math.hypot(dx, dy) || 1
-          const age = touch.age,
+          // A negative age denotes a hovering pointer, before the release animation starts.
+          const age = Math.max(0, touch.age),
             fade = Math.exp(-age * (1 + 4 * a.friction))
           const near = Math.exp(-((d / unit) ** 2) * 3)
           let force = near * 0.32 * unit
           if (a.gesture === 'ripple') force = unit * 0.13 * Math.exp(-(((d / unit - age * 1.85) * 7) ** 2))
-          if (a.gesture === 'magnet') force *= -1
-          if (a.gesture === 'attract') force = -near * d * 1.7
-          if (a.gesture === 'explode') force = unit * 1.65 * (0.6 + p.a)
+          if (a.gesture === 'magnet') force = -Math.min(force, d * 0.85)
+          if (a.gesture === 'attract') force = -near * d * 1.12
+          if (a.gesture === 'explode') force = near * unit * 1.65 * (0.6 + p.a)
           const magnitude = (force * fade * (1 + a.elasticity * Math.sin(age * 16))) / d
           x += (a.gesture === 'swirl' ? -dy : dx) * magnitude
           y += (a.gesture === 'swirl' ? dx : dy) * magnitude

@@ -1,16 +1,16 @@
 import {
-  normalizeDotComposition,
-  dotPlayback,
-  type DotComposition,
-  type DotProject
-} from '@santi020k/lumen-core/dot-studio'
-import {
   type LumenDotSnapshotPattern,
   type LumenDotTone,
   lumenDotSnapshotPatterns,
   normalizeLumenDotTone,
   renderLumenDotSnapshot
 } from '@santi020k/lumen-core'
+import {
+  type DotComposition,
+  type DotProject,
+  dotPlayback,
+  normalizeDotComposition
+} from '@santi020k/lumen-core/dot-studio'
 
 export const maxStudioScenes = 6
 export const modes = ['field', 'text', 'svg', 'draw', 'image', 'icon', 'shape', 'audio', 'signature'] as const
@@ -31,7 +31,7 @@ export interface StudioScene {
 
 const bounded = (value: string | null, min: number, max: number, fallback: number, step: number) => {
   const n = Number(value)
-  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n / step) * step : fallback
+  return Number.isFinite(n) && n >= min && n <= max ? Number((Math.round(n / step) * step).toFixed(2)) : fallback
 }
 
 export const readScene = (params: URLSearchParams): StudioScene => {

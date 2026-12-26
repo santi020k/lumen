@@ -1,5 +1,5 @@
 ---
-import { Badge, DotPageTransition, DotIllustration, Link } from '@santi020k/lumen-astro'
+import { Badge, DotIllustration, DotPageTransition, Link } from '@santi020k/lumen-astro'
 
 interface Stat {
   label: string
@@ -42,7 +42,7 @@ const { compact = false, description, eyebrow, dotTitle, stats = [], title } = A
   <div class="docs-page-hero__aside">
     <div class="docs-page-hero__visual">
       <slot name="visual">
-        <div class="guide-art" data-remixable>
+        <div class="guide-art" data-remix-source>
          <DotIllustration data-small-art data-site-art={pattern}/>
          <Link data-remix-art href="/dots">Remix in Studio ↗</Link>
         </div>

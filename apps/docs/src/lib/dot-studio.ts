@@ -5,27 +5,28 @@ import {
 } from '@santi020k/lumen-core'
 import {
   createDotRenderer,
+  type DotComposition,
+  type DotProject,
+  type DotProperty,
   dotFrameRanges,
-  dotProperties,
   dotPlaybackPosition,
   dotProjectDuration,
-  normalizeDotComposition,
-  type DotProperty,
-  type DotProject,
-  type DotComposition
+  dotProperties,
+  normalizeDotComposition
 } from '@santi020k/lumen-core/dot-studio'
 import {
   decodeScenes,
   encodeScenes,
   maxStudioScenes,
   modes,
-  sceneTitle,
-  type StudioScene
+  type StudioScene,
+  sceneTitle
 } from './dot-studio-scenes.js'
-import { studioCode, textAttribute } from './studio-code.js'
 import { createCatalogSvg, filterIconEntries, type IconEntry, parseIconEntries } from './icon-catalog.js'
+import { studioCode, textAttribute } from './studio-code.js'
+import { importMark, sampleAudio, samplePicture } from './studio-input.js'
 import { initialScene, motionScenes, presets, projectFor, sceneFromArt, studioArt } from './studio-presets.js'
-import { importMark, samplePicture, sampleAudio } from './studio-input.js'
+
 export { studioCode } from './studio-code.js'
 
 const compositionCode = (project: DotProject, target: string, link: string) => {
@@ -45,28 +46,35 @@ export const initDotStudio = () => {
   if (!studio || studio.dataset.ready) return
   studio.dataset.ready = 'true'
   const root = studio
-  const find = <T extends HTMLElement = HTMLElement>(selector: string) => {
-    const node = root.querySelector<T>(selector)
-    if (!node) throw new Error(`Missing Studio control ${selector}`)
+  const control = <T extends Element>(selector: string, ElementClass: new () => T): T => {
+    const node = root.querySelector(selector)
+    if (!(node instanceof ElementClass)) throw new Error(`Missing Studio control ${selector}`)
     return node
   }
-  const all = <T extends HTMLElement = HTMLElement>(selector: string) => Array.from(root.querySelectorAll<T>(selector))
-  const field = (id: string) => find<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`#${id}`)
-  const button = (selector: string) => find<HTMLButtonElement>(selector)
-  const dialog = (selector: string) => find<HTMLDialogElement>(`#studio-${selector}`)
+  const find = (selector: string) => control(selector, HTMLElement)
+  const all = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector))
+  const field = (id: string) => {
+    const node = find(`#${id}`)
+    if (node instanceof HTMLInputElement || node instanceof HTMLSelectElement || node instanceof HTMLTextAreaElement)
+      return node
+    throw new Error(`Invalid Studio field ${id}`)
+  }
+  const button = (selector: string) => control(selector, HTMLButtonElement)
+  const dialog = (selector: string) => control(`#studio-${selector}`, HTMLDialogElement)
   const stage = find('[data-studio-stage]')
   const pad = find('[data-slot=dot-drawing]')
   const signature = find('[data-slot=dot-signature]')
   const sequence = find('[data-slot=dot-sequence]')
-  const audio = find<HTMLAudioElement>('audio')
+  const audio = control('audio', HTMLAudioElement)
   const error = find('[data-studio-error]')
   const abort = new AbortController()
   const { signal } = abort
   const media = matchMedia('(prefers-reduced-motion: reduce)')
   const still = () => media.matches || Boolean(stage.closest('[data-ui-motion=reduce]'))
-  const setting = (name: string) => find<HTMLInputElement>(`input[name="${name}"]:checked`).value
+  const setting = (name: string) => control(`input[name="${name}"]:checked`, HTMLInputElement).value
   const pick = (name: string, value: string) => {
-    for (const option of all<HTMLInputElement>(`input[name="${name}"]`)) option.checked = option.value === value
+    for (const option of Array.from(root.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)))
+      option.checked = option.value === value
   }
   const set = (id: string, value: string | number) => {
     const el = field(id)
@@ -79,7 +87,7 @@ export const initDotStudio = () => {
     error.hidden = !message
     error.textContent = message
   }
-  const click = (selector: string, action: () => void) => button(selector).addEventListener('click', action, { signal })
+  const click = (selector: string, action: () => void) => { button(selector).addEventListener('click', action, { signal }); }
   const output = (id: string, text: string) => {
     find(`output[for="${id}"]`).textContent = text
   }
@@ -145,7 +153,7 @@ export const initDotStudio = () => {
   const keys = () => {
     const art = studioArt(current())
     const prop = dotProperties.find(name => name === field('key-property').value) ?? 'size'
-    const slider = find<HTMLInputElement>('#key-value')
+    const slider = control('#key-value', HTMLInputElement)
     const [lo, hi] = dotFrameRanges[prop]
     slider.min = String(lo)
     slider.max = String(hi)
@@ -155,7 +163,7 @@ export const initDotStudio = () => {
     const holder = find('[data-keys]')
     holder.replaceChildren()
     art.keyframes.forEach((key, index) => {
-      const prototype = find<HTMLTemplateElement>('[data-key-template]').content.querySelector('button')
+      const prototype = control('[data-key-template]', HTMLTemplateElement).content.querySelector('button')
       const entry = prototype?.cloneNode(true)
       if (!(entry instanceof HTMLButtonElement)) return
       entry.textContent = `${key.property} · ${Math.round(key.at * 100)}% · ${key.value} ×`
@@ -182,9 +190,13 @@ export const initDotStudio = () => {
     const value = JSON.stringify(config)
     if (element.dataset.config !== value) element.dataset.config = value
   }
+  let activeProject: DotProject | undefined
   const preview = (project: DotProject, head: number) => {
-    showArt('sequence')
-    configure(sequence, project)
+    if (project !== activeProject || sequence.parentElement?.hidden) {
+      activeProject = project
+      showArt('sequence')
+      configure(sequence, project)
+    }
     sequence.dataset.position = String(head)
     clock(head, dotProjectDuration(project))
   }
@@ -202,7 +214,7 @@ export const initDotStudio = () => {
   }
   const iconResults = () => {
     visibleIcons = filterIconEntries(iconList, field('studio-icon').value).slice(0, 16)
-    all<HTMLButtonElement>('[data-icon-choice]').forEach((node, i) => {
+    Array.from(root.querySelectorAll<HTMLButtonElement>('[data-icon-choice]')).forEach((node, i) => {
       const icon = visibleIcons[i]
       node.hidden = !icon
       if (!icon) return
@@ -243,7 +255,7 @@ export const initDotStudio = () => {
     pick('align', art.align)
     pick('effect', scene.effect)
     for (const section of all('[data-options]')) section.hidden = section.dataset.options !== mode
-    const colorInputs = all<HTMLInputElement>('[data-color]')
+    const colorInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-color]'))
     colorInputs.forEach((input, index) => {
       input.value = art.colors[index] ?? art.colors.at(-1) ?? '#ffffff'
     })
@@ -263,7 +275,11 @@ export const initDotStudio = () => {
     showArt(slot)
     const node = find(`[data-art="${slot}"] > [data-slot]`)
     if (!padVisible) configure(node, art)
-    if (mark) find('[data-slot=dot-morph] path').setAttribute('d', createLumenDotDrawingPath(scene.cells) || 'M0 0')
+    if (mark)
+      control('[data-slot=dot-morph] path', SVGPathElement).setAttribute(
+        'd',
+        createLumenDotDrawingPath(scene.cells) || 'M0 0'
+      )
     if (mode === 'text') find('[data-slot=dot-text-value]').textContent = scene.word
     const incomplete = scenes.some(
       item =>
@@ -290,7 +306,7 @@ export const initDotStudio = () => {
     for (const el of all('[data-multi]')) el.hidden = !multiple
     find('[data-transition-options]').hidden = !multiple || scene.effect !== 'morph'
     find('[data-scene-count]').textContent = `${scenes.length} / ${maxStudioScenes}`
-    all<HTMLButtonElement>('[data-scene]').forEach((item, index) => {
+    Array.from(root.querySelectorAll<HTMLButtonElement>('[data-scene]')).forEach((item, index) => {
       const entry = scenes[index]
       item.hidden = !entry
       if (!entry) return
@@ -482,7 +498,8 @@ export const initDotStudio = () => {
       scene.effect = normalizeDotComposition({ effect: value }).effect
       art.effect = scene.effect
     } else if (name === 'align') art.align = normalizeDotComposition({ align: value }).align
-    else if (el.hasAttribute('data-color')) art.colors = all<HTMLInputElement>('[data-color]').map(item => item.value)
+    else if (el.hasAttribute('data-color'))
+      art.colors = Array.from(root.querySelectorAll<HTMLInputElement>('[data-color]')).map(item => item.value)
     else if (id === 'studio-text' || id === 'studio-signature') {
       scene.word = value
       art.text = value
@@ -567,7 +584,7 @@ export const initDotStudio = () => {
     }
   }
   const upload = (id: string, load: (file: File) => Promise<Partial<DotComposition>>) => {
-    const file = find<HTMLInputElement>(`#studio-${id}`)
+    const file = control(`#studio-${id}`, HTMLInputElement)
     file.addEventListener(
       'change',
       () => {
@@ -589,7 +606,7 @@ export const initDotStudio = () => {
     },
     { signal }
   )
-  all('[data-icon-choice]').forEach((node, i) =>
+  for (const [i, node] of all('[data-icon-choice]').entries()) {
     node.addEventListener(
       'click',
       () => {
@@ -603,7 +620,7 @@ export const initDotStudio = () => {
       },
       { signal }
     )
-  )
+  }
   click('[data-clear-signature]', () => {
     previous()
     current().word = ''
@@ -670,7 +687,7 @@ export const initDotStudio = () => {
     activate(Math.min(selected, scenes.length - 1))
   })
   let moved = false
-  all('[data-scene]').forEach((item, i) =>
+  for (const [i, item] of all('[data-scene]').entries()) {
     item.addEventListener(
       'click',
       () => {
@@ -678,7 +695,7 @@ export const initDotStudio = () => {
       },
       { signal }
     )
-  )
+  }
   root.addEventListener(
     'ui:timeline-reorder',
     event => {
@@ -737,12 +754,12 @@ export const initDotStudio = () => {
   })
   click('[data-gallery]', () => {
     dialog('presets').showModal()
-    all<HTMLCanvasElement>('[data-preset] canvas').forEach((canvas, index) => {
+    Array.from(root.querySelectorAll<HTMLCanvasElement>('[data-preset] canvas')).forEach((canvas, index) => {
       const item = presets[index]
       if (item) paintThumb(canvas, normalizeDotComposition(item.art))
     })
   })
-  all('[data-preset]').forEach((node, index) =>
+  for (const [index, node] of all('[data-preset]').entries()) {
     node.addEventListener(
       'click',
       () => {
@@ -762,14 +779,14 @@ export const initDotStudio = () => {
       },
       { signal }
     )
-  )
+  }
   click('[data-project]', () => {
     dialog('project').showModal()
   })
   click('[data-open-export]', () => {
     dialog('export').showModal()
   })
-  all('[data-close]').forEach(item =>
+  for (const item of all('[data-close]')) {
     item.addEventListener(
       'click',
       () => {
@@ -777,7 +794,7 @@ export const initDotStudio = () => {
       },
       { signal }
     )
-  )
+  }
   click('[data-save]', () => {
     const file = JSON.stringify({ version: 1, scenes: encodeScenes(scenes), selected })
     const anchor = document.createElement('a')
@@ -789,7 +806,7 @@ export const initDotStudio = () => {
       URL.revokeObjectURL(url)
     }, 4000)
   })
-  const open = find<HTMLInputElement>('#studio-open')
+  const open = control('#studio-open', HTMLInputElement)
   open.addEventListener(
     'change',
     () => {
@@ -835,8 +852,7 @@ export const initDotStudio = () => {
   const handle = button('[data-handle]')
   let top = 0,
     size = 0
-  const resize = (value: number) =>
-    stage.style.setProperty('--preview-height', `${Math.max(208, Math.min(innerHeight * 0.73, value))}px`)
+  const resize = (value: number) => { stage.style.setProperty('--preview-height', `${Math.max(208, Math.min(innerHeight * 0.73, value))}px`); }
   handle.addEventListener(
     'pointerdown',
     event => {
@@ -900,6 +916,7 @@ export const initDotStudio = () => {
       request++
       abort.abort()
       if (localUrl) URL.revokeObjectURL(localUrl)
+      delete root.dataset.initialized
       delete root.dataset.ready
     },
     { once: true }
