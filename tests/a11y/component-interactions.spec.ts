@@ -1911,7 +1911,7 @@ behaviorTest(
   }
 )
 
-behaviorTest(['Form'], 'Form blocks invalid submission and focuses the first invalid control', async ({ page }) => {
+behaviorTest(['Form'], 'Form focuses the error summary and links to the invalid control', async ({ page }) => {
   await openPreview(page, 'form')
 
   const preview = page.locator('.component-doc-preview')
@@ -1922,6 +1922,10 @@ behaviorTest(['Form'], 'Form blocks invalid submission and focuses the first inv
 
   await expect(form).toHaveAttribute('data-ui-form-bound', 'true')
   await expect(form).toHaveAttribute('data-status', 'error')
+  await expect(name).toHaveAttribute('aria-invalid', 'true')
+  const summary = form.locator('[data-ui-error-summary]')
+  await expect(summary).toBeFocused()
+  await summary.getByRole('link', { name: /Enter a workspace name/ }).click()
   await expect(name).toBeFocused()
 })
 

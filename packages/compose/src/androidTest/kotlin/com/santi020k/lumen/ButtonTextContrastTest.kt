@@ -163,7 +163,7 @@ class ButtonTextContrastTest {
             composeRule.runOnIdle { product.value = customized }
             val layouts = mutableListOf<TextLayoutResult>()
             composeRule.onNodeWithTag("heading").performSemanticsAction(SemanticsActions.GetTextLayoutResult) {
-                it(layouts)
+                assertTrue(it(layouts))
             }
             assertEquals(if (customized) FontFamily.Monospace else FontFamily.Serif, layouts.single().layoutInput.style.fontFamily)
             assertEquals(if (customized) material.primary else LumenNamedThemes.Paper.light.brandSolid, actualPrimary)

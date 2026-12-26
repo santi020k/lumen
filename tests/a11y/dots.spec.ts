@@ -109,7 +109,10 @@ test('Dot Studio restores a keyboard sketch from a bounded preset with motion re
   await expect(mark).toHaveAttribute('d', path)
   await expect(studio.locator('[data-art="mark"]')).toBeVisible()
   await studio.getByRole('button', { name: 'Keep drawing' }).click()
+  await expect(pad.locator('canvas')).toBeAttached()
+  await expect(pad).toHaveAttribute('data-value', cells)
   await pad.press('Delete')
+  await expect(pad).toHaveAttribute('data-value', '')
   await expect(studio.getByRole('button', { name: 'Animate drawing' })).toBeDisabled()
 })
 
@@ -222,6 +225,21 @@ test('a dot veil keeps its dots still and clears them at once with reduced motio
 
   await expect(veil).toHaveAttribute('data-dots', 'live')
 
+  // The controller marks the canvas live before the first frame has painted.
+  await expect
+    .poll(() =>
+      veil
+        .locator('canvas')
+        .first()
+        .evaluate(canvas => {
+          if (!(canvas instanceof HTMLCanvasElement)) return false
+          const context = canvas.getContext('2d')
+
+          return context?.getImageData(0, 0, canvas.width, canvas.height).data.some(channel => channel !== 0)
+        })
+    )
+    .toBe(true)
+
   const before = await canvasPixels(page, '.component-doc-preview .ui-dot-veil')
 
   await page.waitForTimeout(300)
@@ -313,7 +331,8 @@ test('a dot goal reports its amounts and moves with the page', async ({ page }) 
   await preview.getByRole('button', { name: 'Reach the goal' }).click()
   await expect(progress).toHaveAttribute('aria-valuenow', '1000')
   await expect(progress).toHaveAttribute('aria-valuetext', '€1,000 of €1,000')
-  await expect(preview.getByText('Goal reached')).toBeVisible()
+  await expect(preview.getByText('Goal reached', { exact: true })).toBeVisible()
+  await expect(preview.getByRole('status')).toHaveText('Trip savings, €1,000 of €1,000, Goal reached')
 
   await preview.getByRole('button', { name: 'Start again' }).click()
   await expect(confirmAmount).toBeEnabled()
@@ -739,7 +758,15 @@ test('the font sampler follows typed text and keyboard selection with reduced mo
 test('icon previews use the focused icon and can be dismissed', async ({ page }) => {
   await page.goto('/docs/icons')
   const icon = page.locator('[data-icon-name]').first()
+  await expect(page.locator('[data-icon-catalog]').first()).toHaveAttribute('data-icon-catalog-ready', 'true')
   await icon.scrollIntoViewIfNeeded()
+  // Scrolling dismisses previews. Let the scroll event finish before starting keyboard navigation.
+  await page.evaluate(
+    () =>
+      new Promise<number>(resolve => {
+        requestAnimationFrame(resolve)
+      })
+  )
   await icon.focus()
   const lens = page.locator('[data-icon-lens]').first()
   await expect(lens).toBeVisible()

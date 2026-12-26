@@ -39,6 +39,10 @@ test('labels keep naming their field inside the frame and beside it', async ({ p
   const inside = page.getByRole('form', { name: 'Labels inside the field' })
   const input = inside.getByLabel('Full name')
   const label = inside.getByText('Full name', { exact: true })
+
+  // Mouse clicks use viewport coordinates, so bring the field into view before measuring it.
+  await input.scrollIntoViewIfNeeded()
+
   const [inputBox, labelBox] = [await input.boundingBox(), await label.boundingBox()]
 
   if (!inputBox || !labelBox) throw new Error('Expected the field and its label to be visible')

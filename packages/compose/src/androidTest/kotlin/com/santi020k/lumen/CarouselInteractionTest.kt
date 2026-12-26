@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -48,7 +49,7 @@ class CarouselInteractionTest {
             Box(Modifier.fillMaxSize().testTag("page-${slide.id}")) { LumenText(slide.label) }
         } } }
         rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex), useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.ScrollToIndex) { it(1) }
+            .performSemanticsAction(SemanticsActions.ScrollToIndex) { assertTrue(it(1)) }
         rule.waitForIdle()
         rule.runOnIdle { assertEquals(1, index.value) }
         rule.onNodeWithTag("page-b").assertIsDisplayed()

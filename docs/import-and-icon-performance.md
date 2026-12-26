@@ -33,8 +33,79 @@ Gzip totals compress each response locally at level 9; React totals include Reac
 
 These November 6, 2026 measurements use candidate fce87932. The React fixture also includes Field, FieldError and Checkbox. These are development measurements on packed candidates. React's improvement is in the build graph.
 Both Elements costs fell. The fixture checks for an unexpected catalog import and compares the module
-counts on every run. Granular builds allow 45 modules and 75,000 gzip bytes for React or 20,300 for
-Elements. Actual route requests on a consumer app depend on its bundler and shared chunks.
+counts on every run. Actual route requests depend on the consumer's bundler and shared chunks.
+
+On December 26, 2026 the same fixture measured these totals for the published 7.0.0 packages and
+the 7.1.0 packages packed at `33c62827c`. Both runs used React and React DOM 19.2.3.
+
+| Granular build | 7.0 gzip | 7.1 raw | 7.1 gzip | 7.1 modules | Gzip limit |
+| -------------- | -------: | ------: | -------: | ----------: | ---------: |
+| React          |   70,948 | 266,426 |   74,429 |          44 |     75,000 |
+| Elements       |   20,208 |  97,723 |   22,719 |          39 |     23,900 |
+
+The Elements button now includes liquid interaction support. Its 20,300-byte limit rose to 23,900
+bytes, allowing about 5% for variation. The React byte limit and both 45-module limits stayed the same.
+
+## Docs page sizes in 7.1
+
+On December 26, 2026, the Cloudflare build at `e14a2f435` produced 1,100 public pages.
+The table lists the pages that exceeded their previous limits. The deployment check runs
+`measurePageSizes` from `scripts/lib/docs-performance.mjs` against `apps/docs/cloudflare/dist`.
+With Node 22.23.5, it gzips the HTML and each distinct linked Astro stylesheet separately at the
+default compression level. All sizes are bytes. The new limits allow 5% above the measured total,
+rounded up to the next 50 bytes.
+
+| Route                                                         |    HTML |    CSS |   Total | Old limit | New limit |
+| ------------------------------------------------------------- | ------: | -----: | ------: | --------: | --------: |
+| `/docs/components`                                            | 103,666 | 51,248 | 154,914 |   132,036 |   162,700 |
+| `/docs/components/qrcode`                                     |  83,562 | 55,517 | 139,079 |   132,036 |   146,050 |
+| `/docs/components/seat-map`                                   |  86,208 | 57,647 | 143,855 |   132,036 |   151,050 |
+| `/docs/components/table`                                      |  86,308 | 55,517 | 141,825 |   132,036 |   148,950 |
+| `/docs/components/world-map`                                  | 435,279 | 55,517 | 490,796 |   358,256 |   515,350 |
+| `/playground`                                                 |  69,790 | 65,321 | 135,111 |   132,036 |   141,900 |
+| `/starters/astro`                                             |  48,252 | 35,474 |  83,726 |    83,683 |    87,950 |
+| `/starters/astro/blog`                                        |  29,846 | 28,955 |  58,801 |    54,265 |    61,750 |
+| `/starters/astro/blog/a-design-process-that-fits-on-one-page` |  33,058 | 30,578 |  63,636 |    55,476 |    66,850 |
+| `/starters/astro/blog/accessible-defaults`                    |  33,345 | 30,578 |  63,923 |    55,777 |    67,150 |
+| `/starters/astro/blog/start-with-the-page-you-need`           |  33,210 | 30,578 |  63,788 |    55,642 |    67,000 |
+| `/starters/astro/blog/theme-with-semantic-tokens`             |  33,426 | 30,578 |  64,004 |    55,809 |    67,250 |
+| `/starters/astro/blog/write-posts-in-markdown`                |  33,362 | 30,578 |  63,940 |    55,744 |    67,150 |
+| `/starters/astro/ecommerce`                                   |  40,043 | 29,010 |  69,053 |    66,942 |    72,550 |
+| `/starters/astro/portfolio`                                   |  41,179 | 30,555 |  71,734 |    65,279 |    75,350 |
+
+The catalog includes 295 components, up from 242. QRCode and SeatMap now show more examples,
+and WorldMap renders four maps with country geometry. The playground includes Dot Studio and forms.
+Shared component styles and the Dots theme also ship in the starter previews. The shared limit
+remains 132,036 bytes. The other 1,085 pages keep their previous limits, including the dashboard
+starter. The mobile Lighthouse limits are unchanged.
+
+## December 26, 2026 Astro route delivery
+
+The same six cold Chromium fixtures ran against the installed 7.0.0 Astro and Core packages and
+revision `33c62827c` with Node 22.23.5, pnpm 12.30.1 and Astro 7.5.3. Run
+`pnpm run measure:route-delivery` for the workspace. Set
+`LUMEN_DELIVERY_ASTRO_DIR=apps/figma-plugin/node_modules/lumen-astro-v7` and
+`LUMEN_DELIVERY_LABEL=lumen-7.0.0` for the published version.
+
+The table lists every exceeded limit in bytes after the first interaction. The fixture compresses
+each response separately with gzip level 9. Each new limit adds 5% to the measured gzip size and
+rounds up to the next 50 bytes.
+
+| Route            | Asset | 7.0 gzip | 7.1 raw | 7.1 gzip | Old limit | New limit |
+| ---------------- | ----- | -------: | ------: | -------: | --------: | --------: |
+| `static-runtime` | JS    |    5,948 |  22,899 |    6,453 |     6,300 |     6,800 |
+| `dialog`         | JS    |    7,190 |  25,478 |    7,697 |     7,500 |     8,100 |
+| `code`           | JS    |   10,676 |  33,247 |   11,186 |    11,000 |    11,750 |
+| `code`           | CSS   |    9,193 |  65,401 |   11,047 |     9,900 |    11,600 |
+| `forms`          | JS    |   12,284 |  52,321 |   18,057 |    12,500 |    19,000 |
+| `forms`          | CSS   |    7,419 |  57,030 |    9,369 |     8,300 |     9,850 |
+| `calendar`       | JS    |   10,113 |  32,603 |   10,654 |    10,400 |    11,200 |
+| `calendar`       | CSS   |    6,903 |  33,728 |    7,918 |     7,800 |     8,350 |
+
+The shared runtime registers the new features. The forms fixture also loads validation, submission
+and button loading helpers. The code and calendar styles include living icons, and the forms styles
+include required and error states. All six controller lists stayed the same. The static fixture still
+loads zero JavaScript. The other four limits are unchanged.
 
 ## November 5, 2026 Astro route delivery
 

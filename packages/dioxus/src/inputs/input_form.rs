@@ -388,6 +388,11 @@ pub fn Form(props: FormProps) -> Element {
         None => props.children,
     };
     let epoch = (form.epoch)();
+    // `rsx!` reads a key only from a template root, so the keyed fragment gets its own template.
+    // A new epoch then changes the key of the form's single child, and the diff remounts it.
+    let content = rsx! {
+        Fragment { key: "{epoch}", {content} }
+    };
 
     rsx! {
         form {
@@ -435,7 +440,7 @@ pub fn Form(props: FormProps) -> Element {
                 }
             },
             ..attributes,
-            Fragment { key: "{epoch}", {content} }
+            {content}
         }
     }
 }

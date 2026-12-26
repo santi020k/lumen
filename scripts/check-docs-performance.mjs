@@ -32,7 +32,7 @@ const pages = await measurePageSizes(directory)
 const regressions = pages.filter(page => page.bytes >= page.limit)
 let failed = regressions.length > 0
 
-process.stdout.write(`Checked ${pages.length} pages against v6.1 gzip budgets.\n`)
+process.stdout.write(`Checked ${pages.length} pages against the docs gzip budgets.\n`)
 for (const { route, bytes, limit } of regressions) {
   process.stderr.write(`FAIL ${route} HTML and linked CSS total ${bytes} gzip bytes, expected below ${limit}.\n`)
 }

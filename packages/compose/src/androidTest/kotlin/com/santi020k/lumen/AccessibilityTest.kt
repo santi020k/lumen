@@ -40,6 +40,7 @@ import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -96,7 +97,7 @@ class AccessibilityTest {
         composeRule.onNodeWithText("Intensity", useUnmergedTree = true).assertDoesNotExist()
         val control = composeRule.onNodeWithContentDescription("Intensity")
         control.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Low"))
-        control.performSemanticsAction(SemanticsActions.SetProgress) { it(8f) }
+        control.performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(8f)) }
         composeRule.runOnIdle {
             assertEquals(8f, value.value, 0.001f)
             showLabel.value = true

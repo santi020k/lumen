@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -201,13 +202,16 @@ private fun DotSurfaceContent(
 ) {
     val focus = LocalFocusManager.current
     var hasFocus by remember { mutableStateOf(false) }
-    LaunchedEffect(isShown) { if (!isShown && hasFocus) focus.clearFocus(force = true) }
+    // Only focus held inside this surface is cleared. From Android 9, clearing focus outside touch mode
+    // gives it to the first focusable node again, so hidden content also refuses focus below.
+    LaunchedEffect(isShown, hasFocus) { if (!isShown && hasFocus) focus.clearFocus(force = true) }
     Layout(
         content = {
             Box(
                 Modifier
                     .then(if (isShown) Modifier else Modifier.clearAndSetSemantics {})
                     .onFocusChanged { hasFocus = it.hasFocus }
+                    .then(if (isShown) Modifier else Modifier.focusProperties { onEnter = { cancelFocusChange() } })
                     .focusGroup()
                     .drawWithContent { scene.drawContent(this, layer) },
                 propagateMinConstraints = true,

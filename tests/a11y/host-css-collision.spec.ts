@@ -22,6 +22,13 @@ test.describe('fixed accessibility primitives under host CSS', () => {
         )
       })
 
+      // The page loads only SkipLink's styles, so add the generated styles of the injected primitives.
+      for (const part of ['tvp', 'toast', 'dialog']) {
+        await page.addStyleTag({
+          content: await readFile(new URL(`../../packages/core/styles/parts/${part}.css`, import.meta.url), 'utf8')
+        })
+      }
+
       await page.addStyleTag({
         content: `
         .component-doc-preview > :not([data-slot="skip-link"]):not([data-ui-toast-viewport]):not(dialog) {

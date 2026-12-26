@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -50,12 +51,12 @@ class MentionsInteractionTest {
     }
     @Test fun focusReturnReopensDismissedSuggestionsWithoutEditing() {
         val value = mutableStateOf(LumenMentionsValue("@al", LumenMentionsSelection(3, 3)))
-        val other = mutableStateOf("Other field")
+        val other = TextFieldState("Other field")
         val interceptor = PlatformTextInputInterceptor { _, _ -> awaitCancellation() }
         rule.setContent { InterceptPlatformTextInput(interceptor) {
             LumenTheme { Column {
                 LumenMentions("Message", value.value, { value.value = it }, options)
-                BasicTextField(other.value, { other.value = it })
+                BasicTextField(state = other)
             } }
         } }
         rule.onNodeWithContentDescription("Message").performClick().performTextInputSelection(TextRange(3))

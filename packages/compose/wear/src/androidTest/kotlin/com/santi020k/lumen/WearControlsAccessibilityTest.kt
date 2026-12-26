@@ -33,6 +33,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -220,7 +221,7 @@ class WearControlsAccessibilityTest {
             }
         }
         composeRule.onNodeWithContentDescription("Duration")
-            .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> setProgress(0.55f) }
+            .performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> assertTrue(setProgress(0.55f)) }
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "7 min"))
     }
 
@@ -272,7 +273,7 @@ class WearControlsAccessibilityTest {
     private fun assertTextTypography(text: String, expected: TextStyle) {
         val layouts = mutableListOf<TextLayoutResult>()
         composeRule.onNodeWithText(text, useUnmergedTree = true)
-            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
         val actual = layouts.single().layoutInput.style
         assertEquals(expected.fontFamily, actual.fontFamily)
         assertEquals(expected.fontSize, actual.fontSize)

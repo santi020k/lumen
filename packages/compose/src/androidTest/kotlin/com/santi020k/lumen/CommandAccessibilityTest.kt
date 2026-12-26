@@ -53,7 +53,7 @@ class CommandAccessibilityTest {
         search.performKeyInput { pressKey(Key.Enter) }
         rule.runOnIdle { assertEquals("theme", selected); assertEquals(1, selections); assertTrue(open.value) }
         rule.runOnIdle { assertTrue(requireNotNull(inputMode).requestInputMode(InputMode.Keyboard)) }
-        rule.onNodeWithContentDescription("Close commands").performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+        rule.onNodeWithContentDescription("Close commands").performSemanticsAction(SemanticsActions.RequestFocus)
         rule.onNodeWithContentDescription("Close commands").assertIsFocused().performKeyInput { pressKey(Key.Enter) }
         rule.runOnIdle { assertFalse(open.value); assertEquals("theme", query.value); assertEquals(1, selections) }
         rule.onNodeWithContentDescription("Toggle theme").assertDoesNotExist()
