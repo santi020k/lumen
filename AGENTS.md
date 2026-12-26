@@ -270,7 +270,8 @@ any broader instruction to validate during development, at handoff, or after loc
 - Do not stage files unless the user explicitly asks you to.
 - Run `commitprompt types --json`, `commitprompt scopes --json`, and
   `commitprompt instructions --json` to load the repository rules.
-- Pass all six structured fields to `commitprompt format --json`, then validate
+- Pass string fields type, scope, subject, body, breaking and issues to
+  `commitprompt format --json`, then validate
   the exact message with `commitprompt validate --json`.
 - Only run `commitprompt commit --yes --json` when the user explicitly
   authorizes a commit. Never stage unrelated files or bypass Git hooks.
@@ -314,8 +315,7 @@ release approval gates when changing providers.
 - Run `quality doctor` after changing quality tooling or `quality.yml`.
 - Run `quality hooks status` after changing hook steps and `quality hooks install`
   once after cloning the repository. Use `quality pull` to run the pre-pull gate.
-- Run `quality check --changed` for fast feedback while editing.
-- Run the complete `quality check` before handoff.
+- Follow the validation policy above while editing. Run the full validation once for a release or push.
 - Treat every reported diagnostic as work to resolve.
 - Use `quality fix` only when modifications are intended, then inspect its changes.
 - Do not bypass configured checks or weaken `quality.yml` merely to obtain a passing result.
@@ -338,3 +338,9 @@ release approval gates when changing providers.
   describes this change.
 - Pass the body from a file, such as `gh pr create --body-file`, instead of inlining
   it in the command.
+
+## Local browser check
+
+Run `pnpm --dir apps/docs exec astro dev --ignore-lock --host 127.0.0.1 --port 4515` from the repository root. Open `http://127.0.0.1:4515` and confirm the page belongs to this checkout. The launch profile is in `.claude/launch.json`.
+
+Live scripts check `.agents/guard-live.mjs` before running. Use the release workflow. A local override needs explicit approval for that exact action. Never persist the override.
