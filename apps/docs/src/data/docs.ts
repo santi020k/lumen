@@ -6910,6 +6910,19 @@ const apiReferenceByComponent = {
   ],
   SplitText: [
     apiRow(
+      'data-effect',
+      'wave | ripple | cascade | blur | roll | scatter | dots',
+      'rise',
+      'Chooses the entrance for each character, word or line. Omit it to keep the original rise.'
+    ),
+    apiRow('data-direction', 'forward | reverse', 'forward', 'Sets the order of the stagger.'),
+    apiRow(
+      'data-scrub',
+      'true',
+      '-',
+      'Pair with trigger="none" to follow the heading through the viewport in both directions.'
+    ),
+    apiRow(
       'text',
       'string',
       'required',
@@ -8334,6 +8347,24 @@ const apiReferenceByComponent = {
     )
   ],
   ViewProgress: [
+    apiRow(
+      'data-curve',
+      'top | bottom | both',
+      '-',
+      'Draws an elliptical edge that flattens as it moves up the viewport. Each edge follows its own position.'
+    ),
+    apiRow(
+      'data-surface',
+      'canvas | surface | surface-muted',
+      'canvas',
+      'Uses a theme background for a curved section.'
+    ),
+    apiRow(
+      'Curve lengths',
+      '--ui-curve-depth, --ui-curve-rest, --ui-curve-range, --ui-curve-overlap',
+      '-',
+      'Set the deep and shallow radii, scroll distance and overlap in CSS length units. Leave room for controls on the preceding section.'
+    ),
     apiRow(
       'as',
       '"div" | "section" | "article"',

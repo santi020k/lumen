@@ -219,7 +219,7 @@
       "AnimatedNumber": "30761cf7db8648b82bf865510e7d643e9340dbd77bfa5fc3a6db68bad025481c",
       "RevealGroup": "b6e818fbd9c4d113598d067caaea8b2b0e2a899b5a221f1188df2fa8e950b294",
       "ScrollReveal": "4d887d1b9eb24c864b217b4a93b0c61c34e7c2fdca021c0405be05a74a44f728",
-      "SplitText": "e625fed31f46b44c72e38932aec7cbf9ae666e30dfb0bd9fea299aa1095c93ec",
+      "SplitText": "13eb8df80158302f1f214408ce7c04e27f9bd42d5b6c86d9e23153ff2b026163",
       "Stat": "2a8fc222c9bc8fc5ea044cdfe91b943955761464147b77e313434070dddc3e13",
       "StatDescription": "bb3f0bc7f676dcb076ae996ccdf1476d91cd35d02b2f2cac22b0872b1ce8f91d",
       "StatGroup": "511fdff6dff39d4e9d2925958038cb92a8e85071f3f973aab80cc020889ddc31",
@@ -287,7 +287,7 @@
       "TestimonialGroup": "795882f4f4a674241e25afdc3f26934ca2a416b47d60847904fe80bee6668d05",
       "TextRoll": "77dd21fa213e8d78edef497cd00123ed3024b72dbab7cd6379b32326957825b1",
       "Parallax": "802d229abd6e216d4b71e7c8bbc5514631f8463efd069bd19567f4210ba078f8",
-      "ViewProgress": "2f29e6abb374dae753a3a591a895827ef505983af5fc7d555c8a2514e33b21f5",
+      "ViewProgress": "4bccd2c0c9bc88bcaa939bffb8c69e2b703f7337ddd9037dd167ac669d800f13",
       "StreamMessage": "b41d3427ce618513e9643b375e4858fb0f11000066cfd2adcc69b6ca13a7bfab",
       "ToolActivity": "c5169455f777b8dfb54554c049ac74c9527db207ad765c28e816697513cc9010",
       "WorldMap": "0bb8d6ed5455b952a89a6bad6a0beebd986ff1f8c9779e6705ebc120de2cb26f",
@@ -72482,6 +72482,24 @@
     {
       "apiReference": [
         {
+          "attribute": "data-effect",
+          "defaultValue": "rise",
+          "description": "Chooses the entrance for each character, word or line. Omit it to keep the original rise.",
+          "values": "wave | ripple | cascade | blur | roll | scatter | dots"
+        },
+        {
+          "attribute": "data-direction",
+          "defaultValue": "forward",
+          "description": "Sets the order of the stagger.",
+          "values": "forward | reverse"
+        },
+        {
+          "attribute": "data-scrub",
+          "defaultValue": "-",
+          "description": "Pair with trigger=\"none\" to follow the heading through the viewport in both directions.",
+          "values": "true"
+        },
+        {
           "attribute": "text",
           "defaultValue": "required",
           "description": "Sets the text that is split during render and announced once to assistive technology.",
@@ -72704,6 +72722,9 @@
             "stagger",
             "text",
             "trigger",
+            "data-effect",
+            "data-direction",
+            "data-scrub",
             "as",
             "maxDelay",
             "class, className",
@@ -94164,6 +94185,24 @@
     {
       "apiReference": [
         {
+          "attribute": "data-curve",
+          "defaultValue": "-",
+          "description": "Draws an elliptical edge that flattens as it moves up the viewport. Each edge follows its own position.",
+          "values": "top | bottom | both"
+        },
+        {
+          "attribute": "data-surface",
+          "defaultValue": "canvas",
+          "description": "Uses a theme background for a curved section.",
+          "values": "canvas | surface | surface-muted"
+        },
+        {
+          "attribute": "Curve lengths",
+          "defaultValue": "-",
+          "description": "Set the deep and shallow radii, scroll distance and overlap in CSS length units. Leave room for controls on the preceding section.",
+          "values": "--ui-curve-depth, --ui-curve-rest, --ui-curve-range, --ui-curve-overlap"
+        },
+        {
           "frameworks": [
             "astro"
           ],
@@ -94305,6 +94344,9 @@
         "elements": {
           "attributes": [
             "range",
+            "data-curve",
+            "data-surface",
+            "Curve lengths",
             "CSS variables",
             "static state / reduced motion",
             "CSS hooks",
@@ -101417,7 +101459,7 @@
     }
   },
   "meta": {
-    "catalogHash": "2b5908cae46ebc66e0082810f80b0050db39ad3da712e9a1b30471d0083987ba",
+    "catalogHash": "ff0983bfa93e4b13565a9fc51008ecd85f712f6af41fabf7820be3aa2cb67af6",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [

@@ -1,0 +1,77 @@
+---
+import { DotField, SplitText } from '@santi020k/lumen-astro'
+import { splitLumenText } from '@santi020k/lumen-core'
+
+interface Props {
+  title?: string
+}
+
+const { title = 'Let’s talk' } = Astro.props
+const offset = splitLumenText(title, { by: 'char' }).count
+---
+
+<div class="contact-scene">
+  <DotField backdrop interactive={false} />
+  <h3 aria-label={`${title}.`}>
+    <SplitText text={title} by="char" data-effect="wave" duration="entrance" stagger={25} maxDelay={900} /><span data-stop><SplitText text="." by="char" offset={offset} duration="entrance" stagger={25} maxDelay={900} /></span>
+  </h3>
+</div>
+
+<script>
+  // Let the last glyph start one ring at its actual position, even when the title wraps.
+  document.addEventListener('transitionend', event => {
+    if (!(event.target instanceof Element) || event.propertyName !== 'transform') return
+    const stop = event.target.closest<HTMLElement>('[data-stop]')
+    const scene = stop?.closest<HTMLElement>('.contact-scene')
+    const field = scene?.querySelector<HTMLElement>('[data-slot="dot-field"]')
+    if (!stop || !field || field.dataset.pulse) return
+    const point = stop.getBoundingClientRect()
+    const bounds = field.getBoundingClientRect()
+    field.style.setProperty('--pulse-x', `${point.left + point.width / 2 - bounds.left}px`)
+    field.style.setProperty('--pulse-y', `${point.bottom - point.height * 0.2 - bounds.top}px`)
+    field.dataset.pulse = 'once'
+  })
+</script>
+
+<style>
+  @property --contact-radius {
+    syntax: '<length>';
+    initial-value: 0px;
+    inherits: false;
+  }
+  .contact-scene {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    padding: 1.5rem;
+    display: grid;
+    align-items: center;
+    min-height: var(--hero-height, 50svh);
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+  .contact-scene h3 {
+    font-size: clamp(1.8rem, 12cqi, 7rem);
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    margin: 0;
+  }
+  [data-stop] { color: hsl(var(--brand)); }
+  .contact-scene :global([data-slot="dot-field"]) { opacity: 0.48; }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-scene:not(:global([data-ui-motion="reduce"] *)) :global([data-pulse="once"]) {
+      animation: contact-ring 1.2s linear;
+    }
+  }
+  @keyframes contact-ring {
+    from, to {
+      opacity: 1;
+      mask-image: radial-gradient(circle at var(--pulse-x) var(--pulse-y),
+        rgb(0 0 0 / 48%) calc(var(--contact-radius) - 3rem), black var(--contact-radius),
+        rgb(0 0 0 / 48%) calc(var(--contact-radius) + 3rem));
+    }
+    from { --contact-radius: 0px; }
+    to { --contact-radius: max(120cqi, 120vh); }
+  }
+</style>
