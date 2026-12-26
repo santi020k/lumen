@@ -206,6 +206,10 @@ const createBinding = (root: HTMLElement): (() => void) | undefined => {
 
     rescueFocus(seats)
 
+    // A seat taken out of circulation must stay unchecked when it becomes available again.
+    // Disabling an entire fieldset leaves each input's own disabled property alone.
+    for (const seat of seats) if (seat.disabled && seat.checked) seat.checked = false
+
     const next = readChosen(seats).map(seat => seat.value)
     const summary = readSummary()
     const text = describe(next)
@@ -336,33 +340,44 @@ const createBinding = (root: HTMLElement): (() => void) | undefined => {
     { capture: true, signal }
   )
 
-  // Capturing applies the maximum before any other listener reads the seat.
-  root.addEventListener(
-    'change',
-    event => {
-      const input = seatFrom(event.target)
+  // A form can read FormData on input, before change. Apply the limit for both events, but
+  // report the choice only on change and don't overwrite a refusal just announced on input.
+  let refused: HTMLInputElement | undefined
 
-      if (!input) return
+  const handleChoice = (event: Event): void => {
+    const input = seatFrom(event.target)
 
-      const max = normalizeLumenSeatMax(root.dataset.max)
+    if (!input) return
+
+    if (event.type === 'change' && input === refused && !input.checked) {
+      refused = undefined
+      return
+    }
+
+    refused = undefined
+    const max = normalizeLumenSeatMax(root.dataset.max)
+
+    if (input.checked && max !== undefined) {
       const others = readChosen(readSeats()).filter(seat => seat !== input)
 
-      if (input.checked && max !== undefined && max !== 1 && others.length >= max) {
+      if (max === 1) {
+        for (const seat of others) seat.checked = false
+      } else if (others.length >= max) {
         input.checked = false
+
+        if (event.type === 'input') refused = input
 
         announceFull(max)
 
         return
       }
+    }
 
-      if (input.checked && max === 1) {
-        for (const seat of others) seat.checked = false
-      }
+    if (event.type === 'change') update()
+  }
 
-      update()
-    },
-    { capture: true, signal }
-  )
+  root.addEventListener('input', handleChoice, { capture: true, signal })
+  root.addEventListener('change', handleChoice, { capture: true, signal })
 
   root.getRootNode().addEventListener(
     'reset',

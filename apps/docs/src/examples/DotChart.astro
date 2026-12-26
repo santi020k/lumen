@@ -42,23 +42,28 @@ const replies = Array.from({ length: 96 }, (_, index) => ({
 </style>
 
 <script>
-  const chart = document.getElementById('demo-dot-chart')
-  const counts = chart?.querySelector('[data-slot="dot-chart-groups"]')
-  const summary = document.getElementById('demo-dot-counts')
+  const initDotChartExample = () => {
+    const chart = document.getElementById('demo-dot-chart')
+    const counts = chart?.querySelector('[data-slot="dot-chart-groups"]')
+    const summary = document.getElementById('demo-dot-counts')
 
-  // Speak the counts together. Separate announcements can lose repeated numbers.
-  if (counts && summary) {
-    const observer = new MutationObserver(() => {
-      summary.textContent = Array.from(counts.querySelectorAll('li'), item => item.textContent).join(', ')
+    // Speak the counts together. Separate announcements can lose repeated numbers.
+    if (counts && summary) {
+      const observer = new MutationObserver(() => {
+        summary.textContent = Array.from(counts.querySelectorAll('.ui-sr-only'), item => item.textContent).join(', ')
+      })
+
+      observer.observe(counts, { childList: true })
+    }
+
+    document.getElementById('demo-dot-chart-groups')?.addEventListener('change', event => {
+      if (!(event.target instanceof HTMLInputElement)) return
+
+      if (event.target.value === 'none') chart?.removeAttribute('data-group-by')
+      else chart?.setAttribute('data-group-by', event.target.value)
     })
-
-    observer.observe(counts, { childList: true })
   }
 
-  document.getElementById('demo-dot-chart-groups')?.addEventListener('change', event => {
-    if (!(event.target instanceof HTMLInputElement)) return
-
-    if (event.target.value === 'none') chart?.removeAttribute('data-group-by')
-    else chart?.setAttribute('data-group-by', event.target.value)
-  })
+  initDotChartExample()
+  document.addEventListener('astro:after-swap', initDotChartExample)
 </script>

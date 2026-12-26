@@ -29,28 +29,33 @@ const waiting = '€80 on the way'
 </div>
 
 <script>
-  const progress = document.getElementById('demo-dot-progress')
-  const total = document.getElementById('demo-dot-saved')
-  const detail = document.getElementById('demo-dot-waiting')
-  const update = document.getElementById('demo-dot-update')
-  const confirmAmount = document.querySelector<HTMLButtonElement>('[data-dot-progress-amount="700"]')
+  const initDotProgressExample = () => {
+    const progress = document.getElementById('demo-dot-progress')
+    const total = document.getElementById('demo-dot-saved')
+    const detail = document.getElementById('demo-dot-waiting')
+    const update = document.getElementById('demo-dot-update')
+    const confirmAmount = document.querySelector<HTMLButtonElement>('[data-dot-progress-amount="700"]')
 
-  for (const button of document.querySelectorAll<HTMLElement>('[data-dot-progress-amount]')) {
-    button.addEventListener('click', () => {
-      if (!progress || !total || !detail || button.getAttribute('aria-disabled') === 'true') return
+    for (const button of document.querySelectorAll<HTMLElement>('[data-dot-progress-amount]')) {
+      button.addEventListener('click', () => {
+        if (!progress || !total || !detail || button.getAttribute('aria-disabled') === 'true') return
 
-      const amount = Number(button.dataset.dotProgressAmount)
-      const pending = Number(button.dataset.dotProgressPending ?? 0)
-      const saved = `€${amount.toLocaleString('en')} of €1,000`
-      const waiting = pending > 0 ? `€${pending} on the way` : ''
+        const amount = Number(button.dataset.dotProgressAmount)
+        const pending = Number(button.dataset.dotProgressPending ?? 0)
+        const saved = `€${amount.toLocaleString('en')} of €1,000`
+        const waiting = pending > 0 ? `€${pending} on the way` : ''
 
-      total.textContent = saved
-      detail.textContent = waiting || (amount === 1000 ? 'Goal reached' : `€${1000 - amount} to go`)
-      confirmAmount?.setAttribute('aria-disabled', String(pending === 0))
-      progress.setAttribute('data-pending', String(pending))
-      progress.setAttribute('aria-valuenow', String(amount))
-      progress.setAttribute('aria-valuetext', waiting ? `${saved}, ${waiting}` : saved)
-      if (update) update.textContent = `Trip savings, ${saved}, ${detail.textContent}`
-    })
+        total.textContent = saved
+        detail.textContent = waiting || (amount === 1000 ? 'Goal reached' : `€${1000 - amount} to go`)
+        confirmAmount?.setAttribute('aria-disabled', String(pending === 0))
+        progress.setAttribute('data-pending', String(pending))
+        progress.setAttribute('aria-valuenow', String(amount))
+        progress.setAttribute('aria-valuetext', waiting ? `${saved}, ${waiting}` : saved)
+        if (update) update.textContent = `Trip savings, ${saved}, ${detail.textContent}`
+      })
+    }
   }
+
+  initDotProgressExample()
+  document.addEventListener('astro:after-swap', initDotProgressExample)
 </script>

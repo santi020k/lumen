@@ -198,11 +198,29 @@ export const bindLumenDotVeil = (root: HTMLElement): (() => void) => {
     press = { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
 
     toggle.click()
+
+    // A controlled veil can refuse this press. A later keyboard opening starts at the button.
+    queueMicrotask(() => {
+      if (isClosed()) press = undefined
+    })
   }
 
   // CSS hides closed content. `inert` also covers a child that sets its own visibility.
   const syncInert = (): void => {
-    content.toggleAttribute('inert', isClosed())
+    const closed = isClosed()
+    const scope = root.getRootNode()
+    const view = root.ownerDocument.defaultView
+
+    if (
+      closed &&
+      view &&
+      (scope instanceof view.Document || scope instanceof view.ShadowRoot) &&
+      content.contains(scope.activeElement)
+    ) {
+      toggle?.focus()
+    }
+
+    content.toggleAttribute('inert', closed)
   }
 
   const observer = new MutationObserver(syncInert)

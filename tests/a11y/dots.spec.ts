@@ -57,10 +57,14 @@ test('the dot playground follows keyboard settings and copies the visible code',
   const field = lab.locator('[data-slot="dot-field"]')
 
   await expect(field).toHaveAttribute('data-pattern', 'orbit')
+  await expect(lab.getByRole('button', { name: 'Send a ripple' })).toHaveCount(0)
+  const speed = lab.getByRole('slider', { name: 'Speed' })
+  await expect(speed).toHaveAttribute('aria-valuetext', 'Normal speed')
   await lab.getByRole('radio', { name: 'Orbit' }).press('ArrowRight')
   await lab.getByRole('radio', { name: 'Brand' }).press('ArrowRight')
-  await lab.getByRole('slider').press('ArrowRight')
-  await lab.locator('[name="dot-interaction"]').press('Space')
+  await speed.press('ArrowRight')
+  await expect(speed).toHaveAttribute('aria-valuetext', '1.25 times normal speed')
+  await lab.getByRole('switch', { name: 'Pointer interaction' }).press('Space')
   await expect(field).toHaveAttribute('data-pattern', 'wave')
   await expect(field).toHaveAttribute('data-tone', 'accent')
   await expect(field).toHaveAttribute('data-speed', '1.25')
@@ -74,6 +78,8 @@ test('the dot playground follows keyboard settings and copies the visible code',
     .toBe(await lab.locator('code').textContent())
   await lab.getByRole('button', { name: 'Reset' }).click()
   await expect(field).toHaveAttribute('data-pattern', 'knot')
+  await expect(speed).toHaveAttribute('aria-valuetext', 'Normal speed')
+  await expect(lab.getByRole('status')).toHaveText('Dot settings reset to defaults.')
 })
 
 test('Dot Studio restores a keyboard sketch from a bounded preset with motion reduced', async ({ page }) => {
@@ -140,6 +146,7 @@ test('one live catalog preview can change shape, close and return to the filtere
   await trigger.press('Enter')
   await preview.getByRole('button', { name: 'Change shape' }).click()
   await expect(preview.getByRole('img', { name: 'Star' })).toHaveAttribute('data-dots', 'live')
+  await expect(preview.getByRole('status')).toHaveText('New shape, Star')
   await page.keyboard.press('Escape')
   await expect(dialog.locator('iframe')).toHaveCount(0)
   await expect(trigger).toBeFocused()
@@ -363,6 +370,16 @@ test('a dot globe lists its routes, turns with the arrow keys and names the chos
   await expect(globe.locator('.ui-dot-globe__tag')).toBeHidden()
 })
 
+test('a dot example still responds after following a docs link and going back', async ({ page }) => {
+  const preview = await showPreview(page, 'dot-globe')
+  await page.locator('main a[href="/docs"]:visible').first().click()
+  await expect(page).toHaveURL('/docs')
+  await page.goBack()
+  await expect(preview.getByRole('button', { name: 'Japan' })).toBeVisible()
+  await preview.getByRole('button', { name: 'Japan' }).click()
+  await expect(preview.getByRole('status')).toHaveText('Colombia to Japan, planned')
+})
+
 test('a dot flow has room for its streams in a centered grid on a phone', async ({ page }) => {
   await page.setViewportSize({ height: 760, width: 375 })
 
@@ -405,6 +422,8 @@ test('a dot chart answers another question with the same dots', async ({ page })
   const groups = chart.locator('.ui-dot-chart__groups > li')
 
   await expect(groups).toHaveCount(4)
+  await expect(groups.first().locator('.ui-sr-only')).toHaveText('41 Bogotá')
+  await expect(groups.first().locator('[aria-hidden="true"]')).toHaveText(['41', 'Bogotá'])
   await expect(chart).toHaveAttribute('data-dots', 'live')
 
   const inspect = chart.getByRole('slider', { name: 'Replies to the invitation' })
@@ -420,12 +439,36 @@ test('a dot chart answers another question with the same dots', async ({ page })
 
   await preview.getByRole('radio', { name: 'By reply' }).check()
   await expect(groups).toHaveCount(3)
-  await expect(groups.first()).toContainText('Yes')
+  await expect(groups.first().locator('.ui-sr-only')).toHaveText('58 Yes')
   await expect(preview.getByRole('status')).toHaveText('58 Yes, 19 Maybe, 19 No')
 })
 
 test.describe('touch inspection', () => {
   test.use({ hasTouch: true, viewport: { height: 780, width: 320 } })
+
+  test('the playground fits a phone and gives every setting a full tap target', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/docs/motion-playground#dots')
+
+    const lab = page.locator('#dots.dot-lab')
+    const ripple = lab.getByRole('button', { name: 'Send a ripple' })
+    const controls = lab.locator('input[type="radio"], #dot-speed, label.dot-lab__row, button:visible')
+    await expect(ripple).toBeVisible()
+    expect(await lab.evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(320)
+    for (const control of await controls.all()) {
+      const bounds = await control.boundingBox()
+      expect(bounds?.width).toBeGreaterThanOrEqual(44)
+      expect(bounds?.height).toBeGreaterThanOrEqual(44)
+    }
+
+    await ripple.press('Space')
+    await expect(ripple).toBeFocused()
+    await lab.locator('label.dot-lab__row').tap({ position: { x: 20, y: 6 } })
+    await expect(lab.getByRole('switch')).not.toBeChecked()
+    await expect(ripple).toBeHidden()
+    await lab.getByRole('radio', { name: 'Elements' }).tap()
+    await expect(lab.locator('code')).toContainText('interactive="false"')
+  })
 
   test('a tap pins the nearest guest and a second tap dismisses it', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })

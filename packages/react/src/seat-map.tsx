@@ -2,7 +2,6 @@
 
 import {
   createLumenSeatMapView,
-  describeLumenSeatSelection,
   findClosestLumenSeat,
   formatLumenMessageTemplate,
   type LumenSeatDirection,
@@ -388,8 +387,8 @@ const SeatMapField = ({
 }: SeatMapFieldProps) => {
   const labels = resolveLumenSeatMapLabels(labelOverrides)
   const [activeSeat, setActiveSeat] = useState<string>()
-  // A refusal belongs to the selection it was refused for, so any other selection shows its own text again.
-  const [refusal, setRefusal] = useState<{ repeated: boolean; summary: string }>()
+  // The summary may only say how many seats were chosen. Keep the actual seats and limit instead.
+  const [refusal, setRefusal] = useState<{ max: number; repeated: boolean; selection: readonly string[] }>()
   // False for the server render and hydration: without script every seat stays a tab stop.
   const enhanced = useSyncExternalStore(
     subscribeNothing,
@@ -413,10 +412,10 @@ const SeatMapField = ({
     toggleLumenSeat(selection, id, { max: view.max, sections: view.sections })
 
   const report = ({ result, selection }: LumenSeatToggle): void => {
-    const summary = describeLumenSeatSelection(selection, labels)
+    const { max } = view
 
     setRefusal(previous =>
-      result === 'full' ? { repeated: previous?.summary === summary && !previous.repeated, summary } : undefined
+      result === 'full' && max !== undefined ? { max, repeated: previous?.repeated === false, selection } : undefined
     )
 
     onChoose([...selection], result)
@@ -586,9 +585,16 @@ const SeatMapField = ({
 
   let summary = view.summary
 
-  if (refusal?.summary === view.summary) {
+  if (
+    refusal &&
+    (refusal.max !== view.max ||
+      refusal.selection.length !== view.selected.length ||
+      refusal.selection.some((id, index) => id !== view.selected[index]))
+  ) {
+    setRefusal(undefined)
+  } else if (refusal) {
     // A live region stays silent when its text doesn't change, so a second refusal differs by a space.
-    summary = formatLumenMessageTemplate(labels.full, { max: view.max ?? 0 }) + (refusal.repeated ? '\u00A0' : '')
+    summary = formatLumenMessageTemplate(labels.full, { max: refusal.max }) + (refusal.repeated ? '\u00A0' : '')
   }
 
   return (
@@ -681,6 +687,14 @@ export const SeatMap = ({
       }),
     [capacity, label, labels, layout, max, plan, readOnly, rows, sections, selected, stage, tiers]
   )
+
+  // Don't bring a lost seat back when it becomes free again. Wait for an interactive plan so
+  // defaults can still arrive before the rows, and leave controlled values to the application.
+  const lostSeats = view.selected.length < uncontrolledValue.length
+
+  if (value === undefined && !view.readOnly && view.groups.length > 0 && lostSeats) {
+    setUncontrolledValue(view.selected)
+  }
 
   const rootProps = {
     ...props,

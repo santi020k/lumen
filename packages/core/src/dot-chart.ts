@@ -183,16 +183,23 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
       const label = root.ownerDocument.createElement('li')
       const count = root.ownerDocument.createElement('strong')
       const name = root.ownerDocument.createElement('span')
+      const description = root.ownerDocument.createElement('span')
 
       label.dataset.group = group.name
 
       label.dataset.count = String(group.count)
 
+      // VoiceOver navigates the stacked count and name separately without a single text alternative.
+      count.setAttribute('aria-hidden', 'true')
       count.textContent = String(group.count)
 
+      name.setAttribute('aria-hidden', 'true')
       name.textContent = group.name
 
-      label.append(count, ' ', name)
+      description.className = 'ui-sr-only'
+      description.textContent = `${group.count} ${group.name}`
+
+      label.append(count, ' ', name, description)
 
       return label
     })
@@ -391,9 +398,27 @@ export const bindLumenDotChart = (root: HTMLElement): (() => void) => {
     return result
   }
 
-  inspect.addEventListener('input', () => { point(describe()); }, { signal })
-  inspect.addEventListener('focus', () => { point(describe()); }, { signal })
-  inspect.addEventListener('blur', () => { point(undefined); }, { signal })
+  inspect.addEventListener(
+    'input',
+    () => {
+      point(describe())
+    },
+    { signal }
+  )
+  inspect.addEventListener(
+    'focus',
+    () => {
+      point(describe())
+    },
+    { signal }
+  )
+  inspect.addEventListener(
+    'blur',
+    () => {
+      point(undefined)
+    },
+    { signal }
+  )
   root.ownerDocument.addEventListener(
     'keydown',
     event => {

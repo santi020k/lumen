@@ -432,6 +432,42 @@ describe('seat map selection', () => {
     expect(summaryOf(root)).toBe('You can choose up to 2')
   })
 
+  it.each([
+    { expected: ['1C'], max: 1, selected: ['1A'] },
+    { expected: ['1A', '1B'], max: 2, selected: ['1A', '1B'] }
+  ])('applies max=$max before the form reads the input and change events', ({ expected, max, selected }) => {
+    const form = document.body.appendChild(document.createElement('form'))
+    const root = form.appendChild(createSeatMap({ max, selected }))
+    const changes = recordChanges(root)
+    const submitted: FormDataEntryValue[][] = []
+
+    bind(root)
+
+    for (const type of ['input', 'change']) {
+      form.addEventListener(type, () => {
+        submitted.push(new FormData(form).getAll('seats'))
+      })
+    }
+
+    seat(root, '1C').click()
+    expect(submitted).toEqual([expected, expected])
+    expect(changes).toEqual(max === 1 ? [expected] : [])
+  })
+
+  it('also enforces the limit for a change dispatched without an input event', () => {
+    const root = createSeatMap({ max: 2, selected: ['1A', '1B'] })
+    const changes = recordChanges(root)
+
+    bind(root)
+    const extra = seat(root, '1C')
+    extra.checked = true
+    extra.dispatchEvent(new Event('change', { bubbles: true }))
+
+    expect(chosen(root)).toEqual(['1A', '1B'])
+    expect(summaryOf(root)).toBe('You can choose up to 2')
+    expect(changes).toEqual([])
+  })
+
   it('moves the only choice when the maximum is one', () => {
     const root = createSeatMap({ max: 1, selected: ['1A'] })
     const changes = recordChanges(root)
@@ -629,6 +665,22 @@ describe('seat map updates', () => {
     expect(changes).toEqual([['1B'], []])
     expect(tabStops(root)).toEqual(['1C'])
     expect(document.activeElement).toBe(document.body)
+  })
+
+  it('keeps a lost seat out of the form when it becomes available again', async () => {
+    const form = document.body.appendChild(document.createElement('form'))
+    const root = form.appendChild(createSeatMap({ selected: ['1A', '1B'] }))
+    const changes = recordChanges(root)
+
+    bind(root)
+    seat(root, '1A').disabled = true
+    await settle()
+    seat(root, '1A').disabled = false
+    await settle()
+
+    expect(new FormData(form).getAll('seats')).toEqual(['1B'])
+    expect(summaryOf(root)).toBe('1 selected: 1B')
+    expect(changes).toEqual([['1B']])
   })
 
   it('gives the focus of a taken seat to the closest free one', async () => {
