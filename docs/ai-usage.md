@@ -514,6 +514,10 @@ catalog without a separate package: React Native imports `LumenBrandGithubIconGr
   [dots](visual-interactions.md#dots). Native apps have the same four as `LumenDotField`,
   `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape`. `Particles` is deprecated since Lumen 7.1;
   use `DotField` in new work.
+- Use `DotTypography` for a heading that wraps, `DotScramble` for a short entrance, `DotMagnet`
+  for pointer interaction and `DotPageTransition` for a title with a previous value. Use
+  `DotCounter` for a number, `DotTicker` for a moving line and `DotReadingProgress` for an article.
+  Give a decorative `DotPoster` a stable seed. Wrap a preview in `DotReveal` or `DotDissolve`.
 - Use `DotConstellation` for grouped links, `DotDrawing` for sketches, `DotScroll` for scroll-linked
   outlines, `DotSpectrum` for a ribbon of color and `DotTrail` to trace a path. Use `DotBorder`
   for focus and hover, `DotBurst` for activation and `DotTransition` for changing content.

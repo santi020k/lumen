@@ -1,5 +1,5 @@
 ---
-import { Badge, ButtonLink, Icon, Image } from '@santi020k/lumen-astro'
+import { Badge, ButtonLink, DotPageTransition, DotReveal, Icon, Image } from '@santi020k/lumen-astro'
 
 import analyticsDesktop from './assets/previews/analytics-dashboard-santi020k-light-desktop.jpg'
 import onboardingMobile from './assets/previews/auth-onboarding-santi020k-light-mobile.jpg'
@@ -11,11 +11,8 @@ import { lumenTemplates } from './templates'
 <main class="template-gallery">
   <section class="template-gallery__hero">
     <div class="template-gallery__hero-copy">
-      <Badge variant="outline">
-        <Icon name="layout-template" size="sm" />
-        Production compositions
-      </Badge>
-      <h1>Skip the blank canvas. <em>Ship the product.</em></h1>
+      <DotPageTransition class="route-word route-word--long" data-route-word text="Templates" />
+      <h1 class="template-gallery__title">Skip the blank canvas. <em>Ship the product.</em></h1>
       <p>
         Start from a complete, responsive product experience—not a pile of disconnected screens.
         Choose a template, keep the Lumen foundations, and make the workflow yours.
@@ -46,7 +43,7 @@ import { lumenTemplates } from './templates'
           <i></i><i></i><i></i>
           <span>Analytics dashboard</span>
         </span>
-        <Image alt="" src={analyticsDesktop} />
+        <DotReveal><Image alt="" src={analyticsDesktop} /></DotReveal>
       </a>
       <a
         class="
@@ -55,7 +52,7 @@ import { lumenTemplates } from './templates'
         href="/templates/commerce-dashboard"
         aria-label="Open the commerce dashboard template"
       >
-        <Image alt="" src={commerceDesktop} />
+        <DotReveal><Image alt="" src={commerceDesktop} /></DotReveal>
         <span>Commerce</span>
       </a>
       <a
@@ -63,7 +60,7 @@ import { lumenTemplates } from './templates'
         href="/templates/auth-onboarding"
         aria-label="Open the authentication and onboarding template"
       >
-        <Image alt="" src={onboardingMobile} />
+        <DotReveal><Image alt="" src={onboardingMobile} /></DotReveal>
       </a>
       <Badge class="template-gallery__hero-proof" variant="outline">
         <Icon name="check" size="sm" />

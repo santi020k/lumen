@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { DotCursor, DotMorph, DotText } from './dot-art.js'
-import { DotBurst, DotDrawing, DotScroll, DotTrail } from './dot-effects.js'
+import { DotBurst, DotCounter, DotDrawing, DotPageTransition, DotReveal, DotScroll, DotTrail } from './dot-effects.js'
 import { DotField, DotShape, DotStatus, DotSurface, DotVeil } from './dots.js'
 import { MotionToggle } from './motion-toggle.js'
 import { SecretValue } from './secret-value.js'
@@ -105,6 +105,24 @@ test('renders dot effect content before hydration and preserves the drawing root
 })
 
 describe('dot components', () => {
+  it('keeps titles, counts and controls readable before the canvas loads', () => {
+    const markup = renderToStaticMarkup(
+      <>
+        <DotPageTransition from="Docs" text="Buttons" />
+        <DotCounter value={84} />
+        <DotReveal phase="ready">
+          <button type="button">Keep going</button>
+        </DotReveal>
+      </>
+    )
+
+    expect(markup).toContain('data-from="Docs"')
+    expect(markup).toContain('data-dot-word="">Buttons</span>')
+    expect(markup).toContain('data-dot-word="">84</span>')
+    expect(markup).toContain('data-phase="ready"')
+    expect(markup).toContain('>Keep going</button>')
+  })
+
   it('binds each canvas to its own root once and releases it on unmount', async () => {
     const content = (density: 'high' | 'low'): ReactNode => (
       <>

@@ -1131,6 +1131,13 @@ changing mark. Update the `path` and `label` attributes together. Wrap a region 
 `lumen-dot-cursor` to trace mouse or pen movements. Touch and reduced motion skip the trail.
 The `speed` attribute on `lumen-dot-field` ranges from 0.25 to 2 and defaults to 1.
 
+Use `lumen-dot-typography` for a wrapping heading, `lumen-dot-scramble` for an entrance or `lumen-dot-magnet` for
+interactive lettering. Set `text` and size the letters with `--ui-dot-type-size`. Pass the
+previous title as `from` to `lumen-dot-page-transition`. Use `lumen-dot-counter` for a number and `lumen-dot-ticker`
+for moving text. Wrap a preview in `lumen-dot-reveal` or `lumen-dot-dissolve`. Give each `lumen-dot-poster` a stable
+`seed` and point `lumen-dot-reading-progress` at the article ID with `target`. See
+[dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
+
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
 Use `lumen-dot-spectrum` for a ribbon of color, `lumen-dot-trail` for a path and `lumen-dot-scroll` for changing
 outlines. Wrap actions with `lumen-dot-border` or `lumen-dot-burst` and changing content with `lumen-dot-transition`.

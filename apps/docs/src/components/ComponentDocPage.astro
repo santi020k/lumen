@@ -1,6 +1,18 @@
 ---
 import { getLumenRegistryItem } from '@santi020k/lumen/registry'
-import { Badge, Breadcrumb, Callout, Code, Icon, Link, Pagination, Separator, Tabs } from '@santi020k/lumen-astro'
+import {
+  Badge,
+  Breadcrumb,
+  Callout,
+  Code,
+  DotPageTransition,
+  DotShape,
+  Icon,
+  Link,
+  Pagination,
+  Separator,
+  Tabs
+} from '@santi020k/lumen-astro'
 import { lumenComponentBehavior, lumenStylingContracts } from '@santi020k/lumen-core'
 import { chartGuides, getChartGuide } from '../data/chart-guides'
 import { componentExampleVariants } from '../data/component-example-variants'
@@ -8,6 +20,7 @@ import { deviceFrameQuickStart } from '../data/device-frame'
 import { componentCollections, componentDocs, frameworkSetups, getFigmaComponentUrl } from '../data/docs'
 import { astroImageOptimizationExample } from '../data/snippets/component-image'
 import DocsLayout from '../layouts/DocsLayout.astro'
+import { componentOutline } from '../lib/component-outline'
 import { getWebComponentMetadata } from '../lib/component-seo'
 import { createExampleLookup, type LiveExamples } from '../lib/examples'
 import { toSlug } from '../lib/routes'
@@ -189,7 +202,9 @@ undefined}
           {component.glass && <Badge variant="outline">Glass surface</Badge>}
         </div>
         <h1 data-long-title={component.name.length >= 12 ? 'true' : undefined}>
-          {componentNameParts.map((part, index) => (
+          {component.name.length <= 10 ? (
+            <DotPageTransition text={component.name} class="component-word" tone="neutral" data-route-word />
+          ) : componentNameParts.map((part, index) => (
             <Fragment>{index > 0 && <wbr />}{part}</Fragment>
           ))}
         </h1>
@@ -222,6 +237,11 @@ undefined}
           <Icon decorative name="swatch-book" size="sm" />
           {component.figmaNodeId ? 'View in Figma' : 'Figma library'}
         </DocsActionLink>
+        <DotShape class="component-silhouette" count={305} aria-hidden="true">
+          <svg viewBox="0 0 100 60" aria-hidden="true">
+            <path stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" d={componentOutline(component.name,component.category)} />
+          </svg>
+        </DotShape>
       </div>
     </header>
 

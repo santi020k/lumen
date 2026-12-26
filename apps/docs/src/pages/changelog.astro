@@ -1,6 +1,6 @@
 ---
 
-import { Badge, Card, Collapsible, Icon, Link, Prose } from '@santi020k/lumen-astro'
+import { Badge, Card, Collapsible, DotPageTransition, Icon, Link, Prose } from '@santi020k/lumen-astro'
 
 import { Content as Lumen41Highlights } from '../../../../docs/releases/v4.1.0.md'
 import { Content as Lumen42Highlights } from '../../../../docs/releases/v4.2.0.md'
@@ -126,7 +126,11 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
       </Collapsible>
     </Prose>
 
-    <div class="changelog-releases" id="releases">
+    <div class="release-stream" id="releases">
+      <div class="release-index" aria-hidden="true">
+        <DotPageTransition text={`v${releases[0]?.version ?? ''}`} />
+      </div>
+    <div class="changelog-releases">
       {releases.map(release => (
         <Card
           as="article"
@@ -165,8 +169,44 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
         </Card>
       ))}
     </div>
+    </div>
   </div>
 </DocsLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const label = document.querySelector('.release-index [data-dot-word]')
+    const cards = [...document.querySelectorAll('.changelog-release[id]')]
+    if (!label || !cards.length) return
+
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const line = innerHeight * 0.4
+      let low = 0
+      let high = cards.length
+      while (low + 1 < high) {
+        const middle = Math.floor((low + high) / 2)
+        const card = cards[middle]
+        if (card && card.getBoundingClientRect().top <= line) low = middle
+        else high = middle
+      }
+      const current = cards[low]
+      if (current && label.textContent !== current.id) label.textContent = current.id
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    document.addEventListener('astro:before-swap', () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      cancelAnimationFrame(frame)
+    }, { once: true })
+    update()
+  })
+</script>
 
 <style>
   .changelog-page {
@@ -234,6 +274,27 @@ const changelogUrl = 'https://github.com/santi020k/lumen/blob/main/packages/lume
     flex: 0 0 auto;
     align-items: center;
     gap: 0.35rem;
+  }
+
+  .release-stream {
+    display: grid;
+    align-items: start;
+    gap: 1rem;
+    scroll-margin-top: 8rem;
+  }
+  .release-index {
+    position: sticky;
+    z-index: 2;
+    top: 7rem;
+    text-align: center;
+    color: hsl(var(--brand));
+    background: hsl(var(--canvas) / 0.96);
+    padding-block: .55rem;
+    --ui-dot-type-size: 2.1rem;
+  }
+  @media (min-width: 64rem) {
+    .release-stream { grid-template-columns: 12rem minmax(0, 1fr); }
+    .release-index { --ui-dot-type-size: 3.3rem; top: 8rem; }
   }
 
   .changelog-releases {

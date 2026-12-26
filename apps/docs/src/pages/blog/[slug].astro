@@ -8,6 +8,8 @@ import {
   Badge,
   Breadcrumb,
   Card,
+  DotDissolve,
+  DotPoster,
   Eyebrow,
   FormattedDate,
   HeadingAnchor,
@@ -109,6 +111,7 @@ const documentTitle = headline.length + siteTitleSuffix.length > 60 ? headline :
   <main class="blog-page blog-article">
     <header class="blog-stage blog-shell">
       <div aria-hidden="true" class="blog-stage__wash"></div>
+      <DotDissolve class="article-art"><DotPoster class="article-constellation" seed={post.slug} /></DotDissolve>
       <Breadcrumb
         class="blog-stage__crumbs"
         items={[

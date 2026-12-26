@@ -164,7 +164,7 @@ and resets on pointer leave. Forced colors hide decoration while retaining the c
 
 ## Dots
 
-Twenty-two components share a dot motif. On the web, all but `DotStatus` and `DotTransition`
+Thirty-two components share a dot motif. On the web, all but `DotStatus`, `DotTransition`, `DotReveal` and `DotDissolve`
 draw on a canvas that loads after the page, stops off
 screen and in hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced
 colors, each one shows its text, its content, a plain shape or a native control instead.
@@ -172,12 +172,30 @@ colors, each one shows its text, its content, a plain shape or a native control 
 Astro runs them through `UIPrimitives`. React and Elements load the drawing code on demand from
 `@santi020k/lumen-core/dots`. Use one large drawing per view.
 
-Dioxus has all twenty-two. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
+Dioxus has all thirty-two. React Native, SwiftUI, Compose, ArkUI and GPUI have `DotField`, `DotSurface`,
 `DotStatus` and `DotShape`. See [native dots](native-components.md#dots) for what differs on each
 platform.
 
 On the web, set `--ui-dot-tone` to an HSL channel triple, such as `262 83% 58%`, to use a color
 outside the `brand`, `accent` and `neutral` tones.
+
+### Dotted lettering and artwork
+
+- `DotTypography text` draws the words in the current typeface and follows the line breaks.
+  Set `--ui-dot-type-size` on the root to size the sample. Changing the text reforms the letters.
+- `DotScramble` resolves a short word from scattered dots. `DotMagnet` draws dots toward the
+  pointer and scatters them when pressed. Keep important actions on a link or button.
+- `DotPageTransition text="Guides" from="Docs"` starts from the previous heading. It leaves
+  navigation, focus, scroll position and history to the router.
+- `DotCounter value` draws a number. `DotTicker text` moves a line at the given `speed`
+  (0.25 to 2). Give moving displays a nearby `MotionToggle`. Keep the names available as text.
+- `DotPoster seed` gives each article a repeatable design. Use a stable key such as a slug.
+  `DotReadingProgress target` takes an element ID without a hash and follows that section. Omit
+  `target` to follow the entire document.
+- Wrap a preview in `DotReveal` to bring it into view through dots, or in `DotDissolve` to break
+  it into dots on hover or focus. Change `phase` to replay the reveal. The content stays in place.
+- `DotDrawing` uses a square grid. Add `data-dot-stretch` to spread the same 36 by 36 cells across
+  a rectangular drawing surface.
 
 ### Dot text, changing marks and pointer trails
 
