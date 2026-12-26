@@ -25,6 +25,8 @@
 //! A port of uqr 0.1.3 (MIT, Anthony Fu), which is based on Project Nayuki's QR Code generator
 //! (MIT). For the same text it produces the same module matrix as uqr's `encode`.
 
+use std::cmp::Ordering;
+
 /// Largest UTF-8 input, in bytes, that any QR Code can hold (7089 digits in numeric mode at
 /// version 40 with low error correction). Longer input is rejected before any work is done.
 const MAX_INPUT_BYTES: usize = 7089;
@@ -845,10 +847,10 @@ impl Symbol {
             if color == run_color {
                 run_length += 1;
 
-                if run_length == 5 {
-                    result += PENALTY_N1;
-                } else if run_length > 5 {
-                    result += 1;
+                match run_length.cmp(&5) {
+                    Ordering::Less => {}
+                    Ordering::Equal => result += PENALTY_N1,
+                    Ordering::Greater => result += 1,
                 }
             } else {
                 self.add_run_history(run_length, &mut history);

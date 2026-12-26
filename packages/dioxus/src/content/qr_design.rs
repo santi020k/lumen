@@ -428,6 +428,36 @@ fn logo_clearing(code_size: i32, logo_size: Option<f64>) -> i32 {
     }
 }
 
+/// Defines a gradient across the whole drawing and returns the fill that uses it.
+fn push_gradient(
+    svg: &mut String,
+    gradient: QRCodeGradient,
+    start: &str,
+    end: &str,
+    extent: i32,
+) -> String {
+    let (name, element, line) = match gradient {
+        QRCodeGradient::Linear => (
+            "linear",
+            "linearGradient",
+            format!(r#"x1="0" y1="0" x2="{extent}" y2="{extent}""#),
+        ),
+        QRCodeGradient::Radial => (
+            "radial",
+            "radialGradient",
+            format!(r#"cx="{0}" cy="{0}" r="{0}""#, extent / 2),
+        ),
+    };
+    let id = format!("lumen-qr-{name}-{}-{}-{extent}", &start[1..], &end[1..]);
+
+    let _ = write!(
+        svg,
+        r#"<defs><{element} id="{id}" gradientUnits="userSpaceOnUse" {line}><stop stop-color="{start}"/><stop offset="1" stop-color="{end}"/></{element}></defs>"#
+    );
+
+    format!("url(#{id})")
+}
+
 /// Encodes and draws `value`. Returns `None` when it does not fit in a QR code.
 pub(crate) fn draw_qr_code(value: &str, design: &QrDesign<'_>) -> Option<QrDrawing> {
     let quiet_zone = if design.quiet_zone > MAX_QUIET_ZONE {
@@ -485,38 +515,18 @@ pub(crate) fn draw_qr_code(value: &str, design: &QrDesign<'_>) -> Option<QrDrawi
             .map(str::to_string)
     };
     let color = readable(design.color).unwrap_or_else(|| DEFAULT_COLOR.to_string());
-    let size = side * UNIT;
+    let extent = side * UNIT;
     let mut svg =
-        format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}">"#);
+        format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {extent} {extent}">"#);
 
-    let fill = if let Some(end) = readable(design.gradient_color) {
-        let (name, element, line) = match design.gradient {
-            QRCodeGradient::Linear => (
-                "linear",
-                "linearGradient",
-                format!(r#"x1="0" y1="0" x2="{size}" y2="{size}""#),
-            ),
-            QRCodeGradient::Radial => (
-                "radial",
-                "radialGradient",
-                format!(r#"cx="{0}" cy="{0}" r="{0}""#, size / 2),
-            ),
-        };
-        let id = format!("lumen-qr-{name}-{}-{}-{size}", &color[1..], &end[1..]);
-
-        let _ = write!(
-            svg,
-            r#"<defs><{element} id="{id}" gradientUnits="userSpaceOnUse" {line}><stop stop-color="{color}"/><stop offset="1" stop-color="{end}"/></{element}></defs>"#
-        );
-
-        format!("url(#{id})")
-    } else {
-        color
+    let fill = match readable(design.gradient_color) {
+        Some(end) => push_gradient(&mut svg, design.gradient, &color, &end, extent),
+        None => color,
     };
 
     let _ = write!(
         svg,
-        r#"<rect fill="{background}" width="{size}" height="{size}"/><path fill="{fill}" d=""#
+        r#"<rect fill="{background}" width="{extent}" height="{extent}"/><path fill="{fill}" d=""#
     );
 
     match design.shape {
