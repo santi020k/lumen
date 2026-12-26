@@ -42,22 +42,17 @@ struct Looks {
 
 impl Render for Looks {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .gap_4()
-            .children(
-                LOOKS
-                    .into_iter()
-                    .zip(&self.states)
-                    .map(|((label, variant), state)| {
-                        Input::new(state)
-                            .aria_label(label)
-                            .field_variant(variant)
-                            .invalid(self.invalid)
-                    }),
-            )
+        div().size_full().flex().flex_col().gap_4().children(
+            LOOKS
+                .into_iter()
+                .zip(&self.states)
+                .map(|((label, variant), state)| {
+                    Input::new(state)
+                        .aria_label(label)
+                        .field_variant(variant)
+                        .invalid(self.invalid)
+                }),
+        )
     }
 }
 
@@ -241,15 +236,13 @@ impl Render for Settings {
                 LumenFormActions::new("actions")
                     .status(self.status.clone())
                     .sticky(true)
-                    .child(
-                        Button::new("save")
-                            .label("Save")
-                            .on_click(cx.listener(|view, _, _, cx| {
-                                view.saves += 1;
-                                view.status = "Saved".into();
-                                cx.notify();
-                            })),
-                    ),
+                    .child(Button::new("save").label("Save").on_click(cx.listener(
+                        |view, _, _, cx| {
+                            view.saves += 1;
+                            view.status = "Saved".into();
+                            cx.notify();
+                        },
+                    ))),
             )
     }
 }
@@ -305,4 +298,133 @@ fn form_layout_follows_the_space_it_has(cx: &mut TestAppContext) {
     })
     .expect("the window is open");
     cx.read(|cx| assert_eq!(view.read(cx).saves, 1));
+}
+
+struct Signup {
+    email: Entity<InputState>,
+    form: LumenFormState,
+    variant: LumenFieldVariant,
+}
+
+impl Signup {
+    fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let email = input_state(window, cx);
+        cx.subscribe(&email, |signup, _, event: &InputEvent, cx| {
+            if matches!(event, InputEvent::Change) && signup.form.edit("email") {
+                cx.notify();
+            }
+        })
+        .detach();
+        Self {
+            email,
+            form: LumenFormState::new(),
+            variant: LumenFieldVariant::Outline,
+        }
+    }
+
+    fn submit(&mut self, cx: &App) -> LumenFormSubmit {
+        let email = self.email.read(cx).value();
+        let mut validation = LumenFormErrors::new();
+        if !email.contains('@') {
+            validation = validation.field("email", "Enter an email address");
+        }
+        self.form.submit(validation)
+    }
+}
+
+impl Render for Signup {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().w(px(400.)).child(
+            LumenTextField::new(
+                "email-field",
+                "Email",
+                Input::new(&self.email).field_variant(self.variant),
+            )
+            .required(true)
+            .hint("We send one message a month.")
+            .error(self.form.field_error("email")),
+        )
+    }
+}
+
+#[gpui_kit::test]
+fn a_text_field_labels_its_input_and_shows_form_errors(cx: &mut TestAppContext) {
+    const HINT: &str = "We send one message a month. Required.";
+
+    let (window, view) = open(cx, |window, cx| cx.new(|cx| Signup::new(window, cx)));
+    cx.update_window(window, |_, window, cx| {
+        window.render_frame(cx);
+        let field = window.find("email-field");
+        assert_eq!(field.role(), Some(Role::Group));
+        assert_eq!(field.description(), Some(HINT));
+        assert_ne!(window.find_by_label("Email").focused(), Some(true));
+
+        // Pressing the label moves focus to the text.
+        window.within("email-field").click("label", cx);
+        window.render_frame(cx);
+        assert_eq!(window.find_by_label("Email").focused(), Some(true));
+        window.input("ada", cx);
+    })
+    .expect("the window is open");
+
+    let outcome = cx.update(|cx| view.update(cx, |signup, cx| signup.submit(cx)));
+    assert_eq!(outcome, LumenFormSubmit::Invalid);
+    cx.update_window(window, |_, window, cx| {
+        window.render_frame(cx);
+        let rest = window.find_by_label("Email").bounds();
+        for (_, variant) in LOOKS {
+            view.update(cx, |signup, cx| {
+                signup.variant = variant;
+                cx.notify();
+            });
+            window.render_frame(cx);
+            assert_eq!(
+                window.find("email-field").description(),
+                Some("Enter an email address. Required."),
+                "the error replaces the hint in every look"
+            );
+        }
+        view.update(cx, |signup, cx| {
+            signup.variant = LumenFieldVariant::Outline;
+            cx.notify();
+        });
+        window.render_frame(cx);
+        assert_eq!(window.find_by_label("Email").bounds(), rest);
+
+        // Editing the field clears its error.
+        window.input("@example.com", cx);
+        window.render_frame(cx);
+        assert_eq!(window.find("email-field").description(), Some(HINT));
+    })
+    .expect("the window is open");
+
+    let submission = cx.update(|cx| {
+        view.update(cx, |signup, cx| match signup.submit(cx) {
+            LumenFormSubmit::Started(submission) => submission,
+            other => panic!("expected a started submit, got {other:?}"),
+        })
+    });
+    cx.update(|cx| {
+        view.update(cx, |signup, cx| {
+            assert!(signup.form.is_pending());
+            assert_eq!(signup.submit(cx), LumenFormSubmit::Busy);
+            let taken = LumenFormErrors::new().field("email", "That address is taken.");
+            assert!(signup.form.finish(submission, taken));
+            cx.notify();
+        });
+    });
+    cx.update_window(window, |_, window, cx| {
+        window.render_frame(cx);
+        assert_eq!(
+            window.find("email-field").description(),
+            Some("That address is taken. Required.")
+        );
+    })
+    .expect("the window is open");
+    cx.read(|cx| {
+        assert_eq!(
+            view.read(cx).email.read(cx).value().as_ref(),
+            "ada@example.com"
+        );
+    });
 }

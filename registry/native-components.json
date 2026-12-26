@@ -1697,7 +1697,8 @@
       "symbols": {
         "reactNative": "LumenErrorSummary",
         "swiftUI": "LumenErrorSummary",
-        "compose": "LumenErrorSummary"
+        "compose": "LumenErrorSummary",
+        "arkUI": "LumenErrorSummary"
       }
     },
     {

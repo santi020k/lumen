@@ -715,8 +715,8 @@ describe('native component tools', () => {
         .map(component => component.id)
     )
 
-    expect(result.data.count).toBe(128)
-    expect(new Set(ids).size).toBe(128)
+    expect(result.data.count).toBe(129)
+    expect(new Set(ids).size).toBe(129)
     expect(ids).toEqual(
       expect.arrayContaining([
         'theme',
@@ -741,6 +741,7 @@ describe('native component tools', () => {
     ['Surface', 'LumenSurface'],
     ['Button', 'LumenButton'],
     ['Text field', 'LumenTextField'],
+    ['error-summary', 'LumenErrorSummary'],
     ['Textarea', 'LumenTextarea'],
     ['Toggle', 'LumenToggle'],
     ['Checkbox', 'LumenCheckbox'],
@@ -1797,7 +1798,7 @@ describe('catalog freshness and diagnostics', () => {
     const result = diagnose()
 
     expect(result.data.status).toBe('healthy')
-    expect(result.data.nativeCoverage.harmonyos).toBe(128)
+    expect(result.data.nativeCoverage.harmonyos).toBe(129)
     expect(Object.keys(result.data.nativeCoverage).sort()).toEqual(['compose', 'harmonyos', 'react-native', 'swiftui'])
     expect(result.data.nativeCoverage.compose).toBe(
       data.nativeComponents.filter(component => component.implementations.compose).length
@@ -1805,7 +1806,7 @@ describe('catalog freshness and diagnostics', () => {
     expect(result.text).toContain(
       `Native coverage — React Native: ${result.data.nativeCoverage['react-native']}, ` +
         `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
-        'ArkUI (pilot): 128'
+        'ArkUI (pilot): 129'
     )
   })
 

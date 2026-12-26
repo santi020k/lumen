@@ -108,6 +108,14 @@ impl Input {
         self
     }
 
+    /// Names the field with the visible `label` of a [`LumenTextField`](super::LumenTextField),
+    /// unless it already has an `aria_label`, and marks it invalid while the field shows an error.
+    pub(super) fn labelled(mut self, label: SharedString, invalid: bool) -> Self {
+        self.aria_label = self.aria_label.or_else(|| non_blank(label));
+        self.invalid = self.invalid || invalid;
+        self
+    }
+
     /// The focus and validation this field shows now.
     pub(super) fn field_state(&self, window: &Window, cx: &App) -> FieldState {
         FieldState {

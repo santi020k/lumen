@@ -396,7 +396,7 @@
     "group": "foundation"
   },
   "Field": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    let mut name = use_signal(String::new);\n    let invalid = name().trim().is_empty();\n\n    rsx! {\n        Field { control_id: \"name\", invalid,\n            Label { r#for: \"name\", \"Name\" }\n            Input { id: \"name\", value: name(), oninput: move |event: FormEvent| name.set(event.value()) }\n            FieldError { message: invalid.then(|| \"Enter your name.\".to_string()) }\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        Field { error: \"Use at least 3 characters.\", hint: \"People see this on your profile.\",\n            label: \"Username\", name: \"username\", required: true,\n            Input { value: \"a\" }\n        }\n    }\n}",
     "group": "foundation"
   },
   "FieldError": {

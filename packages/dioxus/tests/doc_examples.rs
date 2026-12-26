@@ -2368,14 +2368,10 @@ mod examples {
 
         #[component]
         fn Example() -> Element {
-            let mut name = use_signal(String::new);
-            let invalid = name().trim().is_empty();
-
             rsx! {
-                Field { control_id: "name", invalid,
-                    Label { r#for: "name", "Name" }
-                    Input { id: "name", value: name(), oninput: move |event: FormEvent| name.set(event.value()) }
-                    FieldError { message: invalid.then(|| "Enter your name.".to_string()) }
+                Field { error: "Use at least 3 characters.", hint: "People see this on your profile.",
+                    label: "Username", name: "username", required: true,
+                    Input { value: "a" }
                 }
             }
         }

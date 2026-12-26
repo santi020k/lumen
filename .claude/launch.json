@@ -1,0 +1,22 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lumen-web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--dir",
+        "apps/docs",
+        "exec",
+        "astro",
+        "dev",
+        "--ignore-lock",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4515"
+      ],
+      "port": 4515
+    }
+  ]
+}
