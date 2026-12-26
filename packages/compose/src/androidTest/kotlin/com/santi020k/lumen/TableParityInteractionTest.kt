@@ -43,7 +43,7 @@ class TableParityInteractionTest {
         val viewport = rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange))
         val rootWidth = rule.onRoot().fetchSemanticsNode().boundsInRoot.width
         assertTrue(viewport.fetchSemanticsNode().boundsInRoot.width <= rootWidth)
-        viewport.performSemanticsAction(SemanticsActions.ScrollBy) { it(1000f, 0f) }
+        viewport.performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(1000f, 0f)) }
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Status, Ready").assertIsDisplayed()
     }

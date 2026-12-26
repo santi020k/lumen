@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
@@ -79,7 +79,7 @@ class EditingComponentsTest {
                     LumenTextarea(
                         state, "Note", Modifier.testTag("note"), placeholder = "Message",
                         lineLimits = TextFieldLineLimits.MultiLine(2, 4),
-                        inputTransformation = InputTransformation.maxLength(3)
+                        inputTransformation = InputTransformation.maxLengthReject(3)
                     )
                     LumenSearchField(search, clearLabel = "Clear query")
                 }

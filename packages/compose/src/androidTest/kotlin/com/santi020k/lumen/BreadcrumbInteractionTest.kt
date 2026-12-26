@@ -72,7 +72,7 @@ class BreadcrumbInteractionTest {
             }
         } }
         val layouts = mutableListOf<TextLayoutResult>()
-        rule.onNodeWithText("Current location").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        rule.onNodeWithText("Current location").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { assertTrue(it(layouts)) }
         // A clipped single line is laid out at unbounded width, so hasVisualOverflow is always set.
         // The label must keep its ellipsis off and end inside the trail instead.
         assertFalse(layouts.single().isLineEllipsized(0))

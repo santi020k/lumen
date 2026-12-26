@@ -99,7 +99,7 @@ class RemainingComponentsAccessibilityTest {
             composeRule.activity.getSystemService(android.content.ClipboardManager::class.java)
                 .setPrimaryClip(android.content.ClipData.newPlainText("Synthetic code", "١٢٣-٤٥٦"))
         }
-        composeRule.onNodeWithTag("code").performSemanticsAction(SemanticsActions.PasteText) { it() }
+        composeRule.onNodeWithTag("code").performSemanticsAction(SemanticsActions.PasteText)
         composeRule.runOnIdle {
             composeRule.activity.getSystemService(android.content.ClipboardManager::class.java)
                 .setPrimaryClip(android.content.ClipData.newPlainText("", ""))
@@ -162,7 +162,10 @@ class RemainingComponentsAccessibilityTest {
         composeRule.onNodeWithContentDescription("Compare").performSemanticsAction(SemanticsActions.SetProgress) { assertTrue(it(0.75f)) }
         composeRule.runOnIdle { assertEquals(0.75f, value.value); enabled.value = false }
         composeRule.onNodeWithContentDescription("Compare").assertIsNotEnabled()
-        composeRule.onNodeWithContentDescription("Compare").performSemanticsAction(SemanticsActions.SetProgress) { it(0.25f) }
+        composeRule.onNodeWithContentDescription("Compare").performSemanticsAction(SemanticsActions.SetProgress) { setProgress ->
+            // Even if the native slider handles the action, the disabled component must not change.
+            if (setProgress(0.25f)) assertEquals(0.75f, value.value)
+        }
         composeRule.runOnIdle { assertEquals(0.75f, value.value) }
     }
 
@@ -207,7 +210,7 @@ class RemainingComponentsAccessibilityTest {
         composeRule.onNodeWithContentDescription("Compare").performTouchInput { click(Offset(width * 0.75f, height / 2f)) }
         var touched = 0f
         composeRule.runOnIdle { touched = value.value; assertTrue(touched > 0.5f && touched < 1f) }
-        composeRule.onNodeWithContentDescription("Compare").performSemanticsAction(SemanticsActions.RequestFocus) { it() }
+        composeRule.onNodeWithContentDescription("Compare").performSemanticsAction(SemanticsActions.RequestFocus)
         composeRule.onNodeWithContentDescription("Compare").performKeyInput { pressKey(Key.DirectionRight) }
         composeRule.runOnIdle { assertTrue(value.value > touched) }
     }
