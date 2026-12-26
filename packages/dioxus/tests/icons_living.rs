@@ -328,14 +328,31 @@ fn living_takes_precedence_over_icon() {
 #[test]
 fn name_lists_resolve_at_runtime() {
     let html = render(rsx! {
-        Icon { living: LivingIcon::names(["sun", "not-an-icon", "moon"]), state: "1" }
+        Icon { living: LivingIcon::names(["sun", "", "moon"]), state: "1" }
     });
     let svg_nodes = opening_tags(&html, "svg");
-    assert_eq!(svg_nodes.len(), 2);
+    assert_eq!(svg_nodes.len(), 2, "{html}");
     assert_eq!(
         attr(&svg_nodes[1], "class").as_deref(),
         Some("ui-icon__svg lucide-moon")
     );
+    assert_eq!(layers(&html).len(), 2, "{html}");
+    assert_eq!(
+        attr(&spans(&html)[0], "data-ui-living-state").as_deref(),
+        Some("1")
+    );
+
+    // One unknown name rejects the whole list instead of shifting the later states onto other
+    // icons, so the icon renders as if it were not living.
+    let rejected = render(rsx! {
+        Icon {
+            icon: &lucide::SEARCH,
+            living: LivingIcon::names(["sun", "not-an-icon", "moon"]),
+            state: "1",
+        }
+    });
+    let plain = render(rsx! { Icon { icon: &lucide::SEARCH } });
+    assert_eq!(rejected, plain);
 }
 
 #[test]

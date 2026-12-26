@@ -314,7 +314,7 @@ impl LivingIcon {
 
     /// Reads an attribute-style value like `parseLumenLivingIconSource`: a preset name such as
     /// `copy`, or icon names separated by spaces or commas, such as `sun moon`. Returns `None`
-    /// when nothing resolves. Needs the default `icon-names` feature for icon names.
+    /// for an empty list or an unknown name. Icon names require the default `icon-names` feature.
     pub fn parse(value: &str) -> Option<Self> {
         if let Some(preset) = LivingIconPreset::parse(value) {
             return Some(Self::Preset(preset));

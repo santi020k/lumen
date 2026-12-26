@@ -400,6 +400,10 @@ fn a_text_field_labels_its_input_and_shows_form_errors(cx: &mut TestAppContext) 
 
         // Editing the field clears its error.
         window.input("@example.com", cx);
+    })
+    .expect("the window is open");
+    // The input's change event reaches the form once the update that typed it finishes.
+    cx.update_window(window, |_, window, cx| {
         window.render_frame(cx);
         assert_eq!(window.find("email-field").description(), Some(HINT));
     })

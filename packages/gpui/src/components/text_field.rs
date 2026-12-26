@@ -17,8 +17,8 @@ use crate::form::field_description;
 ///
 /// The label names the field and pressing it moves focus to the text. The error replaces the hint,
 /// turns the frame to the danger color in every [`LumenFieldVariant`](super::LumenFieldVariant),
-/// and is announced when it appears. Assistive technology reads the error, hint and required state
-/// as the field group's description.
+/// and is announced when it appears. Assistive technology reads the error or else the hint, then
+/// the required state, as the field group's description.
 ///
 /// ```no_run
 /// # use gpui_kit::Entity;
@@ -96,9 +96,11 @@ impl RenderOnce for LumenTextField {
         let theme = cx.theme();
         let disabled = self.input.disabled;
         let state = self.input.state.clone();
+        // The error replaces the hint for assistive technology too, as it does on screen.
+        let hint = self.hint.filter(|_| self.error.is_none());
         let description = field_description(
             self.error.as_deref(),
-            self.hint.as_deref(),
+            hint.as_deref(),
             self.required.then_some(&*self.required_label),
         );
         let input = self
@@ -149,7 +151,7 @@ impl RenderOnce for LumenTextField {
                     }),
             )
             .child(input)
-            .when_some(self.hint.filter(|_| self.error.is_none()), |field, hint| {
+            .when_some(hint, |field, hint| {
                 field.child(
                     div()
                         .text_xs()
