@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { readDotProject } from './dot-composition.js'
 import { bindLumenDotCursor } from './dot-cursor.js'
 import { DotBatch } from './dot-engine.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
+import { createDotRenderer } from './dot-renderer.js'
 import { bindLumenDots } from './dots.js'
 
 const everywhere = (): boolean => true
@@ -83,6 +85,8 @@ const createContext = () => ({
   measureText: vi.fn(() => ({ fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 2 })),
   rect: vi.fn(),
   roundRect: vi.fn(),
+  save: vi.fn(),
+  restore: vi.fn(),
   setTransform: vi.fn(),
   stroke: vi.fn()
 })
@@ -207,6 +211,26 @@ describe('dot layers', () => {
     Reflect.deleteProperty(Range.prototype, 'getClientRects')
 
     vi.unstubAllGlobals()
+  })
+
+  it('seeks background keyframes with the foreground during reverse playback', () => {
+    const project = readDotProject({
+      scenes: [{ pattern: 'orbit', density: 80, seconds: 4 }],
+      layers: [
+        {
+          pattern: 'galaxy',
+          density: 80,
+          seconds: 4,
+          keyframes: [{ property: 'density', at: 1, value: 400 }]
+        }
+      ],
+      playback: 'reverse'
+    })
+    const render = createDotRenderer(project)
+    const canvas = document.createElement('canvas')
+    const seek = (head: number) => render(canvas, 0, undefined, true, head)
+    expect(render(canvas, 1, undefined, true)).toEqual(seek(0.75))
+    expect(seek(1).length).toBeGreaterThan(seek(0).length + 200)
   })
 
   it('ignores roots it does not know', () => {

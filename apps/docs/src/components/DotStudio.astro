@@ -24,7 +24,8 @@ import {
   Segmented,
   Select,
   Slider,
-  Textarea
+  Textarea,
+  VisuallyHidden
 } from '@santi020k/lumen-astro'
 import {
   type DotProperty,
@@ -37,7 +38,9 @@ import {
 import { interfaceCatalog } from '../data/icon-catalogs'
 import '../styles/studio.css'
 import { maxStudioScenes } from '../lib/dot-studio-scenes'
+import type { StudioHost } from '../lib/studio-document'
 import { presets } from '../lib/studio-presets'
+import StudioLayers from './StudioLayers.astro'
 
 const options = (values: string[]) => values.map(label => ({ label, value: label.toLowerCase() }))
 const title = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).replaceAll('-', ' ')
@@ -59,12 +62,10 @@ const motion: DotProperty[] = ['gravity', 'turbulence', 'friction', 'elasticity'
 const exportSizes = ['1200×630', '1080×1080', '1080×1920', '1920×1080', '2560×1440']
 const formats = ['PNG', 'SVG', 'Animated SVG', 'GIF', 'Video', 'HTML']
 
-interface Props {
-  initialScenes?: string
-}
-const { initialScenes } = Astro.props
+type Props = StudioHost
+const { initialScenes, studioUrl, embedUrl } = Astro.props
 ---
-<div class:list={['studio', { 'studio--embedded': initialScenes }]} data-dot-studio data-initial-scenes={initialScenes} data-catalog={interfaceCatalog.url}>
+<div class:list={['studio', { 'studio--embedded': initialScenes }]} data-dot-studio data-initial-scenes={initialScenes} data-studio-url={studioUrl} data-embed-url={embedUrl} data-catalog={interfaceCatalog.url}>
   <header class="studio-head">
    <div class="studio-title">{!initialScenes && <h1>Dot Studio<span>.</span></h1>}<Button size="sm" variant="outline" data-gallery><Icon name="grid-2x2" decorative size="sm" /> Presets</Button></div>
    <CanvasToolbar class="project-actions" aria-label="Project actions">
@@ -106,7 +107,14 @@ const { initialScenes } = Astro.props
    </div>
    <aside class="studio-controls" aria-label="Inspector">
     <Button data-handle aria-label="Resize preview" variant="ghost"><Icon decorative name="grip-horizontal" /></Button>
-    <div class="studio-row inspector-title"><h2>Inspector</h2><Button variant="ghost" size="sm" data-reset><Icon name="rotate-ccw" size="sm" decorative /> Reset</Button></div>
+    <div class="studio-row inspector-title">
+      <Button size="sm" data-layers aria-haspopup="dialog" aria-controls="studio-layers" variant="outline">
+        <Icon name="layers" size="sm" decorative/> Layers <span data-layer-count>1</span>
+      </Button><Button variant="ghost" size="sm" data-reset><Icon name="rotate-ccw" size="sm" decorative /> Reset</Button></div>
+    <div data-editing-layer hidden>
+      <Button data-return-foreground size="sm" variant="ghost" aria-label="Return to foreground"><Icon decorative name="arrow-left" size="sm"/>Foreground</Button>
+      <span data-layer-name></span>
+    </div>
     <Segmented aria-label="Inspector" name="inspector" value="source" options={options(['Source','Style','Motion'])} visualSize="sm" />
     <div class="inspector-scroll">
      <div data-tab="source">
@@ -140,7 +148,7 @@ const { initialScenes } = Astro.props
       </div>
       <div class="setting" data-options="shape" hidden>
        <Label for="studio-shape">Form</Label>
-       <Select id="studio-shape" value="sphere" options={choices(['sphere','torus','galaxy','helix','terrain','heart','globe','knot','book','palette','phone','code','dashboard','layers',...presets.slice(0,12).map(p=>p.art.pattern??'text')])}/>
+       <Select id="studio-shape" value="sphere" options={choices(['sphere','torus','galaxy','helix','terrain','heart','globe','knot','book','palette','phone','code','dashboard','layers',...presets.filter(p=>!p.sequence&&!p.layers).map(p=>p.art.pattern??'text')])}/>
       </div>
       <div class="setting" data-options="audio" hidden>
        <FileUpload id="studio-audio" accept="audio/*" label="Choose local audio" hint="Up to 12 MB and four minutes" />
@@ -149,6 +157,7 @@ const { initialScenes } = Astro.props
       </div>
       <div class="setting" data-options="signature" hidden>
        <p>Sign directly on the canvas or type a name.</p><Input id="studio-signature" aria-label="Signature text" value="Lumen" maxlength="24"/>
+       <Button data-toggle-signature variant="outline" size="sm" hidden>Preview layers</Button>
        <Button data-clear-signature size="sm" variant="outline">Clear signature</Button>
       </div>
       <div class="setting" data-options="draw" hidden>
@@ -194,7 +203,7 @@ const { initialScenes } = Astro.props
     </AnimationTimeline>
     <div class="timeline-settings">
      <div class="setting"><Label for="studio-loop">Playback</Label><Select id="studio-loop" value="loop" options={choices(['loop','reverse','ping-pong','once'])}/></div>
-     <div class="setting"><div class="studio-row"><Label for="scene-time">Scene length</Label><output for="scene-time"></output></div><Slider id="scene-time" min=".5" max="15" value="3" step=".1"/></div>
+     <div class="setting"><div class="studio-row"><Label for="scene-time"><span data-time-label>Scene length</span></Label><output for="scene-time"></output></div><Slider id="scene-time" min=".5" max="15" value="3" step=".1"/></div>
      <div class="setting" data-multi><h3>Transition</h3><Segmented aria-label="Transition into scene" options={options(['Morph','Fade','Wipe','Zoom'])} name="effect" value="morph" visualSize="sm" /></div>
      <div class="setting" data-multi><div class="studio-row"><Label for="scene-duration">Duration</Label><output for="scene-duration"></output></div><Slider id="scene-duration" min="200" max="1600" step="10" value="800"/></div>
      <div class="studio-tools">
@@ -230,11 +239,18 @@ const { initialScenes } = Astro.props
    </div>
    <Code id="studio-code" code="<DotScene />" variant="block" wrap />
   </div>
+  <StudioLayers />
   <Dialog id="studio-presets" aria-labelledby="preset-title" layout="responsive">
    <div class="studio-row"><h2 id="preset-title">Remix a preset</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative/></Button></div>
+   <p>Layered presets and sequences replace the project. Other presets change the selected layer.</p>
    <PresetGallery>
     <Input type="search" placeholder="Find a preset…" aria-label="Find a preset" />
-    {presets.map((item,index)=><Button data-preset={index} variant="outline"><canvas aria-hidden="true" width="260" height="140"></canvas>{item.name}</Button>)}
+    {presets.map((item,index)=><Button data-preset={index} data-project-preset={item.layers ? item.id : undefined} variant="outline">
+      <canvas aria-hidden="true" width="260" height="140"></canvas>
+      <span>{item.name}</span>
+      {item.layers && <span class="layer-badge"><Icon name="layers" decorative size="sm" />{item.layers.length+1}<VisuallyHidden> layers</VisuallyHidden></span>}
+      {item.sequence && <span class="layer-badge"><Icon name="play" decorative size="sm" />{item.sequence().length}<VisuallyHidden> scenes</VisuallyHidden></span>}
+    </Button>)}
     <p data-no-presets>No matching presets.</p>
    </PresetGallery>
   </Dialog>
@@ -254,7 +270,7 @@ const { initialScenes } = Astro.props
     <div class="studio-row"><h2 id="project-title">Local project</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative /></Button></div>
     <Button data-save><Icon decorative name="save" size="sm"/> Save project</Button>
     <FileUpload id="studio-open" label="Open project" hint="Choose a Dot Studio JSON file" accept=".json,application/json"/>
-    <p>Project files keep your scenes, keyframes and sampled dots. Original media stays on this device.</p>
+    <p>Project files keep all layers, including hidden ones, plus scenes, keyframes and sampled dots. Original media stays on this device.</p>
     <output data-project-status aria-live="polite"></output>
   </Dialog>
   <div data-print-scene hidden></div>
@@ -263,5 +279,6 @@ const { initialScenes } = Astro.props
 <script>
   import { initDotStudio } from '../lib/dot-studio'
 
+  initDotStudio()
   document.addEventListener('astro:page-load', initDotStudio)
 </script>

@@ -285,6 +285,24 @@ accessible name. The editors preserve native input and change events.
 and silent visual formats. Source files stay on your device. A shared URL contains the actual text,
 drawing, color samples and audio levels. For long or sensitive presets use a local project file.
 
+#### Remix a layered scene
+
+Open **Presets** and choose **Cosmic Lumen** to start with lettering over a spiral galaxy and
+a field of stars. **Layers** shows the foreground first and up to three backgrounds in front-to-back
+order. The foreground follows the scene strip. Each background repeats across the sequence.
+
+Select a background and choose **Edit layer** to change its source, style, motion, cycle length
+or keyframes. **Foreground** returns to the selected scene. Use the up and down buttons to move
+a background, or press Space on its handle, move with the arrow keys and press Space again to
+drop it. Escape cancels a move. **Lock** protects a layer from edits. **Hide** leaves it in the
+local project and removes it from previews, links, component code and exports.
+
+The docs site and playground use the same `DotStudio.astro` editor. Its `studioUrl` and `embedUrl`
+props accept paths or absolute HTTP(S) URLs and default to `/dots` and `/dots/embed`. The editor
+reads public presets such as `?preset=cosmic-lumen` and `?mode=text&word=Lumen` only on the
+configured Studio route. An embedded playground can supply `initialScenes` instead. A shared
+`#mode=` fragment takes priority over both. Anyone with the link can read its visible artwork.
+
 ### Dotted lettering and artwork
 
 - `DotTypography text` draws the words in the current typeface and follows the line breaks.

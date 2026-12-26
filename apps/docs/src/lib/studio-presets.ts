@@ -6,7 +6,190 @@ import {
 } from '@santi020k/lumen-core/dot-studio'
 import { readScene, type StudioScene } from './dot-studio-scenes.js'
 
-export const presets: { name: string; art: DotCompositionInput }[] = [
+export interface StudioLayer {
+  id: string
+  name: string
+  scene: StudioScene
+  hidden: boolean
+  locked: boolean
+}
+
+export interface StudioProject {
+  scenes: StudioScene[]
+  /** Topmost background first, as displayed in the inspector. */
+  layers: StudioLayer[]
+}
+
+interface StudioPreset {
+  name: string
+  art: DotCompositionInput
+  id?: string
+  sequence?: () => StudioScene[]
+  layers?: { name: string; art: DotCompositionInput }[]
+}
+
+export const presets: StudioPreset[] = [
+  {
+    id: 'cosmic-lumen',
+    name: 'Cosmic Lumen',
+    art: {
+      pattern: 'text',
+      text: 'Lumen',
+      colors: ['#f7ddff', '#becaff', '#9fffff'],
+      gesture: 'magnet',
+      size: 2.25,
+      density: 2250
+    },
+    layers: [
+      {
+        name: 'Spiral galaxy',
+        art: {
+          pattern: 'galaxy',
+          rotation: 0.26,
+          scale: 1.22,
+          colors: ['#6a72ff', '#f485ff', '#b596ff'],
+          opacity: 0.54,
+          density: 1200
+        }
+      },
+      {
+        name: 'Distant stars',
+        art: { pattern: 'starfield', speed: 0.4, opacity: 0.8, density: 470, size: 1.1, colors: ['#9796ff', '#d2f3ff'] }
+      }
+    ]
+  },
+  {
+    id: 'northern-lights',
+    name: 'Northern Lights',
+    art: {
+      pattern: 'text',
+      text: 'Aurora',
+      font: 'Georgia',
+      weight: 700,
+      colors: ['#faffff', '#b2fff4'],
+      density: 1900,
+      size: 2.1
+    },
+    layers: [
+      {
+        name: 'Fireflies',
+        art: { pattern: 'fireflies', density: 125, size: 1.8, glow: 6, colors: ['#66f7fc', '#eeeaff'] }
+      },
+      {
+        name: 'Polar sky',
+        art: {
+          pattern: 'aurora',
+          amplitude: 1.4,
+          colors: ['#088eff', '#18e6ba', '#7e67ff'],
+          opacity: 0.69,
+          density: 1850,
+          scale: 1.16
+        }
+      }
+    ]
+  },
+  {
+    id: 'neural-core',
+    name: 'Neural Core',
+    art: { pattern: 'sphere', scale: 0.66, density: 1100, colors: ['#7cf8fc', '#f2ecff', '#ab82ff'], rotation: 0.65 },
+    layers: [
+      {
+        name: 'Connections',
+        art: {
+          pattern: 'network',
+          density: 170,
+          size: 3,
+          gesture: 'attract',
+          colors: ['#8deaff', '#6a85ff'],
+          opacity: 0.6
+        }
+      },
+      {
+        name: 'Pulse',
+        art: {
+          pattern: 'breathing',
+          shape: 'ring',
+          density: 480,
+          opacity: 0.54,
+          glow: 2,
+          scale: 1.25,
+          colors: ['#cf6cff', '#4b88ff']
+        }
+      }
+    ]
+  },
+  {
+    id: 'liquid-identity',
+    name: 'Liquid Identity',
+    art: {
+      pattern: 'liquid',
+      text: 'Flow',
+      density: 1850,
+      amplitude: 0.68,
+      size: 2.25,
+      colors: ['#dfffff', '#ffc6e8'],
+      gesture: 'swirl'
+    },
+    layers: [
+      {
+        name: 'Current',
+        art: {
+          pattern: 'wave',
+          opacity: 0.62,
+          amplitude: 0.88,
+          colors: ['#5982ff', '#35f6fb', '#ac69ff'],
+          density: 1430
+        }
+      },
+      {
+        name: 'Undertow',
+        art: {
+          pattern: 'spectrum',
+          amplitude: 1.38,
+          speed: 0.5,
+          opacity: 0.48,
+          colors: ['#4079ff', '#976aff', '#db83ff']
+        }
+      }
+    ]
+  },
+  {
+    id: 'deep-space',
+    name: 'Deep Space',
+    art: { pattern: 'black-hole', size: 2, glow: 3, colors: ['#fd6440', '#fff8ad', '#ff791b'], rotation: 1.05 },
+    layers: [
+      {
+        name: 'Orbital dust',
+        art: { pattern: 'orbit', scale: 1.12, opacity: 0.66, density: 430, colors: ['#ff8877', '#ffc476'] }
+      },
+      {
+        name: 'Starfield',
+        art: { pattern: 'starfield', opacity: 0.8, density: 860, size: 1.1, colors: ['#6e78ff', '#ffffff'] }
+      }
+    ]
+  },
+  {
+    id: 'digital-garden',
+    name: 'Digital Garden',
+    art: {
+      pattern: 'fingerprint',
+      scale: 0.96,
+      density: 1750,
+      size: 1.55,
+      colors: ['#afffcb', '#eaffba', '#65fbc8'],
+      gesture: 'repel'
+    },
+    layers: [
+      {
+        name: 'Lanterns',
+        art: { pattern: 'fireflies', density: 160, size: 2.3, glow: 6, colors: ['#fff762', '#aafa9b'] }
+      },
+      {
+        name: 'Foliage',
+        art: { pattern: 'terrain', opacity: 0.4, speed: 0.5, density: 1200, colors: ['#11a98c', '#4eccc8', '#aad23b'] }
+      }
+    ]
+  },
   { name: 'Aurora', art: { pattern: 'aurora', colors: ['#2ccaff', '#55f4ad', '#bc8aff'], amplitude: 1.35 } },
   {
     name: 'Black hole',
@@ -25,7 +208,12 @@ export const presets: { name: string; art: DotCompositionInput }[] = [
   { name: 'Magnetic letters', art: { pattern: 'magnet', text: 'Lumen', gesture: 'magnet', elasticity: 0.9 } },
   { name: 'Breathing sphere', art: { pattern: 'breathing', shape: 'ring', size: 2.4 } },
   { name: 'Particle fireworks', art: { pattern: 'fireworks', gesture: 'explode', glow: 2 } },
-  { name: 'Lumen in motion', art: { pattern: 'text', text: 'Lumen' } }
+  {
+    id: 'lumen-in-motion',
+    name: 'Lumen in motion',
+    art: { pattern: 'text', text: 'Lumen' },
+    sequence: () => motionScenes()
+  }
 ]
 export const sceneFromArt = (source: DotCompositionInput): StudioScene => {
   const design = normalizeDotComposition(source)
@@ -82,9 +270,23 @@ export const studioArt = (scene: StudioScene): DotComposition => {
     duration: scene.duration / 1000
   })
 }
-export const projectFor = (scenes: StudioScene[]): DotProject => ({
+export const layerFromArt = (id: string, name: string, art: DotCompositionInput): StudioLayer => ({
+  id,
+  name,
+  scene: sceneFromArt(art),
+  hidden: false,
+  locked: false
+})
+export const presetProject = (preset: StudioPreset): StudioProject => ({
+  scenes: preset.sequence?.() ?? [sceneFromArt(preset.art)],
+  layers: (preset.layers ?? []).map((item, index) => layerFromArt(`layer-${index}`, item.name, item.art))
+})
+export const projectFor = (scenes: StudioScene[], layers: readonly StudioLayer[] = []): DotProject => ({
   scenes: scenes.map(studioArt),
-  layers: [],
+  layers: layers
+    .filter(layer => !layer.hidden)
+    .reverse()
+    .map(layer => studioArt(layer.scene)),
   playback: scenes[0]?.playback ?? 'loop'
 })
 export const initialScene = () => sceneFromArt({ pattern: 'spectrum', density: 1800, duration: 0.8 })
