@@ -294,7 +294,9 @@ let mode = Segmented::new("view")
 
 `field_variant` changes how an `Input` draws its frame. `Outline` is the default box, `Filled` is
 tinted with a line along the bottom, `Underline` is only a line, and `Quiet` shows no frame until
-the field is hovered or focused. Every look keeps its focus and `invalid` state visible. Color is
+the field is hovered or focused. `Soft` is a brand tint with rounder corners that deepens under the
+pointer and shows its frame on focus or an error. `Inset` keeps a stronger border and a shade along
+the top edge. Every look keeps its focus and `invalid` state visible. Color is
 the only sign an invalid field gives, so explain the problem in text beside it.
 
 `LumenFieldSet` joins related inputs in one frame. Each label sits above its text inside the frame

@@ -42,7 +42,8 @@
   .ui-input-otp {
     height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
-      var(--ui-density-target-min, 0rem)
+      var(--ui-density-target-min, 0rem),
+      calc(1lh + 0.75rem)
     );
     padding: 0 var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
   }
@@ -246,6 +247,23 @@
   .ui-input-otp:is([aria-invalid="true"], :user-invalid):focus-visible {
     --_ui-field-ring: var(--danger);
     border-color: hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-input-otp:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-input-otp:is([aria-invalid="true"], :user-invalid) {
+      border-style: dashed;
+    }
   }
 }
 
@@ -585,16 +603,6 @@
 }
 
 @layer lumen.components {
-  @media (prefers-contrast: more) {
-    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
-      .ui-input-otp {
-        --_ui-field-frame: initial;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
   @media (prefers-contrast: more), (forced-colors: active) {
     @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
       .ui-input-otp {
@@ -609,6 +617,16 @@
     @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
       .ui-input-otp__segment {
         --_ui-field-rest-edge: initial;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-input-otp {
+        --_ui-field-frame: initial;
       }
     }
   }

@@ -1,0 +1,222 @@
+---
+import {
+  Button,
+  ChoiceList,
+  ErrorSummary,
+  Field,
+  Form,
+  FormActions,
+  FormSection,
+  Grid,
+  Icon,
+  Input,
+  RadioCard,
+  Select,
+  SettingsRow,
+  Switch,
+  Textarea,
+  Typography
+} from '@santi020k/lumen-astro'
+
+const languages = [
+  { label: 'English', value: 'en' },
+  { label: 'Español', value: 'es' },
+  { label: 'Français', value: 'fr' },
+  { label: 'Português', value: 'pt' },
+  { label: 'العربية', value: 'ar' }
+]
+
+const zones = [
+  { label: 'Bogotá (GMT−5)', value: 'America/Bogota' },
+  { label: 'London (GMT+0)', value: 'Europe/London' },
+  { label: 'Madrid (GMT+1)', value: 'Europe/Madrid' },
+  { label: 'New York (GMT−5)', value: 'America/New_York' },
+  { label: 'Tokyo (GMT+9)', value: 'Asia/Tokyo' }
+]
+
+const startPages = [
+  { value: 'overview', label: 'Overview', icon: 'layout-dashboard' },
+  { value: 'projects', label: 'Projects', icon: 'folder' },
+  { value: 'inbox', label: 'Inbox', icon: 'inbox' }
+] as const
+
+const alerts = [
+  { id: 'mentions', label: 'Mentions', description: 'When someone tags you in a comment.', checked: true },
+  { id: 'summary', label: 'Weekly summary', description: 'One email every Monday morning.', checked: true },
+  { id: 'product', label: 'Product news', description: 'New features, about once a month.', checked: false }
+]
+---
+
+<div class="fd-settings">
+  <Form
+    aria-labelledby="fp-settings-title"
+    class="fd-form"
+    data-form-demo="settings"
+    failureMessage="Your changes weren’t saved. Try again."
+    id="fp-settings"
+    enhance={false}
+    method="dialog"
+  >
+    <div class="fd-head">
+      <Typography variant="title"><h3 id="fp-settings-title">Account settings</h3></Typography>
+      <Typography class="fd-soft" variant="body-sm"><p>Changes apply to this preview only.</p></Typography>
+    </div>
+    <ErrorSummary heading="Check these fields" id="fp-settings-errors" />
+
+    <FormSection description="Shown on your comments and shared projects." headingLevel={4} id="fp-settings-profile" title="Profile">
+      <Field controlId="fp-settings-name" label="Display name" name="displayName" required>
+        {(control) => (
+          <Input {...control} autocomplete="nickname" data-error-required="Enter a display name." data-invalid-sample="" maxlength={40} value="Ada" />
+        )}
+      </Field>
+      <Field
+        controlId="fp-settings-username"
+        hint="Lowercase letters, numbers and underscores. Try admin to see a taken name."
+        label="Username"
+        name="username"
+        required
+      >
+        {(control) => (
+          <Input
+            {...control}
+            autocapitalize="none"
+            autocomplete="username"
+            data-error-pattern="Use 3 to 20 lowercase letters, numbers or underscores."
+            data-error-required="Choose a username."
+            data-invalid-sample="Ada Lovelace"
+            pattern="[a-z0-9_]{3,20}"
+            spellcheck="false"
+            value="ada_l"
+          />
+        )}
+      </Field>
+      <Field controlId="fp-settings-bio" hint="Up to 160 characters." label="Bio" name="bio">
+        {(control) => (
+          <Textarea {...control} maxlength={160} rows={3}>Writes about analytical engines and the poetry of numbers.</Textarea>
+        )}
+      </Field>
+    </FormSection>
+
+    <FormSection description="How Atlas looks and opens for you." headingLevel={4} id="fp-settings-preferences" title="Preferences">
+      <Grid class="fd-pair" columns="auto" gap="related">
+        <Field controlId="fp-settings-language" label="Language" name="language" required>
+          {(control) => (
+            <Select {...control} data-error-required="Choose a language." data-invalid-sample="" options={languages} placeholder="Choose a language" value="en" />
+          )}
+        </Field>
+        <Field controlId="fp-settings-zone" label="Time zone" name="zone" required>
+          {(control) => (
+            <Select {...control} data-error-required="Choose a time zone." options={zones} placeholder="Choose a time zone" value="America/Bogota" />
+          )}
+        </Field>
+      </Grid>
+      <ChoiceList class="fd-tiles" legend="Start page">
+        {startPages.map(page => (
+          <RadioCard
+            checked={page.value === 'overview'}
+            id={`fp-settings-start-${page.value}`}
+            label={page.label}
+            name="startPage"
+            value={page.value}
+            variant="tile"
+          >
+            <Icon slot="icon" name={page.icon} decorative />
+          </RadioCard>
+        ))}
+      </ChoiceList>
+    </FormSection>
+
+    <FormSection description="Choose what reaches your inbox." headingLevel={4} id="fp-settings-alerts" title="Notifications">
+      <div class="fd-settings__rows">
+        {alerts.map(alert => (
+          <SettingsRow controlId={`fp-settings-${alert.id}`} description={alert.description} label={alert.label}>
+            <Switch
+              aria-describedby={`fp-settings-${alert.id}-description`}
+              checked={alert.checked}
+              id={`fp-settings-${alert.id}`}
+              name={alert.id}
+              value="on"
+            />
+          </SettingsRow>
+        ))}
+      </div>
+    </FormSection>
+
+    <FormActions class="fd-actions" status="">
+      <Button type="reset" variant="ghost">Discard</Button>
+      <Button type="submit">Save changes</Button>
+    </FormActions>
+  </Form>
+</div>
+
+<script>
+  import { bindDemo, onDemoSubmit, readText, setDemoStatus } from './FormDemoShared'
+
+  // One comparable string per field name. Unchecked switches are absent from FormData, so list every name.
+  const snapshot = (form: HTMLFormElement) => {
+    const values = new FormData(form)
+    const names = new Set(
+      [...form.elements].flatMap(element => ('name' in element && typeof element.name === 'string' && element.name ? [element.name] : []))
+    )
+
+    return new Map([...names].map(name => [name, values.getAll(name).join('\n')]))
+  }
+
+  const countChanges = (before: Map<string, string>, after: Map<string, string>) =>
+    [...after].filter(([name, value]) => before.get(name) !== value).length
+
+  bindDemo('fp-settings', (form, signal) => {
+    let saved = snapshot(form)
+
+    const describe = () => {
+      const changes = countChanges(saved, snapshot(form))
+
+      setDemoStatus(form, changes ? `${changes} unsaved ${changes === 1 ? 'change' : 'changes'}` : '')
+    }
+
+    onDemoSubmit('fp-settings', values => {
+      if (readText(values, 'username') === 'admin') return { username: 'That username is taken. Try another.' }
+
+      const changes = countChanges(saved, snapshot(form))
+
+      saved = snapshot(form)
+      setDemoStatus(
+        form,
+        changes ? `Saved ${changes} ${changes === 1 ? 'change' : 'changes'} on this page only.` : 'Nothing changed, so there was nothing to save.'
+      )
+
+      return undefined
+    }, signal)
+
+    form.addEventListener('input', describe, { signal })
+    form.addEventListener('change', describe, { signal })
+    form.addEventListener('reset', () => {
+      // Discard returns to the sample values, which become the new starting point.
+      window.setTimeout(() => {
+        saved = snapshot(form)
+        setDemoStatus(form, '')
+      })
+    }, { signal })
+  })
+</script>
+
+<style>
+  .fd-settings {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+
+  .fd-settings__rows {
+    display: grid;
+  }
+
+  .fd-settings__rows > :global(* + *) {
+    border-top: 1px solid hsl(var(--line));
+  }
+
+  .fd-settings :global(.fd-tiles [data-slot="choice-list-items"]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: 0.5rem;
+  }
+</style>

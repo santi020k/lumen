@@ -1,0 +1,812 @@
+---
+import {
+  Button,
+  Card,
+  Code,
+  Collapsible,
+  Field,
+  Icon,
+  Link,
+  Segmented,
+  Select,
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTrigger,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
+
+import FormDemoCheckout from './FormDemoCheckout.astro'
+import FormDemoFilters from './FormDemoFilters.astro'
+import FormDemoLogin from './FormDemoLogin.astro'
+import FormDemoSettings from './FormDemoSettings.astro'
+import {
+  formExampleId,
+  formExamples,
+  formPlacements,
+  formPresets,
+  formSchemes,
+  formSnippet,
+  formStates,
+  formVariants
+} from './FormPlaygroundOptions'
+
+interface Props {
+  number: string
+}
+
+const { number } = Astro.props
+const demos = { login: FormDemoLogin, checkout: FormDemoCheckout, settings: FormDemoSettings, filters: FormDemoFilters }
+const initial = { preset: 'default', scheme: 'light', variant: 'theme', placement: 'top' }
+---
+
+<Card as="section" aria-labelledby="forms-title" class="form-playground" data-form-playground id="forms">
+  <div class="fp-intro">
+    <div class="fp-title">
+      <h2 id="forms-title"><span aria-hidden="true">{number}</span>Form playground</h2>
+      <Link aria-label="Forms guide" href="/docs/forms">
+        Guide <Icon decorative name="arrow-up-right" size="sm" />
+      </Link>
+    </div>
+    <p>Try four forms with sample data. Nothing leaves this page.</p>
+  </div>
+
+  <div class="fp-layout">
+    <Collapsible class="fp-options" data-fp-options open>
+      <summary>Preview options</summary>
+      <div class="fp-controls">
+        <Field controlId="fp-preset" label="Theme">
+          {(control) => <Select {...control} data-fp-control="preset" options={[...formPresets]} value={initial.preset} />}
+        </Field>
+        <div class="fp-control">
+          <span class="fp-control__label" id="fp-scheme-label">Mode</span>
+          <Segmented
+            aria-labelledby="fp-scheme-label"
+            class="fp-segmented"
+            data-fp-control="scheme"
+            name="fp-scheme"
+            options={[...formSchemes]}
+            value={initial.scheme}
+          />
+        </div>
+        <Field controlId="fp-variant" label="Field look">
+          {(control) => <Select {...control} data-fp-control="variant" options={[...formVariants]} value={initial.variant} />}
+        </Field>
+        <div class="fp-control">
+          <span class="fp-control__label" id="fp-placement-label">Labels</span>
+          <Segmented
+            aria-labelledby="fp-placement-label"
+            class="fp-segmented"
+            data-fp-control="placement"
+            name="fp-placement"
+            options={[...formPlacements]}
+            value={initial.placement}
+          />
+        </div>
+        <Field controlId="fp-state" label="State">
+          {(control) => <Select {...control} data-fp-control="state" options={[...formStates]} value="normal" />}
+        </Field>
+        <Button class="fp-reset" data-fp-reset variant="outline">
+          <Icon decorative name="rotate-ccw" size="sm" />
+          Reset playground
+        </Button>
+      </div>
+    </Collapsible>
+
+    <Tabs class="fp-examples" data-fp-examples initialValue="login">
+      <TabsList aria-label="Form examples" class="fp-examples__list">
+        {formExamples.map(({ icon, label, short, value }) => (
+          <TabsTrigger aria-label={label} aria-selected={value === 'login'} value={value}>
+            <Icon decorative name={icon} size="sm" />
+            <span class="fp-tab-label">{label}</span>
+            <span aria-hidden="true" class="fp-tab-short">{short}</span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {formExamples.map(({ value }) => {
+        const Demo = demos[value]
+
+        return (
+          <TabsPanel
+            class="fp-preview"
+            data-fp-preview
+            data-lumen-preset={initial.preset}
+            data-lumen-scheme={initial.scheme}
+            data-theme={`lumen-${initial.scheme}`}
+            id={formExampleId(value)}
+            value={value}
+          >
+            <Demo />
+          </TabsPanel>
+        )
+      })}
+    </Tabs>
+  </div>
+
+  <Collapsible class="fp-code">
+    <summary>Copy a field example for Astro</summary>
+    <Code codeLabel="Form appearance example" code={formSnippet(initial)} copy copyLabel="Copy code" data-fp-code variant="block" wrap />
+  </Collapsible>
+
+  <VisuallyHidden aria-live="polite" data-fp-announcer role="status" />
+</Card>
+
+<script>
+  import { normalizeLumenFieldVariant, normalizeLumenLabelPlacement } from '@santi020k/lumen-core'
+
+  import {
+    type FormPreviewState,
+    formExampleId,
+    formSnippet,
+    formStateAnnouncements,
+    readFormExample,
+    readFormPreset,
+    readFormScheme,
+    readFormState
+  } from './FormPlaygroundOptions'
+
+  type Control = HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+
+  interface Look {
+    placement: string
+    preset: string
+    scheme: string
+    variant: string
+  }
+
+  const textTypes = new Set(['date', 'email', 'number', 'password', 'search', 'tel', 'text', 'time', 'url'])
+
+  const isControl = (element: Element): element is Control =>
+    element instanceof HTMLButtonElement ||
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLSelectElement ||
+    element instanceof HTMLTextAreaElement
+
+  const isTextEntry = (element: Control): element is HTMLInputElement | HTMLTextAreaElement =>
+    element instanceof HTMLTextAreaElement || (element instanceof HTMLInputElement && textTypes.has(element.type))
+
+  // Select's trigger and options follow its native select, so only the native control changes.
+  const controlsOf = (form: HTMLFormElement) =>
+    [...form.elements].filter(isControl).filter(element => element.type !== 'hidden' && !element.closest('[data-ui-select-control]'))
+
+  const notify = (control: Control) => {
+    control.dispatchEvent(new Event('input', { bubbles: true }))
+    control.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+
+  const unlock = (form: HTMLFormElement) => {
+    for (const control of controlsOf(form)) {
+      if (control.dataset.fpLocked === 'readonly' && isTextEntry(control)) control.readOnly = false
+      if (control.dataset.fpLocked === 'disabled') control.disabled = false
+
+      delete control.dataset.fpLocked
+    }
+  }
+
+  // Read only applies to text entry. Choices, selects and buttons have no read only mode, so they lock.
+  const lock = (form: HTMLFormElement, mode: 'disabled' | 'readonly') => {
+    for (const control of controlsOf(form)) {
+      if (mode === 'readonly' && isTextEntry(control)) {
+        if (control.readOnly) continue
+
+        control.readOnly = true
+        control.dataset.fpLocked = 'readonly'
+      } else if (!control.disabled) {
+        control.disabled = true
+        control.dataset.fpLocked = 'disabled'
+      }
+    }
+  }
+
+  const clearValues = (form: HTMLFormElement) => {
+    for (const control of controlsOf(form)) {
+      if (control instanceof HTMLButtonElement) continue
+
+      if (control instanceof HTMLSelectElement) {
+        // A select without an empty choice keeps its value, as it would in a real form.
+        if (![...control.options].some(option => option.value === '')) continue
+
+        control.value = ''
+      } else if (control instanceof HTMLInputElement && (control.type === 'checkbox' || control.type === 'radio')) {
+        control.checked = false
+      } else if (control instanceof HTMLInputElement && control.type === 'range') {
+        continue
+      } else {
+        control.value = ''
+      }
+
+      notify(control)
+    }
+  }
+
+  // Writes each data-invalid-sample value, then lets Lumen validate the field as if it lost focus,
+  // so the messages, aria-invalid and clean-up on the next edit are the library's own.
+  const showInvalid = (form: HTMLFormElement) => {
+    const samples = controlsOf(form).filter(control => control.dataset.invalidSample !== undefined)
+
+    for (const control of samples) {
+      if (control instanceof HTMLInputElement && control.type === 'checkbox') control.checked = false
+      else control.value = control.dataset.invalidSample ?? ''
+
+      notify(control)
+    }
+
+    for (const control of samples) control.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+  }
+
+  const clearStatus = (form: HTMLFormElement) => {
+    const status = form.querySelector('[data-slot="form-actions-status"]')
+
+    if (status?.textContent) status.textContent = ''
+  }
+
+  const initFormPlayground = () => {
+    const root = document.querySelector<HTMLElement>('[data-form-playground]:not([data-fp-ready])')
+
+    if (!root) return
+
+    root.dataset.fpReady = 'true'
+
+    const lifetime = new AbortController()
+    const { signal } = lifetime
+
+    document.addEventListener('astro:before-swap', () => {
+      lifetime.abort()
+    }, { once: true })
+
+    const options = root.querySelector<HTMLDetailsElement>('[data-fp-options]')
+    const narrow = window.matchMedia('(width < 62rem)')
+    const fitControls = () => {
+      if (options && !options.contains(document.activeElement)) options.open = !narrow.matches
+    }
+
+    fitControls()
+    narrow.addEventListener('change', fitControls, { signal })
+
+    const forms = [...root.querySelectorAll<HTMLFormElement>('form[data-form-demo]')]
+    const previews = [...root.querySelectorAll<HTMLElement>('[data-fp-preview]')]
+    const announcer = root.querySelector<HTMLElement>('[data-fp-announcer]')
+    const tabs = root.querySelector<HTMLElement>('[data-fp-examples]')
+    const code = root.querySelector<HTMLElement>('[data-fp-code] code, code[data-fp-code]')
+    const select = (name: string) => root.querySelector<HTMLSelectElement>(`select[data-fp-control="${name}"]`)
+    const radios = (name: string) => [...root.querySelectorAll<HTMLInputElement>(`[data-fp-control="${name}"] input`)]
+
+    const announce = (text: string) => {
+      if (!announcer) return
+
+      // Clearing first lets a repeated message be read again.
+      announcer.textContent = ''
+      window.setTimeout(() => {
+        announcer.textContent = text
+      }, 60)
+    }
+
+    const readLook = (): Look => ({
+      placement: radios('placement').find(input => input.checked)?.value ?? 'top',
+      preset: readFormPreset(select('preset')?.value) ?? 'default',
+      scheme: readFormScheme(radios('scheme').find(input => input.checked)?.value),
+      variant: select('variant')?.value ?? 'theme'
+    })
+
+    const applyLook = () => {
+      const look = readLook()
+
+      for (const preview of previews) {
+        preview.dataset.theme = `lumen-${look.scheme}`
+        preview.dataset.lumenScheme = look.scheme
+        preview.dataset.lumenPreset = look.preset
+      }
+
+      // The same attributes Form writes for fieldVariant and labelPlacement.
+      const variant = normalizeLumenFieldVariant(look.variant)
+      const placement = normalizeLumenLabelPlacement(look.placement) ?? 'top'
+
+      for (const form of forms) {
+        if (variant) form.dataset.uiFieldVariant = variant
+        else delete form.dataset.uiFieldVariant
+
+        form.dataset.uiLabelPlacement = placement
+      }
+
+      const snippet = formSnippet(look, tabs?.dataset.value ?? readFormExample(location.hash))
+
+      if (code && code.textContent !== snippet) code.textContent = snippet
+    }
+
+    const applyState = (state: FormPreviewState) => {
+      root.dataset.fpState = state
+
+      for (const form of forms) {
+        unlock(form)
+        form.reset()
+      }
+
+      for (const form of forms) {
+        if (state === 'empty') clearValues(form)
+        if (state === 'invalid') showInvalid(form)
+        if (state === 'disabled' || state === 'readonly') lock(form, state)
+
+        clearStatus(form)
+      }
+    }
+
+    // The site's own theme is the starting point, so the preview first matches the page around it.
+    const siteLook = (): Look => {
+      const { lumenPreset, theme = '' } = document.documentElement.dataset
+
+      return {
+        placement: 'top',
+        preset: readFormPreset(lumenPreset) ?? 'default',
+        scheme: theme.endsWith('dark') ? 'dark' : 'light',
+        variant: 'theme'
+      }
+    }
+
+    const setSelect = (control: HTMLSelectElement | null, value: string) => {
+      if (!control || control.value === value) return
+
+      control.value = value
+      // Lumen's Select redraws its trigger from the native change event.
+      control.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+
+    let syncing = false
+
+    const setControls = (look: Look, state: FormPreviewState) => {
+      syncing = true
+
+      setSelect(select('preset'), look.preset)
+      setSelect(select('variant'), look.variant)
+      setSelect(select('state'), state)
+
+      for (const input of radios('scheme')) input.checked = input.value === look.scheme
+      for (const input of radios('placement')) input.checked = input.value === look.placement
+
+      syncing = false
+    }
+
+    root.addEventListener('change', event => {
+      const control = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-fp-control]') : null
+
+      if (syncing || !control) return
+
+      if (control.dataset.fpControl === 'state') {
+        const state = readFormState(select('state')?.value)
+
+        applyState(state)
+        announce(formStateAnnouncements[state])
+      } else {
+        applyLook()
+      }
+    }, { signal })
+
+    root.querySelector('[data-fp-reset]')?.addEventListener('click', () => {
+      setControls(siteLook(), 'normal')
+      applyLook()
+      applyState('normal')
+      announce('Playground reset.')
+    }, { signal })
+
+    /* Examples and their deep links */
+
+    const triggers = [...(tabs?.querySelectorAll<HTMLElement>(':scope > [role="tablist"] > [role="tab"]') ?? [])]
+
+    const showExample = () => {
+      const value = readFormExample(location.hash)
+
+      if (!tabs || !value) return
+
+      // Lumen loads the tabs runtime on demand, sometimes after this script.
+      if (tabs.dataset.uiBound !== 'true') {
+        tabs.dataset.initialValue = value
+
+        return
+      }
+
+      if (tabs.dataset.value !== value) triggers.find(trigger => trigger.dataset.value === value)?.click()
+    }
+
+    // Only a choice made in the tab list updates the address. Binding and deep links don't.
+    // Safari doesn't focus a clicked button, so track the press instead of the focus.
+    let chosen = false
+    const tablist = tabs?.querySelector(':scope > [role="tablist"]')
+    const choose = () => {
+      chosen = true
+    }
+
+    tablist?.addEventListener('pointerdown', choose, { signal })
+    tablist?.addEventListener('keydown', choose, { signal })
+
+    tabs?.addEventListener('ui:tabs-change', event => {
+      const value = tabs.dataset.value
+
+      if (event.target !== tabs || !value) return
+
+      applyLook()
+      if (!chosen) return
+
+      chosen = false
+
+      const hash = `#${formExampleId(value)}`
+
+      if (location.hash !== hash) history.replaceState(history.state, '', hash)
+    }, { signal })
+
+    window.addEventListener('hashchange', showExample, { signal })
+
+    setControls(siteLook(), 'normal')
+    applyLook()
+    showExample()
+  }
+
+  initFormPlayground()
+  document.addEventListener('astro:page-load', initFormPlayground)
+</script>
+
+<style>
+  :global(.form-playground.ui-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-width: 0;
+    gap: 1.4rem;
+    padding: clamp(1.125rem, 2.1vw, 1.875rem);
+    border-radius: 1.5rem;
+    background-color: hsl(var(--surface));
+    box-shadow: 0 0.25rem 1rem hsl(var(--ink) / 0.025);
+    scroll-margin-top: calc(var(--playground-top, 6rem) + 15rem);
+  }
+
+  /* Intro, matching the other playground panels */
+  .fp-title,
+  .fp-title h2,
+  .fp-title :global(a) {
+    display: flex;
+    align-items: center;
+  }
+
+  .fp-title {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .fp-title h2 {
+    gap: 0.65rem;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 740;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+  }
+
+  .fp-title h2 span {
+    padding: 0.4rem 0.5rem;
+    border-radius: 0.55rem;
+    background: hsl(var(--brand) / 0.09);
+    color: hsl(var(--brand));
+    font-size: 0.75rem;
+    font-weight: 680;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fp-title :global(a) {
+    gap: 0.2rem;
+    min-height: 2rem;
+    font-size: 0.8125rem;
+  }
+
+  .fp-intro p {
+    max-width: 44rem;
+    margin-top: 0.5rem;
+    color: hsl(var(--ink-soft));
+    font-size: 0.925rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  /* Controls beside the stage on wide screens, above it otherwise */
+  .fp-layout {
+    container: fp-layout / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  :global(.form-playground .fp-options) {
+    --ui-disclosure-inset: 1rem;
+    min-width: 0;
+    overflow: visible;
+    background: hsl(var(--surface-muted));
+    border-color: transparent;
+  }
+
+  :global(.form-playground .fp-options[open] > summary) {
+    margin-block-end: 0.25rem;
+  }
+
+  .fp-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .fp-control {
+    display: grid;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  .fp-control__label {
+    color: hsl(var(--ink));
+    font-size: var(--ui-text-label);
+    font-weight: 600;
+    line-height: var(--ui-text-label-leading);
+  }
+
+  :global(.form-playground .fp-segmented) {
+    display: flex;
+    width: 100%;
+  }
+
+  :global(.form-playground .fp-segmented .ui-segmented__option) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  :global(.form-playground .fp-segmented .ui-segmented__label) {
+    padding-inline: 0.375rem;
+  }
+
+  :global(.form-playground .fp-reset) {
+    width: 100%;
+  }
+
+  /* Example switch */
+  :global(.form-playground .fp-examples) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+    min-width: 0;
+  }
+
+  :global(.form-playground .fp-examples__list) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  :global(.form-playground .fp-examples__list > [role="tab"]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: 0.375rem;
+  }
+
+  .fp-tab-short {
+    display: none;
+  }
+
+  @media (scripting: enabled) {
+    :global(.form-playground .fp-examples:not([data-ui-bound]) > [role="tabpanel"]:not([data-value="login"])) {
+      display: none;
+    }
+  }
+
+  /* Each preview is its own theme scope, so the chosen preset and mode never touch the docs around it. */
+  :global(.form-playground .fp-preview) {
+    container: fp-preview / inline-size;
+    min-width: 0;
+    padding: clamp(1rem, 3.5vw, 2rem);
+    border: 1px solid hsl(var(--line));
+    border-radius: calc(var(--ui-radius-lg) + 0.25rem);
+    background: hsl(var(--canvas));
+    color: hsl(var(--ink));
+    font-family: var(--ui-font);
+  }
+
+  :global(.form-playground .fp-preview:focus-visible) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 2px;
+  }
+
+  /* Styles shared by the four examples */
+  :global(.form-playground .fp-preview .fd-form) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-group, 1.25rem);
+    min-width: 0;
+  }
+
+  :global(.form-playground .fp-preview .fd-head) {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  :global(.form-playground .fp-preview .fd-soft) {
+    color: hsl(var(--ink-soft));
+  }
+
+  :global(.form-playground .fp-preview .fd-note) {
+    color: hsl(var(--ink-muted));
+  }
+
+  :global(.form-playground .fp-preview .fd-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  :global(.form-playground .fp-preview .fd-check) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  :global(.form-playground .fp-preview .fd-pair) {
+    --ui-grid-min: 10rem;
+  }
+
+  /* Side labels need the full row, so paired fields stack. */
+  :global(.form-playground .fp-preview [data-ui-label-placement="start"] .fd-pair) {
+    --ui-grid-min: 100%;
+  }
+
+  :global(.form-playground .fp-preview [data-slot="form-actions-status"]:empty) {
+    margin: 0;
+  }
+
+  /* Code */
+  :global(.form-playground .fp-code) {
+    --ui-disclosure-inset: 0px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid hsl(var(--line));
+    border-radius: 0;
+    background: transparent;
+    font-size: 0.875rem;
+  }
+
+  :global(.form-playground .fp-code > summary) {
+    padding-block: 1rem 0.75rem;
+  }
+
+  :global(.form-playground .fp-code code) {
+    font-size: 0.8125rem;
+  }
+
+  :global(.form-playground .fp-code pre) {
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 62rem) {
+    .fp-layout {
+      grid-template-columns: 17.5rem minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 62rem) and (min-height: 46rem) {
+    :global(.form-playground .fp-options) {
+      position: sticky;
+      top: calc(var(--playground-top, 6rem) + 5.5rem);
+    }
+  }
+
+  @media (min-width: 40rem) and (max-width: 61.99rem) {
+    .fp-controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: end;
+    }
+
+  }
+
+  @media (max-width: 38rem) {
+    :global(.form-playground.ui-card) {
+      gap: 1rem;
+      padding: min(1rem, 4.25vw);
+      border-radius: 1.125rem;
+    }
+
+    .fp-title :global(a) {
+      min-height: 2.5rem;
+    }
+
+    :global(.form-playground .fp-examples__list > [role="tab"]) {
+      flex-direction: column;
+      gap: 0.25rem;
+      padding-block: 0.5rem;
+      font-size: clamp(0.6875rem, 3.2vw, 0.8125rem);
+    }
+
+    :global(.form-playground .fp-preview) {
+      padding: min(0.875rem, 3.75vw);
+    }
+
+    .fp-tab-short {
+      display: inline;
+    }
+
+    .fp-tab-label {
+      display: none;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    :global(.form-playground .fp-examples__list) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    :global(.form-playground .fp-segmented) {
+      flex-wrap: wrap;
+    }
+
+    :global(.form-playground .fp-segmented .ui-segmented__option) {
+      flex-basis: 3.75rem;
+    }
+  }
+
+  @container fp-layout (max-width: 15rem) {
+    :global(.form-playground .fp-options) {
+      --ui-disclosure-inset: 0.375rem;
+    }
+
+    :global(.form-playground .fp-examples__list) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :global(.form-playground .fp-examples__list > [role="tab"]) {
+      flex-direction: row;
+      min-height: 2rem;
+    }
+
+    :global(.form-playground .fp-segmented) {
+      flex-direction: column;
+    }
+
+    :global(.form-playground .fp-segmented .ui-segmented__option) {
+      flex: 1 1 auto;
+    }
+
+    :global(.form-playground .fp-preview),
+    :global(.form-playground .fp-options) {
+      overflow-wrap: anywhere;
+    }
+
+    :global(.form-playground .ui-button) {
+      max-width: 100%;
+      height: auto;
+      white-space: normal;
+    }
+  }
+
+  @media (scripting: none) {
+    :global(.form-playground .fp-options),
+    :global(.form-playground .fp-examples__list),
+    :global(.form-playground .fp-code) {
+      display: none;
+    }
+
+    .fp-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    .fp-intro,
+    :global(.form-playground .fp-options),
+    :global(.form-playground .fp-examples__list),
+    :global(.form-playground .fp-code) {
+      display: none;
+    }
+  }
+</style>

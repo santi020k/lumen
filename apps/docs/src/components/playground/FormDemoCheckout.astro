@@ -1,0 +1,337 @@
+---
+import {
+  Button,
+  Card,
+  ChoiceList,
+  DescriptionDetail,
+  DescriptionItem,
+  Descriptions,
+  DescriptionTerm,
+  ErrorSummary,
+  Field,
+  Form,
+  FormActions,
+  FormSection,
+  Grid,
+  Icon,
+  Input,
+  RadioCard,
+  Select,
+  Typography
+} from '@santi020k/lumen-astro'
+
+const countries = [
+  { label: 'Canada', value: 'CA' },
+  { label: 'Colombia', value: 'CO' },
+  { label: 'Germany', value: 'DE' },
+  { label: 'Japan', value: 'JP' },
+  { label: 'Spain', value: 'ES' },
+  { label: 'United Kingdom', value: 'GB' },
+  { label: 'United States', value: 'US' }
+]
+
+// Prices in cents keep the totals exact. The script reads the same numbers from data attributes.
+const items = [
+  { name: 'Lumen poster, A2', price: 2400 },
+  { name: 'Sticker sheet', price: 600 }
+]
+const subtotal = items.reduce((sum, item) => sum + item.price, 0)
+const deliveries = [
+  { value: 'standard', label: 'Standard', description: 'Free. Arrives in 3 to 5 days.', price: 0 },
+  { value: 'express', label: 'Express', description: '$12.00. Arrives tomorrow.', price: 1200 }
+]
+const money = (cents: number) =>
+  new Intl.NumberFormat('en-US', { currency: 'USD', style: 'currency' }).format(cents / 100)
+---
+
+<div class="fd-checkout">
+  <Form
+    aria-labelledby="fp-checkout-title"
+    class="fd-form"
+    data-form-demo="checkout"
+    data-subtotal={subtotal}
+    failureMessage="The order didn’t go through. Try again."
+    id="fp-checkout"
+    enhance={false}
+    method="dialog"
+  >
+    <div class="fd-head">
+      <Typography variant="title"><h3 id="fp-checkout-title">Checkout</h3></Typography>
+      <Typography class="fd-soft" variant="body-sm"><p>Use the sample card. No payment is taken.</p></Typography>
+    </div>
+    <ErrorSummary heading="Check these fields" id="fp-checkout-errors" />
+
+    <div class="fd-checkout__layout">
+      <div class="fd-checkout__main">
+        <FormSection headingLevel={4} id="fp-checkout-contact" title="Contact">
+          <Field controlId="fp-checkout-email" label="Email" name="email" required hint="We send the receipt here.">
+            {(control) => (
+              <Input
+                {...control}
+                autocomplete="email"
+                data-error-required="Enter your email."
+                data-error-type="Enter an email like name@example.com."
+                data-invalid-sample="grace@"
+                inputmode="email"
+                spellcheck="false"
+                type="email"
+                value="grace@example.com"
+              />
+            )}
+          </Field>
+        </FormSection>
+
+        <FormSection headingLevel={4} id="fp-checkout-shipping" title="Shipping">
+          <Field controlId="fp-checkout-name" label="Full name" name="name" required>
+            {(control) => (
+              <Input {...control} autocomplete="shipping name" data-error-required="Enter the name for delivery." data-invalid-sample="" value="Grace Hopper" />
+            )}
+          </Field>
+          <Field controlId="fp-checkout-address" label="Address" name="address" required>
+            {(control) => (
+              <Input
+                {...control}
+                autocomplete="shipping address-line1"
+                data-error-required="Enter a street address."
+                data-invalid-sample=""
+                value="Av. 7 # 71-21"
+              />
+            )}
+          </Field>
+          <Grid class="fd-pair" columns="auto" gap="related">
+            <Field controlId="fp-checkout-city" label="City" name="city" required>
+              {(control) => (
+                <Input {...control} autocomplete="shipping address-level2" data-error-required="Enter a city." value="Bogotá" />
+              )}
+            </Field>
+            <Field controlId="fp-checkout-postal" label="Postal code" name="postal" required>
+              {(control) => (
+                <Input
+                  {...control}
+                  autocomplete="shipping postal-code"
+                  data-error-pattern="Use 3 to 10 letters or numbers."
+                  data-error-required="Enter a postal code."
+                  data-invalid-sample="!"
+                  pattern="[A-Za-z0-9 \-]{3,10}"
+                  value="110231"
+                />
+              )}
+            </Field>
+          </Grid>
+          <Field controlId="fp-checkout-country" label="Country" name="country" required>
+            {(control) => (
+              <Select
+                {...control}
+                autocomplete="shipping country"
+                data-error-required="Choose a country."
+                data-invalid-sample=""
+                options={countries}
+                placeholder="Choose a country"
+                value="CO"
+              />
+            )}
+          </Field>
+        </FormSection>
+
+        <FormSection headingLevel={4} id="fp-checkout-delivery" title="Delivery">
+          <ChoiceList aria-label="Delivery speed" class="fd-choices">
+            {deliveries.map(delivery => (
+              <RadioCard
+                checked={delivery.value === 'standard'}
+                data-price={delivery.price}
+                description={delivery.description}
+                id={`fp-checkout-delivery-${delivery.value}`}
+                label={delivery.label}
+                name="delivery"
+                required
+                value={delivery.value}
+              >
+                <Icon slot="icon" name={delivery.value === 'express' ? 'zap' : 'truck'} decorative />
+              </RadioCard>
+            ))}
+          </ChoiceList>
+        </FormSection>
+
+        <FormSection headingLevel={4} id="fp-checkout-payment" title="Payment">
+          <Field
+            controlId="fp-checkout-card"
+            hint="Any test number works. 4000 0000 0000 0002 shows a decline."
+            label="Card number"
+            name="card"
+            required
+          >
+            {(control) => (
+              <Input
+                {...control}
+                autocomplete="cc-number"
+                data-error-pattern="Enter 12 to 19 digits."
+                data-error-required="Enter a card number."
+                data-invalid-sample="4242"
+                inputmode="numeric"
+                pattern="(?:[0-9] ?){11,18}[0-9]"
+                spellcheck="false"
+                value="4242 4242 4242 4242"
+              />
+            )}
+          </Field>
+          <Grid class="fd-pair" columns="auto" gap="related">
+            <Field controlId="fp-checkout-expiry" label="Expiry" name="expiry" required hint="MM/YY">
+              {(control) => (
+                <Input
+                  {...control}
+                  autocomplete="cc-exp"
+                  data-error-pattern="Use MM/YY, like 08/29."
+                  data-error-required="Enter the expiry date."
+                  data-invalid-sample="13/2"
+                  inputmode="numeric"
+                  pattern="(0[1-9]|1[0-2])/[0-9]{2}"
+                  value="08/29"
+                />
+              )}
+            </Field>
+            <Field controlId="fp-checkout-cvc" label="Security code" name="cvc" required hint="3 or 4 digits">
+              {(control) => (
+                <Input
+                  {...control}
+                  autocomplete="cc-csc"
+                  data-error-pattern="Enter 3 or 4 digits."
+                  data-error-required="Enter the security code."
+                  data-invalid-sample=""
+                  inputmode="numeric"
+                  pattern="[0-9]{3,4}"
+                  value="123"
+                />
+              )}
+            </Field>
+          </Grid>
+        </FormSection>
+      </div>
+
+      <Card as="section" aria-labelledby="fp-checkout-summary" class="fd-checkout__summary" variant="muted">
+        <Typography variant="title-sm"><h4 id="fp-checkout-summary">Order summary</h4></Typography>
+        <Descriptions class="fd-checkout__lines">
+          {items.map(item => (
+            <DescriptionItem>
+              <DescriptionTerm>{item.name}</DescriptionTerm>
+              <DescriptionDetail>{money(item.price)}</DescriptionDetail>
+            </DescriptionItem>
+          ))}
+          <DescriptionItem>
+            <DescriptionTerm>Delivery</DescriptionTerm>
+            <DescriptionDetail data-checkout-delivery>Free</DescriptionDetail>
+          </DescriptionItem>
+          <DescriptionItem class="fd-checkout__total">
+            <DescriptionTerm>Total</DescriptionTerm>
+            <DescriptionDetail data-checkout-total>{money(subtotal)}</DescriptionDetail>
+          </DescriptionItem>
+        </Descriptions>
+        <FormActions class="fd-actions" status="">
+          <Button class="fd-wide" type="submit">
+            <Icon name="lock" size="sm" decorative />
+            <span data-checkout-pay>Pay {money(subtotal)}</span>
+          </Button>
+        </FormActions>
+        <Typography class="fd-note" variant="caption"><p>No card is charged and nothing is saved.</p></Typography>
+      </Card>
+    </div>
+  </Form>
+</div>
+
+<script>
+  import { bindDemo, onDemoSubmit, readText, setDemoStatus } from './FormDemoShared'
+
+  const money = (cents: number) => new Intl.NumberFormat('en-US', { currency: 'USD', style: 'currency' }).format(cents / 100)
+
+  bindDemo('fp-checkout', (form, signal) => {
+    const subtotal = Number(form.dataset.subtotal ?? 0)
+
+    const delivery = () => form.querySelector<HTMLInputElement>('input[name="delivery"]:checked')
+
+    const render = () => {
+      const choice = delivery()
+      const shipping = Number(choice?.dataset.price ?? 0)
+      const total = money(subtotal + shipping)
+      const deliveryText = form.querySelector('[data-checkout-delivery]')
+      const totalText = form.querySelector('[data-checkout-total]')
+      const pay = form.querySelector('[data-checkout-pay]')
+
+      if (deliveryText) deliveryText.textContent = !choice ? 'Choose a speed' : shipping ? money(shipping) : 'Free'
+      if (totalText) totalText.textContent = total
+      if (pay) pay.textContent = `Pay ${total}`
+    }
+
+    onDemoSubmit('fp-checkout', values => {
+      // Stands in for a payment provider. Only this test number is declined.
+      if (readText(values, 'card').replaceAll(' ', '') === '4000000000000002') {
+        return { card: 'This card was declined. Try 4242 4242 4242 4242.' }
+      }
+
+      const choice = delivery()
+      const speed = choice?.value === 'express' ? 'Express' : 'Standard'
+      const total = money(subtotal + Number(choice?.dataset.price ?? 0))
+
+      setDemoStatus(form, `Order placed. ${total} with ${speed} delivery. No card was charged.`)
+
+      return undefined
+    }, signal)
+
+    form.addEventListener('change', render, { signal })
+    form.addEventListener('reset', () => {
+      setDemoStatus(form, '')
+      // Reset restores the checked defaults after its event, so read them on the next task.
+      window.setTimeout(render)
+    }, { signal })
+
+    render()
+  })
+</script>
+
+<style>
+  .fd-checkout__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ui-space-group, 1.5rem);
+    align-items: start;
+  }
+
+  .fd-checkout__main {
+    min-width: 0;
+  }
+
+  .fd-checkout :global(.fd-checkout__summary) {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .fd-checkout :global(.fd-checkout__total) {
+    border-top: 1px solid hsl(var(--line));
+    padding-top: 0.75rem;
+    color: hsl(var(--ink));
+    font-weight: 650;
+  }
+
+  .fd-checkout :global(.fd-checkout__lines dd) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fd-checkout :global(.fd-actions) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fd-checkout :global(.fd-wide) {
+    width: 100%;
+  }
+
+  @container fp-preview (min-width: 46rem) {
+    .fd-checkout__layout {
+      grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr);
+    }
+
+    .fd-checkout :global(.fd-checkout__summary) {
+      position: sticky;
+      top: calc(var(--playground-top, 6rem) + 5.5rem);
+    }
+  }
+</style>

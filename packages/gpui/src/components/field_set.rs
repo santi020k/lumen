@@ -175,8 +175,9 @@ impl LumenFieldSet {
         self
     }
 
-    /// The look of the frame. [`LumenFieldVariant::Filled`] tints it, and every other look keeps the
-    /// plain surface, because the fields need the frame to read as one.
+    /// The look of the frame. [`LumenFieldVariant::Filled`], [`LumenFieldVariant::Soft`] and
+    /// [`LumenFieldVariant::Inset`] tint it, and every other look keeps the plain surface. The
+    /// frame keeps its border in every look, because the fields need it to read as one.
     #[must_use]
     pub const fn field_variant(mut self, variant: LumenFieldVariant) -> Self {
         self.variant = variant;
@@ -208,11 +209,7 @@ impl RenderOnce for LumenFieldSet {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
         let colors = FieldColors::from(theme);
-        let background = if self.variant == LumenFieldVariant::Filled {
-            colors.fill
-        } else {
-            theme.popover
-        };
+        let background = self.variant.set_fill(&colors, theme.popover);
         let name = self.legend.clone().or(self.aria_label);
         let mut cells = Vec::with_capacity(self.fields.len());
         for (index, field) in self.fields.into_iter().enumerate() {

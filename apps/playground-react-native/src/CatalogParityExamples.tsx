@@ -139,7 +139,7 @@ export const catalogParityExamples = [
     Component: FormSectionParityExample,
     name: 'Form section',
     slug: 'form-section',
-    description: 'Titled fields with four looks and three label positions.'
+    description: 'Titled fields with six looks and three label positions.'
   },
   {
     Component: FormActionsParityExample,

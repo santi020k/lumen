@@ -53,8 +53,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** How framed fields draw: a box, a tint with a bottom line, only a bottom line, or no edge at rest. */
-enum class LumenFieldVariant { Outline, Filled, Underline, Quiet }
+/**
+ * How framed fields draw: a box, a tint with a bottom line, only a bottom line, or no edge at rest.
+ * [Soft] is a brand tint with rounder corners and no edge until focus or an error; [Inset] keeps the
+ * box and sinks the field into the surface with an inner shadow.
+ */
+enum class LumenFieldVariant { Outline, Filled, Underline, Quiet, Soft, Inset }
 
 /** Where a field's label sits: above the control, at the top inside its frame, or in a leading column. */
 enum class LumenLabelPlacement { Top, Inside, Start }
@@ -120,7 +124,7 @@ fun LumenFieldSet(
     val look = LocalLumenFieldLook.current
     LumenJoinedFrame(
         legend = legend,
-        fill = if (look.variant == LumenFieldVariant.Filled) lumenFieldFillColor(colors) else colors.surface,
+        fill = lumenFieldSetFill(colors, look.variant),
         divider = lumenFieldEdgeColor(colors),
         cells = true,
         modifier = modifier

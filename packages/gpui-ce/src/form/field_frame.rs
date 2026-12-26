@@ -1,6 +1,8 @@
 //! How an [`Input`](super::Input) draws its frame in each [`LumenFieldVariant`].
 
-use gpui::{Hsla, Pixels, px, transparent_black};
+use gpui::{
+    ColorExt as _, Hsla, Pixels, Rgba, black, hsla_to_rgba, px, rgb_to_hsla, transparent_black,
+};
 
 use crate::theme::LumenColors;
 
@@ -31,6 +33,24 @@ pub enum LumenFieldVariant {
     Underline,
     /// No frame until the field is hovered, focused or invalid.
     Quiet,
+    /// Brand-tinted fill with rounder corners and no frame until the field is focused or invalid.
+    /// The tint deepens under the pointer.
+    Soft,
+    /// Bordered box set into the surface by a shade along its top edge.
+    Inset,
+}
+
+/// Mixes `amount` of `a` into `b` in sRGB, like CSS `color-mix`.
+fn mix(a: Hsla, b: Hsla, amount: f32) -> Hsla {
+    let (a, b) = (hsla_to_rgba(a), hsla_to_rgba(b));
+    let t = amount.clamp(0.0, 1.0);
+    let lerp = |x: f32, y: f32| x * t + y * (1.0 - t);
+    rgb_to_hsla(Rgba::new(
+        lerp(a.red, b.red),
+        lerp(a.green, b.green),
+        lerp(a.blue, b.blue),
+        lerp(a.alpha, b.alpha),
+    ))
 }
 
 /// The theme colors a field is drawn with.
@@ -38,12 +58,20 @@ pub enum LumenFieldVariant {
 pub(super) struct FieldColors {
     /// Border of the default box.
     pub line: Hsla,
-    /// Resting line of a filled or underlined field, strong enough to find the field by.
+    /// Resting line of a filled, underlined or inset field, strong enough to find the field by.
     pub edge: Hsla,
     /// Background of a boxed field.
     pub surface: Hsla,
     /// Fill of a filled field, and of a quiet field under the pointer.
     pub fill: Hsla,
+    /// Fill of a soft field.
+    pub soft: Hsla,
+    /// Fill of a soft field under the pointer.
+    pub soft_hover: Hsla,
+    /// Fill of an inset field.
+    pub inset: Hsla,
+    /// Shade along the top of an inset field.
+    pub well: Hsla,
     /// Border, line and ring of the focused field.
     pub focus: Hsla,
     /// Border, line and ring of an invalid field.
@@ -57,6 +85,10 @@ impl From<&LumenColors> for FieldColors {
             edge: colors.ink_muted,
             surface: colors.surface,
             fill: colors.surface_muted,
+            soft: mix(colors.brand_soft, colors.surface_muted, 0.45),
+            soft_hover: mix(colors.brand_soft, colors.surface_strong, 0.55),
+            inset: mix(colors.surface_muted, colors.canvas, 0.7),
+            well: black().opacity(0.1),
             focus: colors.brand,
             danger: colors.danger,
         }
@@ -88,6 +120,10 @@ pub(super) struct FieldFrame {
     pub ring: Option<Hsla>,
     /// Whether the corners are square, for a line under the text.
     pub square: bool,
+    /// Whether the field takes the rounder corners of a soft field.
+    pub rounded: bool,
+    /// Shade along the top edge, inside the border, that sets an inset field into the surface.
+    pub well: Option<Hsla>,
     pub padding_x: Pixels,
     pub padding_top: Pixels,
     pub padding_bottom: Pixels,
@@ -110,6 +146,8 @@ impl FieldFrame {
             hover: None,
             ring: focused.then_some(active),
             square: false,
+            rounded: false,
+            well: None,
             padding_x: inset,
             padding_top: INSET_Y,
             padding_bottom: INSET_Y,
@@ -122,6 +160,8 @@ impl FieldFrame {
             hover: None,
             ring: None,
             square: false,
+            rounded: false,
+            well: None,
             padding_x: inset,
             padding_top: INSET_Y,
             padding_bottom: INSET_Y,
@@ -145,6 +185,21 @@ impl FieldFrame {
                 hover: (!disabled).then_some(colors.fill),
                 ..line(clear, px(0.), clear, QUIET_INSET)
             },
+            LumenFieldVariant::Soft if framed => Self {
+                rounded: true,
+                ..boxed(colors.soft, INSET_X)
+            },
+            LumenFieldVariant::Soft => Self {
+                rounded: true,
+                hover: (!disabled).then_some(colors.soft_hover),
+                ..line(clear, px(0.), colors.soft, INSET_X)
+            },
+            LumenFieldVariant::Inset => Self {
+                edge: if framed { active } else { colors.edge },
+                // Focus keeps the well under the ring, as on the web.
+                well: (!disabled).then_some(colors.well),
+                ..boxed(colors.inset, INSET_X)
+            },
         };
 
         // The inset counts from the outer edge, so take the edge off the padding.
@@ -160,13 +215,17 @@ impl FieldFrame {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui::{rgb, rgb_to_hsla};
+    use crate::theme::LumenTheme;
+    use gpui::rgb;
+    use lumen_gpui_theme::{LumenPreset, LumenScheme};
 
-    const VARIANTS: [LumenFieldVariant; 4] = [
+    const VARIANTS: [LumenFieldVariant; 6] = [
         LumenFieldVariant::Outline,
         LumenFieldVariant::Filled,
         LumenFieldVariant::Underline,
         LumenFieldVariant::Quiet,
+        LumenFieldVariant::Soft,
+        LumenFieldVariant::Inset,
     ];
     const REST: FieldState = FieldState {
         focused: false,
@@ -193,6 +252,10 @@ mod tests {
             edge: color(0x83_83_8e),
             surface: color(0xff_ff_ff),
             fill: color(0xe8_e8_ed),
+            soft: color(0xef_ee_f8),
+            soft_hover: color(0xea_e8_f3),
+            inset: color(0xf3_f3_f6),
+            well: black().opacity(0.1),
             focus: color(0x4a_2c_dd),
             danger: color(0xbf_2a_22),
         }
@@ -258,6 +321,64 @@ mod tests {
             assert_eq!(frame(LumenFieldVariant::Quiet, state).hover, None);
         }
         assert_eq!(frame(LumenFieldVariant::Quiet, FOCUSED).side, BORDER);
+    }
+
+    #[test]
+    fn soft_rests_on_a_tint_that_deepens_under_the_pointer() {
+        let rest = frame(LumenFieldVariant::Soft, REST);
+        assert_eq!((rest.side, rest.bottom), (px(0.), px(0.)));
+        assert_eq!(rest.background, colors().soft);
+        assert_eq!(rest.hover, Some(colors().soft_hover));
+        assert!(rest.rounded);
+        assert!(!rest.square);
+        assert_eq!(rest.well, None);
+        assert_eq!(rest.padding_x, INSET_X);
+
+        // Focus and errors take the full box on the tint, and stop following the pointer.
+        let focused = frame(LumenFieldVariant::Soft, FOCUSED);
+        assert_eq!((focused.side, focused.edge), (BORDER, colors().focus));
+        assert_eq!(focused.background, colors().soft);
+        assert_eq!(focused.ring, Some(colors().focus));
+        assert_eq!(focused.hover, None);
+        assert!(focused.rounded);
+        assert_eq!(frame(LumenFieldVariant::Soft, DISABLED).hover, None);
+    }
+
+    #[test]
+    fn inset_keeps_a_strong_edge_and_a_well() {
+        let rest = frame(LumenFieldVariant::Inset, REST);
+        assert_eq!((rest.side, rest.bottom), (BORDER, BORDER));
+        assert_eq!(rest.edge, colors().edge);
+        assert_eq!(rest.background, colors().inset);
+        assert_eq!(rest.well, Some(colors().well));
+        assert_eq!(rest.hover, None);
+        assert!(!rest.rounded);
+
+        // Focus keeps the well under the ring.
+        let focused = frame(LumenFieldVariant::Inset, FOCUSED);
+        assert_eq!(focused.edge, colors().focus);
+        assert_eq!(focused.ring, Some(colors().focus));
+        assert_eq!(focused.well, Some(colors().well));
+        assert_eq!(frame(LumenFieldVariant::Inset, DISABLED).well, None);
+    }
+
+    #[test]
+    fn soft_and_inset_colors_follow_the_theme() {
+        for scheme in [LumenScheme::Light, LumenScheme::Dark] {
+            let colors = LumenTheme::preset(LumenPreset::Studio, scheme).colors;
+            let field = FieldColors::from(&colors);
+            assert_eq!(
+                field.soft,
+                mix(colors.brand_soft, colors.surface_muted, 0.45)
+            );
+            assert_eq!(
+                field.soft_hover,
+                mix(colors.brand_soft, colors.surface_strong, 0.55)
+            );
+            assert_eq!(field.inset, mix(colors.surface_muted, colors.canvas, 0.7));
+            assert_ne!(field.soft, colors.surface);
+            assert_ne!(field.soft_hover, field.soft);
+        }
     }
 
     #[test]

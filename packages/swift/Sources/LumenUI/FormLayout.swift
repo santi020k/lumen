@@ -161,7 +161,7 @@ public struct LumenFieldSet<Content: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.sm) {
             if let legend { legend.text.lumenFieldLabel() }
-            LumenJoinedFrame(fill: variant == .filled ? LumenFieldLook.tint(theme) : theme.colors.surface,
+            LumenJoinedFrame(fill: LumenFieldLook.setFill(theme, variant: variant),
                              divider: LumenFieldLook.restingEdge(theme),
                              stacked: dynamicTypeSize.isAccessibilitySize) {
                 content

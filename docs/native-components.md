@@ -1806,9 +1806,9 @@ user-facing confirmation.
 
 ## Form looks and layout
 
-Native forms support `outline`, `filled`, `underline` and `quiet`. React Native also supports
-`soft` and `inset`. Put the label at the `top`, `inside` or `start`. By default the field has a box
-with its label on top.
+Native forms support `outline`, `filled`, `underline`, `quiet`, `soft` and `inset`. Use `soft` for a
+rounded, tinted field and `inset` for a recessed field. Put the label at the `top`, `inside` or
+`start`. By default the field has a box with its label on top.
 
 | Setting        | SwiftUI                    | Compose                   | React Native          | ArkUI                          |
 | -------------- | -------------------------- | ------------------------- | --------------------- | ------------------------------ |

@@ -1,7 +1,7 @@
 //! Single-line text fields, labelled fields, and form errors and submission state, like Lumen's web
 //! form workflow and `lumen-gpui`'s form module.
 //!
-//! - [`Input`] edits the text of an [`InputState`] in one of four [`LumenFieldVariant`] looks.
+//! - [`Input`] edits the text of an [`InputState`] in one of six [`LumenFieldVariant`] looks.
 //! - [`LumenTextField`] gives it a visible label, hint, required mark and inline error.
 //! - [`LumenFormState`] holds a form's errors and whether a submit is pending. The app owns the
 //!   values, the validation, and the request, and hands in their results.

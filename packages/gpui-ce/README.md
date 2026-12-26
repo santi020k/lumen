@@ -214,9 +214,11 @@ pass your own preference to `cx.set_reduce_motion(true)`.
 `Input` is a single-line text field on `gpui_ce_elements`'s editable text. Keep its text in an
 `InputState` entity and subscribe to `InputEvent::Change` and `InputEvent::PressEnter`. `Tab` and
 `Shift+Tab` move focus, and the usual editing keys work once `init` has installed the key bindings.
-`field_variant` picks one of four looks: `Outline`, the default box, `Filled`, tinted with a line
-along the bottom, `Underline`, only a line, and `Quiet`, with no frame until the field is hovered or
-focused. Every look keeps focus and errors visible, and the text stays in place as they change.
+`field_variant` picks one of six looks: `Outline`, the default box, `Filled`, tinted with a line
+along the bottom, `Underline`, only a line, `Quiet`, with no frame until the field is hovered or
+focused, `Soft`, a brand tint with rounder corners that deepens under the pointer, and `Inset`, a
+box with a stronger border and a shade along its top edge. Every look keeps focus and errors
+visible, and the text stays in place as they change.
 
 `LumenTextField` puts a visible label above an `Input`, with an optional `hint`, a `required`
 asterisk and an inline `error`. The label names the input and pressing it focuses the text. The error

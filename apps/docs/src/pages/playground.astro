@@ -2,6 +2,7 @@
 import { Icon, MotionToggle, Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-astro'
 
 import DotStudio from '../components/DotStudio.astro'
+import FormPlayground from '../components/playground/FormPlayground.astro'
 import LiquidDemo from '../components/playground/LiquidDemo.astro'
 import LivingIconsPlayground from '../components/playground/LivingIconsPlayground.astro'
 import PlaygroundPanel from '../components/playground/PlaygroundPanel.astro'
@@ -17,19 +18,20 @@ const sequence = encodeScenes([
   { ...first, pattern: 'knot', effect: 'zoom' }
 ])
 
-// Each value matches the PlaygroundPanel id inside its tab, so existing #threads … #dots links keep working.
+// Each value matches the panel id inside its tab, so existing #threads … #forms links keep working.
 const interactions = [
   { value: 'threads', label: 'Threads', short: 'Threads', icon: 'git-branch' },
   { value: 'liquid', label: 'Liquid', short: 'Liquid', icon: 'droplet' },
   { value: 'icons', label: 'Living icons', short: 'Icons', icon: 'sparkles' },
   { value: 'voice', label: 'Voice recorder', short: 'Voice', icon: 'mic' },
-  { value: 'dots', label: 'Dot Studio', short: 'Dots', icon: 'grip' }
+  { value: 'dots', label: 'Dot Studio', short: 'Dots', icon: 'grip' },
+  { value: 'forms', label: 'Forms', short: 'Forms', icon: 'text-cursor-input' }
 ] as const
 ---
 
 <BaseLayout
-  title="Interaction Playground – Five Live Examples - Lumen UI"
-  description="Try five interactive Lumen examples. Connect controls, track progress, animate icons, trim a voice note and design a sequence in Dot Studio."
+  title="Interaction Playground – Six Live Examples - Lumen UI"
+  description="Try six interactive Lumen examples. Connect controls, animate icons, trim a voice note, design a dot sequence and style forms."
 >
   <main class="playground" data-interaction-playground>
     <header>
@@ -77,6 +79,9 @@ const interactions = [
           description="Play the three scenes, edit the text or draw a mark. Share your sequence or copy the code for a scene.">
           <DotStudio initialScenes={sequence} />
         </PlaygroundPanel>
+      </TabsPanel>
+      <TabsPanel value="forms">
+        <FormPlayground number="06" />
       </TabsPanel>
     </Tabs>
   </main>
@@ -178,7 +183,7 @@ const interactions = [
     z-index: 8;
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     background: hsl(var(--surface));
     border: 1px solid hsl(var(--line));
     padding: .375rem;
@@ -223,7 +228,7 @@ const interactions = [
     .playground :global(.playground-switch > [role="tab"]) { flex-direction: column; gap: .25rem; font-size: .8125rem; }
   }
   @media (width < 44rem) {
-    .playground { padding-inline: .75rem; }
+    .playground { padding-inline: min(.75rem, 3.75vw); }
     .headline { padding-inline: .375rem; margin-bottom: 1.125rem; }
     h1 { font-size: clamp(2rem, 9.5vw, 3rem); }
     .playground :global(.playground-tabs) { gap: .875rem; }
@@ -235,6 +240,20 @@ const interactions = [
     }
     .tab-short { display: inline; }
     .tab-label { display: none; }
+  }
+  @media (max-width: 22rem) {
+    .playground :global(.playground-switch) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .playground { container: playground / inline-size; }
+  @container playground (max-width: 16rem) {
+    .playground :global(.playground-switch) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      position: static;
+    }
+    .headline { flex-wrap: wrap; }
+    h1 { font-size: 1.5rem; overflow-wrap: anywhere; }
   }
   @media (max-height: 36rem) {
     .playground :global(.playground-switch) { position: static; }

@@ -94,3 +94,62 @@
     }
   }
 }
+
+@layer lumen.components {
+  @media (hover: hover) {
+    .ui-radio-group input[type="radio"]:not(:checked, :disabled, [aria-invalid="true"], :user-invalid):hover {
+      border-color: hsl(var(--brand));
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (hover: hover) {
+    .ui-radio-group input[type="radio"]:checked:enabled:hover {
+      box-shadow:
+        inset 0 0 0 0.25rem hsl(var(--brand-solid)),
+        0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):not(:checked) {
+    border-color: hsl(var(--danger));
+    box-shadow: inset 0 0 0 1px hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  .ui-radio-group:is([aria-invalid="true"], [data-invalid="true"]) input[type="radio"]:not(:checked) {
+    border-color: hsl(var(--danger));
+    box-shadow: inset 0 0 0 1px hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  .ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):focus-visible {
+    outline-color: hsl(var(--danger));
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-radio-group input[type="radio"] {
+      transition:
+        border-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+        box-shadow var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-radio-group input[type="radio"]:enabled:active {
+      scale: calc(1 - (1 - var(--ui-press-scale, 0.975)) * 4);
+    }
+  }
+}

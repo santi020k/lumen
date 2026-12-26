@@ -1589,6 +1589,114 @@ test('theme presets give unnamed fields their own look and yield to any explicit
     css,
     /@media \(prefers-contrast: more\), \(forced-colors: active\) \{\s*@scope \(\[data-ui-field-variant="soft"\]\) to \(\[data-ui-field-variant\]\) \{[^}]*--_ui-field-frame: initial;/u
   )
+
+  // Filled and Quiet draw no frame at rest, so forced colors bring it back as well.
+  assert.match(
+    css,
+    /@media \(prefers-contrast: more\), \(forced-colors: active\) \{\s*@scope \(\[data-ui-field-variant="filled"\], \[data-ui-field-variant="quiet"\]\) to \(\[data-ui-field-variant\]\) \{[^}]*--_ui-field-frame: initial;/u
+  )
+})
+
+test('fields keep their look with autofill, under forced colors and with enlarged text', async () => {
+  const css = await read('packages/lumen/styles.css')
+  const rules = rulesWithAncestors(css)
+  const find = (selector, media) =>
+    rules.filter(rule => rule.selectors.includes(selector) && (media ? rule.ancestors.includes(media) : true))
+  const body = (selector, media) =>
+    find(selector, media)
+      .map(rule => rule.body.replaceAll(/\s+/gu, ' '))
+      .join('\n')
+
+  // The height follows the text line, so scaled text never clips inside a single-line field.
+  for (const selector of ['.ui-input', '.ui-select', '.ui-input-otp']) {
+    assert.ok(body(selector).includes('calc(1lh + 0.75rem)'), `${selector} text floor`)
+  }
+
+  // Retain the browser's paired fill and ink, even when the user changes themes.
+  for (const selector of ['.ui-input:autofill', '.ui-textarea:autofill', '.ui-select:autofill']) {
+    const autofill = body(selector)
+
+    assert.ok(autofill.includes('caret-color: currentColor;'), `${selector} caret`)
+    assert.doesNotMatch(autofill, /(?:text-fill-color|transition|background):/u)
+    assert.ok(autofill.includes('--_ui-field-rest-edge:'), `${selector} cue`)
+  }
+
+  const forced = '@media (forced-colors: active)'
+
+  // Under forced colors, errors are dashed and disabled fields are GrayText.
+  for (const field of ['.ui-input', '.ui-textarea', '.ui-select', '.ui-input-otp']) {
+    assert.ok(
+      body(`${field}:is([aria-invalid="true"], :user-invalid)`, forced).includes('border-style: dashed;'),
+      field
+    )
+    assert.ok(body(`${field}:disabled`, forced).includes('border-color: GrayText;'), field)
+  }
+})
+
+test('selection controls show hover, error, disabled and forced-colors states', async () => {
+  const css = await read('packages/lumen/styles.css')
+  const rules = rulesWithAncestors(css)
+  const body = (selector, media) =>
+    rules
+      .filter(rule => rule.selectors.includes(selector) && (media ? rule.ancestors.includes(media) : true))
+      .map(rule => rule.body.replaceAll(/\s+/gu, ' '))
+      .join('\n')
+  const hover = '@media (hover: hover)'
+  const forced = '@media (forced-colors: active)'
+  const motion = '@media (prefers-reduced-motion: no-preference)'
+
+  // Hover adds a halo outside the box, so hit sizes and layout stay put.
+  for (const selector of [
+    '.ui-checkbox:not(:checked, :indeterminate, :disabled, [aria-invalid="true"], :user-invalid):hover',
+    '.ui-radio-group input[type="radio"]:not(:checked, :disabled, [aria-invalid="true"], :user-invalid):hover',
+    '.ui-switch:enabled:hover'
+  ]) {
+    assert.ok(body(selector, hover).includes('box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);'), selector)
+  }
+
+  // Invalid empty controls draw a 2px danger edge.
+  for (const selector of [
+    '.ui-checkbox:is([aria-invalid="true"], :user-invalid):not(:checked, :indeterminate)',
+    '.ui-switch:is([aria-invalid="true"], :user-invalid):not(:checked)',
+    '.ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):not(:checked)'
+  ]) {
+    assert.ok(body(selector).includes('box-shadow: inset 0 0 0 1px hsl(var(--danger));'), selector)
+  }
+
+  for (const selector of ['.ui-checkbox:disabled', '.ui-switch:disabled']) {
+    assert.ok(body(selector).includes('cursor: not-allowed;'), selector)
+  }
+
+  // Press travel only runs when motion is welcome.
+  assert.ok(body('.ui-checkbox:enabled:active', motion).includes('scale:'))
+  assert.ok(body('.ui-switch:enabled:active::before', motion).includes('scale:'))
+  assert.equal(body('.ui-checkbox:enabled:active'), body('.ui-checkbox:enabled:active', motion))
+
+  assert.ok(body('.ui-switch::before').includes('background: hsl(var(--ink-muted));'))
+  assert.ok(
+    body('.ui-selection-card--chip > label:has(> :is(input:checked, [aria-checked="true"]))::before').includes(
+      'clip-path: polygon('
+    )
+  )
+
+  // Forced colors keep the switch thumb visible against its track in both states.
+  assert.ok(body('.ui-switch', forced).includes('forced-color-adjust: none;'))
+  assert.ok(body('.ui-switch::before', forced).includes('background: CanvasText;'))
+  assert.ok(body('.ui-switch:checked:not(:disabled)', forced).includes('background: Highlight;'))
+  assert.ok(body('.ui-switch:checked:not(:disabled)::before', forced).includes('background: HighlightText;'))
+
+  // A chip hides its control, so its selected fill survives forced colors.
+  assert.ok(
+    body('.ui-selection-card.ui-selection-card--chip:has(> label > input:checked) > label', forced).includes(
+      'background: Highlight;'
+    )
+  )
+
+  // Selection cards mark errors with a dashed edge and disabled cards with GrayText.
+  assert.ok(
+    body('.ui-selection-card:has(> label > input:user-invalid) > label', forced).includes('border-style: dashed;')
+  )
+  assert.ok(body('.ui-selection-card:has(> label > input:disabled) > label', forced).includes('color: GrayText;'))
 })
 
 test('pickers, search, dates and passwords show their action cues', async () => {

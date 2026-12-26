@@ -138,12 +138,15 @@ private fun FormSectionExample() {
     var placement by remember { mutableStateOf(LumenLabelPlacement.Inside) }
     var email by remember { mutableStateOf("") }
     var street by remember { mutableStateOf("221B Baker Street") }
-    LumenSegmentedControl(
-        label = "Field look",
-        options = LumenFieldVariant.entries.map { LumenSelectionOption(it.name, it.name) },
-        value = look.name,
-        onValueChange = { look = LumenFieldVariant.valueOf(it) }
-    )
+    LumenFieldGroup("Field look") {
+        LumenPicker(
+            label = "Field look",
+            options = LumenFieldVariant.entries.map { LumenPickerOption(it, it.name) },
+            value = look,
+            onValueChange = { look = it },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
     LumenSegmentedControl(
         label = "Label position",
         options = LumenLabelPlacement.entries.map { LumenSelectionOption(it.name, it.name) },

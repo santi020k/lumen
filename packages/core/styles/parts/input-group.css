@@ -115,6 +115,14 @@
 }
 
 @layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
+      border-style: dashed;
+    }
+  }
+}
+
+@layer lumen.components {
   @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
     .ui-input-group {
       --_ui-field-bg: initial;
@@ -281,8 +289,8 @@
 }
 
 @layer lumen.components {
-  @media (prefers-contrast: more) {
-    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
       .ui-input-group {
         --_ui-field-frame: initial;
       }
@@ -292,7 +300,7 @@
 
 @layer lumen.components {
   @media (prefers-contrast: more), (forced-colors: active) {
-    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
       .ui-input-group {
         --_ui-field-frame: initial;
       }

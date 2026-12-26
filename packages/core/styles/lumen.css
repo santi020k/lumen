@@ -1463,9 +1463,14 @@
     cursor: not-allowed;
     opacity: 0.6;
   }
+  /* Hover draws the brand edge; an unselected card also takes a faint brand wash, so hover previews
+     the selection without matching the selected fill. */
   @media (hover: hover) {
     .ui-selection-card:has(> label > input:enabled:not([aria-invalid="true"], :user-invalid)) > label:hover {
       border-color: hsl(var(--brand));
+    }
+    .ui-selection-card:has(> label > input:enabled:not(:checked, [aria-invalid="true"], :user-invalid)) > label:hover {
+      background: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface)));
     }
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -1483,6 +1488,8 @@
       scale: calc((1 + var(--ui-press-scale, 0.975)) / 2);
     }
   }
+  /* Forced colors drop fills and shadows, so error and disabled states need their own cues: errors
+     switch to a dashed edge and disabled cards use GrayText. */
   @media (forced-colors: active) {
     .ui-selection-card:has(> label > input:checked) > label {
       border-color: Highlight;
@@ -1490,6 +1497,14 @@
     }
     .ui-selection-card:has(> label > input:focus-visible) > label {
       outline: 3px solid Highlight;
+    }
+    .ui-selection-card:has(> label > input[aria-invalid="true"]) > label,
+    .ui-selection-card:has(> label > input:user-invalid) > label {
+      border-style: dashed;
+    }
+    .ui-selection-card:has(> label > input:disabled) > label {
+      border-color: GrayText;
+      color: GrayText;
     }
   }
 
@@ -6384,12 +6399,15 @@
       box-shadow 160ms ease;
   }
 
+  /* The fixed height grows with the text line, so enlarged or scaled text never clips inside the
+     field; at default sizes the control height still wins. */
   .ui-input,
   .ui-select,
   .ui-input-otp {
     height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
-      var(--ui-density-target-min, 0rem)
+      var(--ui-density-target-min, 0rem),
+      calc(1lh + 0.75rem)
     );
     padding: 0 var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
   }
@@ -7312,6 +7330,12 @@
     background-image: none;
   }
 
+  /* Disabled controls match the radio: dimmed, with a not-allowed cursor. */
+  .ui-checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   /* The mark follows on-brand so bright dark-mode and custom fills retain contrast.
    Borders work without SVG masks, including renderers with partial masking support. */
   /* A label that leads with a checkbox lays out as a row with an exact gap; the box centres on the
@@ -7393,6 +7417,14 @@
       box-shadow var(--ui-duration-fast, 120ms) var(--ui-ease, ease);
   }
 
+  /* Give standalone cards the same hollow ring and centered dot as a radio group. */
+  .ui-selection-card > label > input[type="radio"] {
+    appearance: none;
+    border: 1px solid hsl(var(--ink-muted));
+    border-radius: 50%;
+    background: hsl(var(--surface));
+  }
+
   .ui-radio-group input[type="radio"]:checked {
     border-color: hsl(var(--brand-solid));
     background: hsl(var(--on-brand));
@@ -7409,14 +7441,15 @@
     opacity: 0.5;
   }
 
-  /* Inside a selected card the dot shares the card's violet, so the selection is one color. */
   .ui-selection-card > label > input[type="radio"]:checked {
+    background: hsl(var(--on-brand));
     border-color: hsl(var(--brand));
     box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
   }
 
   @media (forced-colors: active) {
-    .ui-radio-group input[type="radio"] {
+    .ui-radio-group input[type="radio"],
+    .ui-selection-card > label > input[type="radio"] {
       appearance: auto;
       box-shadow: none;
     }
@@ -7445,7 +7478,7 @@
     width: 1rem;
     height: 1rem;
     border-radius: 999px;
-    background: hsl(var(--surface));
+    background: hsl(var(--ink-muted));
     box-shadow:
       0 1px 2px hsl(240 16% 12% / 0.2),
       0 2px 6px -1px hsl(240 16% 12% / 0.18);
@@ -7461,7 +7494,13 @@
   }
 
   .ui-switch:checked::before {
+    background: hsl(var(--on-brand));
     transform: translateX(1.1rem);
+  }
+
+  .ui-switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
   }
 
   .ui-switch:dir(rtl)::before {
@@ -7471,6 +7510,93 @@
 
   .ui-switch:dir(rtl):checked::before {
     transform: translateX(-1.1rem);
+  }
+
+  /* Hover previews the selection: an empty control takes the brand edge, and every enabled control
+     gains a soft brand halo outside its box, so hit sizes and layout stay put. Invalid controls keep
+     their danger edge instead. */
+  @media (hover: hover) {
+    .ui-checkbox:not(:checked, :indeterminate, :disabled, [aria-invalid="true"], :user-invalid):hover,
+    .ui-radio-group input[type="radio"]:not(:checked, :disabled, [aria-invalid="true"], :user-invalid):hover {
+      border-color: hsl(var(--brand));
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+
+    .ui-checkbox:is(:checked, :indeterminate):enabled:hover {
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+
+    .ui-radio-group input[type="radio"]:checked:enabled:hover {
+      box-shadow:
+        inset 0 0 0 0.25rem hsl(var(--brand-solid)),
+        0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+
+    .ui-switch:not(:checked, :disabled, [aria-invalid="true"], :user-invalid):hover {
+      border-color: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
+    }
+
+    .ui-switch:enabled:hover {
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+  }
+
+  /* Invalid empty controls draw a crisp 2px danger edge; a checked control keeps its fill. */
+  .ui-checkbox:is([aria-invalid="true"], :user-invalid):not(:checked, :indeterminate),
+  .ui-switch:is([aria-invalid="true"], :user-invalid):not(:checked),
+  .ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):not(:checked),
+  .ui-radio-group:is([aria-invalid="true"], [data-invalid="true"]) input[type="radio"]:not(:checked) {
+    border-color: hsl(var(--danger));
+    box-shadow: inset 0 0 0 1px hsl(var(--danger));
+  }
+
+  .ui-checkbox:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-switch:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):focus-visible {
+    outline-color: hsl(var(--danger));
+  }
+
+  /* A press gives small controls a short, springy squeeze; themes without press travel stay still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-checkbox {
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease),
+        border-color var(--ui-duration-fast) var(--ui-ease),
+        box-shadow var(--ui-duration-fast) var(--ui-ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    .ui-radio-group input[type="radio"] {
+      transition:
+        border-color var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+        box-shadow var(--ui-duration-fast, 120ms) var(--ui-ease, ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    .ui-switch {
+      transition:
+        background-color var(--ui-duration) var(--ui-ease),
+        border-color var(--ui-duration) var(--ui-ease),
+        box-shadow var(--ui-duration-fast) var(--ui-ease);
+    }
+
+    .ui-switch::before {
+      transition:
+        transform var(--ui-spring-bouncy-duration) var(--ui-spring-bouncy),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    .ui-checkbox:enabled:active,
+    .ui-radio-group input[type="radio"]:enabled:active {
+      scale: calc(1 - (1 - var(--ui-press-scale, 0.975)) * 4);
+    }
+
+    .ui-switch:enabled:active::before {
+      scale: calc(1 + (1 - var(--ui-press-scale, 0.975)) * 4);
+    }
   }
 
   .ui-slider {
@@ -17878,6 +18004,16 @@
     border-color: var(--_ui-field-edge);
   }
 
+  /* The browser pairs its autofill ink with its own background. Keep that pair through
+     theme changes and mark the value at the edge without overriding focus or error. */
+  .ui-input:autofill,
+  .ui-textarea:autofill,
+  .ui-select:autofill {
+    --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--brand)) 55%, hsl(var(--line)));
+
+    caret-color: currentColor;
+  }
+
   /* Focused fields draw a 2px brand edge (border plus a 1px ring) with a soft halo, attached to the
      field instead of floating outside it. The transparent outline appears in forced-colors mode,
      where shadows are dropped. Fields inside an input group leave the ring to the group. Each
@@ -17937,6 +18073,26 @@
       --ui-field-focus-shadow,
       var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
     );
+  }
+
+  /* Forced colors drop fills and shadows. Disabled fields use GrayText, and invalid fields switch to
+     a dashed edge, so neither state depends on a color the system replaces. */
+  @media (forced-colors: active) {
+    .ui-input:disabled,
+    .ui-textarea:disabled,
+    .ui-select:disabled,
+    .ui-input-otp:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    .ui-input:is([aria-invalid="true"], :user-invalid),
+    .ui-textarea:is([aria-invalid="true"], :user-invalid),
+    .ui-select:is([aria-invalid="true"], :user-invalid),
+    .ui-input-otp:is([aria-invalid="true"], :user-invalid),
+    .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
+      border-style: dashed;
+    }
   }
 
   .ui-field > [data-ui-field-error],
@@ -25716,6 +25872,61 @@
       background-color: GrayText;
       border-color: GrayText;
     }
+    .ui-checkbox:is(:checked, :indeterminate):focus-visible {
+      outline-color: Highlight;
+    }
+    .ui-checkbox:is(:checked, :indeterminate):enabled:hover {
+      box-shadow: none;
+    }
+
+    /* Forced colors would paint the thumb and track the same Canvas, hiding the state. The switch
+       keeps its own system colors: a CanvasText thumb on Canvas when off, a HighlightText thumb on
+       Highlight when on, and GrayText while disabled. */
+    .ui-switch {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: Canvas;
+    }
+    .ui-switch::before {
+      background: CanvasText;
+      box-shadow: none;
+    }
+    .ui-switch:focus-visible {
+      outline-color: Highlight;
+    }
+    .ui-switch:disabled {
+      border-color: GrayText;
+      opacity: 1;
+    }
+    .ui-switch:disabled::before {
+      background: GrayText;
+    }
+    .ui-switch:checked:disabled {
+      background: GrayText;
+    }
+    /* Shadows survive forced-color-adjust: none, so the hover halo and the error ring step aside:
+       hover draws a Highlight edge, and an error draws a dashed edge. */
+    .ui-switch:enabled:hover,
+    .ui-switch:not(:checked):is([aria-invalid="true"], :user-invalid) {
+      box-shadow: none;
+    }
+    .ui-switch:not(:checked):is([aria-invalid="true"], :user-invalid) {
+      border-color: CanvasText;
+      border-style: dashed;
+    }
+    .ui-switch:checked:not(:disabled) {
+      border-color: Highlight;
+      background: Highlight;
+    }
+    .ui-switch:checked:not(:disabled)::before {
+      background: HighlightText;
+    }
+    .ui-switch:checked:disabled::before {
+      background: Canvas;
+    }
+    .ui-switch:enabled:not(:checked):hover {
+      border-color: Highlight;
+    }
   }
 }
 
@@ -25984,20 +26195,7 @@
     }
   }
 
-  /* More contrast brings back the full frame. Soft has no edge line at all, so it also brings the
-     frame back under forced colors, where its tint disappears. */
-  @media (prefers-contrast: more) {
-    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
-      .ui-input,
-      .ui-textarea,
-      .ui-select,
-      .ui-input-otp,
-      .ui-input-group {
-        --_ui-field-frame: initial;
-      }
-    }
-  }
-
+  /* Strong contrast and forced colors need a visible frame on all three frameless looks. */
   @media (prefers-contrast: more), (forced-colors: active) {
     @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
       .ui-input,
@@ -26010,6 +26208,18 @@
 
       .ui-input-otp__segment {
         --_ui-field-rest-edge: initial;
+      }
+    }
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-input,
+      .ui-textarea,
+      .ui-select,
+      .ui-input-otp,
+      .ui-input-group {
+        --_ui-field-frame: initial;
       }
     }
   }
@@ -26063,7 +26273,7 @@
       );
       margin-block-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
       margin-inline-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
-      color: hsl(var(--ink-muted));
+      color: hsl(var(--ink-soft));
       font-size: var(--ui-text-caption);
       font-weight: 500;
       line-height: 1.3;
@@ -26439,7 +26649,7 @@
     padding-inline-end: 1.75rem;
   }
 
-  /* Chips hide the native control but keep it focusable; the fill and focus ring carry its state. */
+  /* Keep the native input focusable. The leading mark and fill show the selection. */
   .ui-selection-card.ui-selection-card--chip {
     display: inline-block;
     max-inline-size: 100%;
@@ -26455,6 +26665,34 @@
     border-color: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
     border-radius: 999px;
     font-size: var(--ui-text-body-sm);
+  }
+
+  /* Reserve the same space for a plus and a tick so toggling never reflows the row.
+     An authored icon already occupies this space. */
+  .ui-selection-card--chip > label:not(:has([data-slot="selection-card-icon"]))::before {
+    content: "";
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    clip-path: polygon(
+      43% 10%,
+      57% 10%,
+      57% 43%,
+      90% 43%,
+      90% 57%,
+      57% 57%,
+      57% 90%,
+      43% 90%,
+      43% 57%,
+      10% 57%,
+      10% 43%,
+      43% 43%
+    );
+  }
+
+  .ui-selection-card--chip > label:has(> :is(input:checked, [aria-checked="true"]))::before {
+    clip-path: polygon(0 52%, 11% 41%, 38% 67%, 89% 15%, 100% 26%, 38% 89%);
   }
 
   .ui-selection-card.ui-selection-card--chip > label > input {
@@ -26491,6 +26729,29 @@
 
   .ui-selection-card.ui-selection-card--chip:has(> label > input:checked) [data-slot="selection-card-description"] {
     color: inherit;
+  }
+
+  /* A chip hides its control, so under forced colors the fill must survive: a selected chip paints
+     Highlight with HighlightText, and a disabled selected chip paints GrayText. */
+  @media (forced-colors: active) {
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked) > label {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+      outline: none;
+    }
+
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:disabled) > label {
+      border-color: GrayText;
+      background: GrayText;
+      color: Canvas;
+    }
+
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:focus-visible) > label {
+      outline: 3px solid CanvasText;
+      outline-offset: 3px;
+    }
   }
 }
 

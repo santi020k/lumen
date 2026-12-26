@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
@@ -75,10 +76,36 @@ internal fun lumenFieldEdgeColor(colors: LumenColorPalette): Color =
 internal fun lumenFieldFillColor(colors: LumenColorPalette): Color =
     lumenColorMix(colors.surfaceStrong, colors.surfaceMuted, LumenFieldFillMix)
 
+/** The share of the soft brand color in the tint of a soft field. */
+internal const val LumenFieldSoftMix: Float = 0.45f
+
+/** The share of the muted surface in the fill of an inset field. */
+internal const val LumenFieldInsetMix: Float = 0.7f
+
+/** The `inset 0 1px 2px` shadow of an inset field: 10% black fading out over [LumenFieldWellDepth]. */
+internal const val LumenFieldWellAlpha: Float = 0.1f
+internal val LumenFieldWellDepth: Dp = 3.dp
+
+/** The tint of a soft field. */
+internal fun lumenFieldSoftColor(colors: LumenColorPalette): Color =
+    lumenColorMix(colors.brandSoft, colors.surfaceMuted, LumenFieldSoftMix)
+
+/** The fill of an inset field. */
+internal fun lumenFieldInsetColor(colors: LumenColorPalette): Color =
+    lumenColorMix(colors.surfaceMuted, colors.canvas, LumenFieldInsetMix)
+
+/** The fill of a [LumenFieldSet] frame, which follows the tinted looks. */
+internal fun lumenFieldSetFill(colors: LumenColorPalette, variant: LumenFieldVariant): Color = when (variant) {
+    LumenFieldVariant.Filled -> lumenFieldFillColor(colors)
+    LumenFieldVariant.Soft -> lumenFieldSoftColor(colors)
+    LumenFieldVariant.Inset -> lumenFieldInsetColor(colors)
+    LumenFieldVariant.Outline, LumenFieldVariant.Underline, LumenFieldVariant.Quiet -> colors.surface
+}
+
 /**
  * The chrome of a field container in one state. [halo] is transparent unless the field is focused;
  * [raised] fields rest on the small token shadow, which the focus ring replaces as on the web.
- * Filled and underlined fields also draw a bottom [line].
+ * Filled and underlined fields also draw a bottom [line]; inset fields draw a [well] inside the edge.
  */
 @Immutable
 internal data class LumenFieldChrome(
@@ -89,7 +116,8 @@ internal data class LumenFieldChrome(
     val text: Color,
     val raised: Boolean,
     val line: Color = Color.Transparent,
-    val lineWidth: Dp = 0.dp
+    val lineWidth: Dp = 0.dp,
+    val well: Boolean = false
 )
 
 /**
@@ -152,6 +180,19 @@ internal fun lumenFieldChrome(
             line = if (active || !enabled) Color.Transparent else edge,
             lineWidth = if (active || !enabled) 0.dp else LumenFieldLineWidth
         )
+        // A soft field shows its edge only with focus, an error or increased contrast.
+        look.variant == LumenFieldVariant.Soft -> box.copy(
+            container = if (editable) lumenFieldSoftColor(colors) else palette.container,
+            border = frame,
+            raised = false
+        )
+        // An inset field keeps its edge, and its well stays under the focus ring as on the web.
+        look.variant == LumenFieldVariant.Inset -> box.copy(
+            container = if (editable) lumenFieldInsetColor(colors) else palette.container,
+            border = edge,
+            raised = false,
+            well = editable
+        )
         // Touch screens have no hover, so a quiet field keeps its muted fill at rest.
         else -> box.copy(container = colors.surfaceMuted, border = frame, raised = false)
     }
@@ -166,11 +207,19 @@ internal class LumenFieldFrame(
     val restBorderWidth: Dp
 )
 
+/** The corner radius token of [look]: none for an underline or a cell, medium for a soft field, small otherwise. */
+internal fun lumenFieldRadius(look: LumenFieldLook): LumenSurfaceRadius = when {
+    look.cell || look.variant == LumenFieldVariant.Underline -> LumenSurfaceRadius.None
+    look.variant == LumenFieldVariant.Soft -> LumenSurfaceRadius.Md
+    else -> LumenSurfaceRadius.Sm
+}
+
 /** The frame geometry of [look]. An underline and a cell of a field set have square corners. */
 @Composable
 internal fun lumenFieldFrame(look: LumenFieldLook = LumenFieldLook()): LumenFieldFrame {
-    val square = look.cell || look.variant == LumenFieldVariant.Underline
-    val radius = if (square) 0.dp else LumenSurfaceRadius.Sm.scoped(LocalLumenTheme.current.appearance.radiusScale)
+    val token = lumenFieldRadius(look)
+    val square = token == LumenSurfaceRadius.None
+    val radius = if (square) 0.dp else token.scoped(LocalLumenTheme.current.appearance.radiusScale)
     return LumenFieldFrame(
         shape = if (square) RectangleShape else RoundedCornerShape(radius),
         cornerRadius = radius,
@@ -187,8 +236,32 @@ internal fun Modifier.lumenFieldChrome(chrome: LumenFieldChrome, frame: LumenFie
     lumenFocusHalo(chrome.halo, frame.cornerRadius)
         .lumenDepth(if (chrome.raised) frame.depth else LumenDepth.None, frame.shape)
         .background(chrome.container, frame.shape)
+        .lumenFieldWell(chrome.well, frame.shape)
         .border(chrome.borderWidth, chrome.border, frame.shape)
         .lumenFieldLine(chrome.line, chrome.lineWidth, frame.shape)
+
+/**
+ * The inner shadow of an inset field: a [LumenFieldWellAlpha] black shade along the top of [shape],
+ * fading out over [LumenFieldWellDepth] and cut by its corners, like the web's `inset 0 1px 2px`.
+ */
+internal fun Modifier.lumenFieldWell(visible: Boolean, shape: Shape): Modifier =
+    if (!visible) {
+        this
+    } else {
+        drawWithCache {
+            val depth = LumenFieldWellDepth.toPx()
+            val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
+            val shade = Brush.verticalGradient(
+                0f to Color.Black.copy(alpha = LumenFieldWellAlpha),
+                1f to Color.Transparent,
+                startY = 0f,
+                endY = depth
+            )
+            onDrawBehind {
+                clipPath(outline) { drawRect(shade, size = Size(size.width, depth)) }
+            }
+        }
+    }
 
 /** A [width] line of [color] along the bottom of [shape], cut by its corners like an inset shadow. */
 internal fun Modifier.lumenFieldLine(color: Color, width: Dp, shape: Shape): Modifier =

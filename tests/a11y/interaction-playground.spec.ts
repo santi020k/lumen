@@ -1,7 +1,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 
-const sections = ['threads', 'liquid', 'icons', 'voice', 'dots'] as const
-const labels = ['Threads', 'Liquid', 'Living icons', 'Voice recorder', 'Dot Studio']
+const sections = ['threads', 'liquid', 'icons', 'voice', 'dots', 'forms'] as const
+const labels = ['Threads', 'Liquid', 'Living icons', 'Voice recorder', 'Dot Studio', 'Forms']
 
 const expectOpen = async (page: Page, id: (typeof sections)[number]): Promise<void> => {
   const tabs = page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab')
@@ -16,7 +16,7 @@ const expectOpen = async (page: Page, id: (typeof sections)[number]): Promise<vo
 const tab = (page: Page, name: string): Locator =>
   page.getByRole('tablist', { name: 'Interactions' }).getByRole('tab', { name, exact: true })
 
-test('the home link opens five keyboard-accessible tabs with shared motion controls', async ({ page }) => {
+test('the home link opens six keyboard-accessible tabs with shared motion controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   await page.locator('#playgrounds a[href="/playground"]').click()
@@ -161,4 +161,97 @@ test('a phone can step through a preset and open it in Dot Studio with reduced m
   await expect(studio.getByLabel('Short text')).toHaveValue('Luz')
   await page.goto('/dots')
   await expect(studio.locator('[data-scene-count]')).toHaveText('1 / 6')
+})
+
+test('form appearance and states update the actual controls and the Astro example', async ({ page }) => {
+  await page.goto('/playground#forms')
+  await expectOpen(page, 'forms')
+  const preview = page.locator('[data-fp-ready]')
+  const options = preview.locator('[data-fp-options]')
+  const login = preview.locator('#fp-login')
+  const email = login.locator('#fp-login-email')
+  await expect(login).toBeVisible()
+  if (!(await options.locator('#fp-variant-trigger').isVisible())) await options.locator('summary').press('Enter')
+  await options.getByRole('combobox', { name: 'Field look' }).press('Enter')
+  await page.getByRole('option', { name: 'Soft', exact: true }).click()
+  await options.locator('label:has([name=fp-placement][value=inside])').click()
+  await options.locator('label:has([name=fp-scheme][value=dark])').click()
+  await expect(preview.locator('#form-login')).toHaveAttribute('data-lumen-scheme', 'dark')
+  await expect(login).toHaveAttribute('data-ui-field-variant', 'soft')
+  await expect(login).toHaveAttribute('data-ui-label-placement', 'inside')
+  await expect(preview.locator('[data-fp-code] code')).toContainText('fieldVariant="soft" labelPlacement="inside"')
+
+  const state = options.getByRole('combobox', { name: 'State', exact: true })
+  const choose = async (name: string) => {
+    await state.press('Enter')
+    await page.getByRole('option', { name, exact: true }).click()
+  }
+  await choose('Empty')
+  await expect(email).toHaveValue('')
+  await choose('Invalid')
+  await expect(email).toHaveAttribute('aria-invalid', 'true')
+  await expect(login.getByText('Enter an email like name@example.com.')).toBeVisible()
+  await choose('Disabled')
+  await expect(email).toBeDisabled()
+  await choose('Read only')
+  await expect(email).toBeEnabled()
+  await expect(email).not.toBeEditable()
+  await options.locator('[data-fp-reset]').press('Enter')
+  await expect(email).toBeEditable()
+  await expect(email).toHaveValue('ada@example.com')
+  await expect(login).not.toHaveAttribute('data-ui-field-variant')
+  await email.fill('locked@example.com')
+  await email.press('Enter')
+  await expect(login).toHaveAttribute('data-status', 'error')
+  await expect(login.getByText('This account is locked. Try another email.').first()).toBeVisible()
+  await email.fill('test@example.com')
+  await email.press('Enter')
+  await expect(login.locator('[data-slot="form-actions-status"]')).toContainText('Signed in as test@example.com.')
+})
+
+test('checkout, settings and filters work locally and reopen from the address', async ({ page }) => {
+  await page.goto('/playground#form-checkout')
+  await expectOpen(page, 'forms')
+  const checkout = page.locator('#fp-checkout')
+  const total = checkout.locator('[data-checkout-total]')
+  await expect(total).toHaveText('$30.00')
+  await checkout.locator('input[name=delivery][value=express]').check()
+  await expect(total).toHaveText('$42.00')
+  await checkout.locator('button[type=submit]').press('Enter')
+  await expect(checkout.locator('[data-slot="form-actions-status"]')).toContainText('Order placed. $42.00')
+
+  await page.getByRole('tab', { name: 'Settings', exact: true }).press('Enter')
+  const settings = page.locator('#fp-settings')
+  const status = settings.locator('[data-slot="form-actions-status"]')
+  await settings.locator('#fp-settings-name').fill('Amelia')
+  await expect(status).toHaveText('1 unsaved change')
+  await settings.locator('button[type=submit]').press('Enter')
+  await expect(status).toContainText('Saved 1 change')
+
+  await page.getByRole('tab', { name: 'Dashboard filters' }).press('Enter')
+  await expect(page).toHaveURL(/#form-filters$/u)
+  await expect(page.locator('[data-fp-code] code')).toContainText('type="search"')
+  await page.locator('#fp-filters-query').fill('zzzz')
+  await expect(page.locator('[data-filter-empty]')).toBeVisible()
+  await page.locator('#fp-filters button[type=reset]').press('Enter')
+  await expect(page.locator('[data-filter-empty]')).toBeHidden()
+  await page.reload()
+  await expect(page.locator('#fp-filters')).toBeVisible()
+})
+
+test('forms reflow with large text and forced colors at phone width', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' })
+  await page.goto('/playground#forms')
+  await expect(page.locator('#fp-login')).toBeVisible()
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+  for (const name of ['Sign in', 'Checkout', 'Settings', 'Dashboard filters']) {
+    await page.getByRole('tab', { name, exact: true }).press('Enter')
+    await expect(page.getByRole('tab', { name, exact: true })).toHaveAttribute('aria-selected', 'true')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    const panel = page.locator('[data-fp-preview]:visible')
+    expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+  }
 })

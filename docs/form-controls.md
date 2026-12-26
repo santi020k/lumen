@@ -54,8 +54,12 @@ a visible box when the theme changes. A nested form can still choose another loo
 | `soft`                                    | Tinted and rounded, framed on focus or error | Friendly sign-up and onboarding forms   |
 | `inset`                                   | A recessed surface with an inner shadow      | Dense tools and settings panels         |
 
-The web adapters, Dioxus and React Native have all six looks. SwiftUI, Compose, GPUI and the ArkUI
-pilot have the first four.
+Try the [form playground](https://lumen.santi020k.com/playground#forms) to compare field styles,
+themes and label positions on login, checkout, settings and dashboard forms. The examples run
+locally in the browser.
+
+All six looks are available on the web, Dioxus, React Native, SwiftUI, Compose, both GPUI editions
+and the ArkUI pilot. Native forms default to an outline. Use an explicit look to match a web form.
 
 | `labelPlacement` or `data-ui-label-placement` | Label position                                                        |
 | --------------------------------------------- | --------------------------------------------------------------------- |

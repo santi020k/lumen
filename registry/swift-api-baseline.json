@@ -4975,6 +4975,24 @@
           "precise": "s:7LumenUI0A12FieldVariantO"
         },
         {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO4softyA2CmF"
+        },
+        {
+          "declaration": "case inset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "inset"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO5insetyA2CmF"
+        },
+        {
           "declaration": "case quiet",
           "kind": "swift.enum.case",
           "path": [
@@ -22318,6 +22336,24 @@
           "precise": "s:7LumenUI0A12FieldVariantO"
         },
         {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO4softyA2CmF"
+        },
+        {
+          "declaration": "case inset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "inset"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO5insetyA2CmF"
+        },
+        {
           "declaration": "case quiet",
           "kind": "swift.enum.case",
           "path": [
@@ -38215,6 +38251,24 @@
           "precise": "s:7LumenUI0A12FieldVariantO"
         },
         {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO4softyA2CmF"
+        },
+        {
+          "declaration": "case inset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "inset"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO5insetyA2CmF"
+        },
+        {
           "declaration": "case quiet",
           "kind": "swift.enum.case",
           "path": [
@@ -51561,6 +51615,24 @@
             "LumenFieldVariant"
           ],
           "precise": "s:7LumenUI0A12FieldVariantO"
+        },
+        {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO4softyA2CmF"
+        },
+        {
+          "declaration": "case inset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "inset"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO5insetyA2CmF"
         },
         {
           "declaration": "case quiet",
@@ -67762,6 +67834,24 @@
             "LumenFieldVariant"
           ],
           "precise": "s:7LumenUI0A12FieldVariantO"
+        },
+        {
+          "declaration": "case soft",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "soft"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO4softyA2CmF"
+        },
+        {
+          "declaration": "case inset",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenFieldVariant",
+            "inset"
+          ],
+          "precise": "s:7LumenUI0A12FieldVariantO5insetyA2CmF"
         },
         {
           "declaration": "case quiet",

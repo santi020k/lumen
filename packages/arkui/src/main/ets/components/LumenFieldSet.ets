@@ -13,7 +13,7 @@ import { lumenFontScale } from './FormMetrics'
 export struct LumenFieldSet {
   @Prop legend: string = ''
   @Prop fields: LumenFieldSetItem[] = []
-  /** `Filled` tints the cells; the other looks keep the surface, because the set draws the frame. */
+  /** `Filled`, `Soft` and `Inset` tint the cells. The set draws the frame. */
   @Prop fieldVariant: LumenFieldVariant = LumenFieldVariant.Outline
   @State private setWidth: number = 0
   @State private fontScale: number = 1

@@ -49,6 +49,10 @@ struct LumenFieldChrome: Equatable {
     var bottomLine: LumenFieldLine? = nil
     /// Whether the field drops its rounded corners.
     var square = false
+    /// Whether the field takes the theme's medium radius instead of the control radius.
+    var roundCorners = false
+    /// The shadow drawn inside the field's edge, which sets an inset field into the surface.
+    var innerShadow: LumenResolvedShadow? = nil
 
     /// - Focused fields draw a 2-point brand edge with a halo instead of the resting shadow.
     /// - Invalid fields mix danger into the line at rest and switch the focus edge and halo to danger.
@@ -63,7 +67,10 @@ struct LumenFieldChrome: Equatable {
     /// - Filled fields trade the box for a tint with a full-strength bottom line; underlined fields
     ///   keep only that line, which thickens with focus; quiet fields draw nothing at rest.
     /// - Without a pointer there is no hover to reveal a quiet field, so its tint stays.
-    /// - Increased contrast gives filled and quiet fields their full border back.
+    /// - Soft fields rest on a brand tint with rounder corners and no frame, and deepen the tint on
+    ///   hover; inset fields keep their frame and an inner shadow, focus included.
+    /// - Read-only and disabled fields in every look share the muted fill and drop their shadows.
+    /// - Increased contrast gives filled, quiet and soft fields their full border back.
     /// - A field joined to a `LumenFieldSet` draws nothing: its cell shows the state.
     static func resolve(theme: LumenTheme, state: LumenFieldState, variant: LumenFieldVariant = .outline,
                         hovered: Bool = false, hasPointer: Bool = LumenFieldLook.platformHasPointer,
@@ -107,6 +114,18 @@ struct LumenFieldChrome: Equatable {
             return Self(background: tinted ? theme.colors.surfaceMuted : .clear,
                         border: framed ? edge : .clear, borderWidth: borderWidth, haloColor: halo,
                         foreground: foreground, shadow: nil)
+        case .soft:
+            let background: Color = if state.muted {
+                theme.colors.surfaceMuted
+            } else {
+                hasPointer && hovered && !state.focused ? LumenFieldLook.softHoverTint(theme) : LumenFieldLook.softTint(theme)
+            }
+            return Self(background: background, border: framed ? edge : .clear, borderWidth: borderWidth,
+                        haloColor: halo, foreground: foreground, shadow: nil, roundCorners: true)
+        case .inset:
+            return Self(background: state.muted ? theme.colors.surfaceMuted : LumenFieldLook.insetFill(theme),
+                        border: edge, borderWidth: borderWidth, haloColor: halo, foreground: foreground,
+                        shadow: nil, innerShadow: state.muted ? nil : LumenFieldLook.well)
         }
     }
 
@@ -151,13 +170,51 @@ enum LumenFieldLook {
         lumenColorMix(theme.colors.surfaceStrong, tintWeight, theme.colors.surfaceMuted)
     }
 
+    /// The share of the soft brand color in a soft field's tint, at rest and under a pointer.
+    static let softTintWeight = 0.45
+    static let softHoverTintWeight = 0.55
+    /// The share of the muted surface in an inset field's fill.
+    static let insetFillWeight = 0.7
+
+    static func softTint(_ theme: LumenTheme) -> Color {
+        lumenColorMix(theme.colors.brandSoft, softTintWeight, theme.colors.surfaceMuted)
+    }
+
+    static func softHoverTint(_ theme: LumenTheme) -> Color {
+        lumenColorMix(theme.colors.brandSoft, softHoverTintWeight, theme.colors.surfaceStrong)
+    }
+
+    static func insetFill(_ theme: LumenTheme) -> Color {
+        lumenColorMix(theme.colors.surfaceMuted, insetFillWeight, theme.colors.canvas)
+    }
+
+    /// The `inset 0 1px 2px` shadow at 10% black inside an inset field.
+    static let well = LumenResolvedShadow(color: .black, opacity: 0.1, radius: 1, x: 0, y: 1)
+
+    /// The corner radius a field draws: none for square looks, the medium radius for soft fields and
+    /// the control radius otherwise.
+    static func cornerRadius(_ chrome: LumenFieldChrome, theme: LumenTheme) -> CGFloat {
+        if chrome.square { return 0 }
+        return chrome.roundCorners ? theme.surfaceRadius(.md) : theme.controlRadius
+    }
+
+    /// The fill of a `LumenFieldSet` frame, which follows the tinted looks.
+    static func setFill(_ theme: LumenTheme, variant: LumenFieldVariant) -> Color {
+        switch variant {
+        case .filled: tint(theme)
+        case .soft: softTint(theme)
+        case .inset: insetFill(theme)
+        case .outline, .underline, .quiet: theme.colors.surface
+        }
+    }
+
     /// `resting` is the padding a control uses in the default box. It already allows for the
     /// control's own insets, so other looks shift it by the same distance and text stays aligned
     /// across controls. A zero padding stays zero.
     static func horizontalPadding(resting: CGFloat, variant: LumenFieldVariant, joined: Bool) -> CGFloat {
         guard resting > 0, !joined else { return resting }
         switch variant {
-        case .outline, .filled: return resting
+        case .outline, .filled, .soft, .inset: return resting
         case .underline: return resting - boxedPadding
         case .quiet: return resting - boxedPadding + quietPadding
         }
@@ -206,9 +263,15 @@ struct LumenFieldChromeModifier: ViewModifier {
         let animation: Animation? = reduceMotion || !animated ? nil : .easeOut(duration: LumenMotion.standardDuration)
         content
             .background {
-                shape.fill(chrome.background)
-                    .lumenShadow(chrome.shadow)
-                    .animation(animation, value: chrome)
+                Group {
+                    if let well = chrome.innerShadow {
+                        shape.fill(chrome.background.shadow(.inner(color: well.color.opacity(well.opacity),
+                                                                   radius: well.radius, x: well.x, y: well.y)))
+                    } else {
+                        shape.fill(chrome.background).lumenShadow(chrome.shadow)
+                    }
+                }
+                .animation(animation, value: chrome)
             }
             .overlay(alignment: .bottom) {
                 if let line = chrome.bottomLine {
@@ -344,7 +407,7 @@ package struct LumenFieldFrame: ViewModifier {
 
     package func body(content: Content) -> some View {
         let chrome = self.chrome
-        let radius = chrome.square ? 0 : theme.controlRadius
+        let radius = LumenFieldLook.cornerRadius(chrome, theme: theme)
         let height = minHeight.map { LumenFieldMetrics.frameMinHeight($0, labelInside: insideLabel != nil) }
         content
             .modifier(LumenFieldEdgeInset(.horizontal, resting: horizontalPadding))
@@ -363,8 +426,8 @@ package struct LumenFieldFrame: ViewModifier {
                         .accessibilityHidden(true)
                 }
             }
-            // Only a quiet field changes on hover, so other looks never redraw for it.
-            .lumenHover(Binding(get: { hovered }, set: { if variant == .quiet { hovered = $0 } }))
+            // Only quiet and soft fields change on hover, so other looks never redraw for it.
+            .lumenHover(Binding(get: { hovered }, set: { if variant.tracksHover { hovered = $0 } }))
             .preference(key: LumenFieldReportKey.self,
                         value: LumenFieldReport(framed: true, focused: state.focused, invalid: state.invalid,
                                                 muted: state.muted))

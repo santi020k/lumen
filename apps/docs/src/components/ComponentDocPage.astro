@@ -272,6 +272,9 @@ undefined}
     </header>
 
     {studioLink && <p><Link href={`/dots${studioLink}`}>Remix in Studio ↗</Link></p>}
+    {['Form', 'Field', 'ChoiceList', 'CheckboxCard', 'RadioCard'].includes(component.name) && (
+      <p><Link href="/playground#forms">Open the form playground</Link> to try field styles, label positions and states on four example forms.</p>
+    )}
     {component.name === 'DotField' && <p><Link href="/docs/motion-playground#dots">Open the dot playground</Link> to adjust pattern, density, color, speed and pointer interaction.</p>}
     {component.name === 'WorldMap' && <p>Explore <Link href="/docs/web/world-map">navigation guidance</Link> and <Link href="/docs/web/world-map/destinations">regional destination examples</Link>.</p>}
     {chartGuide && (

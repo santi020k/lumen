@@ -28,6 +28,24 @@ pub enum LumenFieldVariant {
     Underline,
     /// No frame until the field is hovered, focused or invalid.
     Quiet,
+    /// Brand-tinted fill with rounder corners and no frame until the field is focused or invalid.
+    /// The tint deepens under the pointer.
+    Soft,
+    /// Bordered box set into the surface by a shade along its top edge.
+    Inset,
+}
+
+impl LumenFieldVariant {
+    /// The fill of a [`LumenFieldSet`](super::LumenFieldSet) frame in this look: the tinted looks
+    /// tint it, and the others keep `surface`.
+    pub(super) const fn set_fill(self, colors: &FieldColors, surface: Hsla) -> Hsla {
+        match self {
+            Self::Filled => colors.fill,
+            Self::Soft => colors.soft,
+            Self::Inset => colors.inset,
+            Self::Outline | Self::Underline | Self::Quiet => surface,
+        }
+    }
 }
 
 /// The theme colors a field is drawn with.
@@ -39,6 +57,14 @@ pub(super) struct FieldColors {
     pub fill: Hsla,
     /// Fill of a quiet field under the pointer.
     pub hover: Hsla,
+    /// Fill of a soft field.
+    pub soft: Hsla,
+    /// Fill of a soft field under the pointer.
+    pub soft_hover: Hsla,
+    /// Fill of an inset field.
+    pub inset: Hsla,
+    /// Shade along the top of an inset field.
+    pub well: Hsla,
     /// Border, line or ring of the focused field.
     pub focus: Hsla,
     /// Border, line or ring of an invalid field.
@@ -52,10 +78,20 @@ impl From<&Theme> for FieldColors {
             // Lumen's themes keep `surface-strong` in the kit's `accent`.
             fill: mix(theme.accent, theme.muted, 0.62),
             hover: theme.muted,
+            // And `brand-soft` in `sidebar_accent`, and `canvas` in `background`.
+            soft: mix(theme.sidebar_accent, theme.muted, 0.45),
+            soft_hover: mix(theme.sidebar_accent, theme.accent, 0.55),
+            inset: mix(theme.muted, theme.background, 0.7),
+            well: Hsla::black().opacity(0.1),
             focus: theme.ring,
             danger: theme.danger,
         }
     }
+}
+
+/// Corner radius of a soft field: halfway between the theme's field and large radii.
+pub(super) fn soft_radius(theme: &Theme) -> Pixels {
+    (theme.radius + theme.radius_lg) * 0.5
 }
 
 /// What the field is doing right now.
@@ -71,6 +107,8 @@ pub(super) struct FieldState {
 pub(super) enum FieldEdge {
     /// `gpui-kit`'s own border, with its focus border and ring.
     Kit,
+    /// `gpui-kit`'s border in a stronger resting color. Focus still takes the kit's border and ring.
+    Rest { color: Hsla },
     /// A border on every side in the danger color, ringed while the field has focus.
     Danger { ring: bool },
     /// A line along the bottom.
@@ -86,10 +124,16 @@ pub(super) struct FieldFrame {
     pub edge: FieldEdge,
     /// `None` keeps `gpui-kit`'s background, dimmed while the field is disabled.
     pub background: Option<Hsla>,
+    /// Fill behind a clear field, which [`hover`](Self::hover) replaces under the pointer.
+    pub underlay: Option<Hsla>,
     /// Fill under the pointer.
     pub hover: Option<Hsla>,
     /// Whether to fade a disabled field that has no background to dim.
     pub dimmed: bool,
+    /// Whether the field takes the rounder corners of a soft field.
+    pub rounded: bool,
+    /// Shade along the top edge, inside the border, that sets an inset field into the surface.
+    pub well: Option<Hsla>,
     pub padding_x: Pixels,
     pub padding_top: Pixels,
     pub padding_bottom: Pixels,
@@ -148,19 +192,40 @@ impl FieldFrame {
             LumenFieldVariant::Quiet => {
                 (FieldEdge::Hidden, (!disabled).then_some(clear), QUIET_INSET)
             }
+            LumenFieldVariant::Soft if framed => (boxed, (!disabled).then_some(colors.soft), inset),
+            LumenFieldVariant::Soft if disabled => (FieldEdge::Hidden, None, inset),
+            // The tint sits behind the field, where the pointer can deepen it.
+            LumenFieldVariant::Soft => (FieldEdge::Hidden, Some(clear), inset),
+            LumenFieldVariant::Inset if invalid => {
+                (boxed, (!disabled).then_some(colors.inset), inset)
+            }
+            LumenFieldVariant::Inset => (
+                FieldEdge::Rest { color: colors.edge },
+                (!disabled).then_some(colors.inset),
+                inset,
+            ),
         };
         let (side, bottom) = match edge {
-            FieldEdge::Kit | FieldEdge::Danger { .. } => (BORDER, BORDER),
+            FieldEdge::Kit | FieldEdge::Rest { .. } | FieldEdge::Danger { .. } => (BORDER, BORDER),
             FieldEdge::Line { width, .. } => (px(0.), width),
             FieldEdge::Hidden => (px(0.), px(0.)),
         };
-        let quiet_at_rest = variant == LumenFieldVariant::Quiet && !framed && !disabled;
+        let at_rest = !framed && !disabled;
+        let hover = match variant {
+            LumenFieldVariant::Quiet if at_rest => Some(colors.hover),
+            LumenFieldVariant::Soft if at_rest => Some(colors.soft_hover),
+            _ => None,
+        };
+        let soft_at_rest = variant == LumenFieldVariant::Soft && at_rest;
 
         Self {
             edge,
             background,
-            hover: quiet_at_rest.then_some(colors.hover),
+            underlay: soft_at_rest.then_some(colors.soft),
+            hover,
             dimmed: variant == LumenFieldVariant::Underline && disabled,
+            rounded: variant == LumenFieldVariant::Soft,
+            well: (variant == LumenFieldVariant::Inset && !disabled).then_some(colors.well),
             padding_x: inset - side,
             padding_top: size.input_py() + BORDER - side,
             padding_bottom: size.input_py() + BORDER - bottom,
@@ -188,11 +253,13 @@ mod tests {
     use super::*;
     use gpui_kit::rgb;
 
-    const VARIANTS: [LumenFieldVariant; 4] = [
+    const VARIANTS: [LumenFieldVariant; 6] = [
         LumenFieldVariant::Outline,
         LumenFieldVariant::Filled,
         LumenFieldVariant::Underline,
         LumenFieldVariant::Quiet,
+        LumenFieldVariant::Soft,
+        LumenFieldVariant::Inset,
     ];
     const REST: FieldState = FieldState {
         focused: false,
@@ -217,6 +284,10 @@ mod tests {
             edge: rgb(0x83_83_8e).into(),
             fill: rgb(0xe8_e8_ed).into(),
             hover: rgb(0xf0_f0_f4).into(),
+            soft: rgb(0xef_ee_f8).into(),
+            soft_hover: rgb(0xea_e8_f3).into(),
+            inset: rgb(0xf3_f3_f6).into(),
+            well: Hsla::black().opacity(0.1),
             focus: rgb(0x4a_2c_dd).into(),
             danger: rgb(0xbf_2a_22).into(),
         }
@@ -296,6 +367,74 @@ mod tests {
     }
 
     #[test]
+    fn soft_rests_on_a_tint_that_deepens_under_the_pointer() {
+        let rest = frame(LumenFieldVariant::Soft, REST);
+        assert_eq!(rest.edge, FieldEdge::Hidden);
+        // The tint sits behind a clear field, so the pointer can replace it.
+        assert_eq!(rest.background, Some(Hsla::transparent_black()));
+        assert_eq!(rest.underlay, Some(colors().soft));
+        assert_eq!(rest.hover, Some(colors().soft_hover));
+        assert!(rest.rounded);
+        assert_eq!(rest.well, None);
+        assert_eq!(rest.padding_x, Size::Medium.input_px() + BORDER);
+
+        // Focus and errors take the full frame on the tint, and stop following the pointer.
+        let focused = frame(LumenFieldVariant::Soft, FOCUSED);
+        assert_eq!(focused.edge, FieldEdge::Kit);
+        assert_eq!(focused.background, Some(colors().soft));
+        assert_eq!(focused.underlay, None);
+        assert_eq!(focused.hover, None);
+        assert!(focused.rounded);
+
+        let disabled = frame(LumenFieldVariant::Soft, DISABLED);
+        assert_eq!(disabled.edge, FieldEdge::Hidden);
+        assert_eq!(disabled.background, None);
+        assert_eq!(disabled.hover, None);
+        assert_eq!(disabled.underlay, None);
+    }
+
+    #[test]
+    fn inset_keeps_a_strong_edge_and_a_well() {
+        let rest = frame(LumenFieldVariant::Inset, REST);
+        assert_eq!(rest.edge, FieldEdge::Rest { color: colors().edge });
+        assert_eq!(rest.background, Some(colors().inset));
+        assert_eq!(rest.well, Some(colors().well));
+        assert_eq!(rest.hover, None);
+        assert!(!rest.rounded);
+        assert_eq!(rest.padding_x, Size::Medium.input_px());
+
+        // Focus keeps the well under the kit's own focus border and ring.
+        let focused = frame(LumenFieldVariant::Inset, FOCUSED);
+        assert_eq!(focused.edge, FieldEdge::Rest { color: colors().edge });
+        assert_eq!(focused.well, Some(colors().well));
+
+        // The kit's dimmed fill marks a disabled field, without the well.
+        let disabled = frame(LumenFieldVariant::Inset, DISABLED);
+        assert_eq!(disabled.background, None);
+        assert_eq!(disabled.well, None);
+    }
+
+    #[test]
+    fn only_the_tinted_looks_tint_a_field_set() {
+        let surface: Hsla = rgb(0xff_ff_ff).into();
+        let fills: Vec<Hsla> = VARIANTS
+            .iter()
+            .map(|variant| variant.set_fill(&colors(), surface))
+            .collect();
+        assert_eq!(
+            fills,
+            vec![
+                surface,
+                colors().fill,
+                surface,
+                surface,
+                colors().soft,
+                colors().inset,
+            ]
+        );
+    }
+
+    #[test]
     fn errors_show_in_every_look() {
         let focused = FieldState {
             focused: true,
@@ -322,7 +461,9 @@ mod tests {
         let place = |variant, state, size: Size| {
             let frame = FieldFrame::new(variant, &colors(), state, size);
             let (side, bottom) = match frame.edge {
-                FieldEdge::Kit | FieldEdge::Danger { .. } => (BORDER, BORDER),
+                FieldEdge::Kit | FieldEdge::Rest { .. } | FieldEdge::Danger { .. } => {
+                    (BORDER, BORDER)
+                }
                 FieldEdge::Line { width, .. } => (px(0.), width),
                 FieldEdge::Hidden => (px(0.), px(0.)),
             };

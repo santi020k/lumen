@@ -10,7 +10,7 @@
 //!   live; widgets read the [`LumenTheme`] through [`ActiveTheme::theme`].
 //! - [`LumenAssets`] serves the Lucide catalog, and [`LumenIcon`] draws an icon from it.
 //! - [`Button`], [`Badge`], and [`Spinner`] are the primitives the widgets share.
-//! - [`Input`] is a single-line text field in four [`LumenFieldVariant`] looks, [`LumenTextField`]
+//! - [`Input`] is a single-line text field in six [`LumenFieldVariant`] looks, [`LumenTextField`]
 //!   gives it a visible label, hint, required mark and inline error, and [`LumenFormState`] in the
 //!   [`form`] module tracks a form's errors and pending submit.
 //! - Dot components draw with moving dots: [`DotField`] behind a welcome screen, [`DotSurface`] in

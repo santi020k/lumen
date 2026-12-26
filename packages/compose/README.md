@@ -281,8 +281,10 @@ LumenFormAppearance(LumenFieldVariant.Filled, LumenLabelPlacement.Inside) {
 }
 ```
 
-- `LumenFieldVariant` is `Outline`, `Filled`, `Underline` or `Quiet`. Focus and errors always show.
-  `Filled` and `Quiet` fields draw a full border when Android asks for more contrast.
+- `LumenFieldVariant` is `Outline`, `Filled`, `Underline`, `Quiet`, `Soft` or `Inset`. Focus and
+  errors always show. `Soft` is a brand tint with rounder corners and no border at rest; `Inset`
+  keeps the border and adds an inner shadow. `Filled`, `Quiet` and `Soft` fields draw a full border
+  when Android asks for more contrast.
 - `LumenLabelPlacement` is `Top`, `Inside` or `Start`. `Start` needs a container at least 400 dp
   wide and goes back on top below that and at accessibility text sizes. Accessible names don't
   change. Checkboxes, sliders, uploads and one-time codes keep their label on top.

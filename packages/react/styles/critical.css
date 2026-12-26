@@ -818,6 +818,7 @@
     .ui-virtual-list,
     .ui-visual-effect,
     .ui-visually-hidden,
+    .ui-voice-recorder,
     .ui-waterfall-chart,
     .ui-watermark,
     .ui-workspace-panel,
@@ -1135,6 +1136,10 @@
     .ui-selection-card:has(> label > input:enabled:not([aria-invalid="true"], :user-invalid)) > label:hover {
       border-color: hsl(var(--brand));
     }
+
+    .ui-selection-card:has(> label > input:enabled:not(:checked, [aria-invalid="true"], :user-invalid)) > label:hover {
+      background: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface)));
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -1160,6 +1165,16 @@
 
     .ui-selection-card:has(> label > input:focus-visible) > label {
       outline: 3px solid Highlight;
+    }
+
+    .ui-selection-card:has(> label > input[aria-invalid="true"]) > label,
+    .ui-selection-card:has(> label > input:user-invalid) > label {
+      border-style: dashed;
+    }
+
+    .ui-selection-card:has(> label > input:disabled) > label {
+      border-color: GrayText;
+      color: GrayText;
     }
   }
 
@@ -1918,7 +1933,8 @@
   .ui-input-otp {
     height: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
-      var(--ui-density-target-min, 0rem)
+      var(--ui-density-target-min, 0rem),
+      calc(1lh + 0.75rem)
     );
     padding: 0 var(--ui-field-padding, var(--_ui-field-padding, var(--ui-density-control-padding, 0.75rem)));
   }
@@ -2443,6 +2459,11 @@
     background-image: none;
   }
 
+  .ui-checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   .ui-label:has(> .ui-checkbox:first-child) {
     display: flex;
     align-items: flex-start;
@@ -2468,9 +2489,67 @@
     transform: translateY(-0.05rem) rotate(-45deg);
   }
 
+  .ui-selection-card > label > input[type="radio"] {
+    appearance: none;
+    border: 1px solid hsl(var(--ink-muted));
+    border-radius: 50%;
+    background: hsl(var(--surface));
+  }
+
   .ui-selection-card > label > input[type="radio"]:checked {
+    background: hsl(var(--on-brand));
     border-color: hsl(var(--brand));
     box-shadow: inset 0 0 0 0.25rem hsl(var(--brand));
+  }
+
+  @media (forced-colors: active) {
+    .ui-radio-group input[type="radio"],
+    .ui-selection-card > label > input[type="radio"] {
+      appearance: auto;
+      box-shadow: none;
+    }
+  }
+
+  @media (hover: hover) {
+    .ui-checkbox:not(:checked, :indeterminate, :disabled, [aria-invalid="true"], :user-invalid):hover,
+    .ui-radio-group input[type="radio"]:not(:checked, :disabled, [aria-invalid="true"], :user-invalid):hover {
+      border-color: hsl(var(--brand));
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+
+    .ui-checkbox:is(:checked, :indeterminate):enabled:hover {
+      box-shadow: 0 0 0 3px hsl(var(--brand) / 0.16);
+    }
+  }
+
+  .ui-checkbox:is([aria-invalid="true"], :user-invalid):not(:checked, :indeterminate),
+  .ui-switch:is([aria-invalid="true"], :user-invalid):not(:checked),
+  .ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):not(:checked),
+  .ui-radio-group:is([aria-invalid="true"], [data-invalid="true"]) input[type="radio"]:not(:checked) {
+    border-color: hsl(var(--danger));
+    box-shadow: inset 0 0 0 1px hsl(var(--danger));
+  }
+
+  .ui-checkbox:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-switch:is([aria-invalid="true"], :user-invalid):focus-visible,
+  .ui-radio-group input[type="radio"]:is([aria-invalid="true"], :user-invalid):focus-visible {
+    outline-color: hsl(var(--danger));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-checkbox {
+      transition:
+        background-color var(--ui-duration-fast) var(--ui-ease),
+        border-color var(--ui-duration-fast) var(--ui-ease),
+        box-shadow var(--ui-duration-fast) var(--ui-ease),
+        scale var(--ui-spring-press-duration, var(--ui-spring-fast-duration))
+        var(--ui-spring-press, var(--ui-spring-fast));
+    }
+
+    .ui-checkbox:enabled:active,
+    .ui-radio-group input[type="radio"]:enabled:active {
+      scale: calc(1 - (1 - var(--ui-press-scale, 0.975)) * 4);
+    }
   }
 
   .ui-progress {
@@ -4900,6 +4979,14 @@
     border-color: var(--_ui-field-edge);
   }
 
+  .ui-input:autofill,
+  .ui-textarea:autofill,
+  .ui-select:autofill {
+    --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--brand)) 55%, hsl(var(--line)));
+
+    caret-color: currentColor;
+  }
+
   .ui-input:not(.ui-input-group > *):focus-visible,
   .ui-textarea:not(.ui-input-group > *):focus-visible,
   .ui-select:not(.ui-input-group > *):focus-visible,
@@ -4954,6 +5041,24 @@
       --ui-field-focus-shadow,
       var(--_ui-field-focus-shadow, 0 0 0 1px hsl(var(--_ui-field-ring)), 0 0 0 4px hsl(var(--_ui-field-ring) / 0.18))
     );
+  }
+
+  @media (forced-colors: active) {
+    .ui-input:disabled,
+    .ui-textarea:disabled,
+    .ui-select:disabled,
+    .ui-input-otp:disabled {
+      border-color: GrayText;
+      color: GrayText;
+    }
+
+    .ui-input:is([aria-invalid="true"], :user-invalid),
+    .ui-textarea:is([aria-invalid="true"], :user-invalid),
+    .ui-select:is([aria-invalid="true"], :user-invalid),
+    .ui-input-otp:is([aria-invalid="true"], :user-invalid),
+    .ui-input-group:has(> :is([aria-invalid="true"], :user-invalid)) {
+      border-style: dashed;
+    }
   }
 
   .ui-field > [data-ui-field-error],
@@ -6699,6 +6804,14 @@
       background-color: GrayText;
       border-color: GrayText;
     }
+
+    .ui-checkbox:is(:checked, :indeterminate):focus-visible {
+      outline-color: Highlight;
+    }
+
+    .ui-checkbox:is(:checked, :indeterminate):enabled:hover {
+      box-shadow: none;
+    }
   }
 }
 
@@ -6945,18 +7058,6 @@
     }
   }
 
-  @media (prefers-contrast: more) {
-    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
-      .ui-input,
-      .ui-textarea,
-      .ui-select,
-      .ui-input-otp,
-      .ui-input-group {
-        --_ui-field-frame: initial;
-      }
-    }
-  }
-
   @media (prefers-contrast: more), (forced-colors: active) {
     @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
       .ui-input,
@@ -6969,6 +7070,18 @@
 
       .ui-input-otp__segment {
         --_ui-field-rest-edge: initial;
+      }
+    }
+  }
+
+  @media (prefers-contrast: more), (forced-colors: active) {
+    @scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+      .ui-input,
+      .ui-textarea,
+      .ui-select,
+      .ui-input-otp,
+      .ui-input-group {
+        --_ui-field-frame: initial;
       }
     }
   }
@@ -7018,7 +7131,7 @@
       );
       margin-block-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
       margin-inline-start: var(--_ui-field-label-inset, var(--ui-border-width, 1px));
-      color: hsl(var(--ink-muted));
+      color: hsl(var(--ink-soft));
       font-size: var(--ui-text-caption);
       font-weight: 500;
       line-height: 1.3;
@@ -7308,6 +7421,32 @@
     font-size: var(--ui-text-body-sm);
   }
 
+  .ui-selection-card--chip > label:not(:has([data-slot="selection-card-icon"]))::before {
+    content: "";
+    flex: none;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: currentColor;
+    clip-path: polygon(
+      43% 10%,
+      57% 10%,
+      57% 43%,
+      90% 43%,
+      90% 57%,
+      57% 57%,
+      57% 90%,
+      43% 90%,
+      43% 57%,
+      10% 57%,
+      10% 43%,
+      43% 43%
+    );
+  }
+
+  .ui-selection-card--chip > label:has(> :is(input:checked, [aria-checked="true"]))::before {
+    clip-path: polygon(0 52%, 11% 41%, 38% 67%, 89% 15%, 100% 26%, 38% 89%);
+  }
+
   .ui-selection-card.ui-selection-card--chip > label > input {
     position: absolute;
     inline-size: 1px;
@@ -7342,6 +7481,27 @@
 
   .ui-selection-card.ui-selection-card--chip:has(> label > input:checked) [data-slot="selection-card-description"] {
     color: inherit;
+  }
+
+  @media (forced-colors: active) {
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked) > label {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+      outline: none;
+    }
+
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:disabled) > label {
+      border-color: GrayText;
+      background: GrayText;
+      color: Canvas;
+    }
+
+    .ui-selection-card.ui-selection-card--chip:has(> label > input:checked:focus-visible) > label {
+      outline: 3px solid CanvasText;
+      outline-offset: 3px;
+    }
   }
 }
 
