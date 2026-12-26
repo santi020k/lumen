@@ -533,7 +533,8 @@
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    :is(.ui-field, .ui-field > lumen-input) > .ui-input {
+    :is(.ui-field, .ui-field > lumen-input, .ui-field > lumen-search-field, .ui-field > lumen-number-field)
+      > .ui-input {
       height: var(--_ui-field-inside-height);
       grid-area: 1 / 1;
       padding-block: 1.45rem 0.35rem;

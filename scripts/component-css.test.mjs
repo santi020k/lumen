@@ -1636,6 +1636,15 @@ test('pickers, search, dates and passwords show their action cues', async () => 
     body('.ui-number-field__stepper:has(> button:not([hidden])) > .ui-number-field').includes('text-align: center;')
   )
 
+  for (const owner of ['.ui-field', '.ui-field > lumen-number-field']) {
+    assert.ok(body(`${owner} > .ui-number-field__stepper`).includes('grid-area: 1 / 1;'))
+    assert.ok(
+      body(`${owner} > .ui-number-field__stepper > .ui-number-field`).includes(
+        'height: var(--_ui-field-inside-height);'
+      )
+    )
+  }
+
   // The glyph keeps its shape in RTL; only its side and offsets change with the nearest dir attribute.
   for (const [direction, side] of [
     ['rtl', 'right'],

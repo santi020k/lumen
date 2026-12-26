@@ -6998,10 +6998,11 @@
             .ui-select-field,
             .ui-combobox,
             .ui-date-picker-field:not(.ui-date-picker-field--editable),
+            .ui-number-field__stepper,
             .ui-input-group,
             .ui-password-field__control
           ),
-        > :is(lumen-input, lumen-textarea, lumen-native-select)
+        > :is(lumen-input, lumen-textarea, lumen-native-select, lumen-search-field, lumen-number-field)
       )
       > .ui-label {
       z-index: 1;
@@ -7027,12 +7028,24 @@
       white-space: nowrap;
     }
 
+    .ui-field:has(
+        > .ui-number-field__stepper > button:not([hidden]),
+        > lumen-number-field > .ui-number-field__stepper > button:not([hidden])
+      )
+      > .ui-label {
+      max-inline-size: calc(100% - min(6rem, 66%));
+      justify-self: center;
+      padding-inline-start: 0;
+      margin-inline-start: 0;
+    }
+
     .ui-field > .ui-search-field,
     .ui-field > lumen-search-field > .ui-search-field {
       --_ui-search-shift: 0.55rem;
     }
 
-    :is(.ui-field, .ui-field > lumen-input) > .ui-input {
+    :is(.ui-field, .ui-field > lumen-input, .ui-field > lumen-search-field, .ui-field > lumen-number-field)
+      > .ui-input {
       height: var(--_ui-field-inside-height);
       grid-area: 1 / 1;
       padding-block: 1.45rem 0.35rem;
@@ -7051,6 +7064,8 @@
       margin-block-start: var(--_ui-field-textarea-offset, 0rem);
     }
 
+    .ui-field > .ui-number-field__stepper,
+    .ui-field > lumen-number-field > .ui-number-field__stepper,
     .ui-field > .ui-select-field,
     .ui-field > .ui-combobox,
     .ui-field > .ui-date-picker-field:not(.ui-date-picker-field--editable),
@@ -7064,6 +7079,8 @@
       align-self: stretch;
     }
 
+    .ui-field > .ui-number-field__stepper > .ui-number-field,
+    .ui-field > lumen-number-field > .ui-number-field__stepper > .ui-number-field,
     .ui-field > .ui-select-field .ui-select,
     .ui-field > .ui-combobox > .ui-input,
     .ui-field > .ui-password-field__control > .ui-input,
