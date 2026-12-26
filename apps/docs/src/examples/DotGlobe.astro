@@ -29,28 +29,33 @@ const routes = [
 </style>
 
 <script>
-  const globe = document.getElementById('demo-dot-globe')
-  const trip = document.getElementById('demo-dot-trip')
-  const instruction = trip?.textContent
-  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-dot-globe-route]')
+  const initDotGlobeExample = () => {
+    const globe = document.getElementById('demo-dot-globe')
+    const trip = document.getElementById('demo-dot-trip')
+    const instruction = trip?.textContent
+    const toggles = document.querySelectorAll<HTMLButtonElement>('[data-dot-globe-route]')
 
-  for (const button of toggles) {
-    button.addEventListener('click', () => {
-      const route = button.dataset.dotGlobeRoute
+    for (const button of toggles) {
+      button.addEventListener('click', () => {
+        const route = button.dataset.dotGlobeRoute
 
-      if (!globe || !route) return
+        if (!globe || !route) return
 
-      if (globe.dataset.selected === route) delete globe.dataset.selected
-      else globe.dataset.selected = route
+        if (globe.dataset.selected === route) delete globe.dataset.selected
+        else globe.dataset.selected = route
 
-      const selected = Array.from(globe.querySelectorAll<HTMLElement>('[data-route]')).find(
-        item => item.dataset.route === globe.dataset.selected
-      )
+        const selected = Array.from(globe.querySelectorAll<HTMLElement>('[data-route]')).find(
+          item => item.dataset.route === globe.dataset.selected
+        )
 
-      if (trip) trip.textContent = selected?.textContent ?? instruction ?? ''
+        if (trip) trip.textContent = selected?.textContent ?? instruction ?? ''
 
-      for (const toggle of toggles)
-        toggle.setAttribute('aria-pressed', String(toggle.dataset.dotGlobeRoute === globe.dataset.selected))
-    })
+        for (const toggle of toggles)
+          toggle.setAttribute('aria-pressed', String(toggle.dataset.dotGlobeRoute === globe.dataset.selected))
+      })
+    }
   }
+
+  initDotGlobeExample()
+  document.addEventListener('astro:after-swap', initDotGlobeExample)
 </script>

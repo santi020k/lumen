@@ -356,7 +356,8 @@ describe('dot chart in the page', () => {
   it('rewrites the group labels when a script changes the grouping', async () => {
     const root = mount(chartHtml())
     const cleanup = bindLumenDotChart(root)
-    const names = () => [...root.querySelectorAll('.ui-dot-chart__groups > li')].map(item => item.textContent)
+    const names = () =>
+      [...root.querySelectorAll('.ui-dot-chart__groups > li > .ui-sr-only')].map(item => item.textContent)
 
     show(true)
 

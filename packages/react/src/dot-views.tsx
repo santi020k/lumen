@@ -409,7 +409,8 @@ export const DotChart = ({
 
             return (
               <li data-count={group.count} data-group={group.name} key={group.name} style={countStyle}>
-                <strong>{group.count}</strong> <span>{group.name}</span>
+                <strong aria-hidden="true">{group.count}</strong> <span aria-hidden="true">{group.name}</span>
+                <span className="ui-sr-only">{`${group.count} ${group.name}`}</span>
               </li>
             )
           })}

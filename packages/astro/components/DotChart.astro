@@ -74,7 +74,8 @@ const { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-chart']
       {
         model.groups.map(group => (
           <li data-count={group.count} data-group={group.name} style={`--ui-dot-chart-count:${group.count}`}>
-            <strong>{group.count}</strong> <span>{group.name}</span>
+            <strong aria-hidden="true">{group.count}</strong> <span aria-hidden="true">{group.name}</span>
+            <span class="ui-sr-only">{`${group.count} ${group.name}`}</span>
           </li>
         ))
       }

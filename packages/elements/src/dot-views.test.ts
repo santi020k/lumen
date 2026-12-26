@@ -185,11 +185,11 @@ describe('dot drawing elements', () => {
       { city: 'Cali', reply: 'Yes' }
     ]
 
-    expect(texts(chart, '.ui-dot-chart__groups > li')).toEqual(['2 Bogotá', '1 Cali'])
+    expect(texts(chart, '.ui-dot-chart__groups > li > .ui-sr-only')).toEqual(['2 Bogotá', '1 Cali'])
 
     chart.setAttribute('group-by', 'reply')
 
-    expect(texts(chart, '.ui-dot-chart__groups > li')).toEqual(['2 Yes', '1 No'])
+    expect(texts(chart, '.ui-dot-chart__groups > li > .ui-sr-only')).toEqual(['2 Yes', '1 No'])
     expect(texts(chart, '.ui-dot-chart__legend > li')).toEqual(['Yes', 'No'])
     expect(chart.querySelector('p')?.textContent).toBe('Source: the guest list')
   })
