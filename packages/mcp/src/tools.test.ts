@@ -241,7 +241,7 @@ describe('lumen-mcp data snapshot', () => {
         expect.objectContaining({ name: 'label', optional: false }),
         expect.objectContaining({ name: 'description', optional: true }),
         expect.objectContaining({ name: 'invalid', optional: true }),
-        expect.objectContaining({ name: 'variant', type: "'outline' | 'soft'" })
+        expect.objectContaining({ name: 'variant', type: 'LumenSelectionCardVariant' })
       ])
     )
     expect(card?.frameworkDetails.elements.available).toBe(true)
