@@ -21,6 +21,9 @@
 //!   [`Card`], [`Segmented`], [`DropdownMenu`], [`Empty`], [`Alert`], [`Progress`], [`SidebarItem`],
 //!   [`StatusDot`], [`Eyebrow`], [`Kbd`], [`Tree`]) follow the contracts of the Lumen components of the
 //!   same names.
+//! - Dot components draw with moving dots: [`DotField`] behind a welcome screen, [`DotSurface`] in
+//!   place of pending content, [`DotStatus`] for loading and its result, and [`DotShape`] for text
+//!   or a mark. They stay still when the user prefers reduced motion.
 //!
 //! ```no_run
 //! use gpui_kit::{
@@ -57,6 +60,7 @@
 pub mod ai;
 mod assets;
 mod components;
+mod dots;
 #[cfg(feature = "icons")]
 mod icon;
 mod picker;
@@ -82,6 +86,10 @@ pub use components::{
     FilmstripItem, ImageComparison, ImageComparisonMode, Input, InputEvent, InputState, Kbd,
     Progress, Segmented, SelectOption, SidebarItem, Spinner, StatusDot, StatusDotTone,
     StepNavigation, Switch, Tree, TreeNode,
+};
+pub use dots::{
+    DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
+    DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
 };
 #[cfg(feature = "icons")]
 pub use icon::LumenIcon;
@@ -185,6 +193,10 @@ pub mod prelude {
         ReasoningDisclosure, Stat, StatTone, StatTrendTone, StatVariant, StreamMessage,
         StreamMessageStatus, ToolActivity, ToolActivityStatus, apply_brand, apply_palette,
         apply_preset, current_theme, set_preset, set_scheme, toggle_scheme,
+    };
+    pub use crate::{
+        DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,
+        DotStatusTone, DotSurface, DotSurfaceStatus, DotTone,
     };
     pub use crate::{
         MessageAction, MessageActions, MessageFeedback, PromptSuggestion, PromptSuggestionDetail,

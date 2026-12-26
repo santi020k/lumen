@@ -1574,6 +1574,43 @@ another provider or context bridge. Outside press, Escape, and Android Back requ
 Provide `initialFocusRef` for the first panel control; otherwise focus enters a named panel header.
 Focus returns to the trigger on close. Reduced motion disables its entrance animation.
 
+## Dots
+
+Four components draw with one lattice of dots. Loose dots mean pending and settled dots mean done.
+
+```tsx
+import { LumenDotField, LumenDotShape, LumenDotStatus, LumenDotSurface } from '@santi020k/lumen-react-native'
+
+<LumenDotField>
+  <LumenText variant="title">No projects yet</LumenText>
+</LumenDotField>
+
+<LumenDotSurface label={isSaving ? 'Adding card' : 'Card added'} status={isSaving ? 'pending' : 'ready'}>
+  <PaymentCard />
+</LumenDotSurface>
+
+<LumenDotStatus label="Saving" status="pending" />
+
+<LumenDotShape count={online} label={`${online} people online`} text={String(online)} />
+<LumenDotShape label="Favorite" path="M12 2 15 9h7l-6 4 2 8-6-4-6 4 2-8-6-4h7Z" />
+```
+
+- `LumenDotField` puts a slow wave of dots behind its content and fades them out around it. A tap sends
+  a ripple; taps and scrolling still reach the content. Without children it is a plain background.
+- `LumenDotSurface` takes its size from its content. While it is `pending` or in `error` the content
+  can't be seen, pressed or reached by a screen reader. Set `cornerRadius` when the content doesn't use
+  the large theme radius. On Android a hardware keyboard can still focus a control inside hidden
+  content, so also disable the controls until the surface is ready.
+- `LumenDotStatus` is a loader whose dots become a check or a cross. Without a `label` it is
+  decorative. Use `tone="inherit"` and `size="sm"` inside a button.
+- `LumenDotShape` draws one line of text, or one vector `path`, in dots. A new value sends the same dots
+  to the new shape. Until the outline can be read, and on React Native Web, the plain text or path shows.
+
+A changed `label` is announced politely. The native animation driver runs the loops, which stop off
+screen, in the background and with reduced motion, where each component shows one still frame. The
+drawings of one field, surface or shape hold at most 24 MB of bitmaps: a field of 390 by 320 points
+holds 16 MB on a screen with three pixels a point, and each ripple adds 3 MB while it runs.
+
 ## Workflow components
 
 `LumenInputGroup`, `LumenCharacterCount`, `LumenErrorSummary`, `LumenFilterBar`, `LumenSelectionBar`,

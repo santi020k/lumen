@@ -16,8 +16,8 @@ supported Apple form factors. Wear and WidgetKit intentionally use separate, sma
   editing remains deferred by the user; its plain model and limited SwiftUI/Compose subset do not
   close that gap.
 
-The 248 reviewed web entries include 137 counterparts, 57 compositions,
-52 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
+The 248 reviewed web entries include 141 counterparts, 55 compositions,
+50 platform/host boundaries and 2 gaps. The 23 counterparts added in Lumen 4 and the nine AI
 counterparts, ten everyday counterparts, eleven workflow counterparts and eight utility counterparts added in Lumen 6 have dedicated native contracts, controlled examples and focused
 behavior checks. Full catalog captures and combined
 validation are tracked in [the completion plan](archive/native-catalog-parity-plan.md); this source audit
@@ -205,10 +205,10 @@ or store update is implied by this audit.
 | `VirtualList`         | Platform / host | Native scrolling/lazy-list containers with stable record identities.                                                                                                  |
 | `LanguageToggle`      | Counterpart     | `language-toggle`; host applies the chosen locale.                                                                                                                    |
 | `Particles`           | Composition     | `graphic` plus host slots/state; no matching standalone export.                                                                                                       |
-| `DotField`            | Platform / host | Web and Dioxus canvas decoration; native background artwork remains app-owned.                                                                                        |
-| `DotShape`            | Platform / host | Web and Dioxus canvas artwork; native illustration remains app-owned.                                                                                                 |
-| `DotStatus`           | Composition     | `spinner` plus host status and icon; no matching standalone export.                                                                                                   |
-| `DotSurface`          | Composition     | `skeleton` plus host status and content; no matching standalone export.                                                                                               |
+| `DotField`            | Counterpart     | `dot-field`; same lattice, calm area and press ripple in the native view.                                                                                             |
+| `DotShape`            | Counterpart     | `dot-shape`; short text or a vector mark drawn in dots.                                                                                                               |
+| `DotStatus`           | Counterpart     | `dot-status`; same patterns, check and cross.                                                                                                                         |
+| `DotSurface`          | Counterpart     | `dot-surface`; host supplies the content, status and label.                                                                                                           |
 | `MotionToggle`        | Platform / host | Page-wide web preference; native apps follow the system reduced-motion setting.                                                                                       |
 | `AnimatedNumber`      | Counterpart     | `animated-number`; host supplies the final value and format.                                                                                                          |
 | `RevealGroup`         | Composition     | `surface` plus host slots/state; no matching standalone export.                                                                                                       |

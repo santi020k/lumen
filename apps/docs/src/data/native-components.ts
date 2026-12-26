@@ -12721,6 +12721,251 @@ export function SyncStatus({ state }: { state: SyncState }) {
   }
 ]
 
+const dotDefinitions: ComponentDefinition[] = [
+  {
+    accessibility:
+      'The dots are decoration and assistive technology skips them. The content keeps its own names, reading order and controls.',
+    category: 'Data display',
+    examples: {
+      android: `LumenDotField(
+    modifier = Modifier.fillMaxWidth(),
+    density = LumenDotDensity.Low
+) {
+    LumenText("Plan your next trip", variant = LumenTextVariant.Title)
+}`,
+      apple: `LumenDotField(density: .low) {
+    LumenText("Plan your next trip", variant: .title)
+}`,
+      'react-native': `<LumenDotField density="low">
+  <LumenText variant="title">Plan your next trip</LumenText>
+</LumenDotField>`
+    },
+    exports: { android: 'LumenDotField', apple: 'LumenDotField', 'react-native': 'LumenDotField' },
+    guidance:
+      'Use one behind a hero or an empty area. Give the content its own size: with calm on, content that fills the field leaves no room for dots.',
+    name: 'Dot field',
+    properties: [
+      property(
+        'density',
+        'low · medium · high',
+        { android: 'LumenDotDensity.Medium', apple: '.medium', 'react-native': 'medium' },
+        'Sets the space between dots: 22, 16 or 12 units.'
+      ),
+      property(
+        'tone',
+        'brand · accent · neutral',
+        { android: 'LumenDotTone.Brand', apple: '.brand', 'react-native': 'brand' },
+        'Colors the dots the wave lifts.'
+      ),
+      property(
+        'calm',
+        { android: 'Boolean', apple: 'Bool', 'react-native': 'boolean' },
+        'true',
+        'Thins the dots out around the content so it stays easy to read.'
+      ),
+      property(
+        'interactive',
+        { android: 'Boolean', apple: 'Bool', 'react-native': 'boolean' },
+        'true',
+        'Sends a ripple from each tap. On SwiftUI and Compose a pointer also pushes dots apart.'
+      ),
+      property(
+        { android: 'content', apple: 'content', 'react-native': 'children' },
+        { android: '(@Composable BoxScope.() -> Unit)?', apple: '@ViewBuilder content', 'react-native': 'ReactNode' },
+        'None',
+        'Renders above the dots. Without it the field is a plain background.'
+      )
+    ],
+    slug: 'dot-field',
+    summary: 'Put a lattice of dots with a slow wave behind a hero or an empty area.'
+  },
+  {
+    accessibility:
+      "Content that is not ready can't be seen, pressed or read. The label describes the surface and is announced when it changes.",
+    category: 'Feedback',
+    examples: {
+      android: `LumenDotSurface(
+    status = if (added) LumenDotSurfaceStatus.Ready else LumenDotSurfaceStatus.Pending,
+    label = if (added) "Card added" else "Adding your card"
+) {
+    PaymentCard(card)
+}`,
+      apple: `LumenDotSurface(
+    status: added ? .ready : .pending,
+    label: added ? "Card added" : "Adding your card"
+) {
+    PaymentCard(card: card)
+}`,
+      'react-native': `<LumenDotSurface
+  label={added ? 'Card added' : 'Adding your card'}
+  status={added ? 'ready' : 'pending'}
+>
+  <PaymentCard card={card} />
+</LumenDotSurface>`
+    },
+    exports: { android: 'LumenDotSurface', apple: 'LumenDotSurface', 'react-native': 'LumenDotSurface' },
+    guidance:
+      'Use for content that arrives after a wait, such as a card being added to a wallet. Render the content at its final size and set the status from the real request. After an error, put the reason and a retry button beside the surface.',
+    name: 'Dot surface',
+    properties: [
+      property(
+        'status',
+        'pending · ready · error',
+        { android: 'LumenDotSurfaceStatus.Pending', apple: '.pending', 'react-native': 'pending' },
+        'Scatters the dots, settles them into the content, or holds them in the danger color.'
+      ),
+      property(
+        'label',
+        { android: 'String?', apple: 'String?', 'react-native': 'string' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Says what the surface is doing. Change it together with the status.'
+      ),
+      property(
+        'tone',
+        'brand · accent · neutral',
+        { android: 'LumenDotTone.Brand', apple: '.brand', 'react-native': 'brand' },
+        'Colors most of the dots.'
+      ),
+      property(
+        { android: 'cornerRadius', apple: 'radius', 'react-native': 'cornerRadius' },
+        { android: 'Dp?', apple: 'LumenSurfaceRadius', 'react-native': 'number' },
+        { android: 'Large theme radius', apple: '.lg', 'react-native': 'Large theme radius' },
+        'Matches the corners of the content, so no dot sits outside them.'
+      ),
+      property(
+        { android: 'content', apple: 'content', 'react-native': 'children' },
+        { android: '@Composable BoxScope.() -> Unit', apple: '@ViewBuilder content', 'react-native': 'ReactNode' },
+        { android: 'Required', apple: 'Required', 'react-native': 'None' },
+        'Gives the surface its size, also while it is hidden.'
+      )
+    ],
+    slug: 'dot-surface',
+    summary: 'Hold a place with loose dots that settle into the content when it arrives.'
+  },
+  {
+    accessibility:
+      'Decorative next to visible text. A label names the current status and is announced when it changes.',
+    category: 'Feedback',
+    examples: {
+      android: `LumenDotStatus(
+    status = if (saved) LumenDotStatusState.Success else LumenDotStatusState.Pending,
+    label = if (saved) "Saved" else "Saving"
+)`,
+      apple: `LumenDotStatus(
+    status: saved ? .success : .pending,
+    label: saved ? "Saved" : "Saving"
+)`,
+      'react-native': `<LumenDotStatus
+  label={saved ? 'Saved' : 'Saving'}
+  status={saved ? 'success' : 'pending'}
+/>`
+    },
+    exports: { android: 'LumenDotStatus', apple: 'LumenDotStatus', 'react-native': 'LumenDotStatus' },
+    guidance:
+      'Use the small size inside a button or beside text, with the inherit tone on colored controls. Prefer Progress when you know how much is done.',
+    name: 'Dot status',
+    properties: [
+      property(
+        'status',
+        'pending · success · error',
+        { android: 'LumenDotStatusState.Pending', apple: '.pending', 'react-native': 'pending' },
+        'Loops, settles into a check, or settles into a cross.'
+      ),
+      property(
+        'label',
+        { android: 'String?', apple: 'String?', 'react-native': 'string' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Names the current status for assistive technology.'
+      ),
+      property(
+        'pattern',
+        'ripple · orbit · scan',
+        { android: 'LumenDotStatusPattern.Ripple', apple: '.ripple', 'react-native': 'ripple' },
+        'Sets the order in which the loading dots light up.'
+      ),
+      property(
+        'size',
+        'sm · md · lg',
+        { android: 'LumenDotStatusSize.Md', apple: '.md', 'react-native': 'md' },
+        'Draws at 20, 48 or 96 units. The small size has fewer dots.'
+      ),
+      property(
+        'tone',
+        'semantic · inherit',
+        { android: 'LumenDotStatusTone.Semantic', apple: '.semantic', 'react-native': 'semantic' },
+        'Uses the status colors, or the content color of the control around it.'
+      )
+    ],
+    slug: 'dot-status',
+    summary: 'Show a small loader whose dots settle into a check or a cross.'
+  },
+  {
+    accessibility: 'Text is read as ordinary text. A drawing is decoration unless it has a label.',
+    category: 'Data display',
+    examples: {
+      android: `LumenDotShape(visitors.toString())
+LumenDotShape(
+    painter = painterResource(LumenIcons.Star.id),
+    label = "Favorite",
+    height = 120.dp
+)`,
+      apple: `LumenDotShape(text: visitors.formatted())
+LumenDotShape(shape: Star(), label: "Favorite")
+    .frame(width: 120, height: 120)`,
+      'react-native': `<LumenDotShape text={String(visitors)} />
+<LumenDotShape
+  label="Favorite"
+  path="M12 2 15 9h7l-6 4 2 8-6-4-6 4 2-8-6-4h7Z"
+  size={120}
+/>`
+    },
+    exports: { android: 'LumenDotShape', apple: 'LumenDotShape', 'react-native': 'LumenDotShape' },
+    guidance:
+      'Use for one number, word or mark that matters on the screen. Keep the text short, because it stays on one line.',
+    name: 'Dot shape',
+    properties: [
+      property(
+        { android: 'text / painter', apple: 'text / shape', 'react-native': 'text / path' },
+        { android: 'String / Painter', apple: 'String / Shape', 'react-native': 'string / SVG path data' },
+        'Required',
+        'Selects what the dots draw. Pass one of them.'
+      ),
+      property(
+        'label',
+        { android: 'String?', apple: 'String?', 'react-native': 'string' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Names a drawing. Without it, the drawing is decoration.'
+      ),
+      property(
+        { android: 'fontSize / height', apple: 'Font and frame modifiers', 'react-native': 'size' },
+        { android: 'TextUnit / Dp', apple: 'SwiftUI modifiers', 'react-native': 'number' },
+        { android: '64.sp / 64.dp', apple: 'Bold theme font at 64 points', 'react-native': '64' },
+        'Sets the size of the text or the drawing.'
+      ),
+      property(
+        'count',
+        { android: 'Int?', apple: 'Int?', 'react-native': 'number' },
+        { android: 'null', apple: 'nil', 'react-native': 'undefined' },
+        'Fixes the number of dots, from 40 to 5,000. By default the size decides.'
+      ),
+      property(
+        'tone',
+        'brand · accent · neutral',
+        { android: 'LumenDotTone.Brand', apple: '.brand', 'react-native': 'brand' },
+        'Colors the dots.'
+      ),
+      property(
+        { android: 'interactive', apple: 'interactive' },
+        { android: 'Boolean', apple: 'Bool' },
+        { android: 'true', apple: 'true' },
+        'Lets a pointer push the dots apart.'
+      )
+    ],
+    slug: 'dot-shape',
+    summary: 'Draw a number, a word or a mark in dots that move to the next value.'
+  }
+]
+
 const workflowDefinitions: ComponentDefinition[] = [
   {
     accessibility: 'The field keeps its own name; addon buttons keep their own names.',
@@ -14487,6 +14732,7 @@ const nativeDefinitions: ComponentDefinition[] = [
   ...catalogParityDefinitions,
   ...aiDefinitions,
   ...everydayDefinitions,
+  ...dotDefinitions,
   ...workflowDefinitions,
   ...utilityDefinitions
 ]

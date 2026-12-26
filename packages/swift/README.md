@@ -1427,6 +1427,50 @@ restores accessibility focus to the anchor. On iOS 16.0–16.3 compact widths re
 adaptive sheet; iOS 16.4+ requests a popover. Status dots inherit the foreground by default, are
 decorative without a nonblank label, and stop pulsing under Reduce Motion.
 
+## Dots
+
+Lumen 7.1 adds four views that share one visual language: loose dots mean work is pending, settled dots
+mean it's done. They run on every supported Apple platform and take their colors from the theme.
+
+```swift
+LumenDotField(density: .low, tone: .accent) {
+    LumenText("Where I have been", variant: .title)
+}
+
+LumenDotSurface(status: added ? .ready : .pending, label: added ? "Card added" : "Adding your card") {
+    PaymentCard(last4: "4242")
+}
+
+HStack {
+    LumenDotStatus(status: synced ? .success : .pending, size: .sm)
+    LumenText("Library sync")
+}
+
+LumenDotShape(text: visitors.formatted())
+LumenDotShape(shape: Star(), label: "Star", tone: .accent).frame(width: 120, height: 120)
+```
+
+- `LumenDotField` fills the space it's offered and centers its content. `calm`, on by default, keeps
+  dots away from the frame of the content, so let the content keep its own size. Without content the
+  field works as the background of another view. Presses send ripples and a pointer pushes the dots
+  on iOS, macOS and visionOS. The field never takes a touch from its content, a scroll view or a
+  button.
+- `LumenDotSurface` has the size of its content from the start, so render pending content at its final
+  size. Until the status is `.ready`, the content can't be seen, pressed, focused or read. Set
+  `status` from the real request, and `radius` to the corners of the content. `label` is announced when
+  it changes. The dots settle in the tone and fade into the content. After `.error`, put the reason and
+  a retry button beside the surface.
+- `LumenDotStatus` settles into a check or a cross. Choose a `.ripple`, `.orbit` or `.scan` pattern, and
+  `tone: .inherit` inside a button. It's decoration unless you pass a `label`.
+- `LumenDotShape` draws a short text or a SwiftUI `Shape`, and sends the same dots to the next value.
+  Text uses the surrounding `.font(...)` and follows Dynamic Type. `count` fixes the number of dots,
+  from 40 to 5,000. A shape is decoration unless you pass a `label`. `ImageRenderer` captures the first
+  frame, before the dots appear, so use plain text or the shape itself in shared images.
+
+Animation stops when the dots rest, scroll out of view, sit in a hidden window or move to the
+background. With Reduce Motion, each state is one still picture. Use one large field or surface per
+screen, and keep `LumenSkeleton` for ordinary loading and `LumenProgress` when you know how much is done.
+
 ## Workflow components
 
 Eleven components cover form feedback, filtering, bulk actions, files and guidance. They share the

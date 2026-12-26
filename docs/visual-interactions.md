@@ -138,17 +138,19 @@ and resets on pointer leave. Forced colors hide decoration while retaining the c
 
 ## Dots
 
-Four web components share one visual line: loose dots mean work is pending, settled dots mean it's
-done. Three of them draw on a canvas that loads after the page, stops off screen and in hidden
-tabs, and takes its colors from the theme. Without JavaScript, and in forced colors, each one
+Four components share one visual line: loose dots mean work is pending, settled dots mean it's
+done. On the web, three of them draw on a canvas that loads after the page, stops off screen and in
+hidden tabs, and takes its colors from the theme. Without JavaScript, and in forced colors, each one
 shows a CSS lattice, its text or its content instead. `DotStatus` needs no canvas.
 
 Astro runs them through `UIPrimitives`. React and Elements load the drawing code on demand from
-`@santi020k/lumen-core/dots`. Use one large field or surface per view. They exist for the web and
-Dioxus; native apps keep their platform progress indicators.
+`@santi020k/lumen-core/dots`. Use one large field or surface per view.
 
-Set `--ui-dot-tone` to an HSL channel triple, such as `262 83% 58%`, to use a color outside the
-`brand`, `accent` and `neutral` tones.
+React Native, SwiftUI, Compose, ArkUI, GPUI and Dioxus have the same four components. See
+[native dots](native-components.md#dots) for what differs on each platform.
+
+On the web, set `--ui-dot-tone` to an HSL channel triple, such as `262 83% 58%`, to use a color
+outside the `brand`, `accent` and `neutral` tones.
 
 ### Dot field
 

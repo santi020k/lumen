@@ -964,8 +964,24 @@ files = ["packages/gpui/src/components/image_comparison.rs"]
 words = ["prepaint"]
 
 [[overrides]]
+files = ["packages/gpui/src/dots/*.rs", "packages/gpui-ce/src/dots/*.rs"]
+words = ["Lilex", "Refineable", "hitbox", "hitboxes", "prepaint", "prepainted", "texel", "texels"]
+
+[[overrides]]
 files = ["packages/gpui/src/theme.rs"]
 words = ["Menlo"]
+
+[[overrides]]
+files = ["packages/compose/src/main/kotlin/com/santi020k/lumen/Dot*.kt"]
+words = ["ARGB", "measurables"]
+
+[[overrides]]
+files = ["packages/react-native/src/dot-*.ts", "packages/react-native/src/dot-*.tsx"]
+words = ["RNSVG", "Renderable", "flipbook", "rasterizes"]
+
+[[overrides]]
+files = ["packages/swift/Sources/LumenUI/DotEngine.swift"]
+words = ["superview"]
 
 [[overrides]]
 files = ["packages/gpui/tests/code_diff.rs"]

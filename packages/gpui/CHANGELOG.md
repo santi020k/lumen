@@ -4,6 +4,12 @@ All notable changes to `lumen-gpui` are documented in this file.
 
 `lumen-gpui` shares the Lumen major version and follows semantic versioning within it.
 
+## Unreleased
+
+- Added `DotField`, a background of moving dots, `DotSurface`, which shows loose dots until its
+  content is ready, `DotStatus`, a loading mark that settles into a check or a cross, and
+  `DotShape`, which draws text or an SVG in dots. They stay still with reduced motion.
+
 ## 7.0.0
 
 - Upgraded to `gpui-kit` 1.0 and Zed's `gpui` 0.3. Open windows with

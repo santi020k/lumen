@@ -70,6 +70,18 @@ describe('React Native entry graphs', () => {
     expect(root.files.filter(file => file.endsWith('.ttf'))).toEqual([])
   })
 
+  it('keeps the dot components out of the smaller entries', () => {
+    const isDots = (name: string): boolean => name.startsWith('dot-') || name.includes('dot-model')
+
+    for (const entry of ['foundations.ts', 'graphics.ts']) {
+      const { files, packages } = readEntryGraph(entry)
+
+      expect([...files, ...packages].filter(isDots)).toEqual([])
+    }
+
+    expect(root.files.filter(isDots)).not.toEqual([])
+  })
+
   it('serves the catalog from /icons and phone code from /phone', () => {
     const manifest = JSON.parse(readFileSync(join(sourceDirectory, '../package.json'), 'utf8')) as {
       exports: Record<string, { import?: string }>

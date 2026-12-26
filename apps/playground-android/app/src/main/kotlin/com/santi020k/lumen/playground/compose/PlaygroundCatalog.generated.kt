@@ -22,7 +22,9 @@ internal val playgroundSections = listOf(
             "Icon button",
             "Graphic",
             "Backdrop",
+            "Dot field",
             "Illustration",
+            "Dot shape",
             "Image"
         )
     ),
@@ -99,10 +101,12 @@ internal val playgroundSections = listOf(
             "Badge",
             "Divider",
             "Spinner",
+            "Dot status",
             "Alert",
             "Toast",
             "Progress",
             "Skeleton",
+            "Dot surface",
             "Empty state",
             "Error state",
             "Banner",

@@ -123,6 +123,19 @@ export { LumenButtonGroup } from './src/main/ets/components/LumenButtonGroup'
 export { LumenToast } from './src/main/ets/components/LumenToast'
 export { LumenGraphic } from './src/main/ets/components/LumenGraphic'
 export { LumenBackdrop } from './src/main/ets/components/LumenBackdrop'
+export { LumenDotField } from './src/main/ets/components/LumenDotField'
+export { LumenDotShape } from './src/main/ets/components/LumenDotShape'
+export { LumenDotStatus } from './src/main/ets/components/LumenDotStatus'
+export { LumenDotSurface } from './src/main/ets/components/LumenDotSurface'
+export { LumenDotStatusPattern } from './src/main/ets/components/DotModel'
+export {
+  LumenDotDensity,
+  LumenDotStatusSize,
+  LumenDotStatusState,
+  LumenDotStatusTone,
+  LumenDotSurfaceStatus,
+  LumenDotTone
+} from './src/main/ets/components/Dots'
 export { LumenIllustration } from './src/main/ets/components/LumenIllustration'
 export { LumenImage } from './src/main/ets/components/LumenImage'
 export { LumenSparkline } from './src/main/ets/components/LumenSparkline'

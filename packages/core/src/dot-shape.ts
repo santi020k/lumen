@@ -1,101 +1,16 @@
+import { createDotLayer, type DotLayer, type DotScene, markDots } from './dot-engine.js'
 import {
-  clampDot,
-  createDotLayer,
   createDotRandom,
-  type DotLayer,
-  type DotScene,
-  easeDot,
-  markDots
-} from './dot-engine.js'
+  type DotMask,
+  type DotShapeDot,
+  dotShapeGap,
+  dotShapeMotion,
+  gatherDotShape,
+  layoutDotShape,
+  moveDotShapeDot,
+  pushDotShape
+} from './dot-model.js'
 import { normalizeLumenDotCount } from './dot-options.js'
-
-const maxShapeDots = 5000
-/** Seconds until the last dot of a change has landed. */
-const flightSeconds = 0.95
-const longestDelay = 0.8
-/** Seconds an arriving dot takes to appear, so the first frame isn't a full box of loose dots. */
-const appearSeconds = 0.35
-const pushReach = 96
-
-export interface DotPoint {
-  x: number
-  y: number
-}
-
-/** Whether a point is inside the shape. */
-export type DotMask = (x: number, y: number) => boolean
-
-const hexPoints = (mask: DotMask, width: number, height: number, gap: number, limit: number): DotPoint[] => {
-  const points: DotPoint[] = []
-  const rowGap = gap * 0.866
-
-  for (let row = 0; row * rowGap < height && points.length <= limit; row += 1) {
-    const y = row * rowGap + gap / 2
-
-    for (let x = row % 2 === 0 ? gap / 2 : gap; x < width; x += gap) if (mask(x, y)) points.push({ x, y })
-  }
-
-  return points
-}
-
-/**
- * Fills a shape with a hexagonal lattice. With `count` the lattice tightens until the shape holds
- * exactly that many dots; a shape too small for them gets as many as fit.
- */
-export const layoutDotShape = (
-  mask: DotMask,
-  size: { height: number; width: number },
-  options: { count?: number | undefined; gap: number }
-): { gap: number; points: DotPoint[] } => {
-  const { height, width } = size
-  const { count } = options
-
-  if (count === undefined) {
-    let { gap } = options
-    let points = hexPoints(mask, width, height, gap, maxShapeDots)
-
-    while (points.length > maxShapeDots) {
-      gap *= 1.2
-
-      points = hexPoints(mask, width, height, gap, maxShapeDots)
-    }
-
-    return { gap, points }
-  }
-
-  let low = 1.5
-  let high = Math.max(low, Math.sqrt((width * height) / count) * 2)
-  let gap = low
-  let points: DotPoint[] = []
-
-  for (let step = 0; step < 14; step += 1) {
-    const middle = (low + high) / 2
-    const found = hexPoints(mask, width, height, middle, maxShapeDots * 4)
-
-    if (found.length >= count) {
-      points = found
-
-      gap = middle
-
-      low = middle
-    } else high = middle
-  }
-
-  if (points.length === 0) points = hexPoints(mask, width, height, gap, maxShapeDots)
-
-  // Remove the few extra dots evenly instead of from one side.
-  const extra = points.length - count
-
-  if (extra > 0) {
-    const every = points.length / extra
-
-    points = points.filter((_, index) => Math.floor((index + 1) / every) === Math.floor(index / every))
-
-    points.length = Math.min(points.length, count)
-  }
-
-  return { gap, points }
-}
 
 const maskFrom = (context: CanvasRenderingContext2D, width: number, height: number): DotMask | undefined => {
   try {
@@ -163,20 +78,6 @@ const loadSvg = async (svg: SVGSVGElement): Promise<HTMLImageElement> => {
   return image
 }
 
-interface ShapeDot {
-  bend: number
-  delay: number
-  fromX: number
-  fromY: number
-  homeX: number
-  homeY: number
-  opacity: number
-  pushX: number
-  pushY: number
-  x: number
-  y: number
-}
-
 /**
  * Runs a DotShape: real text or an inline SVG drawn as dots. The original stays in the page for
  * assistive technology, search and copying. Changing it sends the same dots to the new shape.
@@ -184,7 +85,7 @@ interface ShapeDot {
 export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
   const random = createDotRandom(11)
   let age = 0
-  let dots: ShapeDot[] = []
+  let dots: DotShapeDot[] = []
   let gap = 6
   let picture: { image: HTMLImageElement; source: string } | undefined
   let pointerX = Number.NaN
@@ -255,11 +156,9 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
     const layout = layoutDotShape(
       drawn.mask,
       { height, width },
-      { count: normalizeLumenDotCount(root.dataset.count), gap: clampDot(fontSize / 22, 3.2, 14) }
+      { count: normalizeLumenDotCount(root.dataset.count), gap: dotShapeGap(fontSize) }
     )
-    const previous = dots
     const isNew = drawn.source !== shown
-    const points = [...layout.points].sort((first, second) => first.x - second.x)
 
     gap = layout.gap
 
@@ -267,28 +166,10 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
 
     // A resize keeps landed dots in place. A new shape gathers them from where they are now, and so
     // does one that is laid out again in flight, as every shape is when the page's fonts are ready.
-    if (isNew || age < flightSeconds + longestDelay) age = 0
+    if (isNew || age < dotShapeMotion.flightSeconds + dotShapeMotion.longestDelay) age = 0
     else age = Number.POSITIVE_INFINITY
 
-    dots = points.map((point, index) => {
-      const origin = previous[Math.floor((index * previous.length) / points.length)]
-      const fromX = origin?.x ?? width * random()
-      const fromY = origin?.y ?? height * (random() * 1.6 - 0.3)
-
-      return {
-        bend: (random() - 0.5) * height * 0.7,
-        delay: random() * 0.45 + (index / points.length) * 0.35,
-        fromX,
-        fromY,
-        homeX: point.x,
-        homeY: point.y,
-        opacity: origin?.opacity ?? 0,
-        pushX: 0,
-        pushY: 0,
-        x: fromX,
-        y: fromY
-      }
-    })
+    dots = gatherDotShape(layout.points, dots, { height, width }, random)
   }
 
   const scene: DotScene = {
@@ -297,24 +178,22 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
 
       const tone = color('ui-dot-tone')
       const hovering = !still && !Number.isNaN(pointerX)
-      const settle = still ? 1 : 1 - Math.exp(-elapsed * 10)
+      const settle = still ? 1 : 1 - Math.exp(-elapsed * dotShapeMotion.pushRate)
       let moving = hovering
 
       age = still ? Number.POSITIVE_INFINITY : age + elapsed
 
-      radius += (gap * 0.38 - radius) * (still || radius === 0 ? 1 : 1 - Math.exp(-elapsed * 5))
+      radius +=
+        (gap * dotShapeMotion.radius - radius) *
+        (still || radius === 0 ? 1 : 1 - Math.exp(-elapsed * dotShapeMotion.resizeRate))
 
       for (const dot of dots) {
-        const travel = easeDot(clampDot((age - dot.delay) / flightSeconds))
-
-        dot.x = dot.fromX + (dot.homeX - dot.fromX) * travel
-
-        dot.y = dot.fromY + (dot.homeY - dot.fromY) * travel + Math.sin(travel * Math.PI) * dot.bend
+        moveDotShapeDot(dot, age)
 
         const awayX = hovering ? dot.homeX - pointerX : 0
         const awayY = hovering ? dot.homeY - pointerY : 0
         const distance = Math.hypot(awayX, awayY) || 1
-        const push = hovering && distance < pushReach ? (1 - distance / pushReach) ** 2 * 40 : 0
+        const push = hovering ? pushDotShape(distance) : 0
 
         dot.pushX += ((awayX / distance) * push - dot.pushX) * settle
 
@@ -322,13 +201,13 @@ export const bindLumenDotShape = (root: HTMLElement): (() => void) => {
 
         if (Math.abs(dot.pushX) + Math.abs(dot.pushY) > 0.1) moving = true
 
-        // A dot appears as it sets off, and then stays: another layout never hides it again.
-        dot.opacity = Math.max(dot.opacity, clampDot((age - dot.delay) / appearSeconds))
-
         batch.add(tone, dot.opacity, dot.x + dot.pushX, dot.y + dot.pushY, radius)
       }
 
-      return moving || age < flightSeconds + longestDelay ? 'move' : 'rest'
+      // The first frame after a rest has no elapsed time, so a resize needs more frames to reach its size.
+      if (Math.abs(gap * dotShapeMotion.radius - radius) > 0.01) moving = true
+
+      return moving || age < dotShapeMotion.flightSeconds + dotShapeMotion.longestDelay ? 'move' : 'rest'
     },
     layout: place
   }

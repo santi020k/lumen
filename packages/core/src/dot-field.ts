@@ -1,54 +1,15 @@
-import { clampDot, createDotLayer, type DotLayer, type DotScene, markDots, peakDot, rampDot } from './dot-engine.js'
-import { type LumenDotDensity, normalizeLumenDotDensity } from './dot-options.js'
-import { type DotRect, distanceToDotRects, readDotQuietRects } from './dot-regions.js'
-
-const densityGap: Readonly<Record<LumenDotDensity, number>> = { high: 12, low: 22, medium: 16 }
-const maxFieldDots = 6000
-const rippleSeconds = 2.2
-const rippleSpeed = 340
-
-interface FieldDot {
-  /** How visible the dot is, from the calm zone and the edges. */
-  presence: number
-  pushX: number
-  pushY: number
-  x: number
-  y: number
-}
-
-/** Places the lattice and fades it out around text, so the words stay readable. */
-export const layoutDotField = (
-  width: number,
-  height: number,
-  density: LumenDotDensity,
-  quiet: readonly DotRect[]
-): { dots: FieldDot[]; gap: number } => {
-  const gap = Math.max(densityGap[density], Math.sqrt((width * height) / maxFieldDots))
-  const columns = Math.ceil(width / gap)
-  const rows = Math.ceil(height / gap)
-  const startX = (width - (columns - 1) * gap) / 2
-  const startY = (height - (rows - 1) * gap) / 2
-  const dots: FieldDot[] = []
-
-  for (let row = 0; row < rows; row += 1) {
-    for (let column = 0; column < columns; column += 1) {
-      const x = startX + column * gap
-      const y = startY + row * gap
-      const edge = clampDot(Math.min(x, width - x, y, height - y) / 48 + 0.3)
-      const presence = edge * rampDot(10, 96, distanceToDotRects(quiet, x, y))
-
-      if (presence > 0.04) dots.push({ presence, pushX: 0, pushY: 0, x, y })
-    }
-  }
-
-  return { dots, gap }
-}
-
-interface Ripple {
-  age: number
-  x: number
-  y: number
-}
+import { createDotLayer, type DotLayer, type DotScene, markDots } from './dot-engine.js'
+import {
+  type DotFieldRipple,
+  dotFieldAlpha,
+  dotFieldMotion,
+  dotFieldRadius,
+  layoutDotField,
+  liftDotField,
+  nearDotField
+} from './dot-model.js'
+import { normalizeLumenDotDensity } from './dot-options.js'
+import { readDotQuietRects } from './dot-regions.js'
 
 /** Follows a mouse or pen over an area and reports clicks, including ones made from the keyboard. */
 const trackPointer = (
@@ -132,7 +93,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
   const area = root.hasAttribute('data-backdrop') ? (root.parentElement ?? root) : root
   const layerHost = root.querySelector<HTMLElement>(':scope > .ui-dot-field__dots') ?? root
   const isOn = (name: 'calm' | 'interactive'): boolean => root.dataset[name] !== 'false'
-  let ripples: Ripple[] = []
+  let ripples: DotFieldRipple[] = []
   let field: ReturnType<typeof layoutDotField> = { dots: [], gap: 16 }
   let pointerX = Number.NaN
   let pointerY = Number.NaN
@@ -148,46 +109,35 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
       for (const ripple of ripples) ripple.age += elapsed
 
-      ripples = still ? [] : ripples.filter(ripple => ripple.age < rippleSeconds)
+      ripples = still ? [] : ripples.filter(ripple => ripple.age < dotFieldMotion.rippleSeconds)
 
-      const settle = still ? 1 : 1 - Math.exp(-elapsed * 9)
+      const settle = still ? 1 : 1 - Math.exp(-elapsed * dotFieldMotion.pushRate)
       let moving = hovering || ripples.length > 0
 
       for (const dot of dots) {
-        const wave =
-          0.5 +
-          0.5 *
-            Math.sin(dot.x * 0.011 + time * 0.55 + 1.6 * Math.sin(dot.y * 0.013 - time * 0.4)) *
-            Math.cos(dot.y * 0.012 + time * 0.3)
-        let lift = wave * wave * 0.85
-
-        for (const ripple of ripples) {
-          const distance = Math.hypot(dot.x - ripple.x, dot.y - ripple.y)
-
-          lift += 0.9 * peakDot((distance - ripple.age * rippleSpeed) / 30) * (1 - ripple.age / rippleSeconds)
-        }
+        let lift = liftDotField(dot.x, dot.y, time, ripples)
 
         const awayX = hovering ? dot.x - pointerX : 0
         const awayY = hovering ? dot.y - pointerY : 0
         const reach = Math.hypot(awayX, awayY) || 1
-        const near = hovering ? peakDot(reach / 85) : 0
+        const near = hovering ? nearDotField(reach) : 0
 
-        dot.pushX += ((awayX / reach) * near * 9 - dot.pushX) * settle
+        dot.pushX += ((awayX / reach) * near * dotFieldMotion.pushDistance - dot.pushX) * settle
 
-        dot.pushY += ((awayY / reach) * near * 9 - dot.pushY) * settle
+        dot.pushY += ((awayY / reach) * near * dotFieldMotion.pushDistance - dot.pushY) * settle
 
         lift += near * 0.7
 
         if (Math.abs(dot.pushX) + Math.abs(dot.pushY) > 0.2) moving = true
 
-        const lit = lift > 0.3
+        const lit = lift > dotFieldMotion.litLift
 
         batch.add(
           lit ? tone : quietColor,
-          lift > 0.62 ? 0.9 : 0.3 + 0.35 * lift,
+          dotFieldAlpha(lift),
           dot.x + dot.pushX,
           dot.y + dot.pushY,
-          dot.presence * gap * (0.07 + 0.27 * Math.min(1.25, lift))
+          dotFieldRadius(dot.presence, gap, lift)
         )
       }
 
@@ -220,7 +170,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
       (x, y) => {
         if (!isOn('interactive')) return
 
-        ripples = [...ripples.slice(-3), { age: 0, x, y }]
+        ripples = [...ripples.slice(1 - dotFieldMotion.rippleLimit), { age: 0, x, y }]
 
         layer.wake()
       }

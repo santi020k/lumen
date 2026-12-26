@@ -332,6 +332,18 @@
       }
     },
     {
+      "id": "dot-status",
+      "tier": "shared",
+      "contract": "Small dot loader with three patterns that settles into a check or a cross",
+      "accessibility": "Decorative unless labeled; a label exposes the status and announces its changes",
+      "symbols": {
+        "reactNative": "LumenDotStatus",
+        "swiftUI": "LumenDotStatus",
+        "compose": "LumenDotStatus",
+        "arkUI": "LumenDotStatus"
+      }
+    },
+    {
       "id": "card",
       "tier": "shared",
       "contract": "Neutral or semantic container with optional native action",
@@ -392,6 +404,18 @@
       }
     },
     {
+      "id": "dot-surface",
+      "tier": "shared",
+      "contract": "Application content shown as loose dots while pending that settle into it when ready",
+      "accessibility": "Announces the label when it changes and hides content that is not ready",
+      "symbols": {
+        "reactNative": "LumenDotSurface",
+        "swiftUI": "LumenDotSurface",
+        "compose": "LumenDotSurface",
+        "arkUI": "LumenDotSurface"
+      }
+    },
+    {
       "id": "graphic",
       "tier": "shared",
       "contract": "Token-aware glow, grid, and orbit presets around application-provided artwork",
@@ -416,6 +440,18 @@
       }
     },
     {
+      "id": "dot-field",
+      "tier": "shared",
+      "contract": "Lattice of dots behind content that breathes, thins out behind text and answers a press",
+      "accessibility": "The dots stay hidden from assistive technology while child content preserves its native semantics",
+      "symbols": {
+        "reactNative": "LumenDotField",
+        "swiftUI": "LumenDotField",
+        "compose": "LumenDotField",
+        "arkUI": "LumenDotField"
+      }
+    },
+    {
       "id": "illustration",
       "tier": "shared",
       "contract": "Built-in empty, success, error, and offline scenes with shared semantic colors and sizes",
@@ -425,6 +461,18 @@
         "swiftUI": "LumenIllustration",
         "compose": "LumenIllustration",
         "arkUI": "LumenIllustration"
+      }
+    },
+    {
+      "id": "dot-shape",
+      "tier": "shared",
+      "contract": "Short text or a vector mark drawn in dots that flow to the next shape",
+      "accessibility": "Exposed as one labeled image; text is its own default label",
+      "symbols": {
+        "reactNative": "LumenDotShape",
+        "swiftUI": "LumenDotShape",
+        "compose": "LumenDotShape",
+        "arkUI": "LumenDotShape"
       }
     },
     {

@@ -600,6 +600,67 @@
           "precise": "s:7LumenUI0A10DisclosureV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotDensity"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO"
+        },
+        {
+          "declaration": "case low",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "low"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO3lowyA2CmF"
+        },
+        {
+          "declaration": "case high",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "high"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO4highyA2CmF"
+        },
+        {
+          "declaration": "case medium",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "medium"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO6mediumyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotSurface<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotSurface"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotSurface",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotSurfaceStatus = .pending, label: String? = nil, tone: LumenDotTone = .brand, radius: LumenSurfaceRadius = .lg, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotSurface",
+            "init(status:label:tone:radius:content:)"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV6status5label4tone6radius7contentACyxGAA0acD6StatusO_SSSgAA0aC4ToneOAA0aD6RadiusOxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenEmptyState<Actions> where Actions : View",
           "kind": "swift.struct",
           "path": [
@@ -6329,6 +6390,67 @@
           "precise": "s:7LumenUI0A13CheckboxGroupV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotStatusSize",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusSize"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO"
+        },
+        {
+          "declaration": "case lg",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2lgyA2CmF"
+        },
+        {
+          "declaration": "case md",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2mdyA2CmF"
+        },
+        {
+          "declaration": "case sm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2smyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotStatusTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusTone"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO"
+        },
+        {
+          "declaration": "case inherit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "inherit"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO7inherityA2CmF"
+        },
+        {
+          "declaration": "case semantic",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "semantic"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO8semanticyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenDumbbellChart",
           "kind": "swift.struct",
           "path": [
@@ -8058,6 +8180,41 @@
             "body"
           ],
           "precise": "s:7LumenUI0A14DateRangeFieldV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenDotStatusState",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusState"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO5erroryA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7successyA2CmF"
         },
         {
           "declaration": "enum LumenErrorStateKind",
@@ -9807,6 +9964,76 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenDotStatusPattern",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusPattern"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO"
+        },
+        {
+          "declaration": "case scan",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "scan"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO4scanyA2CmF"
+        },
+        {
+          "declaration": "case orbit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "orbit"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO5orbityA2CmF"
+        },
+        {
+          "declaration": "case ripple",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "ripple"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO6rippleyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotSurfaceStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotSurfaceStatus"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case ready",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "ready"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5readyyA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO7pendingyA2CmF"
         },
         {
           "declaration": "enum LumenEmptyStateLayout",
@@ -13706,6 +13933,41 @@
           "precise": "s:7LumenUI0A7DividerV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotTone"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO"
+        },
+        {
+          "declaration": "case brand",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "brand"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO5brandyA2CmF"
+        },
+        {
+          "declaration": "case accent",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "accent"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO6accentyA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO7neutralyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenGraphic<Content> where Content : View",
           "kind": "swift.struct",
           "path": [
@@ -14316,6 +14578,76 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotField<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotField"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotField",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, calm: Bool = true, interactive: Bool = true, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:calm:interactive:content:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV7density4tone4calm11interactive7contentACyxGAA0aC7DensityO_AA0aC4ToneOS2bxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldVAA05SwiftB09EmptyViewVRszrlE7density4tone11interactiveACyAFGAA0aC7DensityO_AA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotShape",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotShape"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotShape",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(text:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4text5count4tone11interactiveACSS_SiSgAA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor init(shape: some Shape, label: String? = nil, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(shape:label:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV5shape5label5count4tone11interactiveACx_SSSgSiSgAA0aC4ToneOSbtc05SwiftB00D0Rzlufc"
         },
         {
           "declaration": "enum LumenIconSize",
@@ -15415,6 +15747,32 @@
             "init(selection:accessibilityLabel:components:bounds:description:errorMessage:label:)"
           ],
           "precise": "s:7LumenUI0A9DateFieldV9selection18accessibilityLabel10components6bounds11description12errorMessage5labelAC05SwiftB07BindingVy10Foundation0C0VG_AA0A11TextContentOAA0acD10ComponentsOAA0acD6BoundsOASSgAXxyXEtcAK4ViewRzlufc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotStatus",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotStatus"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotStatus",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotStatusState = .pending, label: String? = nil, pattern: LumenDotStatusPattern = .ripple, size: LumenDotStatusSize = .md, tone: LumenDotStatusTone = .semantic)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotStatus",
+            "init(status:label:pattern:size:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV6status5label7pattern4size4toneAcA0acD5StateO_SSSgAA0acD7PatternOAA0acD4SizeOAA0acD4ToneOtcfc"
         },
         {
           "declaration": "@MainActor struct LumenFilterBar<Controls, Actions> where Controls : View, Actions : View",
@@ -16948,6 +17306,67 @@
           "precise": "s:7LumenUI0A10DisclosureV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotDensity"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO"
+        },
+        {
+          "declaration": "case low",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "low"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO3lowyA2CmF"
+        },
+        {
+          "declaration": "case high",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "high"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO4highyA2CmF"
+        },
+        {
+          "declaration": "case medium",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "medium"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO6mediumyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotSurface<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotSurface"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotSurface",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotSurfaceStatus = .pending, label: String? = nil, tone: LumenDotTone = .brand, radius: LumenSurfaceRadius = .lg, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotSurface",
+            "init(status:label:tone:radius:content:)"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV6status5label4tone6radius7contentACyxGAA0acD6StatusO_SSSgAA0aC4ToneOAA0aD6RadiusOxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenEmptyState<Actions> where Actions : View",
           "kind": "swift.struct",
           "path": [
@@ -22589,6 +23008,67 @@
           "precise": "s:7LumenUI0A13CheckboxGroupV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotStatusSize",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusSize"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO"
+        },
+        {
+          "declaration": "case lg",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2lgyA2CmF"
+        },
+        {
+          "declaration": "case md",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2mdyA2CmF"
+        },
+        {
+          "declaration": "case sm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2smyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotStatusTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusTone"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO"
+        },
+        {
+          "declaration": "case inherit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "inherit"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO7inherityA2CmF"
+        },
+        {
+          "declaration": "case semantic",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "semantic"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO8semanticyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenDumbbellChart",
           "kind": "swift.struct",
           "path": [
@@ -24318,6 +24798,41 @@
             "body"
           ],
           "precise": "s:7LumenUI0A14DateRangeFieldV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenDotStatusState",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusState"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO5erroryA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7successyA2CmF"
         },
         {
           "declaration": "enum LumenErrorStateKind",
@@ -26199,6 +26714,76 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenDotStatusPattern",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusPattern"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO"
+        },
+        {
+          "declaration": "case scan",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "scan"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO4scanyA2CmF"
+        },
+        {
+          "declaration": "case orbit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "orbit"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO5orbityA2CmF"
+        },
+        {
+          "declaration": "case ripple",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "ripple"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO6rippleyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotSurfaceStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotSurfaceStatus"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case ready",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "ready"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5readyyA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO7pendingyA2CmF"
         },
         {
           "declaration": "enum LumenEmptyStateLayout",
@@ -30046,6 +30631,41 @@
           "precise": "s:7LumenUI0A7DividerV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotTone"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO"
+        },
+        {
+          "declaration": "case brand",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "brand"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO5brandyA2CmF"
+        },
+        {
+          "declaration": "case accent",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "accent"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO6accentyA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO7neutralyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenGraphic<Content> where Content : View",
           "kind": "swift.struct",
           "path": [
@@ -30656,6 +31276,76 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotField<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotField"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotField",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, calm: Bool = true, interactive: Bool = true, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:calm:interactive:content:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV7density4tone4calm11interactive7contentACyxGAA0aC7DensityO_AA0aC4ToneOS2bxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldVAA05SwiftB09EmptyViewVRszrlE7density4tone11interactiveACyAFGAA0aC7DensityO_AA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotShape",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotShape"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotShape",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(text:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4text5count4tone11interactiveACSS_SiSgAA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor init(shape: some Shape, label: String? = nil, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(shape:label:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV5shape5label5count4tone11interactiveACx_SSSgSiSgAA0aC4ToneOSbtc05SwiftB00D0Rzlufc"
         },
         {
           "declaration": "enum LumenIconSize",
@@ -31719,6 +32409,32 @@
             "init(selection:accessibilityLabel:components:bounds:description:errorMessage:label:)"
           ],
           "precise": "s:7LumenUI0A9DateFieldV9selection18accessibilityLabel10components6bounds11description12errorMessage5labelAC05SwiftB07BindingVy10Foundation0C0VG_AA0A11TextContentOAA0acD10ComponentsOAA0acD6BoundsOASSgAXxyXEtcAK4ViewRzlufc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotStatus",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotStatus"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotStatus",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotStatusState = .pending, label: String? = nil, pattern: LumenDotStatusPattern = .ripple, size: LumenDotStatusSize = .md, tone: LumenDotStatusTone = .semantic)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotStatus",
+            "init(status:label:pattern:size:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV6status5label7pattern4size4toneAcA0acD5StateO_SSSgAA0acD7PatternOAA0acD4SizeOAA0acD4ToneOtcfc"
         },
         {
           "declaration": "@MainActor struct LumenFilterBar<Controls, Actions> where Controls : View, Actions : View",
@@ -33147,6 +33863,67 @@
           "precise": "s:7LumenUI0A10ComboChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
         },
         {
+          "declaration": "enum LumenDotDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotDensity"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO"
+        },
+        {
+          "declaration": "case low",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "low"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO3lowyA2CmF"
+        },
+        {
+          "declaration": "case high",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "high"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO4highyA2CmF"
+        },
+        {
+          "declaration": "case medium",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "medium"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO6mediumyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotSurface<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotSurface"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotSurface",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotSurfaceStatus = .pending, label: String? = nil, tone: LumenDotTone = .brand, radius: LumenSurfaceRadius = .lg, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotSurface",
+            "init(status:label:tone:radius:content:)"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV6status5label4tone6radius7contentACyxGAA0acD6StatusO_SSSgAA0aC4ToneOAA0aD6RadiusOxyXEtcfc"
+        },
+        {
           "declaration": "@MainActor struct LumenEmptyState<Actions> where Actions : View",
           "kind": "swift.struct",
           "path": [
@@ -37072,6 +37849,67 @@
           "precise": "s:7LumenUI0A13ChangeSummaryVAA05SwiftB09EmptyViewVRszrlE_5items7summary11beforeLabel05afterK007changedK009unchangedK0ACyAFGSS_SayAA0acD4ItemVGSSSgS4Stcfc"
         },
         {
+          "declaration": "enum LumenDotStatusSize",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusSize"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO"
+        },
+        {
+          "declaration": "case lg",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2lgyA2CmF"
+        },
+        {
+          "declaration": "case md",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2mdyA2CmF"
+        },
+        {
+          "declaration": "case sm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2smyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotStatusTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusTone"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO"
+        },
+        {
+          "declaration": "case inherit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "inherit"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO7inherityA2CmF"
+        },
+        {
+          "declaration": "case semantic",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "semantic"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO8semanticyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenDumbbellChart",
           "kind": "swift.struct",
           "path": [
@@ -38488,6 +39326,41 @@
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
         },
         {
+          "declaration": "enum LumenDotStatusState",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusState"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO5erroryA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7successyA2CmF"
+        },
+        {
           "declaration": "enum LumenErrorStateKind",
           "kind": "swift.enum",
           "path": [
@@ -39621,6 +40494,76 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenDotStatusPattern",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusPattern"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO"
+        },
+        {
+          "declaration": "case scan",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "scan"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO4scanyA2CmF"
+        },
+        {
+          "declaration": "case orbit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "orbit"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO5orbityA2CmF"
+        },
+        {
+          "declaration": "case ripple",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "ripple"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO6rippleyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotSurfaceStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotSurfaceStatus"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case ready",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "ready"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5readyyA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO7pendingyA2CmF"
         },
         {
           "declaration": "enum LumenEmptyStateLayout",
@@ -42151,6 +43094,41 @@
           "precise": "s:7LumenUI0A7DividerV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotTone"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO"
+        },
+        {
+          "declaration": "case brand",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "brand"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO5brandyA2CmF"
+        },
+        {
+          "declaration": "case accent",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "accent"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO6accentyA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO7neutralyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenHeatmap",
           "kind": "swift.struct",
           "path": [
@@ -42429,6 +43407,76 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CarouselV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotField<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotField"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotField",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, calm: Bool = true, interactive: Bool = true, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:calm:interactive:content:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV7density4tone4calm11interactive7contentACyxGAA0aC7DensityO_AA0aC4ToneOS2bxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldVAA05SwiftB09EmptyViewVRszrlE7density4tone11interactiveACyAFGAA0aC7DensityO_AA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotShape",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotShape"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotShape",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(text:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4text5count4tone11interactiveACSS_SiSgAA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor init(shape: some Shape, label: String? = nil, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(shape:label:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV5shape5label5count4tone11interactiveACx_SSSgSiSgAA0aC4ToneOSbtc05SwiftB00D0Rzlufc"
         },
         {
           "declaration": "enum LumenIconSize",
@@ -43038,6 +44086,32 @@
             "line"
           ],
           "precise": "s:7LumenUI0A9ComboMarkO4lineyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotStatus",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotStatus"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotStatus",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotStatusState = .pending, label: String? = nil, pattern: LumenDotStatusPattern = .ripple, size: LumenDotStatusSize = .md, tone: LumenDotStatusTone = .semantic)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotStatus",
+            "init(status:label:pattern:size:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV6status5label7pattern4size4toneAcA0acD5StateO_SSSgAA0acD7PatternOAA0acD4SizeOAA0acD4ToneOtcfc"
         },
         {
           "declaration": "@MainActor struct LumenHistogram",
@@ -44289,6 +45363,67 @@
             "body"
           ],
           "precise": "s:7LumenUI0A10DisclosureV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenDotDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotDensity"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO"
+        },
+        {
+          "declaration": "case low",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "low"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO3lowyA2CmF"
+        },
+        {
+          "declaration": "case high",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "high"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO4highyA2CmF"
+        },
+        {
+          "declaration": "case medium",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "medium"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO6mediumyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotSurface<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotSurface"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotSurface",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotSurfaceStatus = .pending, label: String? = nil, tone: LumenDotTone = .brand, radius: LumenSurfaceRadius = .lg, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotSurface",
+            "init(status:label:tone:radius:content:)"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV6status5label4tone6radius7contentACyxGAA0acD6StatusO_SSSgAA0aC4ToneOAA0aD6RadiusOxyXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenEmptyState<Actions> where Actions : View",
@@ -49932,6 +51067,67 @@
           "precise": "s:7LumenUI0A13CheckboxGroupV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotStatusSize",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusSize"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO"
+        },
+        {
+          "declaration": "case lg",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2lgyA2CmF"
+        },
+        {
+          "declaration": "case md",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2mdyA2CmF"
+        },
+        {
+          "declaration": "case sm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2smyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotStatusTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusTone"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO"
+        },
+        {
+          "declaration": "case inherit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "inherit"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO7inherityA2CmF"
+        },
+        {
+          "declaration": "case semantic",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "semantic"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO8semanticyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenDumbbellChart",
           "kind": "swift.struct",
           "path": [
@@ -51661,6 +52857,41 @@
             "body"
           ],
           "precise": "s:7LumenUI0A14DateRangeFieldV4bodyQrvp"
+        },
+        {
+          "declaration": "enum LumenDotStatusState",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusState"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO5erroryA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7successyA2CmF"
         },
         {
           "declaration": "enum LumenErrorStateKind",
@@ -53542,6 +54773,76 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenDotStatusPattern",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusPattern"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO"
+        },
+        {
+          "declaration": "case scan",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "scan"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO4scanyA2CmF"
+        },
+        {
+          "declaration": "case orbit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "orbit"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO5orbityA2CmF"
+        },
+        {
+          "declaration": "case ripple",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "ripple"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO6rippleyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotSurfaceStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotSurfaceStatus"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case ready",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "ready"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5readyyA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO7pendingyA2CmF"
         },
         {
           "declaration": "enum LumenEmptyStateLayout",
@@ -57389,6 +58690,41 @@
           "precise": "s:7LumenUI0A7DividerV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotTone"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO"
+        },
+        {
+          "declaration": "case brand",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "brand"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO5brandyA2CmF"
+        },
+        {
+          "declaration": "case accent",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "accent"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO6accentyA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO7neutralyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenGraphic<Content> where Content : View",
           "kind": "swift.struct",
           "path": [
@@ -57999,6 +59335,76 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotField<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotField"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotField",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, calm: Bool = true, interactive: Bool = true, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:calm:interactive:content:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV7density4tone4calm11interactive7contentACyxGAA0aC7DensityO_AA0aC4ToneOS2bxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldVAA05SwiftB09EmptyViewVRszrlE7density4tone11interactiveACyAFGAA0aC7DensityO_AA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotShape",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotShape"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotShape",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(text:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4text5count4tone11interactiveACSS_SiSgAA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor init(shape: some Shape, label: String? = nil, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(shape:label:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV5shape5label5count4tone11interactiveACx_SSSgSiSgAA0aC4ToneOSbtc05SwiftB00D0Rzlufc"
         },
         {
           "declaration": "enum LumenIconSize",
@@ -59062,6 +60468,32 @@
             "init(selection:accessibilityLabel:components:bounds:description:errorMessage:label:)"
           ],
           "precise": "s:7LumenUI0A9DateFieldV9selection18accessibilityLabel10components6bounds11description12errorMessage5labelAC05SwiftB07BindingVy10Foundation0C0VG_AA0A11TextContentOAA0acD10ComponentsOAA0acD6BoundsOASSgAXxyXEtcAK4ViewRzlufc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotStatus",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotStatus"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotStatus",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotStatusState = .pending, label: String? = nil, pattern: LumenDotStatusPattern = .ripple, size: LumenDotStatusSize = .md, tone: LumenDotStatusTone = .semantic)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotStatus",
+            "init(status:label:pattern:size:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV6status5label7pattern4size4toneAcA0acD5StateO_SSSgAA0acD7PatternOAA0acD4SizeOAA0acD4ToneOtcfc"
         },
         {
           "declaration": "@MainActor struct LumenFilterBar<Controls, Actions> where Controls : View, Actions : View",
@@ -60488,6 +61920,67 @@
             "init(label:series:heading:description:summary:labels:showData:selection:)"
           ],
           "precise": "s:7LumenUI0A10ComboChartV5label6series7heading11description7summary6labels8showData9selectionACSS_SayAA0aD6SeriesVGSSSgA2oA0aD6LabelsVSb05SwiftB07BindingVyAA0aD9SelectionVSgGSgtcfc"
+        },
+        {
+          "declaration": "enum LumenDotDensity",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotDensity"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO"
+        },
+        {
+          "declaration": "case low",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "low"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO3lowyA2CmF"
+        },
+        {
+          "declaration": "case high",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "high"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO4highyA2CmF"
+        },
+        {
+          "declaration": "case medium",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotDensity",
+            "medium"
+          ],
+          "precise": "s:7LumenUI0A10DotDensityO6mediumyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotSurface<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotSurface"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotSurface",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotSurfaceStatus = .pending, label: String? = nil, tone: LumenDotTone = .brand, radius: LumenSurfaceRadius = .lg, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotSurface",
+            "init(status:label:tone:radius:content:)"
+          ],
+          "precise": "s:7LumenUI0A10DotSurfaceV6status5label4tone6radius7contentACyxGAA0acD6StatusO_SSSgAA0aC4ToneOAA0aD6RadiusOxyXEtcfc"
         },
         {
           "declaration": "@MainActor struct LumenEmptyState<Actions> where Actions : View",
@@ -64780,6 +66273,67 @@
           "precise": "s:7LumenUI0A13ChangeSummaryVAA05SwiftB09EmptyViewVRszrlE_5items7summary11beforeLabel05afterK007changedK009unchangedK0ACyAFGSS_SayAA0acD4ItemVGSSSgS4Stcfc"
         },
         {
+          "declaration": "enum LumenDotStatusSize",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusSize"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO"
+        },
+        {
+          "declaration": "case lg",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "lg"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2lgyA2CmF"
+        },
+        {
+          "declaration": "case md",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "md"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2mdyA2CmF"
+        },
+        {
+          "declaration": "case sm",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusSize",
+            "sm"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusSizeO2smyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotStatusTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusTone"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO"
+        },
+        {
+          "declaration": "case inherit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "inherit"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO7inherityA2CmF"
+        },
+        {
+          "declaration": "case semantic",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusTone",
+            "semantic"
+          ],
+          "precise": "s:7LumenUI0A13DotStatusToneO8semanticyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenDumbbellChart",
           "kind": "swift.struct",
           "path": [
@@ -66222,6 +67776,41 @@
           "precise": "s:7LumenUI0A14ControlDensityO7regularyA2CmF"
         },
         {
+          "declaration": "enum LumenDotStatusState",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusState"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO5erroryA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7pendingyA2CmF"
+        },
+        {
+          "declaration": "case success",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusState",
+            "success"
+          ],
+          "precise": "s:7LumenUI0A14DotStatusStateO7successyA2CmF"
+        },
+        {
           "declaration": "enum LumenErrorStateKind",
           "kind": "swift.enum",
           "path": [
@@ -67496,6 +69085,76 @@
             "init(rawValue:)"
           ],
           "precise": "s:7LumenUI0A16ApprovalResponseO8rawValueACSgSS_tcfc"
+        },
+        {
+          "declaration": "enum LumenDotStatusPattern",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotStatusPattern"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO"
+        },
+        {
+          "declaration": "case scan",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "scan"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO4scanyA2CmF"
+        },
+        {
+          "declaration": "case orbit",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "orbit"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO5orbityA2CmF"
+        },
+        {
+          "declaration": "case ripple",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotStatusPattern",
+            "ripple"
+          ],
+          "precise": "s:7LumenUI0A16DotStatusPatternO6rippleyA2CmF"
+        },
+        {
+          "declaration": "enum LumenDotSurfaceStatus",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotSurfaceStatus"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO"
+        },
+        {
+          "declaration": "case error",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "error"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5erroryA2CmF"
+        },
+        {
+          "declaration": "case ready",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "ready"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO5readyyA2CmF"
+        },
+        {
+          "declaration": "case pending",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotSurfaceStatus",
+            "pending"
+          ],
+          "precise": "s:7LumenUI0A16DotSurfaceStatusO7pendingyA2CmF"
         },
         {
           "declaration": "enum LumenEmptyStateLayout",
@@ -70313,6 +71972,41 @@
           "precise": "s:7LumenUI0A7DividerV4bodyQrvp"
         },
         {
+          "declaration": "enum LumenDotTone",
+          "kind": "swift.enum",
+          "path": [
+            "LumenDotTone"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO"
+        },
+        {
+          "declaration": "case brand",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "brand"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO5brandyA2CmF"
+        },
+        {
+          "declaration": "case accent",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "accent"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO6accentyA2CmF"
+        },
+        {
+          "declaration": "case neutral",
+          "kind": "swift.enum.case",
+          "path": [
+            "LumenDotTone",
+            "neutral"
+          ],
+          "precise": "s:7LumenUI0A7DotToneO7neutralyA2CmF"
+        },
+        {
           "declaration": "@MainActor struct LumenHeatmap",
           "kind": "swift.struct",
           "path": [
@@ -70617,6 +72311,76 @@
             "body"
           ],
           "precise": "s:7LumenUI0A8CheckboxV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotField<Content> where Content : View",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotField"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotField",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, calm: Bool = true, interactive: Bool = true, @ViewBuilder content: () -> Content)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:calm:interactive:content:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldV7density4tone4calm11interactive7contentACyxGAA0aC7DensityO_AA0aC4ToneOS2bxyXEtcfc"
+        },
+        {
+          "declaration": "@MainActor init(density: LumenDotDensity = .medium, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotField",
+            "init(density:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotFieldVAA05SwiftB09EmptyViewVRszrlE7density4tone11interactiveACyAFGAA0aC7DensityO_AA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotShape",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotShape"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotShape",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(text: String, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(text:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV4text5count4tone11interactiveACSS_SiSgAA0aC4ToneOSbtcfc"
+        },
+        {
+          "declaration": "@MainActor init(shape: some Shape, label: String? = nil, count: Int? = nil, tone: LumenDotTone = .brand, interactive: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotShape",
+            "init(shape:label:count:tone:interactive:)"
+          ],
+          "precise": "s:7LumenUI0A8DotShapeV5shape5label5count4tone11interactiveACx_SSSgSiSgAA0aC4ToneOSbtc05SwiftB00D0Rzlufc"
         },
         {
           "declaration": "enum LumenIconSize",
@@ -71226,6 +72990,32 @@
             "line"
           ],
           "precise": "s:7LumenUI0A9ComboMarkO4lineyA2CmF"
+        },
+        {
+          "declaration": "@MainActor struct LumenDotStatus",
+          "kind": "swift.struct",
+          "path": [
+            "LumenDotStatus"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV"
+        },
+        {
+          "declaration": "@MainActor var body: some View { get }",
+          "kind": "swift.property",
+          "path": [
+            "LumenDotStatus",
+            "body"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV4bodyQrvp"
+        },
+        {
+          "declaration": "@MainActor init(status: LumenDotStatusState = .pending, label: String? = nil, pattern: LumenDotStatusPattern = .ripple, size: LumenDotStatusSize = .md, tone: LumenDotStatusTone = .semantic)",
+          "kind": "swift.init",
+          "path": [
+            "LumenDotStatus",
+            "init(status:label:pattern:size:tone:)"
+          ],
+          "precise": "s:7LumenUI0A9DotStatusV6status5label7pattern4size4toneAcA0acD5StateO_SSSgAA0acD7PatternOAA0acD4SizeOAA0acD4ToneOtcfc"
         },
         {
           "declaration": "@MainActor struct LumenHistogram",

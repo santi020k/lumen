@@ -100,6 +100,7 @@ const fileFacades = new Set([
   'CommandComponentsKt',
   'CommandModelsKt',
   'ControlContentKt',
+  'DotComponentsKt',
   'EditingComponentsKt',
   'EverydayControlsKt',
   'EverydayDataKt',

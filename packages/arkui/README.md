@@ -31,7 +31,7 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and all 120 phone/tablet components with the same
+foundations generated from Lumen's canonical design tokens and all 124 phone/tablet components with the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
 ## Action hierarchy and semantic tone
@@ -66,7 +66,7 @@ Montserrat, and Geist are bundled and registered by `LumenTheme`. Source coverag
 stable support: native compilation and phone rendering/accessibility are separate gates.
 
 The [native ArkUI playground](../../apps/playground-arkui/README.md) builds the HAR and a consuming
-application with SDK 24 and API 12 compatibility. Its 120 canonical examples also supply the
+application with SDK 24 and API 12 compatibility. Its 124 canonical examples also supply the
 HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
 artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
 refused it because that capability is available only in the Chinese mainland. No phone runtime
@@ -272,6 +272,10 @@ build() {
 | `LumenSkeleton`          | Text, rectangle, and circle loading placeholders with normalized dimensions                                                        |
 | `LumenGraphic`           | Token-aware glow, grid, and orbit presets around application-provided artwork                                                      |
 | `LumenBackdrop`          | Ambient aurora, dots, grid, and rays behind application content with semantic tones and intensity                                  |
+| `LumenDotStatus`         | Small dot loader with three patterns that settles into a check or a cross                                                          |
+| `LumenDotSurface`        | Application content shown as loose dots while pending that settle into it when ready                                               |
+| `LumenDotField`          | Lattice of dots behind content that breathes, thins out behind text and answers a press                                            |
+| `LumenDotShape`          | Short text or a vector mark drawn in dots that flow to the next shape                                                              |
 | `LumenIllustration`      | Built-in empty, success, error, and offline scenes with shared semantic colors and sizes                                           |
 | `LumenImage`             | Native image source or content with shared contain and cover fitting, aspect ratio, radius, and labeling                           |
 | `LumenSparkline`         | Compact tokenized trend line with optional area fill                                                                               |
@@ -436,6 +440,48 @@ Nonpositive or nonfinite maxima default to 100. Its fill and track use the activ
 `brandSolid` and `surfaceStrong` colors.
 
 These `.ets` additions passed SDK 24 compilation; device verification remains pending.
+
+### Dots
+
+Loose dots mean work is pending and settled dots mean it is done. The math matches the web components
+and is tested against their values. `LumenDotStatus` is a loader that becomes a check or a cross, and
+`LumenDotSurface` comes apart while its content is pending.
+
+```ts
+LumenDotStatus({ status: this.saveState, label: this.saveLabel, reducedMotion: this.reducedMotion })
+
+LumenDotSurface({ status: this.cardStatus, label: this.cardLabel, reducedMotion: this.reducedMotion }) {
+  LumenCard({ fillsWidth: true }) { LumenText({ text: 'Card ending in 4242' }) }
+}
+
+LumenDotField({ reducedMotion: this.reducedMotion }) {
+  LumenText({ text: 'Ship calmly', variant: LumenTextVariant.Title })
+}
+
+LumenDotShape({ text: `${this.people}`, label: `${this.people} people`, reducedMotion: this.reducedMotion })
+```
+
+API 12 has no system reduced-motion query, so `reducedMotion` is `true` by default: each change draws
+one still frame and no animation runs. Pass `false` once the app knows the preference. Nothing runs
+while a component is off screen or the app is in the background.
+
+- `LumenDotStatus` is decorative without a `label`. A new label is announced politely. In a button, set
+  `tone: LumenDotStatusTone.Inherit` and pass the text color as `currentColor`.
+- `LumenDotSurface` takes the size of its content in every status, so pass a placeholder of the final
+  size while there is no data. Touch, focus and screen readers can't reach the content until the status
+  is `Ready` and the dots have nearly settled. The dots settle in the tone and cross-fade to the content;
+  this package takes no snapshots of app content. Set `cornerRadius` to the radius of the content.
+- `LumenDotField` keeps dots away from the frame of its content while `calm`. Give the content its natural
+  size; it is centered. A press sends a ripple and a mouse or trackpad pushes the dots. Both only watch, so
+  controls and scrolling keep working. Without content it is a plain lattice, and `fillsParent` makes it a
+  background.
+- `LumenDotShape` draws `text`, or one filled SVG `path` with the `viewWidth` and `viewHeight` of its view
+  box. `shapeSize` is the font size or the height, and `count` asks for an exact number of dots from 40 to
+  5000. Text stays readable for screen readers. It uses the system font, because an API 12 canvas can't
+  draw fonts that an app registers. A path without a `label` is decorative.
+
+The dot math, the decisions and the frame loop have tests. The `.ets` components have not been compiled
+or run on a device yet.
 
 ### Boolean selection
 

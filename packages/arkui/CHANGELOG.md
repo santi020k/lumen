@@ -1,5 +1,14 @@
 # @santi020k/lumen-arkui
 
+## 7.1.0
+
+### Minor Changes
+
+- Add `LumenDotField`, `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape` with the lattice, timing
+  and colors of the web components. They draw on a Canvas, stop off screen and in the background, and
+  draw one still frame while `reducedMotion` is true, which is the default. The `.ets` components still
+  need a native build and a check on a phone.
+
 ## 7.0.0
 
 ### Major Changes

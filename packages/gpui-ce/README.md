@@ -27,6 +27,8 @@ accessibility tree, and `gpui_ce_elements`'s text area instead.
 - `LumenThemePicker` switches the nine presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, `lumen-gpui`, and native components.
+- `DotField`, `DotSurface`, `DotStatus` and `DotShape` draw backgrounds, loading and text
+  with moving dots. See [Dot components](#dot-components).
 
 Every control publishes its role, name, and state to the platform's accessibility API, works from
 the keyboard, and shows a focus ring during keyboard navigation.
@@ -151,6 +153,61 @@ opened or closed it themselves. `resolve_reasoning_open` gives the same answer a
 Status text defaults to English. Pass localized text with `status_label`, `approve_label`,
 `reject_label`, `send_label`, `stop_label`, `PromptComposer::label`, and
 `LumenThemePicker::scheme_labels`.
+
+## Dot components
+
+Four components draw with moving dots, like their namesakes on the web and in Dioxus.
+
+| Component    | Usage                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| `DotField`   | A slow wave of dots behind a welcome screen or an empty area. The dots fade out around content. |
+| `DotSurface` | Loose dots in place of pending content. They settle into it, or turn red and shake on an error. |
+| `DotStatus`  | A mark that loads, then settles into a check or a cross. The small one fits a button.           |
+| `DotShape`   | A line of text or an SVG in dots. A new value sends the same dots to the new shape.             |
+
+```rust
+use gpui::{ParentElement as _, Styled as _, px};
+use lumen_gpui_ce::{
+    DotField, DotShape, DotStatus, DotStatusSize, DotStatusState, DotStatusTone, DotSurface,
+    DotSurfaceStatus,
+};
+
+let welcome = DotField::new("welcome")
+    .h(px(320.))
+    .items_center()
+    .justify_center()
+    .child(DotShape::text("total", "1,204").size(px(96.)));
+
+let card = DotSurface::new("card")
+    .status(DotSurfaceStatus::Pending)
+    .label("Adding card")
+    .child("Visa ending in 4242");
+
+let saved = DotStatus::new("save")
+    .size(DotStatusSize::Sm)
+    .tone(DotStatusTone::Inherit)
+    .status(DotStatusState::Success)
+    .label("Saved");
+```
+
+The id of each component keeps its motion between frames, so give it the same one for every status
+and value.
+
+- `DotField` without content fills its parent. Add `.absolute().inset_0()` to use it as a
+  background. The pointer pushes its dots and a press sends a ripple; its content and parents still
+  get every press and scroll.
+- `DotSurface` always has the size of its content. Until the content is ready, it can't be seen,
+  pressed, focused or read by a screen reader, so set a `label`. Pass its corner radius with
+  `radius`.
+- `DotStatus` and an SVG `DotShape` are decorative without a `label`. Text in a `DotShape` reads as
+  normal text.
+- With the `fonts` feature, `DotShape` draws text in the theme's font. Another font has to be
+  installed on the system, or the dots use a similar one.
+
+A scene asks for frames only while it moves and while it is in or near the visible part of the
+window. A slow wave runs at about 30 frames a second. With reduced motion, each component shows one
+still frame and each status at once. `gpui-ce` doesn't read the system's reduced motion setting, so
+pass your own preference to `cx.set_reduce_motion(true)`.
 
 ## Example
 

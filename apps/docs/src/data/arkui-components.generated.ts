@@ -2100,6 +2100,210 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
     "code": "import { LumenDivider, LumenText } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDividerExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenText({text:'First section'})\n      LumenDivider()\n      LumenText({text:'Second section'})\n    }.width('100%')\n  }\n}\n",
     "api": []
   },
+  "dot-field": {
+    "exportName": "LumenDotField",
+    "code": "import { LumenDotField, LumenDotDensity, LumenToggleButton, LumenText, LumenTextVariant } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDotFieldExample {\n  @State reducedMotion:boolean=true\n  build() {\n    Column({ space: 16 }) {\n      LumenDotField({density:LumenDotDensity.Medium,reducedMotion:this.reducedMotion}) {\n        Column({space:12}) {\n          LumenText({text:'Ship calmly',variant:LumenTextVariant.Title})\n          LumenText({text:'Press the lattice to send a ripple.'})\n        }.padding(24)\n      }\n      LumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "density",
+        "values": "LumenDotDensity",
+        "defaultValue": "LumenDotDensity.Medium",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "tone",
+        "values": "LumenDotTone",
+        "defaultValue": "LumenDotTone.Brand",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "calm",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "interactive",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "fillsParent",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "reducedMotion",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "content",
+        "values": "() => void",
+        "defaultValue": "this.emptyContent",
+        "description": "Native content builder preserving child controls and accessibility."
+      }
+    ]
+  },
+  "dot-shape": {
+    "exportName": "LumenDotShape",
+    "code": "import { LumenDotShape, LumenButton, LumenToggleButton } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDotShapeExample {\n  @State reducedMotion:boolean=true\n  @State people:number=12\n  build() {\n    Column({ space: 16 }) {\n      LumenDotShape({text:`${this.people}`,label:`${this.people} people`,reducedMotion:this.reducedMotion})\n      LumenDotShape({path:'M12 21L3 12a5.5 5.5 0 0 1 9 -7a5.5 5.5 0 0 1 9 7Z',label:'Favorite',reducedMotion:this.reducedMotion})\n      LumenButton({label:'Add a person',onPress:()=>{this.people++}})\n      LumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "text",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "path",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "viewWidth",
+        "values": "number",
+        "defaultValue": "24",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "viewHeight",
+        "values": "number",
+        "defaultValue": "24",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "label",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "count",
+        "values": "number | undefined",
+        "defaultValue": "undefined",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "shapeSize",
+        "values": "number",
+        "defaultValue": "64",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "tone",
+        "values": "LumenDotTone",
+        "defaultValue": "LumenDotTone.Brand",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "interactive",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "reducedMotion",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      }
+    ]
+  },
+  "dot-status": {
+    "exportName": "LumenDotStatus",
+    "code": "import { LumenDotStatus, LumenDotStatusPattern, LumenDotStatusSize, LumenDotStatusState, LumenButton, LumenToggleButton, LumenText } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDotStatusExample {\n  @State reducedMotion:boolean=true\n  @State status:LumenDotStatusState=LumenDotStatusState.Pending\n  build() {\n    Column({ space: 16 }) {\n      Row({space:16}) {\n        LumenDotStatus({status:this.status,label:this.status===LumenDotStatusState.Pending?'Saving':'Saved',reducedMotion:this.reducedMotion})\n        LumenDotStatus({status:this.status,pattern:LumenDotStatusPattern.Orbit,statusSize:LumenDotStatusSize.Sm,reducedMotion:this.reducedMotion})\n      }\n      LumenButton({label:this.status===LumenDotStatusState.Pending?'Finish saving':'Save again',onPress:()=>{this.status=this.status===LumenDotStatusState.Pending?LumenDotStatusState.Success:LumenDotStatusState.Pending}})\n      LumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})\n      LumenText({text:'This example starts with reduced motion. Turn it off to see the dots move.'})\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "status",
+        "values": "LumenDotStatusState",
+        "defaultValue": "LumenDotStatusState.Pending",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "label",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "pattern",
+        "values": "LumenDotStatusPattern",
+        "defaultValue": "LumenDotStatusPattern.Ripple",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "statusSize",
+        "values": "LumenDotStatusSize",
+        "defaultValue": "LumenDotStatusSize.Md",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "tone",
+        "values": "LumenDotStatusTone",
+        "defaultValue": "LumenDotStatusTone.Semantic",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "currentColor",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "reducedMotion",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      }
+    ]
+  },
+  "dot-surface": {
+    "exportName": "LumenDotSurface",
+    "code": "import { LumenDotSurface, LumenDotSurfaceStatus, LumenCard, LumenButton, LumenToggleButton, LumenText } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDotSurfaceExample {\n  @State reducedMotion:boolean=true\n  @State status:LumenDotSurfaceStatus=LumenDotSurfaceStatus.Pending\n  build() {\n    Column({ space: 16 }) {\n      LumenDotSurface({status:this.status,label:this.status===LumenDotSurfaceStatus.Pending?'Adding card':'Card added',reducedMotion:this.reducedMotion}) {\n        LumenCard({fillsWidth:true}) { LumenText({text:'Card ending in 4242'}) }\n      }\n      LumenButton({label:this.status===LumenDotSurfaceStatus.Pending?'Finish adding':'Start again',onPress:()=>{this.status=this.status===LumenDotSurfaceStatus.Pending?LumenDotSurfaceStatus.Ready:LumenDotSurfaceStatus.Pending}})\n      LumenToggleButton({label:'Reduce motion',pressed:this.reducedMotion,onPressedChange:(pressed:boolean)=>{this.reducedMotion=pressed}})\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "status",
+        "values": "LumenDotSurfaceStatus",
+        "defaultValue": "LumenDotSurfaceStatus.Pending",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "label",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "tone",
+        "values": "LumenDotTone",
+        "defaultValue": "LumenDotTone.Brand",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "cornerRadius",
+        "values": "LumenSurfaceRadius",
+        "defaultValue": "LumenSurfaceRadius.Lg",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "reducedMotion",
+        "values": "boolean",
+        "defaultValue": "true",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "content",
+        "values": "() => void",
+        "defaultValue": "this.emptyContent",
+        "description": "Native content builder preserving child controls and accessibility."
+      }
+    ]
+  },
   "dumbbell-chart": {
     "exportName": "LumenDumbbellChart",
     "code": "import { LumenDumbbellChart, LumenComparisonDatum } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIDumbbellChartExample {\n  private data:LumenComparisonDatum[]=[{id:'a',label:'Team A',reference:25,value:40},{id:'b',label:'Team B',reference:45,value:36},{id:'c',label:'Team C',reference:null,value:30}]\n  build() {\n    Column({ space: 16 }) {\n      LumenDumbbellChart({label:'Before and after',data:this.data})\n    }.width('100%')\n  }\n}\n",

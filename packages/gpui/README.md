@@ -24,12 +24,14 @@ requiring GPUI. This crate adds the runtime pieces that need `gpui-kit`.
 - `LumenThemePicker` switches the nine presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, and native components.
+- `DotField`, `DotSurface`, `DotStatus` and `DotShape` draw backgrounds, loading and text
+  with moving dots. See [Dot components](#dot-components).
 - Lumen 7 adds desktop controls for forms, navigation, [image comparison](#reviewing-images)
   and [code review](#reviewing-code).
 
 `gpui-kit` uses Zed's `gpui` 0.3, so this crate does not run on GPUI Community Edition
-(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](https://crates.io/crates/lumen-gpui-ce) for the theme picker
-and AI workbench widgets.
+(`gpui-ce`). On `gpui-ce`, use [`lumen-gpui-ce`](https://crates.io/crates/lumen-gpui-ce) for the theme picker,
+AI workbench widgets and dot components.
 
 ## Install
 
@@ -171,6 +173,61 @@ opened or closed it themselves. `resolve_reasoning_open` gives the same answer a
 
 Status text defaults to English. Pass localized text with `status_label`, `approve_label`,
 `reject_label`, `send_label`, `stop_label`, and `LumenThemePicker::scheme_labels`.
+
+## Dot components
+
+Four components draw with moving dots, like their namesakes on the web and in Dioxus.
+
+| Component    | Usage                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------- |
+| `DotField`   | A slow wave of dots behind a welcome screen or an empty area. The dots fade out around content. |
+| `DotSurface` | Loose dots in place of pending content. They settle into it, or turn red and shake on an error. |
+| `DotStatus`  | A mark that loads, then settles into a check or a cross. The small one fits a button.           |
+| `DotShape`   | A line of text or an SVG in dots. A new value sends the same dots to the new shape.             |
+
+```rust
+use gpui_kit::{ParentElement as _, Styled as _, px};
+use lumen_gpui::{
+    DotField, DotShape, DotStatus, DotStatusSize, DotStatusState, DotStatusTone, DotSurface,
+    DotSurfaceStatus,
+};
+
+let welcome = DotField::new("welcome")
+    .h(px(320.))
+    .items_center()
+    .justify_center()
+    .child(DotShape::text("total", "1,204").size(px(96.)));
+
+let card = DotSurface::new("card")
+    .status(DotSurfaceStatus::Pending)
+    .label("Adding card")
+    .child("Visa ending in 4242");
+
+let saved = DotStatus::new("save")
+    .size(DotStatusSize::Sm)
+    .tone(DotStatusTone::Inherit)
+    .status(DotStatusState::Success)
+    .label("Saved");
+```
+
+The id of each component keeps its motion between frames, so give it the same one for every status
+and value.
+
+- `DotField` without content fills its parent. Add `.absolute().inset_0()` to use it as a
+  background. The pointer pushes its dots and a press sends a ripple; its content and parents still
+  get every press and scroll.
+- `DotSurface` always has the size of its content. Until the content is ready, it can't be seen,
+  pressed, focused or read by a screen reader, so set a `label`. Pass its corner radius with
+  `radius`.
+- `DotStatus` and an SVG `DotShape` are decorative without a `label`. Text in a `DotShape` reads as
+  normal text.
+- With the `fonts` feature, `DotShape` draws text in the theme's font. Another font has to be
+  installed on the system, or the dots use a similar one.
+
+A scene asks for frames only while it moves and while it is in or near the visible part of the
+window. A slow wave runs at about 30 frames a second. With reduced motion, each component shows one
+still frame and each status at once. `gpui-kit` follows the system's reduced motion setting, and
+`cx.set_reduce_motion(true)` sets it for the app.
 
 ## Core controls in Lumen 7
 

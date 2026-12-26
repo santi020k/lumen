@@ -114,7 +114,7 @@ impl Workbench {
 }
 
 impl Workbench {
-    fn sidebar(cx: &Context<Self>) -> impl IntoElement {
+    fn sidebar(&self, cx: &Context<Self>) -> impl IntoElement {
         let theme = cx.theme();
 
         v_flex()
@@ -126,7 +126,18 @@ impl Workbench {
             .bg(theme.sidebar)
             .border_r_1()
             .border_color(theme.sidebar_border)
-            .child(div().text_sm().font_semibold().child("Release agent"))
+            .child(
+                h_flex()
+                    .gap_2()
+                    .child(DotStatus::new("agent").size(DotStatusSize::Sm).status(
+                        match self.reply_status {
+                            StreamMessageStatus::Complete => DotStatusState::Success,
+                            StreamMessageStatus::Canceled => DotStatusState::Error,
+                            _ => DotStatusState::Pending,
+                        },
+                    ))
+                    .child(div().text_sm().font_semibold().child("Release agent")),
+            )
             .child(
                 div()
                     .text_xs()
@@ -134,6 +145,22 @@ impl Workbench {
                     .child("Theme"),
             )
             .child(LumenThemePicker::new("theme").vertical())
+    }
+
+    /// How the reply goes, in dots. The dots of one word fly to the next.
+    fn heading(&self) -> impl IntoElement {
+        let word = match self.reply_status {
+            StreamMessageStatus::Complete => "Done",
+            StreamMessageStatus::Canceled => "Stopped",
+            _ => "Working",
+        };
+
+        DotField::new("heading")
+            .min_h(px(136.))
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .child(DotShape::text("word", word).size(px(56.)))
     }
 
     fn stats() -> impl IntoElement {
@@ -228,17 +255,28 @@ impl Workbench {
                     .child(TextView::markdown("reply-text", self.reply.clone())),
             )
             .child(
-                ApprovalCard::new("push", "Refresh the API dump and push", "req-api-dump")
-                    .status(self.approval)
-                    .disabled(streaming)
-                    .on_response(cx.listener(
-                        |workbench, detail: &ApprovalCardResponseDetail, _, cx| {
-                            // A real application authorizes and runs the request here.
-                            workbench.approval = detail.response.resulting_status();
-                            cx.notify();
-                        },
-                    ))
-                    .child("./gradlew :lumen-compose:apiDump, then commit and push release/v6.0.0"),
+                // The request stays in dots until the agent finishes its reply.
+                DotSurface::new("request")
+                    .status(if streaming {
+                        DotSurfaceStatus::Pending
+                    } else {
+                        DotSurfaceStatus::Ready
+                    })
+                    .child(
+                        ApprovalCard::new("push", "Refresh the API dump and push", "req-api-dump")
+                            .status(self.approval)
+                            .on_response(cx.listener(
+                                |workbench, detail: &ApprovalCardResponseDetail, _, cx| {
+                                    // A real application authorizes and runs the request here.
+                                    workbench.approval = detail.response.resulting_status();
+                                    cx.notify();
+                                },
+                            ))
+                            .child(
+                                "./gradlew :lumen-compose:apiDump, then commit and push \
+                                 release/v6.0.0",
+                            ),
+                    ),
             )
     }
 }
@@ -264,6 +302,7 @@ impl Render for Workbench {
             .overflow_y_scroll()
             .gap_4()
             .p_6()
+            .child(self.heading())
             .child(Self::stats())
             .child(question)
             .child(self.activity(cx));
@@ -272,7 +311,7 @@ impl Render for Workbench {
             .size_full()
             .bg(theme.background)
             .text_color(theme.foreground)
-            .child(Self::sidebar(cx))
+            .child(self.sidebar(cx))
             .child(
                 v_flex()
                     .flex_1()

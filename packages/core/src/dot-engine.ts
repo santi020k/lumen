@@ -1,3 +1,4 @@
+import { clampDot, stillDotTime } from './dot-model.js'
 import { motionParent } from './motion-scope.js'
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
@@ -52,44 +53,6 @@ const fullTurn = Math.PI * 2
 const alphaSteps = 20
 const driftInterval = 32
 const maxPixels = 6_000_000
-/** Every still frame shows the same moment, so repainting one never makes it jump. */
-const stillTime = 6
-
-export const clampDot = (value: number, min = 0, max = 1): number => Math.min(max, Math.max(min, value))
-
-/** Smooth 0–1 ramp between two edges. */
-export const rampDot = (from: number, to: number, value: number): number => {
-  const position = clampDot((value - from) / (to - from))
-
-  return position * position * (3 - 2 * position)
-}
-
-/** Slow start, slow end. */
-export const easeDot = (value: number): number => (value < 0.5 ? 4 * value ** 3 : 1 - (2 - 2 * value) ** 3 / 2)
-
-/** 1 at zero, falling to nothing on both sides. */
-export const peakDot = (value: number): number => Math.exp(-(value * value))
-
-/** Moves a value toward its target; a still frame lands on it at once. */
-export const followDot = (value: number, target: number, frame: Pick<DotFrame, 'elapsed' | 'still'>, rate: number) =>
-  frame.still || Math.abs(target - value) < 0.001
-    ? target
-    : value + (target - value) * (1 - Math.exp(-frame.elapsed * rate))
-
-/** A repeatable random sequence, so a component looks the same after every resize. */
-export const createDotRandom = (seed: number): (() => number) => {
-  let state = seed
-
-  return () => {
-    state = Math.trunc(state + 0x6d2b79f5)
-
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state)
-
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)
-
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296
-  }
-}
 
 /** Collects dots by color and opacity, so thousands of them take a handful of fills. */
 class DotBatch {
@@ -326,7 +289,7 @@ export const createDotLayer = (
       elapsed,
       height: box.height,
       still,
-      time: still ? stillTime : now / 1000,
+      time: still ? stillDotTime : now / 1000,
       width: box.width
     }
     const pace = scene.draw(frame, dots)

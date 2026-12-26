@@ -245,14 +245,14 @@ The in-app input tier adds `LumenWearActionRow`, `LumenWearToggle`, and `LumenWe
 ### ArkUI (pilot)
 
 Install the HarmonyOS pilot with `ohpm install @santi020k/lumen-arkui@6.0.0`. For the Lumen 7
-preview, [pin the source module](../packages/arkui/README.md#install). It has source implementations for all 120
-incoming phone/tablet components, including the complete shared icon catalog and bundled Inter,
+preview, [pin the source module](../packages/arkui/README.md#install). It has source implementations for all 124
+phone/tablet components, including the complete shared icon catalog and bundled Inter,
 Manrope, Bricolage Grotesque, Montserrat, and Geist fonts. This includes
 `LumenAccordion`, `LumenPopover`, `LumenToggleButton`, `LumenToggleGroup`, `LumenCheckboxGroup`,
 `LumenCheckboxCard`, `LumenRadioCardGroup`, `LumenTagGroup`, `LumenDescriptions`, `LumenStatusDot`,
 and `LumenTimer`. Wearable components remain outside its scope.
 
-The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and all 120 consumer
+The [native ArkUI playground](../apps/playground-arkui/README.md) builds the HAR and all 124 consumer
 examples with SDK 24 and API 12 compatibility. Native compilation does not establish phone rendering
 or accessibility. Huawei's emulator installer is region-blocked on this machine. See the
 [ArkUI contracts](../packages/arkui/docs/contracts.md) for platform-specific APIs and interaction
@@ -1655,6 +1655,48 @@ native child content; compose named sibling LumenButton actions for reorder.
 
 `LumenImageComparisonMode` adds reveal, side-by-side, before and after modes. Mode changes
 retain the host-controlled reveal value. Only reveal mode exposes an adjustable slider.
+
+## Dots
+
+Four components share one visual line: loose dots mean work is pending, settled dots mean it's done.
+Every adapter draws the same lattice with the same timing as the web components in
+[Dots](visual-interactions.md#dots).
+
+| Contract    | React Native      | SwiftUI           | Compose           | ArkUI (pilot)     |
+| ----------- | ----------------- | ----------------- | ----------------- | ----------------- |
+| Dot field   | `LumenDotField`   | `LumenDotField`   | `LumenDotField`   | `LumenDotField`   |
+| Dot surface | `LumenDotSurface` | `LumenDotSurface` | `LumenDotSurface` | `LumenDotSurface` |
+| Dot status  | `LumenDotStatus`  | `LumenDotStatus`  | `LumenDotStatus`  | `LumenDotStatus`  |
+| Dot shape   | `LumenDotShape`   | `LumenDotShape`   | `LumenDotShape`   | `LumenDotShape`   |
+
+The dots are decoration, so assistive technology skips them. Give a surface or a status a label when no
+visible text says what is happening. A surface takes the size of its content from the start, and the
+content can't be seen, pressed or read until the status is ready. Set the status from the real request,
+never from a timer, and put the reason and a retry button beside a surface that failed. Use one large
+field or surface per screen.
+
+Animation stops when nothing moves, off screen and in the background. React Native, SwiftUI and Compose
+show one still picture for each state when the system asks for reduced motion. ArkUI can't read that
+setting on API 12, so its dots hold still until you pass `reducedMotion: false`.
+
+The platforms differ where their drawing and input do:
+
+- **Settling:** on Compose, the dots of a surface take the colors of its content from Android 9. On
+  SwiftUI, React Native, ArkUI and earlier Android versions they settle in the tone and fade into the
+  content.
+- **Presses:** a field sends a ripple from a tap and leaves taps and scrolling to its content. tvOS and
+  watchOS have no ripples.
+- **Pointers:** a mouse or trackpad pushes dots apart on SwiftUI, Compose and ArkUI, not on React Native.
+- **Shapes:** SwiftUI draws a `Shape`, Compose a `Painter`, and React Native and ArkUI one SVG path. In
+  React Native Web, `LumenDotShape` shows the plain text or path.
+- **Long text:** a shape keeps its text on one line. The text gets smaller to fit, except in React Native,
+  so choose its `size` for the longest value there.
+- **Status names:** the type of a dot status is `LumenDotStatusState`, because `LumenDotStatus` is the
+  component.
+
+The GPUI crates have the same components as `DotField`, `DotSurface`, `DotStatus` and `DotShape`. See the
+dot components in [`lumen-gpui`](../packages/gpui/README.md#dot-components) and
+[`lumen-gpui-ce`](../packages/gpui-ce/README.md#dot-components).
 
 ## AI and chat
 

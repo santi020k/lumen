@@ -1,11 +1,6 @@
 /** Reads what a page already shows, so dots can keep clear of text or take the colors of a surface. */
 
-export interface DotRect {
-  bottom: number
-  left: number
-  right: number
-  top: number
-}
+import type { DotRect } from './dot-model.js'
 
 const maxNodes = 400
 const maxRects = 96
@@ -63,20 +58,6 @@ export const readDotQuietRects = (area: HTMLElement, origin: HTMLElement, skip: 
   })
 
   return rects
-}
-
-/** Distance from a point to the nearest rectangle; 0 inside one, infinite without any. */
-export const distanceToDotRects = (rects: readonly DotRect[], x: number, y: number): number => {
-  let nearest = Number.POSITIVE_INFINITY
-
-  for (const rect of rects) {
-    const dx = Math.max(rect.left - x, 0, x - rect.right)
-    const dy = Math.max(rect.top - y, 0, y - rect.bottom)
-
-    nearest = Math.min(nearest, Math.hypot(dx, dy))
-  }
-
-  return nearest
 }
 
 /** Computed styles always serialize gradient stops as color functions, so a linear scan finds them. */

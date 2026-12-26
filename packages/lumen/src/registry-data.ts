@@ -3458,6 +3458,8 @@ export const lumenRegistry = {
         'packages/core/src/dot-regions.ts',
         'packages/core/src/dots.ts',
         'packages/core/src/dot-engine.ts',
+        'packages/core/src/dot-model.ts',
+        'packages/core/src/dot-status-lattice.ts',
         'packages/core/src/dot-options.ts',
         'packages/astro/styles/lumen.css'
       ],
@@ -3513,6 +3515,8 @@ export const lumenRegistry = {
         'packages/core/src/dot-shape.ts',
         'packages/core/src/dots.ts',
         'packages/core/src/dot-engine.ts',
+        'packages/core/src/dot-model.ts',
+        'packages/core/src/dot-status-lattice.ts',
         'packages/core/src/dot-options.ts',
         'packages/astro/styles/lumen.css'
       ],
@@ -3567,6 +3571,7 @@ export const lumenRegistry = {
         'packages/react/src/dots.tsx',
         'packages/elements/src/components/dots.ts',
         'packages/core/src/dot-status.ts',
+        'packages/core/src/dot-status-lattice.ts',
         'packages/astro/styles/lumen.css'
       ],
       dependencies: ['styles']
@@ -3615,6 +3620,8 @@ export const lumenRegistry = {
         'packages/core/src/dot-regions.ts',
         'packages/core/src/dots.ts',
         'packages/core/src/dot-engine.ts',
+        'packages/core/src/dot-model.ts',
+        'packages/core/src/dot-status-lattice.ts',
         'packages/core/src/dot-options.ts',
         'packages/astro/styles/lumen.css'
       ],
