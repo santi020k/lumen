@@ -159,7 +159,7 @@ test('multiple map instances isolate patterns, localized labels and selections',
   await page.goto('/docs/components/world-map')
   const maps = page.locator('[data-ui-world-map]')
 
-  await expect(maps).toHaveCount(3)
+  await expect(maps).toHaveCount(4)
   await expect(maps.nth(1)).toHaveAttribute('data-variant', 'solid')
   await expect(maps.nth(1).getByRole('combobox', { name: 'Explore a country' })).toBeEnabled()
   await chooseCountry(maps.nth(1), 'JP')

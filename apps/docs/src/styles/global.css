@@ -1147,7 +1147,15 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   font-weight: 800;
 }
 
+@media (max-width: 25rem) {
+  .docs-global-search-dialog {
+    width: calc(100% - 1rem);
+    padding: 0.5rem;
+  }
+}
+
 @container (max-width: 20rem) {
+  .docs-global-search-dialog.docs-search [data-search-preview],
   .docs-global-search-dialog .docs-search__icon {
     display: none;
   }

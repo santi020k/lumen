@@ -75,7 +75,7 @@ test('dotted Skeletons keep their grid separate from motion and revealed content
     element.dataset.state = 'loaded'
   })
   await expect(block).toHaveCSS('mask-image', 'none')
-  expect(await block.evaluate(element => getComputedStyle(element, '::before').visibility)).toBe('hidden')
+  await expect.poll(() => block.evaluate(element => getComputedStyle(element, '::before').visibility)).toBe('hidden')
 })
 
 test('Dots uses the existing grid by default and respects a solid fill and nested themes', async ({ page }) => {
