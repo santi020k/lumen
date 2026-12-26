@@ -83,7 +83,8 @@ export const mountMotionStudio = (root: HTMLElement) => {
     sheet.dataset.surface = surface
     sheet.style.setProperty('--ui-curve-depth', `${depth}rem`)
     sheet.style.setProperty('--ui-curve-range', `calc(var(--hero-height) * ${range / 100})`)
-    sheet.style.setProperty('--ui-curve-overlap', edge === 'bottom' ? '0px' : '3rem')
+    const overlap = edge === 'bottom' ? '0px' : '3rem'
+    sheet.style.setProperty('--ui-curve-overlap', overlap)
     const title = makeTitle(source, text, by, stagger)
     title.dataset.effect = effect
     title.dataset.direction = direction
@@ -110,12 +111,19 @@ export const mountMotionStudio = (root: HTMLElement) => {
     }
     const label = JSON.stringify(text).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e')
     const motionAttr = motion === 'inherit' ? '' : ` data-ui-motion="${motion}"`
-    const heroTag = hero === 'mosaic' ? '  <MotionHero />\n' : ''
+    const heroAttr = hero === 'still' ? ' data-hero="still"' : ''
+    const imagesAttr = hero === 'mosaic' ? ` images={${root.dataset.heroImages ?? '[]'}}` : ''
     const timing = trigger === 'scroll' ? 'trigger="none" data-scrub="true"' : `trigger="${trigger}"`
     const easingAttr = ease === 'emphasized' ? '' : ` style="--ui-ease-emphasized: ${easing}"`
-    code.textContent = `<div${motionAttr}>
-${heroTag}  <ViewProgress as="section" data-curve="${edge}" data-surface="${surface}"
-    style="--ui-curve-depth: ${depth}rem; --ui-curve-range: ${range}vh; --ui-curve-overlap: ${edge === 'bottom' || !heroTag ? 0 : 3}rem">
+    code.textContent = `---
+import { SplitText, ViewProgress } from '@santi020k/lumen-astro'
+import MotionHero from './MotionHero.astro'
+---
+
+<div${motionAttr}${heroAttr}>
+  <MotionHero${imagesAttr} />
+  <ViewProgress as="section" data-curve="${edge}" data-surface="${surface}"
+    style="--ui-curve-depth: ${depth}rem; --ui-curve-range: ${range}vh; --ui-curve-overlap: ${overlap}">
     <SplitText as="h2" text={${label}} by="${by}" ${timing}
       data-effect="${effect}" data-direction="${direction}"
       duration="${duration}" stagger={${stagger}} maxDelay={900}${easingAttr} />

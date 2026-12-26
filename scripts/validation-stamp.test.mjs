@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { execFile, execFileSync } from 'node:child_process'
+import { mkdtemp, readdir, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { promisify } from 'node:util'
 
 import { beginValidation, cleanTree, isValidated, recordValidation, runtimeKey } from './lib/validation-stamp.mjs'
 
@@ -146,6 +147,69 @@ test('another worktree reuses a validated tree but repeats validation for a diff
     commit('two')
 
     assert.equal(isValidated(directory), false)
+
+    assert.equal(isValidated(other), true)
+  } finally {
+    await rm(other, { force: true, recursive: true })
+
+    await rm(directory, { force: true, recursive: true })
+  }
+})
+
+test('concurrent worktrees publish independent validation entries', async () => {
+  const { directory, git } = await repository()
+  const other = `${directory}-other`
+  const moduleUrl = new URL('./lib/validation-stamp.mjs', import.meta.url).href
+  const record = (cwd, value) =>
+    promisify(execFile)(
+      process.execPath,
+      [
+        '--input-type=module',
+        '--eval',
+        `import { recordValidation } from ${JSON.stringify(moduleUrl)}
+        recordValidation(process.cwd(), { LUMEN_RUN: process.argv[1] })`,
+        value
+      ],
+      { cwd, timeout: 30_000 }
+    )
+
+  try {
+    git('worktree', 'add', '--quiet', '-b', 'other', other)
+
+    assert.ok(beginValidation(directory, { LUMEN_RUN: 'first' }))
+
+    assert.ok(beginValidation(other, { LUMEN_RUN: 'second' }))
+
+    await Promise.all([record(directory, 'first'), record(other, 'second')])
+
+    assert.equal(isValidated(other, { LUMEN_RUN: 'first' }), true)
+
+    assert.equal(isValidated(directory, { LUMEN_RUN: 'second' }), true)
+
+    const entries = join(directory, '.git', 'lumen', 'validated-entries')
+
+    assert.equal((await readdir(entries)).length, 2)
+
+    // Fill the remaining slots with old entries, then trigger eviction with one more pass.
+    const tree = cleanTree(directory)
+
+    for (let index = 0; index < 18; index++) {
+      const file = join(entries, `${tree}-${runtimeKey({ LUMEN_RUN: String(index) })}`)
+
+      await writeFile(file, '')
+
+      await utimes(file, index + 1, index + 1)
+    }
+
+    assert.ok(beginValidation(directory))
+
+    assert.equal(recordValidation(directory), tree)
+
+    assert.equal((await readdir(entries)).length, 20)
+
+    assert.equal(isValidated(other, { LUMEN_RUN: 'first' }), true)
+
+    assert.equal(isValidated(other, { LUMEN_RUN: 'second' }), true)
 
     assert.equal(isValidated(other), true)
   } finally {

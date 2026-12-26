@@ -26,7 +26,9 @@ export const bindStudioLayers = (root: HTMLElement, editor: LayerEditor, signal:
   const dialog = requirePart(root, '#studio-layers', HTMLDialogElement)
   const part = (selector: string) => requirePart(dialog, selector, HTMLElement)
   const button = (selector: string) => requirePart(dialog, selector, HTMLButtonElement)
-  const listen = (selector: string, fn: () => void) => { button(selector).addEventListener('click', fn, { signal }); }
+  const listen = (selector: string, fn: () => void) => {
+    button(selector).addEventListener('click', fn, { signal })
+  }
   const list = part('[data-slot=reorderable-list-items]')
   const template = requirePart(dialog, '[data-layer-template]', HTMLTemplateElement)
   const name = requirePart(dialog, '#layer-name', HTMLInputElement)
@@ -104,6 +106,11 @@ export const bindStudioLayers = (root: HTMLElement, editor: LayerEditor, signal:
     status.textContent = layer?.locked ? 'Unlock to edit or remove this layer.' : ''
     if (layer?.hidden) status.textContent = 'Hidden layers stay in local files. Show this layer to edit or share it.'
   }
+  const rebuildList = (id?: string) => {
+    list.replaceChildren()
+    choose(id)
+    focusChoice()
+  }
   const commit = (beforeId: string | undefined, message: string, rebuild = true) => {
     const active = editor.backgrounds().findIndex(layer => layer.id === beforeId && !layer.hidden && !layer.locked)
     editor.refresh(active)
@@ -144,11 +151,8 @@ export const bindStudioLayers = (root: HTMLElement, editor: LayerEditor, signal:
   requirePart(root, '[data-layers]', HTMLButtonElement).addEventListener(
     'click',
     () => {
-      choice = activeId()
       dialog.showModal()
-      list.replaceChildren()
-      choose(choice)
-      focusChoice()
+      rebuildList(activeId())
     },
     { signal }
   )
@@ -259,11 +263,9 @@ export const bindStudioLayers = (root: HTMLElement, editor: LayerEditor, signal:
     { signal }
   )
   return () => {
-    if (dialog.open) {
-      choice = activeId()
-      render(true)
-      status.textContent = ''
-      focusChoice()
-    }
+    if (!dialog.open) return
+    // Undo can move a row while the inspector still edits a different layer.
+    // Keep the dialog selection by ID unless history removed that layer.
+    rebuildList(choice !== undefined && !selected() ? activeId() : choice)
   }
 }
