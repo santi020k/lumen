@@ -912,6 +912,18 @@ fixed. Supply both palettes with `LumenNamedTheme(light:dark:)` to switch colors
 `.keyboard` for the move buttons. Where `onMove` shows the card's label, look the card up by
 `itemId`.
 
+### Lumen 7.1 selection card variants
+
+Lumen 7.1 adds two cases to `LumenSelectionCardVariant`. A tile stacks a large icon above the
+label. A chip displays a short choice in a compact pill.
+
+- In Swift, handle `.tile` and `.chip` in exhaustive `switch` statements.
+- In Kotlin, handle `LumenSelectionCardVariant.Tile` and `LumenSelectionCardVariant.Chip` in
+  exhaustive `when` expressions.
+
+A Swift `default` case or a Kotlin `else` branch also covers both variants. Code that only passes
+a variant to a card compiles unchanged.
+
 ## 6. Verify the upgrade
 
 Run the doctor and consumer audit again, then run your app's type checks, tests and production
