@@ -61,6 +61,36 @@ In Dioxus, browsers and webviews animate `ToastViewport`, sorted tables with up 
 records, tag removals and keyed `MotionGroup` children. Dioxus Native and reduced motion apply
 the new order immediately.
 
+### Living icons
+
+Set `living` on `Icon` and let the control supply the current `state`. The glyph stays decorative
+beside a visible label. Keep that label in sync, especially for a play button that becomes Pause.
+
+| Preset       | States in order                   |
+| ------------ | --------------------------------- |
+| `copy`       | `idle`, `copied`                  |
+| `download`   | `idle`, `progress`, `complete`    |
+| `play`       | `paused`, `playing`               |
+| `bookmark`   | `idle`, `saved`                   |
+| `microphone` | `idle`, `listening`, `processing` |
+
+```tsx
+;<Button onClick={togglePlayback}>
+  <Icon decorative living="play" state={playing ? 'playing' : 'paused'} />
+  {playing ? 'Pause' : 'Play'}
+</Button>
+```
+
+In Astro, change `data-ui-living-state` on the rendered icon. In React update the prop.
+In Elements update the `state` attribute of `lumen-icon`. For a download, pass `progress`
+from 0 to 100 during the progress state. Leave it out when the total is unknown.
+The host owns the operation, its accessible progress and its announcements.
+
+For custom artwork, pass names such as `living={['sun', 'moon']}` and choose a name or index
+in `state`. Elements accepts `living="sun moon"`. For direct updates to custom Astro layers
+use an index, starting at `0`. Choose `fade`, `scale`, `rotate`, `slide`, `drop`, `draw` or `pop` as the
+`transition`. The icon stays in place when motion is reduced. Set `paused` to stop loops.
+
 ### Shared elements and loading
 
 Give `Card`, `CardTitle`, `Image`, `MediaThumbnail` or `Avatar` a `transitionName` in Astro or React

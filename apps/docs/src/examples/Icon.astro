@@ -1,5 +1,14 @@
 ---
 import { Button, Icon, Input, InputGroup } from '@santi020k/lumen-astro'
+import { lumenLivingIconPresets } from '@santi020k/lumen-core'
+
+const names = {
+  copy: ['Copy', 'Copied'],
+  play: ['Play', 'Pause'],
+  bookmark: ['Save', 'Saved'],
+  microphone: ['Mic', 'Listening', 'Processing'],
+  download: ['Download', '62%', 'Complete']
+}
 ---
 
 <div data-icon-preview>
@@ -33,6 +42,22 @@ import { Button, Icon, Input, InputGroup } from '@santi020k/lumen-astro'
     </Button>
   </div>
 
+  <section class="living-icons" aria-label="Living icons">
+    <div><strong>Living icons</strong><p>Press each button to preview its next state.</p></div>
+    <div class="living-demos">
+      {lumenLivingIconPresets.map(preset => (
+        <Button data-living-demo={preset} data-labels={names[preset].join('|')} variant="outline">
+          <Icon decorative living={preset} size="xl" {...preset === 'download' ? {progress:62} : {}} />
+          <span data-next-label>{names[preset][0]}</span>
+        </Button>
+      ))}
+      <Button data-living-demo="custom" data-labels="Day|Night" variant="outline">
+        <Icon decorative living={['sun','moon']} transition="rotate" size="xl" />
+        <span data-next-label>Day</span>
+      </Button>
+    </div>
+  </section>
+
   <div data-icon-preview-legend aria-label="Icon accessibility examples">
     <span>
       <Icon name="info" decorative />
@@ -44,3 +69,36 @@ import { Button, Icon, Input, InputGroup } from '@santi020k/lumen-astro'
     </span>
   </div>
 </div>
+
+<script>
+  import { lumenLivingIconStates, isLumenLivingIconPreset } from '@santi020k/lumen-core'
+
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return
+    const demo = event.target.closest<HTMLButtonElement>('[data-living-demo]')
+    const icon = demo?.querySelector<HTMLElement>('[data-ui-living]')
+    const label = demo?.querySelector('[data-next-label]')
+    if (!demo || !icon || !label) return
+    const preset = demo.dataset.livingDemo
+    const states: readonly string[] = isLumenLivingIconPreset(preset) ? lumenLivingIconStates[preset] : ['0','1']
+    const next = (states.indexOf(icon.dataset.uiLivingState ?? '') + 1) % states.length
+    const state = states[next]
+    if (state === undefined) return
+    icon.dataset.uiLivingState = state
+    label.textContent = demo.dataset.labels?.split('|')[next] ?? state
+  })
+</script>
+
+<style>
+  .living-icons {
+    padding: 1.125rem;
+    display: grid;
+    gap: .875rem;
+    border-block-start: 1px solid hsl(var(--line));
+    background: hsl(var(--surface));
+  }
+  .living-icons p { font-size: .8125rem; color: hsl(var(--ink-soft)); margin-block: .2rem 0; }
+  .living-demos { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,6.25rem),1fr)); }
+  .living-demos :global(button) { flex-direction: column; height:auto; min-height:5rem; padding:.65rem .25rem; gap:.5rem; font-size:.75rem; }
+  .living-demos :global([data-ui-living]) { color:hsl(var(--brand)); }
+</style>

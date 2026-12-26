@@ -1371,6 +1371,11 @@ import { Icon, Search } from '@santi020k/lumen-react/icons'
 ;<Icon icon={Search} label="Search" />
 ```
 
+For a [living icon](../../docs/visual-interactions.md#living-icons), pass the current state
+to the root `Icon`, for example `<Icon living="bookmark" state={saved ? 'saved' : 'idle'} decorative />`.
+With the static entry point, import `Icon` and `bookmarkLivingIcons` from
+`@santi020k/lumen-react/icons` and pass `livingIcons={bookmarkLivingIcons}` as well.
+
 The root `Icon name="search"` still takes runtime-selected names and icon packs. Since Lumen 7 it
 loads a map with the first named icon and fetches each definition on demand. It shows its children
 until the icon arrives. The root `Icon` also takes `icon={Search}` to draw

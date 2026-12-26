@@ -506,6 +506,13 @@ import {
   type LumenElementConstructor,
   setAttributeIfChanged
 } from './element-base.js'
+import {
+  clearLumenLivingIcon,
+  hasLumenLivingIcon,
+  lumenLivingIconAttributes,
+  readLumenLivingIcon,
+  syncLumenLivingIcon
+} from './living-icon.js'
 import { lumenMotionDurationClasses, lumenRevealDistanceClasses } from './motion-classes.js'
 import {
   observedAttributeNames,
@@ -4921,6 +4928,10 @@ class LumenListBoxBehaviorElement extends LumenElement {
 }
 
 class LumenIconBehaviorElement extends LumenElement {
+  static override get observedAttributes(): string[] {
+    return [...new Set([...observedAttributeNames, ...lumenLivingIconAttributes])]
+  }
+
   override connectedCallback() {
     super.connectedCallback()
 
@@ -4931,7 +4942,7 @@ class LumenIconBehaviorElement extends LumenElement {
     super.attributeChangedCallback(name, previous, value)
 
     // Server artwork belongs to the first name, even if its request is still pending.
-    if (name === 'name' && previous && previous !== value) this.replaceChildren()
+    if (name === 'name' && previous && previous !== value && !hasLumenLivingIcon(this)) this.replaceChildren()
 
     this.#renderIcon()
   }
@@ -4952,16 +4963,25 @@ class LumenIconBehaviorElement extends LumenElement {
   async #loadIcon(name: string) {
     await loadLumenIcon(name)
 
-    // An unknown name, or an icon that can't load, leaves the element empty.
-    if (this.getAttribute('name') === name) this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
+    // An unknown name, or an icon that can't load, leaves the element empty. A Living Icon owns the
+    // children once `living` is set.
+    if (this.getAttribute('name') === name && !hasLumenLivingIcon(this))
+      this.#drawIcon(renderLoadedLumenIconSvg(name) ?? '')
   }
 
   #renderIcon() {
     const name = this.getAttribute('name')
     const label = this.getAttribute('label') ?? this.getAttribute('aria-label')
     const isDecorative = this.hasAttribute('decorative') || !label
+    const livingIcon = readLumenLivingIcon(this)
 
-    if (name) this.#showIcon(name)
+    if (livingIcon) {
+      syncLumenLivingIcon(this, livingIcon)
+    } else {
+      clearLumenLivingIcon(this)
+
+      if (name) this.#showIcon(name)
+    }
 
     if (isDecorative) {
       setAttributeIfChanged(this, 'aria-hidden', 'true')

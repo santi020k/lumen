@@ -8,6 +8,8 @@ published Lumen package.
 
 ### Added
 
+- Added living states to `Icon`, including five presets and custom transitions. Dioxus Native shows the current state without motion.
+
 - `Skeleton` accepts `pattern: SkeletonPattern::Dots` for a dotted fill on any shape.
 - Added `DotField`, `DotSurface`, `DotStatus` and `DotShape`. `DotSurface` shows its content as loose
   dots while work is pending and settles into it when it's ready, `DotStatus` is a small loader that

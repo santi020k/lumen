@@ -3424,6 +3424,26 @@ const apiReferenceByComponent = {
   ],
   Icon: [
     apiRow(
+      'living',
+      '"copy" | "download" | "play" | "bookmark" | "microphone" | readonly string[]',
+      '-',
+      'Animates a preset or up to four catalog icons. In Elements separate icon names with spaces.'
+    ),
+    apiRow(
+      'state',
+      'string | number',
+      'first state',
+      'Selects a preset state, icon name or zero-based layer index. In Astro update data-ui-living-state on the rendered icon.'
+    ),
+    apiRow('progress', 'number', 'indeterminate', 'Fills the download ring from 0 to 100 in the progress state.'),
+    apiRow('paused', 'boolean', 'false', 'Stops continuous motion. Keep the current state visible.'),
+    apiRow(
+      'transition',
+      '"fade" | "scale" | "rotate" | "slide" | "drop" | "draw" | "pop"',
+      '"scale"',
+      'Chooses how a custom list of icons changes. Presets have their own transitions.'
+    ),
+    apiRow(
       'name',
       'string',
       '-',

@@ -265,6 +265,30 @@ working. To drop the lookup table and keep localized display numbers, use this d
 lumen-dioxus = { version = "7.0", default-features = false, features = ["locale-data"] }
 ```
 
+### Living icons
+
+Give `Icon` a `living` preset (`Copy`, `Download`, `Play`, `Bookmark` or `Microphone`) or a list
+of two to four icons, then change `state`. The markup matches the other Lumen adapters, and the
+stylesheet animates between states. Without `living`, `Icon` renders exactly as before. Presets
+and `LivingIcon::icons` use constants, so they work with `icon-names` off.
+
+```rust
+rsx! {
+    Icon { living: LivingIconPreset::Copy, state: if copied() { "copied" } else { "idle" }, label: "Copy" }
+    Icon { living: LivingIconPreset::Download, state: "progress", progress: 40.0 }
+    Icon {
+        living: LivingIcon::icons([&icons::lucide::SUN, &icons::lucide::MOON]),
+        state: if dark() { "moon" } else { "sun" },
+        living_transition: LivingIconTransition::Rotate,
+    }
+}
+```
+
+`paused: true` stops loops such as the microphone spinner. Layers are decorative, so label the
+icon or its button with the current action. Dioxus Native draws no CSS transitions on SVG, so
+there the icon paints only the current state as one static SVG: the download ring shows its
+progress (a quarter ring when indeterminate) and loops stay still.
+
 ## Number localization
 
 Version 7 groups the ICU4X formatter and generated unit tables under the default `locale-data`
