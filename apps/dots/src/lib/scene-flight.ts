@@ -211,7 +211,11 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       missing.add(node)
       return
     }
-    const entry: Sample = { ...snapshot, version: version(node), hold: node === tide && frozen() ? holdEpoch : undefined }
+    const entry: Sample = {
+      ...snapshot,
+      version: version(node),
+      hold: node === tide && frozen() ? holdEpoch : undefined
+    }
     pending.set(node, entry)
     return entry
   }
@@ -249,7 +253,11 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       const ready = pending.get(node)
       if (ready?.version === version(node) && (!tideNext || heldSample(ready)))
         return () => {
-          track(node, ready)
+          const tracks = track(node, ready)
+          // Upload the next pair while the GPU surface is still hidden. A
+          // reversal can reuse the same tracks in the opposite buffer.
+          if (phone && (ahead ? node !== lettering : node !== tide))
+            gpu?.preload(tracks, node === (ahead ? tide : centerNode))
         }
       if (missing.has(node)) return
       return () => {
@@ -262,7 +270,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       primeDotFrame(node)
     }
   }
-  const source = (): WarmJob | undefined => {
+  const nextJob = (): WarmJob | undefined => {
     const frame = state
     if (!frame || leg || frame.reduced || frame.intro < 1 || interrupted !== undefined || frame.progress > 2) return
     const count = frame.width < mobileWidth ? mobileCount : desktopCount
@@ -272,6 +280,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
       }
     if (flightPosition(frame.progress)) return
     const phone = frame.width < mobileWidth
+    if (phone && gpu && !gpu.prepared(seeds)) return () => { gpu.prepare(seeds); }
     const ahead = frame.progress < 0.5
     let order = [lettering, centerNode]
     if (ahead) order = [tide, centerNode, lettering]
@@ -282,7 +291,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     }
     return undefined
   }
-  const removeSource = warm.add(source)
+  const removeSource = warm.add(nextJob)
   const draw = (ctx: CanvasRenderingContext2D, frame: DotScrollFrame, stages: Map<HTMLElement, DOMRect>) => {
     const { width, progress } = frame
     if (lastProgress !== progress) {
@@ -307,8 +316,8 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void, warmup?: War
     }
     if (!canHold) release()
     if (!leg && seeds.length !== count) reseed(count)
-    if (width < mobileWidth) gpu?.prepare(seeds)
-    else gpu?.hide()
+    if (width >= mobileWidth) gpu?.hide()
+    else if (route) gpu?.prepare(seeds)
     if (!route) {
       // Only the tide needs a fresh snapshot when its live wave reappears. A
       // sample from the current hold already shows the frozen wave.
