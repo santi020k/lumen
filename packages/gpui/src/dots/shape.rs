@@ -2,14 +2,14 @@
 
 use std::rc::Rc;
 
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     App, AppContext as _, Context, ElementId, FontWeight, HitboxBehavior, InteractiveElement as _,
     IntoElement, ParentElement as _, Pixels, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, Styled, Task, TestSupportExt as _, Window, canvas, div, px,
-    relative,
+    StatefulInteractiveElement as _, Styled, Task, Window, canvas, div, px, relative,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::ActiveTheme as _;
 
 use super::DotTone;
 use super::field::{wake_on_hover, within};

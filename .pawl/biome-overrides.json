@@ -4,16 +4,16 @@
   "overridesHash": "9b12978389a08bce44528ff8332b3f66512d656006052481e1ad41389a404ded",
   "globals": [],
   "generation": {
-    "version": "1.1.0",
-    "inputs": "e7d7d9420e058f9c663df08e1a75d60165367d19eb9c3dd1a0ed4be024ad7351",
-    "config": "f3a25750d1aa25dfcb1907fbac299c6162f6f1f2893eea1109e98ac6119810d9"
+    "version": "1.2.0",
+    "inputs": "989b67867309c618f42c4d882247cd49974ce38faa213fad76a7a7f64b492ad5",
+    "config": "d8d6b692154e7bf681ddc17ac65265fbadad712fddc1cb6ffaf9f9bb44ca87f7"
   },
   "rules": [
     "suspicious/noUndeclaredEnvVars"
   ],
   "rulesGeneration": {
-    "version": "1.1.0",
-    "inputs": "e7d7d9420e058f9c663df08e1a75d60165367d19eb9c3dd1a0ed4be024ad7351",
+    "version": "1.2.0",
+    "inputs": "989b67867309c618f42c4d882247cd49974ce38faa213fad76a7a7f64b492ad5",
     "config": "f2d676755f2acaab57a94e1c44add30c007bfdfef21a32d3513391c5002bee8c"
   }
 }

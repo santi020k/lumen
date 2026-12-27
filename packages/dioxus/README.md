@@ -27,6 +27,11 @@ so they also work where there is no JavaScript.
 
 ## Install
 
+On Linux and FreeBSD, check your application's desktop backend for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
+zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
+in your workspace root. Cargo does not inherit patches from libraries.
+
 In a Dioxus 0.7 project, install the published crate from crates.io.
 
 ```sh

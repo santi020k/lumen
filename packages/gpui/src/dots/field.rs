@@ -3,15 +3,15 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::component::StyledExt as _;
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AnyElement, App, Bounds, DispatchPhase, ElementId, Entity, Hitbox, HitboxBehavior,
     InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
-    ParentElement, Pixels, Point, RenderOnce, StyleRefinement, Styled, TestSupportExt as _, Window,
-    canvas, div, px,
+    ParentElement, Pixels, Point, RenderOnce, StyleRefinement, Styled, Window, canvas, div, px,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::ActiveTheme as _;
+use gpui_component::StyledExt as _;
 
 use super::DotTone;
 use super::model::Area;

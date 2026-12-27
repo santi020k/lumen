@@ -3,14 +3,15 @@
 use std::ops::Range;
 use std::rc::Rc;
 
-use gpui_kit::base::A11yDisabledExt as _;
-use gpui_kit::component::{ActiveTheme as _, StyledExt as _, tooltip::Tooltip};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     App, ElementId, FocusHandle, Hsla, InteractiveElement as _, IntoElement, Orientation,
     ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    StyleRefinement, Styled, TestSupportExt as _, Window, div, px, relative,
+    StyleRefinement, Styled, Window, div, px, relative,
 };
+use gpui_base::A11yDisabledExt as _;
+use gpui_base::TestSupportExt as _;
+use gpui_component::{ActiveTheme as _, StyledExt as _, tooltip::Tooltip};
 
 use super::non_blank;
 

@@ -1,12 +1,13 @@
 //! `DotSurface`, like Lumen's web and Dioxus `DotSurface`.
 
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AnyElement, App, Bounds, Element, ElementId, Entity, GlobalElementId, InspectorElementId,
     InteractiveElement as _, IntoElement, LayoutId, ParentElement, Pixels, RenderOnce,
-    SharedString, Styled as _, TestSupportExt as _, Window, div,
+    SharedString, Styled as _, Window, div,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::ActiveTheme as _;
 
 use super::paint::{Inks, Stage, is_nearby, paint, redraw, request, single};
 use super::scene::{Pace, Phase, SurfaceScene};

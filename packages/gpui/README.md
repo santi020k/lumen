@@ -35,6 +35,11 @@ AI workbench widgets and dot components.
 
 ## Install
 
+On Linux and FreeBSD, check your application's desktop backend for
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
+zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
+in your workspace root. Cargo does not inherit patches from libraries.
+
 Use stable Rust for `gpui-kit` 1.0. The Linux backend depends on `oo7`, which requires Rust 1.95
 or newer. Install the published crate from crates.io.
 

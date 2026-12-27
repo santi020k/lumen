@@ -1,0 +1,9 @@
+[package]
+name = "lumen-zbus-checks"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[dev-dependencies]
+zbus4 = { package = "zbus", path = "../zbus-4.4.0" }
+zbus5 = { package = "zbus", path = "../zbus-5.19.0" }

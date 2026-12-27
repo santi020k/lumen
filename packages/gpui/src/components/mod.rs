@@ -28,8 +28,8 @@ mod text;
 mod text_field;
 mod tree;
 
-use gpui_kit::component::{Size, Theme};
-use gpui_kit::{Hsla, Rgba, SharedString};
+use gpui::{Hsla, Rgba, SharedString};
+use gpui_component::{Size, Theme};
 
 pub use alert::{Alert, AlertVariant};
 pub use badge::{Badge, BadgeVariant};
@@ -110,10 +110,8 @@ mod tests {
 
     #[test]
     fn mix_blends_like_css_color_mix() {
-        let (red, blue): (Hsla, Hsla) = (
-            gpui_kit::rgb(0xff_00_00).into(),
-            gpui_kit::rgb(0x00_00_ff).into(),
-        );
+        let (red, blue): (Hsla, Hsla) =
+            (gpui::rgb(0xff_00_00).into(), gpui::rgb(0x00_00_ff).into());
         let half = mix(red, blue, 0.5).to_rgb();
         assert!((half.r - 0.5).abs() < 0.01 && half.g.abs() < 0.01 && (half.b - 0.5).abs() < 0.01);
         assert_eq!(mix(red, blue, 1.0).to_rgb(), red.to_rgb());

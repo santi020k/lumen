@@ -2,13 +2,14 @@
 
 use std::rc::Rc;
 
-use gpui_kit::component::{ActiveTheme as _, StyledExt as _, v_flex};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AnyElement, App, ClickEvent, ElementId, InteractiveElement as _, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, StyleRefinement, Styled,
-    TestSupportExt as _, Window, px,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window,
+    px,
 };
+use gpui_base::TestSupportExt as _;
+use gpui_component::{ActiveTheme as _, StyledExt as _, v_flex};
 
 /// Spacing inside a [`Card`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

@@ -1,14 +1,14 @@
 //! `Input`, like Lumen's web and Dioxus `Input`, around `gpui-kit`'s text editing.
 
-use gpui_kit::component::input::Input as KitInput;
-use gpui_kit::component::{ActiveTheme as _, Sizable as _};
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     AnyElement, App, Entity, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
     RenderOnce, SharedString, Styled, Window, div, px,
 };
+use gpui_component::input::Input as KitInput;
+use gpui_component::{ActiveTheme as _, Sizable as _};
 
-pub use gpui_kit::component::input::{InputEvent, InputState};
+pub use gpui_component::input::{InputEvent, InputState};
 
 use super::field_frame::{
     FieldColors, FieldEdge, FieldFrame, FieldState, LumenFieldVariant, soft_radius,

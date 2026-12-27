@@ -122,3 +122,5 @@ must_use_candidate = "allow"
 # (RUSTSEC-2026-0194 and RUSTSEC-2026-0195). Drop this when Blitz moves off that stack.
 [patch.crates-io]
 zbus_xml = { path = "examples/renderer/zbus-xml" }
+# RUSTSEC-2026-0724. Remove when the Linux backend uses a fixed zbus.
+zbus = { path = "../../vendor/zbus/zbus-4.4.0" }

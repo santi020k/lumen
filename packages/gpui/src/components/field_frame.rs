@@ -1,8 +1,8 @@
 //! How a form field draws its frame, shared by [`Input`](super::Input) and
 //! [`LumenFieldSet`](super::LumenFieldSet).
 
-use gpui_kit::component::{Size, Theme};
-use gpui_kit::{Hsla, Pixels, px};
+use gpui::{Hsla, Pixels, px};
+use gpui_component::{Size, Theme};
 
 use super::mix;
 
@@ -251,7 +251,7 @@ pub(super) fn cell_ring(colors: &FieldColors, state: FieldState) -> Option<(Hsla
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gpui_kit::rgb;
+    use gpui::rgb;
 
     const VARIANTS: [LumenFieldVariant; 6] = [
         LumenFieldVariant::Outline,

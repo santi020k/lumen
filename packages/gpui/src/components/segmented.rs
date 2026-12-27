@@ -2,13 +2,13 @@
 
 use std::rc::Rc;
 
-use gpui_kit::base::{LogicalStyledExt as _, Radio, RadioGroup};
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{
+use gpui::prelude::FluentBuilder as _;
+use gpui::{
     App, Axis, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
     SharedString, StatefulInteractiveElement, Styled as _, Window, px,
 };
+use gpui_base::{LogicalStyledExt as _, Radio, RadioGroup};
+use gpui_component::ActiveTheme as _;
 
 use super::{
     Button, ButtonSize, ButtonVariant, ControlSize, DropdownMenu, DropdownMenuItem, ink_soft,
@@ -228,9 +228,9 @@ impl RenderOnce for Segmented {
                             .py(pad_y)
                             .rounded(px(6.))
                             .border_1()
-                            .border_color(gpui_kit::transparent_black())
+                            .border_color(gpui::transparent_black())
                             .map(|d| if small { d.text_xs() } else { d.text_sm() })
-                            .font_weight(gpui_kit::FontWeight::MEDIUM)
+                            .font_weight(gpui::FontWeight::MEDIUM)
                             .whitespace_nowrap()
                             .map(|d| {
                                 if checked {

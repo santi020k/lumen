@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use gpui_kit::{
+use gpui::{
     App, Bounds, Context, Entity, Hsla, Pixels, Point, SharedString, Task, TransformationMatrix,
     Window, point, px, size,
 };
@@ -236,7 +236,7 @@ struct Device {
 }
 
 impl Device {
-    fn paint(&self, dot: &Dot, color: Hsla, window: &mut Window, cx: &App) -> gpui_kit::Result<()> {
+    fn paint(&self, dot: &Dot, color: Hsla, window: &mut Window, cx: &App) -> gpui::Result<()> {
         let radius = dot.radius * self.scale;
         let (wide, tall) = (
             radius.max(SMALLEST_RADIUS),
