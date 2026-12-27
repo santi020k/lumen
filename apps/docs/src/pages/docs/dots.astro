@@ -116,7 +116,7 @@ const albums = [
     <Stack gap="related">
       <h2>Show photo backup progress</h2>
       <p>Pass <code>saved</code> and <code>total</code> to this card to render a snapshot of the backup.
-        The SVG path gives the dots their cloud shape. The visible count and the progress bar’s
+        The SVG path gives the dots their cloud shape. The visible count and the progress bar’s{' '}
         <code>valueLabel</code> use the same text so screen readers announce the number of photos.</p>
       <CodeBlock code={backupExample} lang="astro" title="BackupCard.astro" />
       <p>Try <code>&lt;BackupCard saved=&#123;100&#125; total=&#123;100&#125; /&gt;</code> to see the checkmark.

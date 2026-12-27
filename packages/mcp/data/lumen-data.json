@@ -101687,7 +101687,7 @@
     }
   },
   "meta": {
-    "catalogHash": "e9ec780448aef02a24e49ae5a2196d519e93c15f5f446728da1bd1bbc3dfe012",
+    "catalogHash": "f0065ba0a5840dedd09cee3211fb8aa9df386a36cafa5c63d699184dfa8511a6",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [
@@ -101729,7 +101729,7 @@
       "@santi020k/lumen": "7.2.0",
       "@santi020k/lumen-mcp": "7.2.0",
       "@santi020k/lumen-react": "7.2.0",
-      "@santi020k/lumen-react-hook-form": "7.0.0",
+      "@santi020k/lumen-react-hook-form": "7.0.1",
       "@santi020k/lumen-react-native": "7.2.0",
       "@santi020k/lumen-tokens": "7.2.0",
       "LumenUI": "7.2.0",
@@ -141013,7 +141013,7 @@
               "react": ">=19",
               "react-hook-form": ">=7.76.0 <8"
             },
-            "version": "7.0.0"
+            "version": "7.0.1"
           },
           "@santi020k/lumen-react-native": {
             "peerDependencies": {
