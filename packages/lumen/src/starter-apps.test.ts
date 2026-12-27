@@ -8,7 +8,8 @@ const starters = ['saas', 'commerce', 'finance'] as const
 const readStarter = (name: (typeof starters)[number]) =>
   readFile(resolve(import.meta.dirname, `../templates/starters/${name}/src/lumen/${name}.tsx`), 'utf8')
 
-const importSources = (source: string) => [...source.matchAll(/from '([^']+)'/gu)].map(match => match[1])
+const importSources = (source: string): string[] =>
+  [...source.matchAll(/from '([^']+)'/gu)].map(([, from]) => from ?? '')
 
 describe.each(starters)('%s starter app', name => {
   test('exports StarterApp with a starter-app root', async () => {
@@ -21,10 +22,10 @@ describe.each(starters)('%s starter app', name => {
 
   test('imports only React and public Lumen packages, without stylesheets', async () => {
     const source = await readStarter(name)
+    const sources = importSources(source)
 
-    expect(
-      importSources(source).every(from => from === 'react' || /^@santi020k\/lumen-(react|core)$/u.test(from))
-    ).toBe(true)
+    expect(sources.length).toBeGreaterThan(0)
+    expect(sources.every(from => from === 'react' || /^@santi020k\/lumen-(react|core)$/u.test(from))).toBe(true)
     expect(source).not.toMatch(/import '[^']*\.css'/u)
   })
 
