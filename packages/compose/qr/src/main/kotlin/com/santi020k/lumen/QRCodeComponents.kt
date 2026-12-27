@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -93,6 +94,11 @@ fun LumenQRCode(
 
 private val defaultQRStyle = LumenQRCodeStyle()
 
+internal fun qrOrigin(width: Float, height: Float): Offset {
+    val side = minOf(width, height)
+    return Offset((width - side) / 2, (height - side) / 2)
+}
+
 private fun qrColor(rgb: Int) = Color(rgb or (0xff shl 24))
 
 private fun qrPath(data: String) = PathParser().parsePathString(data).toPath().apply {
@@ -149,9 +155,12 @@ fun LumenQRCode(
                         } else Brush.linearGradient(stops, Offset.Zero, Offset(side, side))
                     } ?: SolidColor(ink)
                     val unit = this.size.minDimension / side
-                    scale(unit, unit, Offset.Zero) {
-                        drawPath(modules, brush)
-                        drawPath(markers, colors.accent?.let { SolidColor(qrColor(it)) } ?: brush)
+                    val origin = qrOrigin(this.size.width, this.size.height)
+                    translate(origin.x, origin.y) {
+                        scale(unit, unit, Offset.Zero) {
+                            drawPath(modules, brush)
+                            drawPath(markers, colors.accent?.let { SolidColor(qrColor(it)) } ?: brush)
+                        }
                     }
                     if (logo != null) {
                         val ratio = drawing.logo * unit / maxOf(logo.width, logo.height)

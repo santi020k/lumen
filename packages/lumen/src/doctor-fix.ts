@@ -4,6 +4,7 @@ import { resolve, sep } from 'node:path'
 
 import { replaceFileAtomically } from './atomic-write.js'
 import type { LumenDiagnosticFinding, LumenDiagnosticReport } from './integration-diagnostics.js'
+import { getMarkupStart } from './source-parsing.js'
 import { terminalLine } from './terminal-output.js'
 
 export type LumenDoctorFixKind = 'duplicate-stylesheet-import' | 'duplicate-runtime-mount' | 'particles-stylesheet'
@@ -116,10 +117,20 @@ const removeDuplicateRuntimeMounts = (source: string): { changes: LumenDoctorFix
   const lines = source.split(newline)
   const changes: LumenDoctorFixChange[] = []
   const kept: string[] = []
+  // Only collapse siblings in plain Astro markup. Expressions can render different
+  // branches, and literal examples in comments or raw text are not mounts.
+  const start = getMarkupStart(source, 'layout.astro')
+  if (/[{}]|<!--|<(?:script|style|textarea|title|pre|code)\b|is:raw/iu.test(source.slice(start))) {
+    return { changes, updated: source }
+  }
+
   let mounted = false
+  let offset = 0
 
   for (const [index, line] of lines.entries()) {
-    if (runtimeMountLine.test(line)) {
+    const markup = offset >= start
+    offset += line.length + newline.length
+    if (markup && runtimeMountLine.test(line)) {
       if (mounted) {
         changes.push({ before: line, line: index + 1 })
 
@@ -127,6 +138,8 @@ const removeDuplicateRuntimeMounts = (source: string): { changes: LumenDoctorFix
       }
 
       mounted = true
+    } else if (line.trim() && !/^\s*<slot\s*\/>\s*$/u.test(line)) {
+      mounted = false
     }
 
     kept.push(line)
@@ -168,8 +181,11 @@ const fixers: Readonly<
   >
 > = {
   'duplicate-runtime-mount': {
-    applies: item => item.rule === 'astro-runtime-duplicate' && item.message.includes('more than once in this file'),
-    description: 'Keep the first <UIPrimitives /> mount and remove the repeated ones in the same file.',
+    applies: item =>
+      item.file.endsWith('.astro') &&
+      item.rule === 'astro-runtime-duplicate' &&
+      item.message.includes('more than once in this file'),
+    description: 'Remove repeated sibling <UIPrimitives /> mounts in plain Astro markup.',
     edit: removeDuplicateRuntimeMounts
   },
   'duplicate-stylesheet-import': {

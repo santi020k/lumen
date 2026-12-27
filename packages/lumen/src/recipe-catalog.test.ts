@@ -13,7 +13,9 @@ describe('recipe listing', () => {
       expect.arrayContaining([
         'dashboard-shell',
         'records-workbench',
+        'workspace-panels',
         'operational-records',
+        'recoverable-form',
         'form-dialog',
         'content-flow-settings',
         'metric-card'

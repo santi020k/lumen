@@ -70,6 +70,7 @@ const displayValue = selectedDate
   ? new Intl.DateTimeFormat(resolvedLocale, {
       day: 'numeric',
       month: 'short',
+      calendar: 'gregory',
       timeZone: 'UTC',
       year: 'numeric'
     }).format(selectedDate)

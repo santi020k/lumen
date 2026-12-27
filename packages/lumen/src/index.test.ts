@@ -121,6 +121,7 @@ describe('@santi020k/lumen umbrella package', () => {
       'captcha-field',
       'question-form',
       'sentence-form',
+      'workspace-panels',
       'operational-records',
       'review-workflow',
       'import-review',
@@ -141,6 +142,7 @@ describe('@santi020k/lumen umbrella package', () => {
       'records-workbench',
       'ai-workbench',
       'collection-movement',
+      'recoverable-form',
       'adaptive-overlay',
       'tauri-ai-workbench',
       'hosted-payment-fields'

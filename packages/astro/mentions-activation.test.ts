@@ -65,6 +65,45 @@ test('mentions leaves modified navigation and closed-list keyboard input alone',
   expect(press(input, 'ArrowDown').defaultPrevented).toBe(false)
 })
 
+const moveCaret = (input: HTMLTextAreaElement, position: number, key: string) => {
+  input.setSelectionRange(position, position)
+  input.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true }))
+}
+
+test('mentions closes when the caret leaves the mention and lets Enter through', () => {
+  const { input } = fixture()
+  input.value = 'hi @a'
+  input.setSelectionRange(5, 5)
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  expect(input.getAttribute('aria-expanded')).toBe('true')
+  moveCaret(input, 2, 'ArrowLeft')
+  expect(input.getAttribute('aria-expanded')).toBe('false')
+  expect(press(input, 'Enter').defaultPrevented).toBe(false)
+  expect(input.value).toBe('hi @a')
+})
+
+test('mentions refilters for the mention under the caret after a click', () => {
+  const { input, enabled } = fixture()
+  input.value = '@an @zz'
+  input.setSelectionRange(3, 3)
+  input.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  expect(input.getAttribute('aria-expanded')).toBe('true')
+  expect(enabled.hidden).toBe(false)
+  press(input, 'Enter')
+  expect(input.value).toBe('@anna  @zz')
+})
+
+test('mentions does not insert when Enter arrives after the caret moved without a refresh', () => {
+  const { input } = fixture()
+  input.value = 'x @a'
+  input.setSelectionRange(4, 4)
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  input.setSelectionRange(1, 1)
+  expect(press(input, 'Enter').defaultPrevented).toBe(false)
+  expect(input.value).toBe('x @a')
+  expect(input.getAttribute('aria-expanded')).toBe('false')
+})
+
 test('mentions does not substitute another option when the active option becomes natively disabled', () => {
   const { input, locked } = fixture()
   locked.removeAttribute('aria-disabled')

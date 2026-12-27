@@ -307,3 +307,10 @@ test('Safari-style presses keep focus on calendar navigation and days', () => {
 
   expect(document.activeElement).toBe(day)
 })
+
+test('Gregorian calendar labels agree with day numbers for non-Gregorian locale preferences', () => {
+  document.body.innerHTML = '<lumen-calendar locale="en-US-u-ca-persian" month="2026-07"></lumen-calendar>'
+  enhanceLumenCalendars(document)
+  expect(node('[data-ui-calendar-label]').textContent).toBe('July 2026')
+  expect(node('[data-date="2026-07-01"]').getAttribute('aria-label')).toContain('July 1, 2026')
+})

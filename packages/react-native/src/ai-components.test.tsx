@@ -787,6 +787,35 @@ describe('LumenMessageActions', () => {
     expect(buttonLabels(rejected)).toContain('Could not copy')
   })
 
+  it('reports only the latest of overlapping asynchronous copies', async () => {
+    const settlers: ((copied: boolean) => void)[] = []
+    const onCopy = () =>
+      new Promise<boolean>(resolve => {
+        settlers.push(resolve)
+      })
+    const root = render(actions({ onCopy }))
+
+    invoke(pressable(root, 'Copy'), 'onPress')
+    invoke(pressable(root, 'Copy'), 'onPress')
+
+    expect(settlers).toHaveLength(2)
+
+    await act(async () => {
+      settlers[1]?.(true)
+      await Promise.resolve()
+    })
+
+    expect(buttonLabels(root)).toContain('Copied')
+
+    await act(async () => {
+      settlers[0]?.(false)
+      await Promise.resolve()
+    })
+
+    expect(buttonLabels(root)).toContain('Copied')
+    expect(buttonLabels(root)).not.toContain('Could not copy')
+  })
+
   it('keeps copy feedback working after a strict-mode remount', () => {
     vi.useFakeTimers()
 

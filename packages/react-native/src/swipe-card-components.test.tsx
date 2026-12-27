@@ -580,7 +580,33 @@ test('reduced motion mid-exit delivers a pending stack choice exactly once', asy
   expect(swipe).toHaveBeenCalledTimes(1)
 })
 
-test('replacing a stack during the exit cancels the old callback', async () => {
+test.each(['new', 'a'])('refreshing during an exit delivers the original choice once with top %s', async top => {
+  const { root, swipe } = await renderStack()
+  const refreshed = vi.fn<StackSwipe>()
+  call(button(root, 'start'), 'onPress')
+  act(() => {
+    root.render(
+      <LumenSwipeCardStack
+        startAction={{ label: 'Skip' }}
+        endAction={{ label: 'Save' }}
+        onSwipe={refreshed}
+        items={(top === 'a' ? ['a', 'b'] : ['new', 'a', 'b']).map(id => ({
+          id,
+          content: createElement('Text', null, id)
+        }))}
+      />
+    )
+  })
+  expect(refreshed).toHaveBeenCalledTimes(top === 'a' ? 0 : 1)
+  act(() => {
+    for (const finish of native.completions) finish()
+  })
+  expect(swipe).not.toHaveBeenCalled()
+  expect(refreshed).toHaveBeenCalledTimes(1)
+  expect(refreshed).toHaveBeenCalledWith('a', 'start')
+})
+
+test('clearing a stack during the exit cancels the old callback', async () => {
   const { root, swipe } = await renderStack()
   call(button(root, 'start'), 'onPress')
   act(() => {

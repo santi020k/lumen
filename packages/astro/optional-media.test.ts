@@ -3,9 +3,23 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { initOptionalMediaControllers } from './runtime/controllers/optional-media.js'
 
-const calls = vi.hoisted(() => ({ comparison: vi.fn(), upload: vi.fn() }))
+const calls = vi.hoisted(() => ({ comparison: vi.fn(), upload: vi.fn(), selection: vi.fn(), viewport: vi.fn() }))
 vi.mock('./runtime/controllers/image-comparison.js', () => ({ initImageComparisonControllers: calls.comparison }))
 vi.mock('./runtime/controllers/file-upload.js', () => ({ initFileUploadControllers: calls.upload }))
+
+vi.mock('./runtime/controllers/media-selection.js', () => ({ initMediaSelectionControllers: calls.selection }))
+vi.mock('./runtime/controllers/media-viewport.js', () => ({ initMediaViewportControllers: calls.viewport }))
+
+test('loads thumbnail selection and zoom independently as markup arrives', async () => {
+  document.body.innerHTML = '<button data-ui-media-thumbnail></button>'
+  await initOptionalMediaControllers(document)
+  expect(calls.selection).toHaveBeenCalledExactlyOnceWith(document)
+  expect(calls.viewport).not.toHaveBeenCalled()
+  document.body.innerHTML = '<figure data-ui-media-viewport></figure>'
+  await initOptionalMediaControllers(document)
+  expect(calls.selection).toHaveBeenCalledTimes(1)
+  expect(calls.viewport).toHaveBeenCalledExactlyOnceWith(document)
+})
 
 afterEach(() => {
   document.body.replaceChildren()

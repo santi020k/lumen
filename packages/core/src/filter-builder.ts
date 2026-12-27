@@ -526,14 +526,15 @@ const groupMatches = (
   group: LumenFilterGroup,
   fields: ReadonlyMap<string, LumenFilterField>,
   invalid: ReadonlySet<string>
-): boolean => {
+): boolean | undefined => {
   const results: boolean[] = []
 
   for (const child of group.children) {
     if (invalid.has(child.id)) continue
 
     if (child.kind === 'group') {
-      results.push(groupMatches(record, child, fields, invalid))
+      const result = groupMatches(record, child, fields, invalid)
+      if (result !== undefined) results.push(result)
 
       continue
     }
@@ -543,9 +544,10 @@ const groupMatches = (
     if (field) results.push(conditionMatches(record, child, field))
   }
 
-  let matched = true
+  // An unfinished group contributes nothing, even under OR or negation.
+  if (!results.length) return undefined
 
-  if (results.length) matched = group.combinator === 'or' ? results.includes(true) : !results.includes(false)
+  const matched = group.combinator === 'or' ? results.includes(true) : !results.includes(false)
 
   return group.negate ? !matched : matched
 }
@@ -563,7 +565,7 @@ export const createLumenFilterPredicate = (
   const invalid = new Set(issues.map(issue => issue.id))
   const byKey = new Map(fields.map(field => [field.key, field]))
 
-  return record => groupMatches(record, root, byKey, invalid)
+  return record => groupMatches(record, root, byKey, invalid) ?? true
 }
 
 export const matchLumenFilter = (
@@ -681,12 +683,15 @@ const readNode = (value: unknown, depth: number, budget: ParseBudget): LumenFilt
 }
 
 /**
- * Parses `serializeLumenFilter` output from a URL or storage. Returns `undefined` for malformed,
+ * Parses `serializeLumenFilter` output from a URL. Returns `undefined` for malformed,
  * oversized or too deeply nested input. Parsed nodes get fresh ids; validate against your fields
  * before trusting field names.
  */
-export const parseLumenFilter = (text: string, limits: LumenFilterLimits = {}): LumenFilterGroup | undefined => {
-  if (text === '' || text.length > serializedLimit) return undefined
+export const parseLumenFilter = (text: string, limits: LumenFilterLimits = {}): LumenFilterGroup | undefined =>
+  parseFilterText(text, limits, serializedLimit)
+
+const parseFilterText = (text: string, limits: LumenFilterLimits, maxLength: number): LumenFilterGroup | undefined => {
+  if (text === '' || text.length > maxLength) return undefined
 
   let value: unknown
 
@@ -776,6 +781,9 @@ export interface LumenSaveFilterInput {
 }
 
 const savedFilterLimit = 100
+const savedIdLimit = 128
+// Bound the whole collection as before, without imposing the URL length limit on individual entries.
+const storedFilterLimit = serializedLimit * savedFilterLimit
 const nameLimit = 120
 
 /** Adds or replaces a saved filter, keeping the newest first. Blank names throw RangeError. */
@@ -825,7 +833,7 @@ export const serializeLumenSavedFilters = (saved: readonly LumenSavedFilter[]): 
 
 /** Parses stored saved filters, dropping malformed entries instead of failing the whole list. */
 export const parseLumenSavedFilters = (text: string, limits: LumenFilterLimits = {}): LumenSavedFilter[] => {
-  if (text.length > serializedLimit * savedFilterLimit) return []
+  if (text.length > storedFilterLimit) return []
 
   let value: unknown
 
@@ -843,12 +851,12 @@ export const parseLumenSavedFilters = (text: string, limits: LumenFilterLimits =
     if (!isObject(item)) continue
 
     const { filter, id, name, updatedAt } = item
-    const parsed = typeof filter === 'string' ? parseLumenFilter(filter, limits) : undefined
+    const parsed = typeof filter === 'string' ? parseFilterText(filter, limits, storedFilterLimit) : undefined
 
     if (typeof id !== 'string' || typeof name !== 'string' || !name.trim() || !parsed) continue
 
     saved.push({
-      id: id.slice(0, 128),
+      id: id.slice(0, savedIdLimit),
       name: name.trim().slice(0, nameLimit),
       filter: parsed,
       updatedAt: typeof updatedAt === 'string' ? updatedAt.slice(0, 64) : ''
@@ -871,10 +879,23 @@ export const loadLumenSavedFilters = (
   return value ? parseLumenSavedFilters(value, limits) : []
 }
 
+/**
+ * Writes saved filters to storage. The text is read back first with the same limits the loader uses,
+ * and nothing is written when any entry would be dropped or changed: a list over 100 entries or the
+ * storage bound, a filter too large, deep or wide, or an id over 128 characters throws a RangeError.
+ */
 export const storeLumenSavedFilters = (
   storage: LumenKeyValueWriter,
   key: string,
-  saved: readonly LumenSavedFilter[]
+  saved: readonly LumenSavedFilter[],
+  limits: LumenFilterLimits = {}
 ): void => {
-  storage.setItem(key, serializeLumenSavedFilters(saved))
+  const text = serializeLumenSavedFilters(saved)
+  const restored = parseLumenSavedFilters(text, limits)
+
+  if (serializeLumenSavedFilters(restored) !== text) {
+    throw new RangeError('Saved filters exceed the storage limits or contain invalid entries.')
+  }
+
+  storage.setItem(key, text)
 }

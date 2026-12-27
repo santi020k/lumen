@@ -264,6 +264,35 @@ describe('saved filters', () => {
   const open = createLumenFilterGroup({ children: [condition('status', 'equals', 'open')] })
   const closed = createLumenFilterGroup({ children: [condition('status', 'equals', 'closed')] })
 
+  it('skips unfinished subgroups before combining or negating their results', () => {
+    const draft = createLumenFilterGroup({ children: [condition('customer', 'contains')] })
+    const nested = createLumenFilterGroup({ children: [draft] })
+    expect(ids(createLumenFilterGroup({ combinator: 'or', children: [open, nested] }))).toEqual(['a'])
+    expect(ids(createLumenFilterGroup({ children: [open, { ...nested, negate: true }] }))).toEqual(['a'])
+    expect(ids({ ...nested, negate: true })).toEqual(['a', 'b', 'c'])
+  })
+
+  it('round-trips large saved filters while keeping URL and storage limits separate', () => {
+    const filter = createLumenFilterGroup({
+      children: Array.from({ length: 9 }, () => condition('customer', 'contains', 'a'.repeat(1000)))
+    })
+    const saved = saveLumenFilter([], { name: 'Long', filter }, now)
+    let text = ''
+    const storage = {
+      getItem: () => text,
+      setItem: (_key: string, value: string) => {
+        text = value
+      }
+    }
+    expect(parseLumenFilter(serializeLumenFilter(filter))).toBeUndefined()
+    storeLumenSavedFilters(storage, 'views', saved)
+    expect(findLumenSavedFilter(loadLumenSavedFilters(storage, 'views'), filter)?.name).toBe('Long')
+    const previous = text
+    const tooLarge = Array.from({ length: 100 }, () => saved).flat()
+    expect(() => { storeLumenSavedFilters(storage, 'views', tooLarge); }).toThrow(RangeError)
+    expect(text).toBe(previous)
+  })
+
   it('saves, replaces by name or id, finds and removes', () => {
     let saved = saveLumenFilter([], { name: '  Open orders ', filter: open }, now)
 

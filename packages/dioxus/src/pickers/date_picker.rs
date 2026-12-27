@@ -130,6 +130,24 @@ enum RangePart {
     End,
 }
 
+impl RangePart {
+    // Intersect the authored bound with the opposite endpoint. Preserve invalid bounds
+    // so CalendarBounds can disable an invalid configuration.
+    fn bound(self, authored: Option<&str>, other: Option<&str>) -> Option<String> {
+        let value = match (authored, other) {
+            (Some(a), Some(_)) if CivilDate::parse(a).is_none() => a,
+            (Some(_), Some(b)) if CivilDate::parse(b).is_none() => b,
+            (Some(a), Some(b)) => match self {
+                Self::End => a.max(b),
+                Self::Start => a.min(b),
+            },
+            (Some(value), None) | (None, Some(value)) => value,
+            (None, None) => return None,
+        };
+        Some(value.to_owned())
+    }
+}
+
 /// Registers a picker with an enclosing [`DateRangePicker`] and returns its part once mounted.
 fn use_range_part(value: &str) -> (Option<RangePart>, Option<(DateRangeContext, usize)>) {
     let context = try_use_context::<DateRangeContext>();
@@ -260,11 +278,15 @@ pub fn DatePicker(props: DatePickerProps) -> Element {
         context.range()
     });
     let calendar_min = match range_part {
-        Some(RangePart::End) => range_value.start.clone().or_else(|| props.min.clone()),
+        Some(RangePart::End) => {
+            RangePart::End.bound(props.min.as_deref(), range_value.start.as_deref())
+        }
         _ => props.min.clone(),
     };
     let calendar_max = match range_part {
-        Some(RangePart::Start) => range_value.end.clone().or_else(|| props.max.clone()),
+        Some(RangePart::Start) => {
+            RangePart::Start.bound(props.max.as_deref(), range_value.end.as_deref())
+        }
         _ => props.max.clone(),
     };
 
@@ -489,7 +511,23 @@ pub fn DateRangePicker(props: DateRangePickerProps) -> Element {
 
 #[cfg(test)]
 mod tests {
-    use super::DateRangePickerValue;
+    use super::{DateRangePickerValue, RangePart};
+
+    #[test]
+    fn range_limits_only_tighten_authored_bounds() {
+        let early = Some("2027-03-10");
+        let late = Some("2027-03-15");
+        for (authored, other) in [(early, late), (late, early)] {
+            assert_eq!(RangePart::End.bound(authored, other).as_deref(), late);
+            assert_eq!(RangePart::Start.bound(authored, other).as_deref(), early);
+        }
+        assert_eq!(RangePart::End.bound(late, None).as_deref(), late);
+        assert_eq!(RangePart::Start.bound(None, early).as_deref(), early);
+        assert_eq!(
+            RangePart::End.bound(Some("bad"), late).as_deref(),
+            Some("bad")
+        );
+    }
 
     #[test]
     fn range_state_follows_the_filled_ends() {

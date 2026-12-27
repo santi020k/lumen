@@ -3596,6 +3596,7 @@ const renderCalendar = (root: HTMLElement, requestedFocusDate?: Date | null, sho
 
   const monthLabel = new Intl.DateTimeFormat(locale, {
     month: 'long',
+    calendar: 'gregory',
     timeZone: 'UTC',
     year: 'numeric'
   }).format(visibleMonth)
@@ -3603,12 +3604,14 @@ const renderCalendar = (root: HTMLElement, requestedFocusDate?: Date | null, sho
   const dayLabel = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'long',
+    calendar: 'gregory',
     timeZone: 'UTC',
     weekday: 'long',
     year: 'numeric'
   })
 
   const weekdayLabel = new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory',
     timeZone: 'UTC',
     weekday: 'short'
   })
@@ -4037,6 +4040,7 @@ const initDatePickers = (scope: ParentNode): void => {
               day: 'numeric',
               month: 'short',
               year: 'numeric',
+              calendar: 'gregory',
               timeZone: 'UTC'
             }).format(selected)
           : native.placeholder || labels.chooseDate
