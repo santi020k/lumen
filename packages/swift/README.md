@@ -1927,6 +1927,16 @@ its accessible value still updates. This component is UI feedback, not a backgro
 ring. Counts from 2 through 24 match web Meter; other counts preserve a continuous ring. Partial
 values remain proportional, and the host-localized `valueLabel` describes one accessible measurement.
 
+For a decimal score, pass the numeric value for the ring and a localized string for the center.
+A non-null loading label replaces the score with a spinner and gives screen readers the current
+status. Compact, standard and large rings measure 72, 108 and 144 points respectively. Existing calls
+keep the standard size. Value animation is opt-in and respects reduced motion.
+
+```swift
+LumenGauge("Score", value: 8.5, max: 10, valueLabel: "8.5")
+    .presentation(size: .compact, loadingLabel: pending ? "Analyzing" : nil, animated: true)
+```
+
 Both `LumenKanbanBoard` and `LumenKanbanColumn` accept `onMove`, called after updating their binding
 for a valid drag or accessible-control request. `LumenKanbanMoveDetail` has the same shape as the
 web detail: `itemId`, `fromColumn`, `toColumn`, `beforeId` and `input`. `beforeId` names the card the

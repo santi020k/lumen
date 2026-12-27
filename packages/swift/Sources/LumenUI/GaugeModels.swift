@@ -16,3 +16,13 @@ func lumenGaugeArcs(fraction: Double, segments: Int?) -> [LumenGaugeArc] {
         return .init(start: start, end: end, filledEnd: max(start, min(end, value)))
     }
 }
+
+/// Ring diameter in points. The standard size retains the original gauge layout.
+public enum LumenGaugeSize: Int, Sendable {
+    case compact = 72
+    case standard = 108
+    case large = 144
+
+    var diameter: CGFloat { CGFloat(rawValue) }
+    var stroke: CGFloat { diameter * 10 / 108 }
+}

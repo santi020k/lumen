@@ -1807,6 +1807,19 @@ draws a quota ring. Counts from 2 through 24 match web Meter; other counts prese
 ring. Partial values remain proportional. Keep the host-localized `valueLabel` meaningful for the
 single accessible measurement.
 
+For a decimal score, pass the numeric value for the ring and a localized string for the center.
+A non-null loading label replaces the score with a spinner and gives screen readers the current
+status. Compact, standard and large rings measure 72, 108 and 144 dp respectively. Existing calls
+keep the standard size. Value animation is opt-in and respects reduced motion.
+
+```kotlin
+LumenGauge(
+    label = "Score", value = 8.5f, max = 10f, valueLabel = "8.5",
+    size = LumenGaugeSize.Compact, loadingLabel = if (pending) "Analyzing" else null,
+    animated = true
+)
+```
+
 Both Kanban board and column accept `onMove`, called after the controlled-state callback for valid
 drag and accessible-control requests. `LumenKanbanMoveDetail` has the shape every Lumen platform
 reports: `itemId`, `fromColumn`, `toColumn`, `beforeId`, the card the moved card now precedes or

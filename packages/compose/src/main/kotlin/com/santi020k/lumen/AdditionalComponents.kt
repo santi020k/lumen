@@ -596,29 +596,54 @@ fun LumenGauge(
     segments: Int? = null,
     center: (@Composable () -> Unit)? = null
 ) {
+    LumenGauge(label, value, LumenGaugeSize.Standard, modifier = modifier, max = max,
+        valueLabel = valueLabel, tone = tone, segments = segments, center = center)
+}
+
+@Composable
+fun LumenGauge(
+    label: String,
+    value: Float,
+    size: LumenGaugeSize,
+    loadingLabel: String? = null,
+    animated: Boolean = false,
+    modifier: Modifier = Modifier,
+    max: Float = 100f,
+    valueLabel: String = value.toString(),
+    tone: LumenMetricTone = LumenMetricTone.Brand,
+    segments: Int? = null,
+    center: (@Composable () -> Unit)? = null
+) {
     val progress = LumenProgressValue.resolve(value, max)
     val colors = LocalLumenTheme.current.colors
     val arcColor = lumenMetricColor(colors, tone)
-    val arcs = lumenGaugeArcs(progress.fraction, segments)
+    val fraction = if (animated && !lumenReducedMotion()) {
+        androidx.compose.animation.core.animateFloatAsState(
+            progress.fraction, lumenTween(LumenMotion.StandardDurationMillis), label = "Gauge"
+        ).value
+    } else progress.fraction
+    val arcs = lumenGaugeArcs(if (loadingLabel == null) fraction else 0f, segments)
+    val diameter = size.diameter.dp
+    val scale = diameter / LumenGaugeMetrics.Size
 
     Column(
         modifier = modifier.semantics {
             contentDescription = label
-            progressBarRangeInfo = ProgressBarRangeInfo(
+            progressBarRangeInfo = if (loadingLabel != null) ProgressBarRangeInfo.Indeterminate else ProgressBarRangeInfo(
                 current = progress.value,
                 range = 0f..progress.max,
                 steps = 0
             )
-            stateDescription = valueLabel
+            stateDescription = loadingLabel ?: valueLabel
         },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
     ) {
-        Box(Modifier.size(LumenGaugeMetrics.Size), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
             Canvas(Modifier.matchParentSize()) {
-                val stroke = LumenGaugeMetrics.StrokeWidth.toPx()
-                val inset = lumenGaugeArcInset().toPx()
-                val oval = Size(size.width - inset * 2, size.height - inset * 2)
+                val stroke = LumenGaugeMetrics.StrokeWidth.toPx() * scale
+                val inset = lumenGaugeArcInset().toPx() * scale
+                val oval = Size(this.size.width - inset * 2, this.size.height - inset * 2)
                 for (arc in arcs) {
                     drawArc(
                         color = colors.surfaceStrong,
@@ -638,7 +663,9 @@ fun LumenGauge(
                     }
                 }
             }
-            if (center != null) {
+            if (loadingLabel != null) {
+                LumenSpinner(modifier = Modifier.clearAndSetSemantics {}, label = loadingLabel, tint = arcColor)
+            } else if (center != null) {
                 center()
             } else {
                 Text(
