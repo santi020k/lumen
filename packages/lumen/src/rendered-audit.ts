@@ -37,6 +37,16 @@ import {
   themeScript
 } from './rendered-audit-polish.js'
 import { createPolishKit } from './rendered-audit-polish-kit.js'
+import {
+  type ControlAudit,
+  formatStructure,
+  normalizeStructureMeasurement,
+  type SpacingAudit,
+  structureChecksFor,
+  structureHasFindings,
+  structureLimits,
+  structureScript
+} from './rendered-audit-structure.js'
 
 interface Diagnostic {
   code: string
@@ -81,6 +91,8 @@ interface RenderedRouteReport {
   redirects: { url: string; location: string | null; httpStatus: number }[]
   failedRequests: string[]
   assets: ObservedAsset[]
+  controls: ControlAudit | null
+  spacing: SpacingAudit | null
   polish: RenderedPolishPass[]
   assetAudit: {
     scope: 'explicit-inventory' | 'build-report' | 'unknown'
@@ -296,6 +308,8 @@ const emptyRoute = (url: string, viewport: RenderedAuditViewport): RenderedRoute
   redirects: [],
   failedRequests: [],
   assets: [],
+  controls: null,
+  spacing: null,
   polish: [],
   assetAudit: {
     scope: 'unknown',
@@ -359,6 +373,32 @@ const runPolishPasses = async (
     report.diagnostics.push({
       code: 'polish-failed',
       message: 'The theme, word, contrast, and consistency checks could not complete on this route.'
+    })
+  }
+}
+
+/**
+ * Checks controls and sibling spacing once on the loaded page, before any theme pass changes the
+ * scheme. Neither check depends on color.
+ */
+const runStructureScan = async (
+  page: Page,
+  options: RenderedAuditOptions,
+  report: RenderedRouteReport
+): Promise<void> => {
+  const checks = structureChecksFor(options.skip)
+
+  try {
+    const measurement: unknown = await page.evaluate(structureScript({ checks, limits: structureLimits }))
+    const { controls, spacing } = normalizeStructureMeasurement(measurement)
+
+    report.controls = controls
+
+    report.spacing = spacing
+  } catch {
+    report.diagnostics.push({
+      code: 'structure-failed',
+      message: 'The control and spacing checks could not complete on this route.'
     })
   }
 }
@@ -672,6 +712,7 @@ const routeHasIssues = (report: RenderedRouteReport): boolean =>
   report.blockedRequests.length > 0 ||
   report.failedRequests.length > 0 ||
   report.assetAudit.unexpectedLumenAssets.length > 0 ||
+  structureHasFindings(report) ||
   report.polish.some(polishPassHasFindings) ||
   report.diagnostics.length > 0 ||
   hasHttpErrors(report)
@@ -797,6 +838,8 @@ const inspectViewport = async (
 
       report.layout = await readLayout(page)
 
+      await runStructureScan(page, options, report)
+
       await runPolishPasses(page, options, report)
     } catch {
       report.diagnostics.push({
@@ -901,6 +944,7 @@ const formatRenderedAudit = (report: RenderedAuditReport): string =>
       `Lumen inventory: ${route.assetAudit.scope}`,
       `Unexpected known Lumen assets: ${String(route.assetAudit.unexpectedLumenAssets.length)}`,
       `Unclassified script/style assets: ${String(route.assetAudit.unclassifiedAssets.length)}`,
+      ...formatStructure(route),
       ...route.polish.flatMap(pass => formatPolishPass(pass)),
       ...route.console.map(message => `Console ${message.type}: ${message.message}`),
       ...route.pageErrors.map(message => `Page error: ${message}`),
@@ -928,8 +972,9 @@ const help = [
   '--build-report <json> explain observed JavaScript from the matching local Vite build',
   '--asset-expectations <json> with exact knownLumenAssets and allowedLumenAssets arrays',
   '--theme light|dark (repeatable; default both) sets data-theme and prefers-color-scheme for each pass',
-  '--skip words,contrast,consistency turns off polish checks (repeatable)',
+  '--skip words,contrast,consistency turns off polish checks (repeatable); consistency also skips spacing',
   'Polish checks: mid-word breaks and low text contrast are findings; consistency counts are information.',
+  'Control checks: unnamed controls and keyboard problems are findings; uneven sibling gaps are information.',
   'Uses an already installed project Playwright module and browser. Starts no server and downloads no tools.'
 ].join('\n')
 

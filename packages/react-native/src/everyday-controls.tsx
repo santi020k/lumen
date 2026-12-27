@@ -18,6 +18,7 @@ import {
   resolveLumenSelectionCardContentStyle
 } from './selection-card-recipes.js'
 import { LumenCheckbox, type LumenSelectionOption } from './selection-components.js'
+import { LumenSelectionPop } from './selection-motion.js'
 import { resolveLumenCheckboxBox } from './selection-recipes.js'
 import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
 import type { LumenTheme } from './theme.js'
@@ -415,6 +416,8 @@ interface SelectionCardProps extends Omit<PressableProps, 'children' | 'disabled
    * label and icon: the description becomes its accessibility hint, and `addon` isn't drawn.
    */
   variant?: LumenSelectionCardVariant
+  /** Pulse a newly selected tile. Disabled and initially checked tiles stay still. */
+  selectionMotion?: 'none' | 'pop'
   invalid?: boolean
   disabled?: boolean
   ref?: LumenViewRef
@@ -486,20 +489,23 @@ const SelectionCard = ({
   icon,
   addon,
   variant = 'outline',
+  selectionMotion = 'none',
   invalid = false,
   disabled = false,
   radio = false,
+  frameStyle,
   ref,
   style,
   onKeyDown,
   ...props
-}: SelectionCardProps & { radio?: boolean }): ReactElement => {
+}: SelectionCardProps & { radio?: boolean; frameStyle?: ViewStyle | null }): ReactElement => {
   const theme = useLumenTheme()
   const layout: LumenSelectionCardLayout = use(LumenChoiceRowContext) ? 'row' : variant
   const chip = layout === 'chip'
   const recipe = resolveLumenSelectionCard(theme, { checked, disabled, invalid }, layout)
   const indicator = <SelectionCardIndicator checked={checked} layout={layout} radio={radio} />
-  return (
+  const pop = selectionMotion === 'pop' && layout === 'tile'
+  const card = (
     <Pressable
       {...props}
       ref={ref}
@@ -521,7 +527,7 @@ const SelectionCard = ({
           onCheckedChange(radio || !checked)
       }}
       style={state => [
-        { minHeight: touchSize(), ...recipe.container },
+        { minHeight: touchSize(), ...recipe.container, ...(pop && { flexGrow: 1 }) },
         typeof style === 'function' ? style(state) : style
       ]}
     >
@@ -548,6 +554,13 @@ const SelectionCard = ({
       {layout === 'row' ? indicator : null}
     </Pressable>
   )
+  return pop ? (
+    <LumenSelectionPop active={!disabled} checked={checked} style={frameStyle}>
+      {card}
+    </LumenSelectionPop>
+  ) : (
+    card
+  )
 }
 export const LumenCheckboxCard = (props: LumenCheckboxCardProps): ReactElement => <SelectionCard {...props} />
 
@@ -560,6 +573,8 @@ export interface LumenRadioCardGroupProps extends Omit<ViewProps, 'children'> {
   value: string
   onValueChange: (value: string) => void
   variant?: LumenSelectionCardVariant
+  /** Pulse a newly selected tile. Disabled and initially checked tiles stay still. */
+  selectionMotion?: 'none' | 'pop'
   orientation?: 'vertical' | 'horizontal'
   errorMessage?: string
   disabled?: boolean
@@ -610,6 +625,7 @@ export const LumenRadioCardGroup = ({
   value,
   onValueChange,
   variant = 'outline',
+  selectionMotion = 'none',
   orientation = 'vertical',
   errorMessage,
   disabled = false,
@@ -652,7 +668,9 @@ export const LumenRadioCardGroup = ({
             disabled={disabled || option.disabled === true}
             variant={variant}
             invalid={Boolean(errorMessage)}
-            style={tileStyle}
+            selectionMotion={selectionMotion}
+            style={selectionMotion === 'pop' ? null : tileStyle}
+            frameStyle={tileStyle}
             tabIndex={
               disabled || option.disabled || index !== (selectedEnabled >= 0 ? selectedEnabled : firstEnabled) ? -1 : 0
             }

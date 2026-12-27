@@ -863,7 +863,7 @@ struct LumenChartDataDisclosure<Rows: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
 
             if expanded {
                 content

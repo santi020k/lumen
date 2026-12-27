@@ -27,7 +27,7 @@ public struct LumenTreeSelect: View {
                 readOnly: Bool = false, loading: Bool = false, error: String? = nil,
                 placeholder: String = "Select…", unknownSelectionLabel: String = "Unavailable selection",
                 loadingLabel: String = "Loading", emptyLabel: String = "No options",
-                invalidLabel: String = "Invalid options", expandedLabel: String = "Expanded", collapsedLabel: String = "Collapsed",
+                invalidLabel: String = "Invalid options", expandedLabel: String = String(localized: "Expanded"), collapsedLabel: String = String(localized: "Collapsed"),
                 formatOption: @escaping (String, [String], Int) -> String = { _, path, level in "\(path.joined(separator: " / ")), level \(level)" }) {
         self.label = label; model = LumenTreeSelectModel(nodes: nodes); _value = value
         self.readOnly = readOnly; self.loading = loading; self.error = error

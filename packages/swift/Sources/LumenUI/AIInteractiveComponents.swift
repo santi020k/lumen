@@ -483,7 +483,7 @@ public struct LumenReasoning<Content: View>: View {
             }
             .buttonStyle(LumenAIHighlightButtonStyle(alignment: .leading))
             .accessibilityLabel(Text(verbatim: label))
-            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
 
             if expanded {
                 VStack(alignment: .leading, spacing: LumenSpacing.sm) { content }
@@ -1043,7 +1043,7 @@ public struct LumenToolActivity<Content: View>: View {
             }
             .buttonStyle(LumenToolActivitySummaryStyle())
             .accessibilityLabel(Text(verbatim: label))
-            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
 
             if expanded {
                 VStack(alignment: .leading, spacing: LumenSpacing.sm) {

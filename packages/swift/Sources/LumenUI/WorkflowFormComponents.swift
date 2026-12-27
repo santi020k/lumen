@@ -572,7 +572,7 @@ public struct LumenFilterBar<Controls: View, Actions: View>: View {
                 }
                 .buttonStyle(LumenFilterSummaryStyle())
                 .accessibilityLabel(Text(verbatim: label))
-                .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+                .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
                 if let resultLabel {
                     Text(verbatim: resultLabel)
                         .lumenFont(size: LumenFilterBarMetrics.resultSize, relativeTo: .footnote, monospacedDigits: true)

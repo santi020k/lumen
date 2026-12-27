@@ -1,3 +1,4 @@
+import { lumenNativeLabel } from './NativeLabel'
 import { LumenStreamStatus, resolveLumenReasoningOpen } from './AI'
 import { LumenDisclosure } from './LumenDisclosure'
 import { LumenText } from './LumenText'
@@ -11,8 +12,8 @@ export struct LumenReasoning {
   @Prop defaultOpen: boolean | undefined = undefined
   @Prop collapseOnComplete: boolean = true
   @Prop isDisabled: boolean = false
-  @Prop expandedLabel: string = 'Expanded'
-  @Prop collapsedLabel: string = 'Collapsed'
+  @Prop expandedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_expanded'), 'Expanded')
+  @Prop collapsedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_collapsed'), 'Collapsed')
   @Prop text: string = ''
   onOpenChange?: (open: boolean) => void
   @State private draftOpen: boolean = false

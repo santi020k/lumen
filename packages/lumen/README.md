@@ -218,6 +218,8 @@ The umbrella package also exposes typed registry metadata and the `lumen` CLI:
 lumen list
 lumen list recipes --target react
 lumen show Button
+lumen inspect Button
+lumen add dashboard --target react
 lumen add dashboard-shell records-workbench form-dialog --target react
 lumen add Button
 lumen add Button --target react
@@ -229,10 +231,15 @@ lumen add analytics-dashboard
 lumen add saas-admin --target react
 lumen add commerce-dashboard --target elements
 lumen audit-tokens ./src
+lumen audit-unused --build-report .cache/lumen/build-report.json
 lumen doctor --json
+lumen doctor --fix --dry-run
 lumen doctor-native --json
 lumen context --cwd ./apps/web
+lumen init
 lumen init --framework astro --tailwind
+lumen theme import brand.json --dry-run
+lumen upgrade --preview --version 7.1.0
 lumen create --framework react --theme paper --template saas-admin --cwd ./my-app --dry-run
 lumen create --framework react-native --theme glass --cwd ./my-native-app --dry-run
 lumen create --framework react --template desktop --cwd ./my-desktop-app --dry-run
@@ -339,7 +346,77 @@ Publishable shared UI libraries are not required to load global styles. Private 
 can declare `"lumen": { "styleOwnership": "consumer" }` when their applications own adapter CSS,
 or `"application"` when the package itself owns setup.
 Use `--json` for CI and rollout automation. `lumen init --framework <astro|react|elements>
-[--tailwind]` prints the canonical non-destructive setup.
+[--tailwind]` prints the canonical non-destructive setup. Without `--framework`, it reads the
+project's `package.json`: an installed Lumen adapter decides, then Astro, React or Next.js, then
+Vite for Elements. It never writes files; `--json` returns the framework, whether it was detected,
+and the setup text.
+
+### Developer workflows
+
+`lumen inspect <component>` prints what you need to use one component in each web adapter: the
+import line, the stylesheets to import (Astro components load their own), a usage example, the
+`lumen add` command for a local wrapper, its documented props, events and slots when the registry
+has a contract, its stable `data-slot` hooks and custom properties, and whether Astro needs
+`<UIPrimitives />`. Recipes list their components. `--json` returns the same report.
+
+`lumen add` also accepts short names: `lumen add dashboard` installs `dashboard-shell`. An exact
+registry name always wins over a short name, and an unknown name writes nothing and suggests close
+matches.
+
+`lumen audit-unused [path]` reads local source only and never changes files. It reports:
+
+- wrappers in a `lumen/` folder that `lumen add` installed and nothing imports, by relative path or
+  path alias such as `@/lumen/button`;
+- Lumen packages in `package.json` that no scanned source imports;
+- local components whose file name matches a Lumen component or a common role, such as `Modal.tsx`
+  for Dialog, and that import nothing from Lumen. Keep a local component when its behavior differs;
+- with a build report from `lumenBuildReport()`, the assets each component contributes. It reads
+  `.cache/lumen/build-report.json` by default, or `--build-report <file>`, and measures assets in
+  `dist`, `build` or `.output/public`, or `--build-dir <path>`. An asset shared by several
+  components is split evenly between them, so sizes are estimates. Foundation CSS and the runtime
+  are listed as shared.
+
+Every finding is advisory and the command exits 0. `lumen doctor` covers hand-built dropdown, dialog
+and menu behavior.
+
+`lumen doctor --fix` applies the fixes that can't change behavior: it removes a repeated adapter
+stylesheet import or a repeated `<UIPrimitives />` mount in the same file, and replaces the
+deprecated `particles.css` import with `dot-field.css`. Add `--dry-run` to print each line it would
+change without writing. It edits only regular files inside the project, refuses symbolic links,
+writes through a temporary file, and skips a file that changed after the plan was made. Imports with
+bindings or media queries and every other finding are listed for a manual change. After applying,
+it exits 1 only if a blocking finding remains.
+
+`lumen upgrade --preview [--version <semver>]` builds on `lumen audit-consumer` and changes nothing.
+It prints each dependency line that changes as a diff, keeping your range style (`^`, `~`, `>=` or
+an exact pin), then the moved, removed or retired imports to update with their replacements, the
+remaining reviews, and the commands to run next: `lumen rollout <version> <path> --apply` to update
+dependencies, `lumen doctor --fix --dry-run`, and `lumen audit-consumer --version <version>`. Git,
+file, `workspace:` and `catalog:` references are left out of the diff. It exits 1 when a source
+change is required. `lumen upgrade` without `--preview`, or with `--apply`, is an error.
+
+`lumen theme import <brand.json>` turns brand colors into a Lumen palette stylesheet with
+`createLumenPalette` and checks text contrast in light and dark. The file needs a `brand` color and
+can set a `name`, which defaults to the file name. `primary`, `secondary`, `accent` and a `colors`
+object also work:
+
+```json
+{
+  "name": "acme",
+  "brand": "#4f46e5",
+  "accent": "#f59e0b",
+  "neutralHue": 240,
+  "neutralTint": 0.3,
+  "contrast": "AA",
+  "actions": "brand",
+  "brandGradient": { "to": "#db2777" }
+}
+```
+
+It writes `src/styles/lumen-<name>.css`, or `--out <file>` inside the project, and never replaces an
+existing file without `--force`. `--dry-run` prints the stylesheet instead. Import it after the
+Lumen stylesheet and set `data-lumen-palette="<name>"` on `<html>`. The command exits 1 when the
+file exists or a contrast pair needs review.
 
 Run `lumen doctor-native` in an Apple or Android consumer to report the resolved Swift package
 tag/revision or Compose artifact version, compare it with Lumen's bundled cross-platform release

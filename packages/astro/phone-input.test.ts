@@ -43,6 +43,30 @@ test('keeps flag, number, validity and accessible error synchronized', async () 
   expect(root.dataset.e164).toBe('+12125550123')
 })
 
+const editNumber = (input: HTMLInputElement, text: string, inputType: string) => {
+  input.value = text
+  input.setSelectionRange(text.length, text.length)
+  input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType }))
+}
+
+test('lets Backspace clear a formatted US number one digit at a time', () => {
+  const { input, select } = fixture()
+  select.value = 'US'
+  editNumber(input, '213', 'insertText')
+  expect(input.value).toBe('(213)')
+
+  for (const expected of ['21', '2', '']) {
+    editNumber(input, input.value.slice(0, -1), 'deleteContentBackward')
+    expect(input.value).toBe(expected)
+  }
+
+  // Typing and deleting digits keeps working normally.
+  editNumber(input, '2134', 'insertText')
+  expect(input.value.replaceAll(/\D/g, '')).toBe('2134')
+  editNumber(input, input.value.slice(0, -1), 'deleteContentBackward')
+  expect(input.value).toBe('(213)')
+})
+
 test('restores the flag and calling code after a form reset', async () => {
   const { input, root } = fixture()
   input.value = '+1 212 555 0123'

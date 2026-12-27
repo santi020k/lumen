@@ -21,7 +21,7 @@ must be from 200 through 4096. --timeout-ms accepts 100 through 60000 and defaul
 
 Each route record contains the requested/final route, viewport, document dimensions, horizontal
 overflow, console warnings/errors, page errors, blocked or failed requests, script/style requests,
-and one polish pass per theme.
+control and spacing checks, and one polish pass per theme.
 Request records distinguish pending, finished, and failed requests and include HTTP status when
 observed. The tool records browser name and version.
 
@@ -151,6 +151,67 @@ The checks read the light DOM of the loaded state. They don't enter shadow roots
 measure text drawn in images. The contrast check uses the WCAG 2 formula, not APCA. A passing result
 covers only the measured text.
 
+## Controls and spacing
+
+After the layout measurement and before the theme passes, the audit checks controls and sibling
+spacing once per viewport. Neither check depends on the color scheme.
+
+Inaccessible controls are findings and set exit code 1. The check examines links, buttons, form
+fields, `summary` and elements with a widget role such as `button`, `checkbox`, `tab`, `slider` or
+`combobox`. It reports:
+
+- Unnamed control. No `aria-label`, `aria-labelledby` text, `title`, associated `<label>`,
+  placeholder, input value or, for buttons, links, tabs, options and similar roles, readable content.
+  Content counts text, image `alt`, SVG `<title>`, descendant `aria-label` and generated `::before`
+  or `::after` text, and skips `aria-hidden` and hidden descendants. A submit or reset input has a
+  default name. A `select` takes its name only from a label, not from its options.
+- Not keyboard focusable. An element with a widget role that is not natively focusable, has no
+  `tabindex` and is not disabled. Items inside a `menu`, `menubar`, `listbox`, `tablist`,
+  `radiogroup`, `tree`, `treegrid`, `grid` or `toolbar`, or under `aria-activedescendant`, are
+  skipped, because the container may manage focus. So is a widget that wraps a focusable element.
+- Focusable inside `aria-hidden`. A control in the tab order whose subtree is hidden from assistive
+  technology. Focus guards (`data-focus-guard`, `data-radix-focus-guard`, `data-focus-trap-sentinel`)
+  and boxes one pixel or smaller are skipped.
+- Positive tabindex. A `tabindex` above 0, which moves the control ahead of the reading order.
+- Click handler without role or focus. An element with an inline `onclick` attribute, no role, no
+  focusable descendant and no native focus. Listeners added from script can't be seen, so this only
+  covers inline handlers.
+
+Hidden, inert and undisplayed controls are skipped. Transparent controls are kept, because they stay
+operable. The name check is a conservative approximation of the accessible name computation: when
+it can't tell, such as past 200 descendants or 16 `aria-labelledby` references, the control counts
+as named. The audit never focuses, clicks or types, so focus indicators, focus traps and key
+handlers need a manual keyboard pass.
+
+Uneven spacing is information and doesn't change the exit code, because layout intent can't be
+inferred. The check measures flex and grid containers whose in-flow children sit on a single row or
+column and reports a gap that breaks the prevailing rhythm. A strict majority of gaps must agree
+within one pixel, the container needs at least four items, and an outlier differs by 4px or more.
+Much larger gaps, more than three times the usual gap plus 24px, read as an intentional split such
+as a spacer and are not reported. Flush layouts, alternating rhythms, wrapped or two-dimensional
+grids, overlapping items, containers with loose text or generated content, and containers with a
+transformed or `display: contents` child are skipped. Absolutely and fixed positioned children
+are ignored. The summary also counts every measured sibling gap. `--skip consistency` turns the
+spacing check off; the control check always runs.
+
+    Controls: 2 inaccessible controls (48 examined)
+      Unnamed control: main#app > button.ui-button.icon (button) x2
+      Not keyboard focusable: main#app > div.card (div role=button)
+    Spacing: 1 uneven gap (12 flex/grid containers measured)
+      Uneven gap: main#app > ul.ui-stack (column): 16px expected, 4px in 1 of 3 gaps
+      Sibling gaps: 3 distinct: 4px, 8px x9, 16px x6
+
+In JSON, each route has `controls` and `spacing`. `controls` holds `examined`, `total`, `findings`
+and `scanLimitReached`; each finding has `kind` (`unnamed`, `not-focusable`, `hidden-focusable`,
+`positive-tabindex` or `click-without-role`), `path`, `control` and `count`. `control` is the tag,
+input type and role, such as `input type=checkbox` or `div role=button`. `spacing` holds
+`containers`, `total`, `findings`, `gaps` and `scanLimitReached`; each finding has `path`, `axis`,
+`expected`, `outliers`, `gaps`, `uneven` and `count`. A skipped check is `null`. Findings use the
+same short CSS paths as the polish checks and merge repeats into a count. Reports omit control text,
+labels and form values; a path carries only the tag, ID, classes and one `data-ui-*` hint. The lists keep up to 100 findings, and text output shows
+up to 20 per check. Each scan stops after 20,000 elements, and the spacing check after 2,000
+containers or at containers with more than 200 children, and then reports `scanLimitReached: true`.
+
 ## Explicit asset expectations
 
 Pass --asset-expectations ./lumen-assets.json to classify known Lumen request URLs.
@@ -189,7 +250,9 @@ Chromium and WebKit reports, overflow, console/page errors, explicit asset inven
 blocked external requests, and JSON exit behavior. Separate unit tests cover URL/options validation
 and missing tooling/browser diagnostics. The polish unit tests cover color parsing, blending, contrast
 thresholds, word scanning, paths and text output, and run the page script under jsdom with stubbed
-layout. The source-only doctor regression installs a sentinel
+layout. The structure unit tests cover gap detection, tabindex parsing, normalization of untrusted
+page output and text output, and run the control and spacing page script under jsdom with stubbed
+boxes. The source-only doctor regression installs a sentinel
 browser module and verifies that doctor never imports it.
 
 ## Stylesheet provenance

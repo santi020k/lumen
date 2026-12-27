@@ -123,6 +123,24 @@ unmeasured outcomes, validates attempt accounting, and recomputes summaries. It 
 diagnostics and excludes raw transcripts. The original evidence and an existing output file are
 never overwritten. Inspect the exported prompts and provenance before sharing the file.
 
+### Compare saved runs over time
+
+```bash
+pnpm run report:ai-efficiency --compare /path/to/older-evidence --compare /path/to/newer-evidence \
+  --output /path/to/new-trend.md
+```
+
+Pass two or more saved reports, oldest first: an evidence directory, a raw `results.json` or a
+public export. Nothing is rerun or fetched. Each report is compared with the one before it, per
+task and approach, on pass count, failed runs, failed attempts, repairs, median duration, median
+total tokens, screenshots and an optional blind visual score. An evidence directory counts the
+screenshots in each run folder and reads an optional `visual-review.json`
+(`{ "runs": [{ "case", "mode", "repetition", "score" }] }`, scores 0–10). A metric gets a delta only
+when every run in both groups measured it; otherwise the row says `missing` or `partial`. Groups
+with a different schema, model, effort, repair allowance, verifier or scenario hash, or prompt are
+marked not comparable, and a task or approach present on one side only is unmatched. An output
+ending in `.md` is a Markdown table; anything else is JSON. Existing files are never overwritten.
+
 The October 4 comparison also publishes a source archive alongside its JSON report. It preserves
 the measured harness, verifier, token parser, stylesheet, and MCP catalog with their original hashes,
 so later formatting or library changes do not erase that evidence. Raw client transcripts are excluded.

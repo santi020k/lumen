@@ -231,6 +231,20 @@ const compareAmounts = (left: string, right: string): number => {
   return a.negative ? -magnitude : magnitude
 }
 
+/**
+ * Compares two complete ASCII decimal strings exactly. Returns -1, 0 or 1, or undefined when either
+ * side is not a complete decimal accepted by `getLumenAmountValue`.
+ */
+export const compareLumenAmountValues = (left: string, right: string): -1 | 0 | 1 | undefined => {
+  if (getLumenAmountValue(left) === undefined || getLumenAmountValue(right) === undefined) return undefined
+
+  const result = compareAmounts(left, right)
+
+  if (result < 0) return -1
+
+  return result > 0 ? 1 : 0
+}
+
 const amountBound = (bound: string | undefined, name: 'min' | 'max'): string | undefined => {
   if (bound === undefined || bound === '') return undefined
 

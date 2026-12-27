@@ -5,9 +5,18 @@ controls. Native `LumenCarousel` adds controlled index selection, stable slide I
 localizable indicators and platform paging. It has no autoplay, wrapping, requests,
 images or business logic. Hosts render slide content and own selection.
 
+## Localized defaults
+
+Carousel controls, status messages and slide positions have English and Spanish defaults.
+React Native takes a `locale` such as `es-MX` and supports partial `labels` overrides.
+Compose and ArkUI read platform resources. Compose uses localized defaults when the caller
+omits `labels`. An explicit `LumenCarouselLabels()` retains its English constructor defaults.
+SwiftUI uses the host app’s string catalog. Include [the catalog](../../packages/swift/Localization/Localizable.xcstrings)
+in the app target for Spanish. Custom position formatters still receive a zero-based index.
+
 ## Shared contract
 
-Slides use unique, nonempty `id` and accessible `label`. The controlled `index` is a
+Slides use unique, nonblank `id` and accessible `label`. The controlled `index` is a
 zero-based integer within the supplied ordered slides. Empty slides display `labels.empty`;
 invalid identity/index or invalid height display `labels.invalid`, with no callback or
 silent host correction. Height defaults to 200 and must be finite, positive and at most

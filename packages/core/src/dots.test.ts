@@ -7,7 +7,7 @@ import { DotBatch } from './dot-engine.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
 import { encodePicture } from './dot-picture.js'
 import { createDotRenderer } from './dot-renderer.js'
-import { bindDotComposition, readDotFrame } from './dot-studio.js'
+import { bindDotComposition, primeDotFrame, readDotFrame } from './dot-studio.js'
 import { bindLumenDots } from './dots.js'
 
 const everywhere = (): boolean => true
@@ -232,6 +232,28 @@ describe('dot layers', () => {
     const [sample, highlight] = lit(canvas, 0, undefined, true)
     expect(sample?.lighting?.glow).toBeCloseTo(0.28)
     expect(highlight?.lighting).toBe(sample?.lighting)
+  })
+
+  it('primes an offscreen first frame once without advancing the clock or scheduling animation', () => {
+    const root = mount('<div data-dot-suspended></div>')
+    root.dataset.config = JSON.stringify({ pattern: 'wave', density: 120 })
+    const unmount = bindDotComposition(root)
+    primeDotFrame(root)
+    expect(context.clearRect).not.toHaveBeenCalled()
+    root.removeAttribute('data-dot-suspended')
+    const frame = readDotFrame(root)
+    primeDotFrame(root)
+    primeDotFrame(root)
+    expect(context.clearRect).toHaveBeenCalledTimes(1)
+    expect(root.dataset.dots).toBe('live')
+    expect(run(0.2)).toBe(0)
+    expect(readDotFrame(root)).toEqual(frame)
+    show(true)
+    expect(run(0.1)).toBeGreaterThan(0)
+    expect(readDotFrame(root)).not.toEqual(frame)
+    unmount()
+    primeDotFrame(root)
+    expect(root.dataset.dots).toBeUndefined()
   })
 
   it('limits and suspends a live preview without changing its project', async () => {

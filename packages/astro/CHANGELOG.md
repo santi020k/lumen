@@ -128,6 +128,8 @@
 
 - Share one calendar, list box and rich text editor implementation across Astro, Elements and React through the new `@santi020k/lumen-core/calendar` and `@santi020k/lumen-core/list-box` entry points and new helpers in `@santi020k/lumen-core/rich-text`. Astro's `DeviceFrame` no longer loads its styles twice, which removes about 19 KB of minified CSS from pages that use it.
 
+- Let Backspace delete digits across `PhoneInput` formatting. Static `SearchDialog` search reuses the index download as you type.
+
 - Updated dependency: @santi020k/lumen-core@7.1.0
 
 ## 7.0.0

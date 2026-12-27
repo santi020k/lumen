@@ -88,7 +88,8 @@ internal fun lumenStepMarkerStyle(colors: LumenColorPalette, state: LumenStepSta
         ring = colors.brand.copy(alpha = LumenStepCurrentRingOpacity),
         showsCheck = false
     )
-    LumenStepState.Complete -> LumenStepMarkerStyle(colors.brand, colors.brand, colors.onBrand, ring = null, showsCheck = true)
+    // brandSolid keeps the onBrand check legible where brand is too light behind it (Classic dark).
+    LumenStepState.Complete -> LumenStepMarkerStyle(colors.brandSolid, colors.brandSolid, colors.onBrand, ring = null, showsCheck = true)
 }
 
 /** Titles step up from muted to soft to full ink as a step moves from upcoming to complete to current. */

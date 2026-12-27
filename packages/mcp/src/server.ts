@@ -45,6 +45,7 @@ import {
   maxSetupComponents,
   maxSetupNameLength
 } from './setup.js'
+import { lumenTaskIds, maxTaskNameLength } from './tasks.js'
 import {
   componentListDetails,
   diagnose,
@@ -559,6 +560,7 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         'Read lumen://rules only when no Lumen skill is loaded or you need the full docs index. ' +
         (hasWebFramework
           ? 'For Astro, React or Elements, batch known names in one lumen_get_components call with includeSetup: true and the target framework. ' +
+            `For a whole screen such as ${lumenTaskIds[0] ?? 'a dashboard'}, also pass task. ` +
             'Write the screen, then fix lumen_validate findings. It translates names such as DialogContent and TableRow. '
           : '') +
         (hasNative ? 'Use lumen_get_native_components for native contracts. ' : '') +
@@ -711,7 +713,9 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         annotations: { ...readOnlyAnnotations, title: 'Read several Lumen component contracts' },
         description:
           'Read a screen’s props, parts, keyboard support, examples, icons and merged imports with ordered styles. ' +
-          `Names past ${maxBatchComponents} or the size limit return in deferred. Request those when needed.`,
+          'Pass task for a known screen to add its components, composition steps, compositions to avoid, icons ' +
+          `and starter recipes in the same call. Names past ${maxBatchComponents} or the size limit return in deferred. ` +
+          'Request those when needed.',
         inputSchema: z.strictObject({
           detail: z
             .enum(['summary', 'usage'])
@@ -722,14 +726,37 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
             description:
               'For Astro, React or Elements, include versions, runtime and appearance in the same compact batch.'
           }),
-          names: z.array(z.string().trim().min(1).max(maxCatalogNameLength)).min(1).max(maxRequestedComponents).meta({
-            description:
-              'Names like ["Dialog", "Select", "Toast"]. Includes parts, resolves aliases and suggests close matches.'
-          })
+          names: z
+            .array(z.string().trim().min(1).max(maxCatalogNameLength))
+            .min(1)
+            .max(maxRequestedComponents)
+            .optional()
+            .meta({
+              description:
+                'Names like ["Dialog", "Select", "Toast"]. Includes parts, resolves aliases and suggests close matches. ' +
+                'Required unless task is set.'
+            }),
+          task: z
+            .string()
+            .trim()
+            .min(1)
+            .max(maxTaskNameLength)
+            .optional()
+            .meta({
+              description: `Task recipe for a whole screen: ${lumenTaskIds.join(', ')}. Its components follow any names.`
+            })
         }),
         ...outputSchemaFor(componentsOutputSchema)
       },
-      async args => respond(await withProjectContext(getComponents(args, undefined, { structured })))
+      async args => {
+        if (args.names === undefined && args.task === undefined) {
+          const message = `Pass names, task, or both. Tasks: ${lumenTaskIds.join(', ')}.`
+
+          return respond({ data: { found: false, message }, isError: true, text: message })
+        }
+
+        return respond(await withProjectContext(getComponents(args, undefined, { structured })))
+      }
     )
 
   if (hasNative)
@@ -1151,9 +1178,10 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
   const validationRules =
     'recreated components, unsupported prop values, missing required props, accessible names and alt text, ' +
     'aria-labels that drop the visible text, raw colors, wrong-framework imports, missing runtime setup, ' +
-    'APIs removed in Lumen 6 or 7 and unknown icon names. It also warns about composition: nested cards, competing ' +
-    'primary actions, glass on dense forms, literal font sizes and spacing, skipped heading levels and excess ' +
-    'motion. Run it on generated code before handing it off. '
+    'APIs removed in Lumen 6 or 7 and unknown icon names. Misspelled or invented components and props come back ' +
+    'with the closest real name to use instead. It also warns about composition: nested cards, competing ' +
+    'primary actions, glass on dense forms, compound parts outside their component, literal font sizes and ' +
+    'spacing, skipped heading levels and excess motion. Run it on generated code before handing it off. '
   const validationCode = z
     .string()
     .trim()

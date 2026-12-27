@@ -3,7 +3,10 @@ import type { LumenCreateConfig } from './create.js'
 
 const valueOptions = new Set([
   '--accent-hue',
+  '--build-dir',
+  '--build-report',
   '--config',
+  '--out',
   '--cwd',
   '--hue',
   '--scheme',
@@ -67,12 +70,18 @@ const getPositionals = (args: readonly string[]): string[] => {
 export interface ParsedCliOptions {
   allowDirty: boolean
   apply: boolean
+  /** audit-unused: the build output directory that holds the report's assets. */
+  buildDir?: string
+  /** audit-unused: a Lumen build report from lumenBuildReport(). */
+  buildReportPath?: string
   command: string
   conflict: 'error' | 'merge' | 'skip'
   create: { configPath?: string; choices: Partial<Record<keyof LumenCreateConfig, string>> }
   cwd?: string
   dryRun: boolean
   excludeValues: string[]
+  /** doctor: apply safe fixes, or preview them with --dry-run. */
+  fix: boolean
   force: boolean
   frameworkValue?: string
   json: boolean
@@ -81,6 +90,10 @@ export interface ParsedCliOptions {
   /** Every positional argument after the command, such as the recipes passed to `lumen add`. */
   names: string[]
   noVerify: boolean
+  /** theme import: the stylesheet to write. */
+  outPath?: string
+  /** upgrade: print the migration diff without changing files. */
+  preview: boolean
   registrySource?: string
   registryToken?: string
   reportPath?: string
@@ -133,6 +146,9 @@ export const parseCliOptions = (
   )
 
   const createConfigOption = readOptionValues(args, '--config', 'Provide a path after --config.')
+  const outOption = readOptionValues(args, '--out', 'Provide a path after --out.')
+  const buildReportOption = readOptionValues(args, '--build-report', 'Provide a path after --build-report.')
+  const buildDirOption = readOptionValues(args, '--build-dir', 'Provide a path after --build-dir.')
 
   const createChoices: Partial<Record<keyof LumenCreateConfig, string>> = {
     ...optionalEntry('framework', frameworkOption.values[0])
@@ -159,6 +175,11 @@ export const parseCliOptions = (
   if ((command === 'codemod' || command === 'rollout') && apply && dryRun)
     throw new Error('Choose either --dry-run or --apply.')
 
+  if (command === 'upgrade' && apply)
+    throw new Error('lumen upgrade only previews. Apply the upgrade with lumen rollout <version> --apply.')
+
+  if (command === 'doctor' && apply) throw new Error('Use lumen doctor --fix, with --dry-run to preview.')
+
   if (command === 'codemod') {
     const flags = new Set(['--cwd', '--json', '--apply', '--dry-run'])
 
@@ -174,12 +195,15 @@ export const parseCliOptions = (
   return {
     allowDirty: args.includes('--allow-dirty'),
     apply,
+    ...optionalEntry('buildDir', buildDirOption.values[0]),
+    ...optionalEntry('buildReportPath', buildReportOption.values[0]),
     command,
     conflict: resolveConflictMode(args),
     create: { ...optionalEntry('configPath', createConfigOption.values[0]), choices: createChoices },
     ...optionalEntry('cwd', cwdOption.values[0]),
     dryRun,
     excludeValues: excludeOption.values,
+    fix: args.includes('--fix'),
     force: args.includes('--force'),
     ...optionalEntry('frameworkValue', frameworkOption.values[0]),
     json: args.includes('--json'),
@@ -187,6 +211,8 @@ export const parseCliOptions = (
     ...optionalEntry('name', positionals[0]),
     names: positionals,
     noVerify: args.includes('--no-verify'),
+    ...optionalEntry('outPath', outOption.values[0]),
+    preview: args.includes('--preview'),
     ...optionalEntry('registrySource', registryOption.values[0]),
     ...optionalEntry('registryToken', registryToken),
     ...optionalEntry('reportPath', reportOption.values[0]),

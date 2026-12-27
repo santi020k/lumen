@@ -26,6 +26,7 @@ pub use interval::{
 };
 pub use motion::{ChartMotion, ChartMotionDuration, ChartMotionProps};
 
+use crate::charts::frame::ChartDisclosure;
 use dioxus::prelude::*;
 
 use super::format::{css_percent, js_equals};
@@ -67,8 +68,7 @@ pub(crate) fn summary_table(
     rows: Element,
 ) -> Element {
     rsx! {
-        details { class: "ui-chart__data",
-            summary { "{labels.view_data}" }
+        ChartDisclosure { label: labels.view_data.clone(),
             div { role: "group", tabindex: "0", aria_label: "{labels.chart_data}",
                 table {
                     thead {

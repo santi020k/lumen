@@ -1451,7 +1451,7 @@ Both retain unknown host values and disabled records. See the
 [TreeSelect](https://github.com/santi020k/lumen/blob/main/docs/native-parity/tree-select.md) and [Transfer](https://github.com/santi020k/lumen/blob/main/docs/native-parity/transfer.md)
 contracts for localization, state guards and adapter APIs.
 
-`LumenCarousel` provides controlled native slide paging and localized navigation.
+`LumenCarousel` provides controlled native slide paging and localized navigation. Pass `locale="es"` for Spanish carousel labels and TreeSelect expansion states.
 Malformed decoded slide collections, IDs or labels resolve to the existing invalid state before
 identity and keyboard state derivation. Decoded tree, table, command, transfer, kanban, tour, stepper
 and mentions collections are validated before models, hooks or renderers access their fields.
@@ -1783,6 +1783,66 @@ A changed `label` is announced politely. The native animation driver runs the lo
 screen, in the background and with reduced motion, where each component shows one still frame. The
 drawings of one field, surface or shape hold at most 24 MB of bitmaps: a field of 390 by 320 points
 holds 16 MB on a screen with three pixels a point, and each ripple adds 3 MB while it runs.
+
+## Card stacks, rewards and rankings
+
+`LumenSwipeCardStack` puts the first item on top and previews up to two more. Give each
+item a unique stable ID and keep preview content non-interactive. Dragging, buttons and
+accessibility actions share one choice. Remove the item in `onSwipe`, which runs after
+the exit animation or immediately with reduced motion.
+
+```tsx
+;<LumenSwipeCardStack
+  items={projects.map(project => ({
+    id: project.id,
+    content: <LumenText>{project.title}</LumenText>
+  }))}
+  startAction={{ label: 'Skip' }}
+  endAction={{ label: 'Save' }}
+  onSwipe={(id, direction) => {
+    review(id, direction)
+    setProjects(current => current.filter(project => project.id !== id))
+  }}
+  empty={<LumenText>All caught up</LumenText>}
+/>
+```
+
+Set `selectionMotion="pop"` with `variant="tile"` on `LumenCheckboxCard` or
+`LumenRadioCardGroup` for a short pulse when a tile becomes selected. Initially checked,
+disabled and reduced-motion tiles stay still. The animated wrapper handles horizontal
+radio sizing. For standalone checkbox tiles, put outer layout styles on a parent.
+
+`LumenRewardReveal` takes its unlock state from the app. Keep the trigger outside so
+focus stays on the button. Opening shakes the cover, lifts the reward and optionally
+launches confetti. Closing cancels the animation. Initially open rewards and reduced
+motion go straight to the final state.
+
+```tsx
+<LumenButton onPress={() => setUnlocked(true)}>Open reward</LumenButton>
+<LumenRewardReveal
+  revealed={unlocked}
+  cover={<LumenText>Sealed</LumenText>}
+  announcement="You earned a gold medal"
+  confetti
+>
+  <LumenText variant="title">Gold medal</LumenText>
+</LumenRewardReveal>
+```
+
+`LumenLeaderboard` shows a short list in the supplied order. Sort and break ties in
+the app. Keep IDs stable when scores or positions change. Rows move by their measured
+heights and jump to their new positions with reduced motion. Each entry accepts a
+decorative `leading` element and a localized `accessibilityLabel` for the full result.
+
+```tsx
+;<LumenLeaderboard
+  label="Final standings"
+  entries={[
+    { id: 'sol', label: 'Sol', score: '32 points' },
+    { id: 'ana', label: 'Ana', score: '27 points' }
+  ]}
+/>
+```
 
 ## Workflow components
 

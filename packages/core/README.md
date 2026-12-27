@@ -229,6 +229,61 @@ the last value. `createDataViewRequestUrl` and `createDataViewServerRequest` app
 an endpoint's query before its fragment, preserving existing query parameters and fragment text.
 Import these helpers from the root or `@santi020k/lumen-core/data`.
 
+## Currency amounts, filter builders and editable grids
+
+These root exports build on the exact amount drafts. Amounts stay ASCII decimal strings or `bigint`
+minor units and never pass through a floating-point number.
+
+`formatLumenCurrencyDraft(draft, { currency, locale })` shows a draft with the locale's symbol and
+grouping. `parseLumenCurrencyDraft(text, options, strictGrouping)` reads typed or pasted text back
+into a draft. It accepts the symbol, narrow symbol or ISO code on either side, the locale's or an
+ASCII minus, accounting parentheses, localized digits and typed spaces for no-break group separators.
+It returns `undefined` for text it can't keep exactly. Precision follows the currency's ISO minor units
+(`JPY` 0, `BHD` 3) unless `fractionDigits` overrides it. `normalizeLumenCurrencyValue` pads a complete
+draft for storage (`'12.5'` becomes `'12.50'`) and rejects excess precision instead of rounding.
+`toLumenCurrencyMinorUnits` and `fromLumenCurrencyMinorUnits` convert to and from integer minor units.
+`compareLumenAmountValues` orders complete decimal strings exactly.
+
+```ts
+const options = { currency: 'EUR', locale: 'de-DE' }
+
+parseLumenCurrencyDraft('1.234,5 €', options) // '1234.5'
+normalizeLumenCurrencyValue('1234.5', options) // '1234.50'
+toLumenCurrencyMinorUnits('1234.50', options) // 123450n
+```
+
+The filter builder models nested AND and OR groups, with negation, as plain immutable data. Use
+`createLumenFilterGroup`, `createLumenFilterCondition`, `addLumenFilterNode`, `updateLumenFilterNode`,
+`moveLumenFilterNode` and `removeLumenFilterNode` to edit the tree. Each field has a `text`, `decimal`,
+`date`, `boolean` or `enum` type, and `getLumenFilterOperators(field)` lists the operators it accepts.
+`validateLumenFilter` reports unknown fields, unsupported operators, missing or invalid values, empty
+groups and trees over the depth and size limits (4 levels and 200 nodes by default). `filterLumenRecords`
+and `createLumenFilterPredicate` skip invalid conditions, so a half-edited filter never empties the
+table. Decimal conditions compare exactly, so store decimal record values as strings.
+
+`serializeLumenFilter` writes compact JSON without ids, and `parseLumenFilter` rejects malformed,
+oversized or too deeply nested input. `createLumenFilterUrl(location.href, filter)` writes the
+`filters` parameter and keeps other parameters and the fragment. Pass the result to
+`history.replaceState`. `readLumenFilterSearchParams(location.search)` restores the filter.
+`saveLumenFilter`, `removeLumenSavedFilter` and `findLumenSavedFilter` manage named filters.
+`storeLumenSavedFilters` and `loadLumenSavedFilters` persist them under
+`createLumenSavedFiltersStorageKey(tableName)`, and loading drops malformed entries.
+
+Editable grids use `parseLumenGridClipboard` for spreadsheet text, including quoted cells, CRLF and
+size limits. `planLumenGridPaste({ columns, rows, anchor, data, selection })` parses every target
+cell for its column type and returns `changes`, `errors` and `skipped` cells without changing any
+rows. Read-only and out-of-range cells are skipped, and unchanged cells are left out. Column types are
+`text`, `decimal`, `integer`, `currency`, `boolean`, `date` and `enum`. A column can also set `required`,
+`min`, `max`, `maxLength`, `options` and a `validate` callback. Clipboard cells repeat to fill a
+selection that is an exact multiple of them. For an all-or-nothing paste, apply nothing when `errors`
+isn't empty. `planLumenGridEdit` validates a single typed cell the same way.
+
+`applyLumenGridChanges(rows, changes)` returns new rows matched by id, so sorting between planning and
+applying is safe. `recordLumenGridTransaction`, `undoLumenGridHistory` and `redoLumenGridHistory`
+keep a bounded, immutable history. Undo restores the original values, including their types. It
+leaves cells edited since then unchanged and lists them in `conflicts`. `copyLumenGridRange` copies
+localized amounts that paste back to the same exact value.
+
 ## Static site search
 
 `createLumenStaticSearchProvider('/search.json', { limit: 8 })` returns a `LumenSearchProvider` for
@@ -781,7 +836,8 @@ consistently in server rendering, parsing and browser controllers. Call the amou
 without replacing its draft. Localized negative amounts accept the directional marks emitted by
 `Intl.NumberFormat` and ASCII minus signs while retaining strict grouping validation. Invalid
 programmatic `setValue()` calls leave the previous draft intact. The shared amount and message-scroller DOM controllers power the web
-adapters. Currency policy and message state remain consumer-owned.
+adapters. Message state remains consumer-owned. For currency symbols and minor units, see
+[currency amounts](#currency-amounts-filter-builders-and-editable-grids).
 
 ## Combobox DOM controller
 
@@ -1022,7 +1078,11 @@ Import `readDotProject`, `dotFrameAt`, `createDotRenderer` and `bindDotCompositi
 `@santi020k/lumen-core/dot-studio`. Pass a project through `readDotProject` to bound its scene
 and layer counts, timings, colors, shape, media samples and keyframes. Call
 `createDotRenderer(project)(canvas, seconds)` to render an individual frame in a browser.
+Use `DotProjectInput` for a partial scene or a project with scenes, layers and playback settings.
 The component adapters handle visibility, reduced motion, pointer interaction and cleanup.
+On a bound element, `data-paused` freezes playback and `data-position` seeks the whole project
+from 0 to 1. Removing the position resumes from that point unless playback is paused.
+
 For image scenes, pass the RGBA bytes of a square canvas to `sampleDotImage` from the same entry.
 Set both canvas dimensions to `dotImageSide` (1024) before drawing the image. The sampler follows
 individual points of light in dotted artwork and uses staggered rows for continuous tones.
@@ -1066,6 +1126,10 @@ To move particles between live scenes, call `readDotFrame(element)` on each moun
 It returns the current width, height and fully assembled particles without clearing the canvas.
 It returns `undefined` for an unmounted host. With a separate renderer, call
 `createDotRenderer(project)(canvas, seconds, undefined, 'particles')` to skip drawing and highlights.
+To avoid painting an expensive scene for the first time during a swipe, call `primeDotFrame(element)`
+in an idle callback after the mounted scene has been sized. It paints the offscreen canvas once
+without starting playback. It skips visible, suspended, already painted and unmounted scenes.
+
 Set `data-dot-suspended` while another canvas draws the transition, then remove it to resume the
 scene. For a smaller preview set `data-dot-limit` to a whole number from 80 to 20,000. This caps
 the particles per layer without changing the saved project.

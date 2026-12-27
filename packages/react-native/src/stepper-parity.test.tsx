@@ -153,12 +153,21 @@ test('step appearance follows the web stepper states', () => {
   const upcoming = resolveLumenStepAppearance(theme, 'upcoming')
 
   expect(complete).toMatchObject({
-    marker: { backgroundColor: colors.brand, borderColor: colors.brand, boxShadow: [] },
+    marker: { backgroundColor: colors.brandSolid, borderColor: colors.brandSolid, boxShadow: [] },
     showCheck: true,
     checkColor: colors.onBrand,
     titleColor: colors.inkSoft,
     connectorColor: colors.brand
   })
+
+  // The fill follows brandSolid, not brand, so the onBrand check stays legible; the connector keeps brand.
+  const solid = resolveLumenStepAppearance(
+    { ...theme, colors: { ...colors, brand: '#e0e0ff', brandSolid: '#3030a0' } },
+    'complete'
+  )
+
+  expect(solid.marker).toMatchObject({ backgroundColor: '#3030a0', borderColor: '#3030a0' })
+  expect(solid.connectorColor).toBe('#e0e0ff')
   expect(current).toMatchObject({
     marker: { backgroundColor: colors.brandSoft, borderColor: colors.brand },
     numberColor: colors.brand,

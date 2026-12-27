@@ -59,7 +59,9 @@ Renderer notes that apply to every SVG chart:
   for custom colors such as `chart-series-1`, `chart-axis` or `chart-sequential-high`.
   Blitz cannot infer arbitrary CSS overrides, responsive SVG rules or SVG animations. SVG marks
   cannot receive clicks. Legends, summaries, tables, and the datum action buttons
-  still work. The span-based charts (`FunnelChart`, `BoxPlot`, `BulletChart`, `LollipopChart`,
+  still work. Click a summary or press Enter or Space to toggle the data table or action list.
+  Use the same keys on an action to activate its datum.
+  The span-based charts (`FunnelChart`, `BoxPlot`, `BulletChart`, `LollipopChart`,
   `DumbbellChart`) render fully on Native.
 - With `on_datum_activate`, lumen-react marks the figure `data-ui-chart-adapter="react"`;
   lumen-dioxus writes `"dioxus"`, because Rust handles activation. Every mark gets a click

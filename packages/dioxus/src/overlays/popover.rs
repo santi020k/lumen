@@ -13,6 +13,7 @@ use super::shared::{
 };
 use crate::class::{Glass, compose};
 use crate::hooks::{use_controllable, use_unique_id};
+use crate::inputs::number_field_host::use_scripting;
 use crate::overlay::{DismissLayer, is_escape};
 use crate::time::sleep;
 use crate::{ButtonSize, ButtonVariant};
@@ -177,7 +178,7 @@ pub fn PopoverTrigger(props: PopoverTriggerProps) -> Element {
             class,
             "data-slot": "button",
             "data-ui-trigger": "true",
-            disabled,
+            disabled: disabled.then_some(true),
             r#type: "button",
             onclick: move |event: MouseEvent| {
                 if let Some(handler) = onclick {
@@ -233,7 +234,7 @@ pub fn PopoverPanel(props: PopoverPanelProps) -> Element {
         div {
             class,
             "data-state": if open { "open" } else { "closed" },
-            hidden: !open,
+            hidden: (!open).then_some(true),
             id: context.panel_id.peek().clone(),
             onkeydown: move |event: KeyboardEvent| {
                 if is_escape(&event) && event.default_action_enabled() {
@@ -361,8 +362,7 @@ pub struct TooltipProps {
 /// A short label shown while the pointer or focus is on a control.
 ///
 /// Focus opens it at once and hover after `delay`; leaving, blur, or Escape closes it. Dioxus
-/// Native does not report hover or focus events yet, so tooltips stay closed there unless `open`
-/// is controlled.
+/// Native reports clicks instead of hover or focus. Activate the trigger to toggle the label.
 #[component]
 pub fn Tooltip(props: TooltipProps) -> Element {
     let uid = use_unique_id();
@@ -373,6 +373,7 @@ pub fn Tooltip(props: TooltipProps) -> Element {
     });
     use_context_provider(|| context);
     let mut generation = use_hook(|| CopyValue::new(0_u64));
+    let native = use_scripting() == Some(false);
     let delay = props.delay.unwrap_or(TOOLTIP_DELAY);
     let open = state.get();
     let class = compose([Some("ui-tooltip"), props.class.as_deref()]);
@@ -405,12 +406,24 @@ pub fn Tooltip(props: TooltipProps) -> Element {
             aria_describedby: open.then(|| context.id.peek().clone()),
             class,
             "data-ui-tooltip": "true",
+            onclick: move |_| {
+                if native {
+                    let next = generation.peek().wrapping_add(1);
+                    generation.set(next);
+                    state.set(!state.get());
+                }
+            },
             onfocusin: move |_| schedule_open(Duration::ZERO),
             onfocusout: move |_| close(),
             onmouseenter: move |_| schedule_open(delay),
             onmouseleave: move |_| close(),
             onkeydown: move |event: KeyboardEvent| {
-                if is_escape(&event) && event.default_action_enabled() && state.get() {
+                if native && event.key() == Key::F1 && event.default_action_enabled() {
+                    event.prevent_default();
+                    if !event.is_auto_repeating() {
+                        state.set(!state.get());
+                    }
+                } else if is_escape(&event) && event.default_action_enabled() && state.get() {
                     event.prevent_default();
                     close();
                 }
@@ -444,7 +457,7 @@ pub fn TooltipContent(props: TooltipContentProps) -> Element {
     rsx! {
         span {
             class: props.class,
-            hidden: !open,
+            hidden: (!open).then_some(true),
             id: context.id.peek().clone(),
             role: "tooltip",
             ..props.attributes,
@@ -572,7 +585,7 @@ pub fn Popconfirm(props: PopconfirmProps) -> Element {
                     class: trigger_class,
                     "data-slot": "button",
                     "data-ui-trigger": "true",
-                    disabled,
+                    disabled: disabled.then_some(true),
                     r#type: "button",
                     onclick: move |_| {
                         if !disabled {
@@ -600,7 +613,7 @@ pub fn Popconfirm(props: PopconfirmProps) -> Element {
                 aria_labelledby: title_id.clone(),
                 class: "ui-popover__panel ui-popconfirm__panel",
                 "data-state": if open { "open" } else { "closed" },
-                hidden: !open,
+                hidden: (!open).then_some(true),
                 id: panel_id,
                 role: "dialog",
                 onkeydown: move |event: KeyboardEvent| {

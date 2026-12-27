@@ -1,3 +1,4 @@
+import { isPassThroughAttribute, nearestNames } from './corrections.js'
 import type {
   LumenComponentSnapshot,
   LumenData,
@@ -61,6 +62,7 @@ export const validationRuleIds = [
   'native-element',
   'nested-card',
   'new-variant',
+  'orphan-part',
   'palette-class',
   'raw-color',
   'raw-font-size',
@@ -1436,6 +1438,53 @@ const checkTranslatedProps = (context: ValidationContext, tag: ScannedTag, resol
   }
 }
 
+/** Every prop or attribute name a component's contract documents for the snippet's framework. */
+const contractPropNames = (resolved: ResolvedTag): Set<string> =>
+  new Set([
+    ...resolved.detail.props.map(prop => prop.name),
+    ...resolved.component.apiReference.flatMap(row => apiAttributeNames(row.attribute)),
+    ...(resolved.detail.attributes ?? []).map(attribute => {
+      const equals = attribute.indexOf('=')
+
+      return equals === -1 ? attribute : attribute.slice(0, equals)
+    })
+  ])
+
+/**
+ * Invented props that sit one or two edits from a documented one, such as `variants` or
+ * `onValueChang`. Browser and framework attributes and translated names are left to other checks,
+ * so the correction names only a prop the contract actually has.
+ */
+const checkInventedProps = (context: ValidationContext, tag: ScannedTag, resolved: ResolvedTag): void => {
+  let documented: Set<string> | undefined
+
+  for (const entry of tag.attributes) {
+    if (
+      isPassThroughAttribute(entry.name) ||
+      propTranslationFor(resolved.component.name, entry.name) ||
+      componentHasProp(resolved, entry.name)
+    )
+      continue
+
+    documented ??= contractPropNames(resolved)
+
+    const [closest] = nearestNames(entry.name, documented, 1)
+
+    if (!closest) continue
+
+    const values = cachedAllowedValues(context, resolved.component).get(closest)
+    const valueList = values ? ` Values: ${values.map(value => `"${value}"`).join(', ')}.` : ''
+
+    context.report(entry.start, {
+      component: resolved.component.name,
+      message: `${resolved.component.name} has no ${entry.name} prop.`,
+      ruleId: 'unknown-prop',
+      severity: 'warning',
+      suggestion: `Did you mean ${closest}? Rename ${entry.name} to ${closest}.${valueList}`
+    })
+  }
+}
+
 const checkComponentTag = (context: ValidationContext, tag: ScannedTag, resolved: ResolvedTag): void => {
   const { component, detail } = resolved
 
@@ -1448,6 +1497,8 @@ const checkComponentTag = (context: ValidationContext, tag: ScannedTag, resolved
   checkPropValues(context, tag, component)
 
   checkTranslatedProps(context, tag, resolved)
+
+  checkInventedProps(context, tag, resolved)
 
   checkRequiredProps(context, tag, resolved)
 
@@ -1741,6 +1792,42 @@ const checkNewVariants = (context: ValidationContext, tag: ScannedTag, project: 
   }
 }
 
+const correctionNameCache = new WeakMap<LumenData, Map<LumenFramework, string[]>>()
+
+/** The names a snippet may render for its framework: components and parts, or lumen-* tags for Elements. */
+const correctionNames = (context: ValidationContext): string[] => {
+  const byFramework = correctionNameCache.get(context.data) ?? new Map<LumenFramework, string[]>()
+  const cached = byFramework.get(context.framework)
+
+  if (cached) return cached
+
+  const { framework } = context
+  const available = context.data.components.filter(component => component.frameworks[framework])
+  const names =
+    framework === 'elements'
+      ? available.flatMap(component => component.frameworkDetails.elements.tagName ?? [])
+      : [
+          ...available.map(component => component.name),
+          ...[...context.index.reactParts.keys()].filter(name => framework === 'react' || !reactOnlyParts.has(name))
+        ]
+
+  byFramework.set(framework, names)
+  correctionNameCache.set(context.data, byFramework)
+
+  return names
+}
+
+/** A "did you mean" correction for an invented or misspelled component, with where to import it. */
+const unknownComponentSuggestion = (context: ValidationContext, name: string): string | null => {
+  const [closest] = nearestNames(name, correctionNames(context), 1)
+
+  if (!closest) return null
+
+  if (context.framework === 'elements') return `Did you mean <${closest}>? Register it with defineLumenElements().`
+
+  return `Did you mean ${closest}? Import it from ${frameworkPackages[context.framework]} and render <${closest}>.`
+}
+
 const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
   noteMarkedElement(context, tag)
 
@@ -1775,7 +1862,8 @@ const checkTag = (context: ValidationContext, tag: ScannedTag): void => {
         severity: 'warning',
         suggestion: translation
           ? translationText(translation)
-          : 'Search the catalog with lumen_search, or confirm the export in the installed package types.'
+          : (unknownComponentSuggestion(context, imported) ??
+            'Search the catalog with lumen_search, or confirm the export in the installed package types.')
       })
     }
   } else if (resolved && resolved !== 'part') {
@@ -2427,6 +2515,135 @@ const checkComposition = (context: ValidationContext, tags: readonly ScannedTag[
   closeEndedElements(context, state, Number.POSITIVE_INFINITY)
 }
 
+/** A part such as TabsContent of Tabs: the owner's name followed by an uppercase letter. */
+const isOwnedPartName = (part: string, owner: string): boolean => {
+  const next = part.charAt(owner.length)
+
+  return part.length > owner.length && part.startsWith(owner) && next >= 'A' && next <= 'Z'
+}
+
+/** Parts that hold a compound's state themselves, so other parts may sit inside them instead of the owner. */
+const isRootPart = (name: string): boolean => name.endsWith('Provider') || name.endsWith('Root')
+
+/**
+ * Whether only plain markup separates a part from its component's element, so both render in one
+ * tree. A gap past `maxChildrenWindow` or one that starts another component or render branch is a
+ * separate tree; the window keeps the scan bounded however many parts a snippet has.
+ */
+const sameRenderTree = (code: string, from: number, to: number): boolean => {
+  if (!Number.isFinite(from) || to - from > maxChildrenWindow) return false
+
+  const between = code.slice(Math.max(0, from), Math.max(0, to))
+
+  return !renderBoundaryMarkers.some(marker => between.includes(marker)) && !between.includes('export ')
+}
+
+interface OwnerSpan {
+  end: number
+  start: number
+}
+
+const addSpan = (owners: Map<string, OwnerSpan[]>, name: string, span: OwnerSpan): void => {
+  const spans = owners.get(name)
+
+  if (spans) spans.push(span)
+  else owners.set(name, [span])
+}
+
+const partOwnerCache = new WeakMap<LumenData, Map<string, string[]>>()
+
+/**
+ * Every component that lists each React part. A part may serve several components, such as
+ * PopoverTrigger inside both Popover and HoverCard, and any of them may hold it.
+ */
+const partOwners = (data: LumenData): Map<string, string[]> => {
+  const cached = partOwnerCache.get(data)
+
+  if (cached) return cached
+
+  const owners = new Map<string, string[]>()
+
+  for (const component of data.components) {
+    for (const part of component.frameworkDetails.react.parts ?? []) {
+      const list = owners.get(part.name)
+
+      if (list) list.push(component.name)
+      else owners.set(part.name, [component.name])
+    }
+  }
+
+  partOwnerCache.set(data, owners)
+
+  return owners
+}
+
+/**
+ * Compound parts rendered outside every element of their component, such as a TabsContent after the
+ * closing </Tabs>. A part reports only when its component renders in the same render tree, because a
+ * file may hold only the parts that another file wraps. React and Astro only: Elements parts are
+ * documented children of their own tags.
+ */
+const checkOrphanParts = (context: ValidationContext, tags: readonly ScannedTag[]): void => {
+  if (context.framework === 'elements') return
+
+  const owners = new Map<string, OwnerSpan[]>()
+  const ownersOf = partOwners(context.data)
+  const parts: { holders: readonly string[]; owner: string; part: string; tag: ScannedTag }[] = []
+
+  for (const tag of tags) {
+    const name = lumenTagName(context, tag)
+
+    if (name === null) continue
+
+    const holders = ownersOf.get(name) ?? []
+    const owner = holders.find(candidate => isOwnedPartName(name, candidate))
+    const span = { end: contentEnd(context, tag), start: tag.start }
+
+    if (context.index.byName.has(name)) addSpan(owners, name, span)
+
+    if (owner && isRootPart(name)) {
+      addSpan(owners, owner, span)
+
+      continue
+    }
+
+    // A part the catalog also lists on its own, such as SidebarTrigger or ToastViewport, may render anywhere.
+    if (!owner || context.index.byName.has(name)) continue
+
+    parts.push({ holders, owner, part: name, tag })
+  }
+
+  // The report keeps at most maxIssues findings, so checking more parts than that only costs time.
+  for (const { holders, owner, part, tag } of parts.slice(0, maxIssues)) {
+    const spans = holders.flatMap(holder => owners.get(holder) ?? [])
+
+    if (spans.length === 0 || spans.some(span => span.start < tag.start && tag.start < span.end)) continue
+
+    // Only the nearest owner element before and after the part can share its render tree.
+    let before: OwnerSpan | undefined
+    let after: OwnerSpan | undefined
+
+    for (const span of spans) {
+      if (span.end <= tag.start && (!before || span.end > before.end)) before = span
+      if (span.start > tag.start && (!after || span.start < after.start)) after = span
+    }
+
+    const sameTree =
+      (before !== undefined && sameRenderTree(context.code, before.end, tag.start)) ||
+      (after !== undefined && sameRenderTree(context.code, tag.openEnd, after.start))
+
+    if (!sameTree) continue
+
+    context.report(tag.start, {
+      component: owner,
+      message: `<${tag.name}> sits outside every <${owner}> in this snippet.`,
+      ruleId: 'orphan-part',
+      severity: 'warning',
+      suggestion: `Move it inside <${owner}>…</${owner}>: ${part} is a part of ${owner} and works only inside it.`
+    })
+  }
+}
+
 const checkSetup = (context: ValidationContext): void => {
   if (context.usesRuntimeComponent && !context.code.includes('UIPrimitives')) {
     context.report(0, {
@@ -2561,6 +2778,8 @@ export const validateCode = (
   checkWrapperNamedChildren(context)
 
   checkComposition(context, markup.tags)
+
+  checkOrphanParts(context, markup.tags)
 
   for (const block of markup.styleBlocks) {
     reportRawColors(context, block.text, offset => block.start + offset, 'a style block')

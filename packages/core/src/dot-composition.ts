@@ -111,6 +111,13 @@ export interface DotProject {
   playback: (typeof dotPlayback)[number]
 }
 
+/** Author a scene or a complete Studio project without filling in renderer defaults. */
+export type DotProjectInput = DotCompositionInput & {
+  scenes?: readonly DotCompositionInput[]
+  layers?: readonly DotCompositionInput[]
+  playback?: DotProject['playback']
+}
+
 const record = (raw: unknown): Record<string, unknown> =>
   typeof raw === 'object' && raw !== null ? Object.fromEntries(Object.entries(raw)) : {}
 const bounded = (value: unknown, min: number, max: number, fallback: number) =>

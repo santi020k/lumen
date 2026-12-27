@@ -4,6 +4,13 @@
     { "name": "lumen_assistant", "value": "Assistant" },
     { "name": "lumen_bad_response", "value": "Bad response" },
     { "name": "lumen_cancel", "value": "Cancel" },
+    { "name": "lumen_carousel_empty", "value": "No slides" },
+    { "name": "lumen_carousel_error", "value": "Unable to load slides" },
+    { "name": "lumen_carousel_invalid", "value": "Invalid carousel selection" },
+    { "name": "lumen_carousel_loading", "value": "Loading slides" },
+    { "name": "lumen_carousel_next", "value": "Next slide" },
+    { "name": "lumen_carousel_position", "value": "slide {index} of {count}" },
+    { "name": "lumen_carousel_previous", "value": "Previous slide" },
     { "name": "lumen_clear_search", "value": "Clear search" },
     { "name": "lumen_close", "value": "Close" },
     { "name": "lumen_close_tour", "value": "Close tour" },
@@ -24,6 +31,8 @@
     { "name": "lumen_loading_tour", "value": "Loading tour" },
     { "name": "lumen_message", "value": "Message" },
     { "name": "lumen_message_actions", "value": "Message actions" },
+    { "name": "lumen_modified", "value": "Modified" },
+    { "name": "lumen_more_actions", "value": "More actions" },
     { "name": "lumen_next", "value": "Next" },
     { "name": "lumen_no_results", "value": "No results found" },
     { "name": "lumen_no_tour_steps", "value": "No tour steps" },
@@ -37,6 +46,7 @@
     { "name": "lumen_progress", "value": "Progress" },
     { "name": "lumen_reject", "value": "Reject" },
     { "name": "lumen_remove", "value": "Remove" },
+    { "name": "lumen_reset", "value": "Reset" },
     { "name": "lumen_retry", "value": "Retry" },
     { "name": "lumen_save", "value": "Save" },
     { "name": "lumen_saving", "value": "Saving" },
@@ -49,6 +59,7 @@
     { "name": "lumen_suggested_prompts", "value": "Suggested prompts" },
     { "name": "lumen_target_unavailable", "value": "Target unavailable" },
     { "name": "lumen_today", "value": "Today" },
+    { "name": "lumen_toggle_zoom", "value": "Toggle zoom" },
     { "name": "lumen_tour_step_unavailable", "value": "Tour step unavailable" }
   ]
 }

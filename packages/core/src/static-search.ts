@@ -93,9 +93,22 @@ const searchIndex = (entries: SearchEntry[], phrase: string, limit: number): Lum
   return [...unique.values()]
 }
 
+// A query can stop waiting without cancelling the download for other queries.
+const untilAborted = <T>(promise: Promise<T>, signal: AbortSignal): Promise<T> => {
+  let onAbort: () => void
+
+  return new Promise<T>((resolve, reject) => {
+    onAbort = () => { reject(signal.reason instanceof Error ? signal.reason : new DOMException('Aborted', 'AbortError')); }
+
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(resolve).catch(reject)
+  }).finally(() => { signal.removeEventListener('abort', onAbort); })
+}
+
 /**
  * Lazily fetch a static JSON array of { title, href, description?, keywords?, text? } records.
- * A successful index stays with this provider. Failed or cancelled loads can be retried.
+ * Concurrent queries share one download. Cancelling a query does not cancel that download.
+ * A successful index stays with this provider. A failed load is retried by the next query.
  */
 export const createLumenStaticSearchProvider = (
   source: string,
@@ -103,7 +116,22 @@ export const createLumenStaticSearchProvider = (
 ): LumenSearchProvider => {
   if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('Search limit must be a positive integer.')
 
-  let index: SearchEntry[] | undefined
+  let loading: Promise<SearchEntry[]> | undefined
+
+  const load = async (): Promise<SearchEntry[]> => {
+    const origin = base ?? (typeof document === 'undefined' ? source : document.baseURI)
+    const url = resolveLumenSearchResultHref(source, origin)
+
+    if (!url) throw new TypeError('Expected an HTTP or HTTPS search index URL.')
+
+    const response = await fetch(url)
+
+    if (!response.ok) throw new Error(`The search index returned ${response.status}.`)
+
+    const body: unknown = await response.json()
+
+    return parseIndex(body, origin)
+  }
 
   return async (query, signal) => {
     signal.throwIfAborted()
@@ -112,23 +140,16 @@ export const createLumenStaticSearchProvider = (
 
     if (!phrase) return []
 
-    if (!index) {
-      const origin = base ?? (typeof document === 'undefined' ? source : document.baseURI)
-      const url = resolveLumenSearchResultHref(source, origin)
+    loading ??= load().catch((error: unknown) => {
+      loading = undefined
 
-      if (!url) throw new TypeError('Expected an HTTP or HTTPS search index URL.')
+      throw error
+    })
 
-      const response = await fetch(url, { signal })
+    const entries = await untilAborted(loading, signal)
 
-      if (!response.ok) throw new Error(`The search index returned ${response.status}.`)
+    signal.throwIfAborted()
 
-      const body: unknown = await response.json()
-
-      signal.throwIfAborted()
-
-      index = parseIndex(body, origin)
-    }
-
-    return searchIndex(index, phrase, limit)
+    return searchIndex(entries, phrase, limit)
   }
 }

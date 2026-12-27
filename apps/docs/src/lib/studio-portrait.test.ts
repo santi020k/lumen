@@ -127,6 +127,34 @@ test('vector lighting stays on its layer and reuses one definition across animat
   expect([...filters.keys()][1]).not.toContain('feColorMatrix')
 })
 
+test('vector network strokes follow their layer and keep width, opacity, paint and geometry', () => {
+  const dot: DotInk = { x: 10, y: 20, radius: 2, alpha: 1, paint: '#ff6633', shape: 'circle' }
+  const later: DotInk = { ...dot, x: 30 }
+  const network: NonNullable<DotInk['network']> = {
+    segments: [
+      [1, 2, 3, 4],
+      [5.5, 6, 7, 8]
+    ],
+    paint: '#33ccff',
+    alpha: 0.5,
+    width: 1.5
+  }
+  const filters = new Map<string, string>()
+  const before = svgLayers([dot], filters)
+  const after = svgLayers([later], filters)
+  const output = svgLayers([{ ...dot, network }, later], filters)
+  expect(output.startsWith(before)).toBe(true)
+  expect(output.endsWith(after)).toBe(true)
+  const stroke = output.slice(before.length, output.length - after.length)
+  expect(stroke.match(/<path /gu)).toHaveLength(1)
+  expect(stroke).toContain('d="M1.0 2.0L3.0 4.0M5.5 6.0L7.0 8.0"')
+  expect(stroke).toContain('fill="none"')
+  expect(stroke).toContain('stroke="#33ccff"')
+  expect(stroke).toContain('stroke-width="1.5"')
+  expect(stroke).toContain('opacity="0.5"')
+  expect(filters.size).toBe(0)
+})
+
 test('animated SVG writes each flowing dot once and moves shared drift bands together', () => {
   const dot: DotInk = { x: 10, y: 20, radius: 2, alpha: 1, paint: '#ff6633', shape: 'circle' }
   const drift = (seconds: number) => ({ x: seconds * 2, y: -seconds })

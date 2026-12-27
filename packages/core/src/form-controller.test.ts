@@ -263,6 +263,20 @@ describe('submission', () => {
     expect(messages()).toEqual(['', 'That email is taken.'])
   })
 
+  it.each([true, false])('ignores stale submission results after an edit (rejected field %s)', async rejected => {
+    const { form, name, email, messages, links } = fixture()
+    name.value = 'Ada'
+    onSubmitRequest(({ waitUntil }) => {
+      waitUntil(Promise.resolve(rejected ? { fields: [{ name: 'email', message: 'Taken' }] } : undefined))
+    })
+    submit(form)
+    email.value = 'grace@example.com'
+    await nextTask()
+    expect(form.dataset.status).toBe('idle')
+    expect(messages()).toEqual(['', ''])
+    expect(links()).toEqual([])
+  })
+
   it('shows returned errors until the value they describe changes', async () => {
     const { email, form, links, messages, name, summary } = fixture()
 

@@ -1,4 +1,4 @@
-import { type DotCompositionInput, readDotProject } from './dot-composition.js'
+import { type DotCompositionInput, dotProjectDuration, readDotProject } from './dot-composition.js'
 import { clampDot } from './dot-model.js'
 import { maxDotConfigLength, maxPictureDots } from './dot-picture.js'
 import { createDotRenderer, type DotInk } from './dot-renderer.js'
@@ -39,10 +39,17 @@ const settings = (root: HTMLElement) => {
   }
   return readDotProject(fallback)
 }
-const snapshots = new WeakMap<HTMLElement, () => { width: number; height: number; particles: DotInk[] }>()
+interface MountedScene {
+  read: () => { width: number; height: number; particles: DotInk[] }
+  prime: () => void
+}
+const snapshots = new WeakMap<HTMLElement, MountedScene>()
 
 /** Read the mounted scene's fully assembled dots at its current clock without repainting the canvas. */
-export const readDotFrame = (root: HTMLElement) => snapshots.get(root)?.()
+export const readDotFrame = (root: HTMLElement) => snapshots.get(root)?.read()
+
+/** Paint the first frame of an offscreen scene once, without starting its animation clock. */
+export const primeDotFrame = (root: HTMLElement) => snapshots.get(root)?.prime()
 
 // A preview can reduce drawing cost without rewriting the saved project or its keyframes.
 const previewLimit = (root: HTMLElement) => {
@@ -60,6 +67,7 @@ export const bindDotComposition = (root: HTMLElement) => {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)')
   const signature = root.dataset.slot === 'dot-signature'
   let project = settings(root)
+  let duration = dotProjectDuration(project)
   let render = createDotRenderer(project, previewLimit(root))
   let visible = false,
     clock = 0,
@@ -69,50 +77,66 @@ export const bindDotComposition = (root: HTMLElement) => {
   let touch: { x: number; y: number; age: number } | undefined
   let pen: number | undefined
   let path = project.scenes[0]?.pixels ?? ''
-  const reduced = () => isLumenWorkflowMotionReduced(root) || root.hasAttribute('data-paused')
-  snapshots.set(root, () => {
+  const paused = () => root.hasAttribute('data-paused') && root.dataset.paused !== 'false'
+  const reduced = () => isLumenWorkflowMotionReduced(root) || paused()
+  const seek = () => {
     const position = Number(root.dataset.position)
-    const manual = Number.isFinite(position)
-    const still = reduced()
-    return {
-      width: canvas.width,
-      height: canvas.height,
-      particles: render(
-        canvas,
-        still && !manual ? 0 : clock,
-        still ? undefined : touch,
-        'particles',
-        manual ? clampDot(position) : undefined
-      )
+    return Number.isFinite(position) ? clampDot(position) : undefined
+  }
+  // Reduced motion shows the first frame unless a position is set; a pause holds the current clock.
+  const moment = (head: number | undefined) => (head === undefined && isLumenWorkflowMotionReduced(root) ? 0 : clock)
+  const paint = (still: boolean, head: number | undefined) => {
+    const assembly = Number(root.dataset.assembly)
+    render(
+      canvas,
+      moment(head),
+      still ? undefined : touch,
+      false,
+      head,
+      Number.isFinite(assembly) && !isLumenWorkflowMotionReduced(root) ? clampDot(assembly) : 1
+    )
+    root.dataset.dots = 'live'
+  }
+  snapshots.set(root, {
+    prime: () => {
+      if (visible || document.hidden || root.hasAttribute('data-dot-suspended') || root.dataset.dots === 'live') return
+      if (canvas.width && canvas.height) paint(reduced(), seek())
+    },
+    read: () => {
+      const head = seek()
+      return {
+        width: canvas.width,
+        height: canvas.height,
+        particles: render(canvas, moment(head), reduced() ? undefined : touch, 'particles', head)
+      }
     }
   })
   const tick = (now: number) => {
     frame = 0
     if (!visible || signal.aborted || document.hidden || root.hasAttribute('data-dot-suspended')) return
     const still = reduced()
+    const position = seek()
+    const manual = position !== undefined
     const elapsed = previous ? Math.min(0.1, (now - previous) / 1000) : 0
-    if (!still && !rest && elapsed > 0 && elapsed < 0.03) {
+    if (!still && !manual && !rest && elapsed > 0 && elapsed < 0.03) {
       frame = requestAnimationFrame(tick)
       return
     }
     previous = now
-    if (!still) clock += elapsed
+    if (position !== undefined) {
+      const progress = position
+      const backwards = project.playback === 'ping-pong' && clock % (2 * duration) > duration
+      if (project.playback === 'reverse') clock = duration * (1 - progress)
+      else clock = duration * (backwards ? 2 - progress : progress)
+    } else if (!still) clock += elapsed
+    const finished = project.playback === 'once' && clock >= duration
+    if (finished) clock = duration
+    if (still || manual) touch = undefined
     if (touch && touch.age >= 0) {
       touch.age += elapsed
       if (touch.age > 1.8) touch = undefined
     }
-    const position = Number(root.dataset.position)
-    const manual = Number.isFinite(position)
-    const assembly = Number(root.dataset.assembly)
-    render(
-      canvas,
-      still && !manual ? 0 : clock,
-      still ? undefined : touch,
-      false,
-      manual ? clampDot(position) : undefined,
-      Number.isFinite(assembly) && (!still || !isLumenWorkflowMotionReduced(root)) ? clampDot(assembly) : 1
-    )
-    root.dataset.dots = 'live'
+    paint(still, position)
     const scene = project.scenes[0]
     const fixed =
       scene &&
@@ -137,6 +161,7 @@ export const bindDotComposition = (root: HTMLElement) => {
     rest =
       still ||
       manual ||
+      (finished && (!touch || touch.age < 0)) ||
       Boolean(fixed && (!touch || touch.age < 0) && project.scenes.length === 1 && !project.layers.length)
     if (!rest) frame = requestAnimationFrame(tick)
   }
@@ -152,8 +177,13 @@ export const bindDotComposition = (root: HTMLElement) => {
       2,
       Math.sqrt(2000000 / Math.max(1, root.clientWidth * root.clientHeight))
     )
-    canvas.width = Math.round(root.clientWidth * ratio)
-    canvas.height = Math.round(root.clientHeight * ratio)
+    const width = Math.round(root.clientWidth * ratio)
+    const height = Math.round(root.clientHeight * ratio)
+    if (width === canvas.width && height === canvas.height) return
+    canvas.width = width
+    canvas.height = height
+    // Resizing clears the backing store, even when a scroll transition has suspended the scene.
+    delete root.dataset.dots
     wake()
   })
   const visibility = new IntersectionObserver(entries => {
@@ -167,11 +197,16 @@ export const bindDotComposition = (root: HTMLElement) => {
   const observer = new MutationObserver(records => {
     if (records.some(record => record.attributeName === 'data-config')) {
       project = settings(root)
+      duration = dotProjectDuration(project)
+      touch = undefined
+      previous = 0
       if (signature) path = project.scenes[0]?.pixels ?? ''
       render = createDotRenderer(project, previewLimit(root))
+      delete root.dataset.dots
       clock = 0
     } else if (records.some(record => record.attributeName === 'data-dot-limit')) {
       render = createDotRenderer(project, previewLimit(root))
+      delete root.dataset.dots
     }
     wake()
   })
@@ -252,7 +287,8 @@ export const bindDotComposition = (root: HTMLElement) => {
   )
   root.addEventListener(
     'lostpointercapture',
-    () => {
+    event => {
+      if (!signature || pen === undefined || event.pointerId !== pen) return
       pen = undefined
       root.dispatchEvent(new CustomEvent('ui:signature-change', { bubbles: true, detail: { pixels: path } }))
     },

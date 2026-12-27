@@ -1,5 +1,5 @@
 import { createDotRandom, rampDot } from '@santi020k/lumen-core/dot-model'
-import { createDotTracks, readDotFrame } from '@santi020k/lumen-core/dot-studio'
+import { createDotTracks, primeDotFrame, readDotFrame } from '@santi020k/lumen-core/dot-studio'
 import type { DotScrollFrame } from '@santi020k/lumen-dots'
 
 // Keep the same index through all three shapes. At the ends the original interactive
@@ -34,10 +34,58 @@ export const flightPosition = (progress: number) => {
   return { leg, t: (progress - start) / duration }
 }
 
-const layer = (node: HTMLElement, weight: number) => {
-  node.toggleAttribute('data-dot-suspended', weight === 0)
-  if (weight === 1) node.style.removeProperty('opacity')
-  else node.style.opacity = String(weight)
+// The scroll canvas owns the motion during a swipe. Keep the last painted
+// frame through the crossfade, but always let an incoming scene paint once.
+export const sceneLayers = (nodes: HTMLElement[]) => {
+  const hidden = new Set<HTMLElement>()
+  let timer = 0
+  const sync = (node: HTMLElement) => {
+    const held = timer !== 0 && node.dataset.dots === 'live'
+    node.toggleAttribute('data-dot-suspended', hidden.has(node) || held)
+  }
+  const release = () => {
+    if (!timer) return
+    clearTimeout(timer)
+    timer = 0
+    for (const node of nodes) sync(node)
+  }
+  const hold = () => {
+    clearTimeout(timer)
+    timer = window.setTimeout(release, 125)
+    for (const node of nodes) sync(node)
+  }
+  const layer = (node: HTMLElement, weight: number) => {
+    if (weight === 0) hidden.add(node)
+    else hidden.delete(node)
+    sync(node)
+    if (weight === 1) node.style.removeProperty('opacity')
+    else node.style.opacity = String(weight)
+  }
+  return { hold, release, layer }
+}
+
+// Split the two snapshots and first paints across idle periods. On browsers
+// without idle callbacks, give the next scroll a chance to cancel each step.
+const prepareFrames = (steps: Array<() => void>) => {
+  let cancel: (() => void) | undefined
+  const queue = () => {
+    const step = steps.shift()
+    if (!step) return
+    const run = () => {
+      if (document.hidden) return
+      step()
+      queue()
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(run)
+      cancel = () => { window.cancelIdleCallback(id); }
+    } else {
+      const id = window.setTimeout(run, 100)
+      cancel = () => { clearTimeout(id); }
+    }
+  }
+  queue()
+  return () => cancel?.()
 }
 
 export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
@@ -48,6 +96,7 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
   const study = root.querySelector<HTMLElement>('[data-work]')
   if (!tide || !portrait || !lettering || !study) return
   const nodes = [tide, portrait, lettering, study]
+  const { hold, release, layer } = sceneLayers(nodes)
   const anchors = new Map<HTMLElement, Anchor>()
   let seeds: ReturnType<typeof pathSeeds> = []
   let leg = 0
@@ -55,7 +104,11 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
   let middle: HTMLElement | undefined
   let lastProgress = 0
   let interrupted: number | undefined
-  let warm = 0
+  let cancelWarm: (() => void) | undefined
+  const stopPreparing = () => {
+    cancelWarm?.()
+    cancelWarm = undefined
+  }
   const size = window.matchMedia(`(max-width: ${mobileWidth - 1}px)`)
   const budget = () => {
     if (size.matches) tide.dataset.dotLimit = String(mobileCount)
@@ -78,6 +131,8 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
   const resize = new ResizeObserver(entries => {
     // Mobile browsers resize the viewport as the address bar retracts. Stretch
     // the existing tracks with their boxes until the handoff is complete.
+    release()
+    stopPreparing()
     for (const { target } of entries) {
       if (!(target instanceof HTMLElement)) continue
       if (leg) stale.add(target)
@@ -85,6 +140,8 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
     }
   })
   const invalidation = new MutationObserver(records => {
+    release()
+    stopPreparing()
     for (const { target } of records) if (target instanceof HTMLElement) anchors.delete(target)
     if (leg) refresh()
   })
@@ -97,10 +154,21 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
       !event.target.closest('.settings,.reel,.ui-image-comparison__caption')
     )
       return
+    release()
     interrupted = lastProgress
     refresh()
   }
   const abort = new AbortController()
+  // Scroll events precede animation callbacks. Suspend the live canvases
+  // before an already-queued portrait render can delay the first moving frame.
+  let canHold = false
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (canHold) hold()
+    },
+    { passive: true, signal: abort.signal }
+  )
   for (const name of ['pointerdown', 'input', 'click'])
     root.addEventListener(name, interrupt, { signal: abort.signal, passive: true })
   for (const node of nodes) {
@@ -119,18 +187,21 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
   }
   const draw = (ctx: CanvasRenderingContext2D, frame: DotScrollFrame, stages: Map<HTMLElement, DOMRect>) => {
     const { width, progress } = frame
+    const scrolling = lastProgress !== progress
     lastProgress = progress
     if (interrupted !== undefined && Math.abs(progress - interrupted) > 0.04) interrupted = undefined
     const route = flightPosition(progress)
     const center = stages.get(study)?.width ? study : portrait
     if (leg !== route?.leg || center !== middle) reset()
     const count = width < mobileWidth ? mobileCount : desktopCount
+    if (scrolling || frame.reduced || seeds.length !== count) stopPreparing()
+    canHold = width < mobileWidth && progress <= 2 && !frame.reduced && frame.intro === 1 && interrupted === undefined
     if (frame.reduced || frame.intro < 1 || interrupted !== undefined) {
-      if (warm) window.cancelIdleCallback(warm)
-      warm = 0
+      release()
       reset()
       return
     }
+    if (!canHold) release()
     if (!leg && seeds.length !== count) {
       anchors.clear()
       seeds = pathSeeds(count)
@@ -138,13 +209,13 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
     if (!route) {
       // Only the tide needs a fresh snapshot when its live wave reappears.
       if (progress <= 0.1) anchors.delete(tide)
-      if (!warm && progress <= 2 && typeof window.requestIdleCallback === 'function') {
-        const next = [center, lettering].find(node => !anchors.has(node))
-        if (next)
-          warm = window.requestIdleCallback(() => {
-            warm = 0
-            if (!leg && !document.hidden) anchor(next)
-          })
+      if (!scrolling && !cancelWarm && progress <= 2) {
+        const steps: Array<() => void> = []
+        for (const node of [center, lettering]) {
+          if (!anchors.has(node)) steps.push(() => anchor(node))
+          if (width < mobileWidth && node.dataset.dots !== 'live') steps.push(() => primeDotFrame(node))
+        }
+        cancelWarm = prepareFrames(steps)
       }
       return
     }
@@ -169,8 +240,10 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
     const fadeOut = rampDot(1, 0.87, t)
     const light = fadeIn * fadeOut
     if (root.dataset.flight !== String(leg)) root.dataset.flight = String(leg)
-    root.style.setProperty('--caption-light', String(rampDot(0.38, 0.03, t)))
-    root.style.setProperty('--scene-light', String(leg === 1 ? 1 - fadeOut : 1 - fadeIn))
+    const caption = rampDot(0.38, 0.03, t).toFixed(3)
+    const scene = (leg === 1 ? 1 - fadeOut : 1 - fadeIn).toFixed(3)
+    if (root.style.getPropertyValue('--caption-light') !== caption) root.style.setProperty('--caption-light', caption)
+    if (root.style.getPropertyValue('--scene-light') !== scene) root.style.setProperty('--scene-light', scene)
     layer(source, 1 - fadeIn)
     layer(target, 1 - fadeOut)
     paint(ctx, frame, seeds, a, first, b, last, t, light, leg === 2)
@@ -178,8 +251,9 @@ export const sceneFlight = (root: HTMLElement, refresh: () => void) => {
   return {
     draw,
     dispose: () => {
+      release()
       abort.abort()
-      if (warm) window.cancelIdleCallback(warm)
+      stopPreparing()
       size.removeEventListener('change', budget)
       invalidation.disconnect()
       resize.disconnect()
@@ -241,21 +315,23 @@ const paint = (
     const sweep = writing ? 1 - fraction : fraction
     const twist = sweep * 7.8 + t * 4.6 + strand * 0.235
     const spread = seed.spread * (0.034 + 0.87 * seed.flare)
-    const loop = sweep * 2 * Math.PI + t * 2.4 + strand * 0.1
+    const loop = writing ? sweep * 2 * Math.PI + t * 2.4 + strand * 0.1 : 0
+    const loopX = writing ? Math.cos(loop) : 0
+    const wave = writing ? 0 : Math.sin(twist)
     const span = 0.395 + strand * 0.022
     const coilX = writing
-      ? width * (0.5 + span * Math.cos(loop) + spread * 0.36)
-      : width * (0.035 + 0.93 * sweep + Math.sin(twist) * 0.123 + spread * 0.4)
+      ? width * (0.5 + span * loopX + spread * 0.36)
+      : width * (0.035 + 0.93 * sweep + wave * 0.123 + spread * 0.4)
     const coilY = writing
       ? middleY + arc * (0.55 * Math.sin(2 * loop + strand * 0.15) + spread)
-      : height * 0.39 + arc * (0.65 * Math.sin(twist) + 0.084 * strand * Math.cos(twist + 1) + spread)
+      : height * 0.39 + arc * (0.65 * wave + 0.084 * strand * Math.cos(twist + 1) + spread)
     const curl = strength * (0.98 + 0.02 * pulse)
     const lift = writing ? gather : curl
     const land = writing ? release : 0
     const startX = writing ? x0 : mix(x0, x1, n)
     const startY = writing ? y0 : mix(y0, y1, n)
     const bend = width * 0.85 * (gather * (1 - gather) + release * (1 - release))
-    const x = mix(mix(startX, coilX, lift), x1, land) + bend * Math.cos(loop)
+    const x = mix(mix(startX, coilX, lift), x1, land) + bend * loopX
     const y = mix(mix(startY, coilY, lift), y1, land)
     if (x < 0 || x > width || y < 0 || y > height) continue
     const base = mix((start[k + 2] ?? 0) * sx, (end[k + 2] ?? 0) * ex, n)
