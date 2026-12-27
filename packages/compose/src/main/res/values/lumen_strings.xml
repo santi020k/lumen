@@ -4,6 +4,13 @@
     <string name="lumen_assistant" formatted="false">Assistant</string>
     <string name="lumen_bad_response" formatted="false">Bad response</string>
     <string name="lumen_cancel" formatted="false">Cancel</string>
+    <string name="lumen_carousel_empty" formatted="false">No slides</string>
+    <string name="lumen_carousel_error" formatted="false">Unable to load slides</string>
+    <string name="lumen_carousel_invalid" formatted="false">Invalid carousel selection</string>
+    <string name="lumen_carousel_loading" formatted="false">Loading slides</string>
+    <string name="lumen_carousel_next" formatted="false">Next slide</string>
+    <string name="lumen_carousel_position" formatted="false">slide {index} of {count}</string>
+    <string name="lumen_carousel_previous" formatted="false">Previous slide</string>
     <string name="lumen_clear_search" formatted="false">Clear search</string>
     <string name="lumen_close" formatted="false">Close</string>
     <string name="lumen_close_tour" formatted="false">Close tour</string>
@@ -24,14 +31,22 @@
     <string name="lumen_loading_tour" formatted="false">Loading tour</string>
     <string name="lumen_message" formatted="false">Message</string>
     <string name="lumen_message_actions" formatted="false">Message actions</string>
+    <string name="lumen_modified" formatted="false">Modified</string>
+    <string name="lumen_more_actions" formatted="false">More actions</string>
     <string name="lumen_next" formatted="false">Next</string>
     <string name="lumen_no_results" formatted="false">No results found</string>
     <string name="lumen_no_tour_steps" formatted="false">No tour steps</string>
+    <string name="lumen_phone_country_code" formatted="false">Country code</string>
+    <string name="lumen_phone_invalid" formatted="false">Enter a complete phone number.</string>
+    <string name="lumen_phone_number" formatted="false">Phone number</string>
+    <string name="lumen_phone_search" formatted="false">Search countries</string>
+    <string name="lumen_phone_select" formatted="false">Select country</string>
     <string name="lumen_previous" formatted="false">Previous</string>
     <string name="lumen_primary_navigation" formatted="false">Primary navigation</string>
     <string name="lumen_progress" formatted="false">Progress</string>
     <string name="lumen_reject" formatted="false">Reject</string>
     <string name="lumen_remove" formatted="false">Remove</string>
+    <string name="lumen_reset" formatted="false">Reset</string>
     <string name="lumen_retry" formatted="false">Retry</string>
     <string name="lumen_save" formatted="false">Save</string>
     <string name="lumen_saving" formatted="false">Saving</string>
@@ -44,5 +59,6 @@
     <string name="lumen_suggested_prompts" formatted="false">Suggested prompts</string>
     <string name="lumen_target_unavailable" formatted="false">Target unavailable</string>
     <string name="lumen_today" formatted="false">Today</string>
+    <string name="lumen_toggle_zoom" formatted="false">Toggle zoom</string>
     <string name="lumen_tour_step_unavailable" formatted="false">Tour step unavailable</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,24 @@ data class LumenCarouselLabels(
     val invalid: String = "Invalid carousel selection", val loading: String = "Loading slides", val error: String = "Unable to load slides",
     val position: (LumenCarouselSlide, Int, Int) -> String = { slide, index, count -> "${slide.label}, slide ${index + 1} of $count" }
 )
+
+@Composable
+private fun localizedCarouselLabels(): LumenCarouselLabels {
+    val position = stringResource(R.string.lumen_carousel_position)
+    return LumenCarouselLabels(
+        previous = stringResource(R.string.lumen_carousel_previous),
+        next = stringResource(R.string.lumen_carousel_next),
+        empty = stringResource(R.string.lumen_carousel_empty),
+        invalid = stringResource(R.string.lumen_carousel_invalid),
+        loading = stringResource(R.string.lumen_carousel_loading),
+        error = stringResource(R.string.lumen_carousel_error),
+        position = { slide, index, count ->
+            val suffix = position.replace("{index}", (index + 1).toString()).replace("{count}", count.toString())
+            "${slide.label}, $suffix"
+        }
+    )
+}
+
 /** The default width of the next slide that peeks in at the end edge, as the web carousel's partial card. */
 internal val LumenCarouselPeek: Dp = 40.dp
 
@@ -50,7 +69,7 @@ internal val LumenCarouselSlideGap: Dp = LumenSpacing.Md
 fun LumenCarousel(
     label: String, slides: List<LumenCarouselSlide>, index: Int, onIndexChange: (Int) -> Unit,
     modifier: Modifier = Modifier, height: Dp = 200.dp, enabled: Boolean = true,
-    status: LumenCarouselStatus = LumenCarouselStatus.Ready, labels: LumenCarouselLabels = LumenCarouselLabels(),
+    status: LumenCarouselStatus = LumenCarouselStatus.Ready, labels: LumenCarouselLabels = localizedCarouselLabels(),
     peek: Dp = LumenCarouselPeek,
     content: @Composable (LumenCarouselSlide, Int) -> Unit
 ) {

@@ -315,6 +315,12 @@ enum LumenFloatingBadgeCount {
 
 enum LumenStatGroupColumns {
     static let defaultMinimumWidth: CGFloat = 160
+
+    static func scaledMinimum(_ width: CGFloat, scale: CGFloat) -> CGFloat {
+        let minimum = width.isFinite && width > 0 ? width : defaultMinimumWidth
+        return minimum * max(1, scale)
+    }
+
     static let gap: CGFloat = LumenSpacing.lg
 
     /// Columns for `repeat(auto-fit, minmax(min(100%, minimumWidth), 1fr))`: as many columns of at

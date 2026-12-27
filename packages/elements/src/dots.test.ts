@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, beforeEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { defineLumenElements } from './index.js'
 
@@ -282,4 +282,16 @@ describe('lumen-motion-toggle', () => {
     expect(toggle.getAttribute('aria-pressed')).toBe('false')
     expect(localStorage.getItem('lumen-motion')).toBeNull()
   })
+})
+
+test.each(['lumen-dot-scene', 'lumen-dot-sequence'])('reflects playback controls on %s', async tag => {
+  const node = await mount(`<${tag} paused position="0"></${tag}>`)
+  expect(node.dataset.paused).toBe('')
+  expect(node.dataset.position).toBe('0')
+  node.setAttribute('position', '0.6')
+  expect(node.dataset.position).toBe('0.6')
+  node.removeAttribute('position')
+  node.removeAttribute('paused')
+  expect(node.dataset.position).toBeUndefined()
+  expect(node.dataset.paused).toBeUndefined()
 })

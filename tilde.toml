@@ -11,6 +11,8 @@ ignore-patterns = [
     "(?:\\b|\\\\n)[oxhwOXHW]{4,}\\b",
 ]
 words = [
+    "fullwidth",
+    "dialable",
     "fieldset",
     "hreflang",
     "rescanning",
@@ -514,6 +516,7 @@ words = [
     "estado",
     "está",
     "gráfico",
+    "nada",
     "idioma",
     "lista",
     "Localización",
@@ -726,6 +729,8 @@ words = [
     "nopass",
     "figcaption",
     "frameless",
+    "Modificado",
+    "hapticfeedback",
 ]
 
 [files]
@@ -885,9 +890,13 @@ files = [
     "packages/swift/Localization/Localizable.xcstrings",
 ]
 words = [
+    "país",
+    "países",
+    "teléfono",
     "Aprobar",
     "Asistente",
     "Buena",
+    "carrusel",
     "Compartir",
     "Contraído",
     "Copiado",
@@ -907,6 +916,7 @@ words = [
     "recorrido",
     "respuesta",
     "sugeridos",
+    "válida",
 ]
 
 [[overrides]]
@@ -1022,3 +1032,14 @@ files = [
     "icons/native-icon-words.generated.txt",
 ]
 use-dictionaries = ["lumen-native-icons"]
+
+[[overrides]]
+files = ["apps/playground-android/**/QRCodeParityExample.kt", "apps/playground-apple/**/QRCodeParityExample.swift"]
+words = [
+    "Barras", "blanco", "Círculo", "Colores", "Cuadradas", "Cuadrado", "Degradado",
+    "Esquinas", "Fluido", "Hoja", "módulos", "Redondeadas", "Redondeado", "Según", "sobre",
+]
+
+[[overrides]]
+files = ["packages/swift/Sources/LumenUI/QRCodeDrawing.swift"]
+words = ["signum"]

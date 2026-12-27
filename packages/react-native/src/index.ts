@@ -183,6 +183,7 @@ export {
   LumenImageComparison,
   type LumenImageComparisonProps
 } from './comparison-components.js'
+export { LumenConfetti, type LumenConfettiProps } from './confetti.js'
 export {
   LumenBackdrop,
   type LumenBackdropProps,
@@ -314,6 +315,7 @@ export {
   type LumenKanbanMoveInput
 } from './kanban-recipes.js'
 export { LumenPageHeader, type LumenPageHeaderProps, LumenStack, type LumenStackProps } from './layout-primitives.js'
+export { LumenLeaderboard, type LumenLeaderboardEntry, type LumenLeaderboardProps } from './leaderboard.js'
 export { LumenLink, type LumenLinkProps } from './link-components.js'
 export {
   LumenImage,
@@ -433,6 +435,7 @@ export {
 export { LumenRating, type LumenRatingProps } from './rating-components.js'
 export { resolveLumenRating } from './rating-recipes.js'
 export { mixLumenColors } from './recipes.js'
+export { LumenRewardReveal, type LumenRewardRevealProps } from './reward-reveal.js'
 export { useLumenSafeAreaInsets } from './safe-area.js'
 export { LumenSchedule, type LumenScheduleProps } from './schedule-components.js'
 export { type LumenScheduleDay, type LumenSchedulePlacement, lumenScheduleLayout } from './schedule-recipes.js'
@@ -498,6 +501,9 @@ export {
   type LumenSwipeCardAction,
   type LumenSwipeCardDirection,
   type LumenSwipeCardProps,
+  LumenSwipeCardStack,
+  type LumenSwipeCardStackItem,
+  type LumenSwipeCardStackProps,
   type LumenSwipeCardTone
 } from './swipe-card-components.js'
 export {

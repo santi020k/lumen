@@ -112,18 +112,33 @@ const resolveCommit = (reference, label) => {
 
 const candidateRevision = resolveCommit(candidateRef, 'publication candidate')
 
-const validateCandidateReference = referencedPath => {
-  assert.ok(!referencedPath.includes('\0'), `Referenced path must not contain NUL bytes: ${referencedPath}`)
+const validateCandidateReferences = references => {
+  if (references.length === 0) return
 
+  const requests = references.map(path => {
+    assert.ok(!path.includes('\0'), `Referenced path must not contain NUL bytes: ${path}`)
+
+    return `${candidateRevision}:${path}\0`
+  })
+
+  // Git replies in input order. Only a single NUL-terminated blob response per path is valid.
   const objectCheck = spawnSync('git', ['cat-file', '--batch-check=%(objecttype)', '--follow-symlinks', '-Z'], {
     cwd: repository,
     encoding: 'utf8',
-    input: `${candidateRevision}:${referencedPath}\0`
+    input: requests.join('')
   })
 
-  assert.equal(objectCheck.status, 0, `Referenced file does not exist: ${referencedPath}.`)
+  assert.equal(objectCheck.status, 0, 'Could not inspect candidate file references')
 
-  assert.equal(objectCheck.stdout, 'blob\0', `Referenced file does not exist: ${referencedPath}.`)
+  const responses = objectCheck.stdout.split('\0')
+
+  for (const [index, path] of references.entries()) {
+    assert.equal(responses[index], 'blob', `Referenced file does not exist: ${path}.`)
+  }
+
+  assert.equal(responses.length, references.length + 1, 'Unexpected number of Git object responses')
+
+  assert.equal(responses.at(-1), '', 'Unterminated Git object response')
 }
 
 const contract = JSON.parse(
@@ -142,7 +157,7 @@ if (major >= 6) {
 
   assert.deepEqual(failures, [], `${releaseLabel} contract validation failed:\n${failures.join('\n')}`)
 
-  for (const referencedPath of releaseContractReferences(contract)) validateCandidateReference(referencedPath)
+  validateCandidateReferences(releaseContractReferences(contract))
 }
 
 assert.match(

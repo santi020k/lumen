@@ -1,3 +1,4 @@
+import { lumenNativeLabel } from './NativeLabel'
 import { LumenThemeValues, lumenThemeValues } from '../theme/ThemeValues'
 import { LumenTypography } from '../tokens/Tokens.generated'
 import { LumenButton } from './LumenButton'
@@ -11,8 +12,8 @@ export struct LumenMenu {
   @Prop items: LumenMenuItem[] = []
   @Prop open: boolean = false
   @Prop isDisabled: boolean = false
-  @Prop expandedLabel: string = 'Expanded'
-  @Prop collapsedLabel: string = 'Collapsed'
+  @Prop expandedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_expanded'), 'Expanded')
+  @Prop collapsedLabel: string = lumenNativeLabel(this.getUIContext(), $r('app.string.lumen_collapsed'), 'Collapsed')
   onOpenChange: (open: boolean) => void = (_open: boolean) => {}
   onAction: (id: string) => void = (_id: string) => {}
   @State mounted: boolean = false

@@ -21,6 +21,7 @@ import { ArkUICalendarHeatmapExample } from './ArkUICalendarHeatmapExample'
 import { ArkUICardExample } from './ArkUICardExample'
 import { ArkUICarouselExample } from './ArkUICarouselExample'
 import { ArkUICascaderExample } from './ArkUICascaderExample'
+import { ArkUIChangeSummaryExample } from './ArkUIChangeSummaryExample'
 import { ArkUICheckboxExample } from './ArkUICheckboxExample'
 import { ArkUICheckboxCardExample } from './ArkUICheckboxCardExample'
 import { ArkUICheckboxGroupExample } from './ArkUICheckboxGroupExample'
@@ -45,6 +46,7 @@ import { ArkUIErrorStateExample } from './ArkUIErrorStateExample'
 import { ArkUIErrorSummaryExample } from './ArkUIErrorSummaryExample'
 import { ArkUIFieldGroupExample } from './ArkUIFieldGroupExample'
 import { ArkUIFieldSetExample } from './ArkUIFieldSetExample'
+import { ArkUIFloatingBadgeExample } from './ArkUIFloatingBadgeExample'
 import { ArkUIFormActionsExample } from './ArkUIFormActionsExample'
 import { ArkUIFormSectionExample } from './ArkUIFormSectionExample'
 import { ArkUIFunnelChartExample } from './ArkUIFunnelChartExample'
@@ -105,6 +107,7 @@ import { ArkUIStatExample } from './ArkUIStatExample'
 import { ArkUIStatusBarExample } from './ArkUIStatusBarExample'
 import { ArkUIStatusDotExample } from './ArkUIStatusDotExample'
 import { ArkUIStepperExample } from './ArkUIStepperExample'
+import { ArkUIStepsExample } from './ArkUIStepsExample'
 import { ArkUIStreamMessageExample } from './ArkUIStreamMessageExample'
 import { ArkUISurfaceExample } from './ArkUISurfaceExample'
 import { ArkUITableExample } from './ArkUITableExample'
@@ -153,6 +156,7 @@ export struct ArkUICatalog {
     { value: 'card', label: 'Card' },
     { value: 'carousel', label: 'Carousel' },
     { value: 'cascader', label: 'Cascader' },
+    { value: 'change-summary', label: 'ChangeSummary' },
     { value: 'checkbox', label: 'Checkbox' },
     { value: 'checkbox-card', label: 'CheckboxCard' },
     { value: 'checkbox-group', label: 'CheckboxGroup' },
@@ -177,6 +181,7 @@ export struct ArkUICatalog {
     { value: 'error-summary', label: 'ErrorSummary' },
     { value: 'field-group', label: 'FieldGroup' },
     { value: 'field-set', label: 'FieldSet' },
+    { value: 'floating-badge', label: 'FloatingBadge' },
     { value: 'form-actions', label: 'FormActions' },
     { value: 'form-section', label: 'FormSection' },
     { value: 'funnel-chart', label: 'FunnelChart' },
@@ -237,6 +242,7 @@ export struct ArkUICatalog {
     { value: 'status-bar', label: 'StatusBar' },
     { value: 'status-dot', label: 'StatusDot' },
     { value: 'stepper', label: 'Stepper' },
+    { value: 'steps', label: 'Steps' },
     { value: 'stream-message', label: 'StreamMessage' },
     { value: 'surface', label: 'Surface' },
     { value: 'table', label: 'Table' },
@@ -326,6 +332,9 @@ export struct ArkUICatalog {
       else if (this.selected === 'cascader') {
         ArkUICascaderExample()
       }
+      else if (this.selected === 'change-summary') {
+        ArkUIChangeSummaryExample()
+      }
       else if (this.selected === 'checkbox') {
         ArkUICheckboxExample()
       }
@@ -397,6 +406,9 @@ export struct ArkUICatalog {
       }
       else if (this.selected === 'field-set') {
         ArkUIFieldSetExample()
+      }
+      else if (this.selected === 'floating-badge') {
+        ArkUIFloatingBadgeExample()
       }
       else if (this.selected === 'form-actions') {
         ArkUIFormActionsExample()
@@ -577,6 +589,9 @@ export struct ArkUICatalog {
       }
       else if (this.selected === 'stepper') {
         ArkUIStepperExample()
+      }
+      else if (this.selected === 'steps') {
+        ArkUIStepsExample()
       }
       else if (this.selected === 'stream-message') {
         ArkUIStreamMessageExample()

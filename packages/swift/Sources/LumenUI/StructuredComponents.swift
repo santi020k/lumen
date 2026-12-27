@@ -575,6 +575,7 @@ public enum LumenBannerVariant: Sendable {
 }
 
 public struct LumenBanner<Actions: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.lumenTheme) private var theme
 
     private let actions: Actions
@@ -617,9 +618,15 @@ public struct LumenBanner<Actions: View>: View {
         // An even hairline on an opaque surface; the leading tone icon carries the status.
         let surface = LumenStatusSurface.resolve(theme: theme, role: variant.toneRole, depth: nil)
 
-        ViewThatFits(in: .horizontal) {
-            horizontalContent
-            verticalContent
+        Group {
+            if typeSize.isAccessibilitySize {
+                verticalContent
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    horizontalContent
+                    verticalContent
+                }
+            }
         }
         .padding(.horizontal, LumenSpacing.lg)
         .padding(.vertical, LumenSpacing.md)
@@ -638,6 +645,8 @@ public struct LumenBanner<Actions: View>: View {
 
             VStack(alignment: .leading, spacing: LumenSpacing.xs) {
                 Text(title)
+                    .accessibilityAddTraits(.isHeader)
+                    .fixedSize(horizontal: false, vertical: true)
                     .font(theme.font(.callout, weight: .semibold))
                     .foregroundStyle(theme.colors.ink)
 
@@ -907,6 +916,20 @@ extension LumenMetricTone {
 public struct LumenGauge: View {
     @Environment(\.lumenTheme) private var theme
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var size: LumenGaugeSize = .standard
+    private var loadingLabel: String?
+    private var animated = false
+
+    /// Supply a localized loading label to replace a pending value.
+    public func presentation(size: LumenGaugeSize, loadingLabel: String? = nil, animated: Bool = false) -> Self {
+        var copy = self
+        copy.size = size
+        copy.loadingLabel = loadingLabel
+        copy.animated = animated
+        return copy
+    }
+
     private let label: LocalizedStringKey
     private let progress: LumenProgressValue
     private let icon: LumenIconSource?
@@ -947,30 +970,38 @@ public struct LumenGauge: View {
     public var body: some View {
         VStack(spacing: LumenSpacing.md) {
             ZStack {
-                let arcs = lumenGaugeArcs(fraction: progress.fraction, segments: segments)
+                let arcs = lumenGaugeArcs(fraction: loadingLabel == nil ? progress.fraction : 0, segments: segments)
                 ForEach(Array(arcs.enumerated()), id: \.offset) { _, arc in
                     Circle()
                         .trim(from: arc.start, to: arc.end)
-                        .stroke(theme.colors.surfaceStrong, lineWidth: 10)
+                        .stroke(theme.colors.surfaceStrong, lineWidth: size.stroke)
                         .rotationEffect(.degrees(-90))
-                    if arc.filledEnd > arc.start {
+                    if arc.filledEnd > arc.start || animated {
                         Circle()
                             .trim(from: arc.start, to: arc.filledEnd)
-                            .stroke(accentColor, style: StrokeStyle(lineWidth: 10, lineCap: arcs.count == 1 ? .round : .butt))
+                            .stroke(accentColor, style: StrokeStyle(lineWidth: size.stroke, lineCap: arcs.count == 1 ? .round : .butt))
                             .rotationEffect(.degrees(-90))
                     }
                 }
 
-                VStack(spacing: LumenSpacing.xs) {
-                    if let icon {
-                        LumenIcon(icon, size: .md, color: accentColor)
+                if loadingLabel != nil {
+                    ProgressView().tint(accentColor)
+                } else {
+                    VStack(spacing: LumenSpacing.xs) {
+                        if let icon {
+                            LumenIcon(icon, size: .md, color: accentColor)
+                        }
+                        Text(valueLabel)
+                            .font(.headline.monospacedDigit())
+                            .foregroundStyle(theme.colors.ink)
                     }
-                    Text(valueLabel)
-                        .font(.headline.monospacedDigit())
-                        .foregroundStyle(theme.colors.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(size.stroke * 1.5)
                 }
             }
-            .frame(width: 108, height: 108)
+            .frame(width: size.diameter, height: size.diameter)
+            .animation(animated && !reduceMotion ? .easeOut(duration: LumenMotion.standardDuration) : nil, value: progress.fraction)
 
             Text(label)
                 .font(.caption.weight(.semibold))
@@ -978,7 +1009,7 @@ public struct LumenGauge: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
-        .accessibilityValue(Text(valueLabel))
+        .accessibilityValue(Text(verbatim: loadingLabel ?? valueLabel))
     }
 
     private var accentColor: Color {
@@ -1135,7 +1166,7 @@ private struct LumenSectionHelp: View {
 
     private var trigger: some View {
         LumenButton(intent: .quiet, size: .sm, action: { expanded.toggle() }) { label.text }
-            .accessibilityValue(Text(expanded ? "Expanded" : "Collapsed"))
+            .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
     }
 
     @ViewBuilder private var disclosure: some View {

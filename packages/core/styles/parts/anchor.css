@@ -9,7 +9,7 @@
 
 @layer lumen.components {
   .ui-anchor {
-    border-left: 2px solid var(--_ui-surface-line);
+    border-inline-start: 2px solid var(--_ui-surface-line);
   }
 }
 
@@ -35,8 +35,8 @@
     align-items: start;
     gap: 0.5rem;
     padding: 0.25rem 0.75rem;
-    margin-left: -2px;
-    border-left: 2px solid transparent;
+    margin-inline-start: -2px;
+    border-inline-start: 2px solid transparent;
     color: hsl(var(--ink-soft));
     text-decoration: none;
     font-size: var(--ui-text-body-sm);
@@ -46,6 +46,8 @@
 @layer lumen.components {
   .ui-anchor__content {
     display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
     gap: 0.125rem;
   }
 }
@@ -100,6 +102,16 @@
 }
 
 @layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-anchor a:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+      transition:
+        border-inline-start-color var(--ui-duration-fast) var(--ui-ease),
+        color var(--ui-duration-fast) var(--ui-ease);
+    }
+  }
+}
+
+@layer lumen.components {
   .ui-anchor a:hover {
     color: hsl(var(--ink));
   }
@@ -108,7 +120,7 @@
 @layer lumen.components {
   .ui-anchor a[data-active="true"] {
     color: hsl(var(--brand));
-    border-left-color: hsl(var(--brand));
+    border-inline-start-color: hsl(var(--brand));
     font-weight: 600;
   }
 }
@@ -116,7 +128,7 @@
 @layer lumen.components {
   .ui-anchor a[aria-current="location"] {
     color: hsl(var(--brand));
-    border-left-color: hsl(var(--brand));
+    border-inline-start-color: hsl(var(--brand));
     font-weight: 600;
   }
 }

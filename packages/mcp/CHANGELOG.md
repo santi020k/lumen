@@ -48,6 +48,8 @@
 
 - Keep web component batches smaller by shortening prop and hook descriptions and comparisons with other components. Use `lumen_get_component` for the full text.
 
+- Refresh the bundled native carousel and disclosure data with localized controls, slide positions and states.
+
 ## 7.0.0
 
 ### Major Changes

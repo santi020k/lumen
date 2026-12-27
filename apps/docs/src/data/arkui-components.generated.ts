@@ -50,13 +50,13 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "expandedLabel",
         "values": "string",
-        "defaultValue": "'Expanded'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "collapsedLabel",
         "values": "string",
-        "defaultValue": "'Collapsed'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -1178,37 +1178,37 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "previousLabel",
         "values": "string",
-        "defaultValue": "'Previous slide'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "nextLabel",
         "values": "string",
-        "defaultValue": "'Next slide'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "emptyLabel",
         "values": "string",
-        "defaultValue": "'No slides'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "invalidLabel",
         "values": "string",
-        "defaultValue": "'Slides require unique IDs and a valid selection'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "loadingLabel",
         "values": "string",
-        "defaultValue": "'Loading slides'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "errorLabel",
         "values": "string",
-        "defaultValue": "'Slides unavailable'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -1220,7 +1220,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "formatPosition",
         "values": "(slide: LumenCarouselSlide, index: number, count: number) => string",
-        "defaultValue": "(slide: LumenCarouselSlide, index: number, count: number) => `${slide.label}, ${index + 1} of ${count}`",
+        "defaultValue": "Localized slide position",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -1288,6 +1288,66 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "values": "(ids: string[]) => void",
         "defaultValue": "(_ids: string[]): void => {}",
         "description": "Host callback; application state and side effects stay in the caller."
+      }
+    ]
+  },
+  "change-summary": {
+    "exportName": "LumenChangeSummary",
+    "code": "import { LumenChangeSummary } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIChangeSummaryExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenChangeSummary({ label: 'Review delivery', summary: 'One change', items: [\n        { id: 'speed', label: 'Delivery', before: 'Standard', after: 'Express', changed: true },\n        { id: 'fee', label: 'Fee', before: 'Free', after: 'Free', changed: false }\n      ] })\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "items",
+        "values": "LumenChangeSummaryItem[]",
+        "defaultValue": "[]",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "label",
+        "values": "string",
+        "defaultValue": "'Changes'",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "summary",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "beforeLabel",
+        "values": "string",
+        "defaultValue": "lumenChangeSummaryDefaultLabels.beforeLabel",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "afterLabel",
+        "values": "string",
+        "defaultValue": "lumenChangeSummaryDefaultLabels.afterLabel",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "changedLabel",
+        "values": "string",
+        "defaultValue": "lumenChangeSummaryDefaultLabels.changedLabel",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "unchangedLabel",
+        "values": "string",
+        "defaultValue": "lumenChangeSummaryDefaultLabels.unchangedLabel",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "formatRow",
+        "values": "(item: LumenChangeSummaryItem, labels: LumenChangeSummaryLabels) => string",
+        "defaultValue": "lumenChangeSummaryRowLabel",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "content",
+        "values": "() => void",
+        "defaultValue": "this.emptyContent",
+        "description": "Native content builder preserving child controls and accessibility."
       }
     ]
   },
@@ -2144,13 +2204,13 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "expandedLabel",
         "values": "string",
-        "defaultValue": "'Expanded'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "collapsedLabel",
         "values": "string",
-        "defaultValue": "'Collapsed'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -2641,6 +2701,48 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "content",
         "values": "(field: LumenFieldSetItem) => void",
+        "defaultValue": "this.emptyContent",
+        "description": "Native content builder preserving child controls and accessibility."
+      }
+    ]
+  },
+  "floating-badge": {
+    "exportName": "LumenFloatingBadge",
+    "code": "import { LumenFloatingBadge, LumenIconButton, LumenIconName } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIFloatingBadgeExample {\n  @State unread: number = 104\n  build() {\n    Column({ space: 16 }) {\n      LumenFloatingBadge({ count: this.unread }) {\n        LumenIconButton({ name: LumenIconName.Inbox, label: this.unread > 0 ? `${this.unread} unread messages, mark all as read` : 'Simulate new messages', onPress: () => { this.unread = this.unread > 0 ? 0 : 104 } })\n      }\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "count",
+        "values": "number",
+        "defaultValue": "0",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "max",
+        "values": "number",
+        "defaultValue": "lumenFloatingBadgeDefaultMax",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "showZero",
+        "values": "boolean",
+        "defaultValue": "false",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "label",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "formatNumber",
+        "values": "(value: number) => string",
+        "defaultValue": "(value: number) => String(value)",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "content",
+        "values": "() => void",
         "defaultValue": "this.emptyContent",
         "description": "Native content builder preserving child controls and accessibility."
       }
@@ -3829,13 +3931,13 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "expandedLabel",
         "values": "string",
-        "defaultValue": "'Expanded'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "collapsedLabel",
         "values": "string",
-        "defaultValue": "'Collapsed'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -4669,19 +4771,19 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "closeLabel",
         "values": "string",
-        "defaultValue": "'Close'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "expandedLabel",
         "values": "string",
-        "defaultValue": "'Expanded'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "collapsedLabel",
         "values": "string",
-        "defaultValue": "'Collapsed'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -4838,7 +4940,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
   },
   "qr-code": {
     "exportName": "LumenQRCode",
-    "code": "import { LumenQRCode, LumenQRCodeCorrection } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIQRCodeExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenQRCode({value:'https://lumen.santi020k.com',label:'Open Lumen documentation',correction:LumenQRCodeCorrection.High,quietZone:4,qrSize:200})\n    }.width('100%')\n  }\n}\n",
+    "code": "import { LumenQRCode, LumenQRCodeCorrection, LumenQRCodeStyle } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIQRCodeExample {\n  private design(): LumenQRCodeStyle { const style = new LumenQRCodeStyle(); style.shape = 'fluid'; style.gradientColor = '#254795'; return style }\n  build() {\n    Column({ space: 16 }) {\n      LumenQRCode({value:'https://lumen.santi020k.com',label:'Open Lumen documentation',correction:LumenQRCodeCorrection.High,quietZone:4,qrSize:200,qrStyle:this.design()})\n    }.width('100%')\n  }\n}\n",
     "api": [
       {
         "name": "value",
@@ -4862,6 +4964,18 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "name": "quietZone",
         "values": "number",
         "defaultValue": "4",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "qrStyle",
+        "values": "LumenQRCodeStyle",
+        "defaultValue": "new LumenQRCodeStyle()",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "logo",
+        "values": "Resource | undefined",
+        "defaultValue": "undefined",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -5239,13 +5353,13 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "expandedLabel",
         "values": "string",
-        "defaultValue": "'Expanded'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "collapsedLabel",
         "values": "string",
-        "defaultValue": "'Collapsed'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -5581,19 +5695,19 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "expandedLabel",
         "values": "string",
-        "defaultValue": "'Expanded'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "collapsedLabel",
         "values": "string",
-        "defaultValue": "'Collapsed'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "closeLabel",
         "values": "string",
-        "defaultValue": "'Close'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
@@ -6123,6 +6237,54 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "values": "LumenStepLabels",
         "defaultValue": "new LumenStepLabels()",
         "description": "Localizable labels and value formatters."
+      }
+    ]
+  },
+  "steps": {
+    "exportName": "LumenSteps",
+    "code": "import { LumenSteps, LumenStepsLayout } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIStepsExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenSteps({ label: 'Publish a report', start: 2, layout: LumenStepsLayout.Rail, steps: [\n        { title: 'Check the preview', body: 'Review the title and figures.' },\n        { title: 'Share the report', body: 'Choose who can read it.' }\n      ] })\n    }.width('100%')\n  }\n}\n",
+    "api": [
+      {
+        "name": "steps",
+        "values": "LumenStepsItem[]",
+        "defaultValue": "[]",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "start",
+        "values": "number",
+        "defaultValue": "1",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "layout",
+        "values": "LumenStepsLayout",
+        "defaultValue": "LumenStepsLayout.List",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "label",
+        "values": "string",
+        "defaultValue": "''",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "formatTitle",
+        "values": "(stepNumber: number, title: string) => string",
+        "defaultValue": "lumenStepsTitleLabel",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "formatNumber",
+        "values": "(value: number) => string",
+        "defaultValue": "(value: number) => String(value)",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "renderBody",
+        "values": "(step: LumenStepsItem, index: number) => void",
+        "defaultValue": "this.emptyBody",
+        "description": "Native content builder preserving child controls and accessibility."
       }
     ]
   },
@@ -7003,13 +7165,13 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
       {
         "name": "expandedLabel",
         "values": "string",
-        "defaultValue": "'Expanded'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {
         "name": "collapsedLabel",
         "values": "string",
-        "defaultValue": "'Collapsed'",
+        "defaultValue": "Localized label",
         "description": "Native component input. See the usage example and package contract."
       },
       {

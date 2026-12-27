@@ -1,4 +1,4 @@
-import { type DotCompositionInput, readDotProject } from './dot-composition.js'
+import { type DotCompositionInput, dotProjectDuration, readDotProject } from './dot-composition.js'
 import { clampDot } from './dot-model.js'
 import { maxDotConfigLength, maxPictureDots } from './dot-picture.js'
 import { createDotRenderer, type DotInk } from './dot-renderer.js'
@@ -60,6 +60,7 @@ export const bindDotComposition = (root: HTMLElement) => {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)')
   const signature = root.dataset.slot === 'dot-signature'
   let project = settings(root)
+  let duration = dotProjectDuration(project)
   let render = createDotRenderer(project, previewLimit(root))
   let visible = false,
     clock = 0,
@@ -69,18 +70,20 @@ export const bindDotComposition = (root: HTMLElement) => {
   let touch: { x: number; y: number; age: number } | undefined
   let pen: number | undefined
   let path = project.scenes[0]?.pixels ?? ''
-  const reduced = () => isLumenWorkflowMotionReduced(root) || root.hasAttribute('data-paused')
+  const paused = () => root.hasAttribute('data-paused') && root.dataset.paused !== 'false'
+  const reduced = () => isLumenWorkflowMotionReduced(root) || paused()
+  // Match the clock the canvas displays: a pause keeps its frame, only reduced motion rests at zero.
   snapshots.set(root, () => {
     const position = Number(root.dataset.position)
     const manual = Number.isFinite(position)
-    const still = reduced()
+    const motionReduced = isLumenWorkflowMotionReduced(root)
     return {
       width: canvas.width,
       height: canvas.height,
       particles: render(
         canvas,
-        still && !manual ? 0 : clock,
-        still ? undefined : touch,
+        motionReduced && !manual ? 0 : clock,
+        motionReduced || paused() ? undefined : touch,
         'particles',
         manual ? clampDot(position) : undefined
       )
@@ -89,28 +92,37 @@ export const bindDotComposition = (root: HTMLElement) => {
   const tick = (now: number) => {
     frame = 0
     if (!visible || signal.aborted || document.hidden || root.hasAttribute('data-dot-suspended')) return
-    const still = reduced()
+    const motionReduced = isLumenWorkflowMotionReduced(root)
+    const still = motionReduced || paused()
+    const position = Number(root.dataset.position)
+    const manual = Number.isFinite(position)
     const elapsed = previous ? Math.min(0.1, (now - previous) / 1000) : 0
-    if (!still && !rest && elapsed > 0 && elapsed < 0.03) {
+    if (!still && !manual && !rest && elapsed > 0 && elapsed < 0.03) {
       frame = requestAnimationFrame(tick)
       return
     }
     previous = now
-    if (!still) clock += elapsed
+    if (manual) {
+      const progress = clampDot(position)
+      const backwards = project.playback === 'ping-pong' && clock % (2 * duration) > duration
+      if (project.playback === 'reverse') clock = duration * (1 - progress)
+      else clock = duration * (backwards ? 2 - progress : progress)
+    } else if (!still) clock += elapsed
+    const finished = project.playback === 'once' && clock >= duration
+    if (finished) clock = duration
+    if (still || manual) touch = undefined
     if (touch && touch.age >= 0) {
       touch.age += elapsed
       if (touch.age > 1.8) touch = undefined
     }
-    const position = Number(root.dataset.position)
-    const manual = Number.isFinite(position)
     const assembly = Number(root.dataset.assembly)
     render(
       canvas,
-      still && !manual ? 0 : clock,
+      motionReduced && !manual ? 0 : clock,
       still ? undefined : touch,
       false,
       manual ? clampDot(position) : undefined,
-      Number.isFinite(assembly) && (!still || !isLumenWorkflowMotionReduced(root)) ? clampDot(assembly) : 1
+      Number.isFinite(assembly) && !motionReduced ? clampDot(assembly) : 1
     )
     root.dataset.dots = 'live'
     const scene = project.scenes[0]
@@ -137,6 +149,7 @@ export const bindDotComposition = (root: HTMLElement) => {
     rest =
       still ||
       manual ||
+      (finished && (!touch || touch.age < 0)) ||
       Boolean(fixed && (!touch || touch.age < 0) && project.scenes.length === 1 && !project.layers.length)
     if (!rest) frame = requestAnimationFrame(tick)
   }
@@ -167,6 +180,9 @@ export const bindDotComposition = (root: HTMLElement) => {
   const observer = new MutationObserver(records => {
     if (records.some(record => record.attributeName === 'data-config')) {
       project = settings(root)
+      duration = dotProjectDuration(project)
+      touch = undefined
+      previous = 0
       if (signature) path = project.scenes[0]?.pixels ?? ''
       render = createDotRenderer(project, previewLimit(root))
       clock = 0
@@ -252,7 +268,8 @@ export const bindDotComposition = (root: HTMLElement) => {
   )
   root.addEventListener(
     'lostpointercapture',
-    () => {
+    event => {
+      if (!signature || pen === undefined || event.pointerId !== pen) return
       pen = undefined
       root.dispatchEvent(new CustomEvent('ui:signature-change', { bubbles: true, detail: { pixels: path } }))
     },

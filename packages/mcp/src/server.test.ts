@@ -734,6 +734,20 @@ describe('Lumen MCP protocol server', () => {
     })
   })
 
+  it('compares native catalogs over MCP', async () => {
+    await withClient(async client => {
+      const gaps = await client.callTool({
+        arguments: { detail: 'descriptions', missingOn: 'harmonyos', platform: 'react-native' },
+        name: 'lumen_list_native_components'
+      })
+
+      expect(gaps.isError).toBe(false)
+      expect(resultText(gaps)).toContain('(character-count)')
+      expect(resultText(gaps)).not.toContain('(floating-badge)')
+      expect(resultText(gaps)).not.toContain('(wearable-action)')
+    })
+  })
+
   it('serves the ArkUI pilot catalog for harmonyos over MCP', async () => {
     await withClient(async client => {
       const [list, button, wearableAction, diagnostics] = await Promise.all([
@@ -753,7 +767,7 @@ describe('Lumen MCP protocol server', () => {
       ])
 
       expect(list.isError).toBe(false)
-      expect(resultStructuredContent(list)).toMatchObject({ count: 129 })
+      expect(resultStructuredContent(list)).toMatchObject({ count: 132 })
       expect(resultText(list)).toContain('Text field (text-field)')
       expect(resultText(list)).toContain('Radio group (radio-group)')
       expect(resultText(list)).toContain('Icon button (icon-button)')
@@ -775,10 +789,10 @@ describe('Lumen MCP protocol server', () => {
 
       expect(diagnostics.isError).toBe(false)
       expect(resultStructuredContent(diagnostics)).toMatchObject({
-        nativeCoverage: { harmonyos: 129 },
+        nativeCoverage: { harmonyos: 132 },
         status: 'healthy'
       })
-      expect(resultText(diagnostics)).toContain('ArkUI (pilot): 129')
+      expect(resultText(diagnostics)).toContain('ArkUI (pilot): 132')
     })
   })
 

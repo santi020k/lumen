@@ -131,12 +131,14 @@ import {
 import {
   formatLumenPhoneNumber,
   getLoadedLumenPhoneEngine,
+  getLumenPhoneCaret,
   getLumenPhoneCountries,
   type LumenPhoneCountry,
   type LumenPhoneCountryOptions,
   type LumenPhoneEngine,
   type LumenPhoneNumber,
-  loadLumenPhoneEngine
+  loadLumenPhoneEngine,
+  resolveLumenPhoneBackspace
 } from '@santi020k/lumen-core/phone-loader'
 import {
   createLumenRevealController,
@@ -5149,7 +5151,25 @@ const MetadataPhoneInput = ({
   }
 
   const handleNumberChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    commitValue(resolver.resolveOffered(phoneValue.country, event.currentTarget.value))
+    const input = event.currentTarget
+    const native = event.nativeEvent
+    const edit =
+      'inputType' in native && native.inputType === 'deleteContentBackward'
+        ? resolveLumenPhoneBackspace(phoneValue.nationalNumber, input.value, input.selectionStart ?? input.value.length)
+        : null
+
+    const raw = edit?.value ?? input.value
+    const caret = edit?.caret ?? input.selectionStart ?? raw.length
+    const next = resolver.resolveOffered(phoneValue.country, raw)
+    commitValue(next)
+    if (caret < raw.length) {
+      const position = getLumenPhoneCaret(raw, caret, next.nationalNumber)
+      // React restores the controlled value after the input event.
+      queueMicrotask(() => {
+        if (numberRef.current === input && input.value === next.nationalNumber && input.type === 'tel')
+          input.setSelectionRange(position, position)
+      })
+    }
   }
 
   // Until the phone engine loads, a number can't be checked, so it isn't reported invalid.

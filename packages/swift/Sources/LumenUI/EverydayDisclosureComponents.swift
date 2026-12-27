@@ -120,7 +120,7 @@ public struct LumenAccordion<Content: View>: View {
             .opacity(item.isDisabled || !isEnabled ? 0.6 : 1)
             .accessibilityLabel(Text(verbatim: item.title))
             .accessibilityHint(Text(verbatim: item.description ?? ""))
-            .accessibilityValue(Text(open ? "Expanded" : "Collapsed"))
+            .accessibilityValue(open ? Text("Expanded") : Text("Collapsed"))
             // Clip only the moving body. The flush header's marker hangs outside the leading edge.
             VStack(alignment: .leading, spacing: 0) {
                 if open {
@@ -177,7 +177,7 @@ private struct LumenPopoverModifier<Panel: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .accessibilityValue(Text(isPresented ? "Expanded" : "Collapsed"))
+            .accessibilityValue(isPresented ? Text("Expanded") : Text("Collapsed"))
             .accessibilityFocused($anchorFocused)
             .popover(isPresented: $isPresented, attachmentAnchor: .point(point), arrowEdge: top ? .bottom : .top) {
                 LumenPopoverPanel(content: panel)

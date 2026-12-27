@@ -306,7 +306,7 @@ composition when needed. Toast can disable its own announcement for a host-owned
 
 ### ArkUI graduation
 
-The ArkUI pilot has source coverage for all 129 phone/tablet components, the shared icon
+The ArkUI pilot has source coverage for 132 phone and tablet components, the shared icon
 catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
 [native consumer harness](../apps/playground-arkui/README.md). The
 [6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the
@@ -356,19 +356,16 @@ Renderer-independent number localization is included in the
 
 ### Native components
 
-- **P2: Bring the QR code designs to the native adapters.** The web and Dioxus `QRCode` components
-  share module shapes, position markers, colors, gradients and a logo from
-  `packages/core/src/qr-code.ts`. React Native now uses the shared drawing model. SwiftUI, Compose and ArkUI still draw plain squares.
-  Port the drawing in its integer units, compare each port with the TypeScript output byte for byte,
-  and scan rendered samples on a device before documenting it.
+- **P2: Qualify styled QR codes on devices.** [Native QR designs](native-parity/qrcode.md)
+  now share web path fixtures. Scan the six shapes with custom markers, gradients and local
+  logos on physical Apple, Android and HarmonyOS devices at the smallest supported display sizes.
 
 Carried from the [native consumer backlog](archive/native-consumer-backlog-v4.md). Items marked
 Recipe need examples and interaction tests, not a new primitive.
 
-- **P2: Localize the Compose carousel labels.** `LumenCarouselLabels` keeps English defaults because a
-  plain data class can't read string resources. Give `LumenCarousel` localized defaults without
-  breaking the published constructor. Tooltip, TreeSelect, Cascader, Popover, Accordion, Workflow,
-  Chart and Content also hard-code "Expanded" and "Collapsed".
+- **P2: Localize Compose help topics.** `LumenHelpTopic` still defaults to English expansion
+  labels. Preserve explicit overrides when adding resource defaults to the plain data class.
+  [Carousel defaults](native-parity/carousel.md#localized-defaults) now use platform resources.
 
 #### Final native acceptance for 7.0.0
 

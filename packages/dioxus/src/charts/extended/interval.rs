@@ -1,5 +1,6 @@
 //! [`WaterfallChart`] and [`Histogram`]: bars that span intervals rather than categories.
 
+use crate::charts::frame::ChartDisclosure;
 use std::collections::HashSet;
 
 use dioxus::prelude::*;
@@ -765,8 +766,7 @@ fn interval_table(
     marks: &[MarkView],
 ) -> Element {
     rsx! {
-        details { class: "ui-chart__data",
-            summary { "{labels.view_data}" }
+        ChartDisclosure { label: labels.view_data.clone(),
             div { aria_label: "{labels.chart_data}", role: "group", tabindex: "0",
                 table {
                     thead {

@@ -46,9 +46,9 @@
   .ui-pill__count {
     flex: none;
     white-space: nowrap;
-    margin-left: 0.5rem;
-    padding-left: 0.5rem;
-    border-left: var(--ui-border-width, 1px) solid hsl(var(--line));
+    margin-inline-start: 0.5rem;
+    padding-inline-start: 0.5rem;
+    border-inline-start: var(--ui-border-width, 1px) solid hsl(var(--line));
     font-size: var(--ui-text-caption);
     line-height: 1;
     color: inherit;

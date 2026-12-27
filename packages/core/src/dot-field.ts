@@ -18,7 +18,7 @@ const trackPointer = (
   area: HTMLElement,
   origin: HTMLElement,
   onMove: (x: number, y: number) => void,
-  onClick: (x: number, y: number) => void
+  onClick: (x: number, y: number, triggered: boolean) => void
 ): (() => void) => {
   const abort = new AbortController()
   const { signal } = abort
@@ -48,15 +48,25 @@ const trackPointer = (
   area.addEventListener(
     'click',
     event => {
+      const trigger = event.target instanceof Element ? event.target.closest('[data-ui-dot-ripple]') : null
+
+      if (trigger && area.contains(trigger)) {
+        const box = trigger.getBoundingClientRect()
+
+        onClick(...from(box.left + box.width / 2, box.top + box.height / 2), true)
+
+        return
+      }
+
       if (event.detail > 0 || !(event.target instanceof Element)) {
-        onClick(...from(event.clientX, event.clientY))
+        onClick(...from(event.clientX, event.clientY), false)
 
         return
       }
 
       const bounds = event.target.getBoundingClientRect()
 
-      onClick(...from(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2))
+      onClick(...from(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2), false)
     },
     { signal }
   )
@@ -113,7 +123,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
       markDots(root, 'live')
 
-      if ('project' in field) field.project(elapsed * rate, time, still)
+      if ('project' in field) field.project(elapsed * rate, time, still, detail)
 
       const { dots, gap } = field
       const tone = color('ui-dot-tone')
@@ -186,7 +196,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
       const density = normalizeLumenDotDensity(root.dataset.density)
       const pattern = normalizeLumenDotFieldPattern(root.dataset.pattern)
 
-      const previous = 'project' in field && field.pattern !== pattern ? field.dots : []
+      const previous = 'project' in field && field.pattern !== pattern ? field.transitionDots() : []
 
       field =
         pattern === 'lattice'
@@ -212,8 +222,8 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
         layer.wake()
       },
-      (x, y) => {
-        if (!isOn('interactive')) return
+      (x, y, triggered) => {
+        if (!triggered && !isOn('interactive')) return
 
         ripples = [...ripples.slice(1 - dotFieldMotion.rippleLimit), { age: 0, x, y }]
 

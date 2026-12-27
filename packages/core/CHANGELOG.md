@@ -102,6 +102,8 @@
 
 ### Patch Changes
 
+- Ignore stale field errors after edits, keep voice notes when a reset is cancelled, and stop drawing completed one-shot animations. Preserve network lines in SVG exports and limit signature events to the drawing pointer.
+
 - Let React Native bundlers resolve the shared dot model when Metro processes an import as a require.
 
 - Remove the bottom margin under the last block of a `Callout` inside `Prose` and `Typography`, so its padding is even in every stylesheet order.
@@ -149,6 +151,8 @@
 - Return focus to the `DotVeil` button when the focused content closes. Dot animations now follow changes to a parent’s motion setting and stay stopped after cleanup. `DotWave` follows right-to-left controls, cancels obsolete downloads and reuses the waveform when labels, duration or tone change.
 
 - Share one calendar, list box and rich text editor implementation across Astro, Elements and React through the new `@santi020k/lumen-core/calendar` and `@santi020k/lumen-core/list-box` entry points and new helpers in `@santi020k/lumen-core/rich-text`. Astro's `DeviceFrame` no longer loads its styles twice, which removes about 19 KB of minified CSS from pages that use it.
+
+- Let Backspace delete digits across phone formatting with the new `resolveLumenPhoneBackspace` helper from `/phone` and `/phone-loader`. `createLumenStaticSearchProvider` reuses one index download as you type.
 
 ## 7.0.0
 

@@ -642,6 +642,12 @@
             "state": "translated",
             "value": "Country code"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de país"
+          }
         }
       }
     },
@@ -868,6 +874,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a complete phone number."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa un número de teléfono completo."
           }
         }
       }
@@ -1228,6 +1240,12 @@
             "state": "translated",
             "value": "Invalid carousel selection"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selección del carrusel no válida"
+          }
         }
       }
     },
@@ -1422,6 +1440,12 @@
             "state": "translated",
             "value": "Loading slides"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando diapositivas"
+          }
         }
       }
     },
@@ -1597,6 +1621,23 @@
         }
       }
     },
+    "Modified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modified"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificado"
+          }
+        }
+      }
+    },
     "Mon": {
       "extractionState": "manual",
       "localizations": {
@@ -1604,6 +1645,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mon"
+          }
+        }
+      }
+    },
+    "More actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más acciones"
           }
         }
       }
@@ -1731,6 +1789,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next slide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diapositiva siguiente"
           }
         }
       }
@@ -1913,6 +1977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No slides"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay diapositivas"
           }
         }
       }
@@ -2118,6 +2188,12 @@
             "state": "translated",
             "value": "Phone number"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de teléfono"
+          }
         }
       }
     },
@@ -2211,6 +2287,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Previous slide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diapositiva anterior"
           }
         }
       }
@@ -2334,6 +2416,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Required"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
           }
         }
       }
@@ -2480,6 +2579,12 @@
             "state": "translated",
             "value": "Search countries"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar países"
+          }
         }
       }
     },
@@ -2568,6 +2673,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select country"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar país"
           }
         }
       }
@@ -3004,6 +3115,23 @@
         }
       }
     },
+    "Toggle zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle zoom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternar zoom"
+          }
+        }
+      }
+    },
     "Toolbar": {
       "extractionState": "manual",
       "localizations": {
@@ -3127,6 +3255,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unable to load slides"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar las diapositivas"
           }
         }
       }
@@ -3358,6 +3492,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zoom out"
+          }
+        }
+      }
+    },
+    "slide {index} of {count}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "slide {index} of {count}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diapositiva {index} de {count}"
           }
         }
       }

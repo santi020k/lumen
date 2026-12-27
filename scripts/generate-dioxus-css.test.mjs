@@ -236,6 +236,8 @@ test('the bundled stylesheet is self-contained and carries the button resets', a
     assert.ok(css.includes(`.ui-form[data-ui-dioxus-native][data-ui-label-placement="${placement}"]`))
   }
   assert.ok(css.includes('button[data-ui-dioxus-native]:focus'))
+  assert.ok(css.includes('.ui-chart[data-ui-dioxus-native]'))
+  assert.ok(css.includes('.ui-tabs[data-ui-dioxus-native]'))
   assert.ok(css.includes('.ui-tabs [role="tablist"][data-ui-dioxus-native]'))
 })
 

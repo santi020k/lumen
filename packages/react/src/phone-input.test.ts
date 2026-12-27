@@ -483,3 +483,46 @@ test('countryOptions keeps the selected country when locking an external form', 
   })
   expect([...new FormData(form).entries()]).toEqual([])
 })
+
+test('clears a US area code with three Backspaces', async () => {
+  const { input } = await mount({ defaultCountryValue: 'US' })
+  await flagSettled('US')
+
+  const edit = async (value: string, inputType: string) => {
+    await act(async () => {
+      // Simulate a browser edit without updating React's value tracker first.
+      Reflect.set(HTMLInputElement.prototype, 'value', value, input)
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType }))
+      await Promise.resolve()
+    })
+  }
+
+  for (const digit of '213') await edit(input.value + digit, 'insertText')
+  expect(input.value).toBe('(213)')
+  for (const expected of ['21', '2', '']) {
+    await edit(input.value.slice(0, -1), 'deleteContentBackward')
+    expect(input.value).toBe(expected)
+  }
+})
+
+test('keeps consecutive Backspaces beside the edited area code', async () => {
+  const { input } = await mount({ defaultCountryValue: 'US', defaultValue: '2135550123' })
+  await flagSettled('US')
+  input.focus()
+  input.setSelectionRange(5, 5)
+  for (const digits of ['215550123', '25550123']) {
+    await act(async () => {
+      const caret = input.selectionStart ?? 0
+      Reflect.set(
+        HTMLInputElement.prototype,
+        'value',
+        input.value.slice(0, caret - 1) + input.value.slice(caret),
+        input
+      )
+      input.setSelectionRange(caret - 1, caret - 1)
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }))
+      await Promise.resolve()
+    })
+    expect(input.value.replaceAll(/\D/gu, '')).toBe(digits)
+  }
+})

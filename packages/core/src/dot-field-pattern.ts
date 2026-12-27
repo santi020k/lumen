@@ -1,3 +1,4 @@
+import { dotDetailWeight } from './dot-clock.js'
 import { clampDot, type DotFieldDot, type DotRect, distanceToDotRects, easeDot, rampDot } from './dot-model.js'
 import type { LumenDotDensity, LumenDotFieldPattern } from './dot-options.js'
 
@@ -110,9 +111,26 @@ export const layoutDotPattern = (
     }
   }
 
+  // The quiet ramp is fully opaque beyond 64px. Avoid distance checks outside its bounds.
+  let left = Number.POSITIVE_INFINITY
+  let right = Number.NEGATIVE_INFINITY
+  let top = Number.POSITIVE_INFINITY
+  let bottom = Number.NEGATIVE_INFINITY
+  for (const rect of quiet) {
+    left = Math.min(left, rect.left - 64)
+    right = Math.max(right, rect.right + 64)
+    top = Math.min(top, rect.top - 64)
+    bottom = Math.max(bottom, rect.bottom + 64)
+  }
+
+  const first = quiet[0]
   let progress = previous.length > 0 ? 0 : 1
 
-  const project = (elapsed: number, time: number, still: boolean): void => {
+  let lastTime = 0
+  let partial = false
+  const project = (elapsed: number, time: number, still: boolean, detail = 1): void => {
+    lastTime = time
+    partial = !still && detail < 1
     progress = still ? 1 : Math.min(1, progress + elapsed / 0.72)
 
     const mix = easeDot(progress)
@@ -126,7 +144,9 @@ export const layoutDotPattern = (
     const sinZ = Math.sin(spin)
     const cosZ = Math.cos(spin)
 
+    let index = 0
     for (const dot of dots) {
+      if (partial && !dotDetailWeight(detail, index++)) continue
       const { x, y, z } = dot.point
       const horizontal = x * cosY + z * sinY
       const depth = z * cosY - x * sinY
@@ -137,7 +157,12 @@ export const layoutDotPattern = (
       dot.x = dot.fromX + (screenX - dot.fromX) * mix
       dot.y = dot.fromY + (screenY - dot.fromY) * mix
       dot.depth = clampDot(0.5 + 0.57 * (depth * cosX + y * sinX))
-      dot.presence = quiet.length ? rampDot(16, 64, distanceToDotRects(quiet, dot.x, dot.y)) : 1
+      dot.presence = 1
+      if (first && dot.x > left && dot.x < right && dot.y > top && dot.y < bottom) {
+        // On a narrow screen the content can cover most of the pattern.
+        const inside = dot.x >= first.left && dot.x <= first.right && dot.y >= first.top && dot.y <= first.bottom
+        dot.presence = inside ? 0 : rampDot(16, 64, distanceToDotRects(quiet, dot.x, dot.y))
+      }
 
       if (wave) {
         dot.presence *= rampDot(0, width * 0.14, Math.min(dot.x, width - dot.x))
@@ -151,5 +176,11 @@ export const layoutDotPattern = (
     }
   }
 
-  return { dots, gap, pattern, project }
+  // A change of density can map a visible particle to a previously hidden sample.
+  const transitionDots = () => {
+    if (partial) project(0, lastTime, false)
+    return dots
+  }
+
+  return { dots, gap, pattern, project, transitionDots }
 }

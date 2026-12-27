@@ -1,5 +1,6 @@
 //! `Badge`, like Lumen's web and Dioxus `Badge`.
 
+use gpui_kit::base::LogicalStyledExt as _;
 use gpui_kit::component::{ActiveTheme as _, Theme, h_flex};
 use gpui_kit::{
     App, Hsla, IntoElement, ParentElement as _, RenderOnce, SharedString, Styled as _, Window, div,
@@ -102,7 +103,9 @@ impl Badge {
 impl RenderOnce for Badge {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let (background, border, color) = self.variant.colors(cx.theme());
+        // The status dot leads the label in the reading direction.
         h_flex()
+            .flex_row_dir(cx)
             .flex_none()
             .gap(px(5.))
             .h(px(20.))

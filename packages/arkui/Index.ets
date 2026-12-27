@@ -193,6 +193,7 @@ export { LumenBreadcrumb } from './src/main/ets/components/LumenBreadcrumb'
 export { LumenTable } from './src/main/ets/components/LumenTable'
 export { LumenDataTable } from './src/main/ets/components/LumenDataTable'
 export { LumenTree } from './src/main/ets/components/LumenTree'
+export { LumenQRCodeStyle } from './src/main/ets/components/QRCodeDrawing'
 export { LumenQRCode } from './src/main/ets/components/LumenQRCode'
 export { LumenCascader } from './src/main/ets/components/LumenCascader'
 export { LumenCalendar } from './src/main/ets/components/LumenCalendar'
@@ -265,6 +266,28 @@ export { LumenTagGroup } from './src/main/ets/components/LumenTagGroup'
 export { LumenDescriptions } from './src/main/ets/components/LumenDescriptions'
 export { LumenStatusDot } from './src/main/ets/components/LumenStatusDot'
 export { LumenTimer } from './src/main/ets/components/LumenTimer'
+export { LumenSteps } from './src/main/ets/components/LumenSteps'
+export { LumenChangeSummary } from './src/main/ets/components/LumenChangeSummary'
+export { LumenFloatingBadge } from './src/main/ets/components/LumenFloatingBadge'
+export {
+  LumenStepsItem,
+  LumenStepsLayout,
+  LumenStepsRow,
+  LumenChangeSummaryItem,
+  LumenChangeSummaryLabels,
+  LumenChangeSummaryRow,
+  lumenStepsMaxStart,
+  lumenFloatingBadgeDefaultMax,
+  lumenChangeSummaryDefaultLabels,
+  lumenStepsStart,
+  lumenStepsTitleLabel,
+  lumenStepsRows,
+  lumenStepsHasBody,
+  lumenChangeSummaryRowLabel,
+  lumenChangeSummaryRows,
+  lumenFloatingBadgeText,
+  lumenFloatingBadgeAccessibilityLevel
+} from './src/main/ets/components/DisplayModels'
 export { LumenAccordionItem, LumenAccordionType, LumenAccordionVariant, LumenAccordionIcon } from './src/main/ets/components/Accordion'
 export { LumenCalendarMove } from './src/main/ets/components/Calendar'
 export { LumenChartLegend } from './src/main/ets/components/Charts'

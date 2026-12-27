@@ -1156,6 +1156,8 @@ for moving text. Wrap a preview in `lumen-dot-reveal` or `lumen-dot-dissolve`. G
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
 For a layered canvas or particle sequence, pass a JSON `config` to `lumen-dot-scene` or `lumen-dot-sequence`.
+Use `paused` to freeze the frame or set `position` from 0 to 1 to scrub scenes and layers together.
+Remove `position` to resume playback from that point.
 The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
 covers geometry, audio levels, signatures, gestures, timelines and keyframes.
 Set `data-composition` with `data-config` on `lumen-dot-text` or `lumen-dot-morph` to draw sampled lettering or
@@ -2327,3 +2329,27 @@ existing image instead.
 Place `<lumen-banner sticky aria-label="Archive">Archived version</lumen-banner>` before
 `<lumen-site-header sticky>`. With the catalog registered, sticky notices reserve their
 combined height in `--ui-banner-height`. Removing `sticky` returns a notice to normal flow.
+
+## Motion scenes
+
+Install `@santi020k/lumen-core` for the standalone stylesheet. Call the scene registrar with
+no arguments for the full collection, or list just the scenes used on the page.
+
+```ts
+import '@santi020k/lumen-core/styles/scenes.css'
+import { defineLumenScenes } from '@santi020k/lumen-elements/scenes'
+
+defineLumenScenes(['ScrollScene', 'ScrollShrink'])
+```
+
+```html
+<lumen-scroll-scene data-sticky data-duration="200vh">
+  <lumen-scroll-shrink data-to="0.65">Selected work</lumen-scroll-shrink>
+</lumen-scroll-scene>
+```
+
+Use `lumenSceneTags` for the tag map and kebab-case data attributes for
+[scene options](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md#motion-scenes).
+Wrap horizontal panels in one focusable div. Make the last preview child inert and hidden
+from assistive technology. For a mosaic use one div per column with two identical groups of
+images inside, marking the second group `aria-hidden="true"`. Keep introductions and guidelines inert.

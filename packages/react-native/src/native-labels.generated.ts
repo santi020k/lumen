@@ -16,6 +16,34 @@ export const nativeLabels = {
     "en": "Cancel",
     "es": "Cancelar"
   },
+  "carousel_empty": {
+    "en": "No slides",
+    "es": "No hay diapositivas"
+  },
+  "carousel_error": {
+    "en": "Unable to load slides",
+    "es": "No se pudieron cargar las diapositivas"
+  },
+  "carousel_invalid": {
+    "en": "Invalid carousel selection",
+    "es": "Selección del carrusel no válida"
+  },
+  "carousel_loading": {
+    "en": "Loading slides",
+    "es": "Cargando diapositivas"
+  },
+  "carousel_next": {
+    "en": "Next slide",
+    "es": "Diapositiva siguiente"
+  },
+  "carousel_position": {
+    "en": "slide {index} of {count}",
+    "es": "diapositiva {index} de {count}"
+  },
+  "carousel_previous": {
+    "en": "Previous slide",
+    "es": "Diapositiva anterior"
+  },
   "clear_search": {
     "en": "Clear search",
     "es": "Borrar búsqueda"
@@ -96,6 +124,14 @@ export const nativeLabels = {
     "en": "Message actions",
     "es": "Acciones del mensaje"
   },
+  "modified": {
+    "en": "Modified",
+    "es": "Modificado"
+  },
+  "more_actions": {
+    "en": "More actions",
+    "es": "Más acciones"
+  },
   "next": {
     "en": "Next",
     "es": "Siguiente"
@@ -107,6 +143,26 @@ export const nativeLabels = {
   "no_tour_steps": {
     "en": "No tour steps",
     "es": "El recorrido no tiene pasos"
+  },
+  "phone_country_code": {
+    "en": "Country code",
+    "es": "Código de país"
+  },
+  "phone_invalid": {
+    "en": "Enter a complete phone number.",
+    "es": "Ingresa un número de teléfono completo."
+  },
+  "phone_number": {
+    "en": "Phone number",
+    "es": "Número de teléfono"
+  },
+  "phone_search": {
+    "en": "Search countries",
+    "es": "Buscar países"
+  },
+  "phone_select": {
+    "en": "Select country",
+    "es": "Seleccionar país"
   },
   "previous": {
     "en": "Previous",
@@ -127,6 +183,10 @@ export const nativeLabels = {
   "remove": {
     "en": "Remove",
     "es": "Eliminar"
+  },
+  "reset": {
+    "en": "Reset",
+    "es": "Restablecer"
   },
   "retry": {
     "en": "Retry",
@@ -175,6 +235,10 @@ export const nativeLabels = {
   "today": {
     "en": "Today",
     "es": "Hoy"
+  },
+  "toggle_zoom": {
+    "en": "Toggle zoom",
+    "es": "Alternar zoom"
   },
   "tour_step_unavailable": {
     "en": "Tour step unavailable",

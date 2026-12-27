@@ -1,7 +1,9 @@
 import {
+  getLumenPhoneCaret,
   getLumenPhoneCountry,
   type LumenPhoneCountryOptions,
   type LumenPhoneNumber,
+  resolveLumenPhoneBackspace,
   resolveLumenPhoneNumber
 } from '@santi020k/lumen-core/phone'
 import { getLoadedLumenPhoneFlagSource, loadLumenPhoneFlagSource } from '@santi020k/lumen-core/phone-flags'
@@ -172,12 +174,18 @@ export const initPhoneInputControllers = (scope: ParentNode): void => {
       .split(' ')
       .filter(id => id && id !== errorId)
 
+    let committedValue = numberInput.value
+
     const commit = (): void => {
       const phoneNumber = resolvePhoneInput(countrySelect, numberInput, getPhoneOptions(root))
+
+      committedValue = numberInput.value
 
       if (!phoneNumber) return
 
       numberInput.value = phoneNumber.nationalNumber
+
+      committedValue = phoneNumber.nationalNumber
 
       countrySelect.value = phoneNumber.country.regionCode
 
@@ -199,7 +207,28 @@ export const initPhoneInputControllers = (scope: ParentNode): void => {
 
     countrySelect.addEventListener('change', commit)
 
-    numberInput.addEventListener('input', commit)
+    numberInput.addEventListener('input', event => {
+      let value = numberInput.value
+      let caret = numberInput.selectionStart ?? value.length
+
+      if ('inputType' in event && event.inputType === 'deleteContentBackward') {
+        const edit = resolveLumenPhoneBackspace(committedValue, value, caret)
+
+        if (edit) {
+          caret = edit.caret
+          value = edit.value
+          numberInput.value = value
+        }
+      }
+
+      commit()
+
+      if (caret < value.length) {
+        const position = getLumenPhoneCaret(value, caret, numberInput.value)
+
+        numberInput.setSelectionRange(position, position)
+      }
+    })
 
     phoneCommits.set(numberInput, commit)
 

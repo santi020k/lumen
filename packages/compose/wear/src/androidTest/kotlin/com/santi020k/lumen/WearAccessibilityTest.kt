@@ -21,6 +21,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -104,6 +105,14 @@ class WearAccessibilityTest {
         composeRule.runOnIdle {
             assertEquals(0, callbackCount)
         }
+    }
+
+    @Test
+    fun progressRingKeepsAVisibleDiameterWithoutCenterContent() {
+        composeRule.setContent { LumenWearTheme { LumenWearProgressRing(value = 0.5f) {} } }
+        composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+            .assertWidthIsEqualTo(48.dp)
+            .assertHeightIsEqualTo(48.dp)
     }
 
     @Test

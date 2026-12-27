@@ -31,7 +31,7 @@
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and all 129 phone/tablet components with the same
+foundations generated from Lumen's canonical design tokens and 132 phone and tablet components with the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
 ## Validate and submit a form
@@ -83,7 +83,7 @@ Montserrat, and Geist are bundled and registered by `LumenTheme`. Source coverag
 stable support: native compilation and phone rendering/accessibility are separate gates.
 
 The [native ArkUI playground](../../apps/playground-arkui/README.md) builds the HAR and a consuming
-application with SDK 24 and API 12 compatibility. Its 129 canonical examples also supply the
+application with SDK 24 and API 12 compatibility. Its 132 canonical examples also supply the
 HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
 artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
 refused it because that capability is available only in the Chinese mainland. No phone runtime
@@ -288,6 +288,9 @@ build() {
 | `LumenTabs`              | Controlled tab selection with a named tab list and active native content panel                                                     |
 | `LumenChip`              | Compact display, selection, and removal with semantic states and a 24-unit minimum remove target                                   |
 | `LumenButtonGroup`       | Horizontal or vertical layout for a small set of related actions                                                                   |
+| `LumenFloatingBadge`     | Capped count over a custom anchor, hidden at zero by default                                                                       |
+| `LumenSteps`             | Ordered instructions with optional rail, custom starting number and body builder                                                   |
+| `LumenChangeSummary`     | Host-reported changes with localized before and after values                                                                       |
 | `LumenBadge`             | Neutral and semantic status tones                                                                                                  |
 | `LumenDivider`           | One-unit semantic separator                                                                                                        |
 | `LumenSpinner`           | Brand-default indeterminate activity with an optional semantic tint                                                                |
@@ -355,7 +358,7 @@ build() {
 | `LumenTable`             | Stable host-formatted rows and columns in record or horizontal column layouts                                                      |
 | `LumenDataTable`         | Controlled sorting and selection; manual server order or explicit stable client sorting                                            |
 | `LumenTree`              | Controlled expansion and selection over a validated flat graph with stable sibling order and inherited disabled state              |
-| `LumenQRCode`            | Offline UTF-8 QR encoding with correction levels, module quiet zones and safe capacity errors                                      |
+| `LumenQRCode`            | Offline QR with shapes, gradients and marker colors via `qrStyle: LumenQRCodeStyle` and a local `logo`                             |
 | `LumenCascader`          | Controlled leaf path selection with native branch drill-down over validated stable tree identities                                 |
 | `LumenCalendar`          | Controlled Gregorian visible month and selected civil date, bounded navigation and event indicators                                |
 | `LumenAgenda`            | Controlled civil-day agenda groups with chronological timed and all-day events and host event callbacks                            |
@@ -411,6 +414,21 @@ inactive switch tracks use `inkMuted`, keeping enabled controls visible in both 
 inactive switch thumb uses `surface`, which keeps at least 3:1 contrast on that track in every
 packaged theme.
 Replacement palettes still need application-level contrast verification.
+
+### Counts, instructions and review
+
+- Wrap an icon button or avatar in `LumenFloatingBadge`. Put the full count in the anchor's
+  accessible name. The pill is decorative unless it has its own `label`. Zero hides by default,
+  and counts above `max` display a plus sign. Use `lumenFloatingBadgeText` for the same behavior
+  outside the component.
+- Use `LumenSteps` for instructions and `LumenStepper` for workflow progress. Set `start` to
+  continue numbering and `layout: LumenStepsLayout.Rail` to connect markers. Use `formatNumber`
+  for visible digits and `formatTitle` for spoken titles. `renderBody` adds custom content below
+  the optional body text.
+- Pass `LumenChangeSummary` a heading and ordered items with `id`, `label`, `before`, `after` and
+  `changed`. The host decides which rows changed. Repeated IDs retain every entry. Localize
+  `beforeLabel`, `afterLabel`, `changedLabel` and `unchangedLabel`. Use `formatRow` to customize
+  the spoken sentence.
 
 ### Icons and icon actions
 
