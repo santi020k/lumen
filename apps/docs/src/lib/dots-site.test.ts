@@ -3,6 +3,7 @@ import { dotsSiteLinks } from './dots-site.js'
 
 test('Lumen works on its own until the Dots site is deployed', () => {
   const links = dotsSiteLinks(' ')
+  expect(links.dotsDocs).toBe('https://dots.santi020k.com/docs')
   expect(links.dotsOrigin).toBeUndefined()
   expect(links.studioHref()).toBe('/dots')
   expect(links.studioHref('#mode=text')).toBe('/dots?mode=text')
@@ -11,6 +12,7 @@ test('Lumen works on its own until the Dots site is deployed', () => {
 
 test('a Dots origin switches navigation and public presets together', () => {
   const links = dotsSiteLinks('https://dots.example/')
+  expect(links.dotsDocs).toBe('https://dots.example/docs')
   expect(links.studioHref()).toBe('https://dots.example/studio')
   expect(links.studioHref('#mode=text&word=Two+words')).toBe('https://dots.example/studio?mode=text&word=Two+words')
   expect(links.universeHref).toBe('https://dots.example/explore#universe')

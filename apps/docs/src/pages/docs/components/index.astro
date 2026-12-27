@@ -28,7 +28,7 @@ import { componentCategories, componentCollections, componentDocs } from '../../
 import { lumen7 } from '../../../data/release-state'
 import { primaryPageMetadata } from '../../../data/site-metadata'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
-import { studioHref, universeHref } from '../../../lib/dots-site'
+import { dotsDocs, studioHref, universeHref } from '../../../lib/dots-site'
 import { toSlug } from '../../../lib/routes'
 
 const componentThumbnails = new Set<string>(componentThumbnailSlugs)
@@ -87,6 +87,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
   <div class="components-page">
     <header class="components-hero docs-start">
       <h1><DotPageTransition class="route-word route-word--catalog" text="Components" data-route-word /></h1>
+      <Link href={`${dotsDocs}/components`}>Dots component guides</Link>
       <Link href={universeHref}>Explore the universe <Icon decorative name="arrow-up-right" size="sm" /></Link>
     </header>
 

@@ -18,7 +18,7 @@ describe('Dots component routes', () => {
   it('serves every Dot component at its catalog path, once', () => {
     expect(routes.map(route => route.pattern)).toEqual(dotsCatalog.map(entry => entry.dotsPath))
     expect(new Set(routes.map(route => route.pattern)).size).toBe(routes.length)
-    expect(routes.every(route => route.pattern.startsWith('/components/'))).toBe(true)
+    expect(routes.every(route => route.pattern.startsWith('/docs/components/'))).toBe(true)
   })
 
   it('renders each page from the guide component with the name as its only prop', () => {
@@ -54,12 +54,12 @@ describe('Dots component routes', () => {
     if (!route) throw new Error('Missing DotField guide')
     const page = renderExampleRoute(
       route,
-      '/repo/apps/dots/.astro/dots-routes/components/dot-field.astro',
+      '/repo/apps/dots/.astro/dots-routes/docs/components/dot-field.astro',
       '/repo/apps/dots/src',
       '/repo/apps/docs/src/examples'
     )
-    expect(page).toContain('import Page from "../../../src/components/ComponentGuide.astro"')
-    expect(page).toContain('import Example0 from "../../../../docs/src/examples/DotField.astro"')
-    expect(page).toContain('import Example1 from "../../../../docs/src/examples/DotFieldKnot.astro"')
+    expect(page).toContain('import Page from "../../../../src/components/ComponentGuide.astro"')
+    expect(page).toContain('import Example0 from "../../../../../docs/src/examples/DotField.astro"')
+    expect(page).toContain('import Example1 from "../../../../../docs/src/examples/DotFieldKnot.astro"')
   })
 })

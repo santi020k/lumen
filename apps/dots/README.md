@@ -10,24 +10,30 @@ From the workspace root, run `pnpm --dir apps/dots dev` and open
 [the local site](http://127.0.0.1:4527). Astro serves the workspace sources directly.
 The static site builds into `apps/dots/dist` with `pnpm --filter @santi020k/lumen-dots-site build`.
 
-| Page                                           | Source                                                                         |
-| ---------------------------------------------- | ------------------------------------------------------------------------------ |
-| [Studio](src/pages/studio.astro)               | The shared [editor](../docs/src/components/DotStudio.astro) and project format |
-| [Explore](src/pages/explore.astro)             | Presets, artwork, the component map and interactive effects                    |
-| [Components](src/pages/components/index.astro) | Registry entries and the same live examples and snippets as Lumen              |
-| [Recipes](src/pages/recipes.astro)             | Editable projects with instructions                                            |
-| [Getting started](src/pages/docs.astro)        | The standalone module, a local share preview and platform links                |
+| Page                                                | Source                                                                         |
+| --------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [Studio](src/pages/studio.astro)                    | The shared [editor](../docs/src/components/DotStudio.astro) and project format |
+| [Explore](src/pages/explore.astro)                  | Presets, artwork, the component map and interactive effects                    |
+| [Components](src/pages/docs/components/index.astro) | Registry entries and the same live examples and snippets as Lumen              |
+| [Recipes](src/pages/docs/recipes.astro)             | Editable projects with instructions                                            |
+| [Getting started](src/pages/docs.astro)             | The first scene and links to each guide                                        |
 
 The [route integration](src/lib/dots-routes.ts) generates one page per Dot component so each
 loads only its own example styles. The [catalog](src/lib/dots-catalog.ts) reads the Lumen registry.
-Keep the full API, accessibility guidance and native setup in Lumen. Creative tutorials live here.
+Dots renders the shared Lumen examples, framework snippets and API rows at
+`/docs/components/<slug>`. Edit those sources in Lumen. Keep the [Studio guide](src/pages/docs/studio.astro),
+[web setup](src/pages/docs/web.astro), [frameworks](src/pages/docs/frameworks.astro) and
+[standalone API](src/pages/docs/api.astro) on Dots. The [docs layout](src/layouts/DocsLayout.astro)
+provides navigation and search. Old `/components` and `/recipes` links forward to the same paths
+under `/docs`, including individual component pages and section links.
 
 ## Connect Lumen
 
 Build the Dots site first. Its canonical origin defaults to `https://dots.santi020k.com`.
 Set `PUBLIC_DOTS_URL` to the deployed origin when building Lumen docs to enable the new navigation
 and browser redirects. Use `http://127.0.0.1:4527` to preview both sites together locally.
-Leave it unset on Lumen to keep the original Studio page and navigation.
+Leave it unset on Lumen to keep the original Studio page. Dots documentation links use
+`https://dots.santi020k.com/docs` by default and follow the configured origin when set.
 
 | Existing Lumen link             | Destination with the Dots site configured |
 | ------------------------------- | ----------------------------------------- |

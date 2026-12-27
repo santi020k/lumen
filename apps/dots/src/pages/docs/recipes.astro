@@ -1,0 +1,112 @@
+---
+import { ButtonLink, DotSequence, Link } from '@santi020k/lumen-astro'
+import type { DotCompositionInput } from '@santi020k/lumen-core/dot-studio'
+import { encodeScenes } from '../../../../docs/src/lib/dot-studio-scenes'
+import { projectFor, sceneFromArt } from '../../../../docs/src/lib/studio-presets'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+
+interface Recipe {
+  id: string
+  title: string
+  note: string
+  steps: string[]
+  scenes: DotCompositionInput[]
+}
+const recipes: Recipe[] = [
+  {
+    id: 'wordmark',
+    title: 'A magnetic wordmark',
+    note: 'Use a short word and let each letter bend toward the pointer.',
+    steps: [
+      'In Text, replace “Hola” with your own word. Start with a heavy weight to leave room for the dots.',
+      'In Style, increase density until the counters inside the letters are still easy to see.',
+      'Choose Magnet for the interaction. Move the pointer across the word, then export as HTML to keep that response.'
+    ],
+    scenes: [
+      {
+        pattern: 'magnet',
+        text: 'Hola',
+        weight: 850,
+        density: 2600,
+        size: 2.2,
+        gesture: 'magnet',
+        elasticity: 0.83,
+        colors: ['#8b9dff', '#de7ef9', '#ffaf70']
+      }
+    ]
+  },
+  {
+    id: 'night',
+    title: 'A quiet night sky',
+    note: 'Give a landing page a little depth and keep the headline readable.',
+    steps: [
+      'Start with Fireflies. Use a low density so there is space between clusters.',
+      'Lower the speed, then increase the glow just enough to soften the edges. Set interaction to None.',
+      'Use Share and paste the link in the web guide. Mount the scene behind an HTML headline, then check the contrast with motion paused.'
+    ],
+    scenes: [
+      {
+        pattern: 'fireflies',
+        density: 175,
+        size: 2.6,
+        speed: 0.46,
+        glow: 7,
+        gesture: 'none',
+        colors: ['#bff78a', '#ffda59', '#61dbff']
+      }
+    ]
+  },
+  {
+    id: 'loop',
+    title: 'A three-scene loop',
+    note: 'Turn a word into a heart and let the dots spill out into orbit.',
+    steps: [
+      'Select the first scene and change the word. Keep it short so the opening frame reads quickly.',
+      'Set the heart and orbit transitions to Morph. Try a longer duration on the heart to make the change more gradual.',
+      'Choose Loop for playback and preview all three scenes. Export a GIF to share a short version, or use HTML for a continuous loop.'
+    ],
+    scenes: [
+      { pattern: 'text', text: 'Love', effect: 'morph', seconds: 2, colors: ['#fb84ce', '#9c9fff'] },
+      { pattern: 'heart', effect: 'morph', duration: 1.2, seconds: 2, colors: ['#ff4676', '#ff9967'] },
+      { pattern: 'orbit', effect: 'morph', duration: 0.8, seconds: 2, colors: ['#9788ff', '#6ce5ff'] }
+    ]
+  }
+]
+const projects = recipes.map(recipe => {
+  const scenes = recipe.scenes.map(sceneFromArt)
+  return { ...recipe, config: JSON.stringify(projectFor(scenes)), href: `/studio?${encodeScenes(scenes).slice(1)}` }
+})
+---
+<DocsLayout title="Recipes" description="Build a magnetic wordmark, a background of fireflies and a looping sequence with editable Studio scenes.">
+  <div>
+    <header class="page-intro">
+      <p class="kicker">Creative guides</p>
+      <h1>Recipes</h1>
+      <p>Start with a working scene. Follow the steps to change the artwork, then take it to your site.</p>
+    </header>
+    {projects.map(({id,config,href,title,note,steps},index)=>(
+      <article id={id} aria-labelledby={id+'-title'}>
+        <div class="picture"><DotSequence config={config} /></div>
+        <div>
+          <p class="kicker">Recipe 0{index+1}</p>
+          <h2 id={id+'-title'}>{title}</h2>
+          <p>{note}</p>
+          <ol>{steps.map(step=><li>{step}</li>)}</ol>
+          <ButtonLink href={href} showArrow>Remix in Studio</ButtonLink>
+        </div>
+      </article>
+    ))}
+    <Link href="/docs/web">Use your Studio project on the web →</Link>
+  </div>
+</DocsLayout>
+<style>
+  .page-intro {padding-top:0}
+  article {display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6.5vw,6rem);align-items:center;border-top:1px solid hsl(var(--line));padding:clamp(2rem,4.5vw,4.5rem) 0}
+  .picture {--ui-dot-height:100%;background:#131129;border-radius:1.3rem;aspect-ratio:1.2;overflow:hidden}
+  h2 {font-size:clamp(2.2rem,3.8vw,3.8rem);font-weight:610;margin:.8rem 0 1.3rem}
+  h2+p {font-size:1.15rem;letter-spacing:-.02em}
+  ol {display:grid;gap:.9rem;margin:1.5rem 0 2rem;padding-left:1.4rem;color:hsl(var(--ink-soft));line-height:1.6}
+  li {padding-left:.45rem}
+  li::marker {font-weight:620;color:hsl(var(--brand))}
+  @media(max-width:63rem){article{grid-template-columns:minmax(0,1fr)}.picture{aspect-ratio:1.55}}
+</style>

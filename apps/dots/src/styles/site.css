@@ -301,8 +301,8 @@ a.wordmark {
   .mast-row nav {
     grid-column: 1 / -1;
     grid-row: 2;
-    justify-content: space-between;
-    gap: 0.65rem;
+    justify-content: flex-start;
+    gap: 1.5rem;
     margin-top: 0.45rem;
   }
   .mast-row nav a {

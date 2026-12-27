@@ -30,7 +30,7 @@ const examplesDirectory = '../docs/src/examples/'
 const routeData = ['../../registry/lumen.registry.json', '../docs/src/data/component-example-variants.ts']
 
 /**
- * Add a page at `/components/<slug>` for every Dot component.
+ * Add a page at `/docs/components/<slug>` for every Dot component.
  *
  * Astro gives a route the CSS of every component its module graph reaches, and a dynamic route is one
  * module for all of its pages. One generated route per page keeps each page to the examples it shows.

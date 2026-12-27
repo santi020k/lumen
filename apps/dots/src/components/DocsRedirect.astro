@@ -1,0 +1,21 @@
+---
+import { Link } from '@santi020k/lumen-astro'
+
+interface Props {
+  destination: string
+}
+const { destination } = Astro.props
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moving to Dots documentation</title>
+    <link rel="canonical" href={new URL(destination, Astro.site)} />
+    <script is:inline define:vars={{ destination }}>
+      location.replace(destination + location.search + location.hash)
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0;url=${destination}`} /></noscript>
+  </head>
+  <body><Link href={destination}>Open Dots documentation</Link></body>
+</html>

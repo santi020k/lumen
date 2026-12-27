@@ -10,7 +10,8 @@ export const dotsSiteLinks = (address?: string) => {
   const studioHref = (preset = '') => `${studio}${preset.replace(/^#/u, '?')}`
   const universeHref = dotsOrigin ? `${dotsOrigin}/explore#universe` : '/dots#universe'
 
-  return { dotsOrigin, studioHref, universeHref }
+  const dotsDocs = `${dotsOrigin ?? 'https://dots.santi020k.com'}/docs`
+  return { dotsDocs, dotsOrigin, studioHref, universeHref }
 }
 
-export const { dotsOrigin, studioHref, universeHref } = dotsSiteLinks(import.meta.env.PUBLIC_DOTS_URL)
+export const { dotsDocs, dotsOrigin, studioHref, universeHref } = dotsSiteLinks(import.meta.env.PUBLIC_DOTS_URL)
