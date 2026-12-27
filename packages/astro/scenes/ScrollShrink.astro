@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '@santi020k/lumen-core/styles/scenes.css'
+
+import { type LumenSceneOptions, lumenSceneAttributes } from '@santi020k/lumen-core/scenes'
+
+type Props = HTMLAttributes<'div'> & Pick<LumenSceneOptions, 'from' | 'to'>
+
+const { from, to, ...rest } = Astro.props
+---
+<lumen-scroll-shrink {...rest} {...lumenSceneAttributes({ from, to })}><slot /></lumen-scroll-shrink>
+
+<script>
+  import { defineLumenScenes } from '@santi020k/lumen-core/scenes'
+
+  defineLumenScenes(['ScrollShrink'])
+</script>
