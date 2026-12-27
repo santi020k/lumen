@@ -8160,6 +8160,7 @@ lumen-button-link {
   }
 
 .ui-split-text__visual {
+    pointer-events: none;
     user-select: none;
   }
 

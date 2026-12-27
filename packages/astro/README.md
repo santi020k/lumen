@@ -1199,6 +1199,15 @@ shape and preview `SplitText` effects. Choose `trigger="visible"` for a single e
 </ViewProgress>
 ```
 
+To round an element you already have, import `@santi020k/lumen-core/styles/motion.css` and add
+`data-ui-curve` for the top edge or `data-ui-curve-end` for the bottom edge. They change only the
+border radius, never the padding. Set the depth range with `--ui-curve-flat` and `--ui-curve-deep`,
+and the scroll distance with `--ui-curve-range`. The bottom edge reads `--ui-curve-end-flat`,
+`--ui-curve-end-deep` and a full animation range in `--ui-curve-end-range`. A revealed link can keep its own hover color with
+`transition: color 150ms, var(--ui-reveal-transition, opacity 0s)`. In a section with a `DotField`
+backdrop, mark a button with `data-ui-dot-ripple`. Each activation sends one ripple from
+its center, even with `interactive={false}`. Other clicks still don't ripple a non-interactive field.
+
 ## Route motion
 
 Page changes through `ClientRouter` can read as one connected map. Import the opt-in presets and
