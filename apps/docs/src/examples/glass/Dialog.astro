@@ -1,13 +1,13 @@
 ---
-import { Button, Dialog } from '@santi020k/lumen-astro'
+import { Button, Dialog, Icon } from '@santi020k/lumen-astro'
 ---
 
 <div class="docs-glass-demo" style="justify-items: center;">
   <Button variant="outline" data-ui-dialog-trigger="ex-dialog-glass">Open glass dialog</Button>
 </div>
-<Dialog id="ex-dialog-glass" glass>
-  <h2>Glass surface</h2>
-  <p>While open, the dialog blurs and saturates the page behind it, and its backdrop adds a soft brand-tinted dim.</p>
+<Dialog id="ex-dialog-glass" glass aria-labelledby="ex-dialog-glass-title" aria-describedby="ex-dialog-glass-description">
+  <h2 id="ex-dialog-glass-title"><Icon name="layers" decorative data-dialog-icon="brand" />Glass surface</h2>
+  <p id="ex-dialog-glass-description">The frosted panel keeps the page in view.</p>
   <footer>
     <Button variant="ghost" data-ui-dialog-close>Cancel</Button>
     <Button data-ui-dialog-close>Done</Button>

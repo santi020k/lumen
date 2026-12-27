@@ -82,6 +82,8 @@
 
 @layer lumen.components {
   .ui-dialog {
+    --_ui-dialog-pad: 1.5rem;
+    --_ui-dialog-radius: calc(var(--ui-radius-lg) * 1.25);
     position: fixed;
     z-index: 50;
     top: 50%;
@@ -90,12 +92,25 @@
     max-height: calc(100dvh - 2rem);
     margin: 0;
     overflow: auto;
+    border-radius: var(--_ui-dialog-radius);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.06),
+      0 0 0 1px hsl(240 16% 8% / 0.04),
+      var(--ui-shadow-sm),
+      var(--ui-shadow-lg);
+    padding: var(--_ui-dialog-pad);
+    overflow-wrap: break-word;
+    overscroll-behavior: contain;
+    scrollbar-color: hsl(var(--line)) transparent;
+    scrollbar-width: thin;
     transform: translate(-50%, -50%);
   }
 }
 
 @layer lumen.components {
   .ui-alert-dialog {
+    --_ui-dialog-pad: 1.5rem;
+    --_ui-dialog-radius: calc(var(--ui-radius-lg) * 1.25);
     position: fixed;
     z-index: 50;
     top: 50%;
@@ -104,7 +119,58 @@
     max-height: calc(100dvh - 2rem);
     margin: 0;
     overflow: auto;
+    border-radius: var(--_ui-dialog-radius);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.06),
+      0 0 0 1px hsl(240 16% 8% / 0.04),
+      var(--ui-shadow-sm),
+      var(--ui-shadow-lg);
+    padding: var(--_ui-dialog-pad);
+    overflow-wrap: break-word;
+    overscroll-behavior: contain;
+    scrollbar-color: hsl(var(--line)) transparent;
+    scrollbar-width: thin;
     transform: translate(-50%, -50%);
+  }
+}
+
+@layer lumen.components {
+  .ui-alert-dialog {
+    max-width: 28rem;
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+}
+
+@layer lumen.components {
+  .ui-alert-dialog:focus-visible {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 3px;
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 40rem) {
+    .ui-dialog {
+      --_ui-dialog-pad: 1.25rem;
+      width: min(100% - 1.5rem, 34rem);
+      max-height: calc(100dvh - 1.5rem);
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 40rem) {
+    .ui-alert-dialog {
+      --_ui-dialog-pad: 1.25rem;
+      width: min(100% - 1.5rem, 34rem);
+      max-height: calc(100dvh - 1.5rem);
+    }
   }
 }
 
@@ -131,8 +197,8 @@
       max-width: none;
       max-height: calc(100dvh - 1.5rem);
       border-width: var(--ui-border-width, 1px) 0 0;
-      border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
-      padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      border-radius: var(--_ui-dialog-radius) var(--_ui-dialog-radius) 0 0;
+      padding-block-end: calc(var(--_ui-dialog-pad) + env(safe-area-inset-bottom, 0px));
       transform: none;
     }
   }
@@ -140,29 +206,33 @@
 
 @layer lumen.components {
   .ui-dialog::backdrop {
-    background: hsl(240 16% 8% / 0.48);
-    backdrop-filter: blur(2px);
+    background: radial-gradient(120% 100% at 50% 45%, transparent 40%, hsl(240 16% 4% / 0.18)), hsl(240 16% 8% / 0.46);
+    -webkit-backdrop-filter: blur(3px) saturate(0.9);
+    backdrop-filter: blur(3px) saturate(0.9);
   }
 }
 
 @layer lumen.components {
   .ui-alert-dialog::backdrop {
-    background: hsl(240 16% 8% / 0.48);
-    backdrop-filter: blur(2px);
+    background: radial-gradient(120% 100% at 50% 45%, transparent 40%, hsl(240 16% 4% / 0.18)), hsl(240 16% 8% / 0.46);
+    -webkit-backdrop-filter: blur(3px) saturate(0.9);
+    backdrop-filter: blur(3px) saturate(0.9);
   }
 }
 
 @layer lumen.components {
   .ui-drawer::backdrop {
-    background: hsl(240 16% 8% / 0.48);
-    backdrop-filter: blur(2px);
+    background: radial-gradient(120% 100% at 50% 45%, transparent 40%, hsl(240 16% 4% / 0.18)), hsl(240 16% 8% / 0.46);
+    -webkit-backdrop-filter: blur(3px) saturate(0.9);
+    backdrop-filter: blur(3px) saturate(0.9);
   }
 }
 
 @layer lumen.components {
   .ui-sheet::backdrop {
-    background: hsl(240 16% 8% / 0.48);
-    backdrop-filter: blur(2px);
+    background: radial-gradient(120% 100% at 50% 45%, transparent 40%, hsl(240 16% 4% / 0.18)), hsl(240 16% 8% / 0.46);
+    -webkit-backdrop-filter: blur(3px) saturate(0.9);
+    backdrop-filter: blur(3px) saturate(0.9);
   }
 }
 
@@ -170,6 +240,7 @@
   @media (prefers-reduced-transparency: reduce) {
     .ui-dialog::backdrop {
       background: hsl(240 16% 8% / 0.6);
+      -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
   }
@@ -179,6 +250,7 @@
   @media (prefers-reduced-transparency: reduce) {
     .ui-alert-dialog::backdrop {
       background: hsl(240 16% 8% / 0.6);
+      -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
   }
@@ -188,6 +260,7 @@
   @media (prefers-reduced-transparency: reduce) {
     .ui-drawer::backdrop {
       background: hsl(240 16% 8% / 0.6);
+      -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
   }
@@ -197,6 +270,7 @@
   @media (prefers-reduced-transparency: reduce) {
     .ui-sheet::backdrop {
       background: hsl(240 16% 8% / 0.6);
+      -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
   }
@@ -232,7 +306,8 @@
     color: hsl(var(--ink));
     font-size: var(--ui-text-title-sm);
     font-weight: 600;
-    line-height: 1.4;
+    letter-spacing: -0.011em;
+    line-height: var(--ui-text-title-sm-leading, 1.3);
     text-wrap: balance;
   }
 }
@@ -243,7 +318,8 @@
     color: hsl(var(--ink));
     font-size: var(--ui-text-title-sm);
     font-weight: 600;
-    line-height: 1.4;
+    letter-spacing: -0.011em;
+    line-height: var(--ui-text-title-sm-leading, 1.3);
     text-wrap: balance;
   }
 }
@@ -254,35 +330,78 @@
     color: hsl(var(--ink));
     font-size: var(--ui-text-title-sm);
     font-weight: 600;
-    line-height: 1.4;
+    letter-spacing: -0.011em;
+    line-height: var(--ui-text-title-sm-leading, 1.3);
     text-wrap: balance;
   }
 }
 
 @layer lumen.components {
+  .ui-dialog:has(> :where(h2, h3, h4, .ui-dialog-title) > [data-dialog-icon]) {
+    background-image: radial-gradient(
+      ellipse 80% 12rem at 0 0,
+      hsl(var(--_ui-dialog-tone, var(--brand)) / 0.09),
+      transparent
+    );
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog:has(> :where(h2, h3, h4, .ui-dialog-title) > [data-dialog-icon="danger"]) {
+    --_ui-dialog-tone: var(--danger);
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog :where(h2, h3, h4, .ui-dialog-title) > [data-dialog-icon] {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.6875rem;
+    margin-block-end: 1rem;
+    border-radius: var(--ui-radius-lg);
+    background: hsl(var(--brand) / 0.1);
+    color: hsl(var(--brand));
+    box-shadow: inset 0 0 0 1px hsl(var(--brand) / 0.1);
+  }
+}
+
+@layer lumen.components {
+  .ui-dialog :where(h2, h3, h4, .ui-dialog-title) > [data-dialog-icon="danger"] {
+    background: hsl(var(--danger) / 0.1);
+    color: hsl(var(--danger));
+    box-shadow: inset 0 0 0 1px hsl(var(--danger) / 0.1);
+  }
+}
+
+@layer lumen.components {
   .ui-dialog > :where(h2:first-child, h3:first-child, h4:first-child) + p {
-    margin-block: 0.375rem 0;
+    margin-block: 0.5rem 0;
     color: hsl(var(--ink-soft));
     font-size: var(--ui-text-body-sm);
     line-height: 1.55;
+    text-wrap: pretty;
   }
 }
 
 @layer lumen.components {
   .ui-drawer > :where(h2:first-child, h3:first-child, h4:first-child) + p {
-    margin-block: 0.375rem 0;
+    margin-block: 0.5rem 0;
     color: hsl(var(--ink-soft));
     font-size: var(--ui-text-body-sm);
     line-height: 1.55;
+    text-wrap: pretty;
   }
 }
 
 @layer lumen.components {
   .ui-sheet > :where(h2:first-child, h3:first-child, h4:first-child) + p {
-    margin-block: 0.375rem 0;
+    margin-block: 0.5rem 0;
     color: hsl(var(--ink-soft));
     font-size: var(--ui-text-body-sm);
     line-height: 1.55;
+    text-wrap: pretty;
   }
 }
 
@@ -290,6 +409,7 @@
   .ui-dialog footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
   }
@@ -299,6 +419,7 @@
   .ui-alert-dialog footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
   }
@@ -308,6 +429,7 @@
   .ui-drawer footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
   }
@@ -317,6 +439,7 @@
   .ui-sheet footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
   }
@@ -324,19 +447,55 @@
 
 @layer lumen.components {
   .ui-dialog > footer {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--_ui-dialog-pad, 1.5rem);
   }
 }
 
 @layer lumen.components {
   .ui-drawer > footer {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--_ui-dialog-pad, 1.5rem);
   }
 }
 
 @layer lumen.components {
   .ui-sheet > footer {
-    margin-block-start: 1.5rem;
+    margin-block-start: var(--_ui-dialog-pad, 1.5rem);
+  }
+}
+
+@layer lumen.components {
+  :is(.ui-dialog > footer, .ui-dialog > form > footer, .ui-dialog-footer)
+    > :where(:first-child:not(:last-child, button, a, form, .ui-button, lumen-dialog-close)) {
+    margin-inline-end: auto;
+  }
+}
+
+@layer lumen.components {
+  :is(.ui-dialog > footer, .ui-dialog > form > footer, .ui-dialog-footer)
+    > :where(button, a, .ui-button, lumen-dialog-close) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 40rem) {
+    :is(.ui-dialog > footer, .ui-dialog > form > footer, .ui-dialog-footer)
+      > :where(button, a, .ui-button, lumen-dialog-close) {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (max-width: 40rem) {
+    :is(.ui-dialog > footer, .ui-dialog > form > footer, .ui-dialog-footer)
+      > :where(lumen-dialog-close)
+      > :where(button, .ui-button) {
+      flex: 1 1 auto;
+    }
   }
 }
 
@@ -412,7 +571,7 @@
   .ui-dialog-footer {
     display: block;
     flex: none;
-    padding: 1.5rem;
+    padding: var(--_ui-dialog-pad, 1.5rem);
   }
 }
 
@@ -420,10 +579,11 @@
   .ui-dialog-footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
     border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    padding-block-start: 0.75rem;
+    padding-block-start: calc(var(--_ui-dialog-pad, 1.5rem) / 2);
   }
 }
 
@@ -431,10 +591,11 @@
   .ui-dialog .ui-dialog-footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
     border-block-start: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
-    padding-block-start: 0.75rem;
+    padding-block-start: calc(var(--_ui-dialog-pad, 1.5rem) / 2);
   }
 }
 
@@ -481,7 +642,7 @@
 @layer lumen.components {
   @media (max-width: 40rem) {
     .ui-dialog--responsive .ui-dialog-footer {
-      padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      padding-block-end: calc(var(--_ui-dialog-pad, 1.5rem) + env(safe-area-inset-bottom, 0px));
     }
   }
 }
@@ -489,12 +650,6 @@
 @layer lumen.components {
   :is(lumen-dialog, lumen-alert-dialog, lumen-drawer, lumen-sheet):has(> dialog) {
     display: contents;
-  }
-}
-
-@layer lumen.components {
-  .ui-alert-dialog {
-    max-width: 28rem;
   }
 }
 

@@ -5,22 +5,24 @@
     display: block;
     flex: 1 1 auto;
     min-height: 0;
-    padding: 0.75rem 1.5rem;
+    padding: calc(var(--_ui-dialog-pad, 1.5rem) / 2) var(--_ui-dialog-pad, 1.5rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    scroll-padding-block: 0.75rem;
+    scroll-padding-block: calc(var(--_ui-dialog-pad, 1.5rem) / 2);
+    scrollbar-color: hsl(var(--line)) transparent;
+    scrollbar-width: thin;
   }
 }
 
 @layer lumen.components {
   .ui-dialog-body:where(:first-child) {
-    padding-block-start: 1.5rem;
+    padding-block-start: var(--_ui-dialog-pad, 1.5rem);
   }
 }
 
 @layer lumen.components {
   .ui-dialog-body:where(:last-child) {
-    padding-block-end: 1.5rem;
+    padding-block-end: var(--_ui-dialog-pad, 1.5rem);
   }
 }
 
@@ -35,7 +37,7 @@
 @layer lumen.components {
   @media (max-width: 40rem) {
     .ui-dialog--responsive > .ui-dialog-body:last-child {
-      padding-block-end: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      padding-block-end: calc(var(--_ui-dialog-pad, 1.5rem) + env(safe-area-inset-bottom, 0px));
     }
   }
 }

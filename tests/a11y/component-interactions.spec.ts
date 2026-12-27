@@ -18,6 +18,27 @@ test('Popover navigates available controls and restores newly available actions'
 
 const registeredBehaviorComponents = new Set<LumenComponentName>()
 
+test('AlertDialog keeps long actions reachable on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await openPreview(page, 'alert-dialog')
+  const preview = page.locator('.component-doc-preview')
+  const trigger = preview.getByRole('button', { name: 'Delete project' })
+  await trigger.click()
+  const dialog = preview.getByRole('alertdialog')
+  const cancel = dialog.getByRole('button', { name: 'Cancel' })
+  const confirm = dialog.getByRole('button', { name: 'Delete' })
+  await expect(cancel).toBeFocused()
+  await confirm.evaluate(button => {
+    button.textContent = 'Permanently delete this project and all deployments'
+  })
+  await page.keyboard.press('Tab')
+  await expect(confirm).toBeFocused()
+  await expect(confirm).toBeInViewport({ ratio: 1 })
+  expect(await dialog.evaluate(panel => panel.scrollWidth <= panel.clientWidth)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+})
+
 test('Dialog opens with native autofocus and dismisses only genuine backdrop presses', async ({ page }) => {
   await openPreview(page, 'dialog')
   const preview = page.locator('.component-doc-preview')
