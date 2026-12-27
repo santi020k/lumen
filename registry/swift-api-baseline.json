@@ -1861,7 +1861,7 @@
           "precise": "s:7LumenUI0A10TreeSelectV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], value: Binding<String?>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, placeholder: String = \"Select…\", unknownSelectionLabel: String = \"Unavailable selection\", loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", expandedLabel: String = \"Expanded\", collapsedLabel: String = \"Collapsed\", formatOption: @escaping (String, [String], Int) -> String = { _, path, level in \"\\(path.joined(separator: \" / \")), level \\(level)\" })",
+          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], value: Binding<String?>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, placeholder: String = \"Select…\", unknownSelectionLabel: String = \"Unavailable selection\", loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", expandedLabel: String = String(localized: \"Expanded\"), collapsedLabel: String = String(localized: \"Collapsed\"), formatOption: @escaping (String, [String], Int) -> String = { _, path, level in \"\\(path.joined(separator: \" / \")), level \\(level)\" })",
           "kind": "swift.init",
           "path": [
             "LumenTreeSelect",
@@ -3261,6 +3261,23 @@
             "capacity"
           ],
           "precise": "s:7LumenUI0A11QRCodeErrorO8capacityyA2CmF"
+        },
+        {
+          "declaration": "struct LumenQRCodeStyle",
+          "kind": "swift.struct",
+          "path": [
+            "LumenQRCodeStyle"
+          ],
+          "precise": "s:7LumenUI0A11QRCodeStyleV"
+        },
+        {
+          "declaration": "init(shape: String = \"square\", corners: String? = nil, color: String = \"#000000\", background: String = \"#ffffff\", cornerColor: String? = nil, gradientColor: String? = nil, gradient: String = \"linear\", logo: Image? = nil, logoSize: Double = 0.2)",
+          "kind": "swift.init",
+          "path": [
+            "LumenQRCodeStyle",
+            "init(shape:corners:color:background:cornerColor:gradientColor:gradient:logo:logoSize:)"
+          ],
+          "precise": "s:7LumenUI0A11QRCodeStyleV5shape7corners5color10background11cornerColor08gradientJ00K04logo0L4SizeACSS_SSSgS2SA2MSS05SwiftB05ImageVSgSdtcfc"
         },
         {
           "declaration": "@MainActor struct LumenRangeSlider",
@@ -8228,7 +8245,7 @@
           "precise": "s:7LumenUI0A14CarouselLabelsV8positionySSAA0aC5SlideV_S2itcvp"
         },
         {
-          "declaration": "init(previous: String = \"Previous slide\", next: String = \"Next slide\", empty: String = \"No slides\", invalid: String = \"Invalid carousel selection\", loading: String = \"Loading slides\", error: String = \"Unable to load slides\", position: @escaping (LumenCarouselSlide, Int, Int) -> String = { \"\\($0.label), slide \\($1 + 1) of \\($2)\" })",
+          "declaration": "init(previous: String = String(localized: \"Previous slide\"), next: String = String(localized: \"Next slide\"), empty: String = String(localized: \"No slides\"), invalid: String = String(localized: \"Invalid carousel selection\"), loading: String = String(localized: \"Loading slides\"), error: String = String(localized: \"Unable to load slides\"), position: @escaping (LumenCarouselSlide, Int, Int) -> String = { slide, index, count in\n                    let suffix = String(localized: \"slide {index} of {count}\")\n                        .replacingOccurrences(of: \"{index}\", with: String(index + 1))\n                        .replacingOccurrences(of: \"{count}\", with: String(count))\n                    return \"\\(slide.label), \\(suffix)\"\n                })",
           "kind": "swift.init",
           "path": [
             "LumenCarouselLabels",
@@ -14076,6 +14093,15 @@
           "precise": "s:7LumenUI0A6QRCodeV_5value4size10correction9quietZone10errorLabel9showValueACSS_SS14CoreFoundation7CGFloatVAA0aC10CorrectionOSiSSSbtcfc"
         },
         {
+          "declaration": "@MainActor init(_ label: String, value: String, style: LumenQRCodeStyle, size: CGFloat = 160, correction: LumenQRCodeCorrection = .medium, quietZone: Int = 4, errorLabel: String = \"Unable to generate QR code\", showValue: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenQRCode",
+            "init(_:value:style:size:correction:quietZone:errorLabel:showValue:)"
+          ],
+          "precise": "s:7LumenUI0A6QRCodeV_5value5style4size10correction9quietZone10errorLabel9showValueACSS_SSAA0aC5StyleV14CoreFoundation7CGFloatVAA0aC10CorrectionOSiSSSbtcfc"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -14906,7 +14932,7 @@
           "precise": "s:7LumenUI0A8CascaderV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", expandedLabel: String = \"Expanded\", collapsedLabel: String = \"Collapsed\", formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
+          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", expandedLabel: String = String(localized: \"Expanded\"), collapsedLabel: String = String(localized: \"Collapsed\"), formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
           "kind": "swift.init",
           "path": [
             "LumenCascader",
@@ -19222,7 +19248,7 @@
           "precise": "s:7LumenUI0A10TreeSelectV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], value: Binding<String?>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, placeholder: String = \"Select…\", unknownSelectionLabel: String = \"Unavailable selection\", loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", expandedLabel: String = \"Expanded\", collapsedLabel: String = \"Collapsed\", formatOption: @escaping (String, [String], Int) -> String = { _, path, level in \"\\(path.joined(separator: \" / \")), level \\(level)\" })",
+          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], value: Binding<String?>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, placeholder: String = \"Select…\", unknownSelectionLabel: String = \"Unavailable selection\", loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", expandedLabel: String = String(localized: \"Expanded\"), collapsedLabel: String = String(localized: \"Collapsed\"), formatOption: @escaping (String, [String], Int) -> String = { _, path, level in \"\\(path.joined(separator: \" / \")), level \\(level)\" })",
           "kind": "swift.init",
           "path": [
             "LumenTreeSelect",
@@ -20622,6 +20648,23 @@
             "capacity"
           ],
           "precise": "s:7LumenUI0A11QRCodeErrorO8capacityyA2CmF"
+        },
+        {
+          "declaration": "struct LumenQRCodeStyle",
+          "kind": "swift.struct",
+          "path": [
+            "LumenQRCodeStyle"
+          ],
+          "precise": "s:7LumenUI0A11QRCodeStyleV"
+        },
+        {
+          "declaration": "init(shape: String = \"square\", corners: String? = nil, color: String = \"#000000\", background: String = \"#ffffff\", cornerColor: String? = nil, gradientColor: String? = nil, gradient: String = \"linear\", logo: Image? = nil, logoSize: Double = 0.2)",
+          "kind": "swift.init",
+          "path": [
+            "LumenQRCodeStyle",
+            "init(shape:corners:color:background:cornerColor:gradientColor:gradient:logo:logoSize:)"
+          ],
+          "precise": "s:7LumenUI0A11QRCodeStyleV5shape7corners5color10background11cornerColor08gradientJ00K04logo0L4SizeACSS_SSSgS2SA2MSS05SwiftB05ImageVSgSdtcfc"
         },
         {
           "declaration": "@MainActor struct LumenRangeSlider",
@@ -25501,7 +25544,7 @@
           "precise": "s:7LumenUI0A14CarouselLabelsV8positionySSAA0aC5SlideV_S2itcvp"
         },
         {
-          "declaration": "init(previous: String = \"Previous slide\", next: String = \"Next slide\", empty: String = \"No slides\", invalid: String = \"Invalid carousel selection\", loading: String = \"Loading slides\", error: String = \"Unable to load slides\", position: @escaping (LumenCarouselSlide, Int, Int) -> String = { \"\\($0.label), slide \\($1 + 1) of \\($2)\" })",
+          "declaration": "init(previous: String = String(localized: \"Previous slide\"), next: String = String(localized: \"Next slide\"), empty: String = String(localized: \"No slides\"), invalid: String = String(localized: \"Invalid carousel selection\"), loading: String = String(localized: \"Loading slides\"), error: String = String(localized: \"Unable to load slides\"), position: @escaping (LumenCarouselSlide, Int, Int) -> String = { slide, index, count in\n                    let suffix = String(localized: \"slide {index} of {count}\")\n                        .replacingOccurrences(of: \"{index}\", with: String(index + 1))\n                        .replacingOccurrences(of: \"{count}\", with: String(count))\n                    return \"\\(slide.label), \\(suffix)\"\n                })",
           "kind": "swift.init",
           "path": [
             "LumenCarouselLabels",
@@ -31429,6 +31472,15 @@
           "precise": "s:7LumenUI0A6QRCodeV_5value4size10correction9quietZone10errorLabel9showValueACSS_SS14CoreFoundation7CGFloatVAA0aC10CorrectionOSiSSSbtcfc"
         },
         {
+          "declaration": "@MainActor init(_ label: String, value: String, style: LumenQRCodeStyle, size: CGFloat = 160, correction: LumenQRCodeCorrection = .medium, quietZone: Int = 4, errorLabel: String = \"Unable to generate QR code\", showValue: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenQRCode",
+            "init(_:value:style:size:correction:quietZone:errorLabel:showValue:)"
+          ],
+          "precise": "s:7LumenUI0A6QRCodeV_5value5style4size10correction9quietZone10errorLabel9showValueACSS_SSAA0aC5StyleV14CoreFoundation7CGFloatVAA0aC10CorrectionOSiSSSbtcfc"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -32259,7 +32311,7 @@
           "precise": "s:7LumenUI0A8CascaderV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", expandedLabel: String = \"Expanded\", collapsedLabel: String = \"Collapsed\", formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
+          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", expandedLabel: String = String(localized: \"Expanded\"), collapsedLabel: String = String(localized: \"Collapsed\"), formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
           "kind": "swift.init",
           "path": [
             "LumenCascader",
@@ -40673,7 +40725,7 @@
           "precise": "s:7LumenUI0A14CarouselLabelsV8positionySSAA0aC5SlideV_S2itcvp"
         },
         {
-          "declaration": "init(previous: String = \"Previous slide\", next: String = \"Next slide\", empty: String = \"No slides\", invalid: String = \"Invalid carousel selection\", loading: String = \"Loading slides\", error: String = \"Unable to load slides\", position: @escaping (LumenCarouselSlide, Int, Int) -> String = { \"\\($0.label), slide \\($1 + 1) of \\($2)\" })",
+          "declaration": "init(previous: String = String(localized: \"Previous slide\"), next: String = String(localized: \"Next slide\"), empty: String = String(localized: \"No slides\"), invalid: String = String(localized: \"Invalid carousel selection\"), loading: String = String(localized: \"Loading slides\"), error: String = String(localized: \"Unable to load slides\"), position: @escaping (LumenCarouselSlide, Int, Int) -> String = { slide, index, count in\n                    let suffix = String(localized: \"slide {index} of {count}\")\n                        .replacingOccurrences(of: \"{index}\", with: String(index + 1))\n                        .replacingOccurrences(of: \"{count}\", with: String(count))\n                    return \"\\(slide.label), \\(suffix)\"\n                })",
           "kind": "swift.init",
           "path": [
             "LumenCarouselLabels",
@@ -48503,7 +48555,7 @@
           "precise": "s:7LumenUI0A10TreeSelectV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], value: Binding<String?>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, placeholder: String = \"Select…\", unknownSelectionLabel: String = \"Unavailable selection\", loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", expandedLabel: String = \"Expanded\", collapsedLabel: String = \"Collapsed\", formatOption: @escaping (String, [String], Int) -> String = { _, path, level in \"\\(path.joined(separator: \" / \")), level \\(level)\" })",
+          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], value: Binding<String?>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, placeholder: String = \"Select…\", unknownSelectionLabel: String = \"Unavailable selection\", loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", expandedLabel: String = String(localized: \"Expanded\"), collapsedLabel: String = String(localized: \"Collapsed\"), formatOption: @escaping (String, [String], Int) -> String = { _, path, level in \"\\(path.joined(separator: \" / \")), level \\(level)\" })",
           "kind": "swift.init",
           "path": [
             "LumenTreeSelect",
@@ -49903,6 +49955,23 @@
             "capacity"
           ],
           "precise": "s:7LumenUI0A11QRCodeErrorO8capacityyA2CmF"
+        },
+        {
+          "declaration": "struct LumenQRCodeStyle",
+          "kind": "swift.struct",
+          "path": [
+            "LumenQRCodeStyle"
+          ],
+          "precise": "s:7LumenUI0A11QRCodeStyleV"
+        },
+        {
+          "declaration": "init(shape: String = \"square\", corners: String? = nil, color: String = \"#000000\", background: String = \"#ffffff\", cornerColor: String? = nil, gradientColor: String? = nil, gradient: String = \"linear\", logo: Image? = nil, logoSize: Double = 0.2)",
+          "kind": "swift.init",
+          "path": [
+            "LumenQRCodeStyle",
+            "init(shape:corners:color:background:cornerColor:gradientColor:gradient:logo:logoSize:)"
+          ],
+          "precise": "s:7LumenUI0A11QRCodeStyleV5shape7corners5color10background11cornerColor08gradientJ00K04logo0L4SizeACSS_SSSgS2SA2MSS05SwiftB05ImageVSgSdtcfc"
         },
         {
           "declaration": "@MainActor struct LumenRangeSlider",
@@ -54782,7 +54851,7 @@
           "precise": "s:7LumenUI0A14CarouselLabelsV8positionySSAA0aC5SlideV_S2itcvp"
         },
         {
-          "declaration": "init(previous: String = \"Previous slide\", next: String = \"Next slide\", empty: String = \"No slides\", invalid: String = \"Invalid carousel selection\", loading: String = \"Loading slides\", error: String = \"Unable to load slides\", position: @escaping (LumenCarouselSlide, Int, Int) -> String = { \"\\($0.label), slide \\($1 + 1) of \\($2)\" })",
+          "declaration": "init(previous: String = String(localized: \"Previous slide\"), next: String = String(localized: \"Next slide\"), empty: String = String(localized: \"No slides\"), invalid: String = String(localized: \"Invalid carousel selection\"), loading: String = String(localized: \"Loading slides\"), error: String = String(localized: \"Unable to load slides\"), position: @escaping (LumenCarouselSlide, Int, Int) -> String = { slide, index, count in\n                    let suffix = String(localized: \"slide {index} of {count}\")\n                        .replacingOccurrences(of: \"{index}\", with: String(index + 1))\n                        .replacingOccurrences(of: \"{count}\", with: String(count))\n                    return \"\\(slide.label), \\(suffix)\"\n                })",
           "kind": "swift.init",
           "path": [
             "LumenCarouselLabels",
@@ -60710,6 +60779,15 @@
           "precise": "s:7LumenUI0A6QRCodeV_5value4size10correction9quietZone10errorLabel9showValueACSS_SS14CoreFoundation7CGFloatVAA0aC10CorrectionOSiSSSbtcfc"
         },
         {
+          "declaration": "@MainActor init(_ label: String, value: String, style: LumenQRCodeStyle, size: CGFloat = 160, correction: LumenQRCodeCorrection = .medium, quietZone: Int = 4, errorLabel: String = \"Unable to generate QR code\", showValue: Bool = true)",
+          "kind": "swift.init",
+          "path": [
+            "LumenQRCode",
+            "init(_:value:style:size:correction:quietZone:errorLabel:showValue:)"
+          ],
+          "precise": "s:7LumenUI0A6QRCodeV_5value5style4size10correction9quietZone10errorLabel9showValueACSS_SSAA0aC5StyleV14CoreFoundation7CGFloatVAA0aC10CorrectionOSiSSSbtcfc"
+        },
+        {
           "declaration": "@MainActor var body: some View { get }",
           "kind": "swift.property",
           "path": [
@@ -61540,7 +61618,7 @@
           "precise": "s:7LumenUI0A8CascaderV"
         },
         {
-          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", expandedLabel: String = \"Expanded\", collapsedLabel: String = \"Collapsed\", formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
+          "declaration": "@MainActor init(_ label: String, nodes: [LumenTreeNode], selectedPath: Binding<[String]>, readOnly: Bool = false, loading: Bool = false, error: String? = nil, loadingLabel: String = \"Loading\", emptyLabel: String = \"No options\", invalidLabel: String = \"Invalid options\", unknownSelectionLabel: String = \"Unavailable selection\", placeholder: String = \"Select…\", backLabel: String = \"Back\", expandedLabel: String = String(localized: \"Expanded\"), collapsedLabel: String = String(localized: \"Collapsed\"), formatDisclosure: @escaping (String) -> String = { \"Open \\($0)\" })",
           "kind": "swift.init",
           "path": [
             "LumenCascader",
@@ -70345,7 +70423,7 @@
           "precise": "s:7LumenUI0A14CarouselLabelsV8positionySSAA0aC5SlideV_S2itcvp"
         },
         {
-          "declaration": "init(previous: String = \"Previous slide\", next: String = \"Next slide\", empty: String = \"No slides\", invalid: String = \"Invalid carousel selection\", loading: String = \"Loading slides\", error: String = \"Unable to load slides\", position: @escaping (LumenCarouselSlide, Int, Int) -> String = { \"\\($0.label), slide \\($1 + 1) of \\($2)\" })",
+          "declaration": "init(previous: String = String(localized: \"Previous slide\"), next: String = String(localized: \"Next slide\"), empty: String = String(localized: \"No slides\"), invalid: String = String(localized: \"Invalid carousel selection\"), loading: String = String(localized: \"Loading slides\"), error: String = String(localized: \"Unable to load slides\"), position: @escaping (LumenCarouselSlide, Int, Int) -> String = { slide, index, count in\n                    let suffix = String(localized: \"slide {index} of {count}\")\n                        .replacingOccurrences(of: \"{index}\", with: String(index + 1))\n                        .replacingOccurrences(of: \"{count}\", with: String(count))\n                    return \"\\(slide.label), \\(suffix)\"\n                })",
           "kind": "swift.init",
           "path": [
             "LumenCarouselLabels",
