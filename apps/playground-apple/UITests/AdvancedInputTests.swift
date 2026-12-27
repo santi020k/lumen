@@ -119,7 +119,7 @@ final class AdvancedInputTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--destination", "home"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Explore Lumen"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["home-hero-title"].firstMatch.waitForExistence(timeout: 10))
         let name = app.textFields["Project name"]
         reveal(name, in: app)
         XCTAssertEqual(name.value as? String, "My next great idea")

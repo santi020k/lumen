@@ -1,6 +1,7 @@
 // cspell:words Galería regresiones accesibilidad Previsualizar ancho estrecho texto cambios conexión pendientes sincronizar ediciones permanecen dispositivo hasta vuelva pierde cierras aplicación Reintentar sincronización Todos están sincronizados intento terminó ya guardadas dispositivos Simular Progreso revisión Pantallas revisadas lector pantalla Todavía faltan bienvenida revisar Controles cumplen área táctil mínima Traducciones hablantes nativos
 package com.santi020k.lumen.playground.compose
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -89,6 +90,7 @@ import com.santi020k.lumen.LumenThemeScope
 import com.santi020k.lumen.LumenToast
 import com.santi020k.lumen.LumenToggle
 import com.santi020k.lumen.lumenNavigationItem
+import java.util.Locale
 
 internal data class CatalogCategorySummary(val name: String, val componentCount: Int)
 
@@ -114,7 +116,6 @@ internal enum class ExamplePattern(val label: String) {
 }
 
 private enum class ExampleState { Loading, Empty, Error, Success }
-private enum class PlaygroundLocale(val label: String) { English("English"), Spanish("Español") }
 
 @Composable
 internal fun LumenReferenceApplication(
@@ -130,47 +131,98 @@ internal fun LumenReferenceApplication(
     var destination by rememberSaveable(initialDestination) { mutableStateOf(initialDestination) }
     var componentsCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var examplePattern by rememberSaveable { mutableStateOf(ExamplePattern.Release) }
+    var studio by rememberSaveable { mutableStateOf<PlaygroundStudio?>(null) }
+    var favorites by rememberSaveable { mutableStateOf("") }
+    var recentShortcuts by rememberSaveable { mutableStateOf("") }
+    var language by rememberSaveable { mutableStateOf(PlaygroundLanguage.fromLocale(Locale.getDefault())) }
+    var reduceMotion by rememberSaveable { mutableStateOf(false) }
+    val systemReducedMotion = rememberSystemReducedMotion()
     val destinationState = rememberSaveableStateHolder()
-    // Catalog icons load from resources, so the items are built during composition.
-    val navigationItems = listOf(
-        lumenNavigationItem(PlaygroundDestination.Home, "Home", LumenIcons.House),
-        lumenNavigationItem(PlaygroundDestination.Examples, "Examples", LumenIcons.Layers),
-        lumenNavigationItem(PlaygroundDestination.Components, "Components", LumenIcons.Blocks),
-        lumenNavigationItem(PlaygroundDestination.Settings, "Settings", LumenIcons.Settings)
+    val homeState = rememberSaveableStateHolder()
+    val openComponents: (String?) -> Unit = { category ->
+        if (category != null) recentShortcuts = PlaygroundShortcuts.pushRecent(recentShortcuts, PlaygroundShortcut.Category(category))
+        destinationState.removeState(PlaygroundDestination.Components.name)
+        componentsCategory = category ?: ALL_CATEGORIES
+        destination = PlaygroundDestination.Components
+    }
+    val openStudio: (PlaygroundStudio) -> Unit = { selected ->
+        recentShortcuts = PlaygroundShortcuts.pushRecent(recentShortcuts, PlaygroundShortcut.Studio(selected))
+        studio = selected
+    }
+    val appearance = StudioAppearance(
+        themePreset = themePreset,
+        onThemePresetChange = onThemePresetChange,
+        scheme = scheme,
+        onSchemeChange = onSchemeChange,
+        reduceMotion = reduceMotion,
+        onReduceMotionChange = { reduceMotion = it },
+        language = language,
+        onLanguageChange = { language = it }
     )
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        LumenAdaptiveNavigationScaffold(
-            items = navigationItems,
-            selectedValue = destination,
-            onValueChange = { destination = it },
-            layout = if (maxWidth >= 600.dp) LumenNavigationLayout.Rail else LumenNavigationLayout.Bar,
-            onReselect = {}
-        ) {
-            destinationState.SaveableStateProvider(destination.name) {
-                when (destination) {
-                    PlaygroundDestination.Home -> HomeScreen(
-                        catalog = catalog,
-                        themePreset = themePreset,
-                        onThemePresetChange = onThemePresetChange,
-                        onOpenComponents = { category ->
-                            destinationState.removeState(PlaygroundDestination.Components.name)
-                            componentsCategory = category ?: ALL_CATEGORIES
-                            destination = PlaygroundDestination.Components
-                        },
-                        onOpenExample = { pattern ->
-                            examplePattern = pattern
-                            destination = PlaygroundDestination.Examples
+    BackHandler(enabled = destination == PlaygroundDestination.Home && studio != null) { studio = null }
+    CompositionLocalProvider(
+        LocalPlaygroundLanguage provides language,
+        LocalPlaygroundReducedMotion provides (reduceMotion || systemReducedMotion)
+    ) {
+        // Catalog icons load from resources, so the items are built during composition.
+        val navigationItems = listOf(
+            lumenNavigationItem(PlaygroundDestination.Home, tr("Home", "Inicio"), LumenIcons.House),
+            lumenNavigationItem(PlaygroundDestination.Examples, tr("Examples", "Ejemplos"), LumenIcons.Layers),
+            lumenNavigationItem(PlaygroundDestination.Components, tr("Components", "Componentes"), LumenIcons.Blocks),
+            lumenNavigationItem(PlaygroundDestination.Settings, tr("Settings", "Ajustes"), LumenIcons.Settings)
+        )
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            LumenAdaptiveNavigationScaffold(
+                items = navigationItems,
+                selectedValue = destination,
+                onValueChange = { destination = it },
+                layout = if (maxWidth >= 600.dp) LumenNavigationLayout.Rail else LumenNavigationLayout.Bar,
+                // Selecting Home again from a studio returns to the Home page.
+                onReselect = { if (it == PlaygroundDestination.Home) studio = null }
+            ) {
+                destinationState.SaveableStateProvider(destination.name) {
+                    when (destination) {
+                        PlaygroundDestination.Home -> {
+                            val shownStudio = studio
+                            homeState.SaveableStateProvider(shownStudio?.let { "studio:${it.name}" } ?: "home") {
+                                if (shownStudio == null) {
+                                    HomeScreen(
+                                        catalog = catalog,
+                                        themePreset = themePreset,
+                                        onThemePresetChange = onThemePresetChange,
+                                        onOpenComponents = openComponents,
+                                        onOpenExample = { pattern ->
+                                            examplePattern = pattern
+                                            destination = PlaygroundDestination.Examples
+                                        },
+                                        onOpenStudio = openStudio,
+                                        favorites = PlaygroundShortcuts.decode(favorites),
+                                        recentShortcuts = PlaygroundShortcuts.decode(recentShortcuts)
+                                    )
+                                } else {
+                                    val shortcut = PlaygroundShortcut.Studio(shownStudio)
+                                    StudioScreen(
+                                        studio = shownStudio,
+                                        favorite = PlaygroundShortcuts.contains(favorites, shortcut),
+                                        onToggleFavorite = { favorites = PlaygroundShortcuts.toggle(favorites, shortcut) },
+                                        onBack = { studio = null },
+                                        onOpenCatalog = openComponents,
+                                        appearance = appearance
+                                    )
+                                }
+                            }
                         }
-                    )
-                    PlaygroundDestination.Examples -> ExamplesScreen(catalog, examplePattern) { examplePattern = it }
-                    PlaygroundDestination.Components -> components(componentsCategory)
-                    PlaygroundDestination.Settings -> SettingsScreen(
-                        darkTheme,
-                        themePreset,
-                        onThemePresetChange,
-                        scheme,
-                        onSchemeChange
-                    )
+                        PlaygroundDestination.Examples -> ExamplesScreen(catalog, examplePattern) { examplePattern = it }
+                        PlaygroundDestination.Components -> components(componentsCategory)
+                        PlaygroundDestination.Settings -> SettingsScreen(
+                            darkTheme,
+                            themePreset,
+                            onThemePresetChange,
+                            scheme,
+                            onSchemeChange,
+                            appearance
+                        )
+                    }
                 }
             }
         }
@@ -601,15 +653,16 @@ private fun SettingsScreen(
     themePreset: PlaygroundThemePreset,
     onThemePresetChange: (PlaygroundThemePreset) -> Unit,
     scheme: PlaygroundScheme,
-    onSchemeChange: (PlaygroundScheme) -> Unit
+    onSchemeChange: (PlaygroundScheme) -> Unit,
+    preferences: StudioAppearance
 ) {
-    var reduceMotion by rememberSaveable { mutableStateOf(false) }
+    val reduceMotion = preferences.reduceMotion
+    val locale = preferences.language
     var showHints by rememberSaveable { mutableStateOf(true) }
     var status by rememberSaveable { mutableStateOf("Preferences are local to this session") }
     var followPlayground by rememberSaveable { mutableStateOf(true) }
     var showHarborSheet by rememberSaveable { mutableStateOf(false) }
     var harborDraft by rememberSaveable { mutableStateOf("") }
-    var locale by rememberSaveable { mutableStateOf(PlaygroundLocale.English) }
     var releaseNote by rememberSaveable { mutableStateOf("") }
     var validated by rememberSaveable { mutableStateOf(false) }
     var showGallery by rememberSaveable { mutableStateOf(false) }
@@ -626,8 +679,8 @@ private fun SettingsScreen(
             scheme,
             onSchemeChange,
             onMotionChange = {
-                reduceMotion = it
-                status = if (it) "Decorative motion reduced" else "Standard motion restored"
+                preferences.onReduceMotionChange(it)
+                status =if (it) "Decorative motion reduced" else "Standard motion restored"
             },
             onStatus = { status = it },
             harborPreview = {
@@ -648,12 +701,12 @@ private fun SettingsScreen(
     }
     val localization: @Composable () -> Unit = {
         RuntimeLocalizationSettings(
-            locale, { locale = it; validated = false },
+            locale, { preferences.onLanguageChange(it); validated = false },
             releaseNote, { releaseNote = it; validated = false },
             validated, { validated = true }
         ) {
             AccessibilityRegressionGallery(
-                spanish = locale == PlaygroundLocale.Spanish,
+                spanish = locale == PlaygroundLanguage.Spanish,
                 visible = showGallery,
                 onVisibleChange = { showGallery = it },
                 stressPreview = galleryStressPreview,
@@ -854,15 +907,15 @@ private fun AccessibilitySettings(showHints: Boolean, onHintsChange: (Boolean) -
 
 @Composable
 private fun RuntimeLocalizationSettings(
-    locale: PlaygroundLocale,
-    onLocaleChange: (PlaygroundLocale) -> Unit,
+    locale: PlaygroundLanguage,
+    onLocaleChange: (PlaygroundLanguage) -> Unit,
     releaseNote: String,
     onReleaseNoteChange: (String) -> Unit,
     validated: Boolean,
     onValidate: () -> Unit,
     gallery: @Composable () -> Unit = {}
 ) {
-    val spanish = locale == PlaygroundLocale.Spanish
+    val spanish = locale == PlaygroundLanguage.Spanish
     val errorMessage = if (validated && releaseNote.isBlank()) {
         if (spanish) "La nota de la versión es obligatoria." else "A release note is required."
     } else {
@@ -873,10 +926,10 @@ private fun RuntimeLocalizationSettings(
         PlaygroundGroupBlock {
             LumenSegmentedControl(
                 label = "Language",
-                options = PlaygroundLocale.entries.map { LumenSelectionOption(it.name, it.label) },
+                options = PlaygroundLanguage.entries.map { LumenSelectionOption(it.name, it.label) },
                 value = locale.name,
                 onValueChange = { value ->
-                    onLocaleChange(PlaygroundLocale.valueOf(value))
+                    onLocaleChange(PlaygroundLanguage.valueOf(value))
                 }
             )
             LumenTextarea(

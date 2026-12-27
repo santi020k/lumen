@@ -34,8 +34,18 @@ catalog, and Settings.
 Install the phone gallery from
 [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose),
 or build it locally using the instructions below.
-Home opens with a small interactive project card: edit its name, toggle readiness, and watch the
-progress and status update. Theme swatches, category shortcuts, and example links follow the preview.
+Home opens with a **Lumen** wordmark and a 7.2 mark over an accent dot field; tap the dots to send a
+ripple. A search field finds studios and components, and favorite and recent shortcuts appear once
+you use them. **Studios** opens five pages, each with its own back button: Dots (field density,
+tone, status patterns and states, surfaces and shapes), Motion (replayable entrances and an animated
+gauge that respect reduced motion), Photos (an interactive full-bleed comparison with precision
+sliders and undo), Data (gauge sizes, segments and loading beside a live synthetic chart) and
+Appearance (themes, schemes, light and dark previews, text size, narrow width and language).
+**New in 7.2** links to the studios that show the release's comparison, precision slider and gauge
+APIs. The interactive project card, theme swatches, category shortcuts, and example links follow.
+App copy for Home and the studios switches between English and Spanish; Spanish devices start in
+Spanish, and **Settings → Runtime localization** or the Appearance studio changes it. One reduce
+motion setting, shared by Settings and the studios, also follows Android's Remove animations setting.
 Examples includes
 interactive release-readiness, catalog-health, and profile patterns with representative product
 states. The Motion pattern demonstrates expandable content, simulated save feedback, and a native

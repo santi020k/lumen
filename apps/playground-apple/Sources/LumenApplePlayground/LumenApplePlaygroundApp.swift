@@ -145,7 +145,7 @@ struct ComponentsCatalogView: View {
     @State private var checkboxMixedChecked = false
     @State private var accessibilityReviewed = false
     @State private var componentSearch = ""
-    @State private var focusedComponent: String?
+    @State private var focusedComponent: String? = nil
     @State private var playgroundSection = PlaygroundCatalogSection.appUI
     @State private var wearablePreview = PlaygroundWearablePreviewState()
     @State private var disclosureExpanded = true
@@ -183,17 +183,27 @@ struct ComponentsCatalogView: View {
 
     private let isDeterministicFilter: Bool
     private let componentNames = PlaygroundCatalog.componentNames
+    private let onOpenComponent: (String) -> Void
 
+    /// `initialQuery` and `initialComponent` carry a Home search or shortcut into a fresh catalog;
+    /// `onOpenComponent` reports each focused example so Home can list it as recent.
     init(
         themePreference: Binding<LumenColorScheme>,
         componentFilter: String? = nil,
         initialCategory: PlaygroundComponentCategory = .all,
-        initialSection: PlaygroundCatalogSection = .appUI
+        initialSection: PlaygroundCatalogSection = .appUI,
+        initialQuery: String = "",
+        initialComponent: String? = nil,
+        onOpenComponent: @escaping (String) -> Void = { _ in }
     ) {
         _themePreference = themePreference
         _playgroundSection = State(initialValue: initialSection)
         _selectedCategory = State(initialValue: componentFilter == nil ? initialCategory : .all)
-        _query = State(initialValue: componentFilter ?? "")
+        _query = State(initialValue: componentFilter ?? initialQuery)
+        _focusedComponent = State(initialValue: componentFilter == nil
+            ? initialComponent.flatMap { name in PlaygroundCatalog.componentNames.contains(name) ? name : nil }
+            : nil)
+        self.onOpenComponent = onOpenComponent
         _showAlertDialog = State(initialValue: componentFilter == "Alert dialog")
         _showSheet = State(initialValue: componentFilter == "Sheet")
         isDeterministicFilter = componentFilter != nil
@@ -206,6 +216,9 @@ struct ComponentsCatalogView: View {
             DeferredCatalogContent {
                 catalogPage(directoryColumns: columns)
             }
+        }
+        .onChange(of: focusedComponent) { name in
+            if let name { onOpenComponent(name) }
         }
     }
 

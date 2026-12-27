@@ -151,7 +151,8 @@ struct PlaygroundSettingsView: View {
     @Environment(\.openURL) private var openURL
     @Binding var themePreference: LumenColorScheme
     @Binding var themePreset: PlaygroundThemePreset
-    @State private var locale = PlaygroundRuntimeLocale.english
+    /// The app-wide language: the same control switches Home, the studios, and this example.
+    @Binding var locale: PlaygroundRuntimeLocale
     @State private var releaseNote = ""
     @State private var releaseNoteWasValidated = false
     @FocusState private var noteFocused: Bool
@@ -318,7 +319,7 @@ struct PlaygroundSettingsView: View {
 
         return PlaygroundSection(
             "Runtime localization",
-            description: "Switch application-owned English and Spanish copy while the controls remain mounted."
+            description: "Switch application-owned English and Spanish copy for Home, the studios, and this example while the controls remain mounted."
         ) {
             PlaygroundLanguageControl(selection: $locale)
             VStack(alignment: .leading, spacing: 2) {

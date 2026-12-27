@@ -129,8 +129,17 @@ struct PlaygroundLaunchConfiguration: Equatable {
     let catalogSection: PlaygroundCatalogSection
     let themePreset: PlaygroundThemePreset
     let forcesDarkAppearance: Bool
+    /// `--studio dots` opens a Home studio directly, for captures and UI tests.
+    let studio: PlaygroundStudio?
+    /// `--language es` selects Spanish copy; otherwise the first preferred language decides.
+    let language: PlaygroundRuntimeLocale
 
-    init(arguments: [String]) {
+    init(arguments: [String], preferredLanguages: [String] = Locale.preferredLanguages) {
+        let studioArgument = arguments.firstIndex(of: "--studio").flatMap { arguments.dropFirst($0 + 1).first }
+        studio = studioArgument.flatMap { PlaygroundStudio(rawValue: $0.lowercased()) }
+        let languageArgument = arguments.firstIndex(of: "--language").flatMap { arguments.dropFirst($0 + 1).first }
+        language = languageArgument.flatMap { PlaygroundRuntimeLocale(rawValue: $0.lowercased()) }
+            ?? PlaygroundRuntimeLocale.preferred(preferredLanguages)
         forcesDarkAppearance = arguments.contains("--dark")
         let section = arguments.firstIndex(of: "--section").flatMap { arguments.dropFirst($0 + 1).first }
         catalogSection = section.flatMap { PlaygroundCatalogSection(rawValue: $0.lowercased()) } ?? .appUI
@@ -167,9 +176,14 @@ struct PlaygroundRootView: View {
     @State private var catalogCategory = PlaygroundComponentCategory.all
     @State private var catalogSection: PlaygroundCatalogSection
     @State private var catalogRequest = UUID()
+    @State private var catalogQuery = ""
+    @State private var catalogComponent: String? = nil
     @State private var examplePattern = PlaygroundExamplePattern.release
     @State private var sidebarVisibility = NavigationSplitViewVisibility.all
     @State private var showsAppearance = false
+    @State private var studio: PlaygroundStudio? = nil
+    @State private var locale: PlaygroundRuntimeLocale
+    @State private var library = PlaygroundLibrary()
 
     private let launchConfiguration: PlaygroundLaunchConfiguration
 
@@ -181,6 +195,13 @@ struct PlaygroundRootView: View {
         _visitedDestinations = State(initialValue: [configuration.destination])
         _themePreset = State(initialValue: configuration.themePreset)
         _themePreference = State(initialValue: configuration.forcesDarkAppearance ? .dark : .system)
+        _locale = State(initialValue: configuration.language)
+        var library = PlaygroundLibrary()
+        if let studio = configuration.studio, configuration.destination == .home {
+            _studio = State(initialValue: studio)
+            library.visit(.studio(studio))
+        }
+        _library = State(initialValue: library)
     }
 
     var body: some View {
@@ -196,6 +217,7 @@ struct PlaygroundRootView: View {
                 applicationShell
             }
         }
+        .environment(\.playgroundLocale, locale)
         // On Mac, resolve System independently of the window preference. Clearing the
         // preference to nil can leave the window environment on its previous scheme.
         .lumenTheme(activeTheme, enforceColorScheme: enforcesWindowAppearance)
@@ -230,7 +252,7 @@ struct PlaygroundRootView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 280)
         } detail: {
             retainedDestinations
-                .navigationTitle(destination.title)
+                .navigationTitle(navigationTitle)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
@@ -299,8 +321,24 @@ struct PlaygroundRootView: View {
             #elseif os(iOS)
             guard !PlaygroundUIKitPresentation.blocksNavigation else { return }
             #endif
+            // Choosing Home again while a studio is open returns to Home itself.
+            if selected == .home && destination == .home { studio = nil }
             destination = selected
         })
+    }
+
+    private var navigationTitle: String {
+        if destination == .home, let studio { return studio.title(locale) }
+        return destination.title
+    }
+
+    private func openCatalog(category: PlaygroundComponentCategory = .all, query: String = "", component: String? = nil) {
+        catalogCategory = category
+        catalogSection = .appUI
+        catalogQuery = query
+        catalogComponent = component
+        catalogRequest = UUID()
+        destination = .components
     }
 
     private var sidebarSelection: Binding<PlaygroundDestination?> {
@@ -361,17 +399,20 @@ struct PlaygroundRootView: View {
         case .home:
             PlaygroundHomeView(
                 themePreset: $themePreset,
+                themePreference: $themePreference,
+                studio: $studio,
+                library: $library,
                 openDestination: { destination = $0 },
-                openCategory: { category in
-                    catalogCategory = category
-                    catalogSection = .appUI
-                    catalogRequest = UUID()
-                    destination = .components
-                },
+                openCategory: { openCatalog(category: $0) },
                 openExample: { pattern in
                     examplePattern = pattern
                     destination = .examples
-                }
+                },
+                openComponent: { name in
+                    library.visit(.component(name))
+                    openCatalog(component: name)
+                },
+                searchCatalog: { openCatalog(query: $0) }
             )
         case .examples:
             PlaygroundExamplesView(pattern: $examplePattern)
@@ -379,11 +420,14 @@ struct PlaygroundRootView: View {
             ComponentsCatalogView(
                 themePreference: $themePreference,
                 initialCategory: catalogCategory,
-                initialSection: catalogSection
+                initialSection: catalogSection,
+                initialQuery: catalogQuery,
+                initialComponent: catalogComponent,
+                onOpenComponent: { library.visit(.component($0)) }
             )
                 .id(catalogRequest)
         case .settings:
-            PlaygroundSettingsView(themePreference: $themePreference, themePreset: $themePreset)
+            PlaygroundSettingsView(themePreference: $themePreference, themePreset: $themePreset, locale: $locale)
         }
     }
 
@@ -817,6 +861,16 @@ enum PlaygroundLinks {
     static var lumenRelease: String {
         let version = PlaygroundCatalog.lumenVersion
         return "Lumen " + (version.split(separator: ".").first.map(String.init) ?? version)
+    }
+
+    /// The major and minor release, such as `7.2`, for the Home release mark and highlights.
+    static var lumenMinorRelease: String {
+        minorRelease(of: PlaygroundCatalog.lumenVersion)
+    }
+
+    static func minorRelease(of version: String) -> String {
+        let parts = version.split(separator: ".").prefix(2)
+        return parts.isEmpty ? version : parts.joined(separator: ".")
     }
 }
 
