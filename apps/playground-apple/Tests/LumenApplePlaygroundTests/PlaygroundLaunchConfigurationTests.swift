@@ -276,15 +276,6 @@ struct PlaygroundStudioTests {
         #expect(PlaygroundRuntimeLocale.english.text("Back", "Atrás") == "Back")
     }
 
-    @Test("the release mark shows the major and minor version")
-    func minorRelease() {
-        #expect(PlaygroundLinks.minorRelease(of: "7.2.0") == "7.2")
-        #expect(PlaygroundLinks.minorRelease(of: "7.2.0-beta.1") == "7.2")
-        #expect(PlaygroundLinks.minorRelease(of: "8") == "8")
-        #expect(PlaygroundLinks.minorRelease(of: "") == "")
-        #expect(PlaygroundLinks.lumenRelease.hasSuffix(PlaygroundLinks.lumenMinorRelease.split(separator: ".").first.map(String.init) ?? ""))
-    }
-
     @Test("every studio and highlight has distinct English and Spanish copy")
     func localizedCopy() {
         for studio in PlaygroundStudio.allCases {
@@ -306,7 +297,7 @@ struct PlaygroundStudioTests {
         }
     }
 
-    @Test("favorites toggle and recents lead with the newest visit without duplicates")
+    @Test("favorites toggle and recent items lead with the newest visit without duplicates")
     func library() {
         var library = PlaygroundLibrary()
         library.toggleFavorite(.studio(.dots))
@@ -317,11 +308,11 @@ struct PlaygroundStudioTests {
         library.visit(.studio(.dots))
         library.visit(.component("Button"))
         library.visit(.studio(.dots))
-        #expect(library.recents == [.studio(.dots), .component("Button")])
+        #expect(library.recentItems == [.studio(.dots), .component("Button")])
         for studio in PlaygroundStudio.allCases { library.visit(.studio(studio)) }
         library.visit(.component("Gauge"))
-        #expect(library.recents.count == PlaygroundLibrary.recentLimit)
-        #expect(library.recents.first == .component("Gauge"))
+        #expect(library.recentItems.count == PlaygroundLibrary.recentLimit)
+        #expect(library.recentItems.first == .component("Gauge"))
         #expect(PlaygroundShortcut.studio(.data).id != PlaygroundShortcut.component("data").id)
     }
 

@@ -33,7 +33,7 @@ for component previews and setup instructions.
 A SwiftUI reference application for the shared and Apple-specific `LumenUI` components. Its four
 primary destinations are Home, Examples, Components, and Settings:
 
-- Home opens with **Explore Lumen**, quick navigation, and an editable project preview on phones,
+- Home opens with a live dot field, five studios, and an editable project preview on phones,
   tablets, and Mac. Theme swatches, category shortcuts, and product examples follow the preview.
   Creating a project confirms its name and notification preference locally; editing either clears
   the confirmation, and the draft survives changes between narrow and wide layouts.
@@ -112,7 +112,7 @@ ripple through the dots, and Reduce Motion keeps the field still. Below it, a co
 favorites and recent pages, the **New in 7.2** highlights and the **Studios** lead to five focused
 pages: **Dots**, **Motion**, **Photos**, **Data** and **Appearance**. A studio replaces Home in place.
 Back, Escape or choosing Home again returns to it with drafts intact. Each studio links to its catalog
-examples. Favorites and recents last for the session only. Home and the studios follow the
+examples. Favorites and recent pages last for the session only. Home and the studios follow the
 app-wide English or Spanish choice in Settings. They start in the reader's first preferred language.
 
 For a local Mac app with the Lumen icon, application name, About metadata, and native menus:

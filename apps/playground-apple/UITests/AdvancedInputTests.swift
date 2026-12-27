@@ -135,6 +135,25 @@ final class AdvancedInputTests: XCTestCase {
     }
 
     @MainActor
+    func testHomeStudioReturnsWithBackAndListsFavoriteAndRecent() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--destination", "home", "--language", "en"]
+        app.launch()
+        let openDots = app.buttons["home-open-dots"]
+        XCTAssertTrue(openDots.waitForExistence(timeout: 10))
+        openDots.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["studio-title-dots"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["Project name"].exists)
+        app.buttons["studio-favorite"].tap()
+        app.buttons["studio-back"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["home-hero-title"].firstMatch.waitForExistence(timeout: 5))
+        let remove = app.buttons["Remove Dots from favorites"].firstMatch
+        reveal(remove, in: app)
+        remove.tap()
+        XCTAssertTrue(app.buttons["Add Dots to favorites"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testComponentDirectoryPreservesSearchAfterFocusedExample() {
         let app = XCUIApplication()
         app.launchArguments = ["--destination", "components"]

@@ -863,15 +863,8 @@ enum PlaygroundLinks {
         return "Lumen " + (version.split(separator: ".").first.map(String.init) ?? version)
     }
 
-    /// The major and minor release, such as `7.2`, for the Home release mark and highlights.
-    static var lumenMinorRelease: String {
-        minorRelease(of: PlaygroundCatalog.lumenVersion)
-    }
-
-    static func minorRelease(of version: String) -> String {
-        let parts = version.split(separator: ".").prefix(2)
-        return parts.isEmpty ? version : parts.joined(separator: ".")
-    }
+    /// Version featured in the curated studio highlights, independent of the installed adapter.
+    static let studioRelease = "7.2"
 }
 
 /// A focal destination title. LumenText has no display variant, so on iOS this renders the

@@ -1,4 +1,6 @@
+// cspell:words Apariencia Favorito
 // cspell:words Abrir Puntos Explorar componentes Toca arrastra sobre puntos Cambiar densidad Retoma donde dejaste Búsqueda favoritos páginas recientes Buscar componente Borrar búsqueda coincidencias Buscar catálogo Favoritos Toca estrella cualquier estudio para fijarlo aquí Recientes páginas abres aparecen Quitar Añadir Novedades Nuevo Estudios Vistas previas interactivas cada área Prueba tema mismos componentes otra Explora categoría grupos Ejemplos producto piezas trabajan juntas Fundamentos Acciones Formularios Estados Datos Navegación Todos Versión Salud Perfil Espacio trabajo Movimiento Prepara versión guarda borrador solicita revisión Explora gráficos prueba estados carga vacío error Edita perfil guarda preferencias Encuentra registro cambio revisa actividad Expande tarjeta guarda cambio abre hoja Crear proyecto pequeño espacio próxima idea Vista previa vivo Nombre proyecto Notificaciones Proyecto listo activadas desactivadas Solo vista previa Propietario espacio Creado ejemplo Abre catálogo filtrado categoría Abre este
+// cspell:words Componentes nativos Pruébalos cambia hazlos tuyos Novedades destacado novedad probarla Mira cómo luz Ver todo Lumen
 import LumenIcons
 import LumenUI
 import SwiftUI
@@ -19,7 +21,8 @@ struct PlaygroundHomeView: View {
     @State private var projectName = "My next great idea"
     @State private var savedProject: String?
     @State private var quickQuery = ""
-    @State private var heroDensity = LumenDotDensity.medium
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var heroDensity = LumenDotDensity.high
 
     let openDestination: (PlaygroundDestination) -> Void
     let openCategory: (PlaygroundComponentCategory) -> Void
@@ -75,13 +78,13 @@ struct PlaygroundHomeView: View {
                         header
                         hero(wide: contentWidth >= 720 && !dynamicTypeSize.isAccessibilitySize)
                     }
+                    studiosSection
                     AdaptiveColumns {
                         quickAccess
                     } secondary: {
                         PlaygroundLivePreview(notifications: $notifications, projectName: $projectName, savedProject: $savedProject)
                     }
                     releaseSection
-                    studiosSection
                     themeShowcase
                     AdaptiveColumns {
                         categorySection
@@ -124,51 +127,44 @@ struct PlaygroundHomeView: View {
     /// The wordmark over a live accent field. Presses ripple through the dots without taking a tap
     /// from the buttons; Reduce Motion keeps the field still.
     private func hero(wide: Bool) -> some View {
-        PlaygroundStudioStage {
-            LumenDotField(density: heroDensity, tone: .accent, calm: true) {
-                VStack(alignment: .leading, spacing: LumenSpacing.lg) {
-                    VStack(alignment: .leading, spacing: LumenSpacing.sm) {
+        VStack(alignment: .leading, spacing: LumenSpacing.md) {
+            PlaygroundStudioStage {
+                LumenDotField(density: heroDensity, tone: .accent, calm: true) {
+                    VStack(spacing: LumenSpacing.sm) {
                         PlaygroundReleaseMark()
                         PlaygroundWordmark()
-                        LumenText(
-                            .verbatim(locale.text(
-                                "Native SwiftUI components. Try them live, change the theme, and make them yours.",
-                                "Componentes nativos de SwiftUI. Pruébalos en vivo, cambia el tema y hazlos tuyos."
-                            )),
-                            tone: .soft
-                        )
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                    FlowLayout {
-                        LumenButton(.verbatim(locale.text("Open Dots studio", "Abrir estudio de Puntos"))) { open(.dots) }
-                            .accessibilityIdentifier("home-open-dots")
-                        LumenButton(.verbatim(locale.text("Browse components", "Explorar componentes")), intent: .secondary) {
-                            openCategory(.all)
+                        if !reduceMotion {
+                            LumenText(.verbatim(locale.text(heroHint, "Toca o arrastra sobre los puntos.")),
+                                      variant: .caption, tone: .muted)
+                                .multilineTextAlignment(.center)
+                                .accessibilityHidden(true)
                         }
                     }
-                    LumenText(.verbatim(locale.text(heroHint, "Toca o arrastra sobre los puntos.")),
-                              variant: .caption, tone: .muted)
-                        .accessibilityHidden(true)
                 }
-                .padding(wide ? LumenSpacing.size2xl : LumenSpacing.xl)
-                .frame(maxWidth: 560, alignment: .leading)
+                .playgroundMinimumHeight(wide ? 300 : 244)
             }
-            .playgroundMinimumHeight(wide ? 400 : 360)
-        }
-        .overlay(alignment: .bottomTrailing) {
-            LumenIconButton(
-                name: .grip,
-                label: .verbatim(locale.text("Change dot density", "Cambiar la densidad de los puntos")),
-                intent: .secondary,
-                size: .sm
-            ) {
-                heroDensity = switch heroDensity {
-                case .low: .medium
-                case .medium: .high
-                case .high: .low
+            .overlay(alignment: .bottomTrailing) {
+                LumenIconButton(
+                    name: .grip,
+                    label: .verbatim(locale.text("Change dot density", "Cambiar la densidad de los puntos")),
+                    intent: .secondary,
+                    size: .sm
+                ) {
+                    heroDensity = switch heroDensity {
+                    case .low: .medium
+                    case .medium: .high
+                    case .high: .low
+                    }
+                }
+                .padding(LumenSpacing.md)
+            }
+            FlowLayout {
+                LumenButton(.verbatim(locale.text("Open Dots studio", "Abrir estudio de Puntos"))) { open(.dots) }
+                    .accessibilityIdentifier("home-open-dots")
+                LumenButton(.verbatim(locale.text("Browse components", "Explorar componentes")), intent: .secondary) {
+                    openCategory(.all)
                 }
             }
-            .padding(LumenSpacing.md)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home-hero")
@@ -211,8 +207,8 @@ struct PlaygroundHomeView: View {
                 title: locale.text("Recent", "Recientes"),
                 empty: locale.text("Studios and components you open appear here.",
                                    "Los estudios y componentes que abres aparecen aquí."),
-                items: Array(library.recents.prefix(4)),
-                identifier: "home-recents"
+                items: Array(library.recentItems.prefix(4)),
+                identifier: "home-recent-items"
             )
         }
     }
@@ -305,8 +301,8 @@ struct PlaygroundHomeView: View {
     private var releaseSection: some View {
         VStack(alignment: .leading, spacing: LumenSpacing.md) {
             LumenSectionHeader(
-                .verbatim(locale.text("New in \(PlaygroundLinks.lumenMinorRelease)",
-                                      "Novedades de \(PlaygroundLinks.lumenMinorRelease)")),
+                .verbatim(locale.text("New in \(PlaygroundLinks.studioRelease)",
+                                      "Novedades de \(PlaygroundLinks.studioRelease)")),
                 subtitle: .verbatim(locale.text("Curated highlights, each with a studio to try it.",
                                                 "Lo más destacado, cada novedad con un estudio para probarla.")),
                 count: "\(PlaygroundReleaseHighlight.allCases.count)"
@@ -497,8 +493,8 @@ struct PlaygroundHomeView: View {
 /// The release number as a mark: the coordinated "7.2" pill above the wordmark.
 private struct PlaygroundReleaseMark: View {
     var body: some View {
-        LumenBadge(.verbatim(PlaygroundLinks.lumenMinorRelease), tone: .accent, variant: .solid)
-            .accessibilityLabel(Text(verbatim: "Lumen \(PlaygroundLinks.lumenMinorRelease)"))
+        LumenBadge(.verbatim(PlaygroundLinks.studioRelease), tone: .accent, variant: .solid)
+            .accessibilityLabel(Text(verbatim: "Lumen \(PlaygroundLinks.studioRelease)"))
             .accessibilityIdentifier("home-release-mark")
     }
 }

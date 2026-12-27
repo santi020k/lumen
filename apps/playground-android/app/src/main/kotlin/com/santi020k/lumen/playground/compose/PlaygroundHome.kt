@@ -238,43 +238,37 @@ private fun HomeHeader() {
 @Composable
 private fun HomeHero(onExplore: () -> Unit, onBrowse: () -> Unit) {
     val reduced = LocalPlaygroundReducedMotion.current
-    LumenCard(
-        modifier = Modifier.fillMaxWidth(),
-        padding = LumenSurfacePadding.None,
-        radius = LumenSurfaceRadius.Lg
-    ) {
-        LumenDotField(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 320.dp),
-            density = LumenDotDensity.Medium,
-            tone = LumenDotTone.Accent,
-            calm = true,
-            interactive = !reduced
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
+        LumenCard(
+            modifier = Modifier.fillMaxWidth(),
+            padding = LumenSurfacePadding.None,
+            radius = LumenSurfaceRadius.Lg
         ) {
-            Column(
-                modifier = Modifier.padding(horizontal = LumenSpacing.Xl, vertical = LumenSpacing.Size2xl),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)
+            LumenDotField(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 244.dp),
+                density = LumenDotDensity.High,
+                tone = LumenDotTone.Accent,
+                calm = true,
+                interactive = !reduced
             ) {
-                LumenBadge(PlaygroundReleaseMark, tone = LumenBadgeTone.Accent)
-                HeroWordmark("Lumen")
-                LumenText(
-                    tr(
-                        "Native components for Android. Tap the dots, then make them yours.",
-                        "Componentes nativos para Android. Toca los puntos y hazlos tuyos."
-                    ),
-                    tone = LumenTextTone.Soft,
-                    textAlign = TextAlign.Center
-                )
-                FlowRow(
-                    modifier = Modifier.padding(top = LumenSpacing.Sm),
-                    horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.CenterHorizontally),
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
                 ) {
-                    LumenButton(onClick = onExplore) { Text(tr("Explore studios", "Explorar estudios")) }
-                    LumenButton(onClick = onBrowse, intent = LumenButtonIntent.Secondary) {
-                        Text(tr("Browse components", "Ver componentes"))
-                    }
+                    LumenBadge(PlaygroundReleaseMark, tone = LumenBadgeTone.Accent)
+                    HeroWordmark("Lumen")
+                    if (!reduced) LumenText(tr("Tap the dots", "Toca los puntos"), tone = LumenTextTone.Soft)
                 }
+            }
+        }
+        FlowRow(
+            modifier = Modifier.padding(top = LumenSpacing.Sm),
+            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
+        ) {
+            LumenButton(onClick = onExplore) { Text(tr("Explore studios", "Explorar estudios")) }
+            LumenButton(onClick = onBrowse, intent = LumenButtonIntent.Secondary) {
+                Text(tr("Browse components", "Ver componentes"))
             }
         }
     }

@@ -32,9 +32,10 @@ becomes a labeled left rail with its own scrolling region. Screen layouts use th
 remaining width: tablet previews stay in one column, while wider browser windows can show a
 second column. Resizing preserves the mounted screen, project draft, catalog search, and focused
 detail. Web navigation supports arrow keys along its orientation, Home/End, and visible focus.
-Home starts with an editable project preview: change its name, complete the review step, and
-compare the same composition across themes. Theme choices follow the preview, with category and
-example shortcuts below. Every preview uses the public adapter components.
+Open a studio from Home or use `?studio=dots`, `?studio=motion`, `?studio=photos`, `?studio=data`,
+or `?studio=appearance` in the browser. The editable project preview lets you change the project
+name, complete the review step, and compare the same composition across themes.
+Every preview uses the public adapter components.
 Examples provides Release, Health, Profile, and Workspace patterns with switchable loading, empty, error, and
 success states. The Motion pattern demonstrates expandable content, simulated save feedback, and
 a native sheet. Demo effects respect the system motion preference and a local reduction toggle;
@@ -124,6 +125,14 @@ pnpm --filter @santi020k/lumen-playground-react-native run generate:assets
 The adaptive and splash artwork stays transparent over the configured Lumen background. The main
 1024-pixel icon stays opaque for iOS and Expo project surfaces.
 
+## Home and studios
+
+Home opens on a tappable dot-field hero, then links to five studios: Dots, Motion, Photos, Data and
+Appearance. Each studio is its own page with a back button (and the Android Back gesture) that returns
+to Home. Home also lists the release highlights and your favorite and recently opened components. A
+component's detail page can add itself to favorites. Shortcuts last for the session only; the
+playground stores nothing.
+
 ## Component coverage
 
 The gallery includes every primary public React Native component: foundations, inputs and
@@ -137,9 +146,13 @@ owns a small `hasProject` toggle: pressing Create project swaps the initial `Lum
 On web, add `?component=<name>` to open a screenshot-ready focused view. Use `category=<name>` for
 category discovery, `destination=home|examples|components|settings` to open an application
 destination, `pattern=release|health|profile|workspace|motion` to select an Examples pattern, and
-`state=loading|empty|error|success` to prepare its state lab. For example:
+`state=loading|empty|error|success` to prepare its state lab. On Home, `studio=dots|motion|photos|data|appearance`
+opens a studio page with its back button, and `locale=es` switches Home, the studios and the navigation to
+Spanish. For example:
 
 ```text
+http://localhost:8081/?studio=dots
+http://localhost:8081/?studio=photos&locale=es
 http://localhost:8081/?component=Alert%20dialog
 http://localhost:8081/?component=Empty%20state
 http://localhost:8081/?component=Illustration

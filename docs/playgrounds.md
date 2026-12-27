@@ -6,8 +6,14 @@ builds have independent release workflows; check the release manifest and store 
 Lumen includes a native playground for each adapter. Use these apps to evaluate the real components,
 capture documentation screenshots, and prepare distributable marketing builds. The React Native,
 Apple, and Android playgrounds share Home, Examples, Components, and Settings destinations.
-Home opens with a small interactive project preview, followed by theme selection, component
-categories, and product examples. Examples exposes the same Release, Health, and
+Open **Home** to explore the studios. Start with **Dots** to see how a tap changes the field,
+then try a different pattern or switch from pending to success. Open **Motion** to replay an
+effect and compare it with reduced motion. **Photos** lets you compare two versions of the
+same scene. **Data** shows how a change in value affects a visualization. Use **Appearance**
+to try the same interactions in a different theme.
+
+The editable project preview, component categories, and product examples are still available.
+Examples exposes the same Release, Health, and
 Profile patterns with loading, empty, error, and success states. Settings consistently covers
 Appearance, Accessibility, Runtime localization, App and platform, and Privacy and resources.
 Components starts with a searchable directory grouped by category. Choose a component to open its

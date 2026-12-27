@@ -1098,6 +1098,8 @@ const AppShell = ({
             >
               {destination === 'home' && studio !== undefined && (
                 <StudioScreen
+                  key={studio}
+                  onOpenStudio={openStudio}
                   copy={copy}
                   locale={locale}
                   onBack={closeStudio}

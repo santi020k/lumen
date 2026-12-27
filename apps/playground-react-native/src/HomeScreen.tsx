@@ -44,7 +44,12 @@ import {
 } from './playground-model'
 import { type PlaygroundColorScheme, type ThemePreset, themePresetOptions } from './playground-theme'
 import { AppBar, IconTile } from './playground-ui'
-import { focusPlaygroundControl, headingTextStyle, usePlaygroundContentWidth, useWideLayout } from './playground-ui.internal'
+import {
+  focusPlaygroundControl,
+  headingTextStyle,
+  usePlaygroundContentWidth,
+  useWideLayout
+} from './playground-ui.internal'
 import { formatStudioCopy, type StudioCopy } from './studio-copy'
 import { studioIcons } from './studio-icons'
 import {
@@ -218,7 +223,15 @@ const HeroField = ({ copy, reduceMotion }: { copy: StudioCopy; reduceMotion: boo
     <LumenDotField
       calm
       density="high"
-      style={[styles.heroField, { backgroundColor: theme.colors.surface, borderColor: theme.colors.line, borderRadius: theme.radii.lg, borderWidth: 1 }]}
+      style={[
+        styles.heroField,
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.line,
+          borderRadius: theme.radii.lg,
+          borderWidth: 1
+        }
+      ]}
       testID="home-hero"
       tone="accent"
     >
@@ -229,7 +242,7 @@ const HeroField = ({ copy, reduceMotion }: { copy: StudioCopy; reduceMotion: boo
         </LumenText>
 
         <LumenText style={{ textAlign: 'center' }} tone="muted" variant="caption">
-          {reduceMotion ? copy.studios.dots.title : copy.home.heroHint}
+          {reduceMotion ? copy.home.tagline : copy.home.heroHint}
         </LumenText>
       </View>
     </LumenDotField>
@@ -243,7 +256,12 @@ interface ProjectProps {
   onDraftChange: (draft: ProjectProps['draft']) => void
 }
 
-const ProjectPreview = ({ copy, draft, onDraftChange, onOpenExample }: ProjectProps & { onOpenExample: () => void }): ReactElement => {
+const ProjectPreview = ({
+  copy,
+  draft,
+  onDraftChange,
+  onOpenExample
+}: ProjectProps & { onOpenExample: () => void }): ReactElement => {
   const theme = useLumenTheme()
   const { name: projectName, reviewed } = draft
   const named = projectName.trim().length > 0
@@ -256,12 +274,25 @@ const ProjectPreview = ({ copy, draft, onDraftChange, onOpenExample }: ProjectPr
         <LumenText accessibilityRole="header" variant="label">
           {copy.preview.heading}
         </LumenText>
-        <LumenBadge tone={ready ? 'success' : 'accent'}>{ready ? copy.preview.ready : copy.preview.inProgress}</LumenBadge>
+        <LumenBadge tone={ready ? 'success' : 'accent'}>
+          {ready ? copy.preview.ready : copy.preview.inProgress}
+        </LumenBadge>
       </View>
       <LumenFieldGroup errorMessage={named ? undefined : copy.preview.nameError} label={copy.preview.nameLabel}>
-        <LumenTextField onChangeText={name => { onDraftChange({ ...draft, name }) }} value={projectName} />
+        <LumenTextField
+          onChangeText={name => {
+            onDraftChange({ ...draft, name })
+          }}
+          value={projectName}
+        />
       </LumenFieldGroup>
-      <LumenCheckbox checked={reviewed} label={copy.preview.review} onCheckedChange={checked => { onDraftChange({ ...draft, reviewed: checked }) }} />
+      <LumenCheckbox
+        checked={reviewed}
+        label={copy.preview.review}
+        onCheckedChange={checked => {
+          onDraftChange({ ...draft, reviewed: checked })
+        }}
+      />
       <View style={{ gap: theme.spacing.sm }}>
         <View style={styles.previewHeading}>
           <LumenText tone="soft" variant="caption">
@@ -311,8 +342,17 @@ const StudioGlimpse = ({ copy, page }: { copy: StudioCopy; page: StudioPage }): 
     motion: () => (
       <View style={styles.swatchRow}>
         {[16, 24, 32, 40].map((size, index) => (
-          <LumenEntrance index={index} key={size} stagger={95} variant="pop" style={{justifyContent: 'center'}}>
-            <View style={{backgroundColor: theme.colors.accent, borderRadius: theme.radii.full, height: size, width: size / 2, opacity: (index + 1) / 4, transform: [{rotate: '28deg'}]}} />
+          <LumenEntrance index={index} key={size} stagger={95} variant="pop" style={{ justifyContent: 'center' }}>
+            <View
+              style={{
+                backgroundColor: theme.colors.accent,
+                borderRadius: theme.radii.full,
+                height: size,
+                width: size / 2,
+                opacity: (index + 1) / 4,
+                transform: [{ rotate: '28deg' }]
+              }}
+            />
           </LumenEntrance>
         ))}
       </View>
@@ -347,11 +387,16 @@ interface StudioCardProps {
 const StudioCard = ({ restoreFocus, copy, onPress, page, single, wide }: StudioCardProps): ReactElement => {
   const theme = useLumenTheme()
   const studio = copy.studios[page]
+  const columnBasis = wide ? '30%' : '45%'
   const card = useRef<ComponentRef<typeof View>>(null)
   useEffect(() => {
     if (!restoreFocus) return
-    const frame = requestAnimationFrame(() => { focusPlaygroundControl(card.current) })
-    return () => { cancelAnimationFrame(frame) }
+    const frame = requestAnimationFrame(() => {
+      focusPlaygroundControl(card.current)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+    }
   }, [restoreFocus])
 
   return (
@@ -361,7 +406,7 @@ const StudioCard = ({ restoreFocus, copy, onPress, page, single, wide }: StudioC
       accessibilityLabel={studio.title}
       onPress={onPress}
       padding="lg"
-      style={[styles.studioCard, { flexBasis: single ? '100%' : wide ? '30%' : '45%' }]}
+      style={[styles.studioCard, { flexBasis: single ? '100%' : columnBasis }]}
       testID={`home-studio-${page}`}
     >
       <StudioGlimpse copy={copy} page={page} />
@@ -573,9 +618,14 @@ export const HomeScreen = ({
             <HeroField copy={copy} reduceMotion={reduceMotion} />
           </View>
           <View style={[styles.hero, wide && styles.previewWide]}>
-            {wide && <LumenText style={headingTextStyle(theme, 34)} variant="title">{copy.home.tagline}</LumenText>}
+            {wide && (
+              <LumenText style={headingTextStyle(theme, 34)} variant="title">
+                {copy.home.tagline}
+              </LumenText>
+            )}
             <LumenText tone="muted" variant="caption">
-              React Native · {formatStudioCopy(copy.home.categoryCount, { count: componentNames.length })} · {formatStudioCopy(copy.home.themeCount, { count: themePresetOptions.length })}
+              React Native · {formatStudioCopy(copy.home.categoryCount, { count: componentNames.length })} ·{' '}
+              {formatStudioCopy(copy.home.themeCount, { count: themePresetOptions.length })}
             </LumenText>
             <View style={styles.actions}>
               <LumenButton
@@ -595,7 +645,6 @@ export const HomeScreen = ({
               </LumenButton>
             </View>
           </View>
-
         </View>
 
         <View style={styles.section} testID="home-studios">
