@@ -1160,6 +1160,37 @@ files = [
 ]
 use-dictionaries = ["lumen-native-icons"]
 
+# Spanish catalog and AppGallery copy.
+[[overrides]]
+files = [
+    "apps/playground-arkui/Store/listing.json",
+    "apps/playground-arkui/harmony/AppScope/resources/es/element/string.json",
+    "apps/playground-arkui/harmony/entry/src/main/resources/es_ES/element/string.json",
+]
+words = [
+    "abre", "abren", "accesibilidad", "accesos", "acerca", "activado", "actívalo", "adaptan",
+    "ajusta", "ajustados", "ajustan", "ajustar", "ajuste", "almacenamiento", "alrededor",
+    "alterna", "animaciones", "aparecen", "apariencia", "arrastra", "aspecto", "auméntalo",
+    "avatares", "añade", "añadida", "añadiendo", "añadir", "baja", "barrido", "busca", "cada",
+    "calma", "calmada", "categorías", "colores", "compara", "componente", "comprobación",
+    "comprobar", "conexión", "contadores", "contraste", "contraído", "copia", "copiado", "copiar",
+    "corazón", "corto", "cualquier", "demostración", "densidad", "dependa", "desactivado",
+    "discreta", "documentación", "duración", "empieza", "entrada", "entradas", "esquema",
+    "estados", "estrella", "estudios", "están", "estándar", "etiqueta", "expandido", "explora",
+    "expresiva", "favorito", "favoritos", "formas", "formularios", "foto", "fotos", "fuente",
+    "fundamentos", "gráfica", "gráficos", "guarda", "guardan", "guardando", "hacen", "hacer",
+    "iconos", "indica", "indicador", "informa", "instante", "instantánea", "intención",
+    "intensidad", "interactivas", "lado", "lanzar", "largas", "lecturas", "limpio", "llenar",
+    "mantiene", "marca", "mediano", "moverse", "movimiento", "nativos", "navegador", "necesitas",
+    "neutro", "nombres", "novedades", "numerados", "nunca", "ofrece", "onda", "otra", "peligro",
+    "pequeño", "personaliza", "personalizar", "piloto", "política", "predeterminada",
+    "predeterminado", "prefiere", "promedio", "propiedades", "pruébalos", "puede", "pégalo",
+    "quitar", "rechazada", "recientes", "reducido", "reducir", "repetir", "repite", "respuesta",
+    "resultado", "revelar", "secundaria", "segmentado", "según", "sigue", "sobre", "superficie",
+    "sólida", "tarjeta", "tema", "tenerlo", "terminada", "tipografía", "toca", "tono", "usado",
+    "veces", "versiones", "vistazo", "éxito", "órbita",
+]
+
 [[overrides]]
 files = ["apps/playground-android/**/QRCodeParityExample.kt", "apps/playground-apple/**/QRCodeParityExample.swift"]
 words = [

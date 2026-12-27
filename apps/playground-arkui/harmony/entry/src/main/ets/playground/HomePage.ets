@@ -23,10 +23,30 @@ import {
   LumenThemeValues,
   lumenThemeValues
 } from '@santi020k/lumen-arkui'
-import { snapshotSha256, sourceRevision } from '../BuildEvidence'
+import { categoryTitle } from './CatalogPages'
 import { openComponent } from './PlaygroundChrome'
 import { PlaygroundCopy, fillCopy, playgroundCopy, resolvePlaygroundLanguage } from './PlaygroundCopy'
-import { PlaygroundRoutes, catalogEntries, catalogLabel, newIn72, splitIds } from './PlaygroundState'
+import {
+  PlaygroundRoutes,
+  allCategory,
+  catalogEntries,
+  catalogLabel,
+  categoryEntries,
+  newIn72,
+  splitIds,
+  visibleCategoryIds
+} from './PlaygroundState'
+
+const categoryIcon = (id: string): LumenIconName => {
+  if (id === 'foundations') return LumenIconName.Shapes
+  if (id === 'actions') return LumenIconName.MousePointerClick
+  if (id === 'forms') return LumenIconName.TextCursorInput
+  if (id === 'feedback') return LumenIconName.Bell
+  if (id === 'data') return LumenIconName.ChartColumn
+  if (id === 'ai') return LumenIconName.Bot
+  if (id === 'navigation') return LumenIconName.Compass
+  return LumenIconName.Blocks
+}
 
 interface StudioLink {
   route: string
@@ -41,7 +61,7 @@ const studios: StudioLink[] = [
   { route: PlaygroundRoutes.appearance, icon: LumenIconName.Palette }
 ]
 
-/** The Navigation root: hero, Studios, New in 7.2, shortcuts and the full catalog. */
+/** The Navigation root: hero, Studios, the editor, categories, New in 7.2, shortcuts and the catalog. */
 @Component
 export struct HomePage {
   @StorageProp('lumenPlaygroundLanguage') languagePreference: string = 'system'
@@ -212,6 +232,47 @@ export struct HomePage {
               }
             }, (studio: StudioLink) => studio.route)
           }
+          LumenCard({ fillsWidth: true, onPress: () => { openComponent(this.stack, 'button') } }) {
+            Row({ space: 12 }) {
+              LumenIcon({ name: LumenIconName.SlidersHorizontal, iconSize: 20, tone: LumenTextTone.Muted })
+              Column({ space: 2 }) {
+                LumenText({ text: this.copy().customizeTitle, variant: LumenTextVariant.Label })
+                LumenText({ text: this.copy().customizeOpen, variant: LumenTextVariant.Caption, tone: LumenTextTone.Muted })
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+              LumenIcon({ name: LumenIconName.ChevronRight, iconSize: 18, tone: LumenTextTone.Muted })
+            }
+            .width('100%')
+          }
+        }
+        .width('100%')
+
+        Column({ space: 12 }) {
+          LumenSectionHeader({ title: this.copy().categoriesTitle, subtitle: this.copy().categoriesSubtitle })
+          GridRow({
+            columns: { xs: 2, sm: 2, md: 4 },
+            gutter: { x: 12, y: 12 },
+            breakpoints: { value: ['520vp', '840vp'] }
+          }) {
+            ForEach(visibleCategoryIds().filter((id: string) => id !== allCategory), (id: string) => {
+              GridCol({ span: 1 }) {
+                LumenCard({ fillsWidth: true, onPress: () => { this.stack.pushPathByName(PlaygroundRoutes.catalog, id) } }) {
+                  Column({ space: 6 }) {
+                    LumenIcon({ name: categoryIcon(id), iconSize: 20, tone: LumenTextTone.Muted })
+                    LumenText({ text: categoryTitle(this.copy(), id), variant: LumenTextVariant.Label })
+                    LumenText({
+                      text: fillCopy(this.copy().catalogCount, categoryEntries(id).length),
+                      variant: LumenTextVariant.Caption,
+                      tone: LumenTextTone.Muted
+                    })
+                  }
+                  .width('100%')
+                  .alignItems(HorizontalAlign.Start)
+                }
+              }
+            }, (id: string) => id)
+          }
         }
         .width('100%')
 
@@ -257,12 +318,6 @@ export struct HomePage {
         .width('100%')
         .alignItems(HorizontalAlign.Start)
 
-        Column({ space: 2 }) {
-          LumenText({ text: fillCopy(this.copy().source, sourceRevision), variant: LumenTextVariant.Caption, tone: LumenTextTone.Muted })
-          LumenText({ text: fillCopy(this.copy().snapshot, snapshotSha256), variant: LumenTextVariant.Caption, tone: LumenTextTone.Muted })
-        }
-        .width('100%')
-        .alignItems(HorizontalAlign.Start)
       }
       .width('100%')
       .constraintSize({ maxWidth: 960 })
