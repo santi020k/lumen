@@ -409,7 +409,7 @@ with Dioxus Native 0.7, has these limits:
 
 - **Events and focus.** Blitz reports click, mouse, keyboard, and input events only: no pointer,
   hover, focus/blur, scroll, wheel, resize, double-click, submit, or mounted events. Hover cards
-  can toggle on click; tooltips require a controlled `open` prop. Programmatic focus and focus
+  and tooltips toggle on click. Carousel buttons disable at the bounds of native paging. Programmatic focus and focus
   restoration remain unavailable without mounted element handles. Drags (Resizable, Kanban, WorldMap, SwipeCard) use
   mouse events with approximate sizes, because elements cannot be measured; scroll-linked
   components (ScrollProgress, BackToTop, Anchor, Parallax, ViewProgress, MessageScroller, and
@@ -424,6 +424,7 @@ with Dioxus Native 0.7, has these limits:
   Blitz cannot infer arbitrary CSS overrides, responsive SVG rules or animations.
   SVG marks cannot receive clicks.
   Use the chart's action menu, legend, or data table to explore individual values.
+  Click a chart summary or press Enter or Space to open its table or action menu.
 - **Check controls.** Checkbox, Switch, and the controls built on them render as
   `<button role="checkbox">` and `<button role="switch">` with `aria-checked` on every renderer,
   because Blitz ignores `appearance: none` on native inputs. A named, checked control renders a

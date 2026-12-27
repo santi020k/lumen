@@ -152,7 +152,7 @@ pub fn Button(props: ButtonProps) -> Element {
             "data-slot": "button",
             "data-ui-liquid": liquid.then_some("true"),
             "data-ui-dioxus-behavior": behavior,
-            disabled: props.disabled,
+            disabled: props.disabled.then_some(true),
             r#type: props.r#type,
             onclick: move |event| {
                 if loading {

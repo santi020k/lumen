@@ -355,7 +355,7 @@ build() {
 | `LumenTable`             | Stable host-formatted rows and columns in record or horizontal column layouts                                                      |
 | `LumenDataTable`         | Controlled sorting and selection; manual server order or explicit stable client sorting                                            |
 | `LumenTree`              | Controlled expansion and selection over a validated flat graph with stable sibling order and inherited disabled state              |
-| `LumenQRCode`            | Offline UTF-8 QR encoding with correction levels, module quiet zones and safe capacity errors                                      |
+| `LumenQRCode`            | Offline QR with shapes, gradients and marker colors via `qrStyle: LumenQRCodeStyle` and a local `logo`                             |
 | `LumenCascader`          | Controlled leaf path selection with native branch drill-down over validated stable tree identities                                 |
 | `LumenCalendar`          | Controlled Gregorian visible month and selected civil date, bounded navigation and event indicators                                |
 | `LumenAgenda`            | Controlled civil-day agenda groups with chronological timed and all-day events and host event callbacks                            |

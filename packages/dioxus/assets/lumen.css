@@ -29713,11 +29713,41 @@ button[data-ui-dioxus-native]::before {
   background: hsl(var(--on-brand));
 }
 
+/* Blitz can collapse a grid of tabs or shrink a scrollable chart plot to zero height. */
+.ui-tabs[data-ui-dioxus-native] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-chart[data-ui-dioxus-native] {
+  flex-shrink: 0;
+}
+
+.ui-chart__actions summary[role="button"] {
+  list-style: none;
+}
+
+.ui-chart__actions summary[role="button"]::before {
+  content: "›";
+  margin-inline-end: 0.5rem;
+}
+
+.ui-chart__actions summary[aria-expanded="true"]::before {
+  content: "⌄";
+}
+
 /* Give the Native tab list a solid edge and avoid its fit-content calculation. */
 .ui-tabs [role="tablist"][data-ui-dioxus-native] {
+  align-self: flex-start;
   display: flex;
   width: auto;
   border-color: hsl(var(--line));
+}
+
+.ui-tabs [data-ui-dioxus-native] [role="tab"] {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
 }
 
 button[data-ui-dioxus-native]:focus,
