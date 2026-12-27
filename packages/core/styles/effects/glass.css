@@ -159,6 +159,29 @@
     backdrop-filter: blur(10px) saturate(1.2);
   }
 
+  /* A glass dialog floats highest: a brighter specular top edge, a rim that catches light along the
+     sides, a shaded base and a long soft drop so the lens reads as lifted off the page. */
+  .ui-dialog--glass {
+    box-shadow:
+      inset 0 1px 0 hsl(var(--glass-edge)),
+      inset 0 0 0 1px hsl(var(--glass-edge-soft)),
+      inset 1px 0 0 hsl(var(--glass-edge-soft)),
+      inset 0 -28px 44px -28px hsl(var(--glass-shade)),
+      0 0 0 1px hsl(240 16% 8% / 0.06),
+      0 32px 72px -24px hsl(222 47% 11% / 0.38),
+      var(--glass-shadow);
+  }
+
+  .ui-dialog--glass :where(h2, h3, h4, .ui-dialog-title) > [data-dialog-icon] {
+    background:
+      radial-gradient(120% 90% at 30% 0, hsl(var(--glass-highlight)), transparent 70%),
+      hsl(var(--_ui-dialog-tone) / 0.14);
+    box-shadow:
+      inset 0 1px 0 hsl(var(--glass-edge)),
+      inset 0 0 0 1px hsl(var(--_ui-dialog-tone) / 0.2),
+      0 6px 16px -8px hsl(var(--_ui-dialog-tone) / 0.5);
+  }
+
   /* Nested chrome inside glass panels goes translucent instead of opaque. */
   .ui-tabs--glass [role="tablist"] {
     border-color: hsl(var(--glass-border));
@@ -347,6 +370,14 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       background: hsl(var(--surface) / 0.97);
+    }
+
+    .ui-dialog--glass::backdrop,
+    .ui-drawer--glass::backdrop,
+    .ui-sheet--glass::backdrop {
+      background: hsl(240 16% 8% / 0.6);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
   }
 

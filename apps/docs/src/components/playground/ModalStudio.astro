@@ -1,0 +1,155 @@
+---
+import {
+  AlertDialog,
+  Button,
+  Checkbox,
+  CopyButton,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  Icon,
+  Input,
+  Label,
+  Spinner,
+  Switch
+} from '@santi020k/lumen-astro'
+import '../../styles/modal-studio.css'
+
+const flows = [
+  {
+    id: 'setup',
+    label: 'Onboarding',
+    icon: 'rocket',
+    title: 'Name your workspace',
+    action: 'Create workspace',
+    result: 'Workspace created'
+  },
+  { id: 'login', label: 'Sign in', icon: 'mail', title: 'Welcome back', action: 'Sign in', result: 'Signed in' },
+  {
+    id: 'share',
+    label: 'Share',
+    icon: 'link',
+    title: 'Share Harbor',
+    action: 'Invite',
+    result: 'Invite preview ready'
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    icon: 'settings',
+    title: 'Notifications',
+    action: 'Save changes',
+    result: 'Preferences saved'
+  },
+  {
+    id: 'delete',
+    label: 'Confirm',
+    icon: 'trash',
+    title: 'Delete Harbor?',
+    action: 'Delete project',
+    result: 'Deletion simulated'
+  }
+] as const
+const preferences = [
+  'Mentions',
+  'Replies',
+  'New projects',
+  'Team invitations',
+  'Daily summary',
+  'Weekly digest',
+  'Deployment updates',
+  'Usage reports'
+]
+---
+<div class="modal-studio" data-modal-studio>
+  <div class="modal-gallery">
+    {flows.map(({ id, label, icon }) => (
+      <Button variant="ghost" data-launch={id} data-ui-dialog-trigger={`sample-${id}`}>
+        <span class="modal-art" aria-hidden="true">
+          <span class="mini-window">
+            <Icon decorative name={icon} size="lg" />
+            <span class="mini-lines"></span>
+            <span class="mini-action"></span>
+          </span>
+        </span>
+        <span class="modal-caption">{label}<Icon name="arrow-up-right" decorative size="sm" /></span>
+      </Button>
+    ))}
+  </div>
+  <div class="modal-options">
+    <Label><Switch data-glass /> Glass</Label>
+    <Label><Switch data-failure /> Simulate an error</Label>
+  </div>
+  {flows.map(({ id, icon, title, action, result }) => {
+    const destructive = id === 'delete'
+    const Modal = destructive ? AlertDialog : Dialog
+    const steps = id === 'setup' || id === 'login'
+    return (
+      <Modal {...(destructive ? {} : {layout: 'responsive' as const})} class="sample-modal" id={`sample-${id}`} aria-labelledby={`title-${id}`} data-flow={id}>
+        <DialogHeader>
+          <DialogTitle id={`title-${id}`} tabindex="-1">
+            <Icon name={icon} decorative data-flow-icon data-dialog-icon={destructive ? 'danger' : id === 'settings' ? 'warning' : id === 'share' ? 'accent' : 'brand'} />
+            <Icon name="check" decorative data-complete-icon hidden />
+            <span data-heading>{title}</span>
+          </DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <div data-screen="0">
+            {id === 'setup' && <Field>
+              <Label for="workspace-title">Workspace name</Label>
+              <Input id="workspace-title" value="Harbor" required maxlength={48} />
+            </Field>}
+            {(id === 'login' || id === 'share') && <Field>
+              <Label for={`email-${id}`}>{id === 'share' ? 'Invite a viewer' : 'Demo email'}</Label>
+              <Input id={`email-${id}`} value="alex@example.com" type="email" required autocomplete="off" />
+            </Field>}
+            {id === 'share' && <CopyButton value={new URL('/playground#modals', Astro.site ?? Astro.url).href} variant="outline" label="Copy studio link" copiedLabel="Link copied" errorLabel="Copy failed" recoveryLabel="Select link">
+              <Icon decorative name="link" /> Copy studio link
+              <Fragment slot="copied">Link copied</Fragment>
+            </CopyButton>}
+            {id === 'settings' && preferences.map((label,index) => <Label class="modal-option">{label}<Switch checked={index < 3} /></Label>)}
+            {destructive && <>
+              <div class="project-summary">
+                <Icon name="folder" decorative size="xl" />
+                <span><strong>Harbor</strong><br/>12 files · 3 deployments · 4 members</span>
+              </div>
+              <p>All files and deployments will be removed. Members will lose access.</p>
+            </>}
+          </div>
+          {steps && <div data-screen="1" hidden data-title={id === 'login' ? 'Check your code' : 'Choose starter content'}>
+            {id === 'login' ? <>
+              <p>Use demo code <strong>123456</strong>. No email was sent.</p>
+              <Field>
+                <Label for="sample-code">Six-digit code</Label>
+                <Input id="sample-code" inputmode="numeric" maxlength={6} required autocomplete="off" />
+              </Field>
+            </> : <>
+              <p data-workspace></p>
+              <Label><Checkbox checked /> Sample project</Label>
+              <Label><Checkbox /> Design checklist</Label>
+            </>}
+          </div>}
+          <div data-screen="2" hidden data-title={result}>
+            <p data-outcome></p>
+          </div>
+          <p role="alert" data-error id={`sample-error-${id}`}></p>
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="ghost" data-secondary><span data-back-label>Cancel</span></Button>
+          <Button variant={destructive ? 'destructive' : 'default'} data-primary data-action={action}><span data-progress hidden><Spinner /> Working…</span><span data-main-label>{steps ? 'Continue' : action}</span></Button>
+          <Button data-done hidden>Done</Button>
+        </DialogFooter>
+      </Modal>
+    )
+  })}
+</div>
+
+<script>
+  import { bindModalStudio } from '../../lib/modal-studio'
+  document.addEventListener('astro:page-load', () => {
+    for (const studio of document.querySelectorAll<HTMLElement>('[data-modal-studio]')) bindModalStudio(studio)
+  })
+</script>

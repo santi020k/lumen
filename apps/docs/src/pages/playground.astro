@@ -5,6 +5,7 @@ import PlaygroundNav from '../components/PlaygroundNav.astro'
 import FormPlayground from '../components/playground/FormPlayground.astro'
 import LiquidDemo from '../components/playground/LiquidDemo.astro'
 import LivingIconsPlayground from '../components/playground/LivingIconsPlayground.astro'
+import ModalStudio from '../components/playground/ModalStudio.astro'
 import PlaygroundPanel from '../components/playground/PlaygroundPanel.astro'
 import SceneStudio from '../components/playground/SceneStudio.astro'
 import VoiceRecorderDemo from '../components/VoiceRecorderDemo.astro'
@@ -27,13 +28,14 @@ const interactions = [
   { value: 'icons', label: 'Living icons', short: 'Icons', icon: 'sparkles' },
   { value: 'voice', label: 'Voice recorder', short: 'Voice', icon: 'mic' },
   { value: 'dots', label: 'Dot Studio', short: 'Dots', icon: 'grip' },
-  { value: 'forms', label: 'Forms', short: 'Forms', icon: 'text-cursor-input' }
+  { value: 'forms', label: 'Forms', short: 'Forms', icon: 'text-cursor-input' },
+  { value: 'modals', label: 'Modal Studio', short: 'Modals', icon: 'layers' }
 ] as const
 ---
 
 <BaseLayout
   title="Playground – Live Component Studio - Lumen UI"
-  description="Combine Lumen components, effects, animations and themes in a live scene. Share your design and try six interactive demos."
+  description="Combine Lumen components, effects, animations and themes in a live scene. Share your design and explore interactive demos."
 >
   <main class="playground" data-interaction-playground>
     <header>
@@ -87,6 +89,12 @@ const interactions = [
       </TabsPanel>
       <TabsPanel value="forms">
         <FormPlayground number="06" />
+      </TabsPanel>
+      <TabsPanel value="modals">
+        <PlaygroundPanel number="07" id="modals" title="Modal Studio" href="/docs/components/dialog"
+          description="Try a flow with sample data.">
+          <ModalStudio />
+        </PlaygroundPanel>
       </TabsPanel>
     </Tabs>
   </main>
@@ -188,7 +196,7 @@ const interactions = [
     z-index: 8;
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     background: hsl(var(--surface));
     border: 1px solid hsl(var(--line));
     padding: .375rem;
@@ -228,11 +236,11 @@ const interactions = [
     outline-offset: 2px;
   }
   .tab-short { display: none; }
-  @media (width < 62rem) {
-    .playground { max-width: 60rem; }
+  @media (width < 62rem) { .playground { max-width: 60rem; } }
+  @media (width < 70rem) {
     .playground :global(.playground-switch > [role="tab"]) { flex-direction: column; gap: .25rem; font-size: .8125rem; }
   }
-  @media (width < 44rem) {
+  @media (width < 48rem) {
     .playground { padding-inline: min(.75rem, 3.75vw); }
     .headline { padding-inline: .375rem; margin-bottom: 1.125rem; }
     h1 { font-size: clamp(2rem, 9.5vw, 3rem); }
@@ -246,9 +254,13 @@ const interactions = [
     .tab-short { display: inline; }
     .tab-label { display: none; }
   }
-  @media (max-width: 22rem) {
-    .playground :global(.playground-switch) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  @media (max-width: 26rem) {
+    .playground :global(.playground-switch) { display: flex; flex-wrap: wrap; }
+    .playground :global(.playground-switch > [role="tab"]) {
+      flex: 1 0 22%;
+      flex-direction: row;
+      min-height: 2.5rem;
+      gap: .2rem;
     }
   }
   .playground { container: playground / inline-size; }

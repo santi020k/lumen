@@ -266,12 +266,21 @@ const recipeItems: DocsSearchItem[] = [
   })),
   {
     category: 'Motion',
-    description: 'Combine live components, motion, effects and themes. Share a scene or explore six demos.',
+    description:
+      'Combine live components, motion, effects and themes. Share a scene or explore Modal Studio and other demos.',
     href: '/playground',
     keywords: normalizeKeywords(
       'interactions animation motion effects themes components thread liquid living icons voice recorder audio dots studio'
     ),
     title: 'Playground Studio',
+    type: 'Recipe'
+  },
+  {
+    category: 'Interaction',
+    description: 'Try responsive dialogs, glass surfaces, guided steps and error recovery.',
+    href: '/playground#modals',
+    keywords: normalizeKeywords('modal dialog confirmation settings share sign in onboarding alert sheet'),
+    title: 'Modal Studio',
     type: 'Recipe'
   },
   {
