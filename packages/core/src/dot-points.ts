@@ -114,158 +114,170 @@ export const projectDot = (
   n: number,
   time: number,
   aspect: number
-): DotPoint => {
-  const { a, b, c, u } = p
+): DotPoint => createDotProjector(art, n, time, aspect)(p, index)
+
+const tilted = new Set(['knot', 'torus', 'galaxy', 'black-hole', 'sphere', 'globe', 'breathing'])
+
+/** Prepare the camera once per layer, including during a morph. */
+export const createDotProjector = (art: DotComposition, n: number, time: number, aspect: number) => {
   const t = time * art.speed,
     angle = t * art.rotation
-  const phi = tau * u
-  let x = p.x,
-    y = p.y,
-    z = 0
-  const wave = art.amplitude
-  switch (art.pattern) {
-    case 'text':
-    case 'magnet':
-    case 'liquid':
-    case 'signature': {
-      x *= Math.min(aspect, p.fit)
-      y *= Math.min(aspect, p.fit)
-      if (art.pattern === 'liquid') y += 0.12 * sin(5 * x + t * 2) * wave
-      if (art.pattern === 'signature' && t > 0 && u > Math.min(1, (t % 5) * 0.55 + 0.02)) z = -2
-      break
-    }
-    case 'sphere':
-    case 'globe':
-    case 'breathing': {
-      const v = 1 - 2 * u,
-        r = Math.sqrt(1 - v * v),
-        lon = index * 2.399963 + angle
-      const expansion = art.pattern === 'breathing' ? 0.88 + sin(t * 1.8) * 0.12 : 1
-      x = cos(lon) * r * expansion
-      y = v * expansion
-      z = sin(lon) * r * expansion
-      if (art.pattern === 'globe') {
+  const perspectiveView = tilted.has(art.pattern)
+  const tilt = art.pattern === 'black-hole' ? 1.27 : 0.65 + 0.32 * sin(angle)
+  const cosTilt = cos(tilt)
+  const sinTilt = sin(tilt)
+  const cols = Math.ceil(Math.sqrt(n * aspect * 2.2))
+  const rows = Math.ceil(n / cols)
+  const expansion = art.pattern === 'breathing' ? 0.88 + sin(t * 1.8) * 0.12 : 1
+  return (p: DotParticle, index: number): DotPoint => {
+    const { a, b, c, u } = p
+    const phi = tau * u
+    let x = p.x,
+      y = p.y,
+      z = 0
+    const wave = art.amplitude
+    switch (art.pattern) {
+      case 'text':
+      case 'magnet':
+      case 'liquid':
+      case 'signature': {
+        x *= Math.min(aspect, p.fit)
+        y *= Math.min(aspect, p.fit)
+        if (art.pattern === 'liquid') y += 0.12 * sin(5 * x + t * 2) * wave
+        if (art.pattern === 'signature' && t > 0 && u > Math.min(1, (t % 5) * 0.55 + 0.02)) z = -2
+        break
+      }
+      case 'globe': {
         const lat = ((index % 17) / 16 - 0.5) * Math.PI
         x = cos(lat) * cos(phi + angle)
         y = sin(lat)
         z = cos(lat) * sin(phi + angle)
+        break
       }
-      break
+      case 'sphere':
+      case 'breathing': {
+        const v = 1 - 2 * u,
+          r = Math.sqrt(1 - v * v),
+          lon = index * 2.399963 + angle
+        x = cos(lon) * r * expansion
+        y = v * expansion
+        z = sin(lon) * r * expansion
+        break
+      }
+      case 'heart':
+        x = sin(phi) ** 3 * (0.82 + 0.18 * b)
+        y = (-(13 * cos(phi) - 5 * cos(2 * phi) - 2 * cos(3 * phi) - cos(4 * phi)) / 17) * (0.82 + 0.18 * b)
+        break
+      case 'torus':
+      case 'knot': {
+        const k = art.pattern === 'knot'
+        const path = phi * (k ? 2 : 1) + angle
+        const r = k ? 0.65 + 0.29 * cos(3 * phi) + 0.09 * (a - 0.5) : 0.69 + 0.27 * cos(index * 2.4)
+        x = r * cos(path)
+        y = r * sin(path)
+        z = k ? 0.42 * sin(3 * phi) + 0.09 * (b - 0.5) : 0.27 * sin(index * 2.4)
+        break
+      }
+      case 'helix': {
+        const phase = phi * 2.7 + angle * 2
+        const strand = index % 2 ? 0.54 : -0.54
+        const r = index % 5 === 0 ? (b - 0.5) * 1.1 : strand
+        x = (u - 0.5) * 2 * aspect
+        y = r * cos(phase)
+        z = r * sin(phase)
+        break
+      }
+      case 'galaxy':
+      case 'black-hole': {
+        const r = Math.sqrt(a),
+          black = art.pattern === 'black-hole'
+        const arm = ((index % 4) * tau) / 4 + 8 * r + angle / (0.3 + r) + b * 0.5
+        const radius = black ? 0.32 + r * 0.92 : r * 1.32
+        x = cos(arm) * radius
+        y = sin(arm) * radius
+        z = (c - 0.5) * 0.13
+        break
+      }
+      case 'orbit': {
+        const turn = phi + angle
+        const ring = ((index % 5) * tau) / 5
+        x = cos(turn) * cos(ring) - sin(turn) * 0.38 * sin(ring)
+        y = cos(turn) * sin(ring) + sin(turn) * 0.38 * cos(ring)
+        z = sin(turn)
+        break
+      }
+      case 'terrain':
+      case 'spectrum':
+      case 'wave':
+      case 'aurora': {
+        const col = (index % cols) / (cols - 1),
+          row = Math.floor(index / cols) / rows
+        x = (col * 2 - 1) * aspect * 1.09
+        z = (row - 0.5) * 1.6
+        if (art.pattern === 'terrain') y = 0.3 * wave * sin(3 * x + t) * cos(4 * z + t * 0.48) + z * 0.76
+        else if (art.pattern === 'aurora')
+          y = (row - 0.5) * 1.6 + wave * 0.38 * sin(x * 3 + row * 3 + t) + 0.19 * cos(t + x * 7)
+        else y = (row - 0.5) * 0.9 + wave * (0.55 * sin(col * 6.4 + row * 2.7 - t) + 0.23 * cos(col * 4.8 + t * 0.7))
+        break
+      }
+      case 'fingerprint': {
+        const r = 0.14 + 0.86 * a
+        x = r * cos(phi * 18 + 0.2 * sin(t))
+        y = r * sin(phi * 18 + 0.2 * sin(t)) + 0.15 * sin(x * 5)
+        x = Math.round(x * 23) / 23
+        break
+      }
+      case 'rain':
+        x = (Math.floor(a * 45) / 22 - 1) * aspect
+        y = ((b + t * (0.19 + 0.3 * c)) % 1) * 2.7 - 1.35
+        z = c - 0.6
+        break
+      case 'fireworks': {
+        const group = index % 5,
+          age = (t * 0.62 + group * 0.22) % 1
+        const r = (1 - (1 - age) ** 3) * c
+        x = sin(group * 7) * aspect * 0.62 + r * cos(a * tau)
+        y = cos(group * 3) * 0.42 + r * sin(a * tau) + age * age * 0.47
+        z = 0.8 - age * 1.8
+        break
+      }
+      case 'starfield':
+      case 'fireflies':
+      case 'network': {
+        const zoom = art.pattern === 'starfield' ? 1 + ((t * 0.28 + c) % 1) ** 2 : 1
+        const phase = t * (0.35 + c)
+        x = ((a - 0.5) * 2.4 + 0.12 * sin(phase)) * aspect * zoom
+        y = ((b - 0.5) * 2.4 + 0.13 * cos(phase + c * 4)) * zoom
+        z = 0.78 * sin(c * 66 + t * 2)
+        break
+      }
+      case 'audio': {
+        x = (2 * u - 1) * aspect
+        const level =
+          art.levels[Math.floor(((time / art.seconds + u * 0.13) % 1) * art.levels.length)] ??
+          0.45 + 0.34 * sin(t + x * 4)
+        y = (b - 0.5) * 2 * wave * level
+        z = 0.58 * cos(x * 8 + t * 2)
+        break
+      }
+      default:
+        break
     }
-    case 'heart':
-      x = sin(phi) ** 3 * (0.82 + 0.18 * b)
-      y = (-(13 * cos(phi) - 5 * cos(2 * phi) - 2 * cos(3 * phi) - cos(4 * phi)) / 17) * (0.82 + 0.18 * b)
-      break
-    case 'torus':
-    case 'knot': {
-      const k = art.pattern === 'knot'
-      const path = phi * (k ? 2 : 1) + angle
-      const r = k ? 0.65 + 0.29 * cos(3 * phi) + 0.09 * (a - 0.5) : 0.69 + 0.27 * cos(index * 2.4)
-      x = r * cos(path)
-      y = r * sin(path)
-      z = k ? 0.42 * sin(3 * phi) + 0.09 * (b - 0.5) : 0.27 * sin(index * 2.4)
-      break
+    if (perspectiveView) {
+      const depth = z * cosTilt - y * sinTilt
+      y = y * cosTilt + z * sinTilt
+      z = depth
+      const perspective = 3.8 / (3.8 - z)
+      x *= perspective
+      y *= perspective
     }
-    case 'helix': {
-      const phase = phi * 2.7 + angle * 2
-      const strand = index % 2 ? 0.54 : -0.54
-      const r = index % 5 === 0 ? (b - 0.5) * 1.1 : strand
-      x = (u - 0.5) * 2 * aspect
-      y = r * cos(phase)
-      z = r * sin(phase)
-      break
+    const noise = art.turbulence * 0.15
+    if (!noise && !art.gravity) return { x: art.scale * x, y: art.scale * y, z: clampDot(z, -2, 1) }
+    const bounce = sin(t * 2 + a * tau)
+    return {
+      x: art.scale * (x + noise * sin(4 * t + b * 45)),
+      y: art.scale * (y + noise * cos(3 * t + c * 57) + art.gravity * (0.45 + 0.25 * bounce)),
+      z: clampDot(z, -2, 1)
     }
-    case 'galaxy':
-    case 'black-hole': {
-      const r = Math.sqrt(a),
-        black = art.pattern === 'black-hole'
-      const arm = ((index % 4) * tau) / 4 + 8 * r + angle / (0.3 + r) + b * 0.5
-      const radius = black ? 0.32 + r * 0.92 : r * 1.32
-      x = cos(arm) * radius
-      y = sin(arm) * radius
-      z = (c - 0.5) * 0.13
-      break
-    }
-    case 'orbit': {
-      const turn = phi + angle
-      const ring = ((index % 5) * tau) / 5
-      x = cos(turn) * cos(ring) - sin(turn) * 0.38 * sin(ring)
-      y = cos(turn) * sin(ring) + sin(turn) * 0.38 * cos(ring)
-      z = sin(turn)
-      break
-    }
-    case 'terrain':
-    case 'spectrum':
-    case 'wave':
-    case 'aurora': {
-      const cols = Math.ceil(Math.sqrt(n * aspect * 2.2))
-      const col = (index % cols) / (cols - 1),
-        row = Math.floor(index / cols) / Math.ceil(n / cols)
-      x = (col * 2 - 1) * aspect * 1.09
-      z = (row - 0.5) * 1.6
-      if (art.pattern === 'terrain') y = 0.3 * wave * sin(3 * x + t) * cos(4 * z + t * 0.48) + z * 0.76
-      else if (art.pattern === 'aurora')
-        y = (row - 0.5) * 1.6 + wave * 0.38 * sin(x * 3 + row * 3 + t) + 0.19 * cos(t + x * 7)
-      else y = (row - 0.5) * 0.9 + wave * (0.55 * sin(col * 6.4 + row * 2.7 - t) + 0.23 * cos(col * 4.8 + t * 0.7))
-      break
-    }
-    case 'fingerprint': {
-      const r = 0.14 + 0.86 * a
-      x = r * cos(phi * 18 + 0.2 * sin(t))
-      y = r * sin(phi * 18 + 0.2 * sin(t)) + 0.15 * sin(x * 5)
-      x = Math.round(x * 23) / 23
-      break
-    }
-    case 'rain':
-      x = (Math.floor(a * 45) / 22 - 1) * aspect
-      y = ((b + t * (0.19 + 0.3 * c)) % 1) * 2.7 - 1.35
-      z = c - 0.6
-      break
-    case 'fireworks': {
-      const group = index % 5,
-        age = (t * 0.62 + group * 0.22) % 1
-      const r = (1 - (1 - age) ** 3) * c
-      x = sin(group * 7) * aspect * 0.62 + r * cos(a * tau)
-      y = cos(group * 3) * 0.42 + r * sin(a * tau) + age * age * 0.47
-      z = 0.8 - age * 1.8
-      break
-    }
-    case 'starfield':
-    case 'fireflies':
-    case 'network': {
-      const zoom = art.pattern === 'starfield' ? 1 + ((t * 0.28 + c) % 1) ** 2 : 1
-      const phase = t * (0.35 + c)
-      x = ((a - 0.5) * 2.4 + 0.12 * sin(phase)) * aspect * zoom
-      y = ((b - 0.5) * 2.4 + 0.13 * cos(phase + c * 4)) * zoom
-      z = 0.78 * sin(c * 66 + t * 2)
-      break
-    }
-    case 'audio': {
-      x = (2 * u - 1) * aspect
-      const level =
-        art.levels[Math.floor(((time / art.seconds + u * 0.13) % 1) * art.levels.length)] ??
-        0.45 + 0.34 * sin(t + x * 4)
-      y = (b - 0.5) * 2 * wave * level
-      z = 0.58 * cos(x * 8 + t * 2)
-      break
-    }
-    default:
-      break
-  }
-  if (['knot', 'torus', 'galaxy', 'black-hole', 'sphere', 'globe', 'breathing'].includes(art.pattern)) {
-    const tilt = art.pattern === 'black-hole' ? 1.27 : 0.65 + 0.32 * sin(angle)
-    const depth = z * cos(tilt) - y * sin(tilt)
-    y = y * cos(tilt) + z * sin(tilt)
-    z = depth
-    const perspective = 3.8 / (3.8 - z)
-    x *= perspective
-    y *= perspective
-  }
-  const noise = art.turbulence * 0.15
-  const bounce = sin(t * 2 + a * tau)
-  return {
-    x: art.scale * (x + noise * sin(4 * t + b * 45)),
-    y: art.scale * (y + noise * cos(3 * t + c * 57) + art.gravity * (0.45 + 0.25 * bounce)),
-    z: clampDot(z, -2, 1)
   }
 }
