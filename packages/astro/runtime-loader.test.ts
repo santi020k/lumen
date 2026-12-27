@@ -118,6 +118,22 @@ describe('selective runtime loading', () => {
     expect(init).toHaveBeenCalledTimes(1)
   })
 
+  it('initializes remaining controllers when one controller throws during init', async () => {
+    document.body.innerHTML = '<div data-broken></div><div data-good></div>'
+    const init = vi.fn()
+    const brokenInit = vi.fn(() => {
+      throw new Error('Broken init')
+    })
+    registry.features.push(
+      { name: 'broken', selector: '[data-broken]', load: () => Promise.resolve({ init: brokenInit }) },
+      { name: 'good', selector: '[data-good]', load: () => Promise.resolve({ init }) }
+    )
+    const { initUiPrimitives } = await import('./runtime/loader.js')
+    await expect(initUiPrimitives()).rejects.toBeInstanceOf(AggregateError)
+    expect(brokenInit).toHaveBeenCalledTimes(1)
+    expect(init).toHaveBeenCalledTimes(1)
+  })
+
   it.each(['click', 'keydown'])('replays a cold first %s once after the controller is ready', async type => {
     document.body.innerHTML = '<button data-control>Open</button>'
     const button = document.querySelector('button')

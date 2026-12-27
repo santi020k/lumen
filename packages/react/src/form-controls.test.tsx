@@ -348,3 +348,28 @@ test('Rating keeps a controlled score and presents a read-only one as an image',
   expect(rating.getAttribute('aria-label')).toBe('3 out of 5')
   expect(container.querySelector('[role="radio"]')).toBeNull()
 })
+
+test('DateRangePicker applies the opposite endpoint to the open calendar', async () => {
+  const change = vi.fn()
+  await run(() => {
+    root.render(
+      <DateRangePicker onRangeChange={change}>
+        <DatePicker aria-label="Start" defaultValue="2027-03-10" />
+        <DatePicker aria-label="End" defaultValue="2027-03-15" min="2027-03-01" />
+      </DateRangePicker>
+    )
+  })
+  await run(() => {
+    query('[data-range-part="end"] [data-ui-date-picker-trigger]', HTMLButtonElement).click()
+  })
+  const day = (date: string) => query(`[data-range-part="end"] [data-date="${date}"]`, HTMLElement)
+  expect(day('2027-03-09').getAttribute('aria-disabled')).toBe('true')
+  await run(() => {
+    day('2027-03-09').click()
+  })
+  expect(change).not.toHaveBeenCalled()
+  await run(() => {
+    day('2027-03-10').click()
+  })
+  expect(change).toHaveBeenCalledWith({ start: '2027-03-10', end: '2027-03-10' })
+})

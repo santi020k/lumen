@@ -52,6 +52,12 @@ describe('grid clipboard', () => {
     expect(parseLumenGridClipboard('').cells).toEqual([])
   })
 
+  it('keeps a lone empty cell and trailing blank rows when pasting serialized text', () => {
+    for (const cells of [[['']], [['A'], ['']], [[''], [''], ['']]]) {
+      expect(parseLumenGridClipboard(serializeLumenGridClipboard(cells)).cells).toEqual(cells)
+    }
+  })
+
   it('reads an unterminated quote literally', () => {
     expect(parseLumenGridClipboard('"open\tx').cells).toEqual([['"open', 'x']])
     expect(parseLumenGridClipboard('5" screen').cells).toEqual([['5" screen']])
@@ -322,6 +328,47 @@ describe('grid changes and history', () => {
     rows: products,
     anchor: { rowIndex: 0, columnKey: 'qty' },
     data: '5\n6'
+  })
+
+  it('rejects duplicate IDs, including collisions with an index fallback', () => {
+    const rows = [{ id: '1', name: 'One' }, { name: 'Two' }, { id: 1, name: 'Three' }, { id: 'ok', name: 'Four' }]
+    const paste = planLumenGridPaste({
+      rows,
+      columns: [{ key: 'name' }],
+      anchor: { rowIndex: 0, columnKey: 'name' },
+      data: 'a\nb\nc\nd'
+    })
+    expect(paste.errors.map(issue => issue.code)).toEqual(Array.from({ length: 3 }, () => 'ambiguousRowId'))
+    expect(paste.changes.map(change => change.rowId)).toEqual(['ok'])
+  })
+
+  it('leaves ambiguous rows untouched when ids collide after planning, including undo and redo', () => {
+    const duplicates = [...products, ...products]
+    expect(applyLumenGridChanges(duplicates, plan.changes)).toEqual(duplicates)
+    const applied = applyLumenGridChanges(products, plan.changes)
+    const history = recordLumenGridTransaction(createLumenGridHistory(), { changes: plan.changes })
+    const undone = undoLumenGridHistory(history, [...applied, ...applied])
+    expect(undone.rows).toEqual([...applied, ...applied])
+    expect(undone.conflicts).toHaveLength(2)
+    const redone = redoLumenGridHistory(undoLumenGridHistory(history, applied).history, duplicates)
+    expect(redone.rows).toEqual(duplicates)
+    expect(redone.conflicts).toEqual(plan.changes)
+  })
+
+  it('passes cleared cells to the row validator', () => {
+    const column: LumenGridColumn<Product> = {
+      key: 'qty',
+      type: 'integer',
+      validate: (value, row) => (value === null && row.id === 'r1' ? 'Keep this quantity.' : undefined)
+    }
+    const paste = planLumenGridPaste({
+      rows: products,
+      columns: [column],
+      anchor: { rowIndex: 0, columnKey: 'qty' },
+      data: [['  '], ['']]
+    })
+    expect(paste.errors).toMatchObject([{ code: 'custom', message: 'Keep this quantity.' }])
+    expect(paste.changes).toMatchObject([{ rowId: 'r2', next: null }])
   })
 
   it('applies changes copy-on-write by row id', () => {
