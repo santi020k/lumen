@@ -1,5 +1,5 @@
 import { bindLumenSplitTextLines } from '@santi020k/lumen-core'
-import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
+import { bindLumenNumberCount, createLumenRevealController } from '@santi020k/lumen-core/reveal'
 
 import { queryScope } from '../scope.js'
 
@@ -112,73 +112,12 @@ const initAnimatedNumbers = (scope: ParentNode): void => {
 
     const format = createNumberFormatter(root)
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
-      output.textContent = format(value)
-
-      animatedNumberCleanups.set(root, () => {
-        delete root.dataset.uiBound
-      })
-
-      continue
-    }
-
-    output.textContent = format(from)
-
-    let frame = 0
-    let cancelled = false
-
-    const observer = new IntersectionObserver(
-      entries => {
-        if (cancelled || !entries.some(entry => entry.isIntersecting)) return
-
-        observer.disconnect()
-
-        const durationValue = getComputedStyle(root).getPropertyValue('--ui-motion-duration').trim()
-
-        const parsedDuration = Number.parseFloat(durationValue)
-        let durationMs = 300
-
-        if (Number.isFinite(parsedDuration)) {
-          durationMs = durationValue.endsWith('ms') ? parsedDuration : parsedDuration * 1000
-        }
-
-        const startedAt = performance.now()
-
-        const update = (now: number): void => {
-          if (cancelled) return
-
-          frame = 0
-
-          const progress = Math.min(1, (now - startedAt) / Math.max(1, durationMs))
-          const eased = 1 - (1 - progress) ** 3
-
-          output.textContent = format(from + (value - from) * eased)
-
-          if (progress < 1) {
-            frame = requestAnimationFrame(update)
-          } else {
-            animatedNumberCleanups.delete(root)
-          }
-        }
-
-        frame = requestAnimationFrame(update)
-      },
-      { threshold: 0.15 }
-    )
+    const dispose = bindLumenNumberCount(root, output, from, value, format)
 
     animatedNumberCleanups.set(root, () => {
-      cancelled = true
-
-      observer.disconnect()
-
-      if (frame) cancelAnimationFrame(frame)
-
-      frame = 0
-
+      dispose()
       delete root.dataset.uiBound
     })
-
-    observer.observe(root)
   }
 }
 

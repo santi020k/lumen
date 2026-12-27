@@ -90,6 +90,7 @@ fi
         env: {
           ...process.env,
           CI: 'true',
+          LUMEN_CAPTURE_SETTLE_SECONDS: '0',
           ...(products ? { LUMEN_CAPTURE_PRODUCTS: products } : {}),
           ...(app ? { LUMEN_CAPTURE_APP: app } : {}),
           LUMEN_SIMULATOR_UDID: 'fixture-device',
@@ -124,12 +125,15 @@ fi
 
       assert.equal(result.status, 0, result.stderr)
 
-      return (await readFile(log, 'utf8')).trim().split('\n')
+      return (await readFile(log, 'utf8')).trim().split('\n').filter(Boolean)
     }
 
     const catalog = (await readFile(catalogPath, 'utf8')).trim().split('\n')
 
-    assert.deepEqual(await capture([]), catalog)
+    assert.deepEqual(
+      await capture([]),
+      catalog.filter(name => !['Tour', 'Kanban board', 'Kanban column'].includes(name))
+    )
 
     assert.match(await readFile(buildLog, 'utf8'), /testTourCaptureMatchesDocumentation/)
 
@@ -174,23 +178,23 @@ fi
 
     assert.doesNotMatch(await readFile(buildLog, 'utf8'), /testTourCaptureMatchesDocumentation/)
 
-    assert.deepEqual(await capture(['Tour']), ['Tour'])
+    assert.deepEqual(await capture(['Tour']), [])
 
     await capture(['Tour'], { missingAttachment: true })
 
-    assert.deepEqual(await capture(['Kanban board']), ['Kanban board'])
+    assert.deepEqual(await capture(['Kanban board']), [])
 
     assert.match(await readFile(buildLog, 'utf8'), /testKanbanBoardCaptureMatchesDocumentation/)
 
     assert.equal(await readFile(join(output, 'kanban-board.png'), 'utf8'), 'verified board')
 
-    assert.deepEqual(await capture(['Kanban column']), ['Kanban column'])
+    assert.deepEqual(await capture(['Kanban column']), [])
 
     assert.doesNotMatch(await readFile(buildLog, 'utf8'), /testTourCaptureMatchesDocumentation/)
 
     await capture(['Kanban column'], { missingAttachment: true })
 
-    assert.deepEqual(await capture(['Sheet', 'Kanban board'], { appearance: 'dark' }), ['Sheet', 'Kanban board'])
+    assert.deepEqual(await capture(['Sheet', 'Kanban board'], { appearance: 'dark' }), ['Sheet'])
 
     const darkLog = await readFile(buildLog, 'utf8')
 
@@ -208,7 +212,7 @@ fi
 
     assert.equal(await readFile(join(output, 'kanban-board.png'), 'utf8'), 'verified dark board')
 
-    assert.deepEqual(await capture(['Tour', 'Kanban column'], { appearance: 'dark' }), ['Tour', 'Kanban column'])
+    assert.deepEqual(await capture(['Tour', 'Kanban column'], { appearance: 'dark' }), [])
 
     assert.match(await readFile(buildLog, 'utf8'), /testTourDarkCaptureMatchesDocumentation/)
 
@@ -248,7 +252,7 @@ fi
 
     await writeFile(join(products, 'lumen-capture-build.json'), JSON.stringify({ revision, toolchain: '' }))
 
-    assert.deepEqual(await capture(['Tour', 'Kanban column'], { products }), ['Tour', 'Kanban column'])
+    assert.deepEqual(await capture(['Tour', 'Kanban column'], { products }), [])
 
     const sharedBuildLog = await readFile(buildLog, 'utf8')
 

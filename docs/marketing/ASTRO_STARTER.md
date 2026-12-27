@@ -1,9 +1,8 @@
 # Lumen Astro Starter publishing kit
 
-**The v7 update is on hold.** The [current listing](https://astro.build/themes/details/lumen-astro-starter/)
-describes four templates and seven themes. On 20 December 2026, the [demo](https://lumen.santi020k.com/starters/astro)
-and [public manifest](https://github.com/santi020k/lumen/blob/main/examples/astro-starter/package.json)
-still used Lumen 6. The screenshots below come from the standalone v7 preview.
+The [listing](https://astro.build/themes/details/lumen-astro-starter/) describes twelve themes.
+The [demo](https://lumen.santi020k.com/starters/astro) includes Dots. Hold this update until
+the public packages, source and download match the 7.2 preview.
 
 ## Astro Themes listing draft
 
@@ -20,7 +19,7 @@ still used Lumen 6. The screenshots below come from the standalone v7 preview.
 
 ### Short description
 
-Five Astro templates with Lumen UI 7. Switch between 12 themes, preview your brand in light and
+Five Astro templates with Lumen UI 7. Switch between 13 themes, preview your brand in light and
 dark, and export your palette.
 
 ### Full description
@@ -29,9 +28,13 @@ Start with a landing page, storefront, dashboard, portfolio, or Markdown blog. E
 the same navigation, theme picker, and Lumen UI 7 components, so a change to your brand carries
 across the site.
 
-Harbor opens with serif headings and a lighthouse that changes from day to night. Try 12 themes,
+Harbor opens with serif headings and a lighthouse that changes from day to night. Try 13 themes,
 add a brand color or gradient, and compare light and dark previews. Copy the result as CSS or a
 JSON theme pack.
+
+Choose Try Dots under the lighthouse to see its beam sweep across a halftone sky. Follow the
+same theme into the shop, watch the order counter change on the dashboard, browse the portfolio
+and open a post with a dotted cover. Pause motion from the header at any time.
 
 Browse products and try the cart, filter sample orders, or explore portfolio projects by
 discipline. The blog uses Astro content collections and includes tag filters, reading time, and
@@ -59,29 +62,29 @@ slot is available. Keep the review sheet out of the carousel.
 ### Refresh the screenshots
 
 The [tracked gallery](../assets/astro-starter/) contains all five templates in Harbor light and
-dark. The [capture script](../../apps/docs/scripts/capture-astro-starter.mjs) writes those JPEGs and
+Dots dark. The [capture script](../../apps/docs/scripts/capture-astro-starter.mjs) writes those JPEGs and
 a local set in `dist/artifacts/lumen-astro-starter-v7-publishing/`. Desktop captures are 1600 × 900.
 The `alternates/` directory includes the theme gallery, gradient editor, and additional layouts.
 The `mobile/` directory contains 780 × 1688 phone captures of each template in both modes.
 
-Use a running starter as the URL argument. To refresh from production after the v7 deployment, run
+Use a running starter as the URL argument. To refresh from production after the 7.2 deployment, run
 the following from the repository root with the workspace dependencies and Playwright Chromium installed.
 
 ```bash
 pnpm exec node apps/docs/scripts/capture-astro-starter.mjs https://lumen.santi020k.com/starters/astro
 ```
 
-The script opens a fresh session for each color mode, waits for Harbor and the fonts, and hides
+The script opens a fresh session for each color mode, waits for the selected family and fonts, and hides
 the Astro dev toolbar. Review the images against the release and update the alt text if needed.
 
 ## Release checklist
 
-1. Confirm that both `@santi020k/lumen-astro` and `@santi020k/lumen-core` 7.0.0 are public on npm.
+1. Confirm that both `@santi020k/lumen-astro` and `@santi020k/lumen-core` 7.2.0 are public on npm.
    Refresh the standalone lockfile with
-   `pnpm --dir examples/astro-starter install --lockfile-only --no-frozen-lockfile`. Include it in
-   the release and remove the temporary preview notes from the starter README.
+   `pnpm --dir examples/astro-starter add @santi020k/lumen-astro@^7.2.0 @santi020k/lumen-core@^7.2.0`. Include it in
+   the release and refresh the dependency notes in the starter README.
 2. Verify that the public source, [download](https://lumen.santi020k.com/downloads/lumen-astro-starter.zip),
-   and demo all use v7. Use the published package ranges for distribution. Keep the locally bundled
+   and demo all use 7.2. Use the published package ranges for distribution. Keep the locally bundled
    preview ZIP for internal review.
 3. Follow the live setup command in an empty directory. Install the downloaded ZIP separately
    with npm and with a frozen pnpm lockfile. Build the standalone site and open all five templates.
@@ -124,7 +127,11 @@ I updated Lumen Astro Starter with a new default theme called Harbor. Try switch
 and watch the lighthouse come on.
 
 Pick a brand color, compare it in light and dark, then try it on a storefront, dashboard,
-portfolio, or Markdown blog. The editor exports CSS and a JSON theme pack. All five templates
+portfolio, or Markdown blog. The editor exports CSS and a JSON theme pack.
+
+Choose Try Dots under the lighthouse to see its beam sweep across a halftone sky. Follow the
+same theme into the shop, watch the order counter change on the dashboard, browse the portfolio
+and open a post with a dotted cover. Pause motion from the header at any time. All five templates
 are free under MIT.
 
 [Try the starter](https://lumen.santi020k.com/starters/astro)

@@ -1,7 +1,3 @@
-// The docs use the workspace adapter. Standalone builds check the installed adapter in astro.config.mjs.
-declare const __LUMEN_STARTER_DOTS__: boolean
-const hasDots = typeof __LUMEN_STARTER_DOTS__ === 'undefined' || __LUMEN_STARTER_DOTS__
-
 /** One family in the starter's theme picker. */
 export interface StarterTheme {
   /** Saved preference and picker option value. */
@@ -40,17 +36,7 @@ export const starterThemes = [
   { value: 'voltage', label: 'Voltage', description: 'Bold and high energy', root: 'lumen', preset: 'voltage' },
   { value: 'studio', label: 'Studio', description: 'Quiet, compact pro tools', root: 'lumen', preset: 'studio' },
   { value: 'aura', label: 'Aura', description: 'Glowing and atmospheric', root: 'lumen', preset: 'aura' },
-  ...(hasDots
-    ? [
-        {
-          value: 'dots',
-          label: 'Dots',
-          description: 'Halftone edges and orange accents',
-          root: 'lumen',
-          preset: 'dots'
-        } as const
-      ]
-    : []),
+  { value: 'dots', label: 'Dots', description: 'Halftone edges and orange accents', root: 'lumen', preset: 'dots' },
   { value: 'signal', label: 'Signal', description: 'Crisp and purposeful', root: 'lumen', preset: 'signal' },
   {
     value: 'glass',

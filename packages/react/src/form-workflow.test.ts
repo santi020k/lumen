@@ -43,6 +43,7 @@ afterEach(async () => {
     })
   for (const container of containers.splice(0)) container.remove()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 const control = (container: HTMLElement, selector: string): HTMLInputElement => {
@@ -59,7 +60,8 @@ const input = async (element: HTMLInputElement, value: string) => {
   })
 }
 
-test('validates an unnamed required control on its first blur', async () => {
+test('validates an unnamed required control on its first blur without randomUUID', async () => {
+  vi.stubGlobal('crypto', {})
   let current: LumenFormWorkflow | undefined
   const { container } = await mount(() => {
     current = useLumenFormWorkflow()
@@ -291,7 +293,8 @@ test('includes externally associated controls and keeps server field feedback ty
   expect(document.activeElement).toBe(control(container, '#external'))
 })
 
-test('repeatable rows retain identity and compose batched updates', async () => {
+test('repeatable rows retain identity and compose batched updates without randomUUID', async () => {
+  vi.stubGlobal('crypto', {})
   let rows: ReturnType<typeof useLumenFieldArray<string>> | undefined
   await mount(() => {
     rows = useLumenFieldArray(['one', 'two'])
@@ -320,6 +323,12 @@ test('repeatable rows retain identity and compose batched updates', async () => 
     get().move('missing', 1)
   })
   expect(get().items.map(item => item.id)).toEqual([two.id, added])
+  await act(async () => {
+    await Promise.resolve()
+    get().append('four')
+    get().append('five')
+  })
+  expect(new Set([one.id, ...get().items.map(item => item.id)]).size).toBe(5)
 })
 
 test('async checks ignore superseded success, canceled errors and completion after unmount', async () => {

@@ -146,6 +146,19 @@ test.each([
       captures: [{ ...refreshed, dark: { ...capture.dark, sha256: digest(dark), width: 48, height: 72 } }]
     })
     expect(dark).not.toEqual(previousDark)
+    await utimes(darkPath, 0, 0)
+    await execute(process.execPath, [script, ...fixture.arguments])
+    expect((await stat(darkPath)).mtimeMs).toBe(0)
+    await writeFile(darkPath, previousDark)
+    await execute(process.execPath, [script, ...fixture.arguments])
+    expect(await readFile(darkPath)).toEqual(dark)
+    const compare = [script, '--compare', '--compare-dark', '--platform=android', '--source=default', '--tolerance=0']
+    expect((await execute(process.execPath, compare)).stdout).toContain('Compared 1')
+    await writeFile(join(sourceDirectory, 'dark/stat.png'), previousLight)
+    await expect(execute(process.execPath, compare)).rejects.toThrow('beyond tolerance')
+    expect((await stat(join(sourceDirectory, 'dark/differences/stat-diff.png'))).size).toBeGreaterThan(0)
+    await rm(join(sourceDirectory, 'dark/stat.png'))
+    await expect(execute(process.execPath, compare)).rejects.toThrow('coverage is incomplete')
   } finally {
     await rm(root, { force: true, recursive: true })
   }

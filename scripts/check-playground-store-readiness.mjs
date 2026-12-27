@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
+import { verifyManifest as verifyScreenshotProvenance } from './store-screenshot-provenance.mjs'
+
 // cspell:words appiconset
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
@@ -351,5 +353,17 @@ await Promise.all([
   assertFile(join(androidStore, 'data-safety.md')),
   assertFile(join(repositoryRoot, 'docs', 'playground-publication.md'))
 ])
+
+// Release-specific candidate, binary and review evidence is gated by
+// `store-screenshot-provenance.mjs verify --release`; this check covers the recorded inventory.
+const screenshotProvenance = await verifyScreenshotProvenance()
+
+assert.equal(
+  screenshotProvenance.errors.length,
+  0,
+  `Store screenshot provenance must match the checked-in files:\n${screenshotProvenance.errors.join('\n')}`
+)
+
+for (const note of screenshotProvenance.notes) process.stdout.write(`lumen-playground: ${note}\n`)
 
 process.stdout.write('lumen-playground: store assets and declarations are internally consistent\n')

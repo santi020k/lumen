@@ -7,6 +7,7 @@ import Badge from '@santi020k/lumen-astro/components/Badge'
 import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import Card from '@santi020k/lumen-astro/components/Card'
 import Container from '@santi020k/lumen-astro/components/Container'
+import DotReveal from '@santi020k/lumen-astro/components/DotReveal'
 import FeatureGrid from '@santi020k/lumen-astro/components/FeatureGrid'
 import FeatureGridItem from '@santi020k/lumen-astro/components/FeatureGridItem'
 import FormattedDate from '@santi020k/lumen-astro/components/FormattedDate'
@@ -29,6 +30,7 @@ import StatValue from '@santi020k/lumen-astro/components/StatValue'
 import TestimonialGroup from '@santi020k/lumen-astro/components/TestimonialGroup'
 import Timeline from '@santi020k/lumen-astro/components/Timeline'
 import TimelineItem from '@santi020k/lumen-astro/components/TimelineItem'
+import ViewProgress from '@santi020k/lumen-astro/components/ViewProgress'
 import VisualEffect from '@santi020k/lumen-astro/components/VisualEffect'
 import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
 import type { ComponentProps } from 'astro/types'
@@ -220,9 +222,10 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
       description={person.intro}
       footnote="Sample portfolio. Alex, the clients, and the quotes are fictional."
     >
+      <!-- The Dots theme swaps the rise for the dotted SplitText effect; see the script after the hero. -->
       <Fragment slot="title">
-        <SplitText text="Good design" trigger="load" />{' '}
-        <span class="starter-title-quiet"><SplitText offset={2} text="makes space." trigger="load" /></span>
+        <SplitText data-starter-dots-split text="Good design" trigger="load" />{' '}
+        <span class="starter-title-quiet"><SplitText data-starter-dots-split offset={2} text="makes space." trigger="load" /></span>
       </Fragment>
       <Fragment slot="actions">
         <ButtonLink href="#selected-work" showArrow>See selected work</ButtonLink>
@@ -241,6 +244,23 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
         </Card>
       </div>
     </Hero>
+    <!-- Runs before first paint, so the heading starts with the right effect, and follows later theme changes. -->
+    <script is:inline>
+      (() => {
+        const root = document.documentElement
+        const sync = () => {
+          const dots = root.dataset.lumenPreset === 'dots'
+
+          for (const heading of document.querySelectorAll('[data-starter-dots-split]')) {
+            if (dots) heading.dataset.effect = 'dots'
+            else delete heading.dataset.effect
+          }
+        }
+
+        sync()
+        new MutationObserver(sync).observe(root, { attributeFilter: ['data-lumen-preset'] })
+      })()
+    </script>
     <StatGroup aria-label={`${person.name} in numbers`} class="starter-folio-highlights">
       {highlights.map(item => (
         <Stat class="starter-folio-highlight" variant="bare">
@@ -293,7 +313,10 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
         data-ui-motion-key={project.id}
         data-wide={project.wide ? '' : undefined}
       >
-        <ProjectArt id={`project-art-${project.id}`} kind={project.art} />
+        <!-- Dots brings the art in through a dot mask; other themes cancel it in portfolio.css. -->
+        <DotReveal class="starter-folio-art-reveal">
+          <ProjectArt id={`project-art-${project.id}`} kind={project.art} />
+        </DotReveal>
         <div class="starter-folio-project-copy">
           <p class="starter-folio-project-meta">
             <span class="starter-folio-project-number">{String(index + 1).padStart(2, '0')}</span>
@@ -317,28 +340,31 @@ const latestPosts = (await getPublishedPosts()).slice(0, 3)
     ))}
   </MotionGroup>
 </Container>
-<Container
-  as="section"
-  size="lg"
-  class="starter-section starter-section-ruled"
-  id="services"
-  aria-labelledby="services-heading"
->
-  <SectionHeader
-    class="starter-section-header"
-    description="Most projects run four to twelve weeks. I work directly with you from the first call to launch day."
-    eyebrow="How I can help"
+<!-- In Dots the services band opens and closes on curved edges that flatten as it scrolls in. -->
+<ViewProgress class="starter-folio-curve" data-curve="both" data-surface="surface-muted">
+  <Container
+    as="section"
+    size="lg"
+    class="starter-section starter-section-ruled"
+    id="services"
+    aria-labelledby="services-heading"
   >
-    <span slot="title" id="services-heading">Small studio, full attention.</span>
-  </SectionHeader>
-  <FeatureGrid class="starter-folio-services" columns={4} variant="card">
-    {services.map(service => (
-      <FeatureGridItem description={service.description} title={service.title}>
-        <Icon slot="icon" name={service.icon} />
-      </FeatureGridItem>
-    ))}
-  </FeatureGrid>
-</Container>
+    <SectionHeader
+      class="starter-section-header"
+      description="Most projects run four to twelve weeks. I work directly with you from the first call to launch day."
+      eyebrow="How I can help"
+    >
+      <span slot="title" id="services-heading">Small studio, full attention.</span>
+    </SectionHeader>
+    <FeatureGrid class="starter-folio-services" columns={4} variant="card">
+      {services.map(service => (
+        <FeatureGridItem description={service.description} title={service.title}>
+          <Icon slot="icon" name={service.icon} />
+        </FeatureGridItem>
+      ))}
+    </FeatureGrid>
+  </Container>
+</ViewProgress>
 <Container
   as="section"
   size="lg"

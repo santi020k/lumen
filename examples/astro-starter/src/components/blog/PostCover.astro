@@ -1,4 +1,5 @@
 ---
+import DotPoster from '@santi020k/lumen-astro/components/DotPoster'
 import Graphic from '@santi020k/lumen-astro/components/Graphic'
 import VisualEffect from '@santi020k/lumen-astro/components/VisualEffect'
 import type { HTMLAttributes } from 'astro/types'
@@ -12,9 +13,11 @@ interface Props extends Omit<HTMLAttributes<'div'>, 'class'> {
   size?: 'card' | 'feature' | 'hero'
   cover: BlogPost['data']['cover']
   tone: BlogPost['data']['coverTone']
+  /** Stable key for the Dots theme poster, such as the post slug. Defaults to the pattern and tone. */
+  seed?: string
 }
 
-const { class: className, cover, size = 'card', tone, ...rest } = Astro.props
+const { class: className, cover, seed, size = 'card', tone, ...rest } = Astro.props
 
 // Each tone gets its own surface treatment, so two posts that share a pattern still look distinct.
 const effect = ({ accent: 'aurora', brand: 'mesh', neutral: 'grain' } as const)[tone]
@@ -48,4 +51,6 @@ const intensity = tone === 'neutral' ? 0.9 : { card: 0.45, feature: 0.55, hero: 
       <span></span>
     </span>
   )}
+  <!-- Shown only in the Dots theme, once its canvas draws; blog.css keeps the graphics as the fallback. -->
+  <DotPoster class="starter-cover-poster" seed={seed ?? `${cover}-${tone}`} tone={tone} />
 </VisualEffect>

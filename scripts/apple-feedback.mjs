@@ -28,7 +28,8 @@ export function referenceSlugs(paths, catalog, before, after) {
   const selected = new Set()
   for (const path of paths) {
     if (path === manifest) continue
-    const slug = reference.exec(path)?.[1]
+    const name = reference.exec(path)?.[1]
+    const slug = name?.endsWith('-dark') && !known.has(name) ? name.slice(0, -5) : name
     if (!slug || !known.has(slug)) return ''
     selected.add(slug)
   }
@@ -47,7 +48,24 @@ export function referenceSlugs(paths, catalog, before, after) {
   return [...selected].join(',')
 }
 
+// Only files whose full set of phone consumers is known. A shared view, model,
+// resource or configuration edit invalidates the entire selection.
+const phoneOwners = new Map([
+  ['packages/swift/Sources/LumenUI/BulletChartComponents.swift', 'bullet-chart'],
+  ...['Breadcrumb', 'Carousel', 'Cascader'].flatMap(name => [
+    [`packages/swift/Sources/LumenUI/${name}Components.swift`, name.toLowerCase()],
+    [`apps/playground-apple/Sources/LumenApplePlayground/${name}ParityExample.swift`, name.toLowerCase()]
+  ])
+])
+
+export function implementationSlugs(paths) {
+  if (!paths.length || !paths.every(path => phoneOwners.has(path))) return ''
+  return [...new Set(paths.map(path => phoneOwners.get(path)))].sort().join(',')
+}
+
 export function appleFeedback(paths, base, head) {
+  const implementation = implementationSlugs(paths)
+  if (implementation) return { components: implementation }
   if (!paths.length || !paths.every(path => reference.test(path) || path === manifest)) return testScope(paths)
   try {
     const catalog = readFileSync(catalogPath, 'utf8')

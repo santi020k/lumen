@@ -5,8 +5,11 @@
   "description": "Lumen Dots website, creative guides and Dot Studio.",
   "type": "module",
   "scripts": {
-    "build": "astro build",
+    "audit:seo": "santi-og audit",
+    "build": "astro build && pnpm run generate:og && pnpm run audit:seo",
     "dev": "astro dev --host 127.0.0.1 --port 4527",
+    "doctor": "astro-doctor --require-files --no-telemetry --fail-on warning",
+    "generate:og": "santi-og generate --config scripts/generate-og.mjs",
     "preview": "astro preview",
     "test": "vitest run --config ../../vitest.config.ts --project dots-site",
     "typecheck": "astro check"
@@ -21,8 +24,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "catalog:",
+    "@santi020k/astro-doctor": "catalog:",
+    "@santi020k/og": "catalog:",
     "@santi020k/site": "catalog:",
     "@types/node": "catalog:",
+    "sharp": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

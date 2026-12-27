@@ -81,6 +81,36 @@
   font-family: var(--ui-font-mono), monospace;
 }
 
+/* Dots: a halftone corner in the theme's own brand color behind the sample letters. */
+.starter-theme-preview[data-lumen-preset="dots"] {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.starter-theme-preview[data-lumen-preset="dots"]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle, hsl(var(--brand)) 0.9px, transparent 1.25px) 0 0 / 4px 4px;
+  mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 78%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ui-motion="reduce"])
+    #starter-theme-listbox
+    :is(:hover, :focus-visible)
+    > .starter-theme-preview[data-lumen-preset="dots"]::after {
+    animation: starter-theme-preview-dots 2.4s linear infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .starter-theme-preview[data-lumen-preset="dots"]::after {
+    display: none;
+  }
+}
+
 @container ui-site-header (width < 60rem) {
   .starter-theme-picker {
     flex: 1 1 auto;
@@ -112,6 +142,53 @@
   :root[data-starter-theme-transition]::view-transition-new(root) {
     animation: starter-theme-in 180ms ease-out both;
     mix-blend-mode: normal;
+  }
+
+  /* Into or out of Dots: the new look grows through a halftone screen behind a soft diagonal edge. */
+  :root[data-starter-theme-transition="dots"]::view-transition-old(root) {
+    animation: none;
+  }
+
+  :root[data-starter-theme-transition="dots"]::view-transition-new(root) {
+    animation: starter-theme-dots 560ms var(--ui-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1)) both;
+    mask-image:
+      radial-gradient(circle, #000 var(--starter-theme-dot), transparent calc(var(--starter-theme-dot) + 0.75px)),
+      linear-gradient(135deg, #000 var(--starter-theme-edge), transparent calc(var(--starter-theme-edge) + 18%));
+    mask-size:
+      14px 14px,
+      100% 100%;
+    mask-repeat: repeat, no-repeat;
+    mask-composite: add;
+  }
+}
+
+@property --starter-theme-dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --starter-theme-edge {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: -20%;
+}
+
+@keyframes starter-theme-dots {
+  from {
+    --starter-theme-dot: 0px;
+    --starter-theme-edge: -20%;
+  }
+
+  to {
+    --starter-theme-dot: 11px;
+    --starter-theme-edge: 100%;
+  }
+}
+
+@keyframes starter-theme-preview-dots {
+  to {
+    background-position: 4px 4px;
   }
 }
 
