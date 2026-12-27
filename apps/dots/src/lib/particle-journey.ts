@@ -2,7 +2,8 @@ import { createDotRandom, rampDot } from '@santi020k/lumen-core/dot-model'
 import { encodePicture } from '@santi020k/lumen-core/dot-studio'
 import { bindDotScroll, type DotScrollFrame, mountDots } from '@santi020k/lumen-dots'
 
-import { sceneFlight } from './scene-flight'
+import { createWarmup } from './flight-warmup'
+import { flightPosition, sceneFlight } from './scene-flight'
 
 const sparks = ['#ffab61', '#ff7644', '#ff6561', '#ff4f89', '#d378f7', '#b690ff']
 const circle = Math.PI * 2
@@ -111,13 +112,22 @@ const titleCloud = (heading: HTMLElement) => {
     if (value === null) heading.style.removeProperty('opacity')
     else heading.style.opacity = value
   }
+  const stale = (rect: DOMRect) => !samples || rect.width !== previousWidth || rect.height !== previousHeight
+  const sample = (rect: DOMRect) => {
+    samples = sampleHeading(heading, rect)
+    previousWidth = rect.width
+    previousHeight = rect.height
+  }
   const prepare = (rect: DOMRect, amount: number, reduced: boolean) => {
     if (reduced || amount <= 0 || amount >= 1) return
-    if (!samples || rect.width !== previousWidth || rect.height !== previousHeight) {
-      samples = sampleHeading(heading, rect)
-      previousWidth = rect.width
-      previousHeight = rect.height
-    }
+    if (stale(rect)) sample(rect)
+  }
+  // Sample a heading that is about to arrive at a quiet moment, so its first
+  // frame doesn't have to measure the words and read the pixels back.
+  const warm = () => {
+    if (!heading.isConnected) return
+    const rect = heading.getBoundingClientRect()
+    if (rect.width && stale(rect)) sample(rect)
   }
   const draw = (ctx: CanvasRenderingContext2D, rect: DOMRect, amount: number, frame: DotScrollFrame) => {
     if (amount >= 1 || frame.reduced) {
@@ -141,7 +151,7 @@ const titleCloud = (heading: HTMLElement) => {
       ctx.fill()
     }
   }
-  return { prepare, draw }
+  return { prepare, draw, stale, warm }
 }
 
 const trail = () => {
@@ -212,12 +222,31 @@ export const bindParticleJourney = (root: HTMLElement) => {
   let ready = false
   let current: DotScrollFrame | undefined
   let refresh = 0
-  const flight = sceneFlight(root, () => {
-    if (refresh) return
-    refresh = requestAnimationFrame(() => {
-      refresh = 0
-      if (current) paint(current, 1)
-    })
+  // One queue prepares scene anchors first and upcoming headings after them,
+  // so the two never compete for the same quiet moment.
+  const warmup = createWarmup()
+  const flight = sceneFlight(
+    root,
+    () => {
+      if (refresh) return
+      refresh = requestAnimationFrame(() => {
+        refresh = 0
+        if (current) paint(current, 1)
+      })
+    },
+    warmup
+  )
+  const coming = new Set<(typeof titles)[number]>()
+  warmup.add(() => {
+    const frame = current
+    // Wait for the real typeface, and never take time from a moving flight.
+    if (!frame || frame.reduced || frame.intro < 1 || flightPosition(frame.progress)) return
+    const [title] = coming
+    if (!title || document.fonts.status !== 'loaded') return
+    return () => {
+      coming.delete(title)
+      title.warm()
+    }
   })
   const dust = trail()
   const unbindSignature = bindSignature(root)
@@ -244,11 +273,15 @@ export const bindParticleJourney = (root: HTMLElement) => {
     const edges = sections.map(el => el.getBoundingClientRect().top)
     for (const { el } of works) scenes.set(el, el.getBoundingClientRect())
     const lines = titles.map(({ el }) => el.getBoundingClientRect())
-    const entries = titles.map(({ el, lead, prepare }, i) => {
+    const entries = titles.map((title, i) => {
+      const { el, lead, prepare } = title
       const rect = lines[i]
       if (!rect) return 0
       const entry = lead ? rampDot(-0.13, 0.92, intro) : arrival(el, rect, rampDot(1.04, 0.59, rect.top / height))
       prepare(rect, entry, reduced)
+      // Queue headings within a viewport of their arrival.
+      if (!lead && !reduced && entry <= 0 && rect.top < height * 2 && rect.bottom > -height && title.stale(rect))
+        coming.add(title)
       return entry
     })
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2200000 / Math.max(1, width * height)))
@@ -293,6 +326,7 @@ export const bindParticleJourney = (root: HTMLElement) => {
       ready = true
       root.setAttribute('data-ready', '')
     }
+    if (coming.size) warmup.wake()
     return moving
   }
   const cancel = () => {
@@ -320,6 +354,8 @@ export const bindParticleJourney = (root: HTMLElement) => {
       cancel()
       dispose()
       flight?.dispose()
+      warmup.dispose()
+      coming.clear()
       cancelAnimationFrame(refresh)
       unbindSignature?.()
     },

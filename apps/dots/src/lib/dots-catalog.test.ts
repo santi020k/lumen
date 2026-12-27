@@ -13,7 +13,7 @@ test('the site lists every public Dot component once, sorted by name', () => {
 })
 
 test('component pages use registry text and match the existing Lumen documentation routes', () => {
-  expect(dotsComponentsPath).toBe('/components')
+  expect(dotsComponentsPath).toBe('/docs/components')
 
   for (const entry of dotsCatalog) {
     const source = registry.components.find(item => item.name === entry.name)
@@ -22,7 +22,7 @@ test('component pages use registry text and match the existing Lumen documentati
     expect(entry).toEqual({
       category: source?.category,
       description: source?.description,
-      dotsPath: `/components/${slug}`,
+      dotsPath: `/docs/components/${slug}`,
       lumenDocsHref: `https://lumen.santi020k.com/docs/components/${slug}`,
       name: entry.name,
       slug

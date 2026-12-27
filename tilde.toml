@@ -1045,3 +1045,8 @@ words = [
 [[overrides]]
 files = ["packages/swift/Sources/LumenUI/QRCodeDrawing.swift"]
 words = ["signum"]
+
+# WebGL context events and the GLSL precision qualifier.
+[[overrides]]
+files = ["apps/dots/src/lib/flight-gpu.ts", "apps/dots/src/lib/flight-gpu.test.ts", "apps/dots/src/lib/flight-shaders.ts"]
+words = ["webglcontextlost", "webglcontextrestored", "highp"]

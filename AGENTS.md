@@ -104,6 +104,8 @@ and visual guidance.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
   Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
   commit both generated resources and notices.
+- Run `pnpm run generate:dioxus-dots` after changing the web dot runtime, including the renderer,
+  worker or sampling dependencies. This refreshes both the lazy worker source and the Dioxus bundle.
 - Treat `packages/core/src/dot-model.ts` as the canonical dot math. After changing it, run
   `pnpm run generate:dot-fixtures` and `generate:dioxus-dots`, then port the change to the Swift, Compose, ArkUI and GPUI
   models, whose tests read the generated values. Keep `src/dots/model.rs` identical in both GPUI crates.

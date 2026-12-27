@@ -5,7 +5,7 @@ import { toSlug } from '../../../docs/src/lib/routes.js'
 const lumenDocsOrigin = 'https://lumen.santi020k.com'
 
 /** The index of every component page on the Dots site. */
-export const dotsComponentsPath = '/components'
+export const dotsComponentsPath = '/docs/components'
 
 /** Read the registry at build time so the browser only needs each page's own data. */
 export const dotsCatalog = registry.components

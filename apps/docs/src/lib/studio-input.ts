@@ -62,8 +62,72 @@ const pictureData = async (source: Blob, side: number) => {
   }
 }
 
-export const samplePhoto = async (source: Blob, style: 'photo' | 'afterglow' = 'photo') =>
-  sampleDotImage(await pictureData(source, dotImageSide), style)
+type DotImageStyle = 'photo' | 'afterglow'
+type DotImageResult = ReturnType<typeof sampleDotImage>
+
+const workerTimeout = 20000
+
+// Sampler errors (such as a blank image) reject. Worker failures resolve to undefined
+// so the caller can fall back to sampling on the main thread.
+const sampleInWorker = (data: Uint8ClampedArray, style: DotImageStyle) =>
+  new Promise<DotImageResult | undefined>((resolve, reject) => {
+    if (typeof Worker === 'undefined') {
+      resolve(undefined)
+      return
+    }
+    let worker: Worker
+    try {
+      worker = new Worker(new URL('./studio-sampling.worker.ts', import.meta.url), { type: 'module' })
+    } catch {
+      resolve(undefined)
+      return
+    }
+    let timer = 0
+    const finish = () => {
+      clearTimeout(timer)
+      worker.terminate()
+    }
+    timer = window.setTimeout(() => {
+      finish()
+      resolve(undefined)
+    }, workerTimeout)
+    worker.addEventListener('message', (event: MessageEvent<unknown>) => {
+      finish()
+      const reply = event.data
+      if (!reply || typeof reply !== 'object' || !('ok' in reply)) {
+        resolve(undefined)
+        return
+      }
+      if (reply.ok === true && 'pixels' in reply && 'density' in reply) {
+        const { pixels, density } = reply
+        if (typeof pixels === 'string' && typeof density === 'number') resolve({ pixels, density })
+        else resolve(undefined)
+        return
+      }
+      if (reply.ok === false && 'message' in reply && typeof reply.message === 'string') {
+        reject(new Error(reply.message))
+        return
+      }
+      resolve(undefined)
+    })
+    const fail = () => {
+      finish()
+      resolve(undefined)
+    }
+    worker.addEventListener('error', fail)
+    worker.addEventListener('messageerror', fail)
+    try {
+      // Keep the original pixels available for the fallback.
+      worker.postMessage({ data, style })
+    } catch {
+      fail()
+    }
+  })
+
+export const samplePhoto = async (source: Blob, style: DotImageStyle = 'photo') => {
+  const data = await pictureData(source, dotImageSide)
+  return (await sampleInWorker(data, style)) ?? sampleDotImage(data, style)
+}
 
 export const samplePicture = async (source: Blob) => {
   const side = 48

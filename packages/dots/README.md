@@ -7,6 +7,10 @@ call `mountDots` or `bindDotScroll`.
 It runs the same renderer as Lumen's dot components. Keep your existing Lumen imports if you
 already use an adapter. Native apps continue to use Lumen's platform packages.
 
+Dense ribbon and image animations without glow or bloom can render in a Web Worker using
+OffscreenCanvas. If the browser lacks support or blocks blob workers, playback continues on the
+main thread. First frames, seeks, and exports still use the synchronous renderer.
+
 ## Quick start
 
 1. Install the package in a project with a bundler that resolves npm imports.
@@ -37,7 +41,7 @@ text inside the element keep working, and the element keeps its children and eve
 ## Use your Studio artwork
 
 1. In [Dot Studio](https://dots.santi020k.com/studio), show the layers you want to include and select **Share**.
-2. Paste the entire link into the [web guide](https://dots.santi020k.com/docs#web) and select **Preview scene**.
+2. Paste the entire link into the [web guide](https://dots.santi020k.com/docs/web) and select **Preview scene**.
 3. Select **Copy JavaScript** and use that code in place of step 3 above. It targets the same `#hero` element.
 
 Pass the generated configuration to `mountDots`. A share URL and a **Save project** file each use a

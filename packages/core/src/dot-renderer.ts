@@ -28,6 +28,15 @@ interface Touch {
   y: number
   age: number
 }
+type Surface = HTMLCanvasElement | OffscreenCanvas
+type Pen = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
+interface PenSource {
+  getContext(id: '2d', options?: CanvasRenderingContext2DSettings): Pen | null
+}
+const openPen = (source: PenSource, options?: CanvasRenderingContext2DSettings) => source.getContext('2d', options)
+const buffer = (canvas: Surface) =>
+  'ownerDocument' in canvas ? canvas.ownerDocument.createElement('canvas') : new OffscreenCanvas(1, 1)
+
 const tau = 2 * Math.PI
 const gradient = (colors: string[]) => {
   const stops = colors.map(color => [1, 3, 5].map(i => Number.parseInt(color.slice(i, i + 2), 16)))
@@ -54,15 +63,7 @@ const star = Array.from({ length: 10 }, (_, i) => {
   return { cos: Math.cos(angle), sin: Math.sin(angle), scale: i % 2 ? 0.56 : 1.35 }
 })
 
-const draw = (
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  r: number,
-  shape: DotInk['shape'],
-  alpha: number,
-  paint: string
-) => {
+const draw = (ctx: Pen, x: number, y: number, r: number, shape: DotInk['shape'], alpha: number, paint: string) => {
   ctx.globalAlpha = alpha
   ctx.fillStyle = paint
   if (shape === 'square') {
@@ -122,14 +123,14 @@ const imageLighting = (art: DotComposition, shortSide: number) => {
   }
 }
 const lightImage = (
-  pen: CanvasRenderingContext2D,
-  halo: HTMLCanvasElement,
+  pen: Pen,
+  halo: Surface,
   { span, glow, bloom, tint: strength, color: tint }: NonNullable<DotInk['lighting']>
 ) => {
   const { width, height } = pen.canvas
   halo.width = Math.max(1, Math.round(width / span))
   halo.height = Math.max(1, Math.round(height / span))
-  const blur = halo.getContext('2d', { willReadFrequently: true })
+  const blur = openPen(halo, { willReadFrequently: true })
   if (!blur) return
   blur.imageSmoothingQuality = 'high'
   blur.drawImage(pen.canvas, 0, 0, halo.width, halo.height)
@@ -169,14 +170,26 @@ const lightImage = (
 }
 
 /** A canvas, SVG snapshot and exported animation all sample the same scene clock. */
-export const createDotRenderer = (project: DotProject, limit = maxPictureDots) => {
+export const createDotRenderer = (
+  project: DotProject,
+  limit = maxPictureDots
+): ((
+  canvas: HTMLCanvasElement,
+  time: number,
+  touch?: Touch,
+  collect?: boolean | 'particles',
+  head?: number,
+  assembly?: number
+) => DotInk[]) => createCanvasRenderer(project, limit)
+
+export const createCanvasRenderer = (project: DotProject, limit = maxPictureDots) => {
   const samples = new Map<
     DotComposition,
     { points: DotParticle[]; palette: string[]; flares: Float64Array | undefined }
   >()
   // Reuse a still particle layer behind live effects. Keep a single surface per renderer.
-  let surface: HTMLCanvasElement | undefined
-  let halo: HTMLCanvasElement | undefined
+  let surface: Surface | undefined
+  let halo: Surface | undefined
   let still: { art: DotComposition; x: number | undefined; y: number | undefined } | undefined
   // A transition always samples its target at time zero. Only keep the latest destination.
   let incoming: { samples: DotParticle[]; key: string; points: DotPoint[] } | undefined
@@ -200,14 +213,14 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
     return entry
   }
   return (
-    canvas: HTMLCanvasElement,
+    canvas: Surface,
     time: number,
     touch?: Touch,
     collect: boolean | 'particles' = false,
     head?: number,
     assembly = 1
   ) => {
-    const context = canvas.getContext('2d')
+    const context = openPen(canvas)
     const inks: DotInk[] = []
     if (!context) return inks
     const { width, height } = canvas
@@ -285,10 +298,10 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         (detailed || ribbon) && (a.glow || a.bloom) ? imageLighting(a, Math.min(width, height)) : undefined
       let pen = context
       if (reusable || (lighting && !collect)) {
-        surface ??= canvas.ownerDocument.createElement('canvas')
+        surface ??= buffer(canvas)
         if (surface.width !== width) surface.width = width
         if (surface.height !== height) surface.height = height
-        const layerContext = surface.getContext('2d')
+        const layerContext = openPen(surface)
         if (layerContext) {
           pen = layerContext
           pen.clearRect(0, 0, width, height)
@@ -483,7 +496,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       pen.restore()
       if (surface && pen !== context) {
         if (lighting) {
-          halo ??= canvas.ownerDocument.createElement('canvas')
+          halo ??= buffer(canvas)
           lightImage(pen, halo, lighting)
         }
         context.drawImage(surface, 0, 0)

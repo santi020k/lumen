@@ -1,11 +1,11 @@
 ---
 import { Breadcrumb, Link } from '@santi020k/lumen-astro'
 
-import SiteLayout from '../../layouts/SiteLayout.astro'
-import { dotsCatalog, dotsCatalogByCategory } from '../../lib/dots-catalog'
-import { studioComponents } from '../../lib/studio-remix'
+import DocsLayout from '../../../layouts/DocsLayout.astro'
+import { dotsCatalog, dotsCatalogByCategory } from '../../../lib/dots-catalog'
+import { studioComponents } from '../../../lib/studio-remix'
 
-import '../../styles/guide.css'
+import '../../../styles/guide.css'
 
 // The index renders no live examples, so it loads none of the components' styles or controllers.
 const groups = dotsCatalogByCategory()
@@ -13,11 +13,11 @@ const withStudio = new Set(studioComponents())
 const toId = (category: string) => `category-${category.toLowerCase().replaceAll(/[^a-z0-9]+/gu, '-')}`
 ---
 
-<SiteLayout
+<DocsLayout
   title="Components"
   description={`All ${dotsCatalog.length} Dot components, each with a live example and code for Astro, React and Web Components.`}
 >
-  <div class="shell dots-index">
+  <div class="dots-index">
     <Breadcrumb class="dots-guide__trail" items={[{ href: '/', label: 'Dots' }, { label: 'Components' }]} />
 
     <header class="dots-guide__header">
@@ -55,4 +55,4 @@ const toId = (category: string) => `category-${category.toLowerCase().replaceAll
       </section>
     ))}
   </div>
-</SiteLayout>
+</DocsLayout>

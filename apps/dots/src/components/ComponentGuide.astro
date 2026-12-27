@@ -1,9 +1,11 @@
 ---
 import { Breadcrumb, ButtonLink, CodeTabs, Link } from '@santi020k/lumen-astro'
+import DocsReferenceTable from '../../../docs/src/components/DocsReferenceTable.astro'
 import { componentExampleVariants } from '../../../docs/src/data/component-example-variants'
+import { componentDocs } from '../../../docs/src/data/docs'
 import { createExampleLookup, type LiveExamples } from '../../../docs/src/lib/examples'
 import { buildSnippets } from '../../../docs/src/lib/snippets'
-import SiteLayout from '../layouts/SiteLayout.astro'
+import DocsLayout from '../layouts/DocsLayout.astro'
 import { dotsComponentsPath, dotsNeighbors, getDotsEntry } from '../lib/dots-catalog'
 import { studioRemixHref } from '../lib/studio-remix'
 
@@ -17,6 +19,8 @@ interface Props {
 
 const { examples, name } = Astro.props
 const entry = getDotsEntry(name)
+const reference = componentDocs.find(component => component.name === name)
+if (!reference) throw new Error(`Missing reference for ${name}`)
 const { index, next, previous, total } = dotsNeighbors(name)
 const studioHref = studioRemixHref(name)
 
@@ -45,8 +49,8 @@ const rest = name.replace(/^Dot/u, '')
 const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
 ---
 
-<SiteLayout title={name} description={entry.description}>
-  <article class="shell dots-guide" aria-labelledby="guide-title">
+<DocsLayout title={name} description={entry.description}>
+  <article class="dots-guide" aria-labelledby="guide-title">
     <Breadcrumb
       class="dots-guide__trail"
       items={[
@@ -67,7 +71,7 @@ const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padSta
       <p class="dots-guide__lede">{entry.description}</p>
       <div class="dots-guide__actions">
         {studioHref && <ButtonLink href={studioHref}>Remix in Studio</ButtonLink>}
-        <ButtonLink href={entry.lumenDocsHref} showArrow variant={studioHref ? 'secondary' : 'primary'}>
+        <ButtonLink href="#api-title" showArrow variant={studioHref ? 'secondary' : 'primary'}>
           API reference
         </ButtonLink>
         <ButtonLink href="/explore" variant="ghost">Explore</ButtonLink>
@@ -113,12 +117,32 @@ const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padSta
       </section>
     ))}
 
+    <section class="dots-guide__section" aria-labelledby="api-title">
+      <div class="dots-guide__section-head">
+        <h2 id="api-title">API reference</h2>
+        <p>{reference.guidance?.when ?? reference.summary}</p>
+      </div>
+      <DocsReferenceTable columns={['Attribute', 'Values', 'Default', 'Description']} labelledBy="api-title"
+        rows={reference.apiReference.map(row => [row.attribute, row.values, row.defaultValue, row.description])} />
+      {reference.adapterNotes?.map(note => <p><strong>{note.framework}</strong> {note.text}</p>)}
+      {reference.keyboardInteractions && reference.keyboardInteractions.length > 0 && <>
+        <h3 id="keyboard">Keyboard controls</h3>
+        <DocsReferenceTable columns={['Key', 'Action']} labelledBy="keyboard"
+          rows={reference.keyboardInteractions.map(row => [row.key, row.action])} />
+      </>}
+      {reference.runtimeEvents && reference.runtimeEvents.length > 0 && <>
+        <h3 id="events">Runtime events</h3>
+        <DocsReferenceTable columns={['Event', 'Target', 'Detail', 'When']} labelledBy="events"
+          rows={reference.runtimeEvents.map(row => [row.name, row.target, row.detail, row.when])} />
+      </>}
+    </section>
+
     <aside class="dots-guide__further" aria-labelledby="guide-further">
       <h2 class="dots-guide__label" id="guide-further">Keep going</h2>
       <ul>
         <li>
-          <Link href={entry.lumenDocsHref}>Props, events and accessibility</Link>
-          <span>The full {name} reference in Lumen</span>
+          <Link href={entry.lumenDocsHref}>Lumen catalog</Link>
+          <span>{name} in the wider design system</span>
         </li>
         <li>
           <Link href="/explore">Explore</Link>
@@ -152,4 +176,4 @@ const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padSta
       ) : <span aria-hidden="true"></span>}
     </nav>
   </article>
-</SiteLayout>
+</DocsLayout>

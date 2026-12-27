@@ -14,9 +14,6 @@ export default defineConfig({
   site: process.env.PUBLIC_DOTS_URL ?? 'https://dots.santi020k.com',
   // Links in the shared examples keep the original Lumen documentation paths.
   redirects: {
-    '/docs/components/dot-field': '/components/dot-field',
-    '/docs/components/dot-wave': '/components/dot-wave',
-    '/docs/components/dot-border': '/components/dot-border',
     '/docs/components/button': 'https://lumen.santi020k.com/docs/components/button',
     '/docs/components/input': 'https://lumen.santi020k.com/docs/components/input',
     '/docs/components/card': 'https://lumen.santi020k.com/docs/components/card'
@@ -40,7 +37,10 @@ export default defineConfig({
         }
       }
     },
-    sitemap({ filter: page => !['/dots', '/dots/embed', '/studio/embed'].includes(new URL(page).pathname) })
+    sitemap({
+      filter: page =>
+        !/^\/(?:components(?:\/|$)|recipes$|dots(?:\/embed)?$|studio\/embed$)/u.test(new URL(page).pathname)
+    })
   ],
   vite: {
     resolve: {

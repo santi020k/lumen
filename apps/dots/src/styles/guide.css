@@ -8,7 +8,7 @@
 
   display: grid;
   gap: var(--guide-gap);
-  padding-block: clamp(2rem, 6vw, 4.5rem) var(--guide-gap);
+  grid-template-columns: minmax(0, 1fr);
   color: hsl(var(--ink));
 }
 
@@ -82,6 +82,7 @@
 /* Sections */
 
 .dots-guide__section {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: clamp(1.25rem, 3vw, 2rem);
 }

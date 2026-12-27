@@ -17,8 +17,6 @@ const studio = path === '/studio'
 const card = path === '/' ? await getImage({ src: afterglow, width: 1200, format: 'jpg' }) : undefined
 const nav = [
   ['/explore', 'Explore'],
-  ['/components', 'Components'],
-  ['/recipes', 'Recipes'],
   ['/docs', 'Docs']
 ] as const
 const pageTitle = path === '/' ? title : `${title} · Lumen Dots`
@@ -62,7 +60,7 @@ const pageTitle = path === '/' ? title : `${title} · Lumen Dots`
           {!studio && <MotionToggle title="Pause motion" />}
           <ThemeToggle title="Toggle color theme" transition="dots" system />
           {studio ?
-            <ButtonLink class="mast-action" variant="outline" href="/docs#studio">Studio guide<Icon name="book-open" size="sm" decorative /></ButtonLink> :
+            <ButtonLink class="mast-action" variant="outline" href="/docs/studio">Studio guide<Icon name="book-open" size="sm" decorative /></ButtonLink> :
             <ButtonLink class="mast-action" href="/studio">Open Studio<Icon name="arrow-up-right" size="sm" decorative /></ButtonLink>}
         </div>
       </div>

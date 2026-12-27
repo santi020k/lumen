@@ -25,7 +25,7 @@ import DocsLayout from '../layouts/DocsLayout.astro'
 import { componentOutline } from '../lib/component-outline'
 import { getWebComponentMetadata } from '../lib/component-seo'
 import { remixScenes } from '../lib/component-studio-presets'
-import { dotsOrigin, studioHref } from '../lib/dots-site'
+import { dotsDocs, studioHref } from '../lib/dots-site'
 import { createExampleLookup, type LiveExamples } from '../lib/examples'
 import { playgroundTargets } from '../lib/playground-targets'
 import { toSlug } from '../lib/routes'
@@ -176,8 +176,7 @@ export function HeroImage() {
   )
 }`
 const studioLink = remixScenes[component.name]
-const dotGuide =
-  dotsOrigin && /^Dot[A-Z]/u.test(component.name) ? `${dotsOrigin}/components/${componentSlug}` : undefined
+const dotGuide = /^Dot[A-Z]/u.test(component.name) ? `${dotsDocs}/components/${componentSlug}` : undefined
 ---
 
 <DocsLayout
@@ -275,7 +274,7 @@ undefined}
       {component.name === 'DotScene' && (
         <p id="standalone">
           For a standalone web page, use <code>mountDots</code> from <code>@santi020k/lumen-dots</code>.{' '}
-          <Link href={dotsOrigin ? `${dotsOrigin}/docs#web` : 'https://github.com/santi020k/lumen/tree/main/packages/dots#readme'}>See the JavaScript setup ↗</Link>
+          <Link href={`${dotsDocs}/web`}>See the JavaScript setup ↗</Link>
         </p>
       )}
       {dotGuide && <p><Link href={dotGuide}>Open the {component.name} guide in Lumen Dots ↗</Link></p>}
