@@ -5,7 +5,8 @@ import {
   lumenSceneAttributes,
   lumenSceneDuration,
   lumenSceneProgress,
-  lumenSceneTags
+  lumenSceneTags,
+  lumenSceneViewProgress
 } from './scenes.js'
 
 test('clamps viewport distances and rejects CSS and oversized strings', () => {
@@ -34,4 +35,10 @@ test('distributes images into at most four columns without dropping the last til
   const images = Array.from({ length: 5 }, (_, index) => ({ src: String(index) }))
   expect(lumenMosaicColumns([])).toEqual([])
   expect(lumenMosaicColumns(images)).toEqual([[images[0], images[4]], [images[1]], [images[2]], [images[3]]])
+})
+
+test('centered scaling does not feed back into viewport progress', () => {
+  const initial = lumenSceneViewProgress({ top: 100, height: 400 }, 400, 800)
+  expect(lumenSceneViewProgress({ top: 200, height: 200 }, 400, 800)).toBe(initial)
+  expect(lumenSceneViewProgress({ top: 0, height: 600 }, 400, 800)).toBe(initial)
 })

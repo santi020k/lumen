@@ -40,6 +40,10 @@ const clamp = (n: number, low = 0, high = 1) => Math.min(high, Math.max(low, n))
 
 export const lumenSceneProgress = (top: number, distance: number) => (distance > 0 ? clamp(-top / distance) : 0)
 
+// A centered scale changes the visual rectangle but keeps its midpoint fixed.
+export const lumenSceneViewProgress = (box: Pick<DOMRect, 'top' | 'height'>, height: number, viewport: number) =>
+  lumenSceneProgress(box.top + (box.height - height) / 2 - viewport, viewport + height)
+
 export const lumenSceneDuration = (value: string | null) =>
   value && value.length <= 10 && /^\d{1,4}vh$/u.test(value) ? clamp(Number(value.slice(0, -2)), 10, 1000) : 100
 
@@ -68,7 +72,9 @@ export const lumenSceneAttributes = ({
 const numberOption = (value: string | undefined, fallback: number, min: number, max: number) =>
   value && Number.isFinite(Number(value)) ? clamp(Number(value), min, max) : fallback
 
-const setProgress = (root: HTMLElement, value: number) => { root.style.setProperty('--ui-scene-progress', String(value)); }
+const setProgress = (root: HTMLElement, value: number) => {
+  root.style.setProperty('--ui-scene-progress', String(value))
+}
 
 const bindScroll = (root: HTMLElement, signal: AbortSignal) => {
   const rail = root.matches('lumen-horizontal-scroll')
@@ -92,7 +98,7 @@ const bindScroll = (root: HTMLElement, signal: AbortSignal) => {
     const box = scene.getBoundingClientRect()
     const progress = scene.hasAttribute('data-pinned')
       ? lumenSceneProgress(box.top, Number.parseFloat(getComputedStyle(scene).getPropertyValue('--ui-scene-distance')))
-      : lumenSceneProgress(box.top - window.innerHeight, window.innerHeight + box.height)
+      : lumenSceneViewProgress(box, shrink ? root.offsetHeight : box.height, window.innerHeight)
     setProgress(root, progress)
     if (rail && track && pinned && !root.hasAttribute('data-native')) {
       const count = track.childElementCount
@@ -170,7 +176,9 @@ const bindScroll = (root: HTMLElement, signal: AbortSignal) => {
 const bindPreview = (root: HTMLElement, signal: AbortSignal) => {
   const preview = root.lastElementChild
   if (!(preview instanceof HTMLElement) || preview === root.firstElementChild) return
-  const hide = () => { root.removeAttribute('data-previewing'); }
+  const hide = () => {
+    root.removeAttribute('data-previewing')
+  }
   const show = (x: number) => {
     const box = root.getBoundingClientRect()
     root.setAttribute('data-previewing', '')
@@ -192,7 +200,13 @@ const bindPreview = (root: HTMLElement, signal: AbortSignal) => {
     },
     { signal }
   )
-  root.addEventListener('focusin', () => { show(root.getBoundingClientRect().left + root.clientWidth / 2); }, { signal })
+  root.addEventListener(
+    'focusin',
+    () => {
+      show(root.getBoundingClientRect().left + root.clientWidth / 2)
+    },
+    { signal }
+  )
   root.addEventListener('focusout', hide, { signal })
   root.addEventListener('pointerleave', hide, { signal })
   window.addEventListener(
@@ -206,6 +220,13 @@ const bindPreview = (root: HTMLElement, signal: AbortSignal) => {
 }
 
 const bindIntro = (root: HTMLElement, signal: AbortSignal) => {
+  // Hydration or a motion preference change may happen after the visitor starts reading.
+  if (
+    ('userActivation' in navigator && navigator.userActivation.hasBeenActive) ||
+    window.scrollY > 0 ||
+    document.hidden
+  )
+    return
   const key = root.dataset.storageKey || 'lumen-intro'
   try {
     if (sessionStorage.getItem(key)) return
@@ -214,7 +235,9 @@ const bindIntro = (root: HTMLElement, signal: AbortSignal) => {
     // Storage may be disabled. Keep the page immediately available.
     return
   }
-  const hide = () => { root.removeAttribute('data-playing'); }
+  const hide = () => {
+    root.removeAttribute('data-playing')
+  }
   root.setAttribute('data-playing', '')
   const delay = numberOption(root.dataset.delay, 1200, 300, 4000)
   root.style.setProperty('--ui-intro-duration', `${delay}ms`)
@@ -246,6 +269,12 @@ const bindMedia = (root: HTMLElement, signal: AbortSignal, reduced: boolean) => 
   trigger.addEventListener(
     'click',
     event => {
+      if (
+        event.defaultPrevented ||
+        (event instanceof MouseEvent &&
+          (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey))
+      )
+        return
       event.preventDefault()
       const start = trigger.getBoundingClientRect()
       dialog.showModal()
@@ -291,24 +320,42 @@ const bindMosaic = (root: HTMLElement, signal: AbortSignal) => {
       speed(1 + clamp(Math.abs(window.scrollY - last) / 30, 0, 4))
       last = window.scrollY
       clearTimeout(timer)
-      timer = window.setTimeout(() => { speed(1); }, 150)
+      timer = window.setTimeout(() => {
+        speed(1)
+      }, 150)
     },
     { signal, passive: true }
   )
-  signal.addEventListener('abort', () => { clearTimeout(timer); })
+  signal.addEventListener('abort', () => {
+    clearTimeout(timer)
+  })
 }
 
 const activate = (root: HTMLElement, signal: AbortSignal, reduced: boolean) => {
   if (root.matches('lumen-horizontal-scroll') && root.firstElementChild instanceof HTMLElement) {
     root.firstElementChild.tabIndex = 0
   }
-  if (root.matches('lumen-media-transition')) { bindMedia(root, signal, reduced); return; }
-  if (root.matches('lumen-hover-preview')) { bindPreview(root, signal); return; }
+  if (root.matches('lumen-media-transition')) {
+    bindMedia(root, signal, reduced)
+    return
+  }
+  if (root.matches('lumen-hover-preview')) {
+    bindPreview(root, signal)
+    return
+  }
   if (reduced) return
   root.setAttribute('data-moving', '')
-  signal.addEventListener('abort', () => { root.removeAttribute('data-moving'); })
-  if (root.matches('lumen-intro-loader')) { bindIntro(root, signal); return; }
-  if (root.matches('lumen-image-mosaic')) { bindMosaic(root, signal); return; }
+  signal.addEventListener('abort', () => {
+    root.removeAttribute('data-moving')
+  })
+  if (root.matches('lumen-intro-loader')) {
+    bindIntro(root, signal)
+    return
+  }
+  if (root.matches('lumen-image-mosaic')) {
+    bindMosaic(root, signal)
+    return
+  }
   if (root.matches('lumen-guidelines')) {
     window.addEventListener(
       'pointermove',
