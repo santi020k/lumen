@@ -133,6 +133,12 @@ need no build, so a formatting or spelling mistake fails before the Rust and Swi
 `pnpm run validate` and `ci:preflight` also start with the Biome format check, and `validate:repo`
 spell-checks before the build. The full Pawl lint still runs after the build.
 
+Before the build, `validate:repo` runs up to four independent generator checks and fixture tests at
+once. It prints each step's output on completion and waits for the whole group. Any failure stops
+validation before the build. Set `LUMEN_VALIDATION_CONCURRENCY=1` to run these steps in order.
+Only add steps that leave the checkout unchanged and use separate fixtures. Update the reviewed
+set in `scripts/run-validation-steps.test.mjs` with each addition.
+
 The workspace step runs `pnpm run validate`. If it already passed on the same clean tree, this step
 restores the build outputs from the workspace cache where available. The validated trees are recorded
 in the shared Git directory, so any worktree of the checkout can reuse them. A task validated in its

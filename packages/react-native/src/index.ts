@@ -183,6 +183,7 @@ export {
   LumenImageComparison,
   type LumenImageComparisonProps
 } from './comparison-components.js'
+export { LumenConfetti, type LumenConfettiProps } from './confetti.js'
 export {
   LumenBackdrop,
   type LumenBackdropProps,
