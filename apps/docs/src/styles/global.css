@@ -2606,6 +2606,14 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
     grid-column: 1;
   }
 
+  .docs-site-footer__statement {
+    padding-bottom: 2rem;
+  }
+
+  .docs-site-footer [data-slot="site-footer-top"] {
+    padding-block: 2rem;
+  }
+
   .docs-site-footer [data-slot="site-footer-nav"] {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     row-gap: 2.5rem;

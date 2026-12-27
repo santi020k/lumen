@@ -37,6 +37,29 @@ for (const { route, bytes, limit } of regressions) {
   process.stderr.write(`FAIL ${route} HTML and linked CSS total ${bytes} gzip bytes, expected below ${limit}.\n`)
 }
 
+const chromePath = process.env.CHROME_PATH ?? chromium.executablePath()
+
+// On fresh runners, Chromium can stall on its first font and locale lookups. Check those
+// prerequisites offline in a disposable profile. Each Lighthouse audit still starts cold.
+const preflight = await chromium.launch({ executablePath: chromePath })
+
+try {
+  const page = await preflight.newPage({ offline: true })
+
+  await page.setContent('<span style="font:16px sans-serif">Sample text</span>')
+
+  const ready = await page.evaluate(() => {
+    const box = document.querySelector('span')?.getBoundingClientRect()
+    const price = new Intl.NumberFormat('en-US', { currency: 'USD', style: 'currency' }).format(1234.5)
+
+    return box && box.height > 0 && box.width > 0 && price === '$1,234.50'
+  })
+
+  if (!ready) throw new Error('Chromium failed the offline text and currency rendering check.')
+} finally {
+  await preflight.close()
+}
+
 /**
  * @param {import('node:http').IncomingMessage} request
  * @param {string} extension
@@ -114,7 +137,7 @@ try {
       'run',
       'audit:lighthouse',
       `http://127.0.0.1:${address.port}${route}`,
-      `--chrome-path=${process.env.CHROME_PATH ?? chromium.executablePath()}`,
+      `--chrome-path=${chromePath}`,
       '--chrome-flags=--headless --no-sandbox',
       '--only-categories=performance,accessibility,best-practices,seo',
       '--output=json',
