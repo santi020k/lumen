@@ -32,6 +32,65 @@ static bundle retaining most of the registry. The initial local measurement was 
 196,922 raw bytes and 197,790 versus 61,803 gzip bytes. This is fixture evidence, not a measurement
 of any production application. The older Next.js benchmark remains a separate scenario.
 
+## Recoverable project requests
+
+Run `lumen add recoverable-form --target react`. Import the React foundation once. The recipe
+includes its styles and a draft storage helper. The sample treats “Atlas” as taken and rejects
+the first send so you can try recovery without a server.
+
+```tsx
+import { RecoverableForm } from './lumen/recoverable-form'
+
+;<RecoverableForm
+  draftId="team-42-project-request"
+  draftFields={['projectName', 'timeline']}
+  onCheckName={checkAvailability}
+  onSubmit={sendRequest}
+  onDirtyChange={setNavigationBlocked}
+/>
+```
+
+Give each account and form a unique lowercase, hyphenated ID. Saving is off by default. A person
+who opts in can restore or discard a local draft on their next visit. Drafts expire after seven
+days. The default fields are project name, summary and timeline. Exclude any field that could
+contain private information. The contact address and confirmation never enter the draft.
+Local storage is shared by people using the same browser profile. Clear drafts on sign-out.
+
+Return `'available'` or `'taken'` from the asynchronous name check. Reject the submit promise on
+failure to keep the answers and offer a retry. Both handlers receive an abort signal as their
+second argument. Verify all answers again on the server. Connect `onDirtyChange` to your router
+for in-app navigation. Reload and tab close use the browser's own unsaved-changes prompt.
+
+## Resizable workspace panels
+
+Run `lumen add workspace-panels --target react` and import the React foundation once in your app.
+The recipe keeps both panels mounted, so hiding details preserves edits. Give each account and
+workspace a distinct storage key to remember the split and visibility. Omit the key for a temporary
+layout. The recipe stores only the width and collapsed state.
+
+```tsx
+import { WorkspacePanels } from './lumen/workspace-panels'
+
+;<WorkspacePanels
+  primaryTitle="Orders"
+  primary={orders}
+  secondaryTitle="Order details"
+  secondary={editor}
+  storageKey="orders-layout"
+  labels={{
+    hide: 'Hide details',
+    show: 'Show details',
+    reset: 'Reset layout',
+    resize: 'Resize orders'
+  }}
+/>
+```
+
+Drag the divider or focus it and use the arrow keys. Hold Shift for larger steps. Home and End
+move to the 25% and 75% limits. Double-click the divider or use Reset layout to return to 60%.
+Below 48rem of available width the panels stack. Each scrolls independently. Set
+`--workspace-height` on a parent to change the default height of 65dvh.
+
 ## Responsive record tables
 
 `Table layout="records"` is opt-in in Astro and React; use `<lumen-table layout="records">` in

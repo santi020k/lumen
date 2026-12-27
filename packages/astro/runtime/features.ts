@@ -12,8 +12,13 @@ import type { LumenRuntimeFeature } from './types.js'
 // Keep cleanup and dismissal hooks in the lazy modules so unrelated pages only pay for the lookup.
 export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
   {
+    name: 'fields',
+    selector: '.ui-field, [data-ui-field]',
+    load: () => import('./features/fields.js').then(m => ({ init: m.initFields }))
+  },
+  {
     name: 'forms',
-    selector: '.ui-field, [data-ui-field], form[data-ui-form]',
+    selector: 'form[data-ui-form]',
     interactionRoot: 'form[data-ui-form]',
     load: () =>
       import('./features/forms.js').then(m => ({
@@ -453,14 +458,14 @@ export const runtimeFeatures: readonly LumenRuntimeFeature[] = [
       }))
   },
   {
-    name: 'media',
-    selector: '[data-ui-media-thumbnail], [data-ui-media-viewport]',
-    load: () =>
-      import('./controllers/media-workspace.js').then(m => ({
-        init: scope => {
-          m.initMediaWorkspaceControllers(scope)
-        }
-      }))
+    name: 'media-selection',
+    selector: '[data-ui-media-thumbnail]',
+    load: () => import('./controllers/media-selection.js').then(m => ({ init: m.initMediaSelectionControllers }))
+  },
+  {
+    name: 'media-viewport',
+    selector: '[data-ui-media-viewport]',
+    load: () => import('./controllers/media-viewport.js').then(m => ({ init: m.initMediaViewportControllers }))
   },
   {
     name: 'image-comparison',

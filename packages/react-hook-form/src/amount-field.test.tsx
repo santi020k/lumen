@@ -94,7 +94,9 @@ test('managed amount fields submit exact drafts, focus invalid controls and rese
 
     expect(saved).toHaveLength(1)
     expect(document.activeElement).toBe(input)
-    act(() => { input.blur(); })
+    act(() => {
+      input.blur()
+    })
     expect(blurs).toBe(1)
 
     await act(async () => {

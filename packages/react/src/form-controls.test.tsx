@@ -359,11 +359,17 @@ test('DateRangePicker applies the opposite endpoint to the open calendar', async
       </DateRangePicker>
     )
   })
-  await run(() => { query('[data-range-part="end"] [data-ui-date-picker-trigger]', HTMLButtonElement).click(); })
+  await run(() => {
+    query('[data-range-part="end"] [data-ui-date-picker-trigger]', HTMLButtonElement).click()
+  })
   const day = (date: string) => query(`[data-range-part="end"] [data-date="${date}"]`, HTMLElement)
   expect(day('2027-03-09').getAttribute('aria-disabled')).toBe('true')
-  await run(() => { day('2027-03-09').click(); })
+  await run(() => {
+    day('2027-03-09').click()
+  })
   expect(change).not.toHaveBeenCalled()
-  await run(() => { day('2027-03-10').click(); })
+  await run(() => {
+    day('2027-03-10').click()
+  })
   expect(change).toHaveBeenCalledWith({ start: '2027-03-10', end: '2027-03-10' })
 })

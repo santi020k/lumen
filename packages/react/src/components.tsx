@@ -3186,7 +3186,9 @@ export const DatePicker = ({
 
       const observer = new MutationObserver(notify)
       observer.observe(input, { attributes: true, attributeFilter: ['min', 'max'] })
-      return () => { observer.disconnect(); }
+      return () => {
+        observer.disconnect()
+      }
     },
     [isOpen]
   )
