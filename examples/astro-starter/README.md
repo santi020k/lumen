@@ -33,8 +33,10 @@ when prompted. If dependency installation is skipped, run `npm install` (or `pnp
 inside the generated project before starting the dev server.
 
 The generator fetches the starter from the `main` branch of the Lumen repository. It installs
-`@santi020k/lumen-astro` and `@santi020k/lumen-core` 7 from npm. The 7.0 lockfile offers twelve families.
-With Dots support in the installed adapter, the picker and gallery also offer Dots in light and dark.
+`@santi020k/lumen-astro` and `@santi020k/lumen-core` from npm. The lockfile uses 7.1, the first version with all thirteen families.
+With Lumen 7.2, the same markup also enables scroll-driven curves, dotted heading reveals,
+segmented goal bars and improved dialog scrolling. To upgrade after publication, run
+`pnpm update @santi020k/lumen-astro @santi020k/lumen-core` in the starter directory.
 
 To preview the starter inside a Lumen checkout with its workspace dependencies installed, run
 `pnpm --filter @santi020k/lumen-docs exec astro dev` from the repository root and open
@@ -152,7 +154,7 @@ those controls with your canonical URLs in production.
 ## Themes
 
 Use the arrows under the lighthouse, the header picker, or the gallery to choose Lumen, Lumen
-Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura, Signal, Glass, or Harbor.
+Classic, Santi020k, Santi020k Mono, Paper, Luminous, Voltage, Studio, Aura, Dots, Signal, Glass, or Harbor.
 Lumen 7's `ThemeScript` applies the saved mode before paint. The page follows your device's light
 or dark preference even when you change families. Use the header toggle to override it. Switching
 back to your device's mode resumes automatic changes. The header picker includes miniature previews and
@@ -172,6 +174,20 @@ Set `defaultStarterTheme` in `src/scripts/themes.ts` to change what new visitors
 visitors without JavaScript. This file also lists the families. To add or remove one, edit that list
 and the matching stylesheet import in `src/layouts/StarterLayout.astro`. The picker, illustration,
 gallery and command menu share the selection through `src/scripts/theme.ts`.
+
+### Try Dots
+
+Choose **Try Dots** below the lighthouse. The button changes the whole site and switches back
+to Harbor on the next press. Use **Pause motion** in the header to keep the artwork still.
+The starter remembers this preference separately from the color mode.
+
+- Edit the starfield in `src/components/landing/Lighthouse.astro` to change the beam. The
+  illustration uses the same palette as the page and keeps a static SVG without JavaScript.
+- Open a product from the store grid and add it to the bag to see the burst of dots.
+- Change the dashboard period to update the order counter. The goals and activity list pair
+  graphics with readable values and status labels.
+- Filter the portfolio to see the project artwork, then scroll to the curved services section.
+- Open a blog post to see the cover and reading indicator. The post determines its cover seed.
 
 ## Search, brand colors, and motion
 

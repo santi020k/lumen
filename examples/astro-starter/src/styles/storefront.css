@@ -390,6 +390,15 @@
   margin-block-start: auto;
 }
 
+.starter-product-add > .ui-button {
+  flex: 1 1 auto;
+}
+
+/* Add-to-bag bursts belong to the Dots theme; every other theme keeps its plain button. */
+:root:not([data-lumen-preset="dots"]) .starter-burst > canvas {
+  display: none;
+}
+
 @media (min-width: 52rem) {
   .starter-products {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -469,18 +478,45 @@
   font-weight: 600;
 }
 
+/* Pinned to the bottom of the scrolling dialog, so adding never needs a scroll on short screens. */
 .starter-quick-view-actions {
-  margin-block-start: 0.25rem;
+  --starter-quick-view-pad: 1.75rem;
+
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0.25rem calc(var(--starter-quick-view-pad) * -1) calc(var(--starter-quick-view-pad) * -1);
+  padding: 1rem var(--starter-quick-view-pad) var(--starter-quick-view-pad);
+  border-block-start: 1px solid hsl(var(--line));
+  background: hsl(var(--surface));
 }
 
-.starter-quick-view-actions > * {
+.starter-quick-view-add {
+  flex: 1 1 9rem;
+}
+
+.starter-quick-view-add > .ui-button {
   flex: 1 1 auto;
+}
+
+.starter-quick-view-actions > .ui-button {
+  flex: 0 1 auto;
+}
+
+/* Reserve one line so the confirmation never shifts the buttons. */
+.starter-quick-view-status {
+  flex-basis: 100%;
+  min-block-size: 1lh;
 }
 
 @media (max-width: 40rem) {
   .starter-quick-view.ui-dialog {
     width: 100%;
-    padding-block-end: env(safe-area-inset-bottom, 0px);
+    padding-block-end: 0;
   }
 
   .starter-quick-view-layout {
@@ -490,10 +526,19 @@
   .starter-quick-view-art.starter-product-art {
     min-height: 0;
     aspect-ratio: 16 / 9;
+    max-block-size: 32dvh;
   }
 
   .starter-quick-view-details {
+    gap: 1rem;
     padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .starter-quick-view-actions {
+    --starter-quick-view-pad: 1.25rem;
+
+    margin-block-end: -1.5rem;
+    padding-block-end: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

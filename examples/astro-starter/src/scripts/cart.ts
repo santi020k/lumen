@@ -53,7 +53,9 @@ const showToast = (detail: ToastDetail) => {
 const viewBag = {
   label: 'View bag',
   onClick: () => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduceMotion =
+      document.documentElement.dataset.uiMotion === 'reduce' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     bag?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
 
@@ -150,9 +152,17 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-pro
 
     const name = productRows.find(row => row.dataset.cartRow === id)?.dataset.name ?? 'Item'
     const current = quantities.get(id) ?? 0
+    // A quick view stays open and confirms inside the dialog, where its View bag action is reachable.
+    const quickViewStatus = button.closest('[data-quick-view]')?.querySelector('[data-quick-view-status]')
 
     if (current >= maxQuantity) {
       const limit = `The sample cart supports up to ${maxQuantity} of each item.`
+
+      if (quickViewStatus) {
+        quickViewStatus.replaceChildren(limit)
+
+        return
+      }
 
       announce(limit)
 
@@ -165,8 +175,16 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-add-pro
 
     const total = renderCart()
 
-    // The toast announces the addition. Clearing the bag status keeps an older message from lingering.
+    // Clearing the bag status keeps an older message from lingering.
     announce('')
+
+    if (quickViewStatus) {
+      const count = quantities.get(id) ?? 0
+
+      quickViewStatus.replaceChildren(`Added. ${count} in your bag, subtotal ${currency.format(total)}.`)
+
+      return
+    }
 
     showToast({
       id: toastId,
@@ -227,6 +245,23 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-remove-
       document.querySelector<HTMLElement>('[data-add-product]')
 
     nextControl?.focus()
+  })
+}
+
+for (const dialog of document.querySelectorAll<HTMLDialogElement>('dialog[data-quick-view]')) {
+  let showBag = false
+
+  dialog.querySelector('[data-view-bag]')?.addEventListener('click', () => {
+    showBag = true
+  })
+
+  // Wait for the dialog to close and restore focus, then move to the bag.
+  dialog.addEventListener('close', () => {
+    dialog.querySelector('[data-quick-view-status]')?.replaceChildren()
+
+    if (showBag) requestAnimationFrame(viewBag.onClick)
+
+    showBag = false
   })
 }
 

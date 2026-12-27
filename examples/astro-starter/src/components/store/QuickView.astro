@@ -1,8 +1,10 @@
 ---
+import Button from '@santi020k/lumen-astro/components/Button'
 import Descriptions from '@santi020k/lumen-astro/components/Descriptions'
 import Dialog from '@santi020k/lumen-astro/components/Dialog'
 import DialogClose from '@santi020k/lumen-astro/components/DialogClose'
 import DialogTitle from '@santi020k/lumen-astro/components/DialogTitle'
+import DotBurst from '@santi020k/lumen-astro/components/DotBurst'
 import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
 import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
 import Icon from '@santi020k/lumen-astro/components/Icon'
@@ -50,11 +52,19 @@ const finishLabelId = `${dialogId}-finish`
         <p class="starter-fine">Finishes change the preview. The sample bag saves the product and quantity.</p>
       </div>
       <Descriptions class="starter-quick-view-specs" items={[...product.details]} />
+      {/* The actions stay pinned while the details scroll, and adding keeps the quick view open. */}
       <footer class="starter-quick-view-actions">
-        <DialogClose aria-label={`Add to bag, ${product.name}`} data-add-product={product.id}>
-          <Icon name="plus" />
-          Add to bag
+        <DotBurst class="starter-burst starter-quick-view-add">
+          <Button aria-label={`Add to bag, ${product.name}`} data-add-product={product.id}>
+            <Icon name="plus" />
+            Add to bag
+          </Button>
+        </DotBurst>
+        <DialogClose data-view-bag variant="secondary">
+          <Icon name="shopping-bag" />
+          View bag
         </DialogClose>
+        <p class="starter-fine starter-quick-view-status" data-quick-view-status role="status"></p>
       </footer>
     </div>
   </div>
