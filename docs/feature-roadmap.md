@@ -111,32 +111,23 @@ and acceptance criteria. Remove an item once its acceptance work has landed.
 
 ### Lumen 7.2 application workflows
 
-Track the full set against 7.2. Count a workflow as covered when a consumer can install it,
-exercise it with local data and recover from an error. Prefer existing components and recipes.
+The [workflow review](archive/lumen-72-workflows.md) records the implementation and local
+browser observations. The [consumer comparison](archive/lumen-7-consumer-survey.md#browser-comparison-for-72)
+covers synthetic form, currency and search fixtures. Keep the following acceptance work on 7.2.
 
-- **Interaction and typography.** Check interrupted transitions between overlays, lists and routes,
-  press and focus feedback, pending states, responsive headings, spacing and numeric alignment.
-  Preview typography, density, shape, colors and motion together on a working application.
-- **Adaptive layouts.** Keep focus and edits across popover, dialog and sheet layouts. Switch
-  records between table and cards and navigation between sidebar, rail and mobile layouts.
-- **Application controls.** Cover retry and duplicate submission, editable grid paste and undo,
-  nested saved filters with URL state, localized currency, file previews and upload progress,
-  expandable activity groups and nested keyboard commands with recent actions.
-- **Consumer adoption.** Use the [7.2 survey](archive/lumen-7-consumer-survey.md#72-follow-up)
-  to compare form submission, caret behavior, search recovery and keyboard paths before migration.
-- **Agents.** Return a compact framework-specific setup, imports, props, examples, styles, icons and
-  task recipes in one call. Suggest corrections for invalid API use. Report rendered overflow,
-  spacing, accessibility and theme issues. Track time, tokens, errors and visual quality over runs.
-- **Developer tools.** Cover `init`, `add dashboard`, `theme import brand.json`, `doctor --fix`,
-  `audit-unused`, `upgrade --preview` and `inspect Button`. Show bundle contributions, alternatives
-  for local controls and visual migration differences.
-- **Application starters.** Exercise SaaS accounts, teams and billing, finance transactions and
-  exports, productivity boards and calendars, commerce checkout, streaming AI conversations with
-  attachments, adaptive native settings and forms, and desktop panels, inspectors and menus.
-- **Quality dashboard.** Connect catalog entries to accessibility, keyboard, screen reader, JS and
-  CSS size, device performance, platform differences, translation, RTL and adoption evidence.
-  Distinguish missing evidence from passing checks. Carry forward outstanding 7.1 device and
-  asset work below.
+- **Consumer installs.** At the release check, install the packaged CLI and adapters in clean
+  projects. Exercise setup, inspection, dashboard installation, theme import, repair, bundle
+  reporting and visual upgrade previews. Confirm the MCP recipes match the installed exports.
+  Repeat the records edits, invalid URL recovery and keyboard resize paths with packaged styles.
+- **Application starters.** Run the six React starters from their generated manifests. Exercise
+  the Tauri notebook in a desktop window and the settings forms on React Native, SwiftUI and
+  Compose devices. Confirm edits survive layout changes and each demo can recover from errors.
+- **Interaction and accessibility.** Finish the [playback review](#lumen-72-component-and-motion-review)
+  for interruptions, focus and pending feedback. Check responsive type, spacing and numeric
+  alignment with large text. Add screen reader observations and device timings to the quality
+  dashboard only for the component, platform and revision actually reviewed.
+- **Agent results.** Compare equivalent saved runs for time, tokens, errors and blind visual
+  scores using the [benchmark protocol](ai-efficiency.md). New authenticated runs are opt-in.
 
 ### Lumen 7.1 dots
 
