@@ -251,6 +251,7 @@
     "@tanstack/react-table": "catalog:"
   },
   "devDependencies": {
+    "@tanstack/react-form": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -259,6 +260,7 @@
     "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
     "typescript": "catalog:",
     "typescript-7": "catalog:",
     "vitest": "catalog:"
