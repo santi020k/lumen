@@ -7,6 +7,7 @@ import { DotBatch } from './dot-engine.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
 import { encodePicture } from './dot-picture.js'
 import { createDotRenderer } from './dot-renderer.js'
+import { bindDotComposition, readDotFrame } from './dot-studio.js'
 import { bindLumenDots } from './dots.js'
 
 const everywhere = (): boolean => true
@@ -231,6 +232,39 @@ describe('dot layers', () => {
     const [sample, highlight] = lit(canvas, 0, undefined, true)
     expect(sample?.lighting?.glow).toBeCloseTo(0.28)
     expect(highlight?.lighting).toBe(sample?.lighting)
+  })
+
+  it('limits and suspends a live preview without changing its project', async () => {
+    const root = mount('<div data-dot-limit="150" data-dot-suspended></div>')
+    const config = JSON.stringify({ pattern: 'ribbon', density: 600 })
+    root.dataset.config = config
+    const unmount = bindDotComposition(root)
+    show(true)
+    run(0.1)
+    expect(context.clearRect).not.toHaveBeenCalled()
+    expect(readDotFrame(root)?.particles).toHaveLength(150)
+    root.removeAttribute('data-dot-suspended')
+    root.removeAttribute('data-dot-limit')
+    await Promise.resolve()
+    run(0.1)
+    expect(context.clearRect).toHaveBeenCalled()
+    expect(readDotFrame(root)?.particles).toHaveLength(600)
+    expect(root.dataset.config).toBe(config)
+    unmount()
+    expect(readDotFrame(root)).toBeUndefined()
+  })
+
+  it('samples particle positions without drawing over the live scene or counting highlights twice', () => {
+    const pixels = encodePicture([{ x: 580, y: 510, radius: 4, glint: 1, rgb: 0xe63311 }])
+    const render = createDotRenderer(readDotProject({ pattern: 'image', pixels, brilliance: 0.8 }))
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1024
+    const [sample] = render(canvas, 0, undefined, true)
+    context.clearRect.mockClear()
+    context.fill.mockClear()
+    expect(render(canvas, 0, undefined, 'particles')).toEqual([sample])
+    expect(context.clearRect).not.toHaveBeenCalled()
+    expect(context.fill).not.toHaveBeenCalled()
   })
 
   it('swirls detailed samples around the pointer without hollowing out the image', () => {

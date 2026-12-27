@@ -178,7 +178,14 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
     samples.set(art, entry)
     return entry
   }
-  return (canvas: HTMLCanvasElement, time: number, touch?: Touch, collect = false, head?: number, assembly = 1) => {
+  return (
+    canvas: HTMLCanvasElement,
+    time: number,
+    touch?: Touch,
+    collect: boolean | 'particles' = false,
+    head?: number,
+    assembly = 1
+  ) => {
     const context = canvas.getContext('2d')
     const inks: DotInk[] = []
     if (!context) return inks
@@ -187,7 +194,9 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
     if (!unit) return inks
     const aspect = width / Math.min(width, height)
     const pixels = clampDot(width / 550, 0.5, 5)
-    context.clearRect(0, 0, width, height)
+    // A scroll handoff samples the current frame without painting over the live scene.
+    const sampleOnly = collect === 'particles'
+    if (!sampleOnly) context.clearRect(0, 0, width, height)
     const progress = head ?? dotPlaybackPosition(time, length, project.playback)
     const elapsed = progress * length
     let local = elapsed
@@ -217,7 +226,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
       const now = continuous ? time : at
       const nodes: DotInk[] = []
       const waves =
-        collect && a.flow && project.scenes.length === 1 && !background
+        collect === true && a.flow && project.scenes.length === 1 && !background
           ? new Map<NonNullable<DotParticle['wave']>, NonNullable<DotInk['drift']>>()
           : undefined
       const detailed = layer.points[0]?.radius !== undefined
@@ -260,9 +269,9 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         }
         still = reusable && layerContext ? { art: first, x: pointer?.x, y: pointer?.y } : undefined
       }
-      pen.save()
-      if (ribbon) pen.globalCompositeOperation = 'lighter'
-      if (glow && !lighting) {
+      if (!sampleOnly) pen.save()
+      if (ribbon && !sampleOnly) pen.globalCompositeOperation = 'lighter'
+      if (glow && !lighting && !sampleOnly) {
         pen.shadowBlur = glow
         pen.shadowColor = a.colors[0] ?? '#9281ff'
       }
@@ -350,8 +359,13 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
         if (ribbon) {
           // Preserve fine strands at phone sizes. A few larger beads catch the light.
           const flare = p.c ** 36
-          ink.radius = Math.max(radius, Math.min(size * 1.65, 0.67)) * (1 + flare * 0.95)
+          const coverage = Math.sqrt(Math.max(1, a.density / n))
+          ink.radius = Math.max(radius, Math.min(size * 1.65, 0.67)) * (1 + flare * 0.95) * coverage
           if (flare > 0.85) ink.paint = '#fff2dc'
+        }
+        if (sampleOnly) {
+          inks.push(ink)
+          continue
         }
         if (collect) {
           if (lighting) ink.lighting = lighting
@@ -386,6 +400,7 @@ export const createDotRenderer = (project: DotProject, limit = maxPictureDots) =
           draw(pen, gleam)
         }
       }
+      if (sampleOnly) return
       if (isNetwork) {
         context.globalAlpha = 0.22
         context.strokeStyle = a.colors[0] ?? '#9281ff'

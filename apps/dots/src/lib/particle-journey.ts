@@ -2,6 +2,8 @@ import { createDotRandom, rampDot } from '@santi020k/lumen-core/dot-model'
 import { encodePicture } from '@santi020k/lumen-core/dot-studio'
 import { bindDotScroll, type DotScrollFrame, mountDots } from '@santi020k/lumen-dots'
 
+import { sceneFlight } from './scene-flight'
+
 const sparks = ['#ffab61', '#ff7644', '#ff6561', '#ff4f89', '#d378f7', '#b690ff']
 const circle = Math.PI * 2
 
@@ -182,6 +184,15 @@ export const bindParticleJourney = (root: HTMLElement) => {
   const works = Array.from(root.querySelectorAll<HTMLElement>('[data-slot="dot-scene"]')).filter(
     el => !el.closest('.thumb')
   )
+  let current: DotScrollFrame | undefined
+  let refresh = 0
+  const flight = sceneFlight(root, () => {
+    if (refresh) return
+    refresh = requestAnimationFrame(() => {
+      refresh = 0
+      if (current) paint(current, 1)
+    })
+  })
   const dust = trail()
   const unbindSignature = bindSignature(root)
   const entered = new Map<HTMLElement, number>()
@@ -210,24 +221,24 @@ export const bindParticleJourney = (root: HTMLElement) => {
     }
     ctx.clearRect(0, 0, width, height)
     const edges = sections.map(el => el.getBoundingClientRect().top)
-    const scenes = works.map(el => el.getBoundingClientRect())
+    const scenes = new Map(works.map(el => [el, el.getBoundingClientRect()]))
     const lines = titles.map(({ el }) => el.getBoundingClientRect())
+    flight?.draw(ctx, frame, scenes)
     if (!reduced && settle < 1) {
-      for (const [i, edge] of edges.entries()) if (i > 0) drawStream(ctx, dust, frame, edge, i % 2 ? 1 : -1, 1 - settle)
+      for (const [i, edge] of edges.entries()) if (i > 2) drawStream(ctx, dust, frame, edge, i % 2 ? 1 : -1, 1 - settle)
     }
-    for (const [i, el] of works.entries()) {
-      const rect = scenes[i]
-      if (!rect) continue
+    for (const [el, rect] of scenes) {
       if (reduced || !rect.width) {
         el.removeAttribute('data-assembly')
         continue
       }
-      const entry = el.hasAttribute('data-tide') ? intro : arrival(el, rect, rampDot(1.06, 0.48, rect.top / height))
-      const exit = rampDot(
-        -0.08,
-        el.hasAttribute('data-tide') ? 0.86 : 0.52,
-        rect.bottom / Math.min(height, rect.height * 1.4)
-      )
+      const tide = el.hasAttribute('data-tide')
+      const inFlight = el.matches('[data-afterglow],[data-work],[data-lettering]')
+      let entry = 1
+      if (tide) entry = intro
+      else if (!inFlight) entry = arrival(el, rect, rampDot(1.06, 0.48, rect.top / height))
+      const leaving = !tide && (!inFlight || el.hasAttribute('data-lettering'))
+      const exit = leaving ? rampDot(-0.08, 0.52, rect.bottom / Math.min(height, rect.height * 1.4)) : 1
       const amount = (entry * exit).toFixed(3)
       if (el.dataset.assembly !== amount) el.dataset.assembly = amount
     }
@@ -248,6 +259,7 @@ export const bindParticleJourney = (root: HTMLElement) => {
   }
   const dispose = bindDotScroll(root, frame => {
     cancel()
+    current = frame
     paint(frame, 0)
     if (frame.intro < 1 || frame.reduced || !frame.progress) return
     rest = window.setTimeout(() => {
@@ -265,6 +277,8 @@ export const bindParticleJourney = (root: HTMLElement) => {
     () => {
       cancel()
       dispose()
+      flight?.dispose()
+      cancelAnimationFrame(refresh)
       unbindSignature?.()
     },
     { once: true }

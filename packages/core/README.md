@@ -1062,6 +1062,33 @@ out of view) through 1 (fully assembled). Omit the attribute to show the finishe
 `[data-dot-stop]` sections. Call the function it returns when you remove the page.
 Reduced motion shows the complete artwork immediately.
 
+To move particles between live scenes, call `readDotFrame(element)` on each mounted scene.
+It returns the current width, height and fully assembled particles without clearing the canvas.
+It returns `undefined` for an unmounted host. With a separate renderer, call
+`createDotRenderer(project)(canvas, seconds, undefined, 'particles')` to skip drawing and highlights.
+Set `data-dot-suspended` while another canvas draws the transition, then remove it to resume the
+scene. For a smaller preview set `data-dot-limit` to a whole number from 80 to 20,000. This caps
+the particles per layer without changing the saved project.
+
+Pass the same count to `createDotTracks` for each artwork. Each seven-value track in the returned
+`Float32Array` holds `x / width`, `y / height`, radius in canvas pixels, alpha, and RGB channels from 0 to 255. Tracks
+follow a space-filling curve, so track `i` of one artwork travels to track `i` of the next and
+neighbors stay together. The first 65,536 entries are ranked by position. With fewer tracks than dots, the tracks
+take evenly spaced dots. With more, each dot appears once at full alpha and the extra tracks sit
+on it with zero alpha, so the artwork doesn't get brighter. `count` is capped at 24,000, and the
+function returns an empty array for invalid sizes or counts. Dots without a position, radius,
+alpha or `#rrggbb` color are skipped. Without any visible dot, every track rests at the center
+with zero alpha.
+
+```ts
+import { createDotTracks, readDotFrame } from '@santi020k/lumen-core/dot-studio'
+
+function tracksFor(element: HTMLElement) {
+  const frame = readDotFrame(element)
+  if (frame) return createDotTracks(frame.particles, frame.width, frame.height, 6000)
+}
+```
+
 See [Dot Studio and particle animations](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations).
 
 ## Dots and paused motion

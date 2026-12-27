@@ -1,7 +1,7 @@
 import { type DotCompositionInput, readDotProject } from './dot-composition.js'
 import { clampDot } from './dot-model.js'
-import { maxDotConfigLength } from './dot-picture.js'
-import { createDotRenderer } from './dot-renderer.js'
+import { maxDotConfigLength, maxPictureDots } from './dot-picture.js'
+import { createDotRenderer, type DotInk } from './dot-renderer.js'
 import { watchDotTap } from './dot-tap.js'
 import { isLumenWorkflowMotionReduced } from './motion-workflows.js'
 
@@ -10,6 +10,7 @@ export { encodePicture, maxPictureDots, type PictureSample, pictureCount } from 
 export { createDotRenderer, type DotInk } from './dot-renderer.js'
 export { dotImageSide, sampleDotImage } from './dot-sampling.js'
 export { bindDotScroll, type DotScrollFrame } from './dot-scroll.js'
+export { createDotTracks } from './dot-tracks.js'
 
 const defaults: Record<string, DotCompositionInput> = {
   'dot-geometry': { pattern: 'torus' },
@@ -38,6 +39,17 @@ const settings = (root: HTMLElement) => {
   }
   return readDotProject(fallback)
 }
+const snapshots = new WeakMap<HTMLElement, () => { width: number; height: number; particles: DotInk[] }>()
+
+/** Read the mounted scene's fully assembled dots at its current clock without repainting the canvas. */
+export const readDotFrame = (root: HTMLElement) => snapshots.get(root)?.()
+
+// A preview can reduce drawing cost without rewriting the saved project or its keyframes.
+const previewLimit = (root: HTMLElement) => {
+  const limit = Number(root.dataset.dotLimit)
+  return Number.isInteger(limit) && limit >= 80 && limit <= maxPictureDots ? limit : undefined
+}
+
 export const bindDotComposition = (root: HTMLElement) => {
   if (typeof ResizeObserver === 'undefined' || typeof IntersectionObserver === 'undefined') return () => undefined
   const abort = new AbortController()
@@ -48,7 +60,7 @@ export const bindDotComposition = (root: HTMLElement) => {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)')
   const signature = root.dataset.slot === 'dot-signature'
   let project = settings(root)
-  let render = createDotRenderer(project)
+  let render = createDotRenderer(project, previewLimit(root))
   let visible = false,
     clock = 0,
     frame = 0,
@@ -58,9 +70,25 @@ export const bindDotComposition = (root: HTMLElement) => {
   let pen: number | undefined
   let path = project.scenes[0]?.pixels ?? ''
   const reduced = () => isLumenWorkflowMotionReduced(root) || root.hasAttribute('data-paused')
+  snapshots.set(root, () => {
+    const position = Number(root.dataset.position)
+    const manual = Number.isFinite(position)
+    const still = reduced()
+    return {
+      width: canvas.width,
+      height: canvas.height,
+      particles: render(
+        canvas,
+        still && !manual ? 0 : clock,
+        still ? undefined : touch,
+        'particles',
+        manual ? clampDot(position) : undefined
+      )
+    }
+  })
   const tick = (now: number) => {
     frame = 0
-    if (!visible || signal.aborted || document.hidden) return
+    if (!visible || signal.aborted || document.hidden || root.hasAttribute('data-dot-suspended')) return
     const still = reduced()
     const elapsed = previous ? Math.min(0.1, (now - previous) / 1000) : 0
     if (!still && !rest && elapsed > 0 && elapsed < 0.03) {
@@ -113,7 +141,7 @@ export const bindDotComposition = (root: HTMLElement) => {
     if (!rest) frame = requestAnimationFrame(tick)
   }
   const wake = () => {
-    if (!frame && visible && !signal.aborted && !document.hidden) {
+    if (!frame && visible && !signal.aborted && !document.hidden && !root.hasAttribute('data-dot-suspended')) {
       previous = 0
       frame = requestAnimationFrame(tick)
     }
@@ -140,13 +168,23 @@ export const bindDotComposition = (root: HTMLElement) => {
     if (records.some(record => record.attributeName === 'data-config')) {
       project = settings(root)
       if (signature) path = project.scenes[0]?.pixels ?? ''
-      render = createDotRenderer(project)
+      render = createDotRenderer(project, previewLimit(root))
       clock = 0
+    } else if (records.some(record => record.attributeName === 'data-dot-limit')) {
+      render = createDotRenderer(project, previewLimit(root))
     }
     wake()
   })
   observer.observe(root, {
-    attributeFilter: ['data-config', 'data-paused', 'data-position', 'data-assembly', 'data-ui-motion']
+    attributeFilter: [
+      'data-config',
+      'data-paused',
+      'data-position',
+      'data-assembly',
+      'data-ui-motion',
+      'data-dot-suspended',
+      'data-dot-limit'
+    ]
   })
   for (let node = root.parentElement; node; node = node.parentElement)
     observer.observe(node, { attributeFilter: ['data-ui-motion'] })
@@ -240,6 +278,7 @@ export const bindDotComposition = (root: HTMLElement) => {
     observer.disconnect()
     resize.disconnect()
     visibility.disconnect()
+    snapshots.delete(root)
     canvas.remove()
     delete root.dataset.dots
   }
