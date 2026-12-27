@@ -11,6 +11,7 @@ ignore-patterns = [
     "(?:\\b|\\\\n)[oxhwOXHW]{4,}\\b",
 ]
 words = [
+    "subtests",
     "fullwidth",
     "dialable",
     "fieldset",

@@ -9,6 +9,7 @@ import { gzipSync } from 'node:zlib'
 import { chromium } from '@playwright/test'
 
 import { lcpLimits, measurePageSizes } from './lib/docs-performance.mjs'
+import { recordResult } from './quality-test-reporter.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const directory = path.join(root, 'apps/docs/cloudflare/dist')
@@ -30,6 +31,7 @@ await mkdir(reports, { recursive: true })
 
 const pages = await measurePageSizes(directory)
 const regressions = pages.filter(page => page.bytes >= page.limit)
+recordResult('gzip budgets', regressions.length > 0 ? 'failed' : 'passed')
 let failed = regressions.length > 0
 
 process.stdout.write(`Checked ${pages.length} pages against the docs gzip budgets.\n`)
@@ -178,6 +180,7 @@ try {
 
     process.stdout.write(`${healthy ? 'PASS' : 'FAIL'} ${route} ${JSON.stringify({ ...metrics, lcpLimit })}\n`)
 
+    recordResult(route, healthy ? 'passed' : 'failed')
     if (!healthy) failed = true
   }
 } finally {

@@ -1,0 +1,220 @@
+name: Continuous validation
+# Pilot: repeats the commands in quality-validation.json on release/v7.2.0 and records flaky results.
+# It is read-only and independent: no other workflow, release approval or tag depends on it.
+# See docs/continuous-validation.md.
+
+on:
+  push:
+    branches: [release/v7.2.0]
+  schedule:
+    # Nightly full run, 03:17 UTC.
+    - cron: "17 3 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  # Reads this workflow's earlier runs to choose the comparison base.
+  actions: read
+
+# Never cancel: each push run compares with the last successful push run, so a pending run that GitHub
+# replaces is still covered by the next one. Full runs queue separately and never displace push runs.
+concurrency:
+  group: continuous-validation-${{ github.event_name == 'push' && 'push' || 'full' }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_BRANCH: release/v7.2.0
+
+jobs:
+  validate:
+    name: Validate release branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Fresh commands: no remote task cache and no local cache hits between attempts.
+      TURBO_FORCE: "true"
+    steps:
+      - name: Confirm the release branch exists
+        id: branch
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          echo "OUT_DIR=$RUNNER_TEMP/continuous-validation" >> "$GITHUB_ENV"
+          if [[ "$EVENT_NAME" == 'push' ]]; then
+            echo 'skip=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if error="$(gh api "repos/$REPOSITORY/branches/${RELEASE_BRANCH//\//%2F}" --silent 2>&1)"; then
+            echo 'skip=false' >> "$GITHUB_OUTPUT"
+          elif [[ "$error" == *'HTTP 404'* ]]; then
+            echo "::notice::$RELEASE_BRANCH no longer exists; nothing to validate."
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+            echo "Skipped: \`$RELEASE_BRANCH\` no longer exists." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Could not read $RELEASE_BRANCH: $error"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.branch.outputs.skip != 'true'
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || env.RELEASE_BRANCH }}
+          fetch-depth: 0
+          # The base check needs history, not old file contents.
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Set up pnpm workspace
+        if: steps.branch.outputs.skip != 'true'
+        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+
+      - name: Set up cached Chromium
+        if: steps.branch.outputs.skip != 'true'
+        uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+
+      - name: Install Quality 4.7.0
+        # `quality release validate` and `quality ci flaky` first ship in 4.7.0. Only this pilot
+        # overrides .quality-version.
+        if: steps.branch.outputs.skip != 'true'
+        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        with:
+          version: 4.7.0
+
+      - name: Choose scope
+        id: scope
+        if: steps.branch.outputs.skip != 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          mkdir -p "$OUT_DIR"
+          head="$(git rev-parse HEAD)"
+          mode=full
+          base=''
+          reason="$EVENT_NAME runs the full graph"
+          if [[ "$EVENT_NAME" == 'push' ]]; then
+            reason='no earlier successful push run'
+            if candidate="$(gh api -X GET "repos/$REPOSITORY/actions/workflows/continuous-validation.yml/runs" \
+                -f branch="$RELEASE_BRANCH" -f event=push -f status=success -f per_page=1 \
+                --jq '.workflow_runs[0].head_sha // ""')"; then
+              if [[ ! "$candidate" =~ ^[0-9a-f]{40}$ ]]; then
+                :
+              elif [[ "$candidate" == "$head" ]]; then
+                reason='this commit already passed; repeating it in full'
+              elif git merge-base --is-ancestor "$candidate" "$head" 2>/dev/null; then
+                mode=affected
+                base="$candidate"
+                reason='last successful push run'
+              else
+                reason="last successful push run $candidate is not an ancestor"
+              fi
+            else
+              reason='GitHub API unavailable'
+            fi
+          fi
+          repeat=1
+          if [[ "$mode" == 'full' ]]; then repeat=2; fi
+          environment="linux-${ImageOS:-unknown}-${ImageVersion:-unknown}-${RUNNER_ARCH}-node$(node --version)"
+          {
+            echo "mode=$mode"
+            echo "base=$base"
+            echo "head=$head"
+            echo "repeat=$repeat"
+            echo "environment=$environment"
+            echo "reason=$reason"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Validate
+        id: validate
+        if: steps.branch.outputs.skip != 'true'
+        env:
+          MODE: ${{ steps.scope.outputs.mode }}
+          BASE: ${{ steps.scope.outputs.base }}
+          REPEAT: ${{ steps.scope.outputs.repeat }}
+          ENVIRONMENT: ${{ steps.scope.outputs.environment }}
+        run: |
+          selector=(--full)
+          if [[ "$MODE" == 'affected' ]]; then selector=(--base "$BASE"); fi
+          quality release validate "${selector[@]}" \
+            --repeat "$REPEAT" \
+            --history "$OUT_DIR/history.json" \
+            --environment "$ENVIRONMENT" \
+            --config quality-validation.json \
+            --format json > "$OUT_DIR/validate.json"
+
+      - name: Analyze flaky results
+        id: flaky
+        if: always() && steps.branch.outputs.skip != 'true'
+        run: |
+          if [[ ! -s "$OUT_DIR/history.json" ]]; then
+            echo '::warning::No validation history was written; skipping flaky analysis.'
+            exit 0
+          fi
+          quality ci flaky --history "$OUT_DIR/history.json" --format json > "$OUT_DIR/flaky.json"
+
+      - name: Write summary
+        if: always() && steps.branch.outputs.skip != 'true'
+        env:
+          MODE: ${{ steps.scope.outputs.mode }}
+          BASE: ${{ steps.scope.outputs.base }}
+          HEAD_SHA: ${{ steps.scope.outputs.head }}
+          REPEAT: ${{ steps.scope.outputs.repeat }}
+          ENVIRONMENT: ${{ steps.scope.outputs.environment }}
+          REASON: ${{ steps.scope.outputs.reason }}
+          VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
+          FLAKY_OUTCOME: ${{ steps.flaky.outcome }}
+        run: |
+          section() {
+            local title="$1" file="$2"
+            [[ -s "$file" ]] || return 0
+            echo "<details><summary>$title</summary>"
+            echo
+            echo '```json'
+            head -c 30000 "$file"
+            echo
+            echo '```'
+            echo '</details>'
+            echo
+          }
+          {
+            echo '## Continuous validation'
+            echo
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Commit | \`${HEAD_SHA:-unknown}\` |"
+            echo "| Scope | ${MODE:-unknown} (${REASON:-scope not chosen}) |"
+            echo "| Base | \`${BASE:-none}\` |"
+            echo "| Attempts | ${REPEAT:-unknown} |"
+            echo "| Environment | \`${ENVIRONMENT:-unknown}\` |"
+            echo "| Validation | ${VALIDATE_OUTCOME:-not run} |"
+            echo "| Flaky analysis | ${FLAKY_OUTCOME:-not run} |"
+            echo
+            section 'Validation result' "$OUT_DIR/validate.json"
+            section 'Flaky analysis' "$OUT_DIR/flaky.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect Lighthouse reports
+        if: always() && steps.branch.outputs.skip != 'true'
+        run: |
+          if [[ -d apps/docs/.astro/lighthouse ]]; then
+            mkdir -p "$OUT_DIR/lighthouse"
+            find apps/docs/.astro/lighthouse -name '*.json' -exec cp {} "$OUT_DIR/lighthouse/" \;
+          fi
+
+      - name: Upload validation records
+        if: always() && steps.branch.outputs.skip != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: continuous-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/continuous-validation/
+          if-no-files-found: ignore
+          retention-days: 30
