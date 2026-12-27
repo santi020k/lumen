@@ -1,0 +1,29 @@
+---
+import { Button, Collapsible, Link } from '@santi020k/lumen-astro'
+---
+
+<div class="library" data-component-history hidden>
+  {['Favorites', 'Recently viewed'].map((label, index) => (
+    <Collapsible data-collection={index === 0 ? 'favorites' : 'recent'}>
+      <summary>{label} <span data-count></span></summary>
+      <nav aria-label={label}></nav>
+      {index === 1 && <Button size="sm" variant="ghost" data-clear-history>Clear history</Button>}
+    </Collapsible>
+  ))}
+  <template><Link href="/docs/components" /></template>
+</div>
+
+<style>
+  .library:not([hidden]) {
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+    align-items: start;
+    margin-block: .75rem;
+  }
+
+  .library :global(details) { min-width: 0; flex: 1 1 14rem; }
+  .library :global(summary) { font-size: .875rem; }
+  .library nav { display: flex; flex-wrap: wrap; gap: .625rem 1rem; font-size: .875rem; overflow-wrap: anywhere; }
+  .library [data-count] { color: hsl(var(--ink-soft)); margin-inline-start: .25rem; }
+</style>

@@ -25,6 +25,8 @@ describe('lumen add names', () => {
   it('suggests names that share words and ignores short fragments', () => {
     expect(suggestLumenRegistryNames('records')).toContain('records-workbench')
     expect(suggestLumenRegistryNames('a')).toEqual([])
+    expect(suggestLumenRegistryNames('to')).toEqual([])
+    expect(suggestLumenRegistryNames('')).toEqual([])
   })
 
   it('scores an adversarial-length name in linear time', () => {

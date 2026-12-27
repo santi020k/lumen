@@ -1,14 +1,26 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
+import { access, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export const checkCliWorkflows = async ({ consumerDirectory, temporaryRoot, icon, run }) => {
   const bin = join(consumerDirectory, 'node_modules/@santi020k/lumen/bin/lumen.mjs')
   const cli = (cwd, args, status = 0) => {
     const result = spawnSync(process.execPath, [bin, ...args, '--json'], { cwd, encoding: 'utf8' })
-    assert.equal(result.status, status, `lumen ${args.join(' ')}\n${result.stdout}\n${result.stderr}`)
-    return JSON.parse(result.stdout)
+    const details = [
+      `lumen ${args.join(' ')} --json (cwd ${cwd})`,
+      `exit status ${result.status}${result.signal ? `, signal ${result.signal}` : ''}`,
+      `stdout:\n${result.stdout || '(empty)'}`,
+      `stderr:\n${result.stderr || '(empty)'}`
+    ].join('\n')
+    if (result.error) throw new Error(`Could not run ${details}`, { cause: result.error })
+    assert.equal(result.status, status, details)
+    try {
+      return JSON.parse(result.stdout)
+    } catch (error) {
+      // An expected nonzero status can still come from a thrown error, which prints to stderr only.
+      throw new Error(`Expected JSON on stdout from ${details}`, { cause: error })
+    }
   }
 
   const app = join(temporaryRoot, 'records-app')
@@ -79,7 +91,11 @@ export const checkCliWorkflows = async ({ consumerDirectory, temporaryRoot, icon
     join(app, 'src/phone.ts'),
     "import { getLumenPhoneCountry } from '@santi020k/lumen-core'\nexport const country = getLumenPhoneCountry('US')\n"
   )
-  const upgrade = cli(app, ['upgrade', '--preview', '--before', icon, '--after', icon, '--out', 'diff.html'], 1)
+  // The CLI rejects one path for both screenshots, so compare two byte-identical copies.
+  const screenshots = ['before.png', 'after.png']
+  for (const screenshot of screenshots) await copyFile(icon, join(app, screenshot))
+  const comparison = ['--before', screenshots[0], '--after', screenshots[1], '--out', 'diff.html']
+  const upgrade = cli(app, ['upgrade', '--preview', ...comparison], 1)
   assert.ok(upgrade.source.some(step => step.rule === 'moved-phone-export' && step.blocking))
   assert.equal(upgrade.visualComparison.identicalBytes, true)
   assert.ok((await readFile(join(app, 'diff.html'), 'utf8')).includes('data:image/png;base64,'))

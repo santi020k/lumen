@@ -797,7 +797,14 @@ export const createLumenServer = (options: LumenServerOptions = {}): McpServer =
         }),
         ...outputSchemaFor(listNativeComponentsOutputSchema)
       },
-      args => respond(listNativeComponents({ ...args, platform: args.platform ?? nativeDefault }))
+      args =>
+        respond(
+          listNativeComponents({
+            ...args,
+            platform: args.platform ?? nativeDefault,
+            missingOn: platforms.find(platform => platform === args.missingOn)
+          })
+        )
     )
 
   if (hasNative)
