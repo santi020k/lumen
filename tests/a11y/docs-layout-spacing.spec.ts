@@ -342,3 +342,37 @@ test('catalog and component headings keep artwork out of the title and show cate
   await expect(title).toBeVisible()
   await expect(page.locator('.component-doc-hero [data-dot-word], .component-doc-hero canvas')).toHaveCount(0)
 })
+
+test('Actions previews fit their cards and reflow in reading order', async ({ page }) => {
+  await page.goto('/docs/components')
+  const cards = page.locator('#actions [data-component-card]')
+  const samples = cards.locator('[data-miniature]')
+
+  await expect(samples).toHaveCount(await cards.count())
+  await page.evaluate(() => document.fonts.ready)
+
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const frames = await samples.evaluateAll(elements =>
+      elements.map(element => {
+        const rect = element.getBoundingClientRect()
+        return {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          overflow: element.scrollWidth - element.clientWidth
+        }
+      })
+    )
+
+    for (const [index, frame] of frames.entries()) {
+      expect(frame.overflow).toBeLessThanOrEqual(1)
+      const previous = frames[index - 1]
+      if (previous)
+        expect(frame.top > previous.top || (frame.top === previous.top && frame.left > previous.left)).toBe(true)
+    }
+
+    if (width === 1440) expect(new Set(frames.map(frame => Math.round(frame.width))).size).toBeGreaterThan(1)
+    if (width <= 390) expect(new Set(frames.map(frame => frame.left)).size).toBe(1)
+  }
+})
