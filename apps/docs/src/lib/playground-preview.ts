@@ -1,4 +1,4 @@
-import { normalizeLumenProgress } from '@santi020k/lumen-core'
+import { normalizeLumenProgress, setLumenButtonLoading } from '@santi020k/lumen-core'
 
 import type { PlaygroundControl } from './playground-engine'
 import { toSlug } from './routes'
@@ -68,17 +68,31 @@ export const bindPreview = (host: HTMLElement, controls: PlaygroundControl[]) =>
         }
       }
     }
-    if (!element) return null
+    if (control.key === 'Button.loading') {
+      const button = candidates.find(item => item.getAttribute('aria-busy') === control.value)
+      if (button instanceof HTMLButtonElement)
+        return value => {
+          setLumenButtonLoading(button, value === 'true')
+        }
+      if (button?.localName === 'lumen-button')
+        return value => {
+          button.toggleAttribute('loading', value === 'true')
+        }
+      return null
+    }
     if (
       control.kind === 'toggle' &&
       ['disabled', 'open', 'checked', 'required', 'readonly', 'multiple'].includes(prop)
     ) {
-      return (value: string) => {
-        element.toggleAttribute(prop, value === 'true')
-        if (element instanceof HTMLInputElement && prop === 'checked') element.checked = value === 'true'
+      // A prop may first appear on a later example. Leave all unrelated controls untouched.
+      const target = candidates.find(item => item.hasAttribute(prop) === (control.value === 'true'))
+      if (!target) return null
+      return value => {
+        target.toggleAttribute(prop, value === 'true')
+        if (target instanceof HTMLInputElement && prop === 'checked') target.checked = value === 'true'
       }
     }
-    if (control.kind !== 'choice') return null
+    if (!element || control.kind !== 'choice') return null
     const original = Array.from(element.classList).find(
       item => item.endsWith(`--${control.value}`) || item.endsWith(`--${prop}-${control.value}`)
     )
@@ -95,13 +109,16 @@ export const bindPreview = (host: HTMLElement, controls: PlaygroundControl[]) =>
       if (initial !== null) element.setAttribute(attr, value === control.value ? initial : value)
     }
   })
+  const lastValues = controls.map(control => (control.key === 'Progress.value' ? '' : control.value))
   return (values: Record<string, string>) => {
     let partial = false
     controls.forEach((control, index) => {
       const value = values[control.key] || control.value
       const apply = updates[index]
-      if (apply) apply(value)
-      else if (value !== control.value) partial = true
+      if (apply && value !== lastValues[index]) {
+        apply(value)
+        lastValues[index] = value
+      } else if (!apply && value !== control.value) partial = true
     })
     return partial
   }
