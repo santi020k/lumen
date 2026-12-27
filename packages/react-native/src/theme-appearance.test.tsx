@@ -799,7 +799,7 @@ test('retargets the progress fill without delaying accessible values and stops o
   expect(first(root, 'View').props).toMatchObject({ 'aria-valuenow': 80 })
 })
 
-describe('interactive card motion', () => {
+describe('interactive card and action motion', () => {
   const trigger = (root: Root, name: 'onFocus' | 'onHoverIn' | 'onPressIn' | 'onPressOut'): void => {
     const handler = (first(root, 'Pressable').props as Record<string, unknown>)[name]
 
@@ -809,6 +809,42 @@ describe('interactive card motion', () => {
       Reflect.apply(handler, undefined, ['event'])
     })
   }
+
+  it('adds the full control spring to a translated button and settles on release', () => {
+    const root = render(
+      lightTheme,
+      <LumenButton pressMotion="spring" style={({ pressed }) => pressed && { transform: [{ translateY: 3 }] }}>
+        Next round
+      </LumenButton>
+    )
+
+    trigger(root, 'onPressIn')
+    expect(styleOf(first(root, 'Pressable')).transform).toEqual([{ translateY: 3 }, { scale: { value: 0.975 } }])
+    trigger(root, 'onPressOut')
+    expect(styleOf(first(root, 'Pressable')).transform).toEqual([{ scale: { value: 1 } }])
+  })
+
+  it('uses the expressive press scale for icon buttons', () => {
+    const root = render(auraTheme, <LumenStaticIconButton icon={Glyph} label="Add" pressMotion="spring" />)
+
+    trigger(root, 'onPressIn')
+    expect(motion.spring).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ stiffness: lumenSprings.bouncy.stiffness, toValue: 0.95 })
+    )
+  })
+
+  it('leaves ordinary buttons still and respects reduced motion on opted-in actions', () => {
+    const ordinary = render(lightTheme, <LumenButton>Save</LumenButton>)
+
+    trigger(ordinary, 'onPressIn')
+    motion.reduced = true
+    const reduced = render(lightTheme, <LumenButton pressMotion="spring">Save</LumenButton>)
+
+    trigger(reduced, 'onPressIn')
+    expect(styleOf(first(reduced, 'Pressable')).transform).toBeUndefined()
+    expect(motion.spring).not.toHaveBeenCalled()
+  })
 
   it('uses the theme spring, preserves pressed translations and forwards both press events', () => {
     const onPressIn = vi.fn()

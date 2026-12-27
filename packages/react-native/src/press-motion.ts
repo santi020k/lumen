@@ -12,7 +12,7 @@ type AnimatedPressable = ReturnType<typeof Animated.createAnimatedComponent<type
 
 let animatedPressable: AnimatedPressable | undefined
 
-// Only interactive cards need an animated host. Reuse it without wrapping the card in another view.
+// Reuse one animated host without adding a layout wrapper.
 const getAnimatedPressable = (): AnimatedPressable =>
   (animatedPressable ??= Animated.createAnimatedComponent(Pressable))
 
@@ -32,9 +32,30 @@ export const LumenPressableCard = ({
   style,
   ...props
 }: ComponentProps<typeof Pressable>): ReactElement => {
-  const { pressScale, pressSpring } = resolveLumenThemeMotion(useLumenTheme())
-  const reduced = useLumenReducedMotion()
   const press = useLumenPressedContent(onPressIn, onPressOut, disabled)
+
+  return createElement(SpringPressable, { ...props, ...press, disabled, style, card: true })
+}
+
+type PressHostProps = ComponentProps<typeof Pressable> & { pressed: boolean }
+
+export const LumenActionPressable = ({
+  spring,
+  pressed,
+  ...props
+}: PressHostProps & { spring: boolean }): ReactElement =>
+  spring ? createElement(SpringPressable, { ...props, pressed }) : createElement(Pressable, props)
+
+const SpringPressable = ({
+  card = false,
+  disabled,
+  pressed,
+  style,
+  ...props
+}: PressHostProps & { card?: boolean }): ReactElement => {
+  const { pressScale, pressSpring } = resolveLumenThemeMotion(useLumenTheme())
+  const target = card ? (1 + pressScale) / 2 : pressScale
+  const reduced = useLumenReducedMotion()
   const [scale] = useState(() => new Animated.Value(1))
   const compressed = useRef(false)
   const web = Platform.OS === 'web'
@@ -44,7 +65,7 @@ export const LumenPressableCard = ({
   // pressed translation, and leave explicit scales, matrices and string transforms entirely alone.
   const resolved = resolveLumenPressableStyle(style, {
     ...(web && { focused, hovered }),
-    pressed: press.pressed || props.testOnly_pressed === true
+    pressed: pressed || props.testOnly_pressed === true
   })
   const transform = StyleSheet.flatten(resolved)?.transform ?? []
   const movable =
@@ -62,9 +83,9 @@ export const LumenPressableCard = ({
   useEffect(() => {
     const wasCompressed = compressed.current
 
-    compressed.current = movable && press.pressed
+    compressed.current = movable && pressed
 
-    if (!movable || (!wasCompressed && !press.pressed)) {
+    if (!movable || (!wasCompressed && !pressed)) {
       scale.setValue(1)
 
       return
@@ -75,7 +96,7 @@ export const LumenPressableCard = ({
       damping,
       mass,
       stiffness,
-      toValue: press.pressed ? (1 + pressScale) / 2 : 1,
+      toValue: pressed ? target : 1,
       useNativeDriver: Platform.OS !== 'web'
     })
 
@@ -84,7 +105,7 @@ export const LumenPressableCard = ({
     return () => {
       animation.stop()
     }
-  }, [movable, press.pressed, pressScale, pressSpring, scale])
+  }, [movable, pressed, pressSpring, scale, target])
 
   return createElement(getAnimatedPressable(), {
     ...props,
@@ -95,8 +116,6 @@ export const LumenPressableCard = ({
       onHoverOut: track(props.onHoverOut, setHovered, false)
     }),
     disabled,
-    onPressIn: press.onPressIn,
-    onPressOut: press.onPressOut,
     style: movable ? [resolved, { transform: [...transform, { scale }] }] : resolved
   })
 }
