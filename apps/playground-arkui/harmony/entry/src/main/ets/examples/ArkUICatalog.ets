@@ -132,10 +132,7 @@ import { ArkUITreeGridExample } from './ArkUITreeGridExample'
 import { ArkUITreeSelectExample } from './ArkUITreeSelectExample'
 import { ArkUIWaterfallChartExample } from './ArkUIWaterfallChartExample'
 
-@Component
-export struct ArkUICatalog {
-  @State selected: string = 'button'
-  private options: LumenFormOption[] = [{ value: 'accordion', label: 'Accordion' },
+export const arkuiCatalogOptions: LumenFormOption[] = [{ value: 'accordion', label: 'Accordion' },
     { value: 'agenda', label: 'Agenda' },
     { value: 'alert', label: 'Alert' },
     { value: 'alert-dialog', label: 'AlertDialog' },
@@ -266,6 +263,11 @@ export struct ArkUICatalog {
     { value: 'tree-grid', label: 'TreeGrid' },
     { value: 'tree-select', label: 'TreeSelect' },
     { value: 'waterfall-chart', label: 'WaterfallChart' }]
+
+@Component
+export struct ArkUICatalog {
+  @State selected: string = 'button'
+  private options: LumenFormOption[] = arkuiCatalogOptions
   build() {
     Column({ space: 16 }) {
       LumenPicker({ label: 'Component example', value: this.selected, options: this.options, onValueChange: (value: string) => { this.selected = value } })

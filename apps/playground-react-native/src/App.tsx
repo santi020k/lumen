@@ -54,7 +54,7 @@ import { LumenSparklesIconGraphic } from '@santi020k/lumen-react-native/icons/sp
 import { LumenZapOffIconGraphic } from '@santi020k/lumen-react-native/icons/zap-off'
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
 import { setBackgroundColorAsync } from 'expo-system-ui'
-import { type ReactElement, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactElement, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AccessibilityInfo,
   Linking,
@@ -103,6 +103,16 @@ import {
   openExternalURL,
   updateWebQueryParameter
 } from './playground-web'
+import { StudioScreen } from './StudioScreens'
+import { type StudioCopy, studioCopy } from './studio-copy'
+import {
+  isPlaygroundLocale,
+  isStudioPage,
+  type PlaygroundLocale,
+  recordRecentComponent,
+  type StudioPage,
+  toggleFavoriteComponent
+} from './studio-model'
 import { ThemeScopePreview } from './ThemeScopePreview'
 import { ThemeSwatchPicker } from './ThemeSwatchPicker'
 import { WorkspaceExample } from './WorkspaceExample'
@@ -118,12 +128,13 @@ const resolvePlaygroundScheme = (
   return systemScheme === 'dark' ? 'dark' : 'light'
 }
 
-const appNavigationItems = [
-  { icon: LumenHouseIconGraphic, label: 'Home', value: 'home' },
-  { icon: LumenLayersIconGraphic, label: 'Examples', value: 'examples' },
-  { icon: LumenBlocksIconGraphic, label: 'Components', value: 'components' },
-  { icon: LumenSettingsIconGraphic, label: 'Settings', value: 'settings' }
-] as const
+const getAppNavigationItems = (copy: StudioCopy) =>
+  [
+    { icon: LumenHouseIconGraphic, label: copy.navigation.home, value: 'home' },
+    { icon: LumenLayersIconGraphic, label: copy.navigation.examples, value: 'examples' },
+    { icon: LumenBlocksIconGraphic, label: copy.navigation.components, value: 'components' },
+    { icon: LumenSettingsIconGraphic, label: copy.navigation.settings, value: 'settings' }
+  ] as const
 
 // Product patterns in the shared playground order; Home lists the same patterns.
 const examplePatternOptions = [
@@ -189,6 +200,19 @@ const getInitialComponentCategory = (): ComponentCategory | 'all' => {
   const category = getWebQueryParameter('category')
 
   return isComponentCategory(category) ? category : 'all'
+}
+
+/** Studios open above Home, so `?studio=` only applies when Home is the launch destination. */
+const getInitialStudio = (): StudioPage | undefined => {
+  const studio = getWebQueryParameter('studio')
+
+  return getInitialDestination() === 'home' && isStudioPage(studio) ? studio : undefined
+}
+
+const getInitialLocale = (): PlaygroundLocale => {
+  const locale = getWebQueryParameter('locale')
+
+  return isPlaygroundLocale(locale) ? locale : 'en'
 }
 
 const platformLabels: Record<string, string> = {
@@ -269,8 +293,6 @@ const isColorScheme = (value: string): value is ColorScheme =>
   value === 'dark' || value === 'light' || value === 'system'
 
 type ExampleState = 'empty' | 'error' | 'loading' | 'success'
-
-type PlaygroundLocale = 'en' | 'es'
 
 interface AccessibilitySnapshot {
   fontScale: number
@@ -665,11 +687,15 @@ const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactEl
 }
 
 const SettingsScreen = ({
+  locale,
+  onLocaleChange,
   onSchemeChange,
   onThemePresetChange,
   scheme,
   themePreset
 }: {
+  locale: PlaygroundLocale
+  onLocaleChange: (locale: PlaygroundLocale) => void
   onSchemeChange: (scheme: ColorScheme) => void
   onThemePresetChange: (preset: ThemePreset) => void
   scheme: ColorScheme
@@ -678,7 +704,6 @@ const SettingsScreen = ({
   const theme = useLumenTheme()
   const semibold = toFontWeight(theme.fontWeights.semibold)
   const accessibility = useAccessibilitySnapshot()
-  const [locale, setLocale] = useState<PlaygroundLocale>('en')
   const [releaseNote, setReleaseNote] = useState('')
   const [validated, setValidated] = useState(false)
   const localizedCopy = playgroundLocalizedCopy[locale]
@@ -770,14 +795,14 @@ const SettingsScreen = ({
 
       <View style={styles.section}>
         <LumenSectionHeader
-          subtitle="Switch application-owned copy while the controls remain mounted."
+          subtitle="Switch application-owned copy, including Home and the studios, while the controls remain mounted."
           title="Runtime localization"
         />
         <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
           <LumenSegmentedControl
             label="Language"
             onValueChange={value => {
-              if (value === 'en' || value === 'es') setLocale(value)
+              if (isPlaygroundLocale(value)) onLocaleChange(value)
             }}
             options={[
               { label: 'English', value: 'en' },
@@ -940,9 +965,47 @@ const AppShell = ({
   const [destination, setDestination] = useState<AppDestination>(getInitialDestination)
   const [examplePattern, setExamplePattern] = useState<ExamplePattern>(getInitialExamplePattern)
   const [componentCategory, setComponentCategory] = useState<ComponentCategory | 'all'>(getInitialComponentCategory)
+  const [draft, setDraft] = useState({ name: 'My next project', reviewed: false })
+  const [returnPage, setReturnPage] = useState<StudioPage>()
+  const [studio, setStudio] = useState<StudioPage | undefined>(getInitialStudio)
+  const [locale, setLocale] = useState<PlaygroundLocale>(getInitialLocale)
+  // Shortcuts live for the session only: the playground keeps no storage and collects no data.
+  const [favorites, setFavorites] = useState<readonly string[]>([])
+  const [recent, setRecent] = useState<readonly string[]>([])
+  const [shortcutComponent, setShortcutComponent] = useState('')
+  const accessibility = useAccessibilitySnapshot()
+  const copy = studioCopy[locale]
+  const navigationItems = useMemo(() => getAppNavigationItems(copy), [copy])
 
-  const navigate = (value: AppDestination): void => {
+  const changeLocale = (value: PlaygroundLocale): void => {
+    setLocale(value)
+
+    updateWebQueryParameter('locale', value === 'en' ? '' : value)
+  }
+
+  const openStudio = (page: StudioPage): void => {
+    setStudio(page)
+
+    updateWebQueryParameter('studio', page)
+  }
+
+  const closeStudio = useCallback((): void => {
+    setReturnPage(studio)
+    setStudio(undefined)
+
+    updateWebQueryParameter('studio', '')
+  }, [studio])
+
+  const recordRecent = (name: string): void => {
+    setRecent(current => recordRecentComponent(current, name))
+  }
+
+  const navigate = (value: AppDestination, component = ''): void => {
     setDestination(value)
+
+    setShortcutComponent(component)
+
+    closeStudio()
 
     updateWebQueryParameter('destination', value)
 
@@ -953,6 +1016,14 @@ const AppShell = ({
     }
 
     if (value !== 'examples') updateWebQueryParameter('state', '')
+  }
+
+  const openComponent = (name: string): void => {
+    recordRecent(name)
+
+    navigate('components', name)
+
+    updateWebQueryParameter('component', name)
   }
 
   const changeExamplePattern = (pattern: ExamplePattern): void => {
@@ -1001,8 +1072,8 @@ const AppShell = ({
                     </LumenText>
                   </View>
                   <LumenNavigationBar
-                    accessibilityLabel="Playground navigation"
-                    items={appNavigationItems}
+                    accessibilityLabel={copy.navigation.label}
+                    items={navigationItems}
                     layout="adaptive"
                     onValueChange={value => {
                       if (isAppDestination(value)) navigate(value)
@@ -1025,9 +1096,39 @@ const AppShell = ({
                 contentWidth ?? Math.max(0, width - insets.left - insets.right - (rail ? shellLayout.railWidth : 0))
               }
             >
-              {destination === 'home' && (
+              {destination === 'home' && studio !== undefined && (
+                <StudioScreen
+                  copy={copy}
+                  locale={locale}
+                  onBack={closeStudio}
+                  onOpenHealthExample={() => {
+                    changeExamplePattern('health')
+
+                    navigate('examples')
+                  }}
+                  onOpenSettings={() => {
+                    navigate('settings')
+                  }}
+                  onSchemeChange={onSchemeChange}
+                  onThemePresetChange={onThemePresetChange}
+                  page={studio}
+                  reduceMotion={accessibility.reduceMotion}
+                  scheme={scheme}
+                  themePreset={themePreset}
+                />
+              )}
+              {destination === 'home' && studio === undefined && (
                 <HomeScreen
+                  draft={draft}
+                  onDraftChange={setDraft}
+                  returnPage={returnPage}
+                  reduceMotion={accessibility.reduceMotion}
+                  copy={copy}
                   examples={examplePatternOptions}
+                  favorites={favorites}
+                  onOpenComponent={openComponent}
+                  onOpenStudio={openStudio}
+                  recent={recent}
                   onBrowse={category => {
                     setComponentCategory(category ?? 'all')
 
@@ -1053,15 +1154,24 @@ const AppShell = ({
               )}
               {destination === 'components' && (
                 <ComponentsScreen
+                  favoriteLabels={copy.favorite}
+                  favorites={favorites}
                   initialCategory={componentCategory}
+                  initialComponent={shortcutComponent}
                   onCategoryChange={setComponentCategory}
+                  onOpenComponent={recordRecent}
                   onSchemeChange={onSchemeChange}
                   onThemePresetChange={onThemePresetChange}
+                  onToggleFavorite={name => {
+                    setFavorites(current => toggleFavoriteComponent(current, name))
+                  }}
                   themePreset={themePreset}
                 />
               )}
               {destination === 'settings' && (
                 <SettingsScreen
+                  locale={locale}
+                  onLocaleChange={changeLocale}
                   onSchemeChange={onSchemeChange}
                   onThemePresetChange={onThemePresetChange}
                   scheme={scheme}

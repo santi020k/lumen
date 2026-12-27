@@ -107,6 +107,14 @@ The same editable preview remains available at every width. Deterministic `--com
 The preview is local and in-memory: Create confirms the entered project name without creating a
 persisted project.
 
+Home opens with the **Lumen** wordmark and the release mark over a live accent dot field. Presses
+ripple through the dots, and Reduce Motion keeps the field still. Below it, a component search,
+favorites and recent pages, the **New in 7.2** highlights and the **Studios** lead to five focused
+pages: **Dots**, **Motion**, **Photos**, **Data** and **Appearance**. A studio replaces Home in place.
+Back, Escape or choosing Home again returns to it with drafts intact. Each studio links to its catalog
+examples. Favorites and recents last for the session only. Home and the studios follow the
+app-wide English or Spanish choice in Settings. They start in the reader's first preferred language.
+
 For a local Mac app with the Lumen icon, application name, About metadata, and native menus:
 
 ```bash
@@ -351,6 +359,8 @@ Every catalog entry accepts a launch filter so visual evidence is deterministic.
 Filtered launches open Components directly rather than the four-destination application shell.
 For deterministic full-page verification, pass `--destination` with `home`, `examples`,
 `components`, or `settings`; `--component` continues to take precedence when both are supplied.
+Add `--studio` with `dots`, `motion`, `photos`, `data` or `appearance` to open a Home studio, and
+`--language es` or `--language en` to fix the copy language.
 
 To build the iOS playground, boot the first available iPhone simulator, and capture one PNG for
 each component usage:
