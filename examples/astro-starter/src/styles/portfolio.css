@@ -518,9 +518,32 @@
   letter-spacing: -0.04em;
 }
 
+/* Only Dots needs a box for the reveal mask. Other themes lay out the original art directly. */
+:root:not([data-lumen-preset="dots"]) .starter-folio-art-reveal {
+  display: contents;
+}
+
 /* Services */
 .starter-folio-services .ui-feature-grid__title {
   font-size: 1.0625rem;
+}
+
+/*
+ * Dots curve. ViewProgress paints a muted band whose edges flatten as it crosses the viewport; reduced
+ * motion and older browsers show the resting curve. Other themes keep the flat, ruled section.
+ */
+:root:not([data-lumen-preset="dots"]) .starter-folio-curve {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+:root:not([data-lumen-preset="dots"]) .starter-folio-curve::before {
+  content: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-folio-curve > .starter-section-ruled,
+:root[data-lumen-preset="dots"] .starter-folio-curve + .starter-section-ruled {
+  border-block-start: 0;
 }
 
 /* About */

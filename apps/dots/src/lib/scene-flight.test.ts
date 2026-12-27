@@ -305,7 +305,15 @@ test('prepares nothing under reduced motion or during the intro and stops after 
 })
 
 test('draws the same particles for the same scroll position in either direction', () => {
-  const { frame, flush, draws } = stage(false)
+  const { frame, flush, draws, tide, portrait, root, stages } = stage(false)
+  const lettering = root.querySelector<HTMLElement>('[data-lettering]')
+  if (!lettering) throw new Error('The lettering scene is missing.')
+  // Stage boxes are viewport rects. The default fixture stacks the scenes in page
+  // coordinates, so late in each leg every particle lands below the 800px viewport
+  // and is culled. Keep all three scenes on screen so every position paints.
+  stages.set(tide, new DOMRect(0, 100, 300, 600))
+  stages.set(portrait, new DOMRect(490, 100, 300, 600))
+  stages.set(lettering, new DOMRect(980, 100, 300, 600))
   frame(0)
   flush()
   const at = (progress: number) => {
@@ -318,6 +326,8 @@ test('draws the same particles for the same scroll position in either direction'
   const backward = [...positions].reverse().map(at).reverse()
   expect(backward).toEqual(forward)
   expect(forward.every(Boolean)).toBe(true)
+  // Each position paints its own frame, not a repeated or stale one.
+  expect(new Set(forward).size).toBe(positions.length)
 })
 
 test('holds painted layers through a swipe and wakes only visible scenes after the last movement', () => {

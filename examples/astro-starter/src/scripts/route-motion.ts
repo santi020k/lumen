@@ -1,4 +1,4 @@
-import { resolveLumenRouteMove } from '@santi020k/lumen-core'
+import { isLumenMotionPaused, lumenMotionChangeEventName, resolveLumenRouteMove } from '@santi020k/lumen-core'
 
 /*
  * Route motion for the starter's native cross-document view transitions. `route-motion.css` opts every page
@@ -19,6 +19,11 @@ import { resolveLumenRouteMove } from '@santi020k/lumen-core'
  * once the transition finishes. Browsers without these events keep a plain cross-fade or a plain navigation.
  * The incoming hand-over's shared names remain authoritative until capture finishes, even before scroll
  * restoration or scroll-reveal visibility has settled.
+ *
+ * In the Dots theme the hand-over also carries the old page's word (`from`). The layout stamps a
+ * `DotPageTransition` that redraws it as the new page's word above the moving content, then this module
+ * clears it. A `MotionToggle` pause (`data-ui-motion="reduce"`) skips every page transition, as the
+ * system reduced-motion preference does.
  */
 
 const root = document.documentElement
@@ -30,9 +35,32 @@ const sectionSelector = '.starter-header [data-slot="site-header-nav"] a[href]'
 const groupSelector = '[data-starter-motion-key][data-starter-motion-pair]'
 const named = new Set<HTMLElement>()
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+/** Matches the arrival animation in `dots-shell.css`; the word clears once it has assembled and faded. */
+const dotRouteDuration = 1600
 let activeTransition: ViewTransition | undefined
 let moves = 0
 let swapped = false
+
+/** The system preference or a `MotionToggle` pause on this page. */
+const isMotionOff = (): boolean => reducedMotion.matches || isLumenMotionPaused(root)
+
+/** Removes the Dots arrival word, if the layout stamped one. */
+const clearDotRoute = (): void => {
+  delete root.dataset.starterDotRoute
+
+  for (const element of document.querySelectorAll('body > .starter-dot-route')) element.remove()
+}
+
+/** The current page's word for the next page to start from, only while the Dots theme is active. */
+const readDotRouteLabel = (): string | undefined => {
+  if (root.dataset.lumenPreset !== 'dots') return undefined
+
+  const template = document.getElementById('starter-dot-route-template')
+  const source = template instanceof HTMLTemplateElement ? template.content : document
+  const label = source.querySelector<HTMLElement>('[data-starter-route-label]')?.dataset.starterRouteLabel
+
+  return label || undefined
+}
 
 /** Pathname without a trailing slash, so `/blog` and `/blog/` compare equal. */
 const pathOf = (value: string): string | undefined => {
@@ -205,12 +233,14 @@ const settle = (transition: ViewTransition): void => {
 window.addEventListener('pageswap', event => {
   reset()
   clearHandover()
+  // A page restored from the back-forward cache must not replay its old arrival word.
+  clearDotRoute()
   swapped = true
 
   const { activation, viewTransition } = event
   const to = activation?.entry.url
 
-  if (reducedMotion.matches) {
+  if (isMotionOff()) {
     viewTransition?.skipTransition()
 
     return
@@ -221,12 +251,16 @@ window.addEventListener('pageswap', event => {
   const pairPath = pathOf(to)
   const parts = pairPath === undefined ? [] : findSharedParts(pairPath, true)
   const motion = resolveMotion(activation, window.location.href, to)
+  const from = readDotRouteLabel()
 
   root.dataset.uiRouteMotion = motion
   nameParts(parts)
 
   try {
-    sessionStorage.setItem(storageKey, JSON.stringify({ css: parts.map(counterpartRule).join('\n'), motion, url: to }))
+    sessionStorage.setItem(
+      storageKey,
+      JSON.stringify({ css: parts.map(counterpartRule).join('\n'), from, motion, url: to })
+    )
   } catch {
     /* Without storage, the next page decides alone when this module is ready in time. */
   }
@@ -244,9 +278,10 @@ window.addEventListener('pagereveal', event => {
     swapped = false
   }
 
-  if (!viewTransition || reducedMotion.matches) {
+  if (!viewTransition || isMotionOff()) {
     clearHandover()
     reset()
+    if (isMotionOff()) clearDotRoute()
     viewTransition?.skipTransition()
 
     return
@@ -278,6 +313,7 @@ const finishTransition = (): void => {
   const transition = document.activeViewTransition ?? activeTransition
 
   transition?.skipTransition()
+  clearDotRoute()
 }
 
 window.addEventListener('pointerdown', finishTransition, { capture: true, passive: true })
@@ -285,7 +321,7 @@ window.addEventListener('pointerdown', finishTransition, { capture: true, passiv
 window.addEventListener('keydown', finishTransition, { capture: true, passive: true })
 
 const respectReducedMotion = (): void => {
-  if (!reducedMotion.matches) return
+  if (!isMotionOff()) return
 
   finishTransition()
   clearHandover()
@@ -293,7 +329,13 @@ const respectReducedMotion = (): void => {
 }
 
 reducedMotion.addEventListener('change', respectReducedMotion)
+window.addEventListener(lumenMotionChangeEventName, respectReducedMotion)
 respectReducedMotion()
+
+// The arrival word also fades out in CSS; remove it afterwards, timed from the navigation's start.
+if (root.dataset.starterDotRoute !== undefined) {
+  window.setTimeout(clearDotRoute, Math.max(0, dotRouteDuration - performance.now()))
+}
 
 // Loaded after the first frame: prefer the transition's lifecycle over an animation-only estimate.
 if (document.activeViewTransition) {

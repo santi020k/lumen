@@ -63,7 +63,7 @@ test('ships a standalone source project with every route, its content, and insta
   for (const name of ['@santi020k/lumen-astro', '@santi020k/lumen-core']) {
     const specifier = lock.split(`      '${name}':\n        specifier: `)[1]?.split('\n')[0]
 
-    expect(specifier).toMatch(/^\^7\./u)
+    expect(specifier).toMatch(/^\^7\.[1-9]\d*\./u)
     expect(metadata).toHaveProperty(['dependencies', name], specifier)
   }
   const barrelImports = Object.entries(archive)

@@ -14,12 +14,15 @@ import '../styles/harbor.css'
 import '../styles/starter.css'
 import '../styles/route-motion.css'
 import '../styles/theme-picker.css'
+import '../styles/dots-shell.css'
 
 import Button from '@santi020k/lumen-astro/components/Button'
 import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import DotPageTransition from '@santi020k/lumen-astro/components/DotPageTransition'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 import Kbd from '@santi020k/lumen-astro/components/Kbd'
 import Label from '@santi020k/lumen-astro/components/Label'
+import MotionToggle from '@santi020k/lumen-astro/components/MotionToggle'
 import Select from '@santi020k/lumen-astro/components/Select'
 import SiteFooter from '@santi020k/lumen-astro/components/SiteFooter'
 import SiteFooterGroup from '@santi020k/lumen-astro/components/SiteFooterGroup'
@@ -84,6 +87,11 @@ const families = starterThemes.map(({ value, root, preset }) => ({ value, root, 
 const currentNav = page === 'post' ? 'blog' : page
 const destinations = starterPages.map(item => ({ href: starterHref(basePath, item.path), label: item.label }))
 const activePath = destinations[starterPages.findIndex(item => item.id === currentNav)]?.href ?? ''
+/** Saved motion pause, shared by `MotionToggle` and `ThemeScript` so it applies before paint. */
+const starterMotionKey = 'lumen-starter-motion'
+/** Short word the Dots theme assembles on arrival; `route-motion.ts` hands the previous one over. */
+const fallbackLabel = page === 'post' ? 'Article' : 'Not found'
+const routeLabel = starterPages.find(item => item.id === page)?.label ?? fallbackLabel
 
 const structuredData = JSON.stringify(
   article
@@ -122,7 +130,7 @@ const structuredData = JSON.stringify(
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fcfbf8" />
-    <ThemeScript storageKey={starterModeKey} />
+    <ThemeScript storageKey={starterModeKey} motionStorageKey={starterMotionKey} />
     {showStarterLinks && <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />}
     <link rel="icon" href={lumenIcon} type="image/svg+xml" />
     <meta name="generator" content={Astro.generator} />
@@ -215,12 +223,24 @@ const structuredData = JSON.stringify(
 
         sessionStorage.removeItem('lumen-starter-route-motion')
 
+        // ThemeScript has already applied a saved MotionToggle pause to the root.
         if (
           move?.url === location.href &&
           typeof move.motion === 'string' &&
+          document.documentElement.dataset.uiMotion !== 'reduce' &&
           window.matchMedia('(prefers-reduced-motion: no-preference)').matches
         ) {
           document.documentElement.dataset.uiRouteMotion = move.motion
+
+          // The Dots theme redraws the previous page's word as this page's word.
+          if (
+            typeof move.from === 'string' &&
+            move.from !== '' &&
+            move.from.length <= 32 &&
+            document.documentElement.dataset.lumenPreset === 'dots'
+          ) {
+            document.documentElement.dataset.starterDotRoute = move.from
+          }
 
           if (typeof move.css === 'string' && move.css !== '') {
             const style = document.createElement('style')
@@ -280,8 +300,31 @@ const structuredData = JSON.stringify(
           />
         </div>
         <ThemeToggle controlled system storageKey={starterModeKey} data-starter-mode aria-label="Switch to dark mode" />
+        <MotionToggle class="starter-motion-toggle" storageKey={starterMotionKey} />
       </div>
     </SiteHeader>
+    <!--
+      Dots arrival word. It stays inert in a template until the
+      inline script receives a route change from the previous page.
+    -->
+    <template id="starter-dot-route-template">
+      <div class="starter-dot-route" data-starter-route-label={routeLabel} aria-hidden="true">
+        <DotPageTransition text={routeLabel} data-sweep="across" />
+      </div>
+    </template>
+    <script is:inline>
+      {
+        const from = document.documentElement.dataset.starterDotRoute
+        const template = document.getElementById('starter-dot-route-template')
+
+        if (from && template instanceof HTMLTemplateElement) {
+          const fragment = template.content.cloneNode(true)
+
+          fragment.querySelector('[data-slot="dot-page-transition"]')?.setAttribute('data-from', from)
+          template.after(fragment)
+        }
+      }
+    </script>
     <CommandMenu basePath={basePath} />
     <main id="main" tabindex="-1" class="starter-main">
       <slot />

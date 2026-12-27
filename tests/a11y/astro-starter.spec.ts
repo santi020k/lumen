@@ -63,6 +63,37 @@ test('the mobile header reserves its collapsed height and recovers if scripts fa
   await expect(navigation).toBeVisible()
 })
 
+test('Dots preview and motion pause follow keyboard users across templates', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/starters/astro')
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-starter-family', 'harbor')
+  await page.getByRole('button', { name: 'Try Dots' }).press('Enter')
+  await expect(page.locator('.starter-beacon canvas')).toBeVisible()
+  const pause = page.getByRole('button', { name: 'Pause motion' })
+  await pause.press('Space')
+  await expect(root).toHaveAttribute('data-ui-motion', 'reduce')
+
+  for (const [route, selector] of [
+    ['dashboard', '[data-slot="dot-counter"]'],
+    ['portfolio', '[data-curve="both"]'],
+    ['blog', '[data-slot="dot-poster"]'],
+    ['blog/start-with-the-page-you-need', '[data-slot="dot-reading-progress"]'],
+    ['ecommerce', '[data-slot="dot-burst"]']
+  ] as const) {
+    await page.goto(`/starters/astro/${route}`)
+    await expect(root).toHaveAttribute('data-starter-family', 'dots')
+    await expect(root).toHaveAttribute('data-ui-motion', 'reduce')
+    await expect(page.locator(`${selector}:visible`).first()).toBeVisible()
+  }
+
+  await page.goto('/starters/astro')
+  await pause.press('Space')
+  await page.getByRole('button', { name: 'Try Harbor' }).press('Enter')
+  await expect(root).toHaveAttribute('data-starter-family', 'harbor')
+  await expect(page.locator('.starter-beacon')).toBeHidden()
+})
+
 test('cycling the illustrated preview wraps and updates the header and gallery', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/starters/astro')
@@ -368,7 +399,10 @@ test('storefront filters categories and adds from a quick view', async ({ page }
   const quickView = page.getByRole('dialog', { name: 'Arc table lamp' })
   await expect(quickView).toBeVisible()
   await quickView.getByRole('button', { name: 'Add to bag, Arc table lamp' }).click()
+  await expect(quickView.getByRole('status')).toContainText('1 in your bag')
+  await quickView.getByRole('button', { name: 'View bag' }).click()
   await expect(quickView).toBeHidden()
+  await expect(page.locator('#bag')).toBeFocused()
   await expect(page.locator('[data-cart-count]')).toHaveText('1')
   await expect(page.locator('[data-cart-total]')).toContainText('$89.00')
 })

@@ -1,5 +1,11 @@
 # @santi020k/lumen-react-hook-form
 
+## 7.0.1
+
+### Patch Changes
+
+- Preserve amount field blur handlers.
+
 ## 7.0.0
 
 ### Major Changes
