@@ -4,6 +4,9 @@
 
 ### Minor Changes
 
+- Style `LumenQRCode` with six module shapes, four marker styles, gradients and a local logo.
+  Verify the Canvas rendering in DevEco Studio before release.
+
 - Add `LumenDotField`, `LumenDotSurface`, `LumenDotStatus` and `LumenDotShape` with the lattice, timing
   and colors of the web components. They draw on a Canvas, stop off screen and in the background, and
   draw one still frame while `reducedMotion` is true, which is the default. The `.ets` components still

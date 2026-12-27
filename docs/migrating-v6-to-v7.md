@@ -534,7 +534,7 @@ its version and expose it, so an app adds only what it uses:
 | ----------------------------------- | --------------------------------------------------------------- |
 | `com.santi020k:lumen-compose-icons` | The icon catalog, as `LumenIcons.Search` and other references   |
 | `com.santi020k:lumen-compose-phone` | `LumenPhoneInput`, `LumenCountryFlag`, the phone helpers, flags |
-| `com.santi020k:lumen-compose-qr`    | `LumenQRCode` and `encodeLumenQRCode`                           |
+| `com.santi020k:lumen-compose-qr`    | `LumenQRCode`, `LumenQRCodeStyle` and `encodeLumenQRCode`       |
 | `com.santi020k:lumen-compose-fonts` | The bundled theme fonts and `withBundledFont()`                 |
 
 ```kotlin

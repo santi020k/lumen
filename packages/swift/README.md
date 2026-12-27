@@ -1316,7 +1316,8 @@ See the [native Tree contract](https://github.com/santi020k/lumen/blob/main/docs
 ## QRCode and Cascader
 
 `LumenQRCode` generates accessible offline QR values with explicit capacity errors,
-quiet zones and scanner-safe contrast. See the [QRCode contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/qrcode.md).
+quiet zones and scanner-safe contrast. Pass a `LumenQRCodeStyle` as `style` for module shapes,
+marker corners, opaque hex colors, gradients and an optional local logo. See the [QRCode contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/qrcode.md).
 The Android adapter uses the Apache-2.0 ZXing core encoder; SwiftUI uses Core Image
 and React Native reuses the web catalog's uqr engine. No runtime request is needed.
 

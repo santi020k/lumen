@@ -120,6 +120,7 @@ pub(crate) use chart_frame;
 
 /// Renders the `<figure class="ui-chart">` frame around `children`.
 pub(crate) fn render_frame(frame: ChartFrame, children: Element) -> Element {
+    let native = crate::inputs::number_field_host::use_scripting() == Some(false);
     let glass = frame.glass.class("ui-chart");
     let class = compose([
         Some("ui-chart"),
@@ -135,6 +136,7 @@ pub(crate) fn render_frame(frame: ChartFrame, children: Element) -> Element {
     rsx! {
         figure {
             class,
+            "data-ui-dioxus-native": native.then_some("true"),
             "data-ui-chart-activation": frame.activation.then_some("true"),
             "data-ui-chart-adapter": frame.activation.then_some("dioxus"),
             onmounted: move |event| {
@@ -319,7 +321,7 @@ pub(crate) fn ChartDisclosure(
         };
     }
     rsx! {
-        details { class, "data-ui-chart-actions": marker, open: expanded(),
+        details { class, "data-ui-chart-actions": marker, open: expanded().then_some(true),
             summary {
                 role: "button",
                 tabindex: "0",
@@ -339,7 +341,7 @@ pub(crate) fn ChartDisclosure(
                 "{label}"
             }
             if actions {
-                div { hidden: !expanded(), {children} }
+                div { hidden: (!expanded()).then_some(true), {children} }
             } else if expanded() {
                 {children}
             }
@@ -383,19 +385,31 @@ fn ChartAction(
             handler.call(action.detail.clone());
         }
     });
-    rsx! {
-        Button {
-            variant: ButtonVariant::Ghost,
-            "data-ui-chart-datum": action.serialized,
-            onclick: move |_| activate.call(()),
-            onkeydown: move |event: KeyboardEvent| {
-                if native && (event.key() == Key::Enter || matches!(event.key(), Key::Character(key) if key == " ")) {
+    let mut attributes = vec![Attribute::new(
+        "data-ui-chart-datum",
+        action.serialized.clone(),
+        None,
+        false,
+    )];
+    if native {
+        attributes.push(dioxus::html::events::onkeydown(
+            move |event: KeyboardEvent| {
+                if event.key() == Key::Enter
+                    || matches!(event.key(), Key::Character(key) if key == " ")
+                {
                     event.prevent_default();
                     if !event.is_auto_repeating() {
                         activate.call(());
                     }
                 }
             },
+        ));
+    }
+    rsx! {
+        Button {
+            variant: ButtonVariant::Ghost,
+            onclick: move |_| activate.call(()),
+            attributes,
             "{action.label}"
         }
     }

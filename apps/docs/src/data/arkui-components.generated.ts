@@ -4838,7 +4838,7 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
   },
   "qr-code": {
     "exportName": "LumenQRCode",
-    "code": "import { LumenQRCode, LumenQRCodeCorrection } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIQRCodeExample {\n\n  build() {\n    Column({ space: 16 }) {\n      LumenQRCode({value:'https://lumen.santi020k.com',label:'Open Lumen documentation',correction:LumenQRCodeCorrection.High,quietZone:4,qrSize:200})\n    }.width('100%')\n  }\n}\n",
+    "code": "import { LumenQRCode, LumenQRCodeCorrection, LumenQRCodeStyle } from '@santi020k/lumen-arkui'\n\n@Component\nexport struct ArkUIQRCodeExample {\n  private design(): LumenQRCodeStyle { const style = new LumenQRCodeStyle(); style.shape = 'fluid'; style.gradientColor = '#254795'; return style }\n  build() {\n    Column({ space: 16 }) {\n      LumenQRCode({value:'https://lumen.santi020k.com',label:'Open Lumen documentation',correction:LumenQRCodeCorrection.High,quietZone:4,qrSize:200,qrStyle:this.design()})\n    }.width('100%')\n  }\n}\n",
     "api": [
       {
         "name": "value",
@@ -4862,6 +4862,18 @@ export const arkuiComponentExamples: Record<string, ArkUIComponentExample> = {
         "name": "quietZone",
         "values": "number",
         "defaultValue": "4",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "qrStyle",
+        "values": "LumenQRCodeStyle",
+        "defaultValue": "new LumenQRCodeStyle()",
+        "description": "Native component input. See the usage example and package contract."
+      },
+      {
+        "name": "logo",
+        "values": "Resource | undefined",
+        "defaultValue": "undefined",
         "description": "Native component input. See the usage example and package contract."
       },
       {

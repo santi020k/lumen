@@ -178,7 +178,7 @@ pub fn PopoverTrigger(props: PopoverTriggerProps) -> Element {
             class,
             "data-slot": "button",
             "data-ui-trigger": "true",
-            disabled,
+            disabled: disabled.then_some(true),
             r#type: "button",
             onclick: move |event: MouseEvent| {
                 if let Some(handler) = onclick {
@@ -234,7 +234,7 @@ pub fn PopoverPanel(props: PopoverPanelProps) -> Element {
         div {
             class,
             "data-state": if open { "open" } else { "closed" },
-            hidden: !open,
+            hidden: (!open).then_some(true),
             id: context.panel_id.peek().clone(),
             onkeydown: move |event: KeyboardEvent| {
                 if is_escape(&event) && event.default_action_enabled() {
@@ -457,7 +457,7 @@ pub fn TooltipContent(props: TooltipContentProps) -> Element {
     rsx! {
         span {
             class: props.class,
-            hidden: !open,
+            hidden: (!open).then_some(true),
             id: context.id.peek().clone(),
             role: "tooltip",
             ..props.attributes,
@@ -585,7 +585,7 @@ pub fn Popconfirm(props: PopconfirmProps) -> Element {
                     class: trigger_class,
                     "data-slot": "button",
                     "data-ui-trigger": "true",
-                    disabled,
+                    disabled: disabled.then_some(true),
                     r#type: "button",
                     onclick: move |_| {
                         if !disabled {
@@ -613,7 +613,7 @@ pub fn Popconfirm(props: PopconfirmProps) -> Element {
                 aria_labelledby: title_id.clone(),
                 class: "ui-popover__panel ui-popconfirm__panel",
                 "data-state": if open { "open" } else { "closed" },
-                hidden: !open,
+                hidden: (!open).then_some(true),
                 id: panel_id,
                 role: "dialog",
                 onkeydown: move |event: KeyboardEvent| {

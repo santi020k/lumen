@@ -248,7 +248,7 @@ pub fn RangeChart(props: RangeChartProps) -> Element {
             class: "ui-chart__plot",
             role: "region",
             tabindex: "0",
-            hidden: empty,
+            hidden: empty.then_some(true),
             svg {
                 "aria-hidden": "true",
                 "style": "{svg_style}",

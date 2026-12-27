@@ -298,6 +298,7 @@
     "LumenQRCodeResult",
     "LumenQRCodeResult$Error",
     "LumenQRCodeResult$Ready",
+    "LumenQRCodeStyle",
     "LumenRadioCardGroup",
     "LumenRadioGroup",
     "LumenRadius",

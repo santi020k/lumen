@@ -625,9 +625,14 @@ function encodeSegments(
   return new QrCode(version, errorCorrection, dataCodewords, mask)
 }
 /** Internal adapter: versions 1–40, fixed correction, automatic mask, exact module border. */
-export function encodeLumenQRModules(value: string, correction: number, quietZone: number): boolean[][] {
+export function encodeLumenQRModules(
+  value: string,
+  correction: number,
+  quietZone: number,
+  minimumVersion = 1
+): boolean[][] {
   const levels: number[][] = [LOW, MEDIUM, QUARTILE, HIGH]
-  const qr = encodeSegments(makeSegments(value), qrItem(levels, correction))
+  const qr = encodeSegments(makeSegments(value), qrItem(levels, correction), minimumVersion)
   const size = qr.size + quietZone * 2
   const result: boolean[][] = []
   for (let y = 0; y < size; y++) {

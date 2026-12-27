@@ -2,7 +2,7 @@
 
 `LumenQRCode` encodes controlled `value` text locally with no network, permissions,
 remote image service or embedded scanner. React Native uses the existing `uqr`
-engine; SwiftUI uses Core Image; Compose uses ZXing core 3.6.0. Public renderers
+engine; SwiftUI uses Core Image; Compose uses ZXing core 3.6.0. ArkUI uses its offline encoder. Public renderers
 accept a required accessible `label`, `size` (default 160), `quietZone` (default
 four modules, valid range 4–32), error correction (default M), localized
 `errorLabel`, and `showValue` (default true). Swift uses `.low`, `.medium`,
@@ -30,8 +30,24 @@ React Native shares the web renderer’s module paths, position markers, colors,
 placement. Use `shape`, `corners`, `color`, `cornerColor`, `background`, `gradient` and `gradientColor`.
 Pass a local image or a React element as `logo` for offline use. A URL may trigger an image request.
 A logo reserves the center and raises correction to H. The component may raise correction when the
-matrix size stays the same. The standalone matrix helper keeps the requested level. SwiftUI,
-Compose and ArkUI draw plain squares.
+matrix size stays the same. The standalone matrix helper keeps the requested level.
+
+SwiftUI and Compose accept a `LumenQRCodeStyle` in the `style` argument. ArkUI uses
+`qrStyle` and a separate `logo` resource. You can keep existing calls unchanged.
+
+- Choose `square`, `rounded`, `dots`, `fluid`, `bars` or `leaf` for `shape`. Omit `corners` to
+  match the shape, or set it to `square`, `rounded`, `circle` or `leaf`.
+- Set `color`, `background`, `cornerColor` and `gradientColor` with opaque three- or six-digit hex.
+  Both ends of a gradient must be dark enough against the field. The minimum contrast is 3:1.
+  A valid `gradientColor` enables a diagonal gradient. Set `gradient` to `radial` for a circular blend.
+- Supply a local SwiftUI `Image`, Compose `ImageBitmap` or ArkUI `Resource` for a logo. The encoder
+  requests high correction and at least version 3. SwiftUI uses a version 3 encoder for short
+  values when Core Image selects a smaller version. `logoSize` defaults to 0.2 and is limited to
+  0.1 through 0.22 before rounding to module boundaries.
+
+Run `pnpm run generate:qr-drawings` after changing the web renderer. The fixtures give all three
+ports the same matrix so their module and marker paths can be compared byte for byte.
+Scan each design on the target device before using it in production.
 
 | Setting          | Web and Dioxus                                 | Native                  |
 | ---------------- | ---------------------------------------------- | ----------------------- |
@@ -47,8 +63,8 @@ password, so set `showValue` to `false`.
 ## Parity examples
 
 Dedicated `QRCodeParityExample` fragments in each phone playground expose Unicode,
-empty, oversized and restored values plus English/Spanish labels. Wire them into
-the central example dispatch. Verify a successful scan at narrow widths in light
+empty, oversized and restored values plus English/Spanish labels. The Apple and Android examples also provide menus
+for module shape, marker corners and color. Verify a successful scan at narrow widths in light
 and dark appearance, caption wrapping, localized errors, VoiceOver/TalkBack names
 and values, and controlled changes. Physical-device scans remain qualification
 work. Compose tests decode its matrix with ZXing; Swift tests decode its rendered

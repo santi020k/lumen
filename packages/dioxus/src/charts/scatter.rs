@@ -282,7 +282,7 @@ pub fn ScatterChart(props: ScatterChartProps) -> Element {
             class: "ui-chart__plot",
             role: "region",
             tabindex: "0",
-            hidden: !has_data,
+            hidden: (!has_data).then_some(true),
             svg {
                 "aria-hidden": "true",
                 "style": "{svg_style}",

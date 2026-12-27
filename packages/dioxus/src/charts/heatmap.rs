@@ -240,7 +240,7 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
             class: "ui-chart__plot",
             role: "region",
             tabindex: "0",
-            hidden: !has_cells,
+            hidden: (!has_cells).then_some(true),
             svg {
                 "aria-hidden": "true",
                 "style": "{svg_style}",

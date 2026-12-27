@@ -274,7 +274,7 @@ pub fn CarouselItem(props: CarouselItemProps) -> Element {
     rsx! {
         article {
             class: props.class,
-            hidden,
+            hidden: hidden.then_some(true),
             onkeydown: move |event| {
                 if carousel_key_move(&event.key(), false).is_none() {
                     return;
