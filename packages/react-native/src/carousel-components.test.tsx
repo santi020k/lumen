@@ -165,7 +165,11 @@ test('controls navigation, reconciles swipes and guards disabled and status stat
   expect(
     root.container.queryAll(node => node.type === 'Text' && readProp(node, 'children') === 'Loading fixture')
   ).toHaveLength(1)
+  scrollFixture.scrollTo.mockClear()
   status = 'ready'
+  await render()
+  expect(scrollFixture.scrollTo).toHaveBeenLastCalledWith({ x: 350, animated: false })
+  expect(emissions).toEqual([1, 2])
   index = 99
   await render()
   expect(
@@ -207,7 +211,9 @@ test('previous and next are outline chevron icon buttons that keep their labels,
     { id: 'c', label: 'C' }
   ]
   const onIndexChange = vi.fn()
-  const render = async (props: Partial<Pick<LumenCarouselProps, 'disabled' | 'index' | 'labels'>>): Promise<void> => {
+  const render = async (
+    props: Partial<Pick<LumenCarouselProps, 'disabled' | 'index' | 'labels' | 'locale'>>
+  ): Promise<void> => {
     await act(async () => {
       await Promise.resolve()
       root.render(
@@ -242,6 +248,12 @@ test('previous and next are outline chevron icon buttons that keep their labels,
   }
   const left = await graphicPaths(LumenChevronLeftIconGraphic)
   const right = await graphicPaths(LumenChevronRightIconGraphic)
+  await render({ locale: 'es-MX', labels: { next: 'Siguiente' } })
+  expect(readProp(control('Diapositiva anterior'), 'disabled')).toBe(true)
+  expect(readProp(control('Siguiente'), 'disabled')).toBe(false)
+  expect(
+    root.container.queryAll(node => readProp(node, 'accessibilityLabel') === 'B, diapositiva 2 de 3').length
+  ).toBeGreaterThan(0)
   await render({})
   const nextStyle = readProp(control('Next slide'), 'style')
   if (typeof nextStyle !== 'function') throw new Error('Missing pressable style')

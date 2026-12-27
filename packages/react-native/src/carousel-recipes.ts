@@ -12,7 +12,7 @@ const isCarouselSlide = (value: unknown): value is LumenCarouselSlide =>
   !Array.isArray(value) &&
   'id' in value &&
   typeof value.id === 'string' &&
-  value.id.length > 0 &&
+  value.id.trim().length > 0 &&
   'label' in value &&
   typeof value.label === 'string'
 

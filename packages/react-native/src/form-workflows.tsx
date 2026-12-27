@@ -6,6 +6,7 @@ import { LumenSearchField } from './form-components.js'
 import { LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
 import { LumenStack } from './layout-primitives.js'
 import { nativeLabels } from './native-labels.generated.js'
+import { nativeLanguage as language } from './native-language.js'
 import {
   LumenAdaptiveModal,
   type LumenAdaptiveModalProps,
@@ -16,8 +17,6 @@ import { type SearchDialogResultState, useSearchDialogResults } from './search-d
 import { SearchDialogResultList } from './search-dialog-results.js'
 import { isSheetSpaceCompact } from './sheet-layout.js'
 import { useLumenTheme } from './theme-context.js'
-
-const language = (locale?: string) => (locale?.split(/[-_]/u, 1)[0]?.toLowerCase() === 'es' ? 'es' : 'en')
 
 export interface LumenDialogFormProps extends Omit<LumenAdaptiveModalProps, 'confirmLoading' | 'onConfirm'> {
   locale?: string

@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,7 +42,7 @@ fun LumenCascader(
     loading: Boolean = false, error: String? = null, loadingLabel: String = "Loading", emptyLabel: String = "No options",
     invalidLabel: String = "Invalid options", unknownSelectionLabel: String = "Unavailable selection",
     placeholder: String = "Select…", backLabel: String = "Back", formatDisclosure: (String) -> String = { "Open $it" },
-    expandedLabel: String = "Expanded", collapsedLabel: String = "Collapsed"
+    expandedLabel: String = stringResource(R.string.lumen_expanded), collapsedLabel: String = stringResource(R.string.lumen_collapsed)
 ) {
     val model = LumenCascaderModel(nodes)
     var open by rememberSaveable { mutableStateOf(false) }

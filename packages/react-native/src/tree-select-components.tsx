@@ -1,10 +1,11 @@
 import { type ReactElement, type ReactNode, useState } from 'react'
 import { FlatList, Platform, Pressable, Text, View, type ViewProps } from 'react-native'
-
 import { useLumenFieldCellInset, useLumenFieldFrame } from './field-frame-hook.js'
 import { LumenFieldFrameLabel, LumenFieldLayout } from './field-layout.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
+import { nativeLabels } from './native-labels.generated.js'
+import { nativeLanguage } from './native-language.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import { LumenText } from './primitives.js'
 import {
@@ -41,6 +42,7 @@ export interface LumenTreeSelectProps extends Pick<ViewProps, 'style' | 'testID'
   loadingLabel?: string | undefined
   emptyLabel?: string | undefined
   invalidLabel?: string | undefined
+  locale?: string | undefined
   expandedLabel?: string | undefined
   collapsedLabel?: string | undefined
   formatOption?: ((label: string, path: readonly string[], level: number) => string) | undefined
@@ -304,6 +306,7 @@ const TreeSelectOption = ({
 export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
   const theme = useLumenTheme()
   const [open, setOpen] = useState(false)
+  const lang = nativeLanguage(props.locale)
   const model = new LumenTreeSelectModel(props.nodes)
   const status = statusLabel(props, model)
   const selection = model.selectionLabel(
@@ -332,7 +335,9 @@ export const LumenTreeSelect = (props: LumenTreeSelectProps): ReactElement => {
           <LumenTreeFieldTrigger
             accessibilityLabel={`${props.label}: ${selection}`}
             accessibilityValue={{
-              text: open ? (props.expandedLabel ?? 'Expanded') : (props.collapsedLabel ?? 'Collapsed')
+              text: open
+                ? (props.expandedLabel ?? nativeLabels.expanded[lang])
+                : (props.collapsedLabel ?? nativeLabels.collapsed[lang])
             }}
             disabled={props.disabled ?? false}
             expanded={open}

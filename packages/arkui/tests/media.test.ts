@@ -4,6 +4,7 @@ import {
   LumenImageComparisonMode,
   LumenMediaState,
   LumenMediaViewportAction,
+  lumenCarouselPosition,
   lumenCarouselState,
   lumenCarouselTarget,
   lumenComparisonFraction,
@@ -69,6 +70,15 @@ describe('ArkUI controlled media', () => {
       { id: 'b', label: 'B' },
       { id: 'c', label: 'C' }
     ]
+    expect(lumenCarouselPosition({ id: 'b', label: 'B {count}' }, 1, 3, 'diapositiva {index} de {count}')).toBe(
+      'B {count}, diapositiva 2 de 3'
+    )
+    for (const height of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, 4097]) {
+      const invalid = lumenCarouselState(slides, 0, height)
+      expect(invalid.valid).toBe(false)
+      expect(lumenCarouselTarget(invalid, 1)).toBe(-1)
+    }
+    expect(lumenCarouselState(slides, 0, 4096).valid).toBe(true)
     const state = lumenCarouselState(slides, 0)
     expect(state).toEqual({ valid: true, count: 3, index: 0, previous: -1, next: 1 })
     expect(lumenCarouselState(slides, 2).next).toBe(-1)

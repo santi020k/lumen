@@ -4,6 +4,13 @@
     <string name="lumen_assistant" formatted="false">Asistente</string>
     <string name="lumen_bad_response" formatted="false">Mala respuesta</string>
     <string name="lumen_cancel" formatted="false">Cancelar</string>
+    <string name="lumen_carousel_empty" formatted="false">No hay diapositivas</string>
+    <string name="lumen_carousel_error" formatted="false">No se pudieron cargar las diapositivas</string>
+    <string name="lumen_carousel_invalid" formatted="false">Selección del carrusel no válida</string>
+    <string name="lumen_carousel_loading" formatted="false">Cargando diapositivas</string>
+    <string name="lumen_carousel_next" formatted="false">Diapositiva siguiente</string>
+    <string name="lumen_carousel_position" formatted="false">diapositiva {index} de {count}</string>
+    <string name="lumen_carousel_previous" formatted="false">Diapositiva anterior</string>
     <string name="lumen_clear_search" formatted="false">Borrar búsqueda</string>
     <string name="lumen_close" formatted="false">Cerrar</string>
     <string name="lumen_close_tour" formatted="false">Cerrar recorrido</string>

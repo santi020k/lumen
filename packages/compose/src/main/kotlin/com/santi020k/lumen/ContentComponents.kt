@@ -1,6 +1,7 @@
 // cspell:ignore drawscope
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -620,6 +621,7 @@ fun LumenDisclosure(
     val framed = variant == LumenDisclosureVariant.Default
     val shape = lumenScopedShape(lumenDisclosureHeaderRadius(variant))
     val inset = lumenDisclosureInset(variant)
+    val expansionState = stringResource(if (expanded) R.string.lumen_expanded else R.string.lumen_collapsed)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
@@ -645,7 +647,7 @@ fun LumenDisclosure(
                     )
                     .semantics(mergeDescendants = true) {
                         contentDescription = title
-                        stateDescription = if (expanded) "Expanded" else "Collapsed"
+                        stateDescription = expansionState
                     }
                     // The framed panel clips the fill; an unframed header rounds its own.
                     .then(if (framed) Modifier.background(headerFill) else Modifier.background(headerFill, shape))

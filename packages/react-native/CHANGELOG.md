@@ -32,6 +32,8 @@
 
 - Resume dot animations from their paused position and run the reasoning shimmer on the native animation driver.
 
+- Localize carousel controls, slide positions and disclosure states in Spanish, and restore the selected carousel slide after loading.
+
 - Updated dependency: @santi020k/lumen-core@7.1.0
 
 ## 7.0.0
