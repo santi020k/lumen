@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://lumen.santi020k.com/docs">Documentation</a> ·
   <a href="https://lumen.santi020k.com/docs/components">Components</a> ·
-  <a href="https://lumen.santi020k.com/#playgrounds">Playgrounds</a> ·
+  <a href="./docs/playgrounds.md#try-lumen-and-use-it-as-a-reference">Playgrounds</a> ·
   <a href="https://lumen.santi020k.com/support">Support</a>
 </p>
 

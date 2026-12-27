@@ -1,6 +1,6 @@
 # Homepage social previews
 
-`home-desktop.webp` is a complete capture of the real `HomeWorkbench` at a 1100 × 1400 CSS-pixel
+`home-desktop.webp` is a complete capture of the former homepage dashboard at a 1100 × 1400 CSS-pixel
 viewport and 2× device scale. This responsive layout removes the quick-add rail and uses the
 compact navigation, giving the dashboard more room in the social image. No product controls
 are removed or recreated for the capture. The development toolbar is hidden.
@@ -12,7 +12,7 @@ summary, and sales chart. Only the documentation preview toolbar and development
 Both images were captured December 3, 2026, from the local Lumen 6 docs server, in Lumen light
 mode with reduced motion. They contain illustrative product data and are encoded losslessly.
 
-With the docs server running, refresh from the repository root:
+Future desktop captures use the current homepage hero. With the docs server running, refresh from the repository root:
 
 ```bash
 LUMEN_OG_PREVIEW_CHANNEL=chrome node apps/docs/scripts/capture-og-home.mjs

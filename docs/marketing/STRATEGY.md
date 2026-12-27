@@ -22,12 +22,12 @@ platforms," "Figma," or "AI-assisted development":
 
 ## Audience and primary intent
 
-| Audience                           | What they need to see first                                                      | Primary CTA                                         | Destination                                                            |
-| ---------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- |
-| Developers evaluating a UI library | A real, runnable component example and a one-line install                        | Try a playground, then build from its reference     | `/#playgrounds`, `/templates`, package quick starts in the root README |
-| Design-system engineers            | Shared semantic tokens and cross-platform contract, not just visual styling      | Read the shared foundations                         | `/docs/foundations`, [`docs/cross-platform.md`](../cross-platform.md)  |
-| AI-assisted builders               | A working interface, precise component guidance, and an honest efficiency method | Build the AI example, then connect the skill or MCP | `/guides/build-ui-with-ai`, `/docs/ai-skill`, `/docs/mcp`              |
-| Product teams evaluating adoption  | A low-risk, evidence-driven path with no sales gate                              | Start a scoped evaluation                           | `/teams`                                                               |
+| Audience                           | What they need to see first                                                      | Primary CTA                                         | Destination                                                                   |
+| ---------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Developers evaluating a UI library | A real, runnable component example and a one-line install                        | Try a playground, then build from its reference     | `/docs/web/playground`, `/templates`, package quick starts in the root README |
+| Design-system engineers            | Shared semantic tokens and cross-platform contract, not just visual styling      | Read the shared foundations                         | `/docs/foundations`, [`docs/cross-platform.md`](../cross-platform.md)         |
+| AI-assisted builders               | A working interface, precise component guidance, and an honest efficiency method | Build the AI example, then connect the skill or MCP | `/guides/build-ui-with-ai`, `/docs/ai-skill`, `/docs/mcp`                     |
+| Product teams evaluating adoption  | A low-risk, evidence-driven path with no sales gate                              | Start a scoped evaluation                           | `/teams`                                                                      |
 
 These four audiences are the only ones this package targets. Do not broaden scope to
 general consumer marketing, growth hacking, or paid acquisition; this package covers organic and
@@ -35,8 +35,7 @@ community channels only, consistent with the existing [exposure playbook](../exp
 
 ## Playgrounds as an adoption path
 
-The homepage's `/#playgrounds` section gives developers a direct path from discovery to evaluation:
-try a browser demo or install a native gallery, inspect component states and themes, then follow the
+Developers can try a browser demo or install a native gallery, inspect component states and themes, then follow the
 guide to the app source and package setup. Treat these apps as useful implementation references
 and an ongoing reason to return to the documentation. The platform chooser and canonical links
 live in [`docs/playgrounds.md`](../playgrounds.md#try-lumen-and-use-it-as-a-reference).
