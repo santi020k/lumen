@@ -24,6 +24,7 @@ import {
 import CommunityFeedback from '../../../components/CommunityFeedback.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import FigmaCommunityCover from '../../../components/FigmaCommunityCover.astro'
+import PlaygroundNav from '../../../components/PlaygroundNav.astro'
 import { playgroundAppearances } from '../../../data/playground-appearances'
 import { documentedComponentCount } from '../../../data/site-metadata'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
@@ -65,6 +66,7 @@ const heroThemes = playgroundAppearances.filter(appearance =>
   description="Try one Lumen interface in Astro, React, and Web Components, switch Lumen themes in your browser, then explore component examples, themes, and templates."
   title="Web playground - Lumen UI"
 >
+  <PlaygroundNav current="web" />
   <DocsPageHero
     compact
     eyebrow="Web playground"
@@ -79,7 +81,6 @@ const heroThemes = playgroundAppearances.filter(appearance =>
     <Fragment slot="actions">
       <ButtonLink href="#live-preview" showArrow>Try the live demo</ButtonLink>
       <ButtonLink href="/docs/components" variant="secondary">Explore components</ButtonLink>
-      <ButtonLink href="/playground" variant="inline" showArrow>Interaction playground</ButtonLink>
     </Fragment>
     <div class="playground-hero-visual" slot="visual" aria-hidden="true" inert>
       <p class="playground-hero-visual__label">One component · four Lumen themes</p>

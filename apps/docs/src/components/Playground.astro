@@ -9,6 +9,7 @@ import {
   Form,
   Input,
   Label,
+  Link,
   Progress,
   Segmented,
   Switch,
@@ -37,6 +38,7 @@ const compact = name.replace(/^Lumen/u, '')
   <Form class="studio-body" autocomplete="off" enhance={false} aria-label={name + ' playground'}>
     <div class="studio-row">
       {labels.length > 1 && <Segmented aria-label="Playground framework" name="target" options={labels} value={first} visualSize="sm" />}
+      {!simulation && <Link href={`/playground?add=${toSlug(name)}`}>Open in Studio ↗</Link>}
       <small aria-live="polite" data-engine>{simulation ? 'Simulated preview' : 'Astro preview'}</small>
     </div>
     {simulation && <Card class="studio-demo" data-simulated>

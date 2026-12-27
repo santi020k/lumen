@@ -266,12 +266,12 @@ const recipeItems: DocsSearchItem[] = [
   })),
   {
     category: 'Motion',
-    description: 'Connect controls, animate icons, trim a voice note, design a dot sequence and style a form.',
+    description: 'Combine live components, motion, effects and themes. Share a scene or explore six demos.',
     href: '/playground',
     keywords: normalizeKeywords(
-      'interactions animation motion thread liquid living icons voice recorder audio dots studio'
+      'interactions animation motion effects themes components thread liquid living icons voice recorder audio dots studio'
     ),
-    title: 'Interaction playground',
+    title: 'Playground Studio',
     type: 'Recipe'
   },
   {
