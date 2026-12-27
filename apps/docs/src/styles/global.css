@@ -1672,12 +1672,12 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
   overflow-wrap: anywhere;
   margin: 0.85rem 0 0;
   color: hsl(var(--ink));
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  line-height: 1.02;
+  font-size: clamp(2.125rem, 10cqi, 2.875rem);
+  line-height: 1.06;
 }
 
 .component-doc-hero h1[data-long-title] {
-  font-size: clamp(2.25rem, 9cqi, 4rem);
+  font-size: clamp(1.75rem, 8cqi, 2.875rem);
 }
 
 .component-doc-hero__copy > p {
@@ -2136,27 +2136,15 @@ pre:where(:not(.ui-code pre, .docs-preview pre, [class*="ui-"])) code {
 .docs-title,
 .docs-section-title,
 .component-doc-hero h1 {
-  font-family: "Lumen Bricolage Grotesque", var(--app-font-display);
-  font-weight: 760;
-  letter-spacing: -0.055em;
-}
-
-.docs-title::after,
-.docs-section-title::after,
-.component-doc-hero h1::after {
-  display: inline-block;
-  width: 0.21em;
-  height: 0.8em;
-  margin-inline: 0.15em 0.075em;
-  background: hsl(var(--brand));
-  content: "";
-  transform: skewX(-10deg);
+  font-family: var(--app-font-sans);
+  font-weight: 640;
+  letter-spacing: -0.045em;
 }
 
 .docs-title {
   display: block;
   color: hsl(var(--ink));
-  font-size: clamp(1.75rem, 11cqi, 3.75rem);
+  font-size: clamp(2.125rem, 10cqi, 2.875rem);
   line-height: 1.06;
   overflow-wrap: anywhere;
 }

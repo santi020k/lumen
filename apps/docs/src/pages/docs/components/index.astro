@@ -130,9 +130,9 @@ const glassCount = componentDocs.filter(component => component.glass).length
           <div class="components-section__heading">
             <div class="category-title-row">
               <h2 class="docs-section-title" id={`${categoryId(category)}-title`}>{category}</h2>
-              <Badge class="category-count" variant="secondary">
+              <span class="category-count">
                 <span class="ui-sr-only">Components: </span><span data-category-count>{components.length}</span>
-              </Badge>
+              </span>
             </div>
             <p>{categoryDescriptions[category]}</p>
           </div>
@@ -451,12 +451,13 @@ Try a control or open its playground.
     gap: 1.25rem;
   }
   .components-page { overflow-wrap: anywhere; }
-  .components-hero { container-type: inline-size; }
-  .components-hero .docs-title {
-    font-size: clamp(1.75rem, 11cqi, 3.375rem);
+  .components-hero {
+    container-type: inline-size;
+    min-height: 6.75rem;
   }
 
   .components-hero__links {
+    font-size: 0.875rem;
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem 1rem;
@@ -811,7 +812,7 @@ Try a control or open its playground.
 
   .components-section__heading {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin-bottom: 1.25rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid hsl(var(--line));
@@ -821,22 +822,19 @@ Try a control or open its playground.
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.875rem;
+    gap: 0.75rem;
   }
 
-  .category-title-row :global(.category-count) {
-    padding: 0.25rem 0.5625rem;
-    border-radius: 0.5rem;
-    background: hsl(var(--brand-soft));
-    color: hsl(var(--brand));
-    font-family: var(--docs-font-mono);
-    font-size: 0.8125rem;
-    font-weight: 600;
+  .category-count {
+    color: hsl(var(--ink-muted));
+    font-family: var(--app-font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 
   .components-section__heading h2 {
     color: hsl(var(--ink));
-    font-size: clamp(1.875rem, 7cqi, 2.875rem);
+    font-size: 2rem;
     line-height: 1.1;
     overflow-wrap: anywhere;
   }
