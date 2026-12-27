@@ -96,7 +96,9 @@ describe('motion and effects', () => {
   it('unset fields follow the global motion and empty overrides disappear', () => {
     let state = setLayerMotion(createLayerState(), 'badge', { delay: 300 })
     expect(state.motion.badge).toEqual({ delay: 300 })
-    state = setLayerMotion(state, 'badge', { delay: undefined })
+    state = setLayerMotion(state, 'badge', { delay: undefined, loop: false })
+    expect(state.motion.badge).toStrictEqual({ loop: false })
+    state = setLayerMotion(state, 'badge', { loop: undefined })
     expect(state.motion).toEqual({})
   })
 

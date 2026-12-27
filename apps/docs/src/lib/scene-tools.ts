@@ -79,7 +79,7 @@ export const bindSceneTools = (root: HTMLElement, studio: Studio) => {
         const label = row.querySelector('[data-entry-name]')
         if (label) label.textContent = entry.name
         row.dataset.entry = String(index)
-        for (const action of row.querySelectorAll('button[title]'))
+        for (const action of row.querySelectorAll<HTMLButtonElement>('button[title]'))
           action.setAttribute('aria-label', `${action.title} ${entry.name}`)
         list.append(row)
       })

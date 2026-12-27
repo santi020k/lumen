@@ -37,7 +37,7 @@ const compact = name.replace(/^Lumen/u, '')
   <summary>Playground</summary>
   <Form class="studio-body" autocomplete="off" enhance={false} aria-label={name + ' playground'}>
     <div class="studio-row">
-      {labels.length > 1 && <Segmented aria-label="Playground framework" name="target" options={labels} value={first} visualSize="sm" />}
+      {labels.length > 1 && first !== undefined && <Segmented aria-label="Playground framework" name="target" options={labels} value={first} visualSize="sm" />}
       {!simulation && <Link href={`/playground?add=${toSlug(name)}`}>Open in Studio ↗</Link>}
       <small aria-live="polite" data-engine>{simulation ? 'Simulated preview' : 'Astro preview'}</small>
     </div>

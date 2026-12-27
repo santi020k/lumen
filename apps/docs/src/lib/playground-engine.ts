@@ -675,7 +675,7 @@ const scanMarkup = (source: string): Draft[] => {
             value: 'true',
             write: value => {
               if (value === 'false') return ''
-              if (value === 'true') return source.slice(removeFrom, attributeEnd)
+              return value === 'true' ? source.slice(removeFrom, attributeEnd) : undefined
             }
           })
         }
@@ -717,7 +717,7 @@ const scanMarkup = (source: string): Draft[] => {
 // Code scanner (Dioxus rsx, SwiftUI, Compose, ArkUI)
 
 interface Frame {
-  component?: string
+  component: string | undefined
 }
 
 const scanCode = (source: string, syntax: Syntax): Draft[] => {
