@@ -333,7 +333,7 @@ export const createDotLayer = (
   }
 
   const running: RunningLayer = {
-    frame: now => {
+    frame: (now, deadline) => {
       if (!visible || !host.isConnected) {
         tick = 0
 
@@ -344,7 +344,14 @@ export const createDotLayer = (
 
       tick = now
 
-      if (pace === 'drift' && now - last < driftInterval) return true
+      // A due ambient layer can yield for one display frame. Never delay input or starve a layer.
+      if (
+        pace === 'drift' &&
+        last &&
+        now - last < 48 &&
+        (now - last < driftInterval || view.performance.now() >= deadline)
+      )
+        return true
 
       pace = paint(now, interval)
 

@@ -113,8 +113,11 @@ export const bindDotScroll = (root: HTMLElement, update: (frame: DotScrollFrame)
     previous = now
     intro = reduced ? 1 : Math.min(1, intro + elapsed * (finishRate || 1 / introMs))
 
-    if (intro < 1) frame = requestAnimationFrame(tick)
-    else previous = 0
+    // Safari batches scroll events during a swipe, so a moving frame asks for one more frame itself.
+    const moved = last !== undefined && progress !== last.progress
+
+    if (intro >= 1) previous = 0
+    if (intro < 1 || (moved && !reduced)) frame = requestAnimationFrame(tick)
 
     const next: DotScrollFrame = { intro, progress, reduced, width: window.innerWidth, height: window.innerHeight }
 
