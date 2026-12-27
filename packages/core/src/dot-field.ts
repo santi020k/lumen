@@ -113,7 +113,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
 
       markDots(root, 'live')
 
-      if ('project' in field) field.project(elapsed * rate, time, still)
+      if ('project' in field) field.project(elapsed * rate, time, still, detail)
 
       const { dots, gap } = field
       const tone = color('ui-dot-tone')
@@ -186,7 +186,7 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
       const density = normalizeLumenDotDensity(root.dataset.density)
       const pattern = normalizeLumenDotFieldPattern(root.dataset.pattern)
 
-      const previous = 'project' in field && field.pattern !== pattern ? field.dots : []
+      const previous = 'project' in field && field.pattern !== pattern ? field.transitionDots() : []
 
       field =
         pattern === 'lattice'
