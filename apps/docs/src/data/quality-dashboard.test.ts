@@ -149,6 +149,8 @@ describe('keyboard and accessibility evidence', () => {
   })
 
   it('prefers an automated check over documentation', () => {
+    expect(rowFor('SearchDialog').evidence.keyboard.status).toBe('automated')
+    expect(rowFor('Combobox').evidence.keyboard.status).toBe('automated')
     expect(rowFor('Calendar').evidence.keyboard.status).toBe('automated')
     expect(rowFor('Calendar').evidence.rtl.status).toBe('automated')
     expect(rowFor('Button').evidence.accessibility.status).toBe('automated')

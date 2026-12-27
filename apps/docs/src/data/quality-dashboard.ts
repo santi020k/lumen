@@ -305,7 +305,70 @@ const axeCheck = (component: string, title: string): QualityAutomatedCheck => ({
   title
 })
 
+const keyboardCheck = (components: readonly string[], title: string): QualityAutomatedCheck => ({
+  components,
+  dimensions: ['keyboard'],
+  file: 'tests/a11y/component-interactions.spec.ts',
+  scope: browserScope,
+  title
+})
+
 export const qualityAutomatedChecks: readonly QualityAutomatedCheck[] = [
+  {
+    components: ['AmountField'],
+    dimensions: ['keyboard'],
+    file: 'tests/a11y/consumer-compatibility.spec.ts',
+    scope: 'React form with Colombian peso formatting',
+    title: 'whole-peso amounts submit canonical digits and reset to the default'
+  },
+  keyboardCheck(['Combobox'], 'Combobox filters and commits a keyboard selection'),
+  keyboardCheck(['Cascader'], 'Cascader keeps parent-first columns, switches branches, and reopens after selection'),
+  keyboardCheck(['SpeedDial'], 'SpeedDial supports trigger, menu, and dismissal keyboard behavior'),
+  keyboardCheck(['ContextMenu'], 'ContextMenu opens from the keyboard and closes with Escape'),
+  keyboardCheck(['DropdownMenu'], 'DropdownMenu closes from Escape and nested menu-item artwork'),
+  keyboardCheck(['NavigationMenu'], 'NavigationMenu preserves ordinary link Tab order'),
+  keyboardCheck(['RadioGroup'], 'RadioGroup changes selection with arrow keys'),
+  keyboardCheck(['Tabs'], 'Tabs switches panels with arrow keys'),
+  keyboardCheck(['CodeTabs'], 'CodeTabs switches examples and restores the persisted selection'),
+  keyboardCheck(['ToggleGroup'], 'ToggleGroup moves focus and pressed state with arrow keys'),
+  keyboardCheck(
+    ['Sidebar', 'SidebarTrigger'],
+    'SidebarTrigger opens the collapsed Sidebar as a sheet until the viewport keeps it in flow'
+  ),
+  keyboardCheck(['SiteHeader'], 'SiteHeader collapses its navigation inline or as a sheet until the header widens'),
+  keyboardCheck(
+    ['SearchDialog', 'SearchDialogTrigger'],
+    'SearchDialogTrigger opens a SearchDialog that searches, moves through results, and returns focus'
+  ),
+  keyboardCheck(['Popover'], 'Popover toggles and dismisses with Escape'),
+  keyboardCheck(['Popconfirm'], 'Popconfirm opens its confirmation dialog and dismisses with Escape'),
+  keyboardCheck(['HoverCard'], 'HoverCard opens for keyboard focus and closes on Escape'),
+  keyboardCheck(['Tooltip'], 'Tooltip opens for keyboard focus and closes on Escape'),
+  keyboardCheck(['Select'], 'Select commits a keyboard option to its native form control'),
+  keyboardCheck(['Resizable'], 'Resizable changes pane sizes from the keyboard'),
+  keyboardCheck(['SeatMap'], 'SeatMap moves by the drawn plan and refuses seats past the maximum'),
+  keyboardCheck(['Mentions'], 'Mentions filters suggestions and inserts the selected value'),
+  keyboardCheck(['Toolbar'], 'Toolbar provides roving keyboard focus to its controls'),
+  keyboardCheck(['DotVeil'], 'DotVeil keeps its content out of reach until someone opens it, and covers it again'),
+  keyboardCheck(
+    ['InlineEdit'],
+    'InlineEdit edits in place, cancels with Escape, keeps an invalid value open, and announces a save'
+  ),
+  keyboardCheck(['Reasoning'], 'Reasoning opens while streaming, closes once, and keeps a choice the reader made'),
+  keyboardCheck(
+    ['MessageActions'],
+    'MessageActions toggles one rating, requests a retry, and stays inert while streaming'
+  ),
+  keyboardCheck(
+    ['PromptSuggestions'],
+    'PromptSuggestions fills the target composer and leaves a canceled choice to the application'
+  ),
+  keyboardCheck(['KanbanBoard'], 'KanbanBoard requests keyboard movement between columns'),
+  keyboardCheck(['DialogClose'], 'Dialog opens a long compound task with reachable actions and restored focus'),
+  keyboardCheck(
+    ['DialogForm'],
+    'DialogForm validates, keeps the dialog open while pending, shows returned errors, and closes on success'
+  ),
   axeCheck('Button', 'button markup has no axe violations'),
   axeCheck('Tabs', 'tabs markup has no axe violations'),
   axeCheck('DropdownMenu', 'menu markup has no axe violations'),

@@ -335,3 +335,25 @@ Three local implementations give concrete comparisons for the shared controls.
 - `website/src/components/search/SearchDialog.astro` composes Dialog and SearchField. Its
   sibling SiteSearch owns the keyboard trigger and recovery UI. Compare against the shared
   trigger and controller in `astro-doctor/apps/docs/src/components/Nav.astro`.
+
+### Browser comparison for 7.2
+
+The local docs preview at `8c9398c83` with the consumer compatibility example added used synthetic
+data in Chrome at 390 and 1440 CSS pixels. These observations cover the Lumen controls. The
+consumer projects were inspected separately and were unchanged.
+
+- **Whole pesos.** Inserting 9 after the second digit in 1.234.567 displayed 12.934.567. The caret
+  followed the 9 and the form contained 12934567. Typing stopped at 15 digits. Filling a 16-digit
+  amount produced the configured range error.
+- **Searchable selection.** Typing an unaccented query for Medellín and using Arrow Down and
+  Enter submitted `mde`. Escape after an unmatched query restored the chosen city. Clearing
+  submitted an empty value. Reset restored Bogotá and `bog` after the control handled reset.
+  The empty catalog had its own status message.
+- **Search.** The SearchDialog preview returned zero links for an unknown query. Searching again
+  for dialog and pressing Arrow Down focused the Dialog link. Escape restored trigger focus.
+  The docs header search also recovered without closing, keeping focus in the search box and
+  moving its active option with the arrow keys.
+
+Reproduce the form checks on the [consumer workflows page](https://lumen.santi020k.com/docs/web/consumer-workflows)
+after deployment. The comparison does not cover production requests, physical keyboards on phones,
+or screen reader announcements.
