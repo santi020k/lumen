@@ -26,9 +26,11 @@ public struct LumenQRCodeMatrix: Equatable, Sendable {
         // Core Image supplies a one-module border. Replace it with the requested quiet zone.
         let side = width - 2 + quietZone * 2
         var result = [[Bool]](repeating: [Bool](repeating: false, count: side), count: side)
+        // The bitmap rows already run top to bottom. A flip moves the top-right finder
+        // into the bottom-right corner and makes styled markers cover data modules.
         for y in 1..<(width - 1) {
             for x in 1..<(width - 1) {
-                result[quietZone + width - 2 - y][quietZone + x - 1] = pixels[(y * width + x) * 4] < 128
+                result[quietZone + y - 1][quietZone + x - 1] = pixels[(y * width + x) * 4] < 128
             }
         }
         modules = result
@@ -42,14 +44,34 @@ public struct LumenQRCode: View {
     private let size: CGFloat
     private let errorLabel: String
     private let showValue: Bool
-    private let result: Result<LumenQRCodeMatrix, Error>
+    private let drawing: QRDrawing?
+    private let style: LumenQRCodeStyle
+    private let colors: QRColors
 
     public init(_ label: String, value: String, size: CGFloat = 160,
                 correction: LumenQRCodeCorrection = .medium, quietZone: Int = 4,
                 errorLabel: String = "Unable to generate QR code", showValue: Bool = true) {
+        self.init(label, value: value, style: LumenQRCodeStyle(), size: size, correction: correction,
+                  quietZone: quietZone, errorLabel: errorLabel, showValue: showValue)
+    }
+
+    public init(_ label: String, value: String, style: LumenQRCodeStyle, size: CGFloat = 160,
+                correction: LumenQRCodeCorrection = .medium, quietZone: Int = 4,
+                errorLabel: String = "Unable to generate QR code", showValue: Bool = true) {
+        self.style = style
+        colors = QRColors(style)
         self.label = label; self.value = value; self.size = size
         self.errorLabel = errorLabel; self.showValue = showValue
-        result = Result { try LumenQRCodeMatrix(value: value, correction: correction, quietZone: quietZone) }
+        let level: LumenQRCodeCorrection = style.logo == nil ? correction : .high
+        let matrix = try? LumenQRCodeMatrix(value: value, correction: level, quietZone: quietZone)
+        drawing = matrix.map { matrix in
+            // Core Image chooses the version. A logo needs at least version 3, even for short values.
+            let small = style.logo != nil && matrix.dimension - quietZone * 2 < 29
+            let cells = small ? lumenQRLogoMatrix(value, quietZone: quietZone) ?? matrix.modules : matrix.modules
+            let reserve = style.logo != nil && cells.count - quietZone * 2 >= 29
+            return QRDrawing(cells, quiet: quietZone, shape: style.shape, corners: style.corners,
+                             logoSize: reserve ? style.logoSize : nil)
+        }
     }
 
     public var body: some View {
@@ -58,22 +80,33 @@ public struct LumenQRCode: View {
 
         // A framed tile with its own quiet zone, the value as a small muted caption under it.
         VStack(alignment: .center, spacing: LumenSpacing.sm) {
-            if case let .success(matrix) = result, valid {
+            if let drawing, valid {
                 Canvas { context, bounds in
-                    let unit = bounds.width / CGFloat(matrix.dimension)
-                    var path = Path()
-                    for y in 0..<matrix.dimension {
-                        for x in 0..<matrix.dimension where matrix.modules[y][x] {
-                            path.addRect(CGRect(x: CGFloat(x) * unit, y: CGFloat(y) * unit, width: unit, height: unit))
-                        }
+                    let side = CGFloat(drawing.side)
+                    let unit = min(bounds.width, bounds.height) / side
+                    context.scaleBy(x: unit, y: unit)
+                    var fill = GraphicsContext.Shading.color(colors.ink)
+                    if let end = colors.end {
+                        let gradient = Gradient(colors: [colors.ink, end])
+                        fill = style.gradient == "radial"
+                            ? .radialGradient(gradient, center: CGPoint(x: side / 2, y: side / 2),
+                                              startRadius: 0, endRadius: side / 2)
+                            : .linearGradient(gradient, startPoint: .zero, endPoint: CGPoint(x: side, y: side))
                     }
-                    context.fill(path, with: .color(.black))
+                    let rule = FillStyle(eoFill: true)
+                    context.fill(QRCommand.path(drawing.modules), with: fill, style: rule)
+                    context.fill(QRCommand.path(drawing.markers),
+                                 with: colors.accent.map { .color($0) } ?? fill, style: rule)
                 }
                 .frame(width: size, height: size)
-                // Scanners need dark modules on a light field, so the tile stays white in every theme.
-                // The matrix already carries its quiet zone, so the frame adds only a small margin.
+                .overlay {
+                    if let logo = style.logo, drawing.logo > 0 {
+                        let width = size * CGFloat(drawing.logo) / CGFloat(drawing.side)
+                        logo.resizable().scaledToFit().foregroundStyle(colors.ink).frame(width: width, height: width)
+                    }
+                }
                 .padding(LumenSpacing.sm)
-                .background(Color.white, in: shape)
+                .background(colors.background, in: shape)
                 .overlay { shape.strokeBorder(theme.colors.line, lineWidth: theme.appearance.borderWidth) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(label)).accessibilityValue(Text(value))

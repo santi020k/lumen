@@ -88,6 +88,10 @@ published Lumen package.
 
 ### Fixed
 
+- Dioxus Native supports tooltip activation by click or F1, bounded carousel controls and
+  interactive disclosures for chart data and actions. Charts and selected tab panels stay
+  visible in scrolling layouts.
+
 - A `CheckboxGroup` inside a disabled `CheckboxGroup` now stays disabled, as a nested `<fieldset>` does
   in browsers.
 

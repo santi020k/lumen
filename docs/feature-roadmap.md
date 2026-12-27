@@ -327,11 +327,9 @@ Renderer-independent number localization is included in the
 
 ### Native components
 
-- **P2: Bring the QR code designs to the native adapters.** The web and Dioxus `QRCode` components
-  share module shapes, position markers, colors, gradients and a logo from
-  `packages/core/src/qr-code.ts`. React Native now uses the shared drawing model. SwiftUI, Compose and ArkUI still draw plain squares.
-  Port the drawing in its integer units, compare each port with the TypeScript output byte for byte,
-  and scan rendered samples on a device before documenting it.
+- **P2: Qualify styled QR codes on devices.** [Native QR designs](native-parity/qrcode.md)
+  now share web path fixtures. Scan the six shapes with custom markers, gradients and local
+  logos on physical Apple, Android and HarmonyOS devices at the smallest supported display sizes.
 
 Carried from the [native consumer backlog](archive/native-consumer-backlog-v4.md). Items marked
 Recipe need examples and interaction tests, not a new primitive.

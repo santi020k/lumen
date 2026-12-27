@@ -44,7 +44,7 @@ pub(super) fn use_native_chart_paints(tone: ChartTone) -> Option<NativeChartPain
 pub(super) fn plot_style(paints: Option<NativeChartPaints>, width: &str, height: &str) -> String {
     if paints.is_some() {
         format!(
-            "--ui-chart-viewbox-width: {width};width:{width}px;height:auto;max-width:100%;min-width:0;aspect-ratio:{width}/{height}"
+            "--ui-chart-viewbox-width: {width};width:100%;height:auto;max-width:100%;min-width:0;aspect-ratio:{width}/{height}"
         )
     } else {
         format!("--ui-chart-viewbox-width: {width}")

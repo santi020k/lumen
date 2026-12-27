@@ -12,6 +12,9 @@ import Vision
     #expect(matrix == (try LumenQRCodeMatrix(value: "HELLO WORLD")))
     #expect(matrix.dimension == 29)
     #expect(matrix.modules.prefix(4).allSatisfy { $0.allSatisfy { !$0 } })
+    let right = matrix.dimension - 4 - 7
+    #expect(matrix.modules[4][right..<(right + 7)].allSatisfy { $0 })
+    #expect(Array(matrix.modules[5][right..<(right + 7)]) == [true, false, false, false, false, false, true])
     #expect(Array(matrix.modules[4][4..<11]) == [true, true, true, true, true, true, true])
     #expect(Array(matrix.modules[5][4..<11]) == [true, false, false, false, false, false, true])
 }
@@ -70,6 +73,52 @@ import Vision
                 #expect(CGImageDestinationFinalize(destination))
             }
         }
+    }
+}
+#endif
+
+#if os(iOS) || os(macOS) || os(visionOS)
+private func qrPathData(_ commands: [QRCommand]) -> String {
+    commands.map { command in
+        switch command {
+        case let .move(x, y): return "M\(x) \(y)"
+        case let .horizontal(d): return "h\(d)"
+        case let .vertical(d): return "v\(d)"
+        case let .arc(r, dx, dy, cw): return "a\(r) \(r) 0 0 \(cw ? 1 : 0) \(dx) \(dy)"
+        case .close: return "z"
+        }
+    }.joined()
+}
+
+@Test func qrDrawingsMatchWeb() {
+    for line in lumenQRReference.split(separator: "\n") {
+        let fields = line.split(separator: "|").map(String.init)
+        let cells = fields[3].split(separator: ",").map { $0.map { $0 == "1" } }
+        let drawing = QRDrawing(cells, quiet: 4, shape: fields[0], corners: fields[1] == "-" ? nil : fields[1],
+                                logoSize: fields[2] == "0" ? nil : 0.2)
+        #expect(String(drawing.logo) == fields[2])
+        #expect(qrPathData(drawing.modules) == fields[4])
+        #expect(qrPathData(drawing.markers) == fields[5])
+    }
+    let colors = QRColors(LumenQRCodeStyle(color: "#eee", background: "#000", gradientColor: "#123"))
+    #expect(colors.ink == .black)
+    #expect(colors.background == .white)
+    #expect(colors.end != nil)
+}
+
+@Test @MainActor func styledQRScansWithVision() throws {
+    let value = "https://lumen.santi020k.com/qr/example"
+    for shape in ["square", "rounded", "dots", "fluid", "bars", "leaf"] {
+        let style = LumenQRCodeStyle(shape: shape, color: "#123", cornerColor: "#111",
+                                     gradientColor: "#254795", gradient: "radial",
+                                     logo: Image(systemName: "star.fill"))
+        let renderer = ImageRenderer(content: LumenQRCode("QR", value: value, style: style, size: 320, showValue: false))
+        renderer.scale = 2
+        let image = try #require(renderer.cgImage)
+        let request = VNDetectBarcodesRequest()
+        request.symbologies = [.qr]
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        #expect(request.results?.contains { $0.payloadStringValue == value } == true, "Shape: \(shape)")
     }
 }
 #endif

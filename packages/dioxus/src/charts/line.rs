@@ -784,7 +784,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                 "data-ui-chart-interaction-plot": interactive.then_some("true"),
                 role: "region",
                 tabindex: "0",
-                hidden: !has_data,
+                hidden: (!has_data).then_some(true),
                 onmounted: move |event| {
                     let mut plot = measurements.plot;
                     plot.set(Some(event.data()));
@@ -1011,7 +1011,7 @@ pub fn LineChart(props: LineChartProps) -> Element {
                 div {
                     class: "ui-chart__inspection",
                     "data-ui-chart-inspection": "true",
-                    hidden: active_key.is_none(),
+                    hidden: active_key.is_none().then_some(true),
                     style: panel_style.read().clone(),
                     onmounted: move |event| {
                         let mut panel = measurements.panel;
@@ -1022,14 +1022,14 @@ pub fn LineChart(props: LineChartProps) -> Element {
                             key: "{point.key}",
                             "data-ui-chart-point": "{point.json}",
                             "data-ui-chart-position": "{point.position}",
-                            hidden: active_key.as_ref() != Some(&point.key),
+                            hidden: (active_key.as_ref() != Some(&point.key)).then_some(true),
                             strong { "{point.label}" }
                             for (id, class, label, value) in point.values {
                                 span {
                                     key: "{id}",
                                     class,
                                     "data-ui-chart-series-value": "{id}",
-                                    hidden: hidden.contains(&id),
+                                    hidden: hidden.contains(&id).then_some(true),
                                     i { aria_hidden: "true" }
                                     "{label} "
                                     b { "{value}" }
