@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test'
+
+test('playground links restore controls and keep manual edits private', async ({ page }) => {
+  await page.goto('/docs/components/accordion')
+  const studio = page.locator('[data-studio]')
+  await studio.locator('summary').press('Enter')
+  const text = studio.locator('[data-panel="Astro"] input[type="text"]').first()
+  await text.fill('Team invoices')
+  const code = studio.locator('[data-editable]')
+  await expect(code).toHaveValue(/Team invoices/u)
+  await expect(page.locator('[data-playground-preview]').first()).toContainText('Team invoices')
+  await code.fill('Local changes')
+  await studio.locator('[data-share]').click()
+  await expect(page).toHaveURL(/#playground\?/u)
+  expect(page.url()).not.toContain('Local')
+  await page.reload()
+  await expect(text).toHaveValue('Team invoices')
+  await expect(code).toHaveValue(/Team invoices/u)
+  await studio.locator('[type="reset"]').click()
+  await expect(text).toHaveValue('Billing')
+})
+
+test('native playground shows simulated targets and survives narrow layouts', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/docs/apple/components/button')
+  const studio = page.locator('[data-studio]')
+  await studio.locator('summary').press('Enter')
+  await expect(studio.locator('[data-engine]')).toContainText('Simulated')
+  await studio.locator('[name=target][value=ArkUI]').click()
+  await expect(studio.locator('[data-editable]')).toHaveValue(/lumen-arkui/u)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})

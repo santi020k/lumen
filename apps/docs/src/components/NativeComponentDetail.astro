@@ -12,12 +12,13 @@ import {
 import type { PlatformGuide } from '../data/platforms'
 import DocsLayout from '../layouts/DocsLayout.astro'
 import { getNativeComponentMetadata } from '../lib/component-seo'
+import { playgroundTargets } from '../lib/playground-targets'
 import { toSlug } from '../lib/routes'
-
 import CommunityFeedback from './CommunityFeedback.astro'
 import ComponentFavorite from './ComponentFavorite.astro'
 import DocsReferenceTable from './DocsReferenceTable.astro'
 import NativeLivePreview from './NativeLivePreview.astro'
+import Playground from './Playground.astro'
 
 interface Props {
   component: NativeComponentDoc
@@ -200,6 +201,7 @@ const metadata = getNativeComponentMetadata(component, guide.id)
       <p>Native example</p>
       <h2 id="usage-title">Use {component.name}</h2>
     </div>
+    <Playground name={component.name} examples={playgroundTargets(component.name,component,guide.id)} simulation />
     <div class="native-detail-usage">
       {hasLivePreview && (
         <div class="native-detail-live-preview">

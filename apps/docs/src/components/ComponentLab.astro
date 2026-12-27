@@ -35,7 +35,7 @@ const number = (name: string) => Number(values[name] ?? 0)
 
 {lab && (
   <Collapsible class="component-lab" data-component-lab={componentName}>
-    <summary>Edit properties</summary>
+    <summary>Quick edit · Astro</summary>
     <div class="component-lab__body">
       <Form class="component-lab__controls" enhance={false} autocomplete="off" aria-label={`${componentName} properties`}>
         {lab.controls.map(control => {

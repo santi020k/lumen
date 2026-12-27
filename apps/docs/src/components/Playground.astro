@@ -1,0 +1,119 @@
+---
+import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Collapsible,
+  CopyButton,
+  Form,
+  Input,
+  Label,
+  Progress,
+  Segmented,
+  Switch,
+  Textarea
+} from '@santi020k/lumen-astro'
+
+import { previewTree } from '../lib/playground-jsx'
+import { studioModel, visibleControls } from '../lib/playground-model'
+import { toSlug } from '../lib/routes'
+
+interface Props {
+  name: string
+  examples: { label: string; code: string }[]
+  simulation?: boolean
+}
+
+const { name, examples, simulation = false } = Astro.props
+const id = `studio-${toSlug(name)}`
+const labels = examples.map(example => example.label)
+const first = labels[0]
+const models = examples.map(({ label, code }) => visibleControls(studioModel(name, { label, code })))
+const compact = name.replace(/^Lumen/u, '')
+---
+<Collapsible class="studio" id={id} data-studio={name} data-simulation={String(simulation)}>
+  <summary>Playground</summary>
+  <Form class="studio-body" autocomplete="off" enhance={false} aria-label={name + ' playground'}>
+    <div class="studio-row">
+      {labels.length > 1 && <Segmented aria-label="Playground framework" name="target" options={labels} value={first} visualSize="sm" />}
+      <small aria-live="polite" data-engine>{simulation ? 'Simulated preview' : 'Astro preview'}</small>
+    </div>
+    {simulation && <Card class="studio-demo" data-simulated>
+      {compact === 'Switch' ? <Switch aria-label={name}/> : compact === 'Checkbox' ? <Checkbox aria-label={name}/> :
+      compact.includes('Progress') ? <Progress aria-label={name} value={60} /> :
+      compact.includes('Button') ? <Button type="button"><span data-sample>{name}</span></Button> :
+      compact.includes('Input') || compact.includes('Field') ? <Input aria-label={name} placeholder={name}/> :
+      compact.includes('Badge') ? <Badge><span data-sample>{name}</span></Badge> :
+      <><strong>{name}</strong><span data-sample></span></>}
+    </Card>}
+    <div class="studio-row">
+      <Segmented aria-label="Preview state" name="state" options={['Default','Loading','Disabled','Error','Focus']} value="Default" visualSize="sm" />
+      {simulation && <Segmented aria-label="Preview width" name="width" options={['Desktop','Tablet','Phone']} value="Desktop" visualSize="sm" />}
+    </div>
+    {examples.map(({label,code},index) => (
+      <div data-panel={label} hidden={index!==0} data-source={code} data-plan={label==='React'?JSON.stringify(previewTree(code)):undefined}>
+        {!models[index]?.length && <small>Edit this example directly below.</small>}
+        <div class="studio-fields">
+        {models[index]?.map((control,position) => {
+          const title = control.label.replace(/^P text/u,'Paragraph').replace(/^Summary text/u,'Summary')
+          const field = id+'-'+index+'-'+position
+          return <div class="studio-control" data-key={control.key} data-initial={control.value} data-kind={control.kind}>
+            {control.kind==='toggle' ? <div class="studio-row"><Switch id={field} name={field} checked={control.value==='true'}/><Label for={field}>{title}</Label></div> :
+            control.kind==='choice' && control.options ? <><span id={field}>{title}</span><Segmented aria-labelledby={field} name={field} options={control.options} value={control.value} visualSize="sm" /></> :
+            <><Label for={field}>{title}</Label><Input id={field} name={field} maxlength={80} type={control.kind==='number'?'number':'text'} value={control.value} visualSize="sm"/></>}
+          </div>
+        })}
+        </div>
+      </div>
+    ))}
+    <div class="studio-row">
+      <Segmented aria-label="Example preset" name="preset" options={['Original','Compact','Long text']} value="Original" visualSize="sm"/>
+      <Button type="button" variant="outline" size="sm" data-shuffle>Randomize</Button>
+      <Button type="reset" variant="ghost" size="sm">Reset</Button>
+      <Button type="button" variant="secondary" size="sm" data-share>Copy link</Button>
+      <small role="status" data-feedback></small>
+    </div>
+    <div class="studio-source">
+      <div class="studio-row">
+        <Label for={id+'-source'}>Editable code</Label>
+        <CopyButton size="sm" data-copy-source label="Copy code"/>
+      </div>
+      <Textarea id={id+'-source'} rows={8} spellcheck="false" data-editable>{examples[0]?.code}</Textarea>
+      <small data-hint>Controls update the example. Code edits stay local and never run.</small>
+    </div>
+  </Form>
+</Collapsible>
+<script>
+  import { initializePlaygrounds } from '../lib/playground'
+  initializePlaygrounds()
+  document.addEventListener('astro:page-load', initializePlaygrounds)
+</script>
+<style>
+  .studio {min-width:0; scroll-margin-top:12rem}
+  .studio-body,.studio-source,.studio-control {display:grid;min-width:0;gap:.55rem}
+  .studio-body {gap:1rem;padding:.75rem 0;grid-template-columns:minmax(0,1fr)}
+  .studio-row {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;min-width:0}
+  .studio-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.875rem;align-items:end}
+  .studio-control {font-size:.875rem;overflow-wrap:anywhere}
+  .studio :global(.ui-segmented) {max-width:100%;flex-wrap:wrap}
+  .studio :global(.ui-segmented__option) {min-width:0;overflow-wrap:anywhere}
+  .studio :global(.ui-segmented:has(input[name="target"])) {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));width:100%}
+  .studio :global(.ui-segmented__label){white-space:normal;text-align:center}
+  .studio :global(.ui-segmented:has(input[name="target"]) .ui-segmented__option){width:100%}
+  .studio small {color:hsl(var(--ink-soft));font-size:.8125rem}
+  .studio-source {padding:.875rem;background:hsl(var(--surface-muted));border-radius:var(--ui-radius-lg);grid-template-columns:minmax(0,1fr)}
+  .studio-source .studio-row{justify-content:space-between}
+  .studio-source :global(textarea){font: .8125rem/1.6 ui-monospace,monospace;resize:vertical;width:100%;max-width:100%}
+  .studio-demo {display:grid;gap:.625rem;justify-items:center;align-content:center;min-height:8rem;margin:auto;width:100%;overflow-wrap:anywhere}
+  :global([data-studio-state="Loading"])::before,
+  :global([data-studio-state="Error"])::before{display:block;font-size:.8125rem;font-weight:600;grid-column:1/-1}
+  :global([data-studio-state="Loading"])::before{content:"Loading…"}
+  :global([data-studio-state="Error"])::before{content:"Couldn’t load this example";color:hsl(var(--danger))}
+  :global([data-studio-state="Disabled"]){opacity:.52;filter:grayscale(1)}
+  :global([data-studio-state="Loading"]){opacity:.65;cursor:progress}
+  :global([data-studio-state="Error"]){outline:2px solid hsl(var(--danger));outline-offset:-3px}
+  :global([data-studio-state="Focus"]){outline:2px solid hsl(var(--brand));outline-offset:-3px}
+  :global([data-studio-runtime]){display:grid;place-items:center;gap:1rem;max-width:100%;min-height:10rem;padding:1rem;overflow:auto}
+  :global([data-studio-runtime][hidden]),:global([data-playground-preview][hidden]){display:none!important}
+</style>

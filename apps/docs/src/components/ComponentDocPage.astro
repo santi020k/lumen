@@ -27,6 +27,7 @@ import { getWebComponentMetadata } from '../lib/component-seo'
 import { remixScenes } from '../lib/component-studio-presets'
 import { dotsOrigin, studioHref } from '../lib/dots-site'
 import { createExampleLookup, type LiveExamples } from '../lib/examples'
+import { playgroundTargets } from '../lib/playground-targets'
 import { toSlug } from '../lib/routes'
 import { buildSnippets } from '../lib/snippets'
 import ChartUsageDetails from './ChartUsageDetails.astro'
@@ -38,6 +39,7 @@ import DeviceFrameUsage from './DeviceFrameUsage.astro'
 import DocsActionLink from './DocsActionLink.astro'
 import DocsReferenceTable from './DocsReferenceTable.astro'
 import FrameworkExample from './FrameworkExample.astro'
+import Playground from './Playground.astro'
 import VoiceRecorderDemo from './VoiceRecorderDemo.astro'
 
 interface Props {
@@ -265,7 +267,10 @@ undefined}
         snippets={snippets}
       >
         {component.name === 'VoiceRecorder' ? <VoiceRecorderDemo><Example /></VoiceRecorderDemo> : <Example />}
-        <ComponentLab slot="properties" componentName={component.name} />
+        <Fragment slot="properties">
+          <Playground name={component.name} examples={[...snippets,...playgroundTargets(component.name)]} />
+          <ComponentLab componentName={component.name} />
+        </Fragment>
       </FrameworkExample>
       {component.name === 'DotScene' && (
         <p id="standalone">
