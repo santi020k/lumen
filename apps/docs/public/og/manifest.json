@@ -11765,23 +11765,6 @@
       "pathname": "/docs",
       "title": "UI Library Setup & API Documentation - Lumen UI"
     },
-    "/docs/lu": {
-      "alt": "Lu Mascot: Animation and Project Integration — Documentation social preview from Lumen UI",
-      "description": "Meet Lu, Lumen’s animated lantern mascot. Add idle, thinking, and celebration states in Astro or React with a small optional player and reduced-motion support.",
-      "images": [
-        {
-          "format": "webp",
-          "height": 630,
-          "output": "docs--lu.webp",
-          "primary": true,
-          "url": "/og/pages/docs--lu.webp?v=6cf3b0304b3d",
-          "version": "6cf3b0304b3d",
-          "width": 1200
-        }
-      ],
-      "pathname": "/docs/lu",
-      "title": "Lu Mascot: Animation and Project Integration - Lumen UI"
-    },
     "/docs/mcp/clients": {
       "alt": "MCP Client Setup: Codex, Claude, Cursor, VS Code — Documentation social preview from Lumen UI",
       "description": "Connect the Lumen MCP server to Codex, Claude, Cursor, VS Code, Zed, Gemini CLI, Cline, or any stdio or HTTP client, or install the bundled Lumen UI plugin.",

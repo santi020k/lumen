@@ -1,12 +1,10 @@
 ---
-import luStill from '@santi020k/lumen/lu/still.webp'
 import {
   Button,
   ButtonLink,
   DotPhysics,
   DotSequence,
   Icon,
-  Image,
   Link,
   MotionToggle,
   Separator,
@@ -96,10 +94,6 @@ const primaryAction = getPrimaryAction(currentPath)
           <Link data-remix-art href={studioHref('#mode=text')} aria-label="Remix the Lumen animation in Studio" title="Remix in Studio"><Icon name="sliders-horizontal" decorative /></Link>
           <Button data-footer-play size="icon" variant="ghost" aria-pressed="false" aria-label="Play with the footer dots" title="Play with the footer dots"><Icon name="sparkles" decorative /></Button>
         </div>
-        <div class="lu-walk">
-          {Array.from({length: 30}, (_, i) => <span style={`--step: ${i}`}></span>)}
-          <div><Image src={luStill} alt="" width={64} height={70} fit="contain" radius="none" /></div>
-        </div>
       </DeferredDots>
     </div>
     <section
@@ -179,16 +173,6 @@ const primaryAction = getPrimaryAction(currentPath)
   </div>
 </div>
 
-<script>
-  document.addEventListener('astro:page-load', () => {
-    const wave = document.querySelector('.docs-site-footer__wave')
-    if (!wave) return
-    const observer = new IntersectionObserver(([entry]) => wave.toggleAttribute('data-walking', entry?.isIntersecting))
-    observer.observe(wave)
-    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true })
-  })
-</script>
-
 <style>
  .docs-site-footer {position:relative;isolation:isolate}
  .docs-site-footer :global([data-play-art]) {position:absolute;inset:0;pointer-events:none;height:100%;z-index:-1}
@@ -197,50 +181,4 @@ const primaryAction = getPrimaryAction(currentPath)
  .footer-tools {position:absolute;right:0;display:grid;z-index:2}
  .footer-tools :global(a),.footer-tools :global(button){display:grid;place-items:center;width:2.75rem;height:2.75rem;color:hsl(var(--ink-soft));border-radius:50%}
  .footer-tools :global(a:hover),.footer-tools :global(button[aria-pressed=true]){background:hsl(var(--brand-soft));color:hsl(var(--brand))}
-
-  .lu-walk { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(:root:not([data-ui-motion="reduce"])) .lu-walk {
-      display: block;
-      pointer-events: none;
-      position: absolute;
-      inset: auto 0 4px;
-    }
-    .lu-walk > div {
-      width: clamp(2.3rem, 4.7vw, 4rem);
-      position: absolute;
-      bottom: 0;
-      left: -5rem;
-      animation: walk 22s linear infinite;
-    }
-    .lu-walk :global(img) {
-      animation: bob .23s ease-in-out alternate infinite;
-      transform-origin: bottom;
-    }
-    .lu-walk span {
-      position: absolute;
-      left: calc((var(--step) + .5) * 100% / 30);
-      bottom: 0;
-      width: 5px;
-      height: 3px;
-      border-radius: 50%;
-      background: hsl(var(--brand));
-      opacity: 0;
-      animation: print-step 22s linear calc(1s + var(--step) * .33s) infinite;
-    }
-    .lu-walk span:nth-child(even) { bottom: 5px; }
-    .docs-site-footer__wave:not([data-walking]) .lu-walk :global(*) { animation-play-state: paused; }
-    @keyframes walk {
-      0% { left: -5rem; }
-      50%, 100% { left: calc(100% + 1rem); }
-    }
-    @keyframes bob {
-      from { transform: translateY(-.28rem) rotate(-6deg); }
-      to { transform: rotate(5deg); }
-    }
-    @keyframes print-step {
-      0%, 10%, 100% { opacity: 0; }
-      1% { opacity: .9; }
-    }
-  }
 </style>

@@ -145,8 +145,7 @@ offscreen and in hidden tabs, and preserves the still on loading errors.
 
 The `lu/manifest.json` export supplies atlas dimensions and frame timings for other
 renderers, including native projects. Keep meaningful progress and result text in
-your application. See the [Lu guide](https://lumen.santi020k.com/docs/lu) for Astro,
-React, accessibility, and asset integration.
+your application.
 
 ## Typography
 

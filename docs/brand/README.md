@@ -1,12 +1,11 @@
 # Brand assets
 
-[Documentation app](../../README.md) · [Brand guidelines](../../../../docs/brand-guidelines.md)
+[Brand guidelines](../brand-guidelines.md)
 
 ## Lu idle master
 
 `lu-idle-4x.png` is a 1280 × 1408 transparent master of Lu’s idle pose for marketing, slides, and
-print. It is four times the size of the animation frames in `@santi020k/lumen/lu`, and the site
-serves it at `/brand/lu-idle-4x.png`. Follow the Lu rules in the brand guidelines: keep the artwork,
+print. It is four times the size of the animation frames in `@santi020k/lumen/lu`. Keep the artwork,
 proportions, and palette intact, and never use Lu in place of the logo.
 
 Only the idle pose has a master. The thinking and celebration frames are still 320 × 352 cells in
@@ -30,7 +29,7 @@ Figma’s acceptable use policy forbids removing or altering metadata that marks
 Check the file with:
 
 ```bash
-c2patool apps/docs/public/brand/lu-idle-4x.png
+c2patool docs/brand/lu-idle-4x.png
 ```
 
 ## Rules for changes

@@ -2,7 +2,7 @@ import { expect, test as it, type Locator, test } from '@playwright/test'
 
 import { documentedComponentCount } from '../../apps/docs/src/data/site-metadata'
 
-const values = [String(documentedComponentCount), '4', '0']
+const values = [String(documentedComponentCount), '6', '10']
 
 const readVisibleValues = (statistics: Locator) =>
   statistics.evaluateAll(elements =>

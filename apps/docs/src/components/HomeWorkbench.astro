@@ -21,7 +21,15 @@ import {
   ToolActivity
 } from '@santi020k/lumen-astro'
 
+import { playgroundAppearances } from '../data/playground-appearances'
 import HomeFilm from './HomeFilm.astro'
+
+// Glass needs imagery behind it to read as glass, so the dashboard leaves it to the theme playground.
+const appearances = playgroundAppearances.filter(appearance => appearance.value !== 'glass')
+
+// Canvas, brand and accent: the swatch roles are canvas, surface, brand, accent and ink.
+const swatchesFor = (colors: readonly string[]): readonly string[] =>
+  [colors[0], colors[2], colors[3]].filter(color => color !== undefined)
 
 const revenue = [
   { x: 'Feb', y: 12000 },
@@ -61,9 +69,28 @@ const usedComponents = [
 ---
 
 <div class="home-workbench" data-home-workbench>
+  <div class="home-workbench__themes" id="themes" role="group" aria-label="Preview a theme" data-home-workbench-themes>
+    {appearances.map(appearance => (
+      <Button
+        class="home-workbench__theme"
+        variant="ghost"
+        size="sm"
+        aria-pressed={appearance.preset === 'default' ? 'true' : 'false'}
+        data-home-theme={appearance.preset}
+      >
+        {(['light', 'dark'] as const).map(mode => (
+          <span class:list={['home-workbench__swatches', `home-workbench__swatches--${mode}`]} aria-hidden="true">
+            {swatchesFor(appearance.colors[mode]).map(color => <span style={{ backgroundColor: color }} />)}
+          </span>
+        ))}
+        {appearance.label}
+      </Button>
+    ))}
+  </div>
+
   <section class="home-workbench__request" aria-labelledby="home-workbench-request">
     <div class="home-workbench__heading">
-      <h2 class="home-workbench__step" id="home-workbench-request">Ask your coding agent</h2>
+      <h3 class="home-workbench__step" id="home-workbench-request">Ask your coding agent</h3>
       <HomeFilm />
     </div>
     <Bubble class="home-workbench__prompt" from="user">
@@ -92,7 +119,7 @@ const usedComponents = [
       }
     </script>
     <header class="home-workbench__bar">
-      <h2 id="home-workbench-title">Atlas launch</h2>
+      <h3 id="home-workbench-title">Atlas launch</h3>
       <Badge variant="outline">Example data</Badge>
       <Segmented
         aria-label="Color scheme of the example"
@@ -127,7 +154,7 @@ const usedComponents = [
 
       <Card class="home-workbench__tasks" data-home-workbench-tasks>
         <div class="home-workbench__tasks-head">
-          <h3 id="home-workbench-tasks-title">Launch tasks</h3>
+          <h4 id="home-workbench-tasks-title">Launch tasks</h4>
           <span aria-live="polite" data-task-count>{doneCount} of {tasks.length} done</span>
         </div>
         <Progress
@@ -202,7 +229,7 @@ const usedComponents = [
   </section>
 
   <section class="home-workbench__activity" aria-labelledby="home-workbench-activity">
-    <h2 class="home-workbench__step" id="home-workbench-activity">Lumen guides the build</h2>
+    <h3 class="home-workbench__step" id="home-workbench-activity">Lumen guides the build</h3>
     <ToolActivity
       class="home-workbench__tool"
       label="lumen_get_components"
@@ -240,17 +267,37 @@ const usedComponents = [
   const withScheme = (theme: string | undefined, scheme: string): string =>
     `${(theme ?? 'lumen-light').replace(/-(?:dark|light)$/, '')}-${scheme}`
 
-  const bindScheme = (app: HTMLElement): void => {
+  const bindScheme = (app: HTMLElement, themes: readonly HTMLButtonElement[]): void => {
     const root = document.documentElement
     const choices = [...app.querySelectorAll<HTMLInputElement>('[data-home-workbench-scheme] input')]
+    // Until a visitor picks a theme here, the example wears the page's own preset.
+    let picked: string | undefined
+
+    const applyPreset = (): void => {
+      const preset = picked ?? root.dataset.lumenPreset
+
+      if (preset) app.dataset.lumenPreset = preset
+      else delete app.dataset.lumenPreset
+
+      const pressed = preset ?? 'default'
+
+      for (const theme of themes) theme.setAttribute('aria-pressed', String(theme.dataset.homeTheme === pressed))
+    }
 
     const apply = (scheme: string): void => {
       app.dataset.theme = withScheme(root.dataset.theme, scheme)
 
-      if (root.dataset.lumenPreset) app.dataset.lumenPreset = root.dataset.lumenPreset
-      else delete app.dataset.lumenPreset
+      applyPreset()
 
       for (const choice of choices) choice.checked = choice.value === scheme
+    }
+
+    for (const theme of themes) {
+      theme.addEventListener('click', () => {
+        picked = theme.dataset.homeTheme
+
+        applyPreset()
+      })
     }
 
     const contrastPage = (): void => {
@@ -326,7 +373,7 @@ const usedComponents = [
 
     workbench.dataset.ready = 'true'
 
-    bindScheme(app)
+    bindScheme(app, [...workbench.querySelectorAll<HTMLButtonElement>('[data-home-theme]')])
 
     bindTasks(tasks)
   }
@@ -346,11 +393,62 @@ const usedComponents = [
   .home-workbench {
     display: grid;
     grid-template-areas:
+      "request themes"
       "request app"
       "activity app";
     grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    gap: 1.25rem clamp(1.25rem, 2.5vw, 2rem);
+    grid-template-rows: auto auto 1fr;
+    gap: 1rem clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .home-workbench__themes {
+    display: flex;
+    grid-area: themes;
+    flex-wrap: wrap;
+    gap: .375rem;
+  }
+
+  .home-workbench__themes :global(.home-workbench__theme) {
+    gap: .45rem;
+    min-height: 2.25rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: 999px;
+    background: hsl(var(--surface) / .7);
+    padding-inline: .45rem .8rem;
+    color: hsl(var(--ink-soft));
+  }
+
+  .home-workbench__themes :global(.home-workbench__theme[aria-pressed="true"]) {
+    border-color: hsl(var(--ink));
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+  }
+
+  .home-workbench__swatches {
+    display: inline-flex;
+  }
+
+  .home-workbench__swatches > span {
+    width: .75rem;
+    height: .75rem;
+    border: 1px solid hsl(var(--ink) / .15);
+    border-radius: 50%;
+  }
+
+  .home-workbench__swatches > span + span {
+    margin-inline-start: -.3rem;
+  }
+
+  :global(:root[data-theme$="dark"]) .home-workbench__swatches--light,
+  :global(:root:not([data-theme$="dark"])) .home-workbench__swatches--dark {
+    display: none;
+  }
+
+  /* The theme buttons need the script, so they only appear once it can answer them. */
+  @media (scripting: none) {
+    .home-workbench__themes {
+      display: none;
+    }
   }
 
   .home-workbench__request {
@@ -475,8 +573,8 @@ const usedComponents = [
     padding: .6rem 1rem;
   }
 
-  .home-workbench__bar h2,
-  .home-workbench__tasks-head h3 {
+  .home-workbench__bar h3,
+  .home-workbench__tasks-head h4 {
     margin: 0;
     color: hsl(var(--ink));
     font-family: inherit;
@@ -608,8 +706,9 @@ const usedComponents = [
   @media (max-width: 1080px) {
     .home-workbench {
       grid-template-areas:
-        "request"
+        "themes"
         "app"
+        "request"
         "activity";
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
@@ -620,12 +719,26 @@ const usedComponents = [
       align-items: start;
     }
 
-    .home-workbench__activity > h2 {
+    .home-workbench__activity > h3 {
       grid-column: 1 / -1;
     }
   }
 
   @media (max-width: 720px) {
+    /* One swipeable row keeps the dashboard near the top on a phone. */
+    .home-workbench__themes {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      margin-inline: -1rem;
+      padding: .125rem 1rem;
+      scroll-padding-inline: 1rem;
+      scrollbar-width: none;
+    }
+
+    .home-workbench__themes :global(.home-workbench__theme) {
+      flex: none;
+    }
+
     .home-workbench__activity {
       grid-template-columns: minmax(0, 1fr);
     }

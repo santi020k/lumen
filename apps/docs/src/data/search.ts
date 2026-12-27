@@ -362,14 +362,6 @@ const recipeItems: DocsSearchItem[] = [
     type: 'Recipe'
   },
   {
-    category: 'Brand',
-    description: 'Meet Lu, Lumen’s lantern guide, and see where its idle, thinking, and celebration poses appear.',
-    href: '/docs/lu',
-    keywords: 'lu mascot pet animation sprite idle thinking celebration reduced motion',
-    title: 'Lu mascot',
-    type: 'Recipe'
-  },
-  {
     category: 'Figma',
     description:
       'Find the Lumen UI Library, Templates, and Playgrounds on Figma Community, and learn how design maps to code.',
