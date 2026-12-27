@@ -36,6 +36,13 @@ afterEach(() => {
 })
 
 describe('dot component sources', () => {
+  it.each(['DotScene', 'DotSequence'])('exposes project controls on %s', async name => {
+    const source = await read(`./components/${name}.astro`)
+    expect(source).toContain('JSON.stringify(config)')
+    expect(source).toContain("data-paused={paused ? '' : undefined}")
+    expect(source).toContain('data-position={position}')
+  })
+
   it.each([
     ['DotChart', 'chart'],
     ['DotBorder', 'effect'],

@@ -181,8 +181,8 @@
       "DotScramble": "38462b09bafe520aca0a441b3c78be3ea561b3bbe2b0580976155683def47b87",
       "DotTicker": "c979636156ff1f75944d7ff0a696468fc379689ee10bce59eb127127e604f1a9",
       "DotTypography": "566ab75bb44a351a0e1cc7f8c9961c1a975bb13d6d2358dd2d985657bce0f0a4",
-      "DotScene": "d1baec61a13bf79615cbc2bdf1235765ab98302474fe8cb0eb5f567e2f7313df",
-      "DotSequence": "2395b900dd470e22a69cc68b710e22cfed34b0e8e214e24efe27460cbe86b190",
+      "DotScene": "2122be77799144ee78310e7ad9eca0583aaef6c2ac38add3f0c4b05a4300cbc3",
+      "DotSequence": "a49b0c3077b9c9d4ccb89c15202efd0ca1baafbdd4deab57bfc54ee221d5855a",
       "DotGeometry": "e455f788c4d27a73c39752d798f3e710a481bdaf389b18d73c9f5184727a4c6c",
       "DotAudio": "500ae032f62544c46f4eac35cd662261206d97b466b2a83f4af55956214568bc",
       "DotPhysics": "0feb2e3d18745ea0920c3ce93db5a22752b5fb898ed13ae28532702ee6a087fb",
@@ -59854,7 +59854,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-scene.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nconst { class: classProp = '', className = '', config, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-scene'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-scene\"\n  data-ui-dots=\"effect\"\n  data-config={config}\n  aria-hidden=\"true\"\n  {...passthrough}\n></div>\n",
+      "astroSource": "---\nimport type { DotProjectInput } from '@santi020k/lumen-core/dot-studio'\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-scene.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nconst { class: classProp = '', className = '', config, paused, position, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-scene'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-scene\"\n  data-ui-dots=\"effect\"\n  data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n  data-paused={paused ? '' : undefined}\n  data-position={position}\n  aria-hidden=\"true\"\n  {...passthrough}\n></div>\n",
       "category": "Layout",
       "collections": [
         "Dots"
@@ -59928,11 +59928,21 @@
             {
               "name": "config",
               "optional": true,
-              "type": "string"
+              "type": "string | DotProjectInput"
+            },
+            {
+              "name": "paused",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "position",
+              "optional": true,
+              "type": "number"
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-scene.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nconst { class: classProp = '', className = '', config, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-scene'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-scene\"\n  data-ui-dots=\"effect\"\n  data-config={config}\n  aria-hidden=\"true\"\n  {...passthrough}\n></div>\n",
+          "source": "---\nimport type { DotProjectInput } from '@santi020k/lumen-core/dot-studio'\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-scene.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nconst { class: classProp = '', className = '', config, paused, position, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-scene'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-scene\"\n  data-ui-dots=\"effect\"\n  data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n  data-paused={paused ? '' : undefined}\n  data-position={position}\n  aria-hidden=\"true\"\n  {...passthrough}\n></div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -59940,6 +59950,8 @@
             "aria-hidden",
             "config",
             "data-slot",
+            "paused",
+            "position",
             "class, className",
             "...native attributes"
           ],
@@ -59955,7 +59967,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenDotSceneElementConfig = {\n  baseClassName: 'ui-dot-scene',\n  defaults: { 'data-slot': 'dot-scene', 'aria-hidden': 'true' },\n  observedAttributes: ['config'],\n\n  tagName: 'lumen-dot-scene'\n} as const satisfies LumenElementConfig",
+          "source": "lumenDotSceneElementConfig = {\n  baseClassName: 'ui-dot-scene',\n  defaults: { 'data-slot': 'dot-scene', 'aria-hidden': 'true' },\n  observedAttributes: ['config', 'paused', 'position'],\n\n  tagName: 'lumen-dot-scene'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-dot-scene"
         },
@@ -59973,12 +59985,34 @@
             {
               "name": "config",
               "optional": true,
-              "type": "string"
+              "type": "string | DotProjectInput"
+            },
+            {
+              "name": "paused",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "position",
+              "optional": true,
+              "type": "number"
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotSceneProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotScene = ({ className, config, ...props }: DotSceneProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-scene', className)}\n      data-slot=\"dot-scene\"\n      data-config={config}\n    />\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "source": "export interface DotSceneProps extends ComponentPropsWithoutRef<'div'> {\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nexport const DotScene = ({ className, config, paused, position, ...props }: DotSceneProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-paused={paused ? '' : undefined}\n      data-position={position}\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-scene', className)}\n      data-slot=\"dot-scene\"\n      data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n    />\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "types": {
+            "DotComposition": "interface DotComposition extends DotParameters { pattern: (typeof dotArtPatterns)[number]; shape: (typeof dotBrushes)[number]; gesture: (typeof dotGestures)[number]; colors: string[]; text: string; font: string; weight: number; spacing: number; align: 'left' | 'center' | 'right'; cells: string; pixels: string; imageStyle?: 'photo' | 'afterglow'; exposure?: number; contrast?: number; saturation?: number; cutoff?: number; tint?: number; brilliance?: number; bloom?: number; bloomTint?: number; backdrop?: number; dispersion?: number; flowDirection?: number; flow?: number; levels: number[]; seconds: number; keyframes: DotKeyframe[]; effect: 'morph' | 'fade' | 'zoom' | 'wipe'; ease: 'smooth' | 'linear' | 'spring' | 'out'; direction: 'left' | 'right' | 'center' | 'random'; scatter: number; stagger: number; duration: number; }",
+            "DotCompositionInput": "type DotCompositionInput = Partial<DotComposition>;",
+            "DotKeyframe": "interface DotKeyframe { at: number; property: DotProperty; value: number; }",
+            "DotParameters": "type DotParameters = Record<DotProperty, number>;",
+            "DotProject": "interface DotProject { scenes: DotComposition[]; layers: DotComposition[]; playback: (typeof dotPlayback)[number]; }",
+            "DotProjectInput": "type DotProjectInput = DotCompositionInput & { scenes?: readonly DotCompositionInput[]; layers?: readonly DotCompositionInput[]; playback?: DotProject['playback']; };",
+            "dotArtPatterns": "const dotArtPatterns = ['spectrum', 'knot', 'orbit', 'wave', 'ribbon', 'sphere', 'torus', 'galaxy', 'helix', 'terrain', 'heart', 'globe', 'aurora', 'black-hole', 'network', 'liquid', 'starfield', 'fingerprint', 'fireflies', 'rain', 'magnet', 'breathing', 'fireworks', 'audio', 'text', 'image', 'icon', 'svg', 'draw', 'signature', 'dashboard', 'code', 'phone', 'palette', 'book', 'layers'] as const",
+            "dotBrushes": "const dotBrushes = ['circle', 'square', 'diamond', 'star', 'cross', 'ring'] as const",
+            "dotGestures": "const dotGestures = ['ripple', 'magnet', 'repel', 'explode', 'swirl', 'attract', 'none'] as const",
+            "dotPlayback": "const dotPlayback = ['loop', 'reverse', 'ping-pong', 'once'] as const"
+          }
         }
       },
       "frameworks": {
@@ -60045,7 +60079,17 @@
         {
           "name": "config",
           "optional": true,
-          "type": "string"
+          "type": "string | DotProjectInput"
+        },
+        {
+          "name": "paused",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "optional": true,
+          "type": "number"
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
@@ -60054,9 +60098,9 @@
       "dioxus": {
         "available": true,
         "crate": "lumen-dioxus",
-        "description": "Combines multiple particle layers on one responsive canvas. Supply a scenes array and up to three background layers in config.",
+        "description": "Combines multiple particle layers on one responsive canvas. Supply a scenes array and up to three background layers in config. Set `paused` to freeze playback.",
         "docsUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotscene",
-        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScene { }\n    }\n}",
+        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScene { paused: true }\n    }\n}",
         "group": "motion",
         "importStatement": "use lumen_dioxus::prelude::*;",
         "install": "cargo add lumen-dioxus",
@@ -60090,7 +60134,7 @@
           "values": "HTML attributes"
         }
       ],
-      "astroSource": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-sequence.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nconst { class: classProp = '', className = '', config, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-sequence'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-sequence\"\n  data-ui-dots=\"effect\"\n  data-config={config}\n  aria-hidden=\"true\"\n  {...passthrough}\n></div>\n",
+      "astroSource": "---\nimport type { DotProjectInput } from '@santi020k/lumen-core/dot-studio'\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-sequence.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nconst { class: classProp = '', className = '', config, paused, position, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-sequence'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-sequence\"\n  data-ui-dots=\"effect\"\n  data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n  data-paused={paused ? '' : undefined}\n  data-position={position}\n  aria-hidden=\"true\"\n  {...passthrough}\n></div>\n",
       "category": "Layout",
       "collections": [
         "Dots"
@@ -60164,11 +60208,21 @@
             {
               "name": "config",
               "optional": true,
-              "type": "string"
+              "type": "string | DotProjectInput"
+            },
+            {
+              "name": "paused",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "position",
+              "optional": true,
+              "type": "number"
             }
           ],
           "propsExtends": "HTMLAttributes<'div'>",
-          "source": "---\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-sequence.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nconst { class: classProp = '', className = '', config, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-sequence'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-sequence\"\n  data-ui-dots=\"effect\"\n  data-config={config}\n  aria-hidden=\"true\"\n  {...passthrough}\n></div>\n",
+          "source": "---\nimport type { DotProjectInput } from '@santi020k/lumen-core/dot-studio'\nimport type { HTMLAttributes } from 'astro/types'\n\nimport '../styles/foundation.css'\nimport '../styles/components/dot-sequence.css'\n\nimport { resolveLumenAstroProps } from '@santi020k/lumen-core'\n\ninterface Props extends HTMLAttributes<'div'> {\n  class?: string | null\n  className?: string\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nconst { class: classProp = '', className = '', config, paused, position, ...rest } = Astro.props\nconst { classList, passthrough } = resolveLumenAstroProps(rest, ['ui-dot-sequence'], classProp, className)\n---\n\n<div\n  class:list={classList}\n  data-slot=\"dot-sequence\"\n  data-ui-dots=\"effect\"\n  data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n  data-paused={paused ? '' : undefined}\n  data-position={position}\n  aria-hidden=\"true\"\n  {...passthrough}\n></div>\n",
           "styleImport": "import '@santi020k/lumen-astro/styles.css'"
         },
         "elements": {
@@ -60176,6 +60230,8 @@
             "aria-hidden",
             "config",
             "data-slot",
+            "paused",
+            "position",
             "class, className",
             "...native attributes"
           ],
@@ -60191,7 +60247,7 @@
           "props": [],
           "propsExtends": "HTMLElement attributes",
           "registration": "defineLumenElements()",
-          "source": "lumenDotSequenceElementConfig = {\n  baseClassName: 'ui-dot-sequence',\n  defaults: { 'data-slot': 'dot-sequence', 'aria-hidden': 'true' },\n  observedAttributes: ['config'],\n\n  tagName: 'lumen-dot-sequence'\n} as const satisfies LumenElementConfig",
+          "source": "lumenDotSequenceElementConfig = {\n  baseClassName: 'ui-dot-sequence',\n  defaults: { 'data-slot': 'dot-sequence', 'aria-hidden': 'true' },\n  observedAttributes: ['config', 'paused', 'position'],\n\n  tagName: 'lumen-dot-sequence'\n} as const satisfies LumenElementConfig",
           "styleImport": "import '@santi020k/lumen-elements/styles.css'",
           "tagName": "lumen-dot-sequence"
         },
@@ -60209,12 +60265,34 @@
             {
               "name": "config",
               "optional": true,
-              "type": "string"
+              "type": "string | DotProjectInput"
+            },
+            {
+              "name": "paused",
+              "optional": true,
+              "type": "boolean"
+            },
+            {
+              "name": "position",
+              "optional": true,
+              "type": "number"
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotSequenceProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotSequence = ({ className, config, ...props }: DotSequenceProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-sequence', className)}\n      data-slot=\"dot-sequence\"\n      data-config={config}\n    />\n  )\n}",
-          "styleImport": "import '@santi020k/lumen-react/styles.css'"
+          "source": "export interface DotSequenceProps extends ComponentPropsWithoutRef<'div'> {\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nexport const DotSequence = ({ className, config, paused, position, ...props }: DotSequenceProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-paused={paused ? '' : undefined}\n      data-position={position}\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-sequence', className)}\n      data-slot=\"dot-sequence\"\n      data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n    />\n  )\n}",
+          "styleImport": "import '@santi020k/lumen-react/styles.css'",
+          "types": {
+            "DotComposition": "interface DotComposition extends DotParameters { pattern: (typeof dotArtPatterns)[number]; shape: (typeof dotBrushes)[number]; gesture: (typeof dotGestures)[number]; colors: string[]; text: string; font: string; weight: number; spacing: number; align: 'left' | 'center' | 'right'; cells: string; pixels: string; imageStyle?: 'photo' | 'afterglow'; exposure?: number; contrast?: number; saturation?: number; cutoff?: number; tint?: number; brilliance?: number; bloom?: number; bloomTint?: number; backdrop?: number; dispersion?: number; flowDirection?: number; flow?: number; levels: number[]; seconds: number; keyframes: DotKeyframe[]; effect: 'morph' | 'fade' | 'zoom' | 'wipe'; ease: 'smooth' | 'linear' | 'spring' | 'out'; direction: 'left' | 'right' | 'center' | 'random'; scatter: number; stagger: number; duration: number; }",
+            "DotCompositionInput": "type DotCompositionInput = Partial<DotComposition>;",
+            "DotKeyframe": "interface DotKeyframe { at: number; property: DotProperty; value: number; }",
+            "DotParameters": "type DotParameters = Record<DotProperty, number>;",
+            "DotProject": "interface DotProject { scenes: DotComposition[]; layers: DotComposition[]; playback: (typeof dotPlayback)[number]; }",
+            "DotProjectInput": "type DotProjectInput = DotCompositionInput & { scenes?: readonly DotCompositionInput[]; layers?: readonly DotCompositionInput[]; playback?: DotProject['playback']; };",
+            "dotArtPatterns": "const dotArtPatterns = ['spectrum', 'knot', 'orbit', 'wave', 'ribbon', 'sphere', 'torus', 'galaxy', 'helix', 'terrain', 'heart', 'globe', 'aurora', 'black-hole', 'network', 'liquid', 'starfield', 'fingerprint', 'fireflies', 'rain', 'magnet', 'breathing', 'fireworks', 'audio', 'text', 'image', 'icon', 'svg', 'draw', 'signature', 'dashboard', 'code', 'phone', 'palette', 'book', 'layers'] as const",
+            "dotBrushes": "const dotBrushes = ['circle', 'square', 'diamond', 'star', 'cross', 'ring'] as const",
+            "dotGestures": "const dotGestures = ['ripple', 'magnet', 'repel', 'explode', 'swirl', 'attract', 'none'] as const",
+            "dotPlayback": "const dotPlayback = ['loop', 'reverse', 'ping-pong', 'once'] as const"
+          }
         }
       },
       "frameworks": {
@@ -60284,7 +60362,17 @@
         {
           "name": "config",
           "optional": true,
-          "type": "string"
+          "type": "string | DotProjectInput"
+        },
+        {
+          "name": "paused",
+          "optional": true,
+          "type": "boolean"
+        },
+        {
+          "name": "position",
+          "optional": true,
+          "type": "number"
         }
       ],
       "propsExtends": "HTMLAttributes<'div'>",
@@ -60293,9 +60381,9 @@
       "dioxus": {
         "available": true,
         "crate": "lumen-dioxus",
-        "description": "Moves particles between a sequence of shapes, words and images. Use scenes with playback set to loop, once, reverse or ping-pong.",
+        "description": "Moves particles between a sequence of shapes, words and images. Use scenes with playback set to loop, once, reverse or ping-pong. Set `position` from 0 to 1 to seek all scenes and layers together.",
         "docsUrl": "https://github.com/santi020k/lumen/blob/main/packages/dioxus/docs/components/motion.md#dotsequence",
-        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSequence { }\n    }\n}",
+        "example": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSequence { position: 0.5 }\n    }\n}",
         "group": "motion",
         "importStatement": "use lumen_dioxus::prelude::*;",
         "install": "cargo add lumen-dioxus",
@@ -101459,7 +101547,7 @@
     }
   },
   "meta": {
-    "catalogHash": "29e9e014fd30c5920cbfb902a6b1b720b93a8fb7bc9762f61448ba5deddce07e",
+    "catalogHash": "0c4114684594f47ba8263cd8602d0e92afe941e35332d99f6cf7a65563ebee60",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [

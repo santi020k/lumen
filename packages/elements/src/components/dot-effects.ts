@@ -98,33 +98,37 @@ export class LumenDotScrollElement extends LumenDotElement {
 export const lumenDotSceneElementConfig = {
   baseClassName: 'ui-dot-scene',
   defaults: { 'data-slot': 'dot-scene', 'aria-hidden': 'true' },
-  observedAttributes: ['config'],
+  observedAttributes: ['config', 'paused', 'position'],
 
   tagName: 'lumen-dot-scene'
 } as const satisfies LumenElementConfig
 
-export class LumenDotSceneElement extends LumenDotElement {
-  static override config = lumenDotSceneElementConfig
+abstract class DotProjectElement extends LumenDotElement {
   protected readonly binder = 'bindLumenDotEffect'
   protected override render(): void {
     setDotData(this, 'config', this.getAttribute('config') ?? undefined)
   }
+
+  override attributeChangedCallback(name?: string): void {
+    super.attributeChangedCallback()
+    if (name === 'paused' || name === 'position') setDotData(this, name, this.getAttribute(name) ?? undefined)
+  }
+}
+
+export class LumenDotSceneElement extends DotProjectElement {
+  static override config = lumenDotSceneElementConfig
 }
 
 export const lumenDotSequenceElementConfig = {
   baseClassName: 'ui-dot-sequence',
   defaults: { 'data-slot': 'dot-sequence', 'aria-hidden': 'true' },
-  observedAttributes: ['config'],
+  observedAttributes: ['config', 'paused', 'position'],
 
   tagName: 'lumen-dot-sequence'
 } as const satisfies LumenElementConfig
 
-export class LumenDotSequenceElement extends LumenDotElement {
+export class LumenDotSequenceElement extends DotProjectElement {
   static override config = lumenDotSequenceElementConfig
-  protected readonly binder = 'bindLumenDotEffect'
-  protected override render(): void {
-    setDotData(this, 'config', this.getAttribute('config') ?? undefined)
-  }
 }
 
 export const lumenDotGeometryElementConfig = {

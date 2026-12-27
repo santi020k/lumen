@@ -1022,7 +1022,11 @@ Import `readDotProject`, `dotFrameAt`, `createDotRenderer` and `bindDotCompositi
 `@santi020k/lumen-core/dot-studio`. Pass a project through `readDotProject` to bound its scene
 and layer counts, timings, colors, shape, media samples and keyframes. Call
 `createDotRenderer(project)(canvas, seconds)` to render an individual frame in a browser.
+Use `DotProjectInput` for a partial scene or a project with scenes, layers and playback settings.
 The component adapters handle visibility, reduced motion, pointer interaction and cleanup.
+On a bound element, `data-paused` freezes playback and `data-position` seeks the whole project
+from 0 to 1. Removing the position resumes from that point unless playback is paused.
+
 For image scenes, pass the RGBA bytes of a square canvas to `sampleDotImage` from the same entry.
 Set both canvas dimensions to `dotImageSide` (1024) before drawing the image. The sampler follows
 individual points of light in dotted artwork and uses staggered rows for continuous tones.

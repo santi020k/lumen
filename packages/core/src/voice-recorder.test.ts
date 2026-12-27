@@ -723,6 +723,20 @@ describe('bindLumenVoiceRecorder', () => {
     expect(mounted.changes.at(-1)?.file).toBeNull()
   })
 
+  it('keeps the recording through the reset microtask checkpoint', async () => {
+    const mounted = mount()
+    await recordClip(mounted)
+
+    mounted.root.closest('form')?.reset()
+    await Promise.resolve()
+    expect(mounted.root.dataset.state).toBe('review')
+
+    mounted.cleanup()
+    const changes = mounted.changes.length
+    await flush()
+    expect(mounted.changes).toHaveLength(changes)
+  })
+
   it('restores the host on destroy and binds once', async () => {
     const mounted = mount()
 

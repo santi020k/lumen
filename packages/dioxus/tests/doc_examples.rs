@@ -4349,7 +4349,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                DotScene { }
+                DotScene { paused: true }
             }
         }
 
@@ -4368,7 +4368,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                DotSequence { }
+                DotSequence { position: 0.5 }
             }
         }
 

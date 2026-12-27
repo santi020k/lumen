@@ -274,11 +274,14 @@ retain their own gestures.
 ### Dot Studio and particle animations
 
 `DotScene` draws one composition with up to three optional background layers. `DotSequence` moves
-the same particles between up to six scenes. The `config` string is JSON. Choose `loop`, `once`,
+the same particles between up to six scenes. Astro and React accept a project object or JSON string as `config`.
+Use JSON in Web Components and Dioxus. Choose `loop`, `once`,
 `reverse` or `ping-pong` for playback. Times are in seconds and key positions range from 0 to 1.
 
 ```tsx
-const config = JSON.stringify({
+import type { DotProjectInput } from '@santi020k/lumen-core/dot-studio'
+
+const config = {
   scenes: [
     { pattern: 'text', text: 'Lumen', seconds: 3, colors: ['#957fff', '#46ebdf'] },
     {
@@ -290,9 +293,15 @@ const config = JSON.stringify({
     }
   ],
   playback: 'ping-pong'
-})
-;<DotSequence config={config} />
+} satisfies DotProjectInput
+
+;<DotSequence config={config} position={0.5} />
 ```
+
+Set `paused` to freeze playback. For a timeline, connect a Lumen `Slider` to `position` and divide
+its percentage by 100. The example holds the start of the second scene, three seconds into a
+six-second project. Layers follow the same timeline. Remove `position` to resume from that frame
+unless paused. Reduced motion keeps automatic playback still and allows manual seeking.
 
 `DotGeometry` projects a torus, sphere, helix, terrain or galaxy. `DotAudio` takes an array of
 normalized `levels` and a duration in `seconds`. It does not request microphone access.
