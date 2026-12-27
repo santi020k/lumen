@@ -113,6 +113,7 @@ const setup = (canvas: HTMLCanvasElement, seeds: Seed[], density: () => number) 
   const time = uniform('t')
   const opacity = uniform('light')
   const direction = uniform('writing')
+  const portrait = uniform('hasPortrait')
   gl.uniform1f(uniform('count'), seeds.length)
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE)
@@ -143,7 +144,8 @@ const setup = (canvas: HTMLCanvasElement, seeds: Seed[], density: () => number) 
     last: TrackSet,
     t: number,
     light: number,
-    writing: boolean
+    writing: boolean,
+    hasPortrait = false
   ) => {
     if (gl.isContextLost()) return false
     resize(frame)
@@ -155,6 +157,7 @@ const setup = (canvas: HTMLCanvasElement, seeds: Seed[], density: () => number) 
     gl.uniform1f(time, t)
     gl.uniform1f(opacity, light)
     gl.uniform1i(direction, writing ? 1 : 0)
+    gl.uniform1i(portrait, hasPortrait ? 1 : 0)
     gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.POINTS, 0, seeds.length)
     return true

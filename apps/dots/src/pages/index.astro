@@ -1,17 +1,16 @@
 ---
-import { ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
-import ArtGrid from '../components/ArtGrid.astro'
+import { Button, ButtonLink, DotScene, Icon, Link } from '@santi020k/lumen-astro'
 import Overture from '../components/Overture.astro'
 import Playground from '../components/Playground.astro'
 import Showcase from '../components/Showcase.astro'
-import { galleryPresets, openArt, studies } from '../data/art'
+import SoundStudy from '../components/SoundStudy.astro'
+import { galleryPresets, studies } from '../data/art'
 import SiteLayout from '../layouts/SiteLayout.astro'
+import { composition, forms } from '../lib/composition'
 import { dotsCatalog } from '../lib/dots-catalog'
 
 const artwork = [...galleryPresets, ...studies]
-const picks = ['Northern Lights', 'Neural Core', 'Deep Space', 'Ocean waves', 'Digital Garden'].flatMap(
-  name => artwork.find(item => item.name === name) ?? []
-)
+const project = composition('', 0, 0)
 const resources = [
   { name: 'Recipes', href: '/docs/recipes', note: 'Make a magnetic logo or a looping animation, step by step.' },
   { name: 'Web library', href: '/docs/web', note: 'Add a scene to any site with one function and no dependencies.' },
@@ -21,35 +20,44 @@ const resources = [
     note: `Try ${dotsCatalog.length} live examples and find the code for your framework.`
   }
 ]
-const wave = {
-  pattern: 'wave' as const,
-  colors: ['#0c0907', '#551a09'],
-  density: 1600,
-  size: 2.25,
-  speed: 0.6,
-  amplitude: 1.3,
-  gesture: 'ripple' as const
-}
 ---
 <SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Shape a ribbon of light or turn a photo into 20,000 interactive dots. Try a live wordmark, remix an artwork, or export stills, video and code from Dot Studio.">
   <div class="journey" data-journey>
-  <canvas class="particle-path" data-flight-gpu hidden aria-hidden="true"></canvas>
-  <canvas class="particle-path" data-particle-path aria-hidden="true"></canvas>
-  <Overture />
-  <Showcase />
-  <div class="collection">
-    <Playground />
-    <div class="shell">
-    <section data-dot-stop class="picks" aria-labelledby="picks">
-      <div class="section-title">
-        <div>
-          <span class="kicker">Featured presets</span>
-          <h2 id="picks">Find your <em>starting point.</em></h2>
+    <canvas class="particle-path" data-flight-gpu hidden aria-hidden="true"></canvas>
+    <canvas class="particle-path" data-particle-path aria-hidden="true"></canvas>
+    <Overture />
+    <Showcase />
+    <div class="collection">
+      <Playground />
+      <SoundStudy />
+      <section id="picks" data-dot-stop class="chapter shapes" aria-labelledby="shape-title">
+        <div class="intro">
+          <span class="chapter-label"><span>05</span> Playground</span>
+          <h2 id="shape-title">Give it <em>shape.</em></h2>
+          <p>Choose a form for the backdrop of your lettering.</p>
         </div>
-        <Link href="/explore" variant="inherit">Explore all {artwork.length} presets <Icon name="arrow-right" decorative /></Link>
-      </div>
-      <ArtGrid items={picks} featured />
-    </section>
+        <DotScene config={project.shape} data-form class="form-scene" />
+        <div class="forms" role="group" aria-label="Choose a background">
+          {forms.map(({ name }, index) => (
+            <Button variant="ghost" data-shape-index={index} aria-pressed={index === 0}>{name}</Button>
+          ))}
+        </div>
+        <Link href="/explore" variant="inherit" class="more">Explore all {artwork.length} presets <Icon name="arrow-right" decorative /></Link>
+      </section>
+      <section data-dot-stop class="chapter closing" id="create" aria-labelledby="project-title">
+        <div class="intro">
+          <span class="chapter-label"><span>06</span> Your composition</span>
+          <h2 id="project-title">Make it <em>yours.</em></h2>
+        </div>
+        <DotScene config={project.config} data-finale class="project-scene" />
+        <div class="invitation">
+          <p>Keep editing both layers in Dot Studio, or export your artwork as an image or video.</p>
+          <ButtonLink href={project.href} data-open-project>Open your creation <Icon name="arrow-up-right" decorative /></ButtonLink>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="shell">
     <section aria-label="Learn Lumen Dots" class="resources">
       {resources.map(({ name, href, note }) => (
         <Link variant="inherit" href={href}>
@@ -58,18 +66,6 @@ const wave = {
         </Link>
       ))}
     </section>
-    </div>
-  </div>
-  <section data-dot-stop class="closing" aria-labelledby="create">
-    <div class="shell">
-      <div class="invitation">
-        <h2 id="create">Make it <em>yours.</em></h2>
-        <p>Export a PNG, SVG, GIF, or video. To keep your art interactive, save it as HTML or copy the code.</p>
-        <ButtonLink href={openArt(wave)}>Remix this wave <Icon name="arrow-up-right" decorative /></ButtonLink>
-      </div>
-      <DotScene config={JSON.stringify(wave)} class="ripple" />
-    </div>
-  </section>
   </div>
 </SiteLayout>
 
@@ -91,15 +87,15 @@ const wave = {
   @media (scripting:enabled) and (prefers-reduced-motion:no-preference) {
     :global(html:not([data-ui-motion="reduce"]):has([data-journey])) {scroll-behavior:smooth}
     :global(html:not([data-ui-motion="reduce"])) .journey :global(.showcase::after) {
-      content:"";display:block;height:clamp(10rem,34svh,23rem)
+      content:"";display:block;height:clamp(2rem,8svh,6rem)
     }
   }
   .journey[data-flight] :global(.field) {isolation:auto}
   .journey[data-flight] :global(.ui-image-comparison__caption){z-index:4}
-  .journey[data-flight] :global(.title,.copy,.reel,.intro,.settings) {position:relative;z-index:3}
+  .journey[data-flight] :global(.title,.copy,.reel,.intro,.settings,.controls,.forms,.more,.invitation) {position:relative;z-index:3}
   .journey[data-flight] :global(.title,.intro,.copy p) {text-shadow:0 1px 3px #090909,0 1px 12px #090909}
   .journey[data-flight] :global(.title em) {text-shadow:none}
-  .journey[data-flight] :global(.intro::before,.title::before,.copy::before){
+  .journey[data-flight] :global(.intro::before,.title::before,.copy::before,.more::before,.controls::before){
     content:"";
     position:absolute;
     inset:-22% -12%;
@@ -109,17 +105,17 @@ const wave = {
   }
   .journey[data-flight] :global(.intro::before){inset-inline:50%;width:min(50rem,120%);transform:translateX(-50%)}
   .journey[data-flight] :global(.caption:not(:focus-within)){opacity:var(--caption-light,1)}
-  .collection :global(h2), .closing h2 {
+  .collection :global(h2) {
     font-size:clamp(2.9rem,5.1vw,5.2rem);
     font-weight:550;
     line-height:1;
     letter-spacing:-.058em;word-spacing:.025em;
   }
-  .collection :global(em), .closing em {
+  .collection :global(em) {
     font:italic 400 1.09em/.94 "Times New Roman", Times, serif;
     letter-spacing:-.06em;
   }
-  .collection :global(p), .closing p {
+  .collection :global(p) {
     font-size:clamp(1.08rem,1.4vw,1.32rem);
     line-height:1.5;
     font-weight:400;
@@ -127,12 +123,32 @@ const wave = {
     color:hsl(var(--ink-soft));
     text-wrap:pretty;
   }
-  .picks {padding-block:clamp(3.6rem,6vw,6rem)}
-  .section-title .kicker {display:block;margin-bottom:1.15rem}
-  .section-title {align-items:end;margin-bottom:clamp(1.65rem,3vw,3.2rem)}
-  .section-title :global(a) {gap:.6rem;text-decoration:none;letter-spacing:-.02em;font-weight:550;min-height:3rem}
-  .section-title :global(a:hover) {text-decoration:underline;text-underline-offset:.24em}
-  .resources {padding:0 0 clamp(4rem,7vw,7.5rem)}
+  .journey[data-flight] :global(.more,.controls) {text-shadow:0 1px 5px #080809,0 0 7px #080809}
+  .collection {
+    --ink:0 0% 100%;--ink-soft:0 0% 80%;--brand:13 100% 69%;
+    background:var(--night);color:white;
+  }
+  .chapter {display:grid;justify-items:center;text-align:center;align-content:center;overflow:clip;min-height:100svh;padding:6rem 0 5rem}
+  .chapter-label {display:flex;align-items:center;justify-content:center;gap:.8rem;text-transform:uppercase;font:500 .74rem/1.4 var(--mono);letter-spacing:.095em;margin-bottom:1.55rem}
+  .chapter-label span {color:var(--coral);display:flex;align-items:center;gap:.8rem}
+  .chapter-label span::after {content:"";width:2.5rem;height:1px;background:#ffffff59}
+  .intro,.invitation {width:min(92%,40rem)}
+  .intro p {margin:1.3rem auto 0;text-wrap:balance}
+  .shapes em {color:#c4a8ff}
+  .shapes {background:radial-gradient(ellipse at center,#211337 0%,transparent 65%)}
+  .shapes :global(.form-scene) {--ui-dot-height:clamp(19rem,54svh,38rem);width:min(100%,70rem)}
+  .forms {display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;max-width:96%}
+  .forms :global(button) {border-radius:2rem;min-height:2.85rem;border:1px solid #ffffff38;color:white;background:var(--night);padding-inline:clamp(.65rem,2vw,1.45rem)}
+  .forms :global(button:hover) {border-color:#c4a8ff}
+  .forms :global(button[aria-pressed=true]) {background:#c4a8ff;color:var(--night)}
+  .shapes :global(.more) {display:inline-flex;gap:.6rem;align-items:center;min-height:3rem;margin-top:.9rem;color:#ded6e9;text-underline-offset:.25rem}
+  .closing {background:radial-gradient(ellipse at 50% 60%,#28120e,transparent 62%)}
+  .closing em {color:#ff9b76}
+  .closing :global(.project-scene) {width:100%;--ui-dot-height:clamp(19rem,56svh,46rem)}
+  .invitation p {max-width:36ch;margin:0 auto 1.6rem;text-wrap:balance}
+  .invitation :global(a) {border-radius:2rem;background:var(--coral);color:var(--night);border:0;min-height:3.5rem;padding-inline:1.6rem;gap:.75rem}
+  .invitation :global(a:hover) {background:#ffab87}
+  .resources {padding-block:clamp(3rem,6vw,6rem)}
   .resources :global(a) {
     display:grid;
     grid-template-columns:1fr 1.4fr 2rem;
@@ -145,20 +161,11 @@ const wave = {
   .resources h2 {display:flex;align-items:center;justify-content:space-between;font-size:clamp(1.4rem,2vw,2rem);font-weight:560;letter-spacing:-.045em}
   .resources :global(a:hover){color:hsl(var(--brand))}
   .resources p {font-size:1.09rem}
-  .closing {background:var(--coral);color:var(--night);overflow:clip}
-  .closing .shell {position:relative}
-  .invitation {position:relative;z-index:1;max-width:50%;padding-block:clamp(4.5rem,7vw,7rem)}
-  .closing p {color:var(--night);margin-block:1.35rem 2rem;max-width:22em}
-  .closing :global(a) {background:var(--night);color:white;border:0;border-radius:3rem;padding-inline:1.6rem;min-height:3.5rem;gap:.75rem}
-  .closing :global(a:hover) {background:white;color:var(--night)}
-  .closing :global(.ripple) {position:absolute;inset:-5% -8% -5% 49%;--ui-dot-height:110%}
   @media(max-width:48rem) {
     .resources :global(a){grid-template-columns:1fr auto;gap:.5rem}
     .resources p {grid-area:2/1;max-width:30em;font-size:1rem}
-    .section-title h2 em{display:block}
-    .section-title {display:block}
-    .section-title :global(a) {margin-top:.5rem}
-    .invitation {max-width:none;padding:3.75rem 0 0}
-    .closing :global(.ripple) {position:relative;inset:auto;width:120%;margin-inline:-10%;--ui-dot-height:57vw}
+    .chapter {padding-block:5rem}
+    .forms :global(button){font-size:.88rem;padding-inline:clamp(.34rem,2vw,.65rem)}
+    .collection :global(h2){font-size:clamp(2.3rem,11vw,4rem)}
   }
 </style>

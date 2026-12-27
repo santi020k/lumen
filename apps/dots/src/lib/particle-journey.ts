@@ -154,55 +154,10 @@ const titleCloud = (heading: HTMLElement) => {
   return { prepare, draw, stale, warm }
 }
 
-const trail = () => {
-  const random = createDotRandom(4703)
-  return Array.from({ length: 3600 }, () => ({
-    position: random(),
-    distance: random() - 0.5,
-    radius: 0.54 + random() ** 4 * 1.88,
-    phase: random() * circle
-  }))
-}
-
-// A curling stream spans adjacent canvases. Its position depends only on the
-// scroll offset so reversing direction retraces the same strands.
-const drawStream = (
-  ctx: CanvasRenderingContext2D,
-  dots: ReturnType<typeof trail>,
-  frame: DotScrollFrame,
-  edge: number,
-  direction: number,
-  energy: number
-) => {
-  const { width, height, progress } = frame
-  const t = edge / height
-  const weight = energy * rampDot(-0.06, 0.36, t) * (1 - rampDot(0.68, 1, t))
-  if (!weight) return false
-  const phase = progress * 4.8
-  const count = width < 700 ? 1300 : dots.length
-  for (let i = 0; i < count; i++) {
-    const dot = dots[i]
-    if (!dot) continue
-    const v = dot.position
-    const twist = v * 7.8 + phase
-    const spread = dot.distance * (0.14 + 0.12 * Math.sin(twist + v * 3))
-    const x = width * (direction === 1 ? v : 1 - v)
-    const y = edge + height * (0.14 * Math.sin(twist + spread * 4) + spread + 0.015 * Math.cos(dot.phase + phase))
-    if (y < 0 || y > height) continue
-    ctx.globalAlpha = weight * (0.86 - 0.98 * Math.abs(dot.distance))
-    ctx.fillStyle = sparks[Math.floor(v * sparks.length)] ?? '#ff7644'
-    ctx.beginPath()
-    ctx.arc(x, y, dot.radius, 0, circle)
-    ctx.fill()
-  }
-  return true
-}
-
 export const bindParticleJourney = (root: HTMLElement) => {
   const canvas = root.querySelector<HTMLCanvasElement>('[data-particle-path]')
   const ctx = canvas?.getContext('2d')
   if (!canvas || !ctx) return
-  const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-dot-stop]'))
   const titles = Array.from(root.querySelectorAll<HTMLElement>('h1,h2'), el => ({
     el,
     lead: el.tagName === 'H1',
@@ -213,9 +168,8 @@ export const bindParticleJourney = (root: HTMLElement) => {
     .filter(el => !el.closest('.thumb'))
     .map(el => {
       const tide = el.hasAttribute('data-tide')
-      const lettering = el.hasAttribute('data-lettering')
-      const inFlight = lettering || el.matches('[data-afterglow],[data-work]')
-      return { el, tide, inFlight, leaving: !tide && (!inFlight || lettering) }
+      const finale = el.hasAttribute('data-finale')
+      return { el, tide, finale }
     })
   const scenes = new Map<HTMLElement, DOMRect>()
   let arrivalValue: string | undefined
@@ -248,13 +202,12 @@ export const bindParticleJourney = (root: HTMLElement) => {
       title.warm()
     }
   })
-  const dust = trail()
   const unbindSignature = bindSignature(root)
   const entered = new Map<HTMLElement, number>()
   let animation = 0
   let rest = 0
   const paint = (frame: DotSequenceFrame, settle: number) => {
-    // The artwork follows the sequence. Headings and dust follow the page itself.
+    // The artwork follows the sequence. Headings follow the page itself.
     // Once the visible headings have settled there is nothing left to redraw.
     let moving = false
     const arrival = (el: HTMLElement, rect: DOMRect, amount: number) => {
@@ -270,7 +223,6 @@ export const bindParticleJourney = (root: HTMLElement) => {
       return value
     }
     const { width, height, reduced, intro } = frame
-    const edges = sections.map(el => el.getBoundingClientRect().top)
     for (const { el } of works) scenes.set(el, el.getBoundingClientRect())
     const lines = titles.map(({ el }) => el.getBoundingClientRect())
     const entries = titles.map((title, i) => {
@@ -294,22 +246,15 @@ export const bindParticleJourney = (root: HTMLElement) => {
     }
     ctx.clearRect(0, 0, width, height)
     flight?.draw(ctx, frame, scenes)
-    if (!reduced && settle < 1) {
-      for (const [i, edge] of edges.entries()) {
-        if (i > 2 && drawStream(ctx, dust, frame, edge, i % 2 ? 1 : -1, 1 - settle)) moving = true
-      }
-    }
-    for (const { el, tide, inFlight, leaving } of works) {
+    for (const { el, tide, finale } of works) {
       const rect = scenes.get(el)
       if (!rect) continue
       if (reduced || !rect.width) {
         if (el.dataset.assembly !== undefined) el.removeAttribute('data-assembly')
         continue
       }
-      let entry = 1
-      if (tide) entry = intro
-      else if (!inFlight) entry = arrival(el, rect, rampDot(1.06, 0.48, rect.top / height))
-      const exit = leaving ? rampDot(-0.08, 0.52, rect.bottom / Math.min(height, rect.height * 1.4)) : 1
+      const entry = tide ? intro : 1
+      const exit = finale ? rampDot(-0.08, 0.52, rect.bottom / Math.min(height, rect.height * 1.4)) : 1
       const amount = (entry * exit).toFixed(3)
       if (el.dataset.assembly !== amount) el.dataset.assembly = amount
     }
