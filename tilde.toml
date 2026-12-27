@@ -726,6 +726,7 @@ words = [
     "nopass",
     "figcaption",
     "frameless",
+    "loadingdone",
 ]
 
 [files]

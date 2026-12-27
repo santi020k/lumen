@@ -25,8 +25,12 @@ const patterns = [
   const resizeDemo = () => {
     const field = document.querySelector<HTMLElement>('[data-dot-demo] [data-slot="dot-field"]')
 
-    if (field) field.dataset.density = compact.matches ? 'medium' : 'high'
+    const density = compact.matches ? 'medium' : 'high'
+
+    if (field && field.dataset.density !== density) field.dataset.density = density
   }
+
+  resizeDemo()
 
   compact.addEventListener('change', resizeDemo)
   document.addEventListener('astro:page-load', resizeDemo)

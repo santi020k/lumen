@@ -1,5 +1,5 @@
 import { dotDetailWeight } from './dot-clock.js'
-import { createDotLayer, type DotLayer, type DotScene, markDots } from './dot-engine.js'
+import { createDotLayer, type DotLayer, type DotScene, markDots, watchDotFonts } from './dot-engine.js'
 import { layoutDotPattern } from './dot-field-pattern.js'
 import {
   type DotFieldRipple,
@@ -220,11 +220,12 @@ export const bindLumenDotField = (root: HTMLElement): (() => void) => {
         layer.wake()
       }
     ),
-    watchContent(area, layerHost, layer.refresh)
+    watchContent(area, layerHost, layer.refresh),
+    // Text lines move when web fonts arrive. Only a calm field reads them.
+    watchDotFonts(root, () => {
+      if (isOn('calm')) layer.refresh()
+    })
   ]
-
-  // Text lines move when web fonts arrive.
-  root.ownerDocument.fonts?.ready.then(layer.refresh).catch(() => undefined)
 
   const options = new MutationObserver(layer.refresh)
 
