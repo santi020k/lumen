@@ -12,6 +12,8 @@ const swiftApiTools =
   /^scripts\/(?:check-swift-api-baseline|swift-api-products(?:\.test)?|smoke-swift-package-candidate)\.mjs$/u
 const packedConsumer =
   /^scripts\/(?:smoke-consumer-packages|react-hook-form-consumer|starter-consumer|consumer-cli-workflows)\.mjs$/u
+const nativeCaptureInput =
+  /^apps\/docs\/(?:public\/native-components\/|scripts\/sync-native-component-captures\.mjs$|src\/data\/(?:native-component-captures\.json|native-components\.ts|arkui-components\.generated\.ts)$)/u
 const astroStarter = /^examples\/astro-starter\//u
 
 const publicPackageNames = new Map([
@@ -69,8 +71,7 @@ const appleScopeRules = [
     checks: webAppleChecks
   },
   {
-    pattern:
-      /^apps\/docs\/(?:public\/native-components\/|scripts\/sync-native-component-captures\.mjs$|src\/data\/native-component-captures\.json$)/u,
+    pattern: nativeCaptureInput,
     checks: ['captures', 'visual']
   },
   { pattern: /^(?:apps\/docs\/|docs\/|[A-Z][A-Z_]*\.md$)/u, checks: ['visual'] },
@@ -230,7 +231,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^\.github\/actions\/setup-playwright\//u,
     /^apps\/(docs|dots|figma-plugin|motion|templates)\//u,
     /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
-    /^tests\/(a11y|editorial|product-workflows|rendered-audit|figma|motion|visual)\//u,
+    /^tests\/(a11y|editorial|product-workflows|rendered-audit|figma|frameworks|motion|visual)\//u,
     /^tests\/fixtures\/(editorial|product-workflows|portable-editorial|delivery)\//u,
     /^playwright(?:\.[^/]*)?\.config\.ts$/u,
     /^scripts\/(measure-route-delivery|check-route-runtime|check-component-css-rendering)\.mjs$/u,
@@ -242,7 +243,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^apps\/playground-(?:harmony|react-native)\//u,
     /^packages\/(core|react-native|tokens)\//u,
     /^tokens\//u,
-    /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
+    nativeCaptureInput,
     /^scripts\/generate-platform-tokens\.mjs$/u,
     /^\.github\/workflows\/ci\.yml$/u,
     sharedConfiguration
@@ -256,7 +257,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     swiftApiBaseline,
     swiftApiTools,
     /^registry\/(compose-api-classification|lumen-(?:6|7)-contract|native-api-baseline|native-components|wear-api-classification)\.json$/u,
-    /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
+    nativeCaptureInput,
     /^scripts\/(check-compose-api-classification|check-wear-api-classification|check-native-api-baseline|generate-platform-tokens)\.mjs$/u,
     /^Package\.swift$/u,
     /^\.github\/workflows\/(ci|publish-compose)\.yml$/u,
@@ -270,7 +271,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     swiftApiBaseline,
     swiftApiTools,
     /^registry\/(lumen-(?:6|7)-contract|native-api-baseline)\.json$/u,
-    /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
+    nativeCaptureInput,
     /^scripts\/(check-native-api-baseline|check-playground-apple-release(?:\.test)?|generate-platform-tokens)\.mjs$/u,
     /^\.github\/scripts\/monitor-xcode-cloud(?:\.test)?\.mjs$/u,
     /^Package\.swift$/u,
@@ -283,7 +284,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^packages\/(compose|tokens)\//u,
     /^tokens\//u,
     /^registry\/(compose-api-classification|native-api-baseline|wear-api-classification)\.json$/u,
-    /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
+    nativeCaptureInput,
     /^scripts\/(check-compose-api-classification|check-wear-api-classification|check-native-api-baseline|generate-platform-tokens)\.mjs$/u,
     /^\.github\/workflows\/(ci|publish-compose)\.yml$/u,
     sharedConfiguration

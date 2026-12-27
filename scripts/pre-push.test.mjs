@@ -149,9 +149,9 @@ test('Android instrumentation requires a successful nonempty result for each tes
 
 test('the workspace stamp cannot skip the CI-only failures seen on release pushes', () => {
   for (const required of [
-    'stack, check',
+    'uses: stack-check',
     'args: [install, --frozen-lockfile]',
-    'actionlint',
+    'uses: actionlint',
     'quality release status --since origin/main',
     'node scripts/release-scope.mjs --github-output',
     '.github/scripts/docs-deployment-artifact.test.mjs',

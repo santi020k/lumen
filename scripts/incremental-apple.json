@@ -1,0 +1,34 @@
+{
+  "workflow": "apple-native.yml",
+  "impact": "quality-impact.json",
+  "shared": ["**/package.json", ".quality-version", ".node-version", ".nvmrc", "fonts/**", "apps/store-assets/**"],
+  "ignore": [
+    "packages/mcp/**",
+    "skills/**",
+    "plugins/**",
+    ".changeset/*.md",
+    "packages/compose/**",
+    "apps/playground-android/**",
+    "packages/dioxus/**",
+    "packages/gpui/**",
+    "apps/docs/src/pages/**",
+    "docs/**"
+  ],
+  "jobs": {
+    "swift-checks": {
+      "node": "swift",
+      "name": ["Run Apple swift-package", "Run Apple watch"]
+    },
+    "captures": {
+      "node": "apple-captures",
+      "name": [
+        "Build native capture products",
+        "Apple capture group 0",
+        "Apple capture group 1",
+        "Apple capture group 2",
+        "Apple capture group 3",
+        "Apple captures"
+      ]
+    }
+  }
+}

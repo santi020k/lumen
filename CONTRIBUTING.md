@@ -35,7 +35,7 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 4.5.1](https://github.com/santi020k/quality/releases/tag/v4.5.1) before running the hook installer.
+Install [Quality CLI 4.7.0](https://github.com/santi020k/quality/releases/tag/v4.7.0) before running the hook installer.
 `.quality-version` pins that release, and newer 4.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
@@ -300,10 +300,30 @@ and their `--check` modes compare formatted content.
 Biome ends Astro front matter at any line starting with `---`, even inside a template literal. Keep
 code samples like that in TypeScript modules under `apps/docs/src/data/snippets/`.
 
+### Reusing pull request checks
+
+CI and Apple native checks run Quality 4.7.0’s standalone planner in their existing classification
+jobs. Keep `scripts/incremental-ci.mjs` in sync with the pinned Quality source. The initial path
+classifier still decides which checks apply. On follow-ups the planner looks back up to four hours
+for successful lanes on the same PR, workflow and base. It compares the last successful ancestor
+with the new head. Missing evidence, a failed lane or an uncertain comparison triggers a retry.
+Add `ci:full` before the next run to disable reuse within the selected scope.
+
+Review the **Incremental CI** summary on the first PR and its next update. A docs page edit should
+rerun browser and accessibility checks while retaining successful Android results. A lockfile
+change invalidates reuse. Keep `scripts/incremental-ci.json` aligned with matrix names and inputs.
+Apple uses the Swift and capture nodes of `quality-impact.json` through `scripts/incremental-apple.json`.
+The capture build, all four shards and comparison must pass together. Full Apple qualification,
+release canaries, preflight, workspace validation and publication still use their existing gates.
+
+Run `pnpm run test:release-workflows` for local replay fixtures. See
+[release readiness](docs/release-readiness.md) for parity and evidence checks and
+[continuous validation](docs/continuous-validation.md) for flaky reports.
+
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v4.5.1 source revision
-`92057e0741feb659d2e6b7fc7adea1a91fbea2fb`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v4.7.0 source revision
+`92f825662bcf5fa3a6aeb53151df521149702fbb`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate

@@ -485,7 +485,7 @@ test('release pull requests run source checks and social-image regressions', asy
   assert.match(accessibilityJob, /test:a11y --shard=\$\{\{ matrix\.shard \}\}\/2\n/u)
   assert.match(
     accessibilityJob,
-    /if: needs\.classify\.outputs\.release-pr != 'true' && needs\.classify\.outputs\.playwright == 'true'\n/u
+    /if: needs\.classify\.outputs\.release-pr != 'true' && needs\.classify\.outputs\.run-accessibility == 'true'\n/u
   )
 
   const motion = JSON.parse(await readFile(resolve(repositoryRoot, 'apps/motion/package.json'), 'utf8'))

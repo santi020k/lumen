@@ -104,7 +104,13 @@
       ]
     },
     "apple-captures": {
-      "inputs": ["apps/docs/public/native-components/", "apps/docs/src/data/native-component-captures.json"],
+      "inputs": [
+        "apps/docs/public/native-components/",
+        "apps/docs/src/data/native-component-captures.json",
+        "apps/docs/scripts/sync-native-component-captures.mjs",
+        "apps/docs/src/data/native-components.ts",
+        "apps/docs/src/data/arkui-components.generated.ts"
+      ],
       "depends_on": ["swift"],
       "command": "apps/playground-apple/ci_scripts/run-native-checks.sh",
       "args": ["captures"]

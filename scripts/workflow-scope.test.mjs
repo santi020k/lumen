@@ -1222,14 +1222,14 @@ for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
   }
 })
 
-test('shared Quality actions use the published immutable v4.5.1 revision', async () => {
+test('shared Quality actions use the published immutable v4.7.0 revision', async () => {
   for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
     if (!name.endsWith('.yml')) continue
 
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
 
     for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)/gu)) {
-      assert.equal(reference[1], '92057e0741feb659d2e6b7fc7adea1a91fbea2fb', name)
+      assert.equal(reference[1], '92f825662bcf5fa3a6aeb53151df521149702fbb', name)
     }
   }
 })
@@ -1239,7 +1239,7 @@ test('workflows install the Quality release that .quality-version pins', async (
   const workflow = await readRepositoryFile('.github/workflows/ci.yml')
   const step = workflow.split('uses: santi020k/quality/actions/setup-quality@')[1]?.split('\n      - ')[0]
 
-  assert.equal(pinned, '4.5.1')
+  assert.equal(pinned, '4.7.0')
   assert.ok(step)
   assert.ok(step.includes(`# v${pinned}`))
   // Omitting version and version-file selects .quality-version from the checkout.
@@ -1310,7 +1310,7 @@ test('docs deployment runs only when Quality plans a change since the last recor
 
   assert.match(quality, /build: false/u)
 
-  assert.match(quality, /"\$QUALITY_DEPLOY_REVISION" > apps\/docs\/cloudflare\/dist\/release\.json/u)
+  assert.match(quality, /revision_file: apps\/docs\/cloudflare\/dist\/release\.json/u)
 
   assert.match(quality, /wrangler pages deploy apps\/docs\/cloudflare\/dist/u)
 
@@ -1913,7 +1913,8 @@ test('draft release pull requests wait for review before any macOS job', async (
 test('the required check rejects missing decisions, failed jobs and unexpected skips', async () => {
   const policy = JSON.parse(await readRepositoryFile('scripts/incremental-ci.json'))
   const gate = ci.split('  build-result:\n')[1].split('        run: |\n')[1].split('\n\n')[0]
-  const jobs = Object.keys(policy.jobs)
+  // Accessibility is checked separately against the release flag by the shell gate.
+  const jobs = Object.keys(policy.jobs).filter(job => job !== 'accessibility')
   const evaluate = (decision, result) => {
     const outputs = Object.fromEntries(jobs.map(job => [`run-${job}`, decision]))
     const needs = { classify: { outputs }, ...Object.fromEntries(jobs.map(job => [job, { result }])) }

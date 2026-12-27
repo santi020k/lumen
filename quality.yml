@@ -85,13 +85,11 @@ tasks:
   og-audit:
     requires_files: [apps/docs/dist/index.html]
     name: Docs social image and metadata audit
-    command: pnpm
-    args: [--silent, exec, santi-og, audit, --json]
+    uses: og-audit
     working_directory: apps/docs
     required: true
     # validate:repo builds the docs that the audit reads.
     depends_on: [repository-check]
-    parser: santi-og-json
     # The report lists every page and exceeds the default output limit.
     max_output_bytes: 4194304
 # .github/workflows/release.yml prepares the release pull request and publishes merged versions.
@@ -134,12 +132,8 @@ deploy:
         - apps/playground-android/Store/Screenshots
         - apps/playground-apple/Store/Screenshots
       build: false
+      revision_file: apps/docs/cloudflare/dist/release.json
       steps:
-        # Written at deploy time, so the live check proves this commit is served.
-        - name: Write the deployed revision
-          command: sh
-          args:
-            [-c, 'printf ''{"revision":"%s"}\n'' "$QUALITY_DEPLOY_REVISION" > apps/docs/cloudflare/dist/release.json']
         - name: Deploy to Cloudflare Pages
           command: sh
           args:
@@ -178,9 +172,7 @@ hooks:
     # Keep setup, audits, baseline checks and deployment preparation live.
     expose_push_range: true
     steps:
-      - name: Check tool versions
-        command: quality
-        args: [stack, check]
+      - uses: stack-check
       - name: Install the locked workspace dependencies
         command: pnpm
         args: [install, --frozen-lockfile]
@@ -190,8 +182,7 @@ hooks:
         command: sh
         args: [-ec, pnpm run check:format && pnpm run lint:spell]
       - name: Lint GitHub Actions
-        command: quality
-        args: [check, --only, actionlint, --require-checks]
+        uses: actionlint
       - name: Check the release scope and change files
         command: sh
         args:

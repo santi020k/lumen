@@ -1,14 +1,12 @@
 # Lumen 7.2 readiness pilot
 
-Use a Quality build that includes the readiness commands. The repository still pins 4.5.1 for
-its normal hooks. From the repository root, select the newer executable for this session.
+Run the pinned Quality CLI from the repository root.
 
 ```sh
-QUALITY=/path/to/quality
-"$QUALITY" ci parity
-"$QUALITY" release doctor --pr NUMBER
-"$QUALITY" ci diagnose --pr NUMBER --format json
-node scripts/pilot-release-readiness.mjs "$QUALITY"
+quality ci parity
+quality release doctor --pr NUMBER
+quality ci diagnose --pr NUMBER --format json
+node scripts/pilot-release-readiness.mjs quality
 ```
 
 Replace NUMBER with the release PR number. The GitHub CLI needs read access to the PR and Actions.

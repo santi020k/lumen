@@ -25,8 +25,7 @@ the skipped commits.
 ## What it checks
 
 [`quality-validation.json`](../quality-validation.json) is a Quality impact graph run by
-`quality release validate` from Quality 4.7.0. Only this workflow installs 4.7.0; everything else still
-uses `.quality-version`. Hosted runs require the published Quality 4.7.0 binary. GitHub enables
+`quality release validate` with the same `.quality-version` pin as hooks and CI. GitHub enables
 schedules and manual dispatch once this workflow exists on the default branch.
 
 | Node                     | Command                                                                                      | Inputs                                                                                          |

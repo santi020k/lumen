@@ -10,7 +10,9 @@
     "turbo.json",
     ".node-version",
     ".nvmrc",
-    "quality.yml"
+    "quality.yml",
+    ".quality-version",
+    "quality-impact.json"
   ],
   "ignore": [
     ".github/workflows/*.yml",
@@ -19,7 +21,8 @@
     "Package.resolved",
     "apps/playground-arkui/**",
     "packages/dioxus/**",
-    "packages/gpui/**"
+    "packages/gpui/**",
+    ".changeset/*.md"
   ],
   "jobs": {
     "native-android": {
@@ -28,7 +31,16 @@
     },
     "native-android-device": {
       "name": ["Compose device checks (instrumentation)", "Compose device checks (captures)"],
-      "paths": ["packages/compose/**", "apps/playground-android/**", ".github/workflows/publish-compose.yml"]
+      "paths": [
+        "packages/compose/**",
+        "apps/playground-android/**",
+        ".github/workflows/publish-compose.yml",
+        "apps/docs/public/native-components/**",
+        "apps/docs/scripts/sync-native-component-captures.mjs",
+        "apps/docs/src/data/native-component-captures.json",
+        "apps/docs/src/data/native-components.ts",
+        "apps/docs/src/data/arkui-components.generated.ts"
+      ]
     },
     "browser-contracts": {
       "name": [
@@ -46,12 +58,37 @@
         "tests/editorial/**",
         "tests/product-workflows/**",
         "packages/dioxus/assets/**",
-        "packages/gpui-theme/**"
+        "packages/gpui-theme/**",
+        "apps/docs/**",
+        "apps/dots/**",
+        "apps/figma-plugin/**",
+        "apps/motion/**",
+        "apps/templates/**",
+        "packages/astro/**",
+        "packages/react/**",
+        "packages/elements/**",
+        "packages/lumen/**",
+        "packages/dots/**",
+        "packages/react-hook-form/**",
+        "packages/templates/**",
+        "packages/icons-brand/**",
+        "examples/astro-starter/**",
+        "tests/frameworks/**",
+        "tests/a11y/**"
       ]
     },
     "react-native-captures": {
       "name": "React Native captures",
-      "paths": ["packages/react-native/**", "apps/playground-react-native/**", "apps/playground-harmony/**"]
+      "paths": [
+        "packages/react-native/**",
+        "apps/playground-react-native/**",
+        "apps/playground-harmony/**",
+        "apps/docs/public/native-components/**",
+        "apps/docs/scripts/sync-native-component-captures.mjs",
+        "apps/docs/src/data/native-component-captures.json",
+        "apps/docs/src/data/native-components.ts",
+        "apps/docs/src/data/arkui-components.generated.ts"
+      ]
     },
     "mcp-node-20": {
       "name": "MCP compatibility (Node 20)",
@@ -68,7 +105,43 @@
         "packages/dioxus/Cargo.toml",
         "packages/dioxus/README.md",
         "packages/dioxus/docs/components/**",
-        "packages/gpui-theme/**"
+        "packages/gpui-theme/**",
+        "packages/astro/**",
+        "packages/elements/**",
+        "packages/lumen/**",
+        "packages/react/**",
+        "packages/icons-brand/**",
+        "apps/docs/src/data/site-themes.ts"
+      ]
+    },
+    "accessibility": {
+      "name": ["Accessibility checks (1/2)", "Accessibility checks (2/2)"],
+      "paths": [
+        "apps/playground-android/Store/**",
+        "apps/playground-apple/Store/**",
+        "apps/playground-react-native/**",
+        "packages/react-native/**",
+        "tests/motion/**",
+        "tests/editorial/**",
+        "tests/product-workflows/**",
+        "packages/dioxus/assets/**",
+        "packages/gpui-theme/**",
+        "apps/docs/**",
+        "apps/dots/**",
+        "apps/figma-plugin/**",
+        "apps/motion/**",
+        "apps/templates/**",
+        "packages/astro/**",
+        "packages/react/**",
+        "packages/elements/**",
+        "packages/lumen/**",
+        "packages/dots/**",
+        "packages/react-hook-form/**",
+        "packages/templates/**",
+        "packages/icons-brand/**",
+        "examples/astro-starter/**",
+        "tests/a11y/**",
+        "tests/rendered-audit/**"
       ]
     }
   }
