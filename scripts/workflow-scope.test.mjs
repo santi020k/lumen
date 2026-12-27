@@ -915,9 +915,23 @@ test('the required build check reports the workspace builds and the accessibilit
 
   assert.ok(gate)
 
-  assert.match(
-    gate,
-    /name: Build and validate \(22\.x\)\n {4}needs: \[classify, build, accessibility, native-android, native-android-device, browser-contracts, react-native-captures, mcp-node-20\]\n {4}if: always\(\)/u
+  const required = /name: Build and validate \(22\.x\)\n {4}needs:\s*\[([^\]]+)\]\n {4}if: always\(\)/u.exec(gate)
+  assert.ok(required)
+  assert.deepEqual(
+    required[1]
+      .split(',')
+      .map(name => name.trim())
+      .filter(Boolean),
+    [
+      'classify',
+      'build',
+      'accessibility',
+      'native-android',
+      'native-android-device',
+      'browser-contracts',
+      'react-native-captures',
+      'mcp-node-20'
+    ]
   )
 
   // GitHub matches required checks by name, so no other job may report this one.
