@@ -302,3 +302,22 @@ test('component search precedes demos and filters the catalog on mobile', async 
   await expect(page.locator('[data-component-card]:visible')).toHaveCount(1)
   await expect(page.locator('[data-component-card]:visible')).toContainText('ImageComparison')
 })
+
+test('platform tabs pair setup commands with the matching guide and catalog', async ({ page }) => {
+  await page.goto('/docs')
+  const picker = page.locator('#platforms')
+  await expect(picker.locator('.platform-picker')).toHaveAttribute('data-ui-bound', 'true')
+  const tabs = picker.getByRole('tablist', { name: 'Start with the platform' }).getByRole('tab')
+  await tabs.first().focus()
+  for (const platform of ['web', 'react-native', 'apple', 'android']) {
+    if (platform !== 'web') await page.keyboard.press('ArrowRight')
+    const panel = picker.locator('.platform-picker > [role="tabpanel"]:visible')
+    await expect(panel).toHaveAttribute('id', `platform-panel-${platform}`)
+    await expect(panel.locator('[data-ui-copy-button]:visible').first()).toBeVisible()
+    await expect(panel.getByRole('link', { name: /Open .* docs/u })).toHaveAttribute('href', `/docs/${platform}`)
+    await expect(panel.getByRole('link', { name: 'Browse components' })).toHaveAttribute(
+      'href',
+      platform === 'web' ? '/docs/components' : `/docs/${platform}/components`
+    )
+  }
+})

@@ -706,6 +706,18 @@ describe('native component tools', () => {
     expect(result.text).toContain('Available platforms: swiftui')
   })
 
+  it('filters native availability independently of the search query and detail level', () => {
+    const gaps = listNativeComponents({ detail: 'descriptions', missingOn: 'harmonyos' })
+    const expected = loadLumenData().nativeComponents.filter(component => !component.implementations.harmonyos)
+
+    expect(
+      nativeEntries(gaps)
+        .map(entry => entry.id)
+        .sort()
+    ).toEqual(expected.map(entry => entry.id).sort())
+    expect(listNativeComponents({ missingOn: 'swiftui', platform: 'swiftui', query: 'button' }).data.count).toBe(0)
+  })
+
   it('lists exactly the ArkUI pilot components for harmonyos', () => {
     const result = listNativeComponents({ detail: 'descriptions', platform: 'harmonyos' })
     const ids = nativeEntries(result).map(component => component.id)
@@ -715,8 +727,8 @@ describe('native component tools', () => {
         .map(component => component.id)
     )
 
-    expect(result.data.count).toBe(129)
-    expect(new Set(ids).size).toBe(129)
+    expect(result.data.count).toBe(132)
+    expect(new Set(ids).size).toBe(132)
     expect(ids).toEqual(
       expect.arrayContaining([
         'theme',
@@ -759,6 +771,9 @@ describe('native component tools', () => {
     ['accordion', 'LumenAccordion'],
     ['popover', 'LumenPopover'],
     ['timer', 'LumenTimer'],
+    ['floating-badge', 'LumenFloatingBadge'],
+    ['steps', 'LumenSteps'],
+    ['change-summary', 'LumenChangeSummary'],
     ['descriptions', 'LumenDescriptions']
   ])('returns pilot ArkTS usage and source for %s on harmonyos', (name, symbol) => {
     const result = getNativeComponent({ detail: 'source', name, platform: 'harmonyos' })
@@ -1846,7 +1861,7 @@ describe('catalog freshness and diagnostics', () => {
     const result = diagnose()
 
     expect(result.data.status).toBe('healthy')
-    expect(result.data.nativeCoverage.harmonyos).toBe(129)
+    expect(result.data.nativeCoverage.harmonyos).toBe(132)
     expect(Object.keys(result.data.nativeCoverage).sort()).toEqual(['compose', 'harmonyos', 'react-native', 'swiftui'])
     expect(result.data.nativeCoverage.compose).toBe(
       data.nativeComponents.filter(component => component.implementations.compose).length
@@ -1854,7 +1869,7 @@ describe('catalog freshness and diagnostics', () => {
     expect(result.text).toContain(
       `Native coverage — React Native: ${result.data.nativeCoverage['react-native']}, ` +
         `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
-        'ArkUI (pilot): 129'
+        'ArkUI (pilot): 132'
     )
   })
 

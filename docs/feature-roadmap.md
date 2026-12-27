@@ -277,7 +277,7 @@ composition when needed. Toast can disable its own announcement for a host-owned
 
 ### ArkUI graduation
 
-The ArkUI pilot has source coverage for all 129 phone/tablet components, the shared icon
+The ArkUI pilot has source coverage for 132 phone and tablet components, the shared icon
 catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
 [native consumer harness](../apps/playground-arkui/README.md). The
 [6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the

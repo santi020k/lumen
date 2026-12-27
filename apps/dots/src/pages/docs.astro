@@ -8,13 +8,16 @@ import { exampleScene, maxSharedLinkChars, webExample } from '../lib/web-example
     <header class="page-intro">
       <p class="kicker">Documentation</p>
       <h1>Getting started</h1>
-      <p>Draw your first scene in Studio or start with a few lines of JavaScript. Both use the same animation engine.</p>
+      <p>Create a scene in Studio without code, or add the galaxy example to your site with JavaScript.</p>
     </header>
     <div class="handbook">
       <nav aria-label="On this page">
         <Link href="#studio">01 &nbsp; Dot Studio</Link>
-        <Link href="#web">02 &nbsp; Standalone web</Link>
+        <Link href="#web">02 &nbsp; Web setup</Link>
         <Link href="#lumen">03 &nbsp; Lumen apps</Link>
+        <Link href="#photo">04 &nbsp; Photo effects</Link>
+        <Link href="#scroll">05 &nbsp; Scroll effects</Link>
+        <Link href="#help">06 &nbsp; Troubleshooting</Link>
       </nav>
       <div class="chapters">
         <section id="studio">
@@ -23,24 +26,21 @@ import { exampleScene, maxSharedLinkChars, webExample } from '../lib/web-example
             <li>Open a <Link href="/explore">preset</Link> or start from <Link href="/studio?mode=text&word=Hello">a word</Link>. Use the inspector to tune the size, colors and motion.</li>
             <li>Open <strong>Layers</strong> to add up to three backgrounds that stay in place across scenes. Try <Link href="/studio?preset=northern-lights">Northern Lights</Link> and hide the fireflies to see the difference. Hidden layers stay in the saved project and are left out of shared links.</li>
             <li>Choose <strong>Add scene</strong> to build a sequence. Set the scene length, choose a transition, then play it back. Focus a scene and press Alt with the left or right arrow to move it.</li>
-            <li>Use the folder button to save a project you can edit later. Choose <strong>Export</strong> for a still image, video, or interactive HTML file.</li>
+            <li>Choose <strong>Export</strong> for a still image, video or interactive HTML file. For a portrait, try the <Link href="#photo">photo effects guide</Link>.</li>
           </ol>
-          <p>Open <Link href="/studio?preset=afterglow">Afterglow</Link> and replace the image with your own JPEG, PNG or WebP, or go straight to <Link href="/studio?preset=afterglow&upload=1">choosing your photo</Link>. Try a plain wall and light from one side. Studio follows the contours of your image, adds highlights and lets sparks drift away from it. It samples up to 20,000 dots on your device.</p>
-          <p>In <strong>Image</strong>, choose <strong>Afterglow</strong> or select <strong>Photo</strong> to keep the original colors. The choice applies to the next upload. Replacing an image with the same style keeps your edits, layers and motion. <strong>Detail</strong> and <strong>Glow</strong> sit at the top of the image settings.</p>
-          <p>Under <strong>Image palette</strong>, choose Original, Gold, Ultraviolet, Monochrome or Custom. Custom uses the three Color stops. A palette only sets saturation, palette tint, bloom tint and colors, so you can keep editing them. Original returns to the look the image was imported with.</p>
-          <p>Under <strong>Direction and flow</strong>, set <strong>Direction</strong> from 0° (right) clockwise to 360°. <strong>Flow</strong> sets how far sparks drift that way. Afterglow starts at 22%, and 0% holds them still. <strong>Dispersion</strong> scatters more dots.</p>
-          <p>Under <strong>Light</strong>, use <strong>Fade background</strong> to clear a plain backdrop, <strong>Bright centers</strong> to make round dots sparkle and <strong>Bloom</strong> to spread light around highlights. Raise <strong>Saturation</strong> above 100% for deeper colors. Lower <strong>Bloom tint</strong> to keep nearby colors distinct. At 100%, all highlights cast the last palette color.</p>
-          <p>Image projects start with a black background. In <strong>Export</strong>, choose Black to match the portrait preview, Midnight for a deep blue background, or Transparent to place the artwork over your own page.</p>
+          <h3>Save a project or share a scene</h3>
+          <p>Select the folder icon and choose <strong>Save project</strong> to keep an editable copy. To use it on a site, copy the link from <strong>Share</strong> and paste it into the <Link href="#web">web example</Link> below.</p>
           <p><strong>Share</strong> puts the scene after the # in a link. That part stays out of HTTP requests. Anyone with the full link can read it, including sampled images or drawings. Keep sensitive work in a local project file.</p>
           <div><ButtonLink href="/studio" showArrow>Open Studio</ButtonLink></div>
         </section>
         <section id="web">
           <h2>Add dots to a web page</h2>
-          <p>Install the standalone package in a web project that bundles JavaScript. Give the artwork a container with a height.</p>
+          <p>Install the package in a project that bundles JavaScript. Add the HTML where you want the animation to appear. The canvas fills the container, so give it a height.</p>
           <Code variant="block" copy label="Terminal" code="pnpm add @santi020k/lumen-dots" />
           <Code variant="block" copy label="HTML" wrap code={'<div id="hero" style="height: 22rem"></div>'} />
-          <h3>Try your own scene</h3>
-          <p>Paste a Studio share link to generate the JavaScript for your artwork. The preview reads the link on this device. Image links can be long, so copy the entire link.</p>
+          <h3>Preview and copy the JavaScript</h3>
+          <p>For a first run, leave the field empty and copy the galaxy example below. Run the code in your browser entry file after <code>#hero</code> exists. You should see the same swirling dots as in the preview.</p>
+          <p>To use your own artwork, paste a Studio share link and select <strong>Preview scene</strong>. Copy the updated JavaScript. The preview reads the link on this device. Image links can be long, so copy the entire link.</p>
           <div class="paste">
             <Label for="shared-scene">Studio share link</Label>
             <Textarea id="shared-scene" rows={2} maxlength={maxSharedLinkChars} placeholder="Paste a link from Share" autocomplete="off" spellcheck="false" />
@@ -55,9 +55,30 @@ import { exampleScene, maxSharedLinkChars, webExample } from '../lib/web-example
             <CopyButton label="Copy JavaScript" target="#mount-code" size="sm" recoveryLabel="Select the JavaScript">Copy JavaScript</CopyButton>
             <Code variant="block" label="JavaScript"><span id="mount-code">{webExample(exampleScene)}</span></Code>
           </div>
-          <p><code>mountDots(element, config)</code> accepts a scene, a project with scenes and layers, or the same data as JSON. It returns a function that removes the canvas and its listeners. Calling it again on the same element replaces the previous animation.</p>
+          <h3>Update or remove the artwork</h3>
+          <p>Call <code>stop()</code> before removing the container. If you only want to change the scene, call <code>mountDots</code> again on the same element.</p>
+          <p><code>mountDots(element, config)</code> accepts a scene, a project with scenes and layers, or the same data as JSON. The function it returns removes the canvas and its listeners.</p>
           <p>Use <code>data-paused</code> on the container to hold a frame. The renderer respects reduced motion and pauses offscreen. Put any meaningful text in HTML so people can read it with assistive technology.</p>
-          <h3 id="scroll">Build a scene on scroll</h3>
+        </section>
+        <section id="lumen">
+          <h2>Already using Lumen?</h2>
+          <p>Keep your existing imports. Open a <Link href="/components">component example</Link> for the code in your framework or use <strong>Copy code</strong> in Studio for Astro, React, Web Components or an iframe.</p>
+          <p>The standalone package is for browsers. For native apps, use the <Link href="https://lumen.santi020k.com/docs">Lumen platform guides</Link> and the API reference linked from each component.</p>
+          <div><ButtonLink href="/recipes" variant="outline" showArrow>Try a recipe</ButtonLink></div>
+        </section>
+        <section id="photo">
+          <h2>Turn a photo into dots</h2>
+          <p>Open <Link href="/studio?preset=afterglow">Afterglow</Link> and replace the image with your own JPEG, PNG or WebP, or go straight to <Link href="/studio?preset=afterglow&upload=1">choosing your photo</Link>. Try a plain wall and light from one side. Studio follows the contours of your image, adds highlights and lets sparks drift away from it. It samples up to 20,000 dots on your device.</p>
+          <p>In <strong>Image</strong>, choose <strong>Afterglow</strong> or select <strong>Photo</strong> to keep the original colors. The choice applies to the next upload. Replacing an image with the same style keeps your edits, layers and motion. <strong>Detail</strong> and <strong>Glow</strong> sit at the top of the image settings.</p>
+          <h3>Choose colors and motion</h3>
+          <p>Under <strong>Image palette</strong>, choose Original, Gold, Ultraviolet, Monochrome or Custom. Custom uses the three Color stops. A palette only sets saturation, palette tint, bloom tint and colors, so you can keep editing them. Original returns to the look the image was imported with.</p>
+          <p>Under <strong>Direction and flow</strong>, set <strong>Direction</strong> from 0° (right) clockwise to 360°. <strong>Flow</strong> sets how far sparks drift that way. Afterglow starts at 22%, and 0% holds them still. <strong>Dispersion</strong> scatters more dots.</p>
+          <h3>Adjust the highlights and background</h3>
+          <p>Under <strong>Light</strong>, use <strong>Fade background</strong> to clear a plain backdrop, <strong>Bright centers</strong> to make round dots sparkle and <strong>Bloom</strong> to spread light around highlights. Raise <strong>Saturation</strong> above 100% for deeper colors. Lower <strong>Bloom tint</strong> to keep nearby colors distinct. At 100%, all highlights cast the last palette color.</p>
+          <p>Image projects start with a black background. In <strong>Export</strong>, choose Black to match the portrait preview, Midnight for a deep blue background, or Transparent to place the artwork over your own page.</p>
+        </section>
+        <section id="scroll">
+          <h2>Build a scene on scroll</h2>
           <p>Remix <Link href="/studio?preset=solar-tide">Solar Tide</Link> to shape the ribbon on the homepage. In Studio, change the amplitude to deepen the folds or adjust the density up to 20,000 dots.</p>
           <p>Mark two sections with <code>data-dot-stop</code>. The example below assembles the ribbon on load and scatters it as the second section reaches the top. Scroll back to draw it again. Reduced motion keeps the ribbon intact.</p>
           <Code variant="block" label="HTML" copy wrap code={`<main id="story">
@@ -77,11 +98,11 @@ const stopScroll = bindDotScroll(story, ({ intro, progress, reduced }) => {
 })`} />
           <p>Call <code>stopScroll()</code> and <code>stopArt()</code> when the page unmounts. For longer pages, progress increases by one at each section.</p>
         </section>
-        <section id="lumen">
-          <h2>Already using Lumen?</h2>
-          <p>Keep your existing imports. Open a <Link href="/components">component example</Link> for the code in your framework or use <strong>Copy code</strong> in Studio for Astro, React, Web Components or an iframe.</p>
-          <p>The standalone package is for browsers. For native apps, use the <Link href="https://lumen.santi020k.com/docs">Lumen platform guides</Link> and the API reference linked from each component.</p>
-          <div><ButtonLink href="/recipes" variant="outline" showArrow>Try a recipe</ButtonLink></div>
+        <section id="help">
+          <h2>Troubleshooting</h2>
+          <p><strong>The canvas is blank.</strong> Check that the ID in the HTML matches the selector in the script. Give the container a visible width and height, then run the script after the container is on the page.</p>
+          <p><strong>The dots stay still.</strong> Check for <code>data-paused</code> on the container. With reduced motion enabled, the renderer shows a still frame and the scroll example keeps the ribbon intact.</p>
+          <p><strong>The preview is missing layers.</strong> Show the layers in Studio and copy a fresh link from <strong>Share</strong>. If the preview rejects the link, copy the whole address, including everything after <code>#</code>.</p>
         </section>
       </div>
     </div>
@@ -139,5 +160,5 @@ const stopScroll = bindDotScroll(story, ({ intro, progress, reduced }) => {
  .actions {display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
  output {font-size:.9rem}
  .preview {height:clamp(15rem,34vw,22rem);background:#101028;border-radius:1rem;overflow:hidden}
- @media(max-width:48rem) {.handbook {grid-template-columns:minmax(0,1fr);gap:1.6rem}nav{position:static}}
+ @media(max-width:48rem) {.handbook {grid-template-columns:minmax(0,1fr);gap:1.6rem}nav{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));column-gap:.5rem}}
 </style>

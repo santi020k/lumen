@@ -1,4 +1,5 @@
 import type { LumenIconName } from '../icons/Icons.generated'
+import type { LumenColorPalette } from '../tokens/Tokens.generated'
 
 export interface LumenTabItem {
   id: string
@@ -98,6 +99,22 @@ export function lumenStepState(index: number, current: number, count: number): L
   if (index < resolved) return LumenStepState.Complete
   if (index === resolved) return LumenStepState.Current
   return LumenStepState.Upcoming
+}
+
+export interface LumenStepMarker {
+  fill: string
+  border: string
+  foreground: string
+}
+
+export function lumenStepMarker(colors: LumenColorPalette, state: LumenStepState): LumenStepMarker {
+  if (state === LumenStepState.Complete) {
+    return { fill: colors.brandSolid, border: colors.brandSolid, foreground: colors.onBrand }
+  }
+  if (state === LumenStepState.Current) {
+    return { fill: colors.brandSoft, border: colors.brand, foreground: colors.brand }
+  }
+  return { fill: colors.surface, border: colors.line, foreground: colors.inkMuted }
 }
 
 export class LumenStepLabels {

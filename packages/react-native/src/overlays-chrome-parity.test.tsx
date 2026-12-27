@@ -469,6 +469,7 @@ describe('section header', () => {
 
     expect(style(title)).toMatchObject({ color: light.colors.ink, fontSize: 18, fontWeight: '700' })
     expect(style(count)).toMatchObject(resolveLumenCountPillStyle(light).label)
+    expect(read(count, 'numberOfLines')).toBe(1)
     expect(style(subtitle)).toMatchObject({ color: light.colors.inkMuted, fontSize: 14 })
   })
 
