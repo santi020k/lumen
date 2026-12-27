@@ -15,6 +15,7 @@ import {
 import { LumenText, type LumenTextTone, type LumenTextVariant } from './foundation-primitives.js'
 import type { LumenViewRef } from './native-ref-types.js'
 import {
+  mixLumenColors,
   resolveLumenBorderWidth,
   resolveLumenCardBorderColor,
   resolveLumenFontFamilyStyle,
@@ -217,7 +218,8 @@ const NumberDelta = memo(function NumberDelta({ format, reduced, value }: Number
   const amount = Math.abs(change.delta)
   const visible = amount > 0 && Number.isFinite(amount) && format(amount) !== format(0)
   const positive = change.delta > 0
-  const color = positive ? theme.colors.success : theme.colors.danger
+  const tone = positive ? theme.colors.success : theme.colors.danger
+  const color = mixLumenColors(tone, theme.colors.ink, 0.8)
 
   useEffect(() => {
     if (!visible) return
@@ -256,7 +258,7 @@ const NumberDelta = memo(function NumberDelta({ format, reduced, value }: Number
           marginTop: 2,
           borderRadius: theme.radii.full,
           paddingHorizontal: theme.spacing.sm,
-          backgroundColor: withLumenAlpha(color, 0.14),
+          backgroundColor: mixLumenColors(tone, theme.colors.canvas, 0.14),
           opacity: visible ? 1 : 0
         },
         visible &&
