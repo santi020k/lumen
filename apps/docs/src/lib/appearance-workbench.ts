@@ -1,5 +1,7 @@
 import { createThemeBuilderTokens } from '@santi020k/lumen-core'
 
+import { bindThemeWorkspace } from './theme-workspace'
+
 const controlIds = [
   'theme-primary-hex',
   'theme-secondary-hex',
@@ -11,7 +13,8 @@ const controlIds = [
   'theme-border-width',
   'theme-font-family',
   'theme-elevation',
-  'theme-density'
+  'theme-density',
+  'theme-motion'
 ]
 
 const choiceAttributes = ['data-ui-theme-preset', 'data-ui-theme-mode', 'data-ui-theme-scheme']
@@ -99,9 +102,23 @@ const restoreControls = (params: URLSearchParams): void => {
   }
 }
 
-const bindDensity = (workbench: HTMLElement): void => {
+const bindPreviewControls = (workbench: HTMLElement): void => {
   const preview = document.querySelector<HTMLElement>('#theme-playground-preview')
   const density = workbench.querySelector<HTMLSelectElement>('[data-theme-density]')
+
+  const motion = workbench.querySelector<HTMLSelectElement>('#theme-motion')
+
+  const syncMotion = () => {
+    if (!preview || !motion) return
+
+    if (motion.value === 'inherit') delete preview.dataset.uiMotion
+    else preview.dataset.uiMotion = motion.value
+  }
+
+  motion?.addEventListener('change', syncMotion)
+  syncMotion()
+
+  if (preview) bindThemeWorkspace(preview)
 
   const syncDensity = () => {
     if (preview && density) preview.dataset.uiDensity = density.value
@@ -211,7 +228,7 @@ export const initializeAppearanceWorkbench = (): void => {
 
   restoreControls(params)
 
-  bindDensity(workbench)
+  bindPreviewControls(workbench)
 
   bindSampleState()
 

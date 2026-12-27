@@ -329,6 +329,58 @@ same-turn submissions; visual loading state alone is not an idempotency mechanis
 only while losing the view would lose required context. Restore focus after a dialog closes and
 announce completion once through a polite status region.
 
+### Async buttons
+
+`createLumenAsyncButton` from `@santi020k/lumen-core` handles these rules for one action. It
+ignores repeated presses while a run is pending, applies the Button loading state with
+`setLumenButtonLoading` (or the `loading` attribute on a `lumen-button`), and passes an
+`AbortSignal` to the action. It can retry on its own, and it puts back the button's focus and
+disabled state when the run ends. It announces the result once with your localized labels. A
+synchronous throw or a rejection both resolve as `{ status: 'error' }`, so `run()` never rejects.
+The default error label is generic; map known errors yourself instead of showing raw messages.
+
+```ts
+import { createLumenAsyncButton } from '@santi020k/lumen-core'
+
+const button = document.querySelector<HTMLElement>('[data-save]')
+const status = document.querySelector<HTMLElement>('[data-save-status]') // role="status"
+
+if (button && status) {
+  const save = createLumenAsyncButton({
+    button,
+    status,
+    action: ({ signal }) =>
+      fetch('/api/draft', { method: 'PUT', signal }).then(response => {
+        if (!response.ok) throw new Error(String(response.status))
+      }),
+    retries: 2,
+    retryDelay: attempt => attempt * 1000,
+    labels: { busy: 'Saving…', success: 'Draft saved.', error: 'Could not save the draft.' }
+  })
+
+  document.addEventListener('astro:before-swap', save.dispose, { once: true })
+}
+```
+
+With a button, the controller runs on its clicks. Pass `listen: false` for a submit button and call
+`run()` from the form's submit handler. `abort()` cancels a run and announces `labels.aborted`;
+`dispose()` cancels silently and removes listeners. You can also pass a `signal` that disposes the
+controller when it aborts. Use `shouldRetry` to stop retries for failures that must not repeat,
+such as a declined payment.
+
+In React, omit `button` and read the state with `useSyncExternalStore`. Cancel pending work on
+unmount with `abort()`; `dispose()` is permanent and would break Strict Mode's second effect run.
+
+```tsx
+const [save] = useState(() => createLumenAsyncButton({ action: saveDraft, labels }))
+const state = useSyncExternalStore(save.subscribe, save.getState)
+
+useEffect(() => () => { save.abort() }, [save])
+
+<Button loading={state.pending} onClick={() => void save.run()}>Save</Button>
+<p role="status">{state.message}</p>
+```
+
 For SwiftUI and React Native, use native Lumen loading buttons and progress/status surfaces. Keep
 operations owned by the application rather than starting them from visual component initialization.
 Cancellation support is explicit: only show Cancel when the operation can honor it. Superseded work
