@@ -585,6 +585,7 @@ lumen audit-consumer ../my-app --version 7.0.0 --json
 lumen audit-theme ./semantic-theme-scopes.json --json
 lumen add validated-form --target react
 lumen add operational-records --target react
+lumen add recoverable-form --target react
 lumen add workspace-panels --target react
 ```
 

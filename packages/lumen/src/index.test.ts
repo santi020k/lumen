@@ -142,6 +142,7 @@ describe('@santi020k/lumen umbrella package', () => {
       'records-workbench',
       'ai-workbench',
       'collection-movement',
+      'recoverable-form',
       'adaptive-overlay',
       'tauri-ai-workbench',
       'hosted-payment-fields'

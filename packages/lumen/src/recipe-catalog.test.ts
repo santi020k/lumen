@@ -15,6 +15,7 @@ describe('recipe listing', () => {
         'records-workbench',
         'workspace-panels',
         'operational-records',
+        'recoverable-form',
         'form-dialog',
         'content-flow-settings',
         'metric-card'

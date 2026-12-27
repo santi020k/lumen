@@ -2,7 +2,7 @@
   "catalogManifest": {
     "components": {
       "Accordion": "154d63b2a7a9c281b6abaf89549edc704cbcd28073ca3a4c3a6bdd02868c046f",
-      "Alert": "efa45b2d4113df146886022dc92e873985745a79b05449f1c4b351a5b9f17202",
+      "Alert": "c9b36d56e9e6b085c89871e0b9b92ee2dfa379730e5e180d64f4d25d8cd28269",
       "AlertDialog": "f6519d2f1c103b6ee4515246f340727ebd3c9e744e8b5c2ffb8296f54923c267",
       "Agenda": "3c07ec8669254f3bc11db85fbfd84e6de3c431c4549f0b1c4b59b1fcf9760c2f",
       "AppHeader": "9d8f93effc3643343a6a6692a8c789b57d8abe27599b050236c7567a0862d00f",
@@ -19,20 +19,20 @@
       "BarChart": "3d3545c9c5272fcd8c6022aec3b3e0db55890f97ae22406d9beed44f7d75dfde",
       "Breadcrumb": "05d0dbd86e5248bef8210e64ffed0b7f2f026fc90f0438fc53a1de5674c2e60d",
       "Bubble": "396ce7a13b2aeff530c374235693e81de1cc654e4a9e13902daf9bd3142de625",
-      "Button": "a71dc0f9cbf6be0e09a3c9fd16d41852f8c5f174b6c656a8ceaec8103770f3f2",
+      "Button": "af8b972652f04c448eaa1672507c7d997728f1ea4eb79ba75bd4270331325a09",
       "ButtonGroup": "bd4ac2db88ba628f0dc0a077692b3b506895b5d6d279614933485b7ba800e29c",
       "Calendar": "e3708b05bdf69605c2f329a146cfe82f864f76b96ce625ee7a71c48d0f4dcb05",
       "Callout": "f7c2ace32f1dcf29a220074e0d2a2e9ccc9b7a06333b328101028c9fe17249f9",
-      "Card": "9d8958b4b2f335f5f4cab4907a10dc5ed640a1c70bf1c01d3b304908f5285ea4",
-      "CardContent": "ee096d7708807012a188783f82fdbc294d289550d1c8838a3812a456a8b141fe",
-      "CardDescription": "a8f5b1d27bd9fa35c32c3d1bf5ebde843acddcc2aff319c30f38406f80050490",
+      "Card": "721ea0a3ac101003b39c771bb96833730443efafb71acd8fb7b4023a7569d3cd",
+      "CardContent": "d6a9914918f556950f0d2f80102be44c2d82b483e9b28cd393be89027e2475e3",
+      "CardDescription": "05095c9df86fdd7b59c2d766e960eb8dfcc9569a59cd7471bb7f0dd585fcc118",
       "CardFooter": "82417540a9382d9c846bd5a102a8f29f8ef2757594e63861e3ed976488f01a5f",
-      "CardHeader": "4e6148fdf241a0f85b3dea63ad3ba2bd98ef43c25ed65dde157ec16014c9d648",
-      "CardTitle": "87a7a8b65e33bf1f2710254f6875f724614e4cd6255faff16d322fa36087d1dd",
+      "CardHeader": "d05f8ac9c07ef1667d5d3aa79c29c661db64a7aa73d4931881d2a13c777c7665",
+      "CardTitle": "5e3c8bcf55cec5e76db9f57a7848a62036c0676d91c37e3534ae24979a5579fe",
       "Carousel": "389adff0ba9f6e2ea91958a6742531d798b80f56d6819820cfe90bca7273a50e",
       "CharacterCount": "dcfcc4125c3928d555b937615e5f75a6b3d4ee83ceed63ac7ebf118c1c9a8b6a",
       "Chart": "1b01813be08b2312446ec99d993dd75bc1e184b0836aa9aa33d015e03a255bab",
-      "Checkbox": "9c746c6a5fcf608e917b38e6268d818a51d1b8e2f20ad7f98b4371b23f958e37",
+      "Checkbox": "d85e5c388e3e2ddcff3d5bdfdf84e1554aade34ed4d501737450d2ab70ee58bc",
       "CheckboxCard": "f13a4227bfd65728b3a026cdfe2b4ffb1b27bbf2ad096b6e68f66f954883715d",
       "CheckboxGroup": "c39c74cccf5ccc1045a2b377456583e177f7a991a91185bdbff9d869cef8b421",
       "Collapsible": "8059e2271d50eb5fb8ce44eeec940a76e53a20be3b7fa93880bf707202f153d3",
@@ -60,13 +60,13 @@
       "DropdownMenu": "d87a609c3ab03a311e0e73599dbc87e1332d85571a0f9a537eba3d228d080978",
       "Empty": "44e6876663d401fe61ba4d3152c3f6810481ae786887704bebf04d99799d6700",
       "ErrorState": "3c5db071efb2508e8372f1f5b413e9bfe7e590e5b9cd6a71e29d73314eea01fc",
-      "ErrorSummary": "312773d93fea77c1a768ffc5d7368078223fec8b18941c4f8d7fb907e2aadb15",
+      "ErrorSummary": "41e4036c0b00eb65b9faac992363f87a31fd90dc740a1f32b7f9b2df9d0ceec4",
       "Eyebrow": "190f6e60d1791bd1fdf2f657fd6202b9b6f9930687833cbdb2292662b954b1d1",
       "FeatureGrid": "aade264e7dfd7e730d86994f8c447514c97b5ab8f00d27a470982f45481c9f77",
-      "Field": "7d1834e3da8019d9cb4293bb2ca1d2fb31a021269eb3235d042256930baa00af",
-      "FieldError": "0e6bd09fe6a2f747f3a1faef7cab8d8ca030fd0ca36e04a6ec3d5f2a0598fe51",
+      "Field": "3bf07519dbd57b167b1a1814d32f08948d8506b87fdfa4dd62e7afed27f9d959",
+      "FieldError": "9e4340a7ff16bb4c77b739ed22f8495623253c7bc6384d9813c0e3d36b219150",
       "FloatingBadge": "4a2470bdbc5ce9837adef3119b0daa4100295cf4593988bf8b51bd63d5a0f897",
-      "Form": "ab36eb08ae86dbccd4cc12ce0466ae1b94365526e655733ad55047fe0d294896",
+      "Form": "47f47afa64131d66e9625382b44045d391d430bcc503d70e992f95031e4618b6",
       "FormattedDate": "3f9ef7a4c2e1b08f21380e34f383b6625563fce45a0f9fbe57bb3a6717d8fbf0",
       "FormattedNumber": "d4086cf985dc1ae12fa093bc28c15128e68bd8c11ab7d4d70d7e980b4428d51d",
       "Graphic": "f4dcc29249b5d520fae619bb9e62be68fc4decc4886d257a31dfaa6aecd26a87",
@@ -82,7 +82,7 @@
       "MediaFilmstrip": "60143309a77984ffef23ccc5e5ff6878dcce7f893e65c99e952b4204f31d31d8",
       "Illustration": "8cd8eb049826978649039dd611fcb1bcfa62f2f6ac7aa90d65f1e0289290f2b5",
       "InlineEdit": "f383f53851d4a2d6008868c9d4fd47fbda6d5531074d704480cd4b5b8c5d43ff",
-      "Input": "c44373e2d757b391e4568bf64141615c876afcde9ef5285adba3d9051ff88a18",
+      "Input": "280de3f9b616ce7c32ff23f94b85708d88b2e02ec6584c1726e9e647a8f5045c",
       "InputGroup": "2a2479e0455613165c98c84e9daed8baa2cc9979dba569fdf230c532c39ae6aa",
       "InputOTP": "e69e50f9dfb8128c3332d9a4fda9179c63a32be3c7b1af498eee7694dd4619cf",
       "SeatMap": "21d6edb40f52b1ed391858df16df4fc3d5c2a83a1093ab415b4fce0c58634ad2",
@@ -91,7 +91,7 @@
       "KanbanBoard": "e38037115e2ba1f850c7a1fc4931b1df41d7be7f59c89bdbd8979fa0251371af",
       "KanbanColumn": "90498b76094135150dd1cd1971ee245a057dee1e36cb19780fbcaae149e81830",
       "Kbd": "0db6fa11278249fb8609871d166091c03f800ff7ecf1918831754d701a893967",
-      "Label": "f0e68ed729400bd8ada4910c8c6c601405958e3c2d53fcaf0a57f61059930860",
+      "Label": "93fe73113f806fb360822fab10762da9e8ce0b02ca6be9024091edf06b7ebe2e",
       "Link": "d443148fbc52add3ba08d659975e5ff578877c22ff4aecf0de97edbc7b71e200",
       "LineChart": "817d1e8e46dfb3fa8ebd6f487d4854879c145eddb4ac13e256a20d8505648b2c",
       "ListBox": "47447d4beb0199c2945cf86bc5ebd59c654b8de039f466eae9ab5c56687766ce",
@@ -115,7 +115,7 @@
       "Progress": "e2fe90ca3373209d4822927a04c4aeb86b29a76a6a73d9ee8bcf88625e1e660f",
       "Prose": "c8a211670102b47a2dd29b7ef151e27ce38b0c698cd5aeb5cedcd2ac22d7bba2",
       "RadioCard": "cfc03e04eb18e09c8d5b1d77b36b619b7f7ad3bfbb3adf79bc2f31bd4a98b684",
-      "RadioGroup": "24efa1ca8d8bad4612880faaa17aa2dd3ddc7eb378a080b441dc5db39073f8b6",
+      "RadioGroup": "96ae74230703e5ee9b7a895c3f4eed04120048f45966dadeb505f390ad812b86",
       "ReorderableList": "502effe294a8da85b083758594c1546f0c78faf9897567a8b9f69d6d44b8d80e",
       "Resizable": "e70881af4ee3846edc8b29cc1b40521baa56b10bddf0e6514f50d038297eef81",
       "RichTextEditor": "3cb56a1d6502aff82918683d030ac8364ad93a97ca083d0b315b1648765f7cd6",
@@ -150,7 +150,7 @@
       "Tabs": "13ee327131d66f6e060e1406ed3f4f60324be4d243942e60ffa9efe3a76eab5a",
       "TagGroup": "b9a7ede4dc080fc04ef404a66028a8444795d1b0d573edd392e8e13503d5c023",
       "Terminal": "d31534543faa71a52cae2120ab9a14ca6e194ebd2a28ac92a48b1dba94816df1",
-      "Textarea": "d130ffcee57abfc0131487517556ecf23f7e18ca2043266effb9440db92e4316",
+      "Textarea": "8642132098e55d9af5b9000f3fd78ce0dad799d3e859a5c1bf52da2603681b8e",
       "ThemeBuilder": "aef63f5a9cfb267a090dd0c85f98a220152d0002b461295e91480731fc9b888f",
       "ThemeToggle": "25ba3635141576be261225fb1670ea91fea05a3f462a3289307e6e88cb76bd5e",
       "TimeField": "553eb0a9415db96d085f40574eda74227e297c4405d4693fa751c1be4b7dbf68",
@@ -238,14 +238,14 @@
       "ButtonLink": "814317b54d46cc93bac63e18855d1be9491bb533ed2bafa3d1ed6655659b5c03",
       "CoverImage": "ea81be2d76a6c0b876c933ba7c6f7118c276d5035af46214a5aac6b1875f6cc9",
       "GradientDivider": "28d0b1dd9f80be3d65d94d44e2b292ee8830eeee132b1933997df07602ec1d30",
-      "Stepper": "8624a780b1821bd08e44153b620f299ff5d3d7aee2952e4f649fe295fb2d72e6",
+      "Stepper": "338678747ea73a6ddfe7c2c3fd57f8f71832c2b172ff8925407f93e848cf143f",
       "Steps": "d9cae4bc5e18e3443d22687e0cb37a95b6b067e43f136d4b4fe9e2711ccc72d5",
       "FileUpload": "8f8888fc9919a44707fbbc72966f35657a8771b9b6e6b0297240ba9b1eb01bf3",
       "Tour": "b634f24d1e24cc490b0658f0e91f31418d4bf85816efb025151049d53c255a77",
       "Anchor": "a637f48f8e9d89aa99e651fa1e3c0b7974137f9086ee1e81f7d5e8bce8197da2",
       "Segmented": "575de96ed740b7ba492d6dd5be0650bcf17ad73300cfe70ed4e784550c9dd1b0",
       "Toolbar": "c874ef77e17fe0f1c1c5560fcca0f0ece68883b0db73f5b221bce0aa5adba9b1",
-      "Descriptions": "04f419261ef77acb49ee054a48a3800e5f50f6a7bbd2544ec09372edac353020",
+      "Descriptions": "c502a0bdd431ae3d34fc54f81e29533da4dee2a75e0382fc3c5368d80f92a433",
       "DescriptionItem": "e8f4c4aa1816dd4d4a468f41c78346560820736ce48d69fd50483289803c3068",
       "DescriptionTerm": "976f0d9da664964b848b13ff2936420bfab149795488e3a6b98cd901b2264d71",
       "DescriptionDetail": "9ff34fa1eeab1524fd26673a42e7be2167b83eb3aaa5f114aa4e19560d77a6a4",
@@ -525,7 +525,7 @@
       "captcha-field": "4b87c2fb413e55f21303f65c3b655602b179c7f933601504554c22a95fa0a05b",
       "question-form": "860a8f19a9214f20b8ccf04eb783139b18c19c44eb9520a0c7b99a89ab725d78",
       "sentence-form": "7466c8c38044185d1b569929034bcd34b2b710047278ef4758905a2e6491bbfa",
-      "workspace-panels": "f6fb78326117833cf53ef30a01a3faf17f3d9e5b6bff46d692ee55dfd41a6c91",
+      "workspace-panels": "038ff12e0aa12d28e8ce8878436a2adb7e1242f514fde4e380d9d3dd32bee4d4",
       "operational-records": "cb69b98999b10f756caf22531c707b096b39fab03db6657352c8fe7523c212f3",
       "review-workflow": "ead1a0cb492fffbacdd6902db56c10c63a72fdb44728474351741c26d7c62849",
       "import-review": "a1e5f179db20c62af7acc25dffbd0461b9980faa6aa99a0fe7f00d7614d4f8c7",
@@ -544,6 +544,7 @@
       "records-workbench": "a79240cd11f60adcf4bf76e7a18a3b3eab674c44a1467183353741c84ab81054",
       "ai-workbench": "1e6f320d1b77a049960f9d74d7e744adedf3d28eac4b6a642f37149e2f35ffca",
       "collection-movement": "960759460ae529a1ae61db5210e1fe9edb646dc2c031163d28edd88ecca6eddf",
+      "recoverable-form": "1be1756dd821a34b1f3e8f2e8b37f1abcd3a0c82d37c9d38294d1cf19c7b322a",
       "adaptive-overlay": "79ab5f17870bffac9a2c5b578005b3c6f234b7c9eef0c87d743ccc75ebd1e620",
       "tauri-ai-workbench": "05bc6b68987682bfef85a8258028f296209d0d3b2d0fe7636d609cd7a2e7bc47",
       "hosted-payment-fields": "af635ac609fe5d32b70f1475745ed977c668463974d5a52c04c3e2422a660e39"
@@ -1085,6 +1086,10 @@
         },
         {
           "name": "import-review",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         },
         {
@@ -5984,6 +5989,10 @@
           "type": "recipe"
         },
         {
+          "name": "recoverable-form",
+          "type": "recipe"
+        },
+        {
           "name": "adaptive-overlay",
           "type": "recipe"
         },
@@ -7405,6 +7414,10 @@
           "type": "recipe"
         },
         {
+          "name": "recoverable-form",
+          "type": "recipe"
+        },
+        {
           "name": "tauri-ai-workbench",
           "type": "recipe"
         },
@@ -7616,6 +7629,10 @@
         {
           "name": "error-handling",
           "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -7799,6 +7816,10 @@
         },
         {
           "name": "interactive-pricing",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         }
       ],
@@ -8165,6 +8186,10 @@
         {
           "name": "interactive-pricing",
           "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -8381,6 +8406,10 @@
         },
         {
           "name": "interactive-pricing",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         }
       ],
@@ -9535,6 +9564,10 @@
       "recipes": [
         {
           "name": "auth-onboarding",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         }
       ],
@@ -19550,6 +19583,10 @@
         {
           "name": "review-workflow",
           "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -20698,6 +20735,10 @@
         {
           "name": "records-workbench",
           "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [
@@ -20997,6 +21038,10 @@
         },
         {
           "name": "sentence-form",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         }
       ],
@@ -21646,6 +21691,10 @@
         },
         {
           "name": "guided-onboarding",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         }
       ],
@@ -27709,6 +27758,10 @@
           "type": "recipe"
         },
         {
+          "name": "recoverable-form",
+          "type": "recipe"
+        },
+        {
           "name": "adaptive-overlay",
           "type": "recipe"
         }
@@ -30582,6 +30635,10 @@
         },
         {
           "name": "feedback-board",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         },
         {
@@ -39059,6 +39116,10 @@
       "recipes": [
         {
           "name": "auth-onboarding",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         }
       ],
@@ -51003,6 +51064,10 @@
         },
         {
           "name": "feedback-board",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         }
       ],
@@ -78287,6 +78352,10 @@
         {
           "name": "auth-onboarding",
           "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
+          "type": "recipe"
         }
       ],
       "runtimeEvents": [],
@@ -80293,6 +80362,10 @@
       "recipes": [
         {
           "name": "record-workspace",
+          "type": "recipe"
+        },
+        {
+          "name": "recoverable-form",
           "type": "recipe"
         }
       ],
@@ -101614,7 +101687,7 @@
     }
   },
   "meta": {
-    "catalogHash": "6cdcab0d0b07202845cf08cae88a1d86ae97039f8a7b6e4ffc8c65bb954f36e0",
+    "catalogHash": "9c6817b68c2d524ad4e0b2db302816b0a6470e7a1082154fd202bdc0638bca85",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [
@@ -139747,7 +139820,7 @@
         "Layout"
       ],
       "examples": {
-        "react": "'use client'\n\nimport './workspace-panels.css'\n\nimport { Button, ScrollArea, useResizable, WorkspacePanel } from '@santi020k/lumen-react'\nimport { type ReactNode, useEffect, useId, useRef, useState } from 'react'\n\nexport interface WorkspacePanelsProps {\n  /** Use a different key for each workspace and account. Omit for an in-memory layout. */\n  storageKey?: string\n  primary: ReactNode\n  secondary: ReactNode\n  primaryTitle: string\n  secondaryTitle: string\n  labels: { hide: string; show: string; resize: string; reset: string }\n}\n\nconst initial = { width: 60, collapsed: false }\n\nfunction readLayout(key: string | undefined) {\n  if (!key) return initial\n  try {\n    const raw = localStorage.getItem(key)\n    if (!raw || raw.length > 128) return initial\n    const value: unknown = JSON.parse(raw)\n    if (value && typeof value === 'object' && 'width' in value && 'collapsed' in value &&\n      typeof value.width === 'number' && value.width >= 25 && value.width <= 75 &&\n      typeof value.collapsed === 'boolean') {\n      return { width: value.width, collapsed: value.collapsed }\n    }\n  } catch {\n    // Storage can be disabled or hold a layout from an older version.\n  }\n  return initial\n}\n\nfunction PanelLayout({ storageKey, primary, secondary, primaryTitle, secondaryTitle, labels }: WorkspacePanelsProps) {\n  const id = useId()\n  const [layout, setLayout] = useState<typeof initial>()\n  useEffect(() => {\n    setLayout(readLayout(storageKey))\n  }, [storageKey])\n\n  const split = useResizable({\n    defaultSizes: [layout?.width ?? initial.width, 100 - (layout?.width ?? initial.width)],\n    minSize: 25,\n    maxSize: 75,\n    panelCount: 2,\n    resetOnDoubleClick: false\n  })\n  const width = split.sizes[0] ?? initial.width\n  const { collapsed } = layout ?? initial\n\n  const pending = useRef<(() => void) | undefined>(undefined)\n  useEffect(() => {\n    const flush = () => pending.current?.()\n    window.addEventListener('pagehide', flush)\n    return () => {\n      window.removeEventListener('pagehide', flush)\n      flush()\n    }\n  }, [])\n\n  useEffect(() => {\n    if (!storageKey || !layout) return\n    const save = () => {\n      pending.current = undefined\n      try {\n        localStorage.setItem(storageKey, JSON.stringify({ width, collapsed }))\n      } catch {\n        // The in-memory layout still works if storage is full.\n      }\n    }\n    pending.current = save\n    const timer = window.setTimeout(save, 150)\n    return () => window.clearTimeout(timer)\n  }, [storageKey, width, collapsed, layout])\n\n  function reset() {\n    split.resizePair(0, initial.width)\n    setLayout(initial)\n  }\n\n  return (\n    <div className=\"workspace-panels\">\n      <div className=\"workspace-panels-actions\">\n        <Button type=\"button\" variant=\"secondary\" aria-expanded={!collapsed} aria-controls={id}\n          onClick={() => setLayout({ width, collapsed: !collapsed })}>\n          {collapsed ? labels.show : labels.hide}\n        </Button>\n        <Button type=\"button\" variant=\"ghost\" onClick={reset}>{labels.reset}</Button>\n      </div>\n      <div {...split.rootProps} data-collapsed={collapsed}>\n        <ScrollArea {...split.getPanelProps(0)} role=\"group\" tabIndex={0} aria-label={primaryTitle} id={`${id}-primary`}>\n          <WorkspacePanel title={primaryTitle} padded>{primary}</WorkspacePanel>\n        </ScrollArea>\n        <button {...split.getHandleProps(0, {\n          'aria-controls': `${id}-primary`,\n          'aria-label': labels.resize,\n          onDoubleClick: reset\n        })} type=\"button\" hidden={collapsed} />\n        <ScrollArea {...split.getPanelProps(1)} role=\"group\" tabIndex={0} aria-label={secondaryTitle} id={id} hidden={collapsed}>\n          <WorkspacePanel title={secondaryTitle} padded>{secondary}</WorkspacePanel>\n        </ScrollArea>\n      </div>\n    </div>\n  )\n}\n\nexport const WorkspacePanels = (props: WorkspacePanelsProps) => <PanelLayout key={props.storageKey} {...props} />\n"
+        "react": "'use client'\n\nimport './workspace-panels.css'\n\nimport { Button, ScrollArea, useResizable, WorkspacePanel } from '@santi020k/lumen-react'\nimport { type ReactNode, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'\n\nexport interface WorkspacePanelsProps {\n  /** Use a different key for each workspace and account. Omit for an in-memory layout. */\n  storageKey?: string\n  primary: ReactNode\n  secondary: ReactNode\n  primaryTitle: string\n  secondaryTitle: string\n  labels: { hide: string; show: string; resize: string; reset: string }\n}\n\nconst initial = { width: 60, collapsed: false }\n\nfunction readLayout(key: string | undefined) {\n  if (!key) return initial\n  try {\n    const raw = localStorage.getItem(key)\n    if (!raw || raw.length > 128) return initial\n    const value: unknown = JSON.parse(raw)\n    if (\n      value &&\n      typeof value === 'object' &&\n      'width' in value &&\n      'collapsed' in value &&\n      typeof value.width === 'number' &&\n      value.width >= 25 &&\n      value.width <= 75 &&\n      typeof value.collapsed === 'boolean'\n    ) {\n      return { width: value.width, collapsed: value.collapsed }\n    }\n  } catch {\n    // Storage can be disabled or hold a layout from an older version.\n  }\n  return initial\n}\n\nconst subscribe = () => () => undefined\nconst client = () => true\nconst server = () => false\n\nfunction PanelLayout({ storageKey, primary, secondary, primaryTitle, secondaryTitle, labels }: WorkspacePanelsProps) {\n  const id = useId()\n  const hydrated = useSyncExternalStore(subscribe, client, server)\n  const [preference, setLayout] = useState(() => readLayout(storageKey))\n  const layout = hydrated ? preference : undefined\n\n  const split = useResizable({\n    defaultSizes: [layout?.width ?? initial.width, 100 - (layout?.width ?? initial.width)],\n    minSize: 25,\n    maxSize: 75,\n    panelCount: 2,\n    resetOnDoubleClick: false\n  })\n  const width = split.sizes[0] ?? initial.width\n  const { collapsed } = layout ?? initial\n\n  const pending = useRef<(() => void) | undefined>(undefined)\n  useEffect(() => {\n    const flush = () => pending.current?.()\n    window.addEventListener('pagehide', flush)\n    return () => {\n      window.removeEventListener('pagehide', flush)\n      flush()\n    }\n  }, [])\n\n  useEffect(() => {\n    if (!storageKey || !layout) return\n    const save = () => {\n      pending.current = undefined\n      try {\n        localStorage.setItem(storageKey, JSON.stringify({ width, collapsed }))\n      } catch {\n        // The in-memory layout still works if storage is full.\n      }\n    }\n    pending.current = save\n    const timer = window.setTimeout(save, 150)\n    return () => { window.clearTimeout(timer); }\n  }, [storageKey, width, collapsed, layout])\n\n  function reset() {\n    split.resizePair(0, initial.width)\n    setLayout(initial)\n  }\n\n  return (\n    <div className=\"workspace-panels\">\n      <div className=\"workspace-panels-actions\">\n        <Button\n          type=\"button\"\n          variant=\"secondary\"\n          aria-expanded={!collapsed}\n          aria-controls={id}\n          onClick={() => { setLayout({ width, collapsed: !collapsed }); }}\n        >\n          {collapsed ? labels.show : labels.hide}\n        </Button>\n        <Button type=\"button\" variant=\"ghost\" onClick={reset}>\n          {labels.reset}\n        </Button>\n      </div>\n      <div {...split.rootProps} data-collapsed={collapsed}>\n        <ScrollArea\n          {...split.getPanelProps(0)}\n          role=\"group\"\n          tabIndex={0}\n          aria-label={primaryTitle}\n          id={`${id}-primary`}\n        >\n          <WorkspacePanel title={primaryTitle} padded>\n            {primary}\n          </WorkspacePanel>\n        </ScrollArea>\n        <button\n          {...split.getHandleProps(0, {\n            'aria-controls': `${id}-primary`,\n            'aria-label': labels.resize,\n            onDoubleClick: reset\n          })}\n          type=\"button\"\n          hidden={collapsed}\n        />\n        <ScrollArea\n          {...split.getPanelProps(1)}\n          role=\"group\"\n          tabIndex={0}\n          aria-label={secondaryTitle}\n          id={id}\n          hidden={collapsed}\n        >\n          <WorkspacePanel title={secondaryTitle} padded>\n            {secondary}\n          </WorkspacePanel>\n        </ScrollArea>\n      </div>\n    </div>\n  )\n}\n\nexport const WorkspacePanels = (props: WorkspacePanelsProps) => <PanelLayout key={props.storageKey} {...props} />\n"
       },
       "frameworks": [
         "react"
@@ -140596,6 +140669,65 @@
         "astro": "lumen add collection-movement --target astro",
         "elements": "lumen add collection-movement --target elements",
         "react": "lumen add collection-movement --target react"
+      }
+    },
+    {
+      "name": "recoverable-form",
+      "description": "Multi-step project request with optional local drafts, validation and retry",
+      "type": "recipe",
+      "components": [
+        "Alert",
+        "Button",
+        "Card",
+        "CardContent",
+        "CardDescription",
+        "CardHeader",
+        "CardTitle",
+        "Checkbox",
+        "Descriptions",
+        "ErrorSummary",
+        "Field",
+        "FieldError",
+        "Form",
+        "Input",
+        "Label",
+        "RadioGroup",
+        "Stepper",
+        "Textarea"
+      ],
+      "files": [
+        "docs/consumer-ui-recipes.md"
+      ],
+      "setup": {
+        "react": {
+          "dependencies": [
+            "@santi020k/lumen-react"
+          ],
+          "instructions": [
+            "Import the React foundation once. Replace the sample onCheckName and onSubmit handlers.",
+            "Assign a separate draftId per account and form. Limit draftFields to non-sensitive answers.",
+            "Use onDirtyChange with your router to guard in-app navigation."
+          ]
+        }
+      },
+      "categories": [
+        "Actions",
+        "Data display",
+        "Feedback",
+        "Forms",
+        "Layout",
+        "Navigation"
+      ],
+      "examples": {
+        "react": "'use client'\n\nimport './recoverable-form.css'\n\nimport {\n  Alert,\n  Button,\n  Card,\n  CardContent,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n  Checkbox,\n  Descriptions,\n  ErrorSummary,\n  Field,\n  FieldError,\n  Form,\n  Input,\n  Label,\n  type LumenFormControl,\n  type LumenFormIssue,\n  RadioGroup,\n  Stepper,\n  Textarea,\n  useLumenAsyncCheck,\n  useLumenBeforeUnload,\n  useLumenFormSteps,\n  useLumenFormWorkflow\n} from '@santi020k/lumen-react'\nimport { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'\n\nimport {\n  createDraftStore,\n  createLatestRequestGuard,\n  type DraftStorage,\n  type DraftValues,\n  getBrowserDraftStorage,\n  hasDraftContent,\n  pickDraftValues,\n  readFormText,\n  type RecoverableDraft\n} from './recoverable-form-model.js'\n\nexport interface ProjectRequestValues {\n  contactEmail: string\n  projectName: string\n  summary: string\n  timeline: string\n}\n\nexport type ProjectNameAvailability = 'available' | 'taken'\n\nexport interface RecoverableFormProps {\n  /** Turns on draft saving when no draft exists yet. People can still change it. Defaults to off. */\n  defaultAutosave?: boolean\n  /** Short kebab-case ID that keeps this form's draft apart from others on the same origin. */\n  draftId?: string\n  /**\n   * Field names a draft may keep. Leave out anything personal or secret. Names that look like\n   * credentials, payment, or contact details are never stored, even when listed here.\n   */\n  draftFields?: readonly string[]\n  /** Drafts older than this are discarded. Defaults to seven days. */\n  maxDraftAgeMs?: number\n  /** Checks a project name on the server. The signal aborts when a newer check starts. */\n  onCheckName?: (name: string, signal: AbortSignal) => Promise<ProjectNameAvailability>\n  /** Lets your router block in-app navigation while there are unsaved changes. */\n  onDirtyChange?: (dirty: boolean) => void\n  /**\n   * Sends the request. Reject to show a retry; report the real error before rejecting. The signal\n   * aborts when a newer attempt starts or the form unmounts.\n   */\n  onSubmit?: (values: ProjectRequestValues, signal: AbortSignal) => Promise<void>\n  /** Storage for drafts. Defaults to localStorage in the browser and nothing on the server. */\n  storage?: DraftStorage\n}\n\ninterface StepDefinition {\n  description: string\n  fields: readonly string[]\n  id: string\n  title: string\n}\n\nconst steps: readonly StepDefinition[] = [\n  { description: 'Name and goal', fields: ['projectName', 'summary'], id: 'project', title: 'Project' },\n  { description: 'Timing and contact', fields: ['timeline', 'contactEmail'], id: 'details', title: 'Details' },\n  { description: 'Check and send', fields: ['confirm'], id: 'review', title: 'Review' }\n]\n\n// The contact email is personal data, so the default allowlist leaves it out.\nconst defaultDraftFields = ['projectName', 'summary', 'timeline'] as const\n\nconst timelineOptions = [\n  { label: 'This month', value: 'month' },\n  { label: 'This quarter', value: 'quarter' },\n  { label: 'No fixed date', value: 'flexible' }\n] as const\n\nconst autosaveDelayMs = 600\nconst submitFailureMessage = 'Could not send the request. Your answers are still here. Try again in a moment.'\n\nconst delay = (milliseconds: number, signal: AbortSignal): Promise<void> =>\n  new Promise((resolve, reject) => {\n    const timer = setTimeout(resolve, milliseconds)\n\n    signal.addEventListener(\n      'abort',\n      () => {\n        clearTimeout(timer)\n\n        reject(new Error('The request was cancelled.'))\n      },\n      { once: true }\n    )\n  })\n\n// Example stand-ins so the starter runs on its own. Pass your own handlers instead.\nconst exampleCheckName = async (name: string, signal: AbortSignal): Promise<ProjectNameAvailability> => {\n  await delay(700, signal)\n\n  return name.trim().toLowerCase() === 'atlas' ? 'taken' : 'available'\n}\n\n\n\nconst exampleSubmit = async (attempt: number, signal: AbortSignal): Promise<void> => {\n\n  await delay(900, signal)\n\n  // The first attempt fails so the retry path is visible.\n  if (attempt === 1) throw new Error('Example failure')\n}\n\n// Your own copy for each native constraint. An empty string means the control is valid.\nconst fieldMessage = (control: LumenFormControl): string => {\n  if (control.name === 'projectName' && !control.value.trim()) return 'Enter a project name.'\n  if (control.validity.valid) return ''\n\n  if (control.validity.valueMissing) {\n    switch (control.name) {\n      case 'projectName':\n        return 'Enter a project name.'\n      case 'timeline':\n        return 'Choose a timeline.'\n      case 'contactEmail':\n        return 'Enter an email address.'\n      case 'confirm':\n        return 'Confirm the details before sending.'\n      default:\n        return control.validationMessage\n    }\n  }\n\n  if (control.validity.typeMismatch) return 'Enter an email address like name@example.com.'\n\n  if (control.validity.tooLong) return 'Shorten this answer.'\n\n  return control.validationMessage\n}\n\nconst formatSavedAt = (timestamp: number): string =>\n  new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(timestamp)\n\nconst readValues = (form: HTMLFormElement): ProjectRequestValues => {\n  const data = new FormData(form)\n\n  return {\n    contactEmail: readFormText(data, 'contactEmail').trim(),\n    projectName: readFormText(data, 'projectName').trim(),\n    summary: readFormText(data, 'summary').trim(),\n    timeline: readFormText(data, 'timeline')\n  }\n}\n\nconst readDraftValues = (form: HTMLFormElement, allowlist: readonly string[]): Record<string, string> => {\n  const data = new FormData(form)\n  const values: Record<string, string> = {}\n\n  for (const name of allowlist) values[name] = readFormText(data, name)\n\n  return pickDraftValues(values, allowlist)\n}\n\n// Writes restored text into the uncontrolled controls. Radios accept only one of their own values.\nconst applyDraftValues = (form: HTMLFormElement, values: DraftValues): void => {\n  for (const [name, value] of Object.entries(values)) {\n    const control = form.elements.namedItem(name)\n\n    if (control instanceof RadioNodeList) {\n      for (const node of Array.from(control)) {\n        if (node instanceof HTMLInputElement) node.checked = node.value === value\n      }\n    } else if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) {\n      if (control.type !== 'password' && control.type !== 'file') control.value = value\n    }\n  }\n}\n\nconst isControlInvalid = (form: HTMLFormElement, name: string): boolean => {\n  const control = form.elements.namedItem(name)\n\n  if (control instanceof RadioNodeList) {\n    const first = control[0]\n\n    return first instanceof HTMLInputElement && !first.validity.valid\n  }\n\n  return (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) && !control.validity.valid\n}\n\n// The first step holding an invalid answer, so a failed submission opens the step that needs work.\nconst firstInvalidStep = (form: HTMLFormElement, valueIssues: readonly LumenFormIssue[]): number =>\n  steps.findIndex(step =>\n    step.fields.some(name => isControlInvalid(form, name) || valueIssues.some(issue => issue.name === name))\n  )\n\n/**\n * A three-step project request that survives reloads. Drafts are opt-in, keep only allowlisted\n * non-sensitive fields, and are offered back with Restore and Discard instead of being applied\n * silently. Each step validates before moving on, and a failed send keeps every answer and offers a\n * retry that ignores responses from earlier attempts.\n */\nconst subscribe = () => () => undefined\nconst client = () => true\nconst server = () => false\n\nconst ProjectRequest = ({\n  defaultAutosave = false,\n  draftFields = defaultDraftFields,\n  draftId = 'project-request',\n  maxDraftAgeMs,\n  onCheckName = exampleCheckName,\n  onDirtyChange,\n  onSubmit,\n  storage\n}: RecoverableFormProps) => {\n  const id = useId()\n  const attempts = useRef(0)\n  const [review, setReview] = useState<ProjectRequestValues>()\n  const nameIssue = useRef<{value: string; message: string} | undefined>(undefined)\n\n  const validateValues = useCallback(\n    (form: HTMLFormElement): readonly LumenFormIssue[] => {\n      const name = readFormText(new FormData(form), 'projectName').trim().toLowerCase()\n\n      return name && nameIssue.current?.value === name\n        ? [{ controlId: `${id}-projectName`, message: nameIssue.current.message, name: 'projectName' }]\n        : []\n    },\n    [id]\n  )\n\n  const workflow = useLumenFormWorkflow({ validateControl: fieldMessage, validateValues })\n  const { formRef } = workflow\n  const validateStep = useCallback((names: readonly string[]) => workflow.validate(formRef.current, names), [workflow, formRef])\n  const stepper = useLumenFormSteps(steps, validateStep)\n  const currentStep = steps[stepper.index] ?? steps[0]\n\n  // Key the store on the field names, not the array, so an inline allowlist does not re-offer a\n  // draft on every render.\n  const draftFieldsKey = defaultDraftFields.filter(name => draftFields.includes(name)).join('\\n')\n  const allowlist = useMemo(() => (draftFieldsKey ? draftFieldsKey.split('\\n') : []), [draftFieldsKey])\n\n  const draftStore = useMemo(\n    () =>\n      createDraftStore({\n        allowlist,\n        draftId,\n        stepCount: steps.length,\n        storage: storage ?? getBrowserDraftStorage(),\n        ...(maxDraftAgeMs === undefined ? {} : { maxAgeMs: maxDraftAgeMs })\n      }),\n    [allowlist, draftId, maxDraftAgeMs, storage]\n  )\n\n  const hydrated = useSyncExternalStore(subscribe, client, server)\n  const [storedDraft, setOfferedDraft] = useState<RecoverableDraft | undefined>(() => draftStore.read())\n  const offeredDraft = hydrated ? storedDraft : undefined\n  const [preference, setAutosave] = useState(defaultAutosave || Boolean(storedDraft))\n  const autosave = hydrated ? preference : defaultAutosave\n  const [savedAt, setSavedAt] = useState<number | undefined>()\n  const [saveFailed, setSaveFailed] = useState(false)\n  const [announcement, setAnnouncement] = useState('')\n  const [submitting, setSubmitting] = useState(false)\n  const [submitFailed, setSubmitFailed] = useState(false)\n  const [submitted, setSubmitted] = useState(false)\n  const [cleanupFailed, setCleanupFailed] = useState(false)\n\n  const submitGuard = useRef(createLatestRequestGuard())\n  const busy = useRef(false)\n  const autosaveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const pendingFocus = useRef<'failure' | 'first-field' | 'step' | undefined>(undefined)\n  const stepHeadingRefs = useRef<(HTMLHeadingElement | null)[]>([])\n  const failureRef = useRef<HTMLElement>(null)\n  const firstFieldRef = useRef<HTMLInputElement>(null)\n  const checkNameRef = useRef(onCheckName)\n  const successRef = useRef<HTMLHeadingElement>(null)\n\n  useEffect(() => {\n    checkNameRef.current = onCheckName\n  }, [onCheckName])\n\n  const nameCheck = useLumenAsyncCheck(\n    useCallback((name: string, signal: AbortSignal) => checkNameRef.current(name, signal), [])\n  )\n\n  const dirty = workflow.dirty && !submitted\n\n  // Reload and tab close ask first; in-app navigation uses onDirtyChange with your router.\n  useLumenBeforeUnload(dirty)\n\n  useEffect(() => {\n    onDirtyChange?.(dirty)\n  }, [dirty, onDirtyChange])\n\n  useEffect(() => {\n    const submitRequests = submitGuard.current\n\n    return () => {\n      submitRequests.cancel()\n\n      clearTimeout(autosaveTimer.current)\n    }\n  }, [])\n\n  useEffect(() => {\n    if (submitted) successRef.current?.focus()\n  }, [submitted])\n\n  // Move focus only after the markup it targets has rendered.\n  useEffect(() => {\n    const target = pendingFocus.current\n\n\n    if (!target) return\n\n    pendingFocus.current = undefined\n\n    if (target === 'failure') failureRef.current?.focus()\n    else if (target === 'first-field') firstFieldRef.current?.focus()\n    else stepHeadingRefs.current[stepper.index]?.focus()\n  })\n\n  const saveDraftNow = useCallback((enabled = autosave) => {\n    const form = formRef.current\n\n    // Never overwrite a draft that is still waiting for Restore or Discard.\n    if (!form || !enabled || offeredDraft) return\n\n    const now = Date.now()\n    const values = readDraftValues(form, allowlist)\n    const written = draftStore.write({ savedAt: now, step: stepper.index, values })\n\n    setSaveFailed(!written)\n\n    if (written) setSavedAt(hasDraftContent(values) ? now : undefined)\n  }, [allowlist, autosave, draftStore, formRef, offeredDraft, stepper.index])\n\n  useEffect(() => {\n    if (!hydrated || !autosave || offeredDraft || submitted) return\n    const flush = () => {\n      clearTimeout(autosaveTimer.current)\n      saveDraftNow()\n    }\n    window.addEventListener('pagehide', flush)\n    return () => window.removeEventListener('pagehide', flush)\n  }, [hydrated, autosave, offeredDraft, submitted, saveDraftNow])\n\n  const scheduleDraftSave = () => {\n    if (!autosave || offeredDraft) return\n\n    clearTimeout(autosaveTimer.current)\n\n    autosaveTimer.current = setTimeout(saveDraftNow, autosaveDelayMs)\n  }\n\n  const toggleAutosave = (checked: boolean) => {\n    setAutosave(checked)\n\n    if (checked) {\n      saveDraftNow(true)\n      return\n    }\n    setOfferedDraft(undefined)\n\n    clearTimeout(autosaveTimer.current)\n\n    const removed = draftStore.clear()\n\n    setSavedAt(undefined)\n\n    setSaveFailed(false)\n\n    setAnnouncement(removed ? 'Drafts are off. The saved draft was removed from this device.' : 'Drafts are off. Clear site data to remove the previous draft.')\n  }\n\n  const restoreDraft = () => {\n    const form = formRef.current\n\n    if (!form || !offeredDraft) return\n\n    applyDraftValues(form, offeredDraft.values)\n\n    workflow.refresh(form)\n\n    // Start at the first step so every restored answer is validated again on the way forward.\n    stepper.goTo(steps[0]?.id ?? '')\n\n    setOfferedDraft(undefined)\n\n    setSavedAt(offeredDraft.savedAt)\n\n    setAnnouncement('Draft restored. Check your answers, then continue.')\n\n    pendingFocus.current = 'first-field'\n  }\n\n  const discardDraft = () => {\n    if (!draftStore.clear()) {\n      setAnnouncement('Could not remove this draft. Clear site data to remove it.')\n      return\n    }\n\n    setOfferedDraft(undefined)\n\n    setSavedAt(undefined)\n\n    setAnnouncement('Draft discarded.')\n\n    pendingFocus.current = 'first-field'\n  }\n\n  const goToStep = (move: () => boolean) => {\n    if (!move()) {\n      const invalid = formRef.current?.querySelector<HTMLElement>('fieldset:not([hidden]) input:invalid')\n      invalid?.focus()\n      return\n    }\n\n    pendingFocus.current = 'step'\n\n    saveDraftNow()\n  }\n\n  const advance = async () => {\n    const form = formRef.current\n    const input = firstFieldRef.current\n    if (!form || !input || submitting || offeredDraft || nameCheck.state.status === 'pending') return\n\n    if (stepper.index === 0) {\n      const value = input.value.trim()\n      nameIssue.current = undefined\n      if (!workflow.validate(form, ['projectName', 'summary'])) {\n        input.focus()\n        return\n      }\n      const result = await nameCheck.run(value)\n      if (!formRef.current || input.value.trim() !== value) return\n      if (result !== 'available') {\n        nameIssue.current = {\n          value: value.toLowerCase(),\n          message: result === 'taken' ? 'That name is already in use. Choose another.' : 'Could not check this name. Try again.'\n        }\n        workflow.validate(form, ['projectName'])\n        input.focus()\n        return\n      }\n    } else {\n      setReview(readValues(form))\n    }\n    goToStep(stepper.next)\n  }\n\n  const submit = async (form: HTMLFormElement) => {\n    // Ignore activation while an attempt is still running.\n    if (busy.current) return\n\n    setSubmitFailed(false)\n\n    if (!workflow.validate(form)) {\n      const invalidStep = firstInvalidStep(form, validateValues(form))\n\n      // The earlier step is hidden, so open it and move focus to its heading.\n      if (invalidStep >= 0 && invalidStep < stepper.index) {\n        stepper.goTo(steps[invalidStep]?.id ?? '')\n\n        pendingFocus.current = 'step'\n      }\n\n      return\n    }\n\n    const request = submitGuard.current.begin()\n\n    busy.current = true\n\n    setSubmitting(true)\n\n    try {\n      if (onSubmit) await onSubmit(readValues(form), request.signal)\n      else {\n        attempts.current += 1\n        await exampleSubmit(attempts.current, request.signal)\n      }\n\n      if (!request.isCurrent()) return\n\n      clearTimeout(autosaveTimer.current)\n\n      if (autosave) setCleanupFailed(!draftStore.clear())\n\n      workflow.markSaved()\n\n      setSubmitted(true)\n\n      setAnnouncement('Request sent.')\n    } catch {\n      if (!request.isCurrent()) return\n\n      setSubmitFailed(true)\n\n      pendingFocus.current = 'failure'\n    } finally {\n      if (request.isCurrent()) {\n        busy.current = false\n\n        setSubmitting(false)\n      }\n    }\n  }\n\n  const titleId = `${id}-title`\n  const stepFields = new Set(currentStep?.fields ?? [])\n  const stepErrors = workflow.errors.filter((issue,index,issues) => stepFields.has(issue.name) && issues.findIndex(item => item.name === issue.name) === index)\n  const errorFor = (name: string) => workflow.errors.find(issue => issue.name === name)?.message\n  const isLastStep = stepper.index === steps.length - 1\n  const checkingName = nameCheck.state.status === 'pending'\n\n  if (submitted) {\n    return (\n      <Card aria-labelledby={titleId} as=\"section\" className=\"lumen-recoverable-form\">\n        <CardHeader>\n          <CardTitle as=\"h2\" ref={successRef} tabIndex={-1} id={titleId}>\n            Request sent\n          </CardTitle>\n          <CardDescription>{cleanupFailed ? 'Clear site data to remove the saved draft.' : 'Thank you for your request.'}</CardDescription>\n        </CardHeader>\n        <p className=\"lumen-recoverable-form__status\" role=\"status\">\n          {announcement}\n        </p>\n      </Card>\n    )\n  }\n\n  return (\n    <Card aria-labelledby={titleId} as=\"section\" className=\"lumen-recoverable-form\">\n      <CardHeader>\n        <CardTitle as=\"h2\" id={titleId}>\n          Request a project\n        </CardTitle>\n        <CardDescription>Three steps. Only the project summary is optional.</CardDescription>\n      </CardHeader>\n      <CardContent className=\"lumen-recoverable-form__body\">\n        {/* Outside the form so the preference never counts as an unsaved change. */}\n        <div className=\"lumen-recoverable-form__autosave\">\n          <Label className=\"lumen-recoverable-form__toggle\">\n            <Checkbox\n              aria-describedby={`${id}-autosave-hint`}\n              checked={autosave}\n              disabled={submitting}\n              onChange={event => {\n                toggleAutosave(event.currentTarget.checked)\n              }}\n            />\n            Save a draft on this device\n          </Label>\n          <p className=\"lumen-recoverable-form__hint\" id={`${id}-autosave-hint`}>\n            {saveFailed\n              ? 'This browser did not save the draft. Your answers stay on this page until you leave.'\n              : savedAt === undefined\n                ? 'Save selected answers in this browser. Your email is never saved.'\n                : `Draft saved at ${formatSavedAt(savedAt)}. Your email is never saved.`}\n          </p>\n        </div>\n\n        {offeredDraft ? (\n          <Alert aria-labelledby={`${id}-draft-title`} className=\"lumen-recoverable-form__draft\">\n            <strong id={`${id}-draft-title`}>You have a saved draft</strong>\n            <p>From {formatSavedAt(offeredDraft.savedAt)}. Restore it to continue, or discard it to start over.</p>\n            <div className=\"lumen-recoverable-form__actions\">\n              <Button onClick={restoreDraft} size=\"sm\">\n                Restore draft\n              </Button>\n              <Button onClick={discardDraft} size=\"sm\" variant=\"outline\">\n                Discard draft\n              </Button>\n            </div>\n          </Alert>\n        ) : null}\n\n        <Stepper\n          aria-label=\"Progress\"\n          currentStep={stepper.index}\n          steps={steps.map(step => ({ description: step.description, title: step.title }))}\n        />\n\n        <Form\n          {...workflow.formProps}\n          aria-labelledby={titleId}\n          className=\"lumen-recoverable-form__form\"\n          onInput={event => {\n            workflow.formProps.onInput(event)\n\n            scheduleDraftSave()\n          }}\n          onKeyDown={event => {\n            if (!isLastStep && event.key === 'Enter' && !event.nativeEvent.isComposing && event.target instanceof HTMLInputElement) {\n              event.preventDefault()\n              advance().catch(reportError)\n            }\n          }}\n          onSubmit={event => {\n            event.preventDefault()\n\n            if (!isLastStep) {\n              advance().catch(reportError)\n\n              return\n            }\n\n            submit(event.currentTarget).catch(reportError)\n          }}\n          status={submitting ? 'submitting' : 'idle'}\n        >\n          <ErrorSummary id={`${id}-errors`} errors={{ fields: [...stepErrors], form: [] }} heading=\"Check this step\" />\n\n          {submitFailed ? (\n            <Alert className=\"lumen-recoverable-form__failure\" ref={failureRef} role=\"alert\" tabIndex={-1} variant=\"destructive\">\n              <strong>Not sent</strong>\n              <p>{submitFailureMessage}</p>\n            </Alert>\n          ) : null}\n\n          {/* Every step stays in the form so FormData and validation see all answers. */}\n          <fieldset disabled={submitting || Boolean(offeredDraft)} className=\"lumen-recoverable-form__step\" hidden={stepper.index !== 0}>\n            <legend className=\"lumen-recoverable-form__legend\">\n              <h3\n                ref={node => {\n                  stepHeadingRefs.current[0] = node\n                }}\n                tabIndex={-1}\n              >\n                Step 1 of 3: Project\n              </h3>\n            </legend>\n            <Field controlId={`${id}-projectName`} invalid={Boolean(errorFor('projectName'))}>\n              <Label htmlFor={`${id}-projectName`}>Project name</Label>\n              <Input\n                aria-describedby={`${id}-projectName-hint ${id}-projectName-error`}\n                aria-invalid={errorFor('projectName') ? true : undefined}\n                autoComplete=\"off\"\n                id={`${id}-projectName`}\n                maxLength={80}\n                name=\"projectName\"\n                onInput={() => {\n                  nameCheck.cancel()\n                  nameIssue.current = undefined\n                }}\n                ref={firstFieldRef}\n                required\n              />\n              <p role=\"status\" className=\"lumen-recoverable-form__hint\" id={`${id}-projectName-hint`}>\n                {checkingName ? 'Checking the name…' : 'Try “Atlas” to see a name that is already in use.'}\n              </p>\n              <FieldError id={`${id}-projectName-error`} message={errorFor('projectName')} />\n            </Field>\n            <Field controlId={`${id}-summary`} invalid={Boolean(errorFor('summary'))}>\n              <Label htmlFor={`${id}-summary`}>What should it achieve?</Label>\n              <Textarea\n                aria-describedby={`${id}-summary-error`}\n                aria-invalid={errorFor('summary') ? true : undefined}\n                id={`${id}-summary`}\n                maxLength={2000}\n                name=\"summary\"\n              />\n              <FieldError id={`${id}-summary-error`} message={errorFor('summary')} />\n            </Field>\n          </fieldset>\n\n          <fieldset disabled={submitting || Boolean(offeredDraft)} className=\"lumen-recoverable-form__step\" hidden={stepper.index !== 1}>\n            <legend className=\"lumen-recoverable-form__legend\">\n              <h3\n                ref={node => {\n                  stepHeadingRefs.current[1] = node\n                }}\n                tabIndex={-1}\n              >\n                Step 2 of 3: Details\n              </h3>\n            </legend>\n            <RadioGroup\n              aria-describedby={`${id}-timeline-error`}\n              aria-invalid={errorFor('timeline') ? true : undefined}\n            >\n              <legend>Timeline</legend>\n              {timelineOptions.map(option => (\n                <label key={option.value}>\n                  <input name=\"timeline\" required type=\"radio\" value={option.value} /> {option.label}\n                </label>\n              ))}\n            </RadioGroup>\n            <FieldError id={`${id}-timeline-error`} message={errorFor('timeline')} />\n            <Field controlId={`${id}-contactEmail`} invalid={Boolean(errorFor('contactEmail'))}>\n              <Label htmlFor={`${id}-contactEmail`}>Contact email</Label>\n              <Input\n                aria-describedby={`${id}-contactEmail-error`}\n                aria-invalid={errorFor('contactEmail') ? true : undefined}\n                autoComplete=\"email\"\n                id={`${id}-contactEmail`}\n                name=\"contactEmail\"\n                required\n                type=\"email\"\n              />\n              <FieldError id={`${id}-contactEmail-error`} message={errorFor('contactEmail')} />\n            </Field>\n          </fieldset>\n\n          <fieldset disabled={submitting || Boolean(offeredDraft)} className=\"lumen-recoverable-form__step\" hidden={stepper.index !== 2}>\n            <legend className=\"lumen-recoverable-form__legend\">\n              <h3\n                ref={node => {\n                  stepHeadingRefs.current[2] = node\n                }}\n                tabIndex={-1}\n              >\n                Step 3 of 3: Review\n              </h3>\n            </legend>\n            {review ? <Descriptions items={[\n              {label: 'Project', value: review.projectName},\n              {label: 'Summary', value: review.summary || 'None'},\n              {label: 'Timeline', value: timelineOptions.find(option => option.value === review.timeline)?.label},\n              {label: 'Email', value: review.contactEmail}\n            ]} /> : null}\n            <p>Go back to change an answer. Nothing is sent until you choose Send request.</p>\n            <Field controlId={`${id}-confirm`} invalid={Boolean(errorFor('confirm'))}>\n              <Label className=\"lumen-recoverable-form__toggle\" htmlFor={`${id}-confirm`}>\n                <Checkbox\n                  aria-describedby={`${id}-confirm-error`}\n                  aria-invalid={errorFor('confirm') ? true : undefined}\n                  id={`${id}-confirm`}\n                  name=\"confirm\"\n                  required\n                  value=\"yes\"\n                />\n                These details are correct\n              </Label>\n              <FieldError id={`${id}-confirm-error`} message={errorFor('confirm')} />\n            </Field>\n          </fieldset>\n\n          <div className=\"lumen-recoverable-form__actions\">\n            {stepper.index > 0 ? (\n              <Button\n                disabled={submitting}\n                onClick={() => {\n                  goToStep(stepper.previous)\n                }}\n                type=\"button\"\n                variant=\"outline\"\n              >\n                Back\n              </Button>\n            ) : null}\n            {isLastStep ? (\n              <Button key=\"send\" loading={submitting} type=\"submit\">{submitFailed ? 'Try again' : 'Send request'}</Button>\n            ) : (\n              <Button key=\"continue\" disabled={Boolean(offeredDraft)} loading={checkingName} type=\"button\" onClick={event => { event.preventDefault(); advance().catch(reportError) }}>Continue</Button>\n            )}\n          </div>\n        </Form>\n\n        {/* Announces restores, discards, and results without moving focus. */}\n        <p className=\"lumen-recoverable-form__status\" role=\"status\">\n          {announcement}\n        </p>\n      </CardContent>\n    </Card>\n  )\n}\n\nexport const RecoverableForm = (props: RecoverableFormProps) => (\n  <ProjectRequest key={props.draftId} {...props} />\n)\n"
+      },
+      "frameworks": [
+        "react"
+      ],
+      "install": {
+        "astro": "lumen add recoverable-form --target astro",
+        "elements": "lumen add recoverable-form --target elements",
+        "react": "lumen add recoverable-form --target react"
       }
     },
     {

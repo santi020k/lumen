@@ -1371,6 +1371,42 @@ export const lumenRegistry = {
       }
     },
     {
+      name: 'recoverable-form',
+      description: 'Multi-step project request with optional local drafts, validation and retry',
+      type: 'recipe',
+      components: [
+        'Alert',
+        'Button',
+        'Card',
+        'CardContent',
+        'CardDescription',
+        'CardHeader',
+        'CardTitle',
+        'Checkbox',
+        'Descriptions',
+        'ErrorSummary',
+        'Field',
+        'FieldError',
+        'Form',
+        'Input',
+        'Label',
+        'RadioGroup',
+        'Stepper',
+        'Textarea'
+      ],
+      files: ['docs/consumer-ui-recipes.md'],
+      setup: {
+        react: {
+          dependencies: ['@santi020k/lumen-react'],
+          instructions: [
+            'Import the React foundation once. Replace the sample onCheckName and onSubmit handlers.',
+            'Assign a separate draftId per account and form. Limit draftFields to non-sensitive answers.',
+            'Use onDirtyChange with your router to guard in-app navigation.'
+          ]
+        }
+      }
+    },
+    {
       name: 'adaptive-overlay',
       description: 'Button-triggered dialog that is centered on wide screens and a bottom drawer on phones',
       type: 'recipe',

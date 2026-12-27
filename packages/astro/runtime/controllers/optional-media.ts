@@ -1,9 +1,15 @@
 import { matchesScope } from '../scope.js'
 
-const initMediaWorkspace = async (scope: ParentNode): Promise<void> => {
-  const { initMediaWorkspaceControllers } = await import('./media-workspace.js')
+const initMediaSelection = async (scope: ParentNode): Promise<void> => {
+  const { initMediaSelectionControllers } = await import('./media-selection.js')
 
-  initMediaWorkspaceControllers(scope)
+  initMediaSelectionControllers(scope)
+}
+
+const initMediaViewport = async (scope: ParentNode): Promise<void> => {
+  const { initMediaViewportControllers } = await import('./media-viewport.js')
+
+  initMediaViewportControllers(scope)
 }
 
 const initImageComparison = async (scope: ParentNode): Promise<void> => {
@@ -27,8 +33,13 @@ const initWorldMap = async (scope: ParentNode): Promise<void> => {
 export const initOptionalMediaControllers = async (scope: ParentNode): Promise<void> => {
   const pending: Promise<void>[] = []
 
-  if (matchesScope(scope, '[data-ui-media-thumbnail], [data-ui-media-viewport]'))
-    pending.push(initMediaWorkspace(scope))
+  if (matchesScope(scope, '[data-ui-media-thumbnail]')) {
+    pending.push(initMediaSelection(scope))
+  }
+
+  if (matchesScope(scope, '[data-ui-media-viewport]')) {
+    pending.push(initMediaViewport(scope))
+  }
 
   if (matchesScope(scope, '[data-ui-image-comparison]')) pending.push(initImageComparison(scope))
 
