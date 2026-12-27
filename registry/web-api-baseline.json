@@ -1050,6 +1050,10 @@
           "import": "./dist/dialog-form.js",
           "types": "./dist/dialog-form.d.ts"
         },
+        "./dot-effects": {
+          "import": "./dist/dot-effect-runtime.js",
+          "types": "./dist/dot-effect-runtime.d.ts"
+        },
         "./dot-model": {
           "import": "./dist/dot-model.js",
           "react-native": "./dist/dot-model.js",

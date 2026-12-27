@@ -166,37 +166,37 @@
       "LanguageToggle": "8bd7a713c52ca6b1fbc68939d2270c11482cba3b376c1bb39b61e7df20e7b0df",
       "Particles": "6ef3d5160b7ceee58b4d90755e038613a4c2eae0a7f1c6ca306867c5722e0ea0",
       "DotChart": "5ef047725a860da759b472dc604f44209edd955ca8570113e9652b3b0d8820d9",
-      "DotBorder": "b0c209d288bf9cb998eaeb98ddad7a56e73e38bcd931392b61d4914657c3176b",
-      "DotBurst": "7644bc8368efcc612ca79080c50f53919865152892a1fc908852f5d0f61b2784",
-      "DotConstellation": "4fe0549ec9697dae9651644339ec0a4ab7d18ef21d54c3d714aeded207a2bd3d",
-      "DotDrawing": "7ee84e0b444aa08de530fcb7109cdea9ec91a067a70a0460d14dcbc4e023dd8a",
-      "DotScroll": "1bf878508d8f144b944e2ba1c7d456aff83e9216daacc4446c7efb021d362bc9",
-      "DotCounter": "ed08d393459a962a14c9fccb5ac40a1455c1f5dda57e39613c6bab32a4538149",
-      "DotDissolve": "2085b84c3478295b7a760cdc6c8f65b270ec65b98a1f3510322242be4f6f14c7",
-      "DotMagnet": "0826c03a6e0df2b57a5bc94f097a4a36b3e7729e8d4f99e2f67b105623ac93f9",
-      "DotPageTransition": "46247ea3a3c67d6c87b99769309999ec16d4d40d689967b69c200047784b31ac",
-      "DotPoster": "b9b13acdd4761871d55998505450600f39a5bae9308b699b234b8410b1cc3070",
-      "DotReadingProgress": "49b280bec22913cd2ace705f9b393ec454741f8d786ba13ae8e8e1d3e1772b5c",
-      "DotReveal": "2c400271edcce1abebd0204e8c2ef329740958615022db2559486ab565c0fd15",
-      "DotScramble": "38462b09bafe520aca0a441b3c78be3ea561b3bbe2b0580976155683def47b87",
-      "DotTicker": "c979636156ff1f75944d7ff0a696468fc379689ee10bce59eb127127e604f1a9",
-      "DotTypography": "566ab75bb44a351a0e1cc7f8c9961c1a975bb13d6d2358dd2d985657bce0f0a4",
-      "DotScene": "2122be77799144ee78310e7ad9eca0583aaef6c2ac38add3f0c4b05a4300cbc3",
-      "DotSequence": "a49b0c3077b9c9d4ccb89c15202efd0ca1baafbdd4deab57bfc54ee221d5855a",
-      "DotGeometry": "e455f788c4d27a73c39752d798f3e710a481bdaf389b18d73c9f5184727a4c6c",
-      "DotAudio": "500ae032f62544c46f4eac35cd662261206d97b466b2a83f4af55956214568bc",
-      "DotPhysics": "0feb2e3d18745ea0920c3ce93db5a22752b5fb898ed13ae28532702ee6a087fb",
-      "DotIllustration": "8f1bec3614203c0f2c30295178815ca9536f3283e561aa569b4fa608132c0bd0",
-      "DotGradient": "800cd16b88981fca0adf48f4a2b8a14b5df36f95575b927f594786a4b6ca5582",
-      "DotSignature": "cf7da081e2a7606e7d177bea35114ce4a6c2d4af3e4e4edf92cc4c31a16a8901",
-      "AnimationTimeline": "7dbb88cfea167eba8ba785e8b81106103281efc7254237ac72d8317ee0bd9f9e",
-      "KeyframeEditor": "ab8500f394657320c1f9d7504f71642ff5e344a5cd96e3cec6049b6434563c1a",
-      "GradientEditor": "36132ffe6ca1a2c9d3fab0c79fa7f1dbf948390fdc965d39b65ce3555699912b",
-      "CanvasToolbar": "79f75b7c9a24e2547876ca10ed0fad8b3a989f495834d64f3277eab135687029",
-      "PresetGallery": "76881fc1b18b0ec6e776c2f8f699c08bf40a07a1bed687292c04906e19d9c3b2",
-      "DotSpectrum": "1f6de0e21441be961db7130cd254cfc1845795e9186da9db27097e859baa9483",
-      "DotTrail": "6d24250746941c3442ff806e986a2165d1235b412381e900e14b416375d338f5",
-      "DotTransition": "5f7eac26e855444a859b50f378c27e3577b06313e1a071afd00e72971c235534",
+      "DotBorder": "4844e4a846bdffb221199989fe0c3ef24421f59f4aeb72b82c663b15a29f20a2",
+      "DotBurst": "e7034007eb5070e92834a345bb1d00d605f31322b9d9f81f3f91e9ca82f2daab",
+      "DotConstellation": "bd6a341c2a2a0272bd9fbdbfba9da6665e672256ae2e007dfadade45493b315b",
+      "DotDrawing": "4ee4deb95de4d2c36a3ba7f6b5b43c8eaa7a5c67b2fd9d54cb9f0041eccd3040",
+      "DotScroll": "f6cea7a156de3cc07707cb6864ffb8ae4711e52d4d3381a00ca36190ea0f5600",
+      "DotCounter": "423887aaffe3ea33d1cc73eb4fdf74a3d41f8e3d81b37aa0dfbc4ad82aec61e4",
+      "DotDissolve": "5688f31e622f4a334cab8eee17d6530c7ee1a739c8a68ba98087402a008f9aee",
+      "DotMagnet": "c15ed789839247070d67d6148702f62e36e9d8be1811e81219ae8bf2f4d090bb",
+      "DotPageTransition": "fdb97829135dbb3db34b61ac85e985c42bbe7973768e96abae16ebe85fdfb3b7",
+      "DotPoster": "d03f87ba5b3f24a83e2b690711440001f67e6d9de3c5733b65e23028d5cb6272",
+      "DotReadingProgress": "dd5f194463ce344cb4dcca10168c0bad9bb0407b72da3025269ba87c33e05024",
+      "DotReveal": "81d7027263150bbbde84bda21e021f0cd821f8078ae2ef5006139b6c08fad7a5",
+      "DotScramble": "998ea15e7c276555526e06f88b6d7b34ab4c773fab08d2557fbe06f66b551933",
+      "DotTicker": "6f61cccb32cc18367a4d8237f613bd7a50a057e3d92869b6744181d47fb63200",
+      "DotTypography": "8ccbcb40e676c2dbe44c9fa132ee0f8d5bced7d22f7034b6f59ff9d1b0251632",
+      "DotScene": "ad2b211fb3aa0a3c24e30077cf1b682ed655c8976ade89e7a57875558f577eef",
+      "DotSequence": "5036487a51cfa36d5144617fd2d149880d649b90f77d6e4f0b3ba03d8486f28b",
+      "DotGeometry": "2a46fe791c1a26096ba3ccd354e4bc44f99c1e241995dfeb562e2f3dee8b5584",
+      "DotAudio": "1a336d5adcfdb457935ec6c6cad87e389e35e2dddce9c51de6b91609f660d33c",
+      "DotPhysics": "8ae10b9eb55d3decfe0703aa0e4bf1f726557d4feae664678473ccdf445fd371",
+      "DotIllustration": "29e7b9683f5ab62cc0bc48f28f73ab0bf625aa4c8a986ed6fb5caf0cab9ab83b",
+      "DotGradient": "4d9306ed99c7a6563f1063513ad977325343759ccecd2d42d35873d5de38c4d8",
+      "DotSignature": "c459e6f06a70b229d6d3ee49d592e40a5cb818f705338a215401ea22f6db63d8",
+      "AnimationTimeline": "baf2f74530f9a5ab740d4409cb86aaef634af1de7c1ebe2cf763f223ccf9c016",
+      "KeyframeEditor": "04d3e7b0928bfbb57f22eb6fc1a4bb26e2bd3060967832b674a67a1b3bbe93e7",
+      "GradientEditor": "87170b3b3202223642d44db339f622c974e9d3457e219997d231551a74036a81",
+      "CanvasToolbar": "ab07192c7ec7a12156d7759f638aec6fc41fcd056c46e020bdf228909dde3e4b",
+      "PresetGallery": "ac5fb9e5836435d8604b39fab5b9e6cbf4e326d385c6543a571829f986323a4d",
+      "DotSpectrum": "4bfa778ca36aa776708e8c39cbffeb9b88a9302aabe88a4354f37f730f6706c1",
+      "DotTrail": "9f20ed457ee537f9d3095bbaf52a33f822294dc5ece2999a0bc460f5dacde694",
+      "DotTransition": "86ac03cdb19a73fcb151bf017aaf263b20b4092e2848cff4201ddb6535717b7f",
       "DotCursor": "92d4f6b67a761cc1a5d2845d81a51b332a669d2b61908aeba6a80699949fd1b5",
       "DotField": "bef17819a4f877d4d75f756997f17ac0af778e3d55b8bdb4ec6f93e65f8889c9",
       "DotFlow": "62d83146be996cabb3ba8be54a6bdc0b63c6085c937a7f7ab7012fe2ce2ffa69",
@@ -55971,7 +55971,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotBorderProps extends ComponentPropsWithoutRef<'div'> {\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotBorder = ({ className, tone = 'brand', ...props }: DotBorderProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-border', className)}\n      data-slot=\"dot-border\"\n      data-tone={tone}\n    />\n  )\n}",
+          "source": "export interface DotBorderProps extends ComponentPropsWithoutRef<'div'> {\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotBorder = ({ className, tone = 'brand', ...props }: DotBorderProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDotEffect(ref)\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-border', className)}\n      data-slot=\"dot-border\"\n      data-tone={tone}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -56221,7 +56221,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotBurstProps extends ComponentPropsWithoutRef<'div'> {\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotBurst = ({ className, tone = 'brand', ...props }: DotBurstProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-burst', className)}\n      data-slot=\"dot-burst\"\n      data-tone={tone}\n    />\n  )\n}",
+          "source": "export interface DotBurstProps extends ComponentPropsWithoutRef<'div'> {\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotBurst = ({ className, tone = 'brand', ...props }: DotBurstProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDotEffect(ref)\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-burst', className)}\n      data-slot=\"dot-burst\"\n      data-tone={tone}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -56470,7 +56470,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotConstellationProps extends ComponentPropsWithoutRef<'div'> {\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotConstellation = ({ className, tone = 'brand', ...props }: DotConstellationProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-constellation', className)}\n      data-slot=\"dot-constellation\"\n      data-tone={tone}\n    />\n  )\n}",
+          "source": "export interface DotConstellationProps extends ComponentPropsWithoutRef<'div'> {\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotConstellation = ({ className, tone = 'brand', ...props }: DotConstellationProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDotEffect(ref)\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-constellation', className)}\n      data-slot=\"dot-constellation\"\n      data-tone={tone}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -56773,7 +56773,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotDrawingProps extends ComponentPropsWithoutRef<'div'> {\n  /** Name the drawing area and provide keyboard instructions. */\n  label: string\n  /** Pairs of base-36 column and row digits. Listen for ui:dot-drawing-change for the new value and SVG path. */\n  value?: string\n  /** Called when a stroke or keyboard edit changes the drawing. */\n  onDrawingChange?: (detail: LumenDotDrawingChangeDetail) => void\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotDrawing = ({\n  className,\n  label,\n  onDrawingChange,\n  tabIndex = 0,\n  value,\n  tone = 'brand',\n  ...props\n}: DotDrawingProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  useEffect(() => {\n    const pad = ref.current\n\n    if (!pad || !onDrawingChange) return\n    const change = (event: Event) => {\n      if (!(event instanceof CustomEvent) || event.target !== pad) return\n      const detail: unknown = event.detail\n\n      if (\n        detail &&\n        typeof detail === 'object' &&\n        'value' in detail &&\n        'path' in detail &&\n        typeof detail.value === 'string' &&\n        typeof detail.path === 'string'\n      ) {\n        onDrawingChange({ value: detail.value, path: detail.path })\n      }\n    }\n\n    pad.addEventListener(lumenDotDrawingChangeEvent, change)\n    return () => {\n      pad.removeEventListener(lumenDotDrawingChangeEvent, change)\n    }\n  }, [onDrawingChange])\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-drawing', className)}\n      data-slot=\"dot-drawing\"\n      data-value={value}\n      data-tone={tone}\n      aria-label={label}\n      role=\"application\"\n      tabIndex={tabIndex}\n    />\n  )\n}",
+          "source": "export interface DotDrawingProps extends ComponentPropsWithoutRef<'div'> {\n  /** Name the drawing area and provide keyboard instructions. */\n  label: string\n  /** Pairs of base-36 column and row digits. Listen for ui:dot-drawing-change for the new value and SVG path. */\n  value?: string\n  /** Called when a stroke or keyboard edit changes the drawing. */\n  onDrawingChange?: (detail: LumenDotDrawingChangeDetail) => void\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotDrawing = ({\n  className,\n  label,\n  onDrawingChange,\n  tabIndex = 0,\n  value,\n  tone = 'brand',\n  ...props\n}: DotDrawingProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDotEffect(ref)\n\n  useEffect(() => {\n    const pad = ref.current\n\n    if (!pad || !onDrawingChange) return\n    const change = (event: Event) => {\n      if (!(event instanceof CustomEvent) || event.target !== pad) return\n      const detail: unknown = event.detail\n\n      if (\n        detail &&\n        typeof detail === 'object' &&\n        'value' in detail &&\n        'path' in detail &&\n        typeof detail.value === 'string' &&\n        typeof detail.path === 'string'\n      ) {\n        onDrawingChange({ value: detail.value, path: detail.path })\n      }\n    }\n\n    pad.addEventListener(lumenDotDrawingChangeEvent, change)\n    return () => {\n      pad.removeEventListener(lumenDotDrawingChangeEvent, change)\n    }\n  }, [onDrawingChange])\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-drawing', className)}\n      data-slot=\"dot-drawing\"\n      data-value={value}\n      data-tone={tone}\n      aria-label={label}\n      role=\"application\"\n      tabIndex={tabIndex}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotDrawingChangeDetail": "interface LumenDotDrawingChangeDetail { value: string; path: string; }",
@@ -57098,7 +57098,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotScrollProps extends ComponentPropsWithoutRef<'div'> {\n  /** SVG outlines in a 100 by 100 view box, separated by a vertical bar. */\n  paths: string\n  /** Set a position from 0 to 1, or omit it to follow the viewport. */\n  progress?: number\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotScroll = ({ className, paths, progress, tone = 'brand', ...props }: DotScrollProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-scroll', className)}\n      data-slot=\"dot-scroll\"\n      data-paths={paths}\n      data-progress={progress}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
+          "source": "export interface DotScrollProps extends ComponentPropsWithoutRef<'div'> {\n  /** SVG outlines in a 100 by 100 view box, separated by a vertical bar. */\n  paths: string\n  /** Set a position from 0 to 1, or omit it to follow the viewport. */\n  progress?: number\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotScroll = ({ className, paths, progress, tone = 'brand', ...props }: DotScrollProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDotEffect(ref)\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-scroll', className)}\n      data-slot=\"dot-scroll\"\n      data-paths={paths}\n      data-progress={progress}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -57378,7 +57378,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface DotCounterProps extends ComponentPropsWithoutRef<'span'> {\n  /** Number to display. */\n  value: number\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotCounter = ({ className, value, tone = 'brand', ...props }: DotCounterProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-counter', className)}\n      data-slot=\"dot-counter\"\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{value}</span>\n    </span>\n  )\n}",
+          "source": "export interface DotCounterProps extends ComponentPropsWithoutRef<'span'> {\n  /** Number to display. */\n  value: number\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotCounter = ({ className, value, tone = 'brand', ...props }: DotCounterProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDotEffect(ref)\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-counter', className)}\n      data-slot=\"dot-counter\"\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{value}</span>\n    </span>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -57634,7 +57634,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotDissolveProps extends ComponentPropsWithoutRef<'div'> {\n  /** Change the key to replay the effect. */\n  phase?: string\n}\n\nexport const DotDissolve = ({ className, phase, ...props }: DotDissolveProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-dissolve', className)}\n      data-slot=\"dot-dissolve\"\n      data-phase={phase}\n    />\n  )\n}",
+          "source": "export interface DotDissolveProps extends ComponentPropsWithoutRef<'div'> {\n  /** Change the key to replay the effect. */\n  phase?: string\n}\n\nexport const DotDissolve = ({ className, phase, ...props }: DotDissolveProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-dissolve', className)}\n      data-slot=\"dot-dissolve\"\n      data-phase={phase}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -57899,7 +57899,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface DotMagnetProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotMagnet = ({ className, text, tone = 'brand', ...props }: DotMagnetProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-magnet', className)}\n      data-slot=\"dot-magnet\"\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
+          "source": "export interface DotMagnetProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotMagnet = ({ className, text, tone = 'brand', ...props }: DotMagnetProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDotEffect(ref)\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-magnet', className)}\n      data-slot=\"dot-magnet\"\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -58198,7 +58198,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface DotPageTransitionProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Title shown before the new word assembles. */\n  from?: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotPageTransition = ({ className, text, from, tone = 'brand', ...props }: DotPageTransitionProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-page-transition', className)}\n      data-slot=\"dot-page-transition\"\n      data-from={from}\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
+          "source": "export interface DotPageTransitionProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Title shown before the new word assembles. */\n  from?: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotPageTransition = ({ className, text, from, tone = 'brand', ...props }: DotPageTransitionProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDotEffect(ref)\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-page-transition', className)}\n      data-slot=\"dot-page-transition\"\n      data-from={from}\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -58482,7 +58482,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotPosterProps extends ComponentPropsWithoutRef<'div'> {\n  /** Stable key for the composition. */\n  seed: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotPoster = ({ className, seed, tone = 'brand', ...props }: DotPosterProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-poster', className)}\n      data-slot=\"dot-poster\"\n      data-seed={seed}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
+          "source": "export interface DotPosterProps extends ComponentPropsWithoutRef<'div'> {\n  /** Stable key for the composition. */\n  seed: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotPoster = ({ className, seed, tone = 'brand', ...props }: DotPosterProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-poster', className)}\n      data-slot=\"dot-poster\"\n      data-seed={seed}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -58759,7 +58759,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotReadingProgressProps extends ComponentPropsWithoutRef<'div'> {\n  /** ID of the article to track. */\n  target?: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotReadingProgress = ({ className, target, tone = 'brand', ...props }: DotReadingProgressProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-reading-progress', className)}\n      data-slot=\"dot-reading-progress\"\n      data-target={target}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
+          "source": "export interface DotReadingProgressProps extends ComponentPropsWithoutRef<'div'> {\n  /** ID of the article to track. */\n  target?: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotReadingProgress = ({ className, target, tone = 'brand', ...props }: DotReadingProgressProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-reading-progress', className)}\n      data-slot=\"dot-reading-progress\"\n      data-target={target}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -59011,7 +59011,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotRevealProps extends ComponentPropsWithoutRef<'div'> {\n  /** Change the key to replay the effect. */\n  phase?: string\n}\n\nexport const DotReveal = ({ className, phase, ...props }: DotRevealProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-reveal', className)}\n      data-slot=\"dot-reveal\"\n      data-phase={phase}\n    />\n  )\n}",
+          "source": "export interface DotRevealProps extends ComponentPropsWithoutRef<'div'> {\n  /** Change the key to replay the effect. */\n  phase?: string\n}\n\nexport const DotReveal = ({ className, phase, ...props }: DotRevealProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-reveal', className)}\n      data-slot=\"dot-reveal\"\n      data-phase={phase}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -59276,7 +59276,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface DotScrambleProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotScramble = ({ className, text, tone = 'brand', ...props }: DotScrambleProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-scramble', className)}\n      data-slot=\"dot-scramble\"\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
+          "source": "export interface DotScrambleProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotScramble = ({ className, text, tone = 'brand', ...props }: DotScrambleProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDotEffect(ref)\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-scramble', className)}\n      data-slot=\"dot-scramble\"\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -59573,7 +59573,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface DotTickerProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Motion multiplier from 0.25 to 2. */\n  speed?: number\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotTicker = ({ className, text, speed, tone = 'brand', ...props }: DotTickerProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-ticker', className)}\n      data-slot=\"dot-ticker\"\n      data-speed={speed}\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
+          "source": "export interface DotTickerProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Motion multiplier from 0.25 to 2. */\n  speed?: number\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotTicker = ({ className, text, speed, tone = 'brand', ...props }: DotTickerProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDotEffect(ref)\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-ticker', className)}\n      data-slot=\"dot-ticker\"\n      data-speed={speed}\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -59852,7 +59852,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'span'>",
-          "source": "export interface DotTypographyProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotTypography = ({ className, text, tone = 'brand', ...props }: DotTypographyProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-typography', className)}\n      data-slot=\"dot-typography\"\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
+          "source": "export interface DotTypographyProps extends ComponentPropsWithoutRef<'span'> {\n  /** Short text to draw. */\n  text: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotTypography = ({ className, text, tone = 'brand', ...props }: DotTypographyProps) => {\n  const ref = useRef<HTMLSpanElement>(null)\n  useDotEffect(ref)\n  return (\n    <span\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-typography', className)}\n      data-slot=\"dot-typography\"\n      data-tone={tone}\n    >\n      <span data-dot-word=\"\">{text}</span>\n    </span>\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -60126,7 +60126,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotSceneProps extends ComponentPropsWithoutRef<'div'> {\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nexport const DotScene = ({ className, config, paused, position, ...props }: DotSceneProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-paused={paused ? '' : undefined}\n      data-position={position}\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-scene', className)}\n      data-slot=\"dot-scene\"\n      data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n    />\n  )\n}",
+          "source": "export interface DotSceneProps extends ComponentPropsWithoutRef<'div'> {\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nexport const DotScene = ({ className, config, paused, position, ...props }: DotSceneProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-paused={paused ? '' : undefined}\n      data-position={position}\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-scene', className)}\n      data-slot=\"dot-scene\"\n      data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "DotComposition": "interface DotComposition extends DotParameters { pattern: (typeof dotArtPatterns)[number]; shape: (typeof dotBrushes)[number]; gesture: (typeof dotGestures)[number]; colors: string[]; text: string; font: string; weight: number; spacing: number; align: 'left' | 'center' | 'right'; cells: string; pixels: string; imageStyle?: 'photo' | 'afterglow'; exposure?: number; contrast?: number; saturation?: number; cutoff?: number; tint?: number; brilliance?: number; bloom?: number; bloomTint?: number; backdrop?: number; dispersion?: number; flowDirection?: number; flow?: number; levels: number[]; seconds: number; keyframes: DotKeyframe[]; effect: 'morph' | 'fade' | 'zoom' | 'wipe'; ease: 'smooth' | 'linear' | 'spring' | 'out'; direction: 'left' | 'right' | 'center' | 'random'; scatter: number; stagger: number; duration: number; }",
@@ -60406,7 +60406,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotSequenceProps extends ComponentPropsWithoutRef<'div'> {\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nexport const DotSequence = ({ className, config, paused, position, ...props }: DotSequenceProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-paused={paused ? '' : undefined}\n      data-position={position}\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-sequence', className)}\n      data-slot=\"dot-sequence\"\n      data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n    />\n  )\n}",
+          "source": "export interface DotSequenceProps extends ComponentPropsWithoutRef<'div'> {\n  /** A scene or project, as an object or JSON. */\n  config?: string | DotProjectInput\n  /** Freeze playback at the current frame. */\n  paused?: boolean\n  /** Hold the entire project at a fraction from 0 to 1. */\n  position?: number\n}\n\nexport const DotSequence = ({ className, config, paused, position, ...props }: DotSequenceProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-paused={paused ? '' : undefined}\n      data-position={position}\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-sequence', className)}\n      data-slot=\"dot-sequence\"\n      data-config={typeof config === 'string' ? config : JSON.stringify(config)}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "DotComposition": "interface DotComposition extends DotParameters { pattern: (typeof dotArtPatterns)[number]; shape: (typeof dotBrushes)[number]; gesture: (typeof dotGestures)[number]; colors: string[]; text: string; font: string; weight: number; spacing: number; align: 'left' | 'center' | 'right'; cells: string; pixels: string; imageStyle?: 'photo' | 'afterglow'; exposure?: number; contrast?: number; saturation?: number; cutoff?: number; tint?: number; brilliance?: number; bloom?: number; bloomTint?: number; backdrop?: number; dispersion?: number; flowDirection?: number; flow?: number; levels: number[]; seconds: number; keyframes: DotKeyframe[]; effect: 'morph' | 'fade' | 'zoom' | 'wipe'; ease: 'smooth' | 'linear' | 'spring' | 'out'; direction: 'left' | 'right' | 'center' | 'random'; scatter: number; stagger: number; duration: number; }",
@@ -60667,7 +60667,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotGeometryProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotGeometry = ({ className, config, ...props }: DotGeometryProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-geometry', className)}\n      data-slot=\"dot-geometry\"\n      data-config={config}\n    />\n  )\n}",
+          "source": "export interface DotGeometryProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotGeometry = ({ className, config, ...props }: DotGeometryProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-geometry', className)}\n      data-slot=\"dot-geometry\"\n      data-config={config}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -60904,7 +60904,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotAudioProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotAudio = ({ className, config, ...props }: DotAudioProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-audio', className)}\n      data-slot=\"dot-audio\"\n      data-config={config}\n    />\n  )\n}",
+          "source": "export interface DotAudioProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotAudio = ({ className, config, ...props }: DotAudioProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-audio', className)}\n      data-slot=\"dot-audio\"\n      data-config={config}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -61141,7 +61141,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotPhysicsProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotPhysics = ({ className, config, ...props }: DotPhysicsProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-physics', className)}\n      data-slot=\"dot-physics\"\n      data-config={config}\n    />\n  )\n}",
+          "source": "export interface DotPhysicsProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotPhysics = ({ className, config, ...props }: DotPhysicsProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-physics', className)}\n      data-slot=\"dot-physics\"\n      data-config={config}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -61378,7 +61378,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotIllustrationProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotIllustration = ({ className, config, ...props }: DotIllustrationProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-illustration', className)}\n      data-slot=\"dot-illustration\"\n      data-config={config}\n    />\n  )\n}",
+          "source": "export interface DotIllustrationProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotIllustration = ({ className, config, ...props }: DotIllustrationProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-illustration', className)}\n      data-slot=\"dot-illustration\"\n      data-config={config}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -61614,7 +61614,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotGradientProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotGradient = ({ className, config, ...props }: DotGradientProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-gradient', className)}\n      data-slot=\"dot-gradient\"\n      data-config={config}\n    />\n  )\n}",
+          "source": "export interface DotGradientProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotGradient = ({ className, config, ...props }: DotGradientProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      aria-hidden=\"true\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-gradient', className)}\n      data-slot=\"dot-gradient\"\n      data-config={config}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -61851,7 +61851,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotSignatureProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotSignature = ({ className, config, tabIndex = 0, ...props }: DotSignatureProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      role=\"application\"\n      tabIndex={tabIndex}\n      aria-label=\"Signature\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-signature', className)}\n      data-slot=\"dot-signature\"\n      data-config={config}\n    />\n  )\n}",
+          "source": "export interface DotSignatureProps extends ComponentPropsWithoutRef<'div'> {\n  /** JSON scene or project settings. */\n  config?: string\n}\n\nexport const DotSignature = ({ className, config, tabIndex = 0, ...props }: DotSignatureProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      role=\"application\"\n      tabIndex={tabIndex}\n      aria-label=\"Signature\"\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-signature', className)}\n      data-slot=\"dot-signature\"\n      data-config={config}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -62072,7 +62072,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface AnimationTimelineProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const AnimationTimeline = ({ className, ...props }: AnimationTimelineProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-animation-timeline', className)}\n      data-slot=\"animation-timeline\"\n    />\n  )\n}",
+          "source": "export interface AnimationTimelineProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const AnimationTimeline = ({ className, ...props }: AnimationTimelineProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-animation-timeline', className)}\n      data-slot=\"animation-timeline\"\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -62292,7 +62292,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface KeyframeEditorProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const KeyframeEditor = ({ className, ...props }: KeyframeEditorProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-keyframe-editor', className)}\n      data-slot=\"keyframe-editor\"\n    />\n  )\n}",
+          "source": "export interface KeyframeEditorProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const KeyframeEditor = ({ className, ...props }: KeyframeEditorProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-keyframe-editor', className)}\n      data-slot=\"keyframe-editor\"\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -62508,7 +62508,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface GradientEditorProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const GradientEditor = ({ className, ...props }: GradientEditorProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-gradient-editor', className)}\n      data-slot=\"gradient-editor\"\n    />\n  )\n}",
+          "source": "export interface GradientEditorProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const GradientEditor = ({ className, ...props }: GradientEditorProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-gradient-editor', className)}\n      data-slot=\"gradient-editor\"\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -62726,7 +62726,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface CanvasToolbarProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const CanvasToolbar = ({ className, ...props }: CanvasToolbarProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div {...props} ref={ref} className={composeClassName('ui-canvas-toolbar', className)} data-slot=\"canvas-toolbar\" />\n  )\n}",
+          "source": "export interface CanvasToolbarProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const CanvasToolbar = ({ className, ...props }: CanvasToolbarProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div {...props} ref={ref} className={composeClassName('ui-canvas-toolbar', className)} data-slot=\"canvas-toolbar\" />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -62945,7 +62945,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface PresetGalleryProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const PresetGallery = ({ className, ...props }: PresetGalleryProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDots(ref, 'bindLumenDotEffect')\n  return (\n    <div {...props} ref={ref} className={composeClassName('ui-preset-gallery', className)} data-slot=\"preset-gallery\" />\n  )\n}",
+          "source": "export interface PresetGalleryProps extends ComponentPropsWithoutRef<'div'> {\n  children?: ComponentPropsWithoutRef<'div'>['children']\n}\n\nexport const PresetGallery = ({ className, ...props }: PresetGalleryProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  useDotEffect(ref)\n  return (\n    <div {...props} ref={ref} className={composeClassName('ui-preset-gallery', className)} data-slot=\"preset-gallery\" />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -63199,7 +63199,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotSpectrumProps extends ComponentPropsWithoutRef<'div'> {\n  /** Motion multiplier, from 0.25 to 2. */\n  speed?: number\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotSpectrum = ({ className, speed, tone = 'brand', ...props }: DotSpectrumProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-spectrum', className)}\n      data-slot=\"dot-spectrum\"\n      data-speed={speed}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
+          "source": "export interface DotSpectrumProps extends ComponentPropsWithoutRef<'div'> {\n  /** Motion multiplier, from 0.25 to 2. */\n  speed?: number\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotSpectrum = ({ className, speed, tone = 'brand', ...props }: DotSpectrumProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDotEffect(ref)\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-spectrum', className)}\n      data-slot=\"dot-spectrum\"\n      data-speed={speed}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -63476,7 +63476,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotTrailProps extends ComponentPropsWithoutRef<'div'> {\n  /** SVG path in a 100 by 100 view box. */\n  path: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotTrail = ({ className, path, tone = 'brand', ...props }: DotTrailProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDots(ref, 'bindLumenDotEffect')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-trail', className)}\n      data-slot=\"dot-trail\"\n      data-path={path}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
+          "source": "export interface DotTrailProps extends ComponentPropsWithoutRef<'div'> {\n  /** SVG path in a 100 by 100 view box. */\n  path: string\n  /** Theme color of the dots. */\n  tone?: LumenDotTone\n}\n\nexport const DotTrail = ({ className, path, tone = 'brand', ...props }: DotTrailProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n\n  useDotEffect(ref)\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-trail', className)}\n      data-slot=\"dot-trail\"\n      data-path={path}\n      data-tone={tone}\n      aria-hidden=\"true\"\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'",
           "types": {
             "LumenDotTone": "type LumenDotTone = (typeof lumenDotTones)[number];",
@@ -63748,7 +63748,7 @@
             }
           ],
           "propsExtends": "ComponentPropsWithoutRef<'div'>",
-          "source": "export interface DotTransitionProps extends ComponentPropsWithoutRef<'div'> {\n  /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */\n  phase?: string\n  /** Reveals through the liquid effect instead of the dot pattern. */\n  liquid?: boolean\n}\n\nexport const DotTransition = ({ className, liquid = false, phase, ...props }: DotTransitionProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  const isLiquid = liquid\n\n  // The binder reads `data-ui-liquid` live to pick the liquid effect, so a change needs no restart.\n  useDots(ref, 'bindLumenDotEffect')\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-transition', className)}\n      data-slot=\"dot-transition\"\n      data-phase={phase}\n      {...(isLiquid ? { 'data-ui-liquid': 'true' } : undefined)}\n    />\n  )\n}",
+          "source": "export interface DotTransitionProps extends ComponentPropsWithoutRef<'div'> {\n  /** Change this key to reveal the current content. Text and child changes also trigger a reveal. */\n  phase?: string\n  /** Reveals through the liquid effect instead of the dot pattern. */\n  liquid?: boolean\n}\n\nexport const DotTransition = ({ className, liquid = false, phase, ...props }: DotTransitionProps) => {\n  const ref = useRef<HTMLDivElement>(null)\n  const isLiquid = liquid\n\n  // The binder reads `data-ui-liquid` live to pick the liquid effect, so a change needs no restart.\n  useDotEffect(ref)\n\n  return (\n    <div\n      {...props}\n      ref={ref}\n      className={composeClassName('ui-dot-transition', className)}\n      data-slot=\"dot-transition\"\n      data-phase={phase}\n      {...(isLiquid ? { 'data-ui-liquid': 'true' } : undefined)}\n    />\n  )\n}",
           "styleImport": "import '@santi020k/lumen-react/styles.css'"
         }
       },
@@ -101687,7 +101687,7 @@
     }
   },
   "meta": {
-    "catalogHash": "32c361d11df01c5646f983353dc269571468b1fdc490bf0353b94578902b1af2",
+    "catalogHash": "0857636bbe6eef98abb091177002ef514033f8a743be9b182c6a348226b8f70b",
     "componentCount": 295,
     "nativeComponentCount": 186,
     "packages": [

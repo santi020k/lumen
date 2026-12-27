@@ -84,6 +84,9 @@ const alias = {
     new URL('./packages/core/src/world-map-data.generated.ts', import.meta.url)
   ),
   '@santi020k/lumen-core/world-map': fileURLToPath(new URL('./packages/core/src/world-map.ts', import.meta.url)),
+  '@santi020k/lumen-core/dot-effects': fileURLToPath(
+    new URL('./packages/core/src/dot-effect-runtime.ts', import.meta.url)
+  ),
   '@santi020k/lumen-core/dot-model': fileURLToPath(new URL('./packages/core/src/dot-model.ts', import.meta.url)),
   '@santi020k/lumen-core/dot-studio': fileURLToPath(new URL('./packages/core/src/dot-studio.ts', import.meta.url)),
   '@santi020k/lumen-core/dot-veil-model': fileURLToPath(

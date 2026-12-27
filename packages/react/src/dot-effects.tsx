@@ -3,9 +3,16 @@
 import { type LumenDotDrawingChangeDetail, type LumenDotTone, lumenDotDrawingChangeEvent } from '@santi020k/lumen-core'
 import type { DotProjectInput } from '@santi020k/lumen-core/dot-studio'
 import { composeClassName } from '@santi020k/lumen-core/tokens'
-import { type ComponentPropsWithoutRef, useEffect, useRef } from 'react'
+import { type ComponentPropsWithoutRef, type RefObject, useEffect, useRef } from 'react'
 
-import { useDots } from './use-dots.js'
+import { useDotModule } from './use-dot-module.js'
+
+// Imports the effect module directly, so effect-only pages never load the `/dots` entry.
+const loadDotEffects = () => import('@santi020k/lumen-core/dot-effects')
+
+const useDotEffect = <Root extends HTMLElement>(ref: RefObject<Root | null>): void => {
+  useDotModule(ref, loadDotEffects, 'bindLumenDotEffect')
+}
 
 export interface DotBorderProps extends ComponentPropsWithoutRef<'div'> {
   /** Theme color of the dots. */
@@ -16,7 +23,7 @@ export interface DotBorderProps extends ComponentPropsWithoutRef<'div'> {
 export const DotBorder = ({ className, tone = 'brand', ...props }: DotBorderProps) => {
   const ref = useRef<HTMLDivElement>(null)
 
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
 
   return (
     <div
@@ -38,7 +45,7 @@ export interface DotBurstProps extends ComponentPropsWithoutRef<'div'> {
 export const DotBurst = ({ className, tone = 'brand', ...props }: DotBurstProps) => {
   const ref = useRef<HTMLDivElement>(null)
 
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
 
   return (
     <div
@@ -60,7 +67,7 @@ export interface DotConstellationProps extends ComponentPropsWithoutRef<'div'> {
 export const DotConstellation = ({ className, tone = 'brand', ...props }: DotConstellationProps) => {
   const ref = useRef<HTMLDivElement>(null)
 
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
 
   return (
     <div
@@ -96,7 +103,7 @@ export const DotDrawing = ({
 }: DotDrawingProps) => {
   const ref = useRef<HTMLDivElement>(null)
 
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
 
   useEffect(() => {
     const pad = ref.current
@@ -152,7 +159,7 @@ export interface DotScrollProps extends ComponentPropsWithoutRef<'div'> {
 export const DotScroll = ({ className, paths, progress, tone = 'brand', ...props }: DotScrollProps) => {
   const ref = useRef<HTMLDivElement>(null)
 
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
 
   return (
     <div
@@ -180,7 +187,7 @@ export interface DotSceneProps extends ComponentPropsWithoutRef<'div'> {
 /** Combines multiple particle layers on one responsive canvas. */
 export const DotScene = ({ className, config, paused, position, ...props }: DotSceneProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       aria-hidden="true"
@@ -207,7 +214,7 @@ export interface DotSequenceProps extends ComponentPropsWithoutRef<'div'> {
 /** Moves particles between a sequence of shapes, words and images. */
 export const DotSequence = ({ className, config, paused, position, ...props }: DotSequenceProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       aria-hidden="true"
@@ -230,7 +237,7 @@ export interface DotGeometryProps extends ComponentPropsWithoutRef<'div'> {
 /** Projects rotating three-dimensional shapes into dots. */
 export const DotGeometry = ({ className, config, ...props }: DotGeometryProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       aria-hidden="true"
@@ -251,7 +258,7 @@ export interface DotAudioProps extends ComponentPropsWithoutRef<'div'> {
 /** Paints a particle wave from audio levels. */
 export const DotAudio = ({ className, config, ...props }: DotAudioProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       aria-hidden="true"
@@ -272,7 +279,7 @@ export interface DotPhysicsProps extends ComponentPropsWithoutRef<'div'> {
 /** Moves particles in response to pointer forces. */
 export const DotPhysics = ({ className, config, ...props }: DotPhysicsProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       aria-hidden="true"
@@ -293,7 +300,7 @@ export interface DotIllustrationProps extends ComponentPropsWithoutRef<'div'> {
 /** Draws a reusable dotted illustration. */
 export const DotIllustration = ({ className, config, ...props }: DotIllustrationProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       aria-hidden="true"
@@ -314,7 +321,7 @@ export interface DotGradientProps extends ComponentPropsWithoutRef<'div'> {
 /** Blends color stops through a moving dot field. */
 export const DotGradient = ({ className, config, ...props }: DotGradientProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       aria-hidden="true"
@@ -335,7 +342,7 @@ export interface DotSignatureProps extends ComponentPropsWithoutRef<'div'> {
 /** Captures handwriting as a dotted trace. */
 export const DotSignature = ({ className, config, tabIndex = 0, ...props }: DotSignatureProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       role="application"
@@ -357,7 +364,7 @@ export interface AnimationTimelineProps extends ComponentPropsWithoutRef<'div'> 
 /** Arranges draggable scenes along a playback range. */
 export const AnimationTimeline = ({ className, ...props }: AnimationTimelineProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       {...props}
@@ -375,7 +382,7 @@ export interface KeyframeEditorProps extends ComponentPropsWithoutRef<'div'> {
 /** Positions the playback position among property keyframes. */
 export const KeyframeEditor = ({ className, ...props }: KeyframeEditorProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       {...props}
@@ -393,7 +400,7 @@ export interface GradientEditorProps extends ComponentPropsWithoutRef<'div'> {
 /** Previews a gradient from editable color stops. */
 export const GradientEditor = ({ className, ...props }: GradientEditorProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       {...props}
@@ -411,7 +418,7 @@ export interface CanvasToolbarProps extends ComponentPropsWithoutRef<'div'> {
 /** Groups canvas actions with arrow key navigation. */
 export const CanvasToolbar = ({ className, ...props }: CanvasToolbarProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div {...props} ref={ref} className={composeClassName('ui-canvas-toolbar', className)} data-slot="canvas-toolbar" />
   )
@@ -424,7 +431,7 @@ export interface PresetGalleryProps extends ComponentPropsWithoutRef<'div'> {
 /** Filters a collection of selectable visual presets. */
 export const PresetGallery = ({ className, ...props }: PresetGalleryProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div {...props} ref={ref} className={composeClassName('ui-preset-gallery', className)} data-slot="preset-gallery" />
   )
@@ -441,7 +448,7 @@ export interface DotSpectrumProps extends ComponentPropsWithoutRef<'div'> {
 export const DotSpectrum = ({ className, speed, tone = 'brand', ...props }: DotSpectrumProps) => {
   const ref = useRef<HTMLDivElement>(null)
 
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
 
   return (
     <div
@@ -467,7 +474,7 @@ export interface DotTrailProps extends ComponentPropsWithoutRef<'div'> {
 export const DotTrail = ({ className, path, tone = 'brand', ...props }: DotTrailProps) => {
   const ref = useRef<HTMLDivElement>(null)
 
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
 
   return (
     <div
@@ -495,7 +502,7 @@ export const DotTransition = ({ className, liquid = false, phase, ...props }: Do
   const isLiquid = liquid
 
   // The binder reads `data-ui-liquid` live to pick the liquid effect, so a change needs no restart.
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
 
   return (
     <div
@@ -519,7 +526,7 @@ export interface DotCounterProps extends ComponentPropsWithoutRef<'span'> {
 /** Displays a number that reforms from dots when its value changes. */
 export const DotCounter = ({ className, value, tone = 'brand', ...props }: DotCounterProps) => {
   const ref = useRef<HTMLSpanElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <span
       {...props}
@@ -541,7 +548,7 @@ export interface DotDissolveProps extends ComponentPropsWithoutRef<'div'> {
 /** Scatters a surface into dots on hover or focus and restores it on exit. */
 export const DotDissolve = ({ className, phase, ...props }: DotDissolveProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       {...props}
@@ -563,7 +570,7 @@ export interface DotMagnetProps extends ComponentPropsWithoutRef<'span'> {
 /** Pulls dotted lettering toward the pointer and scatters it on press. */
 export const DotMagnet = ({ className, text, tone = 'brand', ...props }: DotMagnetProps) => {
   const ref = useRef<HTMLSpanElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <span
       {...props}
@@ -589,7 +596,7 @@ export interface DotPageTransitionProps extends ComponentPropsWithoutRef<'span'>
 /** Moves dots between the outgoing and incoming page titles. */
 export const DotPageTransition = ({ className, text, from, tone = 'brand', ...props }: DotPageTransitionProps) => {
   const ref = useRef<HTMLSpanElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <span
       {...props}
@@ -614,7 +621,7 @@ export interface DotPosterProps extends ComponentPropsWithoutRef<'div'> {
 /** Draws a repeatable composition of flowing dot ribbons from a seed. */
 export const DotPoster = ({ className, seed, tone = 'brand', ...props }: DotPosterProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       {...props}
@@ -638,7 +645,7 @@ export interface DotReadingProgressProps extends ComponentPropsWithoutRef<'div'>
 /** Lights up a row of dots as the reader moves through a document. */
 export const DotReadingProgress = ({ className, target, tone = 'brand', ...props }: DotReadingProgressProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       {...props}
@@ -660,7 +667,7 @@ export interface DotRevealProps extends ComponentPropsWithoutRef<'div'> {
 /** Assembles visible content through a field of expanding dots. */
 export const DotReveal = ({ className, phase, ...props }: DotRevealProps) => {
   const ref = useRef<HTMLDivElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <div
       {...props}
@@ -682,7 +689,7 @@ export interface DotScrambleProps extends ComponentPropsWithoutRef<'span'> {
 /** Resolves a shuffled grid of dotted letters into a readable word. */
 export const DotScramble = ({ className, text, tone = 'brand', ...props }: DotScrambleProps) => {
   const ref = useRef<HTMLSpanElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <span
       {...props}
@@ -708,7 +715,7 @@ export interface DotTickerProps extends ComponentPropsWithoutRef<'span'> {
 /** Loops a dotted line of text across the available width. */
 export const DotTicker = ({ className, text, speed, tone = 'brand', ...props }: DotTickerProps) => {
   const ref = useRef<HTMLSpanElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <span
       {...props}
@@ -733,7 +740,7 @@ export interface DotTypographyProps extends ComponentPropsWithoutRef<'span'> {
 /** Draws responsive multiline headings in dots using the surrounding font. */
 export const DotTypography = ({ className, text, tone = 'brand', ...props }: DotTypographyProps) => {
   const ref = useRef<HTMLSpanElement>(null)
-  useDots(ref, 'bindLumenDotEffect')
+  useDotEffect(ref)
   return (
     <span
       {...props}

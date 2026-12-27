@@ -166,6 +166,10 @@
       "import": "./dist/dot-model.js",
       "react-native": "./dist/dot-model.js"
     },
+    "./dot-effects": {
+      "types": "./dist/dot-effect-runtime.d.ts",
+      "import": "./dist/dot-effect-runtime.js"
+    },
     "./dot-studio": {
       "types": "./dist/dot-studio.d.ts",
       "import": "./dist/dot-studio.js"

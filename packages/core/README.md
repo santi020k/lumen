@@ -1176,6 +1176,11 @@ The web dot runtime handles touch alongside hover and focus. Tapping interactive
 lettering sends a short ripple through the dots. A swipe keeps scrolling the page. Pausing motion
 or requesting reduced motion suppresses the ripple.
 
+For a page that only needs effects, import `bindLumenDotEffect` from
+`@santi020k/lumen-core/dot-effects`. This entry skips the general dots loader.
+It attaches the behavior immediately and returns a cleanup function. React loads
+this entry on demand when an effect mounts.
+
 For an SVG icon grid, import `bindLumenDotPreview` from `@santi020k/lumen-core/dots`. Call
 `const disconnect = bindLumenDotPreview(grid, preview, 'button')` with a grid of buttons containing
 trusted inline SVGs and a hidden, fixed-position preview containing a DotShape with an inline SVG.
