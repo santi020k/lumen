@@ -1,10 +1,12 @@
 ---
-import { Icon, MotionToggle, Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-astro'
+import { Icon, Link, MotionToggle, Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-astro'
 import DotStudio from '../components/DotStudio.astro'
+import PlaygroundNav from '../components/PlaygroundNav.astro'
 import FormPlayground from '../components/playground/FormPlayground.astro'
 import LiquidDemo from '../components/playground/LiquidDemo.astro'
 import LivingIconsPlayground from '../components/playground/LivingIconsPlayground.astro'
 import PlaygroundPanel from '../components/playground/PlaygroundPanel.astro'
+import SceneStudio from '../components/playground/SceneStudio.astro'
 import VoiceRecorderDemo from '../components/VoiceRecorderDemo.astro'
 import Thread from '../examples/Thread.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
@@ -30,16 +32,19 @@ const interactions = [
 ---
 
 <BaseLayout
-  title="Interaction Playground – Six Live Examples - Lumen UI"
-  description="Try six interactive Lumen examples. Connect controls, animate icons, trim a voice note, design a dot sequence and style forms."
+  title="Playground – Live Component Studio - Lumen UI"
+  description="Combine Lumen components, effects, animations and themes in a live scene. Share your design and try six interactive demos."
 >
   <main class="playground" data-interaction-playground>
     <header>
       <div class="headline">
-        <h1>Interaction playground<span>.</span></h1>
+        <h1><Icon name="layers" decorative size="lg" /> Playground</h1>
+          <PlaygroundNav current="studio" />
         <MotionToggle title="Pause motion" />
       </div>
     </header>
+    <SceneStudio />
+    <div class="demo-head" id="interactions"><h2>Interactions</h2><Link href="#studio">Back to Studio ↑</Link></div>
     <Tabs class="playground-tabs" data-playground-tabs initialValue="threads">
       <TabsList aria-label="Interactions" class="playground-switch">
         {interactions.map(({ value, label, short, icon }) => (
@@ -156,9 +161,9 @@ const interactions = [
 
 <style>
   .playground {
-    max-width: 79rem;
+    max-width: 95rem;
     margin-inline: auto;
-    padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 4vw, 3rem) 5rem;
+    padding: 1.25rem clamp(1rem, 3vw, 3rem) 5rem;
     color: hsl(var(--ink));
   }
   :global(.docs-site-content:has(.playground)) { background: hsl(var(--surface-muted) / .55); }
@@ -224,7 +229,7 @@ const interactions = [
   }
   .tab-short { display: none; }
   @media (width < 62rem) {
-    .playground { max-width: 48rem; }
+    .playground { max-width: 60rem; }
     .playground :global(.playground-switch > [role="tab"]) { flex-direction: column; gap: .25rem; font-size: .8125rem; }
   }
   @media (width < 44rem) {
@@ -257,6 +262,17 @@ const interactions = [
   }
   @media (max-height: 36rem) {
     .playground :global(.playground-switch) { position: static; }
+  }
+  .headline {flex-wrap:wrap;gap:.75rem;margin-bottom:1.125rem}
+  .headline h1 {display:flex;align-items:center;gap:.625rem;font-size:1.5rem;letter-spacing:-.04em}
+  .headline h1 :global(.ui-icon){color:hsl(var(--brand))}
+  .demo-head {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin:2.5rem 0 1rem;scroll-margin-top:9rem}
+  .demo-head h2 {font-size:1.5rem;font-weight:700;letter-spacing:-.04em}
+  .playground :global(.playground-tabs),.demo-head {max-width:74rem;margin-inline:auto}
+  @media (max-width:56rem){
+    .headline :global(nav){order:3;flex-basis:100%}
+    .headline h1{font-size:1.25rem}
+    .playground{padding-top:.75rem}
   }
   @media (scripting: none) {
     .playground :global(.playground-switch) { display: none; }

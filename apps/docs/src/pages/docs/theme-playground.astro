@@ -25,6 +25,7 @@ import { createThemeFromHue, lumenTokenNames } from '@santi020k/lumen-core'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import PlaygroundNav from '../../components/PlaygroundNav.astro'
 import PrimitiveShowcase from '../../components/PrimitiveShowcase.astro'
 import StudioReference from '../../components/StudioReference.astro'
 import ThemeAppearanceGallery from '../../components/ThemeAppearanceGallery.astro'
@@ -58,6 +59,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
   title="Theme playground - Lumen UI"
 >
   <div class="theme-page">
+    <PlaygroundNav current="theme" />
     <DocsPageHero
       description="Generate a complete semantic theme from a pair of colors, preview it against real Lumen primitives, and export production-ready CSS, Figma variables, or JSON."
       eyebrow="Theme studio"

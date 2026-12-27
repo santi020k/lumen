@@ -33,6 +33,7 @@ import coverSource from '../../components/MotionCoverPicker.astro?raw'
 import MotionPlaygroundVisual from '../../components/MotionPlaygroundVisual.astro'
 import MotionScenes from '../../components/MotionScenes.astro'
 import MotionStudio from '../../components/MotionStudio.astro'
+import PlaygroundNav from '../../components/PlaygroundNav.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
 const examples = [
@@ -78,6 +79,7 @@ const relatedComponents = [
 
 <DocsLayout breadcrumbLabel="Motion playground" title="UI Motion Playground: Transitions & Reduced Motion - Lumen UI" description="Try fade, slide, and scale presets on entrances, accordions, dialogs, drawers, sheets, save feedback, and list changes, then preview them with reduced motion.">
   <Stack gap="xl" class="motion-playground" data-motion-playground data-motion-selected-duration="standard">
+    <PlaygroundNav current="motion" />
     <DocsPageHero
       eyebrow="Motion playground"
       title="Make a change easier to follow."
@@ -87,7 +89,6 @@ const relatedComponents = [
     </DocsPageHero>
 
     <Stack direction="horizontal" gap="group" wrap>
-      <Link href="/playground">Interaction playground <Icon decorative name="arrow-up-right" size="sm" /></Link>
       <Link href="#motion-studio">Motion Studio <Icon decorative name="arrow-down" size="sm" /></Link>
       <Link href="#liquid">Try liquid interactions <Icon decorative name="arrow-down" size="sm" /></Link>
       <Link href="#motion-scenes">Motion scenes <Icon decorative name="arrow-down" size="sm" /></Link>
