@@ -75,7 +75,9 @@ struct PlaygroundHomeView: View {
             PlaygroundScrollPage {
                 VStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
                     VStack(alignment: .leading, spacing: LumenSpacing.xl) {
+                        #if !os(macOS)
                         header
+                        #endif
                         hero(wide: contentWidth >= 720 && !dynamicTypeSize.isAccessibilitySize)
                     }
                     studiosSection
@@ -349,7 +351,7 @@ struct PlaygroundHomeView: View {
                 subtitle: .verbatim(locale.text("Interactive previews, one focused page each.",
                                                 "Vistas previas interactivas, una página para cada área."))
             )
-            LazyVGrid(columns: adaptiveColumns(minimum: 220), alignment: .leading, spacing: LumenSpacing.md) {
+            LazyVGrid(columns: adaptiveColumns(minimum: dynamicTypeSize > .large ? 220 : 176), alignment: .leading, spacing: LumenSpacing.md) {
                 ForEach(PlaygroundStudio.allCases) { item in
                     studioCard(item)
                 }
@@ -646,12 +648,13 @@ extension PlaygroundExamplePattern {
 
     func localizedSummary(_ locale: PlaygroundRuntimeLocale) -> LumenTextContent {
         guard locale == .spanish else { return .localized(summary) }
-        return .verbatim(switch self {
+        let translation = switch self {
         case .release: "Prepara una versión, guarda un borrador y solicita una revisión."
         case .health: "Explora gráficos y prueba los estados de carga, vacío y error."
         case .profile: "Edita tu perfil y guarda tus preferencias."
         case .workspace: "Encuentra un registro, haz un cambio y revisa su actividad."
         case .motion: "Expande una tarjeta, guarda un cambio y abre una hoja."
-        })
+        }
+        return .verbatim(translation)
     }
 }
