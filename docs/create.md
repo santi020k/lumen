@@ -144,7 +144,8 @@ changes presentation without remounting fields, preserving their draft, selectio
 scroll position. Modal semantics, Escape, outside dismissal, and trigger focus restoration remain
 owned by the existing Dialog controller. Pass `anchored` in Astro or React, or add the
 `adaptive-overlay--anchored` class to the native dialog in Elements, to position the panel beside
-the trigger above 64 rem. Browsers without CSS anchor positioning keep the centered layout.
+the trigger above 64 rem. The panel centers when none of the anchored positions fit.
+Browsers without CSS anchor positioning keep the centered desktop layout.
 The panel stays modal in every layout.
 
 Supply meaningful labels and a real fallback route. Astro and React accept `id`, `title`,

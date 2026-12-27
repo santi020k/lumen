@@ -34,7 +34,10 @@ describe('adaptive overlay anchored presentation', () => {
     expect(guarded).toContain('.adaptive-overlay-owner:has(.adaptive-overlay--anchored) .adaptive-overlay-trigger')
     expect(guarded).toContain('@media (width > 64rem)')
     expect(guarded).toContain('position-anchor: --adaptive-overlay-trigger;')
-    expect(guarded).toContain('position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;')
+    expect(guarded).toContain('@position-try --lumen-adaptive-center')
+    expect(guarded.split(/\s+/u).join(' ')).toContain(
+      'position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --lumen-adaptive-center;'
+    )
   })
 
   it('leaves the medium modal and phone sheet rules unguarded and unchanged', async () => {
