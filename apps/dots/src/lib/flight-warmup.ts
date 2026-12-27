@@ -48,11 +48,12 @@ export const createWarmup = (schedule: WarmSchedule = quietMoment) => {
   const sources = new Set<WarmSource>()
   const abort = new AbortController()
   let cancel: (() => void) | undefined
-  const next = () => {
+  const next = (): WarmJob | undefined => {
     for (const source of sources) {
       const job = source()
       if (job) return job
     }
+    return undefined
   }
   const wake = () => {
     if (cancel || abort.signal.aborted || document.hidden || !next()) return
