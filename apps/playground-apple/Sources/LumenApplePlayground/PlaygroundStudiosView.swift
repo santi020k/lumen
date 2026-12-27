@@ -927,7 +927,11 @@ struct PlaygroundDataStudio: View {
     @State private var samples = PlaygroundLiveData.seed
     @State private var tick = PlaygroundLiveData.capacity
     @State private var running = true
-    @State private var size = LumenGaugeSize.standard
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var chosenSize: LumenGaugeSize?
+    private var size: LumenGaugeSize {
+        chosenSize ?? (horizontalSizeClass == .compact ? .compact : .standard)
+    }
     @State private var segmented = false
     @State private var loading = false
     @State private var threshold = 85.0
@@ -986,7 +990,8 @@ struct PlaygroundDataStudio: View {
             description: locale.text("Size, segments, loading and the alert threshold.",
                                      "Tamaño, segmentos, carga y el umbral de alerta.")
         ) {
-            LumenSegmentedControl(locale.text("Size", "Tamaño"), selection: $size, options: [
+            LumenSegmentedControl(locale.text("Size", "Tamaño"),
+                                  selection: Binding(get: { size }, set: { chosenSize = $0 }), options: [
                 LumenSelectionOption(locale.text("Compact", "Compacto"), value: LumenGaugeSize.compact),
                 LumenSelectionOption(locale.text("Standard", "Estándar"), value: .standard),
                 LumenSelectionOption(locale.text("Large", "Grande"), value: .large)

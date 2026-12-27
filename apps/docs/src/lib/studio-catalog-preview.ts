@@ -16,6 +16,11 @@ export interface CatalogPreview {
   theme: (theme: string, preset: string, reduced: boolean) => void
 }
 
+export interface CatalogPreviewOptions {
+  /** Called when a pointer goes down or focus moves inside the loaded example. */
+  onActivate?: () => void
+}
+
 type PreviewState = 'failed' | 'idle' | 'loading' | 'ready'
 
 interface PreviewAppearance {
@@ -179,7 +184,21 @@ const createFrame = (path: string, title: string): HTMLIFrameElement => {
   return frame
 }
 
-export const createCatalogPreview = (host: HTMLElement): CatalogPreview => {
+/** Report activity inside the example; the listeners go away with the frame's window. */
+const watchActivity = (frame: HTMLIFrameElement, onActivate: () => void): void => {
+  const win = frame.contentWindow
+
+  if (!win) return
+
+  win.addEventListener('pointerdown', onActivate, { capture: true, passive: true })
+  win.addEventListener('focusin', onActivate, { capture: true })
+}
+
+/**
+ * Create one preview per host. Several previews can live side by side, including two of the
+ * same component, because each one owns its frame and document.
+ */
+export const createCatalogPreview = (host: HTMLElement, options: CatalogPreviewOptions = {}): CatalogPreview => {
   const status = document.createElement('p')
   const appearance: PreviewAppearance = { preset: '', reduced: false, theme: '' }
   let active: ActivePreview | undefined
@@ -238,6 +257,9 @@ export const createCatalogPreview = (host: HTMLElement): CatalogPreview => {
 
     stopTimer()
     containNavigation(preview.frame, doc)
+
+    if (options.onActivate) watchActivity(preview.frame, options.onActivate)
+
     applyAppearance(doc, appearance)
     preview.frame.contentWindow?.scrollTo(0, 0)
     preview.frame.style.visibility = 'visible'
@@ -273,8 +295,12 @@ export const createCatalogPreview = (host: HTMLElement): CatalogPreview => {
 
     active = preview
     setState('loading', loadingMessage)
-    preview.frame.addEventListener('load', () => { handleLoad(preview); })
-    preview.frame.addEventListener('error', () => { fail(preview); })
+    preview.frame.addEventListener('load', () => {
+      handleLoad(preview)
+    })
+    preview.frame.addEventListener('error', () => {
+      fail(preview)
+    })
     preview.timer = setTimeout(() => {
       if (preview.state === 'loading') fail(preview)
     }, loadTimeoutMs)
