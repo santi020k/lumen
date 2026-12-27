@@ -544,7 +544,7 @@ public struct LumenSpeedDial: View {
         }
         .buttonStyle(LumenSpeedDialTriggerStyle())
         .accessibilityLabel(Text(verbatim: label))
-        .accessibilityValue(Text(open ? "Expanded" : "Collapsed"))
+        .accessibilityValue(open ? Text("Expanded") : Text("Collapsed"))
         .accessibilityFocused($accessibilityFocus, equals: .trigger)
         .focused($keyboardFocus, equals: .trigger)
     }

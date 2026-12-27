@@ -1378,7 +1378,7 @@ The initial `LumenRichTextEditor` formatting subset supports controlled selectio
 and bold/italic/underline spans; full editor parity remains pending. See the
 [limited rich editor contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/rich-text-editor.md).
 
-`LumenCarousel` provides controlled native slide paging and localized navigation.
+`LumenCarousel` provides controlled native slide paging and localized navigation. Include the host string catalog for Spanish defaults.
 
 Use `LumenTooltip` for supplemental help. Pass `text:` for a single explanation or `topics:` for
 one or more sections with optional headings and icons. The `text:` version shows a text button

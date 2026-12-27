@@ -11,6 +11,7 @@ final class CarouselTests: XCTestCase {
     }
     func testInvalidIdentityAndIndices() {
         XCTAssertEqual(LumenCarouselState(slides: [], index: 0), .empty)
+        XCTAssertEqual(LumenCarouselState(slides: [.init(id: "  ", label: "Blank")], index: 0), .invalid)
         for index in [-1, 3, Int.max, Int.min] { XCTAssertEqual(LumenCarouselState(slides: slides, index: index), .invalid) }
         XCTAssertEqual(LumenCarouselState(slides: [.init(id: "", label: "Empty")], index: 0), .invalid)
         XCTAssertEqual(LumenCarouselState(slides: [slides[0], slides[0]], index: 0), .invalid)

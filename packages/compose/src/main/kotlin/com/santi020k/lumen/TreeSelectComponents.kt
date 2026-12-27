@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,8 +44,8 @@ fun LumenTreeSelect(
     loadingLabel: String = "Loading",
     emptyLabel: String = "No options",
     invalidLabel: String = "Invalid options",
-    expandedLabel: String = "Expanded",
-    collapsedLabel: String = "Collapsed",
+    expandedLabel: String = stringResource(R.string.lumen_expanded),
+    collapsedLabel: String = stringResource(R.string.lumen_collapsed),
     formatOption: (String, List<String>, Int) -> String = { _, path, level -> "${path.joinToString(" / ")}, level $level" }
 ) {
     val model = LumenTreeSelectModel(nodes)

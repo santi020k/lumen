@@ -1,6 +1,7 @@
 // cspell:words Animatable
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
@@ -52,7 +53,7 @@ internal fun lumenPopoverPosition(anchor: IntRect, window: IntSize, panel: IntSi
 @Composable
 fun LumenPopover(expanded: Boolean, onDismissRequest: () -> Unit, anchor: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier, placement: LumenPopoverPlacement = LumenPopoverPlacement.BottomStart,
-    label: String = "Popover", expandedLabel: String = "Expanded", collapsedLabel: String = "Collapsed", content: @Composable () -> Unit) {
+    label: String = "Popover", expandedLabel: String = stringResource(R.string.lumen_expanded), collapsedLabel: String = stringResource(R.string.lumen_collapsed), content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val window = LocalWindowInfo.current.containerSize
     val gap = with(density) { 6.dp.roundToPx() }

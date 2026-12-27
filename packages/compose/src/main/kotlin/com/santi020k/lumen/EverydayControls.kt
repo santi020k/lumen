@@ -1,6 +1,7 @@
 // cspell:words measurables
 package com.santi020k.lumen
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -106,7 +107,7 @@ fun LumenAccordion(
     items: List<LumenAccordionItem>, expanded: Set<String>, onExpandedChange: (Set<String>) -> Unit,
     modifier: Modifier = Modifier, type: LumenAccordionType = LumenAccordionType.Multiple,
     variant: LumenAccordionVariant = LumenAccordionVariant.Default, icon: LumenAccordionIcon = LumenAccordionIcon.Chevron,
-    expandedLabel: String = "Expanded", collapsedLabel: String = "Collapsed", content: @Composable (LumenAccordionItem) -> Unit
+    expandedLabel: String = stringResource(R.string.lumen_expanded), collapsedLabel: String = stringResource(R.string.lumen_collapsed), content: @Composable (LumenAccordionItem) -> Unit
 ) {
     require(items.map { it.value }.distinct().size == items.size) { "Accordion values must be unique." }
     val colors = LocalLumenTheme.current.colors
