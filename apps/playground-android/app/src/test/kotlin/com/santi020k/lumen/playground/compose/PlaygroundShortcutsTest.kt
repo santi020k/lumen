@@ -70,4 +70,18 @@ class PlaygroundShortcutsTest {
         val warm = photoEditMatrix(exposure = 0f, saturation = 1f, warmth = 1f).values
         assertTrue(warm[4] > 0f && warm[14] < 0f)
     }
+
+    @Test
+    fun warmthSurvivesAFullyDesaturatedPhoto() {
+        // Saturation runs first, so a grey image still gets the full red and blue warmth offsets.
+        val values = photoEditMatrix(exposure = 0f, saturation = 0f, warmth = 1f).values
+        assertEquals(28f, values[4], 1e-3f)
+        assertEquals(0f, values[9], 1e-3f)
+        assertEquals(-28f, values[14], 1e-3f)
+        // Every color row keeps the same luminance weights: the result is grey plus the tint.
+        for (column in 0 until 3) {
+            assertEquals(values[column], values[5 + column], 1e-4f)
+            assertEquals(values[column], values[10 + column], 1e-4f)
+        }
+    }
 }

@@ -389,7 +389,6 @@ private fun StudioSection(wide: Boolean, onOpenStudio: (PlaygroundStudio) -> Uni
                         row.forEach { studio ->
                             StudioCard(studio, { onOpenStudio(studio) }, Modifier.weight(1f).fillMaxHeight())
                         }
-                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
