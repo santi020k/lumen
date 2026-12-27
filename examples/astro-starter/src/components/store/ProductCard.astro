@@ -1,6 +1,7 @@
 ---
 import Badge from '@santi020k/lumen-astro/components/Badge'
 import Button from '@santi020k/lumen-astro/components/Button'
+import DotBurst from '@santi020k/lumen-astro/components/DotBurst'
 import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 
@@ -45,14 +46,11 @@ const nameId = `product-${product.id}-name`
       </div>
       <p class="starter-product-description">{product.description}</p>
     </div>
-    <Button
-      aria-label={`Add to bag, ${product.name}`}
-      class="starter-product-add"
-      data-add-product={product.id}
-      variant="outline"
-    >
-      <Icon name="plus" />
-      Add to bag
-    </Button>
+    <DotBurst class="starter-burst starter-product-add">
+      <Button aria-label={`Add to bag, ${product.name}`} data-add-product={product.id} variant="outline">
+        <Icon name="plus" />
+        Add to bag
+      </Button>
+    </DotBurst>
   </article>
 </li>

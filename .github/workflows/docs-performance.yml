@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "apps/docs/**"
+      - "apps/dots/**"
+      - "packages/dots/**"
       - "examples/astro-starter/**"
       - "packages/astro/**"
       - "packages/core/**"
@@ -50,10 +52,16 @@ jobs:
         run: pnpm run docs:build
       - name: Check mobile Lighthouse budgets
         run: pnpm run check:docs-performance
+      - name: Build Dots and check its mobile budgets
+        run: |
+          pnpm --filter @santi020k/lumen-dots-site run build
+          pnpm run check:dots-performance
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: docs-lighthouse
-          path: apps/docs/.astro/lighthouse/*.json
+          path: |
+            apps/docs/.astro/lighthouse/*.json
+            apps/dots/.astro/lighthouse/*.json
           if-no-files-found: ignore

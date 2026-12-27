@@ -4,6 +4,7 @@ import { findStarterTheme } from './themes'
 const gallery = document.querySelector<HTMLFieldSetElement>('[data-starter-theme-gallery]')
 const options = gallery?.querySelectorAll<HTMLInputElement>('input[type="radio"]')
 const preview = document.querySelector<HTMLElement>('[data-starter-preview]')
+const compare = preview?.querySelector<HTMLButtonElement>('[data-starter-compare]')
 const caption = preview?.querySelector<HTMLElement>('[data-starter-preview-caption]')
 
 /** The header, gallery, artwork and command menu share one preference. */
@@ -12,7 +13,15 @@ const syncPreview = () => {
   const theme = findStarterTheme(family)
 
   for (const option of options ?? []) option.checked = option.value === family
+  if (compare) compare.textContent = family === 'dots' ? 'Try Harbor' : 'Try Dots'
   if (caption && theme) caption.textContent = `${theme.label} · ${mode === 'dark' ? 'Dark' : 'Light'}`
+}
+
+if (compare) {
+  compare.addEventListener('click', () => {
+    chooseStarterTheme(readStarterTheme().family === 'dots' ? 'harbor' : 'dots')
+  })
+  compare.hidden = false
 }
 
 syncPreview()

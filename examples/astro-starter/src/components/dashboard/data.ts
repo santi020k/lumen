@@ -174,6 +174,10 @@ export interface DashboardActivity {
   dateTime: string
   /** Visible time, written for people. */
   time: string
+  /** Whether the event still needs work. The Dots theme shows it as a dot status indicator. */
+  state: 'done' | 'in-progress'
+  /** Short visible description of `state`. */
+  stateLabel: string
 }
 
 export const activity = [
@@ -181,25 +185,33 @@ export const activity = [
     title: 'Order FM-1053 placed',
     detail: 'Column side table, paid online.',
     dateTime: '2026-11-08T16:42',
-    time: 'Nov 8, 4:42 PM'
+    time: 'Nov 8, 4:42 PM',
+    state: 'in-progress',
+    stateLabel: 'Awaiting fulfillment'
   },
   {
     title: 'Order FM-1051 shipped',
     detail: 'Form lounge chair, out with the courier.',
     dateTime: '2026-11-08T10:15',
-    time: 'Nov 8, 10:15 AM'
+    time: 'Nov 8, 10:15 AM',
+    state: 'in-progress',
+    stateLabel: 'In transit'
   },
   {
     title: 'New five-star review',
     detail: '“Warm light, beautifully made.” on the Arc table lamp.',
     dateTime: '2026-11-07T18:05',
-    time: 'Nov 7, 6:05 PM'
+    time: 'Nov 7, 6:05 PM',
+    state: 'done',
+    stateLabel: 'Published'
   },
   {
     title: 'Restock received',
     detail: '24 Still ceramic vases added to inventory.',
     dateTime: '2026-11-07T09:30',
-    time: 'Nov 7, 9:30 AM'
+    time: 'Nov 7, 9:30 AM',
+    state: 'done',
+    stateLabel: 'In stock'
   }
 ] as const satisfies readonly DashboardActivity[]
 

@@ -49,9 +49,12 @@ const capture = async (page, shot, mode, mobile) => {
 
   if (!response?.ok()) throw new Error(`Could not load ${url.href} (HTTP ${response?.status()})`)
 
-  await page.locator(`html[data-starter-family="harbor"][data-lumen-scheme="${mode}"] #starter-theme-trigger`).waitFor({
-    state: 'attached'
-  })
+  const family = mode === 'dark' ? 'dots' : 'harbor'
+  await page
+    .locator(`html[data-starter-family="${family}"][data-lumen-scheme="${mode}"] #starter-theme-trigger`)
+    .waitFor({
+      state: 'attached'
+    })
   await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' })
   await page.evaluate(() => document.fonts.ready)
 
@@ -102,6 +105,7 @@ try {
       locale: 'en-US',
       reducedMotion: 'reduce'
     })
+    if (mode === 'dark') await context.addInitScript(() => localStorage.setItem('lumen-starter-family', 'dots'))
     const page = await context.newPage()
 
     page.setDefaultTimeout(60_000)
